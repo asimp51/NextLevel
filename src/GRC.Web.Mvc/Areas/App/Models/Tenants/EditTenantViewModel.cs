@@ -8,6 +8,8 @@ namespace GRC.Web.Areas.App.Models.Tenants
     public class EditTenantViewModel
     {
         public TenantEditDto Tenant { get; set; }
+        
+       public TenantEditStrategyDto TenantStrategy { get; set; }
         public List<RiskHazardRiskTypeLookupTableDto> SectorList { get; set; }
 
         public IReadOnlyList<SubscribableEditionComboboxItemDto> EditionItems { get; set; }

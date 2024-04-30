@@ -595,6 +595,9 @@ namespace GRC
             configuration.CreateMap<CreateOrEditActionPlanDto, ActionPlan>().ReverseMap();
             configuration.CreateMap<ActionPlanDto, ActionPlan>().ReverseMap();
             configuration.CreateMap<CreateOrEditObjectiveDto, Objective>().ReverseMap();
+            configuration.CreateMap<CreateOrEditStrategicObjectiveDto, Objective>().ReverseMap();
+            configuration.CreateMap<CreateOrEditPerspectiveDto, Objective>().ReverseMap();
+
             configuration.CreateMap<ObjectiveDto, Objective>().ReverseMap();
             configuration.CreateMap<CreateOrEditLTMonitoringFrequencyDto, LTMonitoringFrequency>().ReverseMap();
             configuration.CreateMap<LTMonitoringFrequencyDto, LTMonitoringFrequency>().ReverseMap();
@@ -732,7 +735,8 @@ namespace GRC
             configuration.CreateMap<Tenant, RecentTenant>();
             configuration.CreateMap<Tenant, TenantLoginInfoDto>();
             configuration.CreateMap<Tenant, TenantListDto>();
-            configuration.CreateMap<TenantEditDto, Tenant>().ReverseMap();
+            configuration.CreateMap<TenantEditDto, Tenant>().ReverseMap(); 
+            configuration.CreateMap<TenantEditStrategyDto, Tenant>().ReverseMap();
             configuration.CreateMap<CurrentTenantInfoDto, Tenant>().ReverseMap();
 
             //User

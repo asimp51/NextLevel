@@ -718,6 +718,8 @@
     <Compile Include="Areas\App\Views\ManagementReviews\Components\MeetingAgenda\MeetingAgendaViewComponent.cs" />
     <Compile Include="Areas\App\Views\ManagementReviews\Components\MeetingStats\MeetingStatsViewComponent.cs" />
     <Compile Include="Areas\App\Views\Objectives\Components\KeyResults\KeyResultsViewComponent.cs" />
+    <Compile Include="Areas\App\Views\Objectives\Components\StrategicObjective\StrategicObjectiveViewComponent.cs" />
+    <Compile Include="Areas\App\Views\Objectives\Components\Perspective\PerspectiveViewComponent.cs" />
     <Compile Include="Areas\App\Views\Objectives\Components\LinkedObjective\LinkedObjectiveViewComponent.cs" />
     <Compile Include="Areas\App\Views\Objectives\Components\ObjectiveHistory\ObjectiveHistoryViewComponent.cs" />
     <Compile Include="Areas\App\Views\Objectives\Components\ObjectiveListing\ObjectiveListingViewComponent.cs" />
@@ -1418,7 +1420,10 @@
     <None Include="Areas\App\Views\ObjectiveResponsibilities\Index.cshtml" />
     <None Include="Areas\App\Views\ObjectiveResponsibilities\ViewObjectiveResponsibility.cshtml" />
     <None Include="Areas\App\Views\ObjectiveResponsibilities\_ObjectiveResponsibilityUserLookupTableModal.cshtml" />
+    <None Include="Areas\App\Views\Objectives\AddStrategy.cshtml" />
     <None Include="Areas\App\Views\Objectives\Components\KeyResults\Default.cshtml" />
+    <None Include="Areas\App\Views\Objectives\Components\StrategicObjective\Default.cshtml" />
+    <None Include="Areas\App\Views\Objectives\Components\Perspective\Default.cshtml" />
     <None Include="Areas\App\Views\Objectives\Components\LinkedObjective\Default.cshtml" />
     <None Include="Areas\App\Views\Objectives\Components\ObjectiveHistory\Default.cshtml" />
     <None Include="Areas\App\Views\Objectives\Components\ObjectiveListing\Default.cshtml" />
@@ -1430,8 +1435,10 @@
     <None Include="Areas\App\Views\Objectives\Index.cshtml" />
     <None Include="Areas\App\Views\Objectives\Policy.cshtml" />
     <None Include="Areas\App\Views\Objectives\Setup.cshtml" />
+    <None Include="Areas\App\Views\Objectives\StrategyHub.cshtml" />
     <None Include="Areas\App\Views\Objectives\UNLinkedObjective.cshtml" />
     <None Include="Areas\App\Views\Objectives\ViewObjective.cshtml" />
+    <None Include="Areas\App\Views\Objectives\_AddStrategyObjective.cshtml" />
     <None Include="Areas\App\Views\Objectives\_AddTeam.cshtml" />
     <None Include="Areas\App\Views\Objectives\_GetActionPlanModal.cshtml" />
     <None Include="Areas\App\Views\Objectives\_GetComments.cshtml" />
@@ -1750,6 +1757,7 @@
     <None Include="Areas\App\Views\Todolists\Components\TodoReport\Default.cshtml" />
     <None Include="Areas\App\Views\Shared\Components\TodoStats\Default.cshtml" />
     <None Include="Areas\App\Views\Todolists\CreateOrEdit.cshtml" />
+    <None Include="Areas\App\Views\Todolists\Dashboard.cshtml" />
     <None Include="Areas\App\Views\Todolists\Index.cshtml" />
     <None Include="Areas\App\Views\Todolists\TaskDashboard.cshtml" />
     <None Include="Areas\App\Views\Todolists\ViewTodolist.cshtml" />
@@ -2036,6 +2044,12 @@
       <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
     </None>
     <None Update="Areas\App\Views\ManagementOfChanges\Setup.cshtml">
+      <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+    </None>
+    <None Update="Areas\App\Views\Objectives\Components\StrategicObjective\Default.cshtml">
+      <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+    </None>
+    <None Update="Areas\App\Views\Objectives\Components\Perspective\Default.cshtml">
       <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
     </None>
     <None Update="Areas\App\Views\ProjectFiles\Components\Workflow\Default.cshtml">

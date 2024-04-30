@@ -4,7 +4,7 @@
 @using GRC.Web.Areas.App.Models.ObjectiveLevels
 @model CreateOrEditObjectiveLevelModalViewModel
 
-@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(Model.IsEditMode ? (L("EditObjectiveLevel")) : L("CreateNewObjectiveLevel")))
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(Model.IsEditMode ? (L("EditInitiative")) : L("CreateNewInitiative")))
 
 <div class="modal-body">
         <div id="ObjectiveLevelInformationsTab">
@@ -19,7 +19,7 @@
 
 				
 								<div class="form-group">
-									<label for="ObjectiveLevel_LevelName">@L("LevelName")</label>
+									<label for="ObjectiveLevel_LevelName">@L("Initiative")</label>
 									<input class="form-control" id="ObjectiveLevel_LevelName"  value="@Model.ObjectiveLevel.LevelName" type="text" name="levelName"     />
 								</div>
 					

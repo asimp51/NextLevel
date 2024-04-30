@@ -35,7 +35,6 @@
 
 <input type="hidden" id="lnkObj1" />
 <input type="hidden" id="lnkIss" />
-<input type="hidden" id="CId"  />
 <input type="hidden" id="PRId" value="5"  />
 <input type="hidden" id="RTId"  />
 
@@ -47,7 +46,7 @@
             @(Model.IsEditMode ? (Model.Risk.RiskType == 1 ? @L("OperationalRiskDescription"): Model.Risk.RiskType == 2 ?  @L("DepartmentalRiskDescription"):   @L("EnterpriseRiskDescription")) : L("CreateNewRisk"))
         </small>
     </h1>
-    <a href="\App\Risks\Index" class="btn btn-danger btn-sm mt-3 waves-effect waves-themed"><i class="fal fa-arrow-left"></i> @L("Dashboard")</a>
+    <a href="\App\Risks\Index" class="btn btn-danger btn-sm mt-3 waves-effect waves-themed"><i class="fal fa-arrow-left"></i> @L("Home")</a>
 
 </div>
 @if (!Model.IsEditMode)

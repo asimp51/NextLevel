@@ -1,6 +1,7 @@
 ﻿using System;
 using Abp.Application.Services.Dto;
 using System.ComponentModel.DataAnnotations;
+using GRC.MultiTenancy.Dto;
 
 namespace GRC.ObjectiveManagement.Dtos
 {
@@ -12,7 +13,9 @@ namespace GRC.ObjectiveManagement.Dtos
 
 		public string OrganizationUnitDisplayName { get; set;}
 
-		public string UserName { get; set;}
+        public string UserName { get; set; }
+
+        public TenantEditStrategyDto Tenant { get; set;}
 
 		public string TblTeamTeamName { get; set;}
 

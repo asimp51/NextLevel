@@ -40,9 +40,29 @@ namespace GRC.MultiTenancy.Dto
 
         [MaxLength(MaxDescriptionLength)]
         public virtual string Mission { get; set; }
+        [MaxLength(MaxDescriptionLength)]
+        public virtual string Values { get; set; }
 
         [MaxLength(MaxDescriptionLength)]
         public virtual string QualityPolicy { get; set; }
 
     }
+
+
+    public class TenantEditStrategyDto : EntityDto
+    {
+        public const int MaxDescriptionLength = 64 * 1024; //64KB
+
+         [MaxLength(MaxDescriptionLength)]
+        public virtual string Vision { get; set; }
+
+        [MaxLength(MaxDescriptionLength)]
+        public virtual string Mission { get; set; }
+        [MaxLength(MaxDescriptionLength)]
+        public virtual string Values { get; set; }
+
+      
+
+    }
+
 }

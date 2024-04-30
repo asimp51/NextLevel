@@ -160,6 +160,14 @@ namespace GRC.Web.Areas.App.Controllers
             return PartialView("_GetActionPlanModal");
         }
 
+        public async Task<ActionResult> Dashboard()
+        {
+            HttpContext.Session.SetString("PageName", "Task");
+            string workingModeString = Request.Query["mode"];
+            var workingMode = !string.IsNullOrEmpty(workingModeString) && workingModeString == "designer" ? WorkingMode.Designer : WorkingMode.Viewer;
+
+            return View(workingMode);
+        }
 
         public async Task<ActionResult> TaskDashboard()
         {

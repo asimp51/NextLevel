@@ -5,6 +5,7 @@ using System.ComponentModel.DataAnnotations;
 using GRC.MRM.Dtos;
 using System.Collections.Generic;
 using GRC.Sessions.Dto;
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace GRC.ObjectiveManagement.Dtos
 {
@@ -63,12 +64,44 @@ namespace GRC.ObjectiveManagement.Dtos
 
 		public string TeamName { get; set; }
 
-		public int[] CorporateObjectives { get; set; }
+        public virtual string Title { get; set; }
+
+        public virtual int? ResultType { get; set; }
+
+        public virtual string ResultTypeName { get; set; }
+
+        public virtual string StartValue { get; set; }
+
+        public virtual string TargetValue { get; set; }
+
+        public virtual int? Status { get; set; }
+
+
+        public virtual DateTime? DueDate { get; set; }
+        public virtual DateTime? StartDate { get; set; }
+
+        public virtual DateTime? EndDate { get; set; }
+        public virtual int? Duration { get; set; }
+
+
+        public virtual long? AssignedTo { get; set; }
+
+      
+
+        public virtual int? ParentId { get; set; }
+
+
+        public virtual int? LookAhead { get; set; }
+
+
+        public int[] CorporateObjectives { get; set; }
 		public List<int> LinkedObjective { get; set; }
 		public List<int> UNLinkedObjective { get; set; }
 
+        public List<CreateOrEditObjectiveDto> Perspective { get; set; }
+        public List<CreateOrEditStrategicObjectiveDto> StrategicObjective { get; set; }
 
-		public List<CreateOrEditKeyResultDto> agendaTask { get; set; }
+        public List<CreateOrEditKeyResultDto> agendaTask { get; set; }
 
 		public GetCurrentLoginInformationsOutput LoginInformations { get; set; }
 
@@ -83,6 +116,60 @@ namespace GRC.ObjectiveManagement.Dtos
 			return appPath + "TenantCustomization/GetLogo?tenantId=" + LoginInformations?.Tenant?.Id;
 		}
 	}
+
+
+    public class CreateOrEditPerspectiveDto : EntityDto<int?>
+    {
+
+        public string Description { get; set; }
+       
+        public virtual int? Duration { get; set; }
+
+
+        
+
+
+
+        public virtual int? ParentId { get; set; }
+
+
+        public virtual int? LookAhead { get; set; }
+
+
+        public int[] CorporateObjectives { get; set; }
+        public List<int> LinkedObjective { get; set; }
+        public List<int> UNLinkedObjective { get; set; }
+
+        public List<CreateOrEditObjectiveDto> Perspective { get; set; }
+
+
+        
+    }
+
+    public class CreateOrEditStrategicObjectiveDto : EntityDto<int?>
+    {
+
+        public string Description { get; set; }
+
+        public virtual int? Duration { get; set; }
+
+
+
+
+
+
+        public virtual int? ParentId { get; set; }
+
+
+        public virtual string Title { get; set; }
+
+
+      
+
+
+
+    }
+
 
     public class ProgressObjectiveDto : EntityDto<int?>
 	{

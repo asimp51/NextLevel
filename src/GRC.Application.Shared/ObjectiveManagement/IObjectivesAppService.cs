@@ -13,9 +13,14 @@ namespace GRC.ObjectiveManagement
     {
         Task<PagedResultDto<GetObjectiveForViewDto>> GetAll(GetAllObjectivesInput input);
 
-		Task<GetObjectiveForEditOutput> GetObjectiveForEdit(EntityDto input);
+		Task<GetObjectiveForEditOutput> GetObjectiveForEdit(EntityDto input,int? Type);
 
-		Task CreateOrEdit(CreateOrEditObjectiveDto input);
+		Task CreateOrEditPerspective(CreateOrEditObjectiveDto input);
+		Task CreateOrEditStrategicObjective(CreateOrEditObjectiveDto input);
+
+
+        Task<List<ObjectiveDto>> GetAllPerspective(int? Type,int? Id);
+        Task CreateOrEdit(CreateOrEditObjectiveDto input);
 
 		Task Update(ProgressObjectiveDto input);
 
@@ -24,7 +29,10 @@ namespace GRC.ObjectiveManagement
 		Task<object> GetAllObjective(int input);
 
 		Task<GetObjectiveForViewDto> LinkedObjective(int?[] id);
-		Task<GetObjectiveForViewDto> GetObjective(int? id);
+		Task<GetObjectiveForViewDto> PerspectiveObjective(int? id);
+
+
+        Task<GetObjectiveForViewDto> GetObjective(int? id);
 		//Task<GetObjectiveForViewDto> GetObjective();
 
 

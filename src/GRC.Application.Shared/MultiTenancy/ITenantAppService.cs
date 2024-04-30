@@ -17,6 +17,9 @@ namespace GRC.MultiTenancy
 
         Task UpdateTenant(TenantEditDto input);
 
+        Task UpdateStrategy(TenantEditStrategyDto input);
+
+
         Task DeleteTenant(EntityDto input);
 
         Task<GetTenantFeaturesEditOutput> GetTenantFeaturesForEdit(EntityDto input);

@@ -1,9 +1,224 @@
 ﻿(function () {
     $(function () {
         var _objectivesService = abp.services.app.objectives;
+        var _$objectivesTable = $('#ObjectivesTable');
 
         var _$objectiveInformationForm = $('form[name=ObjectiveInformationsForm]');
         _$objectiveInformationForm.validate();
+
+        var _tenantService = abp.services.app.tenant;
+        var _$tenantInformationForm = $('form[name=TenantInformationsForm]');
+        _$tenantInformationForm.validate();
+
+        var _permissions = {
+            create: abp.auth.hasPermission('Pages.Objectives.Create'),
+            edit: abp.auth.hasPermission('Pages.Objectives.Edit'),
+            'delete': abp.auth.hasPermission('Pages.Objectives.Delete')
+        };
+
+        var _createOrEditStrategy = new app.ModalManager({
+            viewUrl: abp.appPath + 'App/Objectives/AddStrategy',
+            scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/Objectives/_AddStrategyModal.js',
+            modalClass: 'CreateOrEditStrategyModal'
+        });
+
+        var _createOrEditObjectiveStrategy = new app.XLModalManager({
+            viewUrl: abp.appPath + 'App/Objectives/AddStrategyObjective',
+            scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/Objectives/_AddStrategyObjectiveModal.js',
+            modalClass: 'CreateOrEditStrategyObjectiveModal'
+        });
+
+        $(document).on("click", '#CreateNewStrategyButton', function () {
+            _createOrEditStrategy.open();
+        });
+
+        $(document).on("click", "#saveCompany", function (e) {
+
+            debugger;
+            if (!_$tenantInformationForm.valid()) {
+                return;
+            }
+
+            var tenant = _$tenantInformationForm.serializeFormToObject();
+            _tenantService.updateStrategy(
+                tenant
+            ).done(function (data) {
+                abp.notify.info(app.localize('SavedSuccessfully'));
+
+            }).always(function () {
+                abp.ui.clearBusy();
+            });
+        });
+
+        function getAllTasks(objective) {
+            var Tasks = [];
+            debugger;
+            $.each(objective, function (i, val) {
+
+                val.AssignedToName = $("select[name='Repeated[" + i + "][0]'] option:selected").html();
+                if ($("select[name='Repeated[" + i + "][resultType]'] option:selected").html() != "Other") {
+                    val.resultTypeName = $("select[name='Repeated[" + i + "][resultType]'] option:selected").html();
+
+                }
+                val.userId = $("select[name='Repeated[" + i + "][0]'] option:selected").val();
+
+                //NewPurchaseItemExist = {
+                //    "ResultType": $("#resultType" + i).val(),//_Data.variantcode,
+                //    "ResultTypeName": $("#resultTypeName" + i).val(),//_Data.variantcode,
+                //    "StartValue": $("#startValue" + i).val(),//_Data.variantcode,
+                //    "TargetValue": $("#targetValue" + i).val(),//_Data.variantcode,
+                //    "AssignedTo": $("#AssignedTo" + i).val(),//_Data.variantcode,
+
+                //};
+
+                debugger;
+                console.log(val);
+                if (val.title != "") {
+                    Tasks.push(val);
+                }
+            });
+
+            return Tasks;
+        }
+
+
+        var dataTable = _$objectivesTable.DataTable({
+            paging: true,
+            serverSide: true,
+            processing: false,
+
+            bFilter: false,
+            //'order': [[2, 'asc']],
+            listAction: {
+                ajaxFunction: _objectivesService.getStrategies,
+                inputFilter: function () {
+                    return {
+                        filter: $('#ObjectivesTableFilter').val(),
+                        isArchieveFilter: $('#IsArchieveFilterId').val(),
+                        scoreFilter: $('#ScoreFilterId').val(),
+                        minObjectivePeriodFilter: $('#MinObjectivePeriodFilterId').val(),
+                        maxObjectivePeriodFilter: $('#MaxObjectivePeriodFilterId').val(),
+                        //   minFromDateFilter: getDateFilter($('#MinFromDateFilterId')),
+                        //   maxFromDateFilter: getDateFilter($('#MaxFromDateFilterId')),
+                        //   minToDateFilter: getDateFilter($('#MinToDateFilterId')),
+                        //    maxToDateFilter: getDateFilter($('#MaxToDateFilterId')),
+                        isQuarterlyFilter: $('#IsQuarterlyFilterId').val(),
+                        minProgressFilter: $('#MinProgressFilterId').val(),
+                        maxProgressFilter: $('#MaxProgressFilterId').val(),
+                        isTeamFilter: $('#IsTeamFilterId').val(),
+                        objectiveLevelLevelNameFilter: $('#ObjectiveLevelLevelNameFilterId').val(),
+                        organizationUnitDisplayNameFilter: $('#OrganizationUnitDisplayNameFilterId').val(),
+                        userNameFilter: $('#UserNameFilterId').val()
+                    };
+                }
+            },
+
+
+            columnDefs: [
+
+                {
+                    // width: 120,
+                    targets: 4,
+                    data: null,
+                    orderable: false,
+                    autoWidth: false,
+                    defaultContent: '',
+                    rowAction: {
+                        cssClass: '',
+                        text: '<i class="fal fa-ellipsis-v btnfont"></i> <span class="caret"></span>',
+                        items: [
+                            {
+                                text: app.localize('EditStrategicPriorities'),
+                                visible: function () {
+                                    return _permissions.edit;
+                                },
+                                action: function (data) {
+                                    _createOrEditStrategy.open({ id: data.record.objective.id })
+
+                                },
+                                iconStyle: "fas fa-edit pr-2"
+
+                            },
+                            {
+                                text: app.localize('AddStategicObjectives'),
+                                visible: function () {
+                                    return _permissions.edit;
+                                },
+                                action: function (data) {
+                                    _createOrEditObjectiveStrategy.open({ id: data.record.objective.id })
+
+                                },
+                                iconStyle: "fas fa-edit pr-2"
+
+                            },
+
+                            {
+                                text: app.localize('Delete'),
+                                visible: function () {
+                                    return _permissions.delete;
+                                },
+                                action: function (data) {
+                                    deleteObjective(data.record.objective.id);
+                                },
+                                iconStyle: "fas fa-trash-alt pr-2"
+
+                            }]
+                    }
+                },
+
+                {
+                    targets: 0,
+                    data: "objective.description",
+                    name: "description"
+                },
+                {
+                    targets: 1,
+                    data: "objective.description",
+                    name: "description"
+                },
+
+                {
+                    targets: 2,
+                    data: "userName3",
+                    name: "userName3",
+                    render: function (userName2, type, row, meta) {
+                        var $container = $("<span/>");
+                        var profilePicture = "/Profile/GetProfilePictureByUser?userId=" + row.objective.creatorUserId;
+
+                        if (profilePicture) {
+                            var $link = $("<a/>").attr("href", profilePicture).attr("target", "_blank");
+                            var $img = $("<img/>")
+                                .addClass("profile-image-sm rounded-circle mr-2")
+                                .attr("src", profilePicture);
+
+                            $link.append($img);
+                            $container.append($link);
+                        }
+
+                        $container.append(userName2);
+                        return $container[0].outerHTML;
+                    }
+                },
+                {
+                    targets: 3,
+                    data: "objective.creationTime",
+                    render: function (creationTime) {
+                        return moment.utc(creationTime).local().format('L');
+
+                        //return moment(creationTime).format('L LT');
+                    }
+                },
+
+
+            ]
+        });
+
+        function getObjectives() {
+            dataTable.ajax.reload();
+        }
+        abp.event.on('app.createOrEditObjectiveModalSaved', function () {
+            getObjectives();
+        });
         $(document).on("click", '#addTeam', function () {
             _createOrEditModal.open();
         });
@@ -559,31 +774,6 @@
 
         });
 
-        function getAllTasks(objective) {
-            var Tasks = [];
-            debugger;
-            $.each(objective, function (i, val) {
-
-                val.AssignedToName = $("select[name='Repeated[" + i + "][assignedTo]'] option:selected").html();
-                val.Score = $("select[name='Repeated[" + i + "][resultType]'] option:selected").html();
-                val.userId = $("select[name='Repeated[" + i + "][assignedTo]'] option:selected").val();
-
-                //NewPurchaseItemExist = {
-                //    "ResultType": $("#resultType" + i).val(),//_Data.variantcode,
-                //    "ResultTypeName": $("#resultTypeName" + i).val(),//_Data.variantcode,
-                //    "StartValue": $("#startValue" + i).val(),//_Data.variantcode,
-                //    "TargetValue": $("#targetValue" + i).val(),//_Data.variantcode,
-                //    "AssignedTo": $("#AssignedTo" + i).val(),//_Data.variantcode,
-
-                //};
-
-                debugger;
-                console.log(val);
-                Tasks.push(val);
-            });
-
-            return Tasks;
-        }
 
 
 

@@ -58,6 +58,7 @@ namespace GRC.MRM.Dtos
         public DateTime? CreationDate { get; set; }
 
         public string Priority { get; set; }
+        public string Department { get; set; }
 
 
         public int? Progress { get; set; }

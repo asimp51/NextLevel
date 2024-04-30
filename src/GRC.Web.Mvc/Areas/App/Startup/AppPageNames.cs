@@ -16,6 +16,7 @@
             public const string SkillSets = "TrainingManagement.SkillSets";
             public const string Trainings = "TrainingManagement.Trainings";
             public const string TrainingsSetup = "TrainingsSetup";
+            public const string TrainingDashboard = "TrainingDashboard";
 
             public const string Reports = "Administration.Common.Reports";
             public const string Locations = "LookUps.Locations";
@@ -32,6 +33,8 @@
             public const string FormBuilders = "DocumentControl.FormBuilders";
             public const string KPIEntries = "Administration.KPIManagement.KPIEntries";
             public const string KPIs = "Administration.KPIManagement.KPIs";
+            public const string KPIDashboard = "KPIDashboard";
+
             public const string RiskIdentifications = "MOC.RiskIdentifications";
             public const string RiskCategories = "MOC.RiskCategories";
             public const string TypeOfChanges = "MOC.TypeOfChanges";
@@ -46,6 +49,7 @@
             public const string ProjectAssignees = "WorkManagement.ProjectAssignees";
             public const string Projects = "WorkManagement.Projects";
             public const string MyApprovals = "MyApprovals";
+            public const string WorkManagementDashboard = "WorkManagementDashboard";
 
             public const string RiskControls = "RiskManagement.RiskControls";
             public const string IncidentFiles = "Inspection.IncidentFiles";
@@ -137,6 +141,7 @@
             public const string RiskActivities = "RiskManagement.RiskActivities";
             public const string Risks = "RiskManagement.Risks";
             public const string RisksSetup = "RisksSetup";
+            public const string RiskDashboard = "RiskDashboard";
 
             public const string LegendKeys = "Risk.LegendKeys";
             public const string Consequences = "Risk.Consequences";
@@ -268,6 +273,9 @@
             public const string ActionPlans = "ObjectiveManagement.ActionPlans";
             public const string Objectives = "ObjectiveManagement.Objectives";
             public const string ObjectiveSetup = "ObjectiveSetup";
+            public const string ObjectiveDashboard = "ObjectiveDashboard";
+            public const string StrategyHub = "StrategyHub";
+
             public const string KPISetup = "KPISetup";
 
             public const string LTMonitoringFrequencies = "LookUps.LTMonitoringFrequencies";
@@ -282,6 +290,8 @@
             public const string ManagementReviewParticipants = "MRM.ManagementReviewParticipants";
             public const string ManagementReviewAgendas = "MRM.ManagementReviewAgendas";
             public const string ManagementReviews = "MRM.ManagementReviews";
+            public const string ManagementReviewDashboard = "MRM.ManagementReviewDashboard";
+
             public const string ChecklistSubClauses = "InternalAudit.ChecklistSubClauses";
             public const string ManagementSystemTypes = "LookUps.ManagementSystemTypes";
             public const string OrganizationProcesses = "InternalAudit.OrganizationProcesses";
@@ -306,6 +316,8 @@
             public const string InternalAuditScheduleDepartmentses = "InterAudit.InternalAuditScheduleDepartmentses";
             public const string MeetingAgendas = "MRM.MeetingAgendas";
             public const string InternalAuditSchedules = "InterAudit.InternalAuditSchedules";
+            public const string InternalAuditSchedulesDashboard = "InterAudit.InternalAuditSchedulesDashboard";
+
             public const string InternalAuditSchedulesSetup = "InternalAuditSchedulesSetup";
 
             public const string LTMeetingTypes = "Administration.LookUps.LTMeetingTypes";
@@ -434,6 +446,7 @@
             public const string Documents = "DocumentedInformation.Documents";
             public const string ExternalDocuments = "DocumentedInformation.ExternalDocuments";
             public const string DocumentSetup = "DocumentSetup";
+            public const string DocumentDashboard = "DocumentDashboard";
 
             public const string NonConformance = "NonConformance";
 

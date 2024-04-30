@@ -1532,10 +1532,41 @@
 
     <text name="SetupYourObjectives">Setup Your Objectives</text>
     <text name="SelectObjective">Select Objective(s)</text>
+    <text name="MasterStrategyHub">Master Strategy Hub</text>
 
     <text name="AddHazard">Add Risk</text>
+        <text name="EditInitiative">Edit Initiative</text>
+        <text name="Initiative">Initiative</text>
+
+        <text name="CreateNewInitiative">Create New Initiative</text>
+
      <text name="OurRiskAppetiteAndTolerance">Our Risk Appetite / Risk Tolerance</text>
     <text name="StrategyHub">Strategy Hub</text>
+        <text name="StrategicObjective">Strategic Objectives</text>
+    <text name="EditStrategicPriorities">Edit Strategic Priorities</text>
+
+        <text name="StrategyTitle">Strategy Title</text>
+    <text name="Strategy">Strategy</text>
+    <text name="AddStategicObjectives">Add Strategic Objectives</text>
+
+    <text name="StrategyLookAhead">Strategy look ahead</text>
+        <text name="CreateNewStrategy">Create New Strategy</text>
+        <text name="EditStrategy">Edit Strategy</text>
+            <text name="CreateNewStrategyObjective">Create New Strategy Objective</text>
+
+            <text name="EditStrategyObjective">Edit Strategy Objective</text>
+
+        <text name="StrategicPrioritiesPerspectives">Strategic Priorities / Perspectives</text>
+
+        <text name="Vision">Vision</text>
+
+        <text name="Mission">Mission</text>
+        <text name="CompanyInformation">Company Information</text>
+    <text name="StrategyPlanning">Strategy Planning</text>
+
+
+     <text name="StrategyManagement">Strategy Management</text>
+
     <text name="Doyouwanttorenotify">Do you want to renotify?</text>
     <text name="EditHazard">Edit Risk</text>
     <text name="ViewNotification">View Notification</text>
@@ -3721,7 +3752,7 @@
     <text name="ProfilePicture_Change_Error">Your profile picture could not be changed.</text>
     <text name="ProfilePicture_Warn_SizeLimit">Picture size must be smaller than {0}MB. Please select another file.</text>
     <text name="ProfilePicture_Warn_FileType">You can only select JPG/JPEG file. Please select another file.</text>
-    <text name="Dashboard">Dashboard</text>
+    <text name="Dashboard">BI Dashboard</text>
     <text name="DashboardHeaderInfo">statistics and reports</text>
     <text name="GoToApplication">Go to application</text>
     <text name="GoToSpace">Go to Space</text>

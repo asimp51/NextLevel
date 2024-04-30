@@ -167,17 +167,17 @@ namespace GRC.Web.Areas.App.Startup
 
                                        .AddItem(new MenuItemDefinition(AppPageNames.Common.ContextOfOrganizations, L("ContextOfOrganization"), icon: "fas fa-building", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_ContextOfOrganizations), featureDependency: new SimpleFeatureDependency(AppFeatures.OrganizationalContext))
 
-                          .AddItem(new MenuItemDefinition(AppPageNames.Common.ContextOfOrganizations, L("Dashboard"), url: "App/ContextOfOrganizations", icon: "fas fa-building", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_ContextOfOrganizations)))
+                          .AddItem(new MenuItemDefinition(AppPageNames.Common.ContextOfOrganizations, L("Home"), url: "App/ContextOfOrganizations", icon: "fas fa-home", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_ContextOfOrganizations)))
 
                           .AddItem(new MenuItemDefinition(AppPageNames.Common.ContextOfOrganizationsSetup, L("Setup"), url: "App/ContextOfOrganizations/Setup", icon: "fa fa-wrench")))
 
                                       .AddItem(new MenuItemDefinition(AppPageNames.Common.Todolists, L("TaskManagement"),  icon: "fas fa-tasks", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Todolists), featureDependency: new SimpleFeatureDependency(AppFeatures.TaskManagement))
-                                       .AddItem(new MenuItemDefinition(AppPageNames.Common.TaskDashboard, L("Dashboard"), url: "App/Todolists/TaskDashboard", icon: "fas fa-tachometer-alt", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Todolists)))
+                                                                .AddItem(new MenuItemDefinition(AppPageNames.Common.Todolists, L("Home"), url: "App/Todolists", icon: "fas fa-home", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Todolists)))
+                                       .AddItem(new MenuItemDefinition(AppPageNames.Common.TaskDashboard, L("Dashboard"), url: "App/Todolists/Dashboard", icon: "fas fa-tachometer-alt", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Todolists))))
 
-                          .AddItem(new MenuItemDefinition(AppPageNames.Common.Todolists, L("Home"), url: "App/Todolists", icon: "fa fa-tasks", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Todolists))))
 
                                       .AddItem(new MenuItemDefinition(AppPageNames.Common.ManagementOfChanges, L("ManagementOfChanges"), icon: "fas fa-repeat", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_ManagementOfChanges), featureDependency: new SimpleFeatureDependency(AppFeatures.MOC))
-                                    .AddItem(new MenuItemDefinition(AppPageNames.Common.ManagementOfChanges, L("Dashboard"), url: "App/ManagementOfChanges", icon: "fas fa-repeat", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_ManagementOfChanges)))
+                                    .AddItem(new MenuItemDefinition(AppPageNames.Common.ManagementOfChanges, L("Home"), url: "App/ManagementOfChanges", icon: "fas fa-home", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_ManagementOfChanges)))
                                  .AddItem(new MenuItemDefinition(AppPageNames.Common.ManagementOfChangesSetup, L("Setup"), url: "App/ManagementOfChanges/Setup", icon: "fa fa-wrench")))
 
                 //.AddItem(new MenuItemDefinition(AppPageNames.Common.ManagementOfChanges, L("ManagementOfChanges"), url: "App/ManagementOfChanges", icon: "fas fa-repeat", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_ManagementOfChanges)))
@@ -187,7 +187,9 @@ namespace GRC.Web.Areas.App.Startup
                 // .AddItem(new MenuItemDefinition(AppPageNames.Common.CorrectiveActions,L("CorrectiveActionsManagement"),url: "App/CorrectiveActions", icon: "fas fa-bug", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_CorrectiveActions)))
                 //.AddItem(new MenuItemDefinition(AppPageNames.Common.SkillSets, L("SkillSets"), url: "App/SkillSets", icon: "flaticon-more", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_SkillSets)))
                 .AddItem(new MenuItemDefinition(AppPageNames.Common.Trainings, L("Trainings"), icon: "fas fa-users-class", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Trainings), featureDependency: new SimpleFeatureDependency(AppFeatures.Training))
-                .AddItem(new MenuItemDefinition(AppPageNames.Common.Trainings, L("Dashboard"), url: "App/Trainings", icon: "fas fa-users-class", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Trainings)))
+                               .AddItem(new MenuItemDefinition(AppPageNames.Common.Trainings, L("Home"), url: "App/Trainings", icon: "fas fa-home", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Trainings)))
+
+                .AddItem(new MenuItemDefinition(AppPageNames.Common.TrainingDashboard, L("Dashboard"), url: "App/Trainings/TrainingDashboard", icon: "fas fa-tachometer-alt", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Trainings)))
                 .AddItem(new MenuItemDefinition(AppPageNames.Common.SkillSets, L("SkillSetsHub"), url: "App/SkillSets", icon: "fas fa-th", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_SkillSets)))
                 .AddItem(new MenuItemDefinition(AppPageNames.Common.TrainingsSetup, L("TrainingHub"), url: "App/Trainings/Setup", icon: "fa fa-wrench")))
 
@@ -197,14 +199,17 @@ namespace GRC.Web.Areas.App.Startup
                                       // .AddItem(new MenuItemDefinition(AppPageNames.Common.CorrectiveActionsSetup, L("Setup"), url: "App/CorrectiveActions/Setup", icon: "fa fa-wrench")))
 
                                       .AddItem(new MenuItemDefinition(AppPageNames.Application.RiskManagement, L("RiskManagement"), icon: "fas fa-bomb", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Risks), featureDependency: new SimpleFeatureDependency(AppFeatures.Risk))
-                          //    .AddItem(new MenuItemDefinition(AppPageNames.Common.Consequences,L("Consequences"),url: "App/Consequences",icon: "flaticon-more"))
-                          //   .AddItem(new MenuItemDefinition(AppPageNames.Common.Likelihoods,L("Likelihoods"), url: "App/Likelihoods",icon: "flaticon-more"))
-                          //  .AddItem(new MenuItemDefinition(AppPageNames.Common.LegendKeys,L("LegendKeys"),url: "App/LegendKeys",icon: "flaticon-more"))
-                          //       .AddItem(new MenuItemDefinition(AppPageNames.Common.RiskMatrix, L("RiskMatrix"), url: "App/Risks/RiskMatrix", icon: "fas fa-wrench"))
+                                                     //    .AddItem(new MenuItemDefinition(AppPageNames.Common.Consequences,L("Consequences"),url: "App/Consequences",icon: "flaticon-more"))
+                                                     //   .AddItem(new MenuItemDefinition(AppPageNames.Common.Likelihoods,L("Likelihoods"), url: "App/Likelihoods",icon: "flaticon-more"))
+                                                     //  .AddItem(new MenuItemDefinition(AppPageNames.Common.LegendKeys,L("LegendKeys"),url: "App/LegendKeys",icon: "flaticon-more"))
+                                                     //       .AddItem(new MenuItemDefinition(AppPageNames.Common.RiskMatrix, L("RiskMatrix"), url: "App/Risks/RiskMatrix", icon: "fas fa-wrench"))
 
-                          //  .AddItem(new MenuItemDefinition(AppPageNames.Common.RiskTypes,L("RiskTypes"),url: "App/RiskTypes",icon: "fas fa-wrench"))
-                          //  .AddItem(new MenuItemDefinition(AppPageNames.Common.RiskImpacts,L("RiskImpacts"),url: "App/RiskImpacts",icon: "fas fa-wrench"))
-                          .AddItem(new MenuItemDefinition(AppPageNames.Common.Risks, L("Dashboard"), url: "App/Risks", icon: "fas fa-bomb", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Risks)))
+                                                     //  .AddItem(new MenuItemDefinition(AppPageNames.Common.RiskTypes,L("RiskTypes"),url: "App/RiskTypes",icon: "fas fa-wrench"))
+                                                     //  .AddItem(new MenuItemDefinition(AppPageNames.Common.RiskImpacts,L("RiskImpacts"),url: "App/RiskImpacts",icon: "fas fa-wrench"))
+                                                     .AddItem(new MenuItemDefinition(AppPageNames.Common.Risks, L("Home"), url: "App/Risks", icon: "fas fa-home", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Risks)))
+
+                                      .AddItem(new MenuItemDefinition(AppPageNames.Common.RiskDashboard, L("Dashboard"), url: "App/Risks/Dashboard", icon: "fas fa-tachometer-alt", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Risks)))
+
                           .AddItem(new MenuItemDefinition(AppPageNames.Common.RiskAppetites, L("StrategyHub"), url: "App/RiskAppetites", icon: "fas fa-table", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Risks)))
 
                           .AddItem(new MenuItemDefinition(AppPageNames.Common.RisksSetup, L("Setup"), url: "App/Risks/Setup", icon: "fa fa-wrench")))
@@ -244,21 +249,31 @@ namespace GRC.Web.Areas.App.Startup
                           //           .AddItem(new MenuItemDefinition(AppPageNames.Application.KPI, L("KPI"), url: "App/ContextOfOrganization", icon: "fas fa-bomb"))
                           //         .AddItem(new MenuItemDefinition(AppPageNames.Application.ChangeManagement, L("ChangeManagement"), url: "App/ContextOfOrganization", icon: "fas fa-bomb")))
 
-                          .AddItem(new MenuItemDefinition(AppPageNames.Common.Objectives, L("ObjectiveAndKeyResults"), icon: "fas fa-bullseye-arrow", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Objectives), featureDependency: new SimpleFeatureDependency(AppFeatures.OKR))
-                           //    .AddItem(new MenuItemDefinition(AppPageNames.Application.KeyResult, L("KeyResults"), url: "App/Objectives/KeyResults", icon: "flaticon-more", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_ObjectiveLevels)))
-                           //   .AddItem(new MenuItemDefinition(AppPageNames.Common.ObjectiveLevels, L("ObjectiveLevels"), url: "App/ObjectiveLevels", icon: "fas fa-wrench", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_ObjectiveLevels)))
-                           //                       .AddItem(new MenuItemDefinition(AppPageNames.Common.ObjectiveHints, L("ObjectiveHints"), url: "App/ObjectiveHints", icon: "flaticon-more", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_ObjectiveHints)))
-                           .AddItem(new MenuItemDefinition(AppPageNames.Common.Objectives, L("Dashboard"), url: "App/Objectives", icon: "fas fa-bullseye-arrow", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Objectives)))
-                            .AddItem(new MenuItemDefinition(AppPageNames.Common.ObjectiveSetup, L("Setup"), url: "App/Objectives/Setup", icon: "fa fa-wrench")))
+                          .AddItem(new MenuItemDefinition(AppPageNames.Common.Objectives, L("StrategyManagement"), icon: "fas fa-bullseye-arrow", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Objectives), featureDependency: new SimpleFeatureDependency(AppFeatures.OKR))
+                                                                              //    .AddItem(new MenuItemDefinition(AppPageNames.Application.KeyResult, L("KeyResults"), url: "App/Objectives/KeyResults", icon: "flaticon-more", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_ObjectiveLevels)))
+                                                                              //   .AddItem(new MenuItemDefinition(AppPageNames.Common.ObjectiveLevels, L("ObjectiveLevels"), url: "App/ObjectiveLevels", icon: "fas fa-wrench", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_ObjectiveLevels)))
+                                                                              //                       .AddItem(new MenuItemDefinition(AppPageNames.Common.ObjectiveHints, L("ObjectiveHints"), url: "App/ObjectiveHints", icon: "flaticon-more", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_ObjectiveHints)))
+                                                                              .AddItem(new MenuItemDefinition(AppPageNames.Common.Objectives, L("Home"), url: "App/Objectives", icon: "fas fa-home", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Objectives)))
 
-                          .AddItem(new MenuItemDefinition(AppPageNames.Common.KPIs, L("KPIManagement"), url: "App/KPIs", icon: "fas fa-tachometer-alt-fast", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Administration_KPIs), featureDependency: new SimpleFeatureDependency(AppFeatures.KPIs))
-                         .AddItem(new MenuItemDefinition(AppPageNames.Common.KPIs, L("Dashboard"), url: "App/KPIs", icon: "fas fa-tachometer-alt-fast", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Administration_KPIs)))
+                          .AddItem(new MenuItemDefinition(AppPageNames.Common.ObjectiveDashboard, L("Dashboard"), url: "App/Objectives/Dashboard", icon: "fas fa-tachometer-alt", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Objectives)))
+
+                                                    .AddItem(new MenuItemDefinition(AppPageNames.Common.StrategyHub, L("StrategyHub"), url: "App/Objectives/StrategyHub", icon: "fas fa-object-group", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Objectives)))
+
+                          .AddItem(new MenuItemDefinition(AppPageNames.Common.ObjectiveSetup, L("Setup"), url: "App/Objectives/Setup", icon: "fa fa-wrench")))
+
+                          .AddItem(new MenuItemDefinition(AppPageNames.Common.KPIs, L("KPIManagement"), url: "App/KPIs", icon: "fas fa-clipboard-list-check", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Administration_KPIs), featureDependency: new SimpleFeatureDependency(AppFeatures.KPIs))
+                                                   .AddItem(new MenuItemDefinition(AppPageNames.Common.KPIs, L("Home"), url: "App/KPIs", icon: "fas fa-home", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Administration_KPIs)))
+
+                          .AddItem(new MenuItemDefinition(AppPageNames.Common.KPIDashboard, L("Dashboard"), url: "App/KPIs/Dashboard", icon: "fas fa-tachometer-alt", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Administration_KPIs)))
+
                          .AddItem(new MenuItemDefinition(AppPageNames.Common.KPISetup, L("Setup"), url: "App/KPIs/Setup", icon: "fa fa-wrench")))
 
                          .AddItem(new MenuItemDefinition(AppPageNames.Common.Projects, L("Projects"), icon: "fas fa-chart-network", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Projects), featureDependency: new SimpleFeatureDependency(AppFeatures.WorkManagement))
+                                                                             .AddItem(new MenuItemDefinition(AppPageNames.Common.Projects, L("Home"), url: "App/Projects", icon: "fas fa-home", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Projects)))
 
-                           .AddItem(new MenuItemDefinition(AppPageNames.Common.Projects, L("Dashboard"), url: "App/Projects", icon: "fas fa-chart-network", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Projects)))
-                            .AddItem(new MenuItemDefinition(AppPageNames.Common.ProjectSetup, L("Setup"), url: "App/Projects/Setup", icon: "fa fa-wrench")))
+                           .AddItem(new MenuItemDefinition(AppPageNames.Common.WorkManagementDashboard, L("Dashboard"), url: "App/Projects/Dashboard", icon: "fas fa-tachometer-alt", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Projects)))
+
+                           .AddItem(new MenuItemDefinition(AppPageNames.Common.ProjectSetup, L("Setup"), url: "App/Projects/Setup", icon: "fa fa-wrench")))
 
                           // .AddItem(new MenuItemDefinition(AppPageNames.Common.ImprovementProjects, L("ImprovementProjects"), icon: "fas fa-lightbulb-on", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_ImprovementProjects))
                           //// .AddItem(new MenuItemDefinition(AppPageNames.Common.ProjectTypes, L("ProjectTypes"), url: "App/ProjectTypes", icon: "fas fa-wrench", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_ProjectTypes)))
@@ -278,17 +293,20 @@ namespace GRC.Web.Areas.App.Startup
                           //            .AddItem(new MenuItemDefinition(AppPageNames.Application.Improvement, L("Improvement"), url: "App/ContextOfOrganization", icon: "fas fa-bomb")))
 
                           .AddItem(new MenuItemDefinition(AppPageNames.Application.DocumentedInformation, L("DocumentedInformation"), icon: "fas fa-books", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_DocumentManagements), featureDependency: new SimpleFeatureDependency(AppFeatures.DocumentsManagement))
-                          //     .AddItem(new MenuItemDefinition(AppPageNames.Common.DocumentCategories, L("DocumentCategories"), url: "App/DocumentCategories", icon: "fas fa-wrench", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_DocumentCategories)))
-                          //    .AddItem(new MenuItemDefinition(AppPageNames.Common.MediaTypes, L("MediaTypes"), url: "App/MediaTypes", icon: "flaticon-more", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_MediaTypes)))
-                          //    .AddItem(new MenuItemDefinition(AppPageNames.Common.DocumentTypes, L("DocumentTypes"), url: "App/DocumentTypes", icon: "fas fa-wrench", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_DocumentTypes)))
-                          .AddItem(new MenuItemDefinition(AppPageNames.Application.Documents, L("Dashboard"), url: "App/DocumentManagements", icon: "fas fa-books", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_DocumentManagements)))
+                                                     //     .AddItem(new MenuItemDefinition(AppPageNames.Common.DocumentCategories, L("DocumentCategories"), url: "App/DocumentCategories", icon: "fas fa-wrench", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_DocumentCategories)))
+                                                     //    .AddItem(new MenuItemDefinition(AppPageNames.Common.MediaTypes, L("MediaTypes"), url: "App/MediaTypes", icon: "flaticon-more", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_MediaTypes)))
+                                                     //    .AddItem(new MenuItemDefinition(AppPageNames.Common.DocumentTypes, L("DocumentTypes"), url: "App/DocumentTypes", icon: "fas fa-wrench", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_DocumentTypes)))
+                                                     .AddItem(new MenuItemDefinition(AppPageNames.Application.Documents, L("Home"), url: "App/DocumentManagements", icon: "fas fa-home", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_DocumentManagements)))
+
+                          .AddItem(new MenuItemDefinition(AppPageNames.Application.DocumentDashboard, L("Dashboard"), url: "App/DocumentManagements/Dashboard", icon: "fas fa-tachometer-alt", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_DocumentManagements)))
+
                           .AddItem(new MenuItemDefinition(AppPageNames.Common.DocumentManagementsSetup, L("Setup"), url: "App/DocumentManagements/Setup", icon: "fa fa-wrench")))
 
                            .AddItem(new MenuItemDefinition(AppPageNames.Common.FormBuilders, L("FormBuilder"), icon: "fas fa-cabinet-filing", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_FormBuilders), featureDependency: new SimpleFeatureDependency(AppFeatures.FormBuilder))
                           //     .AddItem(new MenuItemDefinition(AppPageNames.Common.DocumentCategories, L("DocumentCategories"), url: "App/DocumentCategories", icon: "fas fa-wrench", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_DocumentCategories)))
                           //    .AddItem(new MenuItemDefinition(AppPageNames.Common.MediaTypes, L("MediaTypes"), url: "App/MediaTypes", icon: "flaticon-more", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_MediaTypes)))
                           //    .AddItem(new MenuItemDefinition(AppPageNames.Common.DocumentTypes, L("DocumentTypes"), url: "App/DocumentTypes", icon: "fas fa-wrench", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_DocumentTypes)))
-                          .AddItem(new MenuItemDefinition(AppPageNames.Common.FormBuilders, L("Dashboard"), url: "App/FormBuilders", icon: "fas fa-cabinet-filing", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_FormBuilders)))
+                          .AddItem(new MenuItemDefinition(AppPageNames.Common.FormBuilders, L("Home"), url: "App/FormBuilders", icon: "fas fa-home", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_FormBuilders)))
                           .AddItem(new MenuItemDefinition(AppPageNames.Common.FormBuildersSetup, L("Setup"), url: "App/FormBuilders/Setup", icon: "fa fa-wrench")))
 
                                    //   .AddItem(new MenuItemDefinition(AppPageNames.Application.ExternalDocuments, L("ExternalDocuments"), url: "App/DocumentManagements", icon: "fas fa-bomb", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_DisposalMethods)))
@@ -299,22 +317,27 @@ namespace GRC.Web.Areas.App.Startup
                                    //.AddItem(new MenuItemDefinition(AppPageNames.Common.IncidentCosts, L("Setup"),url: "App/IncidentEstimators/Setup", icon: "fa fa-wrench", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_IncidentCosts))))
 
                                    .AddItem(new MenuItemDefinition(AppPageNames.Common.Incidents, L("IncidentManagement"), icon: "fas fa-exclamation-circle", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Incidents), featureDependency: new SimpleFeatureDependency(AppFeatures.IncidentsManagement))
-                                   .AddItem(new MenuItemDefinition(AppPageNames.Common.Incidents, L("Dashboard"), url: "App/Incidents", icon: "fas fa-exclamation", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Incidents), featureDependency: new SimpleFeatureDependency(AppFeatures.IncidentsManagement)))
+                                   .AddItem(new MenuItemDefinition(AppPageNames.Common.Incidents, L("Home"), url: "App/Incidents", icon: "fas fa-exclamation", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Incidents), featureDependency: new SimpleFeatureDependency(AppFeatures.IncidentsManagement)))
                                  .AddItem(new MenuItemDefinition(AppPageNames.Common.IncidentsSetup, L("Setup"), url: "App/Incidents/Setup", icon: "fa fa-wrench", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Incidents))))
 
                          .AddItem(new MenuItemDefinition(AppPageNames.Application.InternalAudit, L("AuditManagement"), icon: "fas fa-clipboard-check", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_InternalAuditSchedules), featureDependency: new SimpleFeatureDependency(AppFeatures.AuditManagement))
 
-                         //       .AddItem(new MenuItemDefinition(AppPageNames.Common.LTAuditCriterias, L("LTAuditCriterias"), url: "App/LTAuditCriterias", icon: "fas fa-wrench", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Administration_TblQMSAuditCriterias)))
-                         //       .AddItem(new MenuItemDefinition(AppPageNames.Common.ChecklistDetails, L("ChecklistMasters"), url: "App/ChecklistDetails", icon: "fas fa-list", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_ChecklistDetails)))
-                         .AddItem(new MenuItemDefinition(AppPageNames.Common.InternalAuditSchedules, L("Dashboard"), url: "App/InternalAuditSchedules", icon: "fas fa-calendar", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_InternalAuditSchedules)))
-                       .AddItem(new MenuItemDefinition(AppPageNames.Application.AuditSetup, L("Setup"), url: "App/InternalAuditSchedules/Setup", icon: "fa fa-wrench")))
+                                                                       //       .AddItem(new MenuItemDefinition(AppPageNames.Common.LTAuditCriterias, L("LTAuditCriterias"), url: "App/LTAuditCriterias", icon: "fas fa-wrench", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Administration_TblQMSAuditCriterias)))
+                                                                       //       .AddItem(new MenuItemDefinition(AppPageNames.Common.ChecklistDetails, L("ChecklistMasters"), url: "App/ChecklistDetails", icon: "fas fa-list", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_ChecklistDetails)))
+                                                                       .AddItem(new MenuItemDefinition(AppPageNames.Common.InternalAuditSchedules, L("Home"), url: "App/InternalAuditSchedules", icon: "fas fa-home", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_InternalAuditSchedules)))
+
+                         .AddItem(new MenuItemDefinition(AppPageNames.Common.InternalAuditSchedulesDashboard, L("Dashboard"), url: "App/InternalAuditSchedules/Dashboard", icon: "fas fa-tachometer-alt", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_InternalAuditSchedules)))
+
+                         .AddItem(new MenuItemDefinition(AppPageNames.Application.AuditSetup, L("Setup"), url: "App/InternalAuditSchedules/Setup", icon: "fa fa-wrench")))
 
                           //   .AddItem(new MenuItemDefinition(AppPageNames.Common.InternalAuditPlans, L("InternalAuditPlans"), url: "App/InternalAuditPlans", icon: "flaticon-more", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_InternalAuditPlans))))
                           //.AddItem(new MenuItemDefinition(AppPageNames.Application.InternalAuditChecklistMaster, L("InternalAuditChecklistMaster"), url: "App/ContextOfOrganization", icon: "fas fa-bomb", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_InternalAuditPlans))))
 
                           .AddItem(new MenuItemDefinition(AppPageNames.Application.MRM, L("Meetings"), icon: "fas fa-users", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_ManagementReviews), featureDependency: new SimpleFeatureDependency(AppFeatures.MeetingManagement))
+                                                                           .AddItem(new MenuItemDefinition(AppPageNames.Common.ManagementReviews, L("Home"), url: "App/ManagementReviews", icon: "fas fa-home", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_ManagementReviews)))
 
-                          .AddItem(new MenuItemDefinition(AppPageNames.Common.ManagementReviews, L("Dashboard"), url: "App/ManagementReviews", icon: "fas fa-users", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_ManagementReviews)))
+                          .AddItem(new MenuItemDefinition(AppPageNames.Common.ManagementReviewDashboard, L("Dashboard"), url: "App/ManagementReviews/Dashboard", icon: "fas fa-tachometer-alt", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_ManagementReviews)))
+
                           .AddItem(new MenuItemDefinition(AppPageNames.Application.MeetingSetup, L("Setup"), url: "App/ManagementReviews/Setup", icon: "fa fa-wrench"))
 
                           //.AddItem(new MenuItemDefinition(AppPageNames.Application.QHSE, L("HSEMains"), icon: "fas fa-monitor-heart-rate", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_HSEMains))

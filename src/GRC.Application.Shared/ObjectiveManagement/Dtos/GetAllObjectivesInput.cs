@@ -6,8 +6,9 @@ namespace GRC.ObjectiveManagement.Dtos
     public class GetAllObjectivesInput : PagedAndSortedResultRequestDto
     {
 		public string Filter { get; set; }
+        public int? Type { get; set; }
 
-		public string DescriptionFilter { get; set; }
+        public string DescriptionFilter { get; set; }
 
 		public int IsArchieveFilter { get; set; }
 

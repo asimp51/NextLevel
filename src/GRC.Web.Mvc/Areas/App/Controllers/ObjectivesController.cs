@@ -31,6 +31,9 @@ using Azure;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Configuration;
 using GRC.Configuration;
+using GRC.MultiTenancy.Dto;
+using GRC.MultiTenancy;
+using GRC.Web.Areas.App.Models.RiskAppetites;
 
 namespace GRC.Web.Areas.App.Controllers
 {
@@ -50,13 +53,15 @@ namespace GRC.Web.Areas.App.Controllers
 		private readonly IRepository<KeyResult> _keyResultRepository;
 		private readonly IRepository<LinkedObjective> _linkedObjectiveRepository;
         private readonly IConfigurationRoot _appConfiguration;
+        private readonly TenantManager _tenantManager;
 
-        public ObjectivesController(IAppConfigurationAccessor configurationAccessor, IRepository<LinkedObjective> linkedObjectiveRepository,IRepository<KeyResult> keyResultRepository,IRepository<LinkedCorporateObjective> linkedCorporateObjectiveRepository,IRepository<CorporateObjective> corporateObjectiveRepository,ITodolistsAppService todolistsAppService,IApplicationCommentsesAppService applicationCommentsesAppService,IHostEnvironment env, IRepository<User, long> lookup_userRepository, IRepository<ApplicationComments> applicationCommentsRepository,IRepository<AgendaTask> agendaTaskRepository,IObjectivesAppService objectivesAppService)
+        public ObjectivesController(TenantManager tenantManager,IAppConfigurationAccessor configurationAccessor, IRepository<LinkedObjective> linkedObjectiveRepository,IRepository<KeyResult> keyResultRepository,IRepository<LinkedCorporateObjective> linkedCorporateObjectiveRepository,IRepository<CorporateObjective> corporateObjectiveRepository,ITodolistsAppService todolistsAppService,IApplicationCommentsesAppService applicationCommentsesAppService,IHostEnvironment env, IRepository<User, long> lookup_userRepository, IRepository<ApplicationComments> applicationCommentsRepository,IRepository<AgendaTask> agendaTaskRepository,IObjectivesAppService objectivesAppService)
         {
             _appConfiguration = configurationAccessor.Configuration;
             _objectivesAppService = objectivesAppService;
 			_agendaTaskRepository = agendaTaskRepository;
-			_applicationCommentsRepository = applicationCommentsRepository;
+			_tenantManager = tenantManager;
+            _applicationCommentsRepository = applicationCommentsRepository;
 			_lookup_userRepository = lookup_userRepository;
 			_env = env;
 			_applicationCommentsesAppService = applicationCommentsesAppService;
@@ -87,7 +92,43 @@ namespace GRC.Web.Areas.App.Controllers
 
 			return View(model);
 		}
-		[AbpMvcAuthorize(AppPermissions.Pages_Objectives_Create, AppPermissions.Pages_Objectives_Edit)]
+
+        public async Task<ActionResult> StrategyHub(int? id)
+        {
+            GetObjectiveForEditOutput getObjectiveForEditOutput;
+
+
+            if (id.HasValue)
+            {
+                getObjectiveForEditOutput = await _objectivesAppService.GetObjectiveForEdit(new EntityDto { Id = (int)id }, (int?)GRC.Status.ModuleStatusNames.ObjectiveType.Strategy);
+
+            }
+            else
+            {
+                getObjectiveForEditOutput = new GetObjectiveForEditOutput
+                {
+                    Objective = new CreateOrEditObjectiveDto(),
+
+                };
+                getObjectiveForEditOutput.Objective.FromDate = DateTime.Now;
+                getObjectiveForEditOutput.Objective.ToDate = DateTime.Now;
+
+            }
+
+
+			var viewModel = new CreateOrEditObjectiveViewModel()
+			{
+				Objective = getObjectiveForEditOutput.Objective,
+				TenantStrategy = ObjectMapper.Map<TenantEditStrategyDto>(_tenantManager.GetById(AbpSession.TenantId.Value)),
+
+            };
+
+            return View(viewModel);
+        }
+
+
+
+        [AbpMvcAuthorize(AppPermissions.Pages_Objectives_Create, AppPermissions.Pages_Objectives_Edit)]
 			public async Task<ActionResult> CreateOrEdit(int? id)
 			{
 				GetObjectiveForEditOutput getObjectiveForEditOutput;
@@ -98,7 +139,7 @@ namespace GRC.Web.Areas.App.Controllers
 
 
 			if (id.HasValue){
-					getObjectiveForEditOutput = await _objectivesAppService.GetObjectiveForEdit(new EntityDto { Id = (int) id });
+					getObjectiveForEditOutput = await _objectivesAppService.GetObjectiveForEdit(new EntityDto { Id = (int) id }, (int?)GRC.Status.ModuleStatusNames.ObjectiveType.Strategy);
 				//ObjectiveUserList = await _objectivesAppService.GetAllUserForTableDropdownByDepartment(getObjectiveForEditOutput.Objective.OrganizationUnitId.Value);
 				//task = ObjectMapper.Map<List<CreateOrEditKeyResultDto>>(from m in _agendaTaskRepository.GetAll()
 				//														 where m.MasterRecordId == id
@@ -141,7 +182,7 @@ namespace GRC.Web.Areas.App.Controllers
 
 
 		[AbpMvcAuthorize(AppPermissions.Pages_Objectives_Create, AppPermissions.Pages_Objectives_Edit)]
-		public async Task<ActionResult> CreateOrEditModal(int? id)
+		public async Task<PartialViewResult> CreateOrEditModal(int? id)
 		{
 			GetObjectiveForEditOutput getObjectiveForEditOutput;
 			List<ObjectiveUserLookupTableDto> ObjectiveUserList = null;
@@ -152,7 +193,7 @@ namespace GRC.Web.Areas.App.Controllers
 
 			if (id.HasValue)
 			{
-				getObjectiveForEditOutput = await _objectivesAppService.GetObjectiveForEdit(new EntityDto { Id = (int)id });
+				getObjectiveForEditOutput = await _objectivesAppService.GetObjectiveForEdit(new EntityDto { Id = (int)id }, (int?)GRC.Status.ModuleStatusNames.ObjectiveType.Strategy);
 				//ObjectiveUserList = await _objectivesAppService.GetAllUserForTableDropdownByDepartment(getObjectiveForEditOutput.Objective.OrganizationUnitId.Value);
 				//task = ObjectMapper.Map<List<CreateOrEditKeyResultDto>>(from m in _agendaTaskRepository.GetAll()
 				//														 where m.MasterRecordId == id
@@ -196,7 +237,52 @@ namespace GRC.Web.Areas.App.Controllers
 			return PartialView("CreateOrEditModal", viewModel);
 		}
 
-		[HttpPost]
+
+        [AbpMvcAuthorize(AppPermissions.Pages_Objectives_Create, AppPermissions.Pages_Objectives_Edit)]
+        public async Task<PartialViewResult> AddStrategy(int? id)
+        {
+            GetObjectiveForEditOutput getObjectiveForEditOutput;
+
+
+            if (id.HasValue)
+            {
+                getObjectiveForEditOutput = await _objectivesAppService.GetObjectiveForEdit(new EntityDto { Id = (int)id }, (int?)GRC.Status.ModuleStatusNames.ObjectiveType.Strategy);
+                ViewBag.data = _linkedObjectiveRepository.GetAll().Where(c => c.ObjectiveId == id && c.LinkedObjectiveType == 1).Select(c => c.LinkedObjectiveId).ToList();
+
+
+            }
+            else
+            {
+                getObjectiveForEditOutput = new GetObjectiveForEditOutput
+                {
+                    Objective = new CreateOrEditObjectiveDto()
+                };
+                getObjectiveForEditOutput.Objective.FromDate = DateTime.Now;
+                getObjectiveForEditOutput.Objective.ToDate = DateTime.Now;
+
+            }
+
+
+            var viewModel = new CreateOrEditObjectiveViewModel()
+            {
+                Objective = getObjectiveForEditOutput.Objective,
+
+            };
+
+            return PartialView("AddStrategy", viewModel);
+        }
+
+        public async Task<PartialViewResult> AddStrategyObjective(int? Id)
+        {
+            var model = new ObjectiveViewModel
+            {
+                Objectives = await _objectivesAppService.GetAllPerspective((int?)GRC.Status.ModuleStatusNames.ObjectiveType.Perspective,Id),
+            };
+
+            return PartialView("_AddStrategyObjective", model);
+        }
+
+        [HttpPost]
 		public async Task<PartialViewResult> GetKR(int? id,int? creatorId)
 		{
             var AgendaTask = ObjectMapper.Map<List<CreateOrEditKeyResultDto>>(from o in await _keyResultRepository.GetAllListAsync()

@@ -37,8 +37,36 @@ namespace GRC.ObjectiveManagement.Dtos
 		 		 public long? UserId { get; set; }
 
 		 		 public int? TeamId { get; set; }
+        public virtual string Title { get; set; }
 
-		public virtual List<KeyResultDto> KeyResults { get; set; }
+        public virtual int? ResultType { get; set; }
+
+        public virtual string ResultTypeName { get; set; }
+
+        public virtual string StartValue { get; set; }
+
+        public virtual string TargetValue { get; set; }
+
+        public virtual int? Status { get; set; }
+
+
+        public virtual DateTime? DueDate { get; set; }
+        public virtual DateTime? StartDate { get; set; }
+
+        public virtual DateTime? EndDate { get; set; }
+        public virtual int? Duration { get; set; }
+
+
+        public virtual long? AssignedTo { get; set; }
+
+
+
+        public virtual int? ParentId { get; set; }
+
+
+        public virtual int? LookAhead { get; set; }
+
+        public virtual List<KeyResultDto> KeyResults { get; set; }
 
 	}
 }

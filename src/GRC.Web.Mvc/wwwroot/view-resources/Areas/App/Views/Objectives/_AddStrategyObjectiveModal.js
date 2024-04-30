@@ -1,0 +1,167 @@
+﻿(function ($) {
+    app.modals.CreateOrEditStrategyObjectiveModal = function () {
+
+        var _objectivesService = abp.services.app.objectives;
+
+        var _modalManager;
+        var _$objectiveInformationForm = null;
+
+
+
+        this.init = function (modalManager) {
+            _modalManager = modalManager;
+
+            var modal = _modalManager.getModal();
+            modal.find('.date-picker').datetimepicker({
+                locale: abp.localization.currentLanguage.name,
+                format: 'L'
+            });
+
+            _$objectiveInformationForm = _modalManager.getModal().find('form[name=ObjectiveInformationsForm]');
+            _$objectiveInformationForm.validate();
+            $('#Objective_FromDate').datetimepicker({
+                locale: abp.localization.currentLanguage.name,
+                format: 'L',
+                useCurrent: true
+            }).on("dp.change", function (e) {
+                $('#Objective_ToDate').data("DateTimePicker").minDate(e.date);
+            });
+
+            $('#Objective_ToDate').datetimepicker({
+                locale: abp.localization.currentLanguage.name,
+                format: 'L',
+            }).on("dp.change", function (e) {
+                $('#Objective_FromDate').data("DateTimePicker").maxDate(e.date);
+            });;
+
+
+
+
+            $('.date-picker1').datepicker({
+                format: "MM yyyy",
+                minViewMode: 1,
+                autoclose: true,
+                language: "qtrs",
+                forceParse: false
+            }).on("show", function (event) {
+
+                $(".month").each(function (index, element) {
+                    if (index > 3) $(element).hide();
+                });
+
+            });
+
+
+
+            $('.date-picker').datetimepicker({
+                locale: abp.localization.currentLanguage.name,
+                format: 'DD/MM/YYYY'
+            });
+
+
+            function formatState(state) {
+                if (!state.id) {
+                    return state.text;
+                }
+                var profileId = (state.element.title == "" ? null : state.element.title)
+                var profilePicture = "/Profile/GetProfilePictureByUser?userId=" + state.id + "&profilePictureId=" + profileId;
+
+                var $state = $(
+                    '<span><img src="' + profilePicture + '" class="profile-image-sm rounded-circle" /> ' + state.text + '</span>'
+                );
+                return $state;
+
+            }
+
+            $(".select2").select2({
+                templateResult: formatState,
+                templateSelection: formatState
+
+            });
+            $("#objectiveLevelId").select2();
+
+
+            $("#organizationUnitId").select2().on('select2:open', () => {
+
+
+                //   $("#" + this.id + "_select2").find('.select2-results').append('<li class="active-result"><a class="btn btn-blue btn-xs addcriteria">Add New data</a></li>');
+                $(".select2-results:not(:has(a))").append('<a style="float:right;margin-top: 4px;margin-bottom: 4px;" href="#" class="btn btn-sm btn-warning waves-effect waves-themed">Add New</a>');
+            })
+            //$("#userId").select2().on('select2:open', () => {
+
+
+            //    //   $("#" + this.id + "_select2").find('.select2-results').append('<li class="active-result"><a class="btn btn-blue btn-xs addcriteria">Add New data</a></li>');
+            //    $(".select2-results:not(:has(a))").append('<a style="float:right;margin-top: 4px;margin-bottom: 4px;" href="#" class="btn btn-sm btn-warning waves-effect waves-themed">Add New</a>');
+            //})
+            $("#teamId").select2().on('select2:open', () => {
+
+                //   $("#" + this.id + "_select2").find('.select2-results').append('<li class="active-result"><a class="btn btn-blue btn-xs addcriteria">Add New data</a></li>');
+                $(".select2-results:not(:has(a))").append('<a id="addTeam" style="float:right;margin-top: 4px;margin-bottom: 4px;" href="#" class="btn btn-sm btn-warning waves-effect waves-themed">Add Team</a>');
+            })
+
+        };
+
+     
+
+
+      
+        function getAllTasks(objective) {
+            var Tasks = [];
+            debugger;
+            $.each(objective, function (i, val) {
+
+              
+                console.log(val);
+                Tasks.push(val);
+            });
+
+            return Tasks;
+        }
+
+        this.save = function () {
+            if (!_$objectiveInformationForm.valid()) {
+                return;
+            }
+            debugger;
+
+            //for (i = 1; i <= $("#ObjCount").val(); i++) {
+
+            //}
+           
+            var objective = _$objectiveInformationForm.serializeFormToObject();
+           
+            var Perspective = [];
+
+            $('[id^=Q_]').each(function () {
+                debugger;
+                var i = 0;
+                var RepeaterId = "Repeated" + this.id.match(/[\d\.]+/g, '')[0] + "[" + i + "]" + "[Id]";
+                var RepeaterParentId = "Repeated" + this.id.match(/[\d\.]+/g, '')[0] + "[" + i + "]" + "[ParentId]";
+                var RepeaterDescription = "Repeated" + this.id.match(/[\d\.]+/g, '')[0] + "[" + i + "]" + "[Description]";
+                var RepeaterTitle = "Repeated" + this.id.match(/[\d\.]+/g, '')[0] + "[" + i + "]" + "[Title]";
+                var RepeaterDuration = "Repeated" + this.id.match(/[\d\.]+/g, '')[0] + "[" + i + "]" +"[Duration]";
+                var json = {};
+                json["Id"] = $("input[name='" + RepeaterId + "']").val() ;
+                json["ParentId"] = $("input[name='" + RepeaterParentId + "']").val();
+                json["Description"] = $("input[name='" + RepeaterDescription + "']").val();
+                json["Title"] = $("input[name='" + RepeaterTitle + "']").val();
+                json["Duration"] = $("input[name='" + RepeaterDuration + "']").val();
+                Perspective.push(json)
+            })
+            objective.StrategicObjective = Perspective;
+        
+
+            _modalManager.setBusy(true);
+            _objectivesService.createOrEditStrategicObjective(
+                objective
+            ).done(function () {
+                _modalManager.close();
+                abp.notify.info(app.localize('SavedSuccessfully'));
+                abp.event.trigger('app.createOrEditObjectiveModalSaved');
+            }).always(function () {
+                _modalManager.close();
+            });
+           
+        };
+    };
+})(jQuery);

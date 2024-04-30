@@ -1,4 +1,5 @@
-﻿using DevExpress.DashboardCommon;
+﻿using Abp.Runtime.Session;
+using DevExpress.DashboardCommon;
 using DevExpress.DashboardWeb;
 using DevExpress.DataAccess.Excel;
 using DevExpress.DataAccess.Json;
@@ -11,19 +12,33 @@ using System.Linq;
 using System.Xml.Linq;
 
 public class CustomDataSourceStorage : IDataSourceStorage {
-    private readonly IHttpContextAccessor contextAccessor;
+    private readonly IHttpContextAccessor _contextAccessor;
+    private readonly IAbpSession _session;
 
     private Dictionary<string, XDocument> documents = new Dictionary<string, XDocument>();
 
     private const string jsonDataSourceUrlId = "JSON Data Source (URL)";
     private const string jsonDataSourceStringId = "JSON Data Source (String)";
     private const string excelDataSourceId = "Excel Data Source";
-    private const string objectDataSourceId = "Object Data Source";
+    private const string TaskobjectDataSourceId = "Task Data Source";
+    private const string CorrectiveActionobjectDataSourceId = "Corrective Action Data Source";
+    private const string StrategyobjectDataSourceId = "Strategy Data Source";
+    private const string RiskobjectDataSourceId = "Risk Data Source";
+    private const string AuditobjectDataSourceId = "Audit Data Source";
+    private const string DocumentobjectDataSourceId = "Document Data Source";
+    private const string DataVisualizationobjectDataSourceId = "Data Visualization Data Source";
+    private const string MeetingobjectDataSourceId = "Meeting Data Source";
+    private const string KPIobjectDataSourceId = "KPI Data Source";
+    private const string WorkManagementobjectDataSourceId = "Work Management Data Source";
+    private const string TrainingobjectDataSourceId = "Training Data Source";
 
     // private const string jsonDataSourceId = "JSON Data Source";
 
-    public CustomDataSourceStorage(IHttpContextAccessor contextAccessor) {
-        this.contextAccessor = contextAccessor;
+    public CustomDataSourceStorage(IHttpContextAccessor contextAccessor, IAbpSession session) {
+        _contextAccessor = contextAccessor;
+        _session = session;
+
+        var page = _contextAccessor.HttpContext.Session.GetString("PageName");
 
         // Registers a JSON data source from a URL.
         DashboardJsonDataSource jsonDataSourceUrl = new DashboardJsonDataSource(jsonDataSourceUrlId);
@@ -54,16 +69,126 @@ public class CustomDataSourceStorage : IDataSourceStorage {
         excelDataSource.ConnectionName = "excelDataConnection";
         excelDataSource.SourceOptions = new ExcelSourceOptions(new ExcelWorksheetSettings("Sheet1"));
         // storage.RegisterDataSource("excelDataSource", excelDataSource.SaveToXml());
-       // CustomDataSourceStorage.fileProvider = fileProvider;
+        // CustomDataSourceStorage.fileProvider = fileProvider;
+        if (page == "Task")
+        {
+            DashboardObjectDataSource TaskobjDataSource = new DashboardObjectDataSource(TaskobjectDataSourceId);
+            TaskobjDataSource.DataId = "TaskDataSource";
+            // storage.RegisterDataSource("objDataSource", objDataSource.SaveToXml());
 
-        DashboardObjectDataSource objDataSource = new DashboardObjectDataSource(objectDataSourceId);
-        objDataSource.DataId = "objectDataSource";
-        // storage.RegisterDataSource("objDataSource", objDataSource.SaveToXml());
+            //   documents[jsonDataSourceStringId] = new XDocument(jsonDataSourceString.SaveToXml());
+            //   documents[jsonDataSourceUrlId] = new XDocument(jsonDataSourceUrl.SaveToXml());
+            //   documents[excelDataSourceId] = new XDocument(excelDataSource.SaveToXml());
+            documents[TaskobjectDataSourceId] = new XDocument(TaskobjDataSource.SaveToXml());
+        }
+        else if(page == "Strategy")
+        {
+            DashboardObjectDataSource StrategyobjDataSource = new DashboardObjectDataSource(StrategyobjectDataSourceId);
+            StrategyobjDataSource.DataId = "StrategyDataSource";
+            documents[StrategyobjectDataSourceId] = new XDocument(StrategyobjDataSource.SaveToXml());
+        }
+        else if (page == "Risk")
+        {
+            DashboardObjectDataSource RiskobjDataSource = new DashboardObjectDataSource(RiskobjectDataSourceId);
+            RiskobjDataSource.DataId = "RiskDataSource";
+            documents[RiskobjectDataSourceId] = new XDocument(RiskobjDataSource.SaveToXml());
+        }
+        else if (page == "Document")
+        {
+            DashboardObjectDataSource DocumentobjDataSource = new DashboardObjectDataSource(DocumentobjectDataSourceId);
+            DocumentobjDataSource.DataId = "DocumentDataSource";
+            documents[DocumentobjectDataSourceId] = new XDocument(DocumentobjDataSource.SaveToXml());
+        }
+        else if (page == "Audit")
+        {
+            DashboardObjectDataSource AuditobjDataSource = new DashboardObjectDataSource(AuditobjectDataSourceId);
+            AuditobjDataSource.DataId = "AuditDataSource";
+            documents[AuditobjectDataSourceId] = new XDocument(AuditobjDataSource.SaveToXml());
+        }
+        else if (page == "CorrectiveAction")
+        {
+            DashboardObjectDataSource CorrectiveActionobjDataSource = new DashboardObjectDataSource(CorrectiveActionobjectDataSourceId);
+            CorrectiveActionobjDataSource.DataId = "CorrectiveActionDataSource";
+            documents[CorrectiveActionobjectDataSourceId] = new XDocument(CorrectiveActionobjDataSource.SaveToXml());
+        }
+        else if (page == "Meeting")
+        {
+            DashboardObjectDataSource MeetingobjDataSource = new DashboardObjectDataSource(MeetingobjectDataSourceId);
+            MeetingobjDataSource.DataId = "MeetingDataSource";
+            documents[MeetingobjectDataSourceId] = new XDocument(MeetingobjDataSource.SaveToXml());
+        }
+        else if (page == "DataVisualization")
+        {
+            DashboardObjectDataSource DataVisualizationobjDataSource = new DashboardObjectDataSource(DataVisualizationobjectDataSourceId);
+            DataVisualizationobjDataSource.DataId = "DataVisualizationDataSource";
+            documents[DataVisualizationobjectDataSourceId] = new XDocument(DataVisualizationobjDataSource.SaveToXml());
+        }
+        else if (page == "KPI")
+        {
+            DashboardObjectDataSource KPIobjDataSource = new DashboardObjectDataSource(KPIobjectDataSourceId);
+            KPIobjDataSource.DataId = "KPIDataSource";
+            documents[KPIobjectDataSourceId] = new XDocument(KPIobjDataSource.SaveToXml());
+        }
+        else if (page == "WorkManagement")
+        {
+            DashboardObjectDataSource WorkManagementobjDataSource = new DashboardObjectDataSource(WorkManagementobjectDataSourceId);
+            WorkManagementobjDataSource.DataId = "WorkManagementDataSource";
+            documents[WorkManagementobjectDataSourceId] = new XDocument(WorkManagementobjDataSource.SaveToXml());
+        }
+        else if (page == "Training")
+        {
+            DashboardObjectDataSource TrainingobjDataSource = new DashboardObjectDataSource(TrainingobjectDataSourceId);
+            TrainingobjDataSource.DataId = "TrainingDataSource";
+            documents[TrainingobjectDataSourceId] = new XDocument(TrainingobjDataSource.SaveToXml());
+        }
+        else
+        {
+            DashboardObjectDataSource TaskobjDataSource = new DashboardObjectDataSource(TaskobjectDataSourceId);
+            TaskobjDataSource.DataId = "TaskDataSource";
+            documents[TaskobjectDataSourceId] = new XDocument(TaskobjDataSource.SaveToXml());
+ 
+                DashboardObjectDataSource StrategyobjDataSource = new DashboardObjectDataSource(StrategyobjectDataSourceId);
+                StrategyobjDataSource.DataId = "StrategyDataSource";
+                documents[StrategyobjectDataSourceId] = new XDocument(StrategyobjDataSource.SaveToXml());
+          
+                DashboardObjectDataSource RiskobjDataSource = new DashboardObjectDataSource(RiskobjectDataSourceId);
+                RiskobjDataSource.DataId = "RiskDataSource";
+                documents[RiskobjectDataSourceId] = new XDocument(RiskobjDataSource.SaveToXml());
+           
+                DashboardObjectDataSource DocumentobjDataSource = new DashboardObjectDataSource(DocumentobjectDataSourceId);
+                DocumentobjDataSource.DataId = "DocumentDataSource";
+                documents[DocumentobjectDataSourceId] = new XDocument(DocumentobjDataSource.SaveToXml());
+           
+                DashboardObjectDataSource AuditobjDataSource = new DashboardObjectDataSource(AuditobjectDataSourceId);
+                AuditobjDataSource.DataId = "AuditDataSource";
+                documents[AuditobjectDataSourceId] = new XDocument(AuditobjDataSource.SaveToXml());
+           
+                DashboardObjectDataSource CorrectiveActionobjDataSource = new DashboardObjectDataSource(CorrectiveActionobjectDataSourceId);
+                CorrectiveActionobjDataSource.DataId = "CorrectiveActionDataSource";
+                documents[CorrectiveActionobjectDataSourceId] = new XDocument(CorrectiveActionobjDataSource.SaveToXml());
+           
+                DashboardObjectDataSource MeetingobjDataSource = new DashboardObjectDataSource(MeetingobjectDataSourceId);
+                MeetingobjDataSource.DataId = "MeetingDataSource";
+                documents[MeetingobjectDataSourceId] = new XDocument(MeetingobjDataSource.SaveToXml());
+           
+                DashboardObjectDataSource DataVisualizationobjDataSource = new DashboardObjectDataSource(DataVisualizationobjectDataSourceId);
+                DataVisualizationobjDataSource.DataId = "DataVisualizationDataSource";
+                documents[DataVisualizationobjectDataSourceId] = new XDocument(DataVisualizationobjDataSource.SaveToXml());
 
-        //   documents[jsonDataSourceStringId] = new XDocument(jsonDataSourceString.SaveToXml());
-        //   documents[jsonDataSourceUrlId] = new XDocument(jsonDataSourceUrl.SaveToXml());
-        //   documents[excelDataSourceId] = new XDocument(excelDataSource.SaveToXml());
-           documents[objectDataSourceId] = new XDocument(objDataSource.SaveToXml());
+            DashboardObjectDataSource KPIobjDataSource = new DashboardObjectDataSource(KPIobjectDataSourceId);
+            KPIobjDataSource.DataId = "KPIDataSource";
+            documents[KPIobjectDataSourceId] = new XDocument(KPIobjDataSource.SaveToXml());
+        
+            DashboardObjectDataSource WorkManagementobjDataSource = new DashboardObjectDataSource(WorkManagementobjectDataSourceId);
+            WorkManagementobjDataSource.DataId = "WorkManagementDataSource";
+            documents[WorkManagementobjectDataSourceId] = new XDocument(WorkManagementobjDataSource.SaveToXml());
+       
+            DashboardObjectDataSource TrainingobjDataSource = new DashboardObjectDataSource(TrainingobjectDataSourceId);
+            TrainingobjDataSource.DataId = "TrainingDataSource";
+            documents[TrainingobjectDataSourceId] = new XDocument(TrainingobjDataSource.SaveToXml());
+
+        
+        }
 
     }
 

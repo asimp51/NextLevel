@@ -40,7 +40,17 @@ namespace GRC.Status
 
 
         }
+        public enum ObjectiveType
+        {
+            Strategy ,
+            Perspective,
+            StrategicObjective,
+            Project,
+            KeyResult
 
+
+
+        }
         public enum CAR
         {
             WaitingForApproval = 1,

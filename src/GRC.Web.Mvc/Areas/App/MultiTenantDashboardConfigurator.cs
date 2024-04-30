@@ -36,7 +36,7 @@ namespace GRC.Web.Areas.App
             _session = session;
             _storeProcedureRepository = storeProcedureRepository;
           //  SetConnectionStringsProvider(new CustomConnectionStringProvider(contextAccessor));
-            SetDataSourceStorage(new CustomDataSourceStorage(contextAccessor));
+            SetDataSourceStorage(new CustomDataSourceStorage(contextAccessor, _session));
             SetDashboardStorage(new CustomDashboardStorage(_session, hostingEnvironment, _contextAccessor));
             //    SetDBSchemaProvider(new CustomDBSchemaProvider(contextAccessor));
 

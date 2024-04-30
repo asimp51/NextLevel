@@ -12004,6 +12004,10 @@ namespace GRC.Migrations
                         .HasColumnType("nvarchar(64)")
                         .HasMaxLength(64);
 
+                    b.Property<string>("Values")
+                        .HasColumnType("nvarchar(max)")
+                        .HasMaxLength(65536);
+
                     b.Property<string>("Vision")
                         .HasColumnType("nvarchar(max)")
                         .HasMaxLength(65536);
@@ -12344,9 +12348,17 @@ namespace GRC.Migrations
                         .HasColumnType("int")
                         .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
 
+                    b.Property<long?>("AssignedTo")
+                        .HasColumnType("bigint");
+
                     b.Property<string>("AutoCode")
                         .ValueGeneratedOnAddOrUpdate()
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(95)")
+                        .HasMaxLength(95);
 
                     b.Property<DateTime>("CreationTime")
                         .HasColumnType("datetime2");
@@ -12362,6 +12374,15 @@ namespace GRC.Migrations
 
                     b.Property<string>("Description")
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("DueDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("Duration")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("EndDate")
+                        .HasColumnType("datetime2");
 
                     b.Property<bool>("Favorite")
                         .HasColumnType("bit");
@@ -12393,6 +12414,9 @@ namespace GRC.Migrations
                     b.Property<int?>("LocationId")
                         .HasColumnType("int");
 
+                    b.Property<int?>("LookAhead")
+                        .HasColumnType("int");
+
                     b.Property<int?>("ObjectiveLevelId")
                         .HasColumnType("int");
 
@@ -12402,10 +12426,31 @@ namespace GRC.Migrations
                     b.Property<long?>("OrganizationUnitId")
                         .HasColumnType("bigint");
 
+                    b.Property<int?>("ParentId")
+                        .HasColumnType("int");
+
                     b.Property<int?>("Progress")
                         .HasColumnType("int");
 
+                    b.Property<int?>("ResultType")
+                        .HasColumnType("int");
+
+                    b.Property<string>("ResultTypeName")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("Score")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("StartDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("StartValue")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("Status")
+                        .HasColumnType("int");
+
+                    b.Property<string>("TargetValue")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<int?>("TeamId")
@@ -12413,6 +12458,9 @@ namespace GRC.Migrations
 
                     b.Property<int?>("TenantId")
                         .HasColumnType("int");
+
+                    b.Property<string>("Title")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<DateTime?>("ToDate")
                         .HasColumnType("datetime2");
@@ -12425,9 +12473,13 @@ namespace GRC.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("AssignedTo");
+
                     b.HasIndex("ObjectiveLevelId");
 
                     b.HasIndex("OrganizationUnitId");
+
+                    b.HasIndex("ParentId");
 
                     b.HasIndex("TeamId");
 
@@ -17484,7 +17536,7 @@ namespace GRC.Migrations
             modelBuilder.Entity("GRC.ObjectiveManagement.KeyResult", b =>
                 {
                     b.HasOne("GRC.ObjectiveManagement.Objective", "ObjectiveFk")
-                        .WithMany("KeyResults")
+                        .WithMany()
                         .HasForeignKey("ObjectiveId");
 
                     b.HasOne("GRC.Authorization.Users.User", "UserFk")
@@ -17512,6 +17564,10 @@ namespace GRC.Migrations
 
             modelBuilder.Entity("GRC.ObjectiveManagement.Objective", b =>
                 {
+                    b.HasOne("GRC.Authorization.Users.User", "AssignedToFk")
+                        .WithMany()
+                        .HasForeignKey("AssignedTo");
+
                     b.HasOne("GRC.LookUps.ObjectiveLevel", "ObjectiveLevelFk")
                         .WithMany()
                         .HasForeignKey("ObjectiveLevelId");
@@ -17519,6 +17575,10 @@ namespace GRC.Migrations
                     b.HasOne("Abp.Organizations.OrganizationUnit", "OrganizationUnitFk")
                         .WithMany()
                         .HasForeignKey("OrganizationUnitId");
+
+                    b.HasOne("GRC.ObjectiveManagement.Objective", "Parent")
+                        .WithMany("Children")
+                        .HasForeignKey("ParentId");
 
                     b.HasOne("GRC.LookUps.TblTeam", "TeamFk")
                         .WithMany()

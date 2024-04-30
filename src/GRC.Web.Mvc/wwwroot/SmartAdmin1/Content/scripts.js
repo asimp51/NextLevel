@@ -152,8 +152,26 @@ function onBeforeRender(dashboardControl) {
     var panelExtension = new DevExpress.Dashboard.DashboardPanelExtension(dashboardControl, { dashboardThumbnail: "./Content/DashboardThumbnail/{0}.png" });
     dashboardControl.registerExtension(new SaveAsDashboardExtension(dashboardControl));
     dashboardControl.registerExtension(new DeleteDashboardExtension(dashboardControl));
+   // dashboardControl.registerExtension(new DevExpress.Dashboard.DashboardPanelExtension(dashboardControl));
+
     dashboardControl.registerExtension(panelExtension);
     panelExtension.allowSwitchToDesigner(false);
+
+    //var viewerApiExtension = dashboardControl.findExtension('viewerApi');
+    //if (viewerApiExtension)
+    //    viewerApiExtension.on('itemClick', onItemClick);
+
+    //$("#myPopup").dxPopup({
+    //    width: 800, height: 600,
+    //    title: "Details",
+    //    showCloseButton: true
+    //});
+
+
+    //var viewerApiExtension = dashboardControl.findExtension("viewer-api");
+
+    //if (viewerApiExtension)
+    //    viewerApiExtension.on("dashboardTitleToolbarUpdated", onDashboardTitleToolbarUpdated);
 
     if(!dashboardControl.findExtension("text-box-item-editor")) {
         dashboardControl.registerExtension(new DevExpress.Dashboard.Designer.TextBoxItemEditorExtension(dashboardControl))
@@ -164,6 +182,11 @@ function onBeforeRender(dashboardControl) {
     dashboardControl.registerExtension(new FunnelD3ItemExtension(dashboardControl));
     dashboardControl.registerExtension(new WebPageItemExtension(dashboardControl));
     dashboardControl.registerExtension(new OnlineMapItemExtension(dashboardControl));
+    dashboardControl.registerExtension(new SimpleTableCustomItem(dashboardControl));
+    dashboardControl.registerExtension(new PolarChartCustomItem(dashboardControl));
+    dashboardControl.registerExtension(new ParameterCustomItem(dashboardControl));
+    dashboardControl.registerExtension(new GanttCustomItem(dashboardControl));
+    dashboardControl.registerExtension(new TreeViewCustomItem(dashboardControl));
 }
 
 
@@ -178,6 +201,98 @@ function onDashboardChanged(args) {
     }
 
     dxDemo.Sidebar && dxDemo.Sidebar.viewModel && dxDemo.Sidebar.viewModel.feedback && dxDemo.Sidebar.viewModel.feedback.init(dashboardId);    
+}
+
+
+//function onDashboardTitleToolbarUpdated(e) {
+//    e.options.actionItems.splice(0, 0, {
+//        type: "button",
+//        icon: "email-image",
+//        hint: "Email",
+//        click: function () {
+//          //  alert("hello")
+//        //    $.ajax({
+//        //        url: "@Url.Page("/Index")?handler=Email",
+//        //        type: "POST",
+//        //        data: { dashboardID: dashboardControl.getDashboardId(), dashboardState: dashboardControl.getDashboardState() },
+//        //        beforeSend: function (xhr) {
+//        //            xhr.setRequestHeader("XSRF-TOKEN", $('input:hidden[name="__RequestVerificationToken"]').val());
+//        //        },
+//        //        success: function (data) {
+//        //            DevExpress.ui.notify("Email was sent", "info");
+//        //        },
+//        //        error: function (xhr, textStatus, errorThrown) {
+//        //            alert('Request Status: ' + xhr.status + '; Status Text: ' + textStatus + '; Error: ' + errorThrown);
+//        //        }
+//        //    });
+//        }
+//    });
+//}
+
+function onItemClick(args) {
+    if (args.itemName == "cardDashboardItem1") {
+        var clientData = [],
+            clientDataTable = [],
+            clickedItemData,
+            delta;
+        var sparklineAxis = "Sparkline",
+            defaultAxis = "Default";
+
+        clientData = args.getData();
+        clickedPoint = args.getAxisPoint(defaultAxis);
+        clickedItemData = clientData.getSlice(clickedPoint);
+        delta = args.getDeltas()[0];
+
+        for (var i = 0; i < clickedItemData.getAxis(sparklineAxis).getPoints().length; i++) {
+            var dataTableRow = {},
+                axisPoint = clickedItemData.getSlice(clickedItemData.getAxis(sparklineAxis).getPoints()[i]);
+
+            dataTableRow["Argument"] = clickedItemData.getAxis(sparklineAxis).getPoints()[i].getValue();
+            if (axisPoint.getDeltaValue(delta.id).getActualValue().getValue() != null &&
+                axisPoint.getDeltaValue(delta.id).getTargetValue().getValue() != null) {
+                dataTableRow["Actual"] = axisPoint.getDeltaValue(delta.id).getActualValue().getValue();
+                dataTableRow["Target"] = axisPoint.getDeltaValue(delta.id).getTargetValue().getValue();
+            }
+            else {
+                dataTableRow["Actual"] = 0;
+                dataTableRow["Target"] = 0;
+            }
+            clientDataTable.push(dataTableRow);
+        }
+
+        var $chart = $('<div/>');
+        $chart.dxChart({
+            height: 500,
+            dataSource: clientDataTable,
+            series: [{
+                valueField: 'Actual', name: 'Actual'
+            }, {
+                valueField: 'Target', name: 'Target'
+            }
+            ],
+            commonSeriesSettings: {
+                type: 'splineArea',
+                argumentField: 'Argument',
+                ignoreEmptyPoints: true
+            },
+            argumentAxis: {
+                showZero: false,
+                type: 'discrete'
+            },
+            valueAxis: {
+                showZero: false,
+                type: 'continuous',
+                label: { format: 'currency' }
+            }
+        });
+
+        var popup = $("#myPopup").data("dxPopup");
+        popup.option('title', clickedPoint.getValue() + " - Details");
+        $popupContent = popup.content();
+        $popupContent.empty();
+        $popupContent.append($chart);
+        popup.show();
+    };
 }
 
 

@@ -28,6 +28,7 @@
 
 <input type="hidden" id="hazardId" />
 <input type="hidden" id="controlhazardId" />
+<input type="hidden" id="CId"  />
 
 <input type="hidden" id="PId" value="@Model.RiskActivityActivity" />
 
@@ -2935,8 +2936,8 @@ abp.ui.clearBusy();
 
               var Id=$("#controlhazardId").val();
               var radioValue = $("input[name='clType']:checked").val();
-              if(radioValue=="1")
-              {
+            //  if(radioValue=="1")
+          //    {
                 debugger
                 $.ajax({
                     method: 'POST',
@@ -2953,9 +2954,9 @@ abp.ui.clearBusy();
 
                 }
                 });
-                }
-                else
-                {
+           //     }
+           //     else
+           //     {
                 $.ajax({
                     method: 'POST',
                     url: abp.appPath + "App/RiskHazards/GetMitigationControl",
@@ -2971,7 +2972,7 @@ abp.ui.clearBusy();
 
                 }
                 });
-                }
+           //     }
         });
 
                               abp.event.on('app.AddTask', AddTask)
