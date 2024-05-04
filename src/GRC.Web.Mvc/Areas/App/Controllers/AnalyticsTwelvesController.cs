@@ -26,6 +26,7 @@ using System.Dynamic;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Syncfusion.EJ2.Spreadsheet;
 using Syncfusion.XlsIO;
+using DevExpress.DashboardWeb;
 
 namespace GRC.Web.Areas.App.Controllers
 {
@@ -55,7 +56,15 @@ namespace GRC.Web.Areas.App.Controllers
             return View(model);
         }
 
-		public ActionResult Setup()
+        public async Task<ActionResult> Dashboard()
+        {
+            HttpContext.Session.SetString("PageName", "DataVisualization");
+            string workingModeString = Request.Query["mode"];
+            var workingMode = !string.IsNullOrEmpty(workingModeString) && workingModeString == "designer" ? WorkingMode.Designer : WorkingMode.Viewer;
+
+            return View(workingMode);
+        }
+        public ActionResult Setup()
 		{
 			var model = new AnalyticsTwelvesViewModel
 			{

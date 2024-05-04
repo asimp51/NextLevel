@@ -125,6 +125,7 @@
             public const string CorrectiveActionCommunicates = "CAR.CorrectiveActionCommunicates";
             public const string CorrectiveActions = "CAR.CorrectiveActions";
             public const string CorrectiveActionsSetup = "CorrectiveActionsSetup";
+            public const string CorrectiveActionsDashboard = "CorrectiveActionsDashboard";
 
             public const string NCSources = "CAR.NCSources";
             public const string Testers = "Test.Testers";
@@ -169,6 +170,7 @@
             public const string TaskAssignees = "MRM.TaskAssignees";
             public const string Todolists = "MRM.Todolists";
             public const string TaskDashboard = "Todolists.TaskDashboard";
+
 
             public const string MeetingAttendees = "MRM.MeetingAttendees";
             public const string AuditQuestions = "Question.AuditQuestions";
@@ -462,6 +464,7 @@
             public const string MRMAgendas = "MRM.MeetingAgendas";
             public const string LTMeetingTypes = "MRM.MeetingTypes";
             public const string MeetingSetup = "MeetingSetup";
+            public const string MeetingDashboard = "MeetingDashboard";
 
             /// <summary>
             /// HSE

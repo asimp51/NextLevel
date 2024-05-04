@@ -34,6 +34,8 @@ using Microsoft.Extensions.Configuration;
 using GRC.Configuration;
 using Abp.IO.Extensions;
 using Abp.UI;
+using DevExpress.DashboardWeb;
+using Microsoft.AspNetCore.Http;
 
 namespace GRC.Web.Areas.App.Controllers
 {
@@ -79,6 +81,14 @@ namespace GRC.Web.Areas.App.Controllers
             return View(model);
         }
 
+        public async Task<ActionResult> Dashboard()
+        {
+            HttpContext.Session.SetString("PageName", "CorrectiveAction");
+            string workingModeString = Request.Query["mode"];
+            var workingMode = !string.IsNullOrEmpty(workingModeString) && workingModeString == "designer" ? WorkingMode.Designer : WorkingMode.Viewer;
+
+            return View(workingMode);
+        }
         public ActionResult Setup()
         {
 

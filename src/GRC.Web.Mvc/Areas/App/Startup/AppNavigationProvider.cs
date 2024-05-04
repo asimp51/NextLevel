@@ -189,7 +189,7 @@ namespace GRC.Web.Areas.App.Startup
                 .AddItem(new MenuItemDefinition(AppPageNames.Common.Trainings, L("Trainings"), icon: "fas fa-users-class", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Trainings), featureDependency: new SimpleFeatureDependency(AppFeatures.Training))
                                .AddItem(new MenuItemDefinition(AppPageNames.Common.Trainings, L("Home"), url: "App/Trainings", icon: "fas fa-home", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Trainings)))
 
-                .AddItem(new MenuItemDefinition(AppPageNames.Common.TrainingDashboard, L("Dashboard"), url: "App/Trainings/TrainingDashboard", icon: "fas fa-tachometer-alt", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Trainings)))
+                .AddItem(new MenuItemDefinition(AppPageNames.Common.TrainingDashboard, L("Dashboard"), url: "App/Trainings/Dashboard", icon: "fas fa-tachometer-alt", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Trainings)))
                 .AddItem(new MenuItemDefinition(AppPageNames.Common.SkillSets, L("SkillSetsHub"), url: "App/SkillSets", icon: "fas fa-th", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_SkillSets)))
                 .AddItem(new MenuItemDefinition(AppPageNames.Common.TrainingsSetup, L("TrainingHub"), url: "App/Trainings/Setup", icon: "fa fa-wrench")))
 

@@ -12355,6 +12355,9 @@ namespace GRC.Migrations
                         .ValueGeneratedOnAddOrUpdate()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<int?>("CategoryId")
+                        .HasColumnType("int");
+
                     b.Property<string>("Code")
                         .IsRequired()
                         .HasColumnType("nvarchar(95)")
@@ -12397,6 +12400,9 @@ namespace GRC.Migrations
                         .HasColumnType("bit");
 
                     b.Property<bool>("IsLinked")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsLinkedToStrategy")
                         .HasColumnType("bit");
 
                     b.Property<int?>("IsQuarterly")

@@ -75,6 +75,157 @@ namespace GRC.Web.Areas.App
                 //    e.Data = SalesData.GetSalesDataLimited();
                 //}
             }
+           else if (page == "Document")
+            {
+                var parameters = new SqlParameter[] {
+                new  SqlParameter("@TenantId", _session.TenantId ?? 0)
+            };
+
+                //if (userName == "Admin")
+                //{
+                e.Data = ObjectMapper.Map<List<DashboardDocumentDto>>(_storeProcedureRepository.GetStoreProcedureService1("DocumentDashboard", parameters));
+                //}
+                //else if (userName == "User")
+                //{
+                //    e.Data = SalesData.GetSalesDataLimited();
+                //}
+            }
+            else if (page == "CorrectiveAction")
+            {
+                var parameters = new SqlParameter[] {
+                new  SqlParameter("@TenantId", _session.TenantId ?? 0)
+            };
+
+                //if (userName == "Admin")
+                //{
+                e.Data = ObjectMapper.Map<List<DashboardTodolistDto>>(_storeProcedureRepository.GetStoreProcedureService1("CorrectiveActionDashboard", parameters));
+                //}
+                //else if (userName == "User")
+                //{
+                //    e.Data = SalesData.GetSalesDataLimited();
+                //}
+            }
+
+            else if (page == "Strategy")
+            {
+                var parameters = new SqlParameter[] {
+                new  SqlParameter("@TenantId", _session.TenantId ?? 0)
+            };
+
+                //if (userName == "Admin")
+                //{
+                e.Data = ObjectMapper.Map<List<DashboardTodolistDto>>(_storeProcedureRepository.GetStoreProcedureService1("StrategyDashboard", parameters));
+                //}
+                //else if (userName == "User")
+                //{
+                //    e.Data = SalesData.GetSalesDataLimited();
+                //}
+            }
+            else if (page == "Risk")
+            {
+                var parameters = new SqlParameter[] {
+                new  SqlParameter("@TenantId", _session.TenantId ?? 0)
+            };
+
+                //if (userName == "Admin")
+                //{
+                e.Data = ObjectMapper.Map<List<DashboardTodolistDto>>(_storeProcedureRepository.GetStoreProcedureService1("RiskDashboard", parameters));
+                //}
+                //else if (userName == "User")
+                //{
+                //    e.Data = SalesData.GetSalesDataLimited();
+                //}
+            }
+            else if (page == "Audit")
+            {
+                var parameters = new SqlParameter[] {
+                new  SqlParameter("@TenantId", _session.TenantId ?? 0)
+            };
+
+                //if (userName == "Admin")
+                //{
+                e.Data = ObjectMapper.Map<List<DashboardTodolistDto>>(_storeProcedureRepository.GetStoreProcedureService1("AuditDashboard", parameters));
+                //}
+                //else if (userName == "User")
+                //{
+                //    e.Data = SalesData.GetSalesDataLimited();
+                //}
+            }
+            else if (page == "Meeting")
+            {
+                var parameters = new SqlParameter[] {
+                new  SqlParameter("@TenantId", _session.TenantId ?? 0)
+            };
+
+                //if (userName == "Admin")
+                //{
+                e.Data = ObjectMapper.Map<List<DashboardTodolistDto>>(_storeProcedureRepository.GetStoreProcedureService1("MeetingDashboard", parameters));
+                //}
+                //else if (userName == "User")
+                //{
+                //    e.Data = SalesData.GetSalesDataLimited();
+                //}
+            }
+            else if (page == "DataVisualization")
+            {
+                var parameters = new SqlParameter[] {
+                new  SqlParameter("@TenantId", _session.TenantId ?? 0)
+            };
+
+                //if (userName == "Admin")
+                //{
+                e.Data = ObjectMapper.Map<List<DashboardTodolistDto>>(_storeProcedureRepository.GetStoreProcedureService1("DataVisualizationDashboard", parameters));
+                //}
+                //else if (userName == "User")
+                //{
+                //    e.Data = SalesData.GetSalesDataLimited();
+                //}
+            }
+            else if (page == "KPI")
+            {
+                var parameters = new SqlParameter[] {
+                new  SqlParameter("@TenantId", _session.TenantId ?? 0)
+            };
+
+                //if (userName == "Admin")
+                //{
+                e.Data = ObjectMapper.Map<List<DashboardTodolistDto>>(_storeProcedureRepository.GetStoreProcedureService1("KPIDashboard", parameters));
+                //}
+                //else if (userName == "User")
+                //{
+                //    e.Data = SalesData.GetSalesDataLimited();
+                //}
+            }
+            else if (page == "WorkManagement")
+            {
+                var parameters = new SqlParameter[] {
+                new  SqlParameter("@TenantId", _session.TenantId ?? 0)
+            };
+
+                //if (userName == "Admin")
+                //{
+                e.Data = ObjectMapper.Map<List<DashboardTodolistDto>>(_storeProcedureRepository.GetStoreProcedureService1("WorkManagementDashboard", parameters));
+                //}
+                //else if (userName == "User")
+                //{
+                //    e.Data = SalesData.GetSalesDataLimited();
+                //}
+            }
+            else if (page == "Training")
+            {
+                var parameters = new SqlParameter[] {
+                new  SqlParameter("@TenantId", _session.TenantId ?? 0)
+            };
+
+                //if (userName == "Admin")
+                //{
+                e.Data = ObjectMapper.Map<List<DashboardTodolistDto>>(_storeProcedureRepository.GetStoreProcedureService1("TrainingDashboard", parameters));
+                //}
+                //else if (userName == "User")
+                //{
+                //    e.Data = SalesData.GetSalesDataLimited();
+                //}
+            }
         }
 
         // Conditional data loading for other datasource types

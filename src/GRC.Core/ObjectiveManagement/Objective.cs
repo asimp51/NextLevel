@@ -26,7 +26,9 @@ namespace GRC.ObjectiveManagement
 		
 		public virtual bool IsArchieve { get; set; }
 		public virtual bool IsLinked { get; set; }
-		public virtual bool Favorite { get; set; }
+        public virtual bool IsLinkedToStrategy { get; set; }
+
+        public virtual bool Favorite { get; set; }
 
 		public virtual string Score { get; set; }
 		
@@ -91,6 +93,7 @@ namespace GRC.ObjectiveManagement
 
         public virtual int? ParentId { get; set; }
 
+        public virtual int? CategoryId { get; set; }
 
         public virtual int? LookAhead { get; set; }
 

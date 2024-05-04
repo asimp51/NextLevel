@@ -34,6 +34,7 @@ using GRC.Configuration;
 using GRC.MultiTenancy.Dto;
 using GRC.MultiTenancy;
 using GRC.Web.Areas.App.Models.RiskAppetites;
+using DevExpress.DashboardWeb;
 
 namespace GRC.Web.Areas.App.Controllers
 {
@@ -179,10 +180,17 @@ namespace GRC.Web.Areas.App.Controllers
 
 			return View(viewModel);
 			}
+        public async Task<ActionResult> Dashboard()
+        {
+            HttpContext.Session.SetString("PageName", "Strategy");
+            string workingModeString = Request.Query["mode"];
+            var workingMode = !string.IsNullOrEmpty(workingModeString) && workingModeString == "designer" ? WorkingMode.Designer : WorkingMode.Viewer;
 
+            return View(workingMode);
+        }
 
-		[AbpMvcAuthorize(AppPermissions.Pages_Objectives_Create, AppPermissions.Pages_Objectives_Edit)]
-		public async Task<PartialViewResult> CreateOrEditModal(int? id)
+        [AbpMvcAuthorize(AppPermissions.Pages_Objectives_Create, AppPermissions.Pages_Objectives_Edit)]
+		public async Task<PartialViewResult> CreateOrEditModal(int? id,int? type)
 		{
 			GetObjectiveForEditOutput getObjectiveForEditOutput;
 			List<ObjectiveUserLookupTableDto> ObjectiveUserList = null;
@@ -193,7 +201,7 @@ namespace GRC.Web.Areas.App.Controllers
 
 			if (id.HasValue)
 			{
-				getObjectiveForEditOutput = await _objectivesAppService.GetObjectiveForEdit(new EntityDto { Id = (int)id }, (int?)GRC.Status.ModuleStatusNames.ObjectiveType.Strategy);
+				getObjectiveForEditOutput = await _objectivesAppService.GetObjectiveForEdit(new EntityDto { Id = (int)id }, type);
 				//ObjectiveUserList = await _objectivesAppService.GetAllUserForTableDropdownByDepartment(getObjectiveForEditOutput.Objective.OrganizationUnitId.Value);
 				//task = ObjectMapper.Map<List<CreateOrEditKeyResultDto>>(from m in _agendaTaskRepository.GetAll()
 				//														 where m.MasterRecordId == id

@@ -31,6 +31,8 @@ using DevExpress.XtraRichEdit.Import.Html;
 using DocumentFormat.OpenXml.Wordprocessing;
 using DevExpress.XtraRichEdit.Model;
 using OpenXmlPowerTools;
+using DevExpress.DashboardWeb;
+using Microsoft.AspNetCore.Http;
 
 namespace GRC.Web.Areas.App.Controllers
 {
@@ -130,6 +132,14 @@ namespace GRC.Web.Areas.App.Controllers
             return PartialView("_CreateOrEditModal", viewModel);
         }
 
+        public async Task<ActionResult> Dashboard()
+        {
+            HttpContext.Session.SetString("PageName", "KPI");
+            string workingModeString = Request.Query["mode"];
+            var workingMode = !string.IsNullOrEmpty(workingModeString) && workingModeString == "designer" ? WorkingMode.Designer : WorkingMode.Viewer;
+
+            return View(workingMode);
+        }
         public async Task<PartialViewResult> ViewKPIModal(int id)
         {
             var getKPIForViewDto = await _kpIsAppService.GetKPIForView(id);

@@ -133,7 +133,7 @@
                                     return _permissions.edit;
                                 },
                                 action: function (data) {
-                                    _createOrEditStrategy.open({ id: data.record.objective.id })
+                                    _createOrEditStrategy.open({ id: data.record.objective.id, type: 0 })
 
                                 },
                                 iconStyle: "fas fa-edit pr-2"
@@ -145,7 +145,7 @@
                                     return _permissions.edit;
                                 },
                                 action: function (data) {
-                                    _createOrEditObjectiveStrategy.open({ id: data.record.objective.id })
+                                    _createOrEditObjectiveStrategy.open({ id: data.record.objective.id, type: 2 })
 
                                 },
                                 iconStyle: "fas fa-edit pr-2"

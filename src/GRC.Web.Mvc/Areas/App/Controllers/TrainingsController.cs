@@ -10,6 +10,8 @@ using GRC.TrainingManagement.Dtos;
 using Abp.Application.Services.Dto;
 using Abp.Extensions;
 using GRC.Web.Areas.App.Models.Risks;
+using DevExpress.DashboardWeb;
+using Microsoft.AspNetCore.Http;
 
 namespace GRC.Web.Areas.App.Controllers
 {
@@ -25,6 +27,14 @@ namespace GRC.Web.Areas.App.Controllers
 
         }
 
+        public async Task<ActionResult> Dashboard()
+        {
+            HttpContext.Session.SetString("PageName", "Training");
+            string workingModeString = Request.Query["mode"];
+            var workingMode = !string.IsNullOrEmpty(workingModeString) && workingModeString == "designer" ? WorkingMode.Designer : WorkingMode.Viewer;
+
+            return View(workingMode);
+        }
         public ActionResult Index()
         {
             var model = new TrainingsViewModel

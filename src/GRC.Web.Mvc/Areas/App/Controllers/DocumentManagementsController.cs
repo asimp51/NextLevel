@@ -63,6 +63,7 @@ using static DevExpress.Xpo.Helpers.CannotLoadObjectsHelper;
 using GRC.Configuration;
 using Microsoft.Extensions.Configuration;
 using Abp.Runtime.Security;
+using DevExpress.DashboardWeb;
 
 namespace GRC.Web.Areas.App.Controllers
 {
@@ -124,6 +125,16 @@ namespace GRC.Web.Areas.App.Controllers
             };
 
             return View(model);
+        }
+
+
+        public async Task<ActionResult> Dashboard()
+        {
+            HttpContext.Session.SetString("PageName", "Document");
+            string workingModeString = Request.Query["mode"];
+            var workingMode = !string.IsNullOrEmpty(workingModeString) && workingModeString == "designer" ? WorkingMode.Designer : WorkingMode.Viewer;
+
+            return View(workingMode);
         }
         public ActionResult Setup()
         {

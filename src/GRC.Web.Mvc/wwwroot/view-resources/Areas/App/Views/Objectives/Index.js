@@ -214,7 +214,7 @@
                                     return _permissions.edit;
                                 },
                                 action: function (data) {
-                                    _createOrEditObjective.open({ id: data.record.objective.id })
+                                    _createOrEditObjective.open({ id: data.record.objective.id, type: 3 })
 
                                 },
                                 iconStyle: "fas fa-edit pr-2"
@@ -483,7 +483,7 @@
         $(document).on('click', '.editdata', function () {
             var Id = $(this).attr("data-id");
 
-            _createOrEditObjective.open({ id: Id })
+            _createOrEditObjective.open({ id: Id, type: 3 })
         });
 
 

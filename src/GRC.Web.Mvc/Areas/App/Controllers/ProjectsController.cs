@@ -34,6 +34,7 @@ using GRC.Authorization.Users.Dto;
 using OpenXmlPowerTools;
 using GRC.Web.Areas.App.Models.ProjectFileWorkflows;
 using Abp.Runtime.Security;
+using DevExpress.DashboardWeb;
 
 namespace GRC.Web.Areas.App.Controllers
 {
@@ -139,6 +140,15 @@ namespace GRC.Web.Areas.App.Controllers
             return PartialView("_CreateOrEditModal", viewModel);
 			}
 
+
+        public async Task<ActionResult> Dashboard()
+        {
+            HttpContext.Session.SetString("PageName", "WorkManagement");
+            string workingModeString = Request.Query["mode"];
+            var workingMode = !string.IsNullOrEmpty(workingModeString) && workingModeString == "designer" ? WorkingMode.Designer : WorkingMode.Viewer;
+
+            return View(workingMode);
+        }
         public async Task<ActionResult> CreateOrEditRiskModal(int? id)
         {
             GetRiskForEditOutput getRiskForEditOutput=null;

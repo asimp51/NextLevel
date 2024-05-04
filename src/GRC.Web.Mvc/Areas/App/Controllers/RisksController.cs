@@ -18,6 +18,7 @@ using Azure;
 using Microsoft.Extensions.Configuration;
 using GRC.Configuration;
 using Microsoft.AspNetCore.Http;
+using DevExpress.DashboardWeb;
 
 namespace GRC.Web.Areas.App.Controllers
 {
@@ -53,6 +54,14 @@ namespace GRC.Web.Areas.App.Controllers
             return View(model);
         }
 
+        public async Task<ActionResult> Dashboard()
+        {
+            HttpContext.Session.SetString("PageName", "Risk");
+            string workingModeString = Request.Query["mode"];
+            var workingMode = !string.IsNullOrEmpty(workingModeString) && workingModeString == "designer" ? WorkingMode.Designer : WorkingMode.Viewer;
+
+            return View(workingMode);
+        }
         public ActionResult Setup()
         {
 

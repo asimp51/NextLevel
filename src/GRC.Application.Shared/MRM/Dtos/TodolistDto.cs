@@ -74,4 +74,39 @@ namespace GRC.MRM.Dtos
 
     }
 
+    public class DashboardDocumentDto
+    {
+        [Display(Name = "Document Name")]
+        public string DocumentName { get; set; }
+
+        [Display(Name = "Document No")]
+        public string DocumentNo { get; set; }
+
+        [Display(Name = "Approval Date / Rejection Date")]
+        public DateTime? ApprovalDate { get; set; }
+
+        [Display(Name = "Resolution")]
+        public string Resolution { get; set; }
+        [Display(Name = "Creation Date")]
+        public DateTime? CreationDate { get; set; }
+
+        [Display(Name = "Resolution Status")]
+        public string ResolutionStatus { get; set; }
+        public string Department { get; set; }
+
+
+        [Display(Name = "Document Type")]
+        public string DocumentType { get; set; }
+
+
+        [Display(Name = "Author")]
+        public string Author { get; set; }
+        [Display(Name = "Document Category")]
+        public string DocumentCategory { get; set; }
+
+
+
+    }
+
+
 }

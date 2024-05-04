@@ -911,6 +911,7 @@
     <None Include="Areas\App\Views\CorrectiveActions\Components\CARReport\Default.cshtml" />
     <None Include="Areas\App\Views\CorrectiveActions\Components\CARStats\Default.cshtml" />
     <None Include="Areas\App\Views\CorrectiveActions\CreateOrEdit.cshtml" />
+    <None Include="Areas\App\Views\CorrectiveActions\Dashboard.cshtml" />
     <None Include="Areas\App\Views\CorrectiveActions\Index.cshtml" />
     <None Include="Areas\App\Views\CorrectiveActions\Setup.cshtml" />
     <None Include="Areas\App\Views\CorrectiveActions\ViewCorrectiveAction.cshtml" />
@@ -964,6 +965,7 @@
     <None Include="Areas\App\Views\DocumentManagements\Components\DocumentManagementStats\zt0aubn0.5ws~" />
     <None Include="Areas\App\Views\DocumentManagements\CreateOrEdit.cshtml" />
     <None Include="Areas\App\Views\DocumentManagements\CreateOrEditForMaster.cshtml" />
+    <None Include="Areas\App\Views\DocumentManagements\Dashboard.cshtml" />
     <None Include="Areas\App\Views\DocumentManagements\FileManagerPartialView.cshtml" />
     <None Include="Areas\App\Views\DocumentManagements\Index.cshtml" />
     <None Include="Areas\App\Views\DocumentManagements\Setup.cshtml" />
@@ -1253,6 +1255,7 @@
     <None Include="Areas\App\Views\InternalAuditSchedules\Components\ByClause\Default.cshtml" />
     <None Include="Areas\App\Views\InternalAuditSchedules\Components\BySubClause\Default.cshtml" />
     <None Include="Areas\App\Views\InternalAuditSchedules\CreateOrEdit.cshtml" />
+    <None Include="Areas\App\Views\InternalAuditSchedules\Dashboard.cshtml" />
     <None Include="Areas\App\Views\InternalAuditSchedules\Index.cshtml" />
     <None Include="Areas\App\Views\InternalAuditSchedules\Setup.cshtml" />
     <None Include="Areas\App\Views\InternalAuditSchedules\v3dbes4p.xyj~" />
@@ -1296,6 +1299,7 @@
     <None Include="Areas\App\Views\KPICategories\_CreateOrEditModal.cshtml" />
     <None Include="Areas\App\Views\KPICategories\_ViewKPICategoryModal.cshtml" />
     <None Include="Areas\App\Views\KPIs\Components\KPIData\Default.cshtml" />
+    <None Include="Areas\App\Views\KPIs\Dashboard.cshtml" />
     <None Include="Areas\App\Views\KPIs\Index.cshtml" />
     <None Include="Areas\App\Views\KPIs\Setup.cshtml" />
     <None Include="Areas\App\Views\KPIs\_CreateOrEditModal.cshtml" />
@@ -1381,6 +1385,7 @@
     <None Include="Areas\App\Views\ManagementReviews\Components\MeetingStats\Default.cshtml" />
     <None Include="Areas\App\Views\ManagementReviews\Components\MeetingStats\zt0aubn0.5ws~" />
     <None Include="Areas\App\Views\ManagementReviews\CreateOrEdit.cshtml" />
+    <None Include="Areas\App\Views\ManagementReviews\Dashboard.cshtml" />
     <None Include="Areas\App\Views\ManagementReviews\GetMinutes.cshtml" />
     <None Include="Areas\App\Views\ManagementReviews\Index.cshtml" />
     <None Include="Areas\App\Views\ManagementReviews\MinutesOfMeeting.cshtml" />
@@ -1432,6 +1437,7 @@
     <None Include="Areas\App\Views\Objectives\Components\ObjectiveTeamListing\Default.cshtml" />
     <None Include="Areas\App\Views\Objectives\CreateOrEdit.cshtml" />
     <None Include="Areas\App\Views\Objectives\CreateOrEditModal.cshtml" />
+    <None Include="Areas\App\Views\Objectives\Dashboard.cshtml" />
     <None Include="Areas\App\Views\Objectives\Index.cshtml" />
     <None Include="Areas\App\Views\Objectives\Policy.cshtml" />
     <None Include="Areas\App\Views\Objectives\Setup.cshtml" />
@@ -1511,6 +1517,7 @@
     <None Include="Areas\App\Views\ProjectSubTypes\_ViewProjectSubTypeModal.cshtml" />
     <None Include="Areas\App\Views\Projects\Components\Breadcrumbs\Default.cshtml" />
     <None Include="Areas\App\Views\Projects\Components\ProjectStats\Default.cshtml" />
+    <None Include="Areas\App\Views\Projects\Dashboard.cshtml" />
     <None Include="Areas\App\Views\Projects\Index.cshtml" />
     <None Include="Areas\App\Views\Projects\Setup.cshtml" />
     <None Include="Areas\App\Views\Projects\Setup2.cshtml" />
@@ -1616,6 +1623,7 @@
     <None Include="Areas\App\Views\RiskChangeReasons\ViewRiskType.cshtml" />
     <None Include="Areas\App\Views\RiskChangeReasons\_CreateOrEditModal.cshtml" />
     <None Include="Areas\App\Views\RiskChangeReasons\_ViewRiskTypeModal.cshtml" />
+    <None Include="Areas\App\Views\Risks\Dashboard.cshtml" />
     <None Include="Areas\App\Views\Risks\RiskAppetite.cshtml" />
     <None Include="Areas\App\Views\Risks\_Dashbaord.cshtml" />
     <None Include="Areas\App\Views\Risks\_GetSummaryModal.cshtml" />
@@ -1779,6 +1787,7 @@
     <None Include="Areas\App\Views\TrainingRequireds\Index.cshtml" />
     <None Include="Areas\App\Views\TrainingRequireds\_CreateOrEditModal.cshtml" />
     <None Include="Areas\App\Views\TrainingRequireds\_ViewTrainingRequiredModal.cshtml" />
+    <None Include="Areas\App\Views\Trainings\Dashboard.cshtml" />
     <None Include="Areas\App\Views\Trainings\GetTrainigsList.cshtml" />
     <None Include="Areas\App\Views\Trainings\GetTrainigsMatrix.cshtml" />
     <None Include="Areas\App\Views\Trainings\Index.cshtml" />

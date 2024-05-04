@@ -149,7 +149,8 @@ namespace GRC.ObjectiveManagement
         .WhereIf(!string.IsNullOrWhiteSpace(input.ObjectiveLevelLevelNameFilter), e => e.ObjectiveLevelFk != null && e.ObjectiveLevelFk.LevelName == input.ObjectiveLevelLevelNameFilter)
         .WhereIf(!string.IsNullOrWhiteSpace(input.OrganizationUnitDisplayNameFilter), e => e.OrganizationUnitFk != null && e.OrganizationUnitFk.DisplayName == input.OrganizationUnitDisplayNameFilter)
         .WhereIf(!string.IsNullOrWhiteSpace(input.UserNameFilter), e => e.UserFk != null && e.UserFk.Name == input.UserNameFilter)
-        .WhereIf(!string.IsNullOrWhiteSpace(input.TblTeamTeamNameFilter), e => e.TeamFk != null && e.TeamFk.TeamName == input.TblTeamTeamNameFilter);
+        .WhereIf(!string.IsNullOrWhiteSpace(input.TblTeamTeamNameFilter), e => e.TeamFk != null && e.TeamFk.TeamName == input.TblTeamTeamNameFilter)
+        .Where(e => e.Type == (int?)GRC.Status.ModuleStatusNames.ObjectiveType.Project);
 
                 var pagedAndFilteredObjectives = filteredObjectives
                     .OrderBy(input.Sorting ?? "id desc")
@@ -173,8 +174,8 @@ namespace GRC.ObjectiveManagement
 
                                  join o6 in _lookup_userRepository.GetAll() on o.CreatorUserId equals o6.Id into j6
                                  from s6 in j6.DefaultIfEmpty()
-                                     // let team = 
 
+                                 where o.Type == (int?)GRC.Status.ModuleStatusNames.ObjectiveType.Project
                                  select new GetObjectiveForViewDto()
                                  {
                                      Objective = new ObjectiveDto
@@ -196,8 +197,8 @@ namespace GRC.ObjectiveManagement
                                      },
                                      ObjectiveLevelLevelName = s1 == null || s1.LevelName == null ? "" : s1.LevelName.ToString(),
                                      OrganizationUnitDisplayName = o.IsTeam.Value == 1 ? s2.DisplayName.ToString() : s4.TeamName.ToString(),
-                                     UserName3 = s6 == null || s6.FullName == null ? "" : s6.FullName.ToString(),
-                                     UserName = s3 == null || s3.Name == null ? "" : s3.Name.ToString(),
+                                     UserName3 = s6 == null  ? "" : s6.FullName.ToString(),
+                                     UserName = s3 == null  ? "" : s3.FullName.ToString(),
                                      TblTeamTeamName = s4 == null || s4.TeamName == null ? "" : s4.TeamName.ToString(),
                                      TblTeamId = (from u in _tblTeamMemberRepository.GetAll() where u.TblTeamId == o.TeamId select u.UserId).ToList()
                                  };
@@ -236,7 +237,9 @@ namespace GRC.ObjectiveManagement
                                 .WhereIf(!string.IsNullOrWhiteSpace(input.ObjectiveLevelLevelNameFilter), e => e.ObjectiveLevelFk != null && e.ObjectiveLevelFk.LevelName == input.ObjectiveLevelLevelNameFilter)
                                 .WhereIf(!string.IsNullOrWhiteSpace(input.OrganizationUnitDisplayNameFilter), e => e.OrganizationUnitFk != null && e.OrganizationUnitFk.DisplayName == input.OrganizationUnitDisplayNameFilter)
                                 .WhereIf(!string.IsNullOrWhiteSpace(input.UserNameFilter), e => e.UserFk != null && e.UserFk.Name == input.UserNameFilter)
-                                .WhereIf(!string.IsNullOrWhiteSpace(input.TblTeamTeamNameFilter), e => e.TeamFk != null && e.TeamFk.TeamName == input.TblTeamTeamNameFilter);
+                                .WhereIf(!string.IsNullOrWhiteSpace(input.TblTeamTeamNameFilter), e => e.TeamFk != null && e.TeamFk.TeamName == input.TblTeamTeamNameFilter)
+                                .Where(e => e.Type == (int?)GRC.Status.ModuleStatusNames.ObjectiveType.Project);
+
 
                     var pagedAndFilteredObjectives = filteredObjectives
                         .OrderBy(input.Sorting ?? "id desc")

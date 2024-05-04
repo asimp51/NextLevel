@@ -24,6 +24,8 @@ using Newtonsoft.Json;
 using Microsoft.AspNetCore.Mvc.ViewFeatures;
 using GRC.Web.Areas.App.Models.InternalAuditPlans;
 using static GRC.Web.Areas.App.Views.InternalAuditSchedules.Components.AuditStats.AuditStatsViewComponent;
+using DevExpress.DashboardWeb;
+using Microsoft.AspNetCore.Http;
 
 namespace GRC.Web.Areas.App.Controllers
 {
@@ -105,7 +107,16 @@ namespace GRC.Web.Areas.App.Controllers
 			return View(model);
 		}
 
-		[AbpMvcAuthorize(AppPermissions.Pages_InternalAuditSchedules_Create, AppPermissions.Pages_InternalAuditSchedules_Edit)]
+        public async Task<ActionResult> Dashboard()
+        {
+            HttpContext.Session.SetString("PageName", "Audit");
+            string workingModeString = Request.Query["mode"];
+            var workingMode = !string.IsNullOrEmpty(workingModeString) && workingModeString == "designer" ? WorkingMode.Designer : WorkingMode.Viewer;
+
+            return View(workingMode);
+        }
+
+        [AbpMvcAuthorize(AppPermissions.Pages_InternalAuditSchedules_Create, AppPermissions.Pages_InternalAuditSchedules_Edit)]
 			public async Task<ActionResult> CreateOrEdit(int? id)
 			{
 			GetInternalAuditScheduleForEditOutput getInternalAuditScheduleForEditOutput;

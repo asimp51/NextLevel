@@ -32,7 +32,7 @@ namespace GRC.ObjectiveManagement.Dtos
 
 		 public int? ObjectiveLevelId { get; set; }
 
-		 		 public long OrganizationUnitId { get; set; }
+		 		 public long? OrganizationUnitId { get; set; }
 
 		 		 public long? UserId { get; set; }
 
