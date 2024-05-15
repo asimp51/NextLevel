@@ -9,6 +9,7 @@ using GRC.ObjectiveManagement;
 using GRC.ObjectiveManagement.Dtos;
 using Abp.Application.Services.Dto;
 using Abp.Extensions;
+using GRC.Web.Areas.App.Models.Objectives;
 
 namespace GRC.Web.Areas.App.Controllers
 {
@@ -16,10 +17,12 @@ namespace GRC.Web.Areas.App.Controllers
     public class KeyResultsController : GRCControllerBase
     {
         private readonly IKeyResultsAppService _keyResultsAppService;
+        private readonly IObjectivesAppService _objectivesAppService;
 
-        public KeyResultsController(IKeyResultsAppService keyResultsAppService)
+        public KeyResultsController(IObjectivesAppService objectivesAppService,IKeyResultsAppService keyResultsAppService)
         {
             _keyResultsAppService = keyResultsAppService;
+			_objectivesAppService = objectivesAppService;
         }
 
         public ActionResult Index()
@@ -59,28 +62,28 @@ namespace GRC.Web.Areas.App.Controllers
 
 		public async Task<PartialViewResult> CreateOrEditModal(int? id, int? MasterRecordId,string Description)
 		{
-			GetKeyResultForEditOutput getKeyResultForEditOutput;
+			GetObjectiveForEditOutput getKeyResultForEditOutput;
 
 			if (id.HasValue)
 			{
-				getKeyResultForEditOutput = await _keyResultsAppService.GetKeyResultForEdit(new EntityDto { Id = (int)id });
+				getKeyResultForEditOutput = await _objectivesAppService.GetObjectiveForEdit(new EntityDto { Id = (int)id });
 			}
 			else
 			{
-				getKeyResultForEditOutput = new GetKeyResultForEditOutput
-				{
-					KeyResult = new CreateOrEditKeyResultDto()
+				getKeyResultForEditOutput = new GetObjectiveForEditOutput
+                {
+					Objective = new CreateOrEditObjectiveDto { Type = (int?)GRC.Status.ModuleStatusNames.ObjectiveType.KeyResult }
 				};
 			}
 
-			var viewModel = new CreateOrEditKeyResultViewModel()
+			var viewModel = new CreateOrEditObjectiveViewModel()
 			{
-				KeyResult = getKeyResultForEditOutput.KeyResult,
+				Objective = getKeyResultForEditOutput.Objective,
 				UserName = getKeyResultForEditOutput.UserName,
 				MasterRecordId = MasterRecordId,
-				ObjectiveDescription = getKeyResultForEditOutput.ObjectiveDescription,
+				ObjectiveDescription = Description,
 				KeyResultUserList = await _keyResultsAppService.UserListWithDepartment(),
-				KeyResultObjectiveList = await _keyResultsAppService.GetAllObjectiveForTableDropdown(),
+				//KeyResultObjectiveList = await _keyResultsAppService.GetAllObjectiveForTableDropdown(),
 			};
 
 			ViewBag.Description = Description;

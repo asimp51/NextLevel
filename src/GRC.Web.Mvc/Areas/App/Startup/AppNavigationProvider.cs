@@ -268,7 +268,7 @@ namespace GRC.Web.Areas.App.Startup
 
                          .AddItem(new MenuItemDefinition(AppPageNames.Common.KPISetup, L("Setup"), url: "App/KPIs/Setup", icon: "fa fa-wrench")))
 
-                         .AddItem(new MenuItemDefinition(AppPageNames.Common.Projects, L("Projects"), icon: "fas fa-chart-network", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Projects), featureDependency: new SimpleFeatureDependency(AppFeatures.WorkManagement))
+                         .AddItem(new MenuItemDefinition(AppPageNames.Common.Projects, L("WorkManagement"), icon: "fas fa-chart-network", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Projects), featureDependency: new SimpleFeatureDependency(AppFeatures.WorkManagement))
                                                                              .AddItem(new MenuItemDefinition(AppPageNames.Common.Projects, L("Home"), url: "App/Projects", icon: "fas fa-home", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Projects)))
 
                            .AddItem(new MenuItemDefinition(AppPageNames.Common.WorkManagementDashboard, L("Dashboard"), url: "App/Projects/Dashboard", icon: "fas fa-tachometer-alt", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Projects)))

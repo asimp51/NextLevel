@@ -89,27 +89,30 @@ namespace GRC.ObjectiveManagement
             var filteredObjectives = _objectiveRepository.GetAll()
     .Where(c => c.Type == (int?)GRC.Status.ModuleStatusNames.ObjectiveType.Strategy);
 
-                var pagedAndFilteredObjectives = filteredObjectives
+            var strategicObjectivesCount = _objectiveRepository.GetAll()
+    .Where(c => c.Type == (int?)GRC.Status.ModuleStatusNames.ObjectiveType.StrategicObjective).Count();
+            var pagedAndFilteredObjectives = filteredObjectives
                     .OrderBy(input.Sorting ?? "id desc")
                     .PageBy(input);
 
-                var objectives = from o in pagedAndFilteredObjectives
-                                 
+            var objectives = from o in pagedAndFilteredObjectives
 
-                                 join o6 in _lookup_userRepository.GetAll() on o.CreatorUserId equals o6.Id into j6
-                                 from s6 in j6.DefaultIfEmpty()
-                                     // let team = 
 
-                                 select new GetObjectiveForViewDto()
+                             join o6 in _lookup_userRepository.GetAll() on o.CreatorUserId equals o6.Id into j6
+                             from s6 in j6.DefaultIfEmpty()
+                                 // let team = 
+
+                             select new GetObjectiveForViewDto()
+                             {
+                                 Objective = new ObjectiveDto
                                  {
-                                     Objective = new ObjectiveDto
-                                     {
-                                         Description = StripHTML(o.Description),
-                                          Id = o.Id,
-                                         CreationTime = o.CreationTime,
-                                         CreatorUserId = o.CreatorUserId
-                                     },
-                                    };
+                                     Description = StripHTML(o.Description),
+                                     Id = o.Id,
+                                     CreationTime = o.CreationTime,
+                                     CreatorUserId = o.CreatorUserId
+                                 },
+                                 StrategicObjectivesCount = strategicObjectivesCount
+                                 };
 
                 var totalCount = await filteredObjectives.CountAsync();
 
@@ -123,7 +126,7 @@ namespace GRC.ObjectiveManagement
 
         }
 
-        public async Task<PagedResultDto<GetObjectiveForViewDto>> GetAll(GetAllObjectivesInput input)
+        public async Task<PagedResultDto<GetObjectiveForViewDto>> GetAllProjects(GetAllObjectivesInput input)
          {
             if (await UserManager.IsInRoleAsync(await UserManager.FindByIdAsync(AbpSession.UserId.ToString()), "Admin"))
             {
@@ -160,6 +163,174 @@ namespace GRC.ObjectiveManagement
                                  join o1 in _lookup_objectiveLevelRepository.GetAll() on o.ObjectiveLevelId equals o1.Id into j1
                                  from s1 in j1.DefaultIfEmpty()
 
+                               
+
+                                 join o3 in _lookup_userRepository.GetAll() on o.UserId equals o3.Id into j3
+                                 from s3 in j3.DefaultIfEmpty()
+
+                                
+
+                                
+
+                                 join o6 in _lookup_userRepository.GetAll() on o.CreatorUserId equals o6.Id into j6
+                                 from s6 in j6.DefaultIfEmpty()
+
+                                 select new GetObjectiveForViewDto()
+                                 {
+                                     Objective = new ObjectiveDto
+                                     {
+                                         AutoCode = o.AutoCode,
+                                         Description = StripHTML(o.Description),
+                                         IsArchieve = o.IsArchieve,
+                                         Score = o.Score,
+                                         ObjectivePeriod = o.ObjectivePeriod,
+                                         FromDate = o.FromDate,
+                                         ToDate = o.ToDate,
+                                         IsQuarterly = o.IsQuarterly,
+                                         Progress = o.Progress,
+                                         IsTeam = o.IsTeam,
+                                         Id = o.Id,
+                                         UserId = o.UserId,
+                                         CreationTime = o.CreationTime,
+                                         CreatorUserId = o.CreatorUserId
+                                     },
+                                     ObjectiveLevelLevelName = s1 == null || s1.LevelName == null ? "" : s1.LevelName.ToString(),
+                                     UserName3 = s6 == null  ? "" : s6.FullName.ToString(),
+                                     UserName = s3 == null  ? "" : s3.FullName.ToString(),
+                                 };
+
+                var totalCount = await filteredObjectives.CountAsync();
+
+                return new PagedResultDto<GetObjectiveForViewDto>(
+                    totalCount,
+                    await objectives.ToListAsync()
+                );
+
+            }
+            else
+            {
+                using (_unitOfWorkManager.Current.EnableFilter("MayHaveOrganizationUnit"))
+                {
+                    var filteredObjectives = _objectiveRepository.GetAll()
+                                .Include(e => e.ObjectiveLevelFk)
+                                .Include(e => e.OrganizationUnitFk)
+                                .Include(e => e.UserFk)
+                                .Include(e => e.TeamFk)
+                                .WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false || e.Description.Contains(input.Filter) || e.Score.Contains(input.Filter))
+                                .WhereIf(!string.IsNullOrWhiteSpace(input.DescriptionFilter), e => e.Description == input.DescriptionFilter)
+                                .WhereIf(input.IsArchieveFilter > -1, e => (input.IsArchieveFilter == 1 && e.IsArchieve) || (input.IsArchieveFilter == 0 && !e.IsArchieve))
+                                .WhereIf(!string.IsNullOrWhiteSpace(input.ScoreFilter), e => e.Score == input.ScoreFilter)
+                                //.WhereIf(input.MinObjectivePeriodFilter != null, e => e.ObjectivePeriod >= input.MinObjectivePeriodFilter)
+                                //.WhereIf(input.MaxObjectivePeriodFilter != null, e => e.ObjectivePeriod <= input.MaxObjectivePeriodFilter)
+                                //.WhereIf(input.MinFromDateFilter != null, e => e.FromDate >= input.MinFromDateFilter)
+                                //.WhereIf(input.MaxFromDateFilter != null, e => e.FromDate <= input.MaxFromDateFilter)
+                                //.WhereIf(input.MinToDateFilter != null, e => e.ToDate >= input.MinToDateFilter)
+                                //.WhereIf(input.MaxToDateFilter != null, e => e.ToDate <= input.MaxToDateFilter)
+                                //.WhereIf(input.IsQuarterlyFilter > -1,  e => (input.IsQuarterlyFilter == 1 && e.IsQuarterly) || (input.IsQuarterlyFilter == 0 && !e.IsQuarterly) )
+                                .WhereIf(input.MinProgressFilter != null, e => e.Progress >= input.MinProgressFilter)
+                                .WhereIf(input.MaxProgressFilter != null, e => e.Progress <= input.MaxProgressFilter)
+                                //.WhereIf(input.IsTeamFilter > -1,  e => (input.IsTeamFilter == 1 && e.IsTeam) || (input.IsTeamFilter == 0 && !e.IsTeam) )
+                                .WhereIf(!string.IsNullOrWhiteSpace(input.ObjectiveLevelLevelNameFilter), e => e.ObjectiveLevelFk != null && e.ObjectiveLevelFk.LevelName == input.ObjectiveLevelLevelNameFilter)
+                                .WhereIf(!string.IsNullOrWhiteSpace(input.OrganizationUnitDisplayNameFilter), e => e.OrganizationUnitFk != null && e.OrganizationUnitFk.DisplayName == input.OrganizationUnitDisplayNameFilter)
+                                .WhereIf(!string.IsNullOrWhiteSpace(input.UserNameFilter), e => e.UserFk != null && e.UserFk.Name == input.UserNameFilter)
+                                .WhereIf(!string.IsNullOrWhiteSpace(input.TblTeamTeamNameFilter), e => e.TeamFk != null && e.TeamFk.TeamName == input.TblTeamTeamNameFilter)
+                                .Where(e => e.Type == (int?)GRC.Status.ModuleStatusNames.ObjectiveType.Project);
+
+
+                    var pagedAndFilteredObjectives = filteredObjectives
+                        .OrderBy(input.Sorting ?? "id desc")
+                        .PageBy(input);
+
+                    var objectives = from o in pagedAndFilteredObjectives
+                                     join o1 in _lookup_objectiveLevelRepository.GetAll() on o.ObjectiveLevelId equals o1.Id into j1
+                                     from s1 in j1.DefaultIfEmpty()
+
+                                    
+
+                                     join o3 in _lookup_userRepository.GetAll() on o.UserId equals o3.Id into j3
+                                     from s3 in j3.DefaultIfEmpty()
+
+                                  
+
+                                     join o6 in _lookup_userRepository.GetAll() on o.CreatorUserId equals o6.Id into j6
+                                     from s6 in j6.DefaultIfEmpty()
+                                         // let team = 
+
+                                     select new GetObjectiveForViewDto()
+                                     {
+                                         Objective = new ObjectiveDto
+                                         {
+                                             AutoCode = o.AutoCode,
+                                             Description = StripHTML(o.Description),
+                                             IsArchieve = o.IsArchieve,
+                                             Score = o.Score,
+                                             ObjectivePeriod = o.ObjectivePeriod,
+                                             FromDate = o.FromDate,
+                                             ToDate = o.ToDate,
+                                             IsQuarterly = o.IsQuarterly,
+                                             Progress = o.Progress,
+                                             IsTeam = o.IsTeam,
+                                             Id = o.Id,
+                                             UserId = o.UserId,
+                                             CreationTime = o.CreationTime,
+                                             CreatorUserId = o.CreatorUserId
+                                         },
+                                         ObjectiveLevelLevelName = s1 == null || s1.LevelName == null ? "" : s1.LevelName.ToString(),
+                                         UserName3 = s6 == null || s6.FullName == null ? "" : s6.FullName.ToString(),
+                                         UserName = s3 == null || s3.Name == null ? "" : s3.Name.ToString(),
+                                     };
+
+                    var totalCount = await filteredObjectives.CountAsync();
+
+                    return new PagedResultDto<GetObjectiveForViewDto>(
+                        totalCount,
+                        await objectives.ToListAsync()
+                    );
+                }
+
+
+            }
+
+           
+         }
+
+        public async Task<PagedResultDto<GetObjectiveForViewDto>> GetAll(GetAllObjectivesInput input)
+        {
+            if (await UserManager.IsInRoleAsync(await UserManager.FindByIdAsync(AbpSession.UserId.ToString()), "Admin"))
+            {
+                var filteredObjectives = _objectiveRepository.GetAll()
+        .Include(e => e.ObjectiveLevelFk)
+        .Include(e => e.OrganizationUnitFk)
+        .Include(e => e.UserFk)
+        .Include(e => e.TeamFk)
+        .WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false || e.Description.Contains(input.Filter) || e.Score.Contains(input.Filter))
+        .WhereIf(!string.IsNullOrWhiteSpace(input.DescriptionFilter), e => e.Description == input.DescriptionFilter)
+        .WhereIf(input.IsArchieveFilter > -1, e => (input.IsArchieveFilter == 1 && e.IsArchieve) || (input.IsArchieveFilter == 0 && !e.IsArchieve))
+        .WhereIf(!string.IsNullOrWhiteSpace(input.ScoreFilter), e => e.Score == input.ScoreFilter)
+        //.WhereIf(input.MinObjectivePeriodFilter != null, e => e.ObjectivePeriod >= input.MinObjectivePeriodFilter)
+        //.WhereIf(input.MaxObjectivePeriodFilter != null, e => e.ObjectivePeriod <= input.MaxObjectivePeriodFilter)
+        //.WhereIf(input.MinFromDateFilter != null, e => e.FromDate >= input.MinFromDateFilter)
+        //.WhereIf(input.MaxFromDateFilter != null, e => e.FromDate <= input.MaxFromDateFilter)
+        //.WhereIf(input.MinToDateFilter != null, e => e.ToDate >= input.MinToDateFilter)
+        //.WhereIf(input.MaxToDateFilter != null, e => e.ToDate <= input.MaxToDateFilter)
+        //.WhereIf(input.IsQuarterlyFilter > -1,  e => (input.IsQuarterlyFilter == 1 && e.IsQuarterly) || (input.IsQuarterlyFilter == 0 && !e.IsQuarterly) )
+        .WhereIf(input.MinProgressFilter != null, e => e.Progress >= input.MinProgressFilter)
+        .WhereIf(input.MaxProgressFilter != null, e => e.Progress <= input.MaxProgressFilter)
+        //.WhereIf(input.IsTeamFilter > -1,  e => (input.IsTeamFilter == 1 && e.IsTeam) || (input.IsTeamFilter == 0 && !e.IsTeam) )
+        .WhereIf(!string.IsNullOrWhiteSpace(input.ObjectiveLevelLevelNameFilter), e => e.ObjectiveLevelFk != null && e.ObjectiveLevelFk.LevelName == input.ObjectiveLevelLevelNameFilter)
+        .WhereIf(!string.IsNullOrWhiteSpace(input.OrganizationUnitDisplayNameFilter), e => e.OrganizationUnitFk != null && e.OrganizationUnitFk.DisplayName == input.OrganizationUnitDisplayNameFilter)
+        .WhereIf(!string.IsNullOrWhiteSpace(input.UserNameFilter), e => e.UserFk != null && e.UserFk.Name == input.UserNameFilter)
+        .WhereIf(!string.IsNullOrWhiteSpace(input.TblTeamTeamNameFilter), e => e.TeamFk != null && e.TeamFk.TeamName == input.TblTeamTeamNameFilter)
+        .Where(e => e.Type == (int?)GRC.Status.ModuleStatusNames.ObjectiveType.Objective);
+
+                var pagedAndFilteredObjectives = filteredObjectives
+                    .OrderBy(input.Sorting ?? "id desc")
+                    .PageBy(input);
+
+                var objectives = from o in pagedAndFilteredObjectives
+                                 join o1 in _lookup_objectiveLevelRepository.GetAll() on o.ObjectiveLevelId equals o1.Id into j1
+                                 from s1 in j1.DefaultIfEmpty()
+
                                  join o2 in _lookup_organizationUnitRepository.GetAll() on o.OrganizationUnitId equals o2.Id into j2
                                  from s2 in j2.DefaultIfEmpty()
 
@@ -175,7 +346,6 @@ namespace GRC.ObjectiveManagement
                                  join o6 in _lookup_userRepository.GetAll() on o.CreatorUserId equals o6.Id into j6
                                  from s6 in j6.DefaultIfEmpty()
 
-                                 where o.Type == (int?)GRC.Status.ModuleStatusNames.ObjectiveType.Project
                                  select new GetObjectiveForViewDto()
                                  {
                                      Objective = new ObjectiveDto
@@ -197,8 +367,8 @@ namespace GRC.ObjectiveManagement
                                      },
                                      ObjectiveLevelLevelName = s1 == null || s1.LevelName == null ? "" : s1.LevelName.ToString(),
                                      OrganizationUnitDisplayName = o.IsTeam.Value == 1 ? s2.DisplayName.ToString() : s4.TeamName.ToString(),
-                                     UserName3 = s6 == null  ? "" : s6.FullName.ToString(),
-                                     UserName = s3 == null  ? "" : s3.FullName.ToString(),
+                                     UserName3 = s6 == null ? "" : s6.FullName.ToString(),
+                                     UserName = s3 == null ? "" : s3.FullName.ToString(),
                                      TblTeamTeamName = s4 == null || s4.TeamName == null ? "" : s4.TeamName.ToString(),
                                      TblTeamId = (from u in _tblTeamMemberRepository.GetAll() where u.TblTeamId == o.TeamId select u.UserId).ToList()
                                  };
@@ -238,7 +408,7 @@ namespace GRC.ObjectiveManagement
                                 .WhereIf(!string.IsNullOrWhiteSpace(input.OrganizationUnitDisplayNameFilter), e => e.OrganizationUnitFk != null && e.OrganizationUnitFk.DisplayName == input.OrganizationUnitDisplayNameFilter)
                                 .WhereIf(!string.IsNullOrWhiteSpace(input.UserNameFilter), e => e.UserFk != null && e.UserFk.Name == input.UserNameFilter)
                                 .WhereIf(!string.IsNullOrWhiteSpace(input.TblTeamTeamNameFilter), e => e.TeamFk != null && e.TeamFk.TeamName == input.TblTeamTeamNameFilter)
-                                .Where(e => e.Type == (int?)GRC.Status.ModuleStatusNames.ObjectiveType.Project);
+                                .Where(e => e.Type == (int?)GRC.Status.ModuleStatusNames.ObjectiveType.Objective);
 
 
                     var pagedAndFilteredObjectives = filteredObjectives
@@ -303,14 +473,14 @@ namespace GRC.ObjectiveManagement
 
             }
 
-           
-         }
-		 
-		 [AbpAuthorize(AppPermissions.Pages_Objectives_Edit)]
-		 public async Task<GetObjectiveForEditOutput> GetObjectiveForEdit(EntityDto input, int? Type)
+
+        }
+
+        [AbpAuthorize(AppPermissions.Pages_Objectives_Edit)]
+		 public async Task<GetObjectiveForEditOutput> GetObjectiveForEdit(EntityDto input)
          {
            
-                var objective = await _objectiveRepository.FirstOrDefaultAsync(c=>c.Id==input.Id && c.Type == Type);
+                var objective = await _objectiveRepository.FirstOrDefaultAsync(c=>c.Id==input.Id);
 
                 var output = new GetObjectiveForEditOutput { Objective = ObjectMapper.Map<CreateOrEditObjectiveDto>(objective) };
 
@@ -339,7 +509,12 @@ namespace GRC.ObjectiveManagement
                     output.TblTeamTeamName = _lookupTblTeam?.TeamName?.ToString();
                 }
 
-                return output;
+            //if (output.Objective.ParentId != null)
+            //{
+            //    var _lookupObjective = await _objectiveRepository.FirstOrDefaultAsync((int)output.Objective.ParentId);
+            //    output.ObjectiveDescription = _lookupObjective?.Description?.ToString();
+            //}
+            return output;
             
          }
 
@@ -365,21 +540,29 @@ namespace GRC.ObjectiveManagement
             //}
         }
 
-        public async Task CreateOrEdit(CreateOrEditObjectiveDto input)
+        public async Task<object> CreateOrEdit(CreateOrEditObjectiveDto input)
          {
 			if (input.Id == null)
 			{
-				await Create(input);
+				return await Create(input);
 			}
 			else
 			{
-				await Update(input);
+				return await Update(input);
 			}
-            
+        }
+
+        public async Task<List<CreateOrEditObjectiveDto>> GetAllKeyResults(int? ParentId)
+        {
+
+            var KR = ObjectMapper.Map<List<CreateOrEditObjectiveDto>>(from o in await _objectiveRepository.GetAllListAsync()
+                                                                      where o.ParentId == ParentId
+                                                                      select o).ToList();
+            return KR;
         }
 
         [AbpAuthorize(AppPermissions.Pages_Objectives_Create)]
-        protected virtual async Task Create(CreateOrEditObjectiveDto input)
+        protected virtual async Task<int> Create(CreateOrEditObjectiveDto input)
         {
             var objective = ObjectMapper.Map<Objective>(input);
 
@@ -388,7 +571,18 @@ namespace GRC.ObjectiveManagement
             {
                 objective.TenantId = (int?)AbpSession.TenantId;
             }
+         //   if(input.Type== (int?)GRC.Status.ModuleStatusNames.ObjectiveType.Project || input.Type == (int?)GRC.Status.ModuleStatusNames.ObjectiveType.KeyResult)
+           // {
+                objective.Code = await GetNextChildCodeAsync(input.ParentId);
 
+           // }
+         
+            //else
+            //{
+            //    objective.Code = await GetNextChildCodeAsync(objective.ParentId);
+
+            //}
+            //objective.Code = await GetNextChildCodeAsync(objective.ParentId);
 
             var id = await _objectiveRepository.InsertAndGetIdAsync(objective);
             if (input.LinkedObjective != null)
@@ -429,22 +623,24 @@ namespace GRC.ObjectiveManagement
                 }
             }
 
-            if (input.agendaTask != null)
-            {
-                foreach (var item in input.agendaTask)
-                {
-                    var keyResult = ObjectMapper.Map<KeyResult>(item);
+            //if (input.agendaTask != null)
+            //{
+            //    foreach (var item in input.agendaTask)
+            //    {
+            //        var keyResult = ObjectMapper.Map<KeyResult>(item);
 
-                    keyResult.Progress = 0;
-                    if (AbpSession.TenantId != null)
-                    {
-                        keyResult.TenantId = (int?)AbpSession.TenantId;
-                    }
-                    keyResult.ObjectiveId = id;
+            //        keyResult.Progress = 0;
+            //        if (AbpSession.TenantId != null)
+            //        {
+            //            keyResult.TenantId = (int?)AbpSession.TenantId;
+            //        }
+            //        keyResult.ObjectiveId = id;
 
-                    await _keyResultRepository.InsertOrUpdateAsync(keyResult);
-                }
-            }
+            //        await _keyResultRepository.InsertOrUpdateAsync(keyResult);
+            //    }
+            //}
+            return id;
+
         }
 
         public async Task Update(ProgressObjectiveDto input)
@@ -454,11 +650,10 @@ namespace GRC.ObjectiveManagement
                 var objective = await _objectiveRepository.FirstOrDefaultAsync((int)input.Id);
                 objective.Progress = input.Progress;
                 await _objectiveRepository.InsertOrUpdateAsync(objective);
-            
             //   ObjectMapper.Map(input, objective);
         }
 
-        protected virtual async Task Update(CreateOrEditObjectiveDto input)
+        protected virtual async Task<int> Update(CreateOrEditObjectiveDto input)
          {
           
             
@@ -507,6 +702,8 @@ namespace GRC.ObjectiveManagement
                     }
 
                 }
+
+            return input.Id.Value;
             
         }
 
@@ -555,20 +752,28 @@ namespace GRC.ObjectiveManagement
 
                 if (input.Perspective.Count > 0)
                 {
-                    foreach (var item in input.Perspective)
+                    using (var unitOfWork = _unitOfWorkManager.Begin())
                     {
-                        var Perspective = ObjectMapper.Map<Objective>(item);
-
-                        if (AbpSession.TenantId != null)
+                        foreach (var item in input.Perspective)
                         {
-                            Perspective.TenantId = (int?)AbpSession.TenantId;
+                            var Perspective = ObjectMapper.Map<Objective>(item);
+
+                            if (AbpSession.TenantId != null)
+                            {
+                                Perspective.TenantId = (int?)AbpSession.TenantId;
+                            }
+                            Perspective.ParentId = id;
+
+                            Perspective.Code = await GetNextChildCodeAsync(Perspective.ParentId);
+                            Perspective.Type = (int?)GRC.Status.ModuleStatusNames.ObjectiveType.Perspective;
+
+                            await _objectiveRepository.InsertOrUpdateAsync(Perspective);
+                            await _unitOfWorkManager.Current.SaveChangesAsync();
+
+                            unitOfWork.Complete();
                         }
-                        Perspective.ParentId = id;
 
-                        Perspective.Code = await GetNextChildCodeAsync(Perspective.ParentId);
-                        Perspective.Type = (int?)GRC.Status.ModuleStatusNames.ObjectiveType.Perspective;
-
-                        await _objectiveRepository.InsertOrUpdateAsync(Perspective);
+                        
                     }
                 }
             }
@@ -581,29 +786,35 @@ namespace GRC.ObjectiveManagement
 
                 if (input.Perspective.Count > 0)
                 {
-                    foreach (var item in input.Perspective)
+                    using (var unitOfWork = _unitOfWorkManager.Begin())
                     {
-                        if (item.Id == null)
+                        foreach (var item in input.Perspective)
                         {
-                            var Perspective = ObjectMapper.Map<Objective>(item);
-
-                            if (AbpSession.TenantId != null)
+                            if (item.Id == null)
                             {
-                                Perspective.TenantId = (int?)AbpSession.TenantId;
+                                var Perspective = ObjectMapper.Map<Objective>(item);
+
+                                if (AbpSession.TenantId != null)
+                                {
+                                    Perspective.TenantId = (int?)AbpSession.TenantId;
+                                }
+                                Perspective.ParentId = input.Id;
+
+                                Perspective.Code = await GetNextChildCodeAsync(Perspective.ParentId);
+                                Perspective.Type = (int?)GRC.Status.ModuleStatusNames.ObjectiveType.Perspective;
+
+                                await _objectiveRepository.InsertOrUpdateAsync(Perspective);
+                                await _unitOfWorkManager.Current.SaveChangesAsync();
+
+                                unitOfWork.Complete();
                             }
-                            Perspective.ParentId = input.Id;
+                            else
+                            {
+                                var Perspective = await _objectiveRepository.FirstOrDefaultAsync((int)item.Id);
+                                Perspective.Description = item.Description;
 
-                            Perspective.Code = await GetNextChildCodeAsync(Perspective.ParentId);
-                            Perspective.Type = (int?)GRC.Status.ModuleStatusNames.ObjectiveType.Perspective;
-
-                            await _objectiveRepository.InsertOrUpdateAsync(Perspective);
-                        }
-                        else
-                        {
-                            var Perspective = await _objectiveRepository.FirstOrDefaultAsync((int)item.Id);
-                            Perspective.Description = item.Description;
-
-                            await _objectiveRepository.InsertOrUpdateAsync(Perspective);
+                                await _objectiveRepository.InsertOrUpdateAsync(Perspective);
+                            }
                         }
                     }
                 }
@@ -615,26 +826,32 @@ namespace GRC.ObjectiveManagement
         {
             foreach (var itm in input.StrategicObjective)
             {
-                if (itm.Id == null)
+                using (var unitOfWork = _unitOfWorkManager.Begin())
                 {
-                    var objective = ObjectMapper.Map<Objective>(input);
-
-
-                    if (AbpSession.TenantId != null)
+                    if (itm.Id == null)
                     {
-                        objective.TenantId = (int?)AbpSession.TenantId;
+                        var objective = ObjectMapper.Map<Objective>(itm);
+
+
+                        if (AbpSession.TenantId != null)
+                        {
+                            objective.TenantId = (int?)AbpSession.TenantId;
+                        }
+
+                        objective.Code = await GetNextChildCodeAsync(itm.ParentId);
+                        objective.Type = (int?)GRC.Status.ModuleStatusNames.ObjectiveType.StrategicObjective;
+                        await _objectiveRepository.InsertOrUpdateAsync(objective);
+                        await _unitOfWorkManager.Current.SaveChangesAsync();
+
+                        unitOfWork.Complete();
                     }
+                    else
+                    {
+                        var objective = await _objectiveRepository.FirstOrDefaultAsync((int)itm.Id);
 
-                    objective.Code = await GetNextChildCodeAsync(itm.ParentId);
-                    objective.Type = (int?)GRC.Status.ModuleStatusNames.ObjectiveType.StrategicObjective;
-                    await _objectiveRepository.InsertOrUpdateAsync(objective);
-                }
-                else
-                {
-                    var objective = await _objectiveRepository.FirstOrDefaultAsync((int)itm.Id);
+                        ObjectMapper.Map(itm, objective);
 
-                     ObjectMapper.Map(itm, objective);
-
+                    }
                 }
 
             }
@@ -792,14 +1009,26 @@ namespace GRC.ObjectiveManagement
 
 
 			[AbpAuthorize(AppPermissions.Pages_Objectives)]
-			public async Task<List<ObjectiveObjectiveLevelLookupTableDto>> GetAllObjectiveLevelForTableDropdown()
+			public async Task<List<ObjectiveObjectiveLevelLookupTableDto>> GetAllObjectiveLevelForTableDropdown(int? Type)
 			{
-				return await _lookup_objectiveLevelRepository.GetAll()
-					.Select(objectiveLevel => new ObjectiveObjectiveLevelLookupTableDto
-					{
-						Id = objectiveLevel.Id,
-						DisplayName = objectiveLevel == null || objectiveLevel.LevelName == null ? "" : objectiveLevel.LevelName.ToString()
-					}).ToListAsync();
+            if (Type == (int?)GRC.Status.ModuleStatusNames.ObjectiveType.Project)
+            {
+                return await _lookup_objectiveLevelRepository.GetAll().Where(e => e.Type == 1)
+                   .Select(objectiveLevel => new ObjectiveObjectiveLevelLookupTableDto
+                   {
+                       Id = objectiveLevel.Id,
+                       DisplayName = objectiveLevel == null || objectiveLevel.LevelName == null ? "" : objectiveLevel.LevelName.ToString()
+                   }).ToListAsync();
+            }
+            else
+            {
+                return await _lookup_objectiveLevelRepository.GetAll().Where(e=>e.Type==2)
+                    .Select(objectiveLevel => new ObjectiveObjectiveLevelLookupTableDto
+                    {
+                        Id = objectiveLevel.Id,
+                        DisplayName = objectiveLevel == null || objectiveLevel.LevelName == null ? "" : objectiveLevel.LevelName.ToString()
+                    }).ToListAsync();
+            }
 			}
 
 		public async Task<List<ObjectiveObjectiveLevelLookupTableDto>> GetAllCorporateObjectiveForTableDropdown()
@@ -821,8 +1050,17 @@ namespace GRC.ObjectiveManagement
 						DisplayName = organizationUnit == null || organizationUnit.DisplayName == null ? "" : organizationUnit.DisplayName.ToString()
 					}).ToListAsync();
 			}
-							
-			public async Task<List<ObjectiveUserLookupTableDto>> GetAllUserForTableDropdown()
+        public async Task<List<ObjectiveObjectiveLevelLookupTableDto>> GetAllStrategicObjective()
+        {
+            return await _objectiveRepository.GetAll().Where(c=>c.Type ==(int?)GRC.Status.ModuleStatusNames.ObjectiveType.StrategicObjective)
+                .Select(organizationUnit => new ObjectiveObjectiveLevelLookupTableDto
+                {
+                    Id = organizationUnit.Id,
+                    DisplayName = organizationUnit == null || organizationUnit.Description == null ? "" : organizationUnit.Description.ToString()
+                }).ToListAsync();
+        }
+
+        public async Task<List<ObjectiveUserLookupTableDto>> GetAllUserForTableDropdown()
 			{
            
                 return await _lookup_userRepository.GetAll()

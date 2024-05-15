@@ -1,8 +1,8 @@
 ﻿
 @using System.Globalization
 @using GRC.Web.Areas.App.Models.Common.Modals
-@using GRC.Web.Areas.App.Models.KeyResults
-@model CreateOrEditKeyResultViewModel
+@using GRC.Web.Areas.App.Models.Objectives
+@model CreateOrEditObjectiveViewModel
 @{
 
     string description = ViewBag.Description;
@@ -20,48 +20,49 @@
 
                     @if (Model.IsEditMode)
                     {
-                        <input type="hidden" name="Id" value="@Model.KeyResult.Id" />
-                        <input type="hidden" name="objectiveId" value="@Model.KeyResult.ObjectiveId" />
-                        <input type="hidden" name="progress" value="@Model.KeyResult.Progress" />
+                        <input type="hidden" name="Id" value="@Model.Objective.Id" />
+                    <input type="hidden" name="parentId" value="@Model.Objective.ParentId" />
+                        <input type="hidden" name="progress" value="@Model.Objective.Progress" />
 
                     }
                     else
                     {
 
-                        <input type="hidden" name="objectiveId" value="@Model.MasterRecordId" />
+                    <input type="hidden" name="parentId" value="@Model.MasterRecordId" />
                         <input type="hidden" name="progress" value="0" />
 
                     }
 
+                <input type="hidden" name="type" value="@Model.Objective.Type" />
 
 
 
                     <div class="form-row">
                         <div class="col-md-12 mb-3">
                             <label class="form-label" for="AgendaTask_TaskTitle">@L("Title")</label>
-                            <input class="form-control" id="KeyResult_Title" value="@Model.KeyResult.Title" type="text" name="title" required />
+                        <input class="form-control" id="KeyResult_Title" value="@Model.Objective.Description" type="text" name="description" required />
                         </div>
                         <div class="col-md-2 mb-3">
                             <label class="form-label">@L("ResultType") *</label>
 
-                        @Html.DropDownList("resultType", new SelectList(Model.KeyResult.ResultTypeList, "Value", "Text", (Model.IsEditMode ? Model.KeyResult.ResultType.ToString() : "")), @L("SelectAUser"), new { @class = "form-control", @required = "required" })
+                        @Html.DropDownList("resultType", new SelectList(Model.ResultTypeList, "Value", "Text", (Model.IsEditMode ? Model.Objective.ResultType.ToString() : "")), @L("SelectAUser"), new { @class = "form-control", @required = "required" })
 
 
                         </div>
                         <div class="col-md-2 mb-3">
                             <label class="form-label">@L("Other")</label>
-                            <input class="form-control input-sm" id="AgendaTask_ResultTypeName" type="text" name="resultTypeName" placeholder="Enter your own type" value="@Model.KeyResult.ResultTypeName" />
+                            <input class="form-control input-sm" id="AgendaTask_ResultTypeName" type="text" name="resultTypeName" placeholder="Enter your own type" value="@Model.Objective.ResultTypeName" />
 
                         </div>
                         <div class="col-md-2 mb-3">
                             <label class="form-label">@L("StartValue") *</label>
-                            <input class="form-control input-sm" id="AgendaTask_StartValue" required type="number" name="startValue" value="@Model.KeyResult.StartValue" />
+                            <input class="form-control input-sm" id="AgendaTask_StartValue" required type="number" name="startValue" value="@Model.Objective.StartValue" />
 
                         </div>
                         <div class="col-md-2 mb-3">
 
                             <label class="form-label">@L("TargetValue") *</label>
-                            <input class="form-control input-sm" id="AgendaTask_TargetValue" required type="number" name="targetValue" value="@Model.KeyResult.TargetValue" />
+                            <input class="form-control input-sm" id="AgendaTask_TargetValue" required type="number" name="targetValue" value="@Model.Objective.TargetValue" />
 
 
                         </div>
@@ -69,7 +70,7 @@
                             <div class="form-group">
                                 <label for="userId">@L("AssignedTo") *</label>
 @*                                 @Html.DropDownList("userId", new SelectList(Model.KeyResultUserList, "Id", "DisplayName", (Model.IsEditMode ? Model.KeyResult.UserId.ToString() : "")), @L("SelectAUser"), new { @class = "form-control select2-employee", @required = "required" })
- *@                            @Html.DropDownListFor(c=>c.KeyResult.UserId,(IEnumerable<SelectListItem>)Model.KeyResultUserList , @L("SelectAUser") , new { @class = "form-control select2-employee", @required = "required" ,@id = "userId" })
+                            *@                            @Html.DropDownListFor(c => c.Objective.UserId, (IEnumerable<SelectListItem>)Model.KeyResultUserList, @L("SelectAUser"), new { @class = "form-control select2-employee", @required = "required", @id = "userId" })
 
                             </div>
                         </div>
@@ -153,7 +154,7 @@
                     </form>
                 </div>
         </div>*@
-@if (Model.KeyResult.CreatorUserId == AbpSession.UserId || Model.KeyResult.CreatorUserId==null)
-{
+@* @if (Model.Objective.CreatorUserId == AbpSession.UserId || Model.Objective.CreatorUserId==null)
+{ *@
     @await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithSaveAndCancel.cshtml")
-}
+@* } *@

@@ -37,7 +37,9 @@ namespace GRC.WorkManagement
         public DateTime? BaselineEndDate { get; set; }
         public bool IsActualBaselineStartDate { get; set; }
         public bool IsActualBaselineEndDate { get; set; }
+        public virtual int? ModuleId { get; set; }
 
+        public virtual int? MasterRecordId { get; set; }
         public bool IsManual { get; set; }
         public int? Work { get; set; }
         public virtual DateTime? Completiondate { get; set; }

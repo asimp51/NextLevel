@@ -12,7 +12,8 @@ namespace GRC.ObjectiveManagement.Dtos
 
 		public string UserName { get; set;}
         public string UserName3 { get; set; }
-
+        public int? StrategicObjectivesCount { get; set; }
+        
         public string TblTeamTeamName { get; set;}
 
 		public List<long> TblTeamId { get; set; }

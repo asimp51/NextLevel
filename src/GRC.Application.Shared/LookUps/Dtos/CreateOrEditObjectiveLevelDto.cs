@@ -9,8 +9,9 @@ namespace GRC.LookUps.Dtos
     {
 
 		public string LevelName { get; set; }
-		
-		
+
+        public int? Type { get; set; }
+
 
     }
 }

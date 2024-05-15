@@ -11,7 +11,7 @@ namespace GRC.LookUps
     public interface IObjectiveLevelsAppService : IApplicationService 
     {
         Task<PagedResultDto<GetObjectiveLevelForViewDto>> GetAll(GetAllObjectiveLevelsInput input);
-
+        Task<PagedResultDto<GetObjectiveLevelForViewDto>> GetAllInitiative(GetAllObjectiveLevelsInput input);
         Task<GetObjectiveLevelForViewDto> GetObjectiveLevelForView(int id);
 
 		Task<GetObjectiveLevelForEditOutput> GetObjectiveLevelForEdit(EntityDto input);

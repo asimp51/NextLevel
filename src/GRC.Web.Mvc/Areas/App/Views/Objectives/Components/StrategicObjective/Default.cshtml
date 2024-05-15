@@ -10,7 +10,7 @@
 
 <div id="kt_repeater_@(Rid)">
 
-    <div data-repeater-list="Repeated@(Rid)" class="repeat">
+    <div data-repeater-list="Repeated@(Rid)" class="repeat" id="Repeated_@(Rid)">
 
         <label class="form-label" for="MeetingAgenda_MeetingAgenda">@L("StrategicObjective")</label>
         <div class="AIbutton2 btn btn-sm  btn-pills waves-effect waves-themed" id="@Rid">
@@ -28,11 +28,12 @@
                     <input type="hidden" id="ParentId" name="ParentId" value="@(Rid)" />
 
                     <div class="row ctr@(Rid)">
-                        <div class="col-md-12 mb-3">
+                        <div class="col-md-4 mb-3">
 
                         
                             <div class="form-group">
-                                    <div class="input-group input-group-multi-transition">
+                                                                <div class="input-group">
+
                                                     <div class="input-group-prepend">
   <span class="input-group-text bg-transparent border-right-0 py-1 px-3">
                                             <span class="icon-stack fs-xxl">
@@ -41,23 +42,38 @@
                                             </span>
                                         </span>                                                    </div>
                                      <input type="text" class="form-control" name="Description" value="@itm.Description" aria-label="Objective" id="dollar-1" placeholder="Objective">
-                                                    <input type="text" class="form-control" value="@itm.Title" name="Title" aria-label="Goal" placeholder="Goal / Target">
-                                                    <input type="number" class="form-control" value="@itm.Duration" name="Duration" aria-label="Year" placeholder="Year">
+                                             </div>
+                            </div>
+
+                                                                                          </div>
+                                                                                          <div class="col-md-4 mb-3">
+
+                        
+                            <div class="form-group">
+                                                                   <input type="text" class="form-control" value="@itm.Title" name="Title" aria-label="Goal" placeholder="Goal / Target">
+                                                   </div>
+                                             </div>
+                                               <div class="col-md-4 mb-3">
+
+                        
+                            <div class="form-group">
+                                <div class="input-group input-group-multi-transition">
+
+                                    <input type="text" class="form-control m-input date-picker" value="@itm.FromDate" name="fromDate" aria-label="Dollar amount (with dot and two decimal places)" id="dollar-1" placeholder="From Date">
+                                    <input type="text" class="form-control m-input date-picker" value="@itm.ToDate" name="toDate" aria-label="Person name" placeholder="To Date">
+                                    <input type="text" class="form-control"  name="duration" value="@itm.Duration" aria-label="Person name" placeholder="Duration">
                                     <div class="input-group-append">
-                                        <span class="input-group-text">Years</span>
                                         <span data-repeater-delete id="@itm.Id" class="input-group-text bg-transparent border-left-0 deleteObj">
                                             <i class="fal fa-trash"></i>
                                         </span>
                                     </div>
+                                </div>
+                            </div>
+                                             </div>
+                                    
                                                 </div>
                             </div>
-                        </div>
                        
-
-
-
-                    </div>
-                </div>
 
                 i = i + 1;
                 <script>
@@ -79,7 +95,10 @@
 
                                                               $(this).slideDown();
 
-
+                                                               $('.date-picker').datetimepicker({
+                locale: abp.localization.currentLanguage.name,
+                format: 'DD/MM/YYYY'
+            });
                                                           },
 
                                                           hide: function (deleteElement) {
@@ -162,10 +181,12 @@
                 <input type="hidden" id="Id" name="Id" />
                 <input type="hidden" id="ParentId" name="ParentId" value="@(Rid)" />
 
-                <div class="row ctr@(Rid)">
-                    <div class="col-md-12 mb-3">
-                        <div class="form-group">
-                                    <div class="input-group input-group-multi-transition">
+                    <div class="row ctr@(Rid)">
+                        <div class="col-md-4 mb-3">
+
+                        
+                            <div class="form-group">
+                                <div class="input-group">
                                                     <div class="input-group-prepend">
   <span class="input-group-text bg-transparent border-right-0 py-1 px-3">
                                             <span class="icon-stack fs-xxl">
@@ -173,23 +194,49 @@
                                                 <span id="incrementH" name="incrementH" class="icon-stack-1x text-white">1</span>
                                             </span>
                                         </span>                                                    </div>
-                                                    <input type="text" class="form-control" name="Description" aria-label="Objective" id="dollar-1" placeholder="Objective">
-                                                    <input type="text" class="form-control" name="Title" aria-label="Goal" placeholder="Goal / Target">
-                                                    <input type="number" class="form-control" name="Duration" aria-label="Year" placeholder="Year">
-                                                    <div class="input-group-append">
-                                                        <span class="input-group-text">Years</span>
-
-                                                        <span data-repeater-delete id="" class="input-group-text bg-transparent border-left-0 deleteObj">
-                                                                                                                <i class="fal fa-trash"></i>
-                                                                                                            </span>
-                                                    </div>
-                                                </div>
-                            </div>
+                                     <input type="text" class="form-control" name="Description" aria-label="Objective" id="dollar-1" placeholder="Objective">
+                                             </div>
+                                                                                          </div>
                     </div>
-                
-                  
 
-                </div>
+                                                                                          <div class="col-md-4 mb-3">
+
+                        
+                            <div class="form-group">
+                                                                   <input type="text" class="form-control" name="Title" aria-label="Goal" placeholder="Goal / Target">
+                                                   </div>
+                                             </div>
+                                               <div class="col-md-4 mb-3">
+
+                        
+                            <div class="form-group">
+                                <div class="input-group input-group-multi-transition">
+                                                   
+                                                    <input type="text" class="form-control m-input date-picker" name="fromDate" aria-label="Dollar amount (with dot and two decimal places)" id="dollar-1" placeholder="From Date">
+                                                    <input type="text" class="form-control m-input date-picker" name="toDate" aria-label="Person name" placeholder="To Date">
+                                                    <input type="text" class="form-control"  name="duration" aria-label="Person name" placeholder="Duration">
+                                                    <div class="input-group-append">
+ <span data-repeater-delete id="" class="input-group-text bg-transparent border-left-0 deleteObj">
+                                        <i class="fal fa-trash"></i>
+                                    </span>                                                    </div>
+                                                </div>
+@*                                 <div class="input-group">
+                                                                    <input type="number" class="form-control"  name="Duration" aria-label="Year" placeholder="Year">
+                                <input type="number" class="form-control"  name="Duration" aria-label="Year" placeholder="Year">
+
+                                <input type="number" class="form-control"  name="Duration" aria-label="Year" placeholder="Year">
+                                <div class="input-group-append">
+                                    <span class="input-group-text">Years</span>
+                                    <span data-repeater-delete id="" class="input-group-text bg-transparent border-left-0 deleteObj">
+                                        <i class="fal fa-trash"></i>
+                                    </span>
+                                </div>
+                            </div>
+ *@                                             </div>
+                                                                                          </div>
+
+                                    
+                                                </div>
             </div>
 
             <script>
@@ -209,7 +256,37 @@
                                                         
                                                           $(this).slideDown();
 
-                                                     
+                                                          $('.date-picker').datetimepicker({
+                    locale: abp.localization.currentLanguage.name,
+                    format: 'DD/MM/YYYY'
+                });
+                 modal.find('#Project_Startdate').datepicker({
+                    language: abp.localization.currentLanguage.name,
+                    format: "dd/mm/yyyy",
+  //disabledDates: [
+                    //    moment("12/25/2013"),
+                    //    new Date(2013, 11 - 1, 21),
+                    //    "11/22/2013 00:53"
+                    //]
+                }).on('changeDate', function (e) {
+                    $(this).focus();
+                    $('#Project_Enddate').datepicker("setStartDate", e.date);
+                    CalcDiff()
+                });
+                modal.find('#Project_Enddate').datepicker({
+                    language: abp.localization.currentLanguage.name,
+                    format: "dd/mm/yyyy",
+                 //   startDate: today                    //disabledDates: [
+                    //    moment("12/25/2013"),
+                    //    new Date(2013, 11 - 1, 21),
+                    //    "11/22/2013 00:53"
+                    //]
+                }).on('changeDate', function (e) {
+                    $(this).focus();
+                    $('#Project_Startdate').datepicker("setEndDate", e.date);
+                    CalcDiff()
+                });
+               
                                                       },
 
                                                       hide: function (deleteElement) {

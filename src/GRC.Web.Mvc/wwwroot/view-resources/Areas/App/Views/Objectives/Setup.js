@@ -2,6 +2,8 @@
     $(function () {
 
         var _$objectiveLevelsTable = $('#ObjectiveLevelsTable');
+        var _$initiativeTable = $('#InitiativesTable');
+
         var _objectiveLevelsService = abp.services.app.objectiveLevels;
 
         $('.date-picker').datetimepicker({
@@ -36,7 +38,69 @@
             return element.data("DateTimePicker").date().format("YYYY-MM-DDT00:00:00Z");
         }
 
-        var dataTable = _$objectiveLevelsTable.DataTable({
+        var dataTable = _$initiativeTable.DataTable({
+            paging: true,
+            serverSide: true,
+            processing: true,
+            bFilter: false,
+
+            listAction: {
+                ajaxFunction: _objectiveLevelsService.getAllInitiative,
+                inputFilter: function () {
+                    return {
+                        filter: $('#ObjectiveLevelsTableFilter').val()
+                    };
+                }
+            },
+            columnDefs: [
+                {
+                    //  width: 120,
+                    targets: 1,
+                    data: null,
+                    orderable: false,
+                    autoWidth: false,
+                    defaultContent: '',
+                    rowAction: {
+                        cssClass: '',
+                        text: '<i class="fal fa-ellipsis-v btnfont"></i> <span class="caret"></span>',
+                        items: [
+                            //{
+                            //    text: app.localize('View'),
+                            //    action: function (data) {
+                            //        _viewObjectiveLevelModal.open({ id: data.record.objectiveLevel.id });
+                            //    }
+                            //},
+                            {
+                                text: app.localize('Edit'),
+                                visible: function () {
+                                    debugger;
+                                    return _permissions.edit;
+                                },
+                                action: function (data) {
+                                    _createOrEditModal.open({ id: data.record.objectiveLevel.id });
+                                }
+                            },
+                            {
+                                text: app.localize('Delete'),
+                                visible: function (data) {
+                                    return !data.record.isStatic && _permissions.delete;
+                                },
+                                action: function (data) {
+                                    deleteObjectiveLevel(data.record.objectiveLevel);
+                                }
+                            }]
+                    }
+                },
+                {
+                    targets: 0,
+                    data: "objectiveLevel.levelName",
+                    name: "levelName"
+                }
+            ]
+        });
+
+
+        var dataTable1 = _$objectiveLevelsTable.DataTable({
             paging: true,
             serverSide: true,
             processing: true,
@@ -81,7 +145,7 @@
                             {
                                 text: app.localize('Delete'),
                                 visible: function (data) {
-                                 return !data.record.isStatic && _permissions.delete;
+                                    return !data.record.isStatic && _permissions.delete;
                                 },
                                 action: function (data) {
                                     deleteObjectiveLevel(data.record.objectiveLevel);
@@ -101,6 +165,10 @@
             dataTable.ajax.reload();
         }
 
+        function getObjectiveLevels1() {
+            dataTable1.ajax.reload();
+        }
+
         function deleteObjectiveLevel(objectiveLevel) {
             abp.message.confirm(
                 '',
@@ -111,6 +179,8 @@
                             id: objectiveLevel.id
                         }).done(function () {
                             getObjectiveLevels(true);
+                            getObjectiveLevels1(true);
+
                             abp.notify.success(app.localize('SuccessfullyDeleted'));
                         });
                     }
@@ -130,8 +200,12 @@
             $('#AdvacedAuditFiltersArea').slideUp();
         });
 
+        $('#CreateNewInitiativeButton').click(function () {
+            _createOrEditModal.open({ Type: 1 });
+        });
+
         $('#CreateNewObjectiveLevelButton').click(function () {
-            _createOrEditModal.open();
+            _createOrEditModal.open({ Type: 2 });
         });
 
         $('#ExportToExcelButton').click(function () {
@@ -176,7 +250,7 @@
 
 
 
-      
+
 
     });
 })();

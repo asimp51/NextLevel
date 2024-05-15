@@ -19,6 +19,7 @@ using GRC.ObjectiveManagement;
 using GRC.ObjectiveManagement.Dtos;
 using GRC.Web.Areas.App.Models.KeyResults;
 using Nito.AsyncEx;
+using GRC.Web.Areas.App.Models.Objectives;
 
 namespace GRC.Web.Areas.App.Views.Shared.Components.KeyResults
 {
@@ -29,30 +30,32 @@ namespace GRC.Web.Areas.App.Views.Shared.Components.KeyResults
         private readonly IRepository<User, long> _lookup_userRepository;
         private readonly IKeyResultsAppService _keyResultsAppService;
         private readonly IRepository<Todolist> _todolistRepository;
+        private readonly IRepository<Objective> _objectiveRepository;
 
 
-        public KeyResultsViewComponent(IRepository<Todolist> todolistRepository,IKeyResultsAppService keyResultsAppService,IRepository<KeyResult> keyResultRepository,IRepository<User, long> lookup_userRepository,ITodolistsAppService todolistsAppService)
+        public KeyResultsViewComponent(IRepository<Objective> objectiveRepository,IRepository<Todolist> todolistRepository,IKeyResultsAppService keyResultsAppService,IRepository<KeyResult> keyResultRepository,IRepository<User, long> lookup_userRepository,ITodolistsAppService todolistsAppService)
         {
             _keyResultRepository = keyResultRepository;
             _todolistsAppService = todolistsAppService;
             _lookup_userRepository = lookup_userRepository;
             _keyResultsAppService = keyResultsAppService;
             _todolistRepository = todolistRepository;
+            _objectiveRepository = objectiveRepository;
         }
         public async Task<IViewComponentResult> InvokeAsync(int MasterRecordId)
         {
-            var AgendaTask = (from o in await _keyResultRepository.GetAllListAsync()
+            var KR = (from o in await _objectiveRepository.GetAllListAsync()
                               join o1 in await _lookup_userRepository.GetAllListAsync() on o.UserId equals o1.Id into j1
                               from s1 in j1.DefaultIfEmpty()
-                              where o.ObjectiveId == MasterRecordId 
+                              where o.ParentId == MasterRecordId 
 
-                              select new GetKeyResultForViewDto()
+                              select new GetObjectiveForViewDto()
                               {
-                                  KeyResult = new KeyResultDto
+                                  Objective = new ObjectiveDto
                                   {
                                      
-                                      Title = o.Title,
-                                      ObjectiveId = o.ObjectiveId,
+                                      Description = o.Description,
+                                      ParentId = o.ParentId,
                                       ResultType = o.ResultType,
                                       ResultTypeName = o.ResultTypeName,
                                       StartValue = o.StartValue,
@@ -68,11 +71,11 @@ namespace GRC.Web.Areas.App.Views.Shared.Components.KeyResults
                                   UserName = s1 == null || s1.FullName == null ? "" : s1.FullName.ToString(),
                               });
             ViewBag.MasterRecordId = MasterRecordId;
-            var viewModel = new CreateOrEditKeyResultViewModel()
+            var viewModel = new CreateOrEditObjectiveViewModel()
             {
-                KeyResult = new CreateOrEditKeyResultDto(),
+                Objective = new CreateOrEditObjectiveDto(),
                 KeyResultUserList = await _keyResultsAppService.UserListWithDepartment(),
-                KeyResults = AgendaTask.ToList(),
+                KeyResults = KR.ToList(),
             };
            
 

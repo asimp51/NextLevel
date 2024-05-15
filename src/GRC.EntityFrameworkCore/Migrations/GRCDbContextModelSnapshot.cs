@@ -10363,6 +10363,9 @@ namespace GRC.Migrations
                     b.Property<int?>("TenantId")
                         .HasColumnType("int");
 
+                    b.Property<int?>("Type")
+                        .HasColumnType("int");
+
                     b.HasKey("Id");
 
                     b.HasIndex("TenantId");
@@ -11711,10 +11714,10 @@ namespace GRC.Migrations
                     b.Property<int?>("LocationId")
                         .HasColumnType("int");
 
-                    b.Property<int>("MasterRecordId")
+                    b.Property<int?>("MasterRecordId")
                         .HasColumnType("int");
 
-                    b.Property<int>("ModuleId")
+                    b.Property<int?>("ModuleId")
                         .HasColumnType("int");
 
                     b.Property<int?>("ParentId")
@@ -12355,6 +12358,18 @@ namespace GRC.Migrations
                         .ValueGeneratedOnAddOrUpdate()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<decimal?>("BudgetAllocated")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal?>("BudgetAvailable")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal?>("BudgetForcast")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal?>("BudgetUtilized")
+                        .HasColumnType("decimal(18,2)");
+
                     b.Property<int?>("CategoryId")
                         .HasColumnType("int");
 
@@ -12368,6 +12383,12 @@ namespace GRC.Migrations
 
                     b.Property<long?>("CreatorUserId")
                         .HasColumnType("bigint");
+
+                    b.Property<int?>("Currency")
+                        .HasColumnType("int");
+
+                    b.Property<string>("CurrencyName")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<long?>("DeleterUserId")
                         .HasColumnType("bigint");
@@ -12402,7 +12423,13 @@ namespace GRC.Migrations
                     b.Property<bool>("IsLinked")
                         .HasColumnType("bit");
 
+                    b.Property<bool>("IsLinkedToObjective")
+                        .HasColumnType("bit");
+
                     b.Property<bool>("IsLinkedToStrategy")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsLinkedToUN")
                         .HasColumnType("bit");
 
                     b.Property<int?>("IsQuarterly")
@@ -15677,6 +15704,12 @@ namespace GRC.Migrations
                         .HasColumnType("bigint");
 
                     b.Property<int?>("LocationId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("MasterRecordId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("ModuleId")
                         .HasColumnType("int");
 
                     b.Property<string>("Name")

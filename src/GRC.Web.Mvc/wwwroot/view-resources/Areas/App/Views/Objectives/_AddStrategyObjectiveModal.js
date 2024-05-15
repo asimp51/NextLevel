@@ -19,6 +19,7 @@
 
             _$objectiveInformationForm = _modalManager.getModal().find('form[name=ObjectiveInformationsForm]');
             _$objectiveInformationForm.validate();
+          
             $('#Objective_FromDate').datetimepicker({
                 locale: abp.localization.currentLanguage.name,
                 format: 'L',
@@ -135,18 +136,29 @@
             $('[id^=Q_]').each(function () {
                 debugger;
                 var i = 0;
-                var RepeaterId = "Repeated" + this.id.match(/[\d\.]+/g, '')[0] + "[" + i + "]" + "[Id]";
-                var RepeaterParentId = "Repeated" + this.id.match(/[\d\.]+/g, '')[0] + "[" + i + "]" + "[ParentId]";
-                var RepeaterDescription = "Repeated" + this.id.match(/[\d\.]+/g, '')[0] + "[" + i + "]" + "[Description]";
-                var RepeaterTitle = "Repeated" + this.id.match(/[\d\.]+/g, '')[0] + "[" + i + "]" + "[Title]";
-                var RepeaterDuration = "Repeated" + this.id.match(/[\d\.]+/g, '')[0] + "[" + i + "]" +"[Duration]";
+                var id = this.id.match(/[\d\.]+/g, '')[0];
+                var count = $('.ctr' + id).length;
+                for (i = 0; i < count;i++)
+            {
+
+                    var RepeaterId = "Repeated" + id + "[" + i + "]" + "[Id]";
+                   // var RepeaterParentId = "Repeated" + id + "[" + i + "]" + "[ParentId]";
+                    var RepeaterDescription = "Repeated" + id + "[" + i + "]" + "[Description]";
+                    var RepeaterTitle = "Repeated" + id + "[" + i + "]" + "[Title]";
+                    var RepeaterDuration = "Repeated" + id + "[" + i + "]" + "[Duration]";
+                var RepeaterFromDate = "Repeated" + id + "[" + i + "]" + "[fromDate]";
+                    var RepeaterToDate = "Repeated" + id + "[" + i + "]" + "[toDate]";
+
                 var json = {};
                 json["Id"] = $("input[name='" + RepeaterId + "']").val() ;
-                json["ParentId"] = $("input[name='" + RepeaterParentId + "']").val();
+                    json["ParentId"] = id;
                 json["Description"] = $("input[name='" + RepeaterDescription + "']").val();
                 json["Title"] = $("input[name='" + RepeaterTitle + "']").val();
+                json["FromDate"] = $("input[name='" + RepeaterFromDate + "']").val();
+                json["ToDate"] = $("input[name='" + RepeaterToDate + "']").val();
                 json["Duration"] = $("input[name='" + RepeaterDuration + "']").val();
-                Perspective.push(json)
+                    Perspective.push(json);
+                }
             })
             objective.StrategicObjective = Perspective;
         

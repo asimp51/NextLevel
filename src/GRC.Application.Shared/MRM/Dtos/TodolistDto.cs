@@ -17,8 +17,8 @@ namespace GRC.MRM.Dtos
 
 		public DateTime? DueDate { get; set; }
 
-		public int ModuleId { get; set; }
-		public int MasterRecordId { get; set; }
+		public int? ModuleId { get; set; }
+		public int? MasterRecordId { get; set; }
 		public virtual int? Priority { get; set; }
 
 

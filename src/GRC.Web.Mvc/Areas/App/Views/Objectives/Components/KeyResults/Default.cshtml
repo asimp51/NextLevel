@@ -1,11 +1,11 @@
-﻿@using GRC.Web.Areas.App.Models.KeyResults
+﻿@using GRC.Web.Areas.App.Models.Objectives
 @using Abp.Timing
 @using Abp.Configuration
 @using Abp.Extensions
 @using GRC.Web.Areas.App.Views.Shared.Components.AppTodo
 @using CultureHelper = GRC.Localization.CultureHelper
 
-@model CreateOrEditKeyResultViewModel
+@model CreateOrEditObjectiveViewModel
 @{ 
     int MasterRecordId = ViewBag.MasterRecordId;
     double? actualval = 0;
@@ -24,90 +24,90 @@
 {
     @foreach (var itm in Model.KeyResults)
     {
-        StartValue = itm.KeyResult.StartValue == "" ? "0" : itm.KeyResult.StartValue;
-        TargetValue = itm.KeyResult.TargetValue == "" ? "0" : itm.KeyResult.TargetValue;
-        UserId= itm.KeyResult.UserId == null ? 0 : itm.KeyResult.UserId;
+        StartValue = itm.Objective.StartValue == "" ? "0" : itm.Objective.StartValue;
+        TargetValue = itm.Objective.TargetValue == "" ? "0" : itm.Objective.TargetValue;
+        UserId= itm.Objective.UserId == null ? 0 : itm.Objective.UserId;
         <div id="panel-11" class="panel">
             <div class="panel-hdr mt-3 pb-3">
                  @{
-                        var profilePicture = "/Profile/GetProfilePictureByUser?userId=" + itm.KeyResult.UserId;
+                        var profilePicture = "/Profile/GetProfilePictureByUser?userId=" + itm.Objective.UserId;
                     }
-                <div class="js-easy-pie-chart color-info-500 position-relative d-inline-flex align-items-center justify-content-center" data-percent="@itm.KeyResult.Progress" data-piesize="40" data-linewidth="10" data-scalelength="5">
+                <div class="js-easy-pie-chart color-info-500 position-relative d-inline-flex align-items-center justify-content-center" data-percent="@itm.Objective.Progress" data-piesize="40" data-linewidth="10" data-scalelength="5">
 							<div title="@itm.UserName" class="d-flex align-items-center justify-content-center position-absolute">
 								<img src="@profilePicture" class="profile-image-md rounded-circle d-block" alt="@itm.UserName">
 							</div>
                     </div>
                @* <div class="d-inline-block align-middle  mr-2" title="@itm.UserName">
                     @{
-                        var profilePicture = "/Profile/GetProfilePictureByUser?userId=" + itm.KeyResult.UserId;
+                        var profilePicture = "/Profile/GetProfilePictureByUser?userId=" + itm.Objective.UserId;
                     }
                     <span class="profile-image-md rounded-circle d-block" style="background-image: url('@profilePicture'); background-size: cover;"></span>
                 </div>*@
                 <h2>
-                    <span class="">@itm.KeyResult.Title</span>
+                    <span class="">@itm.Objective.Description</span>
                 </h2>
                 <div class="mr-3 mt-2 width-xl rounded col-md-3">
-                    @if (itm.KeyResult.StartValue != "" && itm.KeyResult.TargetValue != "")
+                    @if (itm.Objective.StartValue != "" && itm.Objective.TargetValue != "")
                     {
    @if (CultureHelper.IsRtl)
                         {
-                            <input class="form-control m-input P@(itm.KeyResult.Id)" id="@itm.KeyResult.Id" @(Convert.ToDouble(itm.KeyResult.StartValue) > Convert.ToDouble(itm.KeyResult.TargetValue) ? "" : "data-reverse=true" ) name="progress" />
+                            <input class="form-control m-input P@(itm.Objective.Id)" id="@itm.Objective.Id" @(Convert.ToDouble(itm.Objective.StartValue) > Convert.ToDouble(itm.Objective.TargetValue) ? "" : "data-reverse=true" ) name="progress" />
                         }
                         else
                         {
-                                                        <input class="form-control m-input P@(itm.KeyResult.Id)" id="@itm.KeyResult.Id" @(Convert.ToDouble(itm.KeyResult.StartValue) > Convert.ToDouble(itm.KeyResult.TargetValue) ? "data-reverse=true" : "" ) name="progress" />
+                                                        <input class="form-control m-input P@(itm.Objective.Id)" id="@itm.Objective.Id" @(Convert.ToDouble(itm.Objective.StartValue) > Convert.ToDouble(itm.Objective.TargetValue) ? "data-reverse=true" : "" ) name="progress" />
 
                         }                    }
                 </div>
-                <div class="B@(itm.KeyResult.Id)"></div>
+                <div class="B@(itm.Objective.Id)"></div>
 
-                @if (itm.KeyResult.StartValue != "" && itm.KeyResult.TargetValue != "")
+                @if (itm.Objective.StartValue != "" && itm.Objective.TargetValue != "")
                 { 
-                if (Convert.ToDouble(itm.KeyResult.StartValue) < Convert.ToDouble(itm.KeyResult.TargetValue))
+                if (Convert.ToDouble(itm.Objective.StartValue) < Convert.ToDouble(itm.Objective.TargetValue))
                 {
-                actualval = ((Convert.ToDouble(itm.KeyResult.TargetValue) - Convert.ToDouble(itm.KeyResult.StartValue)) / 100) * (Convert.ToDouble(itm.KeyResult.Progress)) + Convert.ToDouble(itm.KeyResult.StartValue);
+                actualval = ((Convert.ToDouble(itm.Objective.TargetValue) - Convert.ToDouble(itm.Objective.StartValue)) / 100) * (Convert.ToDouble(itm.Objective.Progress)) + Convert.ToDouble(itm.Objective.StartValue);
                 actualval = Math.Round(actualval.Value, MidpointRounding.AwayFromZero);
                 }
                 else
                 {
-                actualval = Convert.ToDouble(itm.KeyResult.StartValue) - ((Convert.ToDouble(itm.KeyResult.StartValue) - Convert.ToDouble(itm.KeyResult.TargetValue)) * (Convert.ToDouble(itm.KeyResult.Progress) / 100));
+                actualval = Convert.ToDouble(itm.Objective.StartValue) - ((Convert.ToDouble(itm.Objective.StartValue) - Convert.ToDouble(itm.Objective.TargetValue)) * (Convert.ToDouble(itm.Objective.Progress) / 100));
 
                 }
-                 resultval = itm.KeyResult.ResultTypeList.Where(c => c.Value == itm.KeyResult.ResultType.ToString()).FirstOrDefault().Text == "Other" ? itm.KeyResult.ResultTypeName : itm.KeyResult.ResultTypeList.Where(c => c.Value == itm.KeyResult.ResultType.ToString()).FirstOrDefault().Text;
+                 resultval = Model.ResultTypeList.Where(c => c.Value == itm.Objective.ResultType.ToString()).FirstOrDefault().Text == "Other" ? itm.Objective.ResultTypeName : Model.ResultTypeList.Where(c => c.Value == itm.Objective.ResultType.ToString()).FirstOrDefault().Text;
 
                 }
                
                     <div class="panel-toolbar mt-3 ml-3 col-md-1">
                          <div class="input-group-append">
-                              @if (itm.KeyResult.CreatorUserId == AbpSession.UserId)
+                              @if (itm.Objective.CreatorUserId == AbpSession.UserId)
                         {
                             <ul class="dropdown-menu">
-                                @if ((itm.KeyResult.UserId != null && itm.KeyResult.UserId == AbpSession.UserId) || itm.KeyResult.CreatorUserId == AbpSession.UserId)
+                                @if ((itm.Objective.UserId != null && itm.Objective.UserId == AbpSession.UserId) || itm.Objective.CreatorUserId == AbpSession.UserId)
                                 {
-                                    <li><a data-template-id="@itm.KeyResult.Id"  class="editdetailplan"><i class="fas fa-edit pr-2"></i>Edit</a></li>
+                                    <li><a data-template-id="@itm.Objective.Id"  class="editdetailplan"><i class="fas fa-edit pr-2"></i>Edit</a></li>
                                 }
-                                @if (itm.KeyResult.CreatorUserId == AbpSession.UserId)
+                                @if (itm.Objective.CreatorUserId == AbpSession.UserId)
                                 {
-                                    <li><a data-template-id="@itm.KeyResult.Id" class="js-delete"><i class="fas fa-trash pr-2"></i>Delete</a></li>
+                                    <li><a data-template-id="@itm.Objective.Id" class="js-delete"><i class="fas fa-trash pr-2"></i>Delete</a></li>
                                 }
-                                 @if (itm.KeyResult.UserId != null && itm.KeyResult.UserId == AbpSession.UserId) 
+                                 @if (itm.Objective.UserId != null && itm.Objective.UserId == AbpSession.UserId) 
                                 {
-                                   <li><a  id="@itm.KeyResult.Id" class="addTask"><i class="fas fa-pen pr-2"></i> @L("AssignATask")</a></li>
+                                   <li><a  id="@itm.Objective.Id" class="addTask"><i class="fas fa-pen pr-2"></i> @L("AssignATask")</a></li>
 
                                 }
                             </ul>
                             <button class="btn1 btn-xs dropdown-toggle dropdown-toggle-split waves-effect waves-themed" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false"><i class="fal fa-ellipsis-v btnfont"></i> <span class="caret"></span></button>
                         }
                     </div>
-                    @*             @if ((itm.KeyResult.UserId != null && itm.KeyResult.UserId == AbpSession.UserId) ||itm.KeyResult.CreatorUserId == AbpSession.UserId )
+                    @*             @if ((itm.Objective.UserId != null && itm.Objective.UserId == AbpSession.UserId) ||itm.Objective.CreatorUserId == AbpSession.UserId )
                 {
-                        <button data-template-id="@itm.KeyResult.Id" class="btn btn-sm  btn-icon btn-inline-block mr-1 editdetailplan">
+                        <button data-template-id="@itm.Objective.Id" class="btn btn-sm  btn-icon btn-inline-block mr-1 editdetailplan">
                         <i class="fal fa-edit"></i>
                     </button>
                 }
-                      @if (itm.KeyResult.CreatorUserId == AbpSession.UserId)
+                      @if (itm.Objective.CreatorUserId == AbpSession.UserId)
                 {
-                    <button data-template-id="@itm.KeyResult.Id" class="btn btn-sm  btn-icon btn-inline-block mr-1 js-delete">
+                    <button data-template-id="@itm.Objective.Id" class="btn btn-sm  btn-icon btn-inline-block mr-1 js-delete">
                         <i class="fal fa-trash"></i>
                     </button>
                 } *@
@@ -118,13 +118,13 @@
                 
             </div>
             <div class="panel-container show">
-                <div class="panel-content" @((itm.KeyResult.UserId != null && itm.KeyResult.UserId == AbpSession.UserId) ? "" :"style=display:none" )>
-                    <div class="accordion accordion-clean" id="js_demo_accordion-@(itm.KeyResult.Id)">
+                <div class="panel-content" @((itm.Objective.UserId != null && itm.Objective.UserId == AbpSession.UserId) ? "" :"style=display:none" )>
+                    <div class="accordion accordion-clean" id="js_demo_accordion-@(itm.Objective.Id)">
                         <div class="card">
                             <div class="card-header">
-                                @if (itm.KeyResult.UserId != null && itm.KeyResult.UserId == AbpSession.UserId) 
+                                @if (itm.Objective.UserId != null && itm.Objective.UserId == AbpSession.UserId) 
                                 {
-                                <a href="javascript:void(0);" class="card-title collapsed" data-toggle="collapse" data-target="#js_demo_accordion-@(itm.KeyResult.Id)a" aria-expanded="false">
+                                <a href="javascript:void(0);" class="card-title collapsed" data-toggle="collapse" data-target="#js_demo_accordion-@(itm.Objective.Id)a" aria-expanded="false">
                                     <span class="mr-2">
                                         <span class="collapsed-reveal">
                                             <i class="fal fa-minus fs-xl"></i>
@@ -135,61 +135,61 @@
                                     </span>
 
                                     @L("CreateActionPlan")
-                                    <span class="badge badge-pill ml-2 badge-danger fw-400 l-h-n num-of-tasksi_34" id="taskC@(itm.KeyResult.Id)">
+                                    <span class="badge badge-pill ml-2 badge-danger fw-400 l-h-n num-of-tasksi_34" id="taskC@(itm.Objective.Id)">
                                      </span>
                                 </a>
-                                                                @* <a href="#" id="@itm.KeyResult.Id" class="btn btn-outline-dark btn-pills waves-effect waves-themed float-right addTask"><i class="fal fa-pen"></i> @L("AssignATask")</a> *@
+                                                                @* <a href="#" id="@itm.Objective.Id" class="btn btn-outline-dark btn-pills waves-effect waves-themed float-right addTask"><i class="fal fa-pen"></i> @L("AssignATask")</a> *@
 
                                 }
-                                @*<button type="button" id="@itm.KeyResult.Id" class="btn btn-danger btn-sm mt-3 waves-effect waves-themed float-right edittodo"><i class="fa fa-save"></i> </button>*@
+                                @*<button type="button" id="@itm.Objective.Id" class="btn btn-danger btn-sm mt-3 waves-effect waves-themed float-right edittodo"><i class="fa fa-save"></i> </button>*@
 
 
                             </div>
-                            @if (itm.KeyResult.UserId != null && itm.KeyResult.UserId == AbpSession.UserId)
+                            @if (itm.Objective.UserId != null && itm.Objective.UserId == AbpSession.UserId)
                             { 
-                                <div id="js_demo_accordion-@(itm.KeyResult.Id)a" class="collapse" data-parent="#js_demo_accordion-@(itm.KeyResult.Id)" style="">
+                                <div id="js_demo_accordion-@(itm.Objective.Id)a" class="collapse" data-parent="#js_demo_accordion-@(itm.Objective.Id)" style="">
                                     <div class="card-body">
                                         <div class="panel-body">
                                             <ul class="nav nav-pills" role="tablist">
                                                 <li class="nav-item">
-                                                    <a class="nav-link active" data-toggle="tab" href="#js_pill_border_icon-4@(itm.KeyResult.Id)"><i class="fal fa-th-list mr-1"></i>@L("HighLevelPlan")<span class="badge badge-pill badge-danger fw-400 l-h-n ml-2" id="taskscounts"></span></a>
+                                                    <a class="nav-link active" data-toggle="tab" href="#js_pill_border_icon-4@(itm.Objective.Id)"><i class="fal fa-th-list mr-1"></i>@L("HighLevelPlan")<span class="badge badge-pill badge-danger fw-400 l-h-n ml-2" id="taskscounts"></span></a>
                                                 </li>
                                                 <li class="nav-item">
-                                                    <a class="nav-link" data-toggle="tab" href="#js_pill_border_icon-5@(itm.KeyResult.Id)"><i class="fal fa fa-indent mr-1"></i>@L("DetailActionPlan")<span class="badge badge-pill badge-danger fw-400 l-h-n ml-2" id="commnetscounts"></span></a>
+                                                    <a class="nav-link" data-toggle="tab" href="#js_pill_border_icon-5@(itm.Objective.Id)"><i class="fal fa fa-indent mr-1"></i>@L("DetailActionPlan")<span class="badge badge-pill badge-danger fw-400 l-h-n ml-2" id="commnetscounts"></span></a>
                                                 </li>
                                                 <li class="nav-item">
-                                                    <a class="nav-link" data-toggle="tab" href="#js_pill_border_icon-6@(itm.KeyResult.Id)"><i class="fal fa fa-indent mr-1"></i>@L("Problems")<span class="badge badge-pill badge-danger fw-400 l-h-n ml-2" id="commnetscounts"></span></a>
+                                                    <a class="nav-link" data-toggle="tab" href="#js_pill_border_icon-6@(itm.Objective.Id)"><i class="fal fa fa-indent mr-1"></i>@L("Problems")<span class="badge badge-pill badge-danger fw-400 l-h-n ml-2" id="commnetscounts"></span></a>
                                                 </li>
                                             </ul>
                                             <div class="tab-content py-3">
-                                                <div class="tab-pane fade active show" id="js_pill_border_icon-4@(itm.KeyResult.Id)" role="tabpanel">
+                                                <div class="tab-pane fade active show" id="js_pill_border_icon-4@(itm.Objective.Id)" role="tabpanel">
                                                     <div class="form-group">
             <div class="input-group">
-                <input type="text" class="form-control" required aria-label="Text input with segmented dropdown button" id="Title@(itm.KeyResult.Id)">
+                <input type="text" class="form-control" required aria-label="Text input with segmented dropdown button" id="Title@(itm.Objective.Id)">
                 <div class="input-group-append">
 
-                    <button id="@itm.KeyResult.Id" type="button" class="btn btn-secondary  waves-effect waves-themed addTodo">@L("AddActionPlan")</button>
+                    <button id="@itm.Objective.Id" type="button" class="btn btn-secondary  waves-effect waves-themed addTodo">@L("AddActionPlan")</button>
 
 
                 </div>
             </div>
-             <div id="@itm.KeyResult.Title" data-id="@itm.KeyResult.Id" class="AIbutton btn btn-sm  btn-pills waves-effect waves-themed">
+             <div id="@itm.Objective.Title" data-id="@itm.Objective.Id" class="AIbutton btn btn-sm  btn-pills waves-effect waves-themed">
                 <span><img height="50px" src="~/Images/robot2.gif" /></span> <b><u>@L("AskZaki")</u></b>
             </div>
         </div>
-        <div class="widget-body smart-form@(itm.KeyResult.Id)">
-            @await Component.InvokeAsync(typeof(AppTodoViewComponent), new { TaskId = @itm.KeyResult.Id, ModuleId = 3 })
+        <div class="widget-body smart-form@(itm.Objective.Id)">
+            @await Component.InvokeAsync(typeof(AppTodoViewComponent), new { TaskId = @itm.Objective.Id, ModuleId = 3 })
 
 
         </div>
                                                 </div>
                                              
 
-                                                <div class="tab-pane fade" id="js_pill_border_icon-5@(itm.KeyResult.Id)" role="tabpanel">
+                                                <div class="tab-pane fade" id="js_pill_border_icon-5@(itm.Objective.Id)" role="tabpanel">
                                                     <div id="ObjectiveTask">
                                                      
                                                            
-                                                            <table id="TodolistsTable@(itm.KeyResult.Id)" class="table m-0 table-sm table-striped table-light table-bordered table-hover w-100">
+                                                            <table id="TodolistsTable@(itm.Objective.Id)" class="table m-0 table-sm table-striped table-light table-bordered table-hover w-100">
                                                                 <thead>
                                                                     <tr>
                                                                     <th>@L("ActionPlanTitle")</th>
@@ -206,13 +206,13 @@
                                                             <script>
                                                             
                     var _todolistsService = abp.services.app.todolists;
-                        var _$todolistsTable = $('#TodolistsTable' +@itm.KeyResult.Id);
+                        var _$todolistsTable = $('#TodolistsTable' +@itm.Objective.Id);
                         var _permissions = {
                             create: abp.auth.hasPermission('Pages.Todolists.Create'),
                             edit: abp.auth.hasPermission('Pages.Todolists.Edit'),
                             'delete': abp.auth.hasPermission('Pages.Todolists.Delete')
                         };
-                                                        var dataTable@(itm.KeyResult.Id) = _$todolistsTable.DataTable({
+                                                        var dataTable@(itm.Objective.Id) = _$todolistsTable.DataTable({
                                         paging: true,
                                         serverSide: true,
                                         processing: true,
@@ -225,7 +225,7 @@
                                                     filter: $('#TodolistsTableFilter').val(),
                                                     titleFilter: $('#TitleFilterId').val(),
                                                     descriptionFilter: $('#DescriptionFilterId').val(),
-                                                    maxMasterRecordIdFilter: @itm.KeyResult.Id,
+                                                    maxMasterRecordIdFilter: @itm.Objective.Id,
                                                     maxModuleIdFilter: 3
                                                 };
                                             }
@@ -272,7 +272,7 @@
                                                             return _permissions.delete;
                                                         },
                                                         action: function (data) {
-                                                            deleteTodolist@(itm.KeyResult.Id)(data.record.todolist.id);
+                                                            deleteTodolist@(itm.Objective.Id)(data.record.todolist.id);
                                                         }
                                                     }
                                                  ]
@@ -375,7 +375,7 @@
                                         ]
                                     });
 
-                                      function deleteTodolist@(itm.KeyResult.Id)(todolist) {
+                                      function deleteTodolist@(itm.Objective.Id)(todolist) {
                                         abp.message.confirm(
                                             '',
                                             app.localize('AreYouSure'),
@@ -384,9 +384,9 @@
                                                     _todolistsService.delete({
                                                         id: todolist
                                                     }).done(function () {
-                                                        getTodos@(itm.KeyResult.Id)();
+                                                        getTodos@(itm.Objective.Id)();
                                                         abp.notify.success(app.localize('SuccessfullyDeleted'));
-                                                  abp.event.trigger('app.UpdateTodoVC', { TaskId: @itm.KeyResult.Id, ModuleId: 3 });
+                                                  abp.event.trigger('app.UpdateTodoVC', { TaskId: @itm.Objective.Id, ModuleId: 3 });
 
                                                     });
                                                 }
@@ -395,11 +395,11 @@
                                     }
 
 
-                                     abp.event.on('app.updateDatatable@(itm.KeyResult.Id)', function () {
-                                        getTodos@(itm.KeyResult.Id)();
+                                     abp.event.on('app.updateDatatable@(itm.Objective.Id)', function () {
+                                        getTodos@(itm.Objective.Id)();
                                     })
-                                    function getTodos@(itm.KeyResult.Id)() {
-            dataTable@(itm.KeyResult.Id).ajax.reload();
+                                    function getTodos@(itm.Objective.Id)() {
+            dataTable@(itm.Objective.Id).ajax.reload();
         }
 
   $(document).on("click", ".addTodo", function (e) {
@@ -450,9 +450,9 @@
         @L("CreationTime") :
 
     </span>
-    @if (itm.KeyResult.CreationTime != null)
+    @if (itm.Objective.CreationTime != null)
     {
-                                                    <span>@itm.KeyResult.CreationTime.ToLocalTime()</span>
+                                                    <span>@itm.Objective.CreationTime.ToLocalTime()</span>
 
 
     }
@@ -460,10 +460,10 @@
     <span class=" ml-auto mr-2">
                                             @L("LastModificationTime") :
     </span>
-    @if (itm.KeyResult.LastModificationTime != null)
+    @if (itm.Objective.LastModificationTime != null)
     {
 
-                                            <span>@itm.KeyResult.LastModificationTime.Value.ToLocalTime()</span>
+                                            <span>@itm.Objective.LastModificationTime.Value.ToLocalTime()</span>
 
     }
 
@@ -478,13 +478,13 @@
         size:60,
         barColor:"#1dc9b7"
     });
-            document.querySelector(".B" +@itm.KeyResult.Id).addEventListener("click", function (e) {
+            document.querySelector(".B" +@itm.Objective.Id).addEventListener("click", function (e) {
     party.confetti(this);
 });
             $(document).on("click", ".addTask", function (e) {
                 e.stopImmediatePropagation();
 
-                $("#keyresultId").val(this.id)
+                $("#ObjectiveId").val(this.id)
                 _createOrEditModal.open({ MasterRecordId:this.id, ModuleId:3});
             });
 
@@ -675,9 +675,9 @@ _todolistsService.createList(data).done(function () {
                                 abp.notify.success(app.localize('SuccessfullyDeleted'));
                                 var dataR = $("#MasterRecordId").val();
                                 //  $("#progress" + dataR).css('width', data + "%");
-                                $("#Ob" + dataR).find("td:eq(7) > small").text("Completion with:" + data + "%");
+                                $("#Ob" + dataR).find("td:eq(6) > small").text("Completion with:" + data + "%");
 
-                                $("#Ob" + dataR).find("td:eq(7) > div > div").css('width', data + "%");
+                                $("#Ob" + dataR).find("td:eq(6) > div > div").css('width', data + "%");
                                 $("#Ob" + dataR).find("td:first").trigger("click");
                                  $("#Ob" + dataR).find("td:first").trigger("click");
 
@@ -697,7 +697,7 @@ _todolistsService.createList(data).done(function () {
 
             if(@UserId== abp.session.userId) {
                 debugger;
-                $(".P" +@itm.KeyResult.Id).ionRangeSlider({
+                $(".P" +@itm.Objective.Id).ionRangeSlider({
                     type: "single",
 
                      min :@(Convert.ToDouble(StartValue) < Convert.ToDouble(TargetValue) ? StartValue : TargetValue),
@@ -710,12 +710,12 @@ _todolistsService.createList(data).done(function () {
                                     // Called every time handle position is changed
                       // alert(data.input[0].dataset.reverse);
                         if (data.from == data.min && data.input[0].dataset.reverse == "true" ) {
-                            //  $("#M"+@itm.KeyResult.Id).addClass('hover');
-                            sparkle($(".P" +@itm.KeyResult.Id).parent(),@itm.KeyResult.Id)
+                            //  $("#M"+@itm.Objective.Id).addClass('hover');
+                            sparkle($(".P" +@itm.Objective.Id).parent(),@itm.Objective.Id)
                         }
                         else if (data.from == data.max && data.from_percent != data.to_percent && data.input[0].dataset.reverse != "true") {
                         //    data.from == data.max
-                                                        sparkle($(".P" +@itm.KeyResult.Id).parent(),@itm.KeyResult.Id)
+                                                        sparkle($(".P" +@itm.Objective.Id).parent(),@itm.Objective.Id)
 
                         }
                                     // alert(data.input[0].id)
@@ -737,8 +737,8 @@ _todolistsService.createList(data).done(function () {
                                         //$("#P" + data.id).attr("data-percent", data.progress.toString());
                                         var dataR = $("#MasterRecordId").val();
                             //  $("#progress" + dataR).css('width', data + "%");
-                            $("#Ob" + dataR).find("td:eq(7) > small").text("Completion with:" + data + "%");
-                                                            $("#Ob" + dataR).find("td:eq(7) > div > div").css('width', data + "%");
+                            $("#Ob" + dataR).find("td:eq(6) > small").text("Completion with:" + data + "%");
+                                                            $("#Ob" + dataR).find("td:eq(6) > div > div").css('width', data + "%");
 
                               $("#Ob" + dataR).find("td:first").trigger("click");
                                                             $("#Ob" + dataR).find("td:first").trigger("click");
@@ -771,7 +771,7 @@ _todolistsService.createList(data).done(function () {
 
             }
                     else {
-                                        $(".P" +@itm.KeyResult.Id).ionRangeSlider({
+                                        $(".P" +@itm.Objective.Id).ionRangeSlider({
                      min :@(Convert.ToDouble(StartValue) < Convert.ToDouble(TargetValue) ? StartValue : TargetValue),
                     max :@(Convert.ToDouble(TargetValue) < Convert.ToDouble(StartValue) ? StartValue : TargetValue),
                     skin: "big",
@@ -882,7 +882,7 @@ else
         $(document).on("click", '.addKR', function (e) {
             debugger
             e.stopImmediatePropagation();
-            _createOrEditModalKr.open({ MasterRecordId: $('#MasterRecordId').val()});
+            _createOrEditModalKr.open({ MasterRecordId: $('#MasterRecordId').val(),Description: $("#Description").val()});
 
 
         });

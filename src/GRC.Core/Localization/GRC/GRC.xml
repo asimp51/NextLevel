@@ -1,6 +1,7 @@
 ﻿<?xml version="1.0" encoding="utf-8" ?>
 <localizationDictionary culture="en">
-  <texts>    <text name="GRC.Common.Dashboard">Dashboard</text>
+  <texts>
+    <text name="GRC.Common.Dashboard">Dashboard</text>
     <text name="DashboardsHeaderInfo">Dashboards header info</text>
     <text name="CreateNewDashboard">Create new dashboard</text>
     <text name="EditDashboard">Edit dashboard</text>
@@ -480,7 +481,7 @@
      <text name="FolderName">Folder name</text>
      <text name="GanttChart">Gantt Chart</text>
     <text name="PickProject">Pick project</text>
-    <text name="WorkManagement">Work management</text>
+    <text name="WorkManagement">Work Management</text>
     <text name="GRC.WorkManagement.Project">Project</text>
     <text name="AccessType">Access Type</text>
     <text name="Startdate">Start date</text>
@@ -489,7 +490,9 @@
 
     <text name="ProjectsHeaderInfo">Projects header info</text>
     <text name="CreateNewProject">Create new space</text>
-        <text name="CreateProject">Create Project</text>
+    <text name="CreateNewSpace">Create new project</text>
+
+    <text name="CreateProject">Create Project</text>
         <text name="CreateFolder">Create Folder</text>
     <text name="CreateSubProject">Create Sub Project / Phase</text>
 
@@ -499,7 +502,8 @@
 
     <text name="EditSpace">Edit Space</text>
     <text name="DeleteProject">Delete space</text>
-    <text name="Projects">Work Management</text>
+    <text name="Projects">Projects</text>
+
     <text name="StartdateRange">Startdate range</text>
     <text name="EnddateRange">Enddate range</text>
     <text name="RiskControl">Risk control</text>
@@ -1537,6 +1541,12 @@
     <text name="AddHazard">Add Risk</text>
         <text name="EditInitiative">Edit Initiative</text>
         <text name="Initiative">Initiative</text>
+            <text name="ProjectDescription">Project Description</text>
+
+            <text name="ThisprojectisunderthefollowingInitiative">This project is under the following Initiative</text>
+        <text name="ThisprojectcontributessupportsthefollowingStrategicObjective">This project contributes/supports the following Strategic Objective</text>
+
+        <text name="StandaloneObjectives">Stand-alone Objectives</text>
 
         <text name="CreateNewInitiative">Create New Initiative</text>
 
@@ -1548,6 +1558,7 @@
         <text name="StrategyTitle">Strategy Title</text>
     <text name="Strategy">Strategy</text>
     <text name="AddStategicObjectives">Add Strategic Objectives</text>
+    <text name="EditStategicObjectives">Edit Strategic Objectives</text>
 
     <text name="StrategyLookAhead">Strategy look ahead</text>
         <text name="CreateNewStrategy">Create New Strategy</text>
@@ -2210,8 +2221,8 @@
     <text name="EditContextOfOrganization">Edit context of organization</text>
     <text name="DeleteContextOfOrganization">Delete context of organization</text>-->
     <text name="ContextOfOrganizations">Context Of Organizations</text>
-    <text name="ObjectiveResponsibility">Primary Responsibility</text>
     <text name="Department/Team">Department / Team</text>
+    <text name="ObjectiveDescription">Objective Description</text>
 
     <!--<text name="GRC.ObjectiveManagement.ObjectiveResponsibility">ObjectiveResponsibility</text>
     <text name="ObjectiveResponsibilitiesHeaderInfo">Objective responsibilities header info</text>

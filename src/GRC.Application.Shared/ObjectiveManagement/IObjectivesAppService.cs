@@ -12,15 +12,17 @@ namespace GRC.ObjectiveManagement
     public interface IObjectivesAppService : IApplicationService 
     {
         Task<PagedResultDto<GetObjectiveForViewDto>> GetAll(GetAllObjectivesInput input);
+		Task<PagedResultDto<GetObjectiveForViewDto>> GetAllProjects(GetAllObjectivesInput input);
+		Task<List<CreateOrEditObjectiveDto>> GetAllKeyResults(int? ParentId);
+        Task<GetObjectiveForEditOutput> GetObjectiveForEdit(EntityDto input);
+		Task<List<ObjectiveObjectiveLevelLookupTableDto>> GetAllStrategicObjective();
 
-		Task<GetObjectiveForEditOutput> GetObjectiveForEdit(EntityDto input,int? Type);
-
-		Task CreateOrEditPerspective(CreateOrEditObjectiveDto input);
+        Task CreateOrEditPerspective(CreateOrEditObjectiveDto input);
 		Task CreateOrEditStrategicObjective(CreateOrEditObjectiveDto input);
 
 
         Task<List<ObjectiveDto>> GetAllPerspective(int? Type,int? Id);
-        Task CreateOrEdit(CreateOrEditObjectiveDto input);
+        Task<object> CreateOrEdit(CreateOrEditObjectiveDto input);
 
 		Task Update(ProgressObjectiveDto input);
 
@@ -41,7 +43,7 @@ namespace GRC.ObjectiveManagement
 		Task<FileDto> GetObjectivesToExcel(GetAllObjectivesForExcelInput input);
 
 		
-		Task<List<ObjectiveObjectiveLevelLookupTableDto>> GetAllObjectiveLevelForTableDropdown();
+		Task<List<ObjectiveObjectiveLevelLookupTableDto>> GetAllObjectiveLevelForTableDropdown(int? Type);
 
 		Task<List<ObjectiveObjectiveLevelLookupTableDto>> GetAllCorporateObjectiveForTableDropdown();
 

@@ -46,6 +46,7 @@ namespace GRC.Status
             Perspective,
             StrategicObjective,
             Project,
+            Objective,
             KeyResult
 
 

@@ -38,6 +38,7 @@
             if (!_$tenantInformationForm.valid()) {
                 return;
             }
+            abp.ui.setBusy();
 
             var tenant = _$tenantInformationForm.serializeFormToObject();
             _tenantService.updateStrategy(
@@ -140,7 +141,14 @@
 
                             },
                             {
-                                text: app.localize('AddStategicObjectives'),
+                                text: function (data) {
+                                    if (data.strategicObjectivesCount > 0) {
+                                        app.localize('EditStategicObjectives');
+                                    }
+                                    else {
+                                        app.localize('AddStategicObjectives');
+                                    }
+                                },
                                 visible: function () {
                                     return _permissions.edit;
                                 },
@@ -253,7 +261,7 @@
             format: 'L',
         }).on("dp.change", function (e) {
             $('#Objective_FromDate').data("DateTimePicker").maxDate(e.date);
-        });;
+        });
 
 
 

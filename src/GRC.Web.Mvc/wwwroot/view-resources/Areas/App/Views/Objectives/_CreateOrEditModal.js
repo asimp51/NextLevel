@@ -34,23 +34,23 @@
                 $('#Objective_FromDate').data("DateTimePicker").maxDate(e.date);
             });;
 
-            CKEDITOR.replace('description', {
-                /**
-       Configure CKWebSpeech default settings, if this line is not added 
-       by default starts with English-United States (en-us)
-       **/
-                //ckwebspeech = {
-                //    'culture': 'en-us',
-                //    'commandvoice': 'okay', // trigger command listener
-                //    'commands': [            // action list
-                //        // {'[action]': '['text to trigger action']'}
-                //        { 'newline': 'new line' },
-                //        { 'newparagraph': 'new paragraph' },
-                //        { 'undo': 'undo' },
-                //        { 'redo': 'redo' }
-                //    ]
-                //}
-            });
+       //     CKEDITOR.replace('description', {
+       //         /**
+       //Configure CKWebSpeech default settings, if this line is not added 
+       //by default starts with English-United States (en-us)
+       //**/
+       //         //ckwebspeech = {
+       //         //    'culture': 'en-us',
+       //         //    'commandvoice': 'okay', // trigger command listener
+       //         //    'commands': [            // action list
+       //         //        // {'[action]': '['text to trigger action']'}
+       //         //        { 'newline': 'new line' },
+       //         //        { 'newparagraph': 'new paragraph' },
+       //         //        { 'undo': 'undo' },
+       //         //        { 'redo': 'redo' }
+       //         //    ]
+       //         //}
+       //     });
 
 
             $.fn.datepicker.dates['qtrs'] = {
@@ -289,7 +289,6 @@
                 return;
             }
             debugger;
-            $("#description").val(CKEDITOR.instances.description.getData())
 
 
             var IsQuar = $('input[type="radio"][id="Objective_IsQuarterly"]:checked').val();
@@ -359,6 +358,8 @@
                 _modalManager.close();
                 abp.notify.info(app.localize('SavedSuccessfully'));
                 abp.event.trigger('app.createOrEditObjectiveModalSaved');
+                abp.event.trigger('app.createOrEditProjectModalSaved');
+
             }).always(function () {
                 _modalManager.close();
             });

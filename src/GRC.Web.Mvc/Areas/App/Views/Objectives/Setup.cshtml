@@ -26,8 +26,8 @@
 
         <ul class="nav nav-tabs mt-3" role="tablist">
             <li class="nav-item"><a class="nav-link active" data-toggle="tab" href="#tab_direction-1" role="tab" aria-selected="true">@L("Initiative")</a></li>
-            @*  <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#tab_direction-2" role="tab" aria-selected="false">@L("CorporateObjectives")</a></li>
-        <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#tab_direction-3" role="tab" aria-selected="false">Time</a></li>*@
+            <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#tab_direction-2" role="tab" aria-selected="false">@L("ObjectiveLevel")</a></li>
+        @*  <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#tab_direction-3" role="tab" aria-selected="false">Time</a></li>*@
         </ul>
         <div class="tab-content p-3">
             <div class="tab-pane fade active show" id="tab_direction-1" role="tabpanel">
@@ -66,10 +66,10 @@
                         </div>*@
                             @if (IsGranted(AppPermissions.Pages_ObjectiveLevels_Create))
                             {
-                                <button style="float:left" id="CreateNewObjectiveLevelButton" class="btn btn-sm
+                                <button style="float:left" id="CreateNewInitiativeButton" class="btn btn-sm
 btn-primary blue"><i class="fa fa-plus"></i> @L("CreateNewInitiative")</button>
                             }
-                            <table id="ObjectiveLevelsTable" class="table m-0 table-sm table-striped table-light table-bordered table-hover">
+                            <table id="InitiativesTable" class="table m-0 table-sm table-striped table-light table-bordered table-hover">
                                 <thead>
                                     <tr>
 
@@ -84,7 +84,7 @@ btn-primary blue"><i class="fa fa-plus"></i> @L("CreateNewInitiative")</button>
                     </div>
                 </div>
             </div>
-            @*  <div class="tab-pane fade" id="tab_direction-2" role="tabpanel">
+              <div class="tab-pane fade" id="tab_direction-2" role="tabpanel">
                 <div id="panel-2" class="" data-panel-collapsed data-panel-fullscreen data-panel-close>
 
                     <div class="panel-container show">
@@ -125,26 +125,27 @@ btn-primary blue"><i class="fa fa-plus"></i> @L("CreateNewInitiative")</button>
                 <span id="ShowAdvancedFiltersSpan1" class="text-muted clickable-item"><i class="fa fa-angle-down"></i> @L("ShowAdvancedFilters")</span>
                 <span id="HideAdvancedFiltersSpan1" class="text-muted clickable-item" style="display: none"><i class="fa fa-angle-up"></i> @L("HideAdvancedFilters")</span>
             </div>
-        </div>
-            @if (IsGranted(AppPermissions.Pages_CorporateObjectives_Create))
-            {
-                <button style="float:left" class="btn btn-primary blue createob"><i class="fa fa-plus"></i> @L("CreateNewCorporateObjective")</button>
-            }
-            <table id="CorporateObjectivesTable" class="table m-0 table-sm table-striped table-light table-bordered table-hover w-100">
-                <thead>
-                    <tr>
-                        <th>@L("Actions")</th>
-                        <th>@L("Objective")</th>
-                    </tr>
-                </thead>
-            </table>
+        </div>*@
+             @if (IsGranted(AppPermissions.Pages_ObjectiveLevels_Create))
+                            {
+                                <button style="float:left" id="CreateNewObjectiveLevelButton" class="btn btn-sm
+btn-primary blue"><i class="fa fa-plus"></i> @L("CreateNewObjectiveLevel")</button>
+                            }
+                            <table id="ObjectiveLevelsTable" class="table m-0 table-sm table-striped table-light table-bordered table-hover w-100 dt-responsive nowrap">
+                                <thead>
+                                    <tr>
 
+                                        <th>@L("ObjectiveLevel")</th>
+                                        <th>@L("Actions")</th>
+                                    </tr>
+                                </thead>
+                            </table>
             <!-- datatable end -->
         </div>
                     </div>
                 </div>
             </div>
-            <div class="tab-pane fade" id="tab_direction-3" role="tabpanel">
+         @*   <div class="tab-pane fade" id="tab_direction-3" role="tabpanel">
                     Etsy mixtape wayfarers, ethical wes anderson tofu before they sold out mcsweeney's organic lomo retro fanny pack lo-fi farm-to-table readymade. Messenger bag gentrify pitchfork tattooed craft beer, iphone skateboard locavore carles etsy salvia banksy hoodie helvetica. DIY synth PBR banksy irony. Leggings gentrify squid 8-bit cred pitchfork.
                 </div>*@
         </div>

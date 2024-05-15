@@ -15,6 +15,7 @@ namespace GRC.LookUps
         public virtual string LevelName { get; set; }
         public virtual bool IsStatic { get; set; }
 
+        public virtual int? Type { get; set; }
 
     }
 }

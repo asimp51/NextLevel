@@ -17,8 +17,8 @@ namespace GRC.ObjectiveManagement
 
 		Task<GetKeyResultForEditOutput> GetKeyResultForEdit(EntityDto input);
 
-		Task<object> CreateOrEdit(EditKeyResultDto input);
-		Task<object> UpdateProgress(EditKeyResultDto input);
+		Task<object> CreateOrEdit(CreateOrEditObjectiveDto input);
+		Task<object> UpdateProgress(CreateOrEditObjectiveDto input);
 
 		Task<IEnumerable<SelectListItem>> UserListWithDepartment();
 

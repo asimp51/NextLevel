@@ -27,12 +27,24 @@ namespace GRC.ObjectiveManagement
 		public virtual bool IsArchieve { get; set; }
 		public virtual bool IsLinked { get; set; }
         public virtual bool IsLinkedToStrategy { get; set; }
+        public virtual bool IsLinkedToUN { get; set; }
+
+        public virtual bool IsLinkedToObjective{ get; set; }
+
 
         public virtual bool Favorite { get; set; }
 
 		public virtual string Score { get; set; }
-		
-		public virtual string ObjectivePeriod { get; set; }
+        public virtual string CurrencyName { get; set; }
+
+        public virtual int? Currency { get; set; }
+        public virtual decimal? BudgetAllocated { get; set; }
+
+        public virtual decimal? BudgetForcast { get; set; }
+        public virtual decimal? BudgetUtilized { get; set; }
+        public virtual decimal? BudgetAvailable { get; set; }
+
+        public virtual string ObjectivePeriod { get; set; }
 		
 		public virtual DateTime? FromDate { get; set; }
 		
@@ -170,7 +182,7 @@ namespace GRC.ObjectiveManagement
                 return null;
             }
 
-            return numbers.Select((int number) => number.ToString(new string('0', 5))).JoinAsString(".");
+            return numbers.Select((int number) => number.ToString(new string('0', 6))).JoinAsString(".");
         }
 
         //

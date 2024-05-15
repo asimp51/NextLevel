@@ -101,7 +101,7 @@ namespace GRC.Web.Areas.App.Controllers
 
             if (id.HasValue)
             {
-                getObjectiveForEditOutput = await _objectivesAppService.GetObjectiveForEdit(new EntityDto { Id = (int)id }, (int?)GRC.Status.ModuleStatusNames.ObjectiveType.Strategy);
+                getObjectiveForEditOutput = await _objectivesAppService.GetObjectiveForEdit(new EntityDto { Id = (int)id });
 
             }
             else
@@ -134,13 +134,13 @@ namespace GRC.Web.Areas.App.Controllers
 			{
 				GetObjectiveForEditOutput getObjectiveForEditOutput;
 			List<ObjectiveUserLookupTableDto> ObjectiveUserList = null;
-			List<CreateOrEditKeyResultDto> task = new List<CreateOrEditKeyResultDto>();
-			CreateOrEditKeyResultDto Singletask = new CreateOrEditKeyResultDto();
+			List<CreateOrEditObjectiveDto> task = new List<CreateOrEditObjectiveDto>();
+            CreateOrEditObjectiveDto Singletask = new CreateOrEditObjectiveDto();
 			List<int> CorporateObjective = null;
 
 
 			if (id.HasValue){
-					getObjectiveForEditOutput = await _objectivesAppService.GetObjectiveForEdit(new EntityDto { Id = (int) id }, (int?)GRC.Status.ModuleStatusNames.ObjectiveType.Strategy);
+					getObjectiveForEditOutput = await _objectivesAppService.GetObjectiveForEdit(new EntityDto { Id = (int) id });
 				//ObjectiveUserList = await _objectivesAppService.GetAllUserForTableDropdownByDepartment(getObjectiveForEditOutput.Objective.OrganizationUnitId.Value);
 				//task = ObjectMapper.Map<List<CreateOrEditKeyResultDto>>(from m in _agendaTaskRepository.GetAll()
 				//														 where m.MasterRecordId == id
@@ -167,7 +167,7 @@ namespace GRC.Web.Areas.App.Controllers
 				OrganizationUnitDisplayName = getObjectiveForEditOutput.OrganizationUnitDisplayName,
 				UserName = getObjectiveForEditOutput.UserName,
 				TblTeamTeamName = getObjectiveForEditOutput.TblTeamTeamName,
-				ObjectiveObjectiveLevelList = await _objectivesAppService.GetAllObjectiveLevelForTableDropdown(),
+			//	ObjectiveObjectiveLevelList = await _objectivesAppService.GetAllObjectiveLevelForTableDropdown(),
 				ObjectiveOrganizationUnitList = await _objectivesAppService.GetAllOrganizationUnitForTableDropdown(),
 				ObjectiveUserList = await _objectivesAppService.UserListWithDepartment(),// await _objectivesAppService.GetAllUserForTableDropdown(),
 				ObjectiveTblTeamList = await _objectivesAppService.GetAllTblTeamForTableDropdown(),
@@ -194,14 +194,13 @@ namespace GRC.Web.Areas.App.Controllers
 		{
 			GetObjectiveForEditOutput getObjectiveForEditOutput;
 			List<ObjectiveUserLookupTableDto> ObjectiveUserList = null;
-			List<CreateOrEditKeyResultDto> task = new List<CreateOrEditKeyResultDto>();
-			CreateOrEditKeyResultDto Singletask = new CreateOrEditKeyResultDto();
 			List<int> CorporateObjective = null;
 
+            ViewBag.data = _linkedObjectiveRepository.GetAll().Where(c => c.ObjectiveId == id && c.LinkedObjectiveType == 1).Select(c => c.LinkedObjectiveId).ToList();
 
-			if (id.HasValue)
+            if (id.HasValue)
 			{
-				getObjectiveForEditOutput = await _objectivesAppService.GetObjectiveForEdit(new EntityDto { Id = (int)id }, type);
+				getObjectiveForEditOutput = await _objectivesAppService.GetObjectiveForEdit(new EntityDto { Id = (int)id });
 				//ObjectiveUserList = await _objectivesAppService.GetAllUserForTableDropdownByDepartment(getObjectiveForEditOutput.Objective.OrganizationUnitId.Value);
 				//task = ObjectMapper.Map<List<CreateOrEditKeyResultDto>>(from m in _agendaTaskRepository.GetAll()
 				//														 where m.MasterRecordId == id
@@ -209,7 +208,6 @@ namespace GRC.Web.Areas.App.Controllers
 				//CorporateObjective = (from m in _linkedCorporateObjectiveRepository.GetAll()
 				//					  where m.ObjectiveId == id
 				//					  select m.Id).ToList();
-				ViewBag.data = _linkedObjectiveRepository.GetAll().Where(c => c.ObjectiveId == id && c.LinkedObjectiveType == 1).Select(c=>c.LinkedObjectiveId).ToList();
 			}
 			else
 			{
@@ -220,24 +218,25 @@ namespace GRC.Web.Areas.App.Controllers
 				ObjectiveUserList = await _objectivesAppService.GetAllUserForTableDropdown();
 				getObjectiveForEditOutput.Objective.FromDate = DateTime.Now;
 				getObjectiveForEditOutput.Objective.ToDate = DateTime.Now;
+                getObjectiveForEditOutput.Objective.Type = type;
 
-			}
+            }
 
 
-			var viewModel = new CreateOrEditObjectiveViewModel()
+            var viewModel = new CreateOrEditObjectiveViewModel()
 			{
 				Objective = getObjectiveForEditOutput.Objective,
 				ObjectiveLevelLevelName = getObjectiveForEditOutput.ObjectiveLevelLevelName,
 				OrganizationUnitDisplayName = getObjectiveForEditOutput.OrganizationUnitDisplayName,
 				UserName = getObjectiveForEditOutput.UserName,
 				TblTeamTeamName = getObjectiveForEditOutput.TblTeamTeamName,
-				ObjectiveObjectiveLevelList = await _objectivesAppService.GetAllObjectiveLevelForTableDropdown(),
+				ObjectiveObjectiveLevelList = await _objectivesAppService.GetAllObjectiveLevelForTableDropdown(type),
 				ObjectiveOrganizationUnitList = await _objectivesAppService.GetAllOrganizationUnitForTableDropdown(),
-				ObjectiveUserList = await _objectivesAppService.UserListWithDepartment(),// await _objectivesAppService.GetAllUserForTableDropdown(),
+                StrategyList = await _objectivesAppService.GetAllStrategicObjective(),
+
+                ObjectiveUserList = await _objectivesAppService.UserListWithDepartment(),// await _objectivesAppService.GetAllUserForTableDropdown(),
 				ObjectiveTblTeamList = await _objectivesAppService.GetAllTblTeamForTableDropdown(),
-				KeyResult = task,
 				CorporateObjectiveList = await _objectivesAppService.GetAllCorporateObjectiveForTableDropdown(),
-				KeyResultSingle = Singletask,
 				LinkedCorporateObjective = CorporateObjective
 
 			};
@@ -254,7 +253,7 @@ namespace GRC.Web.Areas.App.Controllers
 
             if (id.HasValue)
             {
-                getObjectiveForEditOutput = await _objectivesAppService.GetObjectiveForEdit(new EntityDto { Id = (int)id }, (int?)GRC.Status.ModuleStatusNames.ObjectiveType.Strategy);
+                getObjectiveForEditOutput = await _objectivesAppService.GetObjectiveForEdit(new EntityDto { Id = (int)id });
                 ViewBag.data = _linkedObjectiveRepository.GetAll().Where(c => c.ObjectiveId == id && c.LinkedObjectiveType == 1).Select(c => c.LinkedObjectiveId).ToList();
 
 
@@ -291,11 +290,9 @@ namespace GRC.Web.Areas.App.Controllers
         }
 
         [HttpPost]
-		public async Task<PartialViewResult> GetKR(int? id,int? creatorId)
+		public async Task<PartialViewResult> GetKR(int? id, int? creatorId)
 		{
-            var AgendaTask = ObjectMapper.Map<List<CreateOrEditKeyResultDto>>(from o in await _keyResultRepository.GetAllListAsync()
-                                                                               where o.ObjectiveId == id 
-                                                                               select o).ToList();
+			var KR = await _objectivesAppService.GetAllKeyResults(id);
             
             var TodoList = new CreateOrEditTodolistViewModel()
             {
@@ -307,8 +304,8 @@ namespace GRC.Web.Areas.App.Controllers
 				Objective = new CreateOrEditObjectiveDto { Id= id },
 				MasterRecordId= id,
                 CreatorId = creatorId,
-                KeyResult = AgendaTask
-			};
+                KeyResult = KR
+            };
 			ViewBag.data = _linkedObjectiveRepository.GetAll().Where(c => c.ObjectiveId == id && c.LinkedObjectiveType == 1).Select(c => c.LinkedObjectiveId).ToList();
 
 
@@ -524,19 +521,26 @@ namespace GRC.Web.Areas.App.Controllers
 
 			return ViewComponent("ObjectiveStats");
 		}
-		//[HttpPost]
-		//public async Task<ActionResult> GetTree(int LevelId,string timeline)
-		//{
-		//	var getObjectiveForViewDto = await _objectivesAppService.GetObjective();
-		//	var model = new ObjectiveViewModel()
-		//	{
-		//		Objectives = getObjectiveForViewDto.Objectives
 
-		//	};
-		//	return PartialView("_GetTree", model);
-		//}
+        public async Task<PartialViewResult> ViewObjective(int id)
+        {
+			var model = new ObjectiveDto { Id = id };
+           
+            	return PartialView("ViewObjective", model);
+        }
+        //[HttpPost]
+        //public async Task<ActionResult> GetTree(int LevelId,string timeline)
+        //{
+        //	var getObjectiveForViewDto = await _objectivesAppService.GetObjective();
+        //	var model = new ObjectiveViewModel()
+        //	{
+        //		Objectives = getObjectiveForViewDto.Objectives
 
-		public static object[] ChartData(dynamic chartdata)
+        //	};
+        //	return PartialView("_GetTree", model);
+        //}
+
+        public static object[] ChartData(dynamic chartdata)
 		{
 
 			object[] array = new object[chartdata.Count + 1];

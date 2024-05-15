@@ -36,9 +36,10 @@ namespace GRC.LookUps
          {
 			
 			var filteredObjectiveLevels = _objectiveLevelRepository.GetAll()
-						.WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false  || e.LevelName.Contains(input.Filter));
+						.WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false  || e.LevelName.Contains(input.Filter))
+                                    .Where(e => e.Type == 2);
 
-			var pagedAndFilteredObjectiveLevels = filteredObjectiveLevels
+            var pagedAndFilteredObjectiveLevels = filteredObjectiveLevels
                 .OrderBy(input.Sorting ?? "id asc")
                 .PageBy(input);
 
@@ -59,8 +60,38 @@ namespace GRC.LookUps
                 await objectiveLevels.ToListAsync()
             );
          }
-		 
-		 public async Task<GetObjectiveLevelForViewDto> GetObjectiveLevelForView(int id)
+
+        public async Task<PagedResultDto<GetObjectiveLevelForViewDto>> GetAllInitiative(GetAllObjectiveLevelsInput input)
+        {
+
+            var filteredObjectiveLevels = _objectiveLevelRepository.GetAll()
+                        .WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false || e.LevelName.Contains(input.Filter))
+                        .Where(e => e.Type == 1);
+
+            var pagedAndFilteredObjectiveLevels = filteredObjectiveLevels
+                .OrderBy(input.Sorting ?? "id asc")
+                .PageBy(input);
+
+            var objectiveLevels = from o in pagedAndFilteredObjectiveLevels
+                                  select new GetObjectiveLevelForViewDto()
+                                  {
+                                      ObjectiveLevel = new ObjectiveLevelDto
+                                      {
+                                          Id = o.Id,
+                                          LevelName = o.LevelName,
+                                          IsStatic = o.IsStatic
+                                      }
+                                  };
+
+            var totalCount = await filteredObjectiveLevels.CountAsync();
+
+            return new PagedResultDto<GetObjectiveLevelForViewDto>(
+                totalCount,
+                await objectiveLevels.ToListAsync()
+            );
+        }
+
+        public async Task<GetObjectiveLevelForViewDto> GetObjectiveLevelForView(int id)
          {
             var objectiveLevel = await _objectiveLevelRepository.GetAsync(id);
 

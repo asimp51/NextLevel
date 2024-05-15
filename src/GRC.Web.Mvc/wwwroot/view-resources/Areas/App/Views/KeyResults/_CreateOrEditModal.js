@@ -2,6 +2,7 @@
     app.modals.CreateOrEditKeyResultModal = function () {
 
         var _keyResultsService = abp.services.app.keyResults;
+        var _objectivesService = abp.services.app.objectives;
 
         var _modalManager;
         var _$keyResultInformationForm = null;
@@ -116,9 +117,9 @@
                 //$("#P" + data.id).attr("data-percent", data.progress.toString());
                 var dataR = $("#MasterRecordId").val();
                 //  $("#progress" + dataR).css('width', data + "%");
-                $("#Ob" + dataR).find("td:eq(7) > small").text("Completion with:" + data + "%");
+                $("#Ob" + dataR).find("td:eq(6) > small").text("Completion with:" + data + "%");
 
-                $("#Ob" + dataR).find("td:eq(7) > div > div").css('width', data + "%");
+                $("#Ob" + dataR).find("td:eq(6) > div > div").css('width', data + "%");
                  $("#Ob" + dataR).find("td:first").trigger("click");
                  $("#Ob" + dataR).find("td:first").trigger("click");
             //    abp.event.trigger('app.UpdateObjective', {
@@ -145,7 +146,7 @@
             keyResult.userId = $("#userId").val();
             var Id = $("input[name='Id']").val();
 			 _modalManager.setBusy(true);
-			 _keyResultsService.createOrEdit(
+            _objectivesService.createOrEdit(
 				keyResult
              ).done(function (data) {
                abp.notify.success(app.localize('SavedSuccessfully'));

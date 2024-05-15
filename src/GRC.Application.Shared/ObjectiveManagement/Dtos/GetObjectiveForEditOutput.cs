@@ -10,8 +10,10 @@ namespace GRC.ObjectiveManagement.Dtos
 		public CreateOrEditObjectiveDto Objective { get; set; }
 
 		public string ObjectiveLevelLevelName { get; set;}
+        public string ObjectiveDescription { get; set; }
 
-		public string OrganizationUnitDisplayName { get; set;}
+        
+        public string OrganizationUnitDisplayName { get; set;}
 
         public string UserName { get; set; }
 

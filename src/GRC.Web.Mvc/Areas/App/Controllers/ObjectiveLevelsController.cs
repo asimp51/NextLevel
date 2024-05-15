@@ -35,7 +35,7 @@ namespace GRC.Web.Areas.App.Controllers
        
 
 			 [AbpMvcAuthorize(AppPermissions.Pages_ObjectiveLevels_Create, AppPermissions.Pages_ObjectiveLevels_Edit)]
-			public async Task<PartialViewResult> CreateOrEditModal(int? id)
+			public async Task<PartialViewResult> CreateOrEditModal(int? id,int? Type)
 			{
 				GetObjectiveLevelForEditOutput getObjectiveLevelForEditOutput;
 
@@ -44,7 +44,7 @@ namespace GRC.Web.Areas.App.Controllers
 				}
 				else {
 					getObjectiveLevelForEditOutput = new GetObjectiveLevelForEditOutput{
-						ObjectiveLevel = new CreateOrEditObjectiveLevelDto()
+						ObjectiveLevel = new CreateOrEditObjectiveLevelDto {Type =Type}
 					};
 				}
 

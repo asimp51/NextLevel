@@ -35,9 +35,9 @@ namespace GRC.MRM
 
         public virtual DateTime? DueDate { get; set; }
 		
-		public virtual int ModuleId { get; set; }
+		public virtual int? ModuleId { get; set; }
 
-		public virtual int MasterRecordId { get; set; }
+		public virtual int? MasterRecordId { get; set; }
 
 		public virtual int? Progress { get; set; }
 		public virtual int? Priority { get; set; }
