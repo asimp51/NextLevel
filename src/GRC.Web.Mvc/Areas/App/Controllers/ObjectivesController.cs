@@ -35,6 +35,8 @@ using GRC.MultiTenancy.Dto;
 using GRC.MultiTenancy;
 using GRC.Web.Areas.App.Models.RiskAppetites;
 using DevExpress.DashboardWeb;
+using GRC.LookUps.Dtos;
+using GRC.WorkManagement.Dtos;
 
 namespace GRC.Web.Areas.App.Controllers
 {
@@ -195,6 +197,7 @@ namespace GRC.Web.Areas.App.Controllers
 			GetObjectiveForEditOutput getObjectiveForEditOutput;
 			List<ObjectiveUserLookupTableDto> ObjectiveUserList = null;
 			List<int> CorporateObjective = null;
+            WeekdayDto[] WeekDays = null;
 
             ViewBag.data = _linkedObjectiveRepository.GetAll().Where(c => c.ObjectiveId == id && c.LinkedObjectiveType == 1).Select(c => c.LinkedObjectiveId).ToList();
 
@@ -213,8 +216,10 @@ namespace GRC.Web.Areas.App.Controllers
 			{
 				getObjectiveForEditOutput = new GetObjectiveForEditOutput
 				{
-					Objective = new CreateOrEditObjectiveDto()
-				};
+					Objective = new CreateOrEditObjectiveDto(),
+                    WorkingDays = WeekDays
+
+                };
 				ObjectiveUserList = await _objectivesAppService.GetAllUserForTableDropdown();
 				getObjectiveForEditOutput.Objective.FromDate = DateTime.Now;
 				getObjectiveForEditOutput.Objective.ToDate = DateTime.Now;
@@ -229,11 +234,12 @@ namespace GRC.Web.Areas.App.Controllers
 				ObjectiveLevelLevelName = getObjectiveForEditOutput.ObjectiveLevelLevelName,
 				OrganizationUnitDisplayName = getObjectiveForEditOutput.OrganizationUnitDisplayName,
 				UserName = getObjectiveForEditOutput.UserName,
-				TblTeamTeamName = getObjectiveForEditOutput.TblTeamTeamName,
+                WorkingDays = getObjectiveForEditOutput.WorkingDays,
+                TblTeamTeamName = getObjectiveForEditOutput.TblTeamTeamName,
 				ObjectiveObjectiveLevelList = await _objectivesAppService.GetAllObjectiveLevelForTableDropdown(type),
 				ObjectiveOrganizationUnitList = await _objectivesAppService.GetAllOrganizationUnitForTableDropdown(),
                 StrategyList = await _objectivesAppService.GetAllStrategicObjective(),
-
+				SpaceList= await _objectivesAppService.GetAllSpaceForTableDropdown(),
                 ObjectiveUserList = await _objectivesAppService.UserListWithDepartment(),// await _objectivesAppService.GetAllUserForTableDropdown(),
 				ObjectiveTblTeamList = await _objectivesAppService.GetAllTblTeamForTableDropdown(),
 				CorporateObjectiveList = await _objectivesAppService.GetAllCorporateObjectiveForTableDropdown(),
@@ -264,8 +270,8 @@ namespace GRC.Web.Areas.App.Controllers
                 {
                     Objective = new CreateOrEditObjectiveDto()
                 };
-                getObjectiveForEditOutput.Objective.FromDate = DateTime.Now;
-                getObjectiveForEditOutput.Objective.ToDate = DateTime.Now;
+              //  getObjectiveForEditOutput.Objective.FromDate = DateTime.Now;
+              //  getObjectiveForEditOutput.Objective.ToDate = DateTime.Now;
 
             }
 
@@ -289,6 +295,17 @@ namespace GRC.Web.Areas.App.Controllers
             return PartialView("_AddStrategyObjective", model);
         }
 
+		[HttpPost]
+        public async Task<JsonResult> UpdateSpaceDLL()
+        {
+
+			var Spaces = await _objectivesAppService.GetAllSpaceForTableDropdown();
+           
+
+            return Json(Spaces);
+        }
+
+        
         [HttpPost]
 		public async Task<PartialViewResult> GetKR(int? id, int? creatorId)
 		{

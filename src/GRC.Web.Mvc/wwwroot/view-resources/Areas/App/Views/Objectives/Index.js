@@ -26,8 +26,9 @@
             modalClass: 'CreateOrEditAgendaTaskModal'
         });
 
-        var _viewObjectiveModal = new app.ModalManager({
-            viewUrl: abp.appPath + 'App/Objectives/ViewobjectiveModal',
+        var _viewObjectiveModal = new app.XLModalManager({
+            viewUrl: abp.appPath + 'App/Objectives/ViewObjective',
+            scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/Objectives/_ViewObjectiveModal.js',
             modalClass: 'ViewObjectiveModal'
         });
 
@@ -280,7 +281,16 @@
                 {
                     targets: 1,
                     data: "objective.description",
-                    name: "description"
+                    name: "description",
+                    render: function (userName2, type, row, meta) {
+                        debugger;
+                        if (row.objective.status == 1)
+                            return '<span class="ml-5"><i class="fas fa-bullseye-arrow text-success mr-2 mt-1" role="presentation"></i>' + row.objective.description + '</span>';
+                        else
+                            return '<span class="ml-5"><i class="fas fa-parking text-success mr-2 mt-1" role="presentation"></i>' + row.objective.description + '</span>';
+
+                    }
+
                 },
                 {
                     targets: 2,
@@ -311,14 +321,14 @@
                         debugger;
                         var profilePicture = "/Profile/GetProfilePictureByUser?userId=" + row.objective.userId;
                         var html = '<a href="#" class="btn-m-s"><img src = "' + profilePicture + '"}" class="profile-image-sm rounded-circle">  </a >';
-                        if (row.tblTeamId.length > 0) {
-                            for (i = 0; i < row.tblTeamId.length; i++) {
-                                if (row.tblTeamId[i] != row.objective.userId) {
-                                    var profilePicture1 = "/Profile/GetProfilePictureByUser?userId=" + row.tblTeamId[i];
-                                    html += '<a href="#" class="btn-m-s"><img src = "' + profilePicture1 + '"}" class="profile-image-sm rounded-circle">  </a >';
-                                }
-                            }
-                        }
+                        //if (row.tblTeamId.length > 0) {
+                        //    for (i = 0; i < row.tblTeamId.length; i++) {
+                        //        if (row.tblTeamId[i] != row.objective.userId) {
+                        //            var profilePicture1 = "/Profile/GetProfilePictureByUser?userId=" + row.tblTeamId[i];
+                        //            html += '<a href="#" class="btn-m-s"><img src = "' + profilePicture1 + '"}" class="profile-image-sm rounded-circle">  </a >';
+                        //        }
+                        //    }
+                        // }
                         `<div class="fs-sm d-flex align-items-center flex-row-reverse">
                                 ${html}
                          </div>`
@@ -398,6 +408,7 @@
         $('#ProjectsTable tbody').on('click', 'td.details-control', function () {
             var tr = $(this).closest('tr');
             var row = dataTable1.row(tr);
+            var Status = $("#Status1").val();
 
             if (row.child.isShown()) {
                 row.child.hide();
@@ -407,58 +418,17 @@
                 if (dataTable1.row('.shown').length) {
                     $('.details-control', dataTable1.row('.shown').node()).click();
                 }
+                debugger;
+                if (row.data().objective.status == 1) {
+                    //  _viewObjectiveModal.open({ id: row.data().objective.id })
+                    row.child(format1(row.data())).show();
+                    tr.addClass('shown');
+                }
 
-                row.child(format(row.data())).show();
-                tr.addClass('shown');
-                //    $(".Prog").ionRangeSlider({
-                //        min: 0,
-                //        max: 100,
-                //        // from: 550
-                //        grid: true,
-                //        prefix: "%",
-                //        onChange: function (data) {
-                //            // Called every time handle position is changed
-                //            debugger;
-                //            // alert(data.input[0].id)
-                //            //console.log(data.from);
-                //            //alert("change"+data.from)
-                //            //alert("change" + data.to)
-                //            //alert("change" + data.from_percent)
-                //            _keyResultsService.update({
-                //                id: data.input[0].id,
-                //                progress: data.from,
-                //                // contentType: "application/json; charset=utf-8",
-                //                //data: JSON.stringify({
-                //                //    "Progress": data.from,
-
-                //                //}),
-
-                //            }).done(function (data) {
-                //                //  abp.notify.info(app.localize('SavedSuccessfully'));
-                //                //$("#P" + data.id).attr("data-percent", data.progress.toString());
-                //                var dataR = $("#MasterRecordId").val();
-                //                $("#Ob" + dataR).find("td:eq(3) > div").attr("data-progressbar-value", data)
-
-                //            })
-
-                //        },
-
-                //        //onFinish: function (data) {
-                //        //    // Called then action is done and mouse is released
-
-                //        //    console.log(data.to);
-                //        //    alert("finish" +data.to)
-
-                //        //},
-
-                //        //onUpdate: function (data) {
-                //        //    // Called then slider is changed using Update public method
-
-                //        //    console.log(data.from_percent);
-                //        //    alert("update" +data.from_percent)
-
-                //        //}
-                //    });
+                else {
+                    row.child(format2(row.data())).show();
+                    tr.addClass('shown');
+                }
             }
         });
 
@@ -1202,6 +1172,8 @@
                             id: objective
                         }).done(function () {
                             getObjectives(true);
+                            getProjects(true);
+
                             abp.notify.success(app.localize('SuccessfullyDeleted'));
                         });
                     }
@@ -1248,6 +1220,7 @@
                     app.downloadTempFile(result);
                 });
         });
+
 
         abp.event.on('app.createOrEditObjectiveModalSaved', function () {
             getObjectives();

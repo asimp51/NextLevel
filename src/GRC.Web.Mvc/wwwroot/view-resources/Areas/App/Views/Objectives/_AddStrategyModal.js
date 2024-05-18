@@ -12,29 +12,53 @@
             _modalManager = modalManager;
 
             var modal = _modalManager.getModal();
-            modal.find('.date-picker').datetimepicker({
-                locale: abp.localization.currentLanguage.name,
-                format: 'L'
-            });
+            //modal.find('.date-picker').datetimepicker({
+            //    locale: abp.localization.currentLanguage.name,
+            //    format: 'L'
+            //});
 
             _$objectiveInformationForm = _modalManager.getModal().find('form[name=ObjectiveInformationsForm]');
             _$objectiveInformationForm.validate();
-            $('#Objective_FromDate').datetimepicker({
-                locale: abp.localization.currentLanguage.name,
-                format: 'L',
-                useCurrent: true
-            }).on("dp.change", function (e) {
-                $('#Objective_ToDate').data("DateTimePicker").minDate(e.date);
+            modal.find('#FromDate').datepicker({
+                language: abp.localization.currentLanguage.name,
+                format: "dd/mm/yyyy",
+                //disabledDates: [
+                //    moment("12/25/2013"),
+                //    new Date(2013, 11 - 1, 21),
+                //    "11/22/2013 00:53"
+                //]
+            }).on('changeDate', function (e) {
+                $(this).focus();
+                $('#ToDate').datepicker("setStartDate", e.date);
+                CalcDiff()
+            });
+            modal.find('#ToDate').datepicker({
+                language: abp.localization.currentLanguage.name,
+                format: "dd/mm/yyyy",
+                //    startDate: today //Important! See issue #1075
+                //disabledDates: [
+                //    moment("12/25/2013"),
+                //    new Date(2013, 11 - 1, 21),
+                //    "11/22/2013 00:53"
+                //]
+            }).on('changeDate', function (e) {
+                $(this).focus();
+                $('#FromDate').datepicker("setEndDate", e.date);
+                CalcDiff()
             });
 
-            $('#Objective_ToDate').datetimepicker({
-                locale: abp.localization.currentLanguage.name,
-                format: 'L',
-            }).on("dp.change", function (e) {
-                $('#Objective_FromDate').data("DateTimePicker").maxDate(e.date);
-            });;
+            function CalcDiff() {
+                var a = $('#FromDate').datepicker("getDate");
+                var b = $('#ToDate').datepicker("getDate");
+                var timeDiff = 0
+                if (b) {
+                    timeDiff = moment(b, 'YYYY-MM-DD').diff(moment(a, 'YYYY-MM-DD'), 'years')// moment(b, 'YYYY-MM-DD').businessDiff(moment(a, 'YYYY-MM-DD'));
 
+                }
+                $('#Duration').val(timeDiff)
+                //   $('.time-here').val(Math.ceil(timeDiff / (60 * 60)))
 
+            }
 
 
             $('.date-picker1').datepicker({
@@ -53,10 +77,10 @@
 
 
 
-            $('.date-picker').datetimepicker({
-                locale: abp.localization.currentLanguage.name,
-                format: 'DD/MM/YYYY'
-            });
+            //$('.date-picker').datetimepicker({
+            //    locale: abp.localization.currentLanguage.name,
+            //    format: 'DD/MM/YYYY'
+            //});
 
 
             function formatState(state) {

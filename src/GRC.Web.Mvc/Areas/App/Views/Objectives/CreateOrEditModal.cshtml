@@ -20,6 +20,8 @@
             }<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-datepicker/1.3.0/js/bootstrap-datepicker.js" asp-append-version="true"></script>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-datepicker/1.6.4/js/bootstrap-datepicker.js" asp-append-version="true"></script>
+    <link rel="stylesheet" href="/lib/stopwatch-countdown-app/css/style.css" asp-append-version="true" />
+
 @{ 
     var data = ViewBag.data;
 }
@@ -41,39 +43,90 @@
   
      @if(@Model.Objective.Type ==(int?)GRC.Status.ModuleStatusNames.ObjectiveType.Project)
        {
-  <div class="row">
+          <div class="row">
             <div class="col-md-12 mb-3">
-  <label class="form-label" for="validationCustom01">@L("ProjectDescription") </label>
-
-                                    <textarea class="form-control" id="description" value="@Model.Objective.Description" type="text" name="description" maxlength="@GRC.InternalAudit.InternalAuditActivityConsts.MaxDescriptionLength" minlength="@GRC.InternalAudit.InternalAuditActivityConsts.MinDescriptionLength">@Model.Objective.Description</textarea>
-
-            </div>
-        </div>
-           <div class="row">
-            <div class="col-md-5 mb-3">
-                  <div class="form-group">
-                    <label class="form-label" for="objectiveLevelId">@L("ThisprojectisunderthefollowingInitiative")</label>
-                    @Html.DropDownList("objectiveLevelId", new SelectList(Model.ObjectiveObjectiveLevelList, "Id", "DisplayName", (Model.IsEditMode ? Model.Objective.ObjectiveLevelId.ToString() : "")), @L("PleaseSelect"), new { @class = "form-control" })
-                </div>
-            </div>
-            <div class="col-md-7 mb-3">
-                <div class="form-group">
-                    <label class="form-label" for="objectiveLevelId">@L("ThisprojectcontributessupportsthefollowingStrategicObjective")</label>
-                    @Html.DropDownList("ParentId", new SelectList(Model.StrategyList, "Id", "DisplayName", (Model.IsEditMode ? Model.Objective.ParentId.ToString() : "")), @L("PleaseSelect"), new { @class = "form-control", @required = "required" })
-                </div>
-            </div>
-        </div>
-
-      
-
-         <div class="row">
-              <div class="col-md-4 mb-3">
                     <div class="form-group">
-                        <label class="form-label" for="userId">@L("PrimaryResponsibility")</label>
-                        @Html.DropDownListFor(c => c.Objective.UserId, (IEnumerable<SelectListItem>)Model.ObjectiveUserList, @L("SelectAUser"), new { @class = "form-control select2", @required = "required", @id = "userId" })
+                        <label class="form-label" for="validationCustom01">@L("ThisprojectcontributessupportsthefollowingStrategicObjective")</label>
+                        @Html.DropDownList("ParentId", new SelectList(Model.StrategyList, "Id", "DisplayName", (Model.IsEditMode ? Model.Objective.ParentId.ToString() : "")), @L("PleaseSelect"), new { @class = "form-control", @required = "required" })
                     </div>
-                </div>
-                         <div class="col-md-3 mb-3">
+                  </div>
+        </div>
+        <div class="row">
+            <div class="col-md-6 mb-3">
+                <div class="frame-wrap">
+                                                <div class="demo">
+                                                    <div class="custom-control custom-radio">
+                                                        <input type="radio" class="custom-control-input" value="1" name="status" id="defaultUncheckedRadio" @Html.Raw((Model.Objective.Status == 1) ? "checked=\"checked\"" : "")>
+                                                        <label class="custom-control-label" for="defaultUncheckedRadio">@L("ThroughtKeyResult") - @L("Feasibleforsmalltomediumprojects")</label>
+                                                    </div>
+                                                    <div class="custom-control custom-radio">
+                                                        <input type="radio" class="custom-control-input" value="2" name="status" id="defaultCheckedRadio" @Html.Raw((Model.Objective.Status == 2) ? "checked=\"checked\"" : "")>
+                                                        <label class="custom-control-label" for="defaultCheckedRadio"> @L("ThroughProjectManagement") - @L("Feasibleforlargeandcomplexprojects")</label>
+                                                    </div>
+                                                   
+                                                </div>
+                                            </div>
+                      
+@*                                             <table align="center" class="radio-btn mt-4">
+                <tbody>
+                    <tr>
+                        <td>
+                            <div class="form-check-inline ml-auto">
+                                <div class="custom-control custom-radio">
+                                    <input type="radio" id="customRadio1" value="1" name="status" class="custom-control-input">
+                                    <label class="custom-control-label" for="customRadio1">@L("ThroughtKeyResult") - @L("Feasibleforsmalltomediumprojects")</label>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <div class="form-check-inline">
+                                <div class="custom-control custom-radio">
+                                    <input type="radio" id="customRadio2" value="2" name="status" class="custom-control-input">
+                                            <label class="custom-control-label" for="customRadio2">@L("ThroughProjectManagement") - @L("Feasibleforlargeandcomplexprojects")</label>
+                                </div>
+                            </div>
+                        </td>
+
+
+                    </tr>
+                </tbody>
+            </table>
+ *@
+                  </div>
+                           @*    <div class="col-md-6 mb-3 objdes" style="display:none">
+                  <label class="form-label" for="validationCustom01">@L("ObjectiveDescription") </label>
+
+
+                                                          <input class="form-control" id="description" value="@Model.Objective.Description" type="text" name="description" maxlength="@GRC.InternalAudit.InternalAuditActivityConsts.MaxDescriptionLength" minlength="@GRC.InternalAudit.InternalAuditActivityConsts.MinDescriptionLength" />
+
+
+                  </div> *@
+                  <div class="col-md-6 mb-3 prospc" style="display:none">
+                                        <label class="form-label" for="validationCustom01">@L("Space") </label>
+
+                    @Html.DropDownList("SpaceId", new SelectList(Model.SpaceList, "Id", "DisplayName", (Model.IsEditMode ? Model.SpaceId.ToString() : "")), @L("PleaseSelect"), new { @class = "form-control" })
+
+
+                  </div>
+
+             </div>
+                   <div class="row pd" @(Model.IsEditMode ? "" :"style=display:none")>
+            <div class="col-md-12 mb-3">
+                    <label class="form-label" for="validationCustom01" id="objLbl">@(Model.Objective.Status == 1 ? @L("ObjectiveDescription") : @L("ProjectName")) </label>
+
+                                    <input class="form-control" id="description" value="@Model.Objective.Description" type="text" name="description" maxlength="@GRC.InternalAudit.InternalAuditActivityConsts.MaxDescriptionLength" minlength="@GRC.InternalAudit.InternalAuditActivityConsts.MinDescriptionLength"/>
+
+            </div>
+        </div>
+            <div class="row">
+                              <div class="col-md-4 mb-3">
+                    <div class="form-group">
+                        <label class="form-label" for="objectiveLevelId">@L("ThisprojectisunderthefollowingInitiative")</label>
+                        @Html.DropDownList("objectiveLevelId", new SelectList(Model.ObjectiveObjectiveLevelList, "Id", "DisplayName", (Model.IsEditMode ? Model.Objective.ObjectiveLevelId.ToString() : "")), @L("PleaseSelect"), new { @class = "form-control" })
+                    </div>
+                  </div>
+
+                     <div class="col-md-3 mb-3">
                     <div class="form-group">
                                         <label class="form-label" for="userId">@L("Timeline")</label>
                         <div class="custom-control custom-radio mb-2">
@@ -115,10 +168,127 @@
 
                     </div>
             </div>
-           
+        </div>
+ 
+@*            <div class="row">
+            <div class="col-md-5 mb-3">
+                  <div class="form-group">
+                    <label class="form-label" for="objectiveLevelId">@L("ThisprojectisunderthefollowingInitiative")</label>
+                    @Html.DropDownList("objectiveLevelId", new SelectList(Model.ObjectiveObjectiveLevelList, "Id", "DisplayName", (Model.IsEditMode ? Model.Objective.ObjectiveLevelId.ToString() : "")), @L("PleaseSelect"), new { @class = "form-control" })
+                </div>
+            </div>
+            <div class="col-md-7 mb-3">
+                <div class="form-group">
+                    <label class="form-label" for="objectiveLevelId">@L("ThisprojectcontributessupportsthefollowingStrategicObjective")</label>
+                    @Html.DropDownList("ParentId", new SelectList(Model.StrategyList, "Id", "DisplayName", (Model.IsEditMode ? Model.Objective.ParentId.ToString() : "")), @L("PleaseSelect"), new { @class = "form-control", @required = "required" })
+                </div>
+            </div>
+        </div>
+ *@
+      
+
+         <div class="row">
+          
+
+              <div class="col-md-4 mb-3">
+                    <div class="form-group">
+                        <label class="form-label" for="userId">@L("PrimaryResponsibility")</label>
+                        @Html.DropDownListFor(c => c.Objective.UserId, (IEnumerable<SelectListItem>)Model.ObjectiveUserList, @L("SelectAUser"), new { @class = "form-control select2", @required = "required", @id = "userId" })
+                    </div>
+                </div>
+                         <div class="col-md-5 mb-3 Wdays" @(Model.Objective.Status==2 ? "" :"style=display:none")>
+                        <div class="form-group">
+                            <h6 class="form-label">@L("Weekdays")</h6>
+                            @if (!Model.IsEditMode)
+                            {
+                                @foreach (var itm in Model.Days)
+                                {
+                                    <div class="custom-control custom-checkbox custom-control-inline">
+                                        <input type="checkbox" value="@itm.id" class="custom-control-input" id="@itm.name" name="WorkingDays">
+                                        <label class="custom-control-label" for="@itm.name">@itm.name.Substring(0, 3)</label>
+                                    </div>
+
+                                }
+                            }
+                            else
+                            {
+                                @foreach (var itm in Model.Days)
+                                {
+                                    if (Model.WorkingDays != null && Model.WorkingDays.Any(c => c.DayName == itm.name))
+                                    {
+                                        <div class="custom-control custom-checkbox custom-control-inline">
+                                            <input type="checkbox" value="@itm.id" class="custom-control-input" checked readonly id="@itm.name" name="WorkingDays">
+                                            <label class="custom-control-label" for="@itm">@itm.name.Substring(0, 3)</label>
+                                        </div>
+                                    }
+                                    else
+                                    {
+                                        <div class="custom-control custom-checkbox custom-control-inline">
+                                            <input type="checkbox" value="@itm.id" class="custom-control-input" readonly id="@itm.name" name="WorkingDays">
+                                            <label class="custom-control-label" for="@itm">@itm.name.Substring(0, 3)</label>
+                                        </div>
+                                    }
+
+                                }
+                            }
+                        </div>
+                </div>
+          <div class="col-md-3 mb-3 own"  style="display:none">
+                    <div class="form-group">
+                                        <label class="form-label" for="userId">@L("Ownership")</label>
+                        <div class="custom-control custom-radio mb-2">
+                          <input type="radio" class="custom-control-input" id="Objective_OrganizationUnitId" name="isTeam" @Html.Raw((Model.Objective.IsTeam != null && Model.Objective.IsTeam.Value == 1) ? "checked=\"checked\"" : "") value=1>
+                        <label class="custom-control-label" for="Objective_OrganizationUnitId">@L("ByDepartment")</label>
+                        </div>
+                        <div class="custom-control custom-radio mb-2">
+                            <input type="radio" class="custom-control-input" id="Objective_IsTeam" name="isTeam" @Html.Raw((Model.Objective.IsTeam != null && Model.Objective.IsTeam.Value == 2) ? "checked=\"checked\"" : "") value=2>
+                        <label class="custom-control-label" for="Objective_IsTeam">@L("Createcustomteam")</label>
+                        </div>
+
+
+                    </div>
+                    
+            </div>
+             
+                                    <div class="col-md-4" id="Department" style="display:none">
+                                          <div class="form-group" >
+                    <label class="form-label" for="organizationUnitId">@L("Department")</label>
+                    @Html.DropDownList("organizationUnitId", new SelectList(Model.ObjectiveOrganizationUnitList, "Id", "DisplayName", (Model.IsEditMode ? Model.Objective.OrganizationUnitId.ToString() : "")), @L("SelectAOrganizationUnit"), new { @class = "form-control", @required = "required" })
+                </div>
+                                        </div>
+                   
+                                       
+<div class="col-md-4" id="Team" style="display:none">
+                                       <div class="form-group" >
+                    <label class="form-label" for="teamId">@L("TblTeam")</label>
+                    <div class="icon-addon addon-sm">
+                        @Html.DropDownList("teamId", new SelectList(Model.ObjectiveTblTeamList, "Id", "DisplayName", (Model.IsEditMode ? Model.Objective.TeamId.ToString() : "")), @L("PleaseSelect"), new { @class = "form-control", @required = "required" })
+
+                    </div>
+                </div>
+               
+               
+               
+          
         
         </div>
-        <div class="row mb-3">
+                </div>
+
+         <div class="row">
+            <div class="col-md-12 mb-3">
+                 <div class="mt-2 team">
+                    @if (Model.Objective.IsTeam == 2)
+                    {
+                        @await Component.InvokeAsync(typeof(ObjectiveTeamListingViewComponent), new { Id = Model.Objective.TeamId })
+
+                    }
+
+                </div>
+                 </div>
+          
+        
+        </div>
+        <div class="row mb-3 budget" style="display:none">
             <div class="col-md-3">
                 <div class="form-group">
                                                 <label class="form-label" for="basic-addon2">Budget Allocated</label>
@@ -212,7 +382,7 @@
             <div class="col-md-12">
   <label class="form-label" for="validationCustom01">@L("ObjectiveDescription") </label>
 
-                                    <textarea class="form-control" id="description" value="@Model.Objective.Description" type="text" name="description" maxlength="@GRC.InternalAudit.InternalAuditActivityConsts.MaxDescriptionLength" minlength="@GRC.InternalAudit.InternalAuditActivityConsts.MinDescriptionLength">@Model.Objective.Description</textarea>
+                                    <input class="form-control" id="description" value="@Model.Objective.Description" type="text" name="description" maxlength="@GRC.InternalAudit.InternalAuditActivityConsts.MaxDescriptionLength" minlength="@GRC.InternalAudit.InternalAuditActivityConsts.MinDescriptionLength"/>
 
             </div>
         </div>

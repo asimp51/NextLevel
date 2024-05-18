@@ -712,7 +712,7 @@
                         _modalManager.setResult(result);
 
                         //_modalManager.close();
-                        // abp.event.trigger('app.createOrEditProjectModalSaved');
+                        // abp.event.trigger('app.PopulateSpaceDropdown');
                     }).always(function () {
                         _modalManager.setBusy(false);
                     });
@@ -931,7 +931,9 @@
                  abp.notify.success(app.localize('SavedSuccessfully'));
                  _modalManager.setResult(result);
 
-               _modalManager.close();
+                 _modalManager.close();
+                 abp.event.trigger('app.PopulateSpaceDropdown');
+
              //  abp.event.trigger('app.createOrEditProjectModalSaved');
 			 }).always(function () {
                _modalManager.setBusy(false);

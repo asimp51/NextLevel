@@ -31,32 +31,46 @@
        
 
         <div class="form-row">
-                        <div class="col-md-8 mb-3 ">
+                        <div class="col-md-12 mb-3 ">
                 <div class="form-group">
                     <label class="form-label" for="objectiveLevelId">@L("StrategyTitle")</label>
 
-                    <input class="form-control" id="description" required value="@Model.Objective.Description" type="text" name="description" ></input>
+                    <input class="form-control" id="description" required value="@Model.Objective.Description" type="text" name="description" />
                   
                 </div>
          
 
             </div>
-
+             </div>
+                     <div class="form-row">
+ <div class="col-md-4 mb-3">
+              
+                <div class="form-group">
+                    <label class="form-label" for="objectiveLevelId">@L("FromDate")</label>
+                    <input class="form-control m-input date-picker" id="FromDate" required value="@Model.Objective.FromDate" type="text" name="fromDate" />
+                </div>
+               
+              
+            </div>
+             <div class="col-md-4 mb-3">
+              
+                <div class="form-group">
+                    <label class="form-label" for="objectiveLevelId">@L("ToDate")</label>
+                    <input class="form-control m-input date-picker" id="ToDate" required value="@Model.Objective.ToDate" type="text" name="toDate" />
+                </div>
+               
+              
+            </div>
             <div class="col-md-4 mb-3">
               
                 <div class="form-group">
                     <label class="form-label" for="objectiveLevelId">@L("StrategyLookAhead")</label>
-                    @Html.DropDownList("Duration", new SelectList(Model.LookAhead, "Value", "Text", (Model.IsEditMode ? Model.Objective.LookAhead.ToString() : "")), new { @class = "form-control", @required = "required" })
-                </div>
-               
-               
-              
+                                        <input class="form-control" id="Duration" readonly value="@Model.Objective.Duration" type="text" name="Duration" />
 
-
+@*                     @Html.DropDownList("Duration", new SelectList(Model.LookAhead, "Value", "Text", (Model.IsEditMode ? Model.Objective.LookAhead.ToString() : "")), new { @class = "form-control", @required = "required" })
+ *@                </div>
                
               
-              
-
             </div>
 
 

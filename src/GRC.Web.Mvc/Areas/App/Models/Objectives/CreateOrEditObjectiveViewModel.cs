@@ -8,19 +8,35 @@ using GRC.Web.Areas.App.Models.Todolists;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using GRC.MultiTenancy.Dto;
 using DevExpress.XtraRichEdit.Fields;
+using GRC.LookUps.Dtos;
+using GRC.Web.Areas.App.Models.ImprovementProjects;
 
 namespace GRC.Web.Areas.App.Models.Objectives
 {
     public class CreateOrEditObjectiveViewModel
     {
+        public List<Days> Days { get; private set; } = new List<Days>
+    {
+        new Days { id ="1" , name = "Monday" },
+        new Days { id ="2" , name = "Tuesday" },
+        new Days { id ="3" , name = "Wednesday" },
+        new Days { id ="4" , name = "Thursday" },
+        new Days { id ="5" , name = "Friday" },
+        new Days { id = "6", name = "Saturday" },
+        new Days { id = "7", name = "Sunday" },
+
+
+    };
 
         public TenantEditStrategyDto TenantStrategy { get; set; }
         public IEnumerable<SelectListItem> KeyResultUserList { get; set; }
         public string ObjectiveDescription { get; set; }
+        public WeekdayDto[] WorkingDays { get; set; }
 
         public CreateOrEditObjectiveDto Objective { get; set; }
         public int? MasterRecordId { get; set; }
         public int? CreatorId { get; set; }
+        public int? SpaceId { get; set; }
 
         public string ObjectiveLevelLevelName { get; set;}
 
@@ -38,6 +54,7 @@ namespace GRC.Web.Areas.App.Models.Objectives
 
         public List<ObjectiveObjectiveLevelLookupTableDto> ObjectiveObjectiveLevelList { get; set;}
         public List<ObjectiveObjectiveLevelLookupTableDto> StrategyList { get; set; }
+        public List<ObjectiveObjectiveLevelLookupTableDto> SpaceList { get; set; }
 
         public CreateOrEditTodolistViewModel Todo { get; set; }
 

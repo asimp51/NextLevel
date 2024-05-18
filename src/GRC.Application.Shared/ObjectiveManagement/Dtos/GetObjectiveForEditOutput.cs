@@ -2,6 +2,7 @@
 using Abp.Application.Services.Dto;
 using System.ComponentModel.DataAnnotations;
 using GRC.MultiTenancy.Dto;
+using GRC.LookUps.Dtos;
 
 namespace GRC.ObjectiveManagement.Dtos
 {
@@ -11,8 +12,10 @@ namespace GRC.ObjectiveManagement.Dtos
 
 		public string ObjectiveLevelLevelName { get; set;}
         public string ObjectiveDescription { get; set; }
+        public WeekdayDto[] WorkingDays { get; set; }
 
-        
+        public int? SpaceId { get; set; }
+
         public string OrganizationUnitDisplayName { get; set;}
 
         public string UserName { get; set; }

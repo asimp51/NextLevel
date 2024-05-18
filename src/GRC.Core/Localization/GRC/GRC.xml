@@ -1557,6 +1557,11 @@
 
         <text name="StrategyTitle">Strategy Title</text>
     <text name="Strategy">Strategy</text>
+    <text name="ThroughtKeyResult">Throught Key Result</text>
+    <text name="Feasibleforsmalltomediumprojects">Feasible for small to medium projects</text>
+    <text name="ThroughProjectManagement">Through Project Management</text>
+    <text name="Feasibleforlargeandcomplexprojects">Feasible for large and complex projects</text>
+
     <text name="AddStategicObjectives">Add Strategic Objectives</text>
     <text name="EditStategicObjectives">Edit Strategic Objectives</text>
 
@@ -3626,6 +3631,7 @@
     <text name="Private">Private</text>
     <text name="Public">Public</text>
     <text name="MySpace">My Spaces</text>
+    <text name="Space">Space</text>
 
     <text name="SharedWithMe">Shared with me</text>
     <text name="GoToFullDetails">Go to full details</text>

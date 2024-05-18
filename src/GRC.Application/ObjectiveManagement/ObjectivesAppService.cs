@@ -31,6 +31,11 @@ using GRC.DocumentControl.Dtos;
 using Abp.Linq;
 using GRC.MultiTenancy.Dto;
 using GRC.RiskManagement.Dtos;
+using GRC.WorkManagement;
+using GRC.MRM.Dtos;
+using GRC.LookUps.Dtos;
+using GRC.WorkManagement.Dtos;
+using NPOI.SS.Formula.Functions;
 
 namespace GRC.ObjectiveManagement
 {
@@ -53,13 +58,17 @@ namespace GRC.ObjectiveManagement
 		private readonly IRepository<LinkedObjective> _linkedObjectiveRepository;
 		private readonly IStoreProcedureRepository _storeProcedureRepository;
         private readonly IUnitOfWorkManager _unitOfWorkManager;
+        private readonly IRepository<Project> _projectRepository;
+        private readonly IRepository<Weekday> _weekdayRepository;
+        private readonly IRepository<MRM.TaskStatus> _taskStatusRepository;
+        private readonly IRepository<ProjectAssignee> _projectAssigneeRepository;
 
         public IAsyncQueryableExecuter AsyncQueryableExecuter
         {
             get;
             set;
         }
-        public ObjectivesAppService(IUnitOfWorkManager unitOfWorkManager, IStoreProcedureRepository storeProcedureRepository,IRepository<LinkedObjective> linkedObjectiveRepository ,IRepository<LinkedCorporateObjective> linkedCorporateObjectiveRepository,IRepository<KeyResult> keyResultRepository,IRepository<CorporateObjective> corporateObjectiveRepository,IRepository<TblTeamMember> tblTeamMemberRepository,IRepository<AgendaTask> agendaTaskRepository,IRepository<UserOrganizationUnit, long> userOrganizationUnitRepository,IRepository<Objective> objectiveRepository, IObjectivesExcelExporter objectivesExcelExporter , IRepository<ObjectiveLevel, int> lookup_objectiveLevelRepository, IRepository<OrganizationUnit, long> lookup_organizationUnitRepository, IRepository<User, long> lookup_userRepository, IRepository<TblTeam, int> lookup_tblTeamRepository) 
+        public ObjectivesAppService(IRepository<ProjectAssignee> projectAssigneeRepository,IRepository<MRM.TaskStatus> taskStatusRepository,IRepository<Weekday> weekdayRepository,IRepository<Project> projectRepository,IUnitOfWorkManager unitOfWorkManager, IStoreProcedureRepository storeProcedureRepository,IRepository<LinkedObjective> linkedObjectiveRepository ,IRepository<LinkedCorporateObjective> linkedCorporateObjectiveRepository,IRepository<KeyResult> keyResultRepository,IRepository<CorporateObjective> corporateObjectiveRepository,IRepository<TblTeamMember> tblTeamMemberRepository,IRepository<AgendaTask> agendaTaskRepository,IRepository<UserOrganizationUnit, long> userOrganizationUnitRepository,IRepository<Objective> objectiveRepository, IObjectivesExcelExporter objectivesExcelExporter , IRepository<ObjectiveLevel, int> lookup_objectiveLevelRepository, IRepository<OrganizationUnit, long> lookup_organizationUnitRepository, IRepository<User, long> lookup_userRepository, IRepository<TblTeam, int> lookup_tblTeamRepository) 
 		  {
 			_objectiveRepository = objectiveRepository;
 			_objectivesExcelExporter = objectivesExcelExporter;
@@ -76,7 +85,10 @@ namespace GRC.ObjectiveManagement
 			_linkedObjectiveRepository = linkedObjectiveRepository;
 			_storeProcedureRepository = storeProcedureRepository;
             _unitOfWorkManager = unitOfWorkManager;
-
+            _projectRepository = projectRepository;
+            _weekdayRepository = weekdayRepository;
+            _taskStatusRepository = taskStatusRepository;
+            _projectAssigneeRepository = projectAssigneeRepository;
         }
         public static string StripHTML(string input)
 		{
@@ -168,9 +180,10 @@ namespace GRC.ObjectiveManagement
                                  join o3 in _lookup_userRepository.GetAll() on o.UserId equals o3.Id into j3
                                  from s3 in j3.DefaultIfEmpty()
 
-                                
+                                 join o2 in _projectRepository.GetAll() on  o.Id equals o2.MasterRecordId into j2
+                                 from s2 in j2.DefaultIfEmpty()
 
-                                
+
 
                                  join o6 in _lookup_userRepository.GetAll() on o.CreatorUserId equals o6.Id into j6
                                  from s6 in j6.DefaultIfEmpty()
@@ -192,8 +205,10 @@ namespace GRC.ObjectiveManagement
                                          Id = o.Id,
                                          UserId = o.UserId,
                                          CreationTime = o.CreationTime,
-                                         CreatorUserId = o.CreatorUserId
+                                         CreatorUserId = o.CreatorUserId,
+                                         Status=o.Status
                                      },
+                                     SpaceId= s2.Id,
                                      ObjectiveLevelLevelName = s1 == null || s1.LevelName == null ? "" : s1.LevelName.ToString(),
                                      UserName3 = s6 == null  ? "" : s6.FullName.ToString(),
                                      UserName = s3 == null  ? "" : s3.FullName.ToString(),
@@ -250,7 +265,10 @@ namespace GRC.ObjectiveManagement
                                      join o3 in _lookup_userRepository.GetAll() on o.UserId equals o3.Id into j3
                                      from s3 in j3.DefaultIfEmpty()
 
-                                  
+                                     join o2 in _projectRepository.GetAll() on o.Id equals o2.MasterRecordId into j2
+                                     from s2 in j2.DefaultIfEmpty()
+
+
 
                                      join o6 in _lookup_userRepository.GetAll() on o.CreatorUserId equals o6.Id into j6
                                      from s6 in j6.DefaultIfEmpty()
@@ -273,8 +291,10 @@ namespace GRC.ObjectiveManagement
                                              Id = o.Id,
                                              UserId = o.UserId,
                                              CreationTime = o.CreationTime,
-                                             CreatorUserId = o.CreatorUserId
+                                             CreatorUserId = o.CreatorUserId,
+                                             Status = o.Status
                                          },
+                                         SpaceId = s2.Id,
                                          ObjectiveLevelLevelName = s1 == null || s1.LevelName == null ? "" : s1.LevelName.ToString(),
                                          UserName3 = s6 == null || s6.FullName == null ? "" : s6.FullName.ToString(),
                                          UserName = s3 == null || s3.Name == null ? "" : s3.Name.ToString(),
@@ -509,11 +529,19 @@ namespace GRC.ObjectiveManagement
                     output.TblTeamTeamName = _lookupTblTeam?.TeamName?.ToString();
                 }
 
-            //if (output.Objective.ParentId != null)
-            //{
-            //    var _lookupObjective = await _objectiveRepository.FirstOrDefaultAsync((int)output.Objective.ParentId);
-            //    output.ObjectiveDescription = _lookupObjective?.Description?.ToString();
-            //}
+            if (output.Objective.Status == 2)
+            {
+                var _lookupObjective = await _projectRepository.FirstOrDefaultAsync(c=>c.MasterRecordId==(int)output.Objective.Id && c.ModuleId ==(int?)GRC.Status.ModuleStatusNames.ChatModuleName.Objective);
+                output.SpaceId = _lookupObjective.Id;
+                WeekdayDto[] WeekDay = null;
+                var ProId = _projectRepository.FirstOrDefault(c => c.Name == output.Objective.Description && c.ParentId == output.SpaceId);
+              
+                    WeekDay = ObjectMapper.Map<WeekdayDto[]>(await _weekdayRepository.GetAll().Where(e => e.ProjectId == ProId.Id).ToArrayAsync());
+                output.WorkingDays = WeekDay;
+
+                //var output = new GetProjectForEditOutput { Project = ObjectMapper.Map<CreateOrEditProjectDto>(project), WorkingDays = WeekDay };
+
+            }
             return output;
             
          }
@@ -574,9 +602,10 @@ namespace GRC.ObjectiveManagement
          //   if(input.Type== (int?)GRC.Status.ModuleStatusNames.ObjectiveType.Project || input.Type == (int?)GRC.Status.ModuleStatusNames.ObjectiveType.KeyResult)
            // {
                 objective.Code = await GetNextChildCodeAsync(input.ParentId);
+            objective.Duration = (int?)(input.ToDate.Value - input.FromDate.Value).TotalDays;
 
            // }
-         
+
             //else
             //{
             //    objective.Code = await GetNextChildCodeAsync(objective.ParentId);
@@ -623,6 +652,62 @@ namespace GRC.ObjectiveManagement
                 }
             }
 
+            if(input.Status==2)
+            {
+                var SpaceId = await _projectRepository.FirstOrDefaultAsync(input.SpaceId.Value);
+                var data = await GetStatus(SpaceId.ParentId);
+                var stastus = data.FirstOrDefault().Id;
+                Project project = new Project();
+                project.Name = input.Description;
+                project.ParentId = SpaceId.Id;
+                project.Type = 2;
+                project.Code = await GetNextChildCodeAsync1(project.ParentId);
+                project.Status = stastus;
+                project.MasterRecordId = id;
+                project.ModuleId = (int?)GRC.Status.ModuleStatusNames.ChatModuleName.Objective;
+                project.Startdate = input.FromDate;
+                project.Enddate = input.ToDate;
+                project.Duration = objective.Duration;
+                project.Icon = "fas fa-parking text-success";
+                project.AssignedTo = input.UserId;
+                if (AbpSession.TenantId != null)
+                {
+                    project.TenantId = (int?)AbpSession.TenantId;
+                }
+                var PId = await _projectRepository.InsertAndGetIdAsync(project);
+
+                if (input.AssigneesId != null)
+                {
+                    foreach (var itm in input.AssigneesId)
+                    {
+                        ProjectAssignee Reviewer = new ProjectAssignee();
+                        Reviewer.ProjectId = PId;
+                        Reviewer.UserId = itm;
+                        if (AbpSession.TenantId != null)
+                        {
+                            Reviewer.TenantId = (int?)AbpSession.TenantId;
+                        }
+                        await _projectAssigneeRepository.InsertAsync(Reviewer);
+                    }
+                }
+                if (input.WorkingDays != null)
+                {
+                    foreach (var itm in input.WorkingDays)
+                    {
+                        Weekday day = new Weekday();
+                        day.ProjectId = PId;
+                        day.DayName = itm;
+                        day.DayCode = (itm == "Monday" ? 1 : itm == "Tuesday" ? 2 : itm == "Wednesday" ? 3 : itm == "Thursday" ? 4 : itm == "Friday" ? 5 : itm == "Saturday" ? 6 : 0);
+                        if (AbpSession.TenantId != null)
+                        {
+                            day.TenantId = (int?)AbpSession.TenantId;
+                        }
+                        await _weekdayRepository.InsertAsync(day);
+                    }
+                }
+
+            }
+
             //if (input.agendaTask != null)
             //{
             //    foreach (var item in input.agendaTask)
@@ -652,13 +737,72 @@ namespace GRC.ObjectiveManagement
                 await _objectiveRepository.InsertOrUpdateAsync(objective);
             //   ObjectMapper.Map(input, objective);
         }
+        [UnitOfWork]
+        public async Task<List<TaskStatusDto>> GetStatus(int? id)
+        {
+            var TaskStatusList = ObjectMapper.Map<List<TaskStatusDto>>(_taskStatusRepository.GetAll().Where(c => c.ProjectId == id).OrderBy(c => c.SerialNo));
+            if (TaskStatusList.Count() == 0)
+            {
+                List<TaskStatusDto> StatusList = new List<TaskStatusDto>
+                {
+                  new TaskStatusDto { TaskName = "New", Color ="#6576ff"  },
+                  new TaskStatusDto { TaskName = "Working On It", Color = "#02BCD4" },
+                  new TaskStatusDto { TaskName = "On Hold", Color = "#E80231" },
+                  new TaskStatusDto { TaskName = "Completed", Color = "#2ECD6F" },
+				//  new TaskStatusDto { TaskName = "Cancelled", Color = "rgb(230, 81, 0)" },
+
+		        };
+                TaskStatusList.AddRange(StatusList);
+                int i = 1;
+                foreach (var itm in TaskStatusList)
+                {
+                    MRM.TaskStatus Status = new MRM.TaskStatus();
+                    Status.ProjectId = id;
+                    Status.SerialNo = i;
+                    Status.TaskName = itm.TaskName;
+                    Status.Color = itm.Color;
+
+                    if (AbpSession.TenantId != null)
+                    {
+                        Status.TenantId = (int?)AbpSession.TenantId;
+                    }
+                    await _taskStatusRepository.InsertAsync(Status);
+                    await CurrentUnitOfWork.SaveChangesAsync();
+
+                    i++;
+                }
+                TaskStatusList = ObjectMapper.Map<List<TaskStatusDto>>(_taskStatusRepository.GetAll().Where(c => c.ProjectId == id).OrderBy(c => c.SerialNo));
+
+            }
+
+
+            return TaskStatusList;
+        }
+
+        public async Task UpdateStatus(UpdateObjectiveStatusDto input)
+        {
+
+            using (var unitOfWork = _unitOfWorkManager.Begin())
+            {
+                var objective = await _objectiveRepository.FirstOrDefaultAsync((int)input.Id);
+                  objective.Status = input.Status;
+                   await _objectiveRepository.InsertOrUpdateAsync(objective);
+            //    ObjectMapper.Map(input, objective);
+                await _unitOfWorkManager.Current.SaveChangesAsync();
+
+                unitOfWork.Complete();
+            }
+        }
 
         protected virtual async Task<int> Update(CreateOrEditObjectiveDto input)
          {
           
             
             var objective = await _objectiveRepository.FirstOrDefaultAsync((int)input.Id);
-
+            if(input.Status==1)
+            {
+                input.ParentId = objective.ParentId;
+            }
             ObjectMapper.Map(input, objective);
             if (input.LinkedObjective != null)
             {
@@ -680,7 +824,7 @@ namespace GRC.ObjectiveManagement
                 }
             }
 
-                if (input.UNLinkedObjective != null)
+            if (input.UNLinkedObjective != null)
                 {
 
                     foreach (var item in input.UNLinkedObjective)
@@ -1050,6 +1194,16 @@ namespace GRC.ObjectiveManagement
 						DisplayName = organizationUnit == null || organizationUnit.DisplayName == null ? "" : organizationUnit.DisplayName.ToString()
 					}).ToListAsync();
 			}
+
+        public async Task<List<ObjectiveObjectiveLevelLookupTableDto>> GetAllSpaceForTableDropdown()
+        {
+            return await _projectRepository.GetAll().Where(c=>c.Type==1)
+                .Select(organizationUnit => new ObjectiveObjectiveLevelLookupTableDto
+                {
+                    Id = organizationUnit.Id,
+                    DisplayName = organizationUnit == null || organizationUnit.Name == null ? "" : organizationUnit.Name.ToString()
+                }).ToListAsync();
+        }
         public async Task<List<ObjectiveObjectiveLevelLookupTableDto>> GetAllStrategicObjective()
         {
             return await _objectiveRepository.GetAll().Where(c=>c.Type ==(int?)GRC.Status.ModuleStatusNames.ObjectiveType.StrategicObjective)
@@ -1155,6 +1309,59 @@ namespace GRC.ObjectiveManagement
 			return data;
 
 		}
+
+
+
+        public virtual async Task<string> GetNextChildCodeAsync1(int? parentId)
+        {
+            Project Objective = await GetLastChildOrNullAsync1(parentId);
+            if (Objective == null)
+            {
+                string parentCode = (!parentId.HasValue) ? null : (await GetCodeAsync1((int)parentId.Value));
+                return Project.AppendCode(parentCode, Project.CreateCode(1));
+            }
+
+            return Project.CalculateNextCode(Objective.Code);
+        }
+
+        public virtual string GetNextChildCode1(int? parentId)
+        {
+            Project lastChildOrNull = GetLastChildOrNull1(parentId);
+            if (lastChildOrNull == null)
+            {
+                return Project.AppendCode(parentId.HasValue ? GetCode(parentId.Value) : null, Project.CreateCode(1));
+            }
+
+            return Project.CalculateNextCode(lastChildOrNull.Code);
+        }
+
+        public virtual async Task<Project> GetLastChildOrNullAsync1(int? parentId)
+        {
+            IOrderedQueryable<Project> queryable = from ou in _projectRepository.GetAll()
+                                                     where ou.ParentId == parentId
+                                                     orderby ou.Code descending
+                                                     select ou;
+            return await AsyncQueryableExecuter.FirstOrDefaultAsync(queryable);
+        }
+
+        public virtual Project GetLastChildOrNull1(int? parentId)
+        {
+            return (from ou in _projectRepository.GetAll()
+                    where ou.ParentId == parentId
+                    orderby ou.Code descending
+                    select ou).FirstOrDefault();
+        }
+
+        public virtual async Task<string> GetCodeAsync1(int id)
+        {
+            return (await _projectRepository.GetAsync(id)).Code;
+        }
+
+        public virtual string GetCode1(int id)
+        {
+            return _projectRepository.Get(id).Code;
+        }
+
 
 
         public virtual async Task<Objective> GetLastChildOrNullAsync(int? parentId)

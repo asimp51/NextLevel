@@ -16,11 +16,11 @@ namespace GRC.ObjectiveManagement
 		Task<List<CreateOrEditObjectiveDto>> GetAllKeyResults(int? ParentId);
         Task<GetObjectiveForEditOutput> GetObjectiveForEdit(EntityDto input);
 		Task<List<ObjectiveObjectiveLevelLookupTableDto>> GetAllStrategicObjective();
-
+		Task UpdateStatus(UpdateObjectiveStatusDto input);
         Task CreateOrEditPerspective(CreateOrEditObjectiveDto input);
 		Task CreateOrEditStrategicObjective(CreateOrEditObjectiveDto input);
 
-
+		Task<List<ObjectiveObjectiveLevelLookupTableDto>> GetAllSpaceForTableDropdown();
         Task<List<ObjectiveDto>> GetAllPerspective(int? Type,int? Id);
         Task<object> CreateOrEdit(CreateOrEditObjectiveDto input);
 

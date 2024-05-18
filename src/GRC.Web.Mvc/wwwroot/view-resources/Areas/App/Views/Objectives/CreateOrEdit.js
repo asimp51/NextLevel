@@ -143,10 +143,10 @@
                             {
                                 text: function (data) {
                                     if (data.strategicObjectivesCount > 0) {
-                                        app.localize('EditStategicObjectives');
+                                        return app.localize('EditStategicObjectives');
                                     }
                                     else {
-                                        app.localize('AddStategicObjectives');
+                                        return app.localize('AddStategicObjectives');
                                     }
                                 },
                                 visible: function () {

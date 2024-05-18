@@ -102,11 +102,36 @@
                 return $state;
 
             }
-
+           // $("#ParentId").select2();
             $(".select2").select2({
                 templateResult: formatState,
                 templateSelection: formatState
 
+            });
+
+            $('#ParentId').on('select2:select', function (e) {
+                debugger
+                var data = e.params.data;
+                if ($("input[type='radio'][name='status']:checked").val() == "1") {
+                    $("#description").val(data)
+
+                }
+                console.log(data);
+            });
+
+            $("#SpaceId").select2().on('select2:open', () => {
+
+                //   $("#" + this.id + "_select2").find('.select2-results').append('<li class="active-result"><a class="btn btn-blue btn-xs addcriteria">Add New data</a></li>');
+                $(".select2-results:not(:has(a))").append('<a id="addSpace" style="float:right;margin-top: 4px;margin-bottom: 4px;" href="#" class="btn btn-sm btn-warning waves-effect waves-themed">Create Space</a>');
+            })
+            $(document).on("click", '#addSpace', function () {
+                _createOrEditSpaceModal.open({ type: 1 });
+            });
+
+            var _createOrEditSpaceModal = new app.ModalManager({
+                viewUrl: abp.appPath + 'App/Projects/CreateOrEditModal',
+                scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/Projects/_CreateOrEditModal.js',
+                modalClass: 'CreateOrEditProjectModal'
             });
             $("#objectiveLevelId").select2();
 
@@ -217,6 +242,40 @@
 
 
         });
+
+        $('input[name="status"]').change(function () {
+            $this = $(this);
+            debugger;
+            if ($this.attr('value') === "1") {
+                $(".pd").show();
+                $(".own").show();
+                $(".budget").hide();
+                $(".objdes").show();
+                $(".prospc").hide();
+                $(".Wdays").hide();
+
+                
+                $("#objLbl").text("Objective Description");
+
+                
+               
+
+            } else if ($this.attr('value') === "2") {
+                $(".pd").show();
+                $(".Wdays").show();
+
+                $(".own").hide();
+                $(".budget").show();
+                $(".objdes").hide();
+                $(".prospc").show();
+                $("#objLbl").text("Project Name");
+
+            }
+
+        });
+
+
+
         // switch style change
         $('input[name="isTeam"]').change(function () {
             $this = $(this);
@@ -283,6 +342,40 @@
             }
 
         });
+        abp.event.on('app.PopulateSpaceDropdown', function () {
+            getSpaceDLL();
+        });
+
+        function getSpaceDLL()
+        {
+
+            $.ajax({
+                type: "POST",
+                url: abp.appPath + 'App/Objectives/UpdateSpaceDLL',
+             //   contentType: "application/json; charset=utf-8",
+                success: function (data) {
+                    debugger;
+                    var s = '<option value="">Please Select</option>';
+                    for (var i = 0; i < data.result.length; i++) {
+                        s += '<option value="' + data.result[i].Id + '">' + data.result[i].displayName + '</option>';
+                    }
+                    $("#SpaceId").html("");
+                    $("#SpaceId").html(s);
+                    $("#SpaceId").select2().on('select2:open', () => {
+
+                        //   $("#" + this.id + "_select2").find('.select2-results').append('<li class="active-result"><a class="btn btn-blue btn-xs addcriteria">Add New data</a></li>');
+                        $(".select2-results:not(:has(a))").append('<a id="addSpace" style="float:right;margin-top: 4px;margin-bottom: 4px;" href="#" class="btn btn-sm btn-warning waves-effect waves-themed">Create Space</a>');
+                    })
+
+                },
+                error: function (data) {
+                    abp.ui.clearBusy();
+
+                },
+            });
+
+
+        }
 
         this.save = function () {
             if (!_$objectiveInformationForm.valid()) {
@@ -290,6 +383,7 @@
             }
             debugger;
 
+      //      $('#q' + originalID).attr('id', "q" + newID);
 
             var IsQuar = $('input[type="radio"][id="Objective_IsQuarterly"]:checked').val();
             var period = $("#Objective_ObjectivePeriod").val();
@@ -316,10 +410,10 @@
 
 
             }
-            else {
+            //else {
 
 
-            }
+            //}
             if (($("input[type='radio'][name='isTeam']:checked").val() == "1" && $("#organizationUnitId").val() == "")) {
                 abp.message.error(app.localize('{0}IsRequired', app.localize('OrganizationUnitDisplayName')));
                 return;
@@ -328,7 +422,29 @@
                 abp.message.error(app.localize('{0}IsRequired', app.localize('TblTeam')));
                 return;
             }
+
+
+            //if ($("input[type='radio'][name='status']:checked").val() == "1") {
+            //    $('#ParentId').attr('id', "id");
+
+            //}
             var objective = _$objectiveInformationForm.serializeFormToObject();
+
+            var WorkingDays = [];
+            var array = [];
+            //$('.selectedUser').each(function () {
+            //    debugger;
+            //    array.push($(this).data("id"));
+
+            //});
+            $('input:checkbox[name="WorkingDays"]:checked').each(function () {
+
+                WorkingDays.push(this.value);
+
+            });
+           // objective.AssigneesId = array;
+            objective.WorkingDays = WorkingDays;
+
             objective.userId = objective["Objective.UserId"]
             var checkboxes = $('#lnkobj').val();
             var checkboxes1 = $('#UNlnkobj').val();
