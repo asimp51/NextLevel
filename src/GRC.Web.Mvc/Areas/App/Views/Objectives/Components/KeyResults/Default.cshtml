@@ -29,14 +29,18 @@
         UserId= itm.Objective.UserId == null ? 0 : itm.Objective.UserId;
         <div id="panel-11" class="panel">
             <div class="panel-hdr mt-3 pb-3">
+
                  @{
                         var profilePicture = "/Profile/GetProfilePictureByUser?userId=" + itm.Objective.UserId;
                     }
+                     @if (itm.Objective.StartValue != null && itm.Objective.TargetValue != null)
+                { 
                 <div class="js-easy-pie-chart color-info-500 position-relative d-inline-flex align-items-center justify-content-center" data-percent="@itm.Objective.Progress" data-piesize="40" data-linewidth="10" data-scalelength="5">
 							<div title="@itm.UserName" class="d-flex align-items-center justify-content-center position-absolute">
 								<img src="@profilePicture" class="profile-image-md rounded-circle d-block" alt="@itm.UserName">
 							</div>
                     </div>
+                    }
                @* <div class="d-inline-block align-middle  mr-2" title="@itm.UserName">
                     @{
                         var profilePicture = "/Profile/GetProfilePictureByUser?userId=" + itm.Objective.UserId;
@@ -47,7 +51,7 @@
                     <span class="">@itm.Objective.Description</span>
                 </h2>
                 <div class="mr-3 mt-2 width-xl rounded col-md-3">
-                    @if (itm.Objective.StartValue != "" && itm.Objective.TargetValue != "")
+                    @if (itm.Objective.StartValue != null && itm.Objective.TargetValue != null)
                     {
    @if (CultureHelper.IsRtl)
                         {
@@ -61,7 +65,7 @@
                 </div>
                 <div class="B@(itm.Objective.Id)"></div>
 
-                @if (itm.Objective.StartValue != "" && itm.Objective.TargetValue != "")
+                @if (itm.Objective.StartValue != null && itm.Objective.TargetValue != null)
                 { 
                 if (Convert.ToDouble(itm.Objective.StartValue) < Convert.ToDouble(itm.Objective.TargetValue))
                 {
@@ -647,6 +651,7 @@ _todolistsService.createList(data).done(function () {
                         var _objectivesService = abp.services.app.objectives;
 
             $(document).on("click",'.editdetailplan',function (e) {
+                debugger;
                             e.stopImmediatePropagation();
                         var button = $(this);
                 _createOrEditModalKr.open({ id: button.attr("data-template-id"), MasterRecordId: $('#MasterRecordId').val(), Description: $('#Description').val() });
@@ -654,6 +659,11 @@ _todolistsService.createList(data).done(function () {
 
             });
 
+                         var _createOrEditModalKr = new app.ModalManager({
+                        viewUrl: abp.appPath + 'App/KeyResults/CreateOrEditModal',
+                        scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/KeyResults/_CreateOrEditModal.js',
+                        modalClass: 'CreateOrEditKeyResultModal'
+                    });
             $('.js-delete').click(function (e) {
                 e.stopImmediatePropagation();
                 var button = $(this);

@@ -16,7 +16,7 @@
 <script>
     $("#ObjCount").val(@Model.Objectives.Count())
 </script>
-@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(L("StrategicObjective")))
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(L("AddEditStrategicObjective")))
 
 <div class="modal-body">
     <div id="panel-10" class="">
@@ -30,7 +30,7 @@
                     @foreach(var itm in Model.Objectives)
                     {
                        
-                            <li class="nav-item"><a class="nav-link @(i==1  ? "active" :"")" id="@itm.Id" data-toggle="tab" href="#js_change_pill_justified-@(itm.Id)">@itm.Description</a></li>
+                            <li class="nav-item"><a class="nav-link @(i==1  ? "active" :"")" id="obj-@(itm.Id)" data-toggle="tab" href="#js_change_pill_justified-@(itm.Id)">@i . @itm.Description</a></li>
 
                         i++;
                     }

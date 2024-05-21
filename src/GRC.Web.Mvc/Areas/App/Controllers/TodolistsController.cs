@@ -283,6 +283,7 @@ namespace GRC.Web.Areas.App.Controllers
     };
             var viewModel = (from at in TaskStatusList
                              join tl in await _todolistsAppService.GetTasks() on at.Id equals tl.Status
+                             where tl.AssignedTo!=null
                              //into gj
                              //from subpet in gj.DefaultIfEmpty()
                              //where subpet != null

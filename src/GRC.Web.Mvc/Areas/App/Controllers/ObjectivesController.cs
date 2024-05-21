@@ -37,6 +37,7 @@ using GRC.Web.Areas.App.Models.RiskAppetites;
 using DevExpress.DashboardWeb;
 using GRC.LookUps.Dtos;
 using GRC.WorkManagement.Dtos;
+using GRC.RiskManagement.Dtos;
 
 namespace GRC.Web.Areas.App.Controllers
 {
@@ -331,7 +332,71 @@ namespace GRC.Web.Areas.App.Controllers
 			return PartialView("_GetKR", viewModel);
 		}
 
-		[HttpPost]
+
+        public async Task GetSuggestions(string Activityname)
+        {
+            var response = Response;
+            response.Headers.Add("Content-Type", "text/event-stream");
+  
+            string endpoint = _appConfiguration["AzureOpenAI:EndPoint"];
+            string key = _appConfiguration["AzureOpenAI:Key"];
+            OpenAIClient client = null;
+			var tenant = _tenantManager.GetById(AbpSession.TenantId.Value);
+            try
+            {
+                client = new OpenAIClient(new Uri(endpoint), new AzureKeyCredential(key));
+            }
+            catch (Exception ex)
+            {
+
+            }
+            var chatCompletionsOptions = new ChatCompletionsOptions()
+            {
+                DeploymentName = "MyNextLevelAIDeployment", //This must match the custom deployment name you chose for your model
+                Messages =
+                {
+                //  new ChatMessage(ChatRole.System, "assistant is an enterprise risk management specialist familiar with all risk assessment models and methodologies."),
+                //    new ChatMessage(ChatRole.User, "When asked about critical risk identification, answer in a comprehensive and concise manner in a list format of up to 8 items. Do not use *"),
+
+                        new ChatMessage(ChatRole.User, "List 3-4 concise strategic goals for " + Activityname + "  over the next  "+ 5 +" year, horizon, aligned with our mission "+tenant.Mission +". Begin each goal with a number (1., 2., etc.) and limit each to a maximum of two sentences without including additional explanations."),
+                },
+                MaxTokens = 400,
+                Temperature = (float)0.7,
+
+                NucleusSamplingFactor = (float)0.95,
+                FrequencyPenalty = 0,
+                PresencePenalty = 0,
+            };
+
+            await foreach (StreamingChatCompletionsUpdate chatUpdate in client.GetChatCompletionsStreaming(chatCompletionsOptions))
+            {
+                if (chatUpdate.Role.HasValue)
+                {
+                    //   await Response.WriteAsync($"data: {chatUpdate.Role.Value.ToString().ToUpperInvariant()}: \n\n");
+                }
+                if (!string.IsNullOrEmpty(chatUpdate.ContentUpdate))
+                {
+                    await response.WriteAsync($"data: {chatUpdate.ContentUpdate}\n\n");
+                    await response.Body.FlushAsync();
+
+
+                }
+                else if (chatUpdate.FinishReason != null && chatUpdate.FinishReason.Value == "stop")
+                {
+                    await response.WriteAsync($"data: {chatUpdate.ContentUpdate}\n\n");
+
+                    await response.Body.FlushAsync();
+                    await response.CompleteAsync();
+                }
+
+
+            }
+
+           
+        }
+
+
+        [HttpPost]
 		public async Task<PartialViewResult> GetReport(CreateOrEditObjectiveDto obj)
 		{
 
@@ -426,6 +491,76 @@ namespace GRC.Web.Areas.App.Controllers
          
         }
 
+        public async Task<PartialViewResult> GetKeyResultModal(int? MasterId)
+        {
+            ViewBag.MasterId = MasterId;
+
+            return PartialView("_GetKeyResultModal");
+        }
+        public async Task GetKeyResults(string obj)
+        {
+
+            var response = Response;
+            response.Headers.Add("Content-Type", "text/event-stream");
+
+
+
+            string endpoint = _appConfiguration["AzureOpenAI:EndPoint"];
+            string key = _appConfiguration["AzureOpenAI:Key"];
+            OpenAIClient client = null;
+
+            try
+            {
+                client = new OpenAIClient(new Uri(endpoint), new AzureKeyCredential(key));
+            }
+            catch (Exception ex)
+            {
+
+            }
+            var chatCompletionsOptions = new ChatCompletionsOptions()
+            {
+                DeploymentName = "MyNextLevelAIDeployment", //This must match the custom deployment name you chose for your model
+                Messages =
+                {
+    //new ChatMessage(ChatRole.User, "please answer in a two-column table in which first column will for input checkbox with incremental value with no title. Start your answer with the HTML table.No need to write any paragraphs before or after the table."),
+
+                    new ChatMessage(ChatRole.User, "Suggest 4 key results without number for the following objective: " + obj) 
+                },
+                MaxTokens = 250,
+                Temperature = (float)0.7,
+
+                NucleusSamplingFactor = (float)0.95,
+                FrequencyPenalty = 0,
+                PresencePenalty = 0,
+
+            };
+
+            await foreach (StreamingChatCompletionsUpdate chatUpdate in client.GetChatCompletionsStreaming(chatCompletionsOptions))
+            {
+                if (chatUpdate.Role.HasValue)
+                {
+                    //   await Response.WriteAsync($"data: {chatUpdate.Role.Value.ToString().ToUpperInvariant()}: \n\n");
+                }
+                if (!string.IsNullOrEmpty(chatUpdate.ContentUpdate) && chatUpdate.ContentUpdate != "\n")
+                {
+                    await response.WriteAsync($"data: {chatUpdate.ContentUpdate}\n\n");
+                    await response.Body.FlushAsync();
+
+
+                }
+                else if (chatUpdate.FinishReason != null && chatUpdate.FinishReason.Value == "stop")
+                {
+                    await response.WriteAsync($"data: {chatUpdate.ContentUpdate}\n\n");
+
+                    await response.Body.FlushAsync();
+                    await response.CompleteAsync();
+                }
+
+
+
+            }
+
+        }
 
 
 

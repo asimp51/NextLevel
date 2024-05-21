@@ -55,6 +55,7 @@
             modalClass: 'ViewTreeModal'
         });
 
+        var collapsedGroups = {};
 
         var dataTable1 = _$projectsTable.DataTable({
             paging: true,
@@ -62,7 +63,7 @@
             processing: false,
 
             bFilter: false,
-            //'order': [[2, 'asc']],
+            'order': [[2, 'asc']],
             listAction: {
                 ajaxFunction: _objectivesService.getAllProjects,
                 inputFilter: function () {
@@ -88,10 +89,20 @@
                 }
             },
             "fnCreatedRow": function (nRow, aData, iDataIndex) {
+                debugger
                 $(nRow).attr('id', "Ob" + aData.objective.id);
+                if (aData.objective.status == 2) {
+                    //console.log(data.dispatcher);
+                    $('td', nRow).eq(0).addClass("strategy-project");
+                } else {
+                    $('td', nRow).eq(0).addClass("strategy-objective");
+                }
+                $('td', nRow).eq(1).css({ "padding-top": "15px" });
+                $('td', nRow).eq(0).css({ "padding-left": "70px" });
+
             },
             //dom:
-            //    /*	--- Layout Structure 
+            //    /*	--- Layout Structure
             //        --- Options
             //        l	-	length changing input control
             //        f	-	filtering input
@@ -161,26 +172,32 @@
 
             //],
 
-            //rowGroup: {
-            //    // Uses the 'row group' plugin
-            //    dataSrc: "objectiveLevelLevelName",
-            //    startRender: function (rows, group) {
-            //        var collapsed = !!collapsedGroups[group];
 
-            //        rows.nodes().each(function (r) {
-            //            r.style.display = 'none';
-            //            if (collapsed) {
-            //                r.style.display = '';
-            //            }
-            //        });
 
-            //        // Add category name to the <tr>. NOTE: Hardcoded colspan
-            //        return $('<tr/>')
-            //            .append('<td colspan="8">' + group + ' (' + rows.count() + ')</td>')
-            //            .attr('data-name', group)
-            //            .toggleClass('collapsed', collapsed);
-            //    }
-            //},
+            rowGroup: {
+                // Uses the 'row group' plugin
+                dataSrc: "objectiveLevelLevelName",
+                startRender: function (rows, group) {
+                    debugger;
+                    var collapsed = !!collapsedGroups[group];
+
+                    rows.nodes().each(function (r) {
+                        //r.style.display = 'none';
+                        //if (collapsed) {
+                        //    r.style.display = '';
+                        //}
+                        r.style.display = collapsed ? 'none' : '';
+
+                    });
+
+                    // Add category name to the <tr>. NOTE: Hardcoded colspan
+                    return $('<tr/>')
+                        .append('<td colspan="9" style="font-weight:500;color:#1DD1A1"><img class="mr-2" src="../Images/leadership.png">' + (group == "" ? "No Initiative" : "Initiative - " + group) + ' (' + rows.count() + ')</td>')
+                        .attr('data-name', group)
+                        .toggleClass('collapsed', collapsed);
+                }
+            },
+
             columnDefs: [
                 //{
                 //    targets: 8,
@@ -224,18 +241,28 @@
                                 iconStyle: "fas fa-edit pr-2"
 
                             },
-                            //{
-                            //    text: app.localize('ObjectiveCorrelation'),
-                            //    visible: function () {
-                            //        return _permissions.edit;
-                            //    },
-                            //    action: function (data) {
-                            //        _viewTreeModal.open({ ObjectiveId: data.record.objective.id, ObjectiveCode: data.record.objective.objectiveCode});
+                            {
+                                text: function (data) {
+                                    if (data.objective.status == 2)
+                                        return app.localize('GoToSpace')
+                                    else return app.localize('KeyResult');
+                                },
+                                //visible: function (data) {
+                                //    if (data.record.objective.status == 2)
+                                //        return true
+                                //    else return false;
+                                //},
+                                action: function (data) {
+                                    if (data.record.objective.status == 2)
+                                        _workManagementModal.open({ id: data.record.spaceId })
+                                    else
+                                        $("#Ob" + data.record.objective.id).find("td:first").trigger("click");
 
-                            //    },
-                            //    iconStyle: "fas fa-network-wired pr-2"
 
-                            //},
+                                },
+                                iconStyle: "fas fa-boxes pr-2"
+
+                            },
                             {
                                 text: app.localize('Delete'),
                                 visible: function () {
@@ -282,20 +309,21 @@
                     targets: 1,
                     data: "objective.description",
                     name: "description",
-                    render: function (userName2, type, row, meta) {
-                        debugger;
-                        if (row.objective.status == 1)
-                            return '<span class="ml-5"><i class="fas fa-bullseye-arrow text-success mr-2 mt-1" role="presentation"></i>' + row.objective.description + '</span>';
-                        else
-                            return '<span class="ml-5"><i class="fas fa-parking text-success mr-2 mt-1" role="presentation"></i>' + row.objective.description + '</span>';
+                    //render: function (userName2, type, row, meta) {
+                    //    if (row.objective.status==1)
+                    //        return '<span class="ml-5"><i class="fas fa-bullseye-arrow text-success mr-2 mt-1" role="presentation"></i>'+row.objective.description+'</span>';
+                    //    else
+                    //        return '<span class="ml-5"><i class="fas fa-parking text-success mr-2 mt-1" role="presentation"></i>'+row.objective.description+'</span>';
 
-                    }
+                    //}
 
                 },
                 {
                     targets: 2,
                     data: "objectiveLevelLevelName",
-                    name: "objectiveLevelFk.levelName"
+                    name: "objectiveLevelFk.levelName",
+                    //   visible: false,
+
                 },
                 //{
                 //    targets: 4,
@@ -318,7 +346,6 @@
                     targets: 4,
                     data: "",
                     render: function (userName2, type, row, meta) {
-                        debugger;
                         var profilePicture = "/Profile/GetProfilePictureByUser?userId=" + row.objective.userId;
                         var html = '<a href="#" class="btn-m-s"><img src = "' + profilePicture + '"}" class="profile-image-sm rounded-circle">  </a >';
                         //if (row.tblTeamId.length > 0) {
@@ -405,6 +432,13 @@
             dataTable1.draw(false);
         });
 
+        $('#ProjectsTable tbody').on('click', 'tr.dtrg-start', function () {
+            debugger
+            var name = $(this).data('name');
+            collapsedGroups[name] = !collapsedGroups[name];
+            dataTable1.draw(false);
+        });
+
         $('#ProjectsTable tbody').on('click', 'td.details-control', function () {
             var tr = $(this).closest('tr');
             var row = dataTable1.row(tr);
@@ -420,18 +454,22 @@
                 }
                 debugger;
                 if (row.data().objective.status == 1) {
-                    //  _viewObjectiveModal.open({ id: row.data().objective.id })
+                    //     _viewObjectiveModal.open({ id: row.data().objective.id })
                     row.child(format1(row.data())).show();
                     tr.addClass('shown');
                 }
 
                 else {
-                    row.child(format2(row.data())).show();
-                    tr.addClass('shown');
+                    _workManagementModal.open({ id: row.data().spaceId });
+
                 }
             }
         });
-
+        var _workManagementModal = new app.FullScreenModalManager({
+            viewUrl: abp.appPath + 'App/Projects/WorkManagement',
+            scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/Projects/_WorkManagementModal.js',
+            modalClass: 'WorkManagementModal'
+        });
         var dataTable = _$objectivesTable.DataTable({
             paging: true,
             serverSide: true,
@@ -684,7 +722,6 @@
                     targets: 4,
                     data: "",
                     render: function (userName2, type, row, meta) {
-                        debugger;
                         var profilePicture = "/Profile/GetProfilePictureByUser?userId=" + row.objective.userId;
                         var html = '<a href="#" class="btn-m-s"><img src = "' + profilePicture + '"}" class="profile-image-sm rounded-circle">  </a >';
                         if (row.tblTeamId.length > 0) {
@@ -1281,8 +1318,12 @@
             });
 
         }
+        createdRow
+
 
     });
+
+
 })();
 
 

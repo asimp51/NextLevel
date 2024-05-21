@@ -10,6 +10,7 @@
 
         this.init = function (modalManager) {
             _modalManager = modalManager;
+            var modalId = _modalManager.getModalId();
 
             var modal = _modalManager.getModal();
             modal.find('.date-picker').datetimepicker({
@@ -100,6 +101,70 @@
                 $(".select2-results:not(:has(a))").append('<a id="addTeam" style="float:right;margin-top: 4px;margin-bottom: 4px;" href="#" class="btn btn-sm btn-warning waves-effect waves-themed">Add Team</a>');
             })
 
+
+
+            $(document).on("click", ".AIbutton2", function (e) {
+                debugger;
+                var id = this.id;
+                var activity = $("#obj-" + id).text();
+
+                debugger
+                e.stopImmediatePropagation();
+                var source = new EventSource(abp.appPath + "App/Objectives/GetSuggestions?Activityname=" + activity);
+                abp.ui.setBusy("#" + modalId);
+
+                source.onmessage = function (event) {
+                    if (event.data == "" || event.data == '') {
+                        debugger;
+
+                        abp.ui.clearBusy("#" + modalId);
+
+                        source.close(); // stop retry
+
+                    }
+                    var repeaterItems = $("div[data-repeater-item] > div.ctr" + id).length;
+
+                    if ($.isNumeric(event.data))
+                        name = "Repeated" + id + "[" + repeaterItems + "][Description]";
+                    if ($.isNumeric(event.data) && parseInt(event.data) <=4)
+                    {
+                        debugger
+                        $("#addObjective-" + id).trigger("click");
+                        if ($.isNumeric(event.data) || event.data == ".") {
+
+                        }
+                        else {
+                            document.getElementsByName(name)[0].value += event.data;
+
+                        }
+
+
+
+                    }
+                    else {
+
+                        if (event.data == "1") {
+
+                            //    document.getElementsByName(name)[0].value =event.data;
+                        }
+                        else if (event.data == ".") {
+
+                            //    document.getElementsByName(name)[0].value =event.data;
+                        }
+                        else {
+                            if (document.getElementsByName(name)[0].value != "")
+                                document.getElementsByName(name)[0].value += event.data;
+                            else
+                                document.getElementsByName(name)[0].value = $.trim(event.data);
+
+                        }
+
+                    }
+
+                }
+            });
+
+
         };
 
      
@@ -144,7 +209,7 @@
                     var RepeaterId = "Repeated" + id + "[" + i + "]" + "[Id]";
                    // var RepeaterParentId = "Repeated" + id + "[" + i + "]" + "[ParentId]";
                     var RepeaterDescription = "Repeated" + id + "[" + i + "]" + "[Description]";
-                    var RepeaterTitle = "Repeated" + id + "[" + i + "]" + "[Title]";
+                 //   var RepeaterTitle = "Repeated" + id + "[" + i + "]" + "[Title]";
                     var RepeaterDuration = "Repeated" + id + "[" + i + "]" + "[Duration]";
                 var RepeaterFromDate = "Repeated" + id + "[" + i + "]" + "[fromDate]";
                     var RepeaterToDate = "Repeated" + id + "[" + i + "]" + "[toDate]";
@@ -153,7 +218,7 @@
                 json["Id"] = $("input[name='" + RepeaterId + "']").val() ;
                     json["ParentId"] = id;
                 json["Description"] = $("input[name='" + RepeaterDescription + "']").val();
-                json["Title"] = $("input[name='" + RepeaterTitle + "']").val();
+             //   json["Title"] = $("input[name='" + RepeaterTitle + "']").val();
                 json["FromDate"] = $("input[name='" + RepeaterFromDate + "']").val();
                 json["ToDate"] = $("input[name='" + RepeaterToDate + "']").val();
                 json["Duration"] = $("input[name='" + RepeaterDuration + "']").val();

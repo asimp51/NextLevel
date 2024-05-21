@@ -4,22 +4,15 @@
 @{ 
     var Team = ViewBag.Team;
 }
-<div class="card mb-g">
-    <div class="row row-grid no-gutters">
-        <div class="col-12">
-            <div class="p-3">
-                <h2 class="mb-0 fs-xl myTeam">
-                    Team
-                </h2>
-            </div>
-        </div>
+<div class=" mb-g">
+    <div class="row no-gutters">
         @foreach (var itm in Team)
         {
             var profilePicture = "/Profile/GetProfilePictureByUser?userId=" + @itm.Id + "&profilePictureId=" + @itm.ProfilePictureId;
 
-            <div class="col-4">
-                <a href="javascript:void(0);" class="text-center p-3 d-flex flex-column hover-highlight">
-                    <span class="profile-image-sm rounded-circle d-block m-auto" style="background-image: url('@profilePicture'); background-size: cover;"></span>
+            <div class="col-3">
+                <a href="javascript:void(0);" class="text-center p-3 d-flex flex-column hover-highlight" title="@itm.FullName">
+                    <span class="profile-image-md rounded-circle d-block m-auto" style="background-image: url('@profilePicture'); background-size: cover;"></span>
                     <span class="d-block text-truncate text-muted fs-xs mt-1">@itm.FullName</span>
                 </a>
             </div>

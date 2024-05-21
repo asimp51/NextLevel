@@ -12,7 +12,9 @@ namespace GRC.ObjectiveManagement
     public interface IObjectivesAppService : IApplicationService 
     {
         Task<PagedResultDto<GetObjectiveForViewDto>> GetAll(GetAllObjectivesInput input);
-		Task<PagedResultDto<GetObjectiveForViewDto>> GetAllProjects(GetAllObjectivesInput input);
+		Task CreateList(List<CreateOrEditObjectiveDto> input);
+
+        Task<PagedResultDto<GetObjectiveForViewDto>> GetAllProjects(GetAllObjectivesInput input);
 		Task<List<CreateOrEditObjectiveDto>> GetAllKeyResults(int? ParentId);
         Task<GetObjectiveForEditOutput> GetObjectiveForEdit(EntityDto input);
 		Task<List<ObjectiveObjectiveLevelLookupTableDto>> GetAllStrategicObjective();

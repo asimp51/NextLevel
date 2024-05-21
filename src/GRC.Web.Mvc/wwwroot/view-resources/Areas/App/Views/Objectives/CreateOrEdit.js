@@ -137,7 +137,7 @@
                                     _createOrEditStrategy.open({ id: data.record.objective.id, type: 0 })
 
                                 },
-                                iconStyle: "fas fa-edit pr-2"
+                                iconStyle: "fas fa-ball-pile pr-2"
 
                             },
                             {
@@ -156,7 +156,7 @@
                                     _createOrEditObjectiveStrategy.open({ id: data.record.objective.id, type: 2 })
 
                                 },
-                                iconStyle: "fas fa-edit pr-2"
+                                iconStyle: "fas fa-list-ol pr-2"
 
                             },
 
@@ -293,7 +293,29 @@
 
         });
 
+        $(document).on('click', '.deletedata', function () {
+            var userId = $(this).attr("data-id");
 
+            deleteObjective(userId);
+        });
+        function deleteObjective(objective) {
+            abp.message.confirm(
+                '',
+                app.localize('AreYouSure'),
+                function (isConfirmed) {
+                    if (isConfirmed) {
+                        _objectivesService.delete({
+                            id: objective
+                        }).done(function () {
+                            getObjectives(true);
+                            getProjects(true);
+
+                            abp.notify.success(app.localize('SuccessfullyDeleted'));
+                        });
+                    }
+                }
+            );
+        }
 
 
         $('#kt_repeater_1').repeater({
@@ -785,52 +807,52 @@
 
 
 
-        function save(successCallback) {
-            if (!_$objectiveInformationForm.valid()) {
-                return;
-            }
-            if ($('#Objective_ObjectiveLevelId').prop('required') && $('#Objective_ObjectiveLevelId').val() == '') {
-                abp.message.error(app.localize('{0}IsRequired', app.localize('ObjectiveLevel')));
-                return;
-            }
-            if ($('#Objective_OrganizationUnitId').prop('required') && $('#Objective_OrganizationUnitId').val() == '') {
-                abp.message.error(app.localize('{0}IsRequired', app.localize('OrganizationUnit')));
-                return;
-            }
-            if ($('#Objective_UserId').prop('required') && $('#Objective_UserId').val() == '') {
-                abp.message.error(app.localize('{0}IsRequired', app.localize('User')));
-                return;
-            }
-            if ($('#Objective_TeamId').prop('required') && $('#Objective_TeamId').val() == '') {
-                abp.message.error(app.localize('{0}IsRequired', app.localize('TblTeam')));
-                return;
-            }
-            debugger;
-            $("#description").val(CKEDITOR.instances.description.getData())
-            var IsQuar = $('input[type="radio"][id="Objective_IsQuarterly"]:checked').val();
-            if (IsQuar == "1") {
-                var period = $("#Objective_ObjectivePeriod").val();
-                $("#datetimepicker1").data("DateTimePicker").date("30/11/2017 11:30");
+        //function save(successCallback) {
+        //    if (!_$objectiveInformationForm.valid()) {
+        //        return;
+        //    }
+        //    if ($('#Objective_ObjectiveLevelId').prop('required') && $('#Objective_ObjectiveLevelId').val() == '') {
+        //        abp.message.error(app.localize('{0}IsRequired', app.localize('ObjectiveLevel')));
+        //        return;
+        //    }
+        //    if ($('#Objective_OrganizationUnitId').prop('required') && $('#Objective_OrganizationUnitId').val() == '') {
+        //        abp.message.error(app.localize('{0}IsRequired', app.localize('OrganizationUnit')));
+        //        return;
+        //    }
+        //    if ($('#Objective_UserId').prop('required') && $('#Objective_UserId').val() == '') {
+        //        abp.message.error(app.localize('{0}IsRequired', app.localize('User')));
+        //        return;
+        //    }
+        //    if ($('#Objective_TeamId').prop('required') && $('#Objective_TeamId').val() == '') {
+        //        abp.message.error(app.localize('{0}IsRequired', app.localize('TblTeam')));
+        //        return;
+        //    }
+        //    debugger;
+        //    $("#description").val(CKEDITOR.instances.description.getData())
+        //    var IsQuar = $('input[type="radio"][id="Objective_IsQuarterly"]:checked').val();
+        //    if (IsQuar == "1") {
+        //        var period = $("#Objective_ObjectivePeriod").val();
+        //        $("#datetimepicker1").data("DateTimePicker").date("30/11/2017 11:30");
 
-            }
+        //    }
 
-            var objective = _$objectiveInformationForm.serializeFormToObject();
-            objective.agendaTask = getAllTasks(objective.Repeated);
+        //    var objective = _$objectiveInformationForm.serializeFormToObject();
+        //    objective.agendaTask = getAllTasks(objective.Repeated);
 
-            abp.ui.setBusy();
-            //_objectivesService.createOrEdit(
-            //    objective
-            //).done(function () {
-            //    abp.notify.info(app.localize('SavedSuccessfully'));
-            //    abp.event.trigger('app.createOrEditObjectiveModalSaved');
+        //    abp.ui.setBusy();
+        //    //_objectivesService.createOrEdit(
+        //    //    objective
+        //    //).done(function () {
+        //    //    abp.notify.info(app.localize('SavedSuccessfully'));
+        //    //    abp.event.trigger('app.createOrEditObjectiveModalSaved');
 
-            //    if (typeof (successCallback) === 'function') {
-            //        successCallback();
-            //    }
-            //}).always(function () {
-            //    abp.ui.clearBusy();
-            //});
-        };
+        //    //    if (typeof (successCallback) === 'function') {
+        //    //        successCallback();
+        //    //    }
+        //    //}).always(function () {
+        //    //    abp.ui.clearBusy();
+        //    //});
+        //};
 
 
         function clearForm() {

@@ -188,32 +188,32 @@
                         app.localize('AreYouSure'),
                         function (isConfirmed) {
                             if (isConfirmed) {
-                                //_riskActivitiesService.delete({
-                                //    id: id
-                                //}).done(function () {
-                                //    $(this).slideUp(deleteElement);
-                                //    abp.notify.success(app.localize('SuccessfullyDeleted'));
-                                //    var repeaterItems = $(".repeat").find('span[id="increment"]').length;
+                                _objectivesService.delete({
+                                    id: id
+                                }).done(function () {
+                                    $(this).slideUp(deleteElement);
+                                    abp.notify.success(app.localize('SuccessfullyDeleted'));
+                                    var repeaterItems = $(".repeat").find('span[id="increment"]').length;
 
-                                //    for (let i = 0; i < repeaterItems; i++) {
-                                //        if ((parseInt(this.innerText) - 1) == i) {
-                                //            //   $(".repeat").find("span[name='Repeated[" + i + "][increment]'").text(i);
+                                    for (let i = 0; i < repeaterItems; i++) {
+                                        if ((parseInt(this.innerText) - 1) == i) {
+                                            //   $(".repeat").find("span[name='Repeated[" + i + "][increment]'").text(i);
 
-                                //        }
-                                //        else if ((parseInt(this.innerText) - 1) < i) {
-                                //            $(".repeat").find("span[name='Repeated[" + i + "][increment]'").text("");
-                                //            $(".repeat").find("span[name='Repeated[" + i + "][increment]'").text(i);
+                                        }
+                                        else if ((parseInt(this.innerText) - 1) < i) {
+                                            $(".repeat").find("span[name='Repeated[" + i + "][increment]'").text("");
+                                            $(".repeat").find("span[name='Repeated[" + i + "][increment]'").text(i);
 
-                                //        }
-                                //        else {
-                                //            $(".repeat").find("span[name='Repeated[" + i + "][increment]'").text("");
-                                //            $(".repeat").find("span[name='Repeated[" + i + "][increment]'").text(i + 1);
+                                        }
+                                        else {
+                                            $(".repeat").find("span[name='Repeated[" + i + "][increment]'").text("");
+                                            $(".repeat").find("span[name='Repeated[" + i + "][increment]'").text(i + 1);
 
-                                //        }
-                                //        // $(".repeat").find("span[name='Repeated[" + i + "][increment]'").text("");
-                                //    }
+                                        }
+                                        // $(".repeat").find("span[name='Repeated[" + i + "][increment]'").text("");
+                                    }
 
-                                //});
+                                });
                             }
                         }
                     );

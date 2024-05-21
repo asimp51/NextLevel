@@ -349,9 +349,9 @@ namespace GRC.TrainingManagement
                                       },
                                       SkillSetRoles = ObjectMapper.Map<List<SkillSetRoleDto>>(DCount),
 
-                                      PersonnelCount = DCount.DistinctBy(c => c.UserId).Count(),
+                                      PersonnelCount = (DCount==null ? 0 : DCount.DistinctBy(c => c.UserId).Count()),
 
-                                      TrainingCount = TrainingCount.DistinctBy(c => c.TrainingId).Count(),
+                                      TrainingCount =(TrainingCount==null ?0 : TrainingCount.DistinctBy(c => c.TrainingId).Count()),
                                   }).ToList();
 
             var totalCount = await filteredDepartments.CountAsync();

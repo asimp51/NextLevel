@@ -28,7 +28,7 @@
                         <h3 class="display-4 d-block l-h-n m-0 fw-500">
                             @itm.Count
 
-                            <small class="m-0 l-h-n">@(itm.Appetite==1 ? @L("HighAppetite") : itm.Appetite==2 ? @L("MediumHighAppetite") :itm.Appetite==3 ? @L("MediumAppetite") : itm.Appetite==4 ?  @L("LowMediumAppetite") : @L("LowAppetite")))</small>
+                            <small class="m-0 l-h-n">@(itm.Appetite==1 ? @L("HighAppetite") : itm.Appetite==2 ? @L("MediumHighAppetite") :itm.Appetite==3 ? @L("MediumAppetite") : itm.Appetite==4 ?  @L("LowMediumAppetite") : @L("LowAppetite"))</small>
                         </h3>
                     </div>
                     @*<i class="@(itm.Icon) position-absolute pos-right pos-bottom opacity-15 mb-n1 mr-n1" style="font-size:6rem"></i>*@
@@ -96,12 +96,12 @@
                     needleUpdateSpeed: 2000,
                     // arcPadding: 6,
                     // arcPaddingColor: '#f7f9fa',
-                    arcColors: ['#07deed','#51e203','#f7ef08','#f6b709','#f10909'],
+                        arcColors: ['#f10909', '#f6b709', '#f7ef08', '#07deed', '#51e203'],
                     arcDelimiters: [20,40,60,80],
-                    rangeLabel: ['High','Low'],
+                    rangeLabel: ['Low','High'],
                     //centralLabel: 'Risk',
                     arcOverEffect:true,
-                    arcLabels:['High','Medium-High','Medium','Low-Medium','Low']
+                        arcLabels: ['Low', 'Low-Medium', 'Medium', 'Medium-High', 'High']
                     }
 
                     // Drawing and updating the chart

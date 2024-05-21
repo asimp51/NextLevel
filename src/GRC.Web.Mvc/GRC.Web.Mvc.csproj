@@ -1449,6 +1449,7 @@
     <None Include="Areas\App\Views\Objectives\_AddTeam.cshtml" />
     <None Include="Areas\App\Views\Objectives\_GetActionPlanModal.cshtml" />
     <None Include="Areas\App\Views\Objectives\_GetComments.cshtml" />
+    <None Include="Areas\App\Views\Objectives\_GetKeyResultModal.cshtml" />
     <None Include="Areas\App\Views\Objectives\_GetKR.cshtml" />
     <None Include="Areas\App\Views\Objectives\_GetTree.cshtml" />
     <None Include="Areas\App\Views\Objectives\_LinkedObjectiveModal.cshtml" />

@@ -3357,10 +3357,12 @@
     <text name="EnvironmentalScan">Environmental Scan</text>
     <text name="StrategicObjectives">Strategic Objectives</text>
     <text name="DepartmentalObjectives">Departmental Objectives</text>
+    <text name="AddEditStrategicObjective">Add / Edit Strategic Objectives To Each Priority</text>
 
     <text name="AIGeneratedRiskSummary">AI Generated Risk Summary</text>
     <text name="AIGeneratedActionPlan">AI Generated Action Plan</text>
     <text name="AIGeneratedControls">AI Generated Controls</text>
+        <text name="AIGeneratedKeyResults">AI Generated Key Results</text>
 
     
 

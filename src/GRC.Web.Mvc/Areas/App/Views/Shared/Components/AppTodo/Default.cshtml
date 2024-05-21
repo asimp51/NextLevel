@@ -34,7 +34,7 @@ else if(IsDashboard)
 else
         {
         <h5 class="todo-group-title task@(taskid)">
-            <i class="fa fa-exclamation"></i> @L("Tasks") <span class="badge badge-pill badge-danger fw-400 l-h-n num-of-tasksi_@(taskid)">
+        <i class="fas fa-list-ul"></i> @L("Tasks") <span class="badge badge-pill badge-danger fw-400 l-h-n num-of-tasksi_@(taskid)">
                 @Model.Where(c => c.Todolist.IsCompleted == false).Count()
             </span>
         </h5>

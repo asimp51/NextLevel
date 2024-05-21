@@ -36,6 +36,7 @@ using GRC.MRM.Dtos;
 using GRC.LookUps.Dtos;
 using GRC.WorkManagement.Dtos;
 using NPOI.SS.Formula.Functions;
+using Abp.EntityFrameworkCore.EFPlus;
 
 namespace GRC.ObjectiveManagement
 {
@@ -180,13 +181,13 @@ namespace GRC.ObjectiveManagement
                                  join o3 in _lookup_userRepository.GetAll() on o.UserId equals o3.Id into j3
                                  from s3 in j3.DefaultIfEmpty()
 
-                                 join o2 in _projectRepository.GetAll() on  o.Id equals o2.MasterRecordId into j2
-                                 from s2 in j2.DefaultIfEmpty()
-
-
-
+                            
                                  join o6 in _lookup_userRepository.GetAll() on o.CreatorUserId equals o6.Id into j6
                                  from s6 in j6.DefaultIfEmpty()
+
+                                 //join o2 in _projectRepository.GetAll() on o.Id equals o2.MasterRecordId into j2
+                                 //from s2 in j2.DefaultIfEmpty()
+                                 //where o2.ModuleId == (int?)GRC.Status.ModuleStatusNames.ChatModuleName.Objective
 
                                  select new GetObjectiveForViewDto()
                                  {
@@ -208,7 +209,7 @@ namespace GRC.ObjectiveManagement
                                          CreatorUserId = o.CreatorUserId,
                                          Status=o.Status
                                      },
-                                     SpaceId= s2.Id,
+                                     SpaceId = _projectRepository.GetAll().Where(c => c.MasterRecordId == o.Id && c.ModuleId == (int)GRC.Status.ModuleStatusNames.ChatModuleName.Objective).FirstOrDefault().ParentId,
                                      ObjectiveLevelLevelName = s1 == null || s1.LevelName == null ? "" : s1.LevelName.ToString(),
                                      UserName3 = s6 == null  ? "" : s6.FullName.ToString(),
                                      UserName = s3 == null  ? "" : s3.FullName.ToString(),
@@ -265,8 +266,9 @@ namespace GRC.ObjectiveManagement
                                      join o3 in _lookup_userRepository.GetAll() on o.UserId equals o3.Id into j3
                                      from s3 in j3.DefaultIfEmpty()
 
-                                     join o2 in _projectRepository.GetAll() on o.Id equals o2.MasterRecordId into j2
-                                     from s2 in j2.DefaultIfEmpty()
+                                     //join o2 in _projectRepository.GetAll() on o.Id equals o2.MasterRecordId
+                                     //where o2.ModuleId ==(int?)GRC.Status.ModuleStatusNames.ChatModuleName.Objective//into j2
+                                     ////from s2 in j2.DefaultIfEmpty()
 
 
 
@@ -294,7 +296,7 @@ namespace GRC.ObjectiveManagement
                                              CreatorUserId = o.CreatorUserId,
                                              Status = o.Status
                                          },
-                                         SpaceId = s2.Id,
+                                         SpaceId = _projectRepository.GetAll().Where(c => c.MasterRecordId == o.Id && c.ModuleId == (int)GRC.Status.ModuleStatusNames.ChatModuleName.Objective).FirstOrDefault().ParentId,
                                          ObjectiveLevelLevelName = s1 == null || s1.LevelName == null ? "" : s1.LevelName.ToString(),
                                          UserName3 = s6 == null || s6.FullName == null ? "" : s6.FullName.ToString(),
                                          UserName = s3 == null || s3.Name == null ? "" : s3.Name.ToString(),
@@ -587,6 +589,26 @@ namespace GRC.ObjectiveManagement
                                                                       where o.ParentId == ParentId
                                                                       select o).ToList();
             return KR;
+        }
+
+
+        public async Task CreateList(List<CreateOrEditObjectiveDto> input)
+        {
+            foreach (var obj in input)
+            {
+                var todolist = ObjectMapper.Map<Objective>(obj);
+
+
+                if (AbpSession.TenantId != null)
+                {
+                    todolist.TenantId = (int?)AbpSession.TenantId;
+                }
+                todolist.Code = await GetNextChildCodeAsync(todolist.ParentId);
+
+
+                await _objectiveRepository.InsertAsync(todolist);
+            }
+
         }
 
         [AbpAuthorize(AppPermissions.Pages_Objectives_Create)]
@@ -1080,8 +1102,10 @@ namespace GRC.ObjectiveManagement
 		[AbpAuthorize(AppPermissions.Pages_Objectives_Delete)]
          public async Task Delete(EntityDto input)
          {
-         
-                await _objectiveRepository.DeleteAsync(input.Id);
+
+            await _objectiveRepository.BatchDeleteAsync(c=>c.ParentId==input.Id);
+
+            await _objectiveRepository.DeleteAsync(input.Id);
             
          } 
 

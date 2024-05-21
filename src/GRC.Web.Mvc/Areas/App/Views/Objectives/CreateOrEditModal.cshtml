@@ -387,14 +387,14 @@
             </div>
         </div>
 
-                 <div class="row mt-3">
-                <div class="col-md-4" id="User">
+            <div class="row mt-3 mb-3">
+                <div class="col-md-3" id="User">
                     <div class="form-group">
                         <label class="form-label" for="userId">@L("PrimaryResponsibility")</label>
                         @Html.DropDownListFor(c => c.Objective.UserId, (IEnumerable<SelectListItem>)Model.ObjectiveUserList, @L("SelectAUser"), new { @class = "form-control select2", @required = "required", @id = "userId" })
                     </div>
                 </div>
-                         <div class="col-md-3 mb-3">
+                         <div class="col-md-2 mb-3">
                     <div class="form-group">
                                         <label class="form-label" for="userId">@L("Ownership")</label>
                         <div class="custom-control custom-radio mb-2">
@@ -419,7 +419,7 @@
                                         </div>
                    
                                        
-<div class="col-md-4" id="Team" style="display:none">
+<div class="col-md-2" id="Team" style="display:none">
                                        <div class="form-group" >
                     <label class="form-label" for="teamId">@L("TblTeam")</label>
                     <div class="icon-addon addon-sm">
@@ -433,22 +433,23 @@
           
         
         </div>
+                <div class="col-md-5 mb-3">
+                    <div class="mt-2 team">
+                        @if (Model.Objective.IsTeam == 2)
+                        {
+                            @await Component.InvokeAsync(typeof(ObjectiveTeamListingViewComponent), new { Id = Model.Objective.TeamId })
+
+                        }
+
+                    </div>
                 </div>
 
-         <div class="row">
-            <div class="col-md-12 mb-3">
-                 <div class="mt-2 team">
-                    @if (Model.Objective.IsTeam == 2)
-                    {
-                        @await Component.InvokeAsync(typeof(ObjectiveTeamListingViewComponent), new { Id = Model.Objective.TeamId })
-
-                    }
-
                 </div>
-                 </div>
+
+        @*  <div class="row">
           
         
-        </div>
+        </div> *@
 
         <div class="row">
                 <div class="col-md-4">
