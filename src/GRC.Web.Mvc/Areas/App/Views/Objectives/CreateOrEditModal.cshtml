@@ -57,7 +57,7 @@
                                                 <div class="demo">
                                                     <div class="custom-control custom-radio">
                                                         <input type="radio" class="custom-control-input" value="1" name="status" id="defaultUncheckedRadio" @Html.Raw((Model.Objective.Status == 1) ? "checked=\"checked\"" : "")>
-                                                        <label class="custom-control-label" for="defaultUncheckedRadio">@L("ThroughtKeyResult") - @L("Feasibleforsmalltomediumprojects")</label>
+                                                        <label class="custom-control-label" for="defaultUncheckedRadio">@L("ThroughKeyResults") - @L("Feasibleforsmalltomediumprojects")</label>
                                                     </div>
                                                     <div class="custom-control custom-radio">
                                                         <input type="radio" class="custom-control-input" value="2" name="status" id="defaultCheckedRadio" @Html.Raw((Model.Objective.Status == 2) ? "checked=\"checked\"" : "")>
@@ -319,61 +319,500 @@
             </div>
         </div>
 
-           <div class="row">
-            <div class="col-md-5 mb-3">
-                <div class="custom-control custom-checkbox">
+            <div class="row">
+                <div class="col-md-5 mb-3">
+                    <div class="custom-control custom-checkbox">
 
-                    <input type="checkbox" class="custom-control-input" id="isLinked" name="isLinked" value="true">
-                    <label class="custom-control-label" for="isLinked">Link / unlink with other objectives?<i class="fa fa-link" aria-hidden="true"></i></label>
+                        <input type="checkbox" class="custom-control-input" id="isLinkedToObjective" name="isLinkedToObjective" value="true" @Html.Raw(Model.Objective.IsLinkedToObjective ? "checked=\"checked\"" : "")>
+                        <label class="custom-control-label" for="isLinkedToObjective">Link / unlink with other objectives?<i class="fa fa-link" aria-hidden="true"></i></label>
+                    </div>
                 </div>
-            </div>
-            <div class="col-md-6" id="linkedObj">
-                @if (Model.IsEditMode)
-                {
-                    int?[] Id = { Model.Objective.Id.Value };
-                    @await Component.InvokeAsync("LinkedObjective", new { ObjectiveId = Id })
-                }
-            </div>
-            
-        </div>
-        <div class="row mb-3">
-            <div class="col-md-4 mb-3">
-                <div class="custom-control custom-checkbox">
-
-                    <input type="checkbox" class="custom-control-input" id="isUNLinked" name="isUNLinked" value="true">
-                    <label class="custom-control-label" for="isUNLinked">Link / unlink with UN Sustainable Development Goals (UNSDG)?<i class="fa fa-link" aria-hidden="true"></i></label>
+                <div class="col-md-6" id="linkedObj">
+                    @if (Model.IsEditMode)
+                    {
+                        int?[] Id = { Model.Objective.Id.Value };
+                        @await Component.InvokeAsync("LinkedObjective", new { ObjectiveId = Id })
+                    }
                 </div>
-            </div>
-            <div class="col-md-8" id="UNlinkedObj">
-                <div class="different-sections">
-                    <ul>
-                        @foreach (var itm in data)
-                        {
 
-                            <li>
-                                <div class="box-checkbox">
-                                    <div class="checkbox-check">
-                                        <label class="boxcheck">
-                                            <input type="checkbox" value="@itm">
-                                            <span class="checkmark01"></span>
-                                        </label>
+            </div>
+            <div class="row mb-3">
+                <div class="col-md-4 mb-3">
+                    <div class="custom-control custom-checkbox">
+
+                        <input type="checkbox" class="custom-control-input" id="isLinkedToUN" name="isLinkedToUN" value="true" @Html.Raw(Model.Objective.IsLinkedToUN ? "checked=\"checked\"" : "")>
+                        <label class="custom-control-label" for="isLinkedToUN">Link / unlink with UN Sustainable Development Goals (UNSDG)?<i class="fa fa-link" aria-hidden="true"></i></label>
+                    </div>
+                </div>
+                <div class="col-md-8" id="UNlinkedObj"  @Html.Raw(Model.Objective.IsLinkedToUN ? "" : "style=display:none")>
+                    <div class="different-sections">
+                        <ul>
+                            @if (data.Count == 0)
+                            {
+
+                                <li>
+                                    <div class="box-checkbox">
+                                        <div class="checkbox-check">
+                                            <label class="boxcheck">
+                                                <input type="checkbox" name="unobjective" value="1">
+                                                <span class="checkmark01"></span>
+                                            </label>
+                                        </div>
+                                        <div class="box-img">
+                                            <img src="~/Common/Images/box/1.png">
+                                        </div>
                                     </div>
-                                    <div class="box-img">
-                                        <img src="~/Common/Images/box/@(itm).png">
+                                </li>
+                                <li>
+                                    <div class="box-checkbox">
+                                        <div class="checkbox-check">
+                                            <label class="boxcheck">
+                                                <input type="checkbox" name="unobjective" value="2">
+                                                <span class="checkmark01"></span>
+                                            </label>
+                                        </div>
+                                        <div class="box-img">
+                                            <img src="~/Common/Images/box/2.png">
+                                        </div>
                                     </div>
-                                </div>
-                            </li>
+                                </li>
+                                <li>
+                                    <div class="box-checkbox">
+                                        <div class="checkbox-check">
+                                            <label class="boxcheck">
+                                                <input type="checkbox" name="unobjective" value="3">
+                                                <span class="checkmark01"></span>
+                                            </label>
+                                        </div>
+                                        <div class="box-img">
+                                            <img src="~/Common/Images/box/3.png">
+                                        </div>
+                                    </div>
+                                </li>
+                                <li>
+                                    <div class="box-checkbox">
+                                        <div class="checkbox-check">
+                                            <label class="boxcheck">
+                                                <input type="checkbox" name="unobjective" value="4">
+                                                <span class="checkmark01"></span>
+                                            </label>
+                                        </div>
+                                        <div class="box-img">
+                                            <img src="~/Common/Images/box/4.png">
+                                        </div>
+                                    </div>
+                                </li>
+                                <li>
+                                    <div class="box-checkbox">
+                                        <div class="checkbox-check">
+                                            <label class="boxcheck">
+                                                <input type="checkbox" name="unobjective" value="5">
+                                                <span class="checkmark01"></span>
+                                            </label>
+                                        </div>
+                                        <div class="box-img">
+                                            <img src="~/Common/Images/box/5.png">
+                                        </div>
+                                    </div>
+                                </li>
+                                <li>
+                                    <div class="box-checkbox">
+                                        <div class="checkbox-check">
+                                            <label class="boxcheck">
+                                                <input type="checkbox" name="unobjective" value="6">
+                                                <span class="checkmark01"></span>
+                                            </label>
+                                        </div>
+                                        <div class="box-img">
+                                            <img src="~/Common/Images/box/6.png">
+                                        </div>
+                                    </div>
+                                </li>
+                                <li>
+                                    <div class="box-checkbox">
+                                        <div class="checkbox-check">
+                                            <label class="boxcheck">
+                                                <input type="checkbox" name="unobjective" value="7">
+                                                <span class="checkmark01"></span>
+                                            </label>
+                                        </div>
+                                        <div class="box-img">
+                                            <img src="~/Common/Images/box/7.png">
+                                        </div>
+                                    </div>
+                                </li>
+                                <li>
+                                    <div class="box-checkbox">
+                                        <div class="checkbox-check">
+                                            <label class="boxcheck">
+                                                <input type="checkbox" name="unobjective" value="8">
+                                                <span class="checkmark01"></span>
+                                            </label>
+                                        </div>
+                                        <div class="box-img">
+                                            <img src="~/Common/Images/box/8.png">
+                                        </div>
+                                    </div>
+                                </li>
+                                <li>
+                                    <div class="box-checkbox">
+                                        <div class="checkbox-check">
+                                            <label class="boxcheck">
+                                                <input type="checkbox" name="unobjective" value="9">
+                                                <span class="checkmark01"></span>
+                                            </label>
+                                        </div>
+                                        <div class="box-img">
+                                            <img src="~/Common/Images/box/9.png">
+                                        </div>
+                                    </div>
+                                </li>
+                                <li>
+                                    <div class="box-checkbox">
+                                        <div class="checkbox-check">
+                                            <label class="boxcheck">
+                                                <input type="checkbox" name="unobjective" value="10">
+                                                <span class="checkmark01"></span>
+                                            </label>
+                                        </div>
+                                        <div class="box-img">
+                                            <img src="~/Common/Images/box/10.png">
+                                        </div>
+                                    </div>
+                                </li>
+                                <li>
+                                    <div class="box-checkbox">
+                                        <div class="checkbox-check">
+                                            <label class="boxcheck">
+                                                <input type="checkbox" name="unobjective" value="11">
+                                                <span class="checkmark01"></span>
+                                            </label>
+                                        </div>
+                                        <div class="box-img">
+                                            <img src="~/Common/Images/box/11.png">
+                                        </div>
+                                    </div>
+                                </li>
+                                <li>
+                                    <div class="box-checkbox">
+                                        <div class="checkbox-check">
+                                            <label class="boxcheck">
+                                                <input type="checkbox" name="unobjective" value="12">
+                                                <span class="checkmark01"></span>
+                                            </label>
+                                        </div>
+                                        <div class="box-img">
+                                            <img src="~/Common/Images/box/12.png">
+                                        </div>
+                                    </div>
+                                </li>
+                                <li>
+                                    <div class="box-checkbox">
+                                        <div class="checkbox-check">
+                                            <label class="boxcheck">
+                                                <input type="checkbox" name="unobjective" value="13">
+                                                <span class="checkmark01"></span>
+                                            </label>
+                                        </div>
+                                        <div class="box-img">
+                                            <img src="~/Common/Images/box/13.png">
+                                        </div>
+                                    </div>
+                                </li>
+                                <li>
+                                    <div class="box-checkbox">
+                                        <div class="checkbox-check">
+                                            <label class="boxcheck">
+                                                <input type="checkbox" name="unobjective" value="14">
+                                                <span class="checkmark01"></span>
+                                            </label>
+                                        </div>
+                                        <div class="box-img">
+                                            <img src="~/Common/Images/box/14.png">
+                                        </div>
+                                    </div>
+                                </li>
+                                <li>
+                                    <div class="box-checkbox">
+                                        <div class="checkbox-check">
+                                            <label class="boxcheck">
+                                                <input type="checkbox" name="unobjective" value="15">
+                                                <span class="checkmark01"></span>
+                                            </label>
+                                        </div>
+                                        <div class="box-img">
+                                            <img src="~/Common/Images/box/15.png">
+                                        </div>
+                                    </div>
+                                </li>
+                                <li>
+                                    <div class="box-checkbox">
+                                        <div class="checkbox-check">
+                                            <label class="boxcheck">
+                                                <input type="checkbox" name="unobjective" value="16">
+                                                <span class="checkmark01"></span>
+                                            </label>
+                                        </div>
+                                        <div class="box-img">
+                                            <img src="~/Common/Images/box/16.png">
+                                        </div>
+                                    </div>
+                                </li>
+                                <li>
+                                    <div class="box-checkbox">
+                                        <div class="checkbox-check">
+                                            <label class="boxcheck">
+                                                <input type="checkbox" name="unobjective" value="17">
+                                                <span class="checkmark01"></span>
+                                            </label>
+                                        </div>
+                                        <div class="box-img">
+                                            <img src="~/Common/Images/box/17.png">
+                                        </div>
+                                    </div>
+                                </li>
+
+
+                            }
+                            else
+                            {
+
+
+
+                                <li>
+                                    <div class="box-checkbox">
+                                        <div class="checkbox-check">
+                                            <label class="boxcheck">
+                                                <input type="checkbox" name="unobjective" value="1" @Html.Raw(data.Contains(1) ? "checked=\"checked\"" : "")>
+                                                <span class="checkmark01"></span>
+                                            </label>
+                                        </div>
+                                        <div class="box-img">
+                                            <img src="~/Common/Images/box/1.png">
+                                        </div>
+                                    </div>
+                                </li>
+                                <li>
+                                    <div class="box-checkbox">
+                                        <div class="checkbox-check">
+                                            <label class="boxcheck">
+                                                <input type="checkbox" name="unobjective" value="2" @Html.Raw(data.Contains(2) ? "checked=\"checked\"" : "")>
+                                                <span class="checkmark01"></span>
+                                            </label>
+                                        </div>
+                                        <div class="box-img">
+                                            <img src="~/Common/Images/box/2.png">
+                                        </div>
+                                    </div>
+                                </li>
+                                <li>
+                                    <div class="box-checkbox">
+                                        <div class="checkbox-check">
+                                            <label class="boxcheck">
+                                                <input type="checkbox" name="unobjective" value="3" @Html.Raw(data.Contains(3) ? "checked=\"checked\"" : "")>
+                                                <span class="checkmark01"></span>
+                                            </label>
+                                        </div>
+                                        <div class="box-img">
+                                            <img src="~/Common/Images/box/3.png">
+                                        </div>
+                                    </div>
+                                </li>
+                                <li>
+                                    <div class="box-checkbox">
+                                        <div class="checkbox-check">
+                                            <label class="boxcheck">
+                                                <input type="checkbox" name="unobjective" value="4" @Html.Raw(data.Contains(4) ? "checked=\"checked\"" : "")>
+                                                <span class="checkmark01"></span>
+                                            </label>
+                                        </div>
+                                        <div class="box-img">
+                                            <img src="~/Common/Images/box/4.png">
+                                        </div>
+                                    </div>
+                                </li>
+                                <li>
+                                    <div class="box-checkbox">
+                                        <div class="checkbox-check">
+                                            <label class="boxcheck">
+                                                <input type="checkbox" name="unobjective" value="5" @Html.Raw(data.Contains(5) ? "checked=\"checked\"" : "")>
+                                                <span class="checkmark01"></span>
+                                            </label>
+                                        </div>
+                                        <div class="box-img">
+                                            <img src="~/Common/Images/box/5.png">
+                                        </div>
+                                    </div>
+                                </li>
+                                <li>
+                                    <div class="box-checkbox">
+                                        <div class="checkbox-check">
+                                            <label class="boxcheck">
+                                                <input type="checkbox" name="unobjective" value="6" @Html.Raw(data.Contains(6) ? "checked=\"checked\"" : "")>
+                                                <span class="checkmark01"></span>
+                                            </label>
+                                        </div>
+                                        <div class="box-img">
+                                            <img src="~/Common/Images/box/6.png">
+                                        </div>
+                                    </div>
+                                </li>
+                                <li>
+                                    <div class="box-checkbox">
+                                        <div class="checkbox-check">
+                                            <label class="boxcheck">
+                                                <input type="checkbox" name="unobjective" value="7" @Html.Raw(data.Contains(7) ? "checked=\"checked\"" : "")>
+                                                <span class="checkmark01"></span>
+                                            </label>
+                                        </div>
+                                        <div class="box-img">
+                                            <img src="~/Common/Images/box/7.png">
+                                        </div>
+                                    </div>
+                                </li>
+                                <li>
+                                    <div class="box-checkbox">
+                                        <div class="checkbox-check">
+                                            <label class="boxcheck">
+                                                <input type="checkbox" name="unobjective" value="8" @Html.Raw(data.Contains(8) ? "checked=\"checked\"" : "")>
+                                                <span class="checkmark01"></span>
+                                            </label>
+                                        </div>
+                                        <div class="box-img">
+                                            <img src="~/Common/Images/box/8.png">
+                                        </div>
+                                    </div>
+                                </li>
+                                <li>
+                                    <div class="box-checkbox">
+                                        <div class="checkbox-check">
+                                            <label class="boxcheck">
+                                                <input type="checkbox" name="unobjective" value="9" @Html.Raw(data.Contains(9) ? "checked=\"checked\"" : "")>
+                                                <span class="checkmark01"></span>
+                                            </label>
+                                        </div>
+                                        <div class="box-img">
+                                            <img src="~/Common/Images/box/9.png">
+                                        </div>
+                                    </div>
+                                </li>
+                                <li>
+                                    <div class="box-checkbox">
+                                        <div class="checkbox-check">
+                                            <label class="boxcheck">
+                                                <input type="checkbox" name="unobjective" value="10" @Html.Raw(data.Contains(10) ? "checked=\"checked\"" : "")>
+                                                <span class="checkmark01"></span>
+                                            </label>
+                                        </div>
+                                        <div class="box-img">
+                                            <img src="~/Common/Images/box/10.png">
+                                        </div>
+                                    </div>
+                                </li>
+                                <li>
+                                    <div class="box-checkbox">
+                                        <div class="checkbox-check">
+                                            <label class="boxcheck">
+                                                <input type="checkbox" name="unobjective" value="11" @Html.Raw(data.Contains(11) ? "checked=\"checked\"" : "")>
+                                                <span class="checkmark01"></span>
+                                            </label>
+                                        </div>
+                                        <div class="box-img">
+                                            <img src="~/Common/Images/box/11.png">
+                                        </div>
+                                    </div>
+                                </li>
+                                <li>
+                                    <div class="box-checkbox">
+                                        <div class="checkbox-check">
+                                            <label class="boxcheck">
+                                                <input type="checkbox" name="unobjective" value="12" @Html.Raw(data.Contains(12) ? "checked=\"checked\"" : "")>
+                                                <span class="checkmark01"></span>
+                                            </label>
+                                        </div>
+                                        <div class="box-img">
+                                            <img src="~/Common/Images/box/12.png">
+                                        </div>
+                                    </div>
+                                </li>
+                                <li>
+                                    <div class="box-checkbox">
+                                        <div class="checkbox-check">
+                                            <label class="boxcheck">
+                                                <input type="checkbox" name="unobjective" value="13" @Html.Raw(data.Contains(13) ? "checked=\"checked\"" : "")>
+                                                <span class="checkmark01"></span>
+                                            </label>
+                                        </div>
+                                        <div class="box-img">
+                                            <img src="~/Common/Images/box/13.png">
+                                        </div>
+                                    </div>
+                                </li>
+                                <li>
+                                    <div class="box-checkbox">
+                                        <div class="checkbox-check">
+                                            <label class="boxcheck">
+                                                <input type="checkbox" name="unobjective" value="14" @Html.Raw(data.Contains(14) ? "checked=\"checked\"" : "")>
+                                                <span class="checkmark01"></span>
+                                            </label>
+                                        </div>
+                                        <div class="box-img">
+                                            <img src="~/Common/Images/box/14.png">
+                                        </div>
+                                    </div>
+                                </li>
+                                <li>
+                                    <div class="box-checkbox">
+                                        <div class="checkbox-check">
+                                            <label class="boxcheck">
+                                                <input type="checkbox" name="unobjective" value="15" @Html.Raw(data.Contains(15) ? "checked=\"checked\"" : "")>
+                                                <span class="checkmark01"></span>
+                                            </label>
+                                        </div>
+                                        <div class="box-img">
+                                            <img src="~/Common/Images/box/15.png">
+                                        </div>
+                                    </div>
+                                </li>
+                                <li>
+                                    <div class="box-checkbox">
+                                        <div class="checkbox-check">
+                                            <label class="boxcheck">
+                                                <input type="checkbox" name="unobjective" value="16" @Html.Raw(data.Contains(16) ? "checked=\"checked\"" : "")>
+                                                <span class="checkmark01"></span>
+                                            </label>
+                                        </div>
+                                        <div class="box-img">
+                                            <img src="~/Common/Images/box/16.png">
+                                        </div>
+                                    </div>
+                                </li>
+                                <li>
+                                    <div class="box-checkbox">
+                                        <div class="checkbox-check">
+                                            <label class="boxcheck">
+                                                <input type="checkbox" name="unobjective" value="17" @Html.Raw(data.Contains(17) ? "checked=\"checked\"" : "")>
+                                                <span class="checkmark01"></span>
+                                            </label>
+                                        </div>
+                                        <div class="box-img">
+                                            <img src="~/Common/Images/box/17.png">
+                                        </div>
+                                    </div>
+                                </li>
 
 
 
 
-                        }
-                    </ul>
+
+                            }
+
+                        </ul>
+                    </div>
+
                 </div>
 
             </div>
-
-        </div>
        
        }
        else
@@ -508,8 +947,8 @@
             <div class="col-md-5 mb-3">
                 <div class="custom-control custom-checkbox">
 
-                    <input type="checkbox" class="custom-control-input" id="isLinked" name="isLinked" value="true">
-                    <label class="custom-control-label" for="isLinked">Link / unlink with other objectives?<i class="fa fa-link" aria-hidden="true"></i></label>
+                    <input type="checkbox" class="custom-control-input" id="isLinkedToObjective" name="isLinkedToObjective" value="true" @Html.Raw(Model.Objective.IsLinkedToObjective  ? "checked=\"checked\"" : "")>
+                        <label class="custom-control-label" for="isLinkedToObjective">Link / unlink with other objectives?<i class="fa fa-link" aria-hidden="true"></i></label>
                 </div>
             </div>
             <div class="col-md-6" id="linkedObj">
@@ -525,34 +964,473 @@
             <div class="col-md-4 mb-3">
                 <div class="custom-control custom-checkbox">
 
-                    <input type="checkbox" class="custom-control-input" id="isUNLinked" name="isUNLinked" value="true">
-                    <label class="custom-control-label" for="isUNLinked">Link / unlink with UN Sustainable Development Goals (UNSDG)?<i class="fa fa-link" aria-hidden="true"></i></label>
+                        <input type="checkbox" class="custom-control-input" id="isLinkedToUN" name="isLinkedToUN" value="true" @Html.Raw(Model.Objective.IsLinkedToUN  ? "checked=\"checked\"" : "")>
+                    <label class="custom-control-label" for="isLinkedToUN">Link / unlink with UN Sustainable Development Goals (UNSDG)?<i class="fa fa-link" aria-hidden="true"></i></label>
                 </div>
             </div>
-            <div class="col-md-8" id="UNlinkedObj">
-                <div class="different-sections">
-                    <ul>
-                        @foreach (var itm in data)
-                        {
-
-                            <li>
-                                <div class="box-checkbox">
-                                    <div class="checkbox-check">
-                                        <label class="boxcheck">
-                                            <input type="checkbox" value="@itm">
-                                            <span class="checkmark01"></span>
-                                        </label>
-                                    </div>
-                                    <div class="box-img">
-                                        <img src="~/Common/Images/box/@(itm).png">
-                                    </div>
+                <div class="col-md-8" id="UNlinkedObj" @Html.Raw(Model.Objective.IsLinkedToUN ? "" : "style=display:none")>
+                    <div class="different-sections">
+                         <ul>
+                        @if(data.Count==0)
+                            {
+                                              
+                        <li>
+                            <div class="box-checkbox">
+                                <div class="checkbox-check">
+                                    <label class="boxcheck">
+                                        <input type="checkbox" name="unobjective" value="1">
+                                        <span class="checkmark01"></span>
+                                    </label>
                                 </div>
+                                <div class="box-img">
+                                    <img src="~/Common/Images/box/1.png">
+                                </div>
+                            </div>
+                        </li>
+                        <li>
+                            <div class="box-checkbox">
+                                <div class="checkbox-check">
+                                    <label class="boxcheck">
+                                        <input type="checkbox" name="unobjective" value="2">
+                                        <span class="checkmark01"></span>
+                                    </label>
+                                </div>
+                                <div class="box-img">
+                                    <img src="~/Common/Images/box/2.png">
+                                </div>
+                            </div>
+                        </li>
+                        <li>
+                            <div class="box-checkbox">
+                                <div class="checkbox-check">
+                                    <label class="boxcheck">
+                                        <input type="checkbox" name="unobjective" value="3">
+                                        <span class="checkmark01"></span>
+                                    </label>
+                                </div>
+                                <div class="box-img">
+                                    <img src="~/Common/Images/box/3.png">
+                                </div>
+                            </div>
+                        </li>
+                        <li>
+                            <div class="box-checkbox">
+                                <div class="checkbox-check">
+                                    <label class="boxcheck">
+                                        <input type="checkbox" name="unobjective" value="4">
+                                        <span class="checkmark01"></span>
+                                    </label>
+                                </div>
+                                <div class="box-img">
+                                    <img src="~/Common/Images/box/4.png">
+                                </div>
+                            </div>
+                        </li>
+                        <li>
+                            <div class="box-checkbox">
+                                <div class="checkbox-check">
+                                    <label class="boxcheck">
+                                        <input type="checkbox" name="unobjective" value="5">
+                                        <span class="checkmark01"></span>
+                                    </label>
+                                </div>
+                                <div class="box-img">
+                                    <img src="~/Common/Images/box/5.png">
+                                </div>
+                            </div>
+                        </li>
+                        <li>
+                            <div class="box-checkbox">
+                                <div class="checkbox-check">
+                                    <label class="boxcheck">
+                                        <input type="checkbox" name="unobjective" value="6">
+                                        <span class="checkmark01"></span>
+                                    </label>
+                                </div>
+                                <div class="box-img">
+                                    <img src="~/Common/Images/box/6.png">
+                                </div>
+                            </div>
+                        </li>
+                        <li>
+                            <div class="box-checkbox">
+                                <div class="checkbox-check">
+                                    <label class="boxcheck">
+                                        <input type="checkbox" name="unobjective" value="7">
+                                        <span class="checkmark01"></span>
+                                    </label>
+                                </div>
+                                <div class="box-img">
+                                    <img src="~/Common/Images/box/7.png">
+                                </div>
+                            </div>
+                        </li>
+                        <li>
+                            <div class="box-checkbox">
+                                <div class="checkbox-check">
+                                    <label class="boxcheck">
+                                        <input type="checkbox" name="unobjective" value="8">
+                                        <span class="checkmark01"></span>
+                                    </label>
+                                </div>
+                                <div class="box-img">
+                                    <img src="~/Common/Images/box/8.png">
+                                </div>
+                            </div>
+                        </li>
+                        <li>
+                            <div class="box-checkbox">
+                                <div class="checkbox-check">
+                                    <label class="boxcheck">
+                                        <input type="checkbox" name="unobjective" value="9">
+                                        <span class="checkmark01"></span>
+                                    </label>
+                                </div>
+                                <div class="box-img">
+                                    <img src="~/Common/Images/box/9.png">
+                                </div>
+                            </div>
+                        </li>
+                        <li>
+                            <div class="box-checkbox">
+                                <div class="checkbox-check">
+                                    <label class="boxcheck">
+                                        <input type="checkbox" name="unobjective" value="10">
+                                        <span class="checkmark01"></span>
+                                    </label>
+                                </div>
+                                <div class="box-img">
+                                    <img src="~/Common/Images/box/10.png">
+                                </div>
+                            </div>
+                        </li>
+                        <li>
+                            <div class="box-checkbox">
+                                <div class="checkbox-check">
+                                    <label class="boxcheck">
+                                        <input type="checkbox" name="unobjective" value="11">
+                                        <span class="checkmark01"></span>
+                                    </label>
+                                </div>
+                                <div class="box-img">
+                                    <img src="~/Common/Images/box/11.png">
+                                </div>
+                            </div>
+                        </li>
+                        <li>
+                            <div class="box-checkbox">
+                                <div class="checkbox-check">
+                                    <label class="boxcheck">
+                                        <input type="checkbox" name="unobjective" value="12">
+                                        <span class="checkmark01"></span>
+                                    </label>
+                                </div>
+                                <div class="box-img">
+                                    <img src="~/Common/Images/box/12.png">
+                                </div>
+                            </div>
+                        </li>
+                        <li>
+                            <div class="box-checkbox">
+                                <div class="checkbox-check">
+                                    <label class="boxcheck">
+                                        <input type="checkbox" name="unobjective" value="13">
+                                        <span class="checkmark01"></span>
+                                    </label>
+                                </div>
+                                <div class="box-img">
+                                    <img src="~/Common/Images/box/13.png">
+                                </div>
+                            </div>
+                        </li>
+                        <li>
+                            <div class="box-checkbox">
+                                <div class="checkbox-check">
+                                    <label class="boxcheck">
+                                        <input type="checkbox" name="unobjective" value="14">
+                                        <span class="checkmark01"></span>
+                                    </label>
+                                </div>
+                                <div class="box-img">
+                                    <img src="~/Common/Images/box/14.png">
+                                </div>
+                            </div>
+                        </li>
+                        <li>
+                            <div class="box-checkbox">
+                                <div class="checkbox-check">
+                                    <label class="boxcheck">
+                                        <input type="checkbox" name="unobjective" value="15">
+                                        <span class="checkmark01"></span>
+                                    </label>
+                                </div>
+                                <div class="box-img">
+                                    <img src="~/Common/Images/box/15.png">
+                                </div>
+                            </div>
+                        </li>
+                        <li>
+                            <div class="box-checkbox">
+                                <div class="checkbox-check">
+                                    <label class="boxcheck">
+                                        <input type="checkbox" name="unobjective" value="16">
+                                        <span class="checkmark01"></span>
+                                    </label>
+                                </div>
+                                <div class="box-img">
+                                    <img src="~/Common/Images/box/16.png">
+                                </div>
+                            </div>
+                        </li>
+                        <li>
+                            <div class="box-checkbox">
+                                <div class="checkbox-check">
+                                    <label class="boxcheck">
+                                        <input type="checkbox" name="unobjective" value="17">
+                                        <span class="checkmark01"></span>
+                                    </label>
+                                </div>
+                                <div class="box-img">
+                                    <img src="~/Common/Images/box/17.png">
+                                </div>
+                            </div>
+                                </li>
+
+
+                            }
+                            else
+                            {
+                            
+
+                                                                   
+                        <li>
+                            <div class="box-checkbox">
+                                <div class="checkbox-check">
+                                    <label class="boxcheck">
+                                        <input type="checkbox" name="unobjective" value="1" @Html.Raw(data.Contains(1) ? "checked=\"checked\"" : "")>
+                                        <span class="checkmark01"></span>
+                                    </label>
+                                </div>
+                                <div class="box-img">
+                                    <img src="~/Common/Images/box/1.png">
+                                </div>
+                            </div>
+                        </li>
+                        <li>
+                            <div class="box-checkbox">
+                                <div class="checkbox-check">
+                                    <label class="boxcheck">
+                                        <input type="checkbox" name="unobjective" value="2"  @Html.Raw(data.Contains(2) ? "checked=\"checked\"" : "")>
+                                        <span class="checkmark01"></span>
+                                    </label>
+                                </div>
+                                <div class="box-img">
+                                    <img src="~/Common/Images/box/2.png">
+                                </div>
+                            </div>
+                        </li>
+                        <li>
+                            <div class="box-checkbox">
+                                <div class="checkbox-check">
+                                    <label class="boxcheck">
+                                        <input type="checkbox" name="unobjective" value="3" @Html.Raw(data.Contains(3) ? "checked=\"checked\"" : "")>
+                                        <span class="checkmark01"></span>
+                                    </label>
+                                </div>
+                                <div class="box-img">
+                                    <img src="~/Common/Images/box/3.png">
+                                </div>
+                            </div>
+                        </li>
+                        <li>
+                            <div class="box-checkbox">
+                                <div class="checkbox-check">
+                                    <label class="boxcheck">
+                                        <input type="checkbox" name="unobjective" value="4" @Html.Raw(data.Contains(4) ? "checked=\"checked\"" : "")>
+                                        <span class="checkmark01"></span>
+                                    </label>
+                                </div>
+                                <div class="box-img">
+                                    <img src="~/Common/Images/box/4.png">
+                                </div>
+                            </div>
+                        </li>
+                        <li>
+                            <div class="box-checkbox">
+                                <div class="checkbox-check">
+                                    <label class="boxcheck">
+                                        <input type="checkbox" name="unobjective" value="5" @Html.Raw(data.Contains(5) ? "checked=\"checked\"" : "")>
+                                        <span class="checkmark01"></span>
+                                    </label>
+                                </div>
+                                <div class="box-img">
+                                    <img src="~/Common/Images/box/5.png">
+                                </div>
+                            </div>
+                        </li>
+                        <li>
+                            <div class="box-checkbox">
+                                <div class="checkbox-check">
+                                    <label class="boxcheck">
+                                        <input type="checkbox" name="unobjective" value="6" @Html.Raw(data.Contains(6) ? "checked=\"checked\"" : "")>
+                                        <span class="checkmark01"></span>
+                                    </label>
+                                </div>
+                                <div class="box-img">
+                                    <img src="~/Common/Images/box/6.png">
+                                </div>
+                            </div>
+                        </li>
+                        <li>
+                            <div class="box-checkbox">
+                                <div class="checkbox-check">
+                                    <label class="boxcheck">
+                                        <input type="checkbox" name="unobjective" value="7" @Html.Raw(data.Contains(7) ? "checked=\"checked\"" : "")>
+                                        <span class="checkmark01"></span>
+                                    </label>
+                                </div>
+                                <div class="box-img">
+                                    <img src="~/Common/Images/box/7.png">
+                                </div>
+                            </div>
+                        </li>
+                        <li>
+                            <div class="box-checkbox">
+                                <div class="checkbox-check">
+                                    <label class="boxcheck">
+                                        <input type="checkbox" name="unobjective" value="8" @Html.Raw(data.Contains(8) ? "checked=\"checked\"" : "")>
+                                        <span class="checkmark01"></span>
+                                    </label>
+                                </div>
+                                <div class="box-img">
+                                    <img src="~/Common/Images/box/8.png">
+                                </div>
+                            </div>
+                        </li>
+                        <li>
+                            <div class="box-checkbox">
+                                <div class="checkbox-check">
+                                    <label class="boxcheck">
+                                        <input type="checkbox" name="unobjective" value="9" @Html.Raw(data.Contains(9) ? "checked=\"checked\"" : "")>
+                                        <span class="checkmark01"></span>
+                                    </label>
+                                </div>
+                                <div class="box-img">
+                                    <img src="~/Common/Images/box/9.png">
+                                </div>
+                            </div>
+                        </li>
+                        <li>
+                            <div class="box-checkbox">
+                                <div class="checkbox-check">
+                                    <label class="boxcheck">
+                                        <input type="checkbox" name="unobjective" value="10" @Html.Raw(data.Contains(10) ? "checked=\"checked\"" : "")>
+                                        <span class="checkmark01"></span>
+                                    </label>
+                                </div>
+                                <div class="box-img">
+                                    <img src="~/Common/Images/box/10.png">
+                                </div>
+                            </div>
+                        </li>
+                        <li>
+                            <div class="box-checkbox">
+                                <div class="checkbox-check">
+                                    <label class="boxcheck">
+                                        <input type="checkbox" name="unobjective" value="11" @Html.Raw(data.Contains(11) ? "checked=\"checked\"" : "")>
+                                        <span class="checkmark01"></span>
+                                    </label>
+                                </div>
+                                <div class="box-img">
+                                    <img src="~/Common/Images/box/11.png">
+                                </div>
+                            </div>
+                        </li>
+                        <li>
+                            <div class="box-checkbox">
+                                <div class="checkbox-check">
+                                    <label class="boxcheck">
+                                        <input type="checkbox" name="unobjective" value="12" @Html.Raw(data.Contains(12) ? "checked=\"checked\"" : "")>
+                                        <span class="checkmark01"></span>
+                                    </label>
+                                </div>
+                                <div class="box-img">
+                                    <img src="~/Common/Images/box/12.png">
+                                </div>
+                            </div>
+                        </li>
+                        <li>
+                            <div class="box-checkbox">
+                                <div class="checkbox-check">
+                                    <label class="boxcheck">
+                                        <input type="checkbox" name="unobjective" value="13"@Html.Raw(data.Contains(13) ? "checked=\"checked\"" : "")>
+                                        <span class="checkmark01"></span>
+                                    </label>
+                                </div>
+                                <div class="box-img">
+                                    <img src="~/Common/Images/box/13.png">
+                                </div>
+                            </div>
+                        </li>
+                        <li>
+                            <div class="box-checkbox">
+                                <div class="checkbox-check">
+                                    <label class="boxcheck">
+                                        <input type="checkbox" name="unobjective" value="14" @Html.Raw(data.Contains(14) ? "checked=\"checked\"" : "")>
+                                        <span class="checkmark01"></span>
+                                    </label>
+                                </div>
+                                <div class="box-img">
+                                    <img src="~/Common/Images/box/14.png">
+                                </div>
+                            </div>
+                        </li>
+                        <li>
+                            <div class="box-checkbox">
+                                <div class="checkbox-check">
+                                    <label class="boxcheck">
+                                        <input type="checkbox" name="unobjective" value="15" @Html.Raw(data.Contains(15) ? "checked=\"checked\"" : "")>
+                                        <span class="checkmark01"></span>
+                                    </label>
+                                </div>
+                                <div class="box-img">
+                                    <img src="~/Common/Images/box/15.png">
+                                </div>
+                            </div>
+                        </li>
+                        <li>
+                            <div class="box-checkbox">
+                                <div class="checkbox-check">
+                                    <label class="boxcheck">
+                                        <input type="checkbox" name="unobjective" value="16" @Html.Raw(data.Contains(16) ? "checked=\"checked\"" : "")>
+                                        <span class="checkmark01"></span>
+                                    </label>
+                                </div>
+                                <div class="box-img">
+                                    <img src="~/Common/Images/box/16.png">
+                                </div>
+                            </div>
+                        </li>
+                        <li>
+                            <div class="box-checkbox">
+                                <div class="checkbox-check">
+                                    <label class="boxcheck">
+                                        <input type="checkbox" name="unobjective" value="17" @Html.Raw(data.Contains(17) ? "checked=\"checked\"" : "")>
+                                        <span class="checkmark01"></span>
+                                    </label>
+                                </div>
+                                <div class="box-img">
+                                    <img src="~/Common/Images/box/17.png">
+                                </div>
+                            </div>
                             </li>
 
+                                
 
 
-
-                        }
+                        
+                            }
+                        
                     </ul>
                 </div>
 
@@ -571,7 +1449,7 @@
         $('#AuditReportScroll').slimScroll(
             {
                 position: 'right',
-                height: '450px',
+                height: '550px',
                 railVisible: true,
                 alwaysVisible: true,
                 //    start:'bottom'

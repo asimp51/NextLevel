@@ -48,6 +48,7 @@
             });
 
             function CalcDiff() {
+                debugger
                 var a = $('#FromDate').datepicker("getDate");
                 var b = $('#ToDate').datepicker("getDate");
                 var timeDiff = 0
@@ -164,12 +165,12 @@
 
                 //}
                 debugger;
-                if ($(this).find("a").length != 0) {
-                    var id = $(this).find("a")[0].id;
-                    $(this).find("a[id='" + id + "'").attr('id', "");
-                    $(this).find("div[class='input-group-append'").attr('id', "");
+                if ($(this).find(".deletebutton").length != 0) {
+                    var id = $(this).find(".deletebutton")[0].id;
+                  //  $(this).find("a[id='" + id + "'").attr('id', "");
+                    $(this).find(".deletebutton").attr('id', "");
 
-                    $(this).find("div")[6].innerHTML = "";
+                 //   $(this).find("div")[6].innerHTML = "";
 
                 }
                 $(this).slideDown();
@@ -179,8 +180,8 @@
                 var params = [this];
                 debugger
                 var id = "";
-                if ($(this).find("a").length != 0) {
-                    id = $(this).find("a")[0].id;
+                if ($(this).find(".deletebutton").length != 0) {
+                    id = $(this).find(".deletebutton")[0].id;
                 }
                 if (id != "") {
                     abp.message.confirm(

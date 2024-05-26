@@ -186,7 +186,7 @@
     <button type="button" class="close" data-dismiss="modal" aria-hidden="true">x</button>
 
 </div>
-<div class="modal-body">
+<div class="modal-body" id="AuditReportScroll">
     @if (@Model.Todolist.ModuleId != (int)GRC.Status.ModuleStatusNames.ChatModuleName.Document)
     {
         <div class="row">
@@ -532,6 +532,16 @@
     var MasterRecordId=(Model.Todolist.MasterRecordId==0 ? Model.Todolist.Id: Model.Todolist.MasterRecordId);
     var ModuleId =(Model.Todolist.ModuleId==0 ? 10 : Model.Todolist.ModuleId);
     }   
+    <script>
+        $('#AuditReportScroll').slimScroll(
+            {
+                position: 'right',
+                height: '550px',
+                railVisible: true,
+                alwaysVisible: true,
+                //    start:'bottom'
+            });
+</script>
  <script>
     
 

@@ -149,7 +149,7 @@
                        abp.ui.setBusy("#" + modalId);
 
         source.onmessage = function (event) {
-            if (event.data == "" || event.data == '') {
+            if (event.data == "stopC" || event.data == 'stopC') {
                             debugger;
 
                                                abp.ui.clearBusy("#" + modalId);
@@ -185,10 +185,14 @@
                             else if (event.data == ".") {
 
                                  //    document.getElementsByName(name)[0].value =event.data;
-                             }
+                            }
+                            else if (event.data == "stopC" || event.data == 'stopC') {
+
+                                //    document.getElementsByName(name)[0].value =event.data;
+                            }
                             else
                             {
-                                if(document.getElementsByName(name)[0].value!="")
+                                if (document.getElementsByName(name)[0].value != "")
                              document.getElementsByName(name)[0].value +=event.data;
                              else
                              document.getElementsByName(name)[0].value = $.trim(event.data);

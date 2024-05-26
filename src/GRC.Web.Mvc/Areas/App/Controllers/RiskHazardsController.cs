@@ -186,10 +186,12 @@ namespace GRC.Web.Areas.App.Controllers
                     DeploymentName = "MyNextLevelAIDeployment", //This must match the custom deployment name you chose for your model
                     Messages =
                 {
-                  new ChatMessage(ChatRole.System, "assistant is an enterprise risk management specialist familiar with all risk assessment models and methodologies."),
-                    new ChatMessage(ChatRole.User, "When asked about critical risk identification, answer in a comprehensive and concise manner in a list format of up to 8 items. Do not use *"),
+                  new ChatMessage(ChatRole.System, "You are a highly skilled enterprise risk management specialist, adept in analyzing and identifying critical risks using a variety of assessment models and methodologies. When responding to queries about critical risk identification, you should provide a clear and concise list of up to eight critical risks without using bullet points or asterisks."),
+                                           new ChatMessage(ChatRole.User, "Please in a list format upto 8 most critical risks associated with 'Fabrication of Boiler'"),
 
-                        new ChatMessage(ChatRole.User, "Identify most critical risks related to " + Activityname + "."),
+                        new ChatMessage(ChatRole.Assistant, "1.Material Quality Risks: The risk that materials used in the fabrication are substandard or defective, leading to potential failure or reduced lifespan of the boiler"),
+
+                        new ChatMessage(ChatRole.User, "Please identify in a list format upto 8 most critical risks associated with " + Activityname + "."),
                 },
                     MaxTokens = 400,
                     Temperature = (float)0.7,
@@ -205,7 +207,7 @@ namespace GRC.Web.Areas.App.Controllers
                 {
                     //   await Response.WriteAsync($"data: {chatUpdate.Role.Value.ToString().ToUpperInvariant()}: \n\n");
                 }
-                if (!string.IsNullOrEmpty(chatUpdate.ContentUpdate))
+                if (!string.IsNullOrWhiteSpace(chatUpdate.ContentUpdate))
                 {
                     await response.WriteAsync($"data: {chatUpdate.ContentUpdate}\n\n");
                     await response.Body.FlushAsync();
@@ -214,7 +216,7 @@ namespace GRC.Web.Areas.App.Controllers
                 }
                 else if (chatUpdate.FinishReason != null && chatUpdate.FinishReason.Value == "stop")
                 {
-                    await response.WriteAsync($"data: {chatUpdate.ContentUpdate}\n\n");
+                    await response.WriteAsync($"data: {chatUpdate.FinishReason.Value}C\n\n");
 
                     await response.Body.FlushAsync();
                     await response.CompleteAsync();
@@ -355,7 +357,7 @@ namespace GRC.Web.Areas.App.Controllers
                     {
                         //   await Response.WriteAsync($"data: {chatUpdate.Role.Value.ToString().ToUpperInvariant()}: \n\n");
                     }
-                    if (!string.IsNullOrEmpty(chatUpdate.ContentUpdate))
+                    if (!string.IsNullOrWhiteSpace(chatUpdate.ContentUpdate))
                     {
                         await response.WriteAsync($"data: {chatUpdate.ContentUpdate}\n\n");
                         await response.Body.FlushAsync();
@@ -488,8 +490,8 @@ namespace GRC.Web.Areas.App.Controllers
                 Messages =
                 {
                    new ChatMessage(ChatRole.System, "assistant is an enterprise risk management specialist familiar with all risk assessment models and methodologies."),
-                  new ChatMessage(ChatRole.User, "When asked about creating a contingency plan, please make it in list format and make the headings bold and start with a title \\\"Contingency Plan\\\" in bold and bigger fonts."),
-                    new ChatMessage(ChatRole.User, "Make a contingency plan that must be followed in the event of " + Hazard + " from " + Activity + " process/activity. Provide your answer in list format."),
+                  new ChatMessage(ChatRole.Assistant, "When asked about creating a contingency plan, please make it in list format and make the headings bold and start with a title \\\"Contingency Plan\\\" in bold and bigger fonts."),
+                  new ChatMessage(ChatRole.User, "Make a contingency plan that must be followed in the event of " + Hazard + " from " + Activity + " process/activity. Provide your answer in list format."),
                 },
                 MaxTokens = 150,
                 Temperature = (float)0.7,
@@ -505,7 +507,7 @@ namespace GRC.Web.Areas.App.Controllers
                 {
                     //   await Response.WriteAsync($"data: {chatUpdate.Role.Value.ToString().ToUpperInvariant()}: \n\n");
                 }
-                if (!string.IsNullOrEmpty(chatUpdate.ContentUpdate))
+                if (!string.IsNullOrWhiteSpace(chatUpdate.ContentUpdate))
                 {
                     await response.WriteAsync($"data: {chatUpdate.ContentUpdate}\n\n");
                     await response.Body.FlushAsync();

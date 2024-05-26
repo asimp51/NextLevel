@@ -638,18 +638,23 @@
                                 iconStyle: "fas fa-edit pr-2"
 
                             },
-                            //{
-                            //    text: app.localize('ObjectiveCorrelation'),
-                            //    visible: function () {
-                            //        return _permissions.edit;
-                            //    },
-                            //    action: function (data) {
-                            //        _viewTreeModal.open({ ObjectiveId: data.record.objective.id, ObjectiveCode: data.record.objective.objectiveCode});
+                            {
+                                text: app.localize('KeyResult'),
 
-                            //    },
-                            //    iconStyle: "fas fa-network-wired pr-2"
+                                //visible: function (data) {
+                                //    if (data.record.objective.status == 2)
+                                //        return true
+                                //    else return false;
+                                //},
+                                action: function (data) {
 
-                            //},
+                                    $("#Ob" + data.record.objective.id).find("td:first").trigger("click");
+
+
+                                },
+                                iconStyle: "fas fa-boxes pr-2"
+
+                            },
                             {
                                 text: app.localize('Delete'),
                                 visible: function () {
@@ -667,7 +672,7 @@
 
                 {
                     'targets': 0,
-                    "class": 'details-control',
+                    "class": 'strategy-objective',
                     "orderable": false,
                     "data": null,
                     "defaultContent": ''
@@ -1318,7 +1323,6 @@
             });
 
         }
-        createdRow
 
 
     });

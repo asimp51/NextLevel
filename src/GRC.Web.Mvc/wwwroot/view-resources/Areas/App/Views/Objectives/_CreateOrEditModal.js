@@ -124,7 +124,9 @@
                 //   $("#" + this.id + "_select2").find('.select2-results').append('<li class="active-result"><a class="btn btn-blue btn-xs addcriteria">Add New data</a></li>');
                 $(".select2-results:not(:has(a))").append('<a id="addSpace" style="float:right;margin-top: 4px;margin-bottom: 4px;" href="#" class="btn btn-sm btn-warning waves-effect waves-themed">Create Space</a>');
             })
-            $(document).on("click", '#addSpace', function () {
+            $(document).on("click", '#addSpace', function (e) {
+                e.stopImmediatePropagation();
+
                 _createOrEditSpaceModal.open({ type: 1 });
             });
 
@@ -205,40 +207,46 @@
             }
         });
         $(document).on("change", '#isUNLinked', function (e) {
-            e.stopImmediatePropagation();
-            debugger
+            //e.stopImmediatePropagation();
+            //debugger
 
             if (this.checked) {
-                _AddUNObjectiveModal.open();
+                $("#UNlinkedObj").show()
+            }
+            else {
+                $("#UNlinkedObj").hide()
+
             }
         });
         var rows_selected1 = [];
 
-        $(document).on("change", 'input[name="unobjective"]', function () {
+        $(document).on("change", 'input[name="isLinkedToUN"]', function () {
             debugger;
            if (this.checked) {
-
-            rows_selected1.push($(this).attr('value'))
+               $("#UNlinkedObj").show();
+        //    rows_selected1.push($(this).attr('value'))
 
             }
             else
-            {
-                            rows_selected1.pop($(this).attr('value'))
+           {
+               $("#UNlinkedObj").hide();
+
+        //                    rows_selected1.pop($(this).attr('value'))
 
             }
-            $("#UNlnkobj").val(rows_selected1);
-            $.ajax({
-                url: abp.appPath + "App/objectives/UNLinkedObjective",
-                type: 'POST',
-                datatype: 'html',
-                data: { ObjectiveId: rows_selected1 },
-                success: function (data) {
-                    $("#UNlinkedObj").html("");
-                    $("#UNlinkedObj").html(data);
+       //     $("#UNlnkobj").val(rows_selected1);
+            //$.ajax({
+            //    url: abp.appPath + "App/objectives/UNLinkedObjective",
+            //    type: 'POST',
+            //    datatype: 'html',
+            //    data: { ObjectiveId: rows_selected1 },
+            //    success: function (data) {
+            //        $("#UNlinkedObj").html("");
+            //        $("#UNlinkedObj").html(data);
 
-                }
+            //    }
 
-            });
+            //});
 
 
         });
@@ -356,8 +364,9 @@
                 success: function (data) {
                     debugger;
                     var s = '<option value="">Please Select</option>';
+                    var Lval = data.result.length-1;
                     for (var i = 0; i < data.result.length; i++) {
-                        s += '<option value="' + data.result[i].Id + '">' + data.result[i].displayName + '</option>';
+                        s += '<option value="' + data.result[i].id + '">' + data.result[i].displayName + '</option>';
                     }
                     $("#SpaceId").html("");
                     $("#SpaceId").html(s);
@@ -366,6 +375,10 @@
                         //   $("#" + this.id + "_select2").find('.select2-results').append('<li class="active-result"><a class="btn btn-blue btn-xs addcriteria">Add New data</a></li>');
                         $(".select2-results:not(:has(a))").append('<a id="addSpace" style="float:right;margin-top: 4px;margin-bottom: 4px;" href="#" class="btn btn-sm btn-warning waves-effect waves-themed">Create Space</a>');
                     })
+
+                    $("#SpaceId").append(data.result[Lval].id).trigger('change');
+                    $("#SpaceId").val(data.result[Lval].id).trigger('change');
+
 
                 },
                 error: function (data) {
@@ -447,7 +460,7 @@
 
             objective.userId = objective["Objective.UserId"]
             var checkboxes = $('#lnkobj').val();
-            var checkboxes1 = $('#UNlnkobj').val();
+            var checkboxes1 = [];//$('#UNlnkobj').val();
             //var data = [];
             if (checkboxes != "") {
                 var len = checkboxes.split(",");
@@ -457,14 +470,14 @@
                 //}
                 objective.linkedObjective = len
             }
-            if (checkboxes1 != "") {
-                var len1 = checkboxes1.split(",");
-                //for (var i = 0; i < len.length; i++) {
-                //	data.push(len[i]);
 
-                //}
-                objective.UNlinkedObjective = len1
-            }
+                $('input:checkbox[name="unobjective"]:checked').each(function () {
+
+                    checkboxes1.push(this.value);
+
+                });
+           
+            objective.UNlinkedObjective = checkboxes1
             //objective.LinkedObjective = $("#lnkobj").val();
 
             _modalManager.setBusy(true);

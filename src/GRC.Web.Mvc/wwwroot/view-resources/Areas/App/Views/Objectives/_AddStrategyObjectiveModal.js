@@ -13,52 +13,77 @@
             var modalId = _modalManager.getModalId();
 
             var modal = _modalManager.getModal();
-            modal.find('.date-picker').datetimepicker({
+            modal.find('.date-pickerS').datepicker({
                 locale: abp.localization.currentLanguage.name,
-                format: 'L'
+                format: 'dd/mm/yyyy'
             });
+            modal.find('.date-pickerE').datepicker({
+                locale: abp.localization.currentLanguage.name,
+                format: 'dd/mm/yyyy'
+            });
+
 
             _$objectiveInformationForm = _modalManager.getModal().find('form[name=ObjectiveInformationsForm]');
             _$objectiveInformationForm.validate();
           
-            $('#Objective_FromDate').datetimepicker({
-                locale: abp.localization.currentLanguage.name,
-                format: 'L',
-                useCurrent: true
-            }).on("dp.change", function (e) {
-                $('#Objective_ToDate').data("DateTimePicker").minDate(e.date);
+          
+            modal.find('.date-pickerS').datepicker({
+                language: abp.localization.currentLanguage.name,
+                format: "dd/mm/yyyy",
+                //disabledDates: [
+                //    moment("12/25/2013"),
+                //    new Date(2013, 11 - 1, 21),
+                //    "11/22/2013 00:53"
+                //]
+            }).on('changeDate', function (e) {
+                debugger;
+                $(this).focus();
+                var name = this.name;
+                text = name.replace("fromDate", "toDate");
+
+                $('input[name="' + text + '"]').datepicker("setStartDate", e.date);
+                CalcDiff(name, text)
+            });
+            modal.find('.date-pickerE').datepicker({
+                language: abp.localization.currentLanguage.name,
+                format: "dd/mm/yyyy",
+                //    startDate: today //Important! See issue #1075
+                //disabledDates: [
+                //    moment("12/25/2013"),
+                //    new Date(2013, 11 - 1, 21),
+                //    "11/22/2013 00:53"
+                //]
+            }).on('changeDate', function (e) {
+                debugger;
+
+                $(this).focus();
+                var name = this.name;
+                text = name.replace("toDate", "fromDate");
+
+                $('input[name="' + text + '"]').datepicker("setEndDate", e.date);
+                CalcDiff(text,name)
             });
 
-            $('#Objective_ToDate').datetimepicker({
-                locale: abp.localization.currentLanguage.name,
-                format: 'L',
-            }).on("dp.change", function (e) {
-                $('#Objective_FromDate').data("DateTimePicker").maxDate(e.date);
-            });;
+            function CalcDiff(name,replace) {
+                debugger;
+
+                var a = $('input[name="' + name + '"]').datepicker("getDate");
+                var b = $('input[name="' + replace + '"]').datepicker("getDate");
+                var timeDiff = 0
+                if (b) {
+                    timeDiff = moment(b, 'YYYY-MM-DD').diff(moment(a, 'YYYY-MM-DD'), 'days')// moment(b, 'YYYY-MM-DD').businessDiff(moment(a, 'YYYY-MM-DD'));
+
+                }
+                var duration = replace.replace("toDate", "Duration");
+
+                $('input[name="' + duration + '"]').val(timeDiff)
+
+                //   $('.time-here').val(Math.ceil(timeDiff / (60 * 60)))
+
+            }
 
 
-
-
-            $('.date-picker1').datepicker({
-                format: "MM yyyy",
-                minViewMode: 1,
-                autoclose: true,
-                language: "qtrs",
-                forceParse: false
-            }).on("show", function (event) {
-
-                $(".month").each(function (index, element) {
-                    if (index > 3) $(element).hide();
-                });
-
-            });
-
-
-
-            $('.date-picker').datetimepicker({
-                locale: abp.localization.currentLanguage.name,
-                format: 'DD/MM/YYYY'
-            });
+            
 
 
             function formatState(state) {
@@ -114,7 +139,7 @@
                 abp.ui.setBusy("#" + modalId);
 
                 source.onmessage = function (event) {
-                    if (event.data == "" || event.data == '') {
+                    if (event.data == "stopC" || event.data == 'stopC') {
                         debugger;
 
                         abp.ui.clearBusy("#" + modalId);
@@ -123,12 +148,15 @@
 
                     }
                     var repeaterItems = $("div[data-repeater-item] > div.ctr" + id).length;
+                    if (repeaterItems == 1 && event.data == "1") {
+                        name = "Repeated" + id + "[" + (repeaterItems - 1) + "][Description]";
+                        if (document.getElementsByName(name)[0].value != "")
+                            $("#addObjective-" + id).trigger("click");
 
-                    if ($.isNumeric(event.data))
+                    }
+                    if ($.isNumeric(event.data) && parseInt(event.data) <= 4 && repeaterItems >= 1)
                         name = "Repeated" + id + "[" + repeaterItems + "][Description]";
-                    if ($.isNumeric(event.data) && parseInt(event.data) <=4)
-                    {
-                        debugger
+                    if ($.isNumeric(event.data) && event.data != "1" && parseInt(event.data) <= 4 && event.data != ' "') {
                         $("#addObjective-" + id).trigger("click");
                         if ($.isNumeric(event.data) || event.data == ".") {
 
@@ -148,6 +176,10 @@
                             //    document.getElementsByName(name)[0].value =event.data;
                         }
                         else if (event.data == ".") {
+
+                            //    document.getElementsByName(name)[0].value =event.data;
+                        }
+                        else if (event.data == "stopC" || event.data == 'stopC') {
 
                             //    document.getElementsByName(name)[0].value =event.data;
                         }
@@ -217,7 +249,7 @@
                 var json = {};
                 json["Id"] = $("input[name='" + RepeaterId + "']").val() ;
                     json["ParentId"] = id;
-                json["Description"] = $("input[name='" + RepeaterDescription + "']").val();
+                    json["Description"] = $("textarea[name='" + RepeaterDescription + "']").val();
              //   json["Title"] = $("input[name='" + RepeaterTitle + "']").val();
                 json["FromDate"] = $("input[name='" + RepeaterFromDate + "']").val();
                 json["ToDate"] = $("input[name='" + RepeaterToDate + "']").val();

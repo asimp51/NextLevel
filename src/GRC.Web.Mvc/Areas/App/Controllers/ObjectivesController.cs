@@ -374,7 +374,7 @@ namespace GRC.Web.Areas.App.Controllers
                 {
                     //   await Response.WriteAsync($"data: {chatUpdate.Role.Value.ToString().ToUpperInvariant()}: \n\n");
                 }
-                if (!string.IsNullOrEmpty(chatUpdate.ContentUpdate))
+                if (!string.IsNullOrWhiteSpace(chatUpdate.ContentUpdate))
                 {
                     await response.WriteAsync($"data: {chatUpdate.ContentUpdate}\n\n");
                     await response.Body.FlushAsync();
@@ -383,7 +383,7 @@ namespace GRC.Web.Areas.App.Controllers
                 }
                 else if (chatUpdate.FinishReason != null && chatUpdate.FinishReason.Value == "stop")
                 {
-                    await response.WriteAsync($"data: {chatUpdate.ContentUpdate}\n\n");
+                    await response.WriteAsync($"data: {chatUpdate.FinishReason.Value}C\n\n");
 
                     await response.Body.FlushAsync();
                     await response.CompleteAsync();
@@ -470,7 +470,7 @@ namespace GRC.Web.Areas.App.Controllers
                 {
                     //   await Response.WriteAsync($"data: {chatUpdate.Role.Value.ToString().ToUpperInvariant()}: \n\n");
                 }
-                if (!string.IsNullOrEmpty(chatUpdate.ContentUpdate) && chatUpdate.ContentUpdate!="\n")
+                if (!string.IsNullOrWhiteSpace(chatUpdate.ContentUpdate) && chatUpdate.ContentUpdate!="\n")
                 {
                     await response.WriteAsync($"data: {chatUpdate.ContentUpdate}\n\n");
                     await response.Body.FlushAsync();
@@ -541,7 +541,7 @@ namespace GRC.Web.Areas.App.Controllers
                 {
                     //   await Response.WriteAsync($"data: {chatUpdate.Role.Value.ToString().ToUpperInvariant()}: \n\n");
                 }
-                if (!string.IsNullOrEmpty(chatUpdate.ContentUpdate) && chatUpdate.ContentUpdate != "\n")
+                if (!string.IsNullOrWhiteSpace(chatUpdate.ContentUpdate) && chatUpdate.ContentUpdate != "\n")
                 {
                     await response.WriteAsync($"data: {chatUpdate.ContentUpdate}\n\n");
                     await response.Body.FlushAsync();

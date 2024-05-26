@@ -24,8 +24,8 @@
 {
     @foreach (var itm in Model.KeyResults)
     {
-        StartValue = itm.Objective.StartValue == "" ? "0" : itm.Objective.StartValue;
-        TargetValue = itm.Objective.TargetValue == "" ? "0" : itm.Objective.TargetValue;
+        StartValue = itm.Objective.StartValue == null ? "0" : itm.Objective.StartValue;
+        TargetValue = itm.Objective.TargetValue == null ? "0" : itm.Objective.TargetValue;
         UserId= itm.Objective.UserId == null ? 0 : itm.Objective.UserId;
         <div id="panel-11" class="panel">
             <div class="panel-hdr mt-3 pb-3">
@@ -688,6 +688,9 @@ _todolistsService.createList(data).done(function () {
                                 $("#Ob" + dataR).find("td:eq(6) > small").text("Completion with:" + data + "%");
 
                                 $("#Ob" + dataR).find("td:eq(6) > div > div").css('width', data + "%");
+                                 $("#Ob" + dataR).find("td:eq(5) > small").text("Completion with:" + data + "%");
+
+                                $("#Ob" + dataR).find("td:eq(5) > div > div").css('width', data + "%");
                                 $("#Ob" + dataR).find("td:first").trigger("click");
                                  $("#Ob" + dataR).find("td:first").trigger("click");
 
@@ -749,6 +752,9 @@ _todolistsService.createList(data).done(function () {
                             //  $("#progress" + dataR).css('width', data + "%");
                             $("#Ob" + dataR).find("td:eq(6) > small").text("Completion with:" + data + "%");
                                                             $("#Ob" + dataR).find("td:eq(6) > div > div").css('width', data + "%");
+
+                                                              $("#Ob" + dataR).find("td:eq(5) > small").text("Completion with:" + data + "%");
+                                                            $("#Ob" + dataR).find("td:eq(5) > div > div").css('width', data + "%");
 
                               $("#Ob" + dataR).find("td:first").trigger("click");
                                                             $("#Ob" + dataR).find("td:first").trigger("click");

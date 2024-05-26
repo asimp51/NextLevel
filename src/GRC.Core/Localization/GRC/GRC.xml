@@ -1557,7 +1557,7 @@
 
         <text name="StrategyTitle">Strategy Title</text>
     <text name="Strategy">Strategy</text>
-    <text name="ThroughtKeyResult">Throught Key Result</text>
+    <text name="ThroughKeyResults">Through Key Results</text>
     <text name="Feasibleforsmalltomediumprojects">Feasible for small to medium projects</text>
     <text name="ThroughProjectManagement">Through Project Management</text>
     <text name="Feasibleforlargeandcomplexprojects">Feasible for large and complex projects</text>
