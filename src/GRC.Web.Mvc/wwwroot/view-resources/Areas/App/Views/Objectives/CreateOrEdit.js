@@ -388,6 +388,42 @@
             format: 'DD/MM/YYYY'
         });
 
+        $('a[data-toggle="tab"]').on('shown.bs.tab', function (e) {
+            var target = $(e.target).attr("href") // activated tab
+            debugger;
+
+
+            if (target == "#js_pill_border_icon-3") {
+                abp.ui.setBusy();
+
+                $.ajax({
+                    type: "POST",
+                    url: abp.appPath + 'App/Objectives/MasterStrategyHub',
+                    dataType: "html",
+                    data: { id: "26" },
+                    async: false,
+                    success: function (data) {
+                        //debugger
+                        abp.ui.clearBusy();
+
+
+                        $("#masterHub").html("");
+                        $("#masterHub").html(data);
+
+                    },
+                    error: function (data) {
+
+                    },
+                });
+
+
+
+            }
+
+
+
+        });
+
 
 
 

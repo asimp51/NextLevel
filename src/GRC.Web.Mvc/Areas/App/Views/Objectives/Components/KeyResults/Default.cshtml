@@ -50,7 +50,7 @@
                 <h2>
                     <span class="">@itm.Objective.Description</span>
                 </h2>
-                <div class="mr-3 mt-2 width-xl rounded col-md-3">
+                <div class="mr-3 ml-4 mt-2 width-xl rounded col-md-3">
                     @if (itm.Objective.StartValue != null && itm.Objective.TargetValue != null)
                     {
    @if (CultureHelper.IsRtl)
@@ -177,7 +177,7 @@
 
                 </div>
             </div>
-             <div id="@itm.Objective.Title" data-id="@itm.Objective.Id" class="AIbutton btn btn-sm  btn-pills waves-effect waves-themed">
+             <div id="@itm.Objective.Description" data-id="@itm.Objective.Id" class="AIbutton btn btn-sm  btn-pills waves-effect waves-themed">
                 <span><img height="50px" src="~/Images/robot2.gif" /></span> <b><u>@L("AskZaki")</u></b>
             </div>
         </div>
@@ -517,17 +517,17 @@
                 _viewActionPlanModal.open({MasterId: MasterId});
 
                 e.stopImmediatePropagation();
-                  var source = new EventSource(abp.appPath + "App/Objectives/GetActionPlan?Task="+id);
+                              var source = new EventSource(abp.appPath + "App/Objectives/GetActionPlan?Task="+MasterId);
        
         source.onmessage = function (event) {
             debugger;
-                        if (event.data == "" || event.data == '') {
-                    source.close(); // stop retry
-    }
-                                debugger;
-                                              var eventList = document.getElementById("actionplan");
+                                                          var eventList = document.getElementById("actionplan");
 
-                                if($.isNumeric(event.data))
+                                if (event.data == "stopC" || event.data == 'stopC') {
+                                source.close(); // stop retry
+    }
+
+                               else if($.isNumeric(event.data))
                         {
                               let   linebreak = document.createElement("br");
                                                         eventList.appendChild(linebreak);
@@ -688,9 +688,9 @@ _todolistsService.createList(data).done(function () {
                                 $("#Ob" + dataR).find("td:eq(6) > small").text("Completion with:" + data + "%");
 
                                 $("#Ob" + dataR).find("td:eq(6) > div > div").css('width', data + "%");
-                                 $("#Ob" + dataR).find("td:eq(5) > small").text("Completion with:" + data + "%");
+                                 $("#Ob" + dataR).find("td:eq(4) > small").text("Completion with:" + data + "%");
 
-                                $("#Ob" + dataR).find("td:eq(5) > div > div").css('width', data + "%");
+                                $("#Ob" + dataR).find("td:eq(4) > div > div").css('width', data + "%");
                                 $("#Ob" + dataR).find("td:first").trigger("click");
                                  $("#Ob" + dataR).find("td:first").trigger("click");
 
@@ -753,8 +753,8 @@ _todolistsService.createList(data).done(function () {
                             $("#Ob" + dataR).find("td:eq(6) > small").text("Completion with:" + data + "%");
                                                             $("#Ob" + dataR).find("td:eq(6) > div > div").css('width', data + "%");
 
-                                                              $("#Ob" + dataR).find("td:eq(5) > small").text("Completion with:" + data + "%");
-                                                            $("#Ob" + dataR).find("td:eq(5) > div > div").css('width', data + "%");
+                                                              $("#Ob" + dataR).find("td:eq(4) > small").text("Completion with:" + data + "%");
+                                                            $("#Ob" + dataR).find("td:eq(4) > div > div").css('width', data + "%");
 
                               $("#Ob" + dataR).find("td:first").trigger("click");
                                                             $("#Ob" + dataR).find("td:first").trigger("click");

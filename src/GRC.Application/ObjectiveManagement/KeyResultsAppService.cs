@@ -238,24 +238,46 @@ namespace GRC.ObjectiveManagement
 					unitOfWork.Complete();
                 }
             }
-   //         else
-			//{
-   //             using (var unitOfWork = _unitOfWorkManager.Begin())
-   //             {
-   //                 keyResult.Progress = 0;
-   //                 await _objectiveRepository.InsertOrUpdateAsync(keyResult);
-   //                 await _unitOfWorkManager.Current.SaveChangesAsync();
+            //         else
+            //{
+            //             using (var unitOfWork = _unitOfWorkManager.Begin())
+            //             {
+            //                 keyResult.Progress = 0;
+            //                 await _objectiveRepository.InsertOrUpdateAsync(keyResult);
+            //                 await _unitOfWorkManager.Current.SaveChangesAsync();
 
-   //                 unitOfWork.Complete();
-   //             }
-   //         }
-			var totalRecord = (from a in _objectiveRepository.GetAll()
-							   where a.ParentId == keyResult.ParentId
-							   select a.Progress).ToList();
-			var totalProgress = Math.Round(totalRecord.Average().Value);
-			var objective = await _objectiveRepository.FirstOrDefaultAsync((int)keyResult.ParentId);
-			objective.Progress = (int)totalProgress;
-			await _objectiveRepository.UpdateAsync(objective);
+            //                 unitOfWork.Complete();
+            //             }
+            //         }
+            var objective = await _objectiveRepository.FirstOrDefaultAsync((int)keyResult.ParentId);
+			double totalProgress = 0;
+            using (var unitOfWork = _unitOfWorkManager.Begin())
+			{
+				var totalRecord = (from a in _objectiveRepository.GetAll()
+								   where a.ParentId == keyResult.ParentId
+								   select a.Progress).ToList();
+				 totalProgress = Math.Round(totalRecord.Average().Value);
+				objective.Progress = (int)totalProgress;
+				await _objectiveRepository.UpdateAsync(objective);
+                await _unitOfWorkManager.Current.SaveChangesAsync();
+                unitOfWork.Complete();
+            }
+		
+			if (objective.ParentId != null)
+			{
+                using (var unitOfWork = _unitOfWorkManager.Begin())
+                {
+                    var totalRecord1 = (from a in _objectiveRepository.GetAll()
+                                   where a.ParentId == objective.ParentId
+                                   select a.Progress).ToList();
+                var totalProgress1 = Math.Round(totalRecord1.Average().Value);
+                var Strategicobjective = await _objectiveRepository.FirstOrDefaultAsync((int)objective.ParentId);
+                Strategicobjective.Progress = (int)totalProgress1;
+                await _objectiveRepository.UpdateAsync(Strategicobjective);
+                    await _unitOfWorkManager.Current.SaveChangesAsync();
+                    unitOfWork.Complete();
+                }
+            }
 
             return totalProgress;
 

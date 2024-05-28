@@ -479,6 +479,7 @@
            
             objective.UNlinkedObjective = checkboxes1
             //objective.LinkedObjective = $("#lnkobj").val();
+             //   var isEnabled = abp.features.isEnabled('App.ModuleFeature.WorkManagement');
 
             _modalManager.setBusy(true);
             _objectivesService.createOrEdit(

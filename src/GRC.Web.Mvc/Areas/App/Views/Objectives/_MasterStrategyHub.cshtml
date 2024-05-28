@@ -1,0 +1,155 @@
+﻿
+@using System.Globalization
+@using GRC.Authorization
+@using GRC.Web.Areas.App.Models.Objectives
+@using GRC.Web.Areas.App.Startup
+@using GRC.ObjectiveManagement;
+
+@model CreateOrEditObjectiveViewModel
+
+<style>
+    .building {
+/*         width: 300px;
+ */        margin: auto;
+    }
+
+    .layer {
+        width: 100%;
+        text-align: center;
+        margin-bottom: 10px;
+    }
+
+    .triangle {
+        text-wrap: nowrap;
+        width: 0;
+        height: 0;
+        border-left: 785px solid transparent;
+        border-right: 785px solid transparent;
+        border-bottom: 75px solid lightgrey;
+        margin: auto;
+        position: relative;
+    }
+
+        .triangle::after {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+
+    .rectangle {
+        height: 50px;
+        background-color: lightgrey;
+        position: relative;
+    }
+
+        .rectangle::after {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+
+    .rectangle-inner {
+        display: flex;
+        justify-content: space-around;
+        align-items: center;
+        height: 100%;
+        position: relative;
+    }
+
+    .small-rectangle {
+        width: 20px;
+        height: 30px;
+        background-color: darkgrey;
+    }
+
+    .pillar {
+        width: 30px;
+        height: 100px;
+        background-color: black;
+        display: inline-block;
+        margin: 5px;
+        position: relative;
+    }
+
+        .pillar::after {
+            content: "Pillar";
+            position: absolute;
+            top: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100%;
+        }
+</style>
+
+
+
+
+<div class="row border">
+    <div class="col-lg-12">
+        <div class="building">
+
+            <!-- Layer 1: Stretched Triangle -->
+            <div class="layer">
+                <div class="triangle">@Model.TenantStrategy.Mission</div>
+            </div>
+
+            <!-- Layer 2: Stretched Rectangle -->
+            <div class="layer">
+                <div class="rectangle">
+                    @Model.TenantStrategy.Vision
+                </div>
+            </div>
+
+            <!-- Layer 3: Stretched Rectangle with Multiple Inner Small Rectangles -->
+            <div class="layer">
+                <div class="rectangle rectangle-inner">
+                    @{
+                        var val = Model.TenantStrategy.Values.Split(";");
+                    }
+                    @foreach (var itm in val)
+                    {
+                        <div class="small-rectangle">@itm</div>
+
+                    }
+                    
+                </div>
+            </div>
+
+            <!-- Layer 4: Multiple Small Rectangles -->
+            <div class="layer">
+                <div class="rectangle-inner">
+                    <div class="small-rectangle">E</div>
+                    <div class="small-rectangle">F</div>
+                    <div class="small-rectangle">G</div>
+                    <div class="small-rectangle">H</div>
+                </div>
+            </div>
+
+            <!-- Layer 5: Multiple Rectangles Resembling Pillars -->
+            <div class="layer">
+                <div class="pillar"></div>
+                <div class="pillar"></div>
+                <div class="pillar"></div>
+                <div class="pillar"></div>
+                <div class="pillar"></div>
+            </div>
+
+        </div>
+
+
+    </div>
+        </div>
+
+
+
+     
+
+
+
+
+
+
+
+

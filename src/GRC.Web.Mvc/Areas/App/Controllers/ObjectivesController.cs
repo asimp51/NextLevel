@@ -130,6 +130,20 @@ namespace GRC.Web.Areas.App.Controllers
             return View(viewModel);
         }
 
+        public async Task<PartialViewResult> MasterStrategyHub(int? id)
+        {
+           
+
+            var viewModel = new CreateOrEditObjectiveViewModel()
+            {
+                KeyResult = await _objectivesAppService.MasterStrategyHub(id),
+                TenantStrategy = ObjectMapper.Map<TenantEditStrategyDto>(_tenantManager.GetById(AbpSession.TenantId.Value)),
+
+            };
+
+            return PartialView("_MasterStrategyHub", viewModel);
+        }
+
 
 
         [AbpMvcAuthorize(AppPermissions.Pages_Objectives_Create, AppPermissions.Pages_Objectives_Edit)]
@@ -479,7 +493,7 @@ namespace GRC.Web.Areas.App.Controllers
                 }
                 else if (chatUpdate.FinishReason != null && chatUpdate.FinishReason.Value == "stop")
                 {
-                    await response.WriteAsync($"data: {chatUpdate.ContentUpdate}\n\n");
+                    await response.WriteAsync($"data: {chatUpdate.FinishReason.Value}C\n\n");
 
                     await response.Body.FlushAsync();
                     await response.CompleteAsync();
@@ -524,7 +538,7 @@ namespace GRC.Web.Areas.App.Controllers
                 {
     //new ChatMessage(ChatRole.User, "please answer in a two-column table in which first column will for input checkbox with incremental value with no title. Start your answer with the HTML table.No need to write any paragraphs before or after the table."),
 
-                    new ChatMessage(ChatRole.User, "Suggest 4 key results without number for the following objective: " + obj) 
+                    new ChatMessage(ChatRole.User, "Suggest 4 key results without number and asterisks for the following objective: " + obj) 
                 },
                 MaxTokens = 250,
                 Temperature = (float)0.7,
@@ -550,7 +564,7 @@ namespace GRC.Web.Areas.App.Controllers
                 }
                 else if (chatUpdate.FinishReason != null && chatUpdate.FinishReason.Value == "stop")
                 {
-                    await response.WriteAsync($"data: {chatUpdate.ContentUpdate}\n\n");
+                    await response.WriteAsync($"data: {chatUpdate.FinishReason.Value}C\n\n");
 
                     await response.Body.FlushAsync();
                     await response.CompleteAsync();

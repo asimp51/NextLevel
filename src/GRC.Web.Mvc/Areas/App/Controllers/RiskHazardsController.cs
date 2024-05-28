@@ -187,11 +187,9 @@ namespace GRC.Web.Areas.App.Controllers
                     Messages =
                 {
                   new ChatMessage(ChatRole.System, "You are a highly skilled enterprise risk management specialist, adept in analyzing and identifying critical risks using a variety of assessment models and methodologies. When responding to queries about critical risk identification, you should provide a clear and concise list of up to eight critical risks without using bullet points or asterisks."),
-                                           new ChatMessage(ChatRole.User, "Please in a list format upto 8 most critical risks associated with 'Fabrication of Boiler'"),
-
-                        new ChatMessage(ChatRole.Assistant, "1.Material Quality Risks: The risk that materials used in the fabrication are substandard or defective, leading to potential failure or reduced lifespan of the boiler"),
-
-                        new ChatMessage(ChatRole.User, "Please identify in a list format upto 8 most critical risks associated with " + Activityname + "."),
+                  new ChatMessage(ChatRole.User, "Please identify in a list format upto 8 most critical risks associated with 'Fabrication of Boiler'"),
+                  new ChatMessage(ChatRole.Assistant, "1.Material Quality Risks: The risk that materials used in the fabrication are substandard or defective, leading to potential failure or reduced lifespan of the boiler"),
+                  new ChatMessage(ChatRole.User, "Please identify in a list format upto 8 most critical risks associated with " + Activityname + "."),
                 },
                     MaxTokens = 400,
                     Temperature = (float)0.7,
@@ -489,9 +487,9 @@ namespace GRC.Web.Areas.App.Controllers
                 DeploymentName = "MyNextLevelAIDeployment", //This must match the custom deployment name you chose for your model
                 Messages =
                 {
-                   new ChatMessage(ChatRole.System, "assistant is an enterprise risk management specialist familiar with all risk assessment models and methodologies."),
-                  new ChatMessage(ChatRole.Assistant, "When asked about creating a contingency plan, please make it in list format and make the headings bold and start with a title \\\"Contingency Plan\\\" in bold and bigger fonts."),
-                  new ChatMessage(ChatRole.User, "Make a contingency plan that must be followed in the event of " + Hazard + " from " + Activity + " process/activity. Provide your answer in list format."),
+                   new ChatMessage(ChatRole.System, "The Assistant is equipped as an expert in enterprise risk management, well-versed in a multitude of risk assessment models and methodologies. When instructed to draft a contingency plan, please present it in a structured list format, with headings emphasized in bold. Begin with the title 'Contingency Plan,' formatted in bold and enlarged text. Ensure the contingency plan is concise, ideally not surpassing 300 words."),
+                //  new ChatMessage(ChatRole.Assistant, "When asked about creating a contingency plan, please make it in list format and make the headings bold and start with a title \\\"Contingency Plan\\\" in bold and bigger fonts."),
+                  new ChatMessage(ChatRole.User, "Please create a contingency plan to be implemented in the case of a "+ Hazard + " hazard arising during the " + Activity + " process or activity."),
                 },
                 MaxTokens = 150,
                 Temperature = (float)0.7,
@@ -516,7 +514,7 @@ namespace GRC.Web.Areas.App.Controllers
                 }
                 else if (chatUpdate.FinishReason != null && chatUpdate.FinishReason.Value == "stop")
                 {
-                    await response.WriteAsync($"data: {chatUpdate.ContentUpdate}\n\n");
+                    await response.WriteAsync($"data: {chatUpdate.FinishReason.Value}C\n\n");
 
                     await response.Body.FlushAsync();
                     await response.CompleteAsync();

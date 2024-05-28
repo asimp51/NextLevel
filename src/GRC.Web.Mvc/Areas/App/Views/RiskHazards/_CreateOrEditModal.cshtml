@@ -1562,7 +1562,7 @@ Effective (100%): The control is fully implemented, operates as designed, and co
                  var source = new EventSource(abp.appPath + "App/RiskHazards/GetPlan?Hazard="+hazard+"&Activity="+activity);
 
         source.onmessage = function (event) {
-                                                if (event.data == "" || event.data == '') {
+                    if (event.data == "stopC" || event.data == 'stopC') {
                                                                                                     debugger;
 
 abp.ui.clearBusy();
@@ -1580,6 +1580,10 @@ abp.ui.clearBusy();
                             document.getElementById(name).value +=event.data;
 
                         }
+                                                              else if (event.data == "stopC" || event.data == 'stopC') {
+
+                                                                //    document.getElementsByName(name)[0].value =event.data;
+                                                            }
                         else
                         {
                                                                 document.getElementById(name).value +=event.data;

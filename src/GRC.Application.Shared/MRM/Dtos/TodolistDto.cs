@@ -87,6 +87,13 @@ namespace GRC.MRM.Dtos
 
         [Display(Name = "Resolution")]
         public string Resolution { get; set; }
+
+        [Display(Name = "Id")]
+        public int Id { get; set; }
+
+        [Display(Name = "ParentId")]
+        public int ParentId { get; set; }
+
         [Display(Name = "Creation Date")]
         public DateTime? CreationDate { get; set; }
 
@@ -98,6 +105,11 @@ namespace GRC.MRM.Dtos
         [Display(Name = "Document Type")]
         public string DocumentType { get; set; }
 
+        [Display(Name = "User Decision")]
+        public string UserDecision { get; set; }
+
+        [Display(Name = "Decision Maker")]
+        public string DecisionMaker { get; set; }
 
         [Display(Name = "Author")]
         public string Author { get; set; }

@@ -26,9 +26,10 @@ namespace GRC.ObjectiveManagement.Dtos
 
 		public int? IsQuarterly { get; set; }
 
-		public int? Progress { get; set; }
+		public int? Progress { get; set; } = 0;
 
-		public int? IsTeam { get; set; }
+
+        public int? IsTeam { get; set; }
 
 
 		 public int? ObjectiveLevelId { get; set; }

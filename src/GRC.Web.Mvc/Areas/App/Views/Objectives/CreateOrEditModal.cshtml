@@ -6,6 +6,8 @@
 @using GRC.Web.Areas.App.Models.Common.Modals
 @using GRC.Web.Areas.App.Views.Objectives.Components.ObjectiveTeamListing;
 @using GRC.ObjectiveManagement;
+@using GRC.Features;
+
 @using GRC.Web.Areas.App.Views.Objectives.Components.LinkedObjective
 @model CreateOrEditObjectiveViewModel
 
@@ -24,6 +26,9 @@
 
 @{ 
     var data = ViewBag.data;
+
+        var isEnabled = IsFeatureEnabled(AppFeatures.WorkManagement);
+
 }
 <div class="modal-body" id="AuditReportScroll">
     <input type="hidden" id="TeamIdsave" />
@@ -60,7 +65,7 @@
                                                         <label class="custom-control-label" for="defaultUncheckedRadio">@L("ThroughKeyResults") - @L("Feasibleforsmalltomediumprojects")</label>
                                                     </div>
                                                     <div class="custom-control custom-radio">
-                                                        <input type="radio" class="custom-control-input" value="2" name="status" id="defaultCheckedRadio" @Html.Raw((Model.Objective.Status == 2) ? "checked=\"checked\"" : "")>
+                                <input type="radio" class="custom-control-input" value="2" name="status" id="defaultCheckedRadio" @Html.Raw((Model.Objective.Status == 2) ? "checked=\"checked\"" : "") @Html.Raw((isEnabled==true) ? "" : "disabled")>
                                                         <label class="custom-control-label" for="defaultCheckedRadio"> @L("ThroughProjectManagement") - @L("Feasibleforlargeandcomplexprojects")</label>
                                                     </div>
                                                    

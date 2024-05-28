@@ -23,9 +23,11 @@
 
     <script src="/lib/ion.rangeSlider/js/ion.rangeSlider.js" asp-append-version="true"></script>
     <script src="https://code.jquery.com/ui/1.13.1/jquery-ui.js"></script>
+        <script src="https://cdn.datatables.net/plug-ins/2.0.7/api/average().js"></script>
 
+    <script src="https://cdn.datatables.net/plug-ins/2.0.7/api/sum().js"></script>
 
-
+    
 
 
 
@@ -55,14 +57,14 @@
             cursor: pointer;
         }
 
-      /*   td.details-control {
-            background: url('../Images/ObjectiveC.png') no-repeat center center;
+        td.details-control {
+            background: url('https://www.datatables.net/examples/resources/details_open.png') no-repeat center center;
             cursor: pointer;
-        } */
+        }
 
-       /*  tr.shown td.details-control {
-            background: url('https://raw.githubusercontent.com/DataTables/DataTables/1.10.7/examples/resources/details_close.png') no-repeat center center;
-        } */
+        tr.shown td.details-control {
+            background: url('https://www.datatables.net/examples/resources/details_close.png') no-repeat center center;
+        }
     </style>
 }
 <input type="hidden" id="MasterRecordId">
@@ -73,7 +75,7 @@
 
 <div class="subheader">
     <h1 class="subheader-title">
-        <i class="subheader-icon fas fa-bullseye-arrow"></i> @L("StrategyManagement")
+        <i class="subheader-icon fas fa-chess-knight"></i> @L("StrategyManagement")
     </h1>
     @if (IsGranted(AppPermissions.Pages_Objectives_Create))
     {
@@ -99,7 +101,7 @@
                     <thead>
                         <tr>
                             <th width="20px"></th>
-                           <th>@L("Description")</th>
+                           <th width="400px">@L("Description")</th>
                             <th>@L("Initiative")</th>
                             <th>@L("TargetDate")</th>
                             <th>@L("Responsibility")</th>

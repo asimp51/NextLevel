@@ -28,7 +28,7 @@
 
 <div class="subheader">
     <h1 class="subheader-title">
-        <i class="subheader-icon fas fa-bullseye"></i>@L("StrategyManagement")
+        <i class="subheader-icon fas fa-chess-knight"></i>@L("StrategyManagement")
        
     </h1>
     <a href="\App\Objectives\Index" class="btn btn-danger btn-sm mt-3 waves-effect waves-themed"><i class="fal fa-arrow-left"></i> @L("Home")</a>
@@ -37,7 +37,7 @@
 <div class="row border">
     <div class="col-lg-12">
                 <div class="panel-content mt-3">
-            <ul class="nav nav-pills" role="tablist">
+            <ul id="mytabs" class="nav nav-pills" role="tablist">
               <li class="nav-item"><a class="nav-link active" data-toggle="tab" href="#js_pill_border_icon-1"><i class="fal fa-calendar mr-1"></i>@L("CompanyInformation")</a></li>
                <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#js_pill_border_icon-2"><i class="fal fa-chart-area mr-1"></i>@L("StrategyPlanning")</a></li>
                               <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#js_pill_border_icon-3"><i class="fal fa-chart-area mr-1"></i>@L("MasterStrategyHub")</a></li>
@@ -103,6 +103,16 @@
                         </tr>
                     </thead>
                 </table>
+
+
+                            <!-- datatable end -->
+                        </div>
+                    </div>
+                </div>
+                        <div class="tab-pane fade" id="js_pill_border_icon-3" role="tabpanel">
+                      <div class="panel-container show">
+                        <div class="panel-content">
+                 <div id="masterHub"></div>
 
 
                             <!-- datatable end -->

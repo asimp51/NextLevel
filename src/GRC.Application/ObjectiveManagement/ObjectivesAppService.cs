@@ -37,6 +37,7 @@ using GRC.LookUps.Dtos;
 using GRC.WorkManagement.Dtos;
 using NPOI.SS.Formula.Functions;
 using Abp.EntityFrameworkCore.EFPlus;
+using System.Globalization;
 
 namespace GRC.ObjectiveManagement
 {
@@ -992,10 +993,18 @@ namespace GRC.ObjectiveManagement
         {
             foreach (var itm in input.StrategicObjective)
             {
-                using (var unitOfWork = _unitOfWorkManager.Begin())
-                {
+             //   using (var unitOfWork = _unitOfWorkManager.Begin())
+             //   {
+                    if (itm.FromDateS != "" && itm.ToDateS != "")
+                    {
+                        itm.FromDate = DateTime.ParseExact(itm.FromDateS, "dd/MM/yyyy", CultureInfo.InvariantCulture);
+                        itm.ToDate = DateTime.ParseExact(itm.ToDateS, "dd/MM/yyyy", CultureInfo.InvariantCulture);
+
+
+                    }
                     if (itm.Id == null)
                     {
+                        
                         var objective = ObjectMapper.Map<Objective>(itm);
 
 
@@ -1006,10 +1015,12 @@ namespace GRC.ObjectiveManagement
 
                         objective.Code = await GetNextChildCodeAsync(itm.ParentId);
                         objective.Type = (int?)GRC.Status.ModuleStatusNames.ObjectiveType.StrategicObjective;
+                        
+                        
                         await _objectiveRepository.InsertOrUpdateAsync(objective);
-                        await _unitOfWorkManager.Current.SaveChangesAsync();
+                      //  await _unitOfWorkManager.Current.SaveChangesAsync();
 
-                        unitOfWork.Complete();
+                      //  unitOfWork.Complete();
                     }
                     else
                     {
@@ -1018,7 +1029,7 @@ namespace GRC.ObjectiveManagement
                         ObjectMapper.Map(itm, objective);
 
                     }
-                }
+             //   }
 
             }
         }
@@ -1322,7 +1333,21 @@ namespace GRC.ObjectiveManagement
 
 		}
 
-		public async Task<dynamic> ByObjectiveLevelCount()
+
+        public async Task<List<CreateOrEditObjectiveDto>> MasterStrategyHub(int? id)
+        {
+            var parameters = new SqlParameter[] {
+                new  SqlParameter("@TenantId", AbpSession.TenantId ?? 0),
+               new  SqlParameter("@Id", 26)
+            };
+            
+            var data = ObjectMapper.Map<List<CreateOrEditObjectiveDto>>(await _storeProcedureRepository.GetStoreProcedureService("GetObjectiveChildsInc", parameters));
+
+            return data;
+
+        }
+
+        public async Task<dynamic> ByObjectiveLevelCount()
 		{
 			var parameters = new SqlParameter[] {
 				new  SqlParameter("@TenantId", AbpSession.TenantId ?? 0)

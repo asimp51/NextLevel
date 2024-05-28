@@ -45,7 +45,7 @@
                @if (CreatorId == AbpSession.UserId)
                {
             <button class="btn btn-sm btn-success addKR">@L("AddKeyResult")</button>
-                <div id="@MasterRecordId" class="AIbutton btn btn-sm   btn-pills waves-effect waves-themed">
+                <div id="@MasterRecordId" class="AIbutton2 btn btn-sm   btn-pills waves-effect waves-themed">
                     <span><img height="50px" src="~/Images/robot2.gif" /></span> <b><u>@L("AskZaki")</u></b>
                 </div>
                }
@@ -118,7 +118,7 @@
         });
 
         var newElement;
-                      $(document).on("click", ".AIbutton", function (e) {
+                      $(document).on("click", ".AIbutton2", function (e) {
                           debugger;
              //   abp.ui.setBusy();
                                       data=[];
@@ -134,13 +134,13 @@
        
         source.onmessage = function (event) {
             debugger;
-                        if (event.data == "" || event.data == '') {
+                                              var eventList = document.getElementById("actionplan");
+                    if (event.data == "stopC" || event.data == 'stopC') {
                     source.close(); // stop retry
     }
-                                debugger;
-                                              var eventList = document.getElementById("actionplan");
+                                
 
-                                if($.isNumeric(event.data))
+                             else if($.isNumeric(event.data))
                         {
                               let   linebreak = document.createElement("br");
                                                         eventList.appendChild(linebreak);
@@ -150,7 +150,7 @@
                                                div.classList.add('custom-control','custom-checkbox');
                                            eventList.appendChild(div);
                              let checkbox = document.createElement('input');
-                                  checkbox.classList.add('custom-control-input','form-check-input');
+                                  checkbox.classList.add('custom-control-input' ,'krc');
  
             // Assigning the attributes to created checkbox
             checkbox.type = "checkbox";
@@ -187,7 +187,7 @@
             });
 
 
-             $(document).on('change', ".form-check-input", function (e) {
+             $(document).on('change', ".krc", function (e) {
        debugger
                        e.stopImmediatePropagation();
  if(this.checked)

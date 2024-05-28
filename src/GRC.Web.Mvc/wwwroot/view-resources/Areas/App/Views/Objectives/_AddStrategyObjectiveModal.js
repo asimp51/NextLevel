@@ -39,7 +39,7 @@
                 debugger;
                 $(this).focus();
                 var name = this.name;
-                text = name.replace("fromDate", "toDate");
+                text = name.replace("fromDateS", "toDateS");
 
                 $('input[name="' + text + '"]').datepicker("setStartDate", e.date);
                 CalcDiff(name, text)
@@ -58,7 +58,7 @@
 
                 $(this).focus();
                 var name = this.name;
-                text = name.replace("toDate", "fromDate");
+                text = name.replace("toDateS", "fromDateS");
 
                 $('input[name="' + text + '"]').datepicker("setEndDate", e.date);
                 CalcDiff(text,name)
@@ -71,10 +71,10 @@
                 var b = $('input[name="' + replace + '"]').datepicker("getDate");
                 var timeDiff = 0
                 if (b) {
-                    timeDiff = moment(b, 'YYYY-MM-DD').diff(moment(a, 'YYYY-MM-DD'), 'days')// moment(b, 'YYYY-MM-DD').businessDiff(moment(a, 'YYYY-MM-DD'));
+                    timeDiff = moment(b, 'YYYY-MM-DD').businessDiff(moment(a, 'YYYY-MM-DD'));
 
                 }
-                var duration = replace.replace("toDate", "Duration");
+                var duration = replace.replace("toDateS", "Duration");
 
                 $('input[name="' + duration + '"]').val(timeDiff)
 
@@ -243,16 +243,16 @@
                     var RepeaterDescription = "Repeated" + id + "[" + i + "]" + "[Description]";
                  //   var RepeaterTitle = "Repeated" + id + "[" + i + "]" + "[Title]";
                     var RepeaterDuration = "Repeated" + id + "[" + i + "]" + "[Duration]";
-                var RepeaterFromDate = "Repeated" + id + "[" + i + "]" + "[fromDate]";
-                    var RepeaterToDate = "Repeated" + id + "[" + i + "]" + "[toDate]";
+                var RepeaterFromDate = "Repeated" + id + "[" + i + "]" + "[fromDateS]";
+                    var RepeaterToDate = "Repeated" + id + "[" + i + "]" + "[toDateS]";
 
                 var json = {};
                 json["Id"] = $("input[name='" + RepeaterId + "']").val() ;
                     json["ParentId"] = id;
                     json["Description"] = $("textarea[name='" + RepeaterDescription + "']").val();
              //   json["Title"] = $("input[name='" + RepeaterTitle + "']").val();
-                json["FromDate"] = $("input[name='" + RepeaterFromDate + "']").val();
-                json["ToDate"] = $("input[name='" + RepeaterToDate + "']").val();
+                json["FromDateS"] = $("input[name='" + RepeaterFromDate + "']").val();
+                json["ToDateS"] = $("input[name='" + RepeaterToDate + "']").val();
                 json["Duration"] = $("input[name='" + RepeaterDuration + "']").val();
                     Perspective.push(json);
                 }
@@ -268,7 +268,7 @@
                 abp.notify.info(app.localize('SavedSuccessfully'));
                 abp.event.trigger('app.createOrEditObjectiveModalSaved');
             }).always(function () {
-                _modalManager.close();
+             //   _modalManager.close();
             });
            
         };

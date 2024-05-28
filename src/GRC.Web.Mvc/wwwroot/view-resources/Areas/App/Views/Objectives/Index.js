@@ -89,7 +89,7 @@
                 }
             },
             "fnCreatedRow": function (nRow, aData, iDataIndex) {
-                debugger
+
                 $(nRow).attr('id', "Ob" + aData.objective.id);
                 if (aData.objective.status == 2) {
                     //console.log(data.dispatcher);
@@ -98,6 +98,23 @@
                     $('td', nRow).eq(0).addClass("strategy-objective");
                 }
                 $('td', nRow).eq(1).css({ "padding-top": "15px" });
+                $('td', nRow).eq(1).css({ "padding-bottom": "15px" });
+
+                $('td', nRow).eq(2).css({ "padding-top": "15px" });
+                $('td', nRow).eq(2).css({ "padding-bottom": "15px" });
+
+                $('td', nRow).eq(3).css({ "padding-top": "15px" });
+                $('td', nRow).eq(3).css({ "padding-bottom": "15px" });
+
+                $('td', nRow).eq(4).css({ "padding-top": "15px" });
+                $('td', nRow).eq(4).css({ "padding-bottom": "15px" });
+                $('td', nRow).eq(5).css({ "padding-top": "15px" });
+                $('td', nRow).eq(5).css({ "padding-bottom": "15px" });
+
+                $('td', nRow).eq(6).css({ "padding-top": "15px" });
+                $('td', nRow).eq(6).css({ "padding-bottom": "15px" });
+
+
                 $('td', nRow).eq(0).css({ "padding-left": "70px" });
 
             },
@@ -189,12 +206,36 @@
                         r.style.display = collapsed ? 'none' : '';
 
                     });
+                    var total = 0;
+                    var page = 0;
+                    debugger
 
+                    //page Total
+                    //rows.rows({
+                    //    order: 'current',
+                    //    page: 'current'
+                    //}).data().filter(function (value, index) {
+                    //    page += value.objectiveLevelLevelName === group ? parseInt(value.objective.progress) : 0;
+                    //});
+                    //Group Total
+                    rows.rows().data().filter(function (value, index) {
+                        debugger;
+                        page += value.objectiveLevelLevelName === group ? parseInt(value.objective.progress) : 0;
+                    });
+                    var allRows = rows.rows().data().filter(function (value) {
+                        return value.objectiveLevelLevelName === group ? true : false;
+                    });
+                    total = page / allRows.length;
                     // Add category name to the <tr>. NOTE: Hardcoded colspan
                     return $('<tr/>')
-                        .append('<td colspan="9" style="font-weight:500;color:#1DD1A1"><img class="mr-2" src="../Images/leadership.png">' + (group == "" ? "No Initiative" : "Initiative - " + group) + ' (' + rows.count() + ')</td>')
+                        //  .append('<td class="details-control"></td>')
+
+                        .append('<td colspan="9" style="background-color:#f2f1f9;font-size: 0.8rem;font-weight:400 !important;"><img class="mr-2" src="../Images/leadership.png"><div class="row mb-2"><div class="col-md-8">' + (group == "" ? "No Initiative" : "<span style='font-weight:500;color:#1DD1A1'>Initiative</span> - " + group) + ' </div><div class="col-md-1"> <span  class="badge1 border border-dark text-dark">  ' + rows.count() + '</span></div> <div class="col-md-2"> <small class="mb-1 d-block">Completion: ' + total + '%</small><div class="progress progress-md"><div class="progress-bar progress-bar-striped bg-info" role="progressbar" style="width:' + total + '%" aria-valuenow="' + total + '" aria-valuemin="0" aria-valuemax="100"></div></div></div></div></td>')
+
                         .attr('data-name', group)
                         .toggleClass('collapsed', collapsed);
+                    //   .toggleClass('shown', !collapsed);
+
                 }
             },
 
@@ -220,7 +261,7 @@
                 //},
                 {
                     // width: 120,
-                    targets: 8,
+                    targets: 7,
                     data: null,
                     orderable: false,
                     autoWidth: false,
@@ -280,7 +321,7 @@
 
                 {
                     'targets': 0,
-                    "class": 'details-control',
+                    "class": 'strategy-project',
                     "orderable": false,
                     "data": null,
                     "defaultContent": ''
@@ -300,11 +341,11 @@
                     //}
                 },
 
-                //{
-                //    targets: 1,
-                //    data: "objective.autoCode",
-                //    name: "id"
-                //},
+                {
+                    targets: 8,
+                    data: null,
+                    "defaultContent": ''
+                },
                 {
                     targets: 1,
                     data: "objective.description",
@@ -322,7 +363,7 @@
                     targets: 2,
                     data: "objectiveLevelLevelName",
                     name: "objectiveLevelFk.levelName",
-                    //   visible: false,
+                    visible: false,
 
                 },
                 //{
@@ -383,11 +424,11 @@
                     name: "progress",
                     render: function (progress) {
                         if (progress) {
-                            return "<small class='mb-1 d-block'>Completion with: " + progress + "%</small><div class='progress progress-sm'><div class='progress-bar' role='progressbar' style='width:" + progress + "%;' aria-valuenow='" + progress + "' aria-valuemin='0' aria-valuemax='100'></div></div>";
+                            return "<small class='mb-1 d-block'></small><div class='progress '><div class='progress-bar bg-primary' role='progressbar' style='width:" + progress + "%;' aria-valuenow='" + progress + "' aria-valuemin='0' aria-valuemax='100'>" + progress + "%</div></div>";
                             //   return Status + " %";
                         }
 
-                        return "<small class='mb-1 d-block'>Completion with: 0%</small><div class='progress progress-xs' data-progressbar-value='0'><div class='progress-bar'></div></div>";
+                        return "<small class='mb-1 d-block'></small><div class='progress ' data-progressbar-value='0'><div class='progress-bar bg-primary'></div></div>";
                     }
                 },
                 {
@@ -426,6 +467,7 @@
             ]
         });
 
+
         $('#ProjectsTable tbody').on('click', 'tr.group-start', function () {
             var name = $(this).data('name');
             collapsedGroups[name] = !collapsedGroups[name];
@@ -439,7 +481,7 @@
             dataTable1.draw(false);
         });
 
-        $('#ProjectsTable tbody').on('click', 'td.details-control', function () {
+        $('#ProjectsTable tbody').on('click', 'td.strategy-project', function () {
             var tr = $(this).closest('tr');
             var row = dataTable1.row(tr);
             var Status = $("#Status1").val();
@@ -774,11 +816,11 @@
                     name: "progress",
                     render: function (progress) {
                         if (progress) {
-                            return "<small class='mb-1 d-block'>Completion with: " + progress + "%</small><div class='progress progress-sm'><div class='progress-bar' role='progressbar' style='width:" + progress + "%;' aria-valuenow='" + progress + "' aria-valuemin='0' aria-valuemax='100'></div></div>";
+                            return "<small class='mb-1 d-block'>Completion: " + progress + "%</small><div class='progress progress-sm'><div class='progress-bar' role='progressbar' style='width:" + progress + "%;' aria-valuenow='" + progress + "' aria-valuemin='0' aria-valuemax='100'></div></div>";
                             //   return Status + " %";
                         }
 
-                        return "<small class='mb-1 d-block'>Completion with: 0%</small><div class='progress progress-xs' data-progressbar-value='0'><div class='progress-bar'></div></div>";
+                        return "<small class='mb-1 d-block'>Completion: 0%</small><div class='progress progress-xs' data-progressbar-value='0'><div class='progress-bar'></div></div>";
                     }
                 },
                 {
@@ -843,7 +885,7 @@
             dataTable.draw(false);
         });
 
-        $('#ObjectivesTable tbody').on('click', 'td.details-control', function () {
+        $('#ObjectivesTable tbody').on('click', 'td.strategy-objective', function () {
             var tr = $(this).closest('tr');
             var row = dataTable.row(tr);
 
