@@ -457,7 +457,7 @@ namespace GRC.Web.Areas.App.Controllers
                     //    //long fileSizeibKbs = fileSizeibBytes / 1024;
                     //    //long fileSizeibMbs = fileSizeibBytes / (1024 * 1024);
                     //}
-                    var URL = await _documentManagementsAppService.UploadDocument(file, "DocumentManagement/" + Id);
+                    var URL = await _documentManagementsAppService.UploadDocument(file, "DocumentManagement/" + filedata.RecordId);
 
                     filedata.FileExtension = Path.GetExtension(file.FileName);
                     filedata.ContentType = file.ContentType;
@@ -500,7 +500,7 @@ namespace GRC.Web.Areas.App.Controllers
                     //    //long fileSizeibKbs = fileSizeibBytes / 1024;
                     //    //long fileSizeibMbs = fileSizeibBytes / (1024 * 1024);
                     //}
-                    var URL = await _documentManagementsAppService.UploadDocument(file, "DocumentManagement" + Id);
+                    var URL = await _documentManagementsAppService.UploadDocument(file, "DocumentManagement/" + filedata.RecordId);
 
                     ProjectFile Pf = new ProjectFile();
                     Pf.FileExtension = Path.GetExtension(file.FileName);

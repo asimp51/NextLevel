@@ -126,7 +126,8 @@ namespace GRC.TrainingManagement
                         CreatorName=o.CreatorName,
                         ModifierName = o.ModifierName,
                         DesignationCount= o.SkillSetRoles.GroupBy(c => c.LTDesignationId).Count(),
-                        PersonnelCount= o.SkillSetRoles.Select(c=>c.UserId).Count(),
+                        DepartmentCount= o.SkillSetRoles.GroupBy(c => c.OrganizationUnitId).Count(),
+                        PersonnelCount = o.SkillSetRoles.Select(c=>c.UserId).Count(),
                     }
                 };
 
@@ -151,7 +152,8 @@ namespace GRC.TrainingManagement
                         .WhereIf(input.MinTargetFilter != null, e => e.Target >= input.MinTargetFilter)
                         .WhereIf(input.MaxTargetFilter != null, e => e.Target <= input.MaxTargetFilter)
                         .WhereIf(input.MinTrainToFilter != null, e => e.TrainTo >= input.MinTrainToFilter)
-                        .WhereIf(input.MaxTrainToFilter != null, e => e.TrainTo <= input.MaxTrainToFilter);
+                        .WhereIf(input.MaxTrainToFilter != null, e => e.TrainTo <= input.MaxTrainToFilter)
+                        .Where(e => e.SkillSetRoles.Any(c => c.UserId == input.UserId));
 
             var pagedAndFilteredSkillSets = filteredSkillSets
                 .OrderBy(input.Sorting ?? "id asc")

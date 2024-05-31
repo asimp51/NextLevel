@@ -8,6 +8,7 @@
 @{
     ViewBag.CurrentPageName = AppPageNames.Application.AuditSetup;
     string json = ViewBag.Data;
+    string path = ViewBag.FilePath;
 }
 
 @section Scripts
@@ -62,7 +63,9 @@
                 <input type="hidden" name="id" value="@Model.ChecklistDetail.Id" />
             }
             <input type="hidden" name="jsonstring" value="@json" />
+                        <input type="hidden" name="FilePath" value="@path" />
 
+            
             <div class="frame-wrap">
 
                 <div class="custom-control custom-checkbox custom-control-inline">

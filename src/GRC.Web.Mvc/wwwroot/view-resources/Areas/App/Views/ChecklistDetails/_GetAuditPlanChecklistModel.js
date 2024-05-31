@@ -137,13 +137,14 @@
             modal.find(':button:contains("View")').click(function () {
                 auditPlanId = modal.find("#auditPlanId").val();
                 auditscheduleId = modal.find("#InternalAuditScheduleCLId").val();
-                checklistId = modal.find("input[name='chkName']:checked").val();
+                checklistId =modal.find("input[type='radio'][name='chkName']:checked").val();
                 clType = $("#clType").val()
                 debugger;
-              
+               if(checklistId!=undefined)
+                {
               //  if (clType == "1") {
                 _viewChecklistModal.open({ checklistId: checklistId, chklistType: clType, Title: $("#CheckT").val(), Description: $("#CheckD").val()});
-
+                }
                    // link = "/App/InternalAuditPlans/InternalAuditPlanChecklist/?auditPlanId=" + auditPlanId + "&checklistId=" + checklistId + "&auditscheduleId=" + auditscheduleId;
              //   }
              //   else {
@@ -172,7 +173,8 @@
                 checklistId = modal.find("input[name='chkName']:checked").val();
                 clType = $("#clType").val()
                 debugger;
-
+                if(checklistId!=undefined)
+                {
                   if (clType == "1") {
 
                  link = "/App/InternalAuditPlans/InternalAuditPlanChecklist/?auditPlanId=" + auditPlanId + "&checklistId=" + checklistId + "&auditscheduleId=" + auditscheduleId;
@@ -182,6 +184,12 @@
 
                    }
                   window.location = link;
+                  }
+                  else
+                  {
+                                          abp.notify.info("Please select the checklist");
+
+                  }
             });
         };
 

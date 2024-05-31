@@ -23,6 +23,12 @@ using GRC.EntityFrameworkCore;
 using GRC.RiskManagement;
 using NPOI.SS.Formula.Functions;
 using Newtonsoft.Json;
+using Abp.Timing;
+using Microsoft.AspNetCore.Http;
+using Microsoft.WindowsAzure.Storage.Blob;
+using System.IO;
+using GRC.FileStorage;
+using GRC.WorkManagement;
 
 namespace GRC.QMS.App.InternalAudit
 {
@@ -38,10 +44,12 @@ namespace GRC.QMS.App.InternalAudit
 		private readonly IRepository<OrganizationProcess> _organizationProcessRepository;
 		private readonly IUnitOfWorkManager _unitOfWorkManager;
 		private readonly IRepository<InternalAuditPlanChecklist> _internalAuditPlanChecklistRepository;
+        private readonly IBlobMethods _blobMethods;
 
-        public ChecklistDetailsAppService(IRepository<InternalAuditPlanChecklist> internalAuditPlanChecklistRepository,IUnitOfWorkManager unitOfWorkManager,IRepository<OrganizationProcess> organizationProcessRepository,IRepository<ChecklistQuestionOrganizationProcess> checklistQuestionOrganizationProcessRepository, IRepository<ChecklistQuestion> checklistQuestionRepository, IRepository<ChecklistSubClause> checklistSubClauseRepository, IRepository<ChecklistMaster> checklistMasterRepository, IRepository<ChecklistDetail> checklistDetailRepository, IChecklistDetailsExcelExporter checklistDetailsExcelExporter ) 
+        public ChecklistDetailsAppService(IBlobMethods blobMethods,IRepository<InternalAuditPlanChecklist> internalAuditPlanChecklistRepository,IUnitOfWorkManager unitOfWorkManager,IRepository<OrganizationProcess> organizationProcessRepository,IRepository<ChecklistQuestionOrganizationProcess> checklistQuestionOrganizationProcessRepository, IRepository<ChecklistQuestion> checklistQuestionRepository, IRepository<ChecklistSubClause> checklistSubClauseRepository, IRepository<ChecklistMaster> checklistMasterRepository, IRepository<ChecklistDetail> checklistDetailRepository, IChecklistDetailsExcelExporter checklistDetailsExcelExporter ) 
 		  {
-			_checklistDetailRepository = checklistDetailRepository;
+            _blobMethods = blobMethods;
+            _checklistDetailRepository = checklistDetailRepository;
             _checklistDetailsExcelExporter = checklistDetailsExcelExporter;
 			_checklistMasterRepository = checklistMasterRepository;
 			_checklistSubClauseRepository = checklistSubClauseRepository;
@@ -106,32 +114,83 @@ namespace GRC.QMS.App.InternalAudit
 			
             return output;
          }
-		 
-		 [AbpAuthorize(AppPermissions.Pages_ChecklistDetails_Edit)]
+
+        public async Task<string> UploadDocument(IFormFile files, string documentFolder)
+        {
+            var URL = "";
+
+            //https://developer.telerik.com/products/kendo-ui/file-uploads-azure-asp-angular/
+            // Connect to Azure
+            var container = await _blobMethods.SetUpContainer();
+
+            if (files.Length > 0)
+            {
+                //process file
+                using (var ms = new MemoryStream())
+                {
+                    var FileName = files.FileName;
+                    //take out the timestamp
+                    //  var Timestamp = FindTextBetween(FileName, "[", "]");
+                    //   FileName = FileName.Replace("[" + Timestamp + "]", "");
+
+                    var FileNameWithoutExtension = Path.GetFileNameWithoutExtension(FileName);
+                    var Extension = Path.GetExtension(FileName);
+                    //put the timestamp back in
+                    //   FileName = documentFolder + "/" + FileNameWithoutExtension + "[" + GetTimestamp() + "]" + Extension;
+
+                    FileName = documentFolder + "/" + FileNameWithoutExtension + Extension;
+
+                    var DisplayString = L("DocumentUploadedBy", UserManager.GetUserById((long)AbpSession.UserId).FullName, Clock.Now.ToLocalTime().ToString("ddd d MMM yyyy H:mm"));
+                    var MediaType = files.ContentType;
+
+                    files.CopyTo(ms);
+                    var fileBytes = ms.ToArray();
+
+                    // post to BlobStorage
+                    var metaData = new Dictionary<string, string>();
+                    metaData.Add("MediaType", MediaType);
+                    metaData.Add("TenantId", AbpSession.TenantId.ToString());
+                    metaData.Add("UserId", AbpSession.UserId.ToString());
+                    metaData.Add("DisplayString", DisplayString);
+                    metaData.Add("DocumentFolder", documentFolder);
+
+                    var blob = await _blobMethods.UploadFromByteArray(fileBytes, FileName, MediaType, metaData, "no-cache");
+
+                    // Get a reference to a blob  
+                    CloudBlockBlob blockBlob = container.GetBlockBlobReference(files.FileName);
+                    URL = blob.Uri.ToString();
+                }
+            }
+            return URL;
+        }
+
+
+        [AbpAuthorize(AppPermissions.Pages_ChecklistDetails_Edit)]
 		 public async Task<GetChecklistDetailForEditOutput> GetChecklistDetailForEdit(EntityDto input)
          {
             var checklistDetail = await _checklistDetailRepository.FirstOrDefaultAsync(input.Id);
            
 		    var output = new GetChecklistDetailForEditOutput {ChecklistDetail = ObjectMapper.Map<CreateOrEditChecklistDetailDto>(checklistDetail)};
-			
+            var container = await _blobMethods.SetUpContainer();
+            output.ChecklistDetail.Bytes = await _blobMethods.DownloadToByteArray(container, "Checklists/",checklistDetail.FilePath);
             return output;
-         }
-		[UnitOfWork]
+        }
+        [UnitOfWork]
         public async Task CreateOrEdit(CreateOrEditChecklistDetailDto input)
-		{
-			int cldId = 0;
-			int clmId = 0;
-			int cIsd = 0;
-			int cIq = 0;
-                //if (input.Id == null)
-                //{
+        {
+            int cldId = 0;
+            int clmId = 0;
+            int cIsd = 0;
+            int cIq = 0;
+            //if (input.Id == null)
+            //{
                 var checklistdetails = new ChecklistDetailDto
-				{
+                {
 					ChecklistName = input.ChecklistName,
 					Description = input.Description,
 					IsClause = input.IsClause,
 					IsProcess = input.IsProcess,
-					FilePath = input.Jsonstring
+					FilePath = input.FilePath
 
 				};
 

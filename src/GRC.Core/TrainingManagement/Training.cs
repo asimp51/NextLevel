@@ -3,6 +3,7 @@ using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 using Abp.Domain.Entities.Auditing;
 using Abp.Domain.Entities;
+using System.Collections.Generic;
 
 namespace GRC.TrainingManagement
 {
@@ -20,7 +21,7 @@ namespace GRC.TrainingManagement
         public virtual string TrainingProvider { get; set; }
         public virtual int? ExpiryNo { get; set; }
         public virtual  int? ExpiryFrequency { get; set; }
-
+        public virtual List<SkillSetTraining> SkillSetTrainings { get; set; }
 
 
     }

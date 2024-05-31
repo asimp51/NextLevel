@@ -141,10 +141,13 @@ namespace GRC.TrainingManagement
         {
 
             var filteredTrainings = _trainingRepository.GetAll()
+                         .Include(c=>c.SkillSetTrainings)
+                         .ThenInclude(c=>c.SkillSetFk).ThenInclude(c=>c.SkillSetRoles)
                         .WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false || e.Title.Contains(input.Filter) || e.Description.Contains(input.Filter))
                         .WhereIf(!string.IsNullOrWhiteSpace(input.TitleFilter), e => e.Title == input.TitleFilter)
-                        .WhereIf(!string.IsNullOrWhiteSpace(input.DescriptionFilter), e => e.Description == input.DescriptionFilter);
-                         
+                        .WhereIf(!string.IsNullOrWhiteSpace(input.DescriptionFilter), e => e.Description == input.DescriptionFilter)
+                        .Where(e => e.SkillSetTrainings.Any(c=>c.SkillSetFk.SkillSetRoles.Any(c => c.UserId == input.UserId)));
+
             var pagedAndFilteredTrainings = filteredTrainings
                 .OrderBy(input.Sorting ?? "id asc")
                 .PageBy(input);
@@ -240,10 +243,10 @@ namespace GRC.TrainingManagement
                             from s1 in j1.DefaultIfEmpty()
 
                             let TrainingCount = (from sr in _skillSetRoleRepository.GetAll()
-                                                 join st in _skillSetTrainingRepository.GetAll() on sr.SkillSetId equals st.SkillSetId into j8
-                                                 from s8 in j8.DefaultIfEmpty()
+                                                 join st in _skillSetTrainingRepository.GetAll() on sr.SkillSetId equals st.SkillSetId //into j8
+                                            //     from s8 in j8.DefaultIfEmpty()
                                                  where sr.UserId == u.Id
-                                                 select s8).Count() //remvoce the distinct for testing purpose
+                                                 select st).Count() //remvoce the distinct for testing purpose
 
                             select new UserListDto
                             {
@@ -285,12 +288,12 @@ namespace GRC.TrainingManagement
                                  let DCount = (from sr in _skillSetRoleRepository.GetAll()
                                              //  join st in _skillSetTrainingRepository.GetAll() on sr.SkillSetId equals st.SkillSetId
                                               where sr.LTDesignationId == o.Id
-                                              select sr).ToList()
+                                              select sr.UserId).Distinct().Count()
                                   let TrainingCount = (from sr in _skillSetRoleRepository.GetAll()
                                                        join st in _skillSetTrainingRepository.GetAll() on sr.SkillSetId equals st.SkillSetId into j8
                                                        from s8 in j8.DefaultIfEmpty()
                                                        where sr.LTDesignationId == o.Id
-                                                       select s8).ToList()
+                                                       select s8.TrainingId).Distinct().Count()
                                   select new GetLTDesignationForViewDto()
                                  {
                                      LTDesignation = new LTDesignationDto
@@ -298,11 +301,11 @@ namespace GRC.TrainingManagement
                                          DesignationTitle = o.DesignationTitle,
                                          Id = o.Id
                                      },
-                                     SkillSetRoles = ObjectMapper.Map<List<SkillSetRoleDto>>(DCount),
+                                //     SkillSetRoles = ObjectMapper.Map<List<SkillSetRoleDto>>(DCount),
   
-                                     PersonnelCount = DCount.DistinctBy(c => c.UserId).Count(),
+                                     PersonnelCount = DCount,
 
-                                     TrainingCount = TrainingCount.DistinctBy(c => c.TrainingId).Count(),
+                                     TrainingCount =TrainingCount,
                                  }).ToList();
 
             var totalCount = await filteredLTDesignations.CountAsync();
@@ -328,18 +331,18 @@ namespace GRC.TrainingManagement
             var DeparmentListDtos = ObjectMapper.Map<List<OrganizationUnitDto>>(pagedAndFilteredLTDepartments);
 
             var departments = (from o in DeparmentListDtos
-                                  join ss in _skillSetRoleRepository.GetAll() on o.Id equals ss.Id into j2
+                                  join ss in _skillSetRoleRepository.GetAll() on o.Id equals ss.OrganizationUnitId into j2
                                   from s2 in j2.DefaultIfEmpty()
 
                                   let DCount = (from sr in _skillSetRoleRepository.GetAll()
                                                     // join u in _lookup_userRepository.GetAll() on sr.UserId equals u.Id
                                                 where sr.OrganizationUnitId == o.Id
-                                                select sr).ToList()
+                                                select sr.UserId).Distinct().Count()
                                let TrainingCount = (from sr in _skillSetRoleRepository.GetAll()
                                                    join st in _skillSetTrainingRepository.GetAll() on sr.SkillSetId equals st.SkillSetId into j8
                                                     from s8 in j8.DefaultIfEmpty()
                                                     where sr.OrganizationUnitId == o.Id
-                                                    select s8).ToList()
+                                                    select s8.TrainingId).Distinct().Count()
                                select new GetDepartmentForViewDto()
                                   {
                                       Department = new OrganizationUnitDto
@@ -347,11 +350,11 @@ namespace GRC.TrainingManagement
                                           DisplayName = o.DisplayName,
                                           Id = o.Id
                                       },
-                                      SkillSetRoles = ObjectMapper.Map<List<SkillSetRoleDto>>(DCount),
+                                     // SkillSetRoles = ObjectMapper.Map<List<SkillSetRoleDto>>(DCount),
 
-                                      PersonnelCount = DCount.DistinctBy(c => c.UserId).Count(),
+                                      PersonnelCount = DCount,
 
-                                      TrainingCount =TrainingCount.DistinctBy(c => c.TrainingId).Count(),
+                                      TrainingCount =TrainingCount,
                                   }).ToList();
 
             var totalCount = await filteredDepartments.CountAsync();

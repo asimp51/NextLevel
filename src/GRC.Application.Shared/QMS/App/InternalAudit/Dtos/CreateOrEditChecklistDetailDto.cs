@@ -12,9 +12,10 @@ namespace GRC.QMS.App.InternalAudit.Dtos
 
 		[Required]
 		public string ChecklistName { get; set; }
-		
-		
-		[Required]
+
+        public byte[] Bytes { get; set; }
+
+        [Required]
 		public string Description { get; set; }
         public string Jsonstring { get; set; }
 

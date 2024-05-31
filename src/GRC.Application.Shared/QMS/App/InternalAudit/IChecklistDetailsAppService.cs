@@ -4,6 +4,7 @@ using Abp.Application.Services;
 using Abp.Application.Services.Dto;
 using GRC.QMS.App.InternalAudit.Dtos;
 using GRC.Dto;
+using Microsoft.AspNetCore.Http;
 
 
 namespace GRC.QMS.App.InternalAudit
@@ -13,8 +14,9 @@ namespace GRC.QMS.App.InternalAudit
         Task<PagedResultDto<GetChecklistDetailForViewDto>> GetAll(GetAllChecklistDetailsInput input);
 
         Task<GetChecklistDetailForViewDto> GetChecklistDetailForView(int id);
+        Task<string> UploadDocument(IFormFile files, string documentFolder);
 
-		Task<GetChecklistDetailForEditOutput> GetChecklistDetailForEdit(EntityDto input);
+        Task<GetChecklistDetailForEditOutput> GetChecklistDetailForEdit(EntityDto input);
 
 		Task CreateOrEdit(CreateOrEditChecklistDetailDto input);
 
