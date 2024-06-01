@@ -288,12 +288,12 @@ namespace GRC.TrainingManagement
                                  let DCount = (from sr in _skillSetRoleRepository.GetAll()
                                              //  join st in _skillSetTrainingRepository.GetAll() on sr.SkillSetId equals st.SkillSetId
                                               where sr.LTDesignationId == o.Id
-                                              select sr.UserId).Distinct().Count()
+                                              select sr).DistinctBy(c=>c.UserId).Count()
                                   let TrainingCount = (from sr in _skillSetRoleRepository.GetAll()
-                                                       join st in _skillSetTrainingRepository.GetAll() on sr.SkillSetId equals st.SkillSetId into j8
-                                                       from s8 in j8.DefaultIfEmpty()
+                                                       join st in _skillSetTrainingRepository.GetAll() on sr.SkillSetId equals st.SkillSetId //into j8
+                                                       //from s8 in j8.DefaultIfEmpty()
                                                        where sr.LTDesignationId == o.Id
-                                                       select s8.TrainingId).Distinct().Count()
+                                                       select st.TrainingId).Count()
                                   select new GetLTDesignationForViewDto()
                                  {
                                      LTDesignation = new LTDesignationDto
@@ -337,12 +337,12 @@ namespace GRC.TrainingManagement
                                   let DCount = (from sr in _skillSetRoleRepository.GetAll()
                                                     // join u in _lookup_userRepository.GetAll() on sr.UserId equals u.Id
                                                 where sr.OrganizationUnitId == o.Id
-                                                select sr.UserId).Distinct().Count()
+                                                select sr).DistinctBy(c => c.UserId).Count()
                                let TrainingCount = (from sr in _skillSetRoleRepository.GetAll()
-                                                   join st in _skillSetTrainingRepository.GetAll() on sr.SkillSetId equals st.SkillSetId into j8
-                                                    from s8 in j8.DefaultIfEmpty()
+                                                   join st in _skillSetTrainingRepository.GetAll() on sr.SkillSetId equals st.SkillSetId //into j8
+                                                  //  from s8 in j8.DefaultIfEmpty()
                                                     where sr.OrganizationUnitId == o.Id
-                                                    select s8.TrainingId).Distinct().Count()
+                                                    select st.TrainingId).Count()
                                select new GetDepartmentForViewDto()
                                   {
                                       Department = new OrganizationUnitDto
