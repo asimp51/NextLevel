@@ -26,6 +26,17 @@ namespace GRC.TrainingManagement.Dtos
 
         public int? ManagerAssessmentId { get; set; }
 
+		public string FileName { get; set; }
+
+		public string URL { get; set; }
+
+		public string FileExtension { get; set; }
+		public string ContentType { get; set; }
+		public byte[] Bytes { get; set; }
+		public List<string> MyUrls { get; set; }
+
+		public List<string> ManagerUrls { get; set; }
+
 		public List<SelectListItem> SkillLevel { get; private set; } = new List<SelectListItem>
 	{
 		new SelectListItem { Value = "1", Text = "Exempt from skill" },

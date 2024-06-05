@@ -166,13 +166,13 @@ namespace GRC.TrainingManagement
                             join sr in _skillSetRoleRepository.GetAll() on o.Id equals sr.SkillSetId into j2
                             from s2 in j2.DefaultIfEmpty()
 
-                            join ssr in _skillSetResultRepository.GetAll() on s2.UserId equals ssr.UserId into j3
+                            join ssr in _skillSetResultRepository.GetAll() on s2.SkillSetId equals ssr.SkillSetId into j3
                             from s3 in j3.DefaultIfEmpty()
 
                             where s2.UserId ==input.UserId
 
                             let UserSkillSetCount = (from st in _skillSetResultRepository.GetAll()
-                                                     where st.UserId == input.UserId
+                                                     where st.UserId == input.UserId && st.SkillSetId ==o.Id
                                                      select st).Count()
                             select new
                             {
@@ -182,6 +182,9 @@ namespace GRC.TrainingManagement
                                 o.TrainTo,
                                 ResultId=s3.Id,
                                 s3.ManagerAssessmentId,
+                                s3.SelfAssessmentId,
+                                s3.SelfValidateDate,
+                                s3.ManagerValidateDate,
                                 Id = o.Id,
 								UserId = input.UserId,
 								o.CompetencyMatrixId,
@@ -213,6 +216,9 @@ namespace GRC.TrainingManagement
                         Id = o.Id,
                         UserSkillSetCount = o.UserSkillSetCount,
                         ManagerAssessmentId = o.ManagerAssessmentId,
+                        SelfValidateDate = o.SelfValidateDate,
+                        SelfAssessmentId = o.SelfAssessmentId,
+                        ManagerValidateDate = o.ManagerValidateDate,
                         CategoryName = o.CategoryName,
                         CompetencyMatrixId = o.CompetencyMatrixId,
                         CreationTime = o.CreationTime,

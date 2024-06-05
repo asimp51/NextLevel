@@ -18,6 +18,17 @@ using GRC.Storage;
 using GRC.StoreProcedure;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.Data.SqlClient;
+using Abp.Timing;
+using Microsoft.AspNetCore.Http;
+using Microsoft.WindowsAzure.Storage.Blob;
+using System.IO;
+using GRC.FileStorage;
+using System.Reflection.Metadata;
+using System.Security.Policy;
+using PayPalCheckoutSdk.Orders;
+using Stripe;
+using NPOI.POIFS.FileSystem;
+using NPOI.HPSF;
 
 namespace GRC.TrainingManagement
 {
@@ -26,12 +37,14 @@ namespace GRC.TrainingManagement
         private readonly IRepository<SkillSetResult> _skillSetResultRepository;
         private readonly ISkillSetResultsExcelExporter _skillSetResultsExcelExporter;
 		private readonly IStoreProcedureRepository _storeProcedureRepository;
+		private readonly IBlobMethods _blobMethods;
 
-		public SkillSetResultsAppService(IStoreProcedureRepository storeProcedureRepository,IRepository<SkillSetResult> skillSetResultRepository, ISkillSetResultsExcelExporter skillSetResultsExcelExporter)
+		public SkillSetResultsAppService(IBlobMethods blobMethods,IStoreProcedureRepository storeProcedureRepository,IRepository<SkillSetResult> skillSetResultRepository, ISkillSetResultsExcelExporter skillSetResultsExcelExporter)
         {
             _skillSetResultRepository = skillSetResultRepository;
             _skillSetResultsExcelExporter = skillSetResultsExcelExporter;
             _storeProcedureRepository = storeProcedureRepository;
+            _blobMethods = blobMethods;
 
 		}
 
@@ -92,7 +105,124 @@ namespace GRC.TrainingManagement
 
         }
 
-        public async Task<GetSkillSetResultForViewDto> GetSkillSetResultForView(int id)
+		public async Task<string> UploadDocument(IFormFile files, string documentFolder)
+		{
+			var URL = "";
+
+			//https://developer.telerik.com/products/kendo-ui/file-uploads-azure-asp-angular/
+			// Connect to Azure
+			var container = await _blobMethods.SetUpContainer();
+
+			if (files.Length > 0)
+			{
+				//process file
+				using (var ms = new MemoryStream())
+				{
+					var FileName = files.FileName;
+					//take out the timestamp
+					//  var Timestamp = FindTextBetween(FileName, "[", "]");
+					//   FileName = FileName.Replace("[" + Timestamp + "]", "");
+
+					var FileNameWithoutExtension = Path.GetFileNameWithoutExtension(FileName);
+					var Extension = Path.GetExtension(FileName);
+					//put the timestamp back in
+					//   FileName = documentFolder + "/" + FileNameWithoutExtension + "[" + GetTimestamp() + "]" + Extension;
+
+					FileName = documentFolder + "/" + FileNameWithoutExtension + Extension;
+
+					var DisplayString = L("DocumentUploadedBy", UserManager.GetUserById((long)AbpSession.UserId).FullName, Clock.Now.ToLocalTime().ToString("ddd d MMM yyyy H:mm"));
+					var MediaType = files.ContentType;
+
+					files.CopyTo(ms);
+					var fileBytes = ms.ToArray();
+
+					// post to BlobStorage
+					var metaData = new Dictionary<string, string>();
+					metaData.Add("MediaType", MediaType);
+					metaData.Add("TenantId", AbpSession.TenantId.ToString());
+					metaData.Add("UserId", AbpSession.UserId.ToString());
+					metaData.Add("DisplayString", DisplayString);
+					metaData.Add("DocumentFolder", documentFolder);
+
+					var blob = await _blobMethods.UploadFromByteArray(fileBytes, FileName, MediaType, metaData, "no-cache");
+
+					// Get a reference to a blob  
+					CloudBlockBlob blockBlob = container.GetBlockBlobReference(files.FileName);
+					URL = blob.Uri.ToString();
+				}
+			}
+			return URL;
+		}
+
+		public async Task CopyDeleteDocument(string destinationDirectoryName, string sourceDirectoryName,string Url)
+		{
+			
+			var container = await _blobMethods.SetUpContainer();
+         	await _blobMethods.CopyDeleteBlob(destinationDirectoryName, sourceDirectoryName, Url);
+
+		}
+		public async Task<bool> BlobExists(string destinationDirectoryName, string Url)
+		{
+
+			var container = await _blobMethods.SetUpContainer();
+			return await _blobMethods.BlobExists(destinationDirectoryName, Url);
+
+		}
+
+		public async Task<Tuple<Byte[], string>> DownloadDocument(string url)
+		{
+
+			//https://developer.telerik.com/products/kendo-ui/file-uploads-azure-asp-angular/
+			// Connect to Azure
+			var container = await _blobMethods.SetUpContainer();
+
+	        var blob = await _blobMethods.DownloadToByteArray(container, url);
+
+			
+			return blob;
+		}
+
+		public async Task<bool> DeleteDocument(string url)
+		{
+
+			//https://developer.telerik.com/products/kendo-ui/file-uploads-azure-asp-angular/
+			// Connect to Azure
+			var container = await _blobMethods.SetUpContainer();
+
+			var blob = await _blobMethods.DeleteBlob(container, url);
+
+
+			return blob;
+		}
+
+		public async Task<List<SkillSetResultDto>> GetFilesInSubfolder(string directoryName)
+		{
+
+			//https://developer.telerik.com/products/kendo-ui/file-uploads-azure-asp-angular/
+			// Connect to Azure
+			var container = await _blobMethods.SetUpContainer();
+
+			var blobs = await _blobMethods.GetFilesInSubfolder(directoryName);
+			var model = new List<SkillSetResultDto>();
+
+			foreach (IListBlobItem blobItem in blobs)
+			{
+				CloudBlockBlob blob = (CloudBlockBlob)blobItem;
+				await blob.FetchAttributesAsync();
+				var obj = new SkillSetResultDto();
+				
+				obj.URL = blob.Uri.ToString();
+				obj.FileName = Path.GetFileNameWithoutExtension(blob.Name);
+				obj.FileExtension = Path.GetExtension(blob.Name);
+				model.Add(obj);
+
+			}
+
+			return model;
+		}
+
+
+		public async Task<GetSkillSetResultForViewDto> GetSkillSetResultForView(int id)
         {
             var skillSetResult = await _skillSetResultRepository.GetAsync(id);
 
@@ -139,39 +269,84 @@ namespace GRC.TrainingManagement
 
             var output = new GetSkillSetResultForEditOutput { SkillSetResult = ObjectMapper.Map<CreateOrEditSkillSetResultDto>(skillSetResult) };
 
-            return output;
+			output.MyFiles =await GetFilesInSubfolder("SkillSetResult/" +input.Id+"/MyEvidence");
+			output.ManagerFiles =await GetFilesInSubfolder("SkillSetResult/" +input.Id+"/ManagerEvidence");
+
+			return output;
         }
 
-        public async Task CreateOrEdit(CreateOrEditSkillSetResultDto input)
+        public async Task<object> CreateOrEdit(CreateOrEditSkillSetResultDto input)
         {
             if (input.Id == null)
             {
-                await Create(input);
+               return await Create(input);
             }
             else
             {
-                await Update(input);
+               return await Update(input);
             }
         }
 
-        protected virtual async Task Create(CreateOrEditSkillSetResultDto input)
+        protected virtual async Task<int> Create(CreateOrEditSkillSetResultDto input)
         {
             var skillSetResult = ObjectMapper.Map<SkillSetResult>(input);
 
             if (AbpSession.TenantId != null)
             {
                 skillSetResult.TenantId = (int?)AbpSession.TenantId;
-            }
+			}
+			if(AbpSession.UserId== input.UserId)
+			{
+				skillSetResult.SelfValidateDate = DateTime.Now;
+			}
 
-            await _skillSetResultRepository.InsertAsync(skillSetResult);
+			if (AbpSession.UserId == input.ManagerId)
+			{
+				skillSetResult.ManagerValidateDate = DateTime.Now;
+			}
 
-        }
+			var Id = await _skillSetResultRepository.InsertAndGetIdAsync(skillSetResult);
+			if (input.MyUrls.Count > 0)
+			{
+				foreach (var url in input.MyUrls) {
+					if(!await BlobExists("SkillSetResult/"+Id+"/MyEvidence" ,  url))
+				await CopyDeleteDocument("SkillSetResult/"+Id+"/MyEvidence", "SkillSetResult/MyEvidence", url);
+						}
+			}
+			if (input.ManagerUrls.Count > 0)
+			{
+				foreach (var url in input.ManagerUrls)
+				{
+					if (!await BlobExists("SkillSetResult/"+Id+"/ManagerEvidence", url))
+						await CopyDeleteDocument("SkillSetResult/"+Id+"/ManagerEvidence", "SkillSetResult/ManagerEvidence", url);
+				}
+			}
+			return Id;
+		}
 
-        protected virtual async Task Update(CreateOrEditSkillSetResultDto input)
+
+        protected virtual async Task<int> Update(CreateOrEditSkillSetResultDto input)
         {
             var skillSetResult = await _skillSetResultRepository.FirstOrDefaultAsync((int)input.Id);
             ObjectMapper.Map(input, skillSetResult);
 
+			if (input.MyUrls.Count > 0)
+			{
+				foreach (var url in input.MyUrls)
+				{
+					if (!await BlobExists("SkillSetResult/" + input.Id+"/MyEvidence", url))
+						await CopyDeleteDocument("SkillSetResult/" + input.Id+"/MyEvidence", "SkillSetResult/MyEvidence", url);
+				}
+			}
+			if (input.ManagerUrls.Count > 0)
+			{
+				foreach (var url in input.ManagerUrls)
+				{
+					if (!await BlobExists("SkillSetResult/" + input.Id+"/ManagerEvidence", url))
+						await CopyDeleteDocument("SkillSetResult/" + input.Id+"/ManagerEvidence", "SkillSetResult/ManagerEvidence", url);
+				}
+			}
+			return input.Id.Value;
         }
 
 

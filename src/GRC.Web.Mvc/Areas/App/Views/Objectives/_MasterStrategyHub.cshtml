@@ -7,86 +7,143 @@
 
 @model CreateOrEditObjectiveViewModel
 
-<style>
-    .building {
-/*         width: 300px;
- */        margin: auto;
-    }
-
-    .layer {
-        width: 100%;
-        text-align: center;
-        margin-bottom: 10px;
-    }
-
-    .triangle {
-        text-wrap: nowrap;
-        width: 0;
-        height: 0;
-        border-left: 785px solid transparent;
-        border-right: 785px solid transparent;
-        border-bottom: 75px solid lightgrey;
-        margin: auto;
-        position: relative;
-    }
-
-        .triangle::after {
-            position: absolute;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%);
-        }
-
-    .rectangle {
-        height: 50px;
-        background-color: lightgrey;
-        position: relative;
-    }
-
-        .rectangle::after {
-            position: absolute;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%);
-        }
-
-    .rectangle-inner {
-        display: flex;
-        justify-content: space-around;
-        align-items: center;
-        height: 100%;
-        position: relative;
-    }
-
-    .small-rectangle {
-        width: 20px;
-        height: 30px;
-        background-color: darkgrey;
-    }
-
-    .pillar {
-        width: 30px;
-        height: 100px;
-        background-color: black;
-        display: inline-block;
-        margin: 5px;
-        position: relative;
-    }
-
-        .pillar::after {
-            content: "Pillar";
-            position: absolute;
-            top: 100%;
-            left: 50%;
-            transform: translateX(-50%);
-            width: 100%;
-        }
-</style>
+<div class="p-4">
+    <div class="row mb-3">
+        <div class="col-sm-10">
 
 
 
+            <div class="building-wrapper mb-3">
 
-<div class="row border">
+                <div class="tri-text">
+                    <p>To provide reliable and efficient power and water</p><p> to enable sustainable development in the kingdon of bahrain</p>
+                </div>
+                <div class="layer-box">
+                    <div class="triangle_1">
+                    </div>
+                </div>
+            </div>
+
+        </div>
+        <div class="col-sm-2">
+            <div class="right-section right-section1">
+                <p>Mission</p>
+            </div>
+        </div>
+    </div>
+    <div class="row mb-3">
+        <div class="col-sm-10">
+            <div class="vision bg-color">
+                <p>To be a leading utilities corporation that pursues excellence and sustainability</p>
+            </div>
+        </div>
+        <div class="col-sm-2">
+            <div class="right-section">
+                Vision
+            </div>
+        </div>
+    </div>
+    <div class="row mb-3">
+        <div class="col-sm-10">
+            <div class="our-values bg-color">
+                <ul>
+                    <li>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Maecenas convallis eros vel congue elementum. Phasellus feugiat vulputate diam a ultricies. Vestibulum sodales tellus arcu, sed convallis arcu posuere non. </li>
+                    <li>Maecenas convallis eros vel congue elementum. Phasellus feugiat vulputate diam a ultricies. Vestibulum sodales tellus arcu, sed convallis arcu posuere non. </li>
+                    <li>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Maecenas convallis eros vel congue elementumicies. Vestibulum sodales tellus arcu, sed convallis arcu posuere non. </li>
+                    <li>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Maecenas convallis eros vel congue elementum. Phasellus feugiat vulputate diam a ultricies. Vestibulum sodales tellus arcu, sed convallis arcu posuere non. </li>
+                    <li>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Maecenas convallis eros vel congue elementum. Phasellus feugiat vulputate diam a ultricies. </li>
+                    <li>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Maecenas convallis eros vel congue elementum. Phasellus feugiat vulputate diam a ultricies. </li>
+                </ul>
+            </div>
+        </div>
+        <div class="col-sm-2">
+            <div class="right-section right-section2">
+                <p>Values</p>
+            </div>
+        </div>
+    </div>
+    <div class="row mb-1">
+        <div class="col-sm-10">
+            <div class="row">
+                <div class="col-sm-3 mb-2">
+                    <div class="box-value">
+                        <h2>Financial sustainability</h2>
+                        <ul>
+                            <li><p>Revenue</p></li>
+                            <li><p>Cost</p></li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="col-sm-3 mb-2">
+                    <div class="box-value box-value1">
+                        <h2>Infrastructure resilience</h2>
+                        <ul>
+                            <li><p>Generation</p></li>
+                            <li><p>Electricity network</p></li>
+                            <li><p>Water network</p></li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="col-sm-3 mb-2">
+                    <div class="box-value">
+                        <h2>Infrastructure resilience</h2>
+                        <ul>
+                            <li><p>Digital &amp; business re-engineering</p></li>
+                            <li><p>Customer experience</p></li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="col-sm-3 mb-2">
+                    <div class="box-value">
+                        <h2>Organizational effciency &amp; governance</h2>
+                        <ul>
+                            <li><p>Governance</p></li>
+                            <li><p>Organization</p></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-sm-2">
+            <div class="right-section right-section3">
+                <p>Strategic themes</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mb-2">
+        <div class="col-sm-10">
+            <div class="enable-box bg-color">
+                <div class="row">
+                    <div class="col-sm-6">
+                        <div class="our-Enabalers">
+                            <ul>
+                                <li>Sector reform &amp; regulations</li>
+
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div class="our-Enabalers">
+                            <ul>
+                                <li>Talent development &amp; attraction</li>
+
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-sm-2">
+            <div class="right-section right-section4">
+                <p>Enabalers</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+@* <div class="row border">
     <div class="col-lg-12">
         <div class="building">
 
@@ -140,7 +197,7 @@
 
 
     </div>
-        </div>
+        </div> *@
 
 
 

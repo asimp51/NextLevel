@@ -18,7 +18,8 @@
         var _permissions = {
             create: abp.auth.hasPermission('Pages.Trainings.Create'),
             edit: abp.auth.hasPermission('Pages.Trainings.Edit'),
-            'delete': abp.auth.hasPermission('Pages.Trainings.Delete')
+            'delete': abp.auth.hasPermission('Pages.Trainings.Delete'),
+
         };
 
         var _createOrEditModal = new app.XLModalManager({
@@ -164,7 +165,8 @@
         $('#PersonnelTable').on('click', 'tbody tr', function () {
             debugger
             var row = dataTable.row($(this)).data();
-            _createOrEditModal.open({ Id: row.id });
+            if (row.id == abp.session.userId || _permissions.edit == true || _permissions.create == true)
+                _createOrEditModal.open({ Id: row.id });
 
         });
 

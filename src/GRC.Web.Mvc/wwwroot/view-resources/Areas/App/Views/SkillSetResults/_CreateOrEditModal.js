@@ -26,7 +26,6 @@
             if (!state.id) {
                 return state.text;
             }
-            debugger;
             var profileId;
             if (state.id == 1) {
                 profileId = '<span><span style="background-color: rgb(167,166,167);color: white" class="badge1 mr-1">0</span> ' + state.text + '</span>'
@@ -64,7 +63,9 @@
         this.init = function (modalManager) {
             _modalManager = modalManager;
 
-			var modal = _modalManager.getModal();
+            var modal = _modalManager.getModal();
+            modalId = _modalManager.getModalId();
+
             modal.find('.date-picker').datetimepicker({
                 locale: abp.localization.currentLanguage.name,
                 format: 'L'
@@ -73,14 +74,161 @@
             _$skillSetResultInformationForm = _modalManager.getModal().find('form[name=SkillSetResultInformationsForm]');
             _$skillSetResultInformationForm.validate();
 
+
+            $('#customFile').on('change', function () {
+                debugger;
+                var id = $(this).data("id");
+
+                UploadMyEviddence(id)
+            })
+
+            $(document).on('click', '.delFile', function () {
+
+                var id = this.id;
+                abp.message.confirm(
+                    '',
+                    app.localize('AreYouSure'),
+                    function (isConfirmed) {
+                        if (isConfirmed) {
+                            $(this).remove();
+
+                            $.ajax({
+                                type: "POST",
+                                dataType: 'json',
+                                url: abp.appPath + 'App/SkillSetResults/DeleteFile',
+                                data: { url: this.id },
+                                success: function (response) {
+                                    debugger;
+                                    abp.ui.clearBusy();
+                                    abp.notify.success(app.localize('SuccessfullyDeleted'));
+
+
+                                },
+                                error: function (e) {
+                                    abp.ui.clearBusy();
+
+                                }
+                            });  
+                           
+                        }
+                    }
+                );
+            });
+
+
+            function UploadMyEviddence(id) {
+                abp.ui.setBusy();
+
+
+                var fdata = new FormData();
+                if (id != "")
+                    fdata.append("id", id);
+
+                var fileUpload = $("#customFile").get(0);
+                for (const file of fileUpload.files) {
+                    fdata.append(file.name, file);
+
+                }
+                //    var files = fileUpload.files;
+                //   fdata.append(files[0].name, files[0]);
+                $.ajax({
+                    type: "POST",
+                    dataType: 'html',
+                    url: abp.appPath + 'App/SkillSetResults/UploadMyEvidence',
+                    //beforeSend: function (xhr) {
+                    //    xhr.setRequestHeader("XSRF-TOKEN",
+                    //        $('input:hidden[name="__RequestVerificationToken"]').val());
+                    //},
+                    data: fdata,
+                    contentType: false,
+                    processData: false,
+                    success: function (response) {
+                        debugger;
+                        abp.ui.clearBusy();
+                        $("#MyEvidence").html("");
+                        $("#MyEvidence").html(response);
+
+                        //if (response)
+                        //    window.location = "/App/ChecklistDetails/CreateOrEdit/";
+                        //else {
+                        //    alert('Some error occured while uploading');
+
+                        //}
+                    },
+                    error: function (e) {
+                        abp.ui.clearBusy();
+
+                        $('#divPrint').html(e.responseText);
+                    }
+                });
+
+            }
+            $('#customFile1').on('change', function () {
+                debugger
+                var id = $(this).data("id");
+                UploadManagerEviddence(id);
+            })
+
+            function UploadManagerEviddence(id)
+            {
+                abp.ui.setBusy();
+
+
+                var fdata = new FormData();
+                if (id != "")
+                    fdata.append("id", id);
+                var fileUpload = $("#customFile1").get(0);
+                for (const file of fileUpload.files) {
+                    fdata.append(file.name, file);
+
+                }
+                //    var files = fileUpload.files;
+                //   fdata.append(files[0].name, files[0]);
+                $.ajax({
+                    type: "POST",
+                    dataType: 'html',
+                    url: abp.appPath + 'App/SkillSetResults/UploadManagerEvidence',
+                    //beforeSend: function (xhr) {
+                    //    xhr.setRequestHeader("XSRF-TOKEN",
+                    //        $('input:hidden[name="__RequestVerificationToken"]').val());
+                    //},
+                    data: fdata,
+                    contentType: false,
+                    processData: false,
+                    success: function (response) {
+                        debugger;
+                        abp.ui.clearBusy();
+                        $("#ManagerEvidence").html("");
+                        $("#ManagerEvidence").html(response);
+
+                        //if (response)
+                        //    window.location = "/App/ChecklistDetails/CreateOrEdit/";
+                        //else {
+                        //    alert('Some error occured while uploading');
+
+                        //}
+                    },
+                    error: function (e) {
+                        abp.ui.clearBusy();
+
+                        $('#divPrint').html(e.responseText);
+                    }
+                });
+
+            }
+
             $("#managerId").select2({
                 templateResult: formatState,
-                templateSelection: formatState
+                templateSelection: formatState,
+                dropdownParent: $('#' + modalId)
+
 
             });
             $(".assessmentList").select2({
                 templateResult: formatState2,
-                templateSelection: formatState2
+                templateSelection: formatState2,
+                dropdownParent: $('#' + modalId)
+
 
             });
         };
@@ -95,17 +243,27 @@
             
 
             var skillSetResult = _$skillSetResultInformationForm.serializeFormToObject();
-            
-            
-            
-			
+            MyUrl = [];
+            ManagerUrl = [];
+
+            $('#MyEvidence').find('.image-container').each(function () {
+                MyUrl.push($(this).attr('id'));
+
+            });
+
+            $('#ManagerEvidence').find('.image-container').each(function () {
+                ManagerUrl.push($(this).attr('id'));
+            });
+            skillSetResult.MyUrls = MyUrl;
+            skillSetResult.ManagerUrls = ManagerUrl;
+
 			 _modalManager.setBusy(true);
 			 _skillSetResultsService.createOrEdit(
 				skillSetResult
 			 ).done(function () {
                abp.notify.info(app.localize('SavedSuccessfully'));
                _modalManager.close();
-               abp.event.trigger('app.createOrEditSkillSetResultModalSaved');
+                 abp.event.trigger('app.createOrEditSkillSetModalSaved');
 			 }).always(function () {
                _modalManager.setBusy(false);
 			});

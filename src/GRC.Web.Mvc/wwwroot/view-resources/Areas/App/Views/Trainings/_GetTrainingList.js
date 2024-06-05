@@ -10,6 +10,7 @@
         
         var _trainingsService = abp.services.app.trainings;
         var _skillSetsService = abp.services.app.skillSets;
+        var _skillSetResultsService = abp.services.app.skillSetResults;
 
 		
 		
@@ -26,7 +27,7 @@
             var _createOrEditModal1 = new app.ModalManager({
                 viewUrl: abp.appPath + 'App/SkillSetResults/CreateOrEditModal',
                 scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/SkillSetResults/_CreateOrEditModal.js',
-                modalClass: 'CreateOrEditSkillSetModal'
+                modalClass: 'CreateOrEditSkillSetResultModal'
             });
 
             var _createOrEditModal = new app.ModalManager({
@@ -61,14 +62,12 @@
                   
                 },
                 "fnCreatedRow": function (nRow, aData, iDataIndex) {
-                    debugger
                     $(nRow).attr('id', "ss" + aData.skillSet.id);
                 },
                 rowGroup: {
                     // Uses the 'row group' plugin
                     dataSrc: "skillSet.categoryName",
                     startRender: function (rows, group) {
-                        debugger;
                         var collapsed = !!collapsedGroups[group];
                         rows.nodes().each(function (r) {
                             r.style.display = collapsed ? 'none' : '';
@@ -122,7 +121,7 @@
                                 //                  },
                                 {
                                     text: app.localize('AddAssessment'),
-                                    iconStyle: 'far fa-edit mr-2',
+                                    iconStyle: 'fas fa-plus-square mr-2',
                                     //visible: function () {
                                     //    return _permissions.edit;
                                     //},
@@ -131,13 +130,13 @@
                                         if (data.record.skillSet.userSkillSetCount == 0)
                                             _createOrEditModal1.open({ id: data.record.skillSet.resultId, skillSetId: data.record.skillSet.id, userId: data.record.skillSet.userId, parentId: null, title: data.record.skillSet.title, UserName: $("#TraineeName").text() });
                                         else {
-                                            _createOrEditModal1.open({ id: data.record.skillSet.resultId, skillSetId: data.record.skillSet.id, userId: data.record.skillSet.userId, parentId: data.record.skillSet.resultId, title: data.record.skillSet.title, UserName: $("#TraineeName").text() });
+                                            _createOrEditModal1.open({ id: 0, skillSetId: data.record.skillSet.id, userId: data.record.skillSet.userId, parentId: data.record.skillSet.resultId, title: data.record.skillSet.title, UserName: $("#TraineeName").text() });
                                         }
                                     }
                                 },
                                 {
                                     text: app.localize('EditAssessment'),
-                                    iconStyle: 'far fa-edit mr-2',
+                                    iconStyle: 'fas fa-edit mr-2',
                                     visible: function (data) {
                                         debugger;
                                         if (data.record.skillSet.userSkillSetCount > 0) {
@@ -150,10 +149,27 @@
                                         }
                                     },
                                     action: function (data) {
-                                        _createOrEditModal1.open({ id: data.record.skillSet.id });
+                                        _createOrEditModal1.open({ id: data.record.skillSet.resultId, userId: data.record.skillSet.userId, title: data.record.skillSet.title, UserName: $("#TraineeName").text() });
                                     }
                                 },
-                               ]
+                                //{
+                                //    text: app.localize('Delete'),
+                                //    iconStyle: 'far fa-trash-alt mr-2',
+                                //    visible: function (data) {
+                                //        if (data.record.skillSet.resultId != null) {
+                                //            return true;
+
+                                //        }
+                                //        else {
+                                //            return false;
+
+                                //        }
+                                //    },
+                                //    action: function (data) {
+                                //        deleteSkillSetResult(data.record.skillSet.resultId);
+                                //    }
+                                //}
+                            ]
                         }
                     },
                     {
@@ -162,10 +178,15 @@
                         name: "title"
                     },
                     {
+                        targets: 5,
+                        data: null,
+                        "defaultContent": ''
+                    },
+                    {
                         targets: 1,
                         data: "skillSet.categoryName",
                         name: "categoryName",
-                       // visible: false
+                        visible: false
 
                     },
                     {
@@ -174,27 +195,27 @@
                         name: "target",
                         render: (data, type, row, meta) => {
                             var Type = {
-                                0:
+                                1:
                                 {
                                     'title': '0',
                                     'class': 'label kt-badge kt-badge--1 kt-badge--inline'
                                 },
-                                1:
+                                2:
                                 {
                                     'title': '1',
                                     'class': 'label kt-badge kt-badge--2 kt-badge--inline'
                                 },
-                                2:
+                                3:
                                 {
                                     'title': '2',
                                     'class': 'label kt-badge kt-badge--3 kt-badge--inline'
                                 },
-                                3:
+                                4:
                                 {
                                     'title': '3',
                                     'class': 'label kt-badge kt-badge--4 kt-badge--inline'
                                 },
-                                4:
+                                5:
                                 {
                                     'title': '4',
                                     'class': 'label kt-badge kt-badge--5 kt-badge--inline'
@@ -214,6 +235,66 @@
                     },
                     {
                         targets: 3,
+                        data: "skillSet.managerAssessmentId",
+                        name: "managerAssessmentId",
+                        render: (data, type, row, meta) => {
+                            debugger
+                            var Type = {
+                                1:
+                                {
+                                    'title': '0',
+                                    'class': 'label kt-badge kt-badge--1 kt-badge--inline'
+                                },
+                                2:
+                                {
+                                    'title': '1',
+                                    'class': 'label kt-badge kt-badge--2 kt-badge--inline'
+                                },
+                                3:
+                                {
+                                    'title': '2',
+                                    'class': 'label kt-badge kt-badge--3 kt-badge--inline'
+                                },
+                                4:
+                                {
+                                    'title': '3',
+                                    'class': 'label kt-badge kt-badge--4 kt-badge--inline'
+                                },
+                                5:
+                                {
+                                    'title': '4',
+                                    'class': 'label kt-badge kt-badge--5 kt-badge--inline'
+                                },
+
+
+
+                            };
+                            if (row.skillSet.managerAssessmentId == null) { 
+                                if (typeof Type[row.skillSet.selfAssessmentId] === 'undefined') {
+                                    return '';
+                                }
+                                else {
+                                    return '<span class="' + Type[row.skillSet.selfAssessmentId].class + '">' + Type[row.skillSet.selfAssessmentId].title + '</span>';
+
+                                }
+                        }
+                        else{
+                                if (typeof Type[row.skillSet.managerAssessmentId] === 'undefined') {
+                                    return '';
+                                }
+                                else {
+                                    return '<span class="' + Type[row.skillSet.managerAssessmentId].class + '">' + Type[row.skillSet.managerAssessmentId].title + '</span>';
+
+                                }
+                        }
+
+
+                        }
+
+
+                    },
+                    {
+                        targets: 4,
                         data: "skillSet.managerAssessmentId",
                         name: "managerAssessmentId"
                     },
@@ -256,6 +337,29 @@
               
 
                 ]
+            });
+            function deleteSkillSetResult(skillSetResult) {
+                abp.message.confirm(
+                    '',
+                    app.localize('AreYouSure'),
+                    function (isConfirmed) {
+                        if (isConfirmed) {
+                            _skillSetResultsService.delete({
+                                id: skillSetResult.id
+                            }).done(function () {
+                                getSkillSets(true);
+                                abp.notify.success(app.localize('SuccessfullyDeleted'));
+                            });
+                        }
+                    }
+                );
+            }
+            function getSkillSets() {
+                dataTable1.ajax.reload();
+            }
+
+            abp.event.on('app.createOrEditSkillSetModalSaved', function () {
+                getSkillSets();
             });
 
             $('#SkillSetsTable tbody').on('click', 'tr.dtrg-start', function () {

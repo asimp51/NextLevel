@@ -8,9 +8,11 @@ using Microsoft.WindowsAzure.Storage;
 using Microsoft.WindowsAzure.Storage.Auth;
 using Microsoft.WindowsAzure.Storage.Blob;
 using Microsoft.WindowsAzure.Storage.Shared.Protocol;
+using Stripe;
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.IO;
 using System.Linq;
 using System.Text;
@@ -108,8 +110,21 @@ namespace GRC.FileStorage
             await blob.DownloadToByteArrayAsync(myByteArray, 0);
             return myByteArray;
         }
+		public async Task <Tuple<Byte[], string>> DownloadToByteArray(CloudBlobContainer container, string Uri)
+		{
+			var blobName = new CloudBlockBlob(new Uri(Uri)).Name;
+			CloudBlockBlob blob = container.GetBlockBlobReference(blobName);
 
-        public async Task<MemoryStream> DownloadToMemoryStream(CloudBlobContainer container, string Uri)
+			//you have to fetch the attributes to read the length
+			await blob.FetchAttributesAsync();
+
+			long fileByteLength = blob.Properties.Length;
+			Byte[] myByteArray = new Byte[fileByteLength];
+			await blob.DownloadToByteArrayAsync(myByteArray, 0);
+			return new Tuple<Byte[], string>(myByteArray, blob.Properties.ContentType); ;
+		}
+
+		public async Task<MemoryStream> DownloadToMemoryStream(CloudBlobContainer container, string Uri)
         {
             var blobName = new CloudBlockBlob(new Uri(Uri)).Name;
             CloudBlockBlob blob = container.GetBlockBlobReference(blobName);
@@ -193,36 +208,73 @@ namespace GRC.FileStorage
             return;
         }
 
-        public async Task<bool> BlobExists(string sourceFolderName, string fileName)
+        public async Task<bool> BlobExists(string sourceFolderName, string Url)
         {
             CloudBlobDirectory sourceCloudBlobDirectory = CloudBlobContainer.GetDirectoryReference(sourceFolderName);
-            return await sourceCloudBlobDirectory.GetBlockBlobReference(fileName).ExistsAsync();
+			var blobName = new CloudBlockBlob(new Uri(Url)).Name;
+
+			return await sourceCloudBlobDirectory.GetBlockBlobReference(blobName).ExistsAsync();
         }
 
 
-        public async Task<string> DeleteBlob(string blobName)
+        public async Task<bool> DeleteBlob(string sourceDirectoryName, string blobName)
         {
             string status = string.Empty;
-            CloudBlockBlob blobSource = CloudBlobContainer.GetBlockBlobReference(blobName);
-            bool blobExisted = await blobSource.DeleteIfExistsAsync();
-            if (blobExisted)
-            {
-                status = "Blob existed; deleted.";
-            }
-            else
-            {
-                status = "Blob did not exist.";
-            }
-            return status;
+			CloudBlobDirectory sourceCloudBlobDirectory = CloudBlobContainer.GetDirectoryReference(sourceDirectoryName);
+
+			CloudBlockBlob blobSource = sourceCloudBlobDirectory.GetBlockBlobReference(blobName);
+           return await blobSource.DeleteIfExistsAsync();
+            
         }
 
-        /// <summary>
-        /// parse the blob URI to get just the file name of the blob 
-        /// after the container. So this will give you /directory1/directory2/filename if it's in a "subfolder"
-        /// </summary>
-        /// <param name="theUri"></param>
-        /// <returns>name of the blob including subfolders (but not container)</returns>
-        public async Task<string> GetFileNameFromBlobURI(Uri theUri, string containerName)
+		public async Task<bool> DeleteBlob(CloudBlobContainer container, string Uri)
+		{
+			var blobName = new CloudBlockBlob(new Uri(Uri)).Name;
+			CloudBlockBlob blob = container.GetBlockBlobReference(blobName);
+			//await blob.UploadFromFileAsync(blobName)
+			return await blob.DeleteIfExistsAsync();
+
+
+		}
+
+//        public async Task CopyWithinStorageAccountAsync(string Url)
+//{
+//			var blobName = new CloudBlockBlob(new Uri(Url)).Name;
+//			CloudBlockBlob sourceBlob = CloudBlobContainer.GetBlockBlobReference(blobName);
+//			// Get the source blob URI and create the destination blob
+//			// overwrite param defaults to false
+//			await destinationBlob.SyncUploadFromUriAsync(sourceBlob.Uri/*, overwrite: false*/);
+//}
+
+		public async Task<CloudBlockBlob> CopyDeleteBlob(string destinationDirectoryName,string sourceDirectoryName, string Url)
+		{
+			string fileName = await GetFileNameFromBlobURI(new Uri(Url), sourceDirectoryName);
+			var blobName = new CloudBlockBlob(new Uri(Url)).Name;
+		//	CloudBlockBlob blob = CloudBlobContainer.GetBlockBlobReference(blobName);
+		//	CloudBlobDirectory sourceCloudBlobDirectory = CloudBlobContainer.GetDirectoryReference(sourceDirectoryName);
+			CloudBlobDirectory destinationCloudBlobDirectory = CloudBlobContainer.GetDirectoryReference(destinationDirectoryName);
+
+			CloudBlockBlob blobSource = CloudBlobContainer.GetBlockBlobReference(blobName);
+			CloudBlockBlob blobTarget = destinationCloudBlobDirectory.GetBlockBlobReference(fileName);
+            if (!await blobTarget.ExistsAsync())
+            {
+
+               await blobTarget.StartCopyAsync(blobSource);
+            }
+			 await blobSource.DeleteIfExistsAsync();
+            return blobTarget;
+
+
+        }
+
+
+		/// <summary>
+		/// parse the blob URI to get just the file name of the blob 
+		/// after the container. So this will give you /directory1/directory2/filename if it's in a "subfolder"
+		/// </summary>
+		/// <param name="theUri"></param>
+		/// <returns>name of the blob including subfolders (but not container)</returns>
+		public async Task<string> GetFileNameFromBlobURI(Uri theUri, string containerName)
         {
             string theFile = theUri.ToString();
             int dirIndex = theFile.IndexOf(containerName);
@@ -233,11 +285,12 @@ namespace GRC.FileStorage
 
         public async Task<IEnumerable<IListBlobItem>> GetFilesInSubfolder(string directoryName)
         {
-            var directory = CloudBlobContainer.GetDirectoryReference(directoryName);
-            var result = await directory.ListBlobsSegmentedAsync(true, BlobListingDetails.None, 500, null, null, null);
+			CloudBlobDirectory directory = CloudBlobContainer.GetDirectoryReference(directoryName);
+
+			var result = await directory.ListBlobsSegmentedAsync(true, BlobListingDetails.None, 500, null, null, null);
             var listOBlobs = result.Results;
-            //List<string> listOBlobs = new List<string>();
-            //foreach (IListBlobItem blobItem in await CloudBlobContainer.ListBlobsSegmentedAsync(true, BlobListingDetails.All, 500, null, null, null))
+            //List<string> listOBlob = new List<string>();
+            //foreach (IListBlobItem blobItem in listOBlobs)
             //{
             //    string oneFile = GetFileNameFromBlobURI(blobItem.Uri, ContainerName);
             //    listOBlobs.Add(oneFile);

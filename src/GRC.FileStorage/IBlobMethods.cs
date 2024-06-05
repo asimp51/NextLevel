@@ -18,7 +18,9 @@ namespace GRC.FileStorage
         Task<Byte[]> DownloadToByteArray(CloudBlobContainer container, string sourceDirectoryName, string fileName);
 
         Task<Byte[]> DownloadToByteArray(string sourceDirectoryName, string fileName);
-        Task<MemoryStream> DownloadToMemoryStream(CloudBlobContainer container, string Uri);
+		Task<Tuple<Byte[], string>> DownloadToByteArray(CloudBlobContainer container, string Uri);
+
+		Task<MemoryStream> DownloadToMemoryStream(CloudBlobContainer container, string Uri);
         Task<string> GetSharedAccessUri(string blobName, CloudBlobContainer container);
          Task<string> CreateSnapshot(string targetFileName);
 
@@ -28,6 +30,9 @@ namespace GRC.FileStorage
         Task<bool> BlobExists(string sourceFolderName, string fileName);
         Task<string> GetFileNameFromBlobURI(Uri theUri, string containerName);
         Task<IEnumerable<IListBlobItem>> GetFilesInSubfolder(string directoryName);
-        Task<string> DeleteBlob(string blobName);
-    }
+        Task<bool> DeleteBlob(string sourceDirectoryName,string blobName);
+        Task<bool> DeleteBlob(CloudBlobContainer container, string Uri);
+		Task<CloudBlockBlob> CopyDeleteBlob(string destinationDirectoryName, string sourceDirectoryName, string Url);
+
+	}
 }

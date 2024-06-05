@@ -12,6 +12,13 @@ namespace GRC.TrainingManagement.Dtos
         public int? SelfAssessmentId { get; set; }
 
         public int? ManagerAssessmentId { get; set; }
+		public string FileName { get; set; }
 
-    }
+		public string URL { get; set; }
+
+		public string FileExtension { get; set; }
+		public string ContentType { get; set; }
+		public byte[] Bytes { get; set; }
+
+	}
 }

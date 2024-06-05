@@ -36,6 +36,10 @@
     <text name="SkillsetCategory">Skillset Category</text>
     <text name="SkillSetsHub">Skillsets Hub</text>
     <text name="TrainingHub">Training Hub</text>
+    <text name="Validation">Validation</text>
+    <text name="AssessmentValidation">Assessment Validation</text>
+    <text name="SelectYourManagerForValidation">Select your manager for validation</text>
+
     <text name="SkillsetDescription">Skillset Description</text>
     <text name="Personnel">Personnel</text>
      <text name="Mandatory">Mandatory</text>

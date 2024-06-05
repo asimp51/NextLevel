@@ -11,6 +11,8 @@
 
 
     int? Id = ViewBag.Id;
+    int? UserId = ViewBag.UserId;
+
 }
 
 
@@ -29,6 +31,9 @@
             {
               
                 <div data-repeater-item="">
+                    <input type="hidden" id="SkillSetId" name="SkillSetId" value="@Id" />
+                    <input type="hidden" id="UserId" name="UserId" value="@UserId" />
+
                     <input type="hidden" id="TrainingRequiredId" name="TrainingRequiredId" value="@itm.Id" />
                     <div class="form-row">
                         <div class="col-md-11 mb-3">
@@ -61,8 +66,8 @@
             else
             {
             <div data-repeater-item="">
-                <input type="hidden" id="SkillSetTrainigId" name="SkillSetTrainigId" value="" />
-                <div class="form-row">
+                <input type="hidden" id="SkillSetId" name="SkillSetId" value="@Id" />
+                <input type="hidden" id="UserId" name="UserId" value="@UserId" />                <div class="form-row">
                     <div class="col-md-11 mb-3">
                         <div class="form-group">
 

@@ -9,7 +9,11 @@ namespace GRC.Web.Areas.App.Models.SkillSetResults
     public class CreateOrEditSkillSetResultModalViewModel
     {
         public CreateOrEditSkillSetResultDto SkillSetResult { get; set; }
-		public  long? ManagerId { get; set; }
+		public SkillSetResultDto Files { get; set; }
+		public List<SkillSetResultDto> MyFiles { get; set; }
+
+		public List<SkillSetResultDto> ManagerFiles { get; set; }
+		public long? ManagerId { get; set; }
 		public IEnumerable<SelectListItem> UserList { get; set; }
 
 		public List<SelectListItem> SkillLevel { get; private set; } = new List<SelectListItem>

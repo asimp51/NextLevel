@@ -10,6 +10,46 @@
     <script abp-src="/view-resources/Areas/App/Views/Trainings/Index.js" asp-append-version="true"></script>
 }
 
+@section Styles
+{
+    <style>
+        .image-container {
+            margin: 1rem;
+/*             width: 120px;
+ */            height: 120px;
+            position: relative;
+            cursor: auto;
+            pointer-events: unset;
+        }
+        span.img-share {
+    width: 3.12594rem !important;
+            height: 3.125rem !important;
+            ;
+}
+            .image-container:before {
+                z-index: 3;
+                content: "\2716";
+                align-content: center;
+                font-size: 10px;
+                font-weight: bold;
+                text-align: center;
+                line-height: 22px;
+                color: white;
+                position: absolute;
+                top: -5px;
+                left: 45px;
+                width: 20px;
+                height: 20px;
+                border-radius: 50%;
+                background: #e50000;
+                pointer-events: all;
+                cursor: pointer;
+            }
+
+    </style>
+
+}
+
 <div class="subheader">
     <h1 class="subheader-title">
         <i class="subheader-icon fal fa-wrench"></i>@L("SkillSetsHub") @*<span class="fw-300">@L("ItStartsWithUs")</span>*@

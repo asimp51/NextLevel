@@ -10,6 +10,12 @@ using GRC.TrainingManagement.Dtos;
 using Abp.Application.Services.Dto;
 using Abp.Extensions;
 using GRC.Authorization.Users;
+using System.Collections.Generic;
+using Microsoft.AspNetCore.Http;
+using Abp.Runtime.Session;
+using GRC.MultiTenancy;
+using System.IO;
+using DocumentFormat.OpenXml.Office2010.Excel;
 
 namespace GRC.Web.Areas.App.Controllers
 {
@@ -42,9 +48,11 @@ namespace GRC.Web.Areas.App.Controllers
             {
                 getSkillSetResultForEditOutput = await _skillSetResultsAppService.GetSkillSetResultForEdit(new EntityDto { Id = (int)id });
                 getSkillSetResultForEditOutput.SkillSetResult.Title = title;
-                getSkillSetResultForEditOutput.SkillSetResult.Username = UserName;
-            }
-            else
+				getSkillSetResultForEditOutput.SkillSetResult.ManagerId = await _skillSetResultsAppService.GetUserManagerId(UserId.Value);
+				getSkillSetResultForEditOutput.SkillSetResult.Username = UserName;
+
+			}
+			else
             {
                 getSkillSetResultForEditOutput = new GetSkillSetResultForEditOutput
                 {
@@ -64,6 +72,8 @@ namespace GRC.Web.Areas.App.Controllers
             {
                 SkillSetResult = getSkillSetResultForEditOutput.SkillSetResult,
 				UserList = await _skillSetResultsAppService.UserListWithDepartment(),
+				MyFiles= getSkillSetResultForEditOutput.MyFiles,
+				ManagerFiles = getSkillSetResultForEditOutput.ManagerFiles,
 
 			};
 
@@ -82,5 +92,107 @@ namespace GRC.Web.Areas.App.Controllers
             return PartialView("_ViewSkillSetResultModal", model);
         }
 
-    }
+
+		[HttpPost]
+		public async Task<PartialViewResult> UploadMyEvidence(int? Id)
+		{
+            var model = new List<SkillSetResultDto>();
+
+			foreach (var file in Request.Form.Files)
+			{
+                string URL;
+				if (file.Length > 0)
+				{
+                   // var obj = new SkillSetResultDto();
+
+					if (Id == null)
+					 URL = await _skillSetResultsAppService.UploadDocument(file, "SkillSetResult/MyEvidence");
+                    else
+				     URL = await _skillSetResultsAppService.UploadDocument(file, "SkillSetResult/" +Id+"/MyEvidence");
+
+     //               obj.URL = URL;
+					//obj.FileName = Path.GetFileNameWithoutExtension(file.FileName);
+     //               obj.FileExtension = Path.GetExtension(file.FileName);
+     //               model.Add(obj);
+					//var fileName = Path.GetFileName(file.ContentType);
+					//var path = Path.Combine(Server.MapPath("~/App_Data/uploads"), fileName);
+					//file.SaveAs(path);
+				}
+				
+			}
+			if (Id == null)
+				model = await _skillSetResultsAppService.GetFilesInSubfolder("SkillSetResult/MyEvidence");
+			else
+				model = await _skillSetResultsAppService.GetFilesInSubfolder("SkillSetResult/" + Id + "/MyEvidence");
+
+			return PartialView("_UploadMyEvidence", model);
+		}
+
+		[HttpPost]
+		public async Task<PartialViewResult> UploadManagerEvidence(int? Id)
+		{
+			var model = new List<SkillSetResultDto>();
+
+			foreach (var file in Request.Form.Files)
+			{
+				string URL;
+
+				if (file.Length > 0)
+				{
+					//var obj = new SkillSetResultDto();
+                    if (Id == null)
+                        URL = await _skillSetResultsAppService.UploadDocument(file, "SkillSetResult/ManagerEvidence");
+                    else
+                    {
+                        URL = await _skillSetResultsAppService.UploadDocument(file, "SkillSetResult/" +Id+"/ManagerEvidence");
+						
+
+					}
+					//obj.URL = URL;
+					//obj.FileName = Path.GetFileNameWithoutExtension(file.FileName);
+					//obj.FileExtension = Path.GetExtension(file.FileName);
+					//model.Add(obj);
+				}
+			}
+
+			if (Id == null)
+				model = await _skillSetResultsAppService.GetFilesInSubfolder("SkillSetResult/ManagerEvidence");
+			else
+				model = await _skillSetResultsAppService.GetFilesInSubfolder("SkillSetResult/" + Id + "/ManagerEvidence");
+
+			return PartialView("_UploadManagerEvidence", model);
+		}
+
+
+		public async Task<IActionResult> ViewFile(string url, string ext)
+		{
+
+			if (ext == ".docx" || ext == ".xlsx" || ext == ".pptx")
+			{
+				
+				return View(model: url);
+			}
+			else
+			{
+				var file = await _skillSetResultsAppService.DownloadDocument(url);
+
+				return File(file.Item1, file.Item2);
+
+			}
+		}
+
+		public async Task<IActionResult> DownloadFile(string url)
+		{
+			var file = await _skillSetResultsAppService.DownloadDocument(url);
+
+			return File(file.Item1, file.Item2);
+		}
+		public async Task<JsonResult> DeleteFile(string url)
+		{
+			var file = await _skillSetResultsAppService.DeleteDocument(url);
+
+			return Json(file);
+		}
+
+	}
 }

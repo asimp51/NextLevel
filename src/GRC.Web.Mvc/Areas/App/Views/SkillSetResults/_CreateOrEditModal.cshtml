@@ -13,7 +13,7 @@
 
                 @if (Model.IsEditMode)
                 {
-                    <input type="hidden" name="id" value="@Model.SkillSetResult.Id" />
+                    <input type="hidden" name="id" id="id" value="@Model.SkillSetResult.Id" />
                 }
 
 			<input type="hidden" name="skillSetId" value="@Model.SkillSetResult.SkillSetId" />
@@ -33,27 +33,40 @@
 			<div class="form-group">
 
 				<label for="SkillSet_Title" class="form-label">@L("Pleaseprovideexamplesorevidencetosupportyourselfassessmentandspecifyanyadditionaltrainingyouneedtoenhanceyourskills.")*</label>
-				<textarea name="selfNotes" class="form-control" id="@Model.SkillSetResult.SelfNotes"></textarea>
+				<textarea name="selfNotes" class="form-control" id="@Model.SkillSetResult.SelfNotes">@Model.SkillSetResult.SelfNotes</textarea>
 			</div>
 			<div class="row mb-3">
 				<div class="col-md-6">
-					<div class="form-group">
-
-						<label for="SkillSet_Title" class="form-label">@L("Evidence")</label>
-						<input type="file" class="form-control" />
+					<div class="form-group mb-0">
+						<label class="form-label">@L("Evidence")</label>
+						<div class="custom-file">
+							<input type="file" class="custom-file-input" multiple="multiple" id="customFile" data-id="@Model.SkillSetResult.Id" accept="application/msword, application/vnd.ms-excel, application/vnd.ms-powerpoint, application/pdf, image/*">
+							<label class="custom-file-label" for="customFile"></label>
+						</div>
 					</div>
+				
 				</div>
 				<div class="col-md-6">
 					<div class="form-group">
 
-						<label for="SkillSet_Title" class="form-label">@L("Manager")</label>
-						@Html.DropDownList("managerId", new SelectList(Model.UserList, "Value", "Text", Model.SkillSetResult.ManagerId.ToString()), @L("SelectPlease"), new { @class = "form-control" })
+						<label for="SkillSet_Title" class="form-label">@L("AssessmentValidation")</label>
+						@Html.DropDownList("managerId", new SelectList(Model.UserList, "Value", "Text", Model.SkillSetResult.ManagerId.ToString()), @L("SelectYourManagerForValidation"), new { @class = "form-control" })
 					</div>
 				</div>
 			</div>
 			
 								
-			
+			<div class="row">
+				<div class="col-md-12" id="MyEvidence">
+					@if(Model.IsEditMode)
+					{
+						 
+							Html.RenderPartial("_UploadMyEvidence.cshtml", Model.MyFiles);
+                          
+					}
+
+				</div>
+			</div>
 			
 
 			@if (Model.SkillSetResult.ManagerId == AbpSession.UserId)
@@ -76,24 +89,37 @@
 						@string.Format(L("Pleaseaddcommentstosupportyourassessmentof{0}on{1}"),Model.SkillSetResult.Username,Model.SkillSetResult.Title)
 
 						</label>
-					<textarea name="managerNotes" class="form-control" id="@Model.SkillSetResult.ManagerNotes"></textarea>
+					<textarea name="managerNotes" class="form-control" id="@Model.SkillSetResult.ManagerNotes">@Model.SkillSetResult.ManagerNotes</textarea>
 
 						</div>
 
 				<div class="row">
 					<div class="col-md-6">
-						<div class="form-group">
-
-							<label for="SkillSet_Title" class="form-label">@L("Evidence")</label>
-							<input type="file" class="form-control" />
+						<div class="form-group mb-0">
+							<label class="form-label">@L("Evidence")</label>
+							<div class="custom-file">
+								<input type="file" class="custom-file-input" multiple="multiple" id="customFile1" data-id="@Model.SkillSetResult.Id" accept="application/msword, application/vnd.ms-excel, application/vnd.ms-powerpoint, application/pdf, image/*">
+								<label class="custom-file-label" for="customFile1"></label>
+							</div>
 						</div>
 					</div>
 					<div class="col-md-6">
 						<div class="form-group">
 
-							<label for="SkillSet_Title" class="form-label">@L("NextReviewDate")</label>
-							<input class="form-control m-input date-picker" id="TrainingRegister_Expiry" type="text" name="expiry" value="@Model.SkillSetResult.NextAssessmentDate" />
+							<label for="SkillSet_Title" class="form-label">@L("NextAssessmentDate")</label>
+							<input class="form-control m-input date-picker" id="NextAssessmentDate" type="text" name="nextAssessmentDate" value="@Model.SkillSetResult.NextAssessmentDate" />
 						</div>
+					</div>
+				</div>
+
+				<div class="row">
+					<div class="col-md-12" id="ManagerEvidence">
+						@if(Model.IsEditMode)
+					{
+						 
+								Html.RenderPartial("_UploadManagerEvidence.cshtml", Model.ManagerFiles);
+                          
+					}
 					</div>
 				</div>
 
