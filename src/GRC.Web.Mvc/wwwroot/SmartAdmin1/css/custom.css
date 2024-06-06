@@ -39801,7 +39801,7 @@ label.menu-open-button {
 
         .our-values ul li {
             background-color: #fff;
-            width: 19%;
+            width: 24%;
             overflow: hidden;
             margin: 10px 5px;
             padding: 10px 10px;
@@ -39857,12 +39857,13 @@ label.menu-open-button {
 
     .box-value ul li {
         background-color: #c00000;
-        width: 45%;
+        /* width: 45%; */
         overflow: hidden;
-        display: inline-block;
-        margin: 10px 5px;
+        /* display: inline-block; */
+        margin: 10px 10px;
         color: #fff;
-        line-height: normal;
+        /* line-height: normal; */
+        al; */
         /*
 	display: flex;
 	align-items: center;justify-content: center;
@@ -39916,7 +39917,7 @@ label.menu-open-button {
     left: 0;
     bottom: 18px;
     width: 100%;
-    height: 50px;
+    /* height: 50px; */
     z-index: 9
 }
 

@@ -208,12 +208,12 @@ namespace GRC.FileStorage
             return;
         }
 
-        public async Task<bool> BlobExists(string sourceFolderName, string Url)
+        public async Task<bool> BlobExists(CloudBlobContainer container, string Url)
         {
-            CloudBlobDirectory sourceCloudBlobDirectory = CloudBlobContainer.GetDirectoryReference(sourceFolderName);
+          //  CloudBlobDirectory sourceCloudBlobDirectory = container.GetDirectoryReference(sourceFolderName);
 			var blobName = new CloudBlockBlob(new Uri(Url)).Name;
 
-			return await sourceCloudBlobDirectory.GetBlockBlobReference(blobName).ExistsAsync();
+			return await container.GetBlockBlobReference(blobName).ExistsAsync();
         }
 
 

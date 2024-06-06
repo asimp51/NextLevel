@@ -36,8 +36,10 @@ namespace GRC.TrainingManagement.Dtos
 		public List<string> MyUrls { get; set; }
 
 		public List<string> ManagerUrls { get; set; }
+		 public List<TrainingRequiredDto> TrainingRequired { get; set; }
 
-		public List<SelectListItem> SkillLevel { get; private set; } = new List<SelectListItem>
+
+        public List<SelectListItem> SkillLevel { get; private set; } = new List<SelectListItem>
 	{
 		new SelectListItem { Value = "1", Text = "Exempt from skill" },
 		 new SelectListItem { Value = "2", Text = "Not yet capable, but required to be skilled" },

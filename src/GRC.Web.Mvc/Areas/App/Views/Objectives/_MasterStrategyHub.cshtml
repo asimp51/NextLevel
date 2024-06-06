@@ -16,7 +16,7 @@
             <div class="building-wrapper mb-3">
 
                 <div class="tri-text">
-                    <p>To provide reliable and efficient power and water</p><p> to enable sustainable development in the kingdon of bahrain</p>
+                    <p>@Model.TenantStrategy.Mission</p>
                 </div>
                 <div class="layer-box">
                     <div class="triangle_1">
@@ -34,7 +34,7 @@
     <div class="row mb-3">
         <div class="col-sm-10">
             <div class="vision bg-color">
-                <p>To be a leading utilities corporation that pursues excellence and sustainability</p>
+                <p>@Model.TenantStrategy.Vision</p>
             </div>
         </div>
         <div class="col-sm-2">
@@ -46,14 +46,17 @@
     <div class="row mb-3">
         <div class="col-sm-10">
             <div class="our-values bg-color">
+                @{
+                    var val = Model.TenantStrategy.Values.Split(";");
+                }
                 <ul>
-                    <li>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Maecenas convallis eros vel congue elementum. Phasellus feugiat vulputate diam a ultricies. Vestibulum sodales tellus arcu, sed convallis arcu posuere non. </li>
-                    <li>Maecenas convallis eros vel congue elementum. Phasellus feugiat vulputate diam a ultricies. Vestibulum sodales tellus arcu, sed convallis arcu posuere non. </li>
-                    <li>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Maecenas convallis eros vel congue elementumicies. Vestibulum sodales tellus arcu, sed convallis arcu posuere non. </li>
-                    <li>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Maecenas convallis eros vel congue elementum. Phasellus feugiat vulputate diam a ultricies. Vestibulum sodales tellus arcu, sed convallis arcu posuere non. </li>
-                    <li>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Maecenas convallis eros vel congue elementum. Phasellus feugiat vulputate diam a ultricies. </li>
-                    <li>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Maecenas convallis eros vel congue elementum. Phasellus feugiat vulputate diam a ultricies. </li>
-                </ul>
+                @foreach (var itm in val)
+                {
+                    <li>@itm</li>
+
+                }
+                
+                     </ul>
             </div>
         </div>
         <div class="col-sm-2">
@@ -62,56 +65,169 @@
             </div>
         </div>
     </div>
-    <div class="row mb-1">
+
+    <div class="row mb-2">
         <div class="col-sm-10">
-            <div class="row">
-                <div class="col-sm-3 mb-2">
-                    <div class="box-value">
-                        <h2>Financial sustainability</h2>
-                        <ul>
-                            <li><p>Revenue</p></li>
-                            <li><p>Cost</p></li>
-                        </ul>
+            <div class="enable-box bg-color">
+                <div class="row">
+                    <div class="col-sm-12">
+                        <div class="our-Enabalers">
+                            <ul>
+                                <li>@Model.KeyResult.FirstOrDefault().Description</li>
+
+                            </ul>
+                        </div>
                     </div>
-                </div>
-                <div class="col-sm-3 mb-2">
-                    <div class="box-value box-value1">
-                        <h2>Infrastructure resilience</h2>
-                        <ul>
-                            <li><p>Generation</p></li>
-                            <li><p>Electricity network</p></li>
-                            <li><p>Water network</p></li>
-                        </ul>
-                    </div>
-                </div>
-                <div class="col-sm-3 mb-2">
-                    <div class="box-value">
-                        <h2>Infrastructure resilience</h2>
-                        <ul>
-                            <li><p>Digital &amp; business re-engineering</p></li>
-                            <li><p>Customer experience</p></li>
-                        </ul>
-                    </div>
-                </div>
-                <div class="col-sm-3 mb-2">
-                    <div class="box-value">
-                        <h2>Organizational effciency &amp; governance</h2>
-                        <ul>
-                            <li><p>Governance</p></li>
-                            <li><p>Organization</p></li>
-                        </ul>
-                    </div>
+                  
                 </div>
             </div>
         </div>
+
         <div class="col-sm-2">
-            <div class="right-section right-section3">
-                <p>Strategic themes</p>
+            <div class="right-section right-section4">
+                <p>Strategy Title</p>
+            </div>
+        </div>
+    </div>
+    <div class="row mb-1">
+        <div class="col-sm-10">
+            <div class="row">
+                @{
+                    var count = Model.KeyResult.Where(c => c.Type == 1).Count();
+                    int? id = 0;
+                }
+                @if (count==1)
+                {
+                    @foreach (var itm in Model.KeyResult)
+                    {
+                        @if(itm.Type == 1)
+                        {
+                    <div class="col-sm-12 mb-2">
+                        <div class="box-value">
+                           
+                                    <h2>@itm.Description</h2>
+                                    @{ id = @itm.Id;}
+
+                                    <ul>
+                                    @{
+                                        var obj = Model.KeyResult.Where(c => c.Type == 2 && c.ParentId==id);
+                                    }
+                                    @foreach (var itm1 in obj)
+                                    {
+                                    <li><p>@itm1.Description</p>
+                                                <small class="mb-1 d-block"></small><div class="progress"><div class="progress-bar bg-primary" role="progressbar" style="width:@itm1.Progress%" ; aria-valuenow="@itm1.Progress" aria-valuemin='0' aria-valuemax='100'> @itm1.Progress%</div></div>
+
+                                        </li>
+                                }
+                            </ul>
+                        </div>
+                    </div>
+                    }
+                    }
+                }
+                else if (count == 2)
+                {
+                        @foreach (var itm in Model.KeyResult)
+                        {
+                            @if (itm.Type == 1)
+                            {
+                                <div class="col-sm-6 mb-2">
+                                    <div class="box-value">
+
+                                        <h2>@itm.Description</h2>
+                                    @{
+                                        id = @itm.Id;
+                                    }
+
+                                        <ul>
+                                            @{
+                                                var obj = Model.KeyResult.Where(c => c.Type == 2 && c.ParentId == id);
+                                            }
+                                            @foreach (var itm1 in obj)
+                                            {
+                                                <li><p>@itm1.Description</p>
+                                                <small class="mb-1 d-block"></small><div class="progress"><div class="progress-bar bg-primary" role="progressbar" style="width:@itm1.Progress%" ; aria-valuenow="@itm1.Progress" aria-valuemin='0' aria-valuemax='100'> @itm1.Progress%</div></div>
+
+                                                </li>
+                                            }
+                                        </ul>
+                                    </div>
+                                </div>
+                            }
+                            }
+                }
+                else if (count == 3)
+                {
+                            @foreach (var itm in Model.KeyResult)
+                            {
+                                @if (itm.Type == 1)
+                                {
+                                    <div class="col-sm-4 mb-2">
+                                        <div class="box-value">
+
+                                            <h2>@itm.Description</h2>
+                                    @{
+                                        id = @itm.Id;
+                                    }
+
+                                            <ul>
+                                                @{
+                                                    var obj = Model.KeyResult.Where(c => c.Type == 2 && c.ParentId == id);
+                                                }
+                                                @foreach (var itm1 in obj)
+                                                {
+                                                    <li><p>@itm1.Description</p>
+                                                <small class="mb-1 d-block"></small><div class="progress"><div class="progress-bar bg-primary" role="progressbar" style="width:@itm1.Progress%" ; aria-valuenow="@itm1.Progress" aria-valuemin='0' aria-valuemax='100'> @itm1.Progress%</div></div>
+
+                                                    </li>
+                                                }
+                                            </ul>
+                                        </div>
+                                    </div>
+                                }
+                                }
+                }
+                else{
+
+                                @foreach (var itm in Model.KeyResult)
+                                {
+                                    @if (itm.Type == 1)
+                                    {
+                                        <div class="col-sm-3 mb-2">
+                                            <div class="box-value">
+
+                                                <h2>@itm.Description</h2>
+                                    @{
+                                        id = @itm.Id;
+                                    }
+
+                                                <ul>
+                                                    @{
+                                                        var obj = Model.KeyResult.Where(c => c.Type == 2 && c.ParentId == id);
+                                                    }
+                                                    @foreach (var itm1 in obj)
+                                                    {
+                                                        <li><p>@itm1.Description</p>
+                                                <small class="mb-1 d-block"></small><div class="progress"><div class="progress-bar bg-primary" role="progressbar" style="width:@itm1.Progress%" ; aria-valuenow="@itm1.Progress" aria-valuemin='0' aria-valuemax='100'> @itm1.Progress%</div></div>
+                                            </li>
+                                                    }
+                                                </ul>
+                                            </div>
+                                        </div>
+                                    }
+                }
+                }
+               
+            </div>
+        </div>
+        <div class="col-sm-2">
+            <div class="right-section right-section4">
+                <p>Strategic Pillars & Objectives</p>
             </div>
         </div>
     </div>
 
-    <div class="row mb-2">
+   @*  <div class="row mb-2">
         <div class="col-sm-10">
             <div class="enable-box bg-color">
                 <div class="row">
@@ -140,7 +256,7 @@
                 <p>Enabalers</p>
             </div>
         </div>
-    </div>
+    </div> *@
 </div>
 
 @* <div class="row border">

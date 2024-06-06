@@ -29,6 +29,7 @@ using PayPalCheckoutSdk.Orders;
 using Stripe;
 using NPOI.POIFS.FileSystem;
 using NPOI.HPSF;
+using GRC.ObjectiveManagement;
 
 namespace GRC.TrainingManagement
 {
@@ -38,15 +39,18 @@ namespace GRC.TrainingManagement
         private readonly ISkillSetResultsExcelExporter _skillSetResultsExcelExporter;
 		private readonly IStoreProcedureRepository _storeProcedureRepository;
 		private readonly IBlobMethods _blobMethods;
+        private readonly IRepository<TrainingRequired> _trainingRequiredRepository;
 
-		public SkillSetResultsAppService(IBlobMethods blobMethods,IStoreProcedureRepository storeProcedureRepository,IRepository<SkillSetResult> skillSetResultRepository, ISkillSetResultsExcelExporter skillSetResultsExcelExporter)
+        public SkillSetResultsAppService(IRepository<TrainingRequired> trainingRequiredRepository,IBlobMethods blobMethods,IStoreProcedureRepository storeProcedureRepository,IRepository<SkillSetResult> skillSetResultRepository, ISkillSetResultsExcelExporter skillSetResultsExcelExporter)
         {
             _skillSetResultRepository = skillSetResultRepository;
             _skillSetResultsExcelExporter = skillSetResultsExcelExporter;
             _storeProcedureRepository = storeProcedureRepository;
             _blobMethods = blobMethods;
+			_trainingRequiredRepository = trainingRequiredRepository;
 
-		}
+
+        }
 
         public async Task<PagedResultDto<GetSkillSetResultForViewDto>> GetAll(GetAllSkillSetResultsInput input)
         {
@@ -161,11 +165,11 @@ namespace GRC.TrainingManagement
          	await _blobMethods.CopyDeleteBlob(destinationDirectoryName, sourceDirectoryName, Url);
 
 		}
-		public async Task<bool> BlobExists(string destinationDirectoryName, string Url)
+		public async Task<bool> BlobExists(string Url)
 		{
 
 			var container = await _blobMethods.SetUpContainer();
-			return await _blobMethods.BlobExists(destinationDirectoryName, Url);
+			return await _blobMethods.BlobExists(container, Url);
 
 		}
 
@@ -309,7 +313,7 @@ namespace GRC.TrainingManagement
 			if (input.MyUrls.Count > 0)
 			{
 				foreach (var url in input.MyUrls) {
-					if(!await BlobExists("SkillSetResult/"+Id+"/MyEvidence" ,  url))
+					if(!await BlobExists(url))
 				await CopyDeleteDocument("SkillSetResult/"+Id+"/MyEvidence", "SkillSetResult/MyEvidence", url);
 						}
 			}
@@ -317,10 +321,29 @@ namespace GRC.TrainingManagement
 			{
 				foreach (var url in input.ManagerUrls)
 				{
-					if (!await BlobExists("SkillSetResult/"+Id+"/ManagerEvidence", url))
+					if (!await BlobExists(url))
 						await CopyDeleteDocument("SkillSetResult/"+Id+"/ManagerEvidence", "SkillSetResult/ManagerEvidence", url);
 				}
 			}
+			if (input.TrainingRequired.Count > 0)
+			{
+                foreach (var item in input.TrainingRequired)
+                {
+
+                    var trainingRequired = new TrainingRequired();
+
+
+                    if (AbpSession.TenantId != null)
+                    {
+                        trainingRequired.TenantId = (int?)AbpSession.TenantId;
+                    }
+                    trainingRequired.SkillSetId = item.SkillSetId;
+                    trainingRequired.UserId = item.UserId;
+					trainingRequired.Title = item.Title;
+
+                    await _trainingRequiredRepository.InsertAsync(trainingRequired);
+                }
+            }
 			return Id;
 		}
 
@@ -334,7 +357,7 @@ namespace GRC.TrainingManagement
 			{
 				foreach (var url in input.MyUrls)
 				{
-					if (!await BlobExists("SkillSetResult/" + input.Id+"/MyEvidence", url))
+					if (!await BlobExists(url))
 						await CopyDeleteDocument("SkillSetResult/" + input.Id+"/MyEvidence", "SkillSetResult/MyEvidence", url);
 				}
 			}
@@ -342,11 +365,33 @@ namespace GRC.TrainingManagement
 			{
 				foreach (var url in input.ManagerUrls)
 				{
-					if (!await BlobExists("SkillSetResult/" + input.Id+"/ManagerEvidence", url))
+					if (!await BlobExists(url))
 						await CopyDeleteDocument("SkillSetResult/" + input.Id+"/ManagerEvidence", "SkillSetResult/ManagerEvidence", url);
 				}
 			}
-			return input.Id.Value;
+            if (input.TrainingRequired.Count > 0)
+            {
+				await _trainingRequiredRepository.DeleteAsync(c => c.SkillSetId == input.SkillSetId);
+
+				foreach (var item in input.TrainingRequired)
+                {
+
+                    var trainingRequired = new TrainingRequired();
+
+
+                    if (AbpSession.TenantId != null)
+                    {
+                        trainingRequired.TenantId = (int?)AbpSession.TenantId;
+                    }
+                    trainingRequired.SkillSetId = item.SkillSetId;
+                    trainingRequired.UserId = item.UserId;
+                    trainingRequired.Title = item.Title;
+
+                    await _trainingRequiredRepository.InsertAsync(trainingRequired);
+                }
+            }
+
+            return input.Id.Value;
         }
 
 

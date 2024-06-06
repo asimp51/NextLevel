@@ -27,7 +27,7 @@ namespace GRC.FileStorage
         Task<CloudBlockBlob> UploadFromByteArray(Byte[] uploadBytes, string targetFileName, string blobContentType);
         Task<CloudBlockBlob> UploadFromByteArray(Byte[] uploadBytes, string targetFileName, string blobContentType, Dictionary<string, string> MetaData, string cacheControl);
          Task UpdateMetadata(CloudBlockBlob blob, long NcMediaId);
-        Task<bool> BlobExists(string sourceFolderName, string fileName);
+        Task<bool> BlobExists(CloudBlobContainer container, string fileName);
         Task<string> GetFileNameFromBlobURI(Uri theUri, string containerName);
         Task<IEnumerable<IListBlobItem>> GetFilesInSubfolder(string directoryName);
         Task<bool> DeleteBlob(string sourceDirectoryName,string blobName);

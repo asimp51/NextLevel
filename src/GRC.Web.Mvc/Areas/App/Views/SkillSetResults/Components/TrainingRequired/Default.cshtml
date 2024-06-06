@@ -11,7 +11,7 @@
 
 
     int? Id = ViewBag.Id;
-    int? UserId = ViewBag.UserId;
+    long? UserId = ViewBag.UserId;
 
 }
 
@@ -28,13 +28,13 @@
             {
 
             @foreach (var itm in Model.TrainingRequireds)
-            {
+              {
               
                 <div data-repeater-item="">
                     <input type="hidden" id="SkillSetId" name="SkillSetId" value="@Id" />
                     <input type="hidden" id="UserId" name="UserId" value="@UserId" />
 
-                    <input type="hidden" id="TrainingRequiredId" name="TrainingRequiredId" value="@itm.Id" />
+                    <input type="hidden" id="Id" name="Id" value="@itm.Id" />
                     <div class="form-row">
                         <div class="col-md-11 mb-3">
                             <div class="form-group">
@@ -47,7 +47,7 @@
                         <div class="col-md-1 mb-3">
                             <div class="form-group">
 
-                                <div data-repeater-delete="" id="@itm.Id" class="btn btn-md btn-icon waves-effect waves-themed appId" style="color: #F64E60 ">
+                                <div data-repeater-delete="" id="@itm.Id" class="btn btn-md btn-icon waves-effect waves-themed deletebutton" style="color: #F64E60 ">
                                     <i class="fas fa-trash-alt"></i>
                                 </div>
 
@@ -61,13 +61,14 @@
                 </div>
 
             
-        }
+              }
             }
             else
             {
             <div data-repeater-item="">
                 <input type="hidden" id="SkillSetId" name="SkillSetId" value="@Id" />
-                <input type="hidden" id="UserId" name="UserId" value="@UserId" />                <div class="form-row">
+                <input type="hidden" id="UserId" name="UserId" value="@UserId" />               
+                <div class="form-row">
                     <div class="col-md-11 mb-3">
                         <div class="form-group">
 
@@ -79,7 +80,7 @@
                     <div class="col-md-1 mb-3">
                         <div class="form-group">
 
-                            <div data-repeater-delete="" id="" class="btn btn-md btn-icon waves-effect waves-themed appId" style="color: #F64E60 ">
+                            <div data-repeater-delete="" id="" class="btn btn-md btn-icon waves-effect waves-themed deletebutton" style="color: #F64E60 ">
                                 <i class="fas fa-trash-alt"></i>
                             </div>
 
@@ -96,7 +97,7 @@
 
         <div class="row">
             <div class="col-lg-4">
-                <div data-repeater-create="" class="deletebutton btn btn-sm btn-primary">
+                <div data-repeater-create="" class="btn btn-sm btn-primary">
                     <i class="la la-plus"></i>@L("AddTraining")
                 </div>
             </div>

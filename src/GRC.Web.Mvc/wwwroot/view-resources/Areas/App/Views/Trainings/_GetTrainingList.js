@@ -6,11 +6,13 @@
         var _modalManager;
                  var _$trainingsTable = $('#TrainingsTable');
                 var _$skillSetTable = $('#SkillSetsTable');
+        var _$trainingRequiredsTable = $('#TrainingRequiredsTable');
 
         
         var _trainingsService = abp.services.app.trainings;
         var _skillSetsService = abp.services.app.skillSets;
         var _skillSetResultsService = abp.services.app.skillSetResults;
+        var _trainingRequiredsService = abp.services.app.trainingRequireds;
 
 		
 		
@@ -22,6 +24,11 @@
             modal.find('.date-picker').datetimepicker({
                 locale: abp.localization.currentLanguage.name,
                 format: 'L'
+            });
+            var _createOrEditModal2 = new app.ModalManager({
+                viewUrl: abp.appPath + 'App/TrainingRequireds/CreateOrEditModal',
+                scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/TrainingRequireds/_CreateOrEditModal.js',
+                modalClass: 'CreateOrEditTrainingRequiredModal'
             });
 
             var _createOrEditModal1 = new app.ModalManager({
@@ -149,7 +156,7 @@
                                         }
                                     },
                                     action: function (data) {
-                                        _createOrEditModal1.open({ id: data.record.skillSet.resultId, userId: data.record.skillSet.userId, title: data.record.skillSet.title, UserName: $("#TraineeName").text() });
+                                        _createOrEditModal1.open({ id: data.record.skillSet.resultId, skillSetId: data.record.skillSet.id, userId: data.record.skillSet.userId, title: data.record.skillSet.title, UserName: $("#TraineeName").text() });
                                     }
                                 },
                                 //{
@@ -509,10 +516,104 @@
                 ]
             });
 
+            var dataTable2 = _$trainingRequiredsTable.DataTable({
+                paging: true,
+                serverSide: true,
+                processing: true,
+                listAction: {
+                    ajaxFunction: _trainingRequiredsService.getAll,
+                    inputFilter: function () {
+                        return {
+                            filter: $('#TrainingRequiredsTableFilter').val(),
+                            titleFilter: $('#TitleFilterId').val(),
+                            descriptionFilter: $('#DescriptionFilterId').val(),
+                            userNameFilter: $('#UserNameFilterId').val(),
+                            userId: $('#userId').val()
+
+                        };
+                    }
+                },
+                columnDefs: [
+
+                    {
+                        //width: 120,
+                        targets: 1,
+                        data: null,
+                        orderable: false,
+                        autoWidth: false,
+                        defaultContent: '',
+                        rowAction: {
+                            cssClass: '',
+                            text: '<i class="fal fa-ellipsis-v btnfont"></i> <span class="caret"></span>',
+                            items: [
+
+                                {
+                                    text: app.localize('Edit'),
+                                    iconStyle: 'far fa-edit mr-2',
+                                    //visible: function () {
+                                    //    return _permissions.edit;
+                                    //},
+                                    action: function (data) {
+                                        _createOrEditModal2.open({ id: data.record.trainingRequired.id });
+                                    }
+                                },
+                                {
+                                    text: app.localize('Delete'),
+                                    iconStyle: 'far fa-trash-alt mr-2',
+                                    //visible: function () {
+                                    //    return _permissions.delete;
+                                    //},
+                                    action: function (data) {
+                                        deleteTrainingRequired(data.record.trainingRequired);
+                                    }
+                                }]
+                        }
+                    },
+                    {
+                        targets: 0,
+                        data: "trainingRequired.title",
+                        name: "title"
+                    },
+                    //{
+                    //    targets: 3,
+                    //    data: "trainingRequired.description",
+                    //    name: "description"
+                    //},
+                    //{
+                    //    targets: 4,
+                    //    data: "userName",
+                    //    name: "userFk.name"
+                    //}
+                ]
+            });
+
+            function getTrainingRequireds() {
+                dataTable2.ajax.reload();
+            }
+
+            abp.event.on('app.createOrEditTrainingRequiredModalSaved', function () {
+                getTrainingRequireds();
+            });
+            function deleteTrainingRequired(trainingRequired) {
+                abp.message.confirm(
+                    '',
+                    app.localize('AreYouSure'),
+                    function (isConfirmed) {
+                        if (isConfirmed) {
+                            _trainingRequiredsService.delete({
+                                id: trainingRequired.id
+                            }).done(function () {
+                                getTrainingRequireds(true);
+                                abp.notify.success(app.localize('SuccessfullyDeleted'));
+                            });
+                        }
+                    }
+                );
+            }
+
 
         };
-
-		  
+      
 
         this.save = function () {
             if (!_$trainingInformationForm.valid()) {

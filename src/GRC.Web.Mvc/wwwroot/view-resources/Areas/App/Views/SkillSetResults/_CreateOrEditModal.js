@@ -2,6 +2,7 @@
     app.modals.CreateOrEditSkillSetResultModal = function () {
 
         var _skillSetResultsService = abp.services.app.skillSetResults;
+        var _trainingRequiredsService = abp.services.app.trainingRequireds;
 
         var _modalManager;
         var _$skillSetResultInformationForm = null;
@@ -74,6 +75,57 @@
             _$skillSetResultInformationForm = _modalManager.getModal().find('form[name=SkillSetResultInformationsForm]');
             _$skillSetResultInformationForm.validate();
 
+            $('#kt_repeater_1').repeater({
+                initEmpty: false,
+
+                defaultValues: {
+                    'text-input': 'foo'
+                },
+               
+                show: function () {
+
+                    $(this).slideDown();
+
+                 
+
+                },
+
+                hide: function (deleteElement) {
+                    debugger
+                    var id = "";
+                    if ($(this).find(".deletebutton").length != 0) {
+                        id = $(this).find(".deletebutton")[0].id;
+                    }
+                    if (id != "") {
+                        abp.message.confirm(
+                            '',
+                            app.localize('AreYouSure'),
+                            function (isConfirmed) {
+                                if (isConfirmed) {
+                                    abp.ui.setBusy();
+
+                                    _trainingRequiredsService.delete({
+                                        id: id
+                                    }).done(function () {
+                                        abp.ui.clearBusy();
+                                        $(this).slideUp(deleteElement);
+                                        abp.notify.success(app.localize('SuccessfullyDeleted'));
+
+                                        
+
+                                    });
+                                }
+                            }
+                        );
+                    }
+                    else  {
+                        $(this).slideUp(deleteElement);
+                    }
+                },
+                //  isFirstItemUndeletable: true
+
+
+            });
 
             $('#customFile').on('change', function () {
                 debugger;
@@ -231,18 +283,33 @@
 
 
             });
+
+            
         };
 
 		  
+        function getAllTasks(objective) {
+            var Tasks = [];
+            debugger;
+            $.each(objective, function (i, val) {
 
+
+                console.log(val);
+                Tasks.push(val);
+            });
+
+            return Tasks;
+        }
         this.save = function () {
             if (!_$skillSetResultInformationForm.valid()) {
                 return;
             }
 
-            
+            debugger;
 
             var skillSetResult = _$skillSetResultInformationForm.serializeFormToObject();
+            skillSetResult.TrainingRequired = getAllTasks(skillSetResult.Repeated);
+
             MyUrl = [];
             ManagerUrl = [];
 
