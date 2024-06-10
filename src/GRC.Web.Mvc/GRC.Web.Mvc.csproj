@@ -1789,6 +1789,7 @@
     <None Include="Areas\App\Views\TodoStatuses\_ViewTodoStatusModal.cshtml" />
     <None Include="Areas\App\Views\TrainingRegisters\Index.cshtml" />
     <None Include="Areas\App\Views\TrainingRegisters\_CreateOrEditModal.cshtml" />
+    <None Include="Areas\App\Views\TrainingRegisters\_UploadMyEvidence.cshtml" />
     <None Include="Areas\App\Views\TrainingRegisters\_ViewTrainingRegisterModal.cshtml" />
     <None Include="Areas\App\Views\TrainingRequireds\Index.cshtml" />
     <None Include="Areas\App\Views\TrainingRequireds\_CreateOrEditModal.cshtml" />
@@ -2029,6 +2030,7 @@
     <PackageReference Include="Microsoft.VisualStudio.Web.CodeGeneration.Design" Version="3.1.5" />
     <PackageReference Include="Microsoft.Web.LibraryManager.Build" Version="2.1.175" />
     <PackageReference Include="morelinq" Version="3.3.2" />
+    <PackageReference Include="NAudio" Version="2.2.1" />
     <PackageReference Include="NCalcSync" Version="3.8.0" />
     <PackageReference Include="NetOffice.Core" Version="1.7.4.11" />
     <PackageReference Include="OpenAI" Version="1.7.2" />
@@ -2045,7 +2047,7 @@
     <PackageReference Include="System.Data.OleDb" Version="5.0.0" />
     <PackageReference Include="System.Diagnostics.DiagnosticSource" Version="6.0.0" />
     <PackageReference Include="System.Net.Http" Version="4.3.4" />
-    <PackageReference Include="WebEssentials.AspNetCore.PWA" Version="1.0.65" />
+    <PackageReference Include="WebEssentials.AspNetCore.PWA" Version="1.0.85" />
     <PackageReference Include="WindowsAzure.Storage" Version="9.3.3" />
   </ItemGroup>
 

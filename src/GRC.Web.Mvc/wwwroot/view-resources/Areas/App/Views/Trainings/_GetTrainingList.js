@@ -133,7 +133,7 @@
                                     //    return _permissions.edit;
                                     //},
                                     action: function (data) {
-                                        debugger
+                                        
                                         if (data.record.skillSet.userSkillSetCount == 0)
                                             _createOrEditModal1.open({ id: data.record.skillSet.resultId, skillSetId: data.record.skillSet.id, userId: data.record.skillSet.userId, parentId: null, title: data.record.skillSet.title, UserName: $("#TraineeName").text() });
                                         else {
@@ -145,7 +145,6 @@
                                     text: app.localize('EditAssessment'),
                                     iconStyle: 'fas fa-edit mr-2',
                                     visible: function (data) {
-                                        debugger;
                                         if (data.record.skillSet.userSkillSetCount > 0) {
                                             return true;
 
@@ -245,7 +244,6 @@
                         data: "skillSet.managerAssessmentId",
                         name: "managerAssessmentId",
                         render: (data, type, row, meta) => {
-                            debugger
                             var Type = {
                                 1:
                                 {
@@ -369,6 +367,8 @@
                 getSkillSets();
             });
 
+
+
             $('#SkillSetsTable tbody').on('click', 'tr.dtrg-start', function () {
                 var name = $(this).data('name');
                 collapsedGroups[name] = !collapsedGroups[name];
@@ -403,7 +403,7 @@
                     tr.removeClass('shown');
                 }
                 else {
-                    if (dataTable.row('.shown').length) {
+                    if (dataTable1.row('.shown').length) {
                         $('.details-control', dataTable1.row('.shown').node()).click();
                     }
 
@@ -455,10 +455,11 @@
                                     //    return _permissions.edit;
                                     //},
                                     action: function (data) {
-                                        if (data.record.training.userTrainingCount == 0)
+                                        debugger
+                                        if (data.record.userTrainingCount == 0)
                                             _createOrEditModal.open({ id: data.record.training.registerId, trainingId: data.record.training.id, userId: data.record.training.userId, parentId: null, title: data.record.training.title ,IsParticipants :false});
                                         else {
-                                            _createOrEditModal.open({ id: data.record.training.registerId, trainingId: data.record.training.id, userId: data.record.training.userId, parentId: data.record.training.registerId, title: data.record.training.title, IsParticipants: false });
+                                            _createOrEditModal.open({ id: 0, trainingId: data.record.training.id, userId: data.record.training.userId, parentId: data.record.training.registerId, title: data.record.training.title, IsParticipants: false });
                                         }
                                     }
                                 },
@@ -466,7 +467,8 @@
                                     text: app.localize('EditExistingTraining'),
                                     iconStyle: 'far fa-edit mr-2',
                                     visible: function (data) {
-                                        if (data.record.training.userTrainingCount > 0) {
+                                        debugger
+                                        if (data.record.userTrainingCount > 0) {
                                             return true;
 
                                         }
@@ -476,7 +478,8 @@
                                         }
                                     },
                                     action: function (data) {
-                                        _createOrEditModal.open({ id: data.record.training.id });
+                                        _createOrEditModal.open({ id: data.record.training.registerId, trainingId: data.record.training.id, userId: data.record.training.userId });
+
                                     }
                                 },
                                 {
@@ -590,9 +593,15 @@
             function getTrainingRequireds() {
                 dataTable2.ajax.reload();
             }
-
             abp.event.on('app.createOrEditTrainingRequiredModalSaved', function () {
                 getTrainingRequireds();
+            });
+            function getTrainingRegisters() {
+                dataTable.ajax.reload();
+            }
+
+            abp.event.on('app.createOrEditTrainingRegisterModalSaved', function () {
+                getTrainingRegisters();
             });
             function deleteTrainingRequired(trainingRequired) {
                 abp.message.confirm(

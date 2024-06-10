@@ -39784,7 +39784,7 @@ label.menu-open-button {
 
     .vision p {
         color: #000;
-        font-size: 22px;
+        font-size: 18px;
         margin: 0;
     }
 
@@ -39805,9 +39805,9 @@ label.menu-open-button {
             overflow: hidden;
             margin: 10px 5px;
             padding: 10px 10px;
-            font-size: 15px;
+            font-size: 18px;
             color: #000;
-            font-weight: 500;
+            /* font-weight: 500; */
             vertical-align: top;
             min-height: 200px;
             text-align: left;
@@ -39830,7 +39830,7 @@ label.menu-open-button {
 
     .box-value h2 {
         margin-top: 15px;
-        font-size: 17px;
+        font-size: 18px;
         font-weight: 500;
         margin-bottom: 15px;
         text-align: center;
@@ -39843,25 +39843,25 @@ label.menu-open-button {
 
     .box-value ul li p {
         margin: 0;
-        font-size: 14px;
+        font-size: 18px;
         display: flex;
         width: 100%;
         padding: 10px 5px;
         align-items: center;
         justify-content: center;
         min-height: 58px;
-        font-weight: 500;
+        /* font-weight: 500; */
         line-height: normal;
         overflow: hidden;
     }
 
     .box-value ul li {
-        background-color: #c00000;
+        background-color: #ddd;
         /* width: 45%; */
         overflow: hidden;
         /* display: inline-block; */
         margin: 10px 10px;
-        color: #fff;
+        color: #000;
         /* line-height: normal; */
         al; */
         /*
@@ -39929,7 +39929,7 @@ label.menu-open-button {
     left: 0;
     top: 0;
     bottom: 0;
-    background-color: #012060;
+    background-color: black;
     content: "";
 }
 
@@ -39939,7 +39939,7 @@ label.menu-open-button {
     overflow: hidden;
     min-height: 72px;
     font-size: 17px;
-    color: #012060;
+    color: black;
     display: flex;
     font-weight: 600;
     align-items: center;

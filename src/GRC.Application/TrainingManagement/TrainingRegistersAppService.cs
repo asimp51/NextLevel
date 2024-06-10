@@ -20,6 +20,13 @@ using GRC.Storage;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.Data.SqlClient;
 using GRC.StoreProcedure;
+using Abp.Timing;
+using Microsoft.AspNetCore.Http;
+using Microsoft.WindowsAzure.Storage.Blob;
+using System.IO;
+using GRC.FileStorage;
+using PayPalCheckoutSdk.Orders;
+using System.Globalization;
 
 namespace GRC.TrainingManagement
 {
@@ -29,13 +36,15 @@ namespace GRC.TrainingManagement
         private readonly ITrainingRegistersExcelExporter _trainingRegistersExcelExporter;
         private readonly IRepository<Training, int> _lookup_trainingRepository;
 		private readonly IStoreProcedureRepository _storeProcedureRepository;
+		private readonly IBlobMethods _blobMethods;
 
-		public TrainingRegistersAppService(IStoreProcedureRepository storeProcedureRepository,IRepository<TrainingRegister> trainingRegisterRepository, ITrainingRegistersExcelExporter trainingRegistersExcelExporter, IRepository<Training, int> lookup_trainingRepository)
+		public TrainingRegistersAppService(IBlobMethods blobMethods,IStoreProcedureRepository storeProcedureRepository,IRepository<TrainingRegister> trainingRegisterRepository, ITrainingRegistersExcelExporter trainingRegistersExcelExporter, IRepository<Training, int> lookup_trainingRepository)
         {
             _trainingRegisterRepository = trainingRegisterRepository;
             _trainingRegistersExcelExporter = trainingRegistersExcelExporter;
             _lookup_trainingRepository = lookup_trainingRepository;
             _storeProcedureRepository = storeProcedureRepository;
+            _blobMethods = blobMethods;
 
 		}
 
@@ -177,43 +186,194 @@ namespace GRC.TrainingManagement
                 var _lookupTraining = await _lookup_trainingRepository.FirstOrDefaultAsync((int)output.TrainingRegister.TrainingId);
                 output.TrainingTitle = _lookupTraining?.Title?.ToString();
             }
+			output.MyFiles = await GetFilesInSubfolder("Training/" + input.Id);
 
-            return output;
+			return output;
         }
 
-        public async Task CreateOrEdit(CreateOrEditTrainingRegisterDto input)
+        public async Task<object> CreateOrEdit(CreateOrEditTrainingRegisterDto input)
         {
             if (input.Id == null)
             {
-                await Create(input);
+               return await Create(input);
             }
             else
             {
-                await Update(input);
+               return await Update(input);
             }
         }
 
-        protected virtual async Task Create(CreateOrEditTrainingRegisterDto input)
+        protected virtual async Task<int> Create(CreateOrEditTrainingRegisterDto input)
         {
-            var trainingRegister = ObjectMapper.Map<TrainingRegister>(input);
+			if (input.StartDateS != "" && input.EndDateS != "")
+			{
+				input.StartDate = DateTime.ParseExact(input.StartDateS, "dd/MM/yyyy", CultureInfo.InvariantCulture);
+				input.EndDate = DateTime.ParseExact(input.EndDateS, "dd/MM/yyyy", CultureInfo.InvariantCulture);
+
+
+			}
+			var trainingRegister = ObjectMapper.Map<TrainingRegister>(input);
 
             if (AbpSession.TenantId != null)
             {
                 trainingRegister.TenantId = (int?)AbpSession.TenantId;
             }
 
-            await _trainingRegisterRepository.InsertAsync(trainingRegister);
+            var Id=await _trainingRegisterRepository.InsertAndGetIdAsync(trainingRegister);
+			if (input.MyUrls.Count > 0)
+			{
+				foreach (var url in input.MyUrls)
+				{
+					if (!await BlobExists(url))
+						await CopyDeleteDocument("Training/" + Id , "Training", url);
+				}
+			}
+			return Id;
 
-        }
+		}
 
-        protected virtual async Task Update(CreateOrEditTrainingRegisterDto input)
+		protected virtual async Task<int> Update(CreateOrEditTrainingRegisterDto input)
         {
-            var trainingRegister = await _trainingRegisterRepository.FirstOrDefaultAsync((int)input.Id);
+			if (input.StartDateS != "" && input.EndDateS != "")
+			{
+				input.StartDate = DateTime.ParseExact(input.StartDateS, "dd/MM/yyyy", CultureInfo.InvariantCulture);
+				input.EndDate = DateTime.ParseExact(input.EndDateS, "dd/MM/yyyy", CultureInfo.InvariantCulture);
+
+
+			}
+			var trainingRegister = await _trainingRegisterRepository.FirstOrDefaultAsync((int)input.Id);
             ObjectMapper.Map(input, trainingRegister);
+			if (input.MyUrls.Count > 0)
+			{
+				foreach (var url in input.MyUrls)
+				{
+					if (!await BlobExists(url))
+						await CopyDeleteDocument("Training/" + input.Id.Value, "Training", url);
+				}
+			}
+			return input.Id.Value;
 
-        }
 
-        public async Task Delete(EntityDto input)
+		}
+
+
+
+		public async Task<string> UploadDocument(IFormFile files, string documentFolder)
+		{
+			var URL = "";
+
+			//https://developer.telerik.com/products/kendo-ui/file-uploads-azure-asp-angular/
+			// Connect to Azure
+			var container = await _blobMethods.SetUpContainer();
+
+			if (files.Length > 0)
+			{
+				//process file
+				using (var ms = new MemoryStream())
+				{
+					var FileName = files.FileName;
+					//take out the timestamp
+					//  var Timestamp = FindTextBetween(FileName, "[", "]");
+					//   FileName = FileName.Replace("[" + Timestamp + "]", "");
+
+					var FileNameWithoutExtension = Path.GetFileNameWithoutExtension(FileName);
+					var Extension = Path.GetExtension(FileName);
+					//put the timestamp back in
+					//   FileName = documentFolder + "/" + FileNameWithoutExtension + "[" + GetTimestamp() + "]" + Extension;
+
+					FileName = documentFolder + "/" + FileNameWithoutExtension + Extension;
+
+					var DisplayString = L("DocumentUploadedBy", UserManager.GetUserById((long)AbpSession.UserId).FullName, Clock.Now.ToLocalTime().ToString("ddd d MMM yyyy H:mm"));
+					var MediaType = files.ContentType;
+
+					files.CopyTo(ms);
+					var fileBytes = ms.ToArray();
+
+					// post to BlobStorage
+					var metaData = new Dictionary<string, string>();
+					metaData.Add("MediaType", MediaType);
+					metaData.Add("TenantId", AbpSession.TenantId.ToString());
+					metaData.Add("UserId", AbpSession.UserId.ToString());
+					metaData.Add("DisplayString", DisplayString);
+					metaData.Add("DocumentFolder", documentFolder);
+
+					var blob = await _blobMethods.UploadFromByteArray(fileBytes, FileName, MediaType, metaData, "no-cache");
+
+					// Get a reference to a blob  
+					CloudBlockBlob blockBlob = container.GetBlockBlobReference(files.FileName);
+					URL = blob.Uri.ToString();
+				}
+			}
+			return URL;
+		}
+
+		public async Task CopyDeleteDocument(string destinationDirectoryName, string sourceDirectoryName, string Url)
+		{
+
+			var container = await _blobMethods.SetUpContainer();
+			await _blobMethods.CopyDeleteBlob(destinationDirectoryName, sourceDirectoryName, Url);
+
+		}
+		public async Task<bool> BlobExists(string Url)
+		{
+
+			var container = await _blobMethods.SetUpContainer();
+			return await _blobMethods.BlobExists(container, Url);
+
+		}
+
+		public async Task<Tuple<Byte[], string>> DownloadDocument(string url)
+		{
+
+			//https://developer.telerik.com/products/kendo-ui/file-uploads-azure-asp-angular/
+			// Connect to Azure
+			var container = await _blobMethods.SetUpContainer();
+
+			var blob = await _blobMethods.DownloadToByteArray(container, url);
+
+
+			return blob;
+		}
+
+		public async Task<bool> DeleteDocument(string url)
+		{
+
+			//https://developer.telerik.com/products/kendo-ui/file-uploads-azure-asp-angular/
+			// Connect to Azure
+			var container = await _blobMethods.SetUpContainer();
+
+			var blob = await _blobMethods.DeleteBlob(container, url);
+
+
+			return blob;
+		}
+
+		public async Task<List<TrainingRegisterDto>> GetFilesInSubfolder(string directoryName)
+		{
+
+			//https://developer.telerik.com/products/kendo-ui/file-uploads-azure-asp-angular/
+			// Connect to Azure
+			var container = await _blobMethods.SetUpContainer();
+
+			var blobs = await _blobMethods.GetFilesInSubfolder(directoryName);
+			var model = new List<TrainingRegisterDto>();
+
+			foreach (IListBlobItem blobItem in blobs)
+			{
+				CloudBlockBlob blob = (CloudBlockBlob)blobItem;
+				await blob.FetchAttributesAsync();
+				var obj = new TrainingRegisterDto();
+
+				obj.URL = blob.Uri.ToString();
+				obj.FileName = Path.GetFileNameWithoutExtension(blob.Name);
+				obj.FileExtension = Path.GetExtension(blob.Name);
+				model.Add(obj);
+
+			}
+
+			return model;
+		}
+		public async Task Delete(EntityDto input)
         {
             await _trainingRegisterRepository.DeleteAsync(input.Id);
         }

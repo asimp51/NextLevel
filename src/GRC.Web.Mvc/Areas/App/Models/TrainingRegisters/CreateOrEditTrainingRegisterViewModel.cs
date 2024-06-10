@@ -9,8 +9,9 @@ namespace GRC.Web.Areas.App.Models.TrainingRegisters
     public class CreateOrEditTrainingRegisterModalViewModel
     {
         public CreateOrEditTrainingRegisterDto TrainingRegister { get; set; }
+        public List<TrainingRegisterDto> MyFiles { get; set; }
 
-		public List<long?> Users { get; set; }
+        public List<long?> Users { get; set; }
 
 		public IEnumerable<SelectListItem> UserList{ get; set; }
 		public string TrainingTitle { get; set; }
@@ -26,7 +27,17 @@ namespace GRC.Web.Areas.App.Models.TrainingRegisters
         new SelectListItem { Value = "5", Text = "Expert, can train others" },
 
     };
+		public List<SelectListItem> FrequencyList { get; private set; } = new List<SelectListItem>
+	{
+		new SelectListItem { Value = "1", Text = "Daily" },
+		new SelectListItem { Value = "2", Text = "Weekly" },
+		new SelectListItem { Value = "3", Text = "Monthly" },
+		new SelectListItem { Value = "4", Text = "Quarterly" },
+		new SelectListItem { Value = "5", Text = "Yearly" },
 
-        public bool IsEditMode => TrainingRegister.Id.HasValue;
+
+	};
+
+		public bool IsEditMode => TrainingRegister.Id.HasValue;
     }
 }

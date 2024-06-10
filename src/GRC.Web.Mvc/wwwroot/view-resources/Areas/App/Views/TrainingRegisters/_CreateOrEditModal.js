@@ -71,6 +71,137 @@
 
             _$trainingRegisterInformationForm = _modalManager.getModal().find('form[name=TrainingRegisterInformationsForm]');
             _$trainingRegisterInformationForm.validate();
+
+            modal.find('#TrainingRegister_StartDate').datepicker({
+                language: abp.localization.currentLanguage.name,
+                format: "dd/mm/yyyy",
+                //disabledDates: [
+                //    moment("12/25/2013"),
+                //    new Date(2013, 11 - 1, 21),
+                //    "11/22/2013 00:53"
+                //]
+            }).on('changeDate', function (e) {
+                $(this).focus();
+                $('#TrainingRegister_EndDate').datepicker("setStartDate", e.date);
+                CalcDiff()
+            });
+            modal.find('#TrainingRegister_EndDate').datepicker({
+                language: abp.localization.currentLanguage.name,
+                format: "dd/mm/yyyy",
+                //    startDate: today //Important! See issue #1075
+                //disabledDates: [
+                //    moment("12/25/2013"),
+                //    new Date(2013, 11 - 1, 21),
+                //    "11/22/2013 00:53"
+                //]
+            }).on('changeDate', function (e) {
+                $(this).focus();
+                $('#TrainingRegister_StartDate').datepicker("setEndDate", e.date);
+                CalcDiff()
+            });
+
+            function CalcDiff() {
+                debugger
+                var a = $('#TrainingRegister_StartDate').datepicker("getDate");
+                var b = $('#TrainingRegister_EndDate').datepicker("getDate");
+                var timeDiff = 0
+                if (b) {
+                    timeDiff = moment(b, 'YYYY-MM-DD').diff(moment(a, 'YYYY-MM-DD'), 'days')// moment(b, 'YYYY-MM-DD').businessDiff(moment(a, 'YYYY-MM-DD'));
+
+                }
+                $('#TrainingRegister_Duration').val(timeDiff)
+                //   $('.time-here').val(Math.ceil(timeDiff / (60 * 60)))
+
+            }
+
+            $('#inputGroupFile04').on('change', function () {
+                debugger;
+                var id = $(this).data("id");
+
+                UploadMyEviddence(id)
+            })
+
+            $(document).on('click', '.delFile', function () {
+
+                var id = this.id;
+                abp.message.confirm(
+                    '',
+                    app.localize('AreYouSure'),
+                    function (isConfirmed) {
+                        if (isConfirmed) {
+                            $(this).remove();
+
+                            $.ajax({
+                                type: "POST",
+                                dataType: 'json',
+                                url: abp.appPath + 'App/TrainingRegisters/DeleteFile',
+                                data: { url: this.id },
+                                success: function (response) {
+                                    debugger;
+                                    abp.ui.clearBusy();
+                                    abp.notify.success(app.localize('SuccessfullyDeleted'));
+
+
+                                },
+                                error: function (e) {
+                                    abp.ui.clearBusy();
+
+                                }
+                            });
+
+                        }
+                    }
+                );
+            });
+
+
+            function UploadMyEviddence(id) {
+                abp.ui.setBusy();
+
+
+                var fdata = new FormData();
+                if (id != "")
+                    fdata.append("id", id);
+
+                var fileUpload = $("#inputGroupFile04").get(0);
+                for (const file of fileUpload.files) {
+                    fdata.append(file.name, file);
+
+                }
+                //    var files = fileUpload.files;
+                //   fdata.append(files[0].name, files[0]);
+                $.ajax({
+                    type: "POST",
+                    dataType: 'html',
+                    url: abp.appPath + 'App/TrainingRegisters/UploadMyEvidence',
+                    //beforeSend: function (xhr) {
+                    //    xhr.setRequestHeader("XSRF-TOKEN",
+                    //        $('input:hidden[name="__RequestVerificationToken"]').val());
+                    //},
+                    data: fdata,
+                    contentType: false,
+                    processData: false,
+                    success: function (response) {
+                        debugger;
+                        abp.ui.clearBusy();
+                        $("#MyEvidence").html("");
+                        $("#MyEvidence").html(response);
+
+                        //if (response)
+                        //    window.location = "/App/ChecklistDetails/CreateOrEdit/";
+                        //else {
+                        //    alert('Some error occured while uploading');
+
+                        //}
+                    },
+                    error: function (e) {
+                        abp.ui.clearBusy();
+
+                        $('#divPrint').html(e.responseText);
+                    }
+                });
+
+            }
         };
 
 		          $('#OpenTrainingLookupTableButton').click(function () {
@@ -102,8 +233,14 @@
             
 
             var trainingRegister = _$trainingRegisterInformationForm.serializeFormToObject();
-            
-            
+            MyUrl = [];
+
+            $('#MyEvidence').find('.image-container').each(function () {
+                MyUrl.push($(this).attr('id'));
+
+            });
+            trainingRegister.MyUrls = MyUrl;
+
             
 			
 			 _modalManager.setBusy(true);

@@ -129,7 +129,9 @@
         function getTrainingRequireds() {
             dataTable.ajax.reload();
         }
-
+        abp.event.on('app.createOrEditTrainingRequiredModalSaved', function () {
+            getTrainingRequireds();
+        });
         function deleteTrainingRequired(trainingRequired) {
             abp.message.confirm(
                 '',

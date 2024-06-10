@@ -15447,6 +15447,9 @@ namespace GRC.Migrations
                     b.Property<DateTime?>("DeletionTime")
                         .HasColumnType("datetime2");
 
+                    b.Property<int?>("Duration")
+                        .HasColumnType("int");
+
                     b.Property<DateTime?>("EndDate")
                         .HasColumnType("datetime2");
 
@@ -15463,6 +15466,9 @@ namespace GRC.Migrations
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<int?>("FileSize")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("Frequency")
                         .HasColumnType("int");
 
                     b.Property<bool>("IsDeleted")
@@ -17853,7 +17859,7 @@ namespace GRC.Migrations
                         .HasForeignKey("SkillSetId");
 
                     b.HasOne("GRC.TrainingManagement.Training", "TrainingFk")
-                        .WithMany()
+                        .WithMany("SkillSetTrainings")
                         .HasForeignKey("TrainingId");
 
                     b.HasOne("GRC.Authorization.Users.User", "UserFk")

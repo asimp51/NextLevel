@@ -142,6 +142,8 @@ namespace GRC.Web.Areas.App.Controllers
             };
 
 
+            
+            
             return PartialView("_MasterStrategyHub", viewModel);
         }
 

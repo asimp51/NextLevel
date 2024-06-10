@@ -14,7 +14,7 @@
 
                 @if (Model.IsEditMode)
                 {
-                    <input type="hidden" name="id" value="@Model.TrainingRegister.Id" />
+				<input type="hidden" name="id" id="id" value="@Model.TrainingRegister.Id" />
                 }
 			    <input type="hidden" name="trainingId" value="@Model.TrainingRegister.TrainingId" />
 			<input type="hidden" name="userId" value="@Model.TrainingRegister.UserId" />
@@ -55,13 +55,13 @@
 				<div class="col-md-4">
 					<div class="form-group">
 						<label class="form-label" for="TrainingRegister_StartDate">@L("StartDate")</label>
-						<input class="form-control m-input date-picker" id="TrainingRegister_StartDate" type="text" name="startDate" value="@Model.TrainingRegister.StartDate" />
+						<input class="form-control m-input" id="TrainingRegister_StartDate" type="text" name="startDateS" value="@(Model.TrainingRegister.StartDate==null ? "" : Model.TrainingRegister.StartDate.Value.ToString("dd/MM/yyyy"))" />
 					</div>
 				</div>
 				<div class="col-md-4">
 					<div class="form-group">
 						<label class="form-label" for="TrainingRegister_EndDate">@L("EndDate")</label>
-						<input class="form-control m-input date-picker" id="TrainingRegister_EndDate" type="text" name="endDate" value="@Model.TrainingRegister.EndDate" />
+						<input class="form-control m-input" id="TrainingRegister_EndDate" type="text" name="endDateS" value="@(Model.TrainingRegister.EndDate==null ? "" : Model.TrainingRegister.EndDate.Value.ToString("dd/MM/yyyy"))" />
 					</div>
 				</div>
 
@@ -94,7 +94,8 @@
 				<div class="col-md-4">
 					<div class="form-group">
 						<label class="form-label" for="TrainingRegister_RenewalFrequency">@L("RenewalFrequency")</label>
-						<input class="form-control" id="TrainingRegister_RenewalFrequency" value="@Model.TrainingRegister.RenewalFrequency" type="text" name="renewalFrequency" />
+						@Html.DropDownList("frequency", new SelectList(Model.FrequencyList, "Value", "Text", (Model.IsEditMode ? Model.TrainingRegister.Frequency.ToString() : "")), new { @class = "form-control" })
+
 					</div>
 				</div>
 
@@ -116,7 +117,7 @@
 					<label class="form-label" for="inputGroupFile01">@L("Evidence")</label>
 				<div class="input-group">
 					<div class="custom-file">
-						<input type="file" class="custom-file-input" id="inputGroupFile04" aria-describedby="inputGroupFileAddon04">
+							<input type="file" class="custom-file-input" id="inputGroupFile04" data-id="@Model.TrainingRegister.Id" aria-describedby="inputGroupFileAddon04">
 						<label class="custom-file-label" for="inputGroupFile04">Choose file</label>
 					</div>
 					<div class="input-group-append">
@@ -137,6 +138,19 @@
 				
 			</div>
 			}
+
+			<div class="row">
+				<div class="col-md-12" id="MyEvidence">
+					@if (Model.IsEditMode)
+					{
+
+						Html.RenderPartial("_UploadMyEvidence.cshtml", Model.MyFiles);
+
+					}
+
+				</div>
+			</div>
+
 			@* 	<div class="row">
 				<div class="col-md-4">
 					<div class="form-group">

@@ -9,6 +9,8 @@ namespace GRC.TrainingManagement.Dtos
         public string SkillsetTitle { get; set; }
         public string TrainingTitle { get; set; }
 		public int? RegisterId { get; set; }
+		public int? ParentId { get; set; }
+
 
 		public string FullName { get; set; }
         public string RoleName { get; set; }

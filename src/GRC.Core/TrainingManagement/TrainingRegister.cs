@@ -20,14 +20,18 @@ namespace GRC.TrainingManagement
         public virtual DateTime? StartDate { get; set; }
 
         public virtual DateTime? EndDate { get; set; }
+		public int? Duration { get; set; }
 
-        public virtual string Location { get; set; }
+
+		public virtual string Location { get; set; }
 
         public virtual DateTime? Expiry { get; set; }
 
         public virtual string RenewalFrequency { get; set; }
+		public virtual int? Frequency { get; set; }
 
-        public virtual string Notes { get; set; }
+
+		public virtual string Notes { get; set; }
 
         public virtual DateTime? BookingDate { get; set; }
 

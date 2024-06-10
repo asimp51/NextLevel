@@ -11,8 +11,9 @@ namespace GRC.TrainingManagement.Dtos
         public int? MinTypeFilter { get; set; }
 
         public string TrainerInfoFilter { get; set; }
+		public int? UserId { get; set; }
 
-        public DateTime? MaxStartDateFilter { get; set; }
+		public DateTime? MaxStartDateFilter { get; set; }
         public DateTime? MinStartDateFilter { get; set; }
 
         public DateTime? MaxEndDateFilter { get; set; }

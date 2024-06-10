@@ -157,11 +157,12 @@ namespace GRC.TrainingManagement
                             from s1 in j1.DefaultIfEmpty()
                             join sr in _skillSetRoleRepository.GetAll() on s1.SkillSetId equals sr.SkillSetId into j2
                             from s2 in j2.DefaultIfEmpty()
-                            join tr in _trainingRegisterRepository.GetAll() on s2.UserId equals tr.UserId into j3
+                            join tr in _trainingRegisterRepository.GetAll() on new { P1=(int?)o.Id, P2=s2.UserId } equals new { P1=tr.TrainingId, P2=tr.UserId }  into j3
                             from s3 in j3.DefaultIfEmpty()
                             where s2.UserId == input.UserId
                             let UserTrainingCount = (from st in _trainingRegisterRepository.GetAll()
-                                             where st.UserId == input.UserId select st).Count()
+                                             where st.UserId == input.UserId && st.TrainingId == o.Id
+													 select st).Count()
                             //let PersonnelCount = (from sr in _skillSetRoleRepository.GetAll()
                             //                      join st in _skillSetTrainingRepository.GetAll() on sr.SkillSetId equals st.SkillSetId
                             //                      where st.TrainingId == o.Id
@@ -172,12 +173,13 @@ namespace GRC.TrainingManagement
                                 o.Title,
                                 o.Description,
                                 Id = o.Id,
-                                s3.TrainingProvider,
-                                s3.Expiry,
-                                s3.BookingDate,
-                                s3.Notes,
+								s3.TrainingProvider,
+								s3.Expiry,
+								s3.BookingDate,
+								s3.Notes,
+								s3.ParentId,
                                 UserId=input.UserId,
-                                RegisterId=s3.Id,
+                                RegisterId= s3.Id,
                                 o.ExpiryFrequency,
                                 UserTrainingCount = UserTrainingCount,// DataCount.DistinctBy(c=>c.LTDesignationId).Count(),
                                 PersonnelCount = 0,// DataCount.Select(c=>c.UserId).Count(),
@@ -202,6 +204,7 @@ namespace GRC.TrainingManagement
                         TrainingProvider = o.TrainingProvider,
                         ExpiryFrequency = o.ExpiryFrequency,
                         Expiry = o.Expiry,
+                        ParentId = o.ParentId,
                         Booking=o.BookingDate,
                         Notes = o.Notes,
                         UserId=input.UserId.Value

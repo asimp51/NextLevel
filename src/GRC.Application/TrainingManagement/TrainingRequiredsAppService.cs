@@ -20,6 +20,11 @@ using GRC.Storage;
 using GRC.StoreProcedure;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.Data.SqlClient;
+using Abp.Timing;
+using Microsoft.AspNetCore.Http;
+using Microsoft.WindowsAzure.Storage.Blob;
+using System.IO;
+using GRC.FileStorage;
 
 namespace GRC.TrainingManagement
 {
@@ -29,14 +34,15 @@ namespace GRC.TrainingManagement
         private readonly ITrainingRequiredsExcelExporter _trainingRequiredsExcelExporter;
         private readonly IRepository<User, long> _lookup_userRepository;
 		private readonly IStoreProcedureRepository _storeProcedureRepository;
+		private readonly IBlobMethods _blobMethods;
 
-		public TrainingRequiredsAppService(IStoreProcedureRepository storeProcedureRepository,IRepository<TrainingRequired> trainingRequiredRepository, ITrainingRequiredsExcelExporter trainingRequiredsExcelExporter, IRepository<User, long> lookup_userRepository)
+		public TrainingRequiredsAppService(IBlobMethods blobMethods,IStoreProcedureRepository storeProcedureRepository,IRepository<TrainingRequired> trainingRequiredRepository, ITrainingRequiredsExcelExporter trainingRequiredsExcelExporter, IRepository<User, long> lookup_userRepository)
         {
             _trainingRequiredRepository = trainingRequiredRepository;
             _trainingRequiredsExcelExporter = trainingRequiredsExcelExporter;
             _lookup_userRepository = lookup_userRepository;
             _storeProcedureRepository = storeProcedureRepository;
-
+            _blobMethods = blobMethods;
 		}
 
         public async Task<PagedResultDto<GetTrainingRequiredForViewDto>> GetAll(GetAllTrainingRequiredsInput input)
@@ -192,7 +198,8 @@ namespace GRC.TrainingManagement
             var output = new GetTrainingRequiredForViewDto { TrainingRequireds = ObjectMapper.Map<List<TrainingRequiredDto>>(filteredRiskActivities) };
             return output;
         }
-        public async Task Delete(EntityDto input)
+
+		public async Task Delete(EntityDto input)
         {
             await _trainingRequiredRepository.DeleteAsync(input.Id);
         }

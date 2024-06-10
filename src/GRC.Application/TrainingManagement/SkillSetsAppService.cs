@@ -25,6 +25,7 @@ using GRC.MRM;
 using GRC.Authorization.Roles;
 using System.Web.Helpers;
 using PayPalCheckoutSdk.Orders;
+using System.Runtime.Intrinsics.X86;
 
 namespace GRC.TrainingManagement
 {
@@ -164,9 +165,9 @@ namespace GRC.TrainingManagement
                             from s1 in j1.DefaultIfEmpty()
 
                             join sr in _skillSetRoleRepository.GetAll() on o.Id equals sr.SkillSetId into j2
-                            from s2 in j2.DefaultIfEmpty()
+			                 from s2 in j2.DefaultIfEmpty()
 
-                            join ssr in _skillSetResultRepository.GetAll() on s2.SkillSetId equals ssr.SkillSetId into j3
+                            join ssr in _skillSetResultRepository.GetAll() on new { P1 = (int)o.Id, P2 = s2.UserId } equals new { P1 = ssr.SkillSetId, P2 = ssr.UserId }  into j3
                             from s3 in j3.DefaultIfEmpty()
 
                             where s2.UserId ==input.UserId
@@ -180,11 +181,11 @@ namespace GRC.TrainingManagement
                                 o.Title,
                                 o.Target,
                                 o.TrainTo,
-                                ResultId=s3.Id,
-                                s3.ManagerAssessmentId,
-                                s3.SelfAssessmentId,
-                                s3.SelfValidateDate,
-                                s3.ManagerValidateDate,
+                                ResultId= s3.Id,
+								s3.ManagerAssessmentId,
+								s3.SelfAssessmentId,
+								s3.SelfValidateDate,
+								s3.ManagerValidateDate,
                                 Id = o.Id,
 								UserId = input.UserId,
 								o.CompetencyMatrixId,
