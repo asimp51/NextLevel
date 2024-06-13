@@ -1,0 +1,28 @@
+﻿
+@using GRC.Web.Areas.App.Models.Common.Modals
+@using GRC.Web.Areas.App.Models.RiskCauses
+@model RiskCauseViewModel
+
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(L("Details")))
+
+<div class="modal-body">
+    <div id="RiskCauseInformationsTab">
+        
+        <div class="row">
+            <div class="col-6 mb-3">
+                <h6>@L("Cause") :</h6>
+                @Model.RiskCause.Cause
+            </div>
+
+            <div class="col-6 mb-3">
+                <h6>(@L("RiskHazard")) @L("Description") :</h6>
+                @Model.RiskHazardDescription
+            </div>
+
+        </div>
+
+    </div>
+</div>
+
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithClose.cshtml")
+

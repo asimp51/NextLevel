@@ -1,0 +1,37 @@
+﻿
+@using System.Globalization
+@using GRC.Web.Areas.App.Models.Common.Modals
+@using GRC.Web.Areas.App.Models.RiskCauses
+@model CreateOrEditRiskCauseModalViewModel
+@using Abp.Extensions
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(Model.IsEditMode ? (L("EditRiskCause")) : L("CreateNewRiskCause")))
+
+<div class="modal-body">
+        <div id="RiskCauseInformationsTab">
+            <form name="RiskCauseInformationsForm" role="form" novalidate class="form-validation">
+
+                @if (Model.IsEditMode)
+                {
+                    <input type="hidden" name="id" value="@Model.RiskCause.Id" />
+                }
+
+				            
+						<div class="form-group">
+							<label for="riskHazardId">@L("RiskHazard")</label>
+							@Html.DropDownList("riskHazardId", new SelectList(Model.RiskCauseRiskHazardList,"Id","DisplayName", (Model.IsEditMode ? Model.RiskCause.RiskHazardId.ToString() : "")),@L("SelectARiskHazard"), new { @class = "form-control"   })
+						</div>
+
+                
+				
+								<div class="form-group">
+									<label for="RiskCause_Cause">@L("Cause")</label>
+									<input class="form-control" id="RiskCause_Cause" value="@Model.RiskCause.Cause" type="text" name="cause"     />
+								</div>
+					
+                
+
+            </form>
+        </div>
+</div>
+
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithSaveAndCancel.cshtml")

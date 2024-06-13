@@ -125,6 +125,12 @@ namespace GRC
     {
         public static void CreateMappings(IMapperConfigurationExpression configuration)
         {
+            configuration.CreateMap<CreateOrEditRiskPostMitigationDto, RiskPostMitigation>().ReverseMap();
+            configuration.CreateMap<RiskPostMitigationDto, RiskPostMitigation>().ReverseMap();
+            configuration.CreateMap<CreateOrEditRiskConsequenceDto, RiskConsequence>().ReverseMap();
+            configuration.CreateMap<RiskConsequenceDto, RiskConsequence>().ReverseMap();
+            configuration.CreateMap<CreateOrEditRiskCauseDto, RiskCause>().ReverseMap();
+            configuration.CreateMap<RiskCauseDto, RiskCause>().ReverseMap();
             configuration.CreateMap<CreateOrEditDashboardDto, Dashboard>().ReverseMap();
             configuration.CreateMap<DashboardDto, Dashboard>().ReverseMap();
             configuration.CreateMap<CreateOrEditInternalAuditActivityDepartmentDto, InternalAuditActivityDepartment>().ReverseMap();
@@ -735,7 +741,7 @@ namespace GRC
             configuration.CreateMap<Tenant, RecentTenant>();
             configuration.CreateMap<Tenant, TenantLoginInfoDto>();
             configuration.CreateMap<Tenant, TenantListDto>();
-            configuration.CreateMap<TenantEditDto, Tenant>().ReverseMap(); 
+            configuration.CreateMap<TenantEditDto, Tenant>().ReverseMap();
             configuration.CreateMap<TenantEditStrategyDto, Tenant>().ReverseMap();
             configuration.CreateMap<CurrentTenantInfoDto, Tenant>().ReverseMap();
 

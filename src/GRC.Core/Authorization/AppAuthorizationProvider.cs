@@ -32,6 +32,21 @@ namespace GRC.Authorization
 
             var pages = context.GetPermissionOrNull(AppPermissions.Pages) ?? context.CreatePermission(AppPermissions.Pages, L("Pages"));
 
+            //var riskPostMitigations = pages.CreateChildPermission(AppPermissions.Pages_RiskPostMitigations, L("RiskPostMitigations"));
+            //riskPostMitigations.CreateChildPermission(AppPermissions.Pages_RiskPostMitigations_Create, L("CreateNewRiskPostMitigation"));
+            //riskPostMitigations.CreateChildPermission(AppPermissions.Pages_RiskPostMitigations_Edit, L("EditRiskPostMitigation"));
+            //riskPostMitigations.CreateChildPermission(AppPermissions.Pages_RiskPostMitigations_Delete, L("DeleteRiskPostMitigation"));
+
+            //var riskConsequences = pages.CreateChildPermission(AppPermissions.Pages_RiskConsequences, L("RiskConsequences"));
+            //riskConsequences.CreateChildPermission(AppPermissions.Pages_RiskConsequences_Create, L("CreateNewRiskConsequence"));
+            //riskConsequences.CreateChildPermission(AppPermissions.Pages_RiskConsequences_Edit, L("EditRiskConsequence"));
+            //riskConsequences.CreateChildPermission(AppPermissions.Pages_RiskConsequences_Delete, L("DeleteRiskConsequence"));
+
+            //var riskCauses = pages.CreateChildPermission(AppPermissions.Pages_RiskCauses, L("RiskCauses"));
+            //riskCauses.CreateChildPermission(AppPermissions.Pages_RiskCauses_Create, L("CreateNewRiskCause"));
+            //riskCauses.CreateChildPermission(AppPermissions.Pages_RiskCauses_Edit, L("EditRiskCause"));
+            //riskCauses.CreateChildPermission(AppPermissions.Pages_RiskCauses_Delete, L("DeleteRiskCause"));
+
             //var dashboards = pages.CreateChildPermission(AppPermissions.Pages_Dashboards, L("Dashboards"));
             //dashboards.CreateChildPermission(AppPermissions.Pages_Dashboards_Create, L("CreateNewDashboard"));
             //dashboards.CreateChildPermission(AppPermissions.Pages_Dashboards_Edit, L("EditDashboard"));

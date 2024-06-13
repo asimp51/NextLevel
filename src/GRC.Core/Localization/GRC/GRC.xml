@@ -1,6 +1,28 @@
 ﻿<?xml version="1.0" encoding="utf-8" ?>
 <localizationDictionary culture="en">
-  <texts>
+  <texts>    <text name="RiskPostMitigation">Risk post mitigation</text>
+    <text name="GRC.RiskManagement.RiskPostMitigation">RiskPostMitigation</text>
+    <text name="RiskPostMitigationsHeaderInfo">Risk post mitigations header info</text>
+    <text name="CreateNewRiskPostMitigation">Create new risk post mitigation</text>
+    <text name="EditRiskPostMitigation">Edit risk post mitigation</text>
+    <text name="DeleteRiskPostMitigation">Delete risk post mitigation</text>
+    <text name="RiskPostMitigations">Risk post mitigations</text>
+    <text name="RiskConsequence">Risk consequence</text>
+    <text name="GRC.RiskManagement.RiskConsequence">RiskConsequence</text>
+    <text name="RiskConsequencesHeaderInfo">Risk consequences header info</text>
+    <text name="CreateNewRiskConsequence">Create new risk consequence</text>
+    <text name="EditRiskConsequence">Edit risk consequence</text>
+    <text name="DeleteRiskConsequence">Delete risk consequence</text>
+    <text name="RiskConsequences">Risk consequences</text>
+    <text name="RiskCause">Risk cause</text>
+    <text name="GRC.RiskManagement.RiskCause">RiskCause</text>
+    <text name="RiskCausesHeaderInfo">Risk causes header info</text>
+    <text name="CreateNewRiskCause">Create new risk cause</text>
+    <text name="EditRiskCause">Edit risk cause</text>
+    <text name="DeleteRiskCause">Delete risk cause</text>
+    <text name="RiskCauses">Risk causes</text>
+    <text name="SelectARiskHazard">Select a risk hazard</text>
+
     <text name="GRC.Common.Dashboard">Dashboard</text>
     <text name="DashboardsHeaderInfo">Dashboards header info</text>
     <text name="CreateNewDashboard">Create new dashboard</text>
@@ -926,7 +948,6 @@
     <text name="InjuryClassifications">Injury Classification</text>
     <text name="EnvironmentConditions">Environment Condition</text>
     <text name="BodyParts">Affected Body Parts</text>
-    <text name="PossibleCauses">Possible Causes</text>
     <text name="SuggestedChanges">Suggested Changes For Prevention</text>
     <text name="GRC.Inspection.SuggestedChange">SuggestedChange</text>
     <text name="SuggestedChangesHeaderInfo">Suggested changes header info</text>
@@ -1326,7 +1347,16 @@
     <text name="AdditionalInformationDescription">By analyzing the reasonable worst case you will move the assessment from confusion to clarity - It will also help you with decision making. </text>
 
     <text name="SendAndNotify">Send and Notify</text>
+    <text name="AddCauses">Add Causes</text>
+    <text name="AddMitigation">Add Mitigation</text>
 
+    <text name="AddConsequences">Add Consequences</text>
+    <text name="PostEventMitigations">Post Event Mitigations</text>
+
+    <text name="PossibleCauses">Possible Causes</text>
+    <text name="PossibleCausesandConsequences">Possible Causes and Consequences</text>
+
+    <text name="PossibleConsequences">Possible Consequences</text>
     <text name="N">N</text>
   
     <text name="NoOfControls">No Of Existing Controls</text>
@@ -1778,7 +1808,6 @@
     <text name="CreateNewConsequence">Create new consequence</text>
     <text name="EditConsequence">Edit consequence</text>
     <text name="DeleteConsequence">Delete consequence</text>
-    <text name="Consequences">Consequences</text>
     <text name="Likelihood">Likelihood</text>
     <text name="GRC.Risk.Likelihood">Likelihood</text>
     <text name="LikelihoodsHeaderInfo">Likelihoods header info</text>

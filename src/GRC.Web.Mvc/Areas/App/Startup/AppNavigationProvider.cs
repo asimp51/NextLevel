@@ -17,14 +17,15 @@ namespace GRC.Web.Areas.App.Startup
 
             menu
                 .AddItem(new MenuItemDefinition(AppPageNames.Host.Dashboard, L("Dashboard"), url: "App/HostDashboard", icon: "fas fa-chart-line", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Administration_Host_Dashboard)))
-                //.AddItem(new MenuItemDefinition(
-                //        AppPageNames.Common.Dashboards,
-                //        L("Dashboards"),
-                //        url: "App/Dashboards",
-                //        icon: "flaticon-more",
-                //        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Dashboards)
-                //    )
-                //)
+
+                         //.AddItem(new MenuItemDefinition(
+                         //        AppPageNames.Common.Dashboards,
+                         //        L("Dashboards"),
+                         //        url: "App/Dashboards",
+                         //        icon: "flaticon-more",
+                         //        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Dashboards)
+                         //    )
+                         //)
                          //.AddItem(new MenuItemDefinition(
                          //        AppPageNames.Common.InternalAuditActivityDepartments,
                          //        L("InternalAuditActivityDepartments"),
@@ -171,10 +172,9 @@ namespace GRC.Web.Areas.App.Startup
 
                           .AddItem(new MenuItemDefinition(AppPageNames.Common.ContextOfOrganizationsSetup, L("Setup"), url: "App/ContextOfOrganizations/Setup", icon: "fa fa-wrench")))
 
-                                      .AddItem(new MenuItemDefinition(AppPageNames.Common.Todolists, L("TaskManagement"),  icon: "fas fa-tasks", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Todolists), featureDependency: new SimpleFeatureDependency(AppFeatures.TaskManagement))
+                                      .AddItem(new MenuItemDefinition(AppPageNames.Common.Todolists, L("TaskManagement"), icon: "fas fa-tasks", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Todolists), featureDependency: new SimpleFeatureDependency(AppFeatures.TaskManagement))
                                                                 .AddItem(new MenuItemDefinition(AppPageNames.Common.Todolists, L("Home"), url: "App/Todolists", icon: "fas fa-home", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Todolists)))
                                        .AddItem(new MenuItemDefinition(AppPageNames.Common.TaskDashboard, L("Dashboard"), url: "App/Todolists/Dashboard", icon: "fas fa-tachometer-alt", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Todolists))))
-
 
                                       .AddItem(new MenuItemDefinition(AppPageNames.Common.ManagementOfChanges, L("ManagementOfChanges"), icon: "fas fa-repeat", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_ManagementOfChanges), featureDependency: new SimpleFeatureDependency(AppFeatures.MOC))
                                     .AddItem(new MenuItemDefinition(AppPageNames.Common.ManagementOfChanges, L("Home"), url: "App/ManagementOfChanges", icon: "fas fa-home", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_ManagementOfChanges)))

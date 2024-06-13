@@ -441,6 +441,26 @@ namespace GRC.Web.Areas.App.Controllers
            return PartialView("GetExistingControl", ids);
         }
 
+        [HttpPost]
+        public async Task<PartialViewResult> BowTieModel(int? RiskId)
+        {
+            GetRiskHazardForEditOutput getRiskHazardForEditOutput;
+            //List<User> Participants = null;
+            //Participants = _userRepository.GetAllList();
+           
+                getRiskHazardForEditOutput = await _riskHazardsAppService.GetRiskBowTie(RiskId);
+           
+
+            var viewModel = new CreateOrEditRiskHazardModalViewModel()
+            {
+                RiskHazard = getRiskHazardForEditOutput.RiskHazard,
+
+            };
+            //ViewBag.Users = new MultiSelectList(await _riskHazardsAppService.UserListWithDepartment(), "Id", "FullName", getRiskHazardForEditOutput.RiskHazard.MemberedParticipant.ToArray(), "Department");
+
+            return PartialView("_BowTieModel", viewModel);
+        }
+
 
         [HttpPost]
         public async Task<PartialViewResult> GetMitigationControl(int Id, List<string> ids)
@@ -512,7 +532,7 @@ namespace GRC.Web.Areas.App.Controllers
 
 
                 }
-                else if (chatUpdate.FinishReason != null && chatUpdate.FinishReason.Value == "stop")
+                else if (chatUpdate.FinishReason != null && (chatUpdate.FinishReason.Value == "length" || chatUpdate.FinishReason.Value == "stop"))
                 {
                     await response.WriteAsync($"data: {chatUpdate.FinishReason.Value}C\n\n");
 
@@ -534,7 +554,235 @@ namespace GRC.Web.Areas.App.Controllers
             }
 
         }
-        public async Task<PartialViewResult> RiskMatrixTool(int? id)
+
+		public async Task GetCauses(string Hazard, string Activity)
+		{
+
+			List<string> apiresult = new List<string>();
+			List<string> data = new List<string>();
+
+			var response = Response;
+			response.Headers.Add("Content-Type", "text/event-stream");
+
+
+			string endpoint = _appConfiguration["AzureOpenAI:EndPoint"];
+			string key = _appConfiguration["AzureOpenAI:Key"];
+			OpenAIClient client = null;
+
+			try
+			{
+				client = new OpenAIClient(new Uri(endpoint), new AzureKeyCredential(key));
+			}
+			catch (Exception ex)
+			{
+
+			}
+			var chatCompletionsOptions = new ChatCompletionsOptions()
+			{
+				DeploymentName = "MyNextLevelAIDeployment", //This must match the custom deployment name you chose for your model
+				Messages =
+				{
+				 //  new ChatMessage(ChatRole.System, "The Assistant is equipped as an expert in enterprise risk management, well-versed in a multitude of risk assessment models and methodologies. When instructed to draft a contingency plan, please present it in a structured list format, with headings emphasized in bold. Begin with the title 'Contingency Plan,' formatted in bold and enlarged text. Ensure the contingency plan is concise, ideally not surpassing 300 words."),
+                //  new ChatMessage(ChatRole.Assistant, "When asked about creating a contingency plan, please make it in list format and make the headings bold and start with a title \\\"Contingency Plan\\\" in bold and bigger fonts."),
+                  new ChatMessage(ChatRole.User, "Create a bow tie analysis consisting of  top six Causes (Threats) where the hazard is "+ Hazard +" and the top event is "+Activity+". Please provide your response in a number list and do not provide any additional comments (including top event) besides the number list for Causes (Threats)."),
+				},
+				MaxTokens = 150,
+				Temperature = (float)0.7,
+
+				NucleusSamplingFactor = (float)0.95,
+				FrequencyPenalty = 0,
+				PresencePenalty = 0,
+			};
+
+			await foreach (StreamingChatCompletionsUpdate chatUpdate in client.GetChatCompletionsStreaming(chatCompletionsOptions))
+			{
+				if (chatUpdate.Role.HasValue)
+				{
+					//   await Response.WriteAsync($"data: {chatUpdate.Role.Value.ToString().ToUpperInvariant()}: \n\n");
+				}
+				if (!string.IsNullOrWhiteSpace(chatUpdate.ContentUpdate))
+				{
+					await response.WriteAsync($"data: {chatUpdate.ContentUpdate}\n\n");
+					await response.Body.FlushAsync();
+
+
+				}
+				else if (chatUpdate.FinishReason != null && (chatUpdate.FinishReason.Value == "length" || chatUpdate.FinishReason.Value == "stop"))
+				{
+					await response.WriteAsync($"data: {chatUpdate.FinishReason.Value}C\n\n");
+
+					await response.Body.FlushAsync();
+					await response.CompleteAsync();
+				}
+				//  await response.CompleteAsync();
+
+				//else if (chatUpdate.Role == null && chatUpdate.Id != "" && chatUpdate.ContentUpdate == null)
+				//{
+				//    await response.WriteAsync($"data: finished");
+				//    Console.Write("finished");
+				//    await response.Body.FlushAsync();
+
+				//    //  await response.CompleteAsync();
+				//}
+
+
+			}
+
+		}
+
+		public async Task GetConsequences(string Hazard, string Activity)
+		{
+
+			List<string> apiresult = new List<string>();
+			List<string> data = new List<string>();
+
+			var response = Response;
+			response.Headers.Add("Content-Type", "text/event-stream");
+
+
+			string endpoint = _appConfiguration["AzureOpenAI:EndPoint"];
+			string key = _appConfiguration["AzureOpenAI:Key"];
+			OpenAIClient client = null;
+
+			try
+			{
+				client = new OpenAIClient(new Uri(endpoint), new AzureKeyCredential(key));
+			}
+			catch (Exception ex)
+			{
+
+			}
+			var chatCompletionsOptions = new ChatCompletionsOptions()
+			{
+				DeploymentName = "MyNextLevelAIDeployment", //This must match the custom deployment name you chose for your model
+				Messages =
+				{
+				//   new ChatMessage(ChatRole.System, "The Assistant is equipped as an expert in enterprise risk management, well-versed in a multitude of risk assessment models and methodologies. When instructed to draft a contingency plan, please present it in a structured list format, with headings emphasized in bold. Begin with the title 'Contingency Plan,' formatted in bold and enlarged text. Ensure the contingency plan is concise, ideally not surpassing 300 words."),
+                //  new ChatMessage(ChatRole.Assistant, "When asked about creating a contingency plan, please make it in list format and make the headings bold and start with a title \\\"Contingency Plan\\\" in bold and bigger fonts."),
+                  new ChatMessage(ChatRole.User, "Create a bow tie analysis consisting of top six Consequence Events (Consequences) where the hazard is "+ Hazard +" and the top event is "+Activity+". Please provide your response in a number list and do not provide any additional comments (including top event) besides the number list for Consequence Events (Consequences)."),
+				},
+				MaxTokens = 150,
+				Temperature = (float)0.7,
+
+				NucleusSamplingFactor = (float)0.95,
+				FrequencyPenalty = 0,
+				PresencePenalty = 0,
+			};
+
+			await foreach (StreamingChatCompletionsUpdate chatUpdate in client.GetChatCompletionsStreaming(chatCompletionsOptions))
+			{
+				if (chatUpdate.Role.HasValue)
+				{
+					//   await Response.WriteAsync($"data: {chatUpdate.Role.Value.ToString().ToUpperInvariant()}: \n\n");
+				}
+				if (!string.IsNullOrWhiteSpace(chatUpdate.ContentUpdate))
+				{
+					await response.WriteAsync($"data: {chatUpdate.ContentUpdate}\n\n");
+					await response.Body.FlushAsync();
+
+
+				}
+                else if (chatUpdate.FinishReason != null && (chatUpdate.FinishReason.Value == "length" || chatUpdate.FinishReason.Value == "stop"))
+                {
+                    await response.WriteAsync($"data: {chatUpdate.FinishReason.Value}C\n\n");
+
+					await response.Body.FlushAsync();
+					await response.CompleteAsync();
+				}
+				//  await response.CompleteAsync();
+
+				//else if (chatUpdate.Role == null && chatUpdate.Id != "" && chatUpdate.ContentUpdate == null)
+				//{
+				//    await response.WriteAsync($"data: finished");
+				//    Console.Write("finished");
+				//    await response.Body.FlushAsync();
+
+				//    //  await response.CompleteAsync();
+				//}
+
+
+			}
+
+		}
+
+		public async Task GetPostEventMitigation(string Hazard, string Activity)
+		{
+
+			List<string> apiresult = new List<string>();
+			List<string> data = new List<string>();
+
+			var response = Response;
+			response.Headers.Add("Content-Type", "text/event-stream");
+
+
+			string endpoint = _appConfiguration["AzureOpenAI:EndPoint"];
+			string key = _appConfiguration["AzureOpenAI:Key"];
+			OpenAIClient client = null;
+
+			try
+			{
+				client = new OpenAIClient(new Uri(endpoint), new AzureKeyCredential(key));
+			}
+			catch (Exception ex)
+			{
+
+			}
+			var chatCompletionsOptions = new ChatCompletionsOptions()
+			{
+				DeploymentName = "MyNextLevelAIDeployment", //This must match the custom deployment name you chose for your model
+				Messages =
+				{
+				//   new ChatMessage(ChatRole.System, "The Assistant is equipped as an expert in enterprise risk management, well-versed in a multitude of risk assessment models and methodologies. When instructed to draft a contingency plan, please present it in a structured list format, with headings emphasized in bold. Begin with the title 'Contingency Plan,' formatted in bold and enlarged text. Ensure the contingency plan is concise, ideally not surpassing 300 words."),
+                //  new ChatMessage(ChatRole.Assistant, "When asked about creating a contingency plan, please make it in list format and make the headings bold and start with a title \\\"Contingency Plan\\\" in bold and bigger fonts."),
+                  new ChatMessage(ChatRole.User, "Create a bow tie analysis consisting of top six Mitigation Measures (Barriers after the Top Event) where the hazard is "+ Hazard +" and the top event is "+Activity+". Please provide your response in a number list and do not provide any additional comments (including top event) besides the number list for Mitigation Measures (Barriers after the Top Event)."),
+				},
+				MaxTokens = 150,
+				Temperature = (float)0.7,
+
+				NucleusSamplingFactor = (float)0.95,
+				FrequencyPenalty = 0,
+				PresencePenalty = 0,
+			};
+
+			await foreach (StreamingChatCompletionsUpdate chatUpdate in client.GetChatCompletionsStreaming(chatCompletionsOptions))
+			{
+				if (chatUpdate.Role.HasValue)
+				{
+					//   await Response.WriteAsync($"data: {chatUpdate.Role.Value.ToString().ToUpperInvariant()}: \n\n");
+				}
+				if (!string.IsNullOrWhiteSpace(chatUpdate.ContentUpdate))
+				{
+					await response.WriteAsync($"data: {chatUpdate.ContentUpdate}\n\n");
+					await response.Body.FlushAsync();
+
+
+				}
+                else if (chatUpdate.FinishReason != null && (chatUpdate.FinishReason.Value == "length" || chatUpdate.FinishReason.Value == "stop"))
+                {
+                    await response.WriteAsync($"data: {chatUpdate.FinishReason.Value}C\n\n");
+
+					await response.Body.FlushAsync();
+					await response.CompleteAsync();
+				}
+				//  await response.CompleteAsync();
+
+				//else if (chatUpdate.Role == null && chatUpdate.Id != "" && chatUpdate.ContentUpdate == null)
+				//{
+				//    await response.WriteAsync($"data: finished");
+				//    Console.Write("finished");
+				//    await response.Body.FlushAsync();
+
+				//    //  await response.CompleteAsync();
+				//}
+
+
+			}
+
+		}
+
+
+
+		public async Task<PartialViewResult> RiskMatrixTool(int? id)
 		{
 			//var MatrixList = await _riskHazardsAppService.GetAllMatrixDropdown();
 			//ViewData["Matrix"] = MatrixList.Select(x => new SelectListItem()

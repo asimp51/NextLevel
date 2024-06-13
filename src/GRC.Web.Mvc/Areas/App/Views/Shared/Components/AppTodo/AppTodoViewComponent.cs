@@ -38,6 +38,7 @@ namespace GRC.Web.Areas.App.Views.Shared.Components.AppTodo
             ViewBag.IsRisk = IsRisk;
             ViewBag.Count = 0;
             ViewBag.Id = 0;
+            ViewBag.TaskId = 0;
             ViewBag.IsDashboard = IsDashboard;
 
             if (IsRisk)

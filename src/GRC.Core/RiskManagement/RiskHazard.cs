@@ -105,7 +105,11 @@ namespace GRC.RiskManagement
 		public virtual List<RiskMitigation> RiskMitigations { get; set; }
 
 		public virtual List<RiskControl> RiskControls { get; set; }
-		public virtual List<RiskHazardResponsibilty> RiskHazardResponsibilties { get; set; }
+        public virtual List<RiskCause> RiskCauses { get; set; }
+        public virtual List<RiskConsequence> RiskConsequences { get; set; }
+        public virtual List<RiskPostMitigation> RiskPostMitigations { get; set; }
+
+        public virtual List<RiskHazardResponsibilty> RiskHazardResponsibilties { get; set; }
 
 	}
 }

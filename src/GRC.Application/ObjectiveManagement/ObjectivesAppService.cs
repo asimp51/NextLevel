@@ -1249,6 +1249,17 @@ namespace GRC.ObjectiveManagement
                 }).ToListAsync();
         }
 
+        public async Task<List<ObjectiveObjectiveLevelLookupTableDto>> GetAllStrategyList()
+        {
+            return await _objectiveRepository.GetAll().Where(c => c.Type == (int?)GRC.Status.ModuleStatusNames.ObjectiveType.Strategy)
+                .Select(organizationUnit => new ObjectiveObjectiveLevelLookupTableDto
+                {
+                    Id = organizationUnit.Id,
+                    DisplayName = organizationUnit == null || organizationUnit.Description == null ? "" : organizationUnit.Description.ToString()
+                }).ToListAsync();
+        }
+
+
         public async Task<List<ObjectiveUserLookupTableDto>> GetAllUserForTableDropdown()
 			{
            
@@ -1338,7 +1349,7 @@ namespace GRC.ObjectiveManagement
         {
             var parameters = new SqlParameter[] {
                 new  SqlParameter("@TenantId", AbpSession.TenantId ?? 0),
-               new  SqlParameter("@Id", 26)
+               new  SqlParameter("@Id", id)
             };
             
             var data = ObjectMapper.Map<List<CreateOrEditObjectiveDto>>(await _storeProcedureRepository.GetStoreProcedureService("GetObjectiveChildsInc", parameters));

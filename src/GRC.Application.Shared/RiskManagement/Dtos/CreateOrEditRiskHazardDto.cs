@@ -11,8 +11,13 @@ namespace GRC.RiskManagement.Dtos
 		public List<CreateOrEditRiskHazardDto> Hazards { get; set; }
 		public List<CreateOrEditRiskMitigationDto> Mitigation { get; set; }
 		public List<CreateOrEditRiskControlDto> Control { get; set; }
+        public List<CreateOrEditRiskCauseDto> Cause { get; set; }
 
-		public List<long?> MemberedParticipant { get; set; }
+        public List<CreateOrEditRiskConsequenceDto> Consequence { get; set; }
+        public List<CreateOrEditRiskPostMitigationDto> PostMitigation { get; set; }
+
+
+        public List<long?> MemberedParticipant { get; set; }
 		public  long? RiskOwner { get; set; }
         public virtual int? BaseRiskChangeReasonId { get; set; }
 
@@ -86,6 +91,11 @@ namespace GRC.RiskManagement.Dtos
 
         public List<CreateOrEditRiskMitigationDto> Mitigation { get; set; }
         public List<CreateOrEditRiskControlDto> Control { get; set; }
+
+        public List<CreateOrEditRiskCauseDto> Cause { get; set; }
+
+        public List<CreateOrEditRiskConsequenceDto> Consequence { get; set; }
+        public List<CreateOrEditRiskPostMitigationDto> PostMitigation { get; set; }
         //public DateTime? LastModificationTime { get; set; }
 
         ////

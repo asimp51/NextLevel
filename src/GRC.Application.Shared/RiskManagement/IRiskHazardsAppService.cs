@@ -12,7 +12,7 @@ namespace GRC.RiskManagement
     public interface IRiskHazardsAppService : IApplicationService 
     {
         Task<PagedResultDto<GetRiskHazardForViewDto>> GetAll(GetAllRiskHazardsInput input);
-
+		Task<GetRiskHazardForEditOutput> GetRiskBowTie(int? id);
         Task<GetRiskHazardForViewDto> GetRiskHazardForView(int id);
 
 		Task<GetRiskHazardForEditOutput> GetRiskHazardForEdit(EntityDto input);

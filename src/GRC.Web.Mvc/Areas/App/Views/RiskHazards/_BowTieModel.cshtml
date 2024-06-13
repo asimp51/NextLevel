@@ -1,0 +1,143 @@
+﻿@using GRC.Web.Areas.App.Startup
+@using Abp.Application.Services.Dto
+@using GRC.Status
+@using GRC.Authorization
+@using GRC.Web.Areas.App.Views.Shared.Components.AppComments
+
+@using System.Globalization
+@using GRC.Web.Areas.App.Models.Common.Modals
+@using GRC.Web.Areas.App.Models.RiskHazards
+@model CreateOrEditRiskHazardModalViewModel
+
+
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel("Bow Tie Analysis"))
+
+<div class="modal-body">
+    <div id="panel-10" class="">
+
+        <div class="panel-container show">
+            <div class="panel-content">
+
+
+             
+
+                    <div class="tab-content py-3">
+                    <div class="p-4 p-4-responsive">
+                        <div class="main-container">
+                            <div class="main-box">
+                                <div class="win-left">
+                                    <div class="win-box-left">
+                                        <h2>Possible Root Cause</h2>
+                                        <ul>
+                                            @if(Model.RiskHazard.Cause.Count() > 0)
+                                            {
+                                                @foreach (var itm in Model.RiskHazard.Cause)
+                                                {
+                                                    <li>@itm.Cause <a href="#" class="close-bt"><i class="fas fa-times"></i></a></li>
+                                                }
+                                            }
+                                            else
+                                            {
+                                                <li>No Record Found <a href="#" class="close-bt"><i class="fas fa-times"></i></a></li>
+
+                                            }
+                                              </ul>
+
+                                    </div>
+                                    <div class="win-box-left win-box-left1">
+
+                                        <h2>Pre-Event Mitigations</h2>
+                                        <ul>
+                                            @if (Model.RiskHazard.Mitigation.Count() > 0)
+                                            {
+                                                @foreach (var itm in Model.RiskHazard.Mitigation)
+                                                {
+                                                    <li>@itm.Description <a href="#" class="close-bt"><i class="fas fa-times"></i></a></li>
+                                                }
+                                            }
+                                            else
+                                            {
+                                                <li>No Record Found <a href="#" class="close-bt"><i class="fas fa-times"></i></a></li>
+
+                                            }
+                                             </ul>
+                                    </div>
+                                </div>
+                                <div class="center-knot">
+                                    <h2>Risk Event</h2>
+                                    <textarea class="form-control" id="exampleFormControlTextarea1" rows="3" placeholder="Risk event goes here.">@Model.RiskHazard.Description</textarea>
+                                </div>
+
+                                <div class="win-left win-right">
+                                    <div class="win-box-left">
+                                        <h2>Possible Consequences</h2>
+                                        <ul>
+                                            @if (Model.RiskHazard.Consequence.Count() > 0)
+                                            {
+                                                @foreach (var itm in Model.RiskHazard.Consequence)
+                                                {
+                                                    <li>@itm.Consequence <a href="#" class="close-bt"><i class="fas fa-times"></i></a></li>
+                                                }
+                                            }
+                                            else
+                                            {
+                                                <li>No Record Found <a href="#" class="close-bt"><i class="fas fa-times"></i></a></li>
+
+                                            }
+                                        </ul>
+
+                                    </div>
+                                    <div class="win-box-left win-box-left1">
+
+                                        <h2>Post-Event Mitigations</h2>
+                                        <ul>
+                                            @if (Model.RiskHazard.PostMitigation.Count() > 0)
+                                            {
+                                                @foreach (var itm in Model.RiskHazard.PostMitigation)
+                                                {
+                                                    <li>@itm.Description <a href="#" class="close-bt"><i class="fas fa-times"></i></a></li>
+                                                }
+                                            }
+                                            else
+                                            {
+                                                <li>No Record Found <a href="#" class="close-bt"><i class="fas fa-times"></i></a></li>
+
+                                            }
+                                             </ul>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+
+                        <div class="bowtie-container">
+
+                            <div class="wing left">
+                                <div class="strapezoid lsmall">
+                                </div>
+
+                                <div class="ltrapezoid llarge"></div>
+                            </div>
+                            <div class="knot">
+                                <div class="knot-content">
+                                </div>
+                            </div>
+                            <div class="wing right">
+                                <div class="strapezoid rsmall"></div>
+
+                                <div class="ltrapezoid rlarge"></div>
+                            </div>
+                        </div>
+                    </div>
+                    
+
+                    </div>
+
+            </div>
+        </div>
+    </div>
+</div>
+
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithClose.cshtml")
+
+

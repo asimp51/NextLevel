@@ -64,6 +64,12 @@ namespace GRC.EntityFrameworkCore
 {
     public class GRCDbContext : AbpZeroDbContext<Tenant, Role, User, GRCDbContext>, IAbpPersistedGrantDbContext
     {
+        public virtual DbSet<RiskPostMitigation> RiskPostMitigations { get; set; }
+
+        public virtual DbSet<RiskConsequence> RiskConsequences { get; set; }
+
+        public virtual DbSet<RiskCause> RiskCauses { get; set; }
+
         public virtual DbSet<Dashboard> Dashboards { get; set; }
 
         public virtual DbSet<InternalAuditActivityDepartment> InternalAuditActivityDepartments { get; set; }
@@ -799,10 +805,22 @@ namespace GRC.EntityFrameworkCore
         {
             base.OnModelCreating(modelBuilder);
 
-            modelBuilder.Entity<Dashboard>(d =>
+            modelBuilder.Entity<RiskPostMitigation>(r =>
             {
-                d.HasIndex(e => new { e.TenantId });
+                r.HasIndex(e => new { e.TenantId });
             });
+            modelBuilder.Entity<RiskConsequence>(r =>
+                       {
+                           r.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<RiskCause>(r =>
+                       {
+                           r.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<Dashboard>(d =>
+                       {
+                           d.HasIndex(e => new { e.TenantId });
+                       });
             modelBuilder.Entity<TrainingRequired>(t =>
                                   {
                                       t.HasIndex(e => new { e.TenantId });

@@ -89,7 +89,7 @@
                 }
             },
             "fnCreatedRow": function (nRow, aData, iDataIndex) {
-
+                
                 $(nRow).attr('id', "Ob" + aData.objective.id);
                 if (aData.objective.status == 2) {
                     //console.log(data.dispatcher);
@@ -210,7 +210,7 @@
                     var page = 0;
                     debugger
 
-                    //page Total
+                   //page Total
                     //rows.rows({
                     //    order: 'current',
                     //    page: 'current'
@@ -230,11 +230,11 @@
                     return $('<tr/>')
                         //  .append('<td class="details-control"></td>')
 
-                        .append('<td colspan="9" style="background-color:#f2f1f9;font-size: 0.8rem;font-weight:400 !important;"><img class="mr-2" src="../Images/leadership.png"><div class="row mb-2"><div class="col-md-8">' + (group == "" ? "No Initiative" : "<span style='font-weight:500;color:#1DD1A1'>Initiative</span> - " + group) + ' </div><div class="col-md-1"> <span  class="badge1 border border-dark text-dark">  ' + rows.count() + '</span></div> <div class="col-md-2"> <small class="mb-1 d-block">Completion: ' + total + '%</small><div class="progress progress-md"><div class="progress-bar progress-bar-striped bg-info" role="progressbar" style="width:' + total + '%" aria-valuenow="' + total + '" aria-valuemin="0" aria-valuemax="100"></div></div></div></div></td>')
+                        .append('<td colspan="9" style="background-color:#f2f1f9;font-size: 0.8rem;font-weight:400 !important;"><img class="mr-2" src="../Images/leadership.png"><div class="row mb-2"><div class="col-md-8">' + (group == "" ? "No Initiative" : "<span style='font-weight:500;color:#1DD1A1'>Initiative</span> - " + group) + ' </div><div class="col-md-1"> <span  class="badge1 border border-dark text-dark">  ' + rows.count() + '</span></div> <div class="col-md-2"> <small class="mb-1 d-block">Completion: ' + total + '%</small><div class="progress progress-md"><div class="progress-bar progress-bar-striped bg-success" role="progressbar" style="width:' + total + '%" aria-valuenow="' + total + '" aria-valuemin="0" aria-valuemax="100"></div></div></div></div></td>')
 
                         .attr('data-name', group)
                         .toggleClass('collapsed', collapsed);
-                    //   .toggleClass('shown', !collapsed);
+                       //   .toggleClass('shown', !collapsed);
 
                 }
             },
@@ -363,7 +363,7 @@
                     targets: 2,
                     data: "objectiveLevelLevelName",
                     name: "objectiveLevelFk.levelName",
-                    visible: false,
+                      visible: false,
 
                 },
                 //{
@@ -457,9 +457,9 @@
                     targets: 7,
                     data: "objective.creationTime",
                     render: function (creationTime) {
-                        return moment.utc(creationTime).local().format('L');
+                      //  return moment.utc(creationTime).local().format('L');
 
-                        //return moment(creationTime).format('L LT');
+                        return moment(creationTime).format('L');
                     }
                 },
 

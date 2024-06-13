@@ -1454,6 +1454,7 @@
     <None Include="Areas\App\Views\Objectives\_GetTree.cshtml" />
     <None Include="Areas\App\Views\Objectives\_LinkedObjectiveModal.cshtml" />
     <None Include="Areas\App\Views\Objectives\_MasterStrategyHub.cshtml" />
+    <None Include="Areas\App\Views\Objectives\_MasterStrategyHubSelection.cshtml" />
     <None Include="Areas\App\Views\Objectives\_ObjectiveByDepartmentCount.cshtml" />
     <None Include="Areas\App\Views\Objectives\_ObjectiveByLevelCount.cshtml" />
     <None Include="Areas\App\Views\Objectives\_ObjectiveWizard.cshtml" />
@@ -1600,6 +1601,7 @@
     <None Include="Areas\App\Views\RiskHazards\RiskMatrix.cshtml" />
     <None Include="Areas\App\Views\RiskHazards\RiskMatrixTool.cshtml" />
     <None Include="Areas\App\Views\RiskHazards\ViewRiskHazard.cshtml" />
+    <None Include="Areas\App\Views\RiskHazards\_BowTieModel.cshtml" />
     <None Include="Areas\App\Views\RiskHazards\_CreateOrEditModal.cshtml" />
     <None Include="Areas\App\Views\RiskHazards\_GetControlSuggestionsModal.cshtml" />
     <None Include="Areas\App\Views\RiskHazards\_GetSuggestions.cshtml" />

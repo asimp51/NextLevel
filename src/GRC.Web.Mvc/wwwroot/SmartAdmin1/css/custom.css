@@ -39195,14 +39195,14 @@ img {
 }
 
 .card {
-    background-color: #f7f9fa;
+    /* background-color: #f7f9fa; */
     border-radius: var(--card-radius);
     position: relative;
 }
 
-    .card:hover {
+   /* .card:hover {
         box-shadow: 5px 5px 10px rgba(0, 0, 0, 0.15);
-    }
+    }*/
 
 .radio1 {
     font-size: inherit;

@@ -4,6 +4,9 @@
     {
         public static class Common
         {
+            public const string RiskPostMitigations = "RiskManagement.RiskPostMitigations";
+            public const string RiskConsequences = "RiskManagement.RiskConsequences";
+            public const string RiskCauses = "RiskManagement.RiskCauses";
             public const string Dashboards = "Common.Dashboards";
 
             public const string InternalAuditActivityDepartments = "InternalAudit.InternalAuditActivityDepartments";
@@ -170,7 +173,6 @@
             public const string TaskAssignees = "MRM.TaskAssignees";
             public const string Todolists = "MRM.Todolists";
             public const string TaskDashboard = "Todolists.TaskDashboard";
-
 
             public const string MeetingAttendees = "MRM.MeetingAttendees";
             public const string AuditQuestions = "Question.AuditQuestions";

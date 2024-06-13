@@ -38,15 +38,23 @@ namespace GRC.RiskManagement
 		private readonly IStoreProcedureRepository _storeProcedureRepository;
 		private readonly IRepository<RiskMatrix> _riskMatrixRepository;
 		private readonly IRepository<RiskControl> _riskControlRepository;
+      
+
         private readonly IRepository<RiskChangeReason> _riskChangeReasonRepository;
         private readonly IUnitOfWorkManager _unitOfWorkManager;
         private readonly IRepository<RiskHazardResponsibilty> _riskHazardResponsibiltyRepository;
 		private readonly IUserEmailer _userEmailer;
 		private readonly IAppNotifier _appNotifier;
 		private readonly UserManager _userManager;
-		public RiskHazardsAppService(IUnitOfWorkManager unitOfWorkManager,IRepository<RiskChangeReason> riskChangeReasonRepository,IRepository<RiskControl> riskControlRepository,IRepository<RiskMatrix> riskMatrixRepository,IStoreProcedureRepository storeProcedureRepository,UserManager userManager, IAppNotifier appNotifier, IUserEmailer userEmailer, IRepository<RiskHazardResponsibilty> riskHazardResponsibiltyRepository, IRepository<RiskMitigation> riskMitigationRepository,IRepository<RiskHazard> riskHazardRepository, IRiskHazardsExcelExporter riskHazardsExcelExporter , IRepository<RiskImpact, int> lookup_riskImpactRepository, IRepository<RiskType, int> lookup_riskTypeRepository) 
+        private readonly IRepository<RiskCause> _riskCauseRepository;
+        private readonly IRepository<RiskConsequence> _riskConsequenceRepository;
+        private readonly IRepository<RiskPostMitigation> _riskPostMitigationRepository;
+        public RiskHazardsAppService(IRepository<RiskPostMitigation> riskPostMitigationRepository,IRepository<RiskConsequence> riskConsequenceRepository,IRepository<RiskCause> riskCauseRepository,IUnitOfWorkManager unitOfWorkManager,IRepository<RiskChangeReason> riskChangeReasonRepository,IRepository<RiskControl> riskControlRepository,IRepository<RiskMatrix> riskMatrixRepository,IStoreProcedureRepository storeProcedureRepository,UserManager userManager, IAppNotifier appNotifier, IUserEmailer userEmailer, IRepository<RiskHazardResponsibilty> riskHazardResponsibiltyRepository, IRepository<RiskMitigation> riskMitigationRepository,IRepository<RiskHazard> riskHazardRepository, IRiskHazardsExcelExporter riskHazardsExcelExporter , IRepository<RiskImpact, int> lookup_riskImpactRepository, IRepository<RiskType, int> lookup_riskTypeRepository) 
 		  {
-			_riskHazardRepository = riskHazardRepository;
+			_riskCauseRepository = riskCauseRepository;
+			_riskConsequenceRepository = riskConsequenceRepository;
+			_riskPostMitigationRepository = riskPostMitigationRepository;
+            _riskHazardRepository = riskHazardRepository;
 			_riskHazardsExcelExporter = riskHazardsExcelExporter;
 			_lookup_riskImpactRepository = lookup_riskImpactRepository;
 		_lookup_riskTypeRepository = lookup_riskTypeRepository;
@@ -218,7 +226,12 @@ namespace GRC.RiskManagement
 
 		public async Task<GetRiskHazardForEditOutput> GetAllRiskHazard(EntityDto input)
 		{
-			var riskHazard = (from rh in _riskHazardRepository.GetAll().Include(c => c.RiskMitigations).Include(c => c.RiskControls).Include(c => c.RiskHazardResponsibilties)
+			var riskHazard = (from rh in _riskHazardRepository.GetAll().Include(c => c.RiskMitigations)
+							  .Include(c => c.RiskControls)
+							  .Include(c => c.RiskHazardResponsibilties)
+							  .Include(c=>c.RiskCauses)
+							  .Include(c=>c.RiskConsequences)
+							  .Include(c=>c.RiskPostMitigations)
 							  where rh.RiskActivityId == input.Id
 							  select new CreateOrEditRiskHazardDto {
 								  Id = rh.Id,
@@ -256,7 +269,10 @@ namespace GRC.RiskManagement
 								  ResidualMatrixConsequences=rh.ResidualMatrixConsequences,
 								  Control = ObjectMapper.Map<List<CreateOrEditRiskControlDto>>(rh.RiskControls),
 								  Mitigation = ObjectMapper.Map<List<CreateOrEditRiskMitigationDto>>(rh.RiskMitigations),
-								  MemberedParticipant = rh.RiskHazardResponsibilties.Select(c => c.UserId).ToList()
+                                  Cause = ObjectMapper.Map<List<CreateOrEditRiskCauseDto>>(rh.RiskCauses),
+                                  Consequence = ObjectMapper.Map<List<CreateOrEditRiskConsequenceDto>>(rh.RiskConsequences),
+                                  PostMitigation = ObjectMapper.Map<List<CreateOrEditRiskPostMitigationDto>>(rh.RiskPostMitigations),
+                                  MemberedParticipant = rh.RiskHazardResponsibilties.Select(c => c.UserId).ToList()
 							  }).ToList();
 			
 			
@@ -267,8 +283,68 @@ namespace GRC.RiskManagement
 		}
 
 
+        public async Task<GetRiskHazardForEditOutput> GetRiskBowTie(int? Id)
+        {
+            var riskHazard = (from rh in _riskHazardRepository.GetAll().Include(c => c.RiskMitigations)
+                              .Include(c => c.RiskControls)
+                              .Include(c => c.RiskHazardResponsibilties)
+                              .Include(c => c.RiskCauses)
+                              .Include(c => c.RiskConsequences)
+                              .Include(c => c.RiskPostMitigations)
+                              where rh.Id == Id
+                              select new CreateOrEditRiskHazardDto
+                              {
+                                  Id = rh.Id,
+                                  Description = rh.Description,
+                                  RiskOwner = rh.RiskOwner,
+                                  IsLegelConcern = rh.IsLegelConcern,
+                                  ExistingControls = rh.ExistingControls,
+                                  BaseRiskRatingName = rh.BaseRiskRatingName,
+                                  BaseRiskRatingColor = rh.BaseRiskRatingColor,
+                                  BaseRiskMatrixToolId = rh.BaseRiskMatrixToolId,
+                                  IsBaseRiskAcceptable = rh.IsBaseRiskAcceptable,
+                                  IsContigencyPlan = rh.IsContigencyPlan,
+                                  FilePath = rh.FilePath,
+                                  NextRiskDate = rh.NextRiskDate ?? DateTime.Now,
+                                  ContigencyPlan = rh.ContigencyPlan,
+                                  ResidualRiskRatingName = rh.ResidualRiskRatingName,
+                                  ResidualRiskRatingColor = rh.ResidualRiskRatingColor,
+                                  ResidualRiskMatrixToolId = rh.ResidualRiskMatrixToolId,
+                                  IsResidualRiskAcceptable = rh.IsResidualRiskAcceptable,
+                                  RiskImpactId = rh.RiskImpactId,
+                                  RiskTypeId = rh.RiskTypeId,
+                                  BaseRiskChangeReasonId = rh.BaseRiskChangeReasonId,
+                                  ResidualRiskChangeReasonId = rh.ResidualRiskChangeReasonId,
+                                  RiskActivityId = rh.RiskActivityId,
+                                  NoOfControls = rh.NoOfControls,
+                                  BaseMatrixScore = rh.BaseMatrixScore,
+                                  LastModifierUserId = rh.LastModifierUserId,
+                                  LastModificationTime = rh.LastModificationTime,
+                                  CreationTime = rh.CreationTime,
+                                  CreatorUserId = rh.CreatorUserId,
+                                  ResidualMatrixScore = rh.ResidualMatrixScore,
+                                  BaseMatrixLikelihood = rh.BaseMatrixLikelihood,
+                                  BaseMatrixConsequences = rh.BaseMatrixConsequences,
+                                  ResidualMatrixLikelihood = rh.ResidualMatrixLikelihood,
+                                  ResidualMatrixConsequences = rh.ResidualMatrixConsequences,
+                                  Control = ObjectMapper.Map<List<CreateOrEditRiskControlDto>>(rh.RiskControls),
+                                  Mitigation = ObjectMapper.Map<List<CreateOrEditRiskMitigationDto>>(rh.RiskMitigations),
+                                  Cause = ObjectMapper.Map<List<CreateOrEditRiskCauseDto>>(rh.RiskCauses),
+                                  Consequence = ObjectMapper.Map<List<CreateOrEditRiskConsequenceDto>>(rh.RiskConsequences),
+                                  PostMitigation = ObjectMapper.Map<List<CreateOrEditRiskPostMitigationDto>>(rh.RiskPostMitigations),
+                                  MemberedParticipant = rh.RiskHazardResponsibilties.Select(c => c.UserId).ToList()
+                              }).FirstOrDefault();
 
-		public async Task CreateOrEdit(CreateOrEditRiskHazardDto input)
+
+            var output = new GetRiskHazardForEditOutput { RiskHazard = ObjectMapper.Map<CreateOrEditRiskHazardDto>(riskHazard) };
+
+
+            return output;
+        }
+
+
+
+        public async Task CreateOrEdit(CreateOrEditRiskHazardDto input)
          {
 			//         if(input.Id == null){
 			//	await Create(input);
@@ -411,7 +487,38 @@ namespace GRC.RiskManagement
 				await _riskControlRepository.InsertOrUpdateAsync(RiskControl);
 			}
 
-		}
+            foreach (var itm in input.Cause)
+            {
+                itm.RiskHazardId = (int)input.Id; ;
+                var RiskCause = ObjectMapper.Map<RiskCause>(itm);
+                if (AbpSession.TenantId != null)
+                {
+                    RiskCause.TenantId = (int?)AbpSession.TenantId;
+                }
+                await _riskCauseRepository.InsertOrUpdateAsync(RiskCause);
+            }
+            foreach (var itm in input.Consequence)
+            {
+                itm.RiskHazardId = (int)input.Id; ;
+                var RiskConsequence = ObjectMapper.Map<RiskConsequence>(itm);
+                if (AbpSession.TenantId != null)
+                {
+                    RiskConsequence.TenantId = (int?)AbpSession.TenantId;
+                }
+                await _riskConsequenceRepository.InsertOrUpdateAsync(RiskConsequence);
+            }
+            foreach (var itm in input.PostMitigation)
+            {
+                itm.RiskHazardId = (int)input.Id; ;
+                var RiskPostMitigation = ObjectMapper.Map<RiskPostMitigation>(itm);
+                if (AbpSession.TenantId != null)
+                {
+                    RiskPostMitigation.TenantId = (int?)AbpSession.TenantId;
+                }
+                await _riskPostMitigationRepository.InsertOrUpdateAsync(RiskPostMitigation);
+            }
+
+        }
 
          public async Task Delete(EntityDto input)
          {

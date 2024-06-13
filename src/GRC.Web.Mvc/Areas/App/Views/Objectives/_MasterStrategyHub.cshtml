@@ -73,7 +73,9 @@
                     <div class="col-sm-12">
                         <div class="our-Enabalers">
                             <ul>
-                                <li>@Model.KeyResult.FirstOrDefault().Description</li>
+                                <li>
+                                    @Html.DropDownList("StrategyId", new SelectList(Model.StrategyList, "Id", "DisplayName"), new { @class = "form-control", @required = "required" })
+                                </li>
 
                             </ul>
                         </div>
@@ -89,231 +91,47 @@
             </div>
         </div>
     </div>
-    <div class="row mb-1">
-        <div class="col-sm-10">
-            <div class="row">
-                @{
-                    var count = Model.KeyResult.Where(c => c.Type == 1).Count();
-                    int? id = 0;
-                }
-                @if (count==1)
-                {
-                    @foreach (var itm in Model.KeyResult)
-                    {
-                        @if(itm.Type == 1)
-                        {
-                    <div class="col-sm-12 mb-2">
-                        <div class="box-value">
-                           
-                                    <h2>@itm.Description</h2>
-                                    @{ id = @itm.Id;}
-
-                                    <ul>
-                                    @{
-                                        var obj = Model.KeyResult.Where(c => c.Type == 2 && c.ParentId==id);
-                                    }
-                                    @foreach (var itm1 in obj)
-                                    {
-                                    <li><p>@itm1.Description</p>
-                                                <small class="mb-1 d-block"></small><div class="progress progress-md"><div class="progress-bar bg-primary" role="progressbar" style="width:@itm1.Progress%" ; aria-valuenow="@itm1.Progress" aria-valuemin='0' aria-valuemax='100'> @itm1.Progress%</div></div>
-
-                                        </li>
-                                }
-                            </ul>
-                        </div>
-                    </div>
-                    }
-                    }
-                }
-                else if (count == 2)
-                {
-                        @foreach (var itm in Model.KeyResult)
-                        {
-                            @if (itm.Type == 1)
-                            {
-                                <div class="col-sm-6 mb-2">
-                                    <div class="box-value">
-
-                                        <h2>@itm.Description</h2>
-                                    @{
-                                        id = @itm.Id;
-                                    }
-
-                                        <ul>
-                                            @{
-                                                var obj = Model.KeyResult.Where(c => c.Type == 2 && c.ParentId == id);
-                                            }
-                                            @foreach (var itm1 in obj)
-                                            {
-                                                <li><p>@itm1.Description</p>
-                                                <small class="mb-1 d-block"></small><div class="progress progress-md"><div class="progress-bar bg-primary" role="progressbar" style="width:@itm1.Progress%" ; aria-valuenow="@itm1.Progress" aria-valuemin='0' aria-valuemax='100'> @itm1.Progress%</div></div>
-
-                                                </li>
-                                            }
-                                        </ul>
-                                    </div>
-                                </div>
-                            }
-                            }
-                }
-                else if (count == 3)
-                {
-                            @foreach (var itm in Model.KeyResult)
-                            {
-                                @if (itm.Type == 1)
-                                {
-                                    <div class="col-sm-4 mb-2">
-                                        <div class="box-value">
-
-                                            <h2>@itm.Description</h2>
-                                    @{
-                                        id = @itm.Id;
-                                    }
-
-                                            <ul>
-                                                @{
-                                                    var obj = Model.KeyResult.Where(c => c.Type == 2 && c.ParentId == id);
-                                                }
-                                                @foreach (var itm1 in obj)
-                                                {
-                                                    <li><p>@itm1.Description</p>
-                                                <small class="mb-1 d-block"></small><div class="progress progress-md"><div class="progress-bar bg-primary" role="progressbar" style="width:@itm1.Progress%" ; aria-valuenow="@itm1.Progress" aria-valuemin='0' aria-valuemax='100'> @itm1.Progress%</div></div>
-
-                                                    </li>
-                                                }
-                                            </ul>
-                                        </div>
-                                    </div>
-                                }
-                                }
-                }
-                else{
-
-                                @foreach (var itm in Model.KeyResult)
-                                {
-                                    @if (itm.Type == 1)
-                                    {
-                                        <div class="col-sm-3 mb-2">
-                                            <div class="box-value">
-
-                                                <h2>@itm.Description</h2>
-                                    @{
-                                        id = @itm.Id;
-                                    }
-
-                                                <ul>
-                                                    @{
-                                                        var obj = Model.KeyResult.Where(c => c.Type == 2 && c.ParentId == id);
-                                                    }
-                                                    @foreach (var itm1 in obj)
-                                                    {
-                                                        <li><p>@itm1.Description</p>
-                                                <small class="mb-1 d-block"></small><div class="progress progress-md"><div class="progress-bar bg-primary" role="progressbar" style="width:@itm1.Progress%" ; aria-valuenow="@itm1.Progress" aria-valuemin='0' aria-valuemax='100'> @itm1.Progress%</div></div>
-                                            </li>
-                                                    }
-                                                </ul>
-                                            </div>
-                                        </div>
-                                    }
-                }
-                }
-               
-            </div>
-        </div>
-        <div class="col-sm-2">
-            <div class="right-section right-section4">
-                <p>Strategic Pillars & Objectives</p>
-            </div>
-        </div>
+   
+    <div id="StrategyList">
+        
     </div>
+    
+    
 
-   @*  <div class="row mb-2">
-        <div class="col-sm-10">
-            <div class="enable-box bg-color">
-                <div class="row">
-                    <div class="col-sm-6">
-                        <div class="our-Enabalers">
-                            <ul>
-                                <li>Sector reform &amp; regulations</li>
-
-                            </ul>
-                        </div>
-                    </div>
-                    <div class="col-sm-6">
-                        <div class="our-Enabalers">
-                            <ul>
-                                <li>Talent development &amp; attraction</li>
-
-                            </ul>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <div class="col-sm-2">
-            <div class="right-section right-section4">
-                <p>Enabalers</p>
-            </div>
-        </div>
-    </div> *@
 </div>
+<script>
+    debugger;
+    Strategy();
 
-@* <div class="row border">
-    <div class="col-lg-12">
-        <div class="building">
+     $(document).on("change", '#StrategyId', function () {
+           Strategy()
+        });
+    function Strategy()
+    {
+        abp.ui.setBusy();
 
-            <!-- Layer 1: Stretched Triangle -->
-            <div class="layer">
-                <div class="triangle">@Model.TenantStrategy.Mission</div>
-            </div>
-
-            <!-- Layer 2: Stretched Rectangle -->
-            <div class="layer">
-                <div class="rectangle">
-                    @Model.TenantStrategy.Vision
-                </div>
-            </div>
-
-            <!-- Layer 3: Stretched Rectangle with Multiple Inner Small Rectangles -->
-            <div class="layer">
-                <div class="rectangle rectangle-inner">
-                    @{
-                        var val = Model.TenantStrategy.Values.Split(";");
-                    }
-                    @foreach (var itm in val)
-                    {
-                        <div class="small-rectangle">@itm</div>
-
-                    }
-                    
-                </div>
-            </div>
-
-            <!-- Layer 4: Multiple Small Rectangles -->
-            <div class="layer">
-                <div class="rectangle-inner">
-                    <div class="small-rectangle">E</div>
-                    <div class="small-rectangle">F</div>
-                    <div class="small-rectangle">G</div>
-                    <div class="small-rectangle">H</div>
-                </div>
-            </div>
-
-            <!-- Layer 5: Multiple Rectangles Resembling Pillars -->
-            <div class="layer">
-                <div class="pillar"></div>
-                <div class="pillar"></div>
-                <div class="pillar"></div>
-                <div class="pillar"></div>
-                <div class="pillar"></div>
-            </div>
-
-        </div>
+                $.ajax({
+                    type: "POST",
+                    url: abp.appPath + 'App/Objectives/MasterStrategyHubSelection',
+                    dataType: "html",
+                    data: { id: $("#StrategyId").val() },
+                    async: false,
+                    success: function (data) {
+                        //debugger
+                        abp.ui.clearBusy();
 
 
-    </div>
-        </div> *@
+                        $("#StrategyList").html("");
+                        $("#StrategyList").html(data);
+
+                    },
+                    error: function (data) {
+
+                    },
+                });
+    }
+</script>
+
 
 
 

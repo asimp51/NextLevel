@@ -6,6 +6,21 @@
     /// </summary>
     public static class AppPermissions
     {
+        //public const string Pages_RiskPostMitigations = "Pages.RiskPostMitigations";
+        //public const string Pages_RiskPostMitigations_Create = "Pages.RiskPostMitigations.Create";
+        //public const string Pages_RiskPostMitigations_Edit = "Pages.RiskPostMitigations.Edit";
+        //public const string Pages_RiskPostMitigations_Delete = "Pages.RiskPostMitigations.Delete";
+
+        //public const string Pages_RiskConsequences = "Pages.RiskConsequences";
+        //public const string Pages_RiskConsequences_Create = "Pages.RiskConsequences.Create";
+        //public const string Pages_RiskConsequences_Edit = "Pages.RiskConsequences.Edit";
+        //public const string Pages_RiskConsequences_Delete = "Pages.RiskConsequences.Delete";
+
+        //public const string Pages_RiskCauses = "Pages.RiskCauses";
+        //public const string Pages_RiskCauses_Create = "Pages.RiskCauses.Create";
+        //public const string Pages_RiskCauses_Edit = "Pages.RiskCauses.Edit";
+        //public const string Pages_RiskCauses_Delete = "Pages.RiskCauses.Delete";
+
         //public const string Pages_Dashboards = "Pages.Dashboards";
         //public const string Pages_Dashboards_Create = "Pages.Dashboards.Create";
         //public const string Pages_Dashboards_Edit = "Pages.Dashboards.Edit";

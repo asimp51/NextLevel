@@ -129,14 +129,28 @@ namespace GRC.Web.Areas.App.Controllers
 
             return View(viewModel);
         }
+        public async Task<PartialViewResult> MasterStrategyHubSelection(int? id)
+        {
 
-        public async Task<PartialViewResult> MasterStrategyHub(int? id)
+
+            var viewModel = new CreateOrEditObjectiveViewModel()
+            {
+                KeyResult = await _objectivesAppService.MasterStrategyHub(id),
+
+            };
+
+
+
+
+            return PartialView("_MasterStrategyHubSelection", viewModel);
+        }
+        public async Task<PartialViewResult> MasterStrategyHub()
         {
            
 
             var viewModel = new CreateOrEditObjectiveViewModel()
             {
-                KeyResult = await _objectivesAppService.MasterStrategyHub(id),
+                StrategyList = await _objectivesAppService.GetAllStrategyList(),
                 TenantStrategy = ObjectMapper.Map<TenantEditStrategyDto>(_tenantManager.GetById(AbpSession.TenantId.Value)),
 
             };
