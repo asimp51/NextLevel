@@ -10,6 +10,7 @@ using GRC.MultiTenancy.Dto;
 using DevExpress.XtraRichEdit.Fields;
 using GRC.LookUps.Dtos;
 using GRC.Web.Areas.App.Models.ImprovementProjects;
+using System.Threading.Tasks;
 
 namespace GRC.Web.Areas.App.Models.Objectives
 {
@@ -53,7 +54,7 @@ namespace GRC.Web.Areas.App.Models.Objectives
 
 
         public List<ObjectiveObjectiveLevelLookupTableDto> ObjectiveObjectiveLevelList { get; set;}
-        public List<ObjectiveObjectiveLevelLookupTableDto> StrategyList { get; set; }
+        public IEnumerable<SelectListItem> StrategyList { get; set; }
         public List<ObjectiveObjectiveLevelLookupTableDto> SpaceList { get; set; }
 
         public CreateOrEditTodolistViewModel Todo { get; set; }

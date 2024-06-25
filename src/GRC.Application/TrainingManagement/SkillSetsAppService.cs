@@ -26,6 +26,8 @@ using GRC.Authorization.Roles;
 using System.Web.Helpers;
 using PayPalCheckoutSdk.Orders;
 using System.Runtime.Intrinsics.X86;
+using Abp.Domain.Uow;
+using GRC.ObjectiveManagement;
 
 namespace GRC.TrainingManagement
 {
@@ -40,8 +42,9 @@ namespace GRC.TrainingManagement
         private readonly IRepository<SkillsetCategory> _skillsetCategoryRepository;
         private readonly IRepository<User, long> _lookup_userRepository;
         private readonly IRepository<SkillSetResult> _skillSetResultRepository;
+        private readonly IUnitOfWorkManager _unitOfWorkManager;
 
-        public SkillSetsAppService(IRepository<SkillSetResult> skillSetResultRepository,IRepository<User, long> lookup_userRepository,IRepository<SkillsetCategory> skillsetCategoryRepository,IRepository<SkillSetTraining> skillSetTrainingRepository,IRepository<SkillSetRole> skillSetRoleRepository,IStoreProcedureRepository storeProcedureRepository, IRepository<SkillSet> skillSetRepository, ISkillSetsExcelExporter skillSetsExcelExporter)
+        public SkillSetsAppService(IUnitOfWorkManager unitOfWorkManager,IRepository<SkillSetResult> skillSetResultRepository,IRepository<User, long> lookup_userRepository,IRepository<SkillsetCategory> skillsetCategoryRepository,IRepository<SkillSetTraining> skillSetTrainingRepository,IRepository<SkillSetRole> skillSetRoleRepository,IStoreProcedureRepository storeProcedureRepository, IRepository<SkillSet> skillSetRepository, ISkillSetsExcelExporter skillSetsExcelExporter)
         {
             _skillSetRepository = skillSetRepository;
             _skillSetsExcelExporter = skillSetsExcelExporter;
@@ -51,6 +54,7 @@ namespace GRC.TrainingManagement
             _skillsetCategoryRepository = skillsetCategoryRepository;
             _lookup_userRepository = lookup_userRepository;
             _skillSetResultRepository = skillSetResultRepository;
+            _unitOfWorkManager = unitOfWorkManager;
         }
 
         public async Task<PagedResultDto<GetSkillSetForViewDto>> GetAll(GetAllSkillSetsInput input)
@@ -170,7 +174,7 @@ namespace GRC.TrainingManagement
                             join ssr in _skillSetResultRepository.GetAll() on new { P1 = (int)o.Id, P2 = s2.UserId } equals new { P1 = ssr.SkillSetId, P2 = ssr.UserId }  into j3
                             from s3 in j3.DefaultIfEmpty()
 
-                            where s2.UserId ==input.UserId
+                            where s2.UserId ==input.UserId && s3.ParentId==null
 
                             let UserSkillSetCount = (from st in _skillSetResultRepository.GetAll()
                                                      where st.UserId == input.UserId && st.SkillSetId ==o.Id
@@ -283,34 +287,44 @@ namespace GRC.TrainingManagement
 
            var Id= await _skillSetRepository.InsertAndGetIdAsync(skillSet);
 
-
-
-            foreach (var itm in input.User)
+            using (var unitOfWork = _unitOfWorkManager.Begin())
             {
-                var user = await UserManager.GetUserByIdAsync((long)itm);
-                SkillSetRole Skillsetrole = new SkillSetRole();
-                Skillsetrole.SkillSetId = Id;
-                Skillsetrole.UserId = itm;
-                Skillsetrole.LTDesignationId = user.DesignationId;
-                Skillsetrole.OrganizationUnitId = user.OrganizationUnitId;
-                if (AbpSession.TenantId != null)
+                foreach (var itm in input.User)
                 {
-                    Skillsetrole.TenantId = (int?)AbpSession.TenantId;
+                    var user = await UserManager.GetUserByIdAsync((long)itm);
+                    SkillSetRole Skillsetrole = new SkillSetRole();
+                    Skillsetrole.SkillSetId = Id;
+                    Skillsetrole.UserId = itm;
+                    Skillsetrole.LTDesignationId = user.DesignationId;
+                    Skillsetrole.OrganizationUnitId = user.OrganizationUnitId;
+                    if (AbpSession.TenantId != null)
+                    {
+                        Skillsetrole.TenantId = (int?)AbpSession.TenantId;
+                    }
+                    await _skillSetRoleRepository.InsertOrUpdateAsync(Skillsetrole);
+                    await _unitOfWorkManager.Current.SaveChangesAsync();
+
+                    unitOfWork.Complete();
                 }
-                await _skillSetRoleRepository.InsertOrUpdateAsync(Skillsetrole);
+
+                foreach (var itm1 in input.SkillsetTraining)
+                {
+                    itm1.SkillSetId = Id;
+                    var Training = ObjectMapper.Map<SkillSetTraining>(itm1);
+                    if (AbpSession.TenantId != null)
+                    {
+                        Training.TenantId = (int?)AbpSession.TenantId;
+                    }
+                    await _skillSetTrainingRepository.InsertOrUpdateAsync(Training);
+                    await _unitOfWorkManager.Current.SaveChangesAsync();
+
+                    unitOfWork.Complete();
+                }
+
 
             }
 
-            foreach (var itm1 in input.SkillsetTraining)
-            {
-                itm1.SkillSetId = Id;
-                var Training = ObjectMapper.Map<SkillSetTraining>(itm1);
-                if (AbpSession.TenantId != null)
-                {
-                    Training.TenantId = (int?)AbpSession.TenantId;
-                }
-                await _skillSetTrainingRepository.InsertOrUpdateAsync(Training);
-            }
+           
 
 
         
@@ -322,39 +336,56 @@ namespace GRC.TrainingManagement
             var skillSet = await _skillSetRepository.FirstOrDefaultAsync((int)input.Id);
             ObjectMapper.Map(input, skillSet);
 
-            await _skillSetRoleRepository.DeleteAsync(c=>c.SkillSetId==input.Id);
-            await _skillSetTrainingRepository.DeleteAsync(c => c.SkillSetId == input.Id);
 
-
-            foreach (var itm in input.User)
+            using (var unitOfWork = _unitOfWorkManager.Begin())
             {
-                var user = await UserManager.GetUserByIdAsync((long)itm);
-                SkillSetRole Skillsetrole = new SkillSetRole();
-                Skillsetrole.SkillSetId = input.Id.Value;
-                Skillsetrole.UserId = itm;
-                Skillsetrole.LTDesignationId = user.DesignationId;
-                Skillsetrole.OrganizationUnitId = user.OrganizationUnitId;
-                if (AbpSession.TenantId != null)
-                {
-                    Skillsetrole.TenantId = (int?)AbpSession.TenantId;
-                }
-                await _skillSetRoleRepository.InsertOrUpdateAsync(Skillsetrole);
+                await _skillSetRoleRepository.DeleteAsync(c => c.SkillSetId == input.Id);
+                await _unitOfWorkManager.Current.SaveChangesAsync();
 
+                unitOfWork.Complete();
+
+                foreach (var itm in input.User)
+                {
+                    var user = await UserManager.GetUserByIdAsync((long)itm);
+                    SkillSetRole Skillsetrole = new SkillSetRole();
+                    Skillsetrole.SkillSetId = input.Id.Value;
+                    Skillsetrole.UserId = itm;
+                    Skillsetrole.LTDesignationId = user.DesignationId;
+                    Skillsetrole.OrganizationUnitId = user.OrganizationUnitId;
+                    if (AbpSession.TenantId != null)
+                    {
+                        Skillsetrole.TenantId = (int?)AbpSession.TenantId;
+                    }
+                    await _skillSetRoleRepository.InsertOrUpdateAsync(Skillsetrole);
+                    await _unitOfWorkManager.Current.SaveChangesAsync();
+
+                    unitOfWork.Complete();
+
+
+                }
+
+               
+
+                foreach (var itm1 in input.SkillsetTraining)
+                {
+                    itm1.SkillSetId = input.Id.Value;
+                    var Training = ObjectMapper.Map<SkillSetTraining>(itm1);
+                    if (AbpSession.TenantId != null)
+                    {
+                        Training.TenantId = (int?)AbpSession.TenantId;
+                    }
+                    //  Training.UserId = itm;
+                    await _skillSetTrainingRepository.InsertOrUpdateAsync(Training);
+                    await _unitOfWorkManager.Current.SaveChangesAsync();
+
+                    unitOfWork.Complete();
+                }
 
 
             }
 
-            foreach (var itm1 in input.SkillsetTraining)
-            {
-                itm1.SkillSetId = input.Id.Value;
-                var Training = ObjectMapper.Map<SkillSetTraining>(itm1);
-                if (AbpSession.TenantId != null)
-                {
-                    Training.TenantId = (int?)AbpSession.TenantId;
-                }
-              //  Training.UserId = itm;
-                await _skillSetTrainingRepository.InsertOrUpdateAsync(Training);
-            }
+
+
 
 
         }

@@ -38,6 +38,7 @@ using GRC.WorkManagement.Dtos;
 using NPOI.SS.Formula.Functions;
 using Abp.EntityFrameworkCore.EFPlus;
 using System.Globalization;
+using PayPalCheckoutSdk.Orders;
 
 namespace GRC.ObjectiveManagement
 {
@@ -122,6 +123,7 @@ namespace GRC.ObjectiveManagement
                                  {
                                      Description = StripHTML(o.Description),
                                      Id = o.Id,
+                                     Duration=o.Duration,
                                      CreationTime = o.CreationTime,
                                      CreatorUserId = o.CreatorUserId
                                  },
@@ -904,6 +906,13 @@ namespace GRC.ObjectiveManagement
         {
             if (input.Id == null)
             {
+                if (input.FromDateS != "" && input.ToDateS != "")
+                {
+                    input.FromDate = DateTime.ParseExact(input.FromDateS, "dd/MM/yyyy", CultureInfo.InvariantCulture);
+                    input.ToDate = DateTime.ParseExact(input.ToDateS, "dd/MM/yyyy", CultureInfo.InvariantCulture);
+
+
+                }
                 var objective = ObjectMapper.Map<Objective>(input);
 
 
@@ -911,7 +920,7 @@ namespace GRC.ObjectiveManagement
                 {
                     objective.TenantId = (int?)AbpSession.TenantId;
                 }
-
+              
                 objective.Code = await GetNextChildCodeAsync(objective.ParentId);
                 objective.Type = (int?)GRC.Status.ModuleStatusNames.ObjectiveType.Strategy;
                 var id = await _objectiveRepository.InsertAndGetIdAsync(objective);
@@ -931,7 +940,7 @@ namespace GRC.ObjectiveManagement
                             }
                             Perspective.ParentId = id;
 
-                            Perspective.Code = await GetNextChildCodeAsync(Perspective.ParentId);
+                            Perspective.Code = await GetNextChildCodeAsync(id);
                             Perspective.Type = (int?)GRC.Status.ModuleStatusNames.ObjectiveType.Perspective;
 
                             await _objectiveRepository.InsertOrUpdateAsync(Perspective);
@@ -967,7 +976,7 @@ namespace GRC.ObjectiveManagement
                                 }
                                 Perspective.ParentId = input.Id;
 
-                                Perspective.Code = await GetNextChildCodeAsync(Perspective.ParentId);
+                                Perspective.Code = await GetNextChildCodeAsync(input.Id);
                                 Perspective.Type = (int?)GRC.Status.ModuleStatusNames.ObjectiveType.Perspective;
 
                                 await _objectiveRepository.InsertOrUpdateAsync(Perspective);
@@ -981,6 +990,9 @@ namespace GRC.ObjectiveManagement
                                 Perspective.Description = item.Description;
 
                                 await _objectiveRepository.InsertOrUpdateAsync(Perspective);
+                                await _unitOfWorkManager.Current.SaveChangesAsync();
+
+                                unitOfWork.Complete();
                             }
                         }
                     }
@@ -1113,9 +1125,21 @@ namespace GRC.ObjectiveManagement
 		[AbpAuthorize(AppPermissions.Pages_Objectives_Delete)]
          public async Task Delete(EntityDto input)
          {
+            var parameters = new SqlParameter[] {
+                new  SqlParameter("@TenantId", AbpSession.TenantId ?? 0),
+               new  SqlParameter("@Id", input.Id)
+            };
 
-            await _objectiveRepository.BatchDeleteAsync(c=>c.ParentId==input.Id);
-
+            var data = ObjectMapper.Map<List<CreateOrEditObjectiveDto>>(await _storeProcedureRepository.GetStoreProcedureService("GetObjectiveChildsInc", parameters));
+            if (data != null)
+            {
+                var obj = data.GroupBy(c => c.ParentId);
+                foreach (var itm in obj)
+                {
+                    //if (itm.Key != input.Id)
+                        await _objectiveRepository.DeleteAsync(c => c.ParentId == itm.Key);
+                }
+            }
             await _objectiveRepository.DeleteAsync(input.Id);
             
          } 
@@ -1241,7 +1265,7 @@ namespace GRC.ObjectiveManagement
         }
         public async Task<List<ObjectiveObjectiveLevelLookupTableDto>> GetAllStrategicObjective()
         {
-            return await _objectiveRepository.GetAll().Where(c=>c.Type ==(int?)GRC.Status.ModuleStatusNames.ObjectiveType.StrategicObjective)
+            return await _objectiveRepository.GetAll().Where(c=>c.Type ==(int?)GRC.Status.ModuleStatusNames.ObjectiveType.Strategy)
                 .Select(organizationUnit => new ObjectiveObjectiveLevelLookupTableDto
                 {
                     Id = organizationUnit.Id,
@@ -1249,14 +1273,56 @@ namespace GRC.ObjectiveManagement
                 }).ToListAsync();
         }
 
-        public async Task<List<ObjectiveObjectiveLevelLookupTableDto>> GetAllStrategyList()
+        public async Task<IEnumerable<SelectListItem>> GetAllStrategyList()
         {
-            return await _objectiveRepository.GetAll().Where(c => c.Type == (int?)GRC.Status.ModuleStatusNames.ObjectiveType.Strategy)
-                .Select(organizationUnit => new ObjectiveObjectiveLevelLookupTableDto
+            List<SelectListItem> List= new List<SelectListItem>();
+            var data = await _objectiveRepository.GetAll().Where(c => c.Type == (int?)GRC.Status.ModuleStatusNames.ObjectiveType.StrategicObjective || c.Type == (int?)GRC.Status.ModuleStatusNames.ObjectiveType.Perspective || c.Type == (int?)GRC.Status.ModuleStatusNames.ObjectiveType.Strategy).ToListAsync();
+            var selectListGroups = data.Where(c => c.Type == (int?)GRC.Status.ModuleStatusNames.ObjectiveType.Strategy)
+                    .Select(i => i.Description)
+                    .Distinct()
+                    .ToDictionary(i => i,
+                        i => new SelectListGroup
+                        {
+                            Name = i
+                        });
+            foreach (var itm in data)
+            {
+                var opt = new SelectListItem();
+                if(itm.Type==(int ?)GRC.Status.ModuleStatusNames.ObjectiveType.Strategy)
                 {
-                    Id = organizationUnit.Id,
-                    DisplayName = organizationUnit == null || organizationUnit.Description == null ? "" : organizationUnit.Description.ToString()
-                }).ToListAsync();
+                    opt.Value = itm.Id.ToString();
+                    opt.Text = itm.Description;
+                    opt.Group = selectListGroups[itm.Description];
+                    List.Add(opt);
+                }
+                var data2 = data.Select(c=>c.Children.Where(c => c.Type == (int?)GRC.Status.ModuleStatusNames.ObjectiveType.Perspective));
+                   if(data2!=null)
+                {
+                    foreach(var itm1 in data2)
+                    {
+                        opt.Value = itm.Id.ToString();
+                        opt.Text = itm.Description;
+                        opt.Group = selectListGroups[itm.Description];
+                        List.Add(opt);
+                    }
+                }
+            }
+            return List;
+            //var selectListGroups = data.Where(c => c.Type== (int?)GRC.Status.ModuleStatusNames.ObjectiveType.Strategy)
+            //       .Select(i => i.Description)
+            //       .Distinct()
+            //       .ToDictionary(i => i,
+            //           i => new SelectListGroup
+            //           {
+            //               Name = i
+            //           });
+            //return data.Where(c => c.Type != (int?)GRC.Status.ModuleStatusNames.ObjectiveType.Perspective)
+            //           .Select(user => new SelectListItem
+            //           {
+            //               Value = user.Id.ToString(),
+            //               Text = user == null || user.Description == null ? "" : user.Description.ToString(),
+            //               Group = selectListGroups[user.Description]
+            //           });
         }
 
 

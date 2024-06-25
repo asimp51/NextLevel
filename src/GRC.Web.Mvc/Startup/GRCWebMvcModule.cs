@@ -26,6 +26,7 @@ using GRC.Web.Areas.App;
 using GRC.Web.Areas.App.Services;
 using Abp.Runtime.Caching.Redis;
 using GRC.Common;
+using System;
 
 namespace GRC.Web.Startup
 {
@@ -47,6 +48,7 @@ namespace GRC.Web.Startup
             Configuration.Modules.AbpWebCommon().MultiTenancy.DomainFormat = _appConfiguration["App:WebSiteRootAddress"] ?? "https://localhost:44302/";
             Configuration.Modules.AspNetZero().LicenseCode = _appConfiguration["AbpZeroLicenseCode"];
             Configuration.MultiTenancy.IgnoreFeatureCheckForHostUsers = true;
+            Configuration.UnitOfWork.Timeout = TimeSpan.FromMinutes(2);
 
             //Configuration.Caching.UseRedis(options =>
             //{

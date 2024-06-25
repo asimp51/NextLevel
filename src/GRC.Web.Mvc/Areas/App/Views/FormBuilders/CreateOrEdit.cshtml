@@ -31,90 +31,18 @@
     
     <script src="~/Plugins/SurveyJs/survey-creator-core.min.js"></script>
     <script src="~/Plugins/SurveyJs/survey-creator-knockout.min.js"></script>
+	    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.4.0/jspdf.umd.min.js"></script>  
 
     <script abp-src="/view-resources/Areas/App/Views/FormBuilders/CreateOrEdit.js" asp-append-version="true"></script>
 
 <script>
 	
 
-	const creatorOptions = {
-    showLogicTab: true,
-    isAutoSave: true
-};
 
-const defaultJson = {
-    pages: [{
-        name: "Name",
-        elements: [{
-            name: "FirstName",
-            title: "Enter your first name:",
-            type: "text"
-        }, {
-            name: "LastName",
-            title: "Enter your last name:",
-            type: "text"
-        }]
-    }]
-};
 
-const creator = new SurveyCreator.SurveyCreator(creatorOptions);
-creator.text = window.localStorage.getItem("survey-json") || JSON.stringify(defaultJson);
-creator.saveSurveyFunc = (saveNo, callback) => { 
-    window.localStorage.setItem("survey-json", creator.text);
-    callback(saveNo, true);
-    // saveSurveyJson(
-    //     "https://your-web-service.com/",
-    //     creator.JSON,
-    //     saveNo,
-    //     callback
-    // );
-};
 
-// creator.onUploadFile.add((_, options) => {
-//     const formData = new FormData();
-//     options.files.forEach(file => {
-//         formData.append(file.name, file);
-//     });
-//     fetch("https://example.com/uploadFiles", {
-//         method: "post",
-//         body: formData
-//     }).then(response => response.json())
-//         .then(result => {
-//             options.callback(
-//                 "success",
-//                 // A link to the uploaded file
-//                 "https://example.com/files?name=" + result[options.files[0].name]
-//             );
-//         })
-//         .catch(error => {
-//             options.callback('error');
-//         });
-// });
 
-document.addEventListener("DOMContentLoaded", function() {
-    creator.render("surveyCreator");
-});
 
-// function saveSurveyJson(url, json, saveNo, callback) {
-//   fetch(url, {
-//     method: 'POST',
-//     headers: {
-//       'Content-Type': 'application/json;charset=UTF-8'
-//     },
-//     body: JSON.stringify(json)
-//   })
-//   .then(response => {
-//     if (response.ok) {
-//       callback(saveNo, true);
-//     } else {
-//       callback(saveNo, false);
-//     }
-//   })
-//   .catch(error => {
-//     callback(saveNo, false);
-//   });
-// }
-	
 	
 		//	var formData = '[{"type":"text","label":"Full Name","subtype":"text","className":"form-control","name":"text-1476748004559"},{"type":"select","label":"Occupation","className":"form-control","name":"select-1476748006618","values":[{"label":"Street Sweeper","value":"option-1","selected":true},{"label":"Moth Man","value":"option-2"},{"label":"Chemist","value":"option-3"}]},{"type":"textarea","label":"Short Bio","rows":"5","className":"form-control","name":"textarea-1476748007461"}]';
 
@@ -216,7 +144,8 @@ document.addEventListener("DOMContentLoaded", function() {
 		<div class="panel-content border-faded border-left-0 border-right-0 border-bottom-0 d-flex flex-row">
 @*			<button class="btn btn-primary ml-auto waves-effect waves-themed" type="submit">Submit form</button>
 
-				*@		                    <a href="#" id="saveBtn" class="btn btn-success ml-auto waves-effect waves-themed mb-4 mt-4"><i class="fa fa-save"></i> @L("Save")</a>
+				*@		            <button id="generatePDF">Generate PDF</button>  
+            <a href="#" id="saveBtn" class="btn btn-success ml-auto waves-effect waves-themed mb-4 mt-4"><i class="fa fa-save"></i> @L("Save")</a>
 
 </div>
 		</form>

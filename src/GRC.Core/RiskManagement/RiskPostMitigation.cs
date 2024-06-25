@@ -21,5 +21,8 @@ namespace GRC.RiskManagement
         [ForeignKey("RiskHazardId")]
         public RiskHazard RiskHazardFk { get; set; }
 
+        public virtual int? Type { get; set; }
+
+
     }
 }

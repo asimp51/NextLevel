@@ -229,8 +229,8 @@ namespace GRC.RiskManagement
 			var riskHazard = (from rh in _riskHazardRepository.GetAll().Include(c => c.RiskMitigations)
 							  .Include(c => c.RiskControls)
 							  .Include(c => c.RiskHazardResponsibilties)
-							  .Include(c=>c.RiskCauses)
-							  .Include(c=>c.RiskConsequences)
+							//  .Include(c=>c.RiskCauses)
+							//  .Include(c=>c.RiskConsequences)
 							  .Include(c=>c.RiskPostMitigations)
 							  where rh.RiskActivityId == input.Id
 							  select new CreateOrEditRiskHazardDto {
@@ -269,9 +269,9 @@ namespace GRC.RiskManagement
 								  ResidualMatrixConsequences=rh.ResidualMatrixConsequences,
 								  Control = ObjectMapper.Map<List<CreateOrEditRiskControlDto>>(rh.RiskControls),
 								  Mitigation = ObjectMapper.Map<List<CreateOrEditRiskMitigationDto>>(rh.RiskMitigations),
-                                  Cause = ObjectMapper.Map<List<CreateOrEditRiskCauseDto>>(rh.RiskCauses),
-                                  Consequence = ObjectMapper.Map<List<CreateOrEditRiskConsequenceDto>>(rh.RiskConsequences),
-                                  PostMitigation = ObjectMapper.Map<List<CreateOrEditRiskPostMitigationDto>>(rh.RiskPostMitigations),
+                                  Cause = ObjectMapper.Map<List<CreateOrEditRiskPostMitigationDto>>(rh.RiskPostMitigations.Where(c=>c.Type==1)),
+                                  Consequence = ObjectMapper.Map<List<CreateOrEditRiskPostMitigationDto>>(rh.RiskPostMitigations.Where(c => c.Type == 2)),
+                                  PostMitigation = ObjectMapper.Map<List<CreateOrEditRiskPostMitigationDto>>(rh.RiskPostMitigations.Where(c => c.Type == 3)),
                                   MemberedParticipant = rh.RiskHazardResponsibilties.Select(c => c.UserId).ToList()
 							  }).ToList();
 			
@@ -288,8 +288,8 @@ namespace GRC.RiskManagement
             var riskHazard = (from rh in _riskHazardRepository.GetAll().Include(c => c.RiskMitigations)
                               .Include(c => c.RiskControls)
                               .Include(c => c.RiskHazardResponsibilties)
-                              .Include(c => c.RiskCauses)
-                              .Include(c => c.RiskConsequences)
+                             // .Include(c => c.RiskCauses)
+                             // .Include(c => c.RiskConsequences)
                               .Include(c => c.RiskPostMitigations)
                               where rh.Id == Id
                               select new CreateOrEditRiskHazardDto
@@ -329,9 +329,9 @@ namespace GRC.RiskManagement
                                   ResidualMatrixConsequences = rh.ResidualMatrixConsequences,
                                   Control = ObjectMapper.Map<List<CreateOrEditRiskControlDto>>(rh.RiskControls),
                                   Mitigation = ObjectMapper.Map<List<CreateOrEditRiskMitigationDto>>(rh.RiskMitigations),
-                                  Cause = ObjectMapper.Map<List<CreateOrEditRiskCauseDto>>(rh.RiskCauses),
-                                  Consequence = ObjectMapper.Map<List<CreateOrEditRiskConsequenceDto>>(rh.RiskConsequences),
-                                  PostMitigation = ObjectMapper.Map<List<CreateOrEditRiskPostMitigationDto>>(rh.RiskPostMitigations),
+                                  Cause = ObjectMapper.Map<List<CreateOrEditRiskPostMitigationDto>>(rh.RiskPostMitigations.Where(c => c.Type == 1)),
+                                  Consequence = ObjectMapper.Map<List<CreateOrEditRiskPostMitigationDto>>(rh.RiskPostMitigations.Where(c => c.Type == 2)),
+                                  PostMitigation = ObjectMapper.Map<List<CreateOrEditRiskPostMitigationDto>>(rh.RiskPostMitigations.Where(c => c.Type == 3)),
                                   MemberedParticipant = rh.RiskHazardResponsibilties.Select(c => c.UserId).ToList()
                               }).FirstOrDefault();
 
@@ -490,27 +490,31 @@ namespace GRC.RiskManagement
             foreach (var itm in input.Cause)
             {
                 itm.RiskHazardId = (int)input.Id; ;
-                var RiskCause = ObjectMapper.Map<RiskCause>(itm);
+                var RiskCause = ObjectMapper.Map<RiskPostMitigation>(itm);
+				RiskCause.Type = 1;
                 if (AbpSession.TenantId != null)
                 {
                     RiskCause.TenantId = (int?)AbpSession.TenantId;
                 }
-                await _riskCauseRepository.InsertOrUpdateAsync(RiskCause);
+                await _riskPostMitigationRepository.InsertOrUpdateAsync(RiskCause);
             }
             foreach (var itm in input.Consequence)
             {
                 itm.RiskHazardId = (int)input.Id; ;
-                var RiskConsequence = ObjectMapper.Map<RiskConsequence>(itm);
+                var RiskConsequence = ObjectMapper.Map<RiskPostMitigation>(itm);
+                RiskConsequence.Type = 2;
+
                 if (AbpSession.TenantId != null)
                 {
                     RiskConsequence.TenantId = (int?)AbpSession.TenantId;
                 }
-                await _riskConsequenceRepository.InsertOrUpdateAsync(RiskConsequence);
+                await _riskPostMitigationRepository.InsertOrUpdateAsync(RiskConsequence);
             }
             foreach (var itm in input.PostMitigation)
             {
                 itm.RiskHazardId = (int)input.Id; ;
                 var RiskPostMitigation = ObjectMapper.Map<RiskPostMitigation>(itm);
+				RiskPostMitigation.Type = 3;
                 if (AbpSession.TenantId != null)
                 {
                     RiskPostMitigation.TenantId = (int?)AbpSession.TenantId;

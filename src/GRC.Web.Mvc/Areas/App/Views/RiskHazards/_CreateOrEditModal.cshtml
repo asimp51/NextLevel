@@ -33,6 +33,7 @@
 <input type="hidden" id="PId" value="@Model.RiskActivityActivity" />
 
 <style>
+
     table {
         border-collapse: separate;
     }
@@ -57,10 +58,21 @@
         border-bottom-right-radius: 10px;
     }
 </style>
-<div class="modal-body">
+<div class="modal-body" id="AuditReportScroll">
     <div id="RiskHazardInformationsTab">
-
-        <div class="panel-container show">
+        <div id="panel-15" class="panel" data-panel-collapsed="" data-panel-close="" data-panel-locked="" data-panel-refresh="" data-panel-reset="" data-panel-custombutton="" data-panel-color="">
+            <div class="panel-hdr text-primary">
+                <h2>
+@*                    <span><img src="/Images/alarm.gif" height="30"><b> Unclear project goals </b></span>
+ *@                   
+                </h2>
+                <div class="panel-toolbar">
+                    <button id="toggle_fullscreen" class="btn btn-panel bg-transparent fs-xl w-auto h-auto rounded-0 waves-effect waves-themed" data-action="panel-fullscreen" data-toggle="tooltip"  data-original-title="Fullscreen"><i class="fal fa-expand"></i></button>
+                </div>
+            </div>
+           
+        
+        <div class="panel-container collapse show">
             <div class="panel-content">
                 <div class="row">
                     <div class="col-auto">
@@ -300,7 +312,7 @@ Effective (100%): The control is fully implemented, operates as designed, and co
                                                                                                                     </span>
                                                                                                                 </span>
                                                                                                             </div>
-                                                                                                            <textarea rows="1" class="form-control border-right-0 bg-transparent pr-0" id="cause" type="text" name="cause">@it.Cause</textarea>
+                                                                                                            <textarea rows="1" class="form-control border-right-0 bg-transparent pr-0" id="cause" type="text" name="cause">@it.Description</textarea>
                                                                                                             <div class="input-group-append" id="@it.Id" data-repeater-delete="">
                                                                                                                 <span class="input-group-text bg-transparent border-left-0">
                                                                                                                     <i class="fal fa-trash"></i>
@@ -583,7 +595,7 @@ Effective (100%): The control is fully implemented, operates as designed, and co
                                                                                                                     </span>
                                                                                                                 </span>
                                                                                                             </div>
-                                                                                                            <textarea rows="1" class="form-control border-right-0 bg-transparent pr-0" id="consequence" type="text" name="consequence">@it.Consequence</textarea>
+                                                                                                                        <textarea rows="1" class="form-control border-right-0 bg-transparent pr-0" id="consequence" type="text" name="consequence">@it.Description</textarea>
                                                                                                             <div class="input-group-append" id="@it.Id" data-repeater-delete="">
                                                                                                                 <span class="input-group-text bg-transparent border-left-0">
                                                                                                                     <i class="fal fa-trash"></i>
@@ -1953,7 +1965,7 @@ Effective (100%): The control is fully implemented, operates as designed, and co
                                                                         <img src="~/Images/calculator.gif" height="40"/>
                                                                     </a>
                                                                 </div>
-                                                               @*  <div class="col-md-3">
+                                                                <div class="col-md-3">
                                                                     <div class="form-group">
                                                                         <label class="form-label" for="RiskHazard_IsBaseRiskAcceptable">@L("IsResidualRiskAcceptable")</label>
                                                                         <div class="frame-wrap">
@@ -1968,14 +1980,13 @@ Effective (100%): The control is fully implemented, operates as designed, and co
 
                                                                         </div>
                                                                     </div>
-                                                                </div> *@
+                                                                </div>
 
-                                                                <div class="col-md-3">
+                                                               @*  <div class="col-md-3">
                                                                     <div class="form-group">
                                                                         <label class="form-label" for="RiskHazard_IsBaseRiskAcceptable">
                                                                             @L("IsContingencyPlan")?
                                                                         </label>
-                                                                        @*<input class="form-control m-input" id="RiskHazard_IsBaseRiskAcceptable" value="@Model.RiskHazard.IsBaseRiskAcceptable?.ToString(CultureInfo.InvariantCulture)" type="number" name="isBaseRiskAcceptable" />*@
                                                                         <div class="frame-wrap">
                                                                             <div class="custom-control custom-radio custom-control-inline">
                                                                                 <input type="radio" class="custom-control-input" id="CP1@(itm.Id)" value="1" data-CId="@(itm.Id)" name="isContigencyPlan" @Html.Raw(itm.IsContigencyPlan == 1 ? "checked=\"checked\"" : "")>
@@ -1988,7 +1999,7 @@ Effective (100%): The control is fully implemented, operates as designed, and co
 
                                                                         </div>
                                                                     </div>
-                                                                </div>
+                                                                </div> *@
 
                                                                 <div class="col-md-3">
                                                                     <div class="form-group">
@@ -3878,7 +3889,7 @@ abp.ui.clearBusy();
                 
                                             var json = {};
                                             json["Id"] = $("input[name='" + RepeaterId + "']").val();
-                                            json["Cause"] = $("textarea[name='" + RepeaterDescription + "']").val();
+                                            json["Description"] = $("textarea[name='" + RepeaterDescription + "']").val();
                                            if($("textarea[name='" + RepeaterDescription + "']").val()!="")
                                             Cause.push(json);
                                         }
@@ -3897,7 +3908,7 @@ abp.ui.clearBusy();
                     var RepeaterDescription = "Repeated9" + id + "[" + i + "]" + "[consequence]";
                                             var json = {};
                                             json["Id"] = $("input[name='" + RepeaterId + "']").val();
-                                            json["Consequence"] =$("textarea[name='" + RepeaterDescription + "']").val();
+                                            json["Description"] =$("textarea[name='" + RepeaterDescription + "']").val();
                                            if($("textarea[name='" + RepeaterDescription + "']").val()!="")
                                             Consequence.push(json);
                                         }
@@ -3977,11 +3988,42 @@ abp.ui.clearBusy();
                 </div>
             </div>
         </div>
-    
+        </div>
     </div>
 </div>
 <script>
-                var data = [];
+     $('#AuditReportScroll').slimScroll(
+            {
+                position: 'right',
+                height: '750px',
+                railVisible: true,
+                alwaysVisible: false,
+                //    start:'bottom'
+            });
+  $(document).ready(function () {
+    //Toggle fullscreen
+    $("#toggle_fullscreen").click(function (e) {
+        e.preventDefault();
+        
+        var $this = $(this);
+        var width=$(".modal-xl1").width();
+        if(width=="1250")
+        {
+                           $(".modal-xl1").css("max-width","none");
+
+        }
+        else
+        {
+                                          $(".modal-xl1").css("max-width","1250px");
+
+        }
+
+               
+        $(this).closest('.panel').toggleClass('panel-fullscreen');
+    });
+});
+
+              var data = [];
                                 var data1 = [];
 
     $('[data-toggle="tooltip"]').tooltip()

@@ -28,6 +28,50 @@
             modalClass: 'CreateOrEditStrategyObjectiveModal'
         });
 
+
+
+        $('a[data-toggle="tab"]').on('shown.bs.tab', function (e) {
+            var target = $(e.target).attr("href") // activated tab
+            debugger;
+
+
+            if (target == "#js_pill_border_icon-3") {
+                abp.ui.setBusy();
+
+                $.ajax({
+                    type: "POST",
+                    url: abp.appPath + 'App/Objectives/MasterStrategyHub',
+                    dataType: "html",
+                    //  data: { id: "26" },
+                    async: false,
+                    success: function (data) {
+                        //debugger
+                        abp.ui.clearBusy();
+
+
+                        $("#masterHub").html("");
+                        $("#masterHub").html(data);
+
+                    },
+                    error: function (data) {
+
+                    },
+                });
+
+
+
+            }
+
+
+
+        });
+
+
+        $('#changetabbutton').click(function (e) {
+            e.preventDefault();
+            $('#mytabs a[href="#js_pill_border_icon-3"]').tab('show');
+        })
+
         $(document).on("click", '#CreateNewStrategyButton', function () {
             _createOrEditStrategy.open();
         });
@@ -143,10 +187,10 @@
                             {
                                 text: function (data) {
                                     if (data.strategicObjectivesCount > 0) {
-                                        return app.localize('EditStategicObjectives');
+                                        return app.localize('EditStategicGoals');
                                     }
                                     else {
-                                        return app.localize('AddStategicObjectives');
+                                        return app.localize('AddStategicGoals');
                                     }
                                 },
                                 visible: function () {
@@ -181,8 +225,13 @@
                 },
                 {
                     targets: 1,
-                    data: "objective.description",
-                    name: "description"
+                    data: "objective.duration",
+                    name: "duration",
+                    render: function (userName2, type, row, meta) {
+
+                        return row.objective.duration + " Years";
+
+                    }
                 },
 
                 {
@@ -388,41 +437,6 @@
             format: 'DD/MM/YYYY'
         });
 
-        $('a[data-toggle="tab"]').on('shown.bs.tab', function (e) {
-            var target = $(e.target).attr("href") // activated tab
-            debugger;
-
-
-            if (target == "#js_pill_border_icon-3") {
-                abp.ui.setBusy();
-
-                $.ajax({
-                    type: "POST",
-                    url: abp.appPath + 'App/Objectives/MasterStrategyHub',
-                    dataType: "html",
-                    data: { id: "26" },
-                    async: false,
-                    success: function (data) {
-                        //debugger
-                        abp.ui.clearBusy();
-
-
-                        $("#masterHub").html("");
-                        $("#masterHub").html(data);
-
-                    },
-                    error: function (data) {
-
-                    },
-                });
-
-
-
-            }
-
-
-
-        });
 
 
 

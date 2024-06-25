@@ -18,6 +18,16 @@ using System.IO;
 using Abp.Domain.Repositories;
 using DocumentFormat.OpenXml.Office2010.Excel;
 using System.Collections.Generic;
+using Azure.AI.OpenAI;
+using Azure;
+using GRC.MultiTenancy;
+using Microsoft.Extensions.Configuration;
+using GRC.Configuration;
+using DevExpress.Map.Native;
+using System.Net.Http;
+using DocumentFormat.OpenXml.Presentation;
+using Microsoft.Office.Interop.Excel;
+using NetOffice.OfficeApi.Enums;
 
 namespace GRC.Web.Areas.App.Controllers
 {
@@ -28,13 +38,16 @@ namespace GRC.Web.Areas.App.Controllers
         private readonly IFormBuildersAppService _formBuildersAppService;
 		private readonly IFormEntriesAppService _formEntriesAppService;
 		private readonly IRepository<GRC.DocumentControl.FormFile> _formFileRepository;
+        private readonly IConfigurationRoot _appConfiguration;
 
-		public FormBuildersController(IRepository<GRC.DocumentControl.FormFile> formFileRepository,IFormEntriesAppService formEntriesAppService,IFormBuildersAppService formBuildersAppService)
+        public FormBuildersController(IAppConfigurationAccessor configurationAccessor, IRepository<GRC.DocumentControl.FormFile> formFileRepository,IFormEntriesAppService formEntriesAppService,IFormBuildersAppService formBuildersAppService)
         {
             _formBuildersAppService = formBuildersAppService;
 			_formEntriesAppService = formEntriesAppService;
 			_formFileRepository = formFileRepository;
-		}
+            _appConfiguration = configurationAccessor.Configuration;
+
+        }
 
         public async Task<ActionResult> Index()
         {
@@ -258,6 +271,51 @@ namespace GRC.Web.Areas.App.Controllers
             byte[] bytes = getProjectFileForEditOutput.Bytes;
             return File(bytes, getProjectFileForEditOutput.ContentType, getProjectFileForEditOutput.FileName);
         }
+
+        //public async Task<IActionResult> GenerateForm(int id)
+        //{
+        //    string endpoint = _appConfiguration["AzureOpenAI:EndPoint"];
+        //    string key = _appConfiguration["AzureOpenAI:Key"];
+        //    OpenAIClient client = null;
+        //    FileInfo objfile = new FileInfo(FileUpload1.PostedFile.FileName);
+        //    if (objfile.Extension.Equals(".xlxs"))
+        //    {
+        //        ApplicationClass pptApplication = new Microsoft.Office.Interop.Excel.ApplicationClass();
+        //        Workbook pptPresentation = pptApplication.Workbooks.Open(objfile.FullName, MsoTriState.msoFalse, MsoTriState.msoFalse, MsoTriState.msoFalse);
+        //        pptPresentation.Export(objfile.FullName, "jpg", Int32.Parse(pptPresentation.SlideMaster.Width.ToString()), Int32.Parse(pptPresentation.SlideMaster.Height.ToString()));
+        //    }
+        //    else
+        //    {
+        //        Response.Write("Please choose PowerPoint files only");
+        //    }
+
+        //    try
+        //    {
+        //        client = new OpenAIClient(new Uri(endpoint), new AzureKeyCredential(key));
+        //    }
+        //    catch (Exception ex)
+        //    {
+
+        //    }
+        //    var chatCompletionsOptions = new ChatCompletionsOptions()
+        //    {
+        //        DeploymentName = "MyNextLevelAIDeployment", //This must match the custom deployment name you chose for your model
+        //        Messages =
+        //        {
+        //        //  new ChatMessage(ChatRole.System, "assistant is an enterprise risk management specialist familiar with all risk assessment models and methodologies."),
+        //        //    new ChatMessage(ChatRole.User, "When asked about critical risk identification, answer in a comprehensive and concise manner in a list format of up to 8 items. Do not use *"),
+
+        //                new ChatMessage(ChatRole.User, "List 3-4 concise strategic goals for " + Activityname + "  over the next  "+ 5 +" year, horizon, aligned with our mission "+tenant.Mission +". Begin each goal with a number (1., 2., etc.) and limit each to a maximum of two sentences without including additional explanations."),
+        //        },
+        //        MaxTokens = 400,
+        //        Temperature = (float)0.7,
+
+        //        NucleusSamplingFactor = (float)0.95,
+        //        FrequencyPenalty = 0,
+        //        PresencePenalty = 0,
+        //    };
+
+        //}
 
     }
 }

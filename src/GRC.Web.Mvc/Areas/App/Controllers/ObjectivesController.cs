@@ -270,7 +270,7 @@ namespace GRC.Web.Areas.App.Controllers
                 TblTeamTeamName = getObjectiveForEditOutput.TblTeamTeamName,
 				ObjectiveObjectiveLevelList = await _objectivesAppService.GetAllObjectiveLevelForTableDropdown(type),
 				ObjectiveOrganizationUnitList = await _objectivesAppService.GetAllOrganizationUnitForTableDropdown(),
-                StrategyList = await _objectivesAppService.GetAllStrategicObjective(),
+                StrategyList = await _objectivesAppService.GetAllStrategyList(),
 				SpaceList= await _objectivesAppService.GetAllSpaceForTableDropdown(),
                 ObjectiveUserList = await _objectivesAppService.UserListWithDepartment(),// await _objectivesAppService.GetAllUserForTableDropdown(),
 				ObjectiveTblTeamList = await _objectivesAppService.GetAllTblTeamForTableDropdown(),

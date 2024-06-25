@@ -47,7 +47,7 @@
               
                 <div class="form-group">
                     <label class="form-label" for="objectiveLevelId">@L("FromDate")</label>
-                    <input class="form-control m-input date-picker" id="FromDate" required value="@Model.Objective.FromDate" type="text" name="fromDate" />
+                    <input class="form-control m-input date-picker" id="FromDate" required value="@(Model.Objective.FromDate==null ? "" :Model.Objective.FromDate.Value.ToString("dd/MM/yyyy"))" type="text" name="fromDateS" />
                 </div>
                
               
@@ -56,7 +56,7 @@
               
                 <div class="form-group">
                     <label class="form-label" for="objectiveLevelId">@L("ToDate")</label>
-                    <input class="form-control m-input date-picker" id="ToDate" required value="@Model.Objective.ToDate" type="text" name="toDate" />
+                    <input class="form-control m-input date-picker" id="ToDate" required value="@(Model.Objective.ToDate==null ? "" :Model.Objective.ToDate.Value.ToString("dd/MM/yyyy"))" type="text" name="toDateS" />
                 </div>
                
               

@@ -40121,7 +40121,7 @@ label.menu-open-button {
     border-radius: 4px;
     background-color: #dbf0f1;
     font-size: 12px;
-    padding: 5px 14px 5px 5px;
+    padding: 5px 3px 5px 5px;
     position: relative;
     text-align: left;
 }
@@ -40376,8 +40376,8 @@ label.menu-open-button {
 
     .box-value ul li {
         margin: 2px 0px;
-        width: 49%;
-    }
+/*        width: 49%;
+*/    }
 
     .right-section {
         min-height: 72px !important;

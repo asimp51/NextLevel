@@ -1573,12 +1573,14 @@
     <text name="MasterStrategyHub">Master Strategy Hub</text>
 
     <text name="AddHazard">Add Risk</text>
-        <text name="EditInitiative">Edit Initiative</text>
+    <text name="StrategyExecution">Strategy Execution</text>
+
+    <text name="EditInitiative">Edit Initiative</text>
         <text name="Initiative">Initiative</text>
             <text name="ProjectDescription">Project Description</text>
 
-            <text name="ThisprojectisunderthefollowingInitiative">This project is under the following Initiative</text>
-        <text name="ThisprojectcontributessupportsthefollowingStrategicObjective">This project contributes/supports the following Strategic Objective</text>
+            <text name="LinkToTheInitiative">Link to the Initiative</text>
+        <text name="ThisprojectcontributessupportsthefollowingStrategicGoal">This project contributes/supports the following Strategic Goal</text>
 
         <text name="StandaloneObjectives">Stand-alone Objectives</text>
 
@@ -1586,27 +1588,30 @@
 
      <text name="OurRiskAppetiteAndTolerance">Our Risk Appetite / Risk Tolerance</text>
     <text name="StrategyHub">Strategy Hub</text>
-        <text name="StrategicObjective">Strategic Objectives</text>
+        <text name="StrategicGoal">Strategic Goal</text>
     <text name="EditStrategicPriorities">Edit Strategic Priorities</text>
 
         <text name="StrategyTitle">Strategy Title</text>
     <text name="Strategy">Strategy</text>
-    <text name="ThroughKeyResults">Through Key Results</text>
+    <text name="Certificates">Certificates</text>
+    <text name="TrainingCalendar">Training Calendar</text>
+
+    <text name="ThroughObjectiveKeyResults">Through Objective and Key Results</text>
     <text name="Feasibleforsmalltomediumprojects">Feasible for small to medium projects</text>
     <text name="ThroughProjectManagement">Through Project Management</text>
     <text name="Feasibleforlargeandcomplexprojects">Feasible for large and complex projects</text>
 
-    <text name="AddStategicObjectives">Add Strategic Objectives</text>
-    <text name="EditStategicObjectives">Edit Strategic Objectives</text>
+    <text name="AddStategicGoals">Add Strategic Goals</text>
+    <text name="EditStategicGoals">Edit Strategic Goals</text>
 
     <text name="StrategyLookAhead">Strategy look ahead</text>
         <text name="CreateNewStrategy">Create New Strategy</text>
         <text name="EditStrategy">Edit Strategy</text>
-            <text name="CreateNewStrategyObjective">Create New Strategy Objective</text>
+            <text name="CreateNewStrategyGoal">Create New Strategy Goal</text>
 
-            <text name="EditStrategyObjective">Edit Strategy Objective</text>
+            <text name="EditStrategyGoals">Edit Strategy Goal</text>
 
-        <text name="StrategicPrioritiesPerspectives">Strategic Priorities / Perspectives</text>
+        <text name="StrategicPrioritiesPillars">Strategic Priorities / Pillars</text>
 
         <text name="Vision">Vision</text>
 
@@ -3388,9 +3393,9 @@
     <text name="GeneralInformation">General Information</text>
     <text name="Summary">Summary</text>
     <text name="EnvironmentalScan">Environmental Scan</text>
-    <text name="StrategicObjectives">Strategic Objectives</text>
+    <text name="StrategicGoals">Strategic Goals</text>
     <text name="DepartmentalObjectives">Departmental Objectives</text>
-    <text name="AddEditStrategicObjective">Add / Edit Strategic Objectives To Each Priority</text>
+    <text name="AddEditStrategicGoal">Add / Edit Strategic Goal To Each Priority / Pillar</text>
 
     <text name="AIGeneratedRiskSummary">AI Generated Risk Summary</text>
     <text name="AIGeneratedActionPlan">AI Generated Action Plan</text>

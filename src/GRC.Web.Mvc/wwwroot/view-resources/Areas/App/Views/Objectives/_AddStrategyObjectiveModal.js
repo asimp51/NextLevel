@@ -148,14 +148,14 @@
 
                     }
                     var repeaterItems = $("div[data-repeater-item] > div.ctr" + id).length;
-                    if (repeaterItems == 1 && event.data == "1") {
+                    if (repeaterItems == 1 && event.data != "1") {
                         name = "Repeated" + id + "[" + (repeaterItems - 1) + "][Description]";
                         if (document.getElementsByName(name)[0].value != "")
                             $("#addObjective-" + id).trigger("click");
 
                     }
                     if ($.isNumeric(event.data) && parseInt(event.data) <= 4 && repeaterItems >= 1)
-                        name = "Repeated" + id + "[" + repeaterItems + "][Description]";
+                        name = "Repeated" + id + "[" + (repeaterItems - 1) + "][Description]";
                     if ($.isNumeric(event.data) && event.data != "1" && parseInt(event.data) <= 4 && event.data != ' "') {
                         $("#addObjective-" + id).trigger("click");
                         if ($.isNumeric(event.data) || event.data == ".") {
@@ -253,7 +253,8 @@
              //   json["Title"] = $("input[name='" + RepeaterTitle + "']").val();
                 json["FromDateS"] = $("input[name='" + RepeaterFromDate + "']").val();
                 json["ToDateS"] = $("input[name='" + RepeaterToDate + "']").val();
-                json["Duration"] = $("input[name='" + RepeaterDuration + "']").val();
+                    json["Duration"] = $("input[name='" + RepeaterDuration + "']").val();
+                    if ($("textarea[name='" + RepeaterDescription + "']").val()!="")
                     Perspective.push(json);
                 }
             })

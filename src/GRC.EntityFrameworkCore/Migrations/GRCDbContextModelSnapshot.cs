@@ -14981,6 +14981,9 @@ namespace GRC.Migrations
                     b.Property<int?>("TenantId")
                         .HasColumnType("int");
 
+                    b.Property<int?>("Type")
+                        .HasColumnType("int");
+
                     b.HasKey("Id");
 
                     b.HasIndex("RiskHazardId");
@@ -17897,14 +17900,14 @@ namespace GRC.Migrations
             modelBuilder.Entity("GRC.RiskManagement.RiskCause", b =>
                 {
                     b.HasOne("GRC.RiskManagement.RiskHazard", "RiskHazardFk")
-                        .WithMany()
+                        .WithMany("RiskCauses")
                         .HasForeignKey("RiskHazardId");
                 });
 
             modelBuilder.Entity("GRC.RiskManagement.RiskConsequence", b =>
                 {
                     b.HasOne("GRC.RiskManagement.RiskHazard", "RiskHazardFk")
-                        .WithMany()
+                        .WithMany("RiskConsequences")
                         .HasForeignKey("RiskHazardId");
                 });
 
@@ -17959,7 +17962,7 @@ namespace GRC.Migrations
             modelBuilder.Entity("GRC.RiskManagement.RiskPostMitigation", b =>
                 {
                     b.HasOne("GRC.RiskManagement.RiskHazard", "RiskHazardFk")
-                        .WithMany()
+                        .WithMany("RiskPostMitigations")
                         .HasForeignKey("RiskHazardId");
                 });
 

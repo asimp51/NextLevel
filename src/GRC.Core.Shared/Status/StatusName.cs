@@ -47,7 +47,8 @@ namespace GRC.Status
             StrategicObjective,
             Project,
             Objective,
-            KeyResult
+            KeyResult,
+            Initiative
 
 
 

@@ -95,6 +95,42 @@
                 //    targets: 0
                 //},
                 {
+                    width: 120,
+                    targets: 4,
+                    data: null,
+                    orderable: false,
+                    autoWidth: false,
+                    defaultContent: '',
+                    rowAction: {
+                        cssClass: '',
+                        text: '<i class="fal fa-ellipsis-v btnfont"></i> <span class="caret"></span>',
+                        items: [
+                            {
+                                text: app.localize('View'),
+                                iconStyle: 'far fa-eye mr-2',
+                                visible: function () {
+                                    return _permissions.edit;
+                                },
+                                action: function (data) {
+                                    _createOrEditModal.open({ Id: data.record.id });
+
+                                }
+                            },
+
+                            {
+                                text: app.localize('Delete'),
+                                iconStyle: 'far fa-trash-alt mr-2',
+                                visible: function () {
+                                    return false;
+                                },
+                                action: function (data) {
+                                    deleteTraining(data.record.training);
+                                }
+                            }]
+                    }
+                },
+
+                {
                     targets: 0,
                     data: "fullName",
                     name: "userName",
@@ -162,13 +198,13 @@
         });
 
 
-        $('#PersonnelTable').on('click', 'tbody tr', function () {
-            debugger
-            var row = dataTable.row($(this)).data();
-            if (row.id == abp.session.userId || _permissions.edit == true || _permissions.create == true)
-                _createOrEditModal.open({ Id: row.id });
+        //$('#PersonnelTable').on('click', 'tbody tr', function () {
+        //    debugger
+        //    var row = dataTable.row($(this)).data();
+        //    if (row.id == abp.session.userId || _permissions.edit == true || _permissions.create == true)
+        //    _createOrEditModal.open({ Id: row.id });
 
-        });
+        //});
 
 
         var dataTable1 = _$designationTable.DataTable({
@@ -195,6 +231,41 @@
                 //    },
                 //    targets: 0
                 //},
+                {
+                    width: 120,
+                    targets: 3,
+                    data: null,
+                    orderable: false,
+                    autoWidth: false,
+                    defaultContent: '',
+                    rowAction: {
+                        cssClass: '',
+                        text: '<i class="fal fa-ellipsis-v btnfont"></i> <span class="caret"></span>',
+                        items: [
+                            {
+                                text: app.localize('View'),
+                                iconStyle: 'far fa-eye mr-2',
+                                visible: function () {
+                                    return _permissions.edit;
+                                },
+                                action: function (data) {
+                                    //   _createOrEditModal.open({ Id: data.record.id });
+
+                                }
+                            },
+
+                            {
+                                text: app.localize('Delete'),
+                                iconStyle: 'far fa-trash-alt mr-2',
+                                visible: function () {
+                                    return false;
+                                },
+                                action: function (data) {
+                                    deleteTraining(data.record.training);
+                                }
+                            }]
+                    }
+                },
                 {
                     targets: 0,
                     data: "ltDesignation.designationTitle",
@@ -248,6 +319,41 @@
                 //    },
                 //    targets: 0
                 //},
+                {
+                    width: 120,
+                    targets: 3,
+                    data: null,
+                    orderable: false,
+                    autoWidth: false,
+                    defaultContent: '',
+                    rowAction: {
+                        cssClass: '',
+                        text: '<i class="fal fa-ellipsis-v btnfont"></i> <span class="caret"></span>',
+                        items: [
+                            {
+                                text: app.localize('View'),
+                                iconStyle: 'far fa-eye mr-2',
+                                visible: function () {
+                                    return _permissions.edit;
+                                },
+                                action: function (data) {
+                                    //    _createOrEditModal.open({ Id: data.record.id });
+
+                                }
+                            },
+
+                            {
+                                text: app.localize('Delete'),
+                                iconStyle: 'far fa-trash-alt mr-2',
+                                visible: function () {
+                                    return false;
+                                },
+                                action: function (data) {
+                                    deleteTraining(data.record.training);
+                                }
+                            }]
+                    }
+                },
                 {
                     targets: 0,
                     data: "department.displayName",

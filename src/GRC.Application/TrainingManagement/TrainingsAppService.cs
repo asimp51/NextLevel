@@ -159,7 +159,7 @@ namespace GRC.TrainingManagement
                             from s2 in j2.DefaultIfEmpty()
                             join tr in _trainingRegisterRepository.GetAll() on new { P1=(int?)o.Id, P2=s2.UserId } equals new { P1=tr.TrainingId, P2=tr.UserId }  into j3
                             from s3 in j3.DefaultIfEmpty()
-                            where s2.UserId == input.UserId
+                            where s2.UserId == input.UserId && s3.ParentId == null
                             let UserTrainingCount = (from st in _trainingRegisterRepository.GetAll()
                                              where st.UserId == input.UserId && st.TrainingId == o.Id
 													 select st).Count()

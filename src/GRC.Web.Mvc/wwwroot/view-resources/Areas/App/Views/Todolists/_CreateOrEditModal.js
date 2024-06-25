@@ -41,7 +41,7 @@
        
        source.onmessage = function (event) {
             debugger;
-                        if (event.data == "" || event.data == '') {
+           if (event.data == "lengthC" || event.data == 'lengthC' || event.data == "stopC" || event.data == 'stopC') {
                     source.close(); // stop retry
     }
                                 debugger;

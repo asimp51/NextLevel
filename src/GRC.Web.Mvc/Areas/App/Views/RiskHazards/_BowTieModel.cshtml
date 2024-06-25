@@ -31,14 +31,16 @@
                                         <ul>
                                             @if(Model.RiskHazard.Cause.Count() > 0)
                                             {
+                                                int i = 1;
                                                 @foreach (var itm in Model.RiskHazard.Cause)
                                                 {
-                                                    <li>@itm.Cause <a href="#" class="close-bt"><i class="fas fa-times"></i></a></li>
+                                                    <li>@i- @itm.Description <a href="#" class="close-bt">@* <i class="fas fa-times"></i> *@</a></li>
+                                                    i++;
                                                 }
                                             }
                                             else
                                             {
-                                                <li>No Record Found <a href="#" class="close-bt"><i class="fas fa-times"></i></a></li>
+                                                <li>No Record Found <a href="#" class="close-bt">@* <i class="fas fa-times"></i> *@</a></li>
 
                                             }
                                               </ul>
@@ -50,14 +52,17 @@
                                         <ul>
                                             @if (Model.RiskHazard.Mitigation.Count() > 0)
                                             {
+                                                int i = 1;
+
                                                 @foreach (var itm in Model.RiskHazard.Mitigation)
                                                 {
-                                                    <li>@itm.Description <a href="#" class="close-bt"><i class="fas fa-times"></i></a></li>
+                                                    <li>@i- @itm.Description <a href="#" class="close-bt">@* <i class="fas fa-times"></i> *@</a></li>
+                                                    i++;
                                                 }
                                             }
                                             else
                                             {
-                                                <li>No Record Found <a href="#" class="close-bt"><i class="fas fa-times"></i></a></li>
+                                                <li>No Record Found <a href="#" class="close-bt">@* <i class="fas fa-times"></i> *@</a></li>
 
                                             }
                                              </ul>
@@ -74,14 +79,17 @@
                                         <ul>
                                             @if (Model.RiskHazard.Consequence.Count() > 0)
                                             {
+                                                int i = 1;
+
                                                 @foreach (var itm in Model.RiskHazard.Consequence)
                                                 {
-                                                    <li>@itm.Consequence <a href="#" class="close-bt"><i class="fas fa-times"></i></a></li>
+                                                    <li>@i- @itm.Description <a href="#" class="close-bt">@* <i class="fas fa-times"></i> *@</a></li>
+                                                    i++;
                                                 }
                                             }
                                             else
                                             {
-                                                <li>No Record Found <a href="#" class="close-bt"><i class="fas fa-times"></i></a></li>
+                                                <li>No Record Found <a href="#" class="close-bt">@* <i class="fas fa-times"></i> *@</a></li>
 
                                             }
                                         </ul>
@@ -93,14 +101,17 @@
                                         <ul>
                                             @if (Model.RiskHazard.PostMitigation.Count() > 0)
                                             {
+                                                int i = 1;
+
                                                 @foreach (var itm in Model.RiskHazard.PostMitigation)
                                                 {
-                                                    <li>@itm.Description <a href="#" class="close-bt"><i class="fas fa-times"></i></a></li>
+                                                    <li>@i- @itm.Description <a href="#" class="close-bt">@* <i class="fas fa-times"></i> *@</a></li>
+                                                    i++;
                                                 }
                                             }
                                             else
                                             {
-                                                <li>No Record Found <a href="#" class="close-bt"><i class="fas fa-times"></i></a></li>
+                                                <li>No Record Found <a href="#" class="close-bt">@* <i class="fas fa-times"></i> *@</a></li>
 
                                             }
                                              </ul>
