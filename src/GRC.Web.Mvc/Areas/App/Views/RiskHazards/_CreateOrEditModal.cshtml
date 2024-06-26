@@ -33,7 +33,33 @@
 <input type="hidden" id="PId" value="@Model.RiskActivityActivity" />
 
 <style>
-
+    .panel .panel-container .panel-content {
+    padding: 0.2rem 1rem;
+}
+    .modal-body {
+   
+    padding: 0rem;
+}
+    .panel {
+    display: -webkit-box;
+    display: -ms-flexbox;
+    display: flex;
+    -webkit-box-orient: vertical;
+    /* -webkit-box-direction: normal; */
+    -ms-flex-direction: column;
+    flex-direction: column;
+    position: relative;
+    background-color: #fff;
+    -webkit-box-shadow: 0 0 0px 0 rgba(62, 44, 90, .08);
+    box-shadow: 0 0 0px 0 rgba(62, 44, 90, .08);
+    margin-bottom: 1.5rem;
+    border-radius: 0px; 
+    border: 0px solid rgba(0, 0, 0, .09);
+    border-bottom: 0px solid #e0e0e0;
+     border-radius: 0px;
+    -webkit-transition: border .5s ease-out;
+    transition: border .5s ease-out;
+}
     table {
         border-collapse: separate;
     }
@@ -63,8 +89,8 @@
         <div id="panel-15" class="panel" data-panel-collapsed="" data-panel-close="" data-panel-locked="" data-panel-refresh="" data-panel-reset="" data-panel-custombutton="" data-panel-color="">
             <div class="panel-hdr text-primary">
                 <h2>
-@*                    <span><img src="/Images/alarm.gif" height="30"><b> Unclear project goals </b></span>
- *@                   
+                   <span><img src="/Images/alarm.gif" height="30"><b id="Htitle">@(rId==null ? Model.RiskHazards.FirstOrDefault().Description : Model.RiskHazards.Where(c=>c.Id==rId).FirstOrDefault().Description) </b></span>
+                   
                 </h2>
                 <div class="panel-toolbar">
                     <button id="toggle_fullscreen" class="btn btn-panel bg-transparent fs-xl w-auto h-auto rounded-0 waves-effect waves-themed" data-action="panel-fullscreen" data-toggle="tooltip"  data-original-title="Fullscreen"><i class="fal fa-expand"></i></button>
@@ -83,7 +109,7 @@
                             @foreach (var itm in Model.RiskHazards)
                             {
                                 
-                                    <a class="nav-link @(rId==null ? (i==1  ? "active" :"") :(rId==itm.Id ? "active" :""))" id="v-pills-@(i)" data-Id="@itm.Id" data-toggle="pill" href="#v-pills-H@(i)" role="tab" aria-controls="v-pills-@(i)" aria-selected="true">
+                                    <a data-val="@itm.Description" class="nav-link @(rId==null ? (i==1  ? "active" :"") :(rId==itm.Id ? "active" :""))" id="v-pills-@(i)" data-Id="@itm.Id" data-toggle="pill" href="#v-pills-H@(i)" role="tab" aria-controls="v-pills-@(i)" aria-selected="true">
                                         <i class="fal fa-exclamation-triangle"></i>
                                         <span class="hidden-sm-down ml-1"> @L("Hazard") @i</span>
                                 </a>
@@ -116,22 +142,22 @@
                                     <div class="tab-pane fade @(rId==null ? (j==1  ? "active show" :"") :(rId==itm.Id ? "active show" :""))" id="v-pills-H@(j)" role="tabpanel" aria-labelledby="v-pills-@(i)">
                                         <div class="panel-content">
                                             <div class="row mb-2">
-                                                <div class="col-md-8">
+                                                <div class="col-md-7">
                                                     <div class="panel-tag@(i) ">
-                                                        <h5 class="modal-title mt-2">
+                                                       @*  <h5 class="modal-title mt-2">
                                                             <span><img src="~/Images/alarm.gif" height="30"><b>@itm.Description</b></span>
                                                         </h5>
-                                                        <input type="hidden" id="Hdesc@(itm.Id)" value="@itm.Description"/>
+                                                        <input type="hidden" id="Hdesc@(itm.Id)" value="@itm.Description"/> *@
                                                     </div>
                                                 </div>
-                                                <div class="col-md-4">
+                                                <div class="col-md-5">
                                                     <div id="MCR@(itm.Id)" class="@(itm.BaseRiskRatingColor==null ? "" : "d-flex flex-wrap js-update-hdr-color")" @(itm.BaseRiskRatingColor==null ? "style=display:none" : "")>
-                                                        <a href="javascript:void(0);" id="BCR@(itm.Id)" style="background-color:@itm.BaseRiskRatingColor" class="btn d-inline-block width-4 height-4 p-0 rounded-0 hover-effect-dot waves-effect waves-themed">
-                                                            <p class="mt-1"><strong style="font-weight:500;font-size:1.5em">@L("I")</strong></p>
+                                                        <a href="javascript:void(0);" id="BCR@(itm.Id)" style="background-color:@itm.BaseRiskRatingColor" class="btn d-inline-block  rounded-0  waves-effect waves-themed">
+                                                            <p class="mt-1"><strong style="font-weight:500;font-size:1em">@itm.BaseRiskRatingName</strong></p>
                                                         </a>
                                                       
-                                                    <a href="javascript:void(0);" id="RCR@(itm.Id)" style="background-color:@itm.ResidualRiskRatingColor" class="btn d-inline-block width-4 height-4 p-0 rounded-0 hover-effect-dot waves-effect waves-themed ml-1">
-                                                        <p class="mt-1"><strong style="font-weight:500;font-size:1.5em">@L("R")</strong></p>
+                                                    <a href="javascript:void(0);" id="RCR@(itm.Id)" style="background-color:@itm.ResidualRiskRatingColor" class="btn d-inline-block  rounded-0  waves-effect waves-themed ml-1">
+                                                        <p class="mt-1"><strong style="font-weight:500;font-size:1em">@itm.ResidualRiskRatingName</strong></p>
 
                                                     </a>
                                                         
@@ -3921,7 +3947,7 @@ abp.ui.clearBusy();
                                          PostMitigation = [];
                                                var PostMitigationcount = $('.pem' + id).length;
 
-                                         for (i = 0; i < Consequencecount;i++)
+                                         for (i = 0; i < PostMitigationcount;i++)
             {
 
                     var RepeaterId = "Repeated7" + id + "[" + i + "]" + "[PostMitigationId]";
@@ -3992,10 +4018,11 @@ abp.ui.clearBusy();
     </div>
 </div>
 <script>
+ 
      $('#AuditReportScroll').slimScroll(
             {
                 position: 'right',
-                height: '750px',
+                height: '670px',
                 railVisible: true,
                 alwaysVisible: false,
                 //    start:'bottom'
@@ -4034,7 +4061,8 @@ abp.ui.clearBusy();
                 var target = $(e.target).attr("data-Id") // activated tab
 
               $("#CId").val(target);
-               
+                 var target1 = $(e.target).data("val") // activated tab
+            $("#Htitle").text(target1);
 
             });
             

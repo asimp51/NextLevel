@@ -1277,35 +1277,32 @@ namespace GRC.ObjectiveManagement
         {
             List<SelectListItem> List= new List<SelectListItem>();
             var data = await _objectiveRepository.GetAll().Where(c => c.Type == (int?)GRC.Status.ModuleStatusNames.ObjectiveType.StrategicObjective || c.Type == (int?)GRC.Status.ModuleStatusNames.ObjectiveType.Perspective || c.Type == (int?)GRC.Status.ModuleStatusNames.ObjectiveType.Strategy).ToListAsync();
-            var selectListGroups = data.Where(c => c.Type == (int?)GRC.Status.ModuleStatusNames.ObjectiveType.Strategy)
-                    .Select(i => i.Description)
-                    .Distinct()
-                    .ToDictionary(i => i,
-                        i => new SelectListGroup
-                        {
-                            Name = i
-                        });
-            foreach (var itm in data)
+            var data1 = data.Where(c => c.ParentId == null).ToList();
+
+            foreach (var itm in data1)
             {
-                var opt = new SelectListItem();
-                if(itm.Type==(int ?)GRC.Status.ModuleStatusNames.ObjectiveType.Strategy)
+                var group1 = new SelectListGroup();
+                if (itm.Type==(int ?)GRC.Status.ModuleStatusNames.ObjectiveType.Strategy)
                 {
-                    opt.Value = itm.Id.ToString();
-                    opt.Text = itm.Description;
-                    opt.Group = selectListGroups[itm.Description];
-                    List.Add(opt);
+                    group1.Name = itm.Description ;
+
                 }
-                var data2 = data.Select(c=>c.Children.Where(c => c.Type == (int?)GRC.Status.ModuleStatusNames.ObjectiveType.Perspective));
-                   if(data2!=null)
-                {
-                    foreach(var itm1 in data2)
+
+                    foreach (var itm1 in itm.Children.Select(c=>c.Children))
                     {
-                        opt.Value = itm.Id.ToString();
-                        opt.Text = itm.Description;
-                        opt.Group = selectListGroups[itm.Description];
-                        List.Add(opt);
+                        foreach (var item in itm1)
+                        {
+                            var opt = new SelectListItem();
+
+                            opt.Value = item.Id.ToString();
+                            opt.Text = item.Description;
+                            opt.Group = group1;
+                            List.Add(opt);
+                        }
+                       
+                       
                     }
-                }
+                
             }
             return List;
             //var selectListGroups = data.Where(c => c.Type== (int?)GRC.Status.ModuleStatusNames.ObjectiveType.Strategy)

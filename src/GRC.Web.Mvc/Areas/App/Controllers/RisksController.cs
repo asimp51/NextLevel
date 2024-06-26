@@ -310,7 +310,7 @@ namespace GRC.Web.Areas.App.Controllers
                 }
                 else if (chatUpdate.FinishReason != null && chatUpdate.FinishReason.Value == "stop")
                 {
-                    await response.WriteAsync($"data: {chatUpdate.ContentUpdate}\n\n");
+                    await response.WriteAsync($"data: {chatUpdate.FinishReason.Value}C\n\n");
 
                     await response.Body.FlushAsync();
                     await response.CompleteAsync();

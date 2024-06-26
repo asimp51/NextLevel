@@ -103,21 +103,17 @@
 
             }
            // $("#ParentId").select2();
-            $(".select2").select2({
-                templateResult: formatState,
-                templateSelection: formatState
+            $(".select2").select2();
 
-            });
+            //$('#ParentId').on('select2:select', function (e) {
+            //    debugger
+            //    var data = e.params.data;
+            //    if ($("input[type='radio'][name='status']:checked").val() == "1") {
+            //        $("#description").val(data)
 
-            $('#ParentId').on('select2:select', function (e) {
-                debugger
-                var data = e.params.data;
-                if ($("input[type='radio'][name='status']:checked").val() == "1") {
-                    $("#description").val(data)
-
-                }
-                console.log(data);
-            });
+            //    }
+            //    console.log(data);
+            //});
 
             $("#SpaceId").select2().on('select2:open', () => {
 

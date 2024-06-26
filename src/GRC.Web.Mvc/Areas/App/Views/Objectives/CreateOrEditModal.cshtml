@@ -52,7 +52,8 @@
             <div class="col-md-12 mb-3">
                     <div class="form-group">
                         <label class="form-label" for="validationCustom01">@L("ThisprojectcontributessupportsthefollowingStrategicGoal")</label>
-                        @Html.DropDownList("ParentId", new SelectList(Model.StrategyList, "Id", "DisplayName", (Model.IsEditMode ? Model.Objective.ParentId.ToString() : "")), @L("PleaseSelect"), new { @class = "form-control", @required = "required" })
+                         @Html.DropDownListFor(c => c.Objective.ParentId, (IEnumerable<SelectListItem>)Model.StrategyList, @L("PleaseSelect"), new { @class = "form-control select2", @required = "required", @id = "StrategyId" })
+
                     </div>
                   </div>
         </div>
