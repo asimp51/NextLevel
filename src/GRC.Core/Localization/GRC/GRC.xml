@@ -1564,6 +1564,8 @@
     <text name="RiskMatrixTool">Risk Matrix Tool</text>
     <text name="Hazard">Risk</text>
     <text name="MyTasks">My Task(s)</text>
+    <text name="UploadTemplate">Upload Template</text>
+    <text name="AskFromAI">Ask from AI</text>
 
     <text name="Activities">Activity / Process / Source / Situation / Event/ Incident / Hazard / Potential Threat</text>
     <text name="SetupYourProject">Setup Your Project</text>

@@ -201,6 +201,40 @@ namespace GRC.FileStorage
             return blob;
         }
 
+        public async Task<CloudBlockBlob> UploadFromStream(FileStream stream, string targetFileName)
+        {
+            CloudBlockBlob blob = CloudBlobContainer.GetBlockBlobReference(targetFileName);
+
+            await blob.UploadFromStreamAsync(stream);
+
+            return blob;
+        }
+
+        public async Task<CloudBlockBlob> UploadFromStream(FileStream stream, string targetFileName, string blobContentType, Dictionary<string, string> MetaData, string cacheControl)
+        {
+            CloudBlockBlob blob = CloudBlobContainer.GetBlockBlobReference(targetFileName);
+
+            //blob.Properties.ContentType = blobContentType;
+            //foreach (var metadata in MetaData)
+            //{
+            //    blob.Metadata[metadata.Key] = metadata.Value;
+            //}
+            //await blob.UploadFromByteArrayAsync(uploadBytes, 0, uploadBytes.Length);
+            //blob.Properties.CacheControl = cacheControl;
+            //if (cacheControl == "no-cache")
+            //{
+            //    await blob.SetStandardBlobTierAsync(StandardBlobTier.Hot);
+            //}
+            //else
+            //{
+            //    await blob.SetStandardBlobTierAsync(StandardBlobTier.Cool);
+            //}
+            //await blob.SetPropertiesAsync();
+            return blob;
+        }
+
+
+
         public async Task UpdateMetadata(CloudBlockBlob blob, long NcMediaId)
         {
             blob.Metadata["NcMediaId"] = NcMediaId.ToString();

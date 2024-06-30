@@ -68,11 +68,18 @@
 <div class="subheader">
     <h1 class="subheader-title">
 		<i class="subheader-icon fas fa-cabinet-filing"></i>@L("FormBuilder")
+		@if(!Model.IsEditMode)
+		{
+		 <div class="AIbutton btn btn-sm  btn-pills waves-effect waves-themed">
+                                                                                <span><img height="50px" src="/Images/robot2.gif"></span> <b><u> Ask 'Zaki'</u></b>
+                                                                            </div>}
         <small>
             @(Model.IsEditMode ? (L("EditFormBuilder")) : L("CreateNewFormBuilder"))
         </small>
     </h1>
+	
 	<a href="\App\FormBuilders\Index" class="btn btn-danger btn-sm mt-3 waves-effect waves-themed"><i class="fal fa-arrow-left"></i> @L("Home")</a>
+	                                <input type="hidden" id="json" name="json" value="" />
 
 </div>
 <div class="panel-container show row border">
@@ -144,7 +151,7 @@
 		<div class="panel-content border-faded border-left-0 border-right-0 border-bottom-0 d-flex flex-row">
 @*			<button class="btn btn-primary ml-auto waves-effect waves-themed" type="submit">Submit form</button>
 
-				*@		            <button id="generatePDF">Generate PDF</button>  
+					            <button id="generatePDF">Generate PDF</button>  *@	
             <a href="#" id="saveBtn" class="btn btn-success ml-auto waves-effect waves-themed mb-4 mt-4"><i class="fa fa-save"></i> @L("Save")</a>
 
 </div>

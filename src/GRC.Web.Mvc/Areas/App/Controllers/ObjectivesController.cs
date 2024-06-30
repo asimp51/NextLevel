@@ -150,7 +150,7 @@ namespace GRC.Web.Areas.App.Controllers
 
             var viewModel = new CreateOrEditObjectiveViewModel()
             {
-                StrategyList = await _objectivesAppService.GetAllStrategyList(),
+                SpaceList = await _objectivesAppService.GetAllStrategy(),
                 TenantStrategy = ObjectMapper.Map<TenantEditStrategyDto>(_tenantManager.GetById(AbpSession.TenantId.Value)),
 
             };
@@ -521,6 +521,72 @@ namespace GRC.Web.Areas.App.Controllers
             }
          
         }
+
+
+        public async Task GetObjective(string Strategy)
+        {
+
+            var response = Response;
+            response.Headers.Add("Content-Type", "text/event-stream");
+
+
+
+            string endpoint = _appConfiguration["AzureOpenAI:EndPoint"];
+            string key = _appConfiguration["AzureOpenAI:Key"];
+            OpenAIClient client = null;
+
+            try
+            {
+                client = new OpenAIClient(new Uri(endpoint), new AzureKeyCredential(key));
+            }
+            catch (Exception ex)
+            {
+
+            }
+            var chatCompletionsOptions = new ChatCompletionsOptions()
+            {
+                DeploymentName = "MyNextLevelAIDeployment", //This must match the custom deployment name you chose for your model
+                Messages =
+                {
+    //new ChatMessage(ChatRole.User, "please answer in a two-column table in which first column will for input checkbox with incremental value with no title. Start your answer with the HTML table.No need to write any paragraphs before or after the table."),
+
+                        new ChatMessage(ChatRole.User, "Create objective list of 4 (titles only ) for the following Strategic goal " + Strategy + "."),                },
+                MaxTokens = 250,
+                Temperature = (float)0.7,
+
+                NucleusSamplingFactor = (float)0.95,
+                FrequencyPenalty = 0,
+                PresencePenalty = 0,
+
+            };
+
+            await foreach (StreamingChatCompletionsUpdate chatUpdate in client.GetChatCompletionsStreaming(chatCompletionsOptions))
+            {
+                if (chatUpdate.Role.HasValue)
+                {
+                    //   await Response.WriteAsync($"data: {chatUpdate.Role.Value.ToString().ToUpperInvariant()}: \n\n");
+                }
+                if (!string.IsNullOrWhiteSpace(chatUpdate.ContentUpdate) && chatUpdate.ContentUpdate != "\n")
+                {
+                    await response.WriteAsync($"data: {chatUpdate.ContentUpdate}\n\n");
+                    await response.Body.FlushAsync();
+
+
+                }
+                else if (chatUpdate.FinishReason != null && chatUpdate.FinishReason.Value == "stop")
+                {
+                    await response.WriteAsync($"data: {chatUpdate.FinishReason.Value}C\n\n");
+
+                    await response.Body.FlushAsync();
+                    await response.CompleteAsync();
+                }
+
+
+
+            }
+
+        }
+
 
         public async Task<PartialViewResult> GetKeyResultModal(int? MasterId)
         {

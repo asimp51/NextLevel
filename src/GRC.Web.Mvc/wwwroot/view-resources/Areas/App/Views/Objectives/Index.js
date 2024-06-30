@@ -89,7 +89,7 @@
                 }
             },
             "fnCreatedRow": function (nRow, aData, iDataIndex) {
-                
+
                 $(nRow).attr('id', "Ob" + aData.objective.id);
                 if (aData.objective.status == 2) {
                     //console.log(data.dispatcher);
@@ -210,7 +210,7 @@
                     var page = 0;
                     debugger
 
-                   //page Total
+                    //page Total
                     //rows.rows({
                     //    order: 'current',
                     //    page: 'current'
@@ -234,7 +234,7 @@
 
                         .attr('data-name', group)
                         .toggleClass('collapsed', collapsed);
-                       //   .toggleClass('shown', !collapsed);
+                    //   .toggleClass('shown', !collapsed);
 
                 }
             },
@@ -363,7 +363,7 @@
                     targets: 2,
                     data: "objectiveLevelLevelName",
                     name: "objectiveLevelFk.levelName",
-                      visible: false,
+                    visible: false,
 
                 },
                 //{
@@ -378,8 +378,12 @@
                     data: "objective.toDate",
                     name: "toDate",
                     render: function (toDate) {
+                        debugger
                         if (toDate) {
                             return moment(toDate).format('L');
+                        }
+                        else {
+                            return " ";
                         }
                     }
                 },
@@ -387,7 +391,14 @@
                     targets: 4,
                     data: "",
                     render: function (userName2, type, row, meta) {
-                        var profilePicture = "/Profile/GetProfilePictureByUser?userId=" + row.objective.userId;
+                        var profilePicture;
+                        if (row.objective.userId) {
+                            profilePicture = "/Profile/GetProfilePictureByUser?userId=" + row.objective.userId;
+                        }
+                        else {
+                            profilePicture = "/Profile/GetDefaultProfilePicture";
+
+                        }
                         var html = '<a href="#" class="btn-m-s"><img src = "' + profilePicture + '"}" class="profile-image-sm rounded-circle">  </a >';
                         //if (row.tblTeamId.length > 0) {
                         //    for (i = 0; i < row.tblTeamId.length; i++) {
@@ -457,7 +468,8 @@
                     targets: 7,
                     data: "objective.creationTime",
                     render: function (creationTime) {
-                      //  return moment.utc(creationTime).local().format('L');
+                        debugger;
+                        //  return moment.utc(creationTime).local().format('L');
 
                         return moment(creationTime).format('L');
                     }

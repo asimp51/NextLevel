@@ -5500,7 +5500,7 @@ a.close.disabled{
 }
 @media (min-width:1399px) {
     .modal-xl1 {
-        max-width: 1250px
+        max-width: 1290px;
     }
 }
 .tooltip{

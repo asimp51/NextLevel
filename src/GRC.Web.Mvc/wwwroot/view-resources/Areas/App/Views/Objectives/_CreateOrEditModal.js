@@ -247,32 +247,191 @@
 
         });
 
+        $('#kt_repeater_1').repeater({
+            initEmpty: false,
+
+            defaultValues: {
+                'text-input': 'foo'
+            },
+
+            show: function () {
+                debugger;
+                $(this).find("div[id='ion'").hide();
+
+                var repeaterItems = $('span[id="increment"]').length;
+                $(this).find("span[id='increment'").text(repeaterItems);
+             
+                debugger;
+                //if ($(this).find(".deletebutton").length != 0) {
+                //    var id = $(this).find(".deletebutton")[0].id;
+                //    //  $(this).find("a[id='" + id + "'").attr('id', "");
+                //    $(this).find(".deletebutton").attr('id', "");
+
+                //    //   $(this).find("div")[6].innerHTML = "";
+
+                //}
+                $(this).slideDown();
+            },
+
+            hide: function (deleteElement) {
+               
+                
+                    $(this).slideUp(deleteElement);
+                    var repeaterItems = $(".repeat").find('span[id="increment"]').length;
+
+                    for (let i = 0; i < repeaterItems; i++) {
+                        if ((parseInt(this.innerText) - 1) == i) {
+                            //   $(".repeat").find("span[name='Repeated[" + i + "][increment]'").text(i);
+
+                        }
+                        else if ((parseInt(this.innerText) - 1) < i) {
+                            $(".repeat").find("span[name='Repeated[" + i + "][increment]'").text("");
+                            $(".repeat").find("span[name='Repeated[" + i + "][increment]'").text(i);
+
+                        }
+                        else {
+                            $(".repeat").find("span[name='Repeated[" + i + "][increment]'").text("");
+                            $(".repeat").find("span[name='Repeated[" + i + "][increment]'").text(i + 1);
+
+                        }
+                        // $(".repeat").find("span[name='Repeated[" + i + "][increment]'").text("");
+                    }
+
+                
+
+            }
+        });
+
+
+
+        $(document).on("click", ".AIbutton", function (e) {
+            debugger;
+            var hazard = $("#StrategyId").select2('data')[0].text;
+            abp.ui.setBusy();
+
+            debugger
+            e.stopImmediatePropagation();
+            var source = new EventSource(abp.appPath + "App/Objectives/GetObjective?Strategy=" + hazard);
+
+            source.onmessage = function (event) {
+                if (event.data == "lengthC" || event.data == 'lengthC' || event.data == "stopC" || event.data == 'stopC') {
+                    debugger;
+
+                    abp.ui.clearBusy();
+
+                    source.close(); // stop retry
+
+                }
+                debugger;
+                var repeaterItems = $("div[data-repeater-item] > div.cau").length;
+                if (repeaterItems == 1 && event.data == "1") {
+                    name = "Repeated[" + (repeaterItems-1) + "][description]";
+                    // if (document.getElementsByName(name)[0].value != "")
+                    $("#addObjective").trigger("click");
+
+                }
+                if ($.isNumeric(event.data) && repeaterItems > 1)
+                    name = "Repeated[" + (repeaterItems-1) + "][description]";
+                if ($.isNumeric(event.data) && event.data != "1" && event.data != ' "') {
+                    $("#addObjective").trigger("click");
+                    if ($.isNumeric(event.data) || event.data == "." || event.data == '.') {
+
+                    }
+                    else {
+                        document.getElementsByName(name)[0].value += event.data;
+
+                    }
+
+
+
+                }
+                else {
+
+                    if (event.data == "1") {
+
+                        //    document.getElementsByName(name)[0].value =event.data;
+                    }
+                    else if (event.data == ".") {
+
+                        //    document.getElementsByName(name)[0].value =event.data;
+                    }
+                    if (event.data == "lengthC" || event.data == 'lengthC' || event.data == "stopC" || event.data == 'stopC') {
+
+                        //    document.getElementsByName(name)[0].value =event.data;
+                    }
+                    else {
+                        if (document.getElementsByName(name)[0].value != "") {
+                            if ($.isNumeric(event.data) || event.data == ".") {
+
+                            }
+                            else {
+                                document.getElementsByName(name)[0].value += event.data;
+
+                            }
+                            //  document.getElementsByName(name)[0].value += event.data;
+                        }
+                        else {
+                            if ($.isNumeric(event.data) || event.data == ".") {
+
+                            }
+                            else {
+                                document.getElementsByName(name)[0].value = $.trim(event.data);
+
+                            }
+                        }
+
+                    }
+
+                }
+
+            }
+        });
+
         $('input[name="status"]').change(function () {
             $this = $(this);
             debugger;
             if ($this.attr('value') === "1") {
-                $(".pd").show();
-                $(".own").show();
-                $(".budget").hide();
-                $(".objdes").show();
-                $(".prospc").hide();
-                $(".Wdays").hide();
+                if ($("#IsEdit").val() == "") {
+                    $("#repeater").removeClass("d-none");
+                    $("#linked").hide();
+                    $("#resp").hide();
+                    $("#linkobj").hide();
+                    $("#linkUN").hide();
 
-                
-                $("#objLbl").text("Objective Description");
+                    $(".pd").hide();
+                    $(".prospc").hide();
 
+                    $(".own").hide();
+                    $(".budget").hide();
+                }
+                //else {
+                //    $(".pd").show();
+                //    $(".own").show();
+                //    $(".budget").hide();
+                //    $(".objdes").show();
+                //    $(".prospc").hide();
+                //    $(".Wdays").hide();
+
+
+                //    $("#objLbl").text("Objective Description");
+                //}
                 
                
 
             } else if ($this.attr('value') === "2") {
                 $(".pd").show();
                 $(".Wdays").show();
+                $("#repeater").addClass("d-none");
 
                 $(".own").hide();
                 $(".budget").show();
                 $(".objdes").hide();
                 $(".prospc").show();
                 $("#objLbl").text("Project Name");
+                $("#linked").show();
+                $("#resp").show();
+                $("#linkobj").show();
+                $("#linkUN").show();
 
             }
 
@@ -385,6 +544,18 @@
 
 
         }
+        function getAllTasks(objective) {
+            var Tasks = [];
+            debugger;
+            $.each(objective, function (i, val) {
+
+
+                console.log(val);
+                Tasks.push(val);
+            });
+
+            return Tasks;
+        }
 
         this.save = function () {
             if (!_$objectiveInformationForm.valid()) {
@@ -474,22 +645,43 @@
                 });
            
             objective.UNlinkedObjective = checkboxes1
+            objective.ParentId = $("#StrategyId").val();
+
             //objective.LinkedObjective = $("#lnkobj").val();
              //   var isEnabled = abp.features.isEnabled('App.ModuleFeature.WorkManagement');
 
-            _modalManager.setBusy(true);
-            _objectivesService.createOrEdit(
-                objective
-            ).done(function () {
-                _modalManager.close();
-                abp.notify.info(app.localize('SavedSuccessfully'));
-                abp.event.trigger('app.createOrEditObjectiveModalSaved');
-                abp.event.trigger('app.createOrEditProjectModalSaved');
+            if ($("#IsEdit").val() == "" && $('input[type="radio"][id="defaultUncheckedRadio"]:checked').val()=="1") {
 
-            }).always(function () {
-                _modalManager.close();
-            });
-           
+                objective.Perspective = getAllTasks(objective.Repeated);
+
+                _modalManager.setBusy(true);
+                _objectivesService.createObjectiveList(
+                    objective
+                ).done(function () {
+                    _modalManager.close();
+                    abp.notify.info(app.localize('SavedSuccessfully'));
+                    abp.event.trigger('app.createOrEditObjectiveModalSaved');
+                    abp.event.trigger('app.createOrEditProjectModalSaved');
+
+                }).always(function () {
+                    _modalManager.close();
+                });
+            }
+            else {
+                _modalManager.setBusy(true);
+
+                _objectivesService.createOrEdit(
+                    objective
+                ).done(function () {
+                    _modalManager.close();
+                    abp.notify.info(app.localize('SavedSuccessfully'));
+                    abp.event.trigger('app.createOrEditObjectiveModalSaved');
+                    abp.event.trigger('app.createOrEditProjectModalSaved');
+
+                }).always(function () {
+                    _modalManager.close();
+                });
+            }
         };
     };
 })(jQuery);
