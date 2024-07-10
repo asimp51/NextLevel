@@ -56,7 +56,6 @@ using static SkiaSharp.HarfBuzz.SKShaper;
 using DocumentFormat.OpenXml.Drawing.Diagrams;
 using static GRC.Web.Areas.App.Views.InternalAuditSchedules.Components.AuditStats.AuditStatsViewComponent;
 using static DevExpress.Xpo.Helpers.AssociatedCollectionCriteriaHelper;
-using OpenAI_API;
 using static IdentityServer4.Models.IdentityResources;
 using System.Threading;
 using static DevExpress.Xpo.Helpers.CannotLoadObjectsHelper;
@@ -64,6 +63,8 @@ using GRC.Configuration;
 using Microsoft.Extensions.Configuration;
 using Abp.Runtime.Security;
 using DevExpress.DashboardWeb;
+using OpenAI.Chat;
+using System.ClientModel;
 
 namespace GRC.Web.Areas.App.Controllers
 {
@@ -90,7 +91,7 @@ namespace GRC.Web.Areas.App.Controllers
         private readonly IRepository<Project> _projectRepository;
         private readonly IConfigurationRoot _appConfiguration;
 
-        public DocumentManagementsController(IAppConfigurationAccessor configurationAccessor,IRepository<Project> projectRepository, IRepository<OrganizationUnit, long> lookup_organizationUnitRepository, IRepository<ProjectFileWorkflow> projectFileWorkflowRepository, IProjectFilesAppService projectFilesAppService, IConverter converter, IProjectsAppService projectsAppService, IRepository<ProjectFile> projectFileRepository, IRepository<Todolist> todolistRepository, TenantManager tenantManager, UserManager userManager, IHostEnvironment env, IRepository<DocumentChangeRight> documentChangeRightRepository, IRepository<DocumentViewRight> documentViewRightRepository, IRepository<DocumentManagementReviewer> documentManagementReviewerRepository, IRepository<MediaType> mediaTypeRepository, IRepository<DocumentFlowLine> documentFlowLineRepository, IDocumentManagementsAppService documentManagementsAppService)
+        public DocumentManagementsController(IAppConfigurationAccessor configurationAccessor, IRepository<Project> projectRepository, IRepository<OrganizationUnit, long> lookup_organizationUnitRepository, IRepository<ProjectFileWorkflow> projectFileWorkflowRepository, IProjectFilesAppService projectFilesAppService, IConverter converter, IProjectsAppService projectsAppService, IRepository<ProjectFile> projectFileRepository, IRepository<Todolist> todolistRepository, TenantManager tenantManager, UserManager userManager, IHostEnvironment env, IRepository<DocumentChangeRight> documentChangeRightRepository, IRepository<DocumentViewRight> documentViewRightRepository, IRepository<DocumentManagementReviewer> documentManagementReviewerRepository, IRepository<MediaType> mediaTypeRepository, IRepository<DocumentFlowLine> documentFlowLineRepository, IDocumentManagementsAppService documentManagementsAppService)
         {
             _projectRepository = projectRepository;
             _lookup_organizationUnitRepository = lookup_organizationUnitRepository;
@@ -407,7 +408,7 @@ namespace GRC.Web.Areas.App.Controllers
 
         public async Task<PartialViewResult> TransferFile(int id, int Type)
         {
-            var getProjectForViewDto = await _documentManagementsAppService.GetProjectChilds(id, Type,0);
+            var getProjectForViewDto = await _documentManagementsAppService.GetProjectChilds(id, Type, 0);
             ViewBag.Type = Type;
             return PartialView("_TransferFile", getProjectForViewDto.Where(c => c.Project.Type != 4).ToList());
         }
@@ -431,7 +432,7 @@ namespace GRC.Web.Areas.App.Controllers
                 data.ActiveFile = false;
                 await _projectFileRepository.UpdateAsync(data);
             }
-            if(filedata.ResolutionStatus==3)
+            if (filedata.ResolutionStatus == 3)
             {
                 if (Request.Form.Files.Count > 0)
                 {
@@ -541,7 +542,7 @@ namespace GRC.Web.Areas.App.Controllers
         {
             var ProjectUserList = await _documentManagementsAppService.GetProjectUsers(id); //await _projectsAppService.UserListWithDepartment();
 
-            var getProjectForViewDto = await _documentManagementsAppService.GetProjectChilds(id, 1,0);
+            var getProjectForViewDto = await _documentManagementsAppService.GetProjectChilds(id, 1, 0);
             // var data = getProjectForViewDto.Where(c => c.Project.Type == 3 || c.ProjectFiles.Count!=0).ToList();
 
 
@@ -555,9 +556,9 @@ namespace GRC.Web.Areas.App.Controllers
 
             var Id = await _documentManagementsAppService.CreateOrEdit(obj);
             var Pid = (from pf in _projectRepository.GetAll()
-                       where pf.OrganizationUnitId== obj.OrganizationUnitId
+                       where pf.OrganizationUnitId == obj.OrganizationUnitId
                        select pf.Id).FirstOrDefault();
-            var subfolders = await _documentManagementsAppService.GetProjectChilds((int)Pid, 2,0);
+            var subfolders = await _documentManagementsAppService.GetProjectChilds((int)Pid, 2, 0);
             ProjectFile Pf = new ProjectFile();
 
             if (obj.DocumentTemplateType == 2)
@@ -586,7 +587,7 @@ namespace GRC.Web.Areas.App.Controllers
                 var file = _converter.Convert(pdf);
                 MemoryStream memStream = new MemoryStream(file);
                 IFormFile file1 = new Microsoft.AspNetCore.Http.FormFile(memStream, 0, file.Length, obj.DocumentName, obj.DocumentName);
-               // File.WriteAllBytes("Foo.txt", arrBytes); // Requires System.IO
+                // File.WriteAllBytes("Foo.txt", arrBytes); // Requires System.IO
 
 
                 var URL = await _documentManagementsAppService.UploadDocument(file1, "DocumentManagement/" + Id);
@@ -610,7 +611,7 @@ namespace GRC.Web.Areas.App.Controllers
                 Pf.RetentionType = 1;
                 Pf.ResolutionStatus = 4;
                 Pf.DocumentNo = obj.DocumentNo;
-               // Pf.Version = "1";
+                // Pf.Version = "1";
                 Pf.ModuleId = (int?)GRC.Status.ModuleStatusNames.ChatModuleName.Document;
                 if (AbpSession.TenantId != null)
                 {
@@ -647,10 +648,10 @@ namespace GRC.Web.Areas.App.Controllers
                     //    //long fileSizeibMbs = fileSizeibBytes / (1024 * 1024);
                     //}
 
-                    var URL = await _documentManagementsAppService.UploadDocument(file ,"DocumentManagement/"+ Id);
+                    var URL = await _documentManagementsAppService.UploadDocument(file, "DocumentManagement/" + Id);
 
                     Pf.FileExtension = Path.GetExtension(file.FileName);
-                    Pf.FilePath = SimpleStringCipher.Instance.Encrypt(URL);;
+                    Pf.FilePath = SimpleStringCipher.Instance.Encrypt(URL); ;
                     Pf.ContentType = file.ContentType;
                     Pf.FileName = Path.GetFileNameWithoutExtension(file.FileName);
                     Pf.DocumentName = obj.DocumentName;
@@ -740,7 +741,7 @@ namespace GRC.Web.Areas.App.Controllers
             ViewBag.val = null;
             ViewBag.Id = id;
 
-           if (ViewBag.Selected.Count == 0)
+            if (ViewBag.Selected.Count == 0)
             {
                 //ViewBag.MemberedViewer = (from o in _documentViewRightRepository.GetAllList()
                 //                          where o.DocumentManagementId == id
@@ -757,13 +758,13 @@ namespace GRC.Web.Areas.App.Controllers
                 //    ViewBag.val = new[] { string.Join(",", ViewBag.MemberedViewer) };
                 //}
                 var MemberedReviewer = (from o in _projectFileWorkflowRepository.GetAllList()
-                                            where o.ProjectFileId == id
-                                            select o.UserId).ToList();
-            if (MemberedReviewer.Count != 0)
-            {
-                Selected.SelectedIds.AddRange(MemberedReviewer);
+                                        where o.ProjectFileId == id
+                                        select o.UserId).ToList();
+                if (MemberedReviewer.Count != 0)
+                {
+                    Selected.SelectedIds.AddRange(MemberedReviewer);
+                }
             }
-        }
             //else
             //{
             //    ViewBag.val = new[] { string.Join(",", todo) };
@@ -802,210 +803,138 @@ namespace GRC.Web.Areas.App.Controllers
             //OpenAIAPI apiai = new OpenAIAPI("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"); // shorthand
             string endpoint = _appConfiguration["AzureOpenAI:EndPoint"];
             string key = _appConfiguration["AzureOpenAI:Key"];
-            OpenAIClient client = null;
+            AzureOpenAIClient azureClient = null;
 
             try
             {
-                client = new OpenAIClient(new Uri(endpoint), new AzureKeyCredential(key));
+                azureClient = new AzureOpenAIClient(new Uri(endpoint), new AzureKeyCredential(key));
             }
             catch (Exception ex)
             {
 
             }
+            ChatClient chatClient = azureClient.GetChatClient("MyNextLevelAIDeployment");
+            string FinishReason = "stop";
             //Check the value of the id parameter
             if (id == 1)
             {
 
 
 
-                //        var result = await apiai.Chat.CreateChatCompletionAsync(new ChatRequest()
-                //        {
-                //            Model = Model.ChatGPTTurbo,
-                //            Temperature = 0.7,
-                //            MaxTokens = 1875,
-                //            Messages = new ChatMessage[] {
-                //    new ChatMessage(ChatMessageRole.User, "You are a Process Safety Specialist knowing everything about safety in every industry. You have been tasked to write Safety instructions for '" + Activityname + "'. Provide your answer in a HTML list format. Do not add any additional comments or notes at the end of the answer. Start your answer with a related title in Bold.")
-                //}
-                //        });
+                ResultCollection<StreamingChatCompletionUpdate> completionUpdates = chatClient.CompleteChatStreaming(
+                    new SystemChatMessage("You are a Process Safety Specialist knowing everything about safety in every industry."),
+               new UserChatMessage("You have been tasked to write Safety instructions for '" + Activityname + "'. Provide your answer in a HTML list format. Do not add any additional comments or notes at the end of the answer. Start your answer with a related title in Bold.")
+           );
 
-                var chatCompletionsOptions = new ChatCompletionsOptions()
+                foreach (StreamingChatCompletionUpdate completionUpdate in completionUpdates)
                 {
-                    DeploymentName = "MyNextLevelAIDeployment", //This must match the custom deployment name you chose for your model
-                    Messages =
-                {
-                   new ChatMessage(ChatRole.System, "You are a Process Safety Specialist knowing everything about safety in every industry."),
-                    new ChatMessage(ChatRole.User, "You have been tasked to write Safety instructions for '" + Activityname + "'. Provide your answer in a HTML list format. Do not add any additional comments or notes at the end of the answer. Start your answer with a related title in Bold."),
-                },
-                    MaxTokens = 600,
-                    Temperature = (float)0.7,
-
-                    NucleusSamplingFactor = (float)0.95,
-                    FrequencyPenalty = 0,
-                    PresencePenalty = 0,
-                };
-
-                await foreach (StreamingChatCompletionsUpdate chatUpdate in client.GetChatCompletionsStreaming(chatCompletionsOptions))
-                {
-                    if (chatUpdate.Role.HasValue)
+                    if (completionUpdate.FinishReason == ChatFinishReason.Stop || completionUpdate.FinishReason == ChatFinishReason.Length)
                     {
-                        //   await Response.WriteAsync($"data: {chatUpdate.Role.Value.ToString().ToUpperInvariant()}: \n\n");
-                    }
-                    if (!string.IsNullOrEmpty(chatUpdate.ContentUpdate))
-                    {
-                        await response.WriteAsync($"data: {chatUpdate.ContentUpdate}\n\n");
-                        await response.Body.FlushAsync();
-
-
-                    }
-                    else if (chatUpdate.FinishReason != null && chatUpdate.FinishReason.Value == "stop")
-                    {
-                        await response.WriteAsync($"data: {chatUpdate.ContentUpdate}\n\n");
+                        await response.WriteAsync($"data: {FinishReason}\n\n");
 
                         await response.Body.FlushAsync();
                         await response.CompleteAsync();
+
                     }
-                    //  await response.CompleteAsync();
+                    else
+                    {
+                        foreach (ChatMessageContentPart contentPart in completionUpdate.ContentUpdate)
+                        {
 
-                    //else if (chatUpdate.Role == null && chatUpdate.Id != "" && chatUpdate.ContentUpdate == null)
-                    //{
-                    //    await response.WriteAsync($"data: finished");
-                    //    Console.Write("finished");
-                    //    await response.Body.FlushAsync();
-
-                    //    //  await response.CompleteAsync();
-                    //}
+                            if (!string.IsNullOrWhiteSpace(contentPart.Text))
+                            {
+                                await response.WriteAsync($"data: {contentPart.Text}\n\n");
+                                await response.Body.FlushAsync();
 
 
+                            }
+
+
+                        }
+                    }
                 }
 
+              
             }
             //Check if the id parameter is equal to 5
             else if (id == 5)
             {
 
-                //        var result = await apiai.Chat.CreateChatCompletionAsync(new ChatRequest()
-                //        {
-                //            Model = Model.ChatGPTTurbo,
-                //            Temperature = 0.7,
-                //            MaxTokens = 1875,
-                //            Messages = new ChatMessage[] {
-                //    new ChatMessage(ChatMessageRole.User, "You are a documentation specialist who specializes in writing concise and comprehensive Standard Operating Procedures (SOP's). You have been tasked to write a standard operating procedure for '" + Activityname + "'. Provide your answer in a HTML with the SOP title and following sections (1) Purpose and Scope (2) responsibility (3) Procedure (4) Related Records. Do not add any additional comments or notes at the end of the answer. Start your answer with a related title in Bold.")
-                //}
-                //        });
-                var chatCompletionsOptions = new ChatCompletionsOptions()
+                ResultCollection<StreamingChatCompletionUpdate> completionUpdates = chatClient.CompleteChatStreaming(
+              new SystemChatMessage("You are the worlds' best risk consultant who is familiar with all risk assessment models and methodologies.You are a documentation specialist who specializes in writing concise and comprehensive Standard Operating Procedures (SOP's)."),
+         new UserChatMessage("You have been tasked to write a standard operating procedure for '" + Activityname + "'. Provide your answer in a HTML with the SOP title and following sections (1) Purpose and Scope (2) responsibility (3) Procedure (4) Related Records. Do not add any additional comments or notes at the end of the answer. Start your answer with a related title in Bold.")
+     );
+
+                foreach (StreamingChatCompletionUpdate completionUpdate in completionUpdates)
                 {
-                    DeploymentName = "MyNextLevelAIDeployment", //This must match the custom deployment name you chose for your model
-                    Messages =
-                {
-                    new ChatMessage(ChatRole.System, "You are the worlds' best risk consultant who is familiar with all risk assessment models and methodologies.You are a documentation specialist who specializes in writing concise and comprehensive Standard Operating Procedures (SOP's)."),
-                    new ChatMessage(ChatRole.User, "You have been tasked to write a standard operating procedure for '" + Activityname + "'. Provide your answer in a HTML with the SOP title and following sections (1) Purpose and Scope (2) responsibility (3) Procedure (4) Related Records. Do not add any additional comments or notes at the end of the answer. Start your answer with a related title in Bold."),
-                },
-                    MaxTokens = 600,
-                    Temperature = (float)0.7,
-
-                    NucleusSamplingFactor = (float)0.95,
-                    FrequencyPenalty = 0,
-                    PresencePenalty = 0,
-                };
-
-                await foreach (StreamingChatCompletionsUpdate chatUpdate in client.GetChatCompletionsStreaming(chatCompletionsOptions))
-                {
-                    if (chatUpdate.Role.HasValue)
+                    if (completionUpdate.FinishReason == ChatFinishReason.Stop || completionUpdate.FinishReason == ChatFinishReason.Length)
                     {
-                        //   await Response.WriteAsync($"data: {chatUpdate.Role.Value.ToString().ToUpperInvariant()}: \n\n");
-                    }
-                    if (!string.IsNullOrEmpty(chatUpdate.ContentUpdate))
-                    {
-                        await response.WriteAsync($"data: {chatUpdate.ContentUpdate}\n\n");
-                        await response.Body.FlushAsync();
-
-
-                    }
-                    else if (chatUpdate.FinishReason != null && chatUpdate.FinishReason.Value == "stop")
-                    {
-                        await response.WriteAsync($"data: {chatUpdate.ContentUpdate}\n\n");
+                        await response.WriteAsync($"data: {FinishReason}\n\n");
 
                         await response.Body.FlushAsync();
                         await response.CompleteAsync();
+
                     }
-                    //  await response.CompleteAsync();
+                    else
+                    {
+                        foreach (ChatMessageContentPart contentPart in completionUpdate.ContentUpdate)
+                        {
 
-                    //else if (chatUpdate.Role == null && chatUpdate.Id != "" && chatUpdate.ContentUpdate == null)
-                    //{
-                    //    await response.WriteAsync($"data: finished");
-                    //    Console.Write("finished");
-                    //    await response.Body.FlushAsync();
-
-                    //    //  await response.CompleteAsync();
-                    //}
+                            if (!string.IsNullOrWhiteSpace(contentPart.Text))
+                            {
+                                await response.WriteAsync($"data: {contentPart.Text}\n\n");
+                                await response.Body.FlushAsync();
 
 
+                            }
+
+
+                        }
+                    }
                 }
 
 
+             
             }
-            //If the id parameter is not equal to 1 or 5
             else
             {
-                //        var result = await apiai.Chat.CreateChatCompletionAsync(new ChatRequest()
-                //        {
-                //            Model = Model.ChatGPTTurbo,
-                //            Temperature = 0.7,
-                //            MaxTokens = 1875,
-                //            Messages = new ChatMessage[] {
-                //    new ChatMessage(ChatMessageRole.User, "You are an operations consultant who knows everything about every industry in the world. You have been tasked to write Operational instructions for '" + Activityname + "'. Provide your answer in a HTML list format. Do not add any additional comments or notes at the end of the answer. Start your answer with a related title in Bold.")
-                //}
-                //        });
-                var chatCompletionsOptions = new ChatCompletionsOptions()
+
+
+                ResultCollection<StreamingChatCompletionUpdate> completionUpdates = chatClient.CompleteChatStreaming(
+           new SystemChatMessage("You are an operations consultant who knows everything about every industry in the world."),
+      new UserChatMessage("You have been tasked to write Operational instructions for '" + Activityname + "'. Provide your answer in a HTML list format. Do not add any additional comments or notes at the end of the answer. Start your answer with a related title in Bold.")
+  );
+
+                foreach (StreamingChatCompletionUpdate completionUpdate in completionUpdates)
                 {
-                    DeploymentName = "MyNextLevelAIDeployment", //This must match the custom deployment name you chose for your model
-                    Messages =
-                {
-                   new ChatMessage(ChatRole.System, "You are an operations consultant who knows everything about every industry in the world."),
-                    new ChatMessage(ChatRole.User, "You have been tasked to write Operational instructions for '" + Activityname + "'. Provide your answer in a HTML list format. Do not add any additional comments or notes at the end of the answer. Start your answer with a related title in Bold."),
-                },
-                    MaxTokens = 600,
-                    Temperature = (float)0.7,
-
-                    NucleusSamplingFactor = (float)0.95,
-                    FrequencyPenalty = 0,
-                    PresencePenalty = 0,
-                };
-
-                await foreach (StreamingChatCompletionsUpdate chatUpdate in client.GetChatCompletionsStreaming(chatCompletionsOptions))
-                {
-                    if (chatUpdate.Role.HasValue)
+                    if (completionUpdate.FinishReason == ChatFinishReason.Stop || completionUpdate.FinishReason == ChatFinishReason.Length)
                     {
-                        //   await Response.WriteAsync($"data: {chatUpdate.Role.Value.ToString().ToUpperInvariant()}: \n\n");
-                    }
-                    if (!string.IsNullOrEmpty(chatUpdate.ContentUpdate))
-                    {
-                        await response.WriteAsync($"data: {chatUpdate.ContentUpdate}\n\n");
-                        await response.Body.FlushAsync();
-
-
-                    }
-                    else if (chatUpdate.FinishReason != null && chatUpdate.FinishReason.Value == "stop")
-                    {
-                        await response.WriteAsync($"data: {chatUpdate.ContentUpdate}\n\n");
+                        await response.WriteAsync($"data: {FinishReason}\n\n");
 
                         await response.Body.FlushAsync();
                         await response.CompleteAsync();
+
                     }
-                    //  await response.CompleteAsync();
+                    else
+                    {
+                        foreach (ChatMessageContentPart contentPart in completionUpdate.ContentUpdate)
+                        {
 
-                    //else if (chatUpdate.Role == null && chatUpdate.Id != "" && chatUpdate.ContentUpdate == null)
-                    //{
-                    //    await response.WriteAsync($"data: finished");
-                    //    Console.Write("finished");
-                    //    await response.Body.FlushAsync();
-
-                    //    //  await response.CompleteAsync();
-                    //}
+                            if (!string.IsNullOrWhiteSpace(contentPart.Text))
+                            {
+                                await response.WriteAsync($"data: {contentPart.Text}\n\n");
+                                await response.Body.FlushAsync();
 
 
+                            }
+
+
+                        }
+                    }
                 }
 
+
+         
             }
 
         }
@@ -1069,43 +998,43 @@ namespace GRC.Web.Areas.App.Controllers
             return array;
         }
 
-		public static object[] ConvertYTD(dynamic data)
-		{
+        public static object[] ConvertYTD(dynamic data)
+        {
 
-			IDictionary<string, object> anonymousDictionary = HtmlHelper.AnonymousObjectToHtmlAttributes(data[0]);
-			object[] array = new object[anonymousDictionary.Count - 1];
-			int k = -1;
+            IDictionary<string, object> anonymousDictionary = HtmlHelper.AnonymousObjectToHtmlAttributes(data[0]);
+            object[] array = new object[anonymousDictionary.Count - 1];
+            int k = -1;
 
-			foreach (var item in anonymousDictionary)
-			{
-				if (k != -1)
-				{
-					array[k] = item.Key;
-				}
-				// array1[k] = item.Key == "1" ? "January" : item.Key == "2" ? "February" : item.Key == "3" ? "March" : item.Key == "4" ? "April" : item.Key == "5" ? "May" : item.Key == "6" ? "June" : item.Key == "7" ? "July" : item.Key == "8" ? "August" : item.Key == "9" ? "September" : item.Key == "10" ? "October" : item.Key == "11" ? "November" : item.Key == "12" ? "December" : item.Key;
+            foreach (var item in anonymousDictionary)
+            {
+                if (k != -1)
+                {
+                    array[k] = item.Key;
+                }
+                // array1[k] = item.Key == "1" ? "January" : item.Key == "2" ? "February" : item.Key == "3" ? "March" : item.Key == "4" ? "April" : item.Key == "5" ? "May" : item.Key == "6" ? "June" : item.Key == "7" ? "July" : item.Key == "8" ? "August" : item.Key == "9" ? "September" : item.Key == "10" ? "October" : item.Key == "11" ? "November" : item.Key == "12" ? "December" : item.Key;
 
-				k++;
-			}
-			return array;
-		}
+                k++;
+            }
+            return array;
+        }
 
-		public static object[] Convert1(dynamic data)
-		{
+        public static object[] Convert1(dynamic data)
+        {
 
-			IDictionary<string, object> anonymousDictionary = HtmlHelper.AnonymousObjectToHtmlAttributes(data[0]);
-			object[] array = new object[anonymousDictionary.Count];
-			int k = 0;
+            IDictionary<string, object> anonymousDictionary = HtmlHelper.AnonymousObjectToHtmlAttributes(data[0]);
+            object[] array = new object[anonymousDictionary.Count];
+            int k = 0;
 
-			foreach (var item in anonymousDictionary)
-			{
-				array[k] = item.Key;
+            foreach (var item in anonymousDictionary)
+            {
+                array[k] = item.Key;
 
-				k++;
-			}
-			return array;
-		}
+                k++;
+            }
+            return array;
+        }
 
-		[HttpPost]
+        [HttpPost]
         public async Task<ActionResult> ByDocCategoryCount()
         {
             IEnumerable<dynamic> ByDocCategoryCount = await _documentManagementsAppService.ByDocCategoryCount();
@@ -1116,8 +1045,8 @@ namespace GRC.Web.Areas.App.Controllers
                 ViewBag.ByDocCategoryCountField = JsonConvert.SerializeObject(ByDocCategoryCount.Select(c => c.DocumentCategoryName).ToArray());
                 ViewBag.ByDocCategoryCount = JsonConvert.SerializeObject(ByDocCategoryCount.Select(c => c.Series).ToArray());
 
-              
-			}
+
+            }
             return PartialView("_ByDocCategoryCount");
         }
 
@@ -1131,9 +1060,9 @@ namespace GRC.Web.Areas.App.Controllers
             {
 
 
-				ViewBag.ByDocTypeCountField = JsonConvert.SerializeObject(ByDocTypeCount.Select(c => c.DocumentTypeName).ToArray()); 
-				ViewBag.ByDocTypeCount = JsonConvert.SerializeObject(ByDocTypeCount.Select(c => c.Series).ToArray()); 
-			}
+                ViewBag.ByDocTypeCountField = JsonConvert.SerializeObject(ByDocTypeCount.Select(c => c.DocumentTypeName).ToArray());
+                ViewBag.ByDocTypeCount = JsonConvert.SerializeObject(ByDocTypeCount.Select(c => c.Series).ToArray());
+            }
             return PartialView("_ByDocTypeCount");
         }
 

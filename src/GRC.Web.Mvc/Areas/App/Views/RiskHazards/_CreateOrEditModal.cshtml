@@ -36,10 +36,10 @@
     .panel .panel-container .panel-content {
     padding: 0.2rem 1rem;
 }
-    .modal-body {
+   /*  .modal-body {
    
     padding: 0rem;
-}
+} */
     .panel {
     display: -webkit-box;
     display: -ms-flexbox;
@@ -84,7 +84,7 @@
         border-bottom-right-radius: 10px;
     }
 </style>
-<div class="modal-body" id="AuditReportScroll">
+<div class="modal-body" style="padding: 0rem;" id="AuditReportScroll">
     <div id="RiskHazardInformationsTab">
         <div id="panel-15" class="panel" data-panel-collapsed="" data-panel-close="" data-panel-locked="" data-panel-refresh="" data-panel-reset="" data-panel-custombutton="" data-panel-color="">
             <div class="panel-hdr text-primary">
@@ -146,8 +146,8 @@
                                                     <div class="panel-tag@(i) ">
                                                        @*  <h5 class="modal-title mt-2">
                                                             <span><img src="~/Images/alarm.gif" height="30"><b>@itm.Description</b></span>
-                                                        </h5>
-                                                        <input type="hidden" id="Hdesc@(itm.Id)" value="@itm.Description"/> *@
+                                                        </h5> *@
+                                                        <input type="hidden" id="Hdesc@(itm.Id)" value="@itm.Description"/>
                                                     </div>
                                                 </div>
                                                 <div class="col-md-5">
@@ -262,20 +262,41 @@ Effective (100%): The control is fully implemented, operates as designed, and co
             </div>-->
                                                             </div>
 
-                                                            <div class="row mt-3">
+                                                            <div class="accordion accordion-clean" id="js_demo_accordion-1@(itm.Id)">
+                                                <div class="card">
+                                                    <div class="card-header">
+                                                        <a href="javascript:void(0);" class="card-title collapsed" data-toggle="collapse" data-target="#js_demo_accordion-1a@(itm.Id)" aria-expanded="false">
+                                                            <span class="mr-2">
+                                                                <span class="collapsed-reveal">
+                                                                    <i class="fal fa-minus fs-xl"></i>
+                                                                </span>
+                                                                <span class="collapsed-hidden">
+                                                                    <i class="fal fa-plus fs-xl"></i>
+                                                                </span>
+                                                            </span>
+@L("AdditionalInformation")                                                        </a>
+                                                    </div>
+                                                    <div id="js_demo_accordion-1a@(itm.Id)" class="collapse" data-parent="#js_demo_accordion-1@(itm.Id)" style="">
+                                                        <div class="card-body">
+<div class="row">
                                                                 <div class="col-md-12">
                                                                     <div class="form-group">
-                                                                        <label class="form-label" for="riskImpactId">@L("AdditionalInformation")</label>
 
                                                                         <textarea rows="6" class="form-control" id="RiskHazard_ExistingControls" value="@itm.ExistingControls" placeholder="@L("AdditionalInformationDescription")" name="existingControls">@itm.ExistingControls</textarea>
                                                                     </div>
                                                                 </div>
-                                                            </div>
+                                                            </div>                                                        </div>
+                                                    </div>
+                                                </div>
+                                                
+                                                
+                                            </div>
+                                                            
 
-                                                            <div class="accordion accordion-clean" id="js_demo_accordion-1">
+                                                            <div class="accordion accordion-clean" id="js_demo_accordion-2@(itm.Id)">
                                                 <div class="card">
                                                     <div class="card-header">
-                                                        <a href="javascript:void(0);" class="card-title collapsed" data-toggle="collapse" data-target="#js_demo_accordion-1a" aria-expanded="false">
+                                                        <a href="javascript:void(0);" class="card-title collapsed" data-toggle="collapse" data-target="#js_demo_accordion-2a@(itm.Id)" aria-expanded="false">
                                                             <span class="mr-2">
                                                                 <span class="collapsed-reveal">
                                                                     <i class="fal fa-minus fs-xl"></i>
@@ -287,7 +308,7 @@ Effective (100%): The control is fully implemented, operates as designed, and co
                                                                         @L("PossibleCausesandConsequences")
                                                                     </a>
                                                     </div>
-                                                    <div id="js_demo_accordion-1a" class="collapse" data-parent="#js_demo_accordion-1" style="">
+                                                    <div id="js_demo_accordion-2a@(itm.Id)" class="collapse" data-parent="#js_demo_accordion-2@(itm.Id)" style="">
                                                         <div class="card-body">
 
                                                             <ul class="nav nav-tabs" role="tablist">
@@ -3651,6 +3672,7 @@ abp.ui.clearBusy();
                                                   //  $("#BaseRiskResult" + riskId).text(name + "(" + value + "-" + fl + ")");
                                                     $("#RiskHazard_BaseRiskRatingName" + riskId).val(name);
                                                     $("#RiskHazard_BaseMatrixScore" + riskId).val(value);
+                                                                                                     $("#BCR" + riskId).find("strong").text(name);
 
                                                  $("#RiskHazard_BaseMatrixLikelihood" + riskId).val($('input[type=radio][name="likelihood"]:checked').next().children(':nth-child(1)').text() + "(" + $('input[type=radio][name="likelihood"]:checked').next().children(':nth-child(2)').text() + ")");
                                                 $("#RiskHazard_BaseMatrixConsequences" + riskId).val($('input[type=radio][name="consequences"]:checked').next().children(':nth-child(1)').text() + "(" + $('input[type=radio][name="consequences"]:checked').next().children(':nth-child(2)').text() + ")");
@@ -3676,6 +3698,7 @@ abp.ui.clearBusy();
                                                     $("#ResidualRiskResult" + riskId).css("background-color", color);
                                                     $("#ResidualRiskResult" + riskId).text(name);
                                                     $("#RiskHazard_ResidualRiskMatrixToolId" + riskId).val($("#MatrixId").val());
+                                                                                                     $("#RCR" + riskId).find("strong").text(name);
 
                                                    // $("#ResidualRiskResult" + riskId).text(name + "(" + value + "-" + fl + ")");
                                                     $("#RiskHazard_ResidualRiskRatingName" + riskId).val(name);
@@ -3722,7 +3745,7 @@ abp.ui.clearBusy();
                                                 $("#BaseRiskResult" + riskId).css("background-color", color);
                                                 $("#BaseRiskResult" + riskId).text(name);
                                                 $("#RiskHazard_BaseRiskMatrixToolId" + riskId).val($("#MatrixId").val());
-
+                                                 $("#BCR" + riskId).find("strong").text(name);
                                                // $("#BaseRiskResult" + riskId).text(name + "(" + value + "-" + fl + ")");
                                                 $("#RiskHazard_BaseRiskRatingName" + riskId).val(name);
                                                 $("#RiskHazard_BaseMatrixScore" + riskId).val(value);
@@ -3748,6 +3771,7 @@ abp.ui.clearBusy();
                                                 $("#ResidualRiskResult" + riskId).css("background-color", color);
                                                 $("#ResidualRiskResult" + riskId).text(name);
                                                 $("#RiskHazard_ResidualRiskMatrixToolId" + riskId).val($("#MatrixId").val());
+                                                 $("#RCR" + riskId).find("strong").text(name);
 
                                                // $("#ResidualRiskResult" + riskId).text(name + "(" + value + "-" + fl + ")");
                                                 $("#RiskHazard_ResidualRiskRatingName" + riskId).val(name);
@@ -4031,17 +4055,17 @@ abp.ui.clearBusy();
     //Toggle fullscreen
     $("#toggle_fullscreen").click(function (e) {
         e.preventDefault();
-        
+        debugger;
         var $this = $(this);
         var width=$(".modal-xl1").width();
-        if(width=="1250")
+        if(width=="1290")
         {
                            $(".modal-xl1").css("max-width","none");
 
         }
         else
         {
-                                          $(".modal-xl1").css("max-width","1250px");
+                                          $(".modal-xl1").css("max-width","1290px");
 
         }
 
@@ -4126,7 +4150,7 @@ abp.ui.clearBusy();
         $(document).on("click", ".AIbutton2", function (e) {
             abp.ui.setBusy();
             debugger
-            var Id=this.id
+            var Id=this.id;
              data=[];
               data1=[];
               var risk=$("#PId").val();
@@ -4139,7 +4163,7 @@ abp.ui.clearBusy();
        
        source.onmessage = function (event) {
             debugger;
-                        if (event.data == "" || event.data == '') {
+                        if (event.data == "stop" || event.data == 'stop') {
                     source.close(); // stop retry
     }
                                 debugger;

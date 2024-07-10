@@ -139,7 +139,8 @@
                 abp.ui.setBusy("#" + modalId);
 
                 source.onmessage = function (event) {
-                    if (event.data == "stopC" || event.data == 'stopC') {
+                    debugger
+                    if (event.data == "stopC" || event.data == 'stopC' || event.data == 'length' || event.data == "length") {
                         debugger;
 
                         abp.ui.clearBusy("#" + modalId);

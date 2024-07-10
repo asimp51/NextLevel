@@ -9,6 +9,8 @@ namespace GRC.DocumentControl.Dtos
         public CreateOrEditFormEntryDto FormEntry { get; set; }
 
         public string FormBuilderFormName { get; set; }
+        public string FormBuilderFormJson { get; set; }
+
 
     }
 }

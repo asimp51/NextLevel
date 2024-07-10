@@ -176,6 +176,7 @@ namespace GRC
             configuration.CreateMap<CreateOrEditFormFileDto, FormFile>().ReverseMap();
             configuration.CreateMap<FormFileDto, FormFile>().ReverseMap();
             configuration.CreateMap<CreateOrEditFormEntryDto, FormEntry>().ReverseMap();
+            configuration.CreateMap<CreateOrEditFormEntryDto1, FormEntry>().ReverseMap();
             configuration.CreateMap<FormEntryDto, FormEntry>().ReverseMap();
             configuration.CreateMap<CreateOrEditFormBuilderDto, FormBuilder>().ReverseMap();
             configuration.CreateMap<FormBuilderDto, FormBuilder>().ReverseMap();

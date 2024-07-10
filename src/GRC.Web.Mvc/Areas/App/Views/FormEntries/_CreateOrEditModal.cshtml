@@ -77,6 +77,7 @@
 </h3>
 @{
     var jsonData = Model.FormEntry.JsonData == null ? null : JsonConvert.DeserializeObject(Model.FormEntry.JsonData);
+    var FormjsonData = Model.FormBuilderFormJson == null ? null : JsonConvert.DeserializeObject(Model.FormBuilderFormJson);
 
 }
 <input type="hidden" id="IsView" value="@(Model.IsView==true ? 1 : 0)"/>
@@ -93,8 +94,9 @@
             <input id="FormEntry_Name" value="@Model.FormEntry.FormName" type="hidden" name="formName" />
 
 			<input  id="FormEntry_JsonData" value="@Model.FormEntry.JsonData" type="hidden" name="jsonData" />
+            <input id="FormBuilder_JsonData" value="@Model.FormBuilderFormJson" type="hidden" name="FormjsonData" />
 
-            <div id="fb-editor" class="mt-4 mb-3"></div>
+            <div id="surveyContainer" style="height: 100vh;"></div>
 
             <div class="row mt-4 mb-3" id="gallery">
                      <div class="col-md-12">

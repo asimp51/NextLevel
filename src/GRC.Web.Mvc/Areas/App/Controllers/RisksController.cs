@@ -19,6 +19,8 @@ using Microsoft.Extensions.Configuration;
 using GRC.Configuration;
 using Microsoft.AspNetCore.Http;
 using DevExpress.DashboardWeb;
+using OpenAI.Chat;
+using System.ClientModel;
 
 namespace GRC.Web.Areas.App.Controllers
 {
@@ -33,7 +35,7 @@ namespace GRC.Web.Areas.App.Controllers
         private readonly IUnitOfWorkManager _unitOfWorkManager;
         private readonly IConfigurationRoot _appConfiguration;
 
-        public RisksController(IAppConfigurationAccessor configurationAccessor,IUnitOfWorkManager unitOfWorkManager,IRiskTypesAppService riskTypesAppService,IPerRequestSessionCache sessionCache,IRisksAppService risksAppService, IRiskHazardsAppService riskHazardsAppService)
+        public RisksController(IAppConfigurationAccessor configurationAccessor, IUnitOfWorkManager unitOfWorkManager, IRiskTypesAppService riskTypesAppService, IPerRequestSessionCache sessionCache, IRisksAppService risksAppService, IRiskHazardsAppService riskHazardsAppService)
         {
             _risksAppService = risksAppService;
             _riskHazardsAppService = riskHazardsAppService;
@@ -47,9 +49,9 @@ namespace GRC.Web.Areas.App.Controllers
         public ActionResult Index()
         {
             var model = new RisksViewModel
-			{
-				FilterText = ""
-			};
+            {
+                FilterText = ""
+            };
 
             return View(model);
         }
@@ -87,19 +89,22 @@ namespace GRC.Web.Areas.App.Controllers
             }
         }
         [AbpMvcAuthorize(AppPermissions.Pages_Risks_Create, AppPermissions.Pages_Risks_Edit)]
-			public async Task<ActionResult> CreateOrEdit(int? id)
-			{
-				GetRiskForEditOutput getRiskForEditOutput;
+        public async Task<ActionResult> CreateOrEdit(int? id)
+        {
+            GetRiskForEditOutput getRiskForEditOutput;
 
-				if (id.HasValue){
-					getRiskForEditOutput = await _risksAppService.GetRiskForEdit(new EntityDto { Id = (int) id });
-				}
-				else {
-					getRiskForEditOutput = new GetRiskForEditOutput{
-						Risk = new CreateOrEditRiskDto()
-					};
-				getRiskForEditOutput.Risk.DueDate = DateTime.Now;
-				}
+            if (id.HasValue)
+            {
+                getRiskForEditOutput = await _risksAppService.GetRiskForEdit(new EntityDto { Id = (int)id });
+            }
+            else
+            {
+                getRiskForEditOutput = new GetRiskForEditOutput
+                {
+                    Risk = new CreateOrEditRiskDto()
+                };
+                getRiskForEditOutput.Risk.DueDate = DateTime.Now;
+            }
 
             var viewModel = new CreateOrEditRiskViewModel()
             {
@@ -110,20 +115,21 @@ namespace GRC.Web.Areas.App.Controllers
                 ContextIssueIssueCategoryList = await _risksAppService.GetAllIssueCategoryForTableDropdown(),
                 RiskMatrixList = await _riskHazardsAppService.GetAllMatrixDropdown(),
                 RiskOwner = await _risksAppService.UserListWithDepartment()
-                };
+            };
 
-				return View(viewModel);
-			}
-			
+            return View(viewModel);
+        }
+
 
         public async Task<ActionResult> ViewRisk(int id)
         {
-			var getRiskForViewDto = await _risksAppService.GetRiskForView(id);
+            var getRiskForViewDto = await _risksAppService.GetRiskForView(id);
 
             var model = new RiskViewModel()
             {
                 Risk = getRiskForViewDto.Risk
-                , OrganizationUnitDisplayName = getRiskForViewDto.OrganizationUnitDisplayName 
+                ,
+                OrganizationUnitDisplayName = getRiskForViewDto.OrganizationUnitDisplayName
 
             };
 
@@ -137,7 +143,7 @@ namespace GRC.Web.Areas.App.Controllers
             var model = new RiskAppetiteViewModel()
             {
                 RiskHazardRiskTypeList = await _riskHazardsAppService.GetAllRiskTypeForTableDropdown(),
-                
+
 
             };
 
@@ -188,15 +194,15 @@ namespace GRC.Web.Areas.App.Controllers
         public async Task<PartialViewResult> LinkedImpactModal(int ContextIssueId)
         {
 
-            ViewBag.ContextIssueId = ContextIssueId;    
+            ViewBag.ContextIssueId = ContextIssueId;
             return PartialView("_LinkedImpactModal");
         }
         [HttpPost]
-        public async Task<ViewComponentResult> LinkedObjective(int?[] ObjectiveId=null, int?[] ImpactId=null, int?[]RiskTypeId = null, bool IsSelected=false)
+        public async Task<ViewComponentResult> LinkedObjective(int?[] ObjectiveId = null, int?[] ImpactId = null, int?[] RiskTypeId = null, bool IsSelected = false)
         {
 
 
-            return ViewComponent("RiskActivity", new { ObjectiveId = ObjectiveId, ImpactId = ImpactId, RiskTypeId = RiskTypeId,  IsSelected = IsSelected });
+            return ViewComponent("RiskActivity", new { ObjectiveId = ObjectiveId, ImpactId = ImpactId, RiskTypeId = RiskTypeId, IsSelected = IsSelected });
         }
 
         [HttpPost]
@@ -216,24 +222,24 @@ namespace GRC.Web.Areas.App.Controllers
         }
 
         [HttpPost]
-        public async Task<ViewComponentResult> GetRiskAssessment(int? RiskId,string RiskCode,bool IsView = false, bool IsTree=false)
+        public async Task<ViewComponentResult> GetRiskAssessment(int? RiskId, string RiskCode, bool IsView = false, bool IsTree = false)
         {
 
-            return ViewComponent("RiskActivity", new { RiskId = RiskId, RiskCode=RiskCode, IsView = IsView, IsTree = IsTree });
+            return ViewComponent("RiskActivity", new { RiskId = RiskId, RiskCode = RiskCode, IsView = IsView, IsTree = IsTree });
         }
 
         [HttpPost]
         public async Task<ViewComponentResult> GetHeatMap(int? RiskId, string RiskCode, int RiskMatrixToolId)
         {
 
-            return ViewComponent("RiskMatrixTool", new { id = RiskMatrixToolId, RiskCode = RiskCode, RiskId = RiskId, IsHeatMap=true , IsReset =true, IsTool =true});
+            return ViewComponent("RiskMatrixTool", new { id = RiskMatrixToolId, RiskCode = RiskCode, RiskId = RiskId, IsHeatMap = true, IsReset = true, IsTool = true });
         }
 
         [HttpPost]
         public async Task<ViewComponentResult> ViewMatrixGrid(int RiskMatrixToolId)
         {
 
-            return ViewComponent("RiskMatrixTool", new { id = RiskMatrixToolId, IsViewMatrix = true, IsTool =true});
+            return ViewComponent("RiskMatrixTool", new { id = RiskMatrixToolId, IsViewMatrix = true, IsTool = true });
         }
 
         public async Task<PartialViewResult> GetReport(int Id)
@@ -243,14 +249,14 @@ namespace GRC.Web.Areas.App.Controllers
             var model = new RiskViewModel()
             {
                 Risks = Report.Risks,
-                LoginInformations= await _sessionCache.GetCurrentLoginInformationsAsync(),
-                ToolName=Report.ToolName
+                LoginInformations = await _sessionCache.GetCurrentLoginInformationsAsync(),
+                ToolName = Report.ToolName
             };
-            
+
             return PartialView("_Report", model);
         }
 
-        public async Task<PartialViewResult> GetSummaryModal(string Activity, string Hazard,string Rating)
+        public async Task<PartialViewResult> GetSummaryModal(string Activity, string Hazard, string Rating)
         {
 
             ViewBag.Activity = Activity;
@@ -259,7 +265,7 @@ namespace GRC.Web.Areas.App.Controllers
 
             return PartialView("_GetSummaryModal");
         }
-        public async Task GetSummary(string Hazard, string Inherent, string Residual, string Trend,string Control, string Task)
+        public async Task GetSummary(string Hazard, string Inherent, string Residual, string Trend, string Control, string Task)
         {
 
             var response = Response;
@@ -269,72 +275,53 @@ namespace GRC.Web.Areas.App.Controllers
 
             string endpoint = _appConfiguration["AzureOpenAI:EndPoint"];
             string key = _appConfiguration["AzureOpenAI:Key"];
-            OpenAIClient client = null;
+            AzureOpenAIClient azureClient = null;
 
             try
             {
-                client = new OpenAIClient(new Uri(endpoint), new AzureKeyCredential(key));
+                azureClient = new AzureOpenAIClient(new Uri(endpoint), new AzureKeyCredential(key));
             }
             catch (Exception ex)
             {
 
             }
-            var chatCompletionsOptions = new ChatCompletionsOptions()
+            ChatClient chatClient = azureClient.GetChatClient("MyNextLevelAIDeployment");
+            string FinishReason = "stop";
+
+            ResultCollection<StreamingChatCompletionUpdate> completionUpdates = chatClient.CompleteChatStreaming(
+
+            new UserChatMessage("Write a brief 'Management Summary' (maximum 5-6 lines) along with some recommendations about the following risk: Risk Concern: " + Hazard.Trim() + ", Base Risk Rating: " + Inherent + ",Residual Risk Rating: " + Residual + " ,Trend: " + (Trend == "fal fa-arrow-alt-up" ? "Upward" : Trend == "fal fa-arrow-alt-down" ? "Downward" : "Neutral") + ",Control Effectiveness: " + Control.Trim() + ",Open Tasks: " + Task.Trim() + ".")
+        );
+
+            foreach (StreamingChatCompletionUpdate completionUpdate in completionUpdates)
             {
-                DeploymentName = "MyNextLevelAIDeployment", //This must match the custom deployment name you chose for your model
-                Messages =
+                if (completionUpdate.FinishReason == ChatFinishReason.Stop || completionUpdate.FinishReason == ChatFinishReason.Length)
                 {
-                  new ChatMessage(ChatRole.User, "Write a brief 'Management Summary' (maximum 5-6 lines) along with some recommendations about the following risk: Risk Concern: "+ Hazard.Trim() +", Base Risk Rating: "+ Inherent +",Residual Risk Rating: "+ Residual+" ,Trend: "+ (Trend=="fal fa-arrow-alt-up" ? "Upward" :Trend=="fal fa-arrow-alt-down" ? "Downward" : "Neutral")+",Control Effectiveness: "+Control.Trim() +",Open Tasks: "+Task.Trim() +"")
-                },
-                MaxTokens = 250,
-                Temperature = (float)0.7,
-
-                NucleusSamplingFactor = (float)0.95,
-                FrequencyPenalty = 0,
-                PresencePenalty = 0,
-                
-            };
-
-            await foreach (StreamingChatCompletionsUpdate chatUpdate in client.GetChatCompletionsStreaming(chatCompletionsOptions))
-            {
-                if (chatUpdate.Role.HasValue)
-                {
-                 //   await Response.WriteAsync($"data: {chatUpdate.Role.Value.ToString().ToUpperInvariant()}: \n\n");
-                }
-                if (!string.IsNullOrEmpty(chatUpdate.ContentUpdate))
-                {
-                    await response.WriteAsync($"data: {chatUpdate.ContentUpdate}\n\n");
-                    await response.Body.FlushAsync();
-
-
-                }
-                else if (chatUpdate.FinishReason != null && (chatUpdate.FinishReason.Value == "stop" || chatUpdate.FinishReason.Value == "length"))
-                {
-                    await response.WriteAsync($"data: {chatUpdate.FinishReason.Value}C\n\n");
+                    await response.WriteAsync($"data: {FinishReason}C\n\n");
 
                     await response.Body.FlushAsync();
                     await response.CompleteAsync();
+
                 }
-                //  await response.CompleteAsync();
+                else
+                {
+                    foreach (ChatMessageContentPart contentPart in completionUpdate.ContentUpdate)
+                    {
 
-                //else if (chatUpdate.Role == null && chatUpdate.Id != "" && chatUpdate.ContentUpdate == null)
-                //{
-                //    await response.WriteAsync($"data: finished");
-                //    Console.Write("finished");
-                //    await response.Body.FlushAsync();
-
-                //    //  await response.CompleteAsync();
-                //}
+                        if (!string.IsNullOrWhiteSpace(contentPart.Text))
+                        {
+                            await response.WriteAsync($"data: {contentPart.Text}\n\n");
+                            await response.Body.FlushAsync();
 
 
+                        }
+
+
+                    }
+                }
             }
-            //await response.CompleteAsync();
 
-            //    Response<ChatCompletions> response = client.GetChatCompletions(chatCompletionsOptions);
-            //    var result = response.Value.Choices[0].Message.Content;
-
-
-            //  return Json(string.Join("\n", result));
+          
         }
 
 
@@ -352,10 +339,10 @@ namespace GRC.Web.Areas.App.Controllers
 
             return PartialView("_Dashbaord", model);
         }
-        public async Task<ViewComponentResult> GetRiskRegister(int[] RiskId,bool IsList, bool IsTree)
+        public async Task<ViewComponentResult> GetRiskRegister(int[] RiskId, bool IsList, bool IsTree)
         {
 
-            return ViewComponent("RiskRegister", new { RiskId = RiskId, IsList = IsList , IsTree = IsTree });
+            return ViewComponent("RiskRegister", new { RiskId = RiskId, IsList = IsList, IsTree = IsTree });
         }
         [UnitOfWork]
         public async Task<ActionResult> RiskMatrix()
@@ -364,15 +351,15 @@ namespace GRC.Web.Areas.App.Controllers
             return View();
         }
         [HttpPost]
-        public async Task<ViewComponentResult> GetStatsVC(bool IsMain=true)
+        public async Task<ViewComponentResult> GetStatsVC(bool IsMain = true)
         {
 
             return ViewComponent("RiskAnalytics", new { IsMain = IsMain });
         }
-        public async Task<ViewComponentResult> UpdateRiskActivityVC(int? RiskId,int? TypeId, int? CategoryId)
+        public async Task<ViewComponentResult> UpdateRiskActivityVC(int? RiskId, int? TypeId, int? CategoryId)
         {
 
-            return ViewComponent("RiskActivity",new{ RiskId= RiskId , TypeId = TypeId , CategoryId = CategoryId });
+            return ViewComponent("RiskActivity", new { RiskId = RiskId, TypeId = TypeId, CategoryId = CategoryId });
         }
 
         public async Task<ViewComponentResult> RiskMatrixTool()
@@ -381,6 +368,6 @@ namespace GRC.Web.Areas.App.Controllers
             return ViewComponent("RiskMatrixTool");
         }
 
-       
+
     }
 }

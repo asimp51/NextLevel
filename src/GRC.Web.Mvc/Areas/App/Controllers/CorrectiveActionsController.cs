@@ -36,6 +36,9 @@ using Abp.IO.Extensions;
 using Abp.UI;
 using DevExpress.DashboardWeb;
 using Microsoft.AspNetCore.Http;
+using OpenAI.Chat;
+using System.ClientModel;
+using DevExpress.XtraReports.Native.CodeCompletion;
 
 namespace GRC.Web.Areas.App.Controllers
 {
@@ -104,7 +107,8 @@ namespace GRC.Web.Areas.App.Controllers
         {
             GetCorrectiveActionForEditOutput getCorrectiveActionForEditOutput;
 
-            if (id.HasValue) {
+            if (id.HasValue)
+            {
                 getCorrectiveActionForEditOutput = await _correctiveActionsAppService.GetCorrectiveActionForEdit(new EntityDto { Id = (int)id });
                 if (getCorrectiveActionForEditOutput.CorrectiveAction.CorrectionActionTakekBy != null && getCorrectiveActionForEditOutput.CorrectiveAction.CorrectionActionTakekBy != "")
                 {
@@ -131,8 +135,10 @@ namespace GRC.Web.Areas.App.Controllers
                     getCorrectiveActionForEditOutput.CorrectiveAction.ActionVerfiedUsersList = getCorrectiveActionForEditOutput.CorrectiveAction.ActionVerfiedUsers.Split(',').Select(long.Parse).ToArray();
                 }
             }
-            else {
-                getCorrectiveActionForEditOutput = new GetCorrectiveActionForEditOutput {
+            else
+            {
+                getCorrectiveActionForEditOutput = new GetCorrectiveActionForEditOutput
+                {
                     CorrectiveAction = new CreateOrEditCorrectiveActionDto
                     {
                         Status = (int?)Status.ModuleStatusNames.CAR.WaitingForApproval
@@ -255,47 +261,68 @@ namespace GRC.Web.Areas.App.Controllers
             var model = new CorrectiveActionViewModel()
             {
                 CorrectiveAction = getCorrectiveActionForViewDto.CorrectiveAction
-                , NCSourceName = getCorrectiveActionForViewDto.NCSourceName
+                ,
+                NCSourceName = getCorrectiveActionForViewDto.NCSourceName
 
-                , InternalAuditScheduleAuditPurpose = getCorrectiveActionForViewDto.InternalAuditScheduleAuditPurpose
+                ,
+                InternalAuditScheduleAuditPurpose = getCorrectiveActionForViewDto.InternalAuditScheduleAuditPurpose
 
-                , OrganizationUnitDisplayName = getCorrectiveActionForViewDto.OrganizationUnitDisplayName
+                ,
+                OrganizationUnitDisplayName = getCorrectiveActionForViewDto.OrganizationUnitDisplayName
 
-                , DocumentManagementDocumentName = getCorrectiveActionForViewDto.DocumentManagementDocumentName
+                ,
+                DocumentManagementDocumentName = getCorrectiveActionForViewDto.DocumentManagementDocumentName
 
-                , OrganizationUnitDisplayName2 = getCorrectiveActionForViewDto.OrganizationUnitDisplayName2
+                ,
+                OrganizationUnitDisplayName2 = getCorrectiveActionForViewDto.OrganizationUnitDisplayName2
 
-                , UserName = getCorrectiveActionForViewDto.UserName
+                ,
+                UserName = getCorrectiveActionForViewDto.UserName
 
-                , OrganizationUnitDisplayName3 = getCorrectiveActionForViewDto.OrganizationUnitDisplayName3
+                ,
+                OrganizationUnitDisplayName3 = getCorrectiveActionForViewDto.OrganizationUnitDisplayName3
 
-                , UserName2 = getCorrectiveActionForViewDto.UserName2
+                ,
+                UserName2 = getCorrectiveActionForViewDto.UserName2
 
-                , UserName3 = getCorrectiveActionForViewDto.UserName3
+                ,
+                UserName3 = getCorrectiveActionForViewDto.UserName3
 
-                , UserName4 = getCorrectiveActionForViewDto.UserName4
+                ,
+                UserName4 = getCorrectiveActionForViewDto.UserName4
 
-                , UserName5 = getCorrectiveActionForViewDto.UserName5
+                ,
+                UserName5 = getCorrectiveActionForViewDto.UserName5
 
-                , UserName6 = getCorrectiveActionForViewDto.UserName6
+                ,
+                UserName6 = getCorrectiveActionForViewDto.UserName6
 
-                , UserName7 = getCorrectiveActionForViewDto.UserName7
+                ,
+                UserName7 = getCorrectiveActionForViewDto.UserName7
 
-                , UserName8 = getCorrectiveActionForViewDto.UserName8
+                ,
+                UserName8 = getCorrectiveActionForViewDto.UserName8
 
-                , UserName9 = getCorrectiveActionForViewDto.UserName9
+                ,
+                UserName9 = getCorrectiveActionForViewDto.UserName9
 
-                , UserName10 = getCorrectiveActionForViewDto.UserName10
+                ,
+                UserName10 = getCorrectiveActionForViewDto.UserName10
 
-                , UserName11 = getCorrectiveActionForViewDto.UserName11
+                ,
+                UserName11 = getCorrectiveActionForViewDto.UserName11
 
-                , UserName12 = getCorrectiveActionForViewDto.UserName12
+                ,
+                UserName12 = getCorrectiveActionForViewDto.UserName12
 
-                , UserName13 = getCorrectiveActionForViewDto.UserName13
+                ,
+                UserName13 = getCorrectiveActionForViewDto.UserName13
 
-                , UserName14 = getCorrectiveActionForViewDto.UserName14
+                ,
+                UserName14 = getCorrectiveActionForViewDto.UserName14
 
-                , OrganizationUnitDisplayName4 = getCorrectiveActionForViewDto.OrganizationUnitDisplayName4
+                ,
+                OrganizationUnitDisplayName4 = getCorrectiveActionForViewDto.OrganizationUnitDisplayName4
 
             };
 
@@ -326,77 +353,31 @@ namespace GRC.Web.Areas.App.Controllers
 
             string endpoint = _appConfiguration["AzureOpenAI:EndPoint"];
             string key = _appConfiguration["AzureOpenAI:Key"];
-            OpenAIClient client = null;
+            AzureOpenAIClient azureClient = null;
 
             try
             {
-                client = new OpenAIClient(new Uri(endpoint), new AzureKeyCredential(key));
+                azureClient = new AzureOpenAIClient(new Uri(endpoint), new AzureKeyCredential(key));
             }
             catch (Exception ex)
             {
 
             }
-            var chatCompletionsOptions = new ChatCompletionsOptions()
-            {
-                DeploymentName = "MyNextLevelAIDeployment", //This must match the custom deployment name you chose for your model
-                Messages =
-                {
-                   //new ChatMessage(ChatRole.System, "You are the worlds' best risk consultant who is familiar with all risk assessment models and methodologies."),
-                    new ChatMessage(ChatRole.User, "Can you only list 10 possible causes of the following problem in lisitng : " + CAname),
-                },
-                MaxTokens = 300,
-                Temperature = (float)0.7,
+            ChatClient chatClient = azureClient.GetChatClient("MyNextLevelAIDeployment");
 
-                NucleusSamplingFactor = (float)0.95,
-                FrequencyPenalty = 0,
-                PresencePenalty = 0,
-            };
+            ChatCompletion completion = chatClient.CompleteChat(
 
-            Response<ChatCompletions> response = client.GetChatCompletions(chatCompletionsOptions);
-            var result = response.Value.Choices[0].Message.Content;
+            new UserChatMessage("Can you only list 10 possible causes of the following problem in lisitng : " + CAname)
+            );
+
+           
+
+            var result = completion.Content[0].Text;
+           
             data = result.Split("\n").ToList();
 
-            //var api = new OpenAIClient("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", null);
-            ////  var model = await api.EnginesEndpoint.GetEngineDetailsAsync("text-davinci-003");
-            //// Console.WriteLine(result.ToString().Split('.').Skip(1));
-            //try
-            //{
-            //    var model = await api.EnginesEndpoint.GetEngineDetailsAsync("text-davinci-003");
-            //    var result = await api.CompletionEndpoint.CreateCompletionAsync("Can you list 10 possible causes of the following problem : " + CAname, engine: model, temperature: 0.7, max_tokens: 1875, frequencyPenalty: 0, presencePenalty: 0);
-            //    if (result != null)
-            //    {
-            //        try
-            //        {
-            //            apiresult = result.ToString().Split('.').Skip(1).Where(c => char.IsDigit(c, c.Length - 1)).Select(s => s.Substring(0, s.IndexOf("\n"))).ToList();
-            //        }
-            //        catch (Exception ex)
-            //        {
-            //            apiresult = result.ToString().Split('.').Skip(1).ToList();
-
-            //        }
-            //    }
-            //}
-            //catch (Exception ex)
-            //{
-
-            //    var model = await api.EnginesEndpoint.GetEngineDetailsAsync("text-curie-001");
-
-            //    var result = await api.CompletionEndpoint.CreateCompletionAsync("Can you list 10 possible causes of the following problem  : " + CAname, engine: model, temperature: 0.7, max_tokens: 1875, frequencyPenalty: 0, presencePenalty: 0);
-            //    apiresult = result.ToString().Split('.').Skip(1).Where(c => char.IsDigit(c, c.Length - 1)).Select(s => s.Substring(0, s.IndexOf("\n"))).ToList();
-
-            //}
-            //int i = 1;
-            //foreach (var itm in apiresult)
-            //{
-            //    if (!itm.Contains("\n") && itm != "")
-            //    {
-            //        data.Add(itm);
-
-            //    }
-
-            //}
-
-            data.RemoveAll(s => s == "" || s== " ");
+         
+            data.RemoveAll(s => s == "" || s == " ");
 
 
             return PartialView("_GetSuggestions", data);
@@ -404,8 +385,8 @@ namespace GRC.Web.Areas.App.Controllers
         public async Task<JsonResult> GetAllFindingData(int id)
         {
             var data = (from a in await _auditFindingRepository.GetAllListAsync()
-                                where a.Id == id
-                                select a).FirstOrDefault();
+                        where a.Id == id
+                        select a).FirstOrDefault();
 
             return Json(data);
         }
@@ -423,7 +404,7 @@ namespace GRC.Web.Areas.App.Controllers
                         select caf).ToList();
             //Get the images list from repository
             var attachmentsList = new List<AttachmentsModel>();
-            foreach(var itm in data)
+            foreach (var itm in data)
             {
                 attachmentsList.Add(new AttachmentsModel
                 {
@@ -432,12 +413,12 @@ namespace GRC.Web.Areas.App.Controllers
                     FileSize = itm.FileSize,
                     FileExtention = itm.FileExtension,
                     FilePath = itm.FilePath,
-                    Status=itm.Status
+                    Status = itm.Status
                 });
-       
+
             }
-            
-   
+
+
 
             return Json(attachmentsList);
         }
@@ -451,7 +432,7 @@ namespace GRC.Web.Areas.App.Controllers
 
 
             ////////////////////// AjaxBased ///////////////////////////////
-           // var Username = _userManager.FindByIdAsync(AbpSession.GetUserId().ToString()).Result.FullName;
+            // var Username = _userManager.FindByIdAsync(AbpSession.GetUserId().ToString()).Result.FullName;
 
             //string tenant = "Next Level";
 
@@ -492,7 +473,7 @@ namespace GRC.Web.Areas.App.Controllers
                         //long fileSizeibKbs = fileSizeibBytes / 1024;
                         //long fileSizeibMbs = fileSizeibBytes / (1024 * 1024);
                     }
-                      CorrectiveActionFile CorectiveFile = new CorrectiveActionFile();
+                    CorrectiveActionFile CorectiveFile = new CorrectiveActionFile();
                     CorectiveFile.CorrectiveActionId = (int)id;
                     CorectiveFile.StatusName = obj.StatusName;
                     CorectiveFile.Status = obj.Status;
@@ -534,9 +515,9 @@ namespace GRC.Web.Areas.App.Controllers
             if (ByCARCategoryChart.Count() != 0)
             {
 
-				ViewBag.CategoryData = ByCARCategoryChart;
-				ViewBag.CategoryDataField = Convert(ByCARCategoryChart);
-			}
+                ViewBag.CategoryData = ByCARCategoryChart;
+                ViewBag.CategoryDataField = Convert(ByCARCategoryChart);
+            }
             return PartialView("_ByCARCategoryChart");
         }
 
@@ -583,8 +564,8 @@ namespace GRC.Web.Areas.App.Controllers
             {
                 ViewBag.SourceDataField = JsonConvert.SerializeObject(ByCARCountBySource.Select(c => c.bySource).ToArray());
                 ViewBag.SourceData = JsonConvert.SerializeObject(ByCARCountBySource.Select(c => c.Series).ToArray());
-                
-			}
+
+            }
             return PartialView("_ByCARCountBySource");
         }
 
@@ -728,10 +709,10 @@ namespace GRC.Web.Areas.App.Controllers
                 ViewBag.CARCategoryByDepartmentChart = JsonConvert.SerializeObject(series);
                 ViewBag.CARCategoryByDepartmentChartField = JsonConvert.SerializeObject(CARCategoryByDepartmentChart.Select(c => c.Department).ToArray());
 
-                
 
-			}
-			return PartialView("_CARCategoryByDepartmentChart");
+
+            }
+            return PartialView("_CARCategoryByDepartmentChart");
         }
         public async Task<IActionResult> DownloadFile(int id)
         {
@@ -861,43 +842,43 @@ namespace GRC.Web.Areas.App.Controllers
             return array;
         }
 
-		public static object[] ConvertYTD(dynamic data)
-		{
+        public static object[] ConvertYTD(dynamic data)
+        {
 
-			IDictionary<string, object> anonymousDictionary = HtmlHelper.AnonymousObjectToHtmlAttributes(data[0]);
-			object[] array = new object[anonymousDictionary.Count - 1];
-			int k = -1;
+            IDictionary<string, object> anonymousDictionary = HtmlHelper.AnonymousObjectToHtmlAttributes(data[0]);
+            object[] array = new object[anonymousDictionary.Count - 1];
+            int k = -1;
 
-			foreach (var item in anonymousDictionary)
-			{
-				if (k != -1)
-				{
-					array[k] = item.Key;
-				}
-				// array1[k] = item.Key == "1" ? "January" : item.Key == "2" ? "February" : item.Key == "3" ? "March" : item.Key == "4" ? "April" : item.Key == "5" ? "May" : item.Key == "6" ? "June" : item.Key == "7" ? "July" : item.Key == "8" ? "August" : item.Key == "9" ? "September" : item.Key == "10" ? "October" : item.Key == "11" ? "November" : item.Key == "12" ? "December" : item.Key;
+            foreach (var item in anonymousDictionary)
+            {
+                if (k != -1)
+                {
+                    array[k] = item.Key;
+                }
+                // array1[k] = item.Key == "1" ? "January" : item.Key == "2" ? "February" : item.Key == "3" ? "March" : item.Key == "4" ? "April" : item.Key == "5" ? "May" : item.Key == "6" ? "June" : item.Key == "7" ? "July" : item.Key == "8" ? "August" : item.Key == "9" ? "September" : item.Key == "10" ? "October" : item.Key == "11" ? "November" : item.Key == "12" ? "December" : item.Key;
 
-				k++;
-			}
-			return array;
-		}
+                k++;
+            }
+            return array;
+        }
 
-		public static object[] Convert(dynamic data)
-		{
+        public static object[] Convert(dynamic data)
+        {
 
-			IDictionary<string, object> anonymousDictionary = HtmlHelper.AnonymousObjectToHtmlAttributes(data[0]);
-			object[] array = new object[anonymousDictionary.Count];
-			int k = 0;
+            IDictionary<string, object> anonymousDictionary = HtmlHelper.AnonymousObjectToHtmlAttributes(data[0]);
+            object[] array = new object[anonymousDictionary.Count];
+            int k = 0;
 
-			foreach (var item in anonymousDictionary)
-			{
-				array[k] = item.Key;
+            foreach (var item in anonymousDictionary)
+            {
+                array[k] = item.Key;
 
-				k++;
-			}
-			return array;
-		}
+                k++;
+            }
+            return array;
+        }
 
-	}
+    }
     public class AttachmentsModel
     {
         public long AttachmentID { get; set; }

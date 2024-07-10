@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using Abp.Application.Services.Dto;
 
 namespace GRC.DocumentControl.Dtos
@@ -16,6 +17,7 @@ namespace GRC.DocumentControl.Dtos
         public int? IsApproved { get; set; }
         public int? Count { get; set; }
 
+        public List<FormEntryDto> FormEntryList { get; set; }
 
         public long? OrganizationUnitId { get; set; }
 

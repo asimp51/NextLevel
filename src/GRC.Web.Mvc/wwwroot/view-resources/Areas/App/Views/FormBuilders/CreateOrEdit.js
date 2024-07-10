@@ -38,302 +38,305 @@
 
 
 
-        //        const surveyJson = {  
-        //  "title": "F-37 Emergency Drill Report",  
-        //  "description": "Attach to this form a list of all staff who participated in the drill, and any visitors participating.",  
-        //  "pages": [  
-        //    {  
-        //      "name": "page1",  
-        //      "elements": [  
-        //        {  
-        //          "type": "text",  
-        //          "name": "personCompleting",  
-        //          "title": "Person Completing",  
-        //          "isRequired": true  
-        //        },  
-        //        {  
-        //          "type": "text",  
-        //          "name": "formAndDesignation",  
-        //          "title": "Form and Designation",  
-        //          "isRequired": true  
-        //        },  
-        //        {  
-        //          "type": "text",  
-        //          "name": "date",  
-        //          "title": "Date",  
-        //          "inputType": "date",  
-        //          "isRequired": true  
-        //        },  
-        //        {  
-        //          "type": "text",  
-        //          "name": "timeAlarmSounded",  
-        //          "title": "Time Alarm Sounded",  
-        //          "isRequired": true  
-        //        },  
-        //        {  
-        //          "type": "text",  
-        //          "name": "timeDrillConcluded",  
-        //          "title": "Time Drill Concluded",  
-        //          "isRequired": true  
-        //        },  
-        //        {  
-        //          "type": "text",  
-        //          "name": "timeToEvacuate",  
-        //          "title": "Time to Evacuate (fire evacuation drills only)"  
-        //        },  
-        //        {  
-        //          "type": "checkbox",  
-        //          "name": "typeOfDrill",  
-        //          "title": "Type of Drill",  
-        //          "isRequired": true,  
-        //          "choices": [  
-        //            "Fire / Evacuation",  
-        //            "Lockdown",  
-        //            "Modified Lockdown",  
-        //            "Earthquake",  
-        //            "Tsunami",  
-        //            "Medical Emergency",  
-        //            "Weather Emergency",  
-        //            "Other"  
-        //          ]  
-        //        },  
-        //        {  
-        //          "type": "checkbox",  
-        //          "name": "notificationAlertMethod",  
-        //          "title": "Notification / Alert Method",  
-        //          "isRequired": true,  
-        //          "choices": [  
-        //            "Bell or Buzzer",  
-        //            "Enhanced Alert System",  
-        //            "Intercom",  
-        //            "Phone",  
-        //            "Voice Notification",  
-        //            "Siren",  
-        //            "Other"  
-        //          ]  
-        //        },  
-        //        {  
-        //          "type": "checkbox",  
-        //          "name": "weatherConditions",  
-        //          "title": "Weather Conditions",  
-        //          "isRequired": true,  
-        //          "choices": [  
-        //            "Clear",  
-        //            "Cloudy",  
-        //            "Raining",  
-        //            "Rain and wind",  
-        //            "Windy",  
-        //            "Snow / Sleet",  
-        //            "Hail"  
-        //          ]  
-        //        },  
-        //        {  
-        //          "type": "checkbox",  
-        //          "name": "participants",  
-        //          "title": "Participants (check all that apply)",  
-        //          "choices": [  
-        //            "Senior Management",  
-        //            "Safety Personnel",  
-        //            "Employees/Staff",  
-        //            "Security Officers",  
-        //            "Law Enforcement",  
-        //            "Other"  
-        //          ]  
-        //        },  
-        //        {  
-        //          "type": "checkbox",  
-        //          "name": "situationAtStartOfDrill",  
-        //          "title": "Situation at Start of Drill",  
-        //          "choices": [  
-        //            "Before Business Hours",  
-        //            "During Business Hours",  
-        //            "Peak Business Hours",  
-        //            "Lunch Time",  
-        //            "After Business Hours",  
-        //            "Other"  
-        //          ]  
-        //        },  
-        //        {  
-        //          "type": "radiogroup",  
-        //          "name": "managementTrained",  
-        //          "title": "Management previously trained on emergency procedures this year?",  
-        //          "choices": [  
-        //            "Yes",  
-        //            "No"  
-        //          ]  
-        //        },  
-        //        {  
-        //          "type": "radiogroup",  
-        //          "name": "employeesTrained",  
-        //          "title": "Employees previously trained on emergency procedures this year?",  
-        //          "choices": [  
-        //            "Yes",  
-        //            "No"  
-        //          ]  
-        //        },  
-        //        {  
-        //          "type": "comment",  
-        //          "name": "comments",  
-        //          "title": "Comments"  
-        //        }  
-        //      ]  
-        //    },  
-        //    {  
-        //      "name": "page2",  
-        //      "elements": [  
-        //        {  
-        //          "type": "radiogroup",  
-        //          "name": "incidentCommandSystemUsed",  
-        //          "title": "Incident Command System Used?",  
-        //          "choices": [  
-        //            "Yes",  
-        //            "No"  
-        //          ]  
-        //        },  
-        //        {  
-        //          "type": "text",  
-        //          "name": "incidentCommander",  
-        //          "title": "Incident Commander"  
-        //        },  
-        //        {  
-        //          "type": "text",  
-        //          "name": "operationsChief",  
-        //          "title": "Operations Chief"  
-        //        },  
-        //        {  
-        //          "type": "checkbox",  
-        //          "name": "problemsEncountered",  
-        //          "title": "Problems Encountered (Check all that apply)",  
-        //          "choices": [  
-        //            "Congestion in hallways",  
-        //            "Alarm not heard",  
-        //            "Employees unsure of what to do / proper",  
-        //            "Staff unsure of responsibilities / response",  
-        //            "Weather-related problems",  
-        //            "Unable to lock doors",  
-        //            "Windows not covered",  
-        //            "Windows left open",  
-        //            "Doors left open",  
-        //            "Lights left on",  
-        //            "Personnel not accounted for / attendance",  
-        //            "Difficulty with evacuation of disabled personnel, customers or visitors",  
-        //            "Personnel unaccounted for",  
-        //            "Radio communication problems",  
-        //            "Network / computer problems",  
-        //            "Noise impedes communications",  
-        //            "Personnel not out of sight (lockdown drill)",  
-        //            "Long time to evacuate building",  
-        //            "Personnel not serious about drill",  
-        //            "Improper or unavailable supplies (SIP)",  
-        //            "Confusion",  
-        //            "Doors or Exits blocked",  
-        //            "Transportation",  
-        //            "Interagency miscommunications",  
-        //            "Command communication problems",  
-        //            "Other"  
-        //          ]  
-        //        },  
-        //        {  
-        //          "type": "comment",  
-        //          "name": "extenuatingCircumstances",  
-        //          "title": "Extenuating Circumstances / Identified Factors / Special Conditions Simulated"  
-        //        },  
-        //        {  
-        //          "type": "checkbox",  
-        //          "name": "mitigationPlansForImprovement",  
-        //          "title": "Mitigation / Plans for Improvement (check all that apply and explain below)",  
-        //          "choices": [  
-        //            "Additional management training",  
-        //            "Additional staff training",  
-        //            "Address need for additional equipment",  
-        //            "Improved emergency supplies",  
-        //            "Cooperative planning with responders",  
-        //            "Revised emergency procedures",  
-        //            "Other"  
-        //          ]  
-        //        },  
-        //        {  
-        //          "type": "comment",  
-        //          "name": "correctiveEfforts",  
-        //          "title": "Explain corrective efforts here"  
-        //        }  
-        //      ]  
-        //    }  
-        //  ]  
-        //}  
+        const surveyJson = {
+            "title": "F-37 EMERGENCY DRILL REPORT",
+            "showProgressBar": "top",
+            "pages": [
+                {
+                    "name": "page1",
+                    "elements": [
+                        {
+                            "type": "text",
+                            "name": "person_completing",
+                            "title": "Person Completing"
+                        },
+                        {
+                            "type": "text",
+                            "name": "form_designation",
+                            "title": "Form and Designation"
+                        },
+                        {
+                            "type": "text",
+                            "name": "date",
+                            "title": "Date",
+                            "inputType": "date"
+                        },
+                        {
+                            "type": "text",
+                            "name": "time_alarm_sounded",
+                            "title": "Time Alarm Sounded"
+                        },
+                        {
+                            "type": "text",
+                            "name": "time_drill_concluded",
+                            "title": "Time Drill Concluded"
+                        },
+                        {
+                            "type": "text",
+                            "name": "time_to_evacuate",
+                            "title": "Time to Evacuate (fire evacuation drills only)"
+                        },
+                        {
+                            "type": "checkbox",
+                            "name": "type_of_drill",
+                            "title": "Type of Drill",
+                            "choices": [
+                                { "value": "fire_evacuation", "text": "Fire / Evacuation" },
+                                { "value": "lockdown", "text": "Lockdown" },
+                                { "value": "modified_lockdown", "text": "Modified Lockdown" },
+                                { "value": "earthquake", "text": "Earthquake" },
+                                { "value": "tsunami", "text": "Tsunami" },
+                                { "value": "medical_emergency", "text": "Medical Emergency" },
+                                { "value": "weather_emergency", "text": "Weather Emergency" },
+                                { "value": "other", "text": "Other" }
+                            ]
+                        },
+                        {
+                            "type": "checkbox",
+                            "name": "notification_alert_method",
+                            "title": "Notification / Alert Method",
+                            "choices": [
+                                { "value": "bell_buzzer", "text": "Bell or Buzzer" },
+                                { "value": "enhanced_alert_system", "text": "Enhanced Alert System" },
+                                { "value": "intercom", "text": "Intercom" },
+                                { "value": "phone", "text": "Phone" },
+                                { "value": "voice_notification", "text": "Voice Notification" },
+                                { "value": "siren", "text": "Siren" },
+                                { "value": "other", "text": "Other" }
+                            ]
+                        },
+                        {
+                            "type": "checkbox",
+                            "name": "weather_conditions",
+                            "title": "Weather Conditions",
+                            "choices": [
+                                { "value": "clear", "text": "Clear" },
+                                { "value": "cloudy", "text": "Cloudy" },
+                                { "value": "raining", "text": "Raining" },
+                                { "value": "rain_wind", "text": "Rain and wind" },
+                                { "value": "windy", "text": "Windy" },
+                                { "value": "snow_sleet", "text": "Snow / Sleet" },
+                                { "value": "hail", "text": "Hail" }
+                            ]
+                        },
+                        {
+                            "type": "checkbox",
+                            "name": "participants",
+                            "title": "Participants (check all that apply)",
+                            "choices": [
+                                { "value": "senior_management", "text": "Senior Management" },
+                                { "value": "safety_personnel", "text": "Safety Personnel" },
+                                { "value": "employees_staff", "text": "Employees/Staff" },
+                                { "value": "security_officers", "text": "Security Officers" },
+                                { "value": "law_enforcement", "text": "Law Enforcement" },
+                                { "value": "fire_department", "text": "Fire Department" },
+                                { "value": "emergency_medical_services", "text": "Emergency Medical Services" },
+                                { "value": "county_emergency_mgmt", "text": "County Emergency Mgmt." },
+                                { "value": "other", "text": "Other" }
+                            ]
+                        },
+                        {
+                            "type": "checkbox",
+                            "name": "situation_at_start_of_drill",
+                            "title": "Situation at Start of Drill",
+                            "choices": [
+                                { "value": "before_business_hours", "text": "Before Business Hours" },
+                                { "value": "during_business_hours", "text": "During Business Hours" },
+                                { "value": "peak_business_hours", "text": "Peak Business Hours" },
+                                { "value": "lunch_time", "text": "Lunch Time" },
+                                { "value": "after_business_hours", "text": "After Business Hours" },
+                                { "value": "other", "text": "Other" }
+                            ]
+                        },
+                        {
+                            "type": "radiogroup",
+                            "name": "management_previously_trained",
+                            "title": "Management previously trained on emergency procedures this year?",
+                            "choices": [
+                                { "value": "yes", "text": "Yes" },
+                                { "value": "no", "text": "No" }
+                            ]
+                        },
+                        {
+                            "type": "radiogroup",
+                            "name": "employees_previously_trained",
+                            "title": "Employees previously trained on emergency procedures this year?",
+                            "choices": [
+                                { "value": "yes", "text": "Yes" },
+                                { "value": "no", "text": "No" }
+                            ]
+                        },
+                        {
+                            "type": "comment",
+                            "name": "comments",
+                            "title": "Comments"
+                        }
+                    ]
+                },
+                {
+                    "name": "page2",
+                    "elements": [
+                        {
+                            "type": "radiogroup",
+                            "name": "incident_command_system_used",
+                            "title": "Incident Command System Used?",
+                            "choices": [
+                                { "value": "yes", "text": "Yes" },
+                                { "value": "no", "text": "No" }
+                            ]
+                        },
+                        {
+                            "type": "text",
+                            "name": "incident_commander",
+                            "title": "Incident Commander"
+                        },
+                        {
+                            "type": "text",
+                            "name": "operations_chief",
+                            "title": "Operations Chief"
+                        },
+                        {
+                            "type": "checkbox",
+                            "name": "problems_encountered",
+                            "title": "Problems Encountered (Check all that apply)",
+                            "choices": [
+                                { "value": "congestion_in_hallways", "text": "Congestion in hallways" },
+                                { "value": "alarm_not_heard", "text": "Alarm not heard" },
+                                { "value": "employees_unsure_of_what_to_do", "text": "Employees unsure of what to do / proper" },
+                                { "value": "staff_unsure_of_responsibilities_response", "text": "Staff unsure of responsibilities / response" },
+                                { "value": "weather_related_problems", "text": "Weather-related problems" },
+                                { "value": "unable_to_lock_doors", "text": "Unable to lock doors" },
+                                { "value": "windows_not_covered", "text": "Windows not covered" },
+                                { "value": "windows_left_open", "text": "Windows left open" },
+                                { "value": "doors_left_open", "text": "Doors left open" },
+                                { "value": "lights_left_on", "text": "Lights left on" },
+                                { "value": "personnel_not_accounted_for_attendance", "text": "Personnel not accounted for / attendance" },
+                                { "value": "difficulties_with_evacuation_of_disabled_personnel", "text": "Difficulties with evacuation of disabled personnel, customers or visitors" },
+                                { "value": "personnel_unaccounted_for", "text": "Personnel unaccounted for (note # below)" },
+                                { "value": "radio_communication_problems", "text": "Radio communication problems" },
+                                { "value": "network_computer_problems", "text": "Network / computer problems" },
+                                { "value": "noise_impedes_communications", "text": "Noise impedes communications" },
+                                { "value": "personnel_not_out_of_sight", "text": "Personnel not out of sight (lockdown drill)" },
+                                { "value": "long_time_to_evacuate_building", "text": "Long time to evacuate building" },
+                                { "value": "personnel_not_serious_about_drill", "text": "Personnel not serious about drill" },
+                                { "value": "improper_or_unavailable_supplies", "text": "Improper or unavailable supplies (SIP)" },
+                                { "value": "confusion", "text": "Confusion" },
+                                { "value": "doors_or_exits_blocked", "text": "Doors or Exits blocked" },
+                                { "value": "transportation", "text": "Transportation" },
+                                { "value": "interagency_miscommunications", "text": "Interagency miscommunications" },
+                                { "value": "command_communication_problems", "text": "Command communication problems" },
+                                { "value": "other", "text": "Other" }
+                            ]
+                        },
+                        {
+                            "type": "comment",
+                            "name": "extenuating_circumstances",
+                            "title": "Extenuating Circumstances / Identified Factors / Special Conditions Simulated"
+                        },
+                        {
+                            "type": "checkbox",
+                            "name": "mitigation_plans",
+                            "title": "Mitigation / Plans for Improvement",
+                            "choices": [
+                                { "value": "additional_management_training", "text": "Additional management training" },
+                                { "value": "additional_staff_training", "text": "Additional staff training" },
+                                { "value": "address_need_for_additional_equipment", "text": "Address need for additional equipment" },
+                                { "value": "improved_emergency_supplies", "text": "Improved emergency supplies" },
+                                { "value": "cooperative_planning_with_responders", "text": "Cooperative planning with responders" },
+                                { "value": "revised_emergency_procedures", "text": "Revised emergency procedures" },
+                                { "value": "other", "text": "Other" }
+                            ]
+                        },
+                        {
+                            "type": "comment",
+                            "name": "corrective_efforts",
+                            "title": "Explain corrective efforts here"
+                        }
+                    ]
+                }
+            ]
+        }  
 
 
 
+ 
 
 
 
+ 
 
 
+        var formData = $("#FormBuilder_JsonData").val();
 
-
-
+        debugger;
 
 
         const creator = new SurveyCreator.SurveyCreator(creatorOptions);
-        //   creator.text =  JSON.stringify(surveyJson);
+        if(formData!="")
+        {
+        creator.text =  JSON.stringify(JSON.parse(formData));
+        }
         creator.saveSurveyFunc = (saveNo, callback) => {
             //  window.localStorage.setItem("survey-json", creator.text);
             //  callback(saveNo, true);
             debugger;
-            saveSurveyJson(
-                "https://your-web-service.com/",
-                creator.JSON,
-                saveNo,
-                callback
-            );
+            save();
+  //          saveSurveyJson(
+  //              "https://your-web-service.com/",
+  //              creator.JSON,
+  //              saveNo,
+  //              callback
+  //          );
         };
 
-        creator.onUploadFile.add((_, options) => {
-            const formData = new FormData();
-            options.files.forEach(file => {
-                formData.append(file.name, file);
-            });
-            fetch("https://example.com/uploadFiles", {
-                method: "post",
-                body: formData
-            }).then(response => response.json())
-                .then(result => {
-                    options.callback(
-                        "success",
-                        // A link to the uploaded file
-                        "https://example.com/files?name=" + result[options.files[0].name]
-                    );
-                })
-                .catch(error => {
-                    options.callback('error');
-                });
-        });
+         creator.onUploadFile.add((_, options) => {
+             const formData = new FormData();
+             options.files.forEach(file => {
+                 formData.append(file.name, file);
+             });
+             fetch(abp.appPath + 'App/FormBuilders/AddFile', {
+                 method: "post",
+                 body: formData
+             }).then(response => response.json())
+                 .then(result => {
+                                  debugger;
 
-        //    document.addEventListener("DOMContentLoaded", function () {
-        creator.render("surveyCreator");
+                     options.callback(
+                         "success",
+                         // A link to the uploaded file
+                         "https://example.com/files?name=" + result[options.files[0].name]
+                     );
+                 })
+                 .catch(error => {
+                     options.callback('error');
+                 });
+         });
+
+    //    document.addEventListener("DOMContentLoaded", function () {
+            creator.render("surveyCreator");
         //    });
 
 
 
 
-        function saveSurveyJson(url, json, saveNo, callback) {
-            fetch(url, {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json;charset=UTF-8'
-                },
-                body: JSON.stringify(json)
-            })
-                .then(response => {
-                    if (response.ok) {
-                        callback(saveNo, true);
-                    } else {
-                        callback(saveNo, false);
-                    }
-                })
-                .catch(error => {
-                    callback(saveNo, false);
-                });
+         function saveSurveyJson(url, json, saveNo, callback) {
+           fetch(url, {
+             method: 'POST',
+             headers: {
+               'Content-Type': 'application/json;charset=UTF-8'
+             },
+             body: JSON.stringify(json)
+           })
+           .then(response => {
+             if (response.ok) {
+               callback(saveNo, true);
+             } else {
+               callback(saveNo, false);
+             }
+           })
+           .catch(error => {
+             callback(saveNo, false);
+           });
         }
 
 
@@ -344,7 +347,7 @@
         // Function to generate PDF  
         function generatePDF() {
             debugger;
-            creator.surveyModel = new Survey.Model(surveyJson);
+            creator.surveyModel = new Survey.Model(surveyJson);  
 
             creator.surveyModel.completeLastPage();
             const surveyData = creator.surveyModel.data;
@@ -367,7 +370,7 @@
             }
 
             doc.save("Calibration_Form_Results.pdf");
-        }
+        }  
 
 
         $('.date-picker').datetimepicker({
@@ -393,10 +396,10 @@
 
 
 
-        var _OpenAIModal = new app.ModalManager({
-            viewUrl: abp.appPath + 'App/FormBuilders/GetSurveyModal',
-            modalClass: 'OpenAIModal'
-        });
+    var _OpenAIModal = new app.ModalManager({
+        viewUrl: abp.appPath + 'App/FormBuilders/GetSurveyModal',
+        modalClass: 'OpenAIModal'
+    });
 
         $(document).on("click", ".AIbutton", function (e) {
             _OpenAIModal.open();
@@ -404,10 +407,10 @@
         });
 
 
-        $(document).on("change", 'input:radio[name="clType"]', function () {
+        $(document).on("change",'input:radio[name="clType"]', function () {
             debugger;
             var id = this.value;
-
+            
 
             if (id == "1") {
                 $("#query").hide();
@@ -423,7 +426,7 @@
 
         });
 
-        $(document).on('click', "#btnupload", function () {
+        $(document).on('click',"#btnupload", function () {
             abp.ui.setBusy();
 
             //var fileExtension = ['xls', 'xlsx'];
@@ -447,20 +450,55 @@
                 type: "POST",
                 dataType: 'json',
                 url: abp.appPath + 'App/FormBuilders/GenerateForm',
-
                 data: fdata,
                 contentType: false,
                 processData: false,
                 success: function (response) {
+                    debugger
                     abp.ui.clearBusy();
 
                     if (response) {
+                                                            _OpenAIModal.close();
 
-                        creator.text = JSON.stringify(surveyJson);
+                        creator.text = JSON.stringify(JSON.parse(response));
                         creator.render("surveyCreator");
 
                     }
+                   
+                },
+                error: function (e) {
+                    abp.ui.clearBusy();
 
+                    $('#divPrint').html(e.responseText);
+                }
+            });
+        })
+
+
+          $(document).on('click',".save-button", function () {
+            abp.ui.setBusy();
+            debugger;
+            
+           var data = "Create "+$("#template").val()+" "+ $("#que").val();
+
+            $.ajax({
+                type: "POST",
+                dataType: 'json',
+                url: abp.appPath + 'App/FormBuilders/GenerateForm',
+               data: { query: data },
+            
+                success: function (response) {
+                    debugger
+                    abp.ui.clearBusy();
+
+                    if (response) {
+                                                            _OpenAIModal.close();
+
+                        creator.text = JSON.stringify(JSON.parse(response));
+                        creator.render("surveyCreator");
+
+                    }
+                   
                 },
                 error: function (e) {
                     abp.ui.clearBusy();
@@ -518,7 +556,7 @@
         ////    console.log(allData);
         ////});
 
-        function save(successCallback) {
+        function save() {
             debugger;
             if (!_$formBuilderInformationForm.valid()) {
                 return;
@@ -535,7 +573,7 @@
             //    console.log(fb.actions.getData());
             //    return fb.formData;
             //});
-            formBuilder.JsonData = formBuilder1.actions.getData('json', true)
+            formBuilder.JsonData = creator.text;
 
 
             abp.ui.setBusy();
@@ -545,11 +583,11 @@
                 abp.notify.info(app.localize('SavedSuccessfully'));
                 abp.event.trigger('app.createOrEditFormBuilderModalSaved');
 
-                if (typeof (successCallback) === 'function') {
-                    successCallback();
-                }
+               
             }).always(function () {
                 abp.ui.clearBusy();
+             window.location = "/App/FormBuilders";
+
             });
         };
 

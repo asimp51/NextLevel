@@ -134,6 +134,8 @@ namespace GRC.DocumentControl
             {
                 var _lookupFormBuilder = await _lookup_formBuilderRepository.FirstOrDefaultAsync((int)output.FormEntry.FormBuilderId);
                 output.FormBuilderFormName = _lookupFormBuilder?.FormName?.ToString();
+                output.FormBuilderFormJson = _lookupFormBuilder?.JsonData?.ToString();
+
             }
 
             return output;

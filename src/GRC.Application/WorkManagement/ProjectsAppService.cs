@@ -31,7 +31,6 @@ using GRC.MRM.Dtos;
 using GRC.Common;
 using GRC.LookUps;
 using GRC.LookUps.Dtos;
-using OpenAI;
 using System.Text.RegularExpressions;
 using Abp.Notifications;
 using System.Globalization;

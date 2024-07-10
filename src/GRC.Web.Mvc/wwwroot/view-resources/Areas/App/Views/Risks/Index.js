@@ -91,6 +91,9 @@
                     CKEDITOR.instances['Summary'].insertHtml(event.data)
 
                 }
+                else if (event.data == "lengthC" || event.data == 'lengthC' || event.data == "stopC" || event.data == 'stopC') {
+
+                }
                 else {
                     CKEDITOR.instances['Summary'].insertHtml(event.data)
 

@@ -56,18 +56,24 @@
                     </div>
                 </div>
                 <div class="row mt-2" id="query" style="display:none">
-                    <div class="col-md-12">
+                    <div class="col-md-1">
                         <div class="panel-tag">
-                            <label class="form-label" for="FormBuilder_Description">Create a</label>
+                            <label class="form-label" for="FormBuilder_Description">Create </label>
 
-                             <select class="form-control">
-                                <option value="1">Questionnaire</option>
-                                <option value="2">Form</option>
-                                <option value="3">Checklist</option>
-@*                                 <option value="4"></option>
- *@
-                            </select>
                         </div>
+                    </div>
+                    <div class="col-md-3 mt-1">
+                        <select class="form-control" id="template">
+                            <option value="Questionnaire of">Questionnaire of</option>
+                            <option value="Form of">Form of</option>
+                            <option value="Checklist of">Checklist of</option>
+                            @*                                 <option value="4"></option>
+                            *@
+                        </select>
+                    </div>
+                   
+                    <div class="col-md-8 mt-1">
+                        <input type="text" id="que" name="que" class="form-control" />
                     </div>
                 </div>
 

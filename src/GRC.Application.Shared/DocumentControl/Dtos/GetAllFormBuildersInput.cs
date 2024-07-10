@@ -7,16 +7,17 @@ namespace GRC.DocumentControl.Dtos
     {
         public string Filter { get; set; }
 
-        public string NameFilter { get; set; }
+        public int? NameFilter { get; set; }
 
-        public string DescriptionFilter { get; set; }
+        public string Description { get; set; }
 
-        public string JsonDataFilter { get; set; }
+        public DateTime? From { get; set; }
+        public DateTime? To { get; set; }
 
-        public int? MaxIsApprovedFilter { get; set; }
-        public int? MinIsApprovedFilter { get; set; }
+        public int? IsCreated { get; set; }
+        public int? RecordGroup { get; set; }
 
-        public string OrganizationUnitDisplayNameFilter { get; set; }
+        public int? Department { get; set; }
 
     }
 }

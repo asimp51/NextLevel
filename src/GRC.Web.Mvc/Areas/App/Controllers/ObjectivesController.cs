@@ -38,6 +38,11 @@ using DevExpress.DashboardWeb;
 using GRC.LookUps.Dtos;
 using GRC.WorkManagement.Dtos;
 using GRC.RiskManagement.Dtos;
+using OpenAI.Chat;
+using DocumentFormat.OpenXml.ExtendedProperties;
+using System.ClientModel;
+using DevExpress.XtraReports.Native.CodeCompletion;
+using DocumentFormat.OpenXml.Packaging;
 
 namespace GRC.Web.Areas.App.Controllers
 {
@@ -46,56 +51,56 @@ namespace GRC.Web.Areas.App.Controllers
     public class ObjectivesController : GRCControllerBase
     {
         private readonly IObjectivesAppService _objectivesAppService;
-		private readonly IRepository<AgendaTask> _agendaTaskRepository;
-		private readonly IRepository<ApplicationComments> _applicationCommentsRepository;
-		private readonly IRepository<User, long> _lookup_userRepository;
-		private readonly IHostEnvironment _env;
-		private readonly IApplicationCommentsesAppService _applicationCommentsesAppService;
-		private readonly ITodolistsAppService _todolistsAppService;
-		private readonly IRepository<CorporateObjective> _corporateObjectiveRepository;
-		private readonly IRepository<LinkedCorporateObjective> _linkedCorporateObjectiveRepository;
-		private readonly IRepository<KeyResult> _keyResultRepository;
-		private readonly IRepository<LinkedObjective> _linkedObjectiveRepository;
+        private readonly IRepository<AgendaTask> _agendaTaskRepository;
+        private readonly IRepository<ApplicationComments> _applicationCommentsRepository;
+        private readonly IRepository<User, long> _lookup_userRepository;
+        private readonly IHostEnvironment _env;
+        private readonly IApplicationCommentsesAppService _applicationCommentsesAppService;
+        private readonly ITodolistsAppService _todolistsAppService;
+        private readonly IRepository<CorporateObjective> _corporateObjectiveRepository;
+        private readonly IRepository<LinkedCorporateObjective> _linkedCorporateObjectiveRepository;
+        private readonly IRepository<KeyResult> _keyResultRepository;
+        private readonly IRepository<LinkedObjective> _linkedObjectiveRepository;
         private readonly IConfigurationRoot _appConfiguration;
         private readonly TenantManager _tenantManager;
 
-        public ObjectivesController(TenantManager tenantManager,IAppConfigurationAccessor configurationAccessor, IRepository<LinkedObjective> linkedObjectiveRepository,IRepository<KeyResult> keyResultRepository,IRepository<LinkedCorporateObjective> linkedCorporateObjectiveRepository,IRepository<CorporateObjective> corporateObjectiveRepository,ITodolistsAppService todolistsAppService,IApplicationCommentsesAppService applicationCommentsesAppService,IHostEnvironment env, IRepository<User, long> lookup_userRepository, IRepository<ApplicationComments> applicationCommentsRepository,IRepository<AgendaTask> agendaTaskRepository,IObjectivesAppService objectivesAppService)
+        public ObjectivesController(TenantManager tenantManager, IAppConfigurationAccessor configurationAccessor, IRepository<LinkedObjective> linkedObjectiveRepository, IRepository<KeyResult> keyResultRepository, IRepository<LinkedCorporateObjective> linkedCorporateObjectiveRepository, IRepository<CorporateObjective> corporateObjectiveRepository, ITodolistsAppService todolistsAppService, IApplicationCommentsesAppService applicationCommentsesAppService, IHostEnvironment env, IRepository<User, long> lookup_userRepository, IRepository<ApplicationComments> applicationCommentsRepository, IRepository<AgendaTask> agendaTaskRepository, IObjectivesAppService objectivesAppService)
         {
             _appConfiguration = configurationAccessor.Configuration;
             _objectivesAppService = objectivesAppService;
-			_agendaTaskRepository = agendaTaskRepository;
-			_tenantManager = tenantManager;
+            _agendaTaskRepository = agendaTaskRepository;
+            _tenantManager = tenantManager;
             _applicationCommentsRepository = applicationCommentsRepository;
-			_lookup_userRepository = lookup_userRepository;
-			_env = env;
-			_applicationCommentsesAppService = applicationCommentsesAppService;
-			_todolistsAppService = todolistsAppService;
-			_corporateObjectiveRepository = corporateObjectiveRepository;
-			_linkedCorporateObjectiveRepository = linkedCorporateObjectiveRepository;
-			_keyResultRepository = keyResultRepository;
-			_linkedObjectiveRepository = linkedObjectiveRepository;
-		}
+            _lookup_userRepository = lookup_userRepository;
+            _env = env;
+            _applicationCommentsesAppService = applicationCommentsesAppService;
+            _todolistsAppService = todolistsAppService;
+            _corporateObjectiveRepository = corporateObjectiveRepository;
+            _linkedCorporateObjectiveRepository = linkedCorporateObjectiveRepository;
+            _keyResultRepository = keyResultRepository;
+            _linkedObjectiveRepository = linkedObjectiveRepository;
+        }
 
         public ActionResult Index()
         {
             var model = new ObjectivesViewModel
-			{
-				FilterText = ""
-			};
+            {
+                FilterText = ""
+            };
 
             return View(model);
         }
 
-		public ActionResult Setup()
-		{
+        public ActionResult Setup()
+        {
 
-			var model = new ObjectivesViewModel
-			{
-				FilterText = ""
-			};
+            var model = new ObjectivesViewModel
+            {
+                FilterText = ""
+            };
 
-			return View(model);
-		}
+            return View(model);
+        }
 
         public async Task<ActionResult> StrategyHub(int? id)
         {
@@ -120,10 +125,10 @@ namespace GRC.Web.Areas.App.Controllers
             }
 
 
-			var viewModel = new CreateOrEditObjectiveViewModel()
-			{
-				Objective = getObjectiveForEditOutput.Objective,
-				TenantStrategy = ObjectMapper.Map<TenantEditStrategyDto>(_tenantManager.GetById(AbpSession.TenantId.Value)),
+            var viewModel = new CreateOrEditObjectiveViewModel()
+            {
+                Objective = getObjectiveForEditOutput.Objective,
+                TenantStrategy = ObjectMapper.Map<TenantEditStrategyDto>(_tenantManager.GetById(AbpSession.TenantId.Value)),
 
             };
 
@@ -146,7 +151,7 @@ namespace GRC.Web.Areas.App.Controllers
         }
         public async Task<PartialViewResult> MasterStrategyHub()
         {
-           
+
 
             var viewModel = new CreateOrEditObjectiveViewModel()
             {
@@ -156,64 +161,67 @@ namespace GRC.Web.Areas.App.Controllers
             };
 
 
-            
-            
+
+
             return PartialView("_MasterStrategyHub", viewModel);
         }
 
 
 
         [AbpMvcAuthorize(AppPermissions.Pages_Objectives_Create, AppPermissions.Pages_Objectives_Edit)]
-			public async Task<ActionResult> CreateOrEdit(int? id)
-			{
-				GetObjectiveForEditOutput getObjectiveForEditOutput;
-			List<ObjectiveUserLookupTableDto> ObjectiveUserList = null;
-			List<CreateOrEditObjectiveDto> task = new List<CreateOrEditObjectiveDto>();
+        public async Task<ActionResult> CreateOrEdit(int? id)
+        {
+            GetObjectiveForEditOutput getObjectiveForEditOutput;
+            List<ObjectiveUserLookupTableDto> ObjectiveUserList = null;
+            List<CreateOrEditObjectiveDto> task = new List<CreateOrEditObjectiveDto>();
             CreateOrEditObjectiveDto Singletask = new CreateOrEditObjectiveDto();
-			List<int> CorporateObjective = null;
+            List<int> CorporateObjective = null;
 
 
-			if (id.HasValue){
-					getObjectiveForEditOutput = await _objectivesAppService.GetObjectiveForEdit(new EntityDto { Id = (int) id });
-				//ObjectiveUserList = await _objectivesAppService.GetAllUserForTableDropdownByDepartment(getObjectiveForEditOutput.Objective.OrganizationUnitId.Value);
-				//task = ObjectMapper.Map<List<CreateOrEditKeyResultDto>>(from m in _agendaTaskRepository.GetAll()
-				//														 where m.MasterRecordId == id
-				//														 select m).ToList();
-				//CorporateObjective = (from m in _linkedCorporateObjectiveRepository.GetAll()
-				//					  where m.ObjectiveId == id
-				//					  select m.Id).ToList();
-			}
-			else {
-					getObjectiveForEditOutput = new GetObjectiveForEditOutput{
-						Objective = new CreateOrEditObjectiveDto()
-					};
-				ObjectiveUserList = await _objectivesAppService.GetAllUserForTableDropdown();
-				getObjectiveForEditOutput.Objective.FromDate = DateTime.Now;
-				getObjectiveForEditOutput.Objective.ToDate = DateTime.Now;
-				
-				}
-			
+            if (id.HasValue)
+            {
+                getObjectiveForEditOutput = await _objectivesAppService.GetObjectiveForEdit(new EntityDto { Id = (int)id });
+                //ObjectiveUserList = await _objectivesAppService.GetAllUserForTableDropdownByDepartment(getObjectiveForEditOutput.Objective.OrganizationUnitId.Value);
+                //task = ObjectMapper.Map<List<CreateOrEditKeyResultDto>>(from m in _agendaTaskRepository.GetAll()
+                //														 where m.MasterRecordId == id
+                //														 select m).ToList();
+                //CorporateObjective = (from m in _linkedCorporateObjectiveRepository.GetAll()
+                //					  where m.ObjectiveId == id
+                //					  select m.Id).ToList();
+            }
+            else
+            {
+                getObjectiveForEditOutput = new GetObjectiveForEditOutput
+                {
+                    Objective = new CreateOrEditObjectiveDto()
+                };
+                ObjectiveUserList = await _objectivesAppService.GetAllUserForTableDropdown();
+                getObjectiveForEditOutput.Objective.FromDate = DateTime.Now;
+                getObjectiveForEditOutput.Objective.ToDate = DateTime.Now;
 
-			var viewModel = new CreateOrEditObjectiveViewModel()
-			{
-				Objective = getObjectiveForEditOutput.Objective,
-				ObjectiveLevelLevelName = getObjectiveForEditOutput.ObjectiveLevelLevelName,
-				OrganizationUnitDisplayName = getObjectiveForEditOutput.OrganizationUnitDisplayName,
-				UserName = getObjectiveForEditOutput.UserName,
-				TblTeamTeamName = getObjectiveForEditOutput.TblTeamTeamName,
-			//	ObjectiveObjectiveLevelList = await _objectivesAppService.GetAllObjectiveLevelForTableDropdown(),
-				ObjectiveOrganizationUnitList = await _objectivesAppService.GetAllOrganizationUnitForTableDropdown(),
-				ObjectiveUserList = await _objectivesAppService.UserListWithDepartment(),// await _objectivesAppService.GetAllUserForTableDropdown(),
-				ObjectiveTblTeamList = await _objectivesAppService.GetAllTblTeamForTableDropdown(),
-				KeyResult = task,
-				CorporateObjectiveList= await _objectivesAppService.GetAllCorporateObjectiveForTableDropdown(),
-				KeyResultSingle = Singletask,
-				LinkedCorporateObjective = CorporateObjective
+            }
 
-			};
 
-			return View(viewModel);
-			}
+            var viewModel = new CreateOrEditObjectiveViewModel()
+            {
+                Objective = getObjectiveForEditOutput.Objective,
+                ObjectiveLevelLevelName = getObjectiveForEditOutput.ObjectiveLevelLevelName,
+                OrganizationUnitDisplayName = getObjectiveForEditOutput.OrganizationUnitDisplayName,
+                UserName = getObjectiveForEditOutput.UserName,
+                TblTeamTeamName = getObjectiveForEditOutput.TblTeamTeamName,
+                //	ObjectiveObjectiveLevelList = await _objectivesAppService.GetAllObjectiveLevelForTableDropdown(),
+                ObjectiveOrganizationUnitList = await _objectivesAppService.GetAllOrganizationUnitForTableDropdown(),
+                ObjectiveUserList = await _objectivesAppService.UserListWithDepartment(),// await _objectivesAppService.GetAllUserForTableDropdown(),
+                ObjectiveTblTeamList = await _objectivesAppService.GetAllTblTeamForTableDropdown(),
+                KeyResult = task,
+                CorporateObjectiveList = await _objectivesAppService.GetAllCorporateObjectiveForTableDropdown(),
+                KeyResultSingle = Singletask,
+                LinkedCorporateObjective = CorporateObjective
+
+            };
+
+            return View(viewModel);
+        }
         public async Task<ActionResult> Dashboard()
         {
             HttpContext.Session.SetString("PageName", "Strategy");
@@ -224,63 +232,63 @@ namespace GRC.Web.Areas.App.Controllers
         }
 
         [AbpMvcAuthorize(AppPermissions.Pages_Objectives_Create, AppPermissions.Pages_Objectives_Edit)]
-		public async Task<PartialViewResult> CreateOrEditModal(int? id,int? type)
-		{
-			GetObjectiveForEditOutput getObjectiveForEditOutput;
-			List<ObjectiveUserLookupTableDto> ObjectiveUserList = null;
-			List<int> CorporateObjective = null;
+        public async Task<PartialViewResult> CreateOrEditModal(int? id, int? type)
+        {
+            GetObjectiveForEditOutput getObjectiveForEditOutput;
+            List<ObjectiveUserLookupTableDto> ObjectiveUserList = null;
+            List<int> CorporateObjective = null;
             WeekdayDto[] WeekDays = null;
 
             ViewBag.data = _linkedObjectiveRepository.GetAll().Where(c => c.ObjectiveId == id && c.LinkedObjectiveType == 1).Select(c => c.LinkedObjectiveId).ToList();
 
             if (id.HasValue)
-			{
-				getObjectiveForEditOutput = await _objectivesAppService.GetObjectiveForEdit(new EntityDto { Id = (int)id });
-				//ObjectiveUserList = await _objectivesAppService.GetAllUserForTableDropdownByDepartment(getObjectiveForEditOutput.Objective.OrganizationUnitId.Value);
-				//task = ObjectMapper.Map<List<CreateOrEditKeyResultDto>>(from m in _agendaTaskRepository.GetAll()
-				//														 where m.MasterRecordId == id
-				//														 select m).ToList();
-				//CorporateObjective = (from m in _linkedCorporateObjectiveRepository.GetAll()
-				//					  where m.ObjectiveId == id
-				//					  select m.Id).ToList();
-			}
-			else
-			{
-				getObjectiveForEditOutput = new GetObjectiveForEditOutput
-				{
-					Objective = new CreateOrEditObjectiveDto(),
+            {
+                getObjectiveForEditOutput = await _objectivesAppService.GetObjectiveForEdit(new EntityDto { Id = (int)id });
+                //ObjectiveUserList = await _objectivesAppService.GetAllUserForTableDropdownByDepartment(getObjectiveForEditOutput.Objective.OrganizationUnitId.Value);
+                //task = ObjectMapper.Map<List<CreateOrEditKeyResultDto>>(from m in _agendaTaskRepository.GetAll()
+                //														 where m.MasterRecordId == id
+                //														 select m).ToList();
+                //CorporateObjective = (from m in _linkedCorporateObjectiveRepository.GetAll()
+                //					  where m.ObjectiveId == id
+                //					  select m.Id).ToList();
+            }
+            else
+            {
+                getObjectiveForEditOutput = new GetObjectiveForEditOutput
+                {
+                    Objective = new CreateOrEditObjectiveDto(),
                     WorkingDays = WeekDays
 
                 };
-				ObjectiveUserList = await _objectivesAppService.GetAllUserForTableDropdown();
-				getObjectiveForEditOutput.Objective.FromDate = DateTime.Now;
-				getObjectiveForEditOutput.Objective.ToDate = DateTime.Now;
+                ObjectiveUserList = await _objectivesAppService.GetAllUserForTableDropdown();
+                getObjectiveForEditOutput.Objective.FromDate = DateTime.Now;
+                getObjectiveForEditOutput.Objective.ToDate = DateTime.Now;
                 getObjectiveForEditOutput.Objective.Type = type;
 
             }
 
 
             var viewModel = new CreateOrEditObjectiveViewModel()
-			{
-				Objective = getObjectiveForEditOutput.Objective,
-				ObjectiveLevelLevelName = getObjectiveForEditOutput.ObjectiveLevelLevelName,
-				OrganizationUnitDisplayName = getObjectiveForEditOutput.OrganizationUnitDisplayName,
-				UserName = getObjectiveForEditOutput.UserName,
+            {
+                Objective = getObjectiveForEditOutput.Objective,
+                ObjectiveLevelLevelName = getObjectiveForEditOutput.ObjectiveLevelLevelName,
+                OrganizationUnitDisplayName = getObjectiveForEditOutput.OrganizationUnitDisplayName,
+                UserName = getObjectiveForEditOutput.UserName,
                 WorkingDays = getObjectiveForEditOutput.WorkingDays,
                 TblTeamTeamName = getObjectiveForEditOutput.TblTeamTeamName,
-				ObjectiveObjectiveLevelList = await _objectivesAppService.GetAllObjectiveLevelForTableDropdown(type),
-				ObjectiveOrganizationUnitList = await _objectivesAppService.GetAllOrganizationUnitForTableDropdown(),
+                ObjectiveObjectiveLevelList = await _objectivesAppService.GetAllObjectiveLevelForTableDropdown(type),
+                ObjectiveOrganizationUnitList = await _objectivesAppService.GetAllOrganizationUnitForTableDropdown(),
                 StrategyList = await _objectivesAppService.GetAllStrategyList(),
-				SpaceList= await _objectivesAppService.GetAllSpaceForTableDropdown(),
+                SpaceList = await _objectivesAppService.GetAllSpaceForTableDropdown(),
                 ObjectiveUserList = await _objectivesAppService.UserListWithDepartment(),// await _objectivesAppService.GetAllUserForTableDropdown(),
-				ObjectiveTblTeamList = await _objectivesAppService.GetAllTblTeamForTableDropdown(),
-				CorporateObjectiveList = await _objectivesAppService.GetAllCorporateObjectiveForTableDropdown(),
-				LinkedCorporateObjective = CorporateObjective
+                ObjectiveTblTeamList = await _objectivesAppService.GetAllTblTeamForTableDropdown(),
+                CorporateObjectiveList = await _objectivesAppService.GetAllCorporateObjectiveForTableDropdown(),
+                LinkedCorporateObjective = CorporateObjective
 
-			};
+            };
 
-			return PartialView("CreateOrEditModal", viewModel);
-		}
+            return PartialView("CreateOrEditModal", viewModel);
+        }
 
 
         [AbpMvcAuthorize(AppPermissions.Pages_Objectives_Create, AppPermissions.Pages_Objectives_Edit)]
@@ -302,8 +310,8 @@ namespace GRC.Web.Areas.App.Controllers
                 {
                     Objective = new CreateOrEditObjectiveDto()
                 };
-              //  getObjectiveForEditOutput.Objective.FromDate = DateTime.Now;
-              //  getObjectiveForEditOutput.Objective.ToDate = DateTime.Now;
+                //  getObjectiveForEditOutput.Objective.FromDate = DateTime.Now;
+                //  getObjectiveForEditOutput.Objective.ToDate = DateTime.Now;
 
             }
 
@@ -321,140 +329,154 @@ namespace GRC.Web.Areas.App.Controllers
         {
             var model = new ObjectiveViewModel
             {
-                Objectives = await _objectivesAppService.GetAllPerspective((int?)GRC.Status.ModuleStatusNames.ObjectiveType.Perspective,Id),
+                Objectives = await _objectivesAppService.GetAllPerspective((int?)GRC.Status.ModuleStatusNames.ObjectiveType.Perspective, Id),
             };
 
             return PartialView("_AddStrategyObjective", model);
         }
 
-		[HttpPost]
+        [HttpPost]
         public async Task<JsonResult> UpdateSpaceDLL()
         {
 
-			var Spaces = await _objectivesAppService.GetAllSpaceForTableDropdown();
-           
+            var Spaces = await _objectivesAppService.GetAllSpaceForTableDropdown();
+
 
             return Json(Spaces);
         }
 
-        
+
         [HttpPost]
-		public async Task<PartialViewResult> GetKR(int? id, int? creatorId)
-		{
-			var KR = await _objectivesAppService.GetAllKeyResults(id);
-            
+        public async Task<PartialViewResult> GetKR(int? id, int? creatorId)
+        {
+            var KR = await _objectivesAppService.GetAllKeyResults(id);
+
             var TodoList = new CreateOrEditTodolistViewModel()
             {
                 Todolist = new CreateOrEditTodolistDto(),
                 TodolistUserList = await _todolistsAppService.UserListWithDepartment(),
             };
             var viewModel = new CreateOrEditObjectiveViewModel()
-			{
-				Objective = new CreateOrEditObjectiveDto { Id= id },
-				MasterRecordId= id,
+            {
+                Objective = new CreateOrEditObjectiveDto { Id = id },
+                MasterRecordId = id,
                 CreatorId = creatorId,
                 KeyResult = KR
             };
-			ViewBag.data = _linkedObjectiveRepository.GetAll().Where(c => c.ObjectiveId == id && c.LinkedObjectiveType == 1).Select(c => c.LinkedObjectiveId).ToList();
+            ViewBag.data = _linkedObjectiveRepository.GetAll().Where(c => c.ObjectiveId == id && c.LinkedObjectiveType == 1).Select(c => c.LinkedObjectiveId).ToList();
 
 
 
 
-			return PartialView("_GetKR", viewModel);
-		}
+            return PartialView("_GetKR", viewModel);
+        }
 
 
         public async Task GetSuggestions(string Activityname)
         {
             var response = Response;
             response.Headers.Add("Content-Type", "text/event-stream");
-  
+
             string endpoint = _appConfiguration["AzureOpenAI:EndPoint"];
             string key = _appConfiguration["AzureOpenAI:Key"];
-            OpenAIClient client = null;
-			var tenant = _tenantManager.GetById(AbpSession.TenantId.Value);
+            var tenant = _tenantManager.GetById(AbpSession.TenantId.Value);
+
+            AzureOpenAIClient azureClient = null;
+
             try
             {
-                client = new OpenAIClient(new Uri(endpoint), new AzureKeyCredential(key));
+                azureClient = new AzureOpenAIClient(new Uri(endpoint), new AzureKeyCredential(key));
             }
             catch (Exception ex)
             {
 
             }
-            var chatCompletionsOptions = new ChatCompletionsOptions()
+            ChatClient chatClient = azureClient.GetChatClient("MyNextLevelAIDeployment");
+            string FinishReason = "stop";
+            //ChatMessage[] messages =
+            //[
+            //    new SystemChatMessage("You are a helpful assistant that helps describe images."),
+            //    new UserChatMessage(imagePart, ChatMessageContentPart.CreateTextMessageContentPart("describe this image"))
+            //];
+
+            //ChatCompletionOptions options = new ChatCompletionOptions()
+            //{
+            //    MaxTokens= 2048,
+            //    // Other properties can be set here as needed
+            //};
+
+            ResultCollection<StreamingChatCompletionUpdate> completionUpdates = chatClient.CompleteChatStreaming(
+              // System messages represent instructions or other guidance about how the assistant should behave
+              //new SystemChatMessage("You are a helpful assistant that talks like a pirate."),
+              //// User messages represent user input, whether historical or the most recen tinput
+              //new UserChatMessage("Hi, can you help me?"),
+              //// Assistant messages in a request represent conversation history for responses
+              //new AssistantChatMessage("Arrr! Of course, me hearty! What can I do for ye?"),
+              new UserChatMessage("List 3-4 concise strategic goals for " + Activityname + "  over the next  " + 5 + " year, horizon, aligned with our mission " + tenant.Mission + ". Begin each goal with a number (1., 2., etc.) and limit each to a maximum of two sentences without including additional explanations.")
+          );
+
+            foreach (StreamingChatCompletionUpdate completionUpdate in completionUpdates)
             {
-                DeploymentName = "MyNextLevelAIDeployment", //This must match the custom deployment name you chose for your model
-                Messages =
+                if(completionUpdate.FinishReason== ChatFinishReason.Stop || completionUpdate.FinishReason == ChatFinishReason.Length)
                 {
-                //  new ChatMessage(ChatRole.System, "assistant is an enterprise risk management specialist familiar with all risk assessment models and methodologies."),
-                //    new ChatMessage(ChatRole.User, "When asked about critical risk identification, answer in a comprehensive and concise manner in a list format of up to 8 items. Do not use *"),
-
-                        new ChatMessage(ChatRole.User, "List 3-4 concise strategic goals for " + Activityname + "  over the next  "+ 5 +" year, horizon, aligned with our mission "+tenant.Mission +". Begin each goal with a number (1., 2., etc.) and limit each to a maximum of two sentences without including additional explanations."),
-                },
-                MaxTokens = 400,
-                Temperature = (float)0.7,
-
-                NucleusSamplingFactor = (float)0.95,
-                FrequencyPenalty = 0,
-                PresencePenalty = 0,
-            };
-
-            await foreach (StreamingChatCompletionsUpdate chatUpdate in client.GetChatCompletionsStreaming(chatCompletionsOptions))
-            {
-                if (chatUpdate.Role.HasValue)
-                {
-                    //   await Response.WriteAsync($"data: {chatUpdate.Role.Value.ToString().ToUpperInvariant()}: \n\n");
-                }
-                if (!string.IsNullOrWhiteSpace(chatUpdate.ContentUpdate))
-                {
-                    await response.WriteAsync($"data: {chatUpdate.ContentUpdate}\n\n");
-                    await response.Body.FlushAsync();
-
-
-                }
-                else if (chatUpdate.FinishReason != null && chatUpdate.FinishReason.Value == "stop")
-                {
-                    await response.WriteAsync($"data: {chatUpdate.FinishReason.Value}C\n\n");
+                    await response.WriteAsync($"data: {FinishReason}C\n\n");
 
                     await response.Body.FlushAsync();
                     await response.CompleteAsync();
+
                 }
+                else
+                { 
+                foreach (ChatMessageContentPart contentPart in completionUpdate.ContentUpdate)
+                {
+                    
+                    if (!string.IsNullOrWhiteSpace(contentPart.Text))
+                    {
+                        await response.WriteAsync($"data: {contentPart.Text}\n\n");
+                        await response.Body.FlushAsync();
 
 
+                    }
+                    
+                        
+                 }
+                    //Console.Write(contentPart.Text);
+                }
             }
 
            
+
         }
 
 
         [HttpPost]
-		public async Task<PartialViewResult> GetReport(CreateOrEditObjectiveDto obj)
-		{
+        public async Task<PartialViewResult> GetReport(CreateOrEditObjectiveDto obj)
+        {
 
-           
+
             return PartialView("_ObjReport", obj);
-		}
+        }
 
 
-		[HttpPost]
-		public async Task<PartialViewResult> GetComments(ApplicationCommentsDto input)
-		{
-			input.ModuleId = 2;
-			var UserComment = await _applicationCommentsesAppService.GetAllComments(input);
+        [HttpPost]
+        public async Task<PartialViewResult> GetComments(ApplicationCommentsDto input)
+        {
+            input.ModuleId = 2;
+            var UserComment = await _applicationCommentsesAppService.GetAllComments(input);
 
-			return PartialView("_GetComments", UserComment);
-		}
-		[HttpPost]
-		public async Task<ViewComponentResult> KeyResultsVC(int? id)
-		{
+            return PartialView("_GetComments", UserComment);
+        }
+        [HttpPost]
+        public async Task<ViewComponentResult> KeyResultsVC(int? id)
+        {
 
 
-			return ViewComponent("KeyResults", new { MasterRecordId = id });
-		}
+            return ViewComponent("KeyResults", new { MasterRecordId = id });
+        }
 
         public async Task<PartialViewResult> GetActionPlanModal(int? MasterId)
         {
-			ViewBag.MasterId= MasterId;
+            ViewBag.MasterId = MasterId;
 
             return PartialView("_GetActionPlanModal");
         }
@@ -468,58 +490,55 @@ namespace GRC.Web.Areas.App.Controllers
 
             string endpoint = _appConfiguration["AzureOpenAI:EndPoint"];
             string key = _appConfiguration["AzureOpenAI:Key"];
-            OpenAIClient client = null;
+            AzureOpenAIClient azureClient = null;
 
             try
             {
-                client = new OpenAIClient(new Uri(endpoint), new AzureKeyCredential(key));
+                azureClient = new AzureOpenAIClient(new Uri(endpoint), new AzureKeyCredential(key));
             }
             catch (Exception ex)
             {
 
             }
-            var chatCompletionsOptions = new ChatCompletionsOptions()
+            ChatClient chatClient = azureClient.GetChatClient("MyNextLevelAIDeployment");
+            string FinishReason = "stop";
+            //ChatMessage[] messages =
+          
+
+            ResultCollection<StreamingChatCompletionUpdate> completionUpdates = chatClient.CompleteChatStreaming(
+             
+              new UserChatMessage("Create an action plan list of 8 (titles only ) for the following task " + Task + ".")
+          );
+
+            foreach (StreamingChatCompletionUpdate completionUpdate in completionUpdates)
             {
-                DeploymentName = "MyNextLevelAIDeployment", //This must match the custom deployment name you chose for your model
-                Messages =
+                if (completionUpdate.FinishReason == ChatFinishReason.Stop || completionUpdate.FinishReason == ChatFinishReason.Length)
                 {
-    //new ChatMessage(ChatRole.User, "please answer in a two-column table in which first column will for input checkbox with incremental value with no title. Start your answer with the HTML table.No need to write any paragraphs before or after the table."),
-
-                        new ChatMessage(ChatRole.User, "Create an action plan list of 8 (titles only ) for the following task " + Task + "."),                },
-                MaxTokens = 250,
-                Temperature = (float)0.7,
-
-                NucleusSamplingFactor = (float)0.95,
-                FrequencyPenalty = 0,
-                PresencePenalty = 0,
-
-            };
-
-            await foreach (StreamingChatCompletionsUpdate chatUpdate in client.GetChatCompletionsStreaming(chatCompletionsOptions))
-            {
-                if (chatUpdate.Role.HasValue)
-                {
-                    //   await Response.WriteAsync($"data: {chatUpdate.Role.Value.ToString().ToUpperInvariant()}: \n\n");
-                }
-                if (!string.IsNullOrWhiteSpace(chatUpdate.ContentUpdate) && chatUpdate.ContentUpdate!="\n")
-                {
-                    await response.WriteAsync($"data: {chatUpdate.ContentUpdate}\n\n");
-                    await response.Body.FlushAsync();
-
-
-                }
-                else if (chatUpdate.FinishReason != null && chatUpdate.FinishReason.Value == "stop")
-                {
-                    await response.WriteAsync($"data: {chatUpdate.FinishReason.Value}C\n\n");
+                    await response.WriteAsync($"data: {FinishReason}C\n\n");
 
                     await response.Body.FlushAsync();
                     await response.CompleteAsync();
+
                 }
-             
+                else
+                {
+                    foreach (ChatMessageContentPart contentPart in completionUpdate.ContentUpdate)
+                    {
+
+                        if (!string.IsNullOrWhiteSpace(contentPart.Text))
+                        {
+                            await response.WriteAsync($"data: {contentPart.Text}\n\n");
+                            await response.Body.FlushAsync();
 
 
+                        }
+
+
+                    }
+                }
             }
-         
+
+
         }
 
 
@@ -533,57 +552,54 @@ namespace GRC.Web.Areas.App.Controllers
 
             string endpoint = _appConfiguration["AzureOpenAI:EndPoint"];
             string key = _appConfiguration["AzureOpenAI:Key"];
-            OpenAIClient client = null;
+            AzureOpenAIClient azureClient = null;
 
             try
             {
-                client = new OpenAIClient(new Uri(endpoint), new AzureKeyCredential(key));
+                azureClient = new AzureOpenAIClient(new Uri(endpoint), new AzureKeyCredential(key));
             }
             catch (Exception ex)
             {
 
             }
-            var chatCompletionsOptions = new ChatCompletionsOptions()
+            ChatClient chatClient = azureClient.GetChatClient("MyNextLevelAIDeployment");
+            string FinishReason = "stop";
+            //ChatMessage[] messages =
+
+
+            ResultCollection<StreamingChatCompletionUpdate> completionUpdates = chatClient.CompleteChatStreaming(
+
+              new UserChatMessage("Create objective list of 4 (titles only ) for the following Strategic goal " + Strategy + ".")
+          );
+
+            foreach (StreamingChatCompletionUpdate completionUpdate in completionUpdates)
             {
-                DeploymentName = "MyNextLevelAIDeployment", //This must match the custom deployment name you chose for your model
-                Messages =
+                if (completionUpdate.FinishReason == ChatFinishReason.Stop || completionUpdate.FinishReason == ChatFinishReason.Length)
                 {
-    //new ChatMessage(ChatRole.User, "please answer in a two-column table in which first column will for input checkbox with incremental value with no title. Start your answer with the HTML table.No need to write any paragraphs before or after the table."),
-
-                        new ChatMessage(ChatRole.User, "Create objective list of 4 (titles only ) for the following Strategic goal " + Strategy + "."),                },
-                MaxTokens = 250,
-                Temperature = (float)0.7,
-
-                NucleusSamplingFactor = (float)0.95,
-                FrequencyPenalty = 0,
-                PresencePenalty = 0,
-
-            };
-
-            await foreach (StreamingChatCompletionsUpdate chatUpdate in client.GetChatCompletionsStreaming(chatCompletionsOptions))
-            {
-                if (chatUpdate.Role.HasValue)
-                {
-                    //   await Response.WriteAsync($"data: {chatUpdate.Role.Value.ToString().ToUpperInvariant()}: \n\n");
-                }
-                if (!string.IsNullOrWhiteSpace(chatUpdate.ContentUpdate) && chatUpdate.ContentUpdate != "\n")
-                {
-                    await response.WriteAsync($"data: {chatUpdate.ContentUpdate}\n\n");
-                    await response.Body.FlushAsync();
-
-
-                }
-                else if (chatUpdate.FinishReason != null && chatUpdate.FinishReason.Value == "stop")
-                {
-                    await response.WriteAsync($"data: {chatUpdate.FinishReason.Value}C\n\n");
+                    await response.WriteAsync($"data: {FinishReason}C\n\n");
 
                     await response.Body.FlushAsync();
                     await response.CompleteAsync();
+
                 }
+                else
+                {
+                    foreach (ChatMessageContentPart contentPart in completionUpdate.ContentUpdate)
+                    {
+
+                        if (!string.IsNullOrWhiteSpace(contentPart.Text))
+                        {
+                            await response.WriteAsync($"data: {contentPart.Text}\n\n");
+                            await response.Body.FlushAsync();
 
 
+                        }
 
+
+                    }
+                }
             }
+            
 
         }
 
@@ -604,178 +620,174 @@ namespace GRC.Web.Areas.App.Controllers
 
             string endpoint = _appConfiguration["AzureOpenAI:EndPoint"];
             string key = _appConfiguration["AzureOpenAI:Key"];
-            OpenAIClient client = null;
+            AzureOpenAIClient azureClient = null;
 
             try
             {
-                client = new OpenAIClient(new Uri(endpoint), new AzureKeyCredential(key));
+                azureClient = new AzureOpenAIClient(new Uri(endpoint), new AzureKeyCredential(key));
             }
             catch (Exception ex)
             {
 
             }
-            var chatCompletionsOptions = new ChatCompletionsOptions()
+            ChatClient chatClient = azureClient.GetChatClient("MyNextLevelAIDeployment");
+            string FinishReason = "stop";
+            //ChatMessage[] messages =
+
+
+            ResultCollection<StreamingChatCompletionUpdate> completionUpdates = chatClient.CompleteChatStreaming(
+
+              new UserChatMessage("Suggest 4 key results without number and asterisks for the following objective: " + obj)
+          );
+
+            foreach (StreamingChatCompletionUpdate completionUpdate in completionUpdates)
             {
-                DeploymentName = "MyNextLevelAIDeployment", //This must match the custom deployment name you chose for your model
-                Messages =
+                if (completionUpdate.FinishReason == ChatFinishReason.Stop || completionUpdate.FinishReason == ChatFinishReason.Length)
                 {
-    //new ChatMessage(ChatRole.User, "please answer in a two-column table in which first column will for input checkbox with incremental value with no title. Start your answer with the HTML table.No need to write any paragraphs before or after the table."),
-
-                    new ChatMessage(ChatRole.User, "Suggest 4 key results without number and asterisks for the following objective: " + obj) 
-                },
-                MaxTokens = 250,
-                Temperature = (float)0.7,
-
-                NucleusSamplingFactor = (float)0.95,
-                FrequencyPenalty = 0,
-                PresencePenalty = 0,
-
-            };
-
-            await foreach (StreamingChatCompletionsUpdate chatUpdate in client.GetChatCompletionsStreaming(chatCompletionsOptions))
-            {
-                if (chatUpdate.Role.HasValue)
-                {
-                    //   await Response.WriteAsync($"data: {chatUpdate.Role.Value.ToString().ToUpperInvariant()}: \n\n");
-                }
-                if (!string.IsNullOrWhiteSpace(chatUpdate.ContentUpdate) && chatUpdate.ContentUpdate != "\n")
-                {
-                    await response.WriteAsync($"data: {chatUpdate.ContentUpdate}\n\n");
-                    await response.Body.FlushAsync();
-
-
-                }
-                else if (chatUpdate.FinishReason != null && chatUpdate.FinishReason.Value == "stop")
-                {
-                    await response.WriteAsync($"data: {chatUpdate.FinishReason.Value}C\n\n");
+                    await response.WriteAsync($"data: {FinishReason}C\n\n");
 
                     await response.Body.FlushAsync();
                     await response.CompleteAsync();
+
                 }
+                else
+                {
+                    foreach (ChatMessageContentPart contentPart in completionUpdate.ContentUpdate)
+                    {
+
+                        if (!string.IsNullOrWhiteSpace(contentPart.Text))
+                        {
+                            await response.WriteAsync($"data: {contentPart.Text}\n\n");
+                            await response.Body.FlushAsync();
 
 
+                        }
 
+
+                    }
+                }
             }
+           
 
         }
 
 
 
         [HttpPost]
-		public async Task<ViewComponentResult> GetTeamPic(int? id)
-		{
+        public async Task<ViewComponentResult> GetTeamPic(int? id)
+        {
 
 
-			return ViewComponent("ObjectiveTeamListing", new { id = id });
-		}
-		[HttpPost]
-		public async Task<PartialViewResult> LinkedObjectiveModal()
-		{
+            return ViewComponent("ObjectiveTeamListing", new { id = id });
+        }
+        [HttpPost]
+        public async Task<PartialViewResult> LinkedObjectiveModal()
+        {
 
 
-			return PartialView("_LinkedObjectiveModal");
-		}
-		[HttpPost]
-		public async Task<PartialViewResult> UNLinkedObjectiveModal()
-		{
+            return PartialView("_LinkedObjectiveModal");
+        }
+        [HttpPost]
+        public async Task<PartialViewResult> UNLinkedObjectiveModal()
+        {
 
 
-			return PartialView("_UNLinkedObjectiveModal");
-		}
-		[HttpPost]
-		public async Task<ViewComponentResult> UNLinkedObjectives(int?[] ObjectiveId)
-		{
+            return PartialView("_UNLinkedObjectiveModal");
+        }
+        [HttpPost]
+        public async Task<ViewComponentResult> UNLinkedObjectives(int?[] ObjectiveId)
+        {
 
 
-			return ViewComponent("UNLinkedObjective", new { ObjectiveId = ObjectiveId });
-		}
-		[HttpPost]
-		public async Task<PartialViewResult> UNLinkedObjective(int?[] ObjectiveId)
-		{
-			ViewBag.data = ObjectiveId;
+            return ViewComponent("UNLinkedObjective", new { ObjectiveId = ObjectiveId });
+        }
+        [HttpPost]
+        public async Task<PartialViewResult> UNLinkedObjective(int?[] ObjectiveId)
+        {
+            ViewBag.data = ObjectiveId;
 
-			return PartialView("UNLinkedObjective");
-		}
+            return PartialView("UNLinkedObjective");
+        }
 
-		[HttpPost]
-		public async Task<ViewComponentResult> GetKeyResult(string data)
-		{
+        [HttpPost]
+        public async Task<ViewComponentResult> GetKeyResult(string data)
+        {
 
-			return ViewComponent("ObjectiveListing", new { data = data });
-		}
-
-
-		[HttpPost]
-		public async Task<ViewComponentResult> LinkedObjective(int?[] ObjectiveId, bool IsList,bool IsSelected)
-		{
+            return ViewComponent("ObjectiveListing", new { data = data });
+        }
 
 
-			return ViewComponent("LinkedObjective", new { ObjectiveId = ObjectiveId, IsList= IsList, IsSelected= IsSelected });
-		}
-		[HttpPost]
-		public async Task<ViewComponentResult> UpdateCommentVC(int? MasterRecordId,int? ModuleId)
-		{
-
-			return ViewComponent("AppComments", new { MasterRecordId = MasterRecordId, ModuleId = ModuleId });
-		}
-		[HttpPost]
-		public async Task<ViewComponentResult> UpdateTodoVC(int? TaskId, int ModuleId)
-		{
-
-			return ViewComponent("AppTodo", new { TaskId = TaskId, ModuleId= ModuleId });
-		}
-
-		//[HttpPost]
-		//public async Task<ActionResult> ByObjectiveDepartmentCount()
-		//{
-		//	IEnumerable<dynamic> DMCategoryByDepartmentChart = await _documentManagementsAppService.DMCategoryByDepartmentChart();
-
-		//	if (DMCategoryByDepartmentChart.Count() != 0)
-		//	{
-
-		//		ViewBag.DMCategoryByDepartmentChart = JsonConvert.SerializeObject(ChartData(DMCategoryByDepartmentChart));
-		//	}
-		//	return PartialView("_DMCategoryByDepartmentChart");
-		//}
+        [HttpPost]
+        public async Task<ViewComponentResult> LinkedObjective(int?[] ObjectiveId, bool IsList, bool IsSelected)
+        {
 
 
-		[HttpPost]
-		public async Task<ActionResult> ByObjectiveLevelCount()
-		{
-			IEnumerable<dynamic> ByObjectiveLevelCount = await _objectivesAppService.ByObjectiveLevelCount();
+            return ViewComponent("LinkedObjective", new { ObjectiveId = ObjectiveId, IsList = IsList, IsSelected = IsSelected });
+        }
+        [HttpPost]
+        public async Task<ViewComponentResult> UpdateCommentVC(int? MasterRecordId, int? ModuleId)
+        {
 
-			if (ByObjectiveLevelCount.Count() != 0)
-			{
+            return ViewComponent("AppComments", new { MasterRecordId = MasterRecordId, ModuleId = ModuleId });
+        }
+        [HttpPost]
+        public async Task<ViewComponentResult> UpdateTodoVC(int? TaskId, int ModuleId)
+        {
 
-				ViewBag.ByObjectiveLevelCount = JsonConvert.SerializeObject(ChartData(ByObjectiveLevelCount));
-			}
-			return PartialView("_ByObjectiveLevelCount");
-		}
+            return ViewComponent("AppTodo", new { TaskId = TaskId, ModuleId = ModuleId });
+        }
 
-		[HttpPost]
-		public async Task<ActionResult> ByObjectiveDepartmentCount()
-		{
-			IEnumerable<dynamic> ByObjectiveDepartmentCount = await _objectivesAppService.ByObjectiveDepartmentCount();
+        //[HttpPost]
+        //public async Task<ActionResult> ByObjectiveDepartmentCount()
+        //{
+        //	IEnumerable<dynamic> DMCategoryByDepartmentChart = await _documentManagementsAppService.DMCategoryByDepartmentChart();
 
-			if (ByObjectiveDepartmentCount.Count() != 0)
-			{
+        //	if (DMCategoryByDepartmentChart.Count() != 0)
+        //	{
 
-				ViewBag.ByObjectiveDepartmentCount = JsonConvert.SerializeObject(ChartData(ByObjectiveDepartmentCount));
-			}
-			return PartialView("_ByObjectiveDepartmentCount");
-		}
-		[HttpPost]
-		public async Task<ViewComponentResult> GetStatsVC()
-		{
+        //		ViewBag.DMCategoryByDepartmentChart = JsonConvert.SerializeObject(ChartData(DMCategoryByDepartmentChart));
+        //	}
+        //	return PartialView("_DMCategoryByDepartmentChart");
+        //}
 
-			return ViewComponent("ObjectiveStats");
-		}
+
+        [HttpPost]
+        public async Task<ActionResult> ByObjectiveLevelCount()
+        {
+            IEnumerable<dynamic> ByObjectiveLevelCount = await _objectivesAppService.ByObjectiveLevelCount();
+
+            if (ByObjectiveLevelCount.Count() != 0)
+            {
+
+                ViewBag.ByObjectiveLevelCount = JsonConvert.SerializeObject(ChartData(ByObjectiveLevelCount));
+            }
+            return PartialView("_ByObjectiveLevelCount");
+        }
+
+        [HttpPost]
+        public async Task<ActionResult> ByObjectiveDepartmentCount()
+        {
+            IEnumerable<dynamic> ByObjectiveDepartmentCount = await _objectivesAppService.ByObjectiveDepartmentCount();
+
+            if (ByObjectiveDepartmentCount.Count() != 0)
+            {
+
+                ViewBag.ByObjectiveDepartmentCount = JsonConvert.SerializeObject(ChartData(ByObjectiveDepartmentCount));
+            }
+            return PartialView("_ByObjectiveDepartmentCount");
+        }
+        [HttpPost]
+        public async Task<ViewComponentResult> GetStatsVC()
+        {
+
+            return ViewComponent("ObjectiveStats");
+        }
 
         public async Task<PartialViewResult> ViewObjective(int id)
         {
-			var model = new ObjectiveDto { Id = id };
-           
-            	return PartialView("ViewObjective", model);
+            var model = new ObjectiveDto { Id = id };
+
+            return PartialView("ViewObjective", model);
         }
         //[HttpPost]
         //public async Task<ActionResult> GetTree(int LevelId,string timeline)
@@ -790,53 +802,53 @@ namespace GRC.Web.Areas.App.Controllers
         //}
 
         public static object[] ChartData(dynamic chartdata)
-		{
+        {
 
-			object[] array = new object[chartdata.Count + 1];
-			for (int i = 0; i < 1; i++)
-			{
-				IDictionary<string, object> anonymousDictionary = HtmlHelper.AnonymousObjectToHtmlAttributes(chartdata[i]);
-				object[] array1 = new object[anonymousDictionary.Count];
+            object[] array = new object[chartdata.Count + 1];
+            for (int i = 0; i < 1; i++)
+            {
+                IDictionary<string, object> anonymousDictionary = HtmlHelper.AnonymousObjectToHtmlAttributes(chartdata[i]);
+                object[] array1 = new object[anonymousDictionary.Count];
 
-				int k = 0;
-				foreach (var item in anonymousDictionary)
-				{
+                int k = 0;
+                foreach (var item in anonymousDictionary)
+                {
 
-					array1[k] = item.Key;
+                    array1[k] = item.Key;
 
-					k++;
+                    k++;
 
-				}
-				array[i] = (array1);
+                }
+                array[i] = (array1);
 
-			}
-			int j = 1;
-			for (int i = 0; i < chartdata.Count; i++)
-			{
-				IDictionary<string, object> anonymousDictionary = HtmlHelper.AnonymousObjectToHtmlAttributes(chartdata[i]);
-				object[] array1 = new object[anonymousDictionary.Count];
+            }
+            int j = 1;
+            for (int i = 0; i < chartdata.Count; i++)
+            {
+                IDictionary<string, object> anonymousDictionary = HtmlHelper.AnonymousObjectToHtmlAttributes(chartdata[i]);
+                object[] array1 = new object[anonymousDictionary.Count];
 
-				int k = 0;
-				foreach (var item in anonymousDictionary)
-				{
+                int k = 0;
+                foreach (var item in anonymousDictionary)
+                {
 
-					array1[k] = item.Value;
+                    array1[k] = item.Value;
 
-					k++;
+                    k++;
 
-				}
-				array[j] = (array1);
-				j++;
+                }
+                array[j] = (array1);
+                j++;
 
-			}
-
-
-
-			return array;
-		}
+            }
 
 
-		        public static object[] ChartDataYTD(dynamic chartdata)
+
+            return array;
+        }
+
+
+        public static object[] ChartDataYTD(dynamic chartdata)
         {
 
             object[] array = new object[chartdata.Count + 1];
@@ -886,16 +898,16 @@ namespace GRC.Web.Areas.App.Controllers
             return array;
         }
 
-		//[HttpPost]
-		//public async Task<PartialViewResult> GetKR(int id)
-		//{
-		//	AgendaCommentsDto agendaComments = new AgendaCommentsDto();
-		//	agendaComments.Agenda = ObjectMapper.Map<List<AgendaTaskDto>>(from o in await _agendaTaskRepository.GetAllListAsync()
-		//																  where o.MasterRecordId == id && o.ModuleId == 2
-		//																  select o).ToList();
-		//	agendaComments.Comments = ObjectMapper.Map<List<GetApplicationCommentsForViewDto>>(await _applicationCommentsesAppService.GetAllComments(id, 2));
+        //[HttpPost]
+        //public async Task<PartialViewResult> GetKR(int id)
+        //{
+        //	AgendaCommentsDto agendaComments = new AgendaCommentsDto();
+        //	agendaComments.Agenda = ObjectMapper.Map<List<AgendaTaskDto>>(from o in await _agendaTaskRepository.GetAllListAsync()
+        //																  where o.MasterRecordId == id && o.ModuleId == 2
+        //																  select o).ToList();
+        //	agendaComments.Comments = ObjectMapper.Map<List<GetApplicationCommentsForViewDto>>(await _applicationCommentsesAppService.GetAllComments(id, 2));
 
-		//	return PartialView("_GetKR", agendaComments);
-		//}
-	}
+        //	return PartialView("_GetKR", agendaComments);
+        //}
+    }
 }

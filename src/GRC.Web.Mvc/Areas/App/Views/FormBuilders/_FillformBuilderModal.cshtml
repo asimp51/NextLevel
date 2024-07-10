@@ -80,7 +80,7 @@
 
             <input id="FormEntry_Name"  type="hidden" name="formName" />
 
-            <div id="fb-editor" class="mt-4 mb-3"></div>
+            <div id="surveyContainer" style="height: 100vh;"></div>
 
 
 
@@ -99,5 +99,6 @@
 
      //  var formRenderInstance = $('#fb-editor').formRender(formRenderOptions);
 </script>*@
-@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithSaveAndCancel.cshtml")
-
+@* @await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithSaveAndCancel.cshtml")
+ *@
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithClose.cshtml")

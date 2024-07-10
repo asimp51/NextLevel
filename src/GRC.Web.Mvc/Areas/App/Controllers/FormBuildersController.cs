@@ -19,6 +19,7 @@ using Abp.Domain.Repositories;
 using DocumentFormat.OpenXml.Office2010.Excel;
 using System.Collections.Generic;
 using Azure.AI.OpenAI;
+using OpenAI;
 using Azure;
 using GRC.MultiTenancy;
 using Microsoft.Extensions.Configuration;
@@ -36,6 +37,18 @@ using Syncfusion.XlsIORenderer;
 using Syncfusion.PdfToImageConverter;
 using Syncfusion.DocIO.DLS;
 using Syncfusion.DocIO;
+using DocumentFormat.OpenXml.VariantTypes;
+using GRC.Web.Areas.App.Views.Incidents.Components.IncidentStats;
+using Microsoft.Extensions.Hosting;
+using DocumentFormat.OpenXml.Wordprocessing;
+using Newtonsoft.Json;
+using System.Text;
+using System.Net;
+using OpenAI;
+using OpenAI.Chat;
+using DocumentFormat.OpenXml.Spreadsheet;
+using DocumentFormat.OpenXml.ExtendedProperties;
+using NPOI.HPSF;
 
 namespace GRC.Web.Areas.App.Controllers
 {
@@ -44,29 +57,34 @@ namespace GRC.Web.Areas.App.Controllers
     public class FormBuildersController : GRCControllerBase
     {
         private readonly IFormBuildersAppService _formBuildersAppService;
-		private readonly IFormEntriesAppService _formEntriesAppService;
-		private readonly IRepository<GRC.DocumentControl.FormFile> _formFileRepository;
+        private readonly IFormEntriesAppService _formEntriesAppService;
+        private readonly IRepository<GRC.DocumentControl.FormFile> _formFileRepository;
         private readonly IConfigurationRoot _appConfiguration;
-
-        public FormBuildersController(IAppConfigurationAccessor configurationAccessor, IRepository<GRC.DocumentControl.FormFile> formFileRepository,IFormEntriesAppService formEntriesAppService,IFormBuildersAppService formBuildersAppService)
+        private readonly TenantManager _tenantManager;
+        private readonly IHostEnvironment _env;
+        public FormBuildersController(IHostEnvironment env, TenantManager tenantManager, IAppConfigurationAccessor configurationAccessor, IRepository<GRC.DocumentControl.FormFile> formFileRepository, IFormEntriesAppService formEntriesAppService, IFormBuildersAppService formBuildersAppService)
         {
             _formBuildersAppService = formBuildersAppService;
-			_formEntriesAppService = formEntriesAppService;
-			_formFileRepository = formFileRepository;
+            _formEntriesAppService = formEntriesAppService;
+            _formFileRepository = formFileRepository;
             _appConfiguration = configurationAccessor.Configuration;
-
+            _tenantManager = tenantManager;
+            _env = env;
         }
 
         public async Task<ActionResult> Index()
         {
-            //var model = new FormBuildersViewModel
-            //{
-            //    FilterText = ""
-            //};
+            var model = new FormBuildersViewModel
+            {
+                FilterText = "",
+                FormBuilderOrganizationUnitList = await _formBuildersAppService.GetAllOrganizationUnitForTableDropdown(),
+                FormBuilderRecordGroupList = await _formBuildersAppService.GetAllRecordGroupForTableDropdown(),
+                UserList = await _formBuildersAppService.UserListWithDepartment(),
+            };
 
-            var getAllRecordGroupDto = await _formBuildersAppService.GetAllByRecordGroup();
-        
-            return View(getAllRecordGroupDto);
+          //  var getAllRecordGroupDto = await _formBuildersAppService.GetAllByRecordGroup();
+
+            return View(model);
         }
 
         public async Task<PartialViewResult> GetFormBuilder(int rgId)
@@ -93,17 +111,17 @@ namespace GRC.Web.Areas.App.Controllers
             return PartialView("_Record", getAllRecordGroupDto);
         }
         public ActionResult Setup()
-		{
-			var model = new FormBuildersViewModel
-			{
-				FilterText = ""
-			};
+        {
+            var model = new FormBuildersViewModel
+            {
+                FilterText = ""
+            };
             //DataTable dt = new DataTable();
             //var v = dt.Compute("3 * (2+4)", "");
             return View(model);
-		}
+        }
 
-		[AbpMvcAuthorize(AppPermissions.Pages_FormBuilders_Create, AppPermissions.Pages_FormBuilders_Edit)]
+        [AbpMvcAuthorize(AppPermissions.Pages_FormBuilders_Create, AppPermissions.Pages_FormBuilders_Edit)]
         public async Task<ActionResult> CreateOrEdit(int? id)
         {
             GetFormBuilderForEditOutput getFormBuilderForEditOutput;
@@ -146,131 +164,131 @@ namespace GRC.Web.Areas.App.Controllers
 
             return View(model);
         }
-		public async Task<PartialViewResult> ViewformBuilderModal(int id)
-		{
-			var getFormBuilderForViewDto = await _formBuildersAppService.GetFormBuilderForView(id);
+        public async Task<PartialViewResult> ViewformBuilderModal(int id)
+        {
+            var getFormBuilderForViewDto = await _formBuildersAppService.GetFormBuilderForView(id);
 
-			var model = new FormBuilderViewModel()
-			{
-				FormBuilder = getFormBuilderForViewDto.FormBuilder
-				,
-				OrganizationUnitDisplayName = getFormBuilderForViewDto.OrganizationUnitDisplayName
+            var model = new FormBuilderViewModel()
+            {
+                FormBuilder = getFormBuilderForViewDto.FormBuilder
+                ,
+                OrganizationUnitDisplayName = getFormBuilderForViewDto.OrganizationUnitDisplayName
             };
 
             return PartialView("_ViewformBuilderModal", model);
         }
 
-		public async Task<PartialViewResult> FillformBuilderModal(int id)
-		{
-			var getFormBuilderForViewDto = await _formBuildersAppService.GetFormBuilderForView(id);
+        public async Task<PartialViewResult> FillformBuilderModal(int id)
+        {
+            var getFormBuilderForViewDto = await _formBuildersAppService.GetFormBuilderForView(id);
 
-			var model = new FormBuilderViewModel()
-			{
-				FormBuilder = getFormBuilderForViewDto.FormBuilder
-				,
-				OrganizationUnitDisplayName = getFormBuilderForViewDto.OrganizationUnitDisplayName
-			};
+            var model = new FormBuilderViewModel()
+            {
+                FormBuilder = getFormBuilderForViewDto.FormBuilder
+                ,
+                OrganizationUnitDisplayName = getFormBuilderForViewDto.OrganizationUnitDisplayName
+            };
 
-			return PartialView("_FillformBuilderModal", model);
-		}
+            return PartialView("_FillformBuilderModal", model);
+        }
 
-		[HttpPost]
-		public async Task<ActionResult> AddFile(CreateOrEditFormEntryDto obj, IFormCollection Form)
-		{
+        [HttpPost]
+        public async Task<ActionResult> AddFile(CreateOrEditFormEntryDto obj, IFormCollection Form)
+        {
 
-			//var id = await _formEntriesAppService.CreateOrEdit(obj);
+            //var id = await _formEntriesAppService.CreateOrEdit(obj);
 
 
-			if (Request.Form.Files.Count > 0 && obj.IsFineUploader)
-			{
-				
-					var file = Request.Form.Files[0];
+            if (Request.Form.Files.Count > 0 && obj.IsFineUploader)
+            {
 
-					//Check input
-					if (file == null)
-					{
-						throw new UserFriendlyException(L("File_Empty_Error"));
-					}
+                var file = Request.Form.Files[0];
 
-					if (file.Length > 10000000) //10MB
-					{
-						throw new UserFriendlyException(L("File_SizeLimit_Error"));
-					}
+                //Check input
+                if (file == null)
+                {
+                    throw new UserFriendlyException(L("File_Empty_Error"));
+                }
 
-					byte[] fileBytes;
-					using (var stream = file.OpenReadStream())
-					{
-						fileBytes = stream.GetAllBytes();
-						//long fileSizeibKbs = fileSizeibBytes / 1024;
-						//long fileSizeibMbs = fileSizeibBytes / (1024 * 1024);
-					}
-					GRC.DocumentControl.FormFile Ff = new GRC.DocumentControl.FormFile();
+                if (file.Length > 10000000) //10MB
+                {
+                    throw new UserFriendlyException(L("File_SizeLimit_Error"));
+                }
 
-					Ff.FileExtension = Path.GetExtension(file.FileName);
-					Ff.Bytes = fileBytes;
-					Ff.ContentType = file.ContentType;
-					Ff.FileName = file.FileName;
-					Ff.FileSize = file.Length;
-					Ff.FormEntryId = obj.Id;
-					if (AbpSession.TenantId != null)
-					{
-						Ff.TenantId = (int?)AbpSession.TenantId;
-					}
-					await _formFileRepository.InsertAsync(Ff);
-					await CurrentUnitOfWork.SaveChangesAsync();
+                byte[] fileBytes;
+                using (var stream = file.OpenReadStream())
+                {
+                    fileBytes = stream.GetAllBytes();
+                    //long fileSizeibKbs = fileSizeibBytes / 1024;
+                    //long fileSizeibMbs = fileSizeibBytes / (1024 * 1024);
+                }
+                GRC.DocumentControl.FormFile Ff = new GRC.DocumentControl.FormFile();
 
-				
-			}
-			else
-			{
-				for(int i=0; i< Request.Form.Files.Count;i++)
-				{
-					var file = Request.Form.Files[i];
+                Ff.FileExtension = Path.GetExtension(file.FileName);
+                Ff.Bytes = fileBytes;
+                Ff.ContentType = file.ContentType;
+                Ff.FileName = file.FileName;
+                Ff.FileSize = file.Length;
+                Ff.FormEntryId = obj.Id;
+                if (AbpSession.TenantId != null)
+                {
+                    Ff.TenantId = (int?)AbpSession.TenantId;
+                }
+                await _formFileRepository.InsertAsync(Ff);
+                await CurrentUnitOfWork.SaveChangesAsync();
 
-					//Check input
-					if (file == null)
-					{
-						throw new UserFriendlyException(L("File_Empty_Error"));
-					}
 
-					if (file.Length > 10000000) //10MB
-					{
-						throw new UserFriendlyException(L("File_SizeLimit_Error"));
-					}
+            }
+            else
+            {
+                for (int i = 0; i < Request.Form.Files.Count; i++)
+                {
+                    var file = Request.Form.Files[i];
 
-					byte[] fileBytes;
-					using (var stream = file.OpenReadStream())
-					{
-						fileBytes = stream.GetAllBytes();
-						//long fileSizeibKbs = fileSizeibBytes / 1024;
-						//long fileSizeibMbs = fileSizeibBytes / (1024 * 1024);
-					}
-					GRC.DocumentControl.FormFile Ff = new GRC.DocumentControl.FormFile();
+                    //Check input
+                    if (file == null)
+                    {
+                        throw new UserFriendlyException(L("File_Empty_Error"));
+                    }
 
-					Ff.FileExtension = Path.GetExtension(file.FileName);
-					Ff.Bytes = fileBytes;
-					Ff.ContentType = file.ContentType;
-					Ff.FileName = file.FileName;
-					Ff.FileSize = file.Length;
-					Ff.FormEntryId = obj.Id;
-					if (AbpSession.TenantId != null)
-					{
-						Ff.TenantId = (int?)AbpSession.TenantId;
-					}
-					await _formFileRepository.InsertAsync(Ff);
-					await CurrentUnitOfWork.SaveChangesAsync();
-				}
-			}
-		
-			return View("Index");
-		}
+                    if (file.Length > 10000000) //10MB
+                    {
+                        throw new UserFriendlyException(L("File_SizeLimit_Error"));
+                    }
 
-		public async Task<PartialViewResult> GetFilledForm(int id)
+                    byte[] fileBytes;
+                    using (var stream = file.OpenReadStream())
+                    {
+                        fileBytes = stream.GetAllBytes();
+                        //long fileSizeibKbs = fileSizeibBytes / 1024;
+                        //long fileSizeibMbs = fileSizeibBytes / (1024 * 1024);
+                    }
+                    GRC.DocumentControl.FormFile Ff = new GRC.DocumentControl.FormFile();
+
+                    Ff.FileExtension = Path.GetExtension(file.FileName);
+                    Ff.Bytes = fileBytes;
+                    Ff.ContentType = file.ContentType;
+                    Ff.FileName = file.FileName;
+                    Ff.FileSize = file.Length;
+                    Ff.FormEntryId = obj.Id;
+                    if (AbpSession.TenantId != null)
+                    {
+                        Ff.TenantId = (int?)AbpSession.TenantId;
+                    }
+                    await _formFileRepository.InsertAsync(Ff);
+                    await CurrentUnitOfWork.SaveChangesAsync();
+                }
+            }
+
+            return View("Index");
+        }
+
+        public async Task<PartialViewResult> GetFilledForm(int id)
         {
             var getProjectFileForEditOutput = await _formBuildersAppService.GetAllRecords(id);
 
             ViewBag.FormBuilderId = id;
-            return PartialView("_GetFilledForm" , getProjectFileForEditOutput);
+            return PartialView("_GetFilledForm", getProjectFileForEditOutput);
         }
         public async Task<IActionResult> DownloadFile(int id)
         {
@@ -285,11 +303,21 @@ namespace GRC.Web.Areas.App.Controllers
 
             return PartialView("_GetSurveyModal");
         }
-        public async Task<IActionResult> GenerateForm()
+        public async Task<IActionResult> GenerateForm(string query)
         {
-
+            string URL = string.Empty;
+            string OutputPath;
+            string tenant = "Next Level";
+            string responseData = string.Empty;
+           
             if (Request.Form.Files.Count > 0)
             {
+                tenant = _tenantManager.GetByIdAsync(AbpSession.TenantId.Value).Result.TenancyName;
+                var dir = Path.Combine(_env.ContentRootPath + "\\wwwroot\\Clients\\" + tenant, "FormBuilder");
+                if (!Directory.Exists(dir))
+                {
+                    Directory.CreateDirectory(dir);
+                }
                 var file = Request.Form.Files[0];
                 string fileExt = Path.GetExtension(file.FileName);
 
@@ -315,13 +343,15 @@ namespace GRC.Web.Areas.App.Controllers
                                 Stream[] imageStreams = wordDocument.RenderAsImages();
 
                                 //Combines multiple images from streams into a single image.
-                                CombineImages(imageStreams, "Output.png");
+                                URL = await CombineImages(imageStreams, Path.Combine(dir, "Output.png"));
 
                                 //Dispose the image streams.
                                 foreach (Stream imageStream in imageStreams)
                                     imageStream.Dispose();
                             }
+                            wordDocument.Dispose();
                         }
+                        docStream.Dispose();
                     }
                 }
                 else if (fileExt == ".xlsx")
@@ -332,19 +362,23 @@ namespace GRC.Web.Areas.App.Controllers
                         {
                             IApplication application = excelEngine.Excel;
                             application.DefaultVersion = ExcelVersion.Xlsx;
+
                             IWorkbook workbook = application.Workbooks.Open(excelStream, ExcelOpenType.Automatic);
                             IWorksheet sheet = workbook.Worksheets[0];
 
                             //Initialize XlsIORenderer
                             application.XlsIORenderer = new XlsIORenderer();
 
+                            Stream stream = new FileStream(Path.Combine(dir, "Output.png"), FileMode.Create, FileAccess.ReadWrite);
                             //Converts and save as stream
-                            MemoryStream stream = new MemoryStream();
                             sheet.ConvertToImage(1, 1, 10, 20, stream);
 
                             //Close and Dispose
                             workbook.Close();
                             stream.Dispose();
+                            URL = await _formBuildersAppService.UploadDocument(new FileStream(Path.Combine(dir, "Output.png"), FileMode.Open, FileAccess.Read), "FormBuilder");
+
+
                         }
                     }
                 }
@@ -353,104 +387,108 @@ namespace GRC.Web.Areas.App.Controllers
                     using (var pdfStream = file.OpenReadStream())
                     {
                         //Initialize PDF to Image converter.
+
                         PdfToImageConverter imageConverter = new PdfToImageConverter();
                         //Load the PDF document as a stream
-                      //  FileStream inputStream = new FileStream("Input.pdf", FileMode.Open, FileAccess.ReadWrite);
+                     //   FileStream inputStream = new FileStream(file., FileMode.Open, FileAccess.ReadWrite);
                         imageConverter.Load(pdfStream);
+
                         //Convert PDF to Image.
-                        Stream[] outputStream = imageConverter.Convert(0, imageConverter.PageCount - 1, false, false);
+                        Stream[] imageStreams = imageConverter.Convert(0, imageConverter.PageCount - 1, false, false);
+
+                        URL = await CombinePDFImages(imageStreams, Path.Combine(dir, "Output.png"));
+
+                        //Dispose the image streams.
+                        foreach (Stream imageStream in imageStreams)
+                            imageStream.Dispose();
                     }
                 }
                 string endpoint = _appConfiguration["AzureOpenAI:EndPoint"];
                 string key = _appConfiguration["AzureOpenAI:Key"];
-                OpenAIClient client = null;
-                //FileInfo objfile = new FileInfo(FileUpload1.PostedFile.FileName);
-                //if (objfile.Extension.Equals(".xlxs"))
-                //{
-                //    ApplicationClass pptApplication = new Microsoft.Office.Interop.Excel.ApplicationClass();
-                //    Workbook pptPresentation = pptApplication.Workbooks.Open(objfile.FullName, MsoTriState.msoFalse, MsoTriState.msoFalse, MsoTriState.msoFalse);
-                //    pptPresentation.Export(objfile.FullName, "jpg", Int32.Parse(pptPresentation.SlideMaster.Width.ToString()), Int32.Parse(pptPresentation.SlideMaster.Height.ToString()));
-                //}
-                //else
-                //{
-                //    Response.Write("Please choose PowerPoint files only");
-                //}
+                AzureOpenAIClient azureClient = null;
 
                 try
                 {
-                    client = new OpenAIClient(new Uri(endpoint), new AzureKeyCredential(key));
+                    azureClient = new AzureOpenAIClient(new Uri(endpoint), new AzureKeyCredential(key));
                 }
                 catch (Exception ex)
                 {
 
                 }
-                var chatCompletionsOptions = new ChatCompletionsOptions()
-                {
-                    DeploymentName = "MyNextLevelAIDeployment", //This must match the custom deployment name you chose for your model
-                    Messages =
-                {
-                //  new ChatMessage(ChatRole.System, "assistant is an enterprise risk management specialist familiar with all risk assessment models and methodologies."),
-                //    new ChatMessage(ChatRole.User, "When asked about critical risk identification, answer in a comprehensive and concise manner in a list format of up to 8 items. Do not use *"),
+                ChatClient chatClient = azureClient.GetChatClient("MyNextLevelAIDeployment");
+                string IMAGE_PATH = URL; // Set your image path here
+                string QUESTION = "Extract the data as JSON format without '[' and ']' in the start and the end that can be integrated with SurveyJS and divided by pages if any. Do not provide any additional comment."; // Set your question here
 
-                        new ChatMessage(ChatRole.User, "List 3-4 concise strategic goals for " + "adasd" + "  over the next  "+ 5 +" year, horizon, aligned with our mission "+"adsd" +". Begin each goal with a number (1., 2., etc.) and limit each to a maximum of two sentences without including additional explanations."),
-                },
-                    MaxTokens = 400,
-                    Temperature = (float)0.7,
 
-                    NucleusSamplingFactor = (float)0.95,
-                    FrequencyPenalty = 0,
-                    PresencePenalty = 0,
-                };
+                //try
+                //{
+                //    client = new OpenAIClient(new Uri(endpoint), new AzureKeyCredential(key));
+                //}
+                //catch (Exception ex)
+                //{
+
+                //}
+                ChatMessageContentPart imagePart;
+                imagePart = ChatMessageContentPart.CreateImageMessageContentPart(
+                    new Uri(IMAGE_PATH), ImageChatMessageContentPartDetail.High);
+                ChatCompletion completion = chatClient.CompleteChat(
+                // System messages represent instructions or other guidance about how the assistant should behave
+                //new SystemChatMessage("You are a helpful assistant that talks like a pirate."),
+                //// User messages represent user input, whether historical or the most recen tinput
+                //new UserChatMessage("Hi, can you help me?"),
+                //// Assistant messages in a request represent conversation history for responses
+                //new AssistantChatMessage("Arrr! Of course, me hearty! What can I do for ye?"),
+                new UserChatMessage(imagePart, ChatMessageContentPart.CreateTextMessageContentPart(QUESTION))
+            );
+
+
+                var result = completion.Content[0].Text;//.Trim(new Char[] {'`'}).Remove(0, 4);
+                return Content(JsonConvert.SerializeObject(result));
+
+
 
             }
             else
             {
                 string endpoint = _appConfiguration["AzureOpenAI:EndPoint"];
                 string key = _appConfiguration["AzureOpenAI:Key"];
-                OpenAIClient client = null;
-                //FileInfo objfile = new FileInfo(FileUpload1.PostedFile.FileName);
-                //if (objfile.Extension.Equals(".xlxs"))
-                //{
-                //    ApplicationClass pptApplication = new Microsoft.Office.Interop.Excel.ApplicationClass();
-                //    Workbook pptPresentation = pptApplication.Workbooks.Open(objfile.FullName, MsoTriState.msoFalse, MsoTriState.msoFalse, MsoTriState.msoFalse);
-                //    pptPresentation.Export(objfile.FullName, "jpg", Int32.Parse(pptPresentation.SlideMaster.Width.ToString()), Int32.Parse(pptPresentation.SlideMaster.Height.ToString()));
-                //}
-                //else
-                //{
-                //    Response.Write("Please choose PowerPoint files only");
-                //}
+                AzureOpenAIClient azureClient = null;
 
                 try
                 {
-                    client = new OpenAIClient(new Uri(endpoint), new AzureKeyCredential(key));
+                    azureClient = new AzureOpenAIClient(new Uri(endpoint), new AzureKeyCredential(key));
                 }
                 catch (Exception ex)
                 {
 
                 }
-                var chatCompletionsOptions = new ChatCompletionsOptions()
-                {
-                    DeploymentName = "MyNextLevelAIDeployment", //This must match the custom deployment name you chose for your model
-                    Messages =
-                {
-                //  new ChatMessage(ChatRole.System, "assistant is an enterprise risk management specialist familiar with all risk assessment models and methodologies."),
-                //    new ChatMessage(ChatRole.User, "When asked about critical risk identification, answer in a comprehensive and concise manner in a list format of up to 8 items. Do not use *"),
+                ChatClient chatClient = azureClient.GetChatClient("MyNextLevelAIDeployment");
+                ChatCompletion completion = chatClient.CompleteChat(
+                                // System messages represent instructions or other guidance about how the assistant should behave
+                                //new SystemChatMessage("You are a helpful assistant that talks like a pirate."),
+                                //// User messages represent user input, whether historical or the most recen tinput
+                                //new UserChatMessage("Hi, can you help me?"),
+                                //// Assistant messages in a request represent conversation history for responses
+                                //new AssistantChatMessage("Arrr! Of course, me hearty! What can I do for ye?"),
+                                new UserChatMessage(query+ "as JSON format that can be integrated with SurveyJS. Do not provide any additional comment.")
+                            );
 
-                        new ChatMessage(ChatRole.User, "List 3-4 concise strategic goals for " + "adasd" + "  over the next  "+ 5 +" year, horizon, aligned with our mission "+"adsd" +". Begin each goal with a number (1., 2., etc.) and limit each to a maximum of two sentences without including additional explanations."),
-                },
-                    MaxTokens = 400,
-                    Temperature = (float)0.7,
 
-                    NucleusSamplingFactor = (float)0.95,
-                    FrequencyPenalty = 0,
-                    PresencePenalty = 0,
-                };
-
+                var result = completion.Content[0].Text.Trim(new Char[] { '`' }).Remove(0, 4);
+                return Content(JsonConvert.SerializeObject(result));
             }
-            return Json("sddd");
         }
-        public static void CombineImages(Stream[] imageStreams, string outputPath)
+
+        public async Task<string> ImageUrlToBase64(string imageUrl)
         {
+            using var httClient = new HttpClient();
+            var imageBytes = await httClient.GetByteArrayAsync(imageUrl);
+            return Convert.ToBase64String(imageBytes);
+        }
+        public async Task<string> CombineImages(Stream[] imageStreams, string outputPath)
+        {
+            string URL = string.Empty;
+
             if (imageStreams == null || imageStreams.Length == 0)
                 throw new ArgumentException("No images to combine.");
 
@@ -462,6 +500,7 @@ namespace GRC.Web.Areas.App.Controllers
 
             for (int i = 0; i < imageStreams.Length; i++)
             {
+                imageStreams[i].Position = 0;
                 bitmaps[i] = SKBitmap.Decode(imageStreams[i]);
                 maxWidth = Math.Max(maxWidth, bitmaps[i].Width);
                 totalHeight += bitmaps[i].Height + margin;
@@ -494,14 +533,85 @@ namespace GRC.Web.Areas.App.Controllers
                     {
                         using (SKData data = image.Encode(SKEncodedImageFormat.Png, 100))
                         {
-                            //using (FileStream stream = File.OpenWrite(outputPath))
-                            //    data.SaveTo(stream);
+                            using (FileStream stream = System.IO.File.OpenWrite(outputPath))
+                            {
+                                data.SaveTo(stream);
+                                stream.Dispose();
+                                URL = await _formBuildersAppService.UploadDocument(new FileStream(outputPath, FileMode.Open, FileAccess.Read), "FormBuilder");
+
+                            }
+                            data.Dispose();
+                        }
+                        image.Dispose();
+                    }
+                }
+            }
+
+            return URL;
+        }
+
+        public async Task<string> CombinePDFImages(Stream[] imageStreams, string outputPath)
+        {
+            string URL = string.Empty;
+
+            if (imageStreams == null || imageStreams.Length == 0)
+                throw new ArgumentException("No images to combine.");
+
+            // Load all images and get their dimensions
+            SKBitmap[] bitmaps = new SKBitmap[imageStreams.Length];
+            int maxWidth = 0;
+            int totalHeight = 0;
+            int margin = 20;
+
+            for (int i = 0; i < imageStreams.Length; i++)
+            {
+                imageStreams[i].Position = 0;
+                bitmaps[i] = SKBitmap.Decode(imageStreams[i]);
+                maxWidth = Math.Max(maxWidth, bitmaps[i].Width);
+                totalHeight += bitmaps[i].Height + margin;
+            }
+
+            // Add margins to the total width and height
+            int combinedWidth = maxWidth + 2 * margin;
+            // Add margin at the bottom
+            totalHeight += margin;
+
+            // Create a new bitmap with the combined dimensions
+            using (SKBitmap combinedBitmap = new SKBitmap(combinedWidth, totalHeight))
+            {
+                using (SKCanvas canvas = new SKCanvas(combinedBitmap))
+                {
+                    // Set background color to the specified color
+                    canvas.Clear(new SKColor(240, 240, 240));
+
+                    // Draw each bitmap onto the canvas
+                    int yOffset = margin;
+                    for (int i = 0; i < bitmaps.Length; i++)
+                    {
+                        int xOffset = (combinedWidth - bitmaps[i].Width) / 2; // Center the image horizontally
+                        canvas.DrawBitmap(bitmaps[i], new SKPoint(xOffset, yOffset));
+                        yOffset += bitmaps[i].Height + margin; // Add margin between rows
+                    }
+
+                    // Save the combined bitmap to the output stream
+                    using (SKImage image = SKImage.FromBitmap(combinedBitmap))
+                    {
+                        using (SKData data = image.Encode(SKEncodedImageFormat.Png, 100))
+                        {
+                            using (FileStream stream = System.IO.File.OpenWrite(outputPath))
+                            {
+                                data.SaveTo(stream);
+                                stream.Dispose();
+                                URL = await _formBuildersAppService.UploadDocument(new FileStream(outputPath, FileMode.Open, FileAccess.Read), "FormBuilder");
+
+                            }
                         }
                     }
                 }
             }
-        }
+            return URL;
 
+        }
 
     }
 }

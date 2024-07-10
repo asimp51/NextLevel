@@ -2001,7 +2001,7 @@
     <PackageReference Include="AspNetCore.HealthChecks.UI" Version="3.1.0" />
     <PackageReference Include="AWSSDK.Extensions.NETCore.Setup" Version="3.7.300" />
     <PackageReference Include="AWSSDK.S3" Version="3.7.304.1" />
-    <PackageReference Include="Azure.AI.OpenAI" Version="1.0.0-beta.9" />
+    <PackageReference Include="Azure.AI.OpenAI" Version="2.0.0-beta.2" />
     <PackageReference Include="Azure.Storage.Blobs" Version="12.15.0" />
     <PackageReference Include="BuildBundlerMinifier" Version="3.2.449" />
     <PackageReference Include="ChartJSCore" Version="3.10.1" />
@@ -2037,7 +2037,7 @@
     <PackageReference Include="NAudio" Version="2.2.1" />
     <PackageReference Include="NCalcSync" Version="3.8.0" />
     <PackageReference Include="NetOffice.Core" Version="1.7.4.11" />
-    <PackageReference Include="OpenAI" Version="1.7.2" />
+    <PackageReference Include="OpenAI" Version="2.0.0-beta.7" />
     <PackageReference Include="OpenXmlPowerTools-NetStandard" Version="4.4.21" />
     <PackageReference Include="PeachPied.WordPress.AspNetCore" Version="5.9.0-preview15" />
     <PackageReference Include="PowerfulExtensions" Version="1.0.5" />
@@ -2051,7 +2051,7 @@
     <PackageReference Include="Syncfusion.XlsIORenderer.Net.Core" Version="23.2.7" />
     <PackageReference Include="System.CodeDom" Version="5.0.0" />
     <PackageReference Include="System.Data.OleDb" Version="5.0.0" />
-    <PackageReference Include="System.Diagnostics.DiagnosticSource" Version="6.0.0" />
+    <PackageReference Include="System.Diagnostics.DiagnosticSource" Version="6.0.1" />
     <PackageReference Include="System.Net.Http" Version="4.3.4" />
     <PackageReference Include="WebEssentials.AspNetCore.PWA" Version="1.0.85" />
     <PackageReference Include="WindowsAzure.Storage" Version="9.3.3" />

@@ -50,10 +50,14 @@
 
                                         <h2>Pre-Event Mitigations</h2>
                                         <ul>
-                                            @if (Model.RiskHazard.Mitigation.Count() > 0)
+                                            @if (Model.RiskHazard.Control.Count() > 0)
                                             {
                                                 int i = 1;
-
+                                                @foreach (var itm in Model.RiskHazard.Control)
+                                                {
+                                                    <li>@i- @itm.Description <a href="#" class="close-bt">@* <i class="fas fa-times"></i> *@</a></li>
+                                                    i++;
+                                                }
                                                 @foreach (var itm in Model.RiskHazard.Mitigation)
                                                 {
                                                     <li>@i- @itm.Description <a href="#" class="close-bt">@* <i class="fas fa-times"></i> *@</a></li>

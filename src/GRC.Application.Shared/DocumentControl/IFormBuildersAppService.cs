@@ -5,6 +5,8 @@ using Abp.Application.Services.Dto;
 using GRC.DocumentControl.Dtos;
 using GRC.Dto;
 using System.Collections.Generic;
+using System.IO;
+using Microsoft.AspNetCore.Mvc.Rendering;
 
 namespace GRC.DocumentControl
 {
@@ -12,6 +14,8 @@ namespace GRC.DocumentControl
     {
         Task<PagedResultDto<GetFormBuilderForViewDto>> GetAll(GetAllFormBuildersInput input);
         Task<List<GetFormBuilderForViewDto>> GetAllByCategory(int Id);
+        Task<string> UploadDocument(FileStream file, string documentFolder);
+        Task<IEnumerable<SelectListItem>> UserListWithDepartment();
 
         Task<List<RecordGroupTypeDto>> GetAllByRecordGroup();
         Task<List<FormEntryDto>> GetAllRecords(int Id);
@@ -25,7 +29,7 @@ namespace GRC.DocumentControl
 
         Task Delete(EntityDto input);
 
-        Task<FileDto> GetFormBuildersToExcel(GetAllFormBuildersForExcelInput input);
+        //Task<FileDto> GetFormBuildersToExcel(GetAllFormBuildersForExcelInput input);
 
         Task<List<FormBuilderOrganizationUnitLookupTableDto>> GetAllOrganizationUnitForTableDropdown();
         Task<List<FormBuilderOrganizationUnitLookupTableDto>> GetAllRecordGroupForTableDropdown();

@@ -2,8 +2,10 @@
 @using GRC.DocumentControl.Dtos;
 @using GRC.Web.Areas.App.Models.FormBuilders
 @using GRC.Web.Areas.App.Startup
-@model List<RecordGroupTypeDto>
-@{
+@model FormBuildersViewModel
+
+@* @model List<RecordGroupTypeDto>
+ *@@{
     ViewBag.CurrentPageName = AppPageNames.Common.FormBuilders;
     int i = 1;
 }
@@ -14,9 +16,20 @@
 
     <script src="https://formbuilder.online/assets/js/form-render.min.js"></script>*@
 
-  	<script src="~/lib/formBuilder/form-builder1.min.js" asp-append-version="true"></script>
+  @* 	<script src="~/lib/formBuilder/form-builder1.min.js" asp-append-version="true"></script>
 	<script src="~/lib/formBuilder/form-render1.min.js" asp-append-version="true"></script>
-	<script src="~/lib/formBuilder/media.js" asp-append-version="true"></script>
+	<script src="~/lib/formBuilder/media.js" asp-append-version="true"></script> *@
+    <!-- Default V2 theme -->
+    <link href="https://unpkg.com/survey-jquery/defaultV2.min.css" type="text/css" rel="stylesheet">
+
+    <!-- Modern theme -->
+    <!-- <link href="https://unpkg.com/survey-jquery/modern.min.css" type="text/css" rel="stylesheet"> -->
+     <script src="https://unpkg.com/jspdf@latest/dist/jspdf.umd.min.js"></script>
+
+    <!-- SurveyJS PDF Generator library -->
+    <script type="text/javascript" src="https://unpkg.com/survey-jquery/survey.jquery.min.js"></script>
+            <script src="~/Plugins/SurveyJs/survey.pdf.min.js"></script>
+
     	<script src="~/SmartAdmin1/js/miscellaneous/lightgallery/lightgallery.bundle.js" asp-append-version="true"></script>
 
     <script abp-src="/view-resources/Areas/App/Views/FormBuilders/Index.js" asp-append-version="true"></script>
@@ -48,9 +61,81 @@
     }
 </div>
 
-<input type="hidden" id="categoryId" value="@Model.FirstOrDefault().Id" />
-<input type="hidden" id="fbId" value="=" />
+@* <input type="hidden" id="categoryId" value="@Model.FirstOrDefault().Id" />
+ *@<input type="hidden" id="fbId" value="=" />
+ <div id="AdvacedAuditFiltersArea" style="display: none" class="mb-4">
+    <div class="row ">
+        <div class="col-md-2 mb-3">
+            <label class="form-label" for="ManagementReview_StartTime">@L("OrganizationUnits")</label>
+            @Html.DropDownList("department", new SelectList(Model.FormBuilderOrganizationUnitList, "Id", "DisplayName", ""), @L("PleaseSelect"), new { @class = "form-control select2-employee1" })
+        </div>
+        <div class="col-md-2 mb-3">
+            <label class="form-label" for="ManagementReview_StartTime">@L("RecordGroup")</label>
+            @Html.DropDownList("recordGroup", new SelectList(Model.FormBuilderRecordGroupList, "Id", "DisplayName", ""), @L("PleaseSelect"), new { @class = "form-control select2-employee1" })
 
+
+
+        </div>
+       
+        <div class="col-md-4 mb-3">
+            <label class="form-label" for="ManagementReview_MeetingLocation">@L("Search")</label>
+             <input type="text" class="form-control" name="description" id="description">
+
+
+        </div>
+        <div class="col-md-4 mt-5">
+        <div class="frame-wrap">
+                                                <div class="custom-control custom-radio custom-control-inline">
+                                                    <input type="radio" class="custom-control-input" value="1" id="defaultInline1Radio" name="isCreated" checked>
+                                                    <label class="custom-control-label" for="defaultInline1Radio">Created By</label>
+                                                </div>
+                                                <div class="custom-control custom-radio custom-control-inline">
+                                                    <input type="radio" class="custom-control-input" value="2" id="defaultInline2Radio" name="isCreated">
+                                                    <label class="custom-control-label" for="defaultInline2Radio">Filled By</label>
+                                                </div>
+                                               
+                                            </div>
+                                             </div>
+    </div>
+    <div class="row ">
+         <div class="col-md-2 mb-3">
+            <label class="form-label" for="ManagementReview_StartTime">@L("PickUser")</label>
+            						@Html.DropDownList("NameFilterId", new SelectList(Model.UserList, "Value", "Text"), @L("SelectAUser"), new { @class = "form-control" })
+
+
+
+        </div>
+        <div class="col-md-2 mb-3">
+            <label class="form-label" for="ManagementReview_StartTime">@L("From")</label>
+            <input type="text" class="form-control date-picker" name="from" id="From">
+        </div>
+        <div class="col-md-2 mb-3">
+            <label class="form-label" for="ManagementReview_StartTime">@L("To")</label>
+            <input type="text" class="form-control date-picker" name="to" id="To">
+
+        </div>
+      
+    </div>
+    <div class="form-group align-items-center mt-4">
+        <div class="input-group">
+            <button id="Search" type="button" class="btn btn-sm btn-primary waves-effect waves-themed">
+                <span class="fal fa-search mr-1"></span>
+                Search
+            </button>
+
+        </div>
+    </div>
+
+
+</div>
+<div class="row mb-4">
+    <div class="col-xl-12">
+        <span id="ShowAdvancedFiltersSpan" class="text-muted clickable-item"><i class="fa fa-angle-down"></i> @L("ShowAdvancedFilters")</span>
+        <span id="HideAdvancedFiltersSpan" class="text-muted clickable-item" style="display: none"><i class="fa fa-angle-up"></i> @L("HideAdvancedFilters")</span>
+  
+    </div>
+
+</div>
 <div class="row">
     <div class="col-lg-12">
 
@@ -64,28 +149,28 @@
                                 <div class="panel-content">
 
                                     <!-- datatable start -->
-                    @*     <table id="FormBuildersTable" class="table m-0 table-sm table-striped table-light table-bordered table-hover w-100">
+                        <table id="FormBuildersTable" class="table m-0 table-sm table-striped table-light table-bordered table-hover w-100">
                         <thead>
                             <tr>
                                 <th width="20px"></th>
                                 <th>@L("AutoID")</th>
                                 <th>@L("Name")</th>
-                                <th>@L("Description")</th>
-                                  <th>@L("Approved")</th>
-                               <th>@L("OrganizationUnitDisplayName")</th>
+@*                                 <th>@L("Description")</th>
+                                <th>@L("Approved")</th> *@
+                                <th>@L("OrganizationUnitDisplayName")</th>
                                 <th>@L("RecordGroup")</th>
 
                                 <th>@L("Actions")</th>
 
                             </tr>
                         </thead>
-                    </table> *@ 
+                    </table> 
                                     <!-- datatable end -->
                                 </div>
                             </div>
                         </div>
                  
-                        <div class="nk-content-inner">
+                     @*    <div class="nk-content-inner">
   <div class="nk-content-body">
     <div class="nk-fmg">
       <div class="nk-fmg-aside toggle-screen-lg" data-content="files-aside" data-toggle-overlay="true" data-toggle-body="true" data-toggle-screen="lg" data-simplebar="init">
@@ -168,7 +253,7 @@
       </div>
     </div>
   </div>
-</div>
+</div> *@
 
 
 

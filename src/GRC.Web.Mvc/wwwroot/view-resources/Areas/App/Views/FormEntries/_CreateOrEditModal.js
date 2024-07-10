@@ -43,27 +43,54 @@
             _$formEntryInformationForm.validate();
             debugger
             var formData = $("#FormEntry_JsonData").val();
-            var formRenderOptions = { formData };
-            formBuilder = $('#fb-editor').formRender({
-                dataType: 'json',
-                formData: formData,
-                controlConfig: {
-                    'file.fineuploader': {
-                        handler: '/App/FormBuilders/AddFile',
-                        validation: {
-                            sizeLimit: 100000000,
-                            allowedExtensions: ['jpeg', 'jpg', 'gif', 'png', 'xlsx', 'docx', 'pptx', 'pdf']
+            var formBuilderData = $("#FormBuilder_JsonData").val();
 
-                        },
-                        autoUpload: false,
-                        debug: true,
-                        camera: {
-                            ios: true
-                        }
-                        // other fine uploader configuration options here
-                    }
-                }
-            });
+            
+            const survey = new Survey.Model(formBuilderData);
+                    $("#surveyContainer").Survey({ model: survey });
+                  survey.data = JSON.parse(formData);;
+                              if ($("#IsView").val() == "1")
+                              {
+                                                          survey.mode = "display";
+                                                          const pdfDocOptions = {
+    fontSize: 12
+};
+
+const savePdf = function (surveyData) {
+    const surveyPdf = new SurveyPDF.SurveyPDF(formBuilderData, pdfDocOptions);
+    surveyPdf.data = surveyData;
+    surveyPdf.save();
+};
+
+survey.addNavigationItem({
+    id: "pdf-export",
+    title: "Save as PDF",
+    action: () => savePdf(survey.data)
+});
+
+                              }
+
+        //    var formRenderOptions = { formData };
+        //    formBuilder = $('#fb-editor').formRender({
+         //       dataType: 'json',
+         //       formData: formData,
+         //       controlConfig: {
+          //          'file.fineuploader': {
+          //              handler: '/App/FormBuilders/AddFile',
+        //                validation: {
+      //                      sizeLimit: 100000000,
+    //                        allowedExtensions: ['jpeg', 'jpg', 'gif', 'png', 'xlsx', 'docx', 'pptx', 'pdf']
+
+      //                  },
+      //                  autoUpload: false,
+       //                 debug: true,
+      //                  camera: {
+     //                       ios: true
+    //                    }
+   //                     // other fine uploader configuration options here
+   //                 }
+   //             }
+   //         });
 
             // $('#fb-editor').formBuilder('setData', $('#fb-editor').formRender(formRenderOptions));
         };

@@ -22,6 +22,15 @@ using GRC.Common;
 using System.Reflection;
 using Abp.Domain.Uow;
 using GRC.Authorization.Users.Dto;
+using Abp.Timing;
+using Microsoft.AspNetCore.Http;
+using Microsoft.WindowsAzure.Storage.Blob;
+using System.IO;
+using GRC.FileStorage;
+using NPOI.HPSF;
+using Microsoft.AspNetCore.Mvc.Rendering;
+using GRC.StoreProcedure;
+using Microsoft.Data.SqlClient;
 
 namespace GRC.DocumentControl
 {
@@ -36,9 +45,12 @@ namespace GRC.DocumentControl
 		private readonly IRepository<FormFile> _formFileRepository;
         private readonly IRepository<RecordPermission> _recordPermissionRepository;
         private readonly IUnitOfWorkManager _unitOfWorkManager;
+        private readonly IBlobMethods _blobMethods;
+        private readonly IStoreProcedureRepository _storeProcedureRepository;
 
-        public FormBuildersAppService(IUnitOfWorkManager unitOfWorkManager, IRepository<RecordPermission> recordPermissionRepository,IRepository<FormFile> formFileRepository,IRepository<FormEntry> formEntryRepository,IRepository<RecordGroupType> recordGroupTypeRepository,IRepository<FormBuilder> formBuilderRepository, IFormBuildersExcelExporter formBuildersExcelExporter, IRepository<OrganizationUnit, long> lookup_organizationUnitRepository)
+        public FormBuildersAppService(IStoreProcedureRepository storeProcedureRepository,IBlobMethods blobMethods,IUnitOfWorkManager unitOfWorkManager, IRepository<RecordPermission> recordPermissionRepository,IRepository<FormFile> formFileRepository,IRepository<FormEntry> formEntryRepository,IRepository<RecordGroupType> recordGroupTypeRepository,IRepository<FormBuilder> formBuilderRepository, IFormBuildersExcelExporter formBuildersExcelExporter, IRepository<OrganizationUnit, long> lookup_organizationUnitRepository)
         {
+            _blobMethods = blobMethods;
             _formBuilderRepository = formBuilderRepository;
             _formBuildersExcelExporter = formBuildersExcelExporter;
             _lookup_organizationUnitRepository = lookup_organizationUnitRepository;
@@ -47,7 +59,7 @@ namespace GRC.DocumentControl
             _formFileRepository = formFileRepository;
             _recordPermissionRepository = recordPermissionRepository;
             _unitOfWorkManager = unitOfWorkManager;
-
+            _storeProcedureRepository = storeProcedureRepository;
         }
 
         public async Task<List<RecordGroupTypeDto>> GetAllByRecordGroup()
@@ -65,13 +77,15 @@ namespace GRC.DocumentControl
                 var filteredFormBuilders = _formBuilderRepository.GetAll()
            .Include(e => e.OrganizationUnitFk)
            .Include(e => e.FormEntries)
-           .WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false || e.FormName.Contains(input.Filter) || e.FormDescription.Contains(input.Filter) || e.JsonData.Contains(input.Filter))
-           .WhereIf(!string.IsNullOrWhiteSpace(input.NameFilter), e => e.FormName == input.NameFilter)
-           .WhereIf(!string.IsNullOrWhiteSpace(input.DescriptionFilter), e => e.FormDescription == input.DescriptionFilter)
-           .WhereIf(!string.IsNullOrWhiteSpace(input.JsonDataFilter), e => e.JsonData == input.JsonDataFilter)
-           .WhereIf(input.MinIsApprovedFilter != null, e => e.IsApproved >= input.MinIsApprovedFilter)
-           .WhereIf(input.MaxIsApprovedFilter != null, e => e.IsApproved <= input.MaxIsApprovedFilter)
-           .WhereIf(!string.IsNullOrWhiteSpace(input.OrganizationUnitDisplayNameFilter), e => e.OrganizationUnitFk != null && e.OrganizationUnitFk.DisplayName == input.OrganizationUnitDisplayNameFilter);
+           .WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false || e.FormName.Contains(input.Filter) || e.FormDescription.Contains(input.Filter) || e.FormEntries.Any(c => c.JsonData.Contains(input.Filter)))
+            .WhereIf(input.Department != null, e => e.OrganizationUnitId == input.Department)
+            .WhereIf(input.RecordGroup != null, e => e.RecordGroupTypeId == input.RecordGroup)
+           .WhereIf((input.IsCreated == 1 && input.NameFilter!=null), e => e.CreatorUserId == input.NameFilter)
+           .WhereIf((input.IsCreated == 2 && input.NameFilter != null), e => e.FormEntries.Any(c => c.CreatorUserId == input.NameFilter))
+           .WhereIf((input.IsCreated == 1 && input.From!=null && input.To!=null), e => e.CreationTime >= input.From && e.CreationTime <= input.To)
+           .WhereIf((input.IsCreated == 2 && input.From != null && input.To != null), e => e.FormEntries.Any(c=>c.CreationTime >= input.From && c.CreationTime <= input.To));
+
+
 
                 var pagedAndFilteredFormBuilders = filteredFormBuilders
                     .OrderBy(input.Sorting ?? "id asc")
@@ -93,6 +107,7 @@ namespace GRC.DocumentControl
                                        Id = o.Id,
                                        OrganizationUnitDisplayName = s1 == null || s1.DisplayName == null ? "" : s1.DisplayName.ToString(),
                                        entryCount = o.FormEntries.Count(),
+                                       o.FormEntries,
                                        RecordGroupName = s2 == null || s2.Name == null ? "" : s2.Name.ToString(),
                                    };
 
@@ -112,7 +127,8 @@ namespace GRC.DocumentControl
                             FormDescription = o.FormDescription,
                             IsApproved = o.IsApproved,
                             Id = o.Id,
-                            Count = o.entryCount
+                            Count = o.entryCount,
+                            FormEntryList= ObjectMapper.Map<List<FormEntryDto>>(o.FormEntries),
                         },
                         OrganizationUnitDisplayName = o.OrganizationUnitDisplayName,
                         RecordGroupName = o.RecordGroupName
@@ -134,13 +150,14 @@ namespace GRC.DocumentControl
                     var filteredFormBuilders = _formBuilderRepository.GetAll()
                                 .Include(e => e.OrganizationUnitFk)
                                 .Include(e => e.FormEntries)
-                                .WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false || e.FormName.Contains(input.Filter) || e.FormDescription.Contains(input.Filter) || e.JsonData.Contains(input.Filter))
-                                .WhereIf(!string.IsNullOrWhiteSpace(input.NameFilter), e => e.FormName == input.NameFilter)
-                                .WhereIf(!string.IsNullOrWhiteSpace(input.DescriptionFilter), e => e.FormDescription == input.DescriptionFilter)
-                                .WhereIf(!string.IsNullOrWhiteSpace(input.JsonDataFilter), e => e.JsonData == input.JsonDataFilter)
-                                .WhereIf(input.MinIsApprovedFilter != null, e => e.IsApproved >= input.MinIsApprovedFilter)
-                                .WhereIf(input.MaxIsApprovedFilter != null, e => e.IsApproved <= input.MaxIsApprovedFilter)
-                                .WhereIf(!string.IsNullOrWhiteSpace(input.OrganizationUnitDisplayNameFilter), e => e.OrganizationUnitFk != null && e.OrganizationUnitFk.DisplayName == input.OrganizationUnitDisplayNameFilter);
+                              .Include(e => e.FormEntries)
+           .WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false || e.FormName.Contains(input.Filter) || e.FormDescription.Contains(input.Filter) || e.FormEntries.Any(c => c.JsonData.Contains(input.Filter)))
+            .WhereIf(input.Department != null, e => e.OrganizationUnitId == input.Department)
+            .WhereIf(input.RecordGroup != null, e => e.RecordGroupTypeId == input.RecordGroup)
+           .WhereIf(input.IsCreated == 1, e => e.CreatorUserId == input.NameFilter)
+           .WhereIf(input.IsCreated == 2, e => e.FormEntries.Any(c => c.CreatorUserId == input.NameFilter))
+           .WhereIf(input.IsCreated == 1, e => e.CreationTime >= input.From && e.CreationTime <= input.To)
+           .WhereIf(input.IsCreated == 2, e => e.FormEntries.Any(c => c.CreationTime >= input.From && c.CreationTime <= input.To));
 
                     var pagedAndFilteredFormBuilders = filteredFormBuilders
                         .OrderBy(input.Sorting ?? "id asc")
@@ -369,6 +386,32 @@ namespace GRC.DocumentControl
 
 
         }
+        public async Task<IEnumerable<SelectListItem>> UserListWithDepartment()
+        {
+            var parameters = new SqlParameter[] {
+                new  SqlParameter("@TenantId", AbpSession.TenantId ?? 0)
+            };
+            var data = await _storeProcedureRepository.GetStoreProcedureService("GetAllUserWithDepartment", parameters);
+            var selectListGroups = data
+                  .Select(i => i.Department)
+                  .Distinct()
+                  .ToDictionary(i => i,
+                      i => new SelectListGroup
+                      {
+                          Name = i
+                      });
+            return data
+                       .Select(user => new SelectListItem
+                       {
+                           Value = user.Id.ToString(),
+                           Text = user == null || user.FullName == null ? "" : user.FullName.ToString(),
+                           Group = selectListGroups[user.Department],
+                           Disabled = !user.ActivateLogin
+                       });
+
+
+        }
+
 
 
         public async Task<GetFormBuilderForViewDto> GetFormBuilderForView(int id)
@@ -465,40 +508,66 @@ namespace GRC.DocumentControl
 
         }
 
-        public async Task<FileDto> GetFormBuildersToExcel(GetAllFormBuildersForExcelInput input)
+
+        public async Task<string> UploadDocument(FileStream file, string documentFolder)
         {
+            var URL = "";
 
-            var filteredFormBuilders = _formBuilderRepository.GetAll()
-                        .Include(e => e.OrganizationUnitFk)
-                        .WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false || e.FormName.Contains(input.Filter) || e.FormDescription.Contains(input.Filter) || e.JsonData.Contains(input.Filter))
-                        .WhereIf(!string.IsNullOrWhiteSpace(input.NameFilter), e => e.FormName == input.NameFilter)
-                        .WhereIf(!string.IsNullOrWhiteSpace(input.DescriptionFilter), e => e.FormDescription == input.DescriptionFilter)
-                        .WhereIf(!string.IsNullOrWhiteSpace(input.JsonDataFilter), e => e.JsonData == input.JsonDataFilter)
-                        .WhereIf(input.MinIsApprovedFilter != null, e => e.IsApproved >= input.MinIsApprovedFilter)
-                        .WhereIf(input.MaxIsApprovedFilter != null, e => e.IsApproved <= input.MaxIsApprovedFilter)
-                        .WhereIf(!string.IsNullOrWhiteSpace(input.OrganizationUnitDisplayNameFilter), e => e.OrganizationUnitFk != null && e.OrganizationUnitFk.DisplayName == input.OrganizationUnitDisplayNameFilter);
+            //https://developer.telerik.com/products/kendo-ui/file-uploads-azure-asp-angular/
+            // Connect to Azure
+            var container = await _blobMethods.SetUpContainer();
 
-            var query = (from o in filteredFormBuilders
-                         join o1 in _lookup_organizationUnitRepository.GetAll() on o.OrganizationUnitId equals o1.Id into j1
-                         from s1 in j1.DefaultIfEmpty()
+            var FileNameWithoutExtension = Path.GetFileNameWithoutExtension(file.Name);
+            var Extension = Path.GetExtension(file.Name);
+            //put the timestamp back in
+            //   FileName = documentFolder + "/" + FileNameWithoutExtension + "[" + GetTimestamp() + "]" + Extension;
 
-                         select new GetFormBuilderForViewDto()
-                         {
-                             FormBuilder = new FormBuilderDto
-                             {
-								 FormName = o.FormName,
-								 FormDescription = o.FormDescription,
-                                 JsonData = o.JsonData,
-                                 IsApproved = o.IsApproved,
-                                 Id = o.Id
-                             },
-                             OrganizationUnitDisplayName = s1 == null || s1.DisplayName == null ? "" : s1.DisplayName.ToString()
-                         });
+            var FileName = documentFolder + "/" + FileNameWithoutExtension + Extension;
+            var blob = await _blobMethods.UploadFromStream(file, FileName);
 
-            var formBuilderListDtos = await query.ToListAsync();
-
-            return _formBuildersExcelExporter.ExportToFile(formBuilderListDtos);
+                    // Get a reference to a blob  
+                   // CloudBlockBlob blockBlob = container.GetBlockBlobReference(files.FileName);
+                    URL = blob.Uri.ToString();
+               
+            
+            return URL;
         }
+
+
+        //public async Task<FileDto> GetFormBuildersToExcel(GetAllFormBuildersForExcelInput input)
+        //{
+
+        //    var filteredFormBuilders = _formBuilderRepository.GetAll()
+        //                .Include(e => e.OrganizationUnitFk)
+        //                .WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false || e.FormName.Contains(input.Filter) || e.FormDescription.Contains(input.Filter) || e.JsonData.Contains(input.Filter))
+        //                .WhereIf(!string.IsNullOrWhiteSpace(input.NameFilter), e => e.FormName == input.NameFilter)
+        //                .WhereIf(!string.IsNullOrWhiteSpace(input.DescriptionFilter), e => e.FormDescription == input.DescriptionFilter)
+        //                .WhereIf(!string.IsNullOrWhiteSpace(input.JsonDataFilter), e => e.JsonData == input.JsonDataFilter)
+        //                .WhereIf(input.MinIsApprovedFilter != null, e => e.IsApproved >= input.MinIsApprovedFilter)
+        //                .WhereIf(input.MaxIsApprovedFilter != null, e => e.IsApproved <= input.MaxIsApprovedFilter)
+        //                .WhereIf(!string.IsNullOrWhiteSpace(input.OrganizationUnitDisplayNameFilter), e => e.OrganizationUnitFk != null && e.OrganizationUnitFk.DisplayName == input.OrganizationUnitDisplayNameFilter);
+
+        //    var query = (from o in filteredFormBuilders
+        //                 join o1 in _lookup_organizationUnitRepository.GetAll() on o.OrganizationUnitId equals o1.Id into j1
+        //                 from s1 in j1.DefaultIfEmpty()
+
+        //                 select new GetFormBuilderForViewDto()
+        //                 {
+        //                     FormBuilder = new FormBuilderDto
+        //                     {
+								// FormName = o.FormName,
+								// FormDescription = o.FormDescription,
+        //                         JsonData = o.JsonData,
+        //                         IsApproved = o.IsApproved,
+        //                         Id = o.Id
+        //                     },
+        //                     OrganizationUnitDisplayName = s1 == null || s1.DisplayName == null ? "" : s1.DisplayName.ToString()
+        //                 });
+
+        //    var formBuilderListDtos = await query.ToListAsync();
+
+        //    return _formBuildersExcelExporter.ExportToFile(formBuilderListDtos);
+        //}
 
         [AbpAuthorize(AppPermissions.Pages_FormBuilders)]
         public async Task<List<FormBuilderOrganizationUnitLookupTableDto>> GetAllOrganizationUnitForTableDropdown()

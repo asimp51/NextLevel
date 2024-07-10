@@ -3,6 +3,7 @@
 
         var _$formBuildersTable = $('#FormBuildersTable');
         var _formBuildersService = abp.services.app.formBuilders;
+        var _formEntriesService = abp.services.app.formEntries;
 
         $('.date-picker').datetimepicker({
             locale: abp.localization.currentLanguage.name,
@@ -33,6 +34,49 @@
             scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/RecordPermissions/_CreateOrEditModal.js',
             modalClass: 'CreateOrEditRecordPermissionModal'
         });
+        var _createOrEditModal = new app.XLModalManager({
+            viewUrl: abp.appPath + 'App/FormEntries/CreateOrEditModal',
+            scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/FormEntries/_CreateOrEditModal.js',
+            modalClass: 'CreateOrEditFormEntryModal'
+        });
+
+        $(document).on("click", '.view', function () {
+            debugger
+            _createOrEditModal.open({ id: this.id, IsView: true });
+        });
+
+        $(document).on("click", '.edit', function () {
+            debugger
+            _createOrEditModal.open({ id: this.id });
+        });
+
+
+        $(document).on("click", '.delete', function () {
+            debugger
+            deleteFormEntry(this.id);
+        });
+
+        function deleteFormEntry(formEntry) {
+            abp.message.confirm(
+                '',
+                app.localize('AreYouSure'),
+                function (isConfirmed) {
+                    if (isConfirmed) {
+                        _formEntriesService.delete({
+                            id: formEntry
+                        }).done(function () {
+                            getFormEntries(true);
+                            abp.event.trigger('app.createOrEditFormBuilderModalSaved');
+
+                            abp.notify.success(app.localize('SuccessfullyDeleted'));
+                        });
+                    }
+                }
+            );
+        }
+        function getFormEntries() {
+            dataTable.ajax.reload();
+        }
 
         var getDateFilter = function (element) {
             if (element.data("DateTimePicker").date() == null) {
@@ -49,7 +93,7 @@
         }
         var collapsedGroups = {};
 
-        checkTab();
+        //  checkTab();
 
         var dataTable = _$formBuildersTable.DataTable({
             paging: true,
@@ -61,13 +105,13 @@
                 ajaxFunction: _formBuildersService.getAll,
                 inputFilter: function () {
                     return {
-                        filter: $('#FormBuildersTableFilter').val(),
+                        filter: $('#Description').val(),
                         nameFilter: $('#NameFilterId').val(),
-                        descriptionFilter: $('#DescriptionFilterId').val(),
-                        jsonDataFilter: $('#JsonDataFilterId').val(),
-                        minIsApprovedFilter: $('#MinIsApprovedFilterId').val(),
-                        maxIsApprovedFilter: $('#MaxIsApprovedFilterId').val(),
-                        organizationUnitDisplayNameFilter: $('#OrganizationUnitDisplayNameFilterId').val()
+                        department: $('#department').val(),
+                        recordGroup: $('#recordGroup').val(),
+                        from: $('#From').val(),
+                        to: $('#To').val(),
+                        isCreaed: $('#IsCreated').val()
                     };
                 }
             },
@@ -102,100 +146,100 @@
             columnDefs: [
 
                 {
-                    width: 120,
-                    targets: 6,
+                    //        width: 120,
+                    targets: 4,
                     data: null,
                     orderable: false,
                     autoWidth: false,
                     defaultContent: '',
-                    render: function (data, type, full, meta) {
-                        return '\
-                	<div class="input-group-append">\
-                                           <ul class="dropdown-menu">\
-                                       <li><a id="' + full.formBuilder.id + '" class="ViewFormBuilder"><i class="fas fa-eye mr-2"></i>' + app.localize('View') + '</a></li>\
-                                       <li><a id="' + full.formBuilder.id + '" class="FillTheForm"><i class="fas fa-file-alt mr-2"></i>' + app.localize('FillTheForm') + '</a></li>\
-                                       <li style=display:'+ (_permissions.edit ? 'block' : 'none') + '><a id="' + full.formBuilder.id + '" class="EditFormBuilder"><i class="fas fa-edit mr-2"></i>' + app.localize('Edit') + '</a></li>\
-                                      <li style=display:'+ (_permissions.edit ? 'block' : 'none') + '><a id="' + full.formBuilder.id + '" class="CloneFormBuilder"><i class="fas fa-clone mr-2"></i>' + app.localize('TemplateClone') + '</a></li>\
-                                      <li style=display:'+ (_permissions.edit ? 'block' : 'none') + '><a id="' + full.formBuilder.id + '" class="Permission"><i class="fas fa-user-lock mr-2"></i>' + app.localize('RecordRights') + '</a></li>\
-                                      <li style=display:'+ ((full.formBuilder.count == 0 && _permissions.delete) ? 'block' : 'none') + '><a  class="DeleteFormBuilder" id=' + full.formBuilder.id + '><i class="fas fa-trash-alt pr-2"></i>' + app.localize('Delete') + '</a></li>\
-                                        </ul >\
-                                    <button class="btn1 btn-xs dropdown-toggle dropdown-toggle-split waves-effect waves-themed" data-toggle="dropdown" aria-haspopup="false" aria-expanded="false">\
-                                    <i class="fal fa-ellipsis-v btnfont"></i> <span class="caret"></span>\
-                                       </button></div >\
-                ';
-                    },
-                    //              rowAction: {
-                    //                  cssClass: '',
-                    //                  text: '<i class="fal fa-ellipsis-v btnfont"></i> <span class="caret"></span>',
-                    //                  items: [
-                    //{
-                    //                          text: app.localize('View'),
-                    //                          iconStyle: 'far fa-eye mr-2',
-                    //                          action: function (data) {
-                    //                              _viewFormBuilderModal.open({ id: data.record.formBuilder.id })
-                    //                          }
-                    //                      },
-                    //                      {
-                    //                          text: app.localize('FillTheForm'),
-                    //                          iconStyle: 'fas fa-file-alt mr-2',
-                    //                          action: function (data) {
-                    //                              _fillFormBuilderModal.open({ id: data.record.formBuilder.id })
-                    //                          }
-                    //                      },
-                    //{
-                    //                      text: app.localize('Edit'),
-                    //                      iconStyle: 'far fa-edit mr-2',
-                    //                      visible: function () {
-                    //                          return _permissions.edit;
-                    //                      },
-                    //                      action: function (data) {
-                    //                      window.location="/App/FormBuilders/CreateOrEdit/" + data.record.formBuilder.id;                                
-                    //                      }
-                    //                      }, 
+                    //                    render: function (data, type, full, meta) {
+                    //                        return '\
+                    //                	<div class="input-group-append">\
+                    //                                           <ul class="dropdown-menu">\
+                    //                                       <li><a id="' + full.formBuilder.id + '" class="ViewFormBuilder"><i class="fas fa-eye mr-2"></i>' + app.localize('View') + '</a></li>\
+                    //                                       <li><a id="' + full.formBuilder.id + '" class="FillTheForm"><i class="fas fa-file-alt mr-2"></i>' + app.localize('FillTheForm') + '</a></li>\
+                    //                                       <li style=display:'+ (_permissions.edit ? 'block' : 'none') + '><a id="' + full.formBuilder.id + '" class="EditFormBuilder"><i class="fas fa-edit mr-2"></i>' + app.localize('Edit') + '</a></li>\
+                    //                                      <li style=display:'+ (_permissions.edit ? 'block' : 'none') + '><a id="' + full.formBuilder.id + '" class="CloneFormBuilder"><i class="fas fa-clone mr-2"></i>' + app.localize('TemplateClone') + '</a></li>\
+                    //                                      <li style=display:'+ (_permissions.edit ? 'block' : 'none') + '><a id="' + full.formBuilder.id + '" class="Permission"><i class="fas fa-user-lock mr-2"></i>' + app.localize('RecordRights') + '</a></li>\
+                    //                                      <li style=display:'+ ((full.formBuilder.count == 0 && _permissions.delete) ? 'block' : 'none') + '><a  class="DeleteFormBuilder" id=' + full.formBuilder.id + '><i class="fas fa-trash-alt pr-2"></i>' + app.localize('Delete') + '</a></li>\
+                    //                                        </ul >\
+                    //                                    <button class="btn1 btn-xs dropdown-toggle dropdown-toggle-split waves-effect waves-themed" data-toggle="dropdown" aria-haspopup="false" aria-expanded="false">\
+                    //                                    <i class="fal fa-ellipsis-v btnfont"></i> <span class="caret"></span>\
+                    //                                       </button></div >\
+                    //                ';
+                    //                    },
+                    rowAction: {
+                        cssClass: '',
+                        text: '<i class="fal fa-ellipsis-v btnfont"></i> <span class="caret"></span>',
+                        items: [
+                            {
+                                text: app.localize('View'),
+                                iconStyle: 'far fa-eye mr-2',
+                                action: function (data) {
+                                    _viewFormBuilderModal.open({ id: data.record.formBuilder.id })
+                                }
+                            },
+                            {
+                                text: app.localize('FillTheForm'),
+                                iconStyle: 'fas fa-file-alt mr-2',
+                                action: function (data) {
+                                    _fillFormBuilderModal.open({ id: data.record.formBuilder.id })
+                                }
+                            },
+                            {
+                                text: app.localize('Edit'),
+                                iconStyle: 'far fa-edit mr-2',
+                                visible: function () {
+                                    return _permissions.edit;
+                                },
+                                action: function (data) {
+                                    window.location = "/App/FormBuilders/CreateOrEdit/" + data.record.formBuilder.id;
+                                }
+                            },
 
-                    //                      {
-                    //                          text: app.localize('TemplateClone'),
-                    //                          iconStyle: 'fas fa-clone mr-2',
-                    //                          visible: function () {
-                    //                              return _permissions.edit;
-                    //                          },
-                    //                          action: function (data) {
-                    //                              abp.message.confirm(
-                    //                                  '',
-                    //                                  app.localize('AreYouSure'),
-                    //                                  function (isConfirmed) {
-                    //                                      if (isConfirmed) {
-                    //                                          _formBuildersService.createOrEdit({
-                    //                                              id: data.record.formBuilder.id,
-                    //                                              isClone: true
-                    //                                          }).done(function () {
-                    //                                              abp.event.trigger('app.createOrEditFormBuilderModalSaved');
-
-
-                    //                                          }).always(function () {
-                    //                                          });
-                    //                                      }
-                    //                                  }
-                    //                              );
+                            {
+                                text: app.localize('TemplateClone'),
+                                iconStyle: 'fas fa-clone mr-2',
+                                visible: function () {
+                                    return _permissions.edit;
+                                },
+                                action: function (data) {
+                                    abp.message.confirm(
+                                        '',
+                                        app.localize('AreYouSure'),
+                                        function (isConfirmed) {
+                                            if (isConfirmed) {
+                                                _formBuildersService.createOrEdit({
+                                                    id: data.record.formBuilder.id,
+                                                    isClone: true
+                                                }).done(function () {
+                                                    abp.event.trigger('app.createOrEditFormBuilderModalSaved');
 
 
+                                                }).always(function () {
+                                                });
+                                            }
+                                        }
+                                    );
 
-                    //                          }
-                    //                      }, 
 
 
-                    //{
-                    //                      text: app.localize('Delete'),
-                    //                      iconStyle: 'far fa-trash-alt mr-2',
-                    //                      visible: function (data) {
-                    //                          if (data.record.formBuilder.count==0)
-                    //                          return _permissions.delete;
-                    //                      },
-                    //                      action: function (data) {
-                    //                          deleteFormBuilder(data.record.formBuilder);
-                    //                      }
-                    //                  }]
-                    //              }
+                                }
+                            },
+
+
+                            {
+                                text: app.localize('Delete'),
+                                iconStyle: 'far fa-trash-alt mr-2',
+                                visible: function (data) {
+                                    if (data.record.formBuilder.count == 0)
+                                        return _permissions.delete;
+                                },
+                                action: function (data) {
+                                    deleteFormBuilder(data.record.formBuilder);
+                                }
+                            }]
+                    }
                 },
                 {
                     'targets': 0,
@@ -207,6 +251,11 @@
 
                 },
                 {
+                    targets: 5,
+                    data: null,
+                    "defaultContent": ''
+                },
+                {
                     targets: 1,
                     data: "formBuilder.autoCode",
                     name: "autoCode"
@@ -216,16 +265,16 @@
                     data: "formBuilder.formName",
                     name: "formName",
                     render: function (userName, type, row, meta) {
-                        return row.formBuilder.formName + '<span class="badge badge-pill badge-danger fw-400 l-h-n ml-4">' + row.formBuilder.count + '</span>';
+                        return row.formBuilder.formName + '<span class="label kt-badge kt-badge--danger kt-badge--inline fw-400 l-h-n ml-4">' + row.formBuilder.count + '</span>';
 
                         //return moment(creationTime).format('L LT');
                     }
                 },
-                {
-                    targets: 3,
-                    data: "formBuilder.formDescription",
-                    name: "formDescription"
-                },
+                //           {
+                //               targets: 3,
+                //               data: "formBuilder.formDescription",
+                //               name: "formDescription"
+                //           },
 
                 //{
                 //    targets: 4,
@@ -245,12 +294,12 @@
                 //    }
                 //},
                 {
-                    targets: 4,
+                    targets: 3,
                     data: "organizationUnitDisplayName",
                     name: "organizationUnitFk.displayName"
                 },
                 {
-                    targets: 5,
+                    targets: 4,
                     data: "recordGroupName",
                     name: "recordGroupFk.name",
                     visible: false
@@ -339,7 +388,7 @@
             $(this).find("i").css("color", "#1DD1A1")
 
 
-            checkTab1()
+            //   checkTab1()
         });
 
         $(document).on("click", '.nk-fmg-menu-item', function () {
@@ -353,7 +402,7 @@
             $("#fbId").val("");
             $("#FillTemplate").html("");
 
-            checkTab()
+            //       checkTab()
         });
 
 
@@ -365,30 +414,68 @@
             //$("#Description").val(rowData.formBuilder.description);
 
             abp.ui.setBusy();
-
+            var html = "";
             var div = $('<div/>')
-                .addClass('loading')
+                .addClass('row')
                 .attr("id", "div" + id)
                 .text('Loading...');
-            $.ajax({
-                type: "POST",
-                url: abp.appPath + 'App/FormBuilders/GetFilledForm',
-                dataType: "html",
-                data: { id: id },
-                async: false,
-                success: function (data) {
-                    div.html(data).removeClass('loading');
-                    abp.ui.clearBusy();
 
+            $.each(rowData.formBuilder.formEntryList, function (key, value) {
 
-                },
-                error: function (data) {
+                html += '<div class="col-md-2">' +
+                    '  <div class="card border mb-g">' +
+                    '    <div class="card-header bg-fusion-500 pr-3 d-flex align-items-center flex-wrap">' +
+                    '        <div class="card-title">' + value.formName + '</div>' +
+                    '       <button class="btn btn-icon btn-xs btn-danger ml-auto fs-xl waves-effect waves-themed" data-toggle="dropdown">' +
+                    '          <i class="fal fa-ellipsis-v"></i>' +
+                    '     </button>' +
+                    '    <div class="dropdown-menu dropdown-menu-animated dropdown-menu-right">' +
+                    '              <button class="dropdown-item view" id=' + value.id + '>' +
+                    app.localize("View") +
+                    '            </button>' +
+                    '             <button class="dropdown-item edit" id=' + value.id + '>' +
+                    app.localize("Edit") +
 
-                },
+                    '            </button>' +
+                    '           <div class="dropdown-divider m-0"></div>' +
+                    '            <button class="dropdown-item delete" id=' + value.id + '>' +
+                    app.localize("Delete") +
+                    '            </button>' +
+                    '         </div>' +
+                    '      </div>' +
+                    '       <div class="card-body">' +
+                    '           <img class="profile-image-sm rounded-circle" src="/Profile/GetProfilePictureByUser?userId=' + value.creatorUserId + '"><span class="ml-2">' + moment(value.creationTime).format('L LT') + '<span/>' +
+                    '       </div>' +
+                    '  </div>' +
+
+                    '</div>'
+
             });
+            abp.ui.clearBusy();
+            div.html(html).removeClass('loading');
+            //$.ajax({
+            //    type: "POST",
+            //    url: abp.appPath + 'App/FormBuilders/GetFilledForm',
+            //    dataType: "html",
+            //    data: { id: id },
+            //    async: false,
+            //    success: function (data) {
+            //        div.html(data).removeClass('loading');
+            //        abp.ui.clearBusy();
+
+
+            //    },
+            //    error: function (data) {
+
+            //    },
+            //});
             return div;
 
         }
+        $('#Search').click(function () {
+            getFormBuilders(true)
+        });
+
         function getFormBuilders() {
             dataTable.ajax.reload();
         }
@@ -424,7 +511,7 @@
                     $(".nk-fmg-body-content").html("");
                     $(".nk-fmg-body-content").html(data);
                     debugger;
-                    checkTab1();
+                    //     checkTab1();
 
                 }
 

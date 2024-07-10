@@ -19,6 +19,8 @@ using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Configuration;
 using GRC.Configuration;
+using Microsoft.Rest.Azure;
+using OpenAI.Chat;
 
 namespace GRC.Web.Areas.App.Controllers
 {
@@ -31,7 +33,7 @@ namespace GRC.Web.Areas.App.Controllers
         private readonly IRepository<User, long> _userRepository;
         private readonly IConfigurationRoot _appConfiguration;
 
-        public AgendaMinutesController(IAppConfigurationAccessor configurationAccessor,IRepository<User, long> userRepository, IRepository<AgendaTask> agendaTaskRepository, IRepository<AgendaMinute> agendaMinuteRepository, IAgendaMinutesAppService agendaMinutesAppService)
+        public AgendaMinutesController(IAppConfigurationAccessor configurationAccessor, IRepository<User, long> userRepository, IRepository<AgendaTask> agendaTaskRepository, IRepository<AgendaMinute> agendaMinuteRepository, IAgendaMinutesAppService agendaMinutesAppService)
         {
             _agendaMinutesAppService = agendaMinutesAppService;
             _agendaMinuteRepository = agendaMinuteRepository;
@@ -84,13 +86,13 @@ namespace GRC.Web.Areas.App.Controllers
                     }
                 };
             }
-         //   Responsibility = _userRepository.GetAllList();
+            //   Responsibility = _userRepository.GetAllList();
 
             var viewModel = new CreateOrEditAgendaMinuteModalViewModel()
             {
                 AgendaMinute = getAgendaMinuteForEditOutput.AgendaMinute,
                 AgendaTask = task,
-             //   Responsibility = Responsibility
+                //   Responsibility = Responsibility
 
             };
 
@@ -101,84 +103,72 @@ namespace GRC.Web.Areas.App.Controllers
             return Regex.Replace(input, "<.*?>", String.Empty);
         }
         [HttpPost]
-        public async Task<JsonResult> GetAIData(string Notes,bool IsGrammer)
+        public async Task<JsonResult> GetAIData(string Notes, bool IsGrammer)
         {
             //var api = new OpenAIClient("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", null);
             string endpoint = _appConfiguration["AzureOpenAI:EndPoint"];
             string key = _appConfiguration["AzureOpenAI:Key"];
-            OpenAIClient client = null;
+            AzureOpenAIClient azureClient = null;
 
             try
             {
-                client = new OpenAIClient(new Uri(endpoint), new AzureKeyCredential(key));
+                azureClient = new AzureOpenAIClient(new Uri(endpoint), new AzureKeyCredential(key));
             }
             catch (Exception ex)
             {
 
             }
+            ChatClient chatClient = azureClient.GetChatClient("MyNextLevelAIDeployment");
+
             if (IsGrammer)
-            
-                 
-                {
-                //Try to get the engine details from the API
-            
-                    //var model = await api.EnginesEndpoint.GetEngineDetailsAsync("text-davinci-003");
+            {
 
-                    //Create a completion using the API
-                    // var result = await api.CompletionEndpoint.CreateCompletionAsync("Fix all spelling and grammatical errors and rewrite the following in more professional manner: " + StripHTML(Notes), engine: model, temperature: 0.7, max_tokens: 2875, frequencyPenalty: 0, presencePenalty: 0);
-                    //Return the result as a JSON string
-                    var chatCompletionsOptions = new ChatCompletionsOptions()
-                    {
-                        DeploymentName = "MyNextLevelAIDeployment", //This must match the custom deployment name you chose for your model
-                        Messages =
-                {
-                   //new ChatMessage(ChatRole.System, "You are the worlds' best risk consultant who is familiar with all risk assessment models and methodologies."),
-                    new ChatMessage(ChatRole.User, "Fix all spelling and grammatical errors and rewrite the following in more professional manner: " + StripHTML(Notes)),
-                },
-                        MaxTokens = 300,
-                        Temperature = (float)0.7,
+                ChatMessage[] messages =
+           {
+              // new SystemChatMessage("You are a helpful assistant that helps describe images."),
+                new UserChatMessage("Fix all spelling and grammatical errors and rewrite the following in more professional manner: " + StripHTML(Notes))
+                };
+                //var options = new ChatCompletionOptions()
+                //{
+                //    MaxTokens = 2048,
+                //};
 
-                        NucleusSamplingFactor = (float)0.95,
-                        FrequencyPenalty = 0,
-                        PresencePenalty = 0,
-                    };
+                ChatCompletion completion = chatClient.CompleteChat(messages);
+                // System messages represent instructions or other guidance about how the assistant should behave
+                //new SystemChatMessage("You are a helpful assistant that talks like a pirate."),
+                //// User messages represent user input, whether historical or the most recen tinput
+                //new UserChatMessage("Hi, can you help me?"),
+                //// Assistant messages in a request represent conversation history for responses
+                //new AssistantChatMessage("Arrr! Of course, me hearty! What can I do for ye?"),
 
-                    Response<ChatCompletions> response = client.GetChatCompletions(chatCompletionsOptions);
-                    var result = response.Value.Choices[0].Message.Content;
-                    return Json(result);
+
+
+                var result = completion.Content[0].Text;
+                return Json(result);
 
 
             }
             else
             {
-               
-                    //var model = await api.EnginesEndpoint.GetEngineDetailsAsync("text-davinci-003");
 
-                    ////Create a completion using the API
-                    //var result = await api.CompletionEndpoint.CreateCompletionAsync("Fix the Grammatical errors in the following:: " + StripHTML(Notes), engine: model, temperature: 0.7, max_tokens: 2875, frequencyPenalty: 0, presencePenalty: 0);
-                    ////Return the result as a JSON string
-                    var chatCompletionsOptions = new ChatCompletionsOptions()
-                    {
-                        DeploymentName = "MyNextLevelAIDeployment", //This must match the custom deployment name you chose for your model
-                        Messages =
-                {
-                   //new ChatMessage(ChatRole.System, "You are the worlds' best risk consultant who is familiar with all risk assessment models and methodologies."),
-                    new ChatMessage(ChatRole.User, "Fix the Grammatical errors in the following:: " + StripHTML(Notes)),
-                },
-                        MaxTokens = 300,
-                        Temperature = (float)0.7,
-
-                        NucleusSamplingFactor = (float)0.95,
-                        FrequencyPenalty = 0,
-                        PresencePenalty = 0,
-                    };
-
-                    Response<ChatCompletions> response = client.GetChatCompletions(chatCompletionsOptions);
-                    var result = response.Value.Choices[0].Message.Content;
-                    return Json(result);
-
-                
+           
+                ChatCompletion completion = chatClient.CompleteChat(
+                              // System messages represent instructions or other guidance about how the assistant should behave
+                              //new SystemChatMessage("You are a helpful assistant that talks like a pirate."),
+                              //// User messages represent user input, whether historical or the most recen tinput
+                              //new UserChatMessage("Hi, can you help me?"),
+                              //// Assistant messages in a request represent conversation history for responses
+                              //new AssistantChatMessage("Arrr! Of course, me hearty! What can I do for ye?"),
+                              new UserChatMessage("Fix the Grammatical errors in the following:: " + StripHTML(Notes)+". Do not write anything before and after this.")
               
+                          );
+
+
+                var result = completion.Content[0].Text;
+                return Json(result);
+
+
+
 
             }
         }

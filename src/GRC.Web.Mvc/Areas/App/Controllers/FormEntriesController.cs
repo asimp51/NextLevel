@@ -53,6 +53,7 @@ namespace GRC.Web.Areas.App.Controllers
             {
                 FormEntry = getFormEntryForEditOutput.FormEntry,
                 FormBuilderFormName = getFormEntryForEditOutput.FormBuilderFormName,
+                FormBuilderFormJson= getFormEntryForEditOutput.FormBuilderFormJson,
                 FormEntryFormBuilderList = await _formEntriesAppService.GetAllFormBuilderForTableDropdown(),
                 FormFileList = await _formEntriesAppService.GetAllFormFiles(id),
                 IsView=isView
