@@ -105,6 +105,8 @@ namespace GRC.DocumentControl
                                        o.FormDescription,
                                        o.IsApproved,
                                        Id = o.Id,
+                                       o.Favorite,
+                                       o.Type,
                                        OrganizationUnitDisplayName = s1 == null || s1.DisplayName == null ? "" : s1.DisplayName.ToString(),
                                        entryCount = o.FormEntries.Count(),
                                        o.FormEntries,
@@ -127,6 +129,8 @@ namespace GRC.DocumentControl
                             FormDescription = o.FormDescription,
                             IsApproved = o.IsApproved,
                             Id = o.Id,
+                            Favorite=o.Favorite,
+                            Type=o.Type,
                             Count = o.entryCount,
                             FormEntryList= ObjectMapper.Map<List<FormEntryDto>>(o.FormEntries),
                         },
@@ -177,6 +181,8 @@ namespace GRC.DocumentControl
                                            o.FormDescription,
                                            o.IsApproved,
                                            Id = o.Id,
+                                           o.Favorite,
+                                           o.Type,
                                            OrganizationUnitDisplayName = s1 == null || s1.DisplayName == null ? "" : s1.DisplayName.ToString(),
                                            entryCount = o.FormEntries.Count(),
                                            RecordGroupName = s2 == null || s2.Name == null ? "" : s2.Name.ToString(),
@@ -198,6 +204,8 @@ namespace GRC.DocumentControl
                                 FormDescription = o.FormDescription,
                                 IsApproved = o.IsApproved,
                                 Id = o.Id,
+                                Favorite = o.Favorite,
+                                Type   = o.Type,
                                 Count = o.entryCount
                             },
                             OrganizationUnitDisplayName = o.OrganizationUnitDisplayName,
@@ -485,6 +493,19 @@ namespace GRC.DocumentControl
                 var formBuilder = await _formBuilderRepository.FirstOrDefaultAsync((int)input.Id);
                 ObjectMapper.Map(input, formBuilder);
            
+
+        }
+
+
+
+        [AbpAuthorize(AppPermissions.Pages_FormBuilders_Edit)]
+        public async Task UpdateFavorite(UpdateFavorite input)
+        {
+
+            var formBuilder = await _formBuilderRepository.FirstOrDefaultAsync((int)input.Id);
+            formBuilder.Favorite= input.Favorite;
+            await _formBuilderRepository.UpdateAsync(formBuilder);
+
 
         }
 

@@ -2,17 +2,313 @@
 @using GRC.TrainingManagement.Dtos;
 @using GRC.Web.Areas.App.Models.Common.Modals
 @using GRC.Web.Areas.App.Models.Trainings
-@model List<GetTrainingForViewDto>
+@model TrainingsViewModel
 @using Abp.Extensions
 @using GRC.Web.Areas.App.Views.SkillSets.Components.SkillSetTraining;
-@* @await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel((L("EditSkillSet")) : L("CreateNewSkillSet")))
- *@
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(@L("CompetencyMatrix")))
+
+@{
+    var skillset = @Model.SkillSetData.GroupBy(c=>c.CategoryName);
+}
+
+<style>
+    body {
+        font-family: Arial, sans-serif;
+    }
+
+    .container1 {
+        width: 100%;
+        margin: auto;
+    }
+    .verti{
+  
+/*   height:200px;
+ */  transform-origin: center center;
+  writing-mode: vertical-rl;
+  transform: rotate(-180deg); 
+ }
+
+    header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-bottom: 2px solid #000;
+        padding-bottom: 10px;
+    }
+
+    .header-left {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .company-logo {
+        font-size: 24px;
+        font-weight: bold;
+    }
+
+    .department h1 {
+        margin: 0;
+        font-size: 18px;
+    }
+
+    .department p {
+        margin: 0;
+    }
+
+    .assessment-period p {
+        margin: 2px 0;
+    }
+
+    .header-right {
+        text-align: right;
+    }
+
+    .review-dates p {
+        margin: 2px 0;
+    }
+
+    .legend {
+        display: flex;
+        justify-content: space-between;
+        margin: 20px 0;
+    }
+
+    .legend-left, .legend-right {
+        width: 45%;
+    }
+
+    .legend p {
+        margin: 5px 0;
+    }
+
+    .legend-box {
+        padding-left:10px;
+       /*  display: inline-block;
+        width: 20px; */
+        height: 20px;
+        background-color: rgb(167,166,167);
+        color:#fff;
+/*         text-align:center;
+ */        margin-right: 10px;
+    }
+
+    .basic {
+        background-color: rgb(181,7,7);
+    }
+
+    .advance {
+        background-color: rgb(233,144,19);
+    }
+
+    .expert {
+        background-color: rgb(98,195,46);
+    }
+
+    .specialist {
+        background-color: rgb(106,50,156);
+    }
+
+    .training-identified {
+        background-color: #FF0000;
+    }
+
+    .training-planned {
+        background-color: #FFA500;
+    }
+
+    .training-completed {
+        background-color: #00FF00;
+    }
+
+    .training-not-required {
+        background-color: #0000FF;
+    }
+
+    .matrix table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-bottom: 20px;
+    }
+
+    .matrix th, .matrix td {
+        border: 1px solid #000;
+        padding: 8px;
+        text-align: center;
+    }
+
+    .matrix th {
+        background-color: #f2f2f2;
+        color: #000;
+    }
+</style>
 <div class="modal-body">
     <div id="SkillSetInformationsTab">
-        @foreach(var itm in Model)
-        {
-            
-        }
+        <div id="AdvacedAuditFiltersArea" style="display: none" class="mb-4">
+            <div class="row ">
+                <div class="col-md-2 mb-3">
+                    <label class="form-label" for="ManagementReview_StartTime">@L("OrganizationUnits")</label>
+                    @Html.DropDownList("department", new SelectList(Model.OrganizationUnitList, "Id", "DisplayName", ""), @L("PleaseSelect"), new { @class = "form-control select2-employee1" })
+                </div>
+                <div class="col-md-2 mb-3">
+                    <label class="form-label" for="ManagementReview_StartTime">@L("Trainings")</label>
+                    @Html.DropDownList("recordGroup", new SelectList(Model.TrainingList, "Id", "DisplayName", ""), @L("PleaseSelect"), new { @class = "form-control select2-employee1" })
+
+
+
+                </div>
+
+                <div class="col-md-2 mb-3">
+                    <label class="form-label" for="ManagementReview_MeetingLocation">@L("SkillSets")</label>
+                    @Html.DropDownList("recordGroup", new SelectList(Model.SkillSetList, "Id", "DisplayName", ""), @L("PleaseSelect"), new { @class = "form-control select2-employee1" })
+
+
+                </div>
+                <div class="col-md-2 mb-3">
+                    <label class="form-label" for="ManagementReview_StartTime">@L("PickUser")</label>
+                    @Html.DropDownList("NameFilterId", new SelectList(Model.UserList, "Value", "Text"), @L("SelectAUser"), new { @class = "form-control" })
+
+
+
+                </div>
+                <div class="col-md-2 mb-3">
+                    <label class="form-label" for="ManagementReview_StartTime">@L("From")</label>
+                    <input type="text" class="form-control date-picker" name="from" id="From">
+                </div>
+                <div class="col-md-2 mb-3">
+                    <label class="form-label" for="ManagementReview_StartTime">@L("To")</label>
+                    <input type="text" class="form-control date-picker" name="to" id="To">
+
+                </div>
+            </div>
+           
+            <div class="form-group align-items-center mt-4">
+                <div class="input-group">
+                    <button id="Search" type="button" class="btn btn-sm btn-primary waves-effect waves-themed">
+                        <span class="fal fa-search mr-1"></span>
+                        Search
+                    </button>
+
+                </div>
+            </div>
+
+
+        </div>
+        <div class="row mb-4">
+            <div class="col-xl-12">
+                <span id="ShowAdvancedFiltersSpan" class="text-muted clickable-item"><i class="fa fa-angle-down"></i> @L("ShowAdvancedFilters")</span>
+                <span id="HideAdvancedFiltersSpan" class="text-muted clickable-item" style="display: none"><i class="fa fa-angle-up"></i> @L("HideAdvancedFilters")</span>
+
+            </div>
+
+        </div>
+        <div class="container1">
+            <header>
+                <div class="header-left">
+                    <div class="company-logo">
+                        <img src="@Model.GetLogoUrl(ApplicationPath,"")" width="150" height="55" alt="ThinkISO">
+                    </div>
+                  @*   <div class="department">
+                        <h1>DEPARTMENT</h1>
+                        <p id="departmentsName"></p>
+                    </div>
+                    <div class="assessment-period">
+                        <p>Assessment Period:</p>
+                        <p id="PeriodName"></p>
+                    </div> *@
+                </div>
+                @* <div class="header-right">
+                    <div class="review-dates">
+                        <p>REVIEWED ON: <span>30 06 2018</span></p>
+                        <p>NEXT REVIEW ON: <span>31 12 2018</span></p>
+                        <p>UPDATED ON: <span>30 06 2018</span></p>
+                    </div>
+                </div> *@
+            </header>
+            <div class="row">
+                <div class="col-md-8 table-responsive-lg">
+                    <table class="table table-bordered m-0">
+                        <tr>
+                            <td colspan="4" rowspan="2">
+                              <h2>Competency Key</h2>
+
+                                <ul>
+                                    <li class="legend-box"><span>0</span> = Exempt from skill</li>
+                                    <li class="legend-box basic"><span>1</span> = Not yet capable, but required to be skilled</li>
+                                    <li class="legend-box advance"><span>2</span> = Some Capability, training started</li>
+                                    <li class="legend-box expert"><span>3</span> = Capable, training finished</li>
+                                    <li class="legend-box specialist"><span>4</span> = Expert, can train others</li>
+                                </ul>
+                            </td>
+                            @foreach(var itm in skillset)
+                            {
+             <td colspan="@itm.Count()">
+                                @itm.Key
+                            </td>
+                            }
+                        </tr>
+                        <tr> 
+                          
+                             @foreach(var itm in skillset)
+                            {
+                                @foreach(var itm1 in itm)
+                                {
+                             <td>
+                               <span class="verti"> @itm1.Title</span>
+                            </td>
+                                }
+                            }
+                        </tr>
+                         <tr> 
+                            <td>Sn</td>
+                            <td>Employee Name</td>
+                            <td>Department</td>
+                            <td>Designation</td>
+                               @foreach(var itm in skillset)
+                            {
+                                @foreach(var itm1 in itm)
+                                {
+                                   <td>
+                                                                       <span class="verti">Cur <br> Tar</span>
+
+                                </td>
+
+                                }
+                            }
+                        </tr>
+                             <tr> 
+                            <td>Sn</td>
+                            <td>Employee Name</td>
+                            <td>Department</td>
+                            <td>Designation</td>
+                           
+                        </tr>
+                    </table>
+                </div>
+            </div>
+           
+            @* <section class="legend">
+                <div class="legend-left">
+                    <p>LEGEND:</p>
+                    <p>Exempt from skill: <span class="legend-box"></span></p>
+                    <p>Not yet capable, but required to be skilled: <span class="legend-box basic"></span></p>
+                    <p>Some capability: <span class="legend-box advance"></span></p>
+                    <p>Capable: <span class="legend-box expert"></span></p>
+                    <p>Expert, can train others: <span class="legend-box specialist"></span></p>
+                </div>
+                <div class="legend-right">
+                    <p>Training Identified <span class="legend-box training-identified"></span></p>
+                    <p>Training Planned <span class="legend-box training-planned"></span></p>
+                    <p>Training Completed <span class="legend-box training-completed"></span></p>
+                    <p>Training Not required <span class="legend-box training-not-required"></span></p>
+                    <p>SKILL SET <span class="arrow">→</span></p>
+                </div>
+            </section> *@
+
+            <section class="matrix">
+              
+            </section>
+        </div>
     </div>
 </div>
 

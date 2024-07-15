@@ -376,7 +376,7 @@
         $('#DepartmentTable').on('click', 'tbody tr', function () {
             debugger
             var row = dataTable2.row($(this)).data();
-            _createOrEditModal2.open({ Id: row.id });
+            //    _createOrEditModal2.open({ Id: row.id });
 
         });
         function getTrainings() {
@@ -401,17 +401,18 @@
             );
         }
 
-        $('#ShowAdvancedFiltersSpan').click(function () {
+        $(document).on('click', '#ShowAdvancedFiltersSpan', function () {
             $('#ShowAdvancedFiltersSpan').hide();
             $('#HideAdvancedFiltersSpan').show();
             $('#AdvacedAuditFiltersArea').slideDown();
         });
-
-        $('#HideAdvancedFiltersSpan').click(function () {
+        $(document).on('click', '#HideAdvancedFiltersSpan', function () {
             $('#HideAdvancedFiltersSpan').hide();
             $('#ShowAdvancedFiltersSpan').show();
             $('#AdvacedAuditFiltersArea').slideUp();
         });
+
+
 
         $('#CreateNewTrainingButton').click(function () {
             _createOrEditModal.open();

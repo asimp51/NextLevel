@@ -6,6 +6,9 @@ using GRC.TrainingManagement.Dtos;
 using GRC.Dto;
 using GRC.Authorization.Users.Dto;
 using GRC.LookUps.Dtos;
+using GRC.DocumentControl.Dtos;
+using System.Collections.Generic;
+using Microsoft.AspNetCore.Mvc.Rendering;
 
 namespace GRC.TrainingManagement
 {
@@ -23,13 +26,18 @@ namespace GRC.TrainingManagement
         Task<GetTrainingForViewDto> GetTrainingForView(int id);
 
         Task<dynamic> GetTrainingList(int id);
-		Task<dynamic> GetTrainingMatrix();
+		Task<List<SkillSetDto>> GetTrainingMatrix();
 
 		Task<GetTrainingForEditOutput> GetTrainingForEdit(EntityDto input);
 
         Task CreateOrEdit(CreateOrEditTrainingDto input);
 
+        Task<IEnumerable<SelectListItem>> UserListWithDepartment();
         Task Delete(EntityDto input);
+        Task<List<FormBuilderOrganizationUnitLookupTableDto>> GetAllOrganizationUnitForTableDropdown();
+        Task<List<FormBuilderOrganizationUnitLookupTableDto>> GetAllSkillSetForTableDropdown();
+
+        Task<List<FormBuilderOrganizationUnitLookupTableDto>> GetAllTrainingForTableDropdown();
 
         Task<FileDto> GetTrainingsToExcel(GetAllTrainingsForExcelInput input);
 

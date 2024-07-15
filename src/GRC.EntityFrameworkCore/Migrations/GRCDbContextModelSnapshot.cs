@@ -3923,6 +3923,9 @@ namespace GRC.Migrations
                     b.Property<DateTime?>("DeletionTime")
                         .HasColumnType("datetime2");
 
+                    b.Property<bool>("Favorite")
+                        .HasColumnType("bit");
+
                     b.Property<string>("FileExtension")
                         .HasColumnType("nvarchar(max)");
 
@@ -3963,6 +3966,9 @@ namespace GRC.Migrations
                         .HasColumnType("int");
 
                     b.Property<int?>("TenantId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("Type")
                         .HasColumnType("int");
 
                     b.HasKey("Id");

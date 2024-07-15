@@ -191,7 +191,7 @@ survey.addNavigationItem({
 
 
                             _modalManager.close();
-                            abp.event.trigger('app.createOrEditFormEntryModalSaved');
+                            abp.event.trigger('app.createOrEditFormBuilderModalSaved');
 
                         }).always(function () {
                             _modalManager.setBusy(false);

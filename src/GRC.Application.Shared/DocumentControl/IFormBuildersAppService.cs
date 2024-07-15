@@ -28,6 +28,8 @@ namespace GRC.DocumentControl
         Task CreateOrEdit(CreateOrEditFormBuilderDto input);
 
         Task Delete(EntityDto input);
+        Task UpdateFavorite(UpdateFavorite input);
+
 
         //Task<FileDto> GetFormBuildersToExcel(GetAllFormBuildersForExcelInput input);
 

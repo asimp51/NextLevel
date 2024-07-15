@@ -58,8 +58,8 @@ namespace GRC.Web.Areas.App.Views.Shared.Components.LegendKeys
             else if(IsReset)
             {
                 LegendKeyList = new List<LegendKeyDto>(){
-                   new LegendKeyDto(){Id=0, Name="Low", Description="",Color="#07deed",IsActive=true,Min=1,Max=4},
-                   new LegendKeyDto(){Id=0, Name="Moderate", Description="",Color="#51e203",IsActive=true,Min=5,Max=11},
+                   new LegendKeyDto(){Id=0, Name="Low", Description="",Color="#51e203",IsActive=true,Min=1,Max=4},
+                   new LegendKeyDto(){Id=0, Name="Moderate", Description="",Color="#07deed",IsActive=true,Min=5,Max=11},
                    new LegendKeyDto(){Id=0, Name="Significant", Description="",Color="#f7ef08",IsActive=true,Min=12,Max=15},
                    new LegendKeyDto(){Id=0, Name="High", Description="",Color="#f6b709",IsActive=true,Min=16,Max=19},
                    new LegendKeyDto(){Id=0, Name="Extreme", Description="",Color="#f10909",IsActive=true,Min=20,Max=25},
@@ -70,8 +70,8 @@ namespace GRC.Web.Areas.App.Views.Shared.Components.LegendKeys
             {
               
                LegendKeyList = new List<LegendKeyDto>(){
-                   new LegendKeyDto(){Id=0, Name="Low", Description="",Color="#07deed",IsActive=true,Min=1,Max=4},
-                   new LegendKeyDto(){Id=0, Name="Moderate", Description="",Color="#51e203",IsActive=true,Min=5,Max=11},
+                   new LegendKeyDto(){Id=0, Name="Low", Description="",Color="#51e203",IsActive=true,Min=1,Max=4},
+                   new LegendKeyDto(){Id=0, Name="Moderate", Description="",Color="#07deed",IsActive=true,Min=5,Max=11},
                    new LegendKeyDto(){Id=0, Name="Significant", Description="",Color="#f7ef08",IsActive=true,Min=12,Max=15},
                    new LegendKeyDto(){Id=0, Name="High", Description="",Color="#f6b709",IsActive=true,Min=16,Max=19},
                    new LegendKeyDto(){Id=0, Name="Extreme", Description="",Color="#f10909",IsActive=true,Min=20,Max=25},

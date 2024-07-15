@@ -1066,6 +1066,8 @@
     <text name="GRC.HSE.HSESub">HSESub</text>
     <text name="AddToFavorite">Add To Favorite</text>
     <text name="Favorite">Favorite</text>
+        <text name="CompetencyMatrix">Competency Matrix</text>
+
     <text name="YourFilterCriteria">Your filter criteria</text>
 
     <text name="YouCannotAddMoreThan6ToFavorite">You cannot add more than 6 category into favorite</text>

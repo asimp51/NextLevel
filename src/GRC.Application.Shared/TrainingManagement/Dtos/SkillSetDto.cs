@@ -1,13 +1,17 @@
 ﻿using System;
+using System.Collections.Generic;
 using Abp.Application.Services.Dto;
+using GRC.Authorization.Users.Dto;
+using GRC.DocumentControl.Dtos;
+using GRC.Organizations.Dto;
 
 namespace GRC.TrainingManagement.Dtos
 {
     public class SkillSetDto : FullAuditedEntityDto
     {
         public string Title { get; set; }
-		
-	public int ResultId { get; set; }
+
+        public int ResultId { get; set; }
 
 		public int? Target { get; set; }
         public  int? CompetencyMatrixId { get; set; }
@@ -36,6 +40,12 @@ namespace GRC.TrainingManagement.Dtos
         public int DepartmentCount { get; set; }
 
         public int PersonnelCount { get; set; }
+
+        public List<OrganizationUnitDto> OrganizationUnitList { get; set; }
+
+        public List<TrainingDto> TrainingList { get; set; }
+
+        public List<UserEditDto> UserList { get; set; }
 
     }
 }

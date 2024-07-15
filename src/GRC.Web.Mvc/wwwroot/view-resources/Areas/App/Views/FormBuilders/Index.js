@@ -111,7 +111,7 @@
                         recordGroup: $('#recordGroup').val(),
                         from: $('#From').val(),
                         to: $('#To').val(),
-                        isCreaed: $('#IsCreated').val()
+                        isCreated: $("input[name='isCreated']").val()
                     };
                 }
             },
@@ -147,7 +147,7 @@
 
                 {
                     //        width: 120,
-                    targets: 4,
+                    targets: 5,
                     data: null,
                     orderable: false,
                     autoWidth: false,
@@ -227,7 +227,14 @@
                                 }
                             },
 
+                            {
+                                text: app.localize('RecordRights'),
+                                iconStyle: 'fas fa-user-lock mr-2',
+                                action: function (data) {
+                                    _permissionRecordModal.open({ RecordId: data.record.formBuilder.id, ModuleId: 14 });
 
+                                }
+                            },
                             {
                                 text: app.localize('Delete'),
                                 iconStyle: 'far fa-trash-alt mr-2',
@@ -251,7 +258,7 @@
 
                 },
                 {
-                    targets: 5,
+                    targets: 6,
                     data: null,
                     "defaultContent": ''
                 },
@@ -265,7 +272,7 @@
                     data: "formBuilder.formName",
                     name: "formName",
                     render: function (userName, type, row, meta) {
-                        return row.formBuilder.formName + '<span class="label kt-badge kt-badge--danger kt-badge--inline fw-400 l-h-n ml-4">' + row.formBuilder.count + '</span>';
+                        return '<span class="label kt-badge kt-badge--danger kt-badge--inline fw-400 l-h-n mr-4">' + row.formBuilder.count + '</span>' + row.formBuilder.formName;
 
                         //return moment(creationTime).format('L LT');
                     }
@@ -276,23 +283,7 @@
                 //               name: "formDescription"
                 //           },
 
-                //{
-                //    targets: 4,
-                //    data: "formBuilder.isApproved",
-                //    name: "isApproved",
-                //    render: function (userName, type, row, meta) {
-                //        if (row.formBuilder.isApproved == 2) {
-                //            return '<span class="label kt-badge kt-badge--success kt-badge--inline">' + app.localize('Yes') + '</span>';
 
-                //        }
-                //        else {
-                //            return '<span class="label kt-badge kt-badge--danger kt-badge--inline">' + app.localize('No') + '</span>';
-
-                //        }
-
-                //        //return moment(creationTime).format('L LT');
-                //    }
-                //},
                 {
                     targets: 3,
                     data: "organizationUnitDisplayName",
@@ -303,9 +294,61 @@
                     data: "recordGroupName",
                     name: "recordGroupFk.name",
                     visible: false
-                }
+                },
+                {
+                    targets: 5,
+                    data: "formBuilder.favorite",
+                    name: "favorite",
+                    render: function (userName, type, row, meta) {
+                        if (row.formBuilder.favorite == true) {
+                            return '<a href="javascript:void(0);" id=' + row.formBuilder.id + ' class="d-inline-flex align-items-center text-dark ml-auto align-self-start notfav"> <i class="fas fa-star ml-1 text-danger" ></i> </a> ';
+
+                        }
+                        else {
+                            return '<a href="javascript:void(0);" id=' + row.formBuilder.id + ' class="d-inline-flex align-items-center text-dark ml-auto align-self-start fav"> <i class="fal fa-star ml-1 text-muted" ></i> </a> ';
+
+
+                        }
+
+                        //return moment(creationTime).format('L LT');
+                    }
+                },
             ]
         });
+
+
+        $(document).on('click', '.fav', function () {
+
+            _formBuildersService.updateFavorite({
+                id: this.id,
+                favorite: true
+            }).done(function () {
+                abp.event.trigger('app.createOrEditFormBuilderModalSaved');
+
+
+            }).always(function () {
+
+            });
+        });
+
+
+        $(document).on('click', '.notfav', function () {
+
+            _formBuildersService.updateFavorite({
+                id: this.id,
+                favorite: false
+            }).done(function () {
+                abp.event.trigger('app.createOrEditFormBuilderModalSaved');
+
+
+            }).always(function () {
+
+            });
+        });
+
+
+
+
 
         $('#FormBuildersTable tbody').on('click', 'tr.dtrg-start', function () {
             var name = $(this).data('name');
@@ -425,7 +468,7 @@
                 html += '<div class="col-md-2">' +
                     '  <div class="card border mb-g">' +
                     '    <div class="card-header bg-fusion-500 pr-3 d-flex align-items-center flex-wrap">' +
-                    '        <div class="card-title">' + value.formName + '</div>' +
+                    '        <div class="card-title" title="' + value.formName + '">' + value.formName.substring(0, 20) + '</div>' +
                     '       <button class="btn btn-icon btn-xs btn-danger ml-auto fs-xl waves-effect waves-themed" data-toggle="dropdown">' +
                     '          <i class="fal fa-ellipsis-v"></i>' +
                     '     </button>' +

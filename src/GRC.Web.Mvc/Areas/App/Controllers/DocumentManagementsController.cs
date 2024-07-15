@@ -65,6 +65,7 @@ using Abp.Runtime.Security;
 using DevExpress.DashboardWeb;
 using OpenAI.Chat;
 using System.ClientModel;
+using DocumentFormat.OpenXml.ExtendedProperties;
 
 namespace GRC.Web.Areas.App.Controllers
 {
@@ -789,14 +790,14 @@ namespace GRC.Web.Areas.App.Controllers
 
 
         //Rewritten code with comments
-        public async Task GetSuggestions(int id, string Activityname)
+        public async Task<JsonResult> GetSuggestions(int id, string Activityname)
         {
             //Declare two lists to store the API result and the data
             List<string> apiresult = new List<string>();
             List<string> data = new List<string>();
             string testresult = string.Empty;
-            var response = Response;
-            response.Headers.Add("Content-Type", "text/event-stream");
+            //var response = Response;
+            //response.Headers.Add("Content-Type", "text/event-stream");
 
             ////Create an instance of the OpenAIClient
             //var api = new OpenAIClient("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", null);
@@ -814,127 +815,53 @@ namespace GRC.Web.Areas.App.Controllers
 
             }
             ChatClient chatClient = azureClient.GetChatClient("MyNextLevelAIDeployment");
-            string FinishReason = "stop";
             //Check the value of the id parameter
             if (id == 1)
             {
 
-
-
-                ResultCollection<StreamingChatCompletionUpdate> completionUpdates = chatClient.CompleteChatStreaming(
-                    new SystemChatMessage("You are a Process Safety Specialist knowing everything about safety in every industry."),
-               new UserChatMessage("You have been tasked to write Safety instructions for '" + Activityname + "'. Provide your answer in a HTML list format. Do not add any additional comments or notes at the end of the answer. Start your answer with a related title in Bold.")
-           );
-
-                foreach (StreamingChatCompletionUpdate completionUpdate in completionUpdates)
-                {
-                    if (completionUpdate.FinishReason == ChatFinishReason.Stop || completionUpdate.FinishReason == ChatFinishReason.Length)
-                    {
-                        await response.WriteAsync($"data: {FinishReason}\n\n");
-
-                        await response.Body.FlushAsync();
-                        await response.CompleteAsync();
-
-                    }
-                    else
-                    {
-                        foreach (ChatMessageContentPart contentPart in completionUpdate.ContentUpdate)
-                        {
-
-                            if (!string.IsNullOrWhiteSpace(contentPart.Text))
-                            {
-                                await response.WriteAsync($"data: {contentPart.Text}\n\n");
-                                await response.Body.FlushAsync();
-
-
-                            }
-
-
-                        }
-                    }
-                }
-
+                ChatMessage[] messages =
+                 {
+               new SystemChatMessage("You are a Process Safety Specialist knowing everything about safety in every industry."),
+                new UserChatMessage("You have been tasked to write Safety instructions for '" + Activityname + "'. Provide your answer in a HTML list format. Do not add any additional comments or notes at the end of the answer. Start your answer with a related title in Bold.")
+                };
               
+                ChatCompletion completion = chatClient.CompleteChat(messages);
+
+                var result = completion.Content[0].Text;
+                return Json(result);
             }
+
+
             //Check if the id parameter is equal to 5
             else if (id == 5)
             {
 
-                ResultCollection<StreamingChatCompletionUpdate> completionUpdates = chatClient.CompleteChatStreaming(
-              new SystemChatMessage("You are the worlds' best risk consultant who is familiar with all risk assessment models and methodologies.You are a documentation specialist who specializes in writing concise and comprehensive Standard Operating Procedures (SOP's)."),
-         new UserChatMessage("You have been tasked to write a standard operating procedure for '" + Activityname + "'. Provide your answer in a HTML with the SOP title and following sections (1) Purpose and Scope (2) responsibility (3) Procedure (4) Related Records. Do not add any additional comments or notes at the end of the answer. Start your answer with a related title in Bold.")
-     );
-
-                foreach (StreamingChatCompletionUpdate completionUpdate in completionUpdates)
+                ChatMessage[] messages =
                 {
-                    if (completionUpdate.FinishReason == ChatFinishReason.Stop || completionUpdate.FinishReason == ChatFinishReason.Length)
-                    {
-                        await response.WriteAsync($"data: {FinishReason}\n\n");
+               new SystemChatMessage("You are the worlds' best risk consultant who is familiar with all risk assessment models and methodologies.You are a documentation specialist who specializes in writing concise and comprehensive Standard Operating Procedures (SOP's)."),
+                new UserChatMessage("You have been tasked to write a standard operating procedure for '" + Activityname + "'. Provide your answer in a HTML with the SOP title and following sections (1) Purpose and Scope (2) responsibility (3) Procedure (4) Related Records. Do not add any additional comments or notes at the end of the answer. Start your answer with a related title in Bold.")
+                };
 
-                        await response.Body.FlushAsync();
-                        await response.CompleteAsync();
+                ChatCompletion completion = chatClient.CompleteChat(messages);
 
-                    }
-                    else
-                    {
-                        foreach (ChatMessageContentPart contentPart in completionUpdate.ContentUpdate)
-                        {
+                var result = completion.Content[0].Text;
+                return Json(result);
 
-                            if (!string.IsNullOrWhiteSpace(contentPart.Text))
-                            {
-                                await response.WriteAsync($"data: {contentPart.Text}\n\n");
-                                await response.Body.FlushAsync();
-
-
-                            }
-
-
-                        }
-                    }
-                }
-
-
-             
             }
             else
             {
 
+                ChatMessage[] messages =
+               {
+               new SystemChatMessage("You are an operations consultant who knows everything about every industry in the world."),
+                new UserChatMessage("You have been tasked to write Operational instructions for '" + Activityname + "'. Provide your answer in a HTML list format. Do not add any additional comments or notes at the end of the answer. Start your answer with a related title in Bold.")
+                };
 
-                ResultCollection<StreamingChatCompletionUpdate> completionUpdates = chatClient.CompleteChatStreaming(
-           new SystemChatMessage("You are an operations consultant who knows everything about every industry in the world."),
-      new UserChatMessage("You have been tasked to write Operational instructions for '" + Activityname + "'. Provide your answer in a HTML list format. Do not add any additional comments or notes at the end of the answer. Start your answer with a related title in Bold.")
-  );
+                ChatCompletion completion = chatClient.CompleteChat(messages);
 
-                foreach (StreamingChatCompletionUpdate completionUpdate in completionUpdates)
-                {
-                    if (completionUpdate.FinishReason == ChatFinishReason.Stop || completionUpdate.FinishReason == ChatFinishReason.Length)
-                    {
-                        await response.WriteAsync($"data: {FinishReason}\n\n");
+                var result = completion.Content[0].Text;
+                return Json(result);
 
-                        await response.Body.FlushAsync();
-                        await response.CompleteAsync();
-
-                    }
-                    else
-                    {
-                        foreach (ChatMessageContentPart contentPart in completionUpdate.ContentUpdate)
-                        {
-
-                            if (!string.IsNullOrWhiteSpace(contentPart.Text))
-                            {
-                                await response.WriteAsync($"data: {contentPart.Text}\n\n");
-                                await response.Body.FlushAsync();
-
-
-                            }
-
-
-                        }
-                    }
-                }
-
-
-         
             }
 
         }

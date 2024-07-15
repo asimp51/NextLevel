@@ -12,6 +12,9 @@ using Abp.Extensions;
 using GRC.Web.Areas.App.Models.Risks;
 using DevExpress.DashboardWeb;
 using Microsoft.AspNetCore.Http;
+using System.Collections;
+using System.Linq;
+
 
 namespace GRC.Web.Areas.App.Controllers
 {
@@ -67,15 +70,24 @@ namespace GRC.Web.Areas.App.Controllers
             return PartialView("GetTrainigsList", data);
         }
 
-		public async Task<PartialViewResult> GetTrainigsMatrix(long?[] UserIds, int?[] SkillSets)
+		public async Task<PartialViewResult> GetTrainigsMatrix(long?[] UserIds, int?[] TrainingIds, int?[] SkillSetIds, long?[] DepartmentIds)
 		{
 			var data = await _trainingsAppService.GetTrainingMatrix();
-			//var model = new TrainingsViewModel
-			//{
-			//    FilterText = ""
-			//};
-
-			return PartialView("GetTrainigsMatrix", data);
+            var model = new TrainingsViewModel
+            {
+                FilterText = "",
+                SkillSetData = data,
+                OrganizationUnitList = await _trainingsAppService.GetAllOrganizationUnitForTableDropdown(),
+                SkillSetList = await _trainingsAppService.GetAllSkillSetForTableDropdown(),
+                TrainingList = await _trainingsAppService.GetAllTrainingForTableDropdown(),
+                UserList = await _trainingsAppService.UserListWithDepartment(),
+            };
+            var data1= data.GroupBy(c => c.CategoryName);
+            foreach (var item in data1)
+            {
+                item.Count();
+            }
+            return PartialView("GetTrainigsMatrix", model);
 		}
 
 

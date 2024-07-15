@@ -23,6 +23,9 @@ namespace GRC.DocumentControl
         public virtual string JsonData { get; set; }
 
         public virtual int? IsApproved { get; set; }
+        public virtual int? Type { get; set; }
+        public virtual bool Favorite { get; set; }
+
 
         public virtual long? OrganizationUnitId { get; set; }
 

@@ -30,4 +30,14 @@ namespace GRC.DocumentControl.Dtos
 		public virtual long? FileSize { get; set; }
 
 	}
+
+    public class UpdateFavorite : EntityDto<int?>
+    {
+
+        public bool Favorite { get; set; }
+
+      
+
+    }
+
 }

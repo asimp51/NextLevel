@@ -257,7 +257,7 @@
                                                             <i class="fal fa-calendar"></i>
                                                         </span>
                                                     </div>
-                                                    <input class="form-control m-input date-picker" id="AgendaTask_TargetDate" type="text" name="dueDate" value="@(Model.Todolist.DueDate != null ? Model.Todolist.DueDate.Value.ToString() : "")" />
+                                                    <input class="form-control m-input date-picker" id="AgendaTask_TargetDate" required type="text" name="dueDate" value="@(Model.Todolist.DueDate != null ? Model.Todolist.DueDate.Value.ToString() : "")" />
 
                                                 </div>
 
@@ -427,7 +427,7 @@
                                     </div>*@
                                 <div class="panel-container show" role="content">
 
-                                                    @await Component.InvokeAsync(typeof(AppCommentsViewComponent), new { MasterRecordId = (@Model.Todolist.MasterRecordId==0 ? @Model.Todolist.Id :@Model.Todolist.MasterRecordId) , ModuleId = Model.Todolist.ModuleId })
+                                                    @await Component.InvokeAsync(typeof(AppCommentsViewComponent), new { MasterRecordId = ((@Model.Todolist.MasterRecordId==0 || @Model.Todolist.MasterRecordId==null) ? @Model.Todolist.Id :@Model.Todolist.MasterRecordId) , ModuleId = Model.Todolist.ModuleId })
 
 
                                 </div>
@@ -529,7 +529,7 @@
     @await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithSaveAndCancel.cshtml")
 }
  @{
-    var MasterRecordId=(Model.Todolist.MasterRecordId==0 ? Model.Todolist.Id: Model.Todolist.MasterRecordId);
+    var MasterRecordId=((Model.Todolist.MasterRecordId==0 || Model.Todolist.MasterRecordId==null) ? Model.Todolist.Id: Model.Todolist.MasterRecordId);
     var ModuleId =(Model.Todolist.ModuleId==0 ? 10 : Model.Todolist.ModuleId);
     }   
     <script>
