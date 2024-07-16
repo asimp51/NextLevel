@@ -16,6 +16,10 @@
         font-family: Arial, sans-serif;
     }
 
+    .textcenter {
+            text-align: center;
+
+    }
     .container1 {
         width: 100%;
         margin: auto;
@@ -142,7 +146,7 @@
         color: #000;
     }
 </style>
-<div class="modal-body">
+<div class="modal-body" id="AuditReportScroll">
     <div id="SkillSetInformationsTab">
         <div id="AdvacedAuditFiltersArea" style="display: none" class="mb-4">
             <div class="row ">
@@ -227,7 +231,7 @@
             </header>
             <div class="row">
                 <div class="col-md-8 table-responsive-lg">
-                    <table class="table table-bordered m-0">
+                    <table class="table table-bordered m-0" id="TrainingMatrix">
                         <tr>
                             <td colspan="4" rowspan="2">
                               <h2>Competency Key</h2>
@@ -242,7 +246,7 @@
                             </td>
                             @foreach(var itm in skillset)
                             {
-             <td colspan="@itm.Count()">
+             <td colspan="@itm.Count()" class="textcenter">
                                 @itm.Key
                             </td>
                             }
@@ -260,7 +264,7 @@
                             }
                         </tr>
                          <tr> 
-                            <td>Sn</td>
+                            <td>SN</td>
                             <td>Employee Name</td>
                             <td>Department</td>
                             <td>Designation</td>
@@ -276,13 +280,42 @@
                                 }
                             }
                         </tr>
-                             <tr> 
-                            <td>Sn</td>
-                            <td>Employee Name</td>
-                            <td>Department</td>
-                            <td>Designation</td>
+                      
+                        @foreach (var itm in skillset)
+                            {
+                                @foreach (var itm1 in itm)
+                                {
+                                    @foreach (var itm2 in itm1.SkillSetRoleList)
+                                    {
+                                        <script>
+                                        var i = 1;
+
+                                            $(function(){
+                                            var matchingElements = $("#TrainingMatrix tr td").filter(function () {
+                                                return $.trim($(this).text()) == '@itm2.UserFk.FullName';
+                                             }).length;
+                                                if(matchingElements > 1) { 
+                                                }
+                                                else{
+                                                    debugger;
+                                                $("#TrainingMatrix > tbody").append("<tr><td>"+i+"</td><td>@itm2.UserFk.FullName</td><td>@itm2.OrganizationUnitFk.DisplayName</td><td>@itm2.LTDesignationFk.DesignationTitle</td></tr>");
+                                                    i++;
+                                                }
+
+                                            });
+                                        </script>
+                                   @*  <tr>
+                                    <td>@i</td>
+                                        <td>@itm2.UserFk.FullName</td>
+                                    <td>@itm2.OrganizationUnitFk.DisplayName</td>
+                                    <td>@itm2.LTDesignationFk.DesignationTitle</td>
+                                    </tr> *@
+                                }
+                                }
+                            }
                            
-                        </tr>
+                           
+                        
                     </table>
                 </div>
             </div>
@@ -312,5 +345,16 @@
     </div>
 </div>
 
-@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithSaveAndCancel.cshtml")
-
+@* @await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithClose.cshtml")
+ *@
+                        <script>
+ 
+     $('#AuditReportScroll').slimScroll(
+            {
+                position: 'right',
+                height: '820px',
+                railVisible: true,
+                alwaysVisible: true,
+                //    start:'bottom'
+            });
+                    </script>

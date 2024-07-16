@@ -29,6 +29,8 @@ namespace GRC.TrainingManagement
 
         public virtual List<SkillSetTraining> SkillSetTrainings { get; set; }
         public virtual List<SkillSetRole> SkillSetRoles { get; set; }
+        public virtual List<SkillSetResult> SkillSetResults { get; set; }
+
 
 
     }

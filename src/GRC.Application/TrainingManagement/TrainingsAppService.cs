@@ -180,6 +180,7 @@ namespace GRC.TrainingManagement
                                 o.Title,
                                 o.Description,
                                 Id = o.Id,
+                                s1.IsRequired,
 								s3.TrainingProvider,
 								s3.Expiry,
 								s3.BookingDate,
@@ -214,7 +215,8 @@ namespace GRC.TrainingManagement
                         ParentId = o.ParentId,
                         Booking=o.BookingDate,
                         Notes = o.Notes,
-                        UserId=input.UserId.Value
+                        UserId=input.UserId.Value,
+                        IsRequired=o.IsRequired,
 
                     },
                     UserTrainingCount = o.UserTrainingCount,//o.SkillSetRole.GroupBy(c => new { c.LTDesignationId }).Count(),
@@ -457,27 +459,28 @@ namespace GRC.TrainingManagement
             //return skillSets;
 
             var filteredSkillSets = _skillSetRepository.GetAll()
-                          .Include(e => e.SkillSetRoles)
-                          .Include(e => e.SkillSetTrainings)
-                          .Include(c => c.SkillsetCategoryFk);
+                          .Include(e => e.SkillSetRoles).ThenInclude(c=>c.UserFk).Include(c=>c.SkillSetRoles).ThenInclude(c=>c.OrganizationUnitFk).Include(c=>c.SkillSetRoles).ThenInclude(c => c.LTDesignationFk)
+                       //   .Include(e => e.SkillSetTrainings)
+                          .Include(c => c.SkillsetCategoryFk)
+                          .Include(c=>c.SkillSetResults);
 
 
             var skillSets = from o in filteredSkillSets
                             join o1 in _skillsetCategoryRepository.GetAll() on o.SkillsetCategoryId equals o1.Id into j1
                             from s1 in j1.DefaultIfEmpty()
 
-                            join o3 in _lookup_userRepository.GetAll() on o.CreatorUserId equals o3.Id into j3
-                            from s3 in j3.DefaultIfEmpty()
-                            join o4 in _lookup_userRepository.GetAll() on o.LastModifierUserId equals o4.Id into j4
-                            from s4 in j4.DefaultIfEmpty()
+                            //join o3 in _lookup_userRepository.GetAll() on o.CreatorUserId equals o3.Id into j3
+                            //from s3 in j3.DefaultIfEmpty()
+                            //join o4 in _lookup_userRepository.GetAll() on o.LastModifierUserId equals o4.Id into j4
+                            //from s4 in j4.DefaultIfEmpty()
                             select new
                             {
 
                                 SkillsetTitle= o.Title,
                                 o.Target,
-                                
+                                o.SkillSetResults,
                                 o.TrainTo,
-                                 Id = o.Id,
+                                Id = o.Id,
                                 o.CompetencyMatrixId,
                                 CategoryName = s1 == null || s1.Title == null ? "" : s1.Title.ToString(),
                                 TrainingCount = o.SkillSetTrainings.Count,
@@ -487,8 +490,8 @@ namespace GRC.TrainingManagement
                                 o.CreatorUserId,
                                 o.LastModificationTime,
                                 o.LastModifierUserId,
-                                CreatorName = s3 == null || s3.FullName == null ? "" : s3.FullName.ToString(),
-                                ModifierName = s4 == null || s4.FullName == null ? "" : s4.FullName.ToString(),
+                             //   CreatorName = s3 == null || s3.FullName == null ? "" : s3.FullName.ToString(),
+                             //   ModifierName = s4 == null || s4.FullName == null ? "" : s4.FullName.ToString(),
 
 
                             };
@@ -510,15 +513,16 @@ namespace GRC.TrainingManagement
                         Id = o.Id,
                         TrainingCount = o.TrainingCount,
                         CategoryName = o.CategoryName,
-                        CompetencyMatrixId = o.CompetencyMatrixId,
+                      //  CompetencyMatrixId = o.SkillSetResults.Count() !=0 ? o.SkillSetResults.FirstOrDefault().ManagerAssessmentId!=null ? o.SkillSetResults.FirstOrDefault().ManagerAssessmentId : o.SkillSetResults.FirstOrDefault().SelfAssessmentId : null,
                         CreationTime = o.CreationTime,
                         CreatorUserId = o.CreatorUserId,
                         LastModificationTime = o.LastModificationTime,
                         LastModifierUserId = o.LastModifierUserId,
-                        CreatorName = o.CreatorName,
-                        ModifierName = o.ModifierName,
-                        DesignationCount = o.SkillSetRoles.GroupBy(c => c.LTDesignationId).Count(),
-                        DepartmentCount = o.SkillSetRoles.GroupBy(c => c.OrganizationUnitId).Count(),
+                    //    CreatorName = o.CreatorName,
+                    //    ModifierName = o.ModifierName,
+                      SkillSetRoleList = ObjectMapper.Map<List<SkillSetRoleDto>>(o.SkillSetRoles),
+                      DesignationCount = o.SkillSetRoles.GroupBy(c => c.LTDesignationId).Count(),
+                      DepartmentCount = o.SkillSetRoles.GroupBy(c => c.OrganizationUnitId).Count(),
                     
                 };
 

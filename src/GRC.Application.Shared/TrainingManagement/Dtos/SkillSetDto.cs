@@ -41,6 +41,8 @@ namespace GRC.TrainingManagement.Dtos
 
         public int PersonnelCount { get; set; }
 
+        public List<SkillSetRoleDto> SkillSetRoleList { get; set; }
+
         public List<OrganizationUnitDto> OrganizationUnitList { get; set; }
 
         public List<TrainingDto> TrainingList { get; set; }

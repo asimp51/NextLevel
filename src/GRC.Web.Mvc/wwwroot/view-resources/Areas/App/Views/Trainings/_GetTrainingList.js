@@ -497,7 +497,16 @@
                     {
                         targets: 0,
                         data: "training.title",
-                        name: "title"
+                        name: "title",
+                        render: function (userName, type, row, meta) {
+                            if (row.training.isRequired == 1 && (row.training.registerId == 0 || row.training.registerId == null))
+                            return row.training.title + '<span style="font-size: 1em; color: rgb(241, 9, 9);"><i class="fas fa-flag"></i> </span>';
+                            else if (row.training.registerId != 0)
+                                return row.training.title + '<span style="font-size: 1em; color: rgb(67,193,45);"><i class="fas fa-flag"></i> </span>';
+                            else
+                                return row.training.title
+                            //return moment(creationTime).format('L LT');
+                        }
                     },
                     {
                         targets: 1,
