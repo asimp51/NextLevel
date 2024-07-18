@@ -50,7 +50,7 @@
                 serverSide: true,
                 processing: true,
                 bFilter: false,
-
+                order: [[1, 'asc']],
                 listAction: {
                     ajaxFunction: _skillSetsService.getAllUserSkillSets,
                     inputFilter: function () {
@@ -73,9 +73,10 @@
                 },
                 rowGroup: {
                     // Uses the 'row group' plugin
-                    dataSrc: "skillSet.categoryName",
+                    dataSrc: "categoryName",
                     startRender: function (rows, group) {
                         var collapsed = !!collapsedGroups[group];
+                        debugger;
                         rows.nodes().each(function (r) {
                             r.style.display = collapsed ? 'none' : '';
 
@@ -190,8 +191,8 @@
                     },
                     {
                         targets: 1,
-                        data: "skillSet.categoryName",
-                        name: "categoryName",
+                        data: "categoryName",
+                        name: "SkillsetCategoryId",
                         visible: false
 
                     },
@@ -200,28 +201,29 @@
                         data: "skillSet.target",
                         name: "target",
                         render: (data, type, row, meta) => {
+                            debugger
                             var Type = {
-                                1:
+                                0:
                                 {
                                     'title': '0',
                                     'class': 'label kt-badge kt-badge--1 kt-badge--inline'
                                 },
-                                2:
+                                1:
                                 {
                                     'title': '1',
                                     'class': 'label kt-badge kt-badge--2 kt-badge--inline'
                                 },
-                                3:
+                                2:
                                 {
                                     'title': '2',
                                     'class': 'label kt-badge kt-badge--3 kt-badge--inline'
                                 },
-                                4:
+                                3:
                                 {
                                     'title': '3',
                                     'class': 'label kt-badge kt-badge--4 kt-badge--inline'
                                 },
-                                5:
+                                4:
                                 {
                                     'title': '4',
                                     'class': 'label kt-badge kt-badge--5 kt-badge--inline'
@@ -455,7 +457,6 @@
                                     //    return _permissions.edit;
                                     //},
                                     action: function (data) {
-                                        debugger
                                         if (data.record.userTrainingCount == 0)
                                             _createOrEditModal.open({ id: data.record.training.registerId, trainingId: data.record.training.id, userId: data.record.training.userId, parentId: null, title: data.record.training.title ,IsParticipants :false});
                                         else {
@@ -467,7 +468,6 @@
                                     text: app.localize('EditExistingTraining'),
                                     iconStyle: 'far fa-edit mr-2',
                                     visible: function (data) {
-                                        debugger
                                         if (data.record.userTrainingCount > 0) {
                                             return true;
 
@@ -511,7 +511,9 @@
                     {
                         targets: 1,
                         data: "training.expiry",
-                        name: "Expiry"
+                        render: function (expiry) {
+                            return moment.utc(expiry).local().format('L LT');
+                        }
                     },
                     {
                         targets: 2,

@@ -52,9 +52,11 @@ namespace GRC.TrainingManagement
         private readonly IRepository<TrainingRegister> _trainingRegisterRepository;
 		private readonly IRepository<SkillsetCategory> _skillsetCategoryRepository;
         private readonly IStoreProcedureRepository _storeProcedureRepository;
+        private readonly IRepository<SkillSetResult> _skillSetResultRepository;
 
-        public TrainingsAppService(IStoreProcedureRepository storeProcedureRepository,IRepository<SkillsetCategory> skillsetCategoryRepository,IRepository<TrainingRegister> trainingRegisterRepository,IRepository<UserRole, long> userRoleRepository,IRepository<LTDesignation> ltDesignationRepository,IRepository<SkillSetTraining> skillSetTrainingRepository, IRepository<Role> roleRepository, IRepository<OrganizationUnit, long> organizationUnitRepository,IRepository<User, long> lookup_userRepository,IRepository<SkillSet> skillSetRepository,IRepository<SkillSetRole> skillSetRoleRepository,IRepository<Training> trainingRepository, ITrainingsExcelExporter trainingsExcelExporter)
+        public TrainingsAppService(IRepository<SkillSetResult> skillSetResultRepository,IStoreProcedureRepository storeProcedureRepository,IRepository<SkillsetCategory> skillsetCategoryRepository,IRepository<TrainingRegister> trainingRegisterRepository,IRepository<UserRole, long> userRoleRepository,IRepository<LTDesignation> ltDesignationRepository,IRepository<SkillSetTraining> skillSetTrainingRepository, IRepository<Role> roleRepository, IRepository<OrganizationUnit, long> organizationUnitRepository,IRepository<User, long> lookup_userRepository,IRepository<SkillSet> skillSetRepository,IRepository<SkillSetRole> skillSetRoleRepository,IRepository<Training> trainingRepository, ITrainingsExcelExporter trainingsExcelExporter)
         {
+            _skillSetResultRepository = skillSetResultRepository;
             _trainingRepository = trainingRepository;
             _storeProcedureRepository = storeProcedureRepository;
             _trainingsExcelExporter = trainingsExcelExporter;
@@ -469,10 +471,16 @@ namespace GRC.TrainingManagement
                             join o1 in _skillsetCategoryRepository.GetAll() on o.SkillsetCategoryId equals o1.Id into j1
                             from s1 in j1.DefaultIfEmpty()
 
-                            //join o3 in _lookup_userRepository.GetAll() on o.CreatorUserId equals o3.Id into j3
+                            //join sr in _skillSetRoleRepository.GetAll() on o.Id equals sr.SkillSetId into j2
+                            //from s2 in j2.DefaultIfEmpty()
+
+                            //join ssr in _skillSetResultRepository.GetAll() on new { P1 = (int)o.Id, P2 = s2.UserId } equals new { P1 = ssr.SkillSetId, P2 = ssr.UserId } into j3
                             //from s3 in j3.DefaultIfEmpty()
-                            //join o4 in _lookup_userRepository.GetAll() on o.LastModifierUserId equals o4.Id into j4
-                            //from s4 in j4.DefaultIfEmpty()
+
+                                //join o3 in _lookup_userRepository.GetAll() on o.CreatorUserId equals o3.Id into j3
+                                //from s3 in j3.DefaultIfEmpty()
+                                //join o4 in _lookup_userRepository.GetAll() on o.LastModifierUserId equals o4.Id into j4
+                                //from s4 in j4.DefaultIfEmpty()
                             select new
                             {
 
@@ -480,6 +488,10 @@ namespace GRC.TrainingManagement
                                 o.Target,
                                 o.SkillSetResults,
                                 o.TrainTo,
+                                //o.SkillSetResults.ManagerAssessmentId,
+                                //o.SelfAssessmentId,
+                                //o.SelfValidateDate,
+                                //o.ManagerValidateDate,
                                 Id = o.Id,
                                 o.CompetencyMatrixId,
                                 CategoryName = s1 == null || s1.Title == null ? "" : s1.Title.ToString(),
@@ -503,27 +515,28 @@ namespace GRC.TrainingManagement
 
             foreach (var o in dbList)
             {
-               
-                 var  SkillSet = new SkillSetDto
-                    {
 
-                        Title = o.SkillsetTitle,
-                        Target = o.Target,
-                        TrainTo = o.TrainTo,
-                        Id = o.Id,
-                        TrainingCount = o.TrainingCount,
-                        CategoryName = o.CategoryName,
-                      //  CompetencyMatrixId = o.SkillSetResults.Count() !=0 ? o.SkillSetResults.FirstOrDefault().ManagerAssessmentId!=null ? o.SkillSetResults.FirstOrDefault().ManagerAssessmentId : o.SkillSetResults.FirstOrDefault().SelfAssessmentId : null,
-                        CreationTime = o.CreationTime,
-                        CreatorUserId = o.CreatorUserId,
-                        LastModificationTime = o.LastModificationTime,
-                        LastModifierUserId = o.LastModifierUserId,
+                var SkillSet = new SkillSetDto
+                {
+
+                    Title = o.SkillsetTitle,
+                    Target = o.Target,
+                    TrainTo = o.TrainTo,
+                    Id = o.Id,
+                    SkillSetResults = ObjectMapper.Map<List<SkillSetResultDto>>(o.SkillSetResults),
+                     TrainingCount = o.TrainingCount,
+                    CategoryName = o.CategoryName,
+                    //   CompetencyMatrixId = o.ManagerAssessmentId ==null ? o.SelfAssessmentId : o.ManagerAssessmentId,
+                    CreationTime = o.CreationTime,
+                    CreatorUserId = o.CreatorUserId,
+                    LastModificationTime = o.LastModificationTime,
+                    LastModifierUserId = o.LastModifierUserId,
                     //    CreatorName = o.CreatorName,
                     //    ModifierName = o.ModifierName,
-                      SkillSetRoleList = ObjectMapper.Map<List<SkillSetRoleDto>>(o.SkillSetRoles),
-                      DesignationCount = o.SkillSetRoles.GroupBy(c => c.LTDesignationId).Count(),
-                      DepartmentCount = o.SkillSetRoles.GroupBy(c => c.OrganizationUnitId).Count(),
-                    
+                    SkillSetRoleList = ObjectMapper.Map<List<SkillSetRoleDto>>(o.SkillSetRoles),
+                    DesignationCount = o.SkillSetRoles.GroupBy(c => c.LTDesignationId).Count(),
+                    DepartmentCount = o.SkillSetRoles.GroupBy(c => c.OrganizationUnitId).Count(),
+
                 };
 
                 results.Add(SkillSet);

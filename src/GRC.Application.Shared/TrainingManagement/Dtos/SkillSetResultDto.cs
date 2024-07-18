@@ -8,6 +8,9 @@ namespace GRC.TrainingManagement.Dtos
         public string SelfNotes { get; set; }
 
         public string ManagerNotes { get; set; }
+        public  long? UserId { get; set; }
+        public int SkillSetId { get; set; }
+
 
         public int? SelfAssessmentId { get; set; }
 

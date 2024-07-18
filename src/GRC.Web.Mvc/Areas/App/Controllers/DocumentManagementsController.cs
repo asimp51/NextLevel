@@ -822,7 +822,7 @@ namespace GRC.Web.Areas.App.Controllers
                 ChatMessage[] messages =
                  {
                new SystemChatMessage("You are a Process Safety Specialist knowing everything about safety in every industry."),
-                new UserChatMessage("You have been tasked to write Safety instructions for '" + Activityname + "'. Provide your answer in a HTML list format. Do not add any additional comments or notes at the end of the answer. Start your answer with a related title in Bold.")
+                new UserChatMessage("You have been tasked to write Safety instructions for '" + Activityname + "'. Provide your answer in a HTML list format. Do not add any additional comments or notes at the end of the answer. Make the title in Bold and Bigger font.")
                 };
               
                 ChatCompletion completion = chatClient.CompleteChat(messages);
@@ -854,7 +854,7 @@ namespace GRC.Web.Areas.App.Controllers
                 ChatMessage[] messages =
                {
                new SystemChatMessage("You are an operations consultant who knows everything about every industry in the world."),
-                new UserChatMessage("You have been tasked to write Operational instructions for '" + Activityname + "'. Provide your answer in a HTML list format. Do not add any additional comments or notes at the end of the answer. Start your answer with a related title in Bold.")
+                new UserChatMessage("You have been tasked to write Operational instructions for '" + Activityname + "'. Provide your answer in a HTML list format. Do not add any additional comments or notes at the end of the answer. Make the title in Bold and Bigger font.")
                 };
 
                 ChatCompletion completion = chatClient.CompleteChat(messages);

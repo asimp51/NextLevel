@@ -9,6 +9,12 @@
 
 @{
     var skillset = @Model.SkillSetData.GroupBy(c=>c.CategoryName);
+    // string td="";
+    // foreach(var itm in target)
+    // {
+    //     td += "<td>" + itm.Value + "</td>";
+    // }
+
 }
 
 <style>
@@ -36,8 +42,8 @@
         display: flex;
         justify-content: space-between;
         align-items: center;
-        border-bottom: 2px solid #000;
-        padding-bottom: 10px;
+/*         border-bottom: 2px solid #000;
+ */        padding-bottom: 10px;
     }
 
     .header-left {
@@ -147,7 +153,7 @@
     }
 </style>
 <div class="modal-body" id="AuditReportScroll">
-    <div id="SkillSetInformationsTab">
+    <div id="SkillSetInformationsTab" >
         <div id="AdvacedAuditFiltersArea" style="display: none" class="mb-4">
             <div class="row ">
                 <div class="col-md-2 mb-3">
@@ -206,7 +212,7 @@
             </div>
 
         </div>
-        <div class="container1">
+        <div class="container1 table-responsive-lg">
             <header>
                 <div class="header-left">
                     <div class="company-logo">
@@ -230,7 +236,7 @@
                 </div> *@
             </header>
             <div class="row">
-                <div class="col-md-8 table-responsive-lg">
+                <div class="col-md-10 table-responsive-lg">
                     <table class="table table-bordered m-0" id="TrainingMatrix">
                         <tr>
                             <td colspan="4" rowspan="2">
@@ -246,7 +252,7 @@
                             </td>
                             @foreach(var itm in skillset)
                             {
-             <td colspan="@itm.Count()" class="textcenter">
+                                <td colspan="@itm.Count()" class="textcenter" style="font-weight: bold;background-color: #f3f2f7;">
                                 @itm.Key
                             </td>
                             }
@@ -264,16 +270,16 @@
                             }
                         </tr>
                          <tr> 
-                            <td>SN</td>
-                            <td>Employee Name</td>
-                            <td>Department</td>
-                            <td>Designation</td>
+                            <td style="font-weight: bold;background-color: #f3f2f7;">SN</td>
+                            <td style="font-weight: bold;background-color: #f3f2f7;">Employee Name</td>
+                            <td style="font-weight: bold;background-color: #f3f2f7;">Department</td>
+                            <td style="font-weight: bold;background-color: #f3f2f7;">Designation</td>
                                @foreach(var itm in skillset)
                             {
                                 @foreach(var itm1 in itm)
                                 {
-                                   <td>
-                                                                       <span class="verti">Cur <br> Tar</span>
+                                    <td>
+                                    <span class="verti">Cur <br> Tar</span>
 
                                 </td>
 
@@ -285,39 +291,108 @@
                             {
                                 @foreach (var itm1 in itm)
                                 {
-                                    @foreach (var itm2 in itm1.SkillSetRoleList)
+                                @foreach (var itm2 in itm1.SkillSetRoleList)
                                     {
-                                        <script>
+                                    string span = "";
+                                    string td = "";
+                                    var UserSkills = @Model.SkillSetData.Select(c => c.SkillSetRoleList.Where(c => c.UserId == itm2.UserId)).ToList();
+                                    var UserSkillSetResult = @itm1.SkillSetResults.Where(c => c.UserId == itm2.UserId && c.SkillSetId == itm2.SkillSetId).FirstOrDefault();
+                                    if (UserSkillSetResult== null)
+                                                span = "<span class='badge1 border text-light'>0</span>";
+                                    else if (UserSkillSetResult.ManagerAssessmentId == 1)
+                                        span = "<span style='font-size: unset;background-color: rgb(167,166,167);color: white' class='badge1'>" + UserSkillSetResult.ManagerAssessmentId + "</span>";
+                                    else if (UserSkillSetResult.ManagerAssessmentId == 2)
+                                        span = "<span style='font-size: unset;background-color: rgb(181,7,7);color: white' class='badge1'>" + UserSkillSetResult.ManagerAssessmentId + "</span>";
+                                    else if (UserSkillSetResult.ManagerAssessmentId == 3)
+                                        span = "<span style='font-size: unset;background-color: rgb(233,144,19);color: white' class='badge1'>" + UserSkillSetResult.ManagerAssessmentId + "</span>";
+                                    else if (UserSkillSetResult.ManagerAssessmentId == 4)
+                                        span = "<span style='font-size: unset;background-color: rgb(98,195,46);color: white' class='badge1'>" + UserSkillSetResult.ManagerAssessmentId + "</span>";
+                                    else if (UserSkillSetResult.ManagerAssessmentId == 5)
+                                        span = "<span style='font-size: unset;background-color: rgb(106,50,156);color: white' class='badge1'>" + UserSkillSetResult.ManagerAssessmentId + "</span>";
+                                   
+                                    foreach (var item in UserSkills)
+                                    {
+                                        if (item.Count() == 0)
+                                            td += "<td><span class='badge1 border text-light'>0</span> > <span class='badge1 border text-light'>0</span></td>";
+                                        foreach (var item1 in item)
+                                         {
+                                           @*  if(td.Contains(@item1.UserId.ToString()))
+                                                break;
+                                                else *@
+                                            if (item1.Target == 0)
+                                                td += "<td>"+@span+" > <span style='font-size: unset;background-color: rgb(167,166,167);color: white' class='badge1'>" + item1.Target + "</span></td>";
+                                            else if (item1.Target == 1)
+                                                td += "<td>" + @span + " > <span style='font-size: unset;background-color: rgb(181,7,7);color: white' class='badge1'>" + item1.Target + "</span></td>";
+                                            else if (item1.Target == 2)
+                                                td += "<td>" + @span + " > <span style='font-size: unset;background-color: rgb(233,144,19);color: white' class='badge1'>" + item1.Target + "</span></td>";
+                                            else if (item1.Target == 3)
+                                                td += "<td>" + @span + " > <span style='font-size: unset;background-color: rgb(98,195,46);color: white' class='badge1'>" + item1.Target + "</span></td>";
+                                            else if (item1.Target == 4)
+                                                td += "<td>" + @span + " > <span style='font-size: unset;background-color: rgb(106,50,156);color: white' class='badge1'>" + item1.Target + "</span></td>";
+                                        }
+                                    }
+                                    <script>
                                         var i = 1;
 
                                             $(function(){
                                             var matchingElements = $("#TrainingMatrix tr td").filter(function () {
-                                                return $.trim($(this).text()) == '@itm2.UserFk.FullName';
+                                                return $.trim($(this).text()) == $.trim('@itm2.UserFk.FullName');
                                              }).length;
-                                                if(matchingElements > 1) { 
+                                                if(matchingElements == 0) {
+                                                $("#TrainingMatrix > tbody").append("<tr id='U@(itm2.UserFk.Id)'><td>" + i + "</td><td>@itm2.UserFk.FullName</td><td>@itm2.OrganizationUnitFk.DisplayName</td><td>@itm2.LTDesignationFk.DesignationTitle</td>@Html.Raw(@td)</tr>");
+                                                i++;
                                                 }
                                                 else{
-                                                    debugger;
-                                                $("#TrainingMatrix > tbody").append("<tr><td>"+i+"</td><td>@itm2.UserFk.FullName</td><td>@itm2.OrganizationUnitFk.DisplayName</td><td>@itm2.LTDesignationFk.DesignationTitle</td></tr>");
-                                                    i++;
+
+                                               
                                                 }
 
                                             });
                                         </script>
-                                   @*  <tr>
-                                    <td>@i</td>
-                                        <td>@itm2.UserFk.FullName</td>
-                                    <td>@itm2.OrganizationUnitFk.DisplayName</td>
-                                    <td>@itm2.LTDesignationFk.DesignationTitle</td>
-                                    </tr> *@
+                                  
+                                    }
+                                
                                 }
-                                }
-                            }
+                    }
                            
                            
                         
                     </table>
                 </div>
+
+                <div class="col-md-2 table-responsive-lg">
+                    <table class="table table-bordered m-0" id="CapabilitySummary">
+                        <tr>
+
+                            <td colspan="5" class="textcenter" style="font-weight: bold;background-color: #f3f2f7;">
+                                    Capability Summary
+                                </td>
+                          
+                        </tr>
+                                         
+                        <tr>
+
+                            <td>
+                                <span class="verti"> Count of Capability ( level 3+ ) <span style="font-weight:50; color:red"> Count of <br />skills that the individual is <u>currenlty</u> <br />capable</span></span>
+                            </td>
+                             <td>
+                                <span class="verti">Required Capability ( level 3+ ) <span style="font-weight:50; color:red"> Count of<br />skills that the individual is <u>will be</u> <br />capable (taregt)</span> </span>
+                            </td>
+                             <td>
+                                <span class="verti">Capability Gap <span style="font-weight:50; color:red"> Per person based on  &nbsp &nbsp &nbsp <br />reaching a capable level (3) in each <br />process or skill. RED-</span> </span>
+                            </td>
+                             <td>
+                                <span class="verti"> Current Capability Score <span style="font-weight:50; color:red"> (automated)  &nbsp &nbsp</span></span>
+                            </td>
+                            <td>
+                                <span class="verti">Target Capability Score <span style="font-weight:50; color:red"> (automated)  &nbsp &nbsp &nbsp</span> </span>
+                            </td>
+
+                        </tr>
+
+                    </table>
+                </div>
+
             </div>
            
             @* <section class="legend">

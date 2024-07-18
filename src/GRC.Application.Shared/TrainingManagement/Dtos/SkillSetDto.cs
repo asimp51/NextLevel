@@ -18,8 +18,9 @@ namespace GRC.TrainingManagement.Dtos
         public int? ManagerAssessmentId { get; set; }
 
 		public virtual DateTime? NextAssessmentDate { get; set; }
+        public string CategoryName { get; set; }
 
-		public virtual DateTime? SelfValidateDate { get; set; }
+        public virtual DateTime? SelfValidateDate { get; set; }
 		public virtual DateTime? ManagerValidateDate { get; set; }
 		public virtual int? ParentId { get; set; }
 
@@ -29,7 +30,6 @@ namespace GRC.TrainingManagement.Dtos
 
 		public virtual int? SelfAssessmentId { get; set; }
 		public int? TrainTo { get; set; }
-        public string CategoryName { get; set; }
         public string CreatorName { get; set; }
         public string ModifierName { get; set; }
 		public  long? UserId { get; set; }
@@ -42,6 +42,8 @@ namespace GRC.TrainingManagement.Dtos
         public int PersonnelCount { get; set; }
 
         public List<SkillSetRoleDto> SkillSetRoleList { get; set; }
+        public List<SkillSetResultDto> SkillSetResults { get; set; }
+
 
         public List<OrganizationUnitDto> OrganizationUnitList { get; set; }
 

@@ -65,12 +65,14 @@ namespace GRC.TrainingManagement
                             .Include(e => e.SkillSetTrainings)
                             .Include(c => c.SkillsetCategoryFk)
 
-                        .WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false || e.Title.Contains(input.Filter))
+                        .WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false || e.Title.Contains(input.Filter) || e.SkillsetCategoryFk.Title.Contains(input.Filter))
                         .WhereIf(!string.IsNullOrWhiteSpace(input.TitleFilter), e => e.Title == input.TitleFilter)
                         .WhereIf(input.MinTargetFilter != null, e => e.Target >= input.MinTargetFilter)
                         .WhereIf(input.MaxTargetFilter != null, e => e.Target <= input.MaxTargetFilter)
                         .WhereIf(input.MinTrainToFilter != null, e => e.TrainTo >= input.MinTrainToFilter)
-                        .WhereIf(input.MaxTrainToFilter != null, e => e.TrainTo <= input.MaxTrainToFilter);
+                        .WhereIf(input.MaxTrainToFilter != null, e => e.TrainTo <= input.MaxTrainToFilter)
+                        .WhereIf(input.categoryName != null, e => e.SkillsetCategoryFk.Title == input.categoryName);
+
 
             var pagedAndFilteredSkillSets = filteredSkillSets
                 .OrderBy(input.Sorting ?? "id asc")
@@ -122,18 +124,20 @@ namespace GRC.TrainingManagement
                         TrainTo = o.TrainTo,
                         Id = o.Id,
                         TrainingCount= o.TrainingCount,
-                        CategoryName= o.CategoryName,
                         CompetencyMatrixId = o.CompetencyMatrixId,
                         CreationTime = o.CreationTime,
                         CreatorUserId = o.CreatorUserId,
                         LastModificationTime = o.LastModificationTime,
                         LastModifierUserId = o.LastModifierUserId,
                         CreatorName=o.CreatorName,
+                        CategoryName = o.CategoryName,
                         ModifierName = o.ModifierName,
                         DesignationCount= o.SkillSetRoles.GroupBy(c => c.LTDesignationId).Count(),
                         DepartmentCount= o.SkillSetRoles.GroupBy(c => c.OrganizationUnitId).Count(),
                         PersonnelCount = o.SkillSetRoles.Select(c=>c.UserId).Count(),
-                    }
+                    },
+                         CategoryName = o.CategoryName,
+
                 };
 
                 results.Add(res);
@@ -183,7 +187,7 @@ namespace GRC.TrainingManagement
                             {
 
                                 o.Title,
-                                o.Target,
+                                s2.Target,
                                 o.TrainTo,
                                 ResultId= s3.Id,
 								s3.ManagerAssessmentId,
@@ -224,14 +228,15 @@ namespace GRC.TrainingManagement
                         SelfValidateDate = o.SelfValidateDate,
                         SelfAssessmentId = o.SelfAssessmentId,
                         ManagerValidateDate = o.ManagerValidateDate,
-                        CategoryName = o.CategoryName,
                         CompetencyMatrixId = o.CompetencyMatrixId,
                         CreationTime = o.CreationTime,
                         CreatorUserId = o.CreatorUserId,
                         LastModificationTime = o.LastModificationTime,
                         LastModifierUserId = o.LastModifierUserId,
                         UserId=input.UserId
-                    }
+                    },
+                    CategoryName = o.CategoryName,
+
                 };
 
                 results.Add(res);
@@ -297,6 +302,7 @@ namespace GRC.TrainingManagement
                     Skillsetrole.UserId = itm;
                     Skillsetrole.LTDesignationId = user.DesignationId;
                     Skillsetrole.OrganizationUnitId = user.OrganizationUnitId;
+                    Skillsetrole.Target = skillSet.Target;
                     if (AbpSession.TenantId != null)
                     {
                         Skillsetrole.TenantId = (int?)AbpSession.TenantId;
@@ -352,6 +358,8 @@ namespace GRC.TrainingManagement
                     Skillsetrole.UserId = itm;
                     Skillsetrole.LTDesignationId = user.DesignationId;
                     Skillsetrole.OrganizationUnitId = user.OrganizationUnitId;
+                    Skillsetrole.Target = skillSet.Target;
+
                     if (AbpSession.TenantId != null)
                     {
                         Skillsetrole.TenantId = (int?)AbpSession.TenantId;

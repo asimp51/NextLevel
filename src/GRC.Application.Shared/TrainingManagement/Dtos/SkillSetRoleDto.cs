@@ -25,6 +25,7 @@ namespace GRC.TrainingManagement.Dtos
 
         public OrganizationUnitDto OrganizationUnitFk { get; set; }
 
+        public virtual int? Target { get; set; }
 
         public long? UserId { get; set; }
 
