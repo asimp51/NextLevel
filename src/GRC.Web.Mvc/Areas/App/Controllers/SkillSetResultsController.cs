@@ -48,7 +48,7 @@ namespace GRC.Web.Areas.App.Controllers
             {
                 getSkillSetResultForEditOutput = await _skillSetResultsAppService.GetSkillSetResultForEdit(new EntityDto { Id = (int)id });
                 getSkillSetResultForEditOutput.SkillSetResult.Title = title;
-				getSkillSetResultForEditOutput.SkillSetResult.ManagerId = await _skillSetResultsAppService.GetUserManagerId(UserId.Value);
+			//	getSkillSetResultForEditOutput.SkillSetResult.ManagerId = await _skillSetResultsAppService.GetUserManagerId(UserId.Value);
 				getSkillSetResultForEditOutput.SkillSetResult.Username = UserName;
 
 			}

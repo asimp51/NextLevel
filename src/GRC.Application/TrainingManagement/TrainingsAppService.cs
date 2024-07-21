@@ -385,7 +385,7 @@ namespace GRC.TrainingManagement
         {
             var UserDetails = (from o3 in _lookup_userRepository.GetAll() 
                             join o6 in _organizationUnitRepository.GetAll() on o3.OrganizationUnitId equals o6.Id
-                            join o7 in _ltDesignationRepository.GetAll() on o3.OrganizationUnitId equals o7.Id
+                            join o7 in _ltDesignationRepository.GetAll() on o3.DesignationId equals o7.Id
                             //let UserRole=  RoleManager.GetRoleByIdAsync(o3.Id)
             where o3.Id== id
                             select new UserEditDto

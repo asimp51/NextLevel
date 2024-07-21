@@ -8,7 +8,11 @@
 @await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(@L("CompetencyMatrix")))
 
 @{
+    SkillSetResultDto UserSkillSetResult = new SkillSetResultDto();
+
+    var SkillSetResults = new List<SkillSetResultDto>();
     var skillset = @Model.SkillSetData.GroupBy(c=>c.CategoryName);
+
     // string td="";
     // foreach(var itm in target)
     // {
@@ -16,7 +20,6 @@
     // }
 
 }
-
 <style>
     body {
         font-family: Arial, sans-serif;
@@ -152,6 +155,7 @@
         color: #000;
     }
 </style>
+<input id="rowId"  type="hidden"/>
 <div class="modal-body" id="AuditReportScroll">
     <div id="SkillSetInformationsTab" >
         <div id="AdvacedAuditFiltersArea" style="display: none" class="mb-4">
@@ -212,7 +216,7 @@
             </div>
 
         </div>
-        <div class="container1 table-responsive-lg">
+        <div class="container1 ">
             <header>
                 <div class="header-left">
                     <div class="company-logo">
@@ -236,7 +240,7 @@
                 </div> *@
             </header>
             <div class="row">
-                <div class="col-md-10 table-responsive-lg">
+                <div class="col-md-12 table-responsive table-responsive-sm table-responsive-ms table-responsive-lg table-responsive-xl">
                     <table class="table table-bordered m-0" id="TrainingMatrix">
                         <tr>
                             <td colspan="4" rowspan="2">
@@ -256,6 +260,11 @@
                                 @itm.Key
                             </td>
                             }
+
+                            <td colspan="5" class="textcenter" style="font-weight: bold;background-color: #f3f2f7;">
+                                    Capability Summary
+                                </td>
+                          
                         </tr>
                         <tr> 
                           
@@ -268,6 +277,21 @@
                             </td>
                                 }
                             }
+                             <td rowspan="2">
+                                <span class="verti"> Count of Capability ( level 3+ ) <span style="font-weight:50; color:red"> Count of  <br />skills that the individual is <u>currenlty</u> <br />capable</span></span>
+                            </td>
+                             <td rowspan="2">
+                                <span class="verti">Required Capability ( level 3+ ) <span style="font-weight:50; color:red"> Count of &nbsp <br />skills that the individual is <u>will be</u> <br />capable (taregt)</span> </span>
+                            </td>
+                             <td rowspan="2">
+                                <span class="verti">Capability Gap <span style="font-weight:50; color:red"> Per person based on  &nbsp &nbsp &nbsp <br />reaching a capable level (3) in each <br />process or skill. RED-</span> </span>
+                            </td>
+                             <td rowspan="2">
+                                <span class="verti"> Current Capability Score <span style="font-weight:50; color:red"> (automated)   &nbsp &nbsp &nbsp</span></span>
+                            </td>
+                            <td rowspan="2">
+                                <span class="verti">Target Capability Score <span style="font-weight:50; color:red"> (automated)  &nbsp &nbsp &nbsp</span> </span>
+                            </td>
                         </tr>
                          <tr> 
                             <td style="font-weight: bold;background-color: #f3f2f7;">SN</td>
@@ -291,59 +315,87 @@
                             {
                                 @foreach (var itm1 in itm)
                                 {
+                                SkillSetResults.AddRange(@itm1.SkillSetResults);
+
                                 @foreach (var itm2 in itm1.SkillSetRoleList)
                                     {
-                                    string span = "";
+                                    string  span="";
                                     string td = "";
                                     var UserSkills = @Model.SkillSetData.Select(c => c.SkillSetRoleList.Where(c => c.UserId == itm2.UserId)).ToList();
-                                    var UserSkillSetResult = @itm1.SkillSetResults.Where(c => c.UserId == itm2.UserId && c.SkillSetId == itm2.SkillSetId).FirstOrDefault();
-                                    if (UserSkillSetResult== null)
-                                                span = "<span class='badge1 border text-light'>0</span>";
-                                    else if (UserSkillSetResult.ManagerAssessmentId == 1)
-                                        span = "<span style='font-size: unset;background-color: rgb(167,166,167);color: white' class='badge1'>" + UserSkillSetResult.ManagerAssessmentId + "</span>";
-                                    else if (UserSkillSetResult.ManagerAssessmentId == 2)
-                                        span = "<span style='font-size: unset;background-color: rgb(181,7,7);color: white' class='badge1'>" + UserSkillSetResult.ManagerAssessmentId + "</span>";
-                                    else if (UserSkillSetResult.ManagerAssessmentId == 3)
-                                        span = "<span style='font-size: unset;background-color: rgb(233,144,19);color: white' class='badge1'>" + UserSkillSetResult.ManagerAssessmentId + "</span>";
-                                    else if (UserSkillSetResult.ManagerAssessmentId == 4)
-                                        span = "<span style='font-size: unset;background-color: rgb(98,195,46);color: white' class='badge1'>" + UserSkillSetResult.ManagerAssessmentId + "</span>";
-                                    else if (UserSkillSetResult.ManagerAssessmentId == 5)
-                                        span = "<span style='font-size: unset;background-color: rgb(106,50,156);color: white' class='badge1'>" + UserSkillSetResult.ManagerAssessmentId + "</span>";
-                                   
+                                  //  var UserSkillSetResult = SkillSetResults.Where(c => c.SkillSetId == itm2.SkillSetId && c.UserId == itm2.UserId).FirstOrDefault();
+                  
+                                      UserSkillSetResult = @itm1.SkillSetResults.Where(c => c.UserId == itm2.UserId && c.SkillSetId == itm2.SkillSetId).FirstOrDefault();
+                                 //   if (UserSkillSetResult== null)
+                                 //               span = "<span class='badge1 border text-light'>0</span>";
+                                //    else if (UserSkillSetResult.ManagerAssessmentId == 1)
+                               //         span = "<span style='font-size: unset;background-color: rgb(167,166,167);color: white' class='badge1'>0</span>";
+                               //     else if (UserSkillSetResult.ManagerAssessmentId == 2)
+                              //          span = "<span style='font-size: unset;background-color: rgb(181,7,7);color: white' class='badge1'>1</span>";
+                              //      else if (UserSkillSetResult.ManagerAssessmentId == 3)
+                              //          span = "<span style='font-size: unset;background-color: rgb(233,144,19);color: white' class='badge1'>2</span>";
+                             //       else if (UserSkillSetResult.ManagerAssessmentId == 4)
+                            //            span = "<span style='font-size: unset;background-color: rgb(98,195,46);color: white' class='badge1'>3</span>";
+                            //        else if (UserSkillSetResult.ManagerAssessmentId == 5)
+                            //            span = "<span style='font-size: unset;background-color: rgb(106,50,156);color: white' class='badge1'>4</span>";
+                                    
                                     foreach (var item in UserSkills)
                                     {
                                         if (item.Count() == 0)
                                             td += "<td><span class='badge1 border text-light'>0</span> > <span class='badge1 border text-light'>0</span></td>";
                                         foreach (var item1 in item)
                                          {
-                                           @*  if(td.Contains(@item1.UserId.ToString()))
-                                                break;
-                                                else *@
+                                            UserSkillSetResult = @itm1.SkillSetResults.Where(c => c.UserId == item1.UserId && c.SkillSetId == item1.SkillSetId).FirstOrDefault();
+                                    if (UserSkillSetResult== null)
+                                                span = "<span class='badge1 border text-light' id='" + @item1.UserId + "' style='font-size: unset;' data-uid='" + @item1.UserId + "' data-sid='" + @item1.SkillSetId + "'>0</span>";
+                                    else if (UserSkillSetResult.ManagerAssessmentId == 1)
+                                                span = "<span id='C" + @item1.UserId + "' style='font-size: unset;' data-uid='" + @item1.UserId + "' data-sid='" + @item1.SkillSetId + "' style='font-size: unset;background-color: #a7a6a7;color: white' class='badge1 text-light'>0</span>";
+                                    else if (UserSkillSetResult.ManagerAssessmentId == 2)
+                                        span = "<span id='C" + @item1.UserId + "' style='font-size: unset;' data-uid='" + @item1.UserId + "' data-sid='" + @item1.SkillSetId + "' style='font-size: unset;background-color: #b50707;color: white' class='badge1 text-light'>1</span>";
+                                    else if (UserSkillSetResult.ManagerAssessmentId == 3)
+                                        span = "<span id='C" + @item1.UserId + "' style='font-size: unset;' data-uid='" + @item1.UserId + "' data-sid='" + @item1.SkillSetId + "' style='font-size: unset;background-color: #e99013;color: white' class='badge1 text-light'>2</span>";
+                                    else if (UserSkillSetResult.ManagerAssessmentId == 4)
+                                        span = "<span id='C" + @item1.UserId + "' style='font-size: unset;' data-uid='" + @item1.UserId + "' data-sid='" + @item1.SkillSetId + "' style='font-size: unset;background-color: #62c32e;color: white' class='badge1 text-light'>3</span>";
+                                    else if (UserSkillSetResult.ManagerAssessmentId == 5)
+                                                span = "<span id='C" + @item1.UserId + "' style='font-size: unset;' data-uid='" + @item1.UserId + "' data-sid='" + @item1.SkillSetId + "' style='font-size: unset;background-color: #6a329c;color: white' class='badge1 text-light'>4</span>";
+                                    
                                             if (item1.Target == 0)
-                                                td += "<td>"+@span+" > <span style='font-size: unset;background-color: rgb(167,166,167);color: white' class='badge1'>" + item1.Target + "</span></td>";
+                                                td += "<td>"+@span+" > <span id='T" + @item1.UserId + "' style='font-size: unset;background-color: #a7a6a7;color: white' class='badge1'>" + item1.Target + "</span></td>";
                                             else if (item1.Target == 1)
-                                                td += "<td>" + @span + " > <span style='font-size: unset;background-color: rgb(181,7,7);color: white' class='badge1'>" + item1.Target + "</span></td>";
+                                                td += "<td>" + @span + " > <span id='T" + @item1.UserId + "' style='font-size: unset;background-color: #b50707;color: white' class='badge1'>" + item1.Target + "</span></td>";
                                             else if (item1.Target == 2)
-                                                td += "<td>" + @span + " > <span style='font-size: unset;background-color: rgb(233,144,19);color: white' class='badge1'>" + item1.Target + "</span></td>";
+                                                td += "<td>" + @span + " > <span id='T" + @item1.UserId + "' style='font-size: unset;background-color: #e99013;color: white' class='badge1'>" + item1.Target + "</span></td>";
                                             else if (item1.Target == 3)
-                                                td += "<td>" + @span + " > <span style='font-size: unset;background-color: rgb(98,195,46);color: white' class='badge1'>" + item1.Target + "</span></td>";
+                                                td += "<td>" + @span + " > <span id='T" + @item1.UserId + "' style='font-size: unset;background-color: #62c32e;color: white' class='badge1'>" + item1.Target + "</span></td>";
                                             else if (item1.Target == 4)
-                                                td += "<td>" + @span + " > <span style='font-size: unset;background-color: rgb(106,50,156);color: white' class='badge1'>" + item1.Target + "</span></td>";
+                                                td += "<td>" + @span + " > <span id='T" + @item1.UserId + "' style='font-size: unset;background-color: #6a329c;color: white' class='badge1'>" + item1.Target + "</span></td>";
+                                     //       if (UserSkillSetResult != null)
+                                     //       {
+                                    //                                        <script>
+                                   //                                             debugger
+                                //var data = $("#TrainingMatrix > tbody > tr > td").find("span").find("[data-uid='@UserSkillSetResult.UserId'],[data-sid='@UserSkillSetResult.SkillSetId']");
+                                                                                                                                           
+
+                                  //                                          </script>
+                                    //        }
                                         }
+                                       
                                     }
                                     <script>
                                         var i = 1;
-
+                                            @*  if(@itm2.UserFk.Id==15)
+                                             alert("@Html.Raw(td)") *@
                                             $(function(){
-                                            var matchingElements = $("#TrainingMatrix tr td").filter(function () {
+                                            var matchingElements = $("#TrainingMatrix tbody > tr > td").filter(function () {
                                                 return $.trim($(this).text()) == $.trim('@itm2.UserFk.FullName');
                                              }).length;
                                                 if(matchingElements == 0) {
-                                                $("#TrainingMatrix > tbody").append("<tr id='U@(itm2.UserFk.Id)'><td>" + i + "</td><td>@itm2.UserFk.FullName</td><td>@itm2.OrganizationUnitFk.DisplayName</td><td>@itm2.LTDesignationFk.DesignationTitle</td>@Html.Raw(@td)</tr>");
+                                                  //  alert(i)
+                                                  $("#rowId").after("<input name='rowId[]' type='hidden' value='R@(itm2.UserFk.Id)' />");
+                                                         //     $("#rowId").val("R@(itm2.UserFk.Id)");
+                                                $("#TrainingMatrix > tbody").append("<tr id='R@(itm2.UserFk.Id)'><td>" + i + "</td><td>@itm2.UserFk.FullName</td><td>@itm2.OrganizationUnitFk.DisplayName</td><td>@itm2.LTDesignationFk.DesignationTitle</td>@Html.Raw(@td)</tr>");
                                                 i++;
                                                 }
                                                 else{
-
                                                
                                                 }
 
@@ -352,46 +404,141 @@
                                   
                                     }
                                 
+                             
                                 }
                     }
-                           
-                           
+                       
+
                         
                     </table>
                 </div>
+                  @foreach (var itm5 in SkillSetResults)
+{
+                    if (itm5.ManagerAssessmentId == 1)
+                    {
+                        <script>
+                            $(document).ready(function() {
+          //   alert( $("#TrainingMatrix > tbody").find("tr#R15 > td").find("span[data-uid='15'][data-sid='11']")[0].textContent);
 
-                <div class="col-md-2 table-responsive-lg">
-                    <table class="table table-bordered m-0" id="CapabilitySummary">
-                        <tr>
+           $("#TrainingMatrix > tbody").find("tr#R@(itm5.UserId) > td").find("span[data-uid='@itm5.UserId'][data-sid='@itm5.SkillSetId']")[0].textContent= 0;
+            $("#TrainingMatrix > tbody").find("tr#R@(itm5.UserId) > td").find("span[data-uid='@itm5.UserId'][data-sid='@itm5.SkillSetId']")[0].style.backgroundColor=  "a7a6a7";
+            $("#TrainingMatrix > tbody").find("tr#R@(itm5.UserId) > td").find("span[data-uid='@itm5.UserId'][data-sid='@itm5.SkillSetId']")[0].setAttribute('id', "C@(itm5.UserId)")
+@*                   $("#TrainingMatrix > tbody").find("tr#R@(itm5.UserId) > td").find("span[data-uid='@itm5.UserId'][data-sid='@itm5.SkillSetId']")[0].classList.add("mystyle")
+ *@        });
+    </script>
+    }
+    else if (itm5.ManagerAssessmentId == 2)
+                    {
+                        <script>
+                            $(document).ready(function() {
+          //   alert( $("#TrainingMatrix > tbody").find("tr#R15 > td").find("span[data-uid='15'][data-sid='11']")[0].textContent);
 
-                            <td colspan="5" class="textcenter" style="font-weight: bold;background-color: #f3f2f7;">
-                                    Capability Summary
-                                </td>
-                          
-                        </tr>
-                                         
-                        <tr>
+           $("#TrainingMatrix > tbody").find("tr#R@(itm5.UserId) > td").find("span[data-uid='@itm5.UserId'][data-sid='@itm5.SkillSetId']")[0].textContent=1;
+            $("#TrainingMatrix > tbody").find("tr#R@(itm5.UserId) > td").find("span[data-uid='@itm5.UserId'][data-sid='@itm5.SkillSetId']")[0].style.backgroundColor=  "#b50707";
+                      $("#TrainingMatrix > tbody").find("tr#R@(itm5.UserId) > td").find("span[data-uid='@itm5.UserId'][data-sid='@itm5.SkillSetId']")[0].setAttribute('id', "C@(itm5.UserId)")
 
-                            <td>
-                                <span class="verti"> Count of Capability ( level 3+ ) <span style="font-weight:50; color:red"> Count of <br />skills that the individual is <u>currenlty</u> <br />capable</span></span>
-                            </td>
-                             <td>
-                                <span class="verti">Required Capability ( level 3+ ) <span style="font-weight:50; color:red"> Count of<br />skills that the individual is <u>will be</u> <br />capable (taregt)</span> </span>
-                            </td>
-                             <td>
-                                <span class="verti">Capability Gap <span style="font-weight:50; color:red"> Per person based on  &nbsp &nbsp &nbsp <br />reaching a capable level (3) in each <br />process or skill. RED-</span> </span>
-                            </td>
-                             <td>
-                                <span class="verti"> Current Capability Score <span style="font-weight:50; color:red"> (automated)  &nbsp &nbsp</span></span>
-                            </td>
-                            <td>
-                                <span class="verti">Target Capability Score <span style="font-weight:50; color:red"> (automated)  &nbsp &nbsp &nbsp</span> </span>
-                            </td>
+        });
+    </script>
+    }
+     else if (itm5.ManagerAssessmentId == 3)
+                    {
+                        <script>
+                            $(document).ready(function() {
+          //   alert( $("#TrainingMatrix > tbody").find("tr#R15 > td").find("span[data-uid='15'][data-sid='11']")[0].textContent);
 
-                        </tr>
+           $("#TrainingMatrix > tbody").find("tr#R@(itm5.UserId) > td").find("span[data-uid='@itm5.UserId'][data-sid='@itm5.SkillSetId']")[0].textContent=2;
+            $("#TrainingMatrix > tbody").find("tr#R@(itm5.UserId) > td").find("span[data-uid='@itm5.UserId'][data-sid='@itm5.SkillSetId']")[0].style.backgroundColor=  "#e99013";
+                     $("#TrainingMatrix > tbody").find("tr#R@(itm5.UserId) > td").find("span[data-uid='@itm5.UserId'][data-sid='@itm5.SkillSetId']")[0].setAttribute('id', "C@(itm5.UserId)")
 
-                    </table>
-                </div>
+        });
+    </script>
+    }
+     else if (itm5.ManagerAssessmentId == 4)
+                    {
+                        <script>
+                            $(document).ready(function() {
+          //   alert( $("#TrainingMatrix > tbody").find("tr#R15 > td").find("span[data-uid='15'][data-sid='11']")[0].textContent);
+
+           $("#TrainingMatrix > tbody").find("tr#R@(itm5.UserId) > td").find("span[data-uid='@itm5.UserId'][data-sid='@itm5.SkillSetId']")[0].textContent=3;
+            $("#TrainingMatrix > tbody").find("tr#R@(itm5.UserId) > td").find("span[data-uid='@itm5.UserId'][data-sid='@itm5.SkillSetId']")[0].style.backgroundColor=  "#62c32e";
+                       $("#TrainingMatrix > tbody").find("tr#R@(itm5.UserId) > td").find("span[data-uid='@itm5.UserId'][data-sid='@itm5.SkillSetId']")[0].setAttribute('id', "C@(itm5.UserId)")
+
+        });
+    </script>
+    }
+     else if (itm5.ManagerAssessmentId == 5)
+                    {
+                        <script>
+                            $(document).ready(function() {
+          //   alert( $("#TrainingMatrix > tbody").find("tr#R15 > td").find("span[data-uid='15'][data-sid='11']")[0].textContent);
+
+           $("#TrainingMatrix > tbody").find("tr#R@(itm5.UserId) > td").find("span[data-uid='@itm5.UserId'][data-sid='@itm5.SkillSetId']")[0].textContent=4;
+                    $("#TrainingMatrix > tbody").find("tr#R@(itm5.UserId) > td").find("span[data-uid='@itm5.UserId'][data-sid='@itm5.SkillSetId']")[0].style.backgroundColor=  "6a329c";
+                              $("#TrainingMatrix > tbody").find("tr#R@(itm5.UserId) > td").find("span[data-uid='@itm5.UserId'][data-sid='@itm5.SkillSetId']")[0].setAttribute('id', "C@(itm5.UserId)")
+
+                });
+    </script>
+    }
+}
+
+
+                  
+                                       <script> 
+                                          $(document).ready(function() {
+                                           var movies = $('input[name="rowId[]"]').map(function(){
+   return this.value;
+}).get();
+
+var reversedMovies = movies.reverse();
+$.each( reversedMovies, function( index, value ){
+     var Ccount=0;
+     var Tcount=0;
+     var Csum=0;
+     var Tsum=0;
+     var Ci=1;
+     var Ti=1;
+     var d= value.substring(1,2);
+
+    $("tr#"+value+" td span").each(function() {
+        
+
+        if(this.id==("C"+d))
+        {
+        var spanValue = parseInt($(this).text());
+        if (!isNaN(spanValue) && spanValue >= 3) {
+            console.log("Value greater than or equal to 3:", spanValue);
+            Ccount=Ci;
+            Csum+=spanValue;
+            Ci++;
+        }
+        }
+        if(this.id==("T"+d))
+        {
+        var spanValue = parseInt($(this).text());
+        if (!isNaN(spanValue) && spanValue >= 3) {
+            console.log("Value greater than or equal to 3:", spanValue);
+            Tcount=Ti;
+            Tsum+=spanValue;
+            Ti++;
+        }
+       }
+       
+    });
+    debugger;
+    if((Tcount-Ccount)==0)
+    {
+              $("tr#"+value).append("<td><span class='badge1 text-dark'>"+Ccount+"</span></td><td><span class='badge1  text-dark'>"+Tcount+"</span></td><td><span class='badge1 text-dark'>"+(Tcount-Ccount)+"</span></td><td><span class='badge1 text-dark'>0%</span></td><td><span class='badge1 text-dark'>0%</span></td>");
+    }
+    else
+    {
+      $("tr#"+value).append("<td><span class='badge1 text-dark'>"+Ccount+"</span></td><td><span class='badge1 text-dark'>"+Tcount+"</span></td><td style='background-color:red'><span class='badge1 text-light'>"+(Tcount-Ccount)+"</span></td><td><span class='badge1 text-dark'>"+(Csum*100)/Tsum+"%</span></td><td><span class='badge1 text-dark'>"+(Ccount*100)/Tcount+"%</span></td>");
+
+    }
+
+    });
+});
+                                       </script>  
+                       
 
             </div>
            

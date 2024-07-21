@@ -82,7 +82,7 @@ namespace GRC.Web.Areas.App.Controllers
                 TrainingList = await _trainingsAppService.GetAllTrainingForTableDropdown(),
                 UserList = await _trainingsAppService.UserListWithDepartment(),
             };
-            //var data1= data.GroupBy(c => c.CategoryName);
+            var data1= data.Select(c => c.SkillSetRoleList);
             //foreach (var item in data1.Select(c=>c.Key).GroupBy(c=>c.))
             //{
             //    foreach (var item1 in item.GroupBy(c=>c.SkillSetRoleList.g))
