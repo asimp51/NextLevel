@@ -407,7 +407,7 @@ namespace GRC.TrainingManagement
 
         }
 
-		public async Task<List<SkillSetDto>> GetTrainingMatrix()
+		public async Task<List<SkillSetDto>> GetTrainingMatrix(long?[] UserIds, int?[] SkillSetIds, long?[] DepartmentIds)
 		{
             //var skillSets = from o0 in _skillsetCategoryRepository.GetAll()
 

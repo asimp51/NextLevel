@@ -34,6 +34,7 @@ using GRC.Authorization.Users.Dto;
 using GRC.Web.Session;
 using Abp.UI;
 using Microsoft.AspNetCore.Mvc.Rendering;
+using ChartJSCore.Models;
 
 namespace GRC.Web.Areas.App.Controllers
 {
@@ -493,17 +494,85 @@ namespace GRC.Web.Areas.App.Controllers
 
             if (chklistType == 1)
             {
+                List<ChecklistQuestionDto> ChecklistQuestions = new List<ChecklistQuestionDto>();
+                List<ChecklistSubClauseDto> ChecklistSubClauses = new List<ChecklistSubClauseDto>();
+
+                //var data = (from cld in _checklistDetailRepository.GetAll()
+                //               .Include(c => c.ChecklistMasters)
+                //               .ThenInclude(d => d.ChecklistSubClauses)
+                //               .ThenInclude(e => e.ChecklistQuestions)
+                //            where cld.Id == checklistId.Value 
+                //            select cld).ToList();
+                //ViewBag.Data = data;
+
                 var data = (from cld in _checklistDetailRepository.GetAll()
-                               .Include(c => c.ChecklistMasters)
-                               .ThenInclude(d => d.ChecklistSubClauses)
-                               .ThenInclude(e => e.ChecklistQuestions)
-                            where cld.Id == checklistId.Value
-                            select cld).ToList();
-                ViewBag.Data = data;
+                            join cm in _checklistMastersRepository.GetAll() on cld.Id equals cm.ChecklistDetailId //into ps1
+                         //   from cm in ps1.DefaultIfEmpty()
+                            join sl in _checklistSubClauseRepository.GetAll() on cm.Id equals sl.ChecklistMasterId // into ps2
+                         //   from sl in ps2.DefaultIfEmpty()
+                            join ql in _checklistQuestionRepository.GetAll() on sl.Id equals ql.ChecklistSubClauseId //into ps4
+                        //    from ql in ps4.DefaultIfEmpty()
+                            where cld.Id == checklistId.Value && ql.IsClauseQuestion == true
+                            group new { cm, sl} by new { checklistid = cm.ChecklistDetailId, checkquesId = ql.Id, checklistsubId = sl.Id, question = ql.Question, checllistid = cm.Id, checklistclause = cm.MainClauseTitle, checklistsub = sl.SubClause } into grp
+                            orderby grp.Key.checkquesId
+                            select new
+                            {
+                                Count = grp.Count(),
+                                Name = grp.Key.checklistclause,
+                                Id = grp.Key.checllistid,
+                                checkquesId = grp.Key.checkquesId,
+                                Question = grp.Key.question,
+                                SubName = grp.Key.checklistsub,
+                                SubId = grp.Key.checklistsubId
+                            }
+                                    ).ToList();
+
+                var data20 = data.GroupBy(c => new { c.Id, c.Name }).ToList();
+
+                List<Masters> Ar = new List<Masters>();
+
+                foreach (var itm in data20)
+                {
+
+                    Masters Ars = new Masters();
+                    List<Clauses> S = new List<Clauses>();
+
+                    Ars.MasterName = itm.Key.Name;
+                    Ars.MasterId = itm.Key.Id;
+                    var data21 = itm.GroupBy(c => new { c.SubName, c.SubId });
+
+                    foreach (var itm1 in data21)
+                    {
+                        Clauses S1 = new Clauses();
+                        List<Ques> Q3 = new List<Ques>();
+
+
+                        S1.ClauseName = itm1.Key.SubName;
+                        S1.ClauseId = itm1.Key.SubId;
+                        S.Add(S1);
+                        foreach (var itm2 in itm1)
+                        {
+                            Ques Q2 = new Ques();
+                            Q2.QId = itm2.checkquesId;
+                            Q2.Question = itm2.Question;
+                            Q3.Add(Q2);
+                        }
+
+                        S1.Questions = new List<Ques>();
+
+                        S1.Questions.AddRange(Q3);
+
+                    }
+                    Ars.Clauses = new List<Clauses>();
+                    Ars.Clauses.AddRange(S);
+                    Ar.Add(Ars);
+                }
+
+                ViewData["Data"] = Ar;
+
             }
             else
             {
-                List<ChecklistQuestionDto> ChecklistQuestion = new List<ChecklistQuestionDto>();
                 List<ChecklistQuestionDto> ChecklistQuestions = new List<ChecklistQuestionDto>();
                 List<ChecklistSubClauseDto> ChecklistSubClauses = new List<ChecklistSubClauseDto>();
 
@@ -1408,6 +1477,14 @@ namespace GRC.Web.Areas.App.Controllers
         //        }
         //    }
         //}
+
+        public class Masters
+        {
+            public string MasterName { get; set; }
+            public int MasterId { get; set; }
+            public List<Clauses> Clauses { get; set; }
+
+        }
         public class Clauses
         {
             public string ClauseName { get; set; }

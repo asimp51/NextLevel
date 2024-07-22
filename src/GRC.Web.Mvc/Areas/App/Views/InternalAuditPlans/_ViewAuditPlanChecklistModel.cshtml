@@ -21,15 +21,15 @@
 
                 <div id="parentHorizontalTab">
                     <ul class="resp-tabs-list hor_1 OuterUl">
-                        @foreach (var itm in data[0].ChecklistMasters)
+                        @foreach (var itm in data)
                         {
-                            <li id="@(itm.Id)">@itm.MainClauseTitle</li>
+                                    <li id="@(itm.MasterId)">@itm.MasterName</li>
 
                         }
                     </ul>
 
                     <div class="resp-tabs-container hor_1" style="border-color: #341F97">
-                        @for (int i = 0; i < data[0].ChecklistMasters.Count; i++)
+                        @for (int i = 0; i < data.Count; i++)
                         {
                             <div>
                                 <p>
@@ -37,28 +37,27 @@
 
                                 </p>
                                 <div id="ChildVerticalTab_1" class="ChildVerticalTab">
-                                    <ul class="resp-tabs-list ver_1 InnerUl" id="InnerUl-@(data[0].ChecklistMasters[i].Id)" style="border-color: #341F97">
+                                    <ul class="resp-tabs-list ver_1 InnerUl" id="InnerUl-@(data[0].MasterId)" style="border-color: #341F97">
 
-                                        @for (int j = 0; j < data[0].ChecklistMasters[i].ChecklistSubClauses.Count; j++)
+                                        @for (int j = 0; j < data[i].SubClause.Count; j++)
                                         {
-                                            <li id="@data[0].ChecklistMasters[i].ChecklistSubClauses[j].Id">@data[0].ChecklistMasters[i].ChecklistSubClauses[j].SubClause</li>
+                                            <li id="@(data[i].ProcessId)-Sub-@(data[i].SubClause[j].ClauseId)">@data[i].SubClause[j].ClauseName</li>
                                         }
 
 
                                     </ul>
-                                    <input type="hidden" id="SubClauseText" value="@data[0].ChecklistMasters[0].ChecklistSubClauses[0].SubClause" />
+                                    <input type="hidden" id="SubClauseText" value="@data[0].SubClause[0].ClauseName" />
 
-                                    <input type="hidden" id="OldChecklistSubClauseId" value="@data[0].ChecklistMasters[0].ChecklistSubClauses[0].Id" />
-                                    <input type="hidden" id="ChecklistSubClauseId" value="@data[0].ChecklistMasters[0].ChecklistSubClauses[0].Id" />
+                                    <input type="hidden" id="OldChecklistSubClauseId" value="data[0].SubClause[0].ClauseId" />
+                                    <input type="hidden" id="ChecklistSubClauseId" value="data[0].SubClause[0].ClauseId" />
 
-                                    <input type="hidden" id="QuestionId1" value="@data[0].ChecklistMasters[0].ChecklistSubClauses[0].ChecklistQuestions[0].Id" />
-                                    <div class="resp-tabs-container ver_1">
+@*                                     <input type="hidden" id="QuestionId1" value="@data[0].ChecklistMasters[0].ChecklistSubClauses[0].ChecklistQuestions[0].Id" />
+ *@                                    <div class="resp-tabs-container ver_1">
 
-                                        @for (int j = 0; j < data[0].ChecklistMasters[i].ChecklistSubClauses.Count; j++)
+                                        @for (int j = 0; j < data[i].SubClause.Count; j++)
                                         {
-                                            <div class="resp-tab-content ver_1" aria-labelledby="ver_1_tab_item-0" style="border-color: #341F97 ;display:none" id="Qpartial@(data[0].ChecklistMasters[i].ChecklistSubClauses[j].Id)">
-
-                                            </div>
+                                                        <div class="resp-tab-content ver_1" aria-labelledby="ver_1_tab_item-0" style="display:none" id="@(data[i].ProcessId)Qpartial@(data[i].SubClause[j].ClauseId)">
+                                                        </div>
 
 
 

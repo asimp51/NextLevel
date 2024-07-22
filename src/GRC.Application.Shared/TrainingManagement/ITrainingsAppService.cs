@@ -26,7 +26,7 @@ namespace GRC.TrainingManagement
         Task<GetTrainingForViewDto> GetTrainingForView(int id);
 
         Task<dynamic> GetTrainingList(int id);
-		Task<List<SkillSetDto>> GetTrainingMatrix();
+		Task<List<SkillSetDto>> GetTrainingMatrix(long?[] UserIds, int?[] SkillSetIds, long?[] DepartmentIds);
 
 		Task<GetTrainingForEditOutput> GetTrainingForEdit(EntityDto input);
 

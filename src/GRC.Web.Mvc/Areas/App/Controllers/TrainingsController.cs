@@ -70,19 +70,19 @@ namespace GRC.Web.Areas.App.Controllers
             return PartialView("GetTrainigsList", data);
         }
 
-		public async Task<PartialViewResult> GetTrainigsMatrix(long?[] UserIds, int?[] TrainingIds, int?[] SkillSetIds, long?[] DepartmentIds)
+		public async Task<PartialViewResult> GetTrainigsMatrix(long?[] UserIds, int?[] SkillSetIds, long?[] DepartmentIds)
 		{
-			var data = await _trainingsAppService.GetTrainingMatrix();
+			var data = await _trainingsAppService.GetTrainingMatrix(UserIds, SkillSetIds, DepartmentIds);
             var model = new TrainingsViewModel
             {
                 FilterText = "",
                 SkillSetData = data,
                 OrganizationUnitList = await _trainingsAppService.GetAllOrganizationUnitForTableDropdown(),
                 SkillSetList = await _trainingsAppService.GetAllSkillSetForTableDropdown(),
-                TrainingList = await _trainingsAppService.GetAllTrainingForTableDropdown(),
+         //       TrainingList = await _trainingsAppService.GetAllTrainingForTableDropdown(),
                 UserList = await _trainingsAppService.UserListWithDepartment(),
             };
-            var data1= data.Select(c => c.SkillSetRoleList);
+            //var data1= data.Select(c => c.SkillSetRoleList);
             //foreach (var item in data1.Select(c=>c.Key).GroupBy(c=>c.))
             //{
             //    foreach (var item1 in item.GroupBy(c=>c.SkillSetRoleList.g))

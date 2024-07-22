@@ -160,7 +160,7 @@
                     <div class="form-row">
                         <div class="col-md-8 mb-3">
                             <label class="form-label" for="ManagementReview_StartTime">@L("AuditTeam")</label>
-                            @Html.ListBoxFor(c=>c.MemberedAuditTeam,(IEnumerable<SelectListItem>)Model.Auditor  , new { @class = "form-control participant" ,  @required = "required", @multiple = "multiple",@id = "MemberedAuditTeam" })
+                            @Html.ListBoxFor(c=>c.MemberedAuditTeam,(IEnumerable<SelectListItem>)Model.Auditor  , new { @class = "form-control participant" , @multiple = "multiple",@id = "MemberedAuditTeam" })
 
 @*                             <select id="MemberedAuditTeam" name="MemberedAuditTeam[]" class="select2" multiple>
                                 @foreach (var flag in Model.Auditor)
