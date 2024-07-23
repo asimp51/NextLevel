@@ -464,7 +464,10 @@ namespace GRC.TrainingManagement
                           .Include(e => e.SkillSetRoles).ThenInclude(c=>c.UserFk).Include(c=>c.SkillSetRoles).ThenInclude(c=>c.OrganizationUnitFk).Include(c=>c.SkillSetRoles).ThenInclude(c => c.LTDesignationFk)
                        //   .Include(e => e.SkillSetTrainings)
                           .Include(c => c.SkillsetCategoryFk)
-                          .Include(c=>c.SkillSetResults);
+                          .Include(c=>c.SkillSetResults)
+                          .WhereIf(SkillSetIds.Count() !=0 ,c => SkillSetIds.Contains(c.Id))
+                          .WhereIf(UserIds.Count() != 0 , c => c.SkillSetRoles.Any(c=>UserIds.Contains(c.UserId)))
+                          .WhereIf(DepartmentIds.Count() != 0, c => c.SkillSetRoles.Any(c => DepartmentIds.Contains(c.OrganizationUnitId)));
 
 
             var skillSets = from o in filteredSkillSets

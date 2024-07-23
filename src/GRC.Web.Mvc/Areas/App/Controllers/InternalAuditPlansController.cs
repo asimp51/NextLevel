@@ -710,68 +710,89 @@ namespace GRC.Web.Areas.App.Controllers
                         where acId.InternalAuditPlanId == auditPlanId
                         select acId.Id).FirstOrDefault();
             }
-            var data = (from cld in _checklistDetailRepository.GetAll()
-                           .Include(c=>c.ChecklistMasters)
-                           .ThenInclude(d=>d.ChecklistSubClauses)
-                           .ThenInclude(e=>e.ChecklistQuestions)
-                           join acId in _internalAuditPlanChecklistRepository.GetAll() on cld.Id equals acId.ChecklistId
-                           where cld.Id == checklistId.Value && acId.Id == icId
-                        select cld).ToList();
-            ViewBag.Data = data;
+            List<ChecklistQuestionDto> ChecklistQuestions = new List<ChecklistQuestionDto>();
+            List<ChecklistSubClauseDto> ChecklistSubClauses = new List<ChecklistSubClauseDto>();
+
             //var data = (from cld in _checklistDetailRepository.GetAll()
-            //            join clm in _checklistMastersRepository.GetAll() on cld.Id equals clm.ChecklistDetailId
-            //            join cls in _checklistSubClauseRepository.GetAll() on clm.Id equals cls.ChecklistMasterId
-            //            join clq in _checklistQuestionRepository.GetAll() on cls.Id equals clq.ChecklistSubClauseId
-            //            where cld.Id == icId
-            //            select new CreateOrEditChecklistDetailDto() { 
-            //                Id=cld.Id,
-            //                ChecklistName=cld.ChecklistName,
-            //                ChecklistMasterList =new ChecklistMasterDto()
-            //                {
-            //                    Id=clm.Id,
-            //                    ChecklistDetailId=cld.Id,
-            //                    MainClauseTitle=clm.MainClauseTitle,
-            //                    ChecklistSubClause=new LChecklistSubClauseDto>()
-            //                }
+            //               .Include(c => c.ChecklistMasters)
+            //               .ThenInclude(d => d.ChecklistSubClauses)
+            //               .ThenInclude(e => e.ChecklistQuestions)
+            //            where cld.Id == checklistId.Value 
+            //            select cld).ToList();
+            //ViewBag.Data = data;
 
-            //            });
-            //ChecklistDetail = ObjectMapper.Map<CreateOrEditChecklistDetailDto>(_checklistDetailRepository.Get(checklistId.Value));
-            //ChecklistMaster = ObjectMapper.Map<List<ChecklistMasterDto>>((from o in _checklistMastersRepository.GetAllList()
-            //                                                              where o.ChecklistDetailId == checklistId
-            //                                                              select o).ToList());
-            // ChecklistDetail.ChecklistMasterList = new List<ChecklistMasterDto>();
-            // ChecklistDetail.ChecklistMasterList.AddRange(ChecklistMaster);
-            //for (int i = 0; i < ChecklistMaster.Count; i++)
-            //{
-            //    if(i==0)
-            //    { 
-            //    ChecklistSubClause = ObjectMapper.Map<List<ChecklistSubClauseDto>>((from o in _checklistSubClauseRepository.GetAllList()
-            //                                                                        where o.ChecklistMasterId == ChecklistMaster[i].Id
-            //                                                                        select o).ToList());
-            //        ChecklistSubClauseSingle = ChecklistSubClause.FirstOrDefault();
+            var data = (from cld in _checklistDetailRepository.GetAll()
+                        join cm in _checklistMastersRepository.GetAll() on cld.Id equals cm.ChecklistDetailId //into ps1
+                                                                                                              //   from cm in ps1.DefaultIfEmpty()
+                        join sl in _checklistSubClauseRepository.GetAll() on cm.Id equals sl.ChecklistMasterId // into ps2
+                                                                                                               //   from sl in ps2.DefaultIfEmpty()
+                        join ql in _checklistQuestionRepository.GetAll() on sl.Id equals ql.ChecklistSubClauseId //into ps4
+                                                                                                                 //    from ql in ps4.DefaultIfEmpty()
+                        where cld.Id == checklistId.Value && ql.IsClauseQuestion == true
+                        group new { cm, sl } by new { checklistid = cm.ChecklistDetailId, checkquesId = ql.Id, checklistsubId = sl.Id, question = ql.Question, checllistid = cm.Id, checklistclause = cm.MainClauseTitle, checklistsub = sl.SubClause } into grp
+                        orderby grp.Key.checkquesId
+                        select new
+                        {
+                            Count = grp.Count(),
+                            Name = grp.Key.checklistclause,
+                            Id = grp.Key.checllistid,
+                            checkquesId = grp.Key.checkquesId,
+                            Question = grp.Key.question,
+                            SubName = grp.Key.checklistsub,
+                            SubId = grp.Key.checklistsubId
+                        }
+                                ).ToList();
+
+            var data20 = data.GroupBy(c => new { c.Id, c.Name }).ToList();
+
+            List<Masters> Ar = new List<Masters>();
+
+            foreach (var itm in data20)
+            {
+
+                Masters Ars = new Masters();
+                List<Clauses> S = new List<Clauses>();
+
+                Ars.MasterName = itm.Key.Name;
+                Ars.MasterId = itm.Key.Id;
+                var data21 = itm.GroupBy(c => new { c.SubName, c.SubId });
+
+                foreach (var itm1 in data21)
+                {
+                    Clauses S1 = new Clauses();
+                    List<Ques> Q3 = new List<Ques>();
 
 
-            //    }
-            //    else
-            //    {
-            //    ChecklistSubClause = ObjectMapper.Map<List<ChecklistSubClauseDto>>((from o in _checklistSubClauseRepository.GetAllList()
-            //                                                                        where o.ChecklistMasterId == ChecklistMaster[i].Id
-            //                                                                        select o).ToList());
-            //    }
+                    S1.ClauseName = itm1.Key.SubName;
+                    S1.ClauseId = itm1.Key.SubId;
+                    S.Add(S1);
+                    foreach (var itm2 in itm1)
+                    {
+                        Ques Q2 = new Ques();
+                        Q2.QId = itm2.checkquesId;
+                        Q2.Question = itm2.Question;
+                        Q3.Add(Q2);
+                    }
 
+                    S1.Questions = new List<Ques>();
 
-            //    ChecklistMaster[i].ChecklistSubClause = new List<ChecklistSubClauseDto>();
-            //    ChecklistMaster[i].ChecklistSubClause.AddRange(ChecklistSubClause);
+                    S1.Questions.AddRange(Q3);
 
-            //    ChecklistQuestionSingle = ObjectMapper.Map<ChecklistQuestionDto>((from o in _checklistQuestionRepository.GetAllList()
-            //                                                                      where o.ChecklistSubClauseId == ChecklistSubClauseSingle.Id
-            //                                                                      select o).FirstOrDefault());
-            //  //  ChecklistQuestion.Add(ChecklistQuestionSingle);
-            //    ChecklistMaster[0].ChecklistSubClause[0].ChecklistQuestions = new ChecklistQuestionDto();
-            //    ChecklistMaster[0].ChecklistSubClause[0].ChecklistQuestions = ChecklistQuestionSingle;
+                }
+                Ars.Clauses = new List<Clauses>();
+                Ars.Clauses.AddRange(S);
+                Ar.Add(Ars);
+            }
 
-            //}
-
+            ViewData["Data"] = Ar;
+            //var data = (from cld in _checklistDetailRepository.GetAll()
+            //               .Include(c=>c.ChecklistMasters)
+            //               .ThenInclude(d=>d.ChecklistSubClauses)
+            //               .ThenInclude(e=>e.ChecklistQuestions)
+            //               join acId in _internalAuditPlanChecklistRepository.GetAll() on cld.Id equals acId.ChecklistId
+            //               where cld.Id == checklistId.Value && acId.Id == icId
+            //            select cld).ToList();
+            //ViewBag.Data = data;
 
 
             var viewModel = new CreateOrEditChecklistDetailViewModel()
@@ -854,7 +875,7 @@ namespace GRC.Web.Areas.App.Controllers
                 // else
                 if (id == 0)
                 {
-                    getChecklistQuestionForEditOutput = _checklistQuestionRepository.GetAll().Where(c => c.ChecklistSubClauseId == ChecklistSubClauseId).FirstOrDefault();
+                    getChecklistQuestionForEditOutput = _checklistQuestionRepository.GetAll().Where(c => c.ChecklistSubClauseId == ChecklistSubClauseId && c.IsClauseQuestion==true).FirstOrDefault();
                     if (getChecklistQuestionForEditOutput.Id != 0)
                     {
                         AuditQ = ObjectMapper.Map<CreateOrEditAuditQuestionDto>((from aq in _auditQuestionRepository.GetAll()
@@ -889,7 +910,7 @@ namespace GRC.Web.Areas.App.Controllers
             //}
 
 
-            if (AuditQ != null)
+            if (AuditQ.Id != null)
             {
                 var model = new CreateOrEditAuditQuestionViewModel()
                 {
@@ -1387,7 +1408,7 @@ namespace GRC.Web.Areas.App.Controllers
             //}
 
 
-            if (AuditQ != null)
+            if (AuditQ.Id != null)
             {
                 var model = new CreateOrEditAuditQuestionViewModel()
                 {

@@ -70,13 +70,14 @@ namespace GRC.Web.Areas.App.Controllers
             return PartialView("GetTrainigsList", data);
         }
 
-		public async Task<PartialViewResult> GetTrainigsMatrix(long?[] UserIds, int?[] SkillSetIds, long?[] DepartmentIds)
+		public async Task<PartialViewResult> GetTrainigsMatrix(long?[] UserIds, int?[] SkillSetIds, long?[] DepartmentIds, DateTime? From, DateTime? To, bool IsSelf=true)
 		{
 			var data = await _trainingsAppService.GetTrainingMatrix(UserIds, SkillSetIds, DepartmentIds);
             var model = new TrainingsViewModel
             {
                 FilterText = "",
                 SkillSetData = data,
+                IsSelf=IsSelf,
                 OrganizationUnitList = await _trainingsAppService.GetAllOrganizationUnitForTableDropdown(),
                 SkillSetList = await _trainingsAppService.GetAllSkillSetForTableDropdown(),
          //       TrainingList = await _trainingsAppService.GetAllTrainingForTableDropdown(),

@@ -9,6 +9,8 @@ namespace GRC.Web.Areas.App.Models.Trainings
     public class TrainingsViewModel
     {
         public string FilterText { get; set; }
+        public bool IsSelf { get; set; }
+
         public List<SkillSetDto>  SkillSetData { get; set; }
           public List<FormBuilderOrganizationUnitLookupTableDto> OrganizationUnitList { get; set; }
 

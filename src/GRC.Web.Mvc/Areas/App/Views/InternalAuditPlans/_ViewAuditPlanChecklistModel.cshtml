@@ -37,26 +37,26 @@
 
                                 </p>
                                 <div id="ChildVerticalTab_1" class="ChildVerticalTab">
-                                    <ul class="resp-tabs-list ver_1 InnerUl" id="InnerUl-@(data[0].MasterId)" style="border-color: #341F97">
+                                    <ul class="resp-tabs-list ver_1 InnerUl" id="InnerUl-@(data[i].MasterId)" style="border-color: #341F97">
 
-                                        @for (int j = 0; j < data[i].SubClause.Count; j++)
+                                        @for (int j = 0; j < data[i].Clauses.Count; j++)
                                         {
-                                            <li id="@(data[i].ProcessId)-Sub-@(data[i].SubClause[j].ClauseId)">@data[i].SubClause[j].ClauseName</li>
+                                            <li id="@data[i].Clauses[j].ClauseId">@data[i].Clauses[j].ClauseName</li>
                                         }
 
 
                                     </ul>
-                                    <input type="hidden" id="SubClauseText" value="@data[0].SubClause[0].ClauseName" />
+                                    <input type="hidden" id="SubClauseText" value="@data[0].Clauses[0].ClauseName" />
 
-                                    <input type="hidden" id="OldChecklistSubClauseId" value="data[0].SubClause[0].ClauseId" />
-                                    <input type="hidden" id="ChecklistSubClauseId" value="data[0].SubClause[0].ClauseId" />
+                                    <input type="hidden" id="OldChecklistSubClauseId" value="@data[0].Clauses[0].ClauseId" />
+                                    <input type="hidden" id="ChecklistSubClauseId" value="@data[0].Clauses[0].ClauseId" />
 
-@*                                     <input type="hidden" id="QuestionId1" value="@data[0].ChecklistMasters[0].ChecklistSubClauses[0].ChecklistQuestions[0].Id" />
- *@                                    <div class="resp-tabs-container ver_1">
+                                    <input type="hidden" id="QuestionId1" value="@data[0].Clauses[0].Questions[0].QId" />
+                                    <div class="resp-tabs-container ver_1">
 
-                                        @for (int j = 0; j < data[i].SubClause.Count; j++)
+                                        @for (int j = 0; j < data[i].Clauses.Count; j++)
                                         {
-                                                        <div class="resp-tab-content ver_1" aria-labelledby="ver_1_tab_item-0" style="display:none" id="@(data[i].ProcessId)Qpartial@(data[i].SubClause[j].ClauseId)">
+                                                                                <div class="resp-tab-content ver_1" aria-labelledby="ver_1_tab_item-0" style="display:none" id="Qpartial@(data[i].Clauses[j].ClauseId)">
                                                         </div>
 
 

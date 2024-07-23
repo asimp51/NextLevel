@@ -165,11 +165,11 @@
             <div class="row ">
                 <div class="col-md-2 mb-3">
                     <label class="form-label" for="ManagementReview_StartTime">@L("OrganizationUnits")</label>
-                    @Html.DropDownList("department", new SelectList(Model.OrganizationUnitList, "Id", "DisplayName", ""), @L("PleaseSelect"), new { @class = "form-control select2-employee1" })
+                    @Html.DropDownList("department", new SelectList(Model.OrganizationUnitList, "Id", "DisplayName", ""), @L("PleaseSelect"), new { @class = "form-control select2-employee1", @multiple = "multiple" })
                 </div>
                 @* <div class="col-md-2 mb-3">
                     <label class="form-label" for="ManagementReview_StartTime">@L("Trainings")</label>
-                    @Html.DropDownList("recordGroup", new SelectList(Model.TrainingList, "Id", "DisplayName", ""), @L("PleaseSelect"), new { @class = "form-control select2-employee1" })
+                    @Html.DropDownList("recordGroup", new SelectList(Model.TrainingList, "Id", "DisplayName", ""), @L("PleaseSelect"), new { @class = "form-control select2-employee1",@multiple = "multiple" })
 
 
 
@@ -177,13 +177,13 @@
 
                 <div class="col-md-2 mb-3">
                     <label class="form-label" for="ManagementReview_MeetingLocation">@L("SkillSets")</label>
-                    @Html.DropDownList("recordGroup", new SelectList(Model.SkillSetList, "Id", "DisplayName", ""), @L("PleaseSelect"), new { @class = "form-control select2-employee1" })
+                    @Html.DropDownList("SkillSets", new SelectList(Model.SkillSetList, "Id", "DisplayName", ""), @L("PleaseSelect"), new { @class = "form-control select2-employee1" ,@multiple = "multiple"})
 
 
                 </div>
                 <div class="col-md-2 mb-3">
                     <label class="form-label" for="ManagementReview_StartTime">@L("Users")</label>
-                    @Html.DropDownList("NameFilterId", new SelectList(Model.UserList, "Value", "Text"), @L("SelectAUser"), new { @class = "form-control" })
+                    @Html.DropDownList("Users", new SelectList(Model.UserList, "Value", "Text"), @L("SelectAUser"), new { @class = "form-control select2-employee",@multiple = "multiple" })
 
 
 
@@ -197,6 +197,17 @@
                     <input type="text" class="form-control date-picker" name="to" id="To">
 
                 </div>
+                <div class="frame-wrap mt-5">
+                                                <div class="custom-control custom-radio custom-control-inline">
+                                                    <input type="radio" class="custom-control-input" id="defaultInline1Radio" name="inlineDefaultRadiosExample" checked>
+                                                    <label class="custom-control-label" for="defaultInline1Radio">Self Assessment</label>
+                                                </div>
+                                                <div class="custom-control custom-radio custom-control-inline">
+                                                    <input type="radio" class="custom-control-input" id="defaultInline2Radio" name="inlineDefaultRadiosExample">
+                                                    <label class="custom-control-label" for="defaultInline2Radio">Manager Assessment</label>
+                                                </div>
+                                              
+                                            </div>
             </div>
            
             <div class="form-group align-items-center mt-4">
@@ -348,24 +359,38 @@
                                             td += "<td><span class='badge1 border text-light'>0</span> > <span class='badge1 border text-light'>0</span></td>";
                                         foreach (var item1 in item)
                                          {
-                                            UserSkillSetResult = @itm1.SkillSetResults.Where(c => c.UserId == item1.UserId && c.SkillSetId == item1.SkillSetId).FirstOrDefault();
-                                    if (UserSkillSetResult== null)
-                                                span = "<span class='badge1 border text-light' id='C" + @item1.UserId + "' style='font-size: unset;' data-uid='" + @item1.UserId + "' data-sid='" + @item1.SkillSetId + "'>0</span>";
-                                    else if (UserSkillSetResult.ManagerAssessmentId == 1)
-                                                span = "<span id='C" + @item1.UserId + "' style='font-size: unset;' data-uid='" + @item1.UserId + "' data-sid='" + @item1.SkillSetId + "' style='font-size: unset;background-color: #a7a6a7;color: white' class='badge1 text-light'>0</span>";
-                                    else if (UserSkillSetResult.ManagerAssessmentId == 2)
-                                        span = "<span id='C" + @item1.UserId + "' style='font-size: unset;' data-uid='" + @item1.UserId + "' data-sid='" + @item1.SkillSetId + "' style='font-size: unset;background-color: #b50707;color: white' class='badge1 text-light'>1</span>";
-                                    else if (UserSkillSetResult.ManagerAssessmentId == 3)
-                                        span = "<span id='C" + @item1.UserId + "' style='font-size: unset;' data-uid='" + @item1.UserId + "' data-sid='" + @item1.SkillSetId + "' style='font-size: unset;background-color: #e99013;color: white' class='badge1 text-light'>2</span>";
-                                    else if (UserSkillSetResult.ManagerAssessmentId == 4)
-                                        span = "<span id='C" + @item1.UserId + "' style='font-size: unset;' data-uid='" + @item1.UserId + "' data-sid='" + @item1.SkillSetId + "' style='font-size: unset;background-color: #62c32e;color: white' class='badge1 text-light'>3</span>";
-                                    else if (UserSkillSetResult.ManagerAssessmentId == 5)
-                                                span = "<span id='C" + @item1.UserId + "' style='font-size: unset;' data-uid='" + @item1.UserId + "' data-sid='" + @item1.SkillSetId + "' style='font-size: unset;background-color: #6a329c;color: white' class='badge1 text-light'>4</span>";
-                                    else
-                                    {
-                                                span = "<span class='badge1 border text-light' id='" + @item1.UserId + "' style='font-size: unset;' data-uid='" + @item1.UserId + "' data-sid='" + @item1.SkillSetId + "'>0</span>";
-
-                                    }
+                                            @if (!Model.IsSelf)
+                                            {
+                                                UserSkillSetResult = @itm1.SkillSetResults.Where(c => c.UserId == item1.UserId && c.SkillSetId == item1.SkillSetId).FirstOrDefault();
+                                                if (UserSkillSetResult == null)
+                                                    span = "<span class='badge1 border text-light' id='C" + @item1.UserId + "' style='font-size: unset;' data-uid='" + @item1.UserId + "' data-sid='" + @item1.SkillSetId + "'>0</span>";
+                                                else if (UserSkillSetResult.ManagerAssessmentId == 1)
+                                                    span = "<span id='C" + @item1.UserId + "' style='font-size: unset;' data-uid='" + @item1.UserId + "' data-sid='" + @item1.SkillSetId + "' style='font-size: unset;background-color: #a7a6a7;color: white' class='badge1 text-light'>0</span>";
+                                                else if (UserSkillSetResult.ManagerAssessmentId == 2)
+                                                    span = "<span id='C" + @item1.UserId + "' style='font-size: unset;' data-uid='" + @item1.UserId + "' data-sid='" + @item1.SkillSetId + "' style='font-size: unset;background-color: #b50707;color: white' class='badge1 text-light'>1</span>";
+                                                else if (UserSkillSetResult.ManagerAssessmentId == 3)
+                                                    span = "<span id='C" + @item1.UserId + "' style='font-size: unset;' data-uid='" + @item1.UserId + "' data-sid='" + @item1.SkillSetId + "' style='font-size: unset;background-color: #e99013;color: white' class='badge1 text-light'>2</span>";
+                                                else if (UserSkillSetResult.ManagerAssessmentId == 4)
+                                                    span = "<span id='C" + @item1.UserId + "' style='font-size: unset;' data-uid='" + @item1.UserId + "' data-sid='" + @item1.SkillSetId + "' style='font-size: unset;background-color: #62c32e;color: white' class='badge1 text-light'>3</span>";
+                                                else if (UserSkillSetResult.ManagerAssessmentId == 5)
+                                                    span = "<span id='C" + @item1.UserId + "' style='font-size: unset;' data-uid='" + @item1.UserId + "' data-sid='" + @item1.SkillSetId + "' style='font-size: unset;background-color: #6a329c;color: white' class='badge1 text-light'>4</span>";
+                                            }
+                                            else
+                                            {
+                                                UserSkillSetResult = @itm1.SkillSetResults.Where(c => c.UserId == item1.UserId && c.SkillSetId == item1.SkillSetId).FirstOrDefault();
+                                                if (UserSkillSetResult == null)
+                                                    span = "<span class='badge1 border text-light' id='C" + @item1.UserId + "' style='font-size: unset;' data-uid='" + @item1.UserId + "' data-sid='" + @item1.SkillSetId + "'>0</span>";
+                                                else if (UserSkillSetResult.SelfAssessmentId == 1)
+                                                    span = "<span id='C" + @item1.UserId + "' style='font-size: unset;' data-uid='" + @item1.UserId + "' data-sid='" + @item1.SkillSetId + "' style='font-size: unset;background-color: #a7a6a7;color: white' class='badge1 text-light'>0</span>";
+                                                else if (UserSkillSetResult.SelfAssessmentId == 2)
+                                                    span = "<span id='C" + @item1.UserId + "' style='font-size: unset;' data-uid='" + @item1.UserId + "' data-sid='" + @item1.SkillSetId + "' style='font-size: unset;background-color: #b50707;color: white' class='badge1 text-light'>1</span>";
+                                                else if (UserSkillSetResult.SelfAssessmentId == 3)
+                                                    span = "<span id='C" + @item1.UserId + "' style='font-size: unset;' data-uid='" + @item1.UserId + "' data-sid='" + @item1.SkillSetId + "' style='font-size: unset;background-color: #e99013;color: white' class='badge1 text-light'>2</span>";
+                                                else if (UserSkillSetResult.SelfAssessmentId == 4)
+                                                    span = "<span id='C" + @item1.UserId + "' style='font-size: unset;' data-uid='" + @item1.UserId + "' data-sid='" + @item1.SkillSetId + "' style='font-size: unset;background-color: #62c32e;color: white' class='badge1 text-light'>3</span>";
+                                                else if (UserSkillSetResult.SelfAssessmentId == 5)
+                                                    span = "<span id='C" + @item1.UserId + "' style='font-size: unset;' data-uid='" + @item1.UserId + "' data-sid='" + @item1.SkillSetId + "' style='font-size: unset;background-color: #6a329c;color: white' class='badge1 text-light'>4</span>";
+                                            }
                                             if (item1.Target == 0)
                                                 td += "<td>"+@span+" > <span id='T" + @item1.UserId + "' style='font-size: unset;background-color: #a7a6a7;color: white' class='badge1' data-uid='" + @item1.UserId + "' data-sid='" + @item1.SkillSetId + "'>" + item1.Target + "</span></td>";
                                             else if (item1.Target == 1)

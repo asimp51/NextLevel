@@ -30,11 +30,25 @@
 
         var _createOrEditModal2 = new app.FullScreenModalManager({
             viewUrl: abp.appPath + 'App/Trainings/GetTrainigsMatrix',
-            //    scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/Trainings/_CreateOrEditModal.js',
+            scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/Trainings/_GetMatrix.js',
             modalClass: 'CreateOrEditTrainingModal'
         });
 
+        $(document).on("click", "#Search", function (e) {
+            debugger
+            var Users = $('#Users option:selected')
+                .toArray().map(item => item.value);
 
+            var SkillSets = $('#SkillSets option:selected')
+                .toArray().map(item => item.value);
+
+
+            var Departments = $('#department option:selected')
+                .toArray().map(item => item.value);
+            _createOrEditModal2.close()
+
+            _createOrEditModal2.open({ UserIds: Users, SkillSetIds: SkillSets, DepartmentIds: Departments })
+        });
         $(document).on("click", ".add", function (e) {
             debugger
             _createOrEditModal1.open({ trainingId: this.id, isEdit: true })

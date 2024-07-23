@@ -35,7 +35,7 @@ namespace GRC.Web.Areas.App.Views.InternalAuditPlans.Components.ChecklistProgres
             if (!isProcess)
             {
                 CLQ = (from clq in await _checklistQuestionRepository.GetAllListAsync()
-                       where clq.ChecklistSubClauseId == ChecklistSubClauseId
+                       where clq.ChecklistSubClauseId == ChecklistSubClauseId && clq.IsClauseQuestion==true
                        select clq).Count();
                 AQ = (from aq in await _auditQuestionRepository.GetAllListAsync()
                       where aq.ChecklistSubClauseId == ChecklistSubClauseId
