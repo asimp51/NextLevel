@@ -196,7 +196,7 @@ namespace GRC.Web.Areas.App.Controllers
             new UserChatMessage("Please identify in a list format upto 8 most critical risks associated with 'Fabrication of Boiler'"),
             // Assistant messages in a request represent conversation history for responses
             new AssistantChatMessage("1.Material Quality Risks: The risk that materials used in the fabrication are substandard or defective, leading to potential failure or reduced lifespan of the boiler"),
-            new UserChatMessage("Please identify in a list format upto 8 most critical risks associated with " + Activityname + ".")
+            new UserChatMessage("Please identify in a number list format upto 8 most critical risks associated with " + Activityname + ".")
         );
 
             foreach (StreamingChatCompletionUpdate completionUpdate in completionUpdates)

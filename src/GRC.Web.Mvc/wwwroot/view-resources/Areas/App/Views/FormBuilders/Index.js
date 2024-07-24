@@ -20,6 +20,8 @@
 
         var _viewFormBuilderModal = new app.XLModalManager({
             viewUrl: abp.appPath + 'App/FormBuilders/ViewformBuilderModal',
+            scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/FormBuilders/_ViewModal.js',
+
             modalClass: 'ViewFormBuilderModal'
         });
 

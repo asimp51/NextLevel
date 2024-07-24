@@ -45,13 +45,14 @@ namespace GRC.Common
         private readonly IHostEnvironment _env;
         private readonly IRepository<ProjectAssignee> _projectAssigneeRepository;
 
-        public ApplicationCommentsesAppService(IRepository<ProjectAssignee> projectAssigneeRepository,IUserEmailer userEmailer,UserManager _userManager,IOnlineClientManager<ChatChannel> onlineClientManager,IChatCommunicator chatCommunicator ,IUnitOfWorkManager unitOfWorkManager,IHostEnvironment env, IRepository<ApplicationComments> applicationCommentsRepository, IApplicationCommentsesExcelExporter applicationCommentsesExcelExporter, IRepository<User, long> lookup_userRepository)
+        public ApplicationCommentsesAppService(UserManager userManager,IRepository<ProjectAssignee> projectAssigneeRepository,IUserEmailer userEmailer,IOnlineClientManager<ChatChannel> onlineClientManager,IChatCommunicator chatCommunicator ,IUnitOfWorkManager unitOfWorkManager,IHostEnvironment env, IRepository<ApplicationComments> applicationCommentsRepository, IApplicationCommentsesExcelExporter applicationCommentsesExcelExporter, IRepository<User, long> lookup_userRepository)
         {
             _applicationCommentsRepository = applicationCommentsRepository;
             _applicationCommentsesExcelExporter = applicationCommentsesExcelExporter;
             _lookup_userRepository = lookup_userRepository;
             _unitOfWorkManager = unitOfWorkManager;
             _env = env;
+            _userManager = userManager;
             _chatCommunicator = chatCommunicator;
             _onlineClientManager = onlineClientManager;
             _userEmailer = userEmailer;

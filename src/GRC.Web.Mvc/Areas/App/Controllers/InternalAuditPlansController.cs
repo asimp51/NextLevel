@@ -1433,6 +1433,7 @@ namespace GRC.Web.Areas.App.Controllers
                     QuestionId = getChecklistQuestionForEditOutput.Id,
                     ChecklistSubClauseId = ChecklistSubClauseId,
                     InternalAuditPlanChecklistId= InternalAuditPlanChecklistId,
+                    OrganizationProessId = OrganizationProcessId,
 
                     CLQ = CLQ,
                     AQ = AQ

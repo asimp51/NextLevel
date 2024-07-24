@@ -50,9 +50,9 @@
            
                     <div id="parentHorizontalTab">
                         <ul class="resp-tabs-list hor_1 OuterUl">
-                            @foreach (var itm in data[0].ChecklistMasters)
-                            {
-                                <li id="@(itm.Id)">@itm.MainClauseTitle</li>
+                @foreach (var itm in data)
+                {
+                                    <li id="@(itm.MasterId)">@itm.MasterName</li>
 
                             }
                         </ul>
