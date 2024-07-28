@@ -198,32 +198,32 @@
                     },
                     {
                         targets: 2,
-                        data: "skillSet.target",
-                        name: "target",
+                        data: "skillSet.competencyMatrixId",
+                        name: "competencyMatrixId",
                         render: (data, type, row, meta) => {
                             debugger
                             var Type = {
-                                0:
+                                1:
                                 {
                                     'title': '0',
                                     'class': 'label kt-badge kt-badge--1 kt-badge--inline'
                                 },
-                                1:
+                                2:
                                 {
                                     'title': '1',
                                     'class': 'label kt-badge kt-badge--2 kt-badge--inline'
                                 },
-                                2:
+                                3:
                                 {
                                     'title': '2',
                                     'class': 'label kt-badge kt-badge--3 kt-badge--inline'
                                 },
-                                3:
+                                4:
                                 {
                                     'title': '3',
                                     'class': 'label kt-badge kt-badge--4 kt-badge--inline'
                                 },
-                                4:
+                                5:
                                 {
                                     'title': '4',
                                     'class': 'label kt-badge kt-badge--5 kt-badge--inline'
@@ -276,6 +276,7 @@
 
 
                             };
+                            debugger;
                             if (row.skillSet.managerAssessmentId == null) { 
                                 if (typeof Type[row.skillSet.selfAssessmentId] === 'undefined') {
                                     return '';

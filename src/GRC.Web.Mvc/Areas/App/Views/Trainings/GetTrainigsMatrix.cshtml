@@ -286,9 +286,9 @@
                             {
                                 @foreach(var itm1 in itm)
                                 {
-                             <td>
+                             <th id="SS@(itm1.Id)">
                                <span class="verti" id="S@(itm1.Id)"> @itm1.Title</span>
-                            </td>
+                            </th>
                                 }
                             
                             }
@@ -317,7 +317,7 @@
                             {
                                 @foreach(var itm1 in itm)
                                 {
-                                    <td>
+                                    <td id="SS@(itm1.Id)">
                                     <span class="verti">Cur <br> Tar</span>
 
                                 </td>
@@ -359,38 +359,38 @@
                                             td += "<td><span class='badge1 border text-light'>0</span> > <span class='badge1 border text-light'>0</span></td>";
                                         foreach (var item1 in item)
                                          {
-                                            @if (!Model.IsSelf)
-                                            {
-                                                UserSkillSetResult = @itm1.SkillSetResults.Where(c => c.UserId == item1.UserId && c.SkillSetId == item1.SkillSetId).FirstOrDefault();
-                                                if (UserSkillSetResult == null)
-                                                    span = "<span class='badge1 border text-light' id='C" + @item1.UserId + "' style='font-size: unset;' data-uid='" + @item1.UserId + "' data-sid='" + @item1.SkillSetId + "'>0</span>";
-                                                else if (UserSkillSetResult.ManagerAssessmentId == 1)
-                                                    span = "<span id='C" + @item1.UserId + "' style='font-size: unset;' data-uid='" + @item1.UserId + "' data-sid='" + @item1.SkillSetId + "' style='font-size: unset;background-color: #a7a6a7;color: white' class='badge1 text-light'>0</span>";
-                                                else if (UserSkillSetResult.ManagerAssessmentId == 2)
-                                                    span = "<span id='C" + @item1.UserId + "' style='font-size: unset;' data-uid='" + @item1.UserId + "' data-sid='" + @item1.SkillSetId + "' style='font-size: unset;background-color: #b50707;color: white' class='badge1 text-light'>1</span>";
-                                                else if (UserSkillSetResult.ManagerAssessmentId == 3)
-                                                    span = "<span id='C" + @item1.UserId + "' style='font-size: unset;' data-uid='" + @item1.UserId + "' data-sid='" + @item1.SkillSetId + "' style='font-size: unset;background-color: #e99013;color: white' class='badge1 text-light'>2</span>";
-                                                else if (UserSkillSetResult.ManagerAssessmentId == 4)
-                                                    span = "<span id='C" + @item1.UserId + "' style='font-size: unset;' data-uid='" + @item1.UserId + "' data-sid='" + @item1.SkillSetId + "' style='font-size: unset;background-color: #62c32e;color: white' class='badge1 text-light'>3</span>";
-                                                else if (UserSkillSetResult.ManagerAssessmentId == 5)
-                                                    span = "<span id='C" + @item1.UserId + "' style='font-size: unset;' data-uid='" + @item1.UserId + "' data-sid='" + @item1.SkillSetId + "' style='font-size: unset;background-color: #6a329c;color: white' class='badge1 text-light'>4</span>";
-                                            }
-                                            else
-                                            {
-                                                UserSkillSetResult = @itm1.SkillSetResults.Where(c => c.UserId == item1.UserId && c.SkillSetId == item1.SkillSetId).FirstOrDefault();
-                                                if (UserSkillSetResult == null)
-                                                    span = "<span class='badge1 border text-light' id='C" + @item1.UserId + "' style='font-size: unset;' data-uid='" + @item1.UserId + "' data-sid='" + @item1.SkillSetId + "'>0</span>";
-                                                else if (UserSkillSetResult.SelfAssessmentId == 1)
-                                                    span = "<span id='C" + @item1.UserId + "' style='font-size: unset;' data-uid='" + @item1.UserId + "' data-sid='" + @item1.SkillSetId + "' style='font-size: unset;background-color: #a7a6a7;color: white' class='badge1 text-light'>0</span>";
-                                                else if (UserSkillSetResult.SelfAssessmentId == 2)
-                                                    span = "<span id='C" + @item1.UserId + "' style='font-size: unset;' data-uid='" + @item1.UserId + "' data-sid='" + @item1.SkillSetId + "' style='font-size: unset;background-color: #b50707;color: white' class='badge1 text-light'>1</span>";
-                                                else if (UserSkillSetResult.SelfAssessmentId == 3)
-                                                    span = "<span id='C" + @item1.UserId + "' style='font-size: unset;' data-uid='" + @item1.UserId + "' data-sid='" + @item1.SkillSetId + "' style='font-size: unset;background-color: #e99013;color: white' class='badge1 text-light'>2</span>";
-                                                else if (UserSkillSetResult.SelfAssessmentId == 4)
-                                                    span = "<span id='C" + @item1.UserId + "' style='font-size: unset;' data-uid='" + @item1.UserId + "' data-sid='" + @item1.SkillSetId + "' style='font-size: unset;background-color: #62c32e;color: white' class='badge1 text-light'>3</span>";
-                                                else if (UserSkillSetResult.SelfAssessmentId == 5)
-                                                    span = "<span id='C" + @item1.UserId + "' style='font-size: unset;' data-uid='" + @item1.UserId + "' data-sid='" + @item1.SkillSetId + "' style='font-size: unset;background-color: #6a329c;color: white' class='badge1 text-light'>4</span>";
-                                            }
+                                          //  @if (!Model.IsSelf)
+                                         //   {
+                                         //       UserSkillSetResult = @itm1.SkillSetResults.Where(c => c.UserId == item1.UserId && c.SkillSetId == item1.SkillSetId).FirstOrDefault();
+                                         //       if (UserSkillSetResult == null) 
+                                                    span = "<span class='badge1 border text-light' id='S" + @item1.UserId + "' style='font-size: unset;' data-uid='" + @item1.UserId + "' data-sid='" + @item1.SkillSetId + "'>0</span><span class='badge1 border text-light' id='M" + @item1.UserId + "' style='display:none;font-size: unset;' data-uid='" + @item1.UserId + "' data-sid='" + @item1.SkillSetId + "'>0</span>";
+                                       //            else if (UserSkillSetResult.ManagerAssessmentId == 1)
+                                       //             span = "<span id='C" + @item1.UserId + "' style='font-size: unset;' data-uid='" + @item1.UserId + "' data-sid='" + @item1.SkillSetId + "' style='font-size: unset;background-color: #a7a6a7;color: white' class='badge1 text-light'>0</span>";
+                                       //         else if (UserSkillSetResult.ManagerAssessmentId == 2)
+                                      //              span = "<span id='C" + @item1.UserId + "' style='font-size: unset;' data-uid='" + @item1.UserId + "' data-sid='" + @item1.SkillSetId + "' style='font-size: unset;background-color: #b50707;color: white' class='badge1 text-light'>1</span>";
+                                      //          else if (UserSkillSetResult.ManagerAssessmentId == 3)
+                                      //              span = "<span id='C" + @item1.UserId + "' style='font-size: unset;' data-uid='" + @item1.UserId + "' data-sid='" + @item1.SkillSetId + "' style='font-size: unset;background-color: #e99013;color: white' class='badge1 text-light'>2</span>";
+                                      //          else if (UserSkillSetResult.ManagerAssessmentId == 4)
+                                     //               span = "<span id='C" + @item1.UserId + "' style='font-size: unset;' data-uid='" + @item1.UserId + "' data-sid='" + @item1.SkillSetId + "' style='font-size: unset;background-color: #62c32e;color: white' class='badge1 text-light'>3</span>";
+                                     //           else if (UserSkillSetResult.ManagerAssessmentId == 5)
+                                     //               span = "<span id='C" + @item1.UserId + "' style='font-size: unset;' data-uid='" + @item1.UserId + "' data-sid='" + @item1.SkillSetId + "' style='font-size: unset;background-color: #6a329c;color: white' class='badge1 text-light'>4</span>";
+                                     //      }
+                                    //        else
+                                    //        {
+                                   //             UserSkillSetResult = @itm1.SkillSetResults.Where(c => c.UserId == item1.UserId && c.SkillSetId == item1.SkillSetId).FirstOrDefault();
+                                   //             if (UserSkillSetResult == null)
+                                   //                 span = "<span class='badge1 border text-light' id='C" + @item1.UserId + "' style='font-size: unset;' data-uid='" + @item1.UserId + "' data-sid='" + @item1.SkillSetId + "'>0</span>";
+                                  //              else if (UserSkillSetResult.SelfAssessmentId == 1)
+                                  //                  span = "<span id='C" + @item1.UserId + "' style='font-size: unset;' data-uid='" + @item1.UserId + "' data-sid='" + @item1.SkillSetId + "' style='font-size: unset;background-color: #a7a6a7;color: white' class='badge1 text-light'>0</span>";
+                                  //              else if (UserSkillSetResult.SelfAssessmentId == 2)
+                                  //                  span = "<span id='C" + @item1.UserId + "' style='font-size: unset;' data-uid='" + @item1.UserId + "' data-sid='" + @item1.SkillSetId + "' style='font-size: unset;background-color: #b50707;color: white' class='badge1 text-light'>1</span>";
+                                 //               else if (UserSkillSetResult.SelfAssessmentId == 3)
+                                 //                   span = "<span id='C" + @item1.UserId + "' style='font-size: unset;' data-uid='" + @item1.UserId + "' data-sid='" + @item1.SkillSetId + "' style='font-size: unset;background-color: #e99013;color: white' class='badge1 text-light'>2</span>";
+                                 //               else if (UserSkillSetResult.SelfAssessmentId == 4)
+                                //                    span = "<span id='C" + @item1.UserId + "' style='font-size: unset;' data-uid='" + @item1.UserId + "' data-sid='" + @item1.SkillSetId + "' style='font-size: unset;background-color: #62c32e;color: white' class='badge1 text-light'>3</span>";
+                                //                else if (UserSkillSetResult.SelfAssessmentId == 5)
+                                //                    span = "<span id='C" + @item1.UserId + "' style='font-size: unset;' data-uid='" + @item1.UserId + "' data-sid='" + @item1.SkillSetId + "' style='font-size: unset;background-color: #6a329c;color: white' class='badge1 text-light'>4</span>";
+                               //             } 
                                             if (item1.Target == 0)
                                                 td += "<td>"+@span+" > <span id='T" + @item1.UserId + "' style='font-size: unset;background-color: #a7a6a7;color: white' class='badge1' data-uid='" + @item1.UserId + "' data-sid='" + @item1.SkillSetId + "'>" + item1.Target + "</span></td>";
                                             else if (item1.Target == 1)
@@ -427,8 +427,8 @@
                                                          //     $("#rowId").val("R@(itm2.UserFk.Id)");
                                              //   $("#rowId").after("<input name='row1Id[]' type='hidden' value='@(itm1.Title)' />");
 
-                                                         
-                                                $("#TrainingMatrix > tbody").append("<tr id='R@(itm2.UserFk.Id)'><td>" + i + "</td><td>@itm2.UserFk.FullName</td><td>@itm2.OrganizationUnitFk.DisplayName</td><td>@itm2.LTDesignationFk.DesignationTitle</td>@Html.Raw(@td)</tr>");
+
+                                                    $("#TrainingMatrix > tbody").append("<tr id='R@(itm2.UserFk.Id)' data-desi='@itm2.OrganizationUnitFk.Id' data-dept='@itm2.LTDesignationFk.Id'><td>" + i + "</td><td>@itm2.UserFk.FullName</td><td>@itm2.OrganizationUnitFk.DisplayName</td><td>@itm2.LTDesignationFk.DesignationTitle</td>@Html.Raw(@td)</tr>");
                                                 i++;
                                                 }
                                                 else{
@@ -450,17 +450,18 @@
                 </div>
                   @foreach (var itm5 in SkillSetResults)
 {
+                    @if (!Model.IsSelf)
+                    {
                     if (itm5.ManagerAssessmentId == 1)
                     {
                         <script>
                             $(document).ready(function() {
           //   alert( $("#TrainingMatrix > tbody").find("tr#R15 > td").find("span[data-uid='15'][data-sid='11']")[0].textContent);
 
-           $("#TrainingMatrix > tbody").find("tr#R@(itm5.UserId) > td").find("span[data-uid='@itm5.UserId'][data-sid='@itm5.SkillSetId']")[0].textContent= 0;
-            $("#TrainingMatrix > tbody").find("tr#R@(itm5.UserId) > td").find("span[data-uid='@itm5.UserId'][data-sid='@itm5.SkillSetId']")[0].style.backgroundColor=  "a7a6a7";
-            $("#TrainingMatrix > tbody").find("tr#R@(itm5.UserId) > td").find("span[data-uid='@itm5.UserId'][data-sid='@itm5.SkillSetId']")[0].setAttribute('id', "C@(itm5.UserId)")
-@*                   $("#TrainingMatrix > tbody").find("tr#R@(itm5.UserId) > td").find("span[data-uid='@itm5.UserId'][data-sid='@itm5.SkillSetId']")[0].classList.add("mystyle")
- *@        });
+           $("#TrainingMatrix > tbody").find("tr#R@(itm5.UserId) > td").find("span[data-uid='@itm5.UserId'][data-sid='@itm5.SkillSetId']")[1].textContent= 0;
+            $("#TrainingMatrix > tbody").find("tr#R@(itm5.UserId) > td").find("span[data-uid='@itm5.UserId'][data-sid='@itm5.SkillSetId']")[1].style.backgroundColor=  "#a7a6a7";
+            $("#TrainingMatrix > tbody").find("tr#R@(itm5.UserId) > td").find("span[data-uid='@itm5.UserId'][data-sid='@itm5.SkillSetId']")[1].setAttribute('id', "M@(itm5.UserId)")
+        });
     </script>
     }
     else if (itm5.ManagerAssessmentId == 2)
@@ -469,9 +470,9 @@
                             $(document).ready(function() {
           //   alert( $("#TrainingMatrix > tbody").find("tr#R15 > td").find("span[data-uid='15'][data-sid='11']")[0].textContent);
 
-           $("#TrainingMatrix > tbody").find("tr#R@(itm5.UserId) > td").find("span[data-uid='@itm5.UserId'][data-sid='@itm5.SkillSetId']")[0].textContent=1;
-            $("#TrainingMatrix > tbody").find("tr#R@(itm5.UserId) > td").find("span[data-uid='@itm5.UserId'][data-sid='@itm5.SkillSetId']")[0].style.backgroundColor=  "#b50707";
-                      $("#TrainingMatrix > tbody").find("tr#R@(itm5.UserId) > td").find("span[data-uid='@itm5.UserId'][data-sid='@itm5.SkillSetId']")[0].setAttribute('id', "C@(itm5.UserId)")
+           $("#TrainingMatrix > tbody").find("tr#R@(itm5.UserId) > td").find("span[data-uid='@itm5.UserId'][data-sid='@itm5.SkillSetId']")[1].textContent=1;
+            $("#TrainingMatrix > tbody").find("tr#R@(itm5.UserId) > td").find("span[data-uid='@itm5.UserId'][data-sid='@itm5.SkillSetId']")[1].style.backgroundColor=  "#b50707";
+                      $("#TrainingMatrix > tbody").find("tr#R@(itm5.UserId) > td").find("span[data-uid='@itm5.UserId'][data-sid='@itm5.SkillSetId']")[1].setAttribute('id', "M@(itm5.UserId)")
 
         });
     </script>
@@ -482,9 +483,9 @@
                             $(document).ready(function() {
           //   alert( $("#TrainingMatrix > tbody").find("tr#R15 > td").find("span[data-uid='15'][data-sid='11']")[0].textContent);
 
-           $("#TrainingMatrix > tbody").find("tr#R@(itm5.UserId) > td").find("span[data-uid='@itm5.UserId'][data-sid='@itm5.SkillSetId']")[0].textContent=2;
-            $("#TrainingMatrix > tbody").find("tr#R@(itm5.UserId) > td").find("span[data-uid='@itm5.UserId'][data-sid='@itm5.SkillSetId']")[0].style.backgroundColor=  "#e99013";
-                     $("#TrainingMatrix > tbody").find("tr#R@(itm5.UserId) > td").find("span[data-uid='@itm5.UserId'][data-sid='@itm5.SkillSetId']")[0].setAttribute('id', "C@(itm5.UserId)")
+           $("#TrainingMatrix > tbody").find("tr#R@(itm5.UserId) > td").find("span[data-uid='@itm5.UserId'][data-sid='@itm5.SkillSetId']")[1].textContent=2;
+            $("#TrainingMatrix > tbody").find("tr#R@(itm5.UserId) > td").find("span[data-uid='@itm5.UserId'][data-sid='@itm5.SkillSetId']")[1].style.backgroundColor=  "#e99013";
+                     $("#TrainingMatrix > tbody").find("tr#R@(itm5.UserId) > td").find("span[data-uid='@itm5.UserId'][data-sid='@itm5.SkillSetId']")[1].setAttribute('id', "M@(itm5.UserId)")
 
         });
     </script>
@@ -495,9 +496,9 @@
                             $(document).ready(function() {
           //   alert( $("#TrainingMatrix > tbody").find("tr#R15 > td").find("span[data-uid='15'][data-sid='11']")[0].textContent);
 
-           $("#TrainingMatrix > tbody").find("tr#R@(itm5.UserId) > td").find("span[data-uid='@itm5.UserId'][data-sid='@itm5.SkillSetId']")[0].textContent=3;
-            $("#TrainingMatrix > tbody").find("tr#R@(itm5.UserId) > td").find("span[data-uid='@itm5.UserId'][data-sid='@itm5.SkillSetId']")[0].style.backgroundColor=  "#62c32e";
-                       $("#TrainingMatrix > tbody").find("tr#R@(itm5.UserId) > td").find("span[data-uid='@itm5.UserId'][data-sid='@itm5.SkillSetId']")[0].setAttribute('id', "C@(itm5.UserId)")
+           $("#TrainingMatrix > tbody").find("tr#R@(itm5.UserId) > td").find("span[data-uid='@itm5.UserId'][data-sid='@itm5.SkillSetId']")[1].textContent=3;
+            $("#TrainingMatrix > tbody").find("tr#R@(itm5.UserId) > td").find("span[data-uid='@itm5.UserId'][data-sid='@itm5.SkillSetId']")[1].style.backgroundColor=  "#62c32e";
+                       $("#TrainingMatrix > tbody").find("tr#R@(itm5.UserId) > td").find("span[data-uid='@itm5.UserId'][data-sid='@itm5.SkillSetId']")[1].setAttribute('id', "M@(itm5.UserId)")
 
         });
     </script>
@@ -508,12 +509,87 @@
                             $(document).ready(function() {
           //   alert( $("#TrainingMatrix > tbody").find("tr#R15 > td").find("span[data-uid='15'][data-sid='11']")[0].textContent);
 
-           $("#TrainingMatrix > tbody").find("tr#R@(itm5.UserId) > td").find("span[data-uid='@itm5.UserId'][data-sid='@itm5.SkillSetId']")[0].textContent=4;
-                    $("#TrainingMatrix > tbody").find("tr#R@(itm5.UserId) > td").find("span[data-uid='@itm5.UserId'][data-sid='@itm5.SkillSetId']")[0].style.backgroundColor=  "6a329c";
-                              $("#TrainingMatrix > tbody").find("tr#R@(itm5.UserId) > td").find("span[data-uid='@itm5.UserId'][data-sid='@itm5.SkillSetId']")[0].setAttribute('id', "C@(itm5.UserId)")
+           $("#TrainingMatrix > tbody").find("tr#R@(itm5.UserId) > td").find("span[data-uid='@itm5.UserId'][data-sid='@itm5.SkillSetId']")[1].textContent=4;
+                    $("#TrainingMatrix > tbody").find("tr#R@(itm5.UserId) > td").find("span[data-uid='@itm5.UserId'][data-sid='@itm5.SkillSetId']")[1].style.backgroundColor=  "#6a329c";
+                              $("#TrainingMatrix > tbody").find("tr#R@(itm5.UserId) > td").find("span[data-uid='@itm5.UserId'][data-sid='@itm5.SkillSetId']")[1].setAttribute('id', "M@(itm5.UserId)")
 
                 });
     </script>
+    }
+    }
+    else
+    {
+                        if (itm5.SelfAssessmentId == 1)
+                        {
+                            <script>
+                                $(document).ready(function () {
+                                    //   alert( $("#TrainingMatrix > tbody").find("tr#R15 > td").find("span[data-uid='15'][data-sid='11']")[0].textContent);
+                                    debugger;
+
+                                    $("#TrainingMatrix > tbody").find("tr#R@(itm5.UserId) > td").find("span[data-uid='@itm5.UserId'][data-sid='@itm5.SkillSetId']")[0].textContent = 0;
+                                    $("#TrainingMatrix > tbody").find("tr#R@(itm5.UserId) > td").find("span[data-uid='@itm5.UserId'][data-sid='@itm5.SkillSetId']")[0].style.backgroundColor = "#a7a6a7";
+                                    $("#TrainingMatrix > tbody").find("tr#R@(itm5.UserId) > td").find("span[data-uid='@itm5.UserId'][data-sid='@itm5.SkillSetId']")[0].setAttribute('id', "S@(itm5.UserId)")
+                                @*                   $("#TrainingMatrix > tbody").find("tr#R@(itm5.UserId) > td").find("span[data-uid='@itm5.UserId'][data-sid='@itm5.SkillSetId']")[0].classList.add("mystyle")
+                            *@        });
+                            </script>
+                        }
+                        else if (itm5.SelfAssessmentId == 2)
+                        {
+                            <script>
+                                $(document).ready(function () {
+                                    //   alert( $("#TrainingMatrix > tbody").find("tr#R15 > td").find("span[data-uid='15'][data-sid='11']")[0].textContent);
+                                    debugger;
+
+                                    $("#TrainingMatrix > tbody").find("tr#R@(itm5.UserId) > td").find("span[data-uid='@itm5.UserId'][data-sid='@itm5.SkillSetId']")[0].textContent = 1;
+                                    $("#TrainingMatrix > tbody").find("tr#R@(itm5.UserId) > td").find("span[data-uid='@itm5.UserId'][data-sid='@itm5.SkillSetId']")[0].style.backgroundColor = "#b50707";
+                                    $("#TrainingMatrix > tbody").find("tr#R@(itm5.UserId) > td").find("span[data-uid='@itm5.UserId'][data-sid='@itm5.SkillSetId']")[0].setAttribute('id', "S@(itm5.UserId)")
+
+                                });
+                            </script>
+                        }
+                        else if (itm5.SelfAssessmentId == 3)
+                        {
+                            <script>
+                                $(document).ready(function () {
+                                    //   alert( $("#TrainingMatrix > tbody").find("tr#R15 > td").find("span[data-uid='15'][data-sid='11']")[0].textContent);
+                                    debugger;
+
+                                    $("#TrainingMatrix > tbody").find("tr#R@(itm5.UserId) > td").find("span[data-uid='@itm5.UserId'][data-sid='@itm5.SkillSetId']")[0].textContent = 2;
+                                    $("#TrainingMatrix > tbody").find("tr#R@(itm5.UserId) > td").find("span[data-uid='@itm5.UserId'][data-sid='@itm5.SkillSetId']")[0].style.backgroundColor = "#e99013";
+                                    $("#TrainingMatrix > tbody").find("tr#R@(itm5.UserId) > td").find("span[data-uid='@itm5.UserId'][data-sid='@itm5.SkillSetId']")[0].setAttribute('id', "S@(itm5.UserId)")
+
+                                });
+                            </script>
+                        }
+                        else if (itm5.SelfAssessmentId == 4)
+                        {
+                            <script>
+                                $(document).ready(function () {
+                                    //   alert( $("#TrainingMatrix > tbody").find("tr#R15 > td").find("span[data-uid='15'][data-sid='11']")[0].textContent);
+                                    debugger;
+
+                                    $("#TrainingMatrix > tbody").find("tr#R@(itm5.UserId) > td").find("span[data-uid='@itm5.UserId'][data-sid='@itm5.SkillSetId']")[0].textContent = 3;
+                                    $("#TrainingMatrix > tbody").find("tr#R@(itm5.UserId) > td").find("span[data-uid='@itm5.UserId'][data-sid='@itm5.SkillSetId']")[0].style.backgroundColor = "#62c32e";
+                                    $("#TrainingMatrix > tbody").find("tr#R@(itm5.UserId) > td").find("span[data-uid='@itm5.UserId'][data-sid='@itm5.SkillSetId']")[0].setAttribute('id', "S@(itm5.UserId)")
+
+                                });
+                            </script>
+                        }
+                        else if (itm5.SelfAssessmentId == 5)
+                        {
+                            <script>
+                                $(document).ready(function () {
+                                    //   alert( $("#TrainingMatrix > tbody").find("tr#R15 > td").find("span[data-uid='15'][data-sid='11']")[0].textContent);
+                                    debugger;
+
+                                    $("#TrainingMatrix > tbody").find("tr#R@(itm5.UserId) > td").find("span[data-uid='@itm5.UserId'][data-sid='@itm5.SkillSetId']")[0].textContent = 4;
+                                    $("#TrainingMatrix > tbody").find("tr#R@(itm5.UserId) > td").find("span[data-uid='@itm5.UserId'][data-sid='@itm5.SkillSetId']")[0].style.backgroundColor = "#6a329c";
+                                    $("#TrainingMatrix > tbody").find("tr#R@(itm5.UserId) > td").find("span[data-uid='@itm5.UserId'][data-sid='@itm5.SkillSetId']")[0].setAttribute('id', "S@(itm5.UserId)")
+
+                                });
+                            </script>
+                        }
+
     }
 }
 
@@ -538,7 +614,7 @@ $.each( reversedMovies, function( index, value ){
     $("tr#"+value+" td span").each(function() {
         
 
-        if(this.id==("C"+d))
+        if(this.id==("S"+d))
         {
         var spanValue = parseInt($(this).text());
         if (!isNaN(spanValue) && spanValue >= 3) {
@@ -585,7 +661,7 @@ var Ctd="";
           var Gtd="";
           CCtd="";
           TCtd="";
-       var movies = $("tr#SkillSetRow > td > span").map(function(){
+       var movies = $("tr#SkillSetRow > th > span").map(function(){
            if (this.id.indexOf("S") !== -1)
    return this.id;
 }).get();
@@ -602,7 +678,7 @@ $.each( movies, function( index, value ){
     $("span[data-sid='"+d+"']").each(function() {
         
 
-        if(this.id.indexOf("C") !== -1)
+        if(this.id.indexOf("S") !== -1)
         {
         var spanValue = parseInt($(this).text());
         if (!isNaN(spanValue) && spanValue >= 3) {

@@ -45,9 +45,45 @@
 
             var Departments = $('#department option:selected')
                 .toArray().map(item => item.value);
-            _createOrEditModal2.close()
 
-            _createOrEditModal2.open({ UserIds: Users, SkillSetIds: SkillSets, DepartmentIds: Departments })
+            if (Users.length != 0) {
+                var movies = $('input[name="rowId[]"]').map(function () {
+                    return this.value;
+                }).get();
+                $.each(movies, function (index, value) {
+                    debugger;
+                    var d = value.substring(1);
+
+                    if (jQuery.inArray(d, Users) != -1) {
+                        //     console.log("is in array");
+                        if ($("tr#" + value).is(':hidden')) {
+                            $("tr#" + value).show();
+
+                        }
+                    }
+                    else {
+                        $("tr#" + value).hide();
+                        //     console.log("is NOT in array");
+                    }
+
+                    //$("tr#R" + value).each(function () {
+                    //   if (!$(this).is(':hidden')) {
+                    //    alert('visible');
+                    //    }
+                    //  });
+                });
+            }
+            //$.each(SkillSets, function (index, value) {
+            //    debugger;
+            //    $('th:nth-child(5), td:nth-child(5)').hide();
+            // ///   $('th:nth-child(' + index + '), td:nth-child(' + index + ')')[(index !=0) ? 'show' : 'hide']();
+
+            //});
+
+
+            //   _createOrEditModal2.close()
+
+            // _createOrEditModal2.open({ UserIds: Users, SkillSetIds: SkillSets, DepartmentIds: Departments })
         });
         $(document).on("click", ".add", function (e) {
             debugger

@@ -91,67 +91,6 @@
             //theme: "bootstrap"
         });
         const dropzones = []
-        $('.dropzone').each(function (i, el) {
-            const name = 'g_' + $(el).data('field')
-            var myDropzone = new Dropzone(el, {
-                url: "/App/Incidents/AddFile",
-                autoProcessQueue: false,
-                uploadMultiple: true,
-                parallelUploads: 10,
-                maxFiles: 10,
-                paramName: name,
-                addRemoveLinks: true,
-                init: function () {
-                    var thisDropzone = this;
-
-                    //Call the action method to load the images from the server
-                    if ($("#id").val() != "") {
-                        $.getJSON(abp.appPath + "App/CorrectiveActions/GetAttachments/?id=" + $("#id").val()).done(function (data) {
-                            if (data.result != '') {
-                                debugger;
-                                $.each(data.result, function (index, item) {
-                                    //// Create the mock file:
-                                    var mockFile = {
-                                        name: item.fileName,
-                                        size: item.fileSize,
-                                    };
-
-                                    // Call the default addedfile event handler
-                                    thisDropzone.emit("addedfile", mockFile);
-
-                                    // And optionally show the thumbnail of the file:
-                                    thisDropzone.emit("thumbnail", mockFile, item.filePath);
-                                    // the following line already exists
-                                    if (thisDropzone.options.addRemoveLinks) {
-
-                                        /* NEW PART */
-                                        mockFile._openLink = el.createElement("<a class=\"dz-open\" href=\"javascript:undefined;\">Open File</a>");
-                                        mockFile._openLink.addEventListener("click", function (e) {
-                                            e.preventDefault();
-                                            e.stopPropagation();
-                                            window.open(abp.appPath + item.filePath);
-                                        });
-                                    }
-                                    /* END OF NEW PART */
-
-                                    // the following lines already exist
-                                    //        file._removeLink = Dropzone.createElement("<a class=\"dz-remove\" href=\"javascript:undefined;\">" + this.options.dictRemoveFile + "</a>");
-                                    //       file._removeLink.addEventListener("click", function (e) {
-                                    // If you use the maxFiles option, make sure you adjust it to the
-                                    // correct amount:
-                                    //var existingFileCount = 1; // The number of files already uploaded
-                                    //myDropzone.options.maxFiles = myDropzone.options.maxFiles - existingFileCount;
-                                });
-                            }
-                        });
-                    }
-                }
-
-
-
-            })
-            dropzones.push(myDropzone)
-        })
 
         $('#kt_repeater_1').repeater({
             initEmpty: false,
@@ -595,6 +534,71 @@
             return $state;
 
         }
+
+
+
+        $('.dropzone').each(function (i, el) {
+            const name = 'g_' + $(el).data('field')
+            var myDropzone = new Dropzone(el, {
+                url: "/App/Incidents/AddFile",
+                autoProcessQueue: false,
+                uploadMultiple: true,
+                parallelUploads: 10,
+                maxFiles: 10,
+                paramName: name,
+                addRemoveLinks: true,
+                init: function () {
+                    var thisDropzone = this;
+
+                    //Call the action method to load the images from the server
+                    if ($("#id").val() != "") {
+                        $.getJSON(abp.appPath + "App/CorrectiveActions/GetAttachments/?id=" + $("#id").val()).done(function (data) {
+                            if (data.result != '') {
+                                debugger;
+                                $.each(data.result, function (index, item) {
+                                    //// Create the mock file:
+                                    var mockFile = {
+                                        name: item.fileName,
+                                        size: item.fileSize,
+                                    };
+
+                                    // Call the default addedfile event handler
+                                    thisDropzone.emit("addedfile", mockFile);
+
+                                    // And optionally show the thumbnail of the file:
+                                    thisDropzone.emit("thumbnail", mockFile, item.filePath);
+                                    // the following line already exists
+                                    if (thisDropzone.options.addRemoveLinks) {
+
+                                        /* NEW PART */
+                                        mockFile._openLink = el.createElement("<a class=\"dz-open\" href=\"javascript:undefined;\">Open File</a>");
+                                        mockFile._openLink.addEventListener("click", function (e) {
+                                            e.preventDefault();
+                                            e.stopPropagation();
+                                            window.open(abp.appPath + item.filePath);
+                                        });
+                                    }
+                                    /* END OF NEW PART */
+
+                                    // the following lines already exist
+                                    //        file._removeLink = Dropzone.createElement("<a class=\"dz-remove\" href=\"javascript:undefined;\">" + this.options.dictRemoveFile + "</a>");
+                                    //       file._removeLink.addEventListener("click", function (e) {
+                                    // If you use the maxFiles option, make sure you adjust it to the
+                                    // correct amount:
+                                    //var existingFileCount = 1; // The number of files already uploaded
+                                    //myDropzone.options.maxFiles = myDropzone.options.maxFiles - existingFileCount;
+                                });
+                            }
+                        });
+                    }
+                }
+
+
+
+            })
+            dropzones.push(myDropzone)
+        })
+
         function save(successCallback) {
             if (!_$incidentInformationForm.valid()) {
                 return;

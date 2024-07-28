@@ -292,9 +292,10 @@
             var Tasks = [];
             debugger;
             $.each(objective, function (i, val) {
-
+                debugger;
 
                 console.log(val);
+                if (val.title!="")
                 Tasks.push(val);
             });
 

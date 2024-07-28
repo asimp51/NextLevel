@@ -337,7 +337,7 @@ namespace GRC.TrainingManagement
                     {
                         trainingRequired.TenantId = (int?)AbpSession.TenantId;
                     }
-                    trainingRequired.SkillSetId = item.SkillSetId;
+                    trainingRequired.SkillSetId = Id;
                     trainingRequired.UserId = item.UserId;
 					trainingRequired.Title = item.Title;
 
