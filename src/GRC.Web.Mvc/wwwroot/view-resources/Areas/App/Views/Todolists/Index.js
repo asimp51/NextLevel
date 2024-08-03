@@ -61,6 +61,284 @@
 
         }
 
+        var dataTable = _$todolistsTable.DataTable({
+            paging: true,
+            serverSide: true,
+            processing: true,
+            listAction: {
+                ajaxFunction: _todolistsService.getAll,
+                inputFilter: function () {
+                    return {
+                        filter: $('#TodolistsTableFilter').val(),
+                        titleFilter: $('#TitleFilterId').val(),
+                        descriptionFilter: $('#DescriptionFilterId').val(),
+                        minTaskIdFilter: $('#MinTaskIdFilterId').val(),
+                        maxTaskIdFilter: $('#MaxTaskIdFilterId').val(),
+                        minProgressFilter: $('#MinProgressFilterId').val(),
+                        maxProgressFilter: $('#MaxProgressFilterId').val(),
+                        isCompletedFilter: $('#IsCompletedFilterId').val(),
+                        userNameFilter: $('#UserNameFilterId').val()
+                    };
+                }
+            },
+            columnDefs: [
+                {
+                    //   width: 120,
+                    targets: 7,
+                    data: null,
+                    orderable: false,
+                    autoWidth: false,
+                    defaultContent: '',
+                    rowAction: {
+                        cssClass: '',
+                        text: '<i class="fal fa-ellipsis-v btnfont"></i> <span class="caret"></span>',
+                        items: [
+                            //{
+                            //    text: app.localize('View'),
+                            //    action: function (data) {
+                            //        window.location = "/App/Todolists/ViewTodolist/" + data.record.todolist.id;
+                            //    }
+                            //},
+                            {
+                                text: app.localize('Edit'),
+                                visible: function (full) {
+                                    debugger
+                                    var rev = full.record.assignees.map(function (index, dom) { return index.id })
+                                    // const toNumbers = rev.map((i) => Number(i));
+                                    // var cir = rev.split(',');
+                                    //const toNumbers1 = cir.map((i) => Number(i));
+                                    //if ((toNumbers.indexOf(abp.session.userId) > -1)) {
+                                    //    alert("hello")
+                                    //}
+                                    if ((($.inArray(abp.session.userId, rev) != -1) || _permissions.edit == true)) {
+                                        return true
+                                    }
+
+                                    else {
+                                        return false;
+                                    }
+                                    // return _permissions.edit;
+                                },
+                                action: function (data) {
+                                    window.location = "/App/Todolists/CreateOrEdit/" + data.record.todolist.id;
+                                }
+                            },
+                            {
+                                text: app.localize('History'),
+                                visible: function () {
+                                    return entityHistoryIsEnabled();
+                                },
+                                action: function (data) {
+                                    _entityTypeHistoryModal.open({
+                                        entityTypeFullName: _entityTypeFullName,
+                                        entityId: data.record.todolist.id
+                                    });
+                                }
+                            },
+                            {
+                                text: app.localize('Delete'),
+                                visible: function (full) {
+                                    debugger
+                                    var rev = full.record.assignees.map(function (index, dom) { return index.id })
+                                    // const toNumbers = rev.map((i) => Number(i));
+                                    // var cir = rev.split(',');
+                                    //const toNumbers1 = cir.map((i) => Number(i));
+                                    //if ((toNumbers.indexOf(abp.session.userId) > -1)) {
+                                    //    alert("hello")
+                                    //}
+                                    if ((($.inArray(abp.session.userId, rev) != -1) || _permissions.delete == true)) {
+                                        return true
+                                    }
+
+                                    else {
+                                        return false;
+                                    }
+                                    // return _permissions.edit;
+                                },
+                                action: function (data) {
+                                    deleteTodolist(data.record.todolist);
+                                }
+                            }]
+                    }
+                },
+                {
+                    targets: 0,
+                    data: "todolist.title",
+                    name: "title",
+                    render: function (title) {
+                        var encrypted = CryptoJS.AES.encrypt("Message", title);
+                        // alert(encrypted.toString());
+                        return "<span class='text-blur'>" + encrypted + "</span>";
+
+                    }
+                },
+                {
+                    targets: 1,
+                    data: "todolist.description",
+                    name: "description"
+                },
+                {
+                    targets: 2,
+                    data: "todolist.dueDate",
+                    name: "dueDate",
+                    render: function (dueDate) {
+                        if (dueDate) {
+                            return moment.utc(dueDate).local().format('L');
+
+                        }
+                        return "";
+                    }
+
+                },
+                {
+                    targets: 3,
+                    data: "todolist.status",
+                    name: "Status",
+                    render: function (Status) {
+                        if (Status == 1) {
+                            return '<span>🆕 New</span>';
+                        }
+                        if (Status == 2) {
+                            return '<span>🏃‍ In Progress</span>';
+                        }
+                        if (Status == 3) {
+                            return '<span>🚩 On Hold</span>';
+                        }
+                        if (Status == 4) {
+                            return '<span>✅  Completed</span>';
+                        }
+                        else {
+                            return '<span>⏰  Overdue</span>';
+                        }
+
+
+                        //   return Status + " %";
+                    }
+
+
+                },
+                {
+                    targets: 4,
+                    data: "todolist.priority",
+                    name: "Priority",
+                    render: function (Priority) {
+                        if (Priority == 1) {
+                            return '<span><i style="color: rgb(216, 216, 216)" class="fas fa-flag mr-1"></i> Low</span>';
+                        }
+                        if (Priority == 2) {
+                            return '<span> <i style="color: rgb(111, 221, 255)" class="fas fa-flag mr-1"></i> Medium</span>';
+                        }
+                        if (Priority == 3) {
+                            return '<span> <i style="color: rgb(255, 204, 0)" class="fas fa-flag mr-1"></i>High</span>';
+                        }
+
+                        if (Priority == 4) {
+                            return '<span> <i style="color: rgb(245, 0, 0)" class="fas fa-flag mr-1"></i>Urgent</span>';
+                        }
+                        else {
+                            return "";
+                        }
+                        //   return Status + " %";
+                    }
+                },
+
+
+                {
+                    targets: 5,
+                    data: "assignees",
+                    name: "assignees",
+                    render: function (assignees, type, row, meta) {
+                        var html = "<div class='dropdown fs-sm d-flex align-items-center'>";
+                        var html1 = '<div class="dropdown-menu dropdown-md">' +
+                            '<ul class="link-list-opt no-bdr">';
+                        var html3 = "";
+                        if (assignees.length > 0) {
+                            for (i = 0; i < assignees.length; i++) {
+                                var profilePicture1 = "/Profile/GetProfilePictureByUser?userId=" + assignees[i].id;
+
+                                if (i < 4) {
+
+                                    html += '<a href="#" class="btn-m-s" title="' + assignees[i].fullName + '"><img src = "' + profilePicture1 + '" class="profile-image-sm rounded-circle">  </a >';
+                                }
+                                else if (i == 4) {
+                                    html += '<a href="#" class="btn-m-s fs-xs dropdown-toggle" data-toggle="dropdown" title="' + assignees[i].fullName + '">' +
+                                        '<span data-hasmore="+' + (i + 1) + '" class="rounded-circle profile-image-sm">' +
+                                        '<img src="' + profilePicture1 + '" title="' + assignees[i].fullName + '" class="profile-image-sm rounded-circle" alt="aa">' +
+                                        '</span>' +
+                                        '</a>';
+                                }
+                                else {
+
+
+                                    var profilePicture1 = "/Profile/GetProfilePictureByUser?userId=" + assignees[i].id;
+
+                                    html3 += ' <li>' +
+                                        '<div class="user-card">';
+                                    if (assignees[i].profilePictureId != null) {
+                                        html3 += '<div class="">' +
+                                            ' <a href="#" class="btn-m-s" title="' + assignees[i].fullName + '">' +
+                                            '<img src="' + profilePicture1 + '" title="' + assignees[i].fullName + '" class="profile-image-sm rounded-circle" alt="' + assignees[i].fullName + '">' +
+                                            '</a>' +
+                                            ' </div>';
+                                    }
+                                    else {
+                                        html3 += '<div class="user-avatar sm bg-primary">' +
+                                            '<span>"' + assignees[i].name.charAt(0).toUpperCase() + ' " "' + assignees[i].surname.charAt(0).toUpperCase() + '"</span>' +
+                                            '</div>';
+                                    }
+
+                                    html3 += '<div class="user-name">' +
+                                        ' <span class="tb-lead">' + assignees[i].fullName + '</span>' +
+                                        '  </div>' +
+                                        '  </div>' +
+                                        ' </li>';
+                                }
+                            }
+
+
+                            return html + html1 + html3 + '</ul>' +
+                                '</div>';
+
+
+                        }
+                        else {
+                            var profilePicture1 = "/Profile/GetDefaultProfilePicture";
+                            html += '<a href="#" class="btn-m-s"><img src = "' + profilePicture1 + '" class="profile-image-sm rounded-circle">  </a >';
+                            return html;
+
+                        }
+
+                    }
+
+
+                },
+                {
+                    targets: 6,
+                    data: "todolist.progress",
+                    name: "progress",
+                    render: function (progress) {
+                        if (progress) {
+                            return "<small class='mb-1 d-block'></small><div class='progress '><div class='progress-bar bg-primary' role='progressbar' style='width:" + progress + "%;' aria-valuenow='" + progress + "' aria-valuemin='0' aria-valuemax='100'>" + progress + "%</div></div>";
+                            //   return Status + " %";
+                        }
+
+                        return "<small class='mb-1 d-block'></small><div class='progress ' data-progressbar-value='0'><div class='progress-bar bg-primary'></div></div>";
+                    }
+                },
+                //    {
+                //        targets: 7,
+                //        data: "todolist.isCompleted",
+                //        name: "isCompleted",
+                //        render: function (isCompleted) {
+                //            if (isCompleted) {
+                //                return '<div class="text-center"><i class="fa fa-check kt--font-success" title="True"></i></div>';
+                //            }
+                //            return '<div class="text-center"><i class="fa fa-times-circle" title="False"></i></div>';
+                //        }
+
+                ////    },
+            ]
+        });
 
         var _createOrEditModal = new app.ModalManager({
             viewUrl: abp.appPath + 'App/Todolists/CreateOrEditModal',
@@ -180,7 +458,9 @@
             templateResult: formatState2,
             templateSelection: formatState2,
         });
-
+        function getTodolists() {
+            dataTable.ajax.reload();
+        }
         $(document).on("change", "input[type='radio'][name='WorkingDays']", function () {
             debugger;
             var Kdata;
@@ -281,17 +561,25 @@
 
                     dragEl: function (el, source) {
                         //  when an item is dragging
+                        debugger;
+                        document.addEventListener('mousemove', isDragging);
 
-                        var data = parseInt(el.getAttribute('data-userid'))
-                        if (data != abp.session.userId)
+                        var str = el.getAttribute('data-userid').split(',');
+                        var CreatorId = parseInt(el.getAttribute('data-creatorid'));
+
+                        const toNumbers = str.map((i) => Number(i));
+                        if ((toNumbers.indexOf(abp.session.userId) == -1)) {
                             kanban.drake.cancel(true);
-                        return;
+                        }
                     },
 
                     dragendEl: function (el) {
+                        debugger;
+
                         // when an item stops dragging
                         //  var data = parseInt(el.getAttribute('data-userid'))
                         //  if (data == abp.session.userId)
+                        document.removeEventListener('mousemove', isDragging);
 
                     },
 
@@ -300,6 +588,10 @@
                         var sourceId = $(source).closest("div.kanban-board").attr("data-id"),
                             targetId = $(target).closest("div.kanban-board").attr("data-id");
                         var data = parseInt(el.getAttribute('data-userid'));
+                        var str = el.getAttribute('data-userid').split(',');
+                        var CreatorId = parseInt(el.getAttribute('data-creatorid'));
+
+                        const toNumbers = str.map((i) => Number(i));
                         var id = el.getAttribute('data-eid');
                         if (targetId == "5") {
                             kanban.drake.cancel(true);
@@ -308,7 +600,7 @@
                             if (source === target) {
                                 kanban.drake.cancel(true);
                             }
-                            else {
+                            else if ((toNumbers.indexOf(abp.session.userId) > -1) || CreatorId == abp.session.userId) {
                                 _todolistsService.update({
                                     id: id,
                                     status: targetId
@@ -317,6 +609,7 @@
                                     debugger;
                                     abp.event.trigger('app.UpdateTodoVC', { TaskId: id, ModuleId: 10 });
                                     abp.event.trigger('app.UpdateKanbanBoard');
+
 
                                 }).always(function () {
                                     abp.ui.clearBusy();
@@ -505,17 +798,25 @@
 
                     dragEl: function (el, source) {
                         //  when an item is dragging
+                        debugger;
+                        document.addEventListener('mousemove', isDragging);
 
-                        var data = parseInt(el.getAttribute('data-userid'))
-                        if (data != abp.session.userId)
+                        var str = el.getAttribute('data-userid').split(',');
+                        var CreatorId = parseInt(el.getAttribute('data-creatorid'));
+
+                        const toNumbers = str.map((i) => Number(i));
+                        if ((toNumbers.indexOf(abp.session.userId) == -1)) {
                             kanban.drake.cancel(true);
-                        return;
+                        }
                     },
 
                     dragendEl: function (el) {
+                        debugger;
+
                         // when an item stops dragging
                         //  var data = parseInt(el.getAttribute('data-userid'))
                         //  if (data == abp.session.userId)
+                        document.removeEventListener('mousemove', isDragging);
 
                     },
 
@@ -524,6 +825,10 @@
                         var sourceId = $(source).closest("div.kanban-board").attr("data-id"),
                             targetId = $(target).closest("div.kanban-board").attr("data-id");
                         var data = parseInt(el.getAttribute('data-userid'));
+                        var str = el.getAttribute('data-userid').split(',');
+                        var CreatorId = parseInt(el.getAttribute('data-creatorid'));
+
+                        const toNumbers = str.map((i) => Number(i));
                         var id = el.getAttribute('data-eid');
                         if (targetId == "5") {
                             kanban.drake.cancel(true);
@@ -532,7 +837,7 @@
                             if (source === target) {
                                 kanban.drake.cancel(true);
                             }
-                            else {
+                            else if ((toNumbers.indexOf(abp.session.userId) > -1) || CreatorId == abp.session.userId) {
                                 _todolistsService.update({
                                     id: id,
                                     status: targetId
@@ -541,6 +846,7 @@
                                     debugger;
                                     abp.event.trigger('app.UpdateTodoVC', { TaskId: id, ModuleId: 10 });
                                     abp.event.trigger('app.UpdateKanbanBoard');
+
 
                                 }).always(function () {
                                     abp.ui.clearBusy();
@@ -559,7 +865,6 @@
                     boards: Kdata
 
                 });
-
                 var x = document.getElementsByClassName("kanban-container");
                 var i;
                 for (i = 0; i < x.length; i++) {
@@ -731,17 +1036,25 @@
 
                     dragEl: function (el, source) {
                         //  when an item is dragging
+                        debugger;
+                        document.addEventListener('mousemove', isDragging);
 
-                        var data = parseInt(el.getAttribute('data-userid'))
-                        if (data != abp.session.userId)
+                        var str = el.getAttribute('data-userid').split(',');
+                        var CreatorId = parseInt(el.getAttribute('data-creatorid'));
+
+                        const toNumbers = str.map((i) => Number(i));
+                        if ((toNumbers.indexOf(abp.session.userId) == -1)) {
                             kanban.drake.cancel(true);
-                        return;
+                        }
                     },
 
                     dragendEl: function (el) {
+                        debugger;
+
                         // when an item stops dragging
                         //  var data = parseInt(el.getAttribute('data-userid'))
                         //  if (data == abp.session.userId)
+                        document.removeEventListener('mousemove', isDragging);
 
                     },
 
@@ -750,6 +1063,10 @@
                         var sourceId = $(source).closest("div.kanban-board").attr("data-id"),
                             targetId = $(target).closest("div.kanban-board").attr("data-id");
                         var data = parseInt(el.getAttribute('data-userid'));
+                        var str = el.getAttribute('data-userid').split(',');
+                        var CreatorId = parseInt(el.getAttribute('data-creatorid'));
+
+                        const toNumbers = str.map((i) => Number(i));
                         var id = el.getAttribute('data-eid');
                         if (targetId == "5") {
                             kanban.drake.cancel(true);
@@ -758,7 +1075,7 @@
                             if (source === target) {
                                 kanban.drake.cancel(true);
                             }
-                            else {
+                            else if ((toNumbers.indexOf(abp.session.userId) > -1) || CreatorId == abp.session.userId) {
                                 _todolistsService.update({
                                     id: id,
                                     status: targetId
@@ -767,6 +1084,7 @@
                                     debugger;
                                     abp.event.trigger('app.UpdateTodoVC', { TaskId: id, ModuleId: 10 });
                                     abp.event.trigger('app.UpdateKanbanBoard');
+
 
                                 }).always(function () {
                                     abp.ui.clearBusy();
@@ -966,17 +1284,25 @@
 
                     dragEl: function (el, source) {
                         //  when an item is dragging
+                        debugger;
+                        document.addEventListener('mousemove', isDragging);
 
-                        var data = parseInt(el.getAttribute('data-userid'))
-                        if (data != abp.session.userId)
+                        var str = el.getAttribute('data-userid').split(',');
+                        var CreatorId = parseInt(el.getAttribute('data-creatorid'));
+
+                        const toNumbers = str.map((i) => Number(i));
+                        if ((toNumbers.indexOf(abp.session.userId) == -1)) {
                             kanban.drake.cancel(true);
-                        return;
+                        }
                     },
 
                     dragendEl: function (el) {
+                        debugger;
+
                         // when an item stops dragging
                         //  var data = parseInt(el.getAttribute('data-userid'))
                         //  if (data == abp.session.userId)
+                        document.removeEventListener('mousemove', isDragging);
 
                     },
 
@@ -985,6 +1311,10 @@
                         var sourceId = $(source).closest("div.kanban-board").attr("data-id"),
                             targetId = $(target).closest("div.kanban-board").attr("data-id");
                         var data = parseInt(el.getAttribute('data-userid'));
+                        var str = el.getAttribute('data-userid').split(',');
+                        var CreatorId = parseInt(el.getAttribute('data-creatorid'));
+
+                        const toNumbers = str.map((i) => Number(i));
                         var id = el.getAttribute('data-eid');
                         if (targetId == "5") {
                             kanban.drake.cancel(true);
@@ -993,7 +1323,7 @@
                             if (source === target) {
                                 kanban.drake.cancel(true);
                             }
-                            else {
+                            else if ((toNumbers.indexOf(abp.session.userId) > -1) || CreatorId == abp.session.userId) {
                                 _todolistsService.update({
                                     id: id,
                                     status: targetId
@@ -1002,6 +1332,7 @@
                                     debugger;
                                     abp.event.trigger('app.UpdateTodoVC', { TaskId: id, ModuleId: 10 });
                                     abp.event.trigger('app.UpdateKanbanBoard');
+
 
                                 }).always(function () {
                                     abp.ui.clearBusy();
@@ -1190,17 +1521,25 @@
 
                     dragEl: function (el, source) {
                         //  when an item is dragging
+                        debugger;
+                        document.addEventListener('mousemove', isDragging);
 
-                        var data = parseInt(el.getAttribute('data-userid'))
-                        if (data != abp.session.userId)
+                        var str = el.getAttribute('data-userid').split(',');
+                        var CreatorId = parseInt(el.getAttribute('data-creatorid'));
+
+                        const toNumbers = str.map((i) => Number(i));
+                        if ((toNumbers.indexOf(abp.session.userId) == -1)) {
                             kanban.drake.cancel(true);
-                        return;
+                        }
                     },
 
                     dragendEl: function (el) {
+                        debugger;
+
                         // when an item stops dragging
                         //  var data = parseInt(el.getAttribute('data-userid'))
                         //  if (data == abp.session.userId)
+                        document.removeEventListener('mousemove', isDragging);
 
                     },
 
@@ -1209,6 +1548,10 @@
                         var sourceId = $(source).closest("div.kanban-board").attr("data-id"),
                             targetId = $(target).closest("div.kanban-board").attr("data-id");
                         var data = parseInt(el.getAttribute('data-userid'));
+                        var str = el.getAttribute('data-userid').split(',');
+                        var CreatorId = parseInt(el.getAttribute('data-creatorid'));
+
+                        const toNumbers = str.map((i) => Number(i));
                         var id = el.getAttribute('data-eid');
                         if (targetId == "5") {
                             kanban.drake.cancel(true);
@@ -1217,7 +1560,7 @@
                             if (source === target) {
                                 kanban.drake.cancel(true);
                             }
-                            else {
+                            else if ((toNumbers.indexOf(abp.session.userId) > -1) || CreatorId == abp.session.userId) {
                                 _todolistsService.update({
                                     id: id,
                                     status: targetId
@@ -1226,6 +1569,7 @@
                                     debugger;
                                     abp.event.trigger('app.UpdateTodoVC', { TaskId: id, ModuleId: 10 });
                                     abp.event.trigger('app.UpdateKanbanBoard');
+
 
                                 }).always(function () {
                                     abp.ui.clearBusy();
@@ -1415,17 +1759,25 @@
 
                     dragEl: function (el, source) {
                         //  when an item is dragging
+                        debugger;
+                        document.addEventListener('mousemove', isDragging);
 
-                        var data = parseInt(el.getAttribute('data-userid'))
-                        if (data != abp.session.userId)
+                        var str = el.getAttribute('data-userid').split(',');
+                        var CreatorId = parseInt(el.getAttribute('data-creatorid'));
+
+                        const toNumbers = str.map((i) => Number(i));
+                        if ((toNumbers.indexOf(abp.session.userId) == -1)) {
                             kanban.drake.cancel(true);
-                        return;
+                        }
                     },
 
                     dragendEl: function (el) {
+                        debugger;
+
                         // when an item stops dragging
                         //  var data = parseInt(el.getAttribute('data-userid'))
                         //  if (data == abp.session.userId)
+                        document.removeEventListener('mousemove', isDragging);
 
                     },
 
@@ -1434,6 +1786,10 @@
                         var sourceId = $(source).closest("div.kanban-board").attr("data-id"),
                             targetId = $(target).closest("div.kanban-board").attr("data-id");
                         var data = parseInt(el.getAttribute('data-userid'));
+                        var str = el.getAttribute('data-userid').split(',');
+                        var CreatorId = parseInt(el.getAttribute('data-creatorid'));
+
+                        const toNumbers = str.map((i) => Number(i));
                         var id = el.getAttribute('data-eid');
                         if (targetId == "5") {
                             kanban.drake.cancel(true);
@@ -1442,7 +1798,7 @@
                             if (source === target) {
                                 kanban.drake.cancel(true);
                             }
-                            else {
+                            else if ((toNumbers.indexOf(abp.session.userId) > -1) || CreatorId == abp.session.userId) {
                                 _todolistsService.update({
                                     id: id,
                                     status: targetId
@@ -1451,6 +1807,7 @@
                                     debugger;
                                     abp.event.trigger('app.UpdateTodoVC', { TaskId: id, ModuleId: 10 });
                                     abp.event.trigger('app.UpdateKanbanBoard');
+
 
                                 }).always(function () {
                                     abp.ui.clearBusy();
@@ -1556,7 +1913,7 @@
                 traditional: true,
                 async: false,
                 // contentType: "application/json; charset=utf-8",
-                data: { Assignedto: $("#assignedTo1").val(), Status: $("#status").val(), Priority: $("#priority").val(), From: $("#From").val(), To: $("#To").val(), MyTask: $("#MyTask").is(':checked') ? true : null },
+                data: { Assignedto: $("#assignedTo1").val(), Status: $("#status").val(), Priority: $("#priority").val(), From: $("#From").val(), To: $("#To").val(), Title: $("#Title").val(), MyTask: $("#MyTask").is(':checked') ? true : null },
                 success: function (data) {
                     debugger;
                     abp.ui.clearBusy();
@@ -1641,17 +1998,25 @@
 
                 dragEl: function (el, source) {
                     //  when an item is dragging
+                    debugger;
+                    document.addEventListener('mousemove', isDragging);
 
-                    var data = parseInt(el.getAttribute('data-userid'))
-                    if (data != abp.session.userId)
+                    var str = el.getAttribute('data-userid').split(',');
+                    var CreatorId = parseInt(el.getAttribute('data-creatorid'));
+
+                    const toNumbers = str.map((i) => Number(i));
+                    if ((toNumbers.indexOf(abp.session.userId) == -1)) {
                         kanban.drake.cancel(true);
-                    return;
+                    }
                 },
 
                 dragendEl: function (el) {
+                    debugger;
+
                     // when an item stops dragging
                     //  var data = parseInt(el.getAttribute('data-userid'))
                     //  if (data == abp.session.userId)
+                    document.removeEventListener('mousemove', isDragging);
 
                 },
 
@@ -1660,6 +2025,10 @@
                     var sourceId = $(source).closest("div.kanban-board").attr("data-id"),
                         targetId = $(target).closest("div.kanban-board").attr("data-id");
                     var data = parseInt(el.getAttribute('data-userid'));
+                    var str = el.getAttribute('data-userid').split(',');
+                    var CreatorId = parseInt(el.getAttribute('data-creatorid'));
+
+                    const toNumbers = str.map((i) => Number(i));
                     var id = el.getAttribute('data-eid');
                     if (targetId == "5") {
                         kanban.drake.cancel(true);
@@ -1668,7 +2037,7 @@
                         if (source === target) {
                             kanban.drake.cancel(true);
                         }
-                        else {
+                        else if ((toNumbers.indexOf(abp.session.userId) > -1) || CreatorId == abp.session.userId) {
                             _todolistsService.update({
                                 id: id,
                                 status: targetId
@@ -1677,6 +2046,7 @@
                                 debugger;
                                 abp.event.trigger('app.UpdateTodoVC', { TaskId: id, ModuleId: 10 });
                                 abp.event.trigger('app.UpdateKanbanBoard');
+
 
                             }).always(function () {
                                 abp.ui.clearBusy();
@@ -2065,10 +2435,13 @@ var KTKanbanBoardDemo = function () {
                 debugger;
                 document.addEventListener('mousemove', isDragging);
 
-                var data = parseInt(el.getAttribute('data-userid'))
-                if (data != abp.session.userId)
+                var str = el.getAttribute('data-userid').split(',');
+                var CreatorId = parseInt(el.getAttribute('data-creatorid'));
+
+                const toNumbers = str.map((i) => Number(i));
+                if ((toNumbers.indexOf(abp.session.userId) == -1)) {
                     kanban.drake.cancel(true);
-                return;
+                }
             },
 
             dragendEl: function (el) {
@@ -2086,6 +2459,10 @@ var KTKanbanBoardDemo = function () {
                 var sourceId = $(source).closest("div.kanban-board").attr("data-id"),
                     targetId = $(target).closest("div.kanban-board").attr("data-id");
                 var data = parseInt(el.getAttribute('data-userid'));
+                var str = el.getAttribute('data-userid').split(',');
+                var CreatorId = parseInt(el.getAttribute('data-creatorid'));
+
+                const toNumbers = str.map((i) => Number(i));
                 var id = el.getAttribute('data-eid');
                 if (targetId == "5") {
                     kanban.drake.cancel(true);
@@ -2094,7 +2471,7 @@ var KTKanbanBoardDemo = function () {
                     if (source === target) {
                         kanban.drake.cancel(true);
                     }
-                    else {
+                    else if ((toNumbers.indexOf(abp.session.userId) > -1) || CreatorId == abp.session.userId) {
                         _todolistsService.update({
                             id: id,
                             status: targetId

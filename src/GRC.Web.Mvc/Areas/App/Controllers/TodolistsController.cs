@@ -31,6 +31,10 @@ using Microsoft.AspNetCore.Hosting;
 using Microsoft.Rest.Azure;
 using OpenAI.Chat;
 using System.ClientModel;
+using GRC.TrainingManagement.Dtos;
+using GRC.WorkManagement.Dtos;
+using DocumentFormat.OpenXml.Office2010.Excel;
+using DocumentFormat.OpenXml.Drawing.Diagrams;
 
 namespace GRC.Web.Areas.App.Controllers
 {
@@ -127,8 +131,8 @@ namespace GRC.Web.Areas.App.Controllers
                 Todolist = getTodolistForEditOutput.Todolist,
                 UserName = getTodolistForEditOutput.UserName,
                 TodolistUserList = await _todolistsAppService.UserListWithDepartment(),
+                Users = (getTodolistForEditOutput.Todolist.Id != null ? await _todolistsAppService.GetAllUserForTableDropdown(getTodolistForEditOutput.Todolist.Id.Value) : null),
             };
-
             return PartialView("_CreateOrEditModal", viewModel);
         }
 
@@ -255,26 +259,9 @@ namespace GRC.Web.Areas.App.Controllers
 
         [HttpPost]
         //    [AbpAllowAnonymous]
-        public async Task<ActionResult> GetTasks(int? Assignedby, int? Assignedto, int? Status, int? Priority, DateTime? From, DateTime? To, DateTime? DueTo, DateTime? DueFrom)
+        public async Task<ActionResult> GetTasks(int? Assignedby, int? Assignedto, int? Status, int? Priority, DateTime? From, DateTime? To, DateTime? DueTo, DateTime? DueFrom,string Title)
         {
-            //  var TaskStatusList = _todoStatusRepository.GetAll();
-            //        var viewModel = (from at in _todoStatusRepository.GetAll()
-            //                         join tl in await _todolistsAppService.GetTasks() on at.Id equals tl.Status
-            //                         //into gj
-            //                         //from subpet in gj.DefaultIfEmpty()
-            //                         //where subpet != null
-            //                         select new
-            //                         {
-            //                             Title = tl == null ? string.Empty : tl.Title,
-            //                             DueDate = tl == null ? string.Empty : tl.DueDate.ToString("dd/MM/yyyy"),
-            //                             RId = tl == null ? 0 : tl.Id,
-            //                             Creator = tl == null ? null : tl.CreatorUserId,
-            //                             TaskStatus = tl == null ? null : tl.Status,
-            //                             User = tl == null ? null : tl.AssignedTo,
-            //                             StatusName = at.Name ,
-            //                             Id = at.Id ,
-            //                             Prioriy = tl == null ? null : tl.Priority
-            //                         }).AsQueryable();
+           
             var TaskStatusList = new List<TaskStatuses>
     {
         new TaskStatuses { Id = 1,  StatusName= "New" },
@@ -285,56 +272,62 @@ namespace GRC.Web.Areas.App.Controllers
 
 
     };
-            var viewModel = (from at in TaskStatusList
-                             join tl in await _todolistsAppService.GetTasks() on at.Id equals tl.Status
-                             where tl.AssignedTo != null
-                             //into gj
-                             //from subpet in gj.DefaultIfEmpty()
-                             //where subpet != null
-                             select new
-                             {
-                                 Title = tl == null ? string.Empty : tl.Title,
-                                 AutoCode = tl == null ? string.Empty : tl.AutoCode,
-                                 DueDate = tl == null ? null : tl.DueDate,
-                                 CreationDate = tl == null ? DateTime.Now : tl.CreationTime,
-                                 RId = tl == null ? 0 : tl.Id,
-                                 Creator = tl == null ? null : tl.CreatorUserId == null ? null : tl.CreatorUserId,
-                                 Assignee = tl == null ? null : tl.AssignedToFk == null ? null : String.Format("{0}{1}", tl.AssignedToFk.Name[0], tl.AssignedToFk.Surname[0]),
-                                 TaskStatus = tl == null ? null : tl.Status == null ? null : tl.Status,
-                                 User = tl == null ? null : tl.AssignedTo == null ? null : tl.AssignedTo,
-                                 StatusName = at?.StatusName ?? string.Empty,
-                                 Id = at?.Id ?? null,
-                                 Prioriy = tl == null ? null : tl.Priority == null ? null : tl.Priority,
-                                 Progress = tl == null ? null : tl.Progress == null ? null : tl.Progress,
-                                 CreatedOn = tl == null ? null : tl.CreationTime.ToString("dd/MM/yyyy") == null ? null : tl.CreationTime.ToString("dd/MM/yyyy"),
 
-                             }).OrderByDescending(c => c.RId).AsQueryable();
+            var viewModel = (from at in TaskStatusList
+                             join tl in await _todolistsAppService.GetTasks() on at.Id equals tl.Todolist.Status
+                             where tl.Assignees.Count != 0
+                             select new TodolistDto
+                             {
+                                 Title = tl == null ? string.Empty : tl.Todolist.Title,
+                                 Description = tl == null ? string.Empty : tl.Todolist.Description,
+                                 AutoCode = tl == null ? string.Empty : tl.Todolist.AutoCode,
+                                 DueDate = tl == null ? null : tl.Todolist.DueDate,
+                                 CreationTime = tl == null ? DateTime.Now : tl.Todolist.CreationTime,
+                                 Id = tl == null ? 0 : tl.Todolist.Id,
+                                 CreatorUserId = tl == null ? null : tl.Todolist.CreatorUserId == null ? null : tl.Todolist.CreatorUserId,
+                                 Assignees = tl == null ? null : tl.Assignees,
+                                 Status = tl == null ? null : tl.Todolist.Status == null ? null : tl.Todolist.Status,
+                                 //  User = tl == null ? null : tl.Todolist.AssignedTo == null ? null : tl.Todolist.AssignedTo,
+                                 StatusName = at?.StatusName ?? string.Empty,
+                                 RId = at?.Id ?? null,
+                                 FileAttachedCount= tl == null ? 0 : tl.FileAttachedCount,
+                                 CommentCount= tl == null ? 0 : tl.CommentCount,
+                                 SubTaskCount = tl == null ? 0 : tl.SubTaskCount,
+                                 Priority = tl == null ? null : tl.Todolist.Priority == null ? null : tl.Todolist.Priority,
+                                 Progress = tl == null ? null : tl.Todolist.Progress == null ? null : tl.Todolist.Progress,
+                                 CreatedOn = tl == null ? null : tl.Todolist.CreationTime.ToString("dd/MM/yyyy") == null ? null : tl.Todolist.CreationTime.ToString("dd/MM/yyyy"),
+
+                             }).OrderByDescending(c => c.Id).AsQueryable();
             if (Assignedto != null)
             {
-                viewModel = viewModel.Where(c => c.User == Assignedto).AsQueryable();
+                viewModel = viewModel.Where(c => c.Assignees.Any(d=>d.Id == Assignedto)).AsQueryable();
+            }
+            if (Title != null)
+            {
+                viewModel = viewModel.Where(c => c.Title.Contains(Title)).AsQueryable();
             }
             if (Assignedby != null)
             {
-                viewModel = viewModel.Where(c => c.Creator == Assignedby).AsQueryable();
+                viewModel = viewModel.Where(c => c.CreatorUserId == Assignedby).AsQueryable();
             }
             if (Status != null)
             {
-                viewModel = viewModel.Where(c => c.TaskStatus == Status).AsQueryable();
+                viewModel = viewModel.Where(c => c.Status == Status).AsQueryable();
 
             }
             if (Priority != null)
             {
-                viewModel = viewModel.Where(c => c.Prioriy == Priority).AsQueryable();
+                viewModel = viewModel.Where(c => c.Priority == Priority).AsQueryable();
 
             }
             if (From != null)
             {
-                viewModel = viewModel.Where(c => c.CreationDate >= From).AsQueryable();
+                viewModel = viewModel.Where(c => c.CreationTime >= From).AsQueryable();
 
             }
             if (To != null)
             {
-                viewModel = viewModel.Where(c => c.CreationDate <= To).AsQueryable();
+                viewModel = viewModel.Where(c => c.CreationTime <= To).AsQueryable();
 
             }
             if (DueFrom != null && DueTo != null)
@@ -346,7 +339,7 @@ namespace GRC.Web.Areas.App.Controllers
             //{
             //    viewModel = viewModel.Where(c => c.DueDate == DueTo).AsQueryable();
             //}
-            var data = viewModel.GroupBy(x => new { x.StatusName, x.Id });
+            var data = viewModel.GroupBy(x => new { x.StatusName, x.RId });
             var Datakanban = new List<TaskKanban>();
 
             foreach (var itm in TaskStatusList)
@@ -369,45 +362,208 @@ namespace GRC.Web.Areas.App.Controllers
                 {
 
                     var kanban1 = new TaskKanban();
-                    kanban1.id = sta.RId.ToString();
-                    kanban1.creatorid = sta.Creator.ToString();
-                    kanban1.userid = sta.User.ToString();
+                    kanban1.id = sta.Id.ToString();
+                    kanban1.creatorid = sta.CreatorUserId.ToString();
+                    // kanban1.userid = sta.User.ToString();
                     kanban1.createdon = sta.CreatedOn.ToString();
-                    var profilePicture = sta.User == null ? "/Profile/GetDefaultProfilePicture" : "/Profile/GetProfilePictureByUser?userId=" + sta.User;
-                    var profilePicture1 = "/Profile/GetProfilePictureByUser?userId=" + sta.Creator;
-                    var user = _userManager.GetUserById(sta.Creator.Value);
-                    if (AbpSession.UserId == sta.User || AbpSession.UserId == sta.Creator)
+                    kanban1.userid = String.Join(",", sta.Assignees.Select(c => c.Id));
+                    var user = _userManager.GetUserById(sta.CreatorUserId.Value);
+
+                    var html = "";
+                    var html1 = "";
+                    var html2 = "";
+                    if (sta.Assignees.Count > 0)
                     {
+                        int i = 1;
+                        foreach (var itm in sta.Assignees)
+                        {
+                            if (i < 2)
+                            {
+                                if (itm.ProfilePictureId != null)
+                                {
+                                    var profilePicture1 = "/Profile/GetProfilePictureByUser?userId=" + itm.Id;
+                                    html += "<div class='user-avatar sm'><span><img src = '" + profilePicture1 + "' class='profile-image-sm rounded-circle'></span></div>";
+                                    html1 += "      <li>" +
+                                         "         <div class='user-card'>" +
+                                          "            <div class='user-avatar sm'>" +
+                                           "               <span><img src = '" + profilePicture1 + "' class='profile-image-sm rounded-circle'></span>" +
+                                            "          </div>" +
+                                             "         <div class='user-name'>" +
+                                              "            <span class='tb-lead'>" + itm.FullName + "</span>" +
+                                               "       </div>" +
+                                                "  </div>" +
+                              "                </li>";
 
-                        kanban1.title =
-                            //            "<div class='panel-toolbar' style='float: right;'>" +
-                            //                                            "<button class='btn btn-toolbar-master waves-effect waves-themed' data-toggle='dropdown' aria-expanded='false'>" +
-                            //                                                "<i class='fal fa-ellipsis-v'></i>" +
-                            //                                            "</button>" +
-                            //                                            "<div class='dropdown-menu dropdown-menu-animated dropdown-menu-right' >" +
-                            //                                                "<a href='javascript: void(0); ' class='dropdown-item mr-1 deletedata' title='Delete Record' data-creator=" + kanban1.creatorid + " id=" + kanban1.id + ">" +
-                            //                           "<i class='fal fa-trash'>"+ L("Delete") + "</i></a>" +
-                            //                                               "<a href='javascript: void(0); ' class='dropdown-item mr-1 editdata' title='Edit Record' data-userid=" + kanban1.userid + " data-creator=" + kanban1.creatorid + " id=" + kanban1.id + ">" +
-                            //                           "<i class='fal fa-pencil'>" + L("Edit") + "</i></a>" +
+                                }
+                                else
+                                {
+                                    html += "<div class='user-avatar sm'><span>" + string.Join(" ", itm.FullName.Split(' ').Select(name => name.Take(0))).ToUpper() + "</span></div>";
 
-                            //                                            "</div>" +
+                                    html1 += "      <li>" +
+                                         "         <div class='user-card'>" +
+                                          "            <div class='user-avatar sm'>" +
+                                           "               <span>" + string.Join(" ", itm.FullName.Split(' ').Select(name => name.Take(0))).ToUpper() + "</span></div>" + "</span>" +
+                                            "          </div>" +
+                                             "         <div class='user-name'>" +
+                                              "            <span class='tb-lead'>" + itm.FullName + "</span>" +
+                                               "       </div>" +
+                                                "  </div>" +
+                              "                </li>";
+                                }
+                            }
+                            else if (i == 2)
+                            {
+                                if (itm.ProfilePictureId != null)
+                                {
+                                    var profilePicture1 = "/Profile/GetProfilePictureByUser?userId=" + itm.Id;
+                                    html += "<div class='user-avatar sm'><span data-hasmore='" + (i) + "+' class='rounded-circle profile-image-sm'><img src = '" + profilePicture1 + "' class='profile-image-sm rounded-circle'></span></div>";
+                                    html1 += "      <li>" +
+                                         "         <div class='user-card'>" +
+                                          "            <div class='user-avatar sm'>" +
+                                           "               <span><img src = '" + profilePicture1 + "' class='profile-image-sm rounded-circle'></span>" +
+                                            "          </div>" +
+                                             "         <div class='user-name'>" +
+                                              "            <span class='tb-lead'>" + itm.FullName + "</span>" +
+                                               "       </div>" +
+                                                "  </div>" +
+                              "                </li>";
 
+                                }
+                                else
+                                {
+                                    html += "<div class='user-avatar sm'><span data-hasmore='" + (i + 1) + "' class='rounded-circle profile-image-sm'>" + string.Join(" ", itm.FullName.Split(' ').Select(name => name.Take(0))).ToUpper() + "</span></div>";
 
-                            //"</div>" +
-                            "<div class='d-flex align-items-center mb-2'>" +
-                                   "<div class='symbol symbol-success mr-3' data-tooltip='" + user.FullName + "'>" +
-                                       "<img alt='Pic' src='" + profilePicture + "' />" +
-                                  " </div>" +
-                                  " <div class='d-flex flex-column align-items-start'>" +
-                                       "<span class='text-dark-50 font-weight-bold mb-1' >" + sta.Title + "</span>" +
+                                    html1 += "      <li>" +
+                                              "         <div class='user-card'>" +
+                                               "            <div class='user-avatar sm'>" +
+                                                "               <span>" + string.Join(" ", itm.FullName.Split(' ').Select(name => name.Take(0))).ToUpper() + "</span></div>" + "</span>" +
+                                                 "          </div>" +
+                                                  "         <div class='user-name'>" +
+                                                   "            <span class='tb-lead'>" + itm.FullName + "</span>" +
+                                                    "       </div>" +
+                                                     "  </div>" +
+                                   "                </li>";
+                                }
+                            }
 
-                              (sta.DueDate == null ? " " : "<span class='label label-inline label-light-primary font-weight-bold mb-1'>" + sta.DueDate.Value.ToString("dd/MM/yyyy") + "</span>") +
-                              (sta.Prioriy == null ? " " : sta.Prioriy == 1 ? "<span class='badge1 ml-2' style='background: rgb(216, 216, 216); color: rgb(35, 109, 56)'>Low</span>" : sta.Prioriy == 2 ? "<span class='badge1 ml-2' style='background: rgb(111, 221, 255); color: rgb(32, 68, 141)'>Medium</span>" : sta.Prioriy == 3 ? "<span class='badge1 ml-2' style='background: rgb(255, 204, 0); color: rgb(130, 96, 18)'>High</span>" : "<span class='badge1 ml-2' style='background: rgb(245, 0, 0); color: #fff'>Urgent</span>") +
+                            else
+                            {
 
-                                   "</div>" +
-                               "</div>" + "<span style='white-space: nowrap;font-size: 12px;'>Assigned By: " + user.FullName + "</span></br>" +
-                               "<span style=\"white-space: nowrap;font-size: 12px;\">Assigned On: " + kanban1.createdon + " </span>" +
-                               "<div class='panel-content rounded-bottom border-faded border-left-0 border-right-0  text-muted d-flex'>" +
+                                if (itm.ProfilePictureId != null)
+                                {
+                                    var profilePicture1 = "/Profile/GetProfilePictureByUser?userId=" + itm.Id;
+                                    html1 += "      <li>" +
+                                           "         <div class='user-card'>" +
+                                            "            <div class='user-avatar sm'>" +
+                                             "               <span><img src = '" + profilePicture1 + "' class='profile-image-sm rounded-circle'></span>" +
+                                              "          </div>" +
+                                               "         <div class='user-name'>" +
+                                                "            <span class='tb-lead'>" + itm.FullName + "</span>" +
+                                                 "       </div>" +
+                                                  "  </div>" +
+                                "                </li>";
+
+                                }
+                                else
+                                {
+                                    html1 += "      <li>" +
+                                           "         <div class='user-card'>" +
+                                            "            <div class='user-avatar sm'>" +
+                                             "               <span>" + string.Join(" ", itm.FullName.Split(' ').Select(name => name.Take(0))).ToUpper() + "</span></div>" + "</span>" +
+                                              "          </div>" +
+                                               "         <div class='user-name'>" +
+                                                "            <span class='tb-lead'>" + itm.FullName + "</span>" +
+                                                 "       </div>" +
+                                                  "  </div>" +
+                                "                </li>";
+
+                                }
+                            }
+                            i++;
+                        }
+                    }
+
+                    // html;
+                    //  var profilePicture = sta.User == null ? "/Profile/GetDefaultProfilePicture" : "/Profile/GetProfilePictureByUser?userId=" + sta.User;
+                    //  var profilePicture1 = "/Profile/GetProfilePictureByUser?userId=" + sta.Creator;
+                    //  var user = _userManager.GetUserById(sta.Creator.Value);
+                    if (sta.DueDate != null)
+                    {
+                        if (sta.DueDate.Value.Subtract(DateTime.Now).Days < 10 && sta.DueDate.Value.Subtract(DateTime.Now).Days > 0)
+                        {
+                            html2 = "<li class='text-danger'><em class='icon mi ni-calendar'></em><span>" + sta.DueDate.Value.Subtract(DateTime.Now).Days + " d Due</span></li>";
+                        }
+                        else if (sta.DueDate.Value.Subtract(DateTime.Now).Days < 0)
+                        {
+                            html2 = "<li class='text-danger'><em class='icon mi ni-calendar'></em><span>" + DateTime.Now.Subtract(sta.DueDate.Value).Days + " d passed</span></li>";
+
+                        }
+                        else
+                        {
+                            html2 = "<li><em class='icon mi ni-calendar'></em><span>" + sta.DueDate.Value.ToString("dd/MM/yyyy") + "</span></li>";
+
+                        }
+                    }
+
+                    if (sta.Assignees.Any(c=>c.Id==AbpSession.UserId) || AbpSession.UserId == sta.CreatorUserId)
+                    {
+                        kanban1.title = "<div class='kanban-item-title'>" +
+                               " <span class='text-dark-50 font-weight-bold'> " + sta.Title + "</span>" +
+                               " <div class='dropdown'> " +
+                                 "   <a href='#' class='dropdown-toggle' data-toggle='dropdown'>" +
+                                  "      <div class='user-avatar-group'>" +
+                                   html +
+                                    "    </div>" +
+                                   " </a>" +
+                                    "<div class='dropdown-menu dropdown-md'>" +
+                                     "   <ul class='link-list-opt no-bdr p-3 g-2'>" +
+                                      html1 +
+                             "           </ul>" +
+                              "      </div>" +
+                               " </div>" +
+                      //        "<div class='drodown'>" +
+                      //" <a href='#' class='btn rounded-circle btn-icon waves-effect waves-themed mb-3' data-toggle='dropdown' aria-expanded='false'><em class='icon mi ni-more-h'></em></a>" +
+                      // "<div class='dropdown-menu dropdown-sm'>" +
+                      //     "<a class='dropdown-item tblData' id='" + sta.Id + "' href='javascript:void(0)'><i class='fas fa-edit mr-1'></i>Edit this task </ a>" +
+                      //     "<a class='dropdown-item markComplete' id='" + sta.Id + "' href='javascript:void(0)'><i class='fas fa-check-square mr-1'></i>Mark Complete </a>" +
+                      //                                           //    "<a class='dropdown-item viewDetail' id='" + sta.Project.Id + "' href='javascript:void(0)'><i class='fas fa-eye mr-1'></i>View Details </ a>" +
+                      //                                           //      "<a class='dropdown-item openTab' id='" + sta.Project.Id + "' href='javascript:void(0)'><i class='fas fa-expand-arrows-alt mr-1'></i>Open in New Tab</a>" +
+                      //                                           //   "<a class='dropdown-item duplicate' id='" + sta.Project.Id + "' href='javascript:void(0)'><i class='fas fa-copy mr-1'></i>Duplicate task</a>" +
+                      //                                           //        "<a class='dropdown-item copy' id='" + sta.Project.Id + "' href='javascript:void(0)'><i class='fas fa-link mr-1'></i>Copy task link</a>" +
+                      //                                           "<a  id='\" + sta.Id + \"' class='dropdown-item delete' href='javascript:void(0)'><i class='fas fa-trash mr-1'></i>Delete</a>" +
+
+                      //             "</div>" +
+
+                      "  </div>" +
+                     "       </div>" +
+                            //   "      <div class='kanban-item-text'>" +
+                            ////   "<img class='img-fluid rounded mb-50' src='' height='32'>"+
+                            //    "         <p>" + sta.Description + "</p>" +
+                            //     "    </div>" +
+                            "   <ul class='kanban-item-tags'>" +
+                           " <li>"+(sta.DueDate == null ? " " : "<span class='label label-inline label-light-primary font-weight-bold mb-1'>" + sta.DueDate.Value.ToString("dd/MM/yyyy") + "</span>") +"</li> " +
+                                                                             "<li>" + (sta.Priority == null ? " " : sta.Priority == 1 ? "<span class='badge1 ml-2' style='background: rgb(216, 216, 216); color: rgb(35, 109, 56)'>Low</span>" : sta.Priority == 2 ? "<span class='badge1 ml-2' style='background: rgb(111, 221, 255); color: rgb(32, 68, 141)'>Medium</span>" : sta.Priority == 3 ? "<span class='badge1 ml-2' style='background: rgb(255, 204, 0); color: rgb(130, 96, 18)'>High</span>" : "<span class='badge1 ml-2' style='background: rgb(245, 0, 0); color: #fff'>Urgent</span>") + " </li>" +
+
+                           "</ul>" +
+                          "   <ul class='kanban-item-tags'>" +
+                           " <li><span style='white-space: nowrap;font-size: 12px;'>Assigned By:" + user.FullName + "</span></li> "    +
+                             "</ul>" +
+                                "   <ul class='kanban-item-tags'>" +
+                           " <li><span style='white-space: nowrap;font-size: 12px;'>Assigned On:" + kanban1.createdon + "</span></li> " +
+                             "</ul>" +
+                          "  <div class='kanban-item-meta'>" +
+                           "     <ul class='kanban-item-meta-list'>" +
+                           html2 +
+                    //"        <li class='text-danger'><em class='icon mi ni-calendar'></em><span>2d Due</span></li>" +
+                    //  "       <li><em class=''></em><span>Design</span></li>" +
+                    "  </ul>" +
+                               " <ul class='kanban-item-meta-list'>" +
+                               "<li><a href='javascript:void(0);' id = " + kanban1.id + "class='d-inline-flex align-items-center text-dark ml-auto align-self-start fav'> <i class='fal fa-star ml-1 text-muted'></i> </a></li>" +
+                                "    <li><em class='icon mi ni-clip'></em><span>" + sta.FileAttachedCount + "</span></li>" +
+                                 "   <li><em class='icon mi ni-comments'></em><span>" + sta.CommentCount + "</span></li>" +
+                   "             </ul>" +
+                    "        </div>" +
+                     "<div class='panel-content rounded-bottom border-faded border-left-0 border-right-0  text-muted d-flex'>" +
                                             //<span class="badge badge-info fw-400 mr-2">
                                             //    Footer badge
                                             //</span>
@@ -416,31 +572,76 @@ namespace GRC.Web.Areas.App.Controllers
                                             //</span>
                                             "<a href='javascript: void(0); ' class='btn btn-sm  btn-icon btn-inline-block deletedata' title='Delete Record' data-creator=" + kanban1.creatorid + " id=" + kanban1.id + ">" +
                                            "<i class='fal fa-trash'></i></a>" +
-                                            "<a href='javascript: void(0); ' class='btn btn-sm  btn-icon btn-inline-block editdata' title='Edit Record'" + (sta.User == null ? "" : "data-userid=" + kanban1.userid) + " data-creator=" + kanban1.creatorid + " id=" + kanban1.id + ">" +
+                                            "<a href='javascript: void(0); ' class='btn btn-sm  btn-icon btn-inline-block editdata' title='Edit Record'" + (sta.Assignees.Count() == 0 ? "" : "data-userid=" + kanban1.userid + " data-creator=" + kanban1.creatorid + " id=" + kanban1.id + ">" +
                                            "<i class='fal fa-pencil'></i></a>" +
                                            "<div class='progress mt-2 ml-1' style='width: -webkit-fill-available;'><div class='progress-bar' role='progressbar' style='width:" + sta.Progress + "%;' aria-valuenow='" + sta.Progress + "' aria-valuemin='0' aria-valuemax='100'>" + sta.Progress + "%</div></div>" +
                                         //"<small class='mb-1 d-block'>Completion with:" + sta.Progress + "%</small>"<input class='js-range-slider' id=''  name='progress' />" +
                                         //   "<div class='js-easy-pie-chart color-info-500 position-relative d-inline-flex align-items-center justify-content-center' data-percent="+ sta.Progress + " ><span class='js-percent d-block text-dark'>"+ sta.Progress + "</span></div>" +
-                                        "</div><script> $('.js-easy-pie-chart').easyPieChart({animate: 2000,lineWidth:3, size:60, barColor:\"#1dc9b7\"    });</script>";
+                                        "</div>");
                     }
                     else
                     {
-                        kanban1.title = "<div class='d-flex align-items-center mb-2'>" +
-                                   "<div class='symbol symbol-success mr-3' data-tooltip='" + user.FullName + "'>" +
-                                       "<img alt='Pic' src='" + profilePicture + "' />" +
-                                  " </div>" +
-                                  " <div class='d-flex flex-column align-items-start'>" +
-                                       "<span class='text-dark-50 font-weight-bold mb-1 text-blur' >" + Encoding.UTF8.GetBytes(sta.Title) + "</span>" +
+                        kanban1.title = "<div class='kanban-item-title'>" +
+                   " <span class='text-dark-50 font-weight-bold text-blur'> " + Encoding.UTF8.GetBytes(sta.Title) + "</span>" +
+                   " <div class='dropdown'> " +
+                     "   <a href='#' class='dropdown-toggle' data-toggle='dropdown'>" +
+                      "      <div class='user-avatar-group'>" +
+                       html +
+                        "    </div>" +
+                       " </a>" +
+                        "<div class='dropdown-menu dropdown-md'>" +
+                         "   <ul class='link-list-opt no-bdr p-3 g-2'>" +
+                          html1 +
+                 "           </ul>" +
+                  "      </div>" +
+                   " </div>" +
+          //        "<div class='drodown'>" +
+          //" <a href='#' class='btn rounded-circle btn-icon waves-effect waves-themed mb-3' data-toggle='dropdown' aria-expanded='false'><em class='icon mi ni-more-h'></em></a>" +
+          // "<div class='dropdown-menu dropdown-sm'>" +
+          //     "<a class='dropdown-item tblData' id='" + sta.Id + "' href='javascript:void(0)'><i class='fas fa-edit mr-1'></i>Edit this task </ a>" +
+          //     "<a class='dropdown-item markComplete' id='" + sta.Id + "' href='javascript:void(0)'><i class='fas fa-check-square mr-1'></i>Mark Complete </a>" +
+          //                                           //    "<a class='dropdown-item viewDetail' id='" + sta.Project.Id + "' href='javascript:void(0)'><i class='fas fa-eye mr-1'></i>View Details </ a>" +
+          //                                           //      "<a class='dropdown-item openTab' id='" + sta.Project.Id + "' href='javascript:void(0)'><i class='fas fa-expand-arrows-alt mr-1'></i>Open in New Tab</a>" +
+          //                                           //   "<a class='dropdown-item duplicate' id='" + sta.Project.Id + "' href='javascript:void(0)'><i class='fas fa-copy mr-1'></i>Duplicate task</a>" +
+          //                                           //        "<a class='dropdown-item copy' id='" + sta.Project.Id + "' href='javascript:void(0)'><i class='fas fa-link mr-1'></i>Copy task link</a>" +
+          //                                           "<a  id='\" + sta.Id + \"' class='dropdown-item delete' href='javascript:void(0)'><i class='fas fa-trash mr-1'></i>Delete</a>" +
 
-                                 (sta.DueDate == null ? " " : "<span class='label label-inline label-light-primary font-weight-bold mb-1'>" + sta.DueDate.Value.ToString("dd/MM/yyyy") + "</span>") +
-                              (sta.Prioriy == null ? " " : sta.Prioriy == 1 ? "<span class='badge1 ml-2' style='background: rgb(216, 216, 216); color: rgb(35, 109, 56)'>Low</span>" : sta.Prioriy == 2 ? "<span class='badge1 ml-2' style='background: rgb(111, 221, 255); color: rgb(32, 68, 141)'>Medium</span>" : sta.Prioriy == 3 ? "<span class='badge1 ml-2' style='background: rgb(255, 204, 0); color: rgb(130, 96, 18)'>High</span>" : "<span class='badge1 ml-2' style='background: rgb(245, 0, 0); color: #fff'>Urgent</span>") +
+          //             "</div>" +
 
-                                 "</div>" +
-                               "</div>" + "<span style='white-space: nowrap;font-size: 12px;'>Assigned By: " + user.FullName + "</span></br>" +
-                               "<span style=\"white-space: nowrap;font-size: 12px;\">Assigned On: " + kanban1.createdon + "</span>";
+          "  </div>" +
+         "       </div>" +
+               //   "      <div class='kanban-item-text'>" +
+               ////   "<img class='img-fluid rounded mb-50' src='' height='32'>"+
+               //    "         <p>" + sta.Description + "</p>" +
+               //     "    </div>" +
+               "   <ul class='kanban-item-tags'>" +
+                           " <li>" + (sta.DueDate == null ? " " : "<span class='label label-inline label-light-primary font-weight-bold mb-1'>" + sta.DueDate.Value.ToString("dd/MM/yyyy") + "</span>") + "</li> " +
+                                                                             "<li>" + (sta.Priority == null ? " " : sta.Priority == 1 ? "<span class='badge1 ml-2' style='background: rgb(216, 216, 216); color: rgb(35, 109, 56)'>Low</span>" : sta.Priority == 2 ? "<span class='badge1 ml-2' style='background: rgb(111, 221, 255); color: rgb(32, 68, 141)'>Medium</span>" : sta.Priority == 3 ? "<span class='badge1 ml-2' style='background: rgb(255, 204, 0); color: rgb(130, 96, 18)'>High</span>" : "<span class='badge1 ml-2' style='background: rgb(245, 0, 0); color: #fff'>Urgent</span>") + " </li>" +
+
+                           "</ul>" +
+              "   <ul class='kanban-item-tags'>" +
+               " <li><span style='white-space: nowrap;font-size: 12px;'>Assigned By:" + user.FullName + "</span></li> "     +
+                 "</ul>" +
+                 "   <ul class='kanban-item-tags'>" +
+                           " <li><span style='white-space: nowrap;font-size: 12px;'>Assigned On:" + kanban1.createdon + "</span></li> " +
+                             "</ul>" +
+              "  <div class='kanban-item-meta'>" +
+               "     <ul class='kanban-item-meta-list'>" +
+               html2 +
+        //"        <li class='text-danger'><em class='icon mi ni-calendar'></em><span>2d Due</span></li>" +
+        //  "       <li><em class=''></em><span>Design</span></li>" +
+        "  </ul>" +
+                   " <ul class='kanban-item-meta-list'>" +
+                                                  "<li><a href='javascript:void(0);' id = " + kanban1.id + "class='d-inline-flex align-items-center text-dark ml-auto align-self-start'> <i class='fal fa-star ml-1 text-muted'></i> </a></li>" +
+
+                    "    <li><em class='icon mi ni-clip'></em><span>" + sta.FileAttachedCount + "</span></li>" +
+                     "   <li><em class='icon mi ni-comments'></em><span>" + sta.CommentCount + "</span></li>" +
+       "             </ul>" +
+        "        </div>"; 
+        
                     }
 
-                    kanban1.userid = sta.User.ToString();
+                    // kanban1.userid = sta.User.ToString();
                     kanbanlist.Add(kanban1);
 
                 }
@@ -471,13 +672,13 @@ namespace GRC.Web.Areas.App.Controllers
             };
             string json = Newtonsoft.Json.JsonConvert.SerializeObject(Datakanban, Settings);
 
-            //   var jdata = System.Text.Json.JsonSerializer.Serialize(Datakanban);
-
-            //  var jdata1 = JsonConvert.SerializeObject(Datakanban,Formatting.Indented);
-            //JSON Validator
-            // JObject user = JObject.Parse(@jdata);
-            //  var dat1a= jdata.TrimStart('"').TrimEnd('"');
+          
             return Json(json);
+
+
+          
+
+          
 
         }
 

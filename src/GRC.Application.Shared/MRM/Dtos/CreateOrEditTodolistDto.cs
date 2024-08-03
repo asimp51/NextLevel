@@ -11,8 +11,9 @@ namespace GRC.MRM.Dtos
     {
 
 		public string Title { get; set; }
+        public List<long?> User { get; set; }
 
-		public int? ParentId { get; set; }
+        public int? ParentId { get; set; }
 
 		public string Description { get; set; }
 		
@@ -55,13 +56,24 @@ namespace GRC.MRM.Dtos
 
 
         public List<dynamic> TodolistUserList { get; set; }
+        public List<TodoAssigneeDto> TodoAssignees { get; set; }
 
-	}
+        public virtual bool IsArchieve { get; set; }
+
+
+        public virtual bool Favorite { get; set; }
+    }
 
     public class CreateOrEditTodolistDto1 : EntityDto<int?>
     {
+        public List<TodoAssigneeDto> TodoAssignees { get; set; }
 
+        public virtual bool IsArchieve { get; set; }
+
+
+        public virtual bool Favorite { get; set; }
         public string Title { get; set; }
+        public List<long?> User { get; set; }
 
         public virtual DateTime? Completiondate { get; set; }
 

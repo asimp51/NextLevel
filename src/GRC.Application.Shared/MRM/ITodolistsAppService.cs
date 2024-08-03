@@ -6,6 +6,7 @@ using GRC.MRM.Dtos;
 using GRC.Dto;
 using System.Collections.Generic;
 using Microsoft.AspNetCore.Mvc.Rendering;
+using System.Linq;
 
 namespace GRC.MRM
 {
@@ -14,8 +15,9 @@ namespace GRC.MRM
         Task<PagedResultDto<GetTodolistForViewDto>> GetAll(GetAllTodolistsInput input);
 
         Task<GetTodolistForViewDto> GetTodolistForView(int id);
-		Task<List<TodolistDto>> GetTasks();
+        Task<List<GetTodolistForViewDto>> GetTasks();
         Task CreateList(List<CreateOrEditTodolistDto1> input);
+        Task<List<long?>> GetAllUserForTableDropdown(int taskId);
 
 
         Task<object> GetAllTodo(int TaskId, int ModuleId);

@@ -9,8 +9,9 @@ namespace GRC.Web.Areas.App.Models.Todolists
     public class CreateOrEditTodolistViewModel
     {
        public CreateOrEditTodolistDto Todolist { get; set; }
+        public List<long?> Users { get; set; }
 
-	   		public string UserName { get; set;}
+        public string UserName { get; set;}
 
 
        public IEnumerable<SelectListItem> TodolistUserList { get; set;}

@@ -52,6 +52,14 @@ namespace GRC.MRM
         [ForeignKey("AssignedTo")]
 		public User AssignedToFk { get; set; }
 
+        public List<TodoAssignee> TodoAssignees { get; set; }
+
+        public virtual bool IsArchieve { get; set; }
+     
+
+        public virtual bool Favorite { get; set; }
+
+
         public virtual string ContentType { get; set; }
 
         public virtual string FilePath { get; set; }

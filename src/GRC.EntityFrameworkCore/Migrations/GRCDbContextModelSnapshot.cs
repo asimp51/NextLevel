@@ -11693,6 +11693,9 @@ namespace GRC.Migrations
                     b.Property<int?>("Duration")
                         .HasColumnType("int");
 
+                    b.Property<bool>("Favorite")
+                        .HasColumnType("bit");
+
                     b.Property<string>("FileExtension")
                         .HasColumnType("nvarchar(max)");
 
@@ -11704,6 +11707,9 @@ namespace GRC.Migrations
 
                     b.Property<int?>("FileSize")
                         .HasColumnType("int");
+
+                    b.Property<bool>("IsArchieve")
+                        .HasColumnType("bit");
 
                     b.Property<bool>("IsCompleted")
                         .HasColumnType("bit");
@@ -17670,7 +17676,7 @@ namespace GRC.Migrations
             modelBuilder.Entity("GRC.MRM.TodoAssignee", b =>
                 {
                     b.HasOne("GRC.MRM.Todolist", "TodolistFk")
-                        .WithMany()
+                        .WithMany("TodoAssignees")
                         .HasForeignKey("TodolistId");
 
                     b.HasOne("GRC.Authorization.Users.User", "UserFk")
@@ -17989,7 +17995,7 @@ namespace GRC.Migrations
             modelBuilder.Entity("GRC.TrainingManagement.SkillSetResult", b =>
                 {
                     b.HasOne("GRC.TrainingManagement.SkillSet", "SkillSetFk")
-                        .WithMany()
+                        .WithMany("SkillSetResults")
                         .HasForeignKey("SkillSetId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();

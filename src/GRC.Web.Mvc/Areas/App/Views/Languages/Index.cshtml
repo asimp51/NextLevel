@@ -15,7 +15,10 @@
     <h1 class="subheader-title">
         <i class="subheader-icon fal fa-language"></i>@L("Languages")<span class="fw-300"> @L("LanguagesHeaderInfo")</span>
     </h1>
-   
+    @if (IsGranted(AppPermissions.Pages_Administration_Languages_Create) && AbpSession.MultiTenancySide == MultiTenancySides.Host)
+    {
+        <button style="float:left" id="CreateNewLanguageButton" class="btn btn-primary btn-sm mr-3"><i class="fa fa-plus"></i> @L("CreateNewLanguage")</button>
+    }
 </div>
 
 
@@ -29,10 +32,7 @@
                                     <div class="panel-container show">
                                         <div class="panel-content">
                                             <!-- datatable start -->
-                                            @if (IsGranted(AppPermissions.Pages_Administration_Languages_Create) && AbpSession.MultiTenancySide == MultiTenancySides.Host)
-                                            {
-                                                <button style="float:left" id="CreateNewLanguageButton" class="btn btn-primary btn-sm mr-3"><i class="fa fa-plus"></i> @L("CreateNewLanguage")</button>
-                                            }
+                                           
                     <table id="LanguagesTable" class="table m-0 table-sm table-striped table-light table-bordered table-hover w-100 dt-responsive nowrap">
                                                 <thead>
                                                     <tr>

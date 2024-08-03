@@ -513,7 +513,11 @@
                         targets: 1,
                         data: "training.expiry",
                         render: function (expiry) {
-                            return moment.utc(expiry).local().format('L LT');
+                            debugger;
+                            if (expiry)
+                                return moment.utc(expiry).local().format('L LT');
+                            else
+                                return "";
                         }
                     },
                     {

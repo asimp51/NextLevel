@@ -15,11 +15,12 @@
 }
 <script>
         $("#taskC" + @taskid).text(@Model.Where(c => c.Todolist.IsCompleted == false).Count());
+        $("#taskscounts").text(@Model.Where(c => c.Todolist.IsCompleted == false).Count());
 
 </script>
 @if (IsRisk)
 {
-<span class="badge badge-pill badge-danger fw-400 l-h-n ml-4">@Count </span>
+<span class="badge1 bg-primary-500 ml-2">@Count </span>
 <script>
     if (@Count!= 0) {
         $("#RS" + @Id).show();
@@ -34,7 +35,7 @@ else if(IsDashboard)
 else
         {
         <h5 class="todo-group-title task@(taskid)">
-        <i class="fas fa-list-ul"></i> @L("Tasks") <span class="badge badge-pill badge-danger fw-400 l-h-n num-of-tasksi_@(taskid)">
+        <i class="fas fa-list-ul"></i> @L("TodoList") <span class="badge1 bg-danger-500 ml-2 num-of-tasksi_@(taskid)">
                 @Model.Where(c => c.Todolist.IsCompleted == false).Count()
             </span>
         </h5>
@@ -47,7 +48,7 @@ else
                     {
                         <li>
                             <span class="handle ui-sortable-handle">
-                                <label class="checkbox">
+                                <label class="checkbox mt-1">
                                     <input type="checkbox" id="@itm.Todolist.Id" name="checkbox-inline">
                                     <i></i>
                                 </label>
@@ -60,7 +61,7 @@ else
                                 var profilePicture = itm.Todolist.AssignedTo == null ? "/Profile/GetDefaultProfilePicture" : "/Profile/GetProfilePictureByUser?userId=" + itm.Todolist.AssignedTo;
                             }
                             <img src="@profilePicture" alt="me" class="profile-image-sm rounded-circle" />
-
+                        <a href="javascript: void(0); " style="float:right" class="btn btn-sm mt-2  btn-icon btn-inline-block deletetask" title="Delete Record" data-Id="@taskid" id="@itm.Todolist.Id"><i class="fal fa-trash"></i></a>
                         </li>
                     }
 
@@ -71,7 +72,7 @@ else
 
 
         <h5 class="todo-group-title task@(taskid)">
-            <i class="fa fa-check"></i> @L("CompletedTasks") <span class="badge badge-pill badge-danger fw-400 l-h-n num-of-tasksj_@(taskid)">
+            <i class="fa fa-check"></i> @L("CompletedTasks") <span class="badge1 bg-primary-500 ml-2 num-of-tasksj_@(taskid)">
                 @Model.Where(c => c.Todolist.IsCompleted == true).Count()
             </span>
         </h5>
@@ -110,6 +111,30 @@ else
             // check and uncheck
 
             var _todolistsService = abp.services.app.todolists;
+
+        $(document).on("click", ".deletetask", function (e) {
+            debugger;
+
+            deleteTodolist(this.id, $(this).attr('data-id'))
+        });
+        function deleteTodolist(id, parentId) {
+            abp.message.confirm(
+                '',
+                app.localize('AreYouSure'),
+                function (isConfirmed) {
+                    if (isConfirmed) {
+                        _todolistsService.delete({
+                            id: id
+                        }).done(function () {
+                            //getTodolists(true);
+                            abp.event.trigger('app.UpdateTodoVC', { TaskId: parentId, ModuleId: $('#ModuleId').val() });
+
+                            abp.notify.success(app.localize('SuccessfullyDeleted'));
+                        });
+                    }
+                }
+            );
+        }
 
             $('.todo .checkbox > input[type="checkbox"]').click(function () {
                 debugger;

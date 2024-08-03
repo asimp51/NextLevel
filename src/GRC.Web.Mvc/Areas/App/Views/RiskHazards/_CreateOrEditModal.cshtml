@@ -3442,7 +3442,8 @@ abp.ui.clearBusy();
                                                 var taskObj = {
                                                  MasterRecordId: $(this).attr("data-id"),
                                                 ModuleId: 9,
-                                                title: $(this).parent().parent().parent().parent().find('textarea').val(),
+                                                description: $(this).parent().parent().parent().parent().find('textarea').val(),
+                                                title:"Untitled",
                                                 status:1
                                                         };
                                             save@(itm.Id)($(this).attr("data-id"),taskObj);
@@ -3451,10 +3452,10 @@ abp.ui.clearBusy();
                                             }
                                             else
                                             {
-                                                $("#"+id ).prop( "checked", false );
-                                                 $(this).attr('value', 'False');
+                                                $(this).prop("checked",false);
+                                                 $(this).prop("disabled", false);
 
-                                                 $("#"+id ).trigger( "click" );
+                                                                                         $(this).trigger( "click" );
 
                                             }
                                         }

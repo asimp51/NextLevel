@@ -1,5 +1,6 @@
 ﻿
 using System;
+using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using Abp.Application.Services.Dto;
 using GRC.Authorization.Users.Dto;
@@ -31,17 +32,32 @@ namespace GRC.MRM.Dtos
 		 public long? AssignedTo { get; set; }
 
 		public virtual string FilePath { get; set; }
-
-		public virtual string FileExtension { get; set; }
+        public virtual string StatusName { get; set; }
+        public int SubTaskCount { get; set; }
+        public int FileAttachedCount { get; set; }
+        public int CommentCount { get; set; }
+        public string UserName { get; set; }
+        public virtual string FileExtension { get; set; }
 
 		public virtual string FileName { get; set; }
+        public virtual string CreatedOn { get; set; }
 
-		public virtual int? FileSize { get; set; }
-		public virtual string Color { get; set; }
+        public virtual int? FileSize { get; set; }
+        public virtual int? RId { get; set; }
+
+        public virtual string Color { get; set; }
 
 		public UserEditDto AssignedToFk { get; set; }
+        public List<UserListDto> Assignees { get; set; }
 
-	}
+        public List<UserEditDto> TodoAssignees { get; set; }
+
+        public virtual bool IsArchieve { get; set; }
+
+
+        public virtual bool Favorite { get; set; }
+
+    }
 
 
     public class DashboardTodolistDto 

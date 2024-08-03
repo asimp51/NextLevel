@@ -27,22 +27,16 @@
                 ajaxFunction: _languageService.getLanguages
             },
             columnDefs: [
+
                 {
-                    className: 'control responsive',
-                    orderable: false,
-                    render: function () {
-                        return '';
-                    },
-                    targets: 0
-                },
-                {
-                    targets: 1,
+                    targets: 5,
                     data: null,
                     orderable: false,
                     autoWidth: false,
                     defaultContent: '',
                     rowAction: {
-                        text: '<i class="fa fa-cog"></i> ' + app.localize('Actions') + ' <span class="caret"></span>',
+                        cssClass: '',
+                        text: '<i class="fal fa-ellipsis-v btnfont"></i> <span class="caret"></span>',
                         items: [{
                             text: app.localize('Edit'),
                             visible: function (data) {
@@ -79,13 +73,13 @@
                     }
                 },
                 {
-                    targets: 2,
+                    targets: 0,
                     data: "displayName",
                     render: function (displayName, type, row, meta) {
                         var $span = $('<span/>')
                             .append($("<i/>").addClass(row.icon).css("margin-right", "5px"))
                             .append($("<span/>").attr("data-language-name", row.name).text(row.displayName));
-                        
+
                         if (meta.settings.rawServerResponse.defaultLanguageName === row.name) {
                             $span.addClass("text-bold").append(" (" + app.localize("Default") + ")");
                         }
@@ -94,11 +88,11 @@
                     }
                 },
                 {
-                    targets: 3,
+                    targets: 1,
                     data: "name"
                 },
                 {
-                    targets: 4,
+                    targets: 2,
                     data: "tenantId",
                     visible: abp.session.tenantId ? true : false, //this field is visible only for tenants
                     render: function (tenantId, type, row, meta) {
@@ -114,7 +108,7 @@
                     }
                 },
                 {
-                    targets: 5,
+                    targets: 3,
                     data: "isDisabled",
                     render: function (isDisabled) {
                         var isEnabled = !isDisabled;
@@ -129,7 +123,7 @@
                     }
                 },
                 {
-                    targets: 6,
+                    targets: 4,
                     data: "creationTime",
                     render: function (creationTime) {
                         return moment(creationTime).format('L');

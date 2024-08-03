@@ -424,7 +424,6 @@
     <text name="ProjectFileWorkflows">Project file workflows</text>
     <text name="CalenderEvent">Calender event</text>
     <text name="GRC.WorkManagement.CalenderEvent">CalenderEvent</text>
-    <text name="title">title</text>
     <text name="ApprovalStatus">Approval Status</text>
     <text name="MyDecision">My Decision</text>
     <text name="DecisionTime">Decision Time</text>
@@ -552,7 +551,7 @@
     <text name="DeleteIncidentFile">Delete incident file</text>
     <text name="IncidentFiles">Incident files</text>
     <text name="AssessRisk">Assess Risk</text>
-    <text name="MyTodoList">My to do list</text>
+    <text name="TodoList">Todo list</text>
     <text name="AssignedTasks">Assigned Tasks</text>
 
     <text name="ControlAssessment">Control Assessment</text>
@@ -1160,7 +1159,7 @@
     <text name="5WhysAnalysis">5 Whys analysis</text>
 
     <text name="SubTasks">Sub Tasks</text>
-    <text name="AddSubTask">Add My Task</text>
+    <text name="AddtoMyTodolist">Add to My Todo list</text>
 
     <text name="CARList">CA List</text>
 
@@ -1558,7 +1557,7 @@
     <text name="NCSources">N c sources</text>
     <text name="CreateActionPlan">Create Action Plan</text>
     <text name="CostEstimation">Cost Estimation</text>
-    <text name="TaskManagement">Task Management</text>
+    <text name="TaskManagement">Task Hub</text>
     <text name="ObjectiveAndKeyResults">Objective And Key Results</text>
     <text name="MeetingTypes">Meeting Types</text>
     <text name="MyMeetings">My Meetings</text>
@@ -2058,7 +2057,7 @@
     <text name="CompletedTasks">Completed Tasks</text>
 
     <text name="TaskPriority"> Priority</text>
-    <text name="TaskTitle"> Title</text>
+    <text name="Title"> Title</text>
     <text name="ActionPlanTitle"> Action Plan Title</text>
     <text name="HighLevelPlan">High Level Plan</text>
     <text name="DetailActionPlan">Detail Action Plan</text>
@@ -2077,6 +2076,8 @@
     <text name="AgendaTaskTaskTitle">Agenda task task title</text>
     <text name="PickAgendaTask">Pick agenda task</text>
     <text name="Todolist">Todolist</text>
+        <text name="TaskTitle">Task Title</text>
+
     <text name="List">List</text>
     <text name="Hierarchy">Hierarchy</text>
     <text name="Tree">Tree</text>
@@ -2084,7 +2085,6 @@
     <text name="CreateNewTask">Create New Task</text>
 
     <text name="GRC.MRM.Todolist">Todolist</text>
-    <text name="Title">Title</text>
     <text name="TaskId">Task id</text>
     <text name="TodolistsHeaderInfo">Todolists header info</text>
     <text name="CreateNewTodolist">Create new task</text>
@@ -3067,6 +3067,10 @@
     <text name="GRC.MRM.AgendaTask">AgendaTask</text>
     <text name="AgendaMinuteId">Agenda minute id</text>
     <text name="TaskDetail">Task detail</text>
+    <text name="TaskList">Task list</text>
+
+    <text name="TaskDescription">Task Description</text>
+
     <text name="TargetDate">Target date</text>
     <text name="AssignedTo">Assigned to</text>
     <text name="AgendaTasksHeaderInfo">Agenda tasks header info</text>
@@ -3358,6 +3362,8 @@
     <text name="InternalAuditActivities">Internal audit activities</text>-->
     <text name="StartTimeRange">Start time range</text>
     <text name="EndTimeRange">End time range</text>
+        <text name="Timer">Timer</text>
+
     <!--<text name="InternalAuditPlanAuditTeam">Internal audit plan audit team</text>
     <text name="GRC.InternalAudit.InternalAuditPlanAuditTeam">InternalAuditPlanAuditTeam</text>
     <text name="AuditTeamId">Audit team id</text>
@@ -3630,6 +3636,10 @@
     <text name="False">False</text>
     <text name="MinValue">Min Value</text>
     <text name="MaxValue">Max Value</text>
+    <text name="BoardView">Board View</text>
+    <text name="ListView">List View</text>
+
+    <text name="AddTodolist">Add Todo list</text>
 
     <text name="HomePage">Home page</text>
     <text name="AboutUs">About us</text>

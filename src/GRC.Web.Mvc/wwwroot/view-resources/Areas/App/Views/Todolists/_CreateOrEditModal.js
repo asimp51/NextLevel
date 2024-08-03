@@ -104,7 +104,8 @@
                         ParentId: $("#MasterId").val(),
                         Title:col3, 
                         MasterRecordId: $("#MasterId").val(),
-                        ModuleId: $('#ModuleId').val(),
+                       // ModuleId: $('#ModuleId').val(),
+                         AssignedTo: abp.session.userId,
                         Status: 1                     
                      };
                     data.push(task)
@@ -116,7 +117,8 @@
                         ParentId: $("#MasterId").val(),
                         Title:col3, 
                         MasterRecordId: $("#MasterId").val(),
-                        ModuleId: $('#ModuleId').val(),
+                         ModuleId: $('#ModuleId').val(),
+                         AssignedTo: abp.session.userId,
                         Status: 1                     
                      };
                     data.pop(task)
@@ -374,13 +376,32 @@ _todolistsService.createList(data).done(function () {
             if (!_$todolistInformationForm.valid()) {
                 return;
             }
-            if ($('#Todolist_AssignedTo').prop('required') && $('#Todolist_AssignedTo').val() == '') {
-                abp.message.error(app.localize('{0}IsRequired', app.localize('User')));
+            debugger;
+            var Mid = $('#MasterRecordId').val();
+            var messageLength = CKEDITOR.instances['comment' + Mid].getData().trim().length;
+
+            if (messageLength != 0) {
+                abp.message.warn('Please post the comment before saving');
                 return;
             }
+            //if (($('#OldProgress').val() != undefined && $('#OldProgress').val() == $('#Progress').val())) {
+            //    abp.message.warn("Progress is same.Do you want to update the progess");
+            //    return;
+            //}
+            //if ($('#Todolist_AssignedTo').val() == '') {
+            //    abp.message.info(app.localize('{0}IsRequired', app.localize('User')));
+            //    return;
+            //}
+            var User = [];
 
             var todolist = _$todolistInformationForm.serializeFormToObject();
-            todolist.assignedTo = $("#assignedTo").val()
+            $("#assignedTo :selected").each(function () {
+
+                User.push(this.value);
+            });
+            //todolist.assignedTo = $("#assignedTo").val()
+            todolist.User = User;
+
             var ModuleId = $('#ModuleId').val();
             var Id = $('#Id').val();
             _modalManager.setBusy(true);

@@ -172,7 +172,7 @@
                 <input type="text" class="form-control" required aria-label="Text input with segmented dropdown button" id="Title@(itm.Objective.Id)">
                 <div class="input-group-append">
 
-                    <button id="@itm.Objective.Id" type="button" class="btn btn-secondary  waves-effect waves-themed addTodo">@L("AddActionPlan")</button>
+                    <button id="@itm.Objective.Id" type="button" class="btn btn-secondary  waves-effect waves-themed addTodo">@L("AddTodolist")</button>
 
 
                 </div>
@@ -415,7 +415,7 @@
                 MasterRecordId: this.id,
                 ModuleId: 3,
                 Title: $('#Title'+this.id).val(),
-              //  AssignedTo: abp.session.userId,
+                AssignedTo: abp.session.userId,
                 Status: 1
             }).done(function () {
                 abp.notify.info(app.localize('SavedSuccessfully'));

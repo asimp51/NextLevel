@@ -34,6 +34,9 @@ using Microsoft.AspNetCore.Mvc.Rendering;
 using Abp.BackgroundJobs;
 using GRC.Authorization.Users.Dto;
 using GRC.Authorization.Users.Importing;
+using GRC.TrainingManagement;
+using Abp.Collections.Extensions;
+using GRC.Common;
 
 namespace GRC.MRM
 {
@@ -56,13 +59,15 @@ namespace GRC.MRM
 		private readonly IRepository<RiskMitigation> _riskMitigationRepository;
         private readonly IRepository<ManagementOfChange> _managementOfChangeRepository;
         protected readonly IBackgroundJobManager BackgroundJobManager;
+        private readonly IRepository<TodoAssignee> _todoAssigneeRepository;
+        private readonly IRepository<ApplicationComments> _applicationCommentsRepository;
 
         public IAsyncQueryableExecuter AsyncQueryableExecuter
 		{
 			get;
 			set;
 		}
-		public TodolistsAppService(IBackgroundJobManager backgroundJobManager,IRepository<ManagementOfChange> managementOfChangeRepository,IRepository<ProjectFile> projectFileRepository,IRepository<RiskHazard> riskHazardRepository,IRepository<RiskMitigation> riskMitigationRepository,IRepository<GRC.DocumentControl.DocumentManagement> documentManagementRepository,IAppNotifier appNotifier, IUserEmailer userEmailer,IEmailSender emailSender, IStoreProcedureRepository storeProcedureRepository,IUnitOfWorkManager unitOfWorkManager,IHostEnvironment env,IRepository<Todolist> todolistRepository, ITodolistsExcelExporter todolistsExcelExporter , IRepository<User, long> lookup_userRepository) 
+		public TodolistsAppService(IRepository<ApplicationComments> applicationCommentsRepository,IRepository<TodoAssignee> todoAssigneeRepository,IBackgroundJobManager backgroundJobManager,IRepository<ManagementOfChange> managementOfChangeRepository,IRepository<ProjectFile> projectFileRepository,IRepository<RiskHazard> riskHazardRepository,IRepository<RiskMitigation> riskMitigationRepository,IRepository<GRC.DocumentControl.DocumentManagement> documentManagementRepository,IAppNotifier appNotifier, IUserEmailer userEmailer,IEmailSender emailSender, IStoreProcedureRepository storeProcedureRepository,IUnitOfWorkManager unitOfWorkManager,IHostEnvironment env,IRepository<Todolist> todolistRepository, ITodolistsExcelExporter todolistsExcelExporter , IRepository<User, long> lookup_userRepository) 
 		  {
 			_todolistRepository = todolistRepository;
 			_todolistsExcelExporter = todolistsExcelExporter;
@@ -79,41 +84,52 @@ namespace GRC.MRM
 			_riskHazardRepository = riskHazardRepository;
 			_projectFileRepository = projectFileRepository;
 			_managementOfChangeRepository = managementOfChangeRepository;
-
+			_todoAssigneeRepository = todoAssigneeRepository;
+            _applicationCommentsRepository = applicationCommentsRepository;
         }
 
 		 public async Task<PagedResultDto<GetTodolistForViewDto>> GetAll(GetAllTodolistsInput input)
          {
-			
-			var filteredTodolists = _todolistRepository.GetAll()
-						.Include( e => e.AssignedToFk)
-						.WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false  || e.Title.Contains(input.Filter) || e.Description.Contains(input.Filter))
-						.WhereIf(!string.IsNullOrWhiteSpace(input.TitleFilter),  e => e.Title == input.TitleFilter)
-						.WhereIf(!string.IsNullOrWhiteSpace(input.DescriptionFilter),  e => e.Description == input.DescriptionFilter)
-						.WhereIf(input.MinDueDateFilter != null, e => e.DueDate >= input.MinDueDateFilter)
-						.WhereIf(input.MaxDueDateFilter != null, e => e.DueDate <= input.MaxDueDateFilter)
-						.WhereIf(input.MaxMasterRecordIdFilter != null, e => e.MasterRecordId == input.MaxMasterRecordIdFilter)
-					     .WhereIf(input.MaxMasterRecordIdFilter != null, e => e.ModuleId == input.MaxModuleIdFilter)
+            var subTaskCounts = await _todolistRepository.GetAll().Where(c => c.ParentId != null)
+                .GroupBy(x => x.ParentId)
+                .Select(groupedRoles => new
+                {
+                    ParentId = groupedRoles.Key,
+                    count = groupedRoles.Count()
+                }).ToDictionaryAsync(x => x.ParentId, y => y.count);
 
-						.WhereIf(!string.IsNullOrWhiteSpace(input.UserNameFilter), e => e.AssignedToFk != null && e.AssignedToFk.Name == input.UserNameFilter);
+
+            var filteredTodolists = _todolistRepository.GetAll()
+						 .Include(e => e.TodoAssignees)
+					//	.WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false || e.Title.Contains(input.Filter) || e.Description.Contains(input.Filter))
+			//			.WhereIf(!string.IsNullOrWhiteSpace(input.TitleFilter), e => e.Title == input.TitleFilter)
+				//		.WhereIf(!string.IsNullOrWhiteSpace(input.DescriptionFilter), e => e.Description == input.DescriptionFilter)
+			//			.WhereIf(input.MinDueDateFilter != null, e => e.DueDate >= input.MinDueDateFilter)
+		//				.WhereIf(input.MaxDueDateFilter != null, e => e.DueDate <= input.MaxDueDateFilter)
+	//					.WhereIf(input.MaxMasterRecordIdFilter != null, e => e.MasterRecordId == input.MaxMasterRecordIdFilter)
+	//					 .WhereIf(input.MaxMasterRecordIdFilter != null, e => e.ModuleId == input.MaxModuleIdFilter)
+						.Where(c=>(c.ParentId== null && c.TodoAssignees.All(d=>d.UserId !=null)) /*|| (c.ParentId != null && c.TodoAssignees.Any(d => d.UserId != c.CreatorUserId))*/);
 
 			var pagedAndFilteredTodolists = filteredTodolists
-                .OrderBy(input.Sorting ?? "id asc")
+                .OrderBy(input.Sorting ?? "id desc")
                 .PageBy(input);
 
 			var todolists = from o in pagedAndFilteredTodolists
-                         join o1 in _lookup_userRepository.GetAll() on o.AssignedTo equals o1.Id into j1
+                         join o1 in _lookup_userRepository.GetAll() on o.CreatorUserId equals o1.Id into j1
                          from s1 in j1.DefaultIfEmpty()
-                         
-                         select new GetTodolistForViewDto() {
+                      //      where o.ParentId == null || o.TodoAssignees.Count() > 0 || (o.ParentId != null && o.TodoAssignees.Any(d => d.UserId != o.CreatorUserId))
+
+                            let Assignees = (from o7 in _todoAssigneeRepository.GetAll()
+                                             join o51 in _lookup_userRepository.GetAll() on o7.UserId equals o51.Id
+                                             where o.Id == o7.TodolistId
+                                             select o51).ToList()
+
+                            select new GetTodolistForViewDto() {
 							Todolist = new TodolistDto
 							{
 								Status = o.Status,
 								Priority = o.Priority,
 								Description = o.Description,
-								FilePath = o.FilePath == null ? "" : Path.Combine(_env.ContentRootPath + o.FilePath),
-								FileName = o.FilePath == null ? "" : Path.GetFileName(Path.Combine(_env.ContentRootPath + o.FilePath)),
-								FileExtension = o.FilePath == null ? "" : Path.GetExtension(Path.Combine(_env.ContentRootPath + o.FilePath)),
 								Title = o.Title,
 								ModuleId = o.ModuleId,
 								Progress = o.Progress.Value,
@@ -125,8 +141,12 @@ namespace GRC.MRM
 								DueDate=o.DueDate,
 								AutoCode=o.AutoCode
 							},
-                         	UserName = s1 == null || s1.FullName == null ? "" : s1.FullName.ToString()
-						};
+                         	UserName = s1 == null || s1.FullName == null ? "" : s1.FullName.ToString(),
+                            Assignees = ObjectMapper.Map<List<UserListDto>>(Assignees),
+                             FileAttachedCount = _applicationCommentsRepository.GetAll().Where(c => c.MasterRecordId == o.Id && c.ModuleId == (int)GRC.Status.ModuleStatusNames.ChatModuleName.Task && (c.Comment.Contains("[file]") || c.Comment.Contains("[image]"))).Count(),
+                               CommentCount = _applicationCommentsRepository.GetAll().Where(c => c.MasterRecordId == o.Id && c.ModuleId == (int)GRC.Status.ModuleStatusNames.ChatModuleName.Task).Count(),
+                               SubTaskCount =0// o == null ? 0 : subTaskCounts.ContainsKey(o.ParentId) ? subTaskCounts[o.ParentId] : 0
+                            };
 
             var totalCount = await filteredTodolists.CountAsync();
 
@@ -135,8 +155,57 @@ namespace GRC.MRM
                 await todolists.ToListAsync()
             );
          }
-		 
-		 public async Task<GetTodolistForViewDto> GetTodolistForView(int id)
+
+        public async Task<List<GetTodolistForViewDto>> GetTasks()
+        {
+
+            var subTaskCounts = await _todolistRepository.GetAll().Where(c => c.ParentId !=null)
+               .GroupBy(x => x.ParentId)
+               .Select(groupedRoles => new
+               {
+                   ParentId = groupedRoles.Key,
+                   count = groupedRoles.Count()
+               }).ToDictionaryAsync(x => x.ParentId, y => y.count);
+
+            var todolists = from o in _todolistRepository.GetAll()
+                            join o1 in _lookup_userRepository.GetAll() on o.CreatorUserId equals o1.Id into j1
+                            from s1 in j1.DefaultIfEmpty()
+                            where (o.ParentId==null && o.TodoAssignees.All(c=>c.UserId!=null) /*|| (o.ParentId != null && o.TodoAssignees.Any(d => d.UserId != o.CreatorUserId)*/)
+                           
+                            let Assignees = (from o7 in _todoAssigneeRepository.GetAll()
+                                             join o51 in _lookup_userRepository.GetAll() on o7.UserId equals o51.Id
+                                             where o.Id == o7.TodolistId
+                                             select o51).ToList()
+
+                            select new GetTodolistForViewDto()
+                            {
+                                Todolist = new TodolistDto
+                                {
+                                    Status = o.Status,
+                                    Priority = o.Priority,
+                                    Description = o.Description,
+                                    Title = o.Title,
+                                    ModuleId = o.ModuleId,
+                                    Progress = o.Progress.Value,
+                                    MasterRecordId = o.MasterRecordId,
+                                    Id = o.Id,
+                                    CreationTime = o.CreationTime,
+                                    CreatorUserId = o.CreatorUserId,
+                                    AssignedTo = o.AssignedTo,
+                                    DueDate = o.DueDate,
+                                    AutoCode = o.AutoCode
+                                },
+                                UserName = s1 == null || s1.FullName == null ? "" : s1.FullName.ToString(),
+                                Assignees = ObjectMapper.Map<List<UserListDto>>(Assignees),
+                                FileAttachedCount = _applicationCommentsRepository.GetAll().Where(c => c.MasterRecordId == o.Id && c.ModuleId == (int)GRC.Status.ModuleStatusNames.ChatModuleName.Task && (c.Comment.Contains("[file]") || c.Comment.Contains("[image]"))).Count(),
+                                CommentCount = _applicationCommentsRepository.GetAll().Where(c => c.MasterRecordId == o.Id && c.ModuleId == (int)GRC.Status.ModuleStatusNames.ChatModuleName.Task).Count(),
+                                SubTaskCount = 0//o == null ? 0 : subTaskCounts.ContainsKey(o.ParentId) ? subTaskCounts[o.ParentId] : 0
+                            };
+     
+            return await todolists.ToListAsync(); ;
+        }
+
+        public async Task<GetTodolistForViewDto> GetTodolistForView(int id)
          {
             var todolist = await _todolistRepository.GetAsync(id);
 
@@ -158,11 +227,11 @@ namespace GRC.MRM
            
 		    var output = new GetTodolistForEditOutput {Todolist = ObjectMapper.Map<CreateOrEditTodolistDto>(todolist)};
 
-		    if (output.Todolist.AssignedTo != null)
-            {
-                var _lookupUser = await _lookup_userRepository.FirstOrDefaultAsync((long)output.Todolist.AssignedTo);
-                output.UserName = _lookupUser?.FullName?.ToString();
-            }
+		    //if (output.Todolist.AssignedTo != null)
+      //      {
+      //          var _lookupUser = await _lookup_userRepository.FirstOrDefaultAsync((long)output.Todolist.AssignedTo);
+      //          output.UserName = _lookupUser?.FullName?.ToString();
+      //      }
 			
             return output;
          }
@@ -184,17 +253,48 @@ namespace GRC.MRM
 				Id = await _todolistRepository.InsertAndGetIdAsync(todolist);
 				await CurrentUnitOfWork.SaveChangesAsync();
 				ObjectMapper.Map<TodolistDto>(todolist);
-				if (input.AssignedTo != null)
-				{
-				//	var user = await UserManager.GetUserByIdAsync(input.AssignedTo.Value);
-				//	await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), input.Title, NotificationSeverity.Info);
-                    await BackgroundJobManager.EnqueueAsync<TaskNotificationJob, TaskNotificationJobArgs>(new TaskNotificationJobArgs
+
+                using (var unitOfWork = _unitOfWorkManager.Begin())
+                {
+                    foreach (var itm in input.User)
                     {
-                        TenantId = (int?)AbpSession.TenantId,
-                        Task = input,
-                        SenderId = AbpSession.UserId
-                    });
+                        var user = await UserManager.GetUserByIdAsync((long)itm);
+                        TodoAssignee todoAssignee = new TodoAssignee();
+                        todoAssignee.TodolistId = Id;
+                        todoAssignee.UserId = itm;
+                        if (AbpSession.TenantId != null)
+                        {
+                            todoAssignee.TenantId = (int?)AbpSession.TenantId;
+                        }
+                        await _todoAssigneeRepository.InsertOrUpdateAsync(todoAssignee);
+                        await _unitOfWorkManager.Current.SaveChangesAsync();
+
+                        unitOfWork.Complete();
+                        await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), input.Title, NotificationSeverity.Info);
+                        await BackgroundJobManager.EnqueueAsync<TaskNotificationJob, TaskNotificationJobArgs>(new TaskNotificationJobArgs
+                        {
+                            TenantId = (int?)AbpSession.TenantId,
+                            Task = input,
+                            SenderId = AbpSession.UserId
+                        });
+                    }
+
+                
+
+
                 }
+
+    //            if (input.AssignedTo != null)
+				//{
+				////	var user = await UserManager.GetUserByIdAsync(input.AssignedTo.Value);
+				////	await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), input.Title, NotificationSeverity.Info);
+    //                await BackgroundJobManager.EnqueueAsync<TaskNotificationJob, TaskNotificationJobArgs>(new TaskNotificationJobArgs
+    //                {
+    //                    TenantId = (int?)AbpSession.TenantId,
+    //                    Task = input,
+    //                    SenderId = AbpSession.UserId
+    //                });
+    //            }
 				if (input.ModuleId == (int)GRC.Status.ModuleStatusNames.ChatModuleName.Risk)
 				{
 
@@ -222,7 +322,43 @@ namespace GRC.MRM
                 }
                 var todolist = await _todolistRepository.FirstOrDefaultAsync((int)input.Id);
                 ObjectMapper.Map(input, todolist);
-				await CurrentUnitOfWork.SaveChangesAsync();
+              //  await _todoAssigneeRepository.HardDeleteAsync(x => x.TodolistId == input.Id);
+
+                using (var unitOfWork = _unitOfWorkManager.Begin())
+                {
+                    foreach (var itm in input.User)
+                    {
+                        var userData = await _todoAssigneeRepository.FirstOrDefaultAsync(x => x.UserId == itm && x.TodolistId==input.Id);
+                        if (userData == null)
+                        {
+                            var user = await UserManager.GetUserByIdAsync((long)itm);
+                            TodoAssignee todoAssignee = new TodoAssignee();
+                            todoAssignee.TodolistId = input.Id;
+                            todoAssignee.UserId = itm;
+                            if (AbpSession.TenantId != null)
+                            {
+                                todoAssignee.TenantId = (int?)AbpSession.TenantId;
+                            }
+                            await _todoAssigneeRepository.InsertOrUpdateAsync(todoAssignee);
+                            await _unitOfWorkManager.Current.SaveChangesAsync();
+
+                            unitOfWork.Complete();
+                            await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), input.Title, NotificationSeverity.Info);
+                            await BackgroundJobManager.EnqueueAsync<TaskNotificationJob, TaskNotificationJobArgs>(new TaskNotificationJobArgs
+                            {
+                                TenantId = (int?)AbpSession.TenantId,
+                                Task = input,
+                                SenderId = AbpSession.UserId
+                            });
+                        }
+
+                    }
+
+
+                }
+
+
+                await CurrentUnitOfWork.SaveChangesAsync();
                 if (input.Status == 4 && input.ModuleId == (int)GRC.Status.ModuleStatusNames.ChatModuleName.MOC)
                 {
                     var user = await UserManager.GetUserByIdAsync(todolist.CreatorUserId.Value);
@@ -437,14 +573,25 @@ namespace GRC.MRM
 
 			await _todolistRepository.DeleteAsync(input.Id);
          }
-		public async Task<List<TodolistDto>> GetTasks()
-		{
-			var Tasks = ObjectMapper.Map<List<TodolistDto>>(_todolistRepository.GetAll()
-															 .Include(e => e.AssignedToFk).Where(c=>c.ParentId==null));
-																 //	   where /*at.AssignedTo == AbpSession.UserId.Value &&*/ at.ModuleId != 2
-															 //.Select(c=>c).ToList());
-			return Tasks;
-		}
+
+
+        public async Task<List<long?>> GetAllUserForTableDropdown(int TaskId)
+        {
+            return await (from ssr in _todoAssigneeRepository.GetAll()
+                          where ssr.TodolistId == TaskId
+                          select ssr.UserId).ToListAsync();
+
+        }
+  //      public async Task<List<TodolistDto>> GetTasks()
+		//{
+		//	var Tasks = ObjectMapper.Map<List<TodolistDto>>(_todolistRepository.GetAll()
+		//													 .Include(e => e.TodoAssignees)
+		//													 .Where(c => (c.ParentId == null) || (c.Parent != null && c.TodoAssignees.Any(d => d.UserId == c.CreatorUserId))));
+
+		//														 //	   where /*at.AssignedTo == AbpSession.UserId.Value &&*/ at.ModuleId != 2
+		//													 //.Select(c=>c).ToList());
+		//	return Tasks;
+		//}
 
 
         public  async Task CreateList(List<CreateOrEditTodolistDto1> input)
