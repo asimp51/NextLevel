@@ -79,8 +79,8 @@ namespace GRC.RiskManagement
 						.Include( e => e.RiskTypeFk)
 						.WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false  || e.Description.Contains(input.Filter) || e.ExistingControls.Contains(input.Filter) || e.BaseRiskRatingName.Contains(input.Filter) || e.BaseRiskRatingColor.Contains(input.Filter) || e.FilePath.Contains(input.Filter) || e.ContigencyPlan.Contains(input.Filter) || e.ResidualRiskRatingName.Contains(input.Filter) || e.ResidualRiskRatingColor.Contains(input.Filter))
 						.WhereIf(!string.IsNullOrWhiteSpace(input.DescriptionFilter),  e => e.Description == input.DescriptionFilter)
-						.WhereIf(input.MinIsLegelConcernFilter != null, e => e.IsLegelConcern >= input.MinIsLegelConcernFilter)
-						.WhereIf(input.MaxIsLegelConcernFilter != null, e => e.IsLegelConcern <= input.MaxIsLegelConcernFilter)
+					//	.WhereIf(input.MinIsLegelConcernFilter != null, e => e.IsLegelConcern >= input.MinIsLegelConcernFilter)
+					//	.WhereIf(input.MaxIsLegelConcernFilter != null, e => e.IsLegelConcern <= input.MaxIsLegelConcernFilter)
 						.WhereIf(!string.IsNullOrWhiteSpace(input.ExistingControlsFilter),  e => e.ExistingControls == input.ExistingControlsFilter)
 						.WhereIf(!string.IsNullOrWhiteSpace(input.BaseRiskRatingNameFilter),  e => e.BaseRiskRatingName == input.BaseRiskRatingNameFilter)
 						.WhereIf(!string.IsNullOrWhiteSpace(input.BaseRiskRatingColorFilter),  e => e.BaseRiskRatingColor == input.BaseRiskRatingColorFilter)
@@ -116,7 +116,7 @@ namespace GRC.RiskManagement
 							RiskHazard = new RiskHazardDto
 							{
                                 Description = o.Description,
-                                IsLegelConcern = o.IsLegelConcern,
+                          //      IsLegelConcern = o.IsLegelConcern,
                                 ExistingControls = o.ExistingControls,
                                 BaseRiskRatingName = o.BaseRiskRatingName,
                                 BaseRiskRatingColor = o.BaseRiskRatingColor,
@@ -169,24 +169,59 @@ namespace GRC.RiskManagement
 
 
         }
-        public async Task<GetRiskHazardForViewDto> GetRiskHazardForView(int id)
+        public async Task<GetRiskHazardForEditOutput> GetRiskHazardForView(int id)
          {
-            var riskHazard = await _riskHazardRepository.GetAsync(id);
+            var riskHazard = (from rh in _riskHazardRepository.GetAll().Include(c => c.RiskMitigations)
+                              .Include(c => c.RiskControls)
+                              .Include(c => c.RiskHazardResponsibilties)
 
-            var output = new GetRiskHazardForViewDto { RiskHazard = ObjectMapper.Map<RiskHazardDto>(riskHazard) };
+                              .Include(c => c.RiskPostMitigations)
+                              where rh.Id == id
+                              select new CreateOrEditRiskHazardDto
+                              {
+                                  Id = rh.Id,
+                                  Description = rh.Description,
+                                  RiskOwner = rh.RiskOwner,
+                                  //     IsLegelConcern = rh.IsLegelConcern,
+                                  ExistingControls = rh.ExistingControls,
+                                  BaseRiskRatingName = rh.BaseRiskRatingName,
+                                  BaseRiskRatingColor = rh.BaseRiskRatingColor,
+                                  BaseRiskMatrixToolId = rh.BaseRiskMatrixToolId,
+                                  IsBaseRiskAcceptable = rh.IsBaseRiskAcceptable,
+                                  IsContigencyPlan = rh.IsContigencyPlan,
+                                  FilePath = rh.FilePath,
+                                  NextRiskDate = rh.NextRiskDate ?? DateTime.Now,
+                                  ContigencyPlan = rh.ContigencyPlan,
+                                  ResidualRiskRatingName = rh.ResidualRiskRatingName,
+                                  ResidualRiskRatingColor = rh.ResidualRiskRatingColor,
+                                  ResidualRiskMatrixToolId = rh.ResidualRiskMatrixToolId,
+                                  IsResidualRiskAcceptable = rh.IsResidualRiskAcceptable,
+                                  RiskImpactId = rh.RiskImpactId,
+                                  RiskTypeId = rh.RiskTypeId,
+                                  BaseRiskChangeReasonId = rh.BaseRiskChangeReasonId,
+                                  ResidualRiskChangeReasonId = rh.ResidualRiskChangeReasonId,
+                                  RiskActivityId = rh.RiskActivityId,
+                                  NoOfControls = rh.NoOfControls,
+                                  BaseMatrixScore = rh.BaseMatrixScore,
+                                  LastModifierUserId = rh.LastModifierUserId,
+                                  LastModificationTime = rh.LastModificationTime,
+                                  CreationTime = rh.CreationTime,
+                                  CreatorUserId = rh.CreatorUserId,
+                                  ResidualMatrixScore = rh.ResidualMatrixScore,
+                                  BaseMatrixLikelihood = rh.BaseMatrixLikelihood,
+                                  BaseMatrixConsequences = rh.BaseMatrixConsequences,
+                                  ResidualMatrixLikelihood = rh.ResidualMatrixLikelihood,
+                                  ResidualMatrixConsequences = rh.ResidualMatrixConsequences,
+                                  Control = ObjectMapper.Map<List<CreateOrEditRiskControlDto>>(rh.RiskControls),
+                                  Mitigation = ObjectMapper.Map<List<CreateOrEditRiskMitigationDto>>(rh.RiskMitigations),
+                                  Cause = ObjectMapper.Map<List<CreateOrEditRiskPostMitigationDto>>(rh.RiskPostMitigations.Where(c => c.Type == 1)),
+                                  Consequence = ObjectMapper.Map<List<CreateOrEditRiskPostMitigationDto>>(rh.RiskPostMitigations.Where(c => c.Type == 2)),
+                                  PostMitigation = ObjectMapper.Map<List<CreateOrEditRiskPostMitigationDto>>(rh.RiskPostMitigations.Where(c => c.Type == 3)),
+                                  MemberedParticipant = rh.RiskHazardResponsibilties.Select(c => c.UserId).ToList()
+                              }).FirstOrDefault();
 
-		    if (output.RiskHazard.RiskImpactId != null)
-            {
-                var _lookupRiskImpact = await _lookup_riskImpactRepository.FirstOrDefaultAsync((int)output.RiskHazard.RiskImpactId);
-                output.RiskImpactTitle = _lookupRiskImpact?.Title?.ToString();
-            }
 
-		    if (output.RiskHazard.RiskTypeId != null)
-            {
-                var _lookupRiskType = await _lookup_riskTypeRepository.FirstOrDefaultAsync((int)output.RiskHazard.RiskTypeId);
-                output.RiskTypeTitle = _lookupRiskType?.Title?.ToString();
-            }
-			
+            var output = new GetRiskHazardForEditOutput { RiskHazard = ObjectMapper.Map<CreateOrEditRiskHazardDto>(riskHazard) };
             return output;
          }
 		 
@@ -229,15 +264,14 @@ namespace GRC.RiskManagement
 			var riskHazard = (from rh in _riskHazardRepository.GetAll().Include(c => c.RiskMitigations)
 							  .Include(c => c.RiskControls)
 							  .Include(c => c.RiskHazardResponsibilties)
-							//  .Include(c=>c.RiskCauses)
-							//  .Include(c=>c.RiskConsequences)
+							
 							  .Include(c=>c.RiskPostMitigations)
 							  where rh.RiskActivityId == input.Id
 							  select new CreateOrEditRiskHazardDto {
 								  Id = rh.Id,
 								  Description = rh.Description,
 								  RiskOwner = rh.RiskOwner,
-							      IsLegelConcern = rh.IsLegelConcern,
+							 //     IsLegelConcern = rh.IsLegelConcern,
 								  ExistingControls = rh.ExistingControls,
 								  BaseRiskRatingName = rh.BaseRiskRatingName,
 								  BaseRiskRatingColor = rh.BaseRiskRatingColor,
@@ -297,7 +331,7 @@ namespace GRC.RiskManagement
                                   Id = rh.Id,
                                   Description = rh.Description,
                                   RiskOwner = rh.RiskOwner,
-                                  IsLegelConcern = rh.IsLegelConcern,
+                               //   IsLegelConcern = rh.IsLegelConcern,
                                   ExistingControls = rh.ExistingControls,
                                   BaseRiskRatingName = rh.BaseRiskRatingName,
                                   BaseRiskRatingColor = rh.BaseRiskRatingColor,
@@ -424,7 +458,7 @@ namespace GRC.RiskManagement
          {
             var riskHazard = await _riskHazardRepository.FirstOrDefaultAsync((int)input.Id);
             Random rnd = new Random();
-            input.IsLegelConcern = rnd.Next();
+          //  input.IsLegelConcern = rnd.Next();
              ObjectMapper.Map(input, riskHazard);
             await CurrentUnitOfWork.SaveChangesAsync();
 
@@ -537,8 +571,8 @@ namespace GRC.RiskManagement
 						.Include( e => e.RiskTypeFk)
 						.WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false  || e.Description.Contains(input.Filter) || e.ExistingControls.Contains(input.Filter) || e.BaseRiskRatingName.Contains(input.Filter) || e.BaseRiskRatingColor.Contains(input.Filter) || e.FilePath.Contains(input.Filter) || e.ContigencyPlan.Contains(input.Filter) || e.ResidualRiskRatingName.Contains(input.Filter) || e.ResidualRiskRatingColor.Contains(input.Filter))
 						.WhereIf(!string.IsNullOrWhiteSpace(input.DescriptionFilter),  e => e.Description == input.DescriptionFilter)
-						.WhereIf(input.MinIsLegelConcernFilter != null, e => e.IsLegelConcern >= input.MinIsLegelConcernFilter)
-						.WhereIf(input.MaxIsLegelConcernFilter != null, e => e.IsLegelConcern <= input.MaxIsLegelConcernFilter)
+					//	.WhereIf(input.MinIsLegelConcernFilter != null, e => e.IsLegelConcern >= input.MinIsLegelConcernFilter)
+					//	.WhereIf(input.MaxIsLegelConcernFilter != null, e => e.IsLegelConcern <= input.MaxIsLegelConcernFilter)
 						.WhereIf(!string.IsNullOrWhiteSpace(input.ExistingControlsFilter),  e => e.ExistingControls == input.ExistingControlsFilter)
 						.WhereIf(!string.IsNullOrWhiteSpace(input.BaseRiskRatingNameFilter),  e => e.BaseRiskRatingName == input.BaseRiskRatingNameFilter)
 						.WhereIf(!string.IsNullOrWhiteSpace(input.BaseRiskRatingColorFilter),  e => e.BaseRiskRatingColor == input.BaseRiskRatingColorFilter)
@@ -573,7 +607,7 @@ namespace GRC.RiskManagement
 							RiskHazard = new RiskHazardDto
 							{
                                 Description = o.Description,
-                                IsLegelConcern = o.IsLegelConcern,
+                             //   IsLegelConcern = o.IsLegelConcern,
                                 ExistingControls = o.ExistingControls,
                                 BaseRiskRatingName = o.BaseRiskRatingName,
                                 BaseRiskRatingColor = o.BaseRiskRatingColor,

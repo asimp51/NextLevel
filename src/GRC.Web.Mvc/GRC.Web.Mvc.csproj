@@ -1033,12 +1033,14 @@
     <None Include="Areas\App\Views\FollowUps\Index.cshtml" />
     <None Include="Areas\App\Views\FollowUps\ViewFollowUp.cshtml" />
     <None Include="Areas\App\Views\FormBuilders\CreateOrEdit.cshtml" />
+    <None Include="Areas\App\Views\FormBuilders\FormDashboard.cshtml" />
     <None Include="Areas\App\Views\FormBuilders\Index.cshtml" />
     <None Include="Areas\App\Views\FormBuilders\Setup.cshtml" />
     <None Include="Areas\App\Views\FormBuilders\ViewFormBuilder.cshtml" />
     <None Include="Areas\App\Views\FormBuilders\_CreateOrEditModal.cshtml" />
     <None Include="Areas\App\Views\FormBuilders\_FileExplorer.cshtml" />
     <None Include="Areas\App\Views\FormBuilders\_FillformBuilderModal.cshtml" />
+    <None Include="Areas\App\Views\FormBuilders\_FormDashboard.cshtml" />
     <None Include="Areas\App\Views\FormBuilders\_GetFilledForm.cshtml" />
     <None Include="Areas\App\Views\FormBuilders\_GetSurveyModal.cshtml" />
     <None Include="Areas\App\Views\FormBuilders\_Records.cshtml" />
@@ -1601,6 +1603,7 @@
     <None Include="Areas\App\Views\RiskHazards\Index.cshtml" />
     <None Include="Areas\App\Views\RiskHazards\RiskMatrix.cshtml" />
     <None Include="Areas\App\Views\RiskHazards\RiskMatrixTool.cshtml" />
+    <None Include="Areas\App\Views\RiskHazards\UpdateModal.cshtml" />
     <None Include="Areas\App\Views\RiskHazards\ViewRiskHazard.cshtml" />
     <None Include="Areas\App\Views\RiskHazards\_BowTieModel.cshtml" />
     <None Include="Areas\App\Views\RiskHazards\_CreateOrEditModal.cshtml" />
@@ -1781,9 +1784,11 @@
     <None Include="Areas\App\Views\Todolists\_CreateOrEdit.cshtml" />
     <None Include="Areas\App\Views\Todolists\_CreateOrEditModal.cshtml" />
     <None Include="Areas\App\Views\Todolists\_GetActionPlanModal.cshtml" />
+    <None Include="Areas\App\Views\Todolists\_GetPrioritizeModal.cshtml" />
     <None Include="Areas\App\Views\Todolists\_GetTaskDashboard.cshtml" />
     <None Include="Areas\App\Views\Todolists\_subTaskList.cshtml" />
     <None Include="Areas\App\Views\Todolists\_TaskByUserStatusChart.cshtml" />
+    <None Include="Areas\App\Views\Todolists\_ViewSubTasklist.cshtml" />
     <None Include="Areas\App\Views\TodoPriorities\Index.cshtml" />
     <None Include="Areas\App\Views\TodoPriorities\_CreateOrEditModal.cshtml" />
     <None Include="Areas\App\Views\TodoPriorities\_ViewTodoPriorityModal.cshtml" />

@@ -73,7 +73,7 @@ namespace GRC.MRM.Dtos
 
         public virtual bool Favorite { get; set; }
         public string Title { get; set; }
-        public List<long?> User { get; set; }
+        public List<long?> User { get; set; } = new List<long?>();
 
         public virtual DateTime? Completiondate { get; set; }
 

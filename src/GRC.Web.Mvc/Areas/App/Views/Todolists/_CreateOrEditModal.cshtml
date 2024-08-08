@@ -201,6 +201,8 @@
                                 {
                                     <input type="hidden" name="Id" id="Id" value="@Model.Todolist.Id" />
                                     <input type="hidden" name="Progress" id="Progress" value="@Model.Todolist.Progress" />
+                                    <input type="hidden" name="Favorite" id="Favorite" value="@(Model.Todolist.Favorite ? "true" : "false")" />
+
                                     <input type="hidden" name="OldProgress" id="OldProgress" value="@Model.Todolist.Progress" />
 
                                 }
@@ -244,7 +246,7 @@
 
                                             <div class="col-md-12 mb-3">
 @*                                                 <label class="form-label" for="ManagementReview_MeetingType">@(Model.Todolist.ModuleId != (int)GRC.Status.ModuleStatusNames.ChatModuleName.KeyResult ? @L("Description") : @L("ActionPlanDescription"))</label>
- *@                                                <textarea placeholder="@(Model.Todolist.ModuleId != (int)GRC.Status.ModuleStatusNames.ChatModuleName.KeyResult ? @L("Description") : @L("ActionPlanDescription"))" rows="7" class="form-control" id="AgendaTask_TaskDetail" value="@Model.Todolist.Description" type="text" name="description">@Model.Todolist.Description</textarea>
+ *@                                                <textarea placeholder="@(Model.Todolist.ModuleId != (int)GRC.Status.ModuleStatusNames.ChatModuleName.KeyResult ? @L("Description") : @L("ActionPlanDescription"))" rows="3" class="form-control" id="AgendaTask_TaskDetail" value="@Model.Todolist.Description" type="text" name="description">@Model.Todolist.Description</textarea>
 
 
                                             </div>
@@ -304,9 +306,9 @@
 
                                         </div>
 
-                                        <div class="form-row">
+                                      @*   <div class="form-row">
                     <div class="col-md-12 mb-3">
-                        <label class="form-label" for="AgendaTask_FilePath">@L("Attachment")</label>
+                        <label class="form-label" for="AgendaTask_FilePath">@L("AddCustomVisual")</label>
                         <div class="custom-file">
                                                                     <input class="custom-file-input" accept="image/*" id="AgendaTask_FilePath" type="file" name="FilePath" />
                             <label class="custom-file-label" for="customFile">Choose file</label>
@@ -314,7 +316,7 @@
 
 
                     </div>
-                </div>
+                </div> *@
                                     }
                                                         </div>
                                                     </div>
@@ -348,8 +350,10 @@
                                                                             <a class="nav-link" data-toggle="tab" id="TL" href="#js_pill_border_icon-160"><i class="fal fa-th-list mr-1"></i>@L("TaskList")</a>
                                                                         </li>
                                                                         <li class="nav-item">
-                                                                            <a class="nav-link" id="comments" data-toggle="tab" href="#js_pill_border_icon-150"><i class="fal fa fa-indent mr-1"></i>@L("Comments")<span class="badge1 border ml-2" id="commnetscounts"></span></a>
+                                                                            <a class="nav-link" id="comments" data-toggle="tab" href="#js_pill_border_icon-150"><i class="fal fa fa-indent mr-1"></i>@L("Comments")@* <span class="badge1 border ml-2" id="commnetscounts"></span> *@</a>
                                                                         </li>
+                                                                        <li class="nav-item"><a class="nav-link" id="history" data-toggle="tab" href="#js_pill_border_icon-180"><i class="fas fa-cabinet-filing mr-1"></i>@L("DocumentVault")</a></li>
+
                                                                         <li class="nav-item"><a class="nav-link" id="history" data-toggle="tab" href="#js_pill_border_icon-170"><i class="fal  fa-stopwatch mr-1"></i>@L("Timer")</a></li>
                                                                
                                                                     </ul>
@@ -393,7 +397,35 @@
                                                                             </div>
                                                                         </div>
                                                                         <div class="tab-pane fade" id="js_pill_border_icon-160" role="tabpanel">
-                                                                            @*@await Component.InvokeAsync(typeof(ObjectiveHistoryViewComponent), new { EntityId = "3" })*@
+                                                                            <table id="SubTasklistsTable" class="table m-0 table-sm table-striped table-light table-bordered table-hover w-100">
+                                                                                <thead>
+                                                                                    <tr>
+                                                                                        <th>@L("TaskTitle")</th>
+                                                                                        <th>@L("TaskDescription")</th>
+
+                                                                                        <th>@L("DueDate")</th>
+
+                                                                                        <th>@L("Status")</th>
+                                                                                        <th>@L("Priority")</th>
+
+                                                                                        <th>@L("AssignedTo")</th>
+                                                                                        <th>@L("Progress")</th>
+
+                                                                                        <th>@L("Actions")</th>
+                                                                                    </tr>
+                                                                                </thead>
+                                                                            </table>
+                                                                        </div>
+                                                                        <div class="tab-pane fade" id="js_pill_border_icon-180" role="tabpanel">
+                                                                            <table id="Attachement" class="table m-0 table-sm table-striped table-light table-bordered table-hover w-100 table-responsive-sm table-responsive-ms table-responsive-lg table-responsive-xl">
+                                                                                <thead>
+                                                                                    <tr>
+                                                                                        <th>@L("FileName")</th>
+                                                                                        <th>@L("Action")</th>
+
+                                                                                    </tr>
+                                                                                </thead>
+                                                                            </table>
                                                                         </div>
                                                                         <div class="tab-pane fade" id="js_pill_border_icon-170" role="tabpanel">
                                                                             <section class="clock">

@@ -21,7 +21,11 @@
     <link href="~/SmartAdmin1/css/analytics-core/dx-querybuilder.css" rel="stylesheet" asp-append-version="true" />
 
     <link href="~/SmartAdmin1/css/dashboard/dx-dashboard.@(colorScheme).min.css" rel="stylesheet" asp-append-version="true" />
-
+    <style>
+        .dx-dashboard-datasource-action {
+            display: none !important;
+        }
+    </style>
 }
 
 @section HeaderScripts
@@ -140,7 +144,16 @@
     <div data-bind="dxButton: { text: 'Save', onClick: saveAs }"></div>
 </script>
 <script>
-   
+     // function onBeforeRender(sender) {
+     //      var clientDashboardControl = sender;
+     //             clientDashboardControl.refresh();
+
+     //     //  clientDashboardControl.registerExtension(new SaveAsDashboardExtension(clientDashboardControl));
+     //     //  clientDashboardControl.registerExtension(new DeleteDashboardExtension(clientDashboardControl));
+     //     //  var extension = new DevExpress.Dashboard.DashboardPanelExtension(clientDashboardControl);
+     //     // // extension.allowSwitchToDesigner(true);
+     //     //  clientDashboardControl.registerExtension(extension);
+     //  }
   //   function onBeforeRender(sender) {
   //       var clientDashboardControl = sender;
   //       clientDashboardControl.registerExtension(new SaveAsDashboardExtension(clientDashboardControl));

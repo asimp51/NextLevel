@@ -1,0 +1,44 @@
+﻿@using System.Globalization
+@using GRC.Web.Areas.App.Models.Common.Modals
+@using GRC.Authorization
+@using GRC.Web.Areas.App.Models.LTAuditCriterias
+@using GRC.Web.Areas.App.Startup
+
+
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(""))
+
+ 
+
+ 
+ 
+<div class="modal-body">
+    <div id="SkillSetInformationsTab">
+
+        <table id="SubTasklistsTable" class="table m-0 table-sm table-striped table-light table-bordered table-hover w-100">
+            <thead>
+                <tr>
+                    <th>@L("TaskTitle")</th>
+                    <th>@L("TaskDescription")</th>
+
+                    <th>@L("DueDate")</th>
+
+                    <th>@L("Status")</th>
+                    <th>@L("Priority")</th>
+
+                    <th>@L("AssignedTo")</th>
+                    <th>@L("Progress")</th>
+              
+                    <th>@L("Actions")</th>
+                </tr>
+            </thead>
+        </table>
+
+    </div>
+</div>
+
+
+
+
+
+
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithClose.cshtml")

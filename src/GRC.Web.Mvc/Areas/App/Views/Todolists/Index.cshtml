@@ -15,8 +15,8 @@
     <script abp-src="/view-resources/Areas/App/Views/Todolists/Index.js" asp-append-version="true"></script>
         <script src="/lib/ion.rangeSlider/js/ion.rangeSlider.js" asp-append-version="true"></script>
 
-@*     <script src="https://code.jquery.com/ui/1.13.1/jquery-ui.js"></script>
- *@    <script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/3.1.2/rollups/aes.js"></script>
+    <script src="https://code.jquery.com/ui/1.13.1/jquery-ui.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/3.1.2/rollups/aes.js"></script>
 
 
 }
@@ -28,8 +28,8 @@
 
        <link rel="stylesheet" href="/lib/ion.rangeSlider/css/ion.rangeSlider.css" asp-append-version="true" />
 
-@*     <link rel="stylesheet" href="https://code.jquery.com/ui/1.13.1/themes/base/jquery-ui.css">
- *@    <link rel="stylesheet" href="/lib/stopwatch-countdown-app/css/style.css" asp-append-version="true" />
+    <link rel="stylesheet" href="https://code.jquery.com/ui/1.13.1/themes/base/jquery-ui.css">
+    <link rel="stylesheet" href="/lib/stopwatch-countdown-app/css/style.css" asp-append-version="true" />
 
     <style>
         	.weekDays-selector input {
@@ -86,12 +86,16 @@
 }
 
 <input type="hidden" id="CId"  />
-
+<input type="hidden" id="SubTaskId" />
 <div class="subheader">
     <h1 class="subheader-title">
         <i class="subheader-icon fas fa-tasks"></i>@L("TaskManagement")
     </h1>
+    <div class="btn btn-sm  btn-pills waves-effect waves-themed AIbutton">
+        <span><img height="50px" src="~/Images/robot2.gif" /></span> <b><u>@L("PrioritizeMyTask") @L("AskZaki") </u></b>
+    </div>
     <a href="#" id="addTask" class="btn btn-danger btn-sm mt-3 waves-effect waves-themed"><i class="fal fa-pen"></i>  @L("CreateNewTask")</a>
+       
 </div>
 
 
@@ -199,8 +203,9 @@
     <div class="col-lg-12">
         <div class="panel-content mt-3">
             <ul class="nav nav-pills" role="tablist">
-                              <li class="nav-item"><a class="nav-link active" data-toggle="tab" href="#js_pill_border_icon-1"><i class="fal fa-calendar mr-1"></i>@L("BoardView")</a></li>
+                <li class="nav-item"><a class="nav-link active" data-toggle="tab" href="#js_pill_border_icon-1"><i class="fas fa-grip-vertical mr-1"></i>@L("BoardView")</a></li>
                                                             <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#js_pill_border_icon-3"><i class="fal fa-th-list mr-1"></i>@L("ListView")</a></li>
+                                                            <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#js_pill_border_icon-4"><i class="fas fa-calendar-alt mr-1"></i>@L("CalenderView")</a></li>
 
                <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#js_pill_border_icon-2"><i class="fal fa-chart-area mr-1"></i>@L("Analytics")</a></li>
 
@@ -213,6 +218,11 @@
 
                 </div>
                 <div class="tab-pane fade" id="js_pill_border_icon-2" role="tabpanel">
+
+                </div>
+                                <div class="tab-pane fade" id="js_pill_border_icon-4" role="tabpanel">
+                                     <div id="CalenderView" >
+                    </div>
 
                 </div>
                   <div class="tab-pane fade" id="js_pill_border_icon-3" role="tabpanel">

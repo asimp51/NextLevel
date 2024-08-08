@@ -136,6 +136,11 @@ namespace GRC.Web.Areas.App.Controllers
             return PartialView("_CreateOrEditModal", viewModel);
         }
 
+        public async Task<PartialViewResult> ViewSubTasklist()
+        {
+         
+            return PartialView("_ViewSubTasklist");
+        }
 
         public async Task<ActionResult> ViewTodolist(int id)
         {
@@ -176,7 +181,9 @@ namespace GRC.Web.Areas.App.Controllers
             HttpContext.Session.SetString("PageName", "Task");
             string workingModeString = Request.Query["mode"];
             var workingMode = !string.IsNullOrEmpty(workingModeString) && workingModeString == "designer" ? WorkingMode.Designer : WorkingMode.Viewer;
-
+            var dataSourceStorage = new CustomDataSourceStorage(_contextAccessor,_session);
+            // Reinitialize or update your data source here  
+            DashboardConfigurator.Default.SetDataSourceStorage(dataSourceStorage);
             return View(workingMode);
         }
 
@@ -185,7 +192,7 @@ namespace GRC.Web.Areas.App.Controllers
             HttpContext.Session.SetString("PageName", "Task");
             string workingModeString = Request.Query["mode"];
             var workingMode = !string.IsNullOrEmpty(workingModeString) && workingModeString == "designer" ? WorkingMode.Designer : WorkingMode.Viewer;
-
+           
             return View(workingMode);
         }
 
@@ -195,6 +202,82 @@ namespace GRC.Web.Areas.App.Controllers
             newDashboardStorage.DeleteDashboard(DashboardID);
             return new EmptyResult();
         }
+
+        public async Task<PartialViewResult> GetPrioritizeModal()
+        {
+
+            return PartialView("_GetPrioritizeModal");
+        }
+        public async Task GetPriority()
+        {
+
+            var response = Response;
+            response.Headers.Add("Content-Type", "text/event-stream");
+
+            var getTodolistForViewDto = await _todolistsAppService.GetMyTasks();
+
+
+            string endpoint = _appConfiguration["AzureOpenAI:EndPoint"];
+            string key = _appConfiguration["AzureOpenAI:Key"];
+            AzureOpenAIClient azureClient = null;
+
+            try
+            {
+                azureClient = new AzureOpenAIClient(new Uri(endpoint), new AzureKeyCredential(key));
+            }
+            catch (Exception ex)
+            {
+
+            }
+            ChatClient chatClient = azureClient.GetChatClient("MyNextLevelAIDeployment");
+            string FinishReason = "stop";
+            //ChatMessage[] messages =
+
+
+            ResultCollection<StreamingChatCompletionUpdate> completionUpdates = chatClient.CompleteChatStreaming(
+
+              new UserChatMessage("I have a list of tasks with varying priorities and due dates. I need your help to prioritize them effectively. The criteria for prioritization are as follows: tasks should be sorted first by their level of priority (high to low) and then within each priority level by the nearest due dates. Please prioritize the following tasks based on these criteria: Task Description Priority Due Date" + string.Join(",", getTodolistForViewDto.Select(c => new { c.Description, c.PriorityName, c.DueDate })))
+          );
+
+            foreach (StreamingChatCompletionUpdate completionUpdate in completionUpdates)
+            {
+                if (completionUpdate.FinishReason == ChatFinishReason.Stop || completionUpdate.FinishReason == ChatFinishReason.Length)
+                {
+                    await response.WriteAsync($"data: {FinishReason}C\n\n");
+
+                    await response.Body.FlushAsync();
+                    await response.CompleteAsync();
+
+                }
+                else
+                {
+                    foreach (ChatMessageContentPart contentPart in completionUpdate.ContentUpdate)
+                    {
+
+                        if (!string.IsNullOrWhiteSpace(contentPart.Text))
+                        {
+                            await response.WriteAsync($"data: {contentPart.Text}\n\n");
+                            await response.Body.FlushAsync();
+
+
+                        }
+
+
+                    }
+                }
+            }
+
+
+        }
+
+        public async Task<IActionResult> DownloadFile(int id)
+        {
+            var getApplicationCommentsForViewDto = await _todolistsAppService.GetApplicationCommentsForView(id);
+
+            byte[] bytes = getApplicationCommentsForViewDto.ApplicationComments.Bytes;
+            return File(bytes, getApplicationCommentsForViewDto.ApplicationComments.ContentType, getApplicationCommentsForViewDto.ApplicationComments.FileName);
+        }
+
         public async Task GetActionPlan(string Task)
         {
 
@@ -290,7 +373,8 @@ namespace GRC.Web.Areas.App.Controllers
                                  //  User = tl == null ? null : tl.Todolist.AssignedTo == null ? null : tl.Todolist.AssignedTo,
                                  StatusName = at?.StatusName ?? string.Empty,
                                  RId = at?.Id ?? null,
-                                 FileAttachedCount= tl == null ? 0 : tl.FileAttachedCount,
+                                 Favorite= tl == null ? false : tl.Todolist.Favorite,
+                                 FileAttachedCount = tl == null ? 0 : tl.FileAttachedCount,
                                  CommentCount= tl == null ? 0 : tl.CommentCount,
                                  SubTaskCount = tl == null ? 0 : tl.SubTaskCount,
                                  Priority = tl == null ? null : tl.Todolist.Priority == null ? null : tl.Todolist.Priority,
@@ -541,12 +625,12 @@ namespace GRC.Web.Areas.App.Controllers
                             //    "         <p>" + sta.Description + "</p>" +
                             //     "    </div>" +
                             "   <ul class='kanban-item-tags'>" +
-                           " <li>"+(sta.DueDate == null ? " " : "<span class='label label-inline label-light-primary font-weight-bold mb-1'>" + sta.DueDate.Value.ToString("dd/MM/yyyy") + "</span>") +"</li> " +
-                                                                             "<li>" + (sta.Priority == null ? " " : sta.Priority == 1 ? "<span class='badge1 ml-2' style='background: rgb(216, 216, 216); color: rgb(35, 109, 56)'>Low</span>" : sta.Priority == 2 ? "<span class='badge1 ml-2' style='background: rgb(111, 221, 255); color: rgb(32, 68, 141)'>Medium</span>" : sta.Priority == 3 ? "<span class='badge1 ml-2' style='background: rgb(255, 204, 0); color: rgb(130, 96, 18)'>High</span>" : "<span class='badge1 ml-2' style='background: rgb(245, 0, 0); color: #fff'>Urgent</span>") + " </li>" +
-
+                           " <li>" + (sta.DueDate == null ? " " : "<span class='label label-inline label-light-primary font-weight-bold mb-1'>" + sta.DueDate.Value.ToString("dd/MM/yyyy") + "</span>") + "</li> " +
+                                 "<li>" + (sta.Priority == null ? " " : sta.Priority == 1 ? "<span class='badge1 ml-2' style='background: rgb(216, 216, 216); color: rgb(35, 109, 56)'>Low</span>" : sta.Priority == 2 ? "<span class='badge1 ml-2' style='background: rgb(111, 221, 255); color: rgb(32, 68, 141)'>Medium</span>" : sta.Priority == 3 ? "<span class='badge1 ml-2' style='background: rgb(255, 204, 0); color: rgb(130, 96, 18)'>High</span>" : "<span class='badge1 ml-2' style='background: rgb(245, 0, 0); color: #fff'>Urgent</span>") + " </li>" +
+                              "<li><span class='badge1 border ml-2'>" + sta.SubTaskCount + "</span><a href='' class='mysub' id = '" + kanban1.id + "' ><i class='fas fa-folder-tree ml-1'></i></a></li>" +
                            "</ul>" +
                           "   <ul class='kanban-item-tags'>" +
-                           " <li><span style='white-space: nowrap;font-size: 12px;'>Assigned By:" + user.FullName + "</span></li> "    +
+                           " <li><span style='white-space: nowrap;font-size: 12px;'>Assigned By:" + user.FullName + "</span></li> " +
                              "</ul>" +
                                 "   <ul class='kanban-item-tags'>" +
                            " <li><span style='white-space: nowrap;font-size: 12px;'>Assigned On:" + kanban1.createdon + "</span></li> " +
@@ -558,7 +642,7 @@ namespace GRC.Web.Areas.App.Controllers
                     //  "       <li><em class=''></em><span>Design</span></li>" +
                     "  </ul>" +
                                " <ul class='kanban-item-meta-list'>" +
-                               "<li><a href='javascript:void(0);' id = " + kanban1.id + "class='d-inline-flex align-items-center text-dark ml-auto align-self-start fav'> <i class='fal fa-star ml-1 text-muted'></i> </a></li>" +
+                               "<li>" + (sta.Favorite == false ? "<a href='javascript:void(0);' id = '" + kanban1.id + "'class='d-inline-flex align-items-center text-dark ml-auto align-self-start fav'> <i class='fal fa-star ml-1 text-muted'></i> </a>" : "<a href='javascript:void(0);' id = '" + kanban1.id + "'class='d-inline-flex align-items-center text-dark ml-auto align-self-start notfav'> <i class='fas fa-star ml-1 text-danger'></i> </a>") + "</li>"+
                                 "    <li><em class='icon mi ni-clip'></em><span>" + sta.FileAttachedCount + "</span></li>" +
                                  "   <li><em class='icon mi ni-comments'></em><span>" + sta.CommentCount + "</span></li>" +
                    "             </ul>" +
@@ -617,6 +701,7 @@ namespace GRC.Web.Areas.App.Controllers
                "   <ul class='kanban-item-tags'>" +
                            " <li>" + (sta.DueDate == null ? " " : "<span class='label label-inline label-light-primary font-weight-bold mb-1'>" + sta.DueDate.Value.ToString("dd/MM/yyyy") + "</span>") + "</li> " +
                                                                              "<li>" + (sta.Priority == null ? " " : sta.Priority == 1 ? "<span class='badge1 ml-2' style='background: rgb(216, 216, 216); color: rgb(35, 109, 56)'>Low</span>" : sta.Priority == 2 ? "<span class='badge1 ml-2' style='background: rgb(111, 221, 255); color: rgb(32, 68, 141)'>Medium</span>" : sta.Priority == 3 ? "<span class='badge1 ml-2' style='background: rgb(255, 204, 0); color: rgb(130, 96, 18)'>High</span>" : "<span class='badge1 ml-2' style='background: rgb(245, 0, 0); color: #fff'>Urgent</span>") + " </li>" +
+                              //"<li><span class='badge1 border ml-2'>" + sta.SubTaskCount + "</span><i class='fas fa-link ml-1'></i></li>" +
 
                            "</ul>" +
               "   <ul class='kanban-item-tags'>" +
@@ -632,7 +717,6 @@ namespace GRC.Web.Areas.App.Controllers
         //  "       <li><em class=''></em><span>Design</span></li>" +
         "  </ul>" +
                    " <ul class='kanban-item-meta-list'>" +
-                                                  "<li><a href='javascript:void(0);' id = " + kanban1.id + "class='d-inline-flex align-items-center text-dark ml-auto align-self-start'> <i class='fal fa-star ml-1 text-muted'></i> </a></li>" +
 
                     "    <li><em class='icon mi ni-clip'></em><span>" + sta.FileAttachedCount + "</span></li>" +
                      "   <li><em class='icon mi ni-comments'></em><span>" + sta.CommentCount + "</span></li>" +

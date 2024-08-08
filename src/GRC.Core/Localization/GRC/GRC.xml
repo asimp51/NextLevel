@@ -3363,6 +3363,13 @@
     <text name="StartTimeRange">Start time range</text>
     <text name="EndTimeRange">End time range</text>
         <text name="Timer">Timer</text>
+            <text name="CalenderView">Calender View</text>
+
+            <text name="AddCustomVisual">Add Custom Visual</text>
+
+            <text name="AIGeneratedTaskPriority">AI Generated Task Priority</text>
+
+    <text name="PrioritizeMyTask">Prioritize My Task</text>
 
     <!--<text name="InternalAuditPlanAuditTeam">Internal audit plan audit team</text>
     <text name="GRC.InternalAudit.InternalAuditPlanAuditTeam">InternalAuditPlanAuditTeam</text>

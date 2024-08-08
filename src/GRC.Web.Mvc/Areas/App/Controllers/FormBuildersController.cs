@@ -49,6 +49,9 @@ using OpenAI.Chat;
 using DocumentFormat.OpenXml.Spreadsheet;
 using DocumentFormat.OpenXml.ExtendedProperties;
 using NPOI.HPSF;
+using DevExpress.DashboardWeb;
+using Abp.Runtime.Session;
+using System.Linq;
 
 namespace GRC.Web.Areas.App.Controllers
 {
@@ -62,7 +65,11 @@ namespace GRC.Web.Areas.App.Controllers
         private readonly IConfigurationRoot _appConfiguration;
         private readonly TenantManager _tenantManager;
         private readonly IHostEnvironment _env;
-        public FormBuildersController(IHostEnvironment env, TenantManager tenantManager, IAppConfigurationAccessor configurationAccessor, IRepository<GRC.DocumentControl.FormFile> formFileRepository, IFormEntriesAppService formEntriesAppService, IFormBuildersAppService formBuildersAppService)
+        private readonly IHttpContextAccessor _contextAccessor;
+        private readonly IAbpSession _session;
+        private readonly CustomDataSourceStorage _dataSourceStorage;
+
+        public FormBuildersController(DashboardConfigurator configurator,IHostEnvironment env, IAbpSession session, IHttpContextAccessor contextAccessor, TenantManager tenantManager, IAppConfigurationAccessor configurationAccessor, IRepository<GRC.DocumentControl.FormFile> formFileRepository, IFormEntriesAppService formEntriesAppService, IFormBuildersAppService formBuildersAppService)
         {
             _formBuildersAppService = formBuildersAppService;
             _formEntriesAppService = formEntriesAppService;
@@ -70,6 +77,10 @@ namespace GRC.Web.Areas.App.Controllers
             _appConfiguration = configurationAccessor.Configuration;
             _tenantManager = tenantManager;
             _env = env;
+            _contextAccessor = contextAccessor;
+            _session = session;
+            _dataSourceStorage = configurator.DataSourceStorage as CustomDataSourceStorage;
+
         }
 
         public async Task<ActionResult> Index()
@@ -296,6 +307,33 @@ namespace GRC.Web.Areas.App.Controllers
 
             byte[] bytes = getProjectFileForEditOutput.Bytes;
             return File(bytes, getProjectFileForEditOutput.ContentType, getProjectFileForEditOutput.FileName);
+        }
+
+
+        public async Task<IActionResult> FormDashboard(int? Id)
+        {
+            HttpContext.Session.SetString("PageName", "Form");
+            HttpContext.Session.SetString("Id", Id.ToString());
+
+            string workingModeString = Request.Query["mode"];
+            var workingMode = !string.IsNullOrEmpty(workingModeString) && workingModeString == "designer" ? WorkingMode.Designer : WorkingMode.Viewer;
+            var dataSourceStorage = new CustomDataSourceStorage(_contextAccessor, _session);
+            // Reinitialize or update your data source here  
+            DashboardConfigurator.Default.SetDataSourceStorage(dataSourceStorage);
+            var Idp = dataSourceStorage.GetDataSourcesID();
+
+            dataSourceStorage.RefreshDataSource(Idp.FirstOrDefault());
+           
+            return View(workingMode);
+        }
+
+        public async Task<ActionResult> Dashboard()
+        {
+            HttpContext.Session.SetString("PageName", "Document");
+            string workingModeString = Request.Query["mode"];
+            var workingMode = !string.IsNullOrEmpty(workingModeString) && workingModeString == "designer" ? WorkingMode.Designer : WorkingMode.Viewer;
+
+            return View(workingMode);
         }
 
         public async Task<PartialViewResult> GetSurveyModal()

@@ -39,10 +39,11 @@ namespace GRC.Web.Areas.App
             SetDataSourceStorage(new CustomDataSourceStorage(contextAccessor, _session));
             SetDashboardStorage(new CustomDashboardStorage(_session, hostingEnvironment, _contextAccessor));
             //    SetDBSchemaProvider(new CustomDBSchemaProvider(contextAccessor));
-
-            // VerifyClientTrustLevel += MultiTenantDashboardConfigurator_VerifyClientTrustLevel;
-
-         //   CustomParameters += DashboardConfigurator_CustomParameters;
+            //ConfigureDataReloadingTimeout += (s, e) => {
+            //    e.DataReloadingTimeout = TimeSpan.FromSeconds(5);
+            //    // VerifyClientTrustLevel += MultiTenantDashboardConfigurator_VerifyClientTrustLevel;
+            //};
+            //   CustomParameters += DashboardConfigurator_CustomParameters;
             DataLoading += DashboardConfigurator_DataLoading;
         //    CustomFilterExpression += DashboardConfigurator_CustomFilterExpression;
          //   ConfigureDataConnection += DashboardConfigurator_ConfigureDataConnection;
@@ -59,6 +60,7 @@ namespace GRC.Web.Areas.App
         private void DashboardConfigurator_DataLoading(object sender, DataLoadingWebEventArgs e)
         {
             var page = _contextAccessor.HttpContext.Session.GetString("PageName");
+            var id = _contextAccessor.HttpContext.Session.GetString("Id");
 
             if (page == "Task")
             {
@@ -75,7 +77,24 @@ namespace GRC.Web.Areas.App
                 //    e.Data = SalesData.GetSalesDataLimited();
                 //}
             }
-           else if (page == "Document")
+            else if (page == "Form")
+            {
+                var parameters = new SqlParameter[] {
+                new  SqlParameter("@TenantId", _session.TenantId ?? 0),
+                new  SqlParameter("@Id", Convert.ToInt64(id))
+
+            };
+
+                //if (userName == "Admin")
+                //{
+                e.Data = ObjectMapper.Map<List<dynamic>>(_storeProcedureRepository.GetStoreProcedureService1("FormDashboard", parameters));
+                //}
+                //else if (userName == "User")
+                //{
+                //    e.Data = SalesData.GetSalesDataLimited();
+                //}
+            }
+            else if (page == "Document")
             {
                 var parameters = new SqlParameter[] {
                 new  SqlParameter("@TenantId", _session.TenantId ?? 0)

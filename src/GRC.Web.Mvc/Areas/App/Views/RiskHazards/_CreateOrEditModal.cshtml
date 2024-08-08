@@ -1585,6 +1585,7 @@ Effective (100%): The control is fully implemented, operates as designed, and co
                                                 var el = $(this).prev().find(".S").children().children("input").attr("id");
                                                 el = Math.random();//parseInt(el);
                                                 $(this).find(".input-group-append").children().attr("id", "");
+                                                $(this).find(".input-group-append").children().data('id',@(itm.Id));
 
                                                 $(this).find(".custom-checkbox").find("input[class='custom-control-input'").attr('id', "checkmeout@(itm.Id)" + el);
                                                 $(this).find(".custom-checkbox").find("label[class='custom-control-label'").attr('for', "checkmeout@(itm.Id)" + el);
@@ -1768,7 +1769,7 @@ Effective (100%): The control is fully implemented, operates as designed, and co
                                                                                                 </div>
                                                                                                 <div class="input-group-text S">
                                                                                                     <div class="custom-control custom-checkbox">
-                                                                                                        <input type="checkbox" class="custom-control-input" id="checkmeout@(itm.Id)"  value="@itm.Id" name="taskAssigned"/>
+                                                                                                            <input type="checkbox" class="custom-control-input" id="checkmeout@(itm.Id)" value="@itm.Id" data-Id="@itm.Id" name="taskAssigned" />
                                                                                                         <label class="custom-control-label" for="checkmeout@(itm.Id)">Add to task</label>
                                                                                                     </div>
                                                                                                 </div>
@@ -3855,8 +3856,8 @@ abp.ui.clearBusy();
 
                                    
 
-                                    $(".BaseRisk").on("click", function (e) {
-                                        e.stopImmediatePropagation();
+                                   $(document).on('click','.BaseRisk',function (e) {                 
+                                       e.stopImmediatePropagation();
                                         debugger;
                                         var id = this.id;
                                         $("#BaseRiskId").val(id);
@@ -3868,7 +3869,8 @@ abp.ui.clearBusy();
                                         _createOrEditModalRT.open({id: $("#RiskHazard_BaseRiskMatrixToolId" + id).val()});
 
                                     });
-                                    $(".ResidualRisk").on("click", function (e) {
+
+                                     $(document).on('click','.ResidualRisk',function (e) {   
                                         e.stopImmediatePropagation();
                                         $("#BaseOrResidual").val(1);
 
@@ -3877,10 +3879,26 @@ abp.ui.clearBusy();
                                         $("#RiskHazard_ResidualRiskMatrixToolId" + id).val();
 
                                         debugger;
-                                        _createOrEditModalRT.open({ id: $("#RiskHazard_ResidualRiskMatrixToolId" + id).val() });
+                                        _createOrEditModalRT.open({id: $("#RiskHazard_BaseRiskMatrixToolId" + id).val()});
 
                                     });
 
+                                     abp.event.on('app.UpdateRisk@(itm.Id)', function (input) {
+                                        debugger;
+ abp.ui.setBusy();
+            //   e.preventDefault()
+
+                                                    $.get(abp.appPath + "App/RiskHazards/UpdateModal",
+                { id: input.id },
+                function (data) {
+                    debugger
+                    $('form[name="RiskHazardInformationsForm' + input.id + '"]').html("");
+                    $('form[name="RiskHazardInformationsForm' + input.id + '"]').html(data);
+                   
+                }).always(function () {
+                    abp.ui.clearBusy();
+                });                                  
+                });
 
                                            function save@(itm.Id)(id,taskObj) {
                                         debugger;
@@ -3994,16 +4012,11 @@ abp.ui.clearBusy();
                                             riskHazard@(itm.Id)
                                         ).done(function (data) {
                                             abp.notify.info(app.localize('SavedSuccessfully'));
+
                                             debugger;
                                             if(taskObj!=null)
                                             {
-                                              @*   abp.event.trigger('app.AddTask', {
-                                                 MasterRecordId: taskObj.MasterRecordId,
-                                                ModuleId: taskObj.ModuleId,
-                                                title: taskObj.title,
-                                                status:taskObj.status
-                                                 }); *@
-
+                                             
                                                   _todolistsService.createOrEdit({
                                                 MasterRecordId: taskObj.MasterRecordId,
                                                 ModuleId: taskObj.ModuleId,
@@ -4015,7 +4028,7 @@ abp.ui.clearBusy();
                                                 abp.notify.info(app.localize('SavedSuccessfully'));
                                                 debugger;
 
-                                                abp.event.trigger('app.createOrEditTodolist' + $('#hazardId').val());
+                                                abp.event.trigger('app.createOrEditTodolist' + id);
 
 
                                             }).always(function () {
@@ -4027,6 +4040,8 @@ abp.ui.clearBusy();
                                         }).always(function () {
                                             abp.ui.clearBusy();
                                         });
+                                                                                                                      abp.event.trigger('app.UpdateRisk' + id,{ id: id });
+
                                     };
 
                                 </script>

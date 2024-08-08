@@ -22,8 +22,9 @@ namespace GRC.MRM.Dtos
 		public int? MasterRecordId { get; set; }
 		public virtual int? Priority { get; set; }
 
+        public string PriorityName { get; set; }
 
-		public int? Progress { get; set; }
+        public int? Progress { get; set; }
 		public int? Status { get; set; }
 
 		public bool IsCompleted { get; set; }
@@ -60,6 +61,20 @@ namespace GRC.MRM.Dtos
     }
 
 
+    public class MyTodolistDto 
+    {
+        
+
+
+        public string Description { get; set; }
+
+        public DateTime? DueDate { get; set; }
+
+
+        public string PriorityName { get; set; }
+
+        
+    }
     public class DashboardTodolistDto 
     {
         public string Title { get; set; }

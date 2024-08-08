@@ -34,6 +34,8 @@
             public const string FormFiles = "DocumentControl.FormFiles";
             public const string FormEntries = "DocumentControl.FormEntries";
             public const string FormBuilders = "DocumentControl.FormBuilders";
+            public const string FormBuilderDashboard = "FormBuilder.Dashboard";
+
             public const string KPIEntries = "Administration.KPIManagement.KPIEntries";
             public const string KPIs = "Administration.KPIManagement.KPIs";
             public const string KPIDashboard = "KPIDashboard";

@@ -7,6 +7,8 @@ using GRC.Dto;
 using System.Collections.Generic;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using System.Linq;
+using GRC.DocumentControl.Dtos;
+using GRC.Common.Dtos;
 
 namespace GRC.MRM
 {
@@ -18,14 +20,16 @@ namespace GRC.MRM
         Task<List<GetTodolistForViewDto>> GetTasks();
         Task CreateList(List<CreateOrEditTodolistDto1> input);
         Task<List<long?>> GetAllUserForTableDropdown(int taskId);
-
-
+        Task<List<MyTodolistDto>> GetMyTasks();
+        Task UpdateFavorite(UpdateFavorite input);
         Task<object> GetAllTodo(int TaskId, int ModuleId);
 
 		Task<IEnumerable<SelectListItem>> UserListWithDepartment();
 
+        Task<GetApplicationCommentsForViewDto> GetApplicationCommentsForView(int id);
 
-		Task<GetTodolistForEditOutput> GetTodolistForEdit(EntityDto input);
+
+        Task<GetTodolistForEditOutput> GetTodolistForEdit(EntityDto input);
 
 		Task<object> CreateOrEdit(CreateOrEditTodolistDto1 input);
 

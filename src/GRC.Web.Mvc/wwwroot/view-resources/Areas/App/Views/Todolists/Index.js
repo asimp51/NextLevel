@@ -110,7 +110,7 @@
                                     //if ((toNumbers.indexOf(abp.session.userId) > -1)) {
                                     //    alert("hello")
                                     //}
-                                    if ((($.inArray(abp.session.userId, rev) != -1) || _permissions.edit == true)) {
+                                    if ((($.inArray(abp.session.userId, rev) != -1) || full.record.todolist.creatorUserId == abp.session.userId)) {
                                         return true
                                     }
 
@@ -120,7 +120,8 @@
                                     // return _permissions.edit;
                                 },
                                 action: function (data) {
-                                    window.location = "/App/Todolists/CreateOrEdit/" + data.record.todolist.id;
+                                    _createOrEditModal.open({ id: data.record.todolist.id });
+
                                 }
                             },
                             {
@@ -140,13 +141,8 @@
                                 visible: function (full) {
                                     debugger
                                     var rev = full.record.assignees.map(function (index, dom) { return index.id })
-                                    // const toNumbers = rev.map((i) => Number(i));
-                                    // var cir = rev.split(',');
-                                    //const toNumbers1 = cir.map((i) => Number(i));
-                                    //if ((toNumbers.indexOf(abp.session.userId) > -1)) {
-                                    //    alert("hello")
-                                    //}
-                                    if ((($.inArray(abp.session.userId, rev) != -1) || _permissions.delete == true)) {
+
+                                    if ((($.inArray(abp.session.userId, rev) != -1) || full.record.todolist.creatorUserId == abp.session.userId)) {
                                         return true
                                     }
 
@@ -165,17 +161,46 @@
                     targets: 0,
                     data: "todolist.title",
                     name: "title",
-                    render: function (title) {
-                        var encrypted = CryptoJS.AES.encrypt("Message", title);
-                        // alert(encrypted.toString());
-                        return "<span class='text-blur'>" + encrypted + "</span>";
+                    render: function (title, type, row, meta) {
+                        var rev = row.assignees.map(function (index, dom) { return index.id })
 
+                        if ((($.inArray(abp.session.userId, rev) != -1) || row.todolist.creatorUserId == abp.session.userId)) {
+                            return title;
+                        }
+                        else {
+                            if (title != "") {
+                                var encrypted = CryptoJS.AES.encrypt("Message", title);
+                                // alert(encrypted.toString());
+                                return "<span class='text-blur'>" + encrypted + "</span>";
+                            }
+                            else {
+                                return title;
+                            }
+                        }
                     }
                 },
                 {
                     targets: 1,
                     data: "todolist.description",
-                    name: "description"
+                    name: "description",
+                    //    render: function (description, type, row, meta) {
+
+                    //        var rev = row.assignees.map(function (index, dom) { return index.id })
+
+                    //    if((($.inArray(abp.session.userId, rev) != -1) || row.todolist.creatorUserId == abp.session.userId)) {
+                    //            if (description != "") {
+                    //                var encrypted = CryptoJS.AES.encrypt("Message", description);
+                    //                // alert(encrypted.toString());
+                    //                return "<span class='text-blur'>" + encrypted + "</span>";
+                    //            }
+                    //            else {
+                    //                return description;
+                    //            }
+                    //        }
+                    //        else {
+                    //            return description;
+                    //        }
+                    //    }
                 },
                 {
                     targets: 2,
@@ -347,8 +372,9 @@
         });
 
         var _viewTodolistModal = new app.ModalManager({
-            viewUrl: abp.appPath + 'App/Todolists/ViewtodolistModal',
-            modalClass: 'ViewTodolistModal'
+            viewUrl: abp.appPath + 'App/Todolists/ViewSubTasklist',
+            scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/Todolists/_SubTaskModal.js',
+            modalClass: 'SubTaskModal'
         });
 
         var _entityTypeHistoryModal = app.modals.EntityTypeHistoryModal.create();
@@ -379,6 +405,100 @@
 
         }
 
+
+        $(document).on('click', '.fav', function () {
+
+            _todolistsService.updateFavorite({
+                id: this.id,
+                favorite: true
+            }).done(function () {
+                //   abp.event.trigger('app.createOrEditFormBuilderModalSaved');
+                abp.event.trigger('app.UpdateKanbanBoard');
+
+
+            }).always(function () {
+
+            });
+        });
+
+        $(document).on('click', '.mysub', function () {
+
+            $("#SubTaskId").val(this.id);
+            _viewTodolistModal.open();
+
+        });
+
+
+        $(document).on('click', '.notfav', function () {
+
+            _todolistsService.updateFavorite({
+                id: this.id,
+                favorite: false
+            }).done(function () {
+                //   abp.event.trigger('app.createOrEditFormBuilderModalSaved');
+                abp.event.trigger('app.UpdateKanbanBoard');
+
+
+            }).always(function () {
+
+            });
+        });
+
+        var _OpenAIModal = new app.ModalManager({
+            viewUrl: abp.appPath + 'App/Todolists/GetPrioritizeModal',
+            modalClass: 'OpenAIModal'
+        });
+
+        $(document).on("click", ".AIbutton", function (e) {
+            _OpenAIModal.open();
+
+            var source = new EventSource(abp.appPath + "App/Todolists/GetPriority");
+
+            source.onmessage = function (event) {
+                debugger;
+                if (event.data == "lengthC" || event.data == 'lengthC' || event.data == "stopC" || event.data == 'stopC') {
+                    source.close(); // stop retry
+                }
+                if (event.data == ":") {
+                    CKEDITOR.instances['Summary'].insertHtml(event.data)
+
+                    //  CKEDITOR.instances['Summary'].insertHtml("<br>");
+                    CKEDITOR.instances['Summary'].insertHtml("<br>");
+
+                }
+                //else if (event.data.indexOf("Recomme") != -1) {
+                //    CKEDITOR.instances['Summary'].insertHtml("<br>");
+                //    CKEDITOR.instances['Summary'].insertHtml("<br>");
+
+                //    CKEDITOR.instances['Summary'].insertHtml(event.data)
+
+                //}
+                //else if ($.isNumeric(event.data)) {
+                //    CKEDITOR.instances['Summary'].insertHtml("<br>");
+
+                //    CKEDITOR.instances['Summary'].insertHtml(event.data)
+
+                //}
+                else if (event.data == "lengthC" || event.data == 'lengthC' || event.data == "stopC" || event.data == 'stopC') {
+
+                }
+                else {
+                    CKEDITOR.instances['Summary'].insertHtml(event.data)
+
+                }
+
+                //                     var e = CKEDITOR.instances['Summary'];
+                //  if(e){
+                //       e.value += event.data;
+                // }
+                // document.getElementById("Summary").innerHTML+=e.data 
+
+            }
+
+
+
+
+        });
 
         $("#assignedTo1").select2({
             templateResult: formatState,

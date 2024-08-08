@@ -13,7 +13,7 @@ namespace GRC.RiskManagement
     {
         Task<PagedResultDto<GetRiskHazardForViewDto>> GetAll(GetAllRiskHazardsInput input);
 		Task<GetRiskHazardForEditOutput> GetRiskBowTie(int? id);
-        Task<GetRiskHazardForViewDto> GetRiskHazardForView(int id);
+        Task<GetRiskHazardForEditOutput> GetRiskHazardForView(int id);
 
 		Task<GetRiskHazardForEditOutput> GetRiskHazardForEdit(EntityDto input);
 		Task<RiskHazardDto> GetRiskHazardReport(int Id);

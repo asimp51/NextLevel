@@ -91,8 +91,9 @@ namespace GRC.Web.Areas.App.Controllers
         private readonly IRepository<OrganizationUnit, long> _lookup_organizationUnitRepository;
         private readonly IRepository<Project> _projectRepository;
         private readonly IConfigurationRoot _appConfiguration;
-
-        public DocumentManagementsController(IAppConfigurationAccessor configurationAccessor, IRepository<Project> projectRepository, IRepository<OrganizationUnit, long> lookup_organizationUnitRepository, IRepository<ProjectFileWorkflow> projectFileWorkflowRepository, IProjectFilesAppService projectFilesAppService, IConverter converter, IProjectsAppService projectsAppService, IRepository<ProjectFile> projectFileRepository, IRepository<Todolist> todolistRepository, TenantManager tenantManager, UserManager userManager, IHostEnvironment env, IRepository<DocumentChangeRight> documentChangeRightRepository, IRepository<DocumentViewRight> documentViewRightRepository, IRepository<DocumentManagementReviewer> documentManagementReviewerRepository, IRepository<MediaType> mediaTypeRepository, IRepository<DocumentFlowLine> documentFlowLineRepository, IDocumentManagementsAppService documentManagementsAppService)
+        private readonly IHttpContextAccessor _contextAccessor;
+        private readonly IAbpSession _session;
+        public DocumentManagementsController(IAppConfigurationAccessor configurationAccessor, IAbpSession session, IHttpContextAccessor contextAccessor, IRepository<Project> projectRepository, IRepository<OrganizationUnit, long> lookup_organizationUnitRepository, IRepository<ProjectFileWorkflow> projectFileWorkflowRepository, IProjectFilesAppService projectFilesAppService, IConverter converter, IProjectsAppService projectsAppService, IRepository<ProjectFile> projectFileRepository, IRepository<Todolist> todolistRepository, TenantManager tenantManager, UserManager userManager, IHostEnvironment env, IRepository<DocumentChangeRight> documentChangeRightRepository, IRepository<DocumentViewRight> documentViewRightRepository, IRepository<DocumentManagementReviewer> documentManagementReviewerRepository, IRepository<MediaType> mediaTypeRepository, IRepository<DocumentFlowLine> documentFlowLineRepository, IDocumentManagementsAppService documentManagementsAppService)
         {
             _projectRepository = projectRepository;
             _lookup_organizationUnitRepository = lookup_organizationUnitRepository;
@@ -112,6 +113,8 @@ namespace GRC.Web.Areas.App.Controllers
             _projectFilesAppService = projectFilesAppService;
             _projectFileWorkflowRepository = projectFileWorkflowRepository;
             _appConfiguration = configurationAccessor.Configuration;
+            _contextAccessor = contextAccessor;
+            _session = session;
 
         }
 
@@ -135,7 +138,9 @@ namespace GRC.Web.Areas.App.Controllers
             HttpContext.Session.SetString("PageName", "Document");
             string workingModeString = Request.Query["mode"];
             var workingMode = !string.IsNullOrEmpty(workingModeString) && workingModeString == "designer" ? WorkingMode.Designer : WorkingMode.Viewer;
-
+            var dataSourceStorage = new CustomDataSourceStorage(_contextAccessor, _session);
+            // Reinitialize or update your data source here  
+            DashboardConfigurator.Default.SetDataSourceStorage(dataSourceStorage);
             return View(workingMode);
         }
         public ActionResult Setup()
