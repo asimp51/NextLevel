@@ -29,7 +29,7 @@
 <input type="hidden" id="hazardId" />
 <input type="hidden" id="controlhazardId" />
 <input type="hidden" id="CId"  />
-
+<input type="hidden" id="tabNo"  />
 <input type="hidden" id="PId" value="@Model.RiskActivityActivity" />
 
 <style>
@@ -205,13 +205,13 @@ Effective (100%): The control is fully implemented, operates as designed, and co
                                             <div class="border px-3 pt-3 pb-0 rounded">
 
                                                 <ul class="nav nav-pills" role="tablist">
-                                                    <li class="nav-item"><a class="nav-link active" data-toggle="tab" id="js1@(itm.Id)" href="#js_pill_border_icon-1@(itm.Id)">@L("General")</a></li>
-                                                    <li class="nav-item"><a class="nav-link" data-toggle="tab" id="js2@(itm.Id)" href="#js_pill_border_icon-2@(itm.Id)">@L("InherentRiskAssessment")</a></li>
-                                                <li class="nav-item"><a class="nav-link @(itm.IsBaseRiskAcceptable==1 ? "disabled" : "")" data-toggle="tab" id="js3@(itm.Id)" href="#js_pill_border_icon-3@(itm.Id)">@L("RiskMitigationandResidualRisk")</a></li>
-                                                <li class="nav-item"><a class="nav-link @* @((itm.IsBaseRiskAcceptable==1 || itm.IsContigencyPlan==2) ? "disabled" : "") *@" data-toggle="tab" id="js4@(itm.Id)" href="#js_pill_border_icon-4@(itm.Id)">@L("ContingencyPlanning")</a></li>
-                                                    <li class="nav-item"><a class="nav-link" data-toggle="tab" id="js5@(itm.Id)" href="#js_pill_border_icon-5@(itm.Id)">@L("TaskManagement")</a></li>
-                                                    <li class="nav-item"><a class="nav-link" data-toggle="tab" id="js6@(itm.Id)" href="#js_pill_border_icon-6@(itm.Id)">@L("Communication")</a></li>
-                                                    <li class="nav-item"><a class="nav-link" data-toggle="tab" id="js7@(itm.Id)" href="#js_pill_border_icon-7@(itm.Id)">@L("LinkKPI/KRI")</a></li>
+                                                    <li class="nav-item"><a class="nav-link active" data-toggle="tab" id="js1@(itm.Id)" data-id="1" href="#js_pill_border_icon-1@(itm.Id)">@L("General")</a></li>
+                                                    <li class="nav-item"><a class="nav-link" data-toggle="tab" id="js2@(itm.Id)" data-id="2" href="#js_pill_border_icon-2@(itm.Id)">@L("InherentRiskAssessment")</a></li>
+                                                <li class="nav-item"><a class="nav-link @(itm.IsBaseRiskAcceptable==1 ? "disabled" : "")" data-toggle="tab" id="js3@(itm.Id)" data-id="3" href="#js_pill_border_icon-3@(itm.Id)">@L("RiskMitigationandResidualRisk")</a></li>
+                                                <li class="nav-item"><a class="nav-link @* @((itm.IsBaseRiskAcceptable==1 || itm.IsContigencyPlan==2) ? "disabled" : "") *@" data-toggle="tab" data-id="4" id="js4@(itm.Id)" href="#js_pill_border_icon-4@(itm.Id)">@L("ContingencyPlanning")</a></li>
+                                                    <li class="nav-item"><a class="nav-link" data-toggle="tab" id="js5@(itm.Id)" data-id="5" href="#js_pill_border_icon-5@(itm.Id)">@L("TaskManagement")</a></li>
+                                                    <li class="nav-item"><a class="nav-link" data-toggle="tab" id="js6@(itm.Id)" data-id="6" href="#js_pill_border_icon-6@(itm.Id)">@L("Communication")</a></li>
+                                                    <li class="nav-item"><a class="nav-link" data-toggle="tab" id="js7@(itm.Id)" data-id="7" href="#js_pill_border_icon-7@(itm.Id)">@L("LinkKPI/KRI")</a></li>
 
                                                 </ul>
                                                 <form name="RiskHazardInformationsForm@(itm.Id)" role="form" novalidate class="form">
@@ -1585,7 +1585,6 @@ Effective (100%): The control is fully implemented, operates as designed, and co
                                                 var el = $(this).prev().find(".S").children().children("input").attr("id");
                                                 el = Math.random();//parseInt(el);
                                                 $(this).find(".input-group-append").children().attr("id", "");
-                                                $(this).find(".input-group-append").children().data('id',@(itm.Id));
 
                                                 $(this).find(".custom-checkbox").find("input[class='custom-control-input'").attr('id', "checkmeout@(itm.Id)" + el);
                                                 $(this).find(".custom-checkbox").find("label[class='custom-control-label'").attr('for', "checkmeout@(itm.Id)" + el);
@@ -1769,7 +1768,7 @@ Effective (100%): The control is fully implemented, operates as designed, and co
                                                                                                 </div>
                                                                                                 <div class="input-group-text S">
                                                                                                     <div class="custom-control custom-checkbox">
-                                                                                                            <input type="checkbox" class="custom-control-input" id="checkmeout@(itm.Id)" value="@itm.Id" data-Id="@itm.Id" name="taskAssigned" />
+                                                                                                            <input type="checkbox" class="custom-control-input" id="checkmeout@(itm.Id)" data-Id="@itm.Id" value="@itm.Id" name="taskAssigned" />
                                                                                                         <label class="custom-control-label" for="checkmeout@(itm.Id)">Add to task</label>
                                                                                                     </div>
                                                                                                 </div>
@@ -2414,6 +2413,8 @@ Effective (100%): The control is fully implemented, operates as designed, and co
                                                                 <thead>
                                                                     <tr>
                                                                         <th>@L("TaskTitle")</th>
+                                                                        <th>@L("TaskDescription")</th>
+
                                                                         <th>@L("DueDate")</th>
 
                                                                         <th>@L("TaskStatus")</th>
@@ -2509,6 +2510,8 @@ Effective (100%): The control is fully implemented, operates as designed, and co
 
                                 <script>
                                     debugger
+
+                                   
 
                                       $(document).on("click", ".AIbutton7", function (e) {
                 debugger;
@@ -2964,7 +2967,7 @@ abp.ui.clearBusy();
                                         columnDefs: [
 
                                             {
-                                                targets: 5,
+                                                targets: 6,
                                                 data: null,
                                                 orderable: false,
                                                 autoWidth: false,
@@ -3015,9 +3018,13 @@ abp.ui.clearBusy();
                                                 data: "todolist.title",
                                                 name: "title"
                                             },
-
                                             {
                                                 targets: 1,
+                                                data: "todolist.description",
+                                                name: "description"
+                                            },
+                                            {
+                                                targets: 2,
                                                 data: "todolist.dueDate",
                                                 name: "dueDate",
                                                 render: function (dueDate) {
@@ -3028,65 +3035,128 @@ abp.ui.clearBusy();
                                                 }
 
                                             },
-                                            {
-                                                targets: 2,
-                                                data: "todolist.status",
-                                                name: "Status",
-                                                render: function (Status) {
-                                                    if (Status == 1) {
-                                                        return "New";
-                                                    }
-                                                    if (Status == 2) {
-                                                        return "In Progress";
-                                                    }
-                                                    if (Status == 3) {
-                                                        return "On Hold";
-                                                    }
-                                                    if (Status == 4) {
-                                                        return "Completed";
-                                                    }
-
-                                                    else {
-                                                        return "On Hold";
-                                                    }
-
-
-                                                    //   return Status + " %";
-                                                }
+                                                                      {
+                                                            targets: 3,
+                                                            data: "todolist.status",
+                                                            name: "Status",
+                                                            render: function (Status) {
+                                                                if (Status == 1) {
+                                                                    return '<span>🆕 New</span>';
+                                                                }
+                                                                if (Status == 2) {
+                                                                    return '<span>🏃‍ In Progress</span>';
+                                                                }
+                                                                if (Status == 3) {
+                                                                    return '<span>🚩 On Hold</span>';
+                                                                }
+                                                                if (Status == 4) {
+                                                                    return '<span>✅  Completed</span>';
+                                                                }
+                                                                else {
+                                                                    return '<span>⏰  Overdue</span>';
+                                                                }
 
 
-                                            },
-                                            {
-                                                targets: 3,
-                                                data: "todolist.priority",
-                                                name: "Priority",
-                                                render: function (Priority) {
-                                                    if (Priority == 1) {
-                                                        return '<span><i style="color: rgb(216, 216, 216)" class="fas fa-flag mr-1"></i> Low</span>';
-                                                    }
-                                                    if (Priority == 2) {
-                                                        return '<span><i style="color: rgb(111, 221, 255)" class="fas fa-flag mr-1"></i> Medium</span>';
-                                                    }
-                                                    if (Priority == 3) {
-                                                        return '<span><i style="color: rgb(255, 204, 0)" class="fas fa-flag mr-1"></i> High</span>';
-                                                    }
-                                                     if (Priority == 4) {
-                                                        return '<span><i style="color: rgb(245, 0, 0)" class="fas fa-flag mr-1"></i> Urgent</span>';
-                                                    }
-                                                    else {
-                                                        return "";
-                                                    }
-
-                                                    //   return Status + " %";
-                                                }
-                                            },
+                                                                //   return Status + " %";
+                                                            }
 
 
-                                            {
-                                                targets: 4,
-                                                data: "userName",
-                                                name: "assignedToFk.name"
-                                            }
+                                                        },
+                                                        {
+                                                            targets: 4,
+                                                            data: "todolist.priority",
+                                                            name: "Priority",
+                                                            render: function (Priority) {
+                                                                if (Priority == 1) {
+                                                                    return '<span><i style="color: rgb(216, 216, 216)" class="fas fa-flag mr-1"></i> Low</span>';
+                                                                }
+                                                                if (Priority == 2) {
+                                                                    return '<span> <i style="color: rgb(111, 221, 255)" class="fas fa-flag mr-1"></i> Medium</span>';
+                                                                }
+                                                                if (Priority == 3) {
+                                                                    return '<span> <i style="color: rgb(255, 204, 0)" class="fas fa-flag mr-1"></i>High</span>';
+                                                                }
+
+                                                                if (Priority == 4) {
+                                                                    return '<span> <i style="color: rgb(245, 0, 0)" class="fas fa-flag mr-1"></i>Urgent</span>';
+                                                                }
+                                                                else {
+                                                                    return "";
+                                                                }
+                                                                //   return Status + " %";
+                                                            }
+                                                        },
+
+
+                                                        {
+                                                            targets: 5,
+                                                            data: "assignees",
+                                                            name: "assignees",
+                                                            render: function (assignees, type, row, meta) {
+                                                                var html = "<div class='dropdown fs-sm d-flex align-items-center'>";
+                                                                var html1 = '<div class="dropdown-menu dropdown-md">' +
+                                                                    '<ul class="link-list-opt no-bdr">';
+                                                                var html3 = "";
+                                                                if (assignees.length > 0) {
+                                                                    for (i = 0; i < assignees.length; i++) {
+                                                                        var profilePicture1 = "/Profile/GetProfilePictureByUser?userId=" + assignees[i].id;
+
+                                                                        if (i < 4) {
+
+                                                                            html += '<a href="#" class="btn-m-s" title="' + assignees[i].fullName + '"><img src = "' + profilePicture1 + '" class="profile-image-sm rounded-circle">  </a >';
+                                                                        }
+                                                                        else if (i == 4) {
+                                                                            html += '<a href="#" class="btn-m-s fs-xs dropdown-toggle" data-toggle="dropdown" title="' + assignees[i].fullName + '">' +
+                                                                                '<span data-hasmore="+' + (i + 1) + '" class="rounded-circle profile-image-sm">' +
+                                                                                '<img src="' + profilePicture1 + '" title="' + assignees[i].fullName + '" class="profile-image-sm rounded-circle" alt="aa">' +
+                                                                                '</span>' +
+                                                                                '</a>';
+                                                                        }
+                                                                        else {
+
+
+                                                                            var profilePicture1 = "/Profile/GetProfilePictureByUser?userId=" + assignees[i].id;
+
+                                                                            html3 += ' <li>' +
+                                                                                '<div class="user-card">';
+                                                                            if (assignees[i].profilePictureId != null) {
+                                                                                html3 += '<div class="">' +
+                                                                                    ' <a href="#" class="btn-m-s" title="' + assignees[i].fullName + '">' +
+                                                                                    '<img src="' + profilePicture1 + '" title="' + assignees[i].fullName + '" class="profile-image-sm rounded-circle" alt="' + assignees[i].fullName + '">' +
+                                                                                    '</a>' +
+                                                                                    ' </div>';
+                                                                            }
+                                                                            else {
+                                                                                html3 += '<div class="user-avatar sm bg-primary">' +
+                                                                                    '<span>"' + assignees[i].name.charAt(0).toUpperCase() + ' " "' + assignees[i].surname.charAt(0).toUpperCase() + '"</span>' +
+                                                                                    '</div>';
+                                                                            }
+
+                                                                            html3 += '<div class="user-name">' +
+                                                                                ' <span class="tb-lead">' + assignees[i].fullName + '</span>' +
+                                                                                '  </div>' +
+                                                                                '  </div>' +
+                                                                                ' </li>';
+                                                                        }
+                                                                    }
+
+
+                                                                    return html + html1 + html3 + '</ul>' +
+                                                                        '</div>';
+
+
+                                                                }
+                                                                else {
+                                                                    var profilePicture1 = "/Profile/GetDefaultProfilePicture";
+                                                                    html += '<a href="#" class="btn-m-s"><img src = "' + profilePicture1 + '" class="profile-image-sm rounded-circle">  </a >';
+                                                                    return html;
+
+                                                                }
+
+                                                            }
+
+
+                                                        },
                                         ]
                                     });
 
@@ -3894,6 +3964,8 @@ abp.ui.clearBusy();
                     debugger
                     $('form[name="RiskHazardInformationsForm' + input.id + '"]').html("");
                     $('form[name="RiskHazardInformationsForm' + input.id + '"]').html(data);
+                  var tabid=  $("#tabNo").val();
+                  $(tabid).addClass("active show");
                    
                 }).always(function () {
                     abp.ui.clearBusy();
@@ -4021,6 +4093,7 @@ abp.ui.clearBusy();
                                                 MasterRecordId: taskObj.MasterRecordId,
                                                 ModuleId: taskObj.ModuleId,
                                                 title: taskObj.title,
+                                                 description: taskObj.description,
                                                 status:taskObj.status
                                             }).done(function () {
                                                 abp.event.off('app.AddTask', AddTask)
@@ -4040,7 +4113,7 @@ abp.ui.clearBusy();
                                         }).always(function () {
                                             abp.ui.clearBusy();
                                         });
-                                                                                                                      abp.event.trigger('app.UpdateRisk' + id,{ id: id });
+                                                                              abp.event.trigger('app.UpdateRisk' + id,{ id: id });
 
                                     };
 
@@ -4059,6 +4132,12 @@ abp.ui.clearBusy();
 </div>
 <script>
  
+     $('a[data-toggle="tab"]').on('shown.bs.tab', function (e) {
+                var target = $(e.target).attr("href") // activated tab
+              //  alert(target);
+                $("#tabNo").val(target)  ;
+
+            });
      $('#AuditReportScroll').slimScroll(
             {
                 position: 'right',
@@ -4333,6 +4412,7 @@ abp.ui.clearBusy();
                                                 MasterRecordId: data.MasterRecordId,
                                                 ModuleId: data.ModuleId,
                                                 title: data.title,
+                                                    description: data.description,
                                                 status:data.status
                                             }).done(function () {
                                                 abp.event.off('app.AddTask', AddTask)

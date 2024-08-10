@@ -398,7 +398,7 @@ namespace GRC.MRM
 				if (input.ModuleId == (int)GRC.Status.ModuleStatusNames.ChatModuleName.Risk)
 				{
 
-					var total = await _riskMitigationRepository.FirstOrDefaultAsync(c => c.RiskHazardId == input.MasterRecordId && c.Description.Equals(todolist.Title));
+					var total = await _riskMitigationRepository.FirstOrDefaultAsync(c => c.RiskHazardId == input.MasterRecordId && c.Description.Equals(todolist.Description));
 					if (total != null)
 					{
 						total.TaskAssigned = true;
@@ -697,7 +697,7 @@ namespace GRC.MRM
             {
 				var mitigation = (from h in _riskHazardRepository.GetAll()
 								  join m in _riskMitigationRepository.GetAll() on h.Id equals m.RiskHazardId
-								  where h.Id == todolist.MasterRecordId && m.Description.Equals(todolist.Title)
+								  where h.Id == todolist.MasterRecordId && m.Description.Equals(todolist.Description)
 								  select m).FirstOrDefault();
 				mitigation.TaskAssigned = false;
 				await _riskMitigationRepository.UpdateAsync(mitigation);

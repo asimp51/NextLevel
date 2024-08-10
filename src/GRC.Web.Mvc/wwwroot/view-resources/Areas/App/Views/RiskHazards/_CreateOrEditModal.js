@@ -140,6 +140,9 @@
             //    templateSelection: formatState1
 
             //});
+
+            
+
             var name ;
             $(document).on("click", ".AIbutton", function (e) {
                 var activity =$("#riskActivity").val();
