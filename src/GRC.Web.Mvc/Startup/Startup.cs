@@ -138,8 +138,9 @@ namespace GRC.Web.Startup
                     viewerConfigurator.UseCachedReportSourceBuilder();
                 });
             });
+            services.AddScoped<CustomDataSourceStorage>();
 
-             services.AddSingleton<DashboardConfigurator, MultiTenantDashboardConfigurator>();
+            services.AddScoped<DashboardConfigurator, MultiTenantDashboardConfigurator>();
 
             //services.AddScoped<DashboardConfigurator>((System.IServiceProvider serviceProvider) =>
             //{

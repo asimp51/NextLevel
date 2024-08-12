@@ -102,7 +102,7 @@
 
     </div>
 
-                @(Html.DevExpress().Dashboard("clientDashboardControl")
+                @(Html.DevExpress().Dashboard("TaskDashboardControl")
                     .ControllerName("DefaultDashboard")
                     .UseNeutralFilterMode(true)
                     .WorkingMode(WorkingMode.Viewer)
@@ -157,7 +157,7 @@
     // }
 
   function getDashboardControl() {
-        return clientDashboardControl;
+        return TaskDashboardControl;
     }
     // function switchMode() {
     //     var button = document.getElementById("button1");

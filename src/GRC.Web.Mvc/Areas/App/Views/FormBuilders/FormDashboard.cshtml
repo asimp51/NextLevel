@@ -102,13 +102,13 @@
 
     </div>
 
-                @(Html.DevExpress().Dashboard("clientDashboardControl")
+                @(Html.DevExpress().Dashboard("FormDashboardControl")
                     .ControllerName("DefaultDashboard")
                     .UseNeutralFilterMode(true)
                     .WorkingMode(WorkingMode.Viewer)
                     .Width("100%")
                     .Height("1000")
-                   @*  .Extensions(extensions =>
+                    .Extensions(extensions =>
                     {
                         extensions.UrlState(urlState =>
                         {
@@ -130,7 +130,7 @@
                         });
                     })
                     .OnBeforeRender("onBeforeRender")
-                    .OnDashboardInitializing("onDashboardChanged") *@
+                    .OnDashboardInitializing("onDashboardChanged")
                     )
                     
             
@@ -164,7 +164,7 @@
   //   }
 
   function getDashboardControl() {
-        return clientDashboardControl;
+        return FormDashboardControl;
     }
     // function switchMode() {
     //     var button = document.getElementById("button1");

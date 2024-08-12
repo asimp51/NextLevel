@@ -67,9 +67,8 @@ namespace GRC.Web.Areas.App.Controllers
         private readonly IHostEnvironment _env;
         private readonly IHttpContextAccessor _contextAccessor;
         private readonly IAbpSession _session;
-        private readonly CustomDataSourceStorage _dataSourceStorage;
 
-        public FormBuildersController(DashboardConfigurator configurator,IHostEnvironment env, IAbpSession session, IHttpContextAccessor contextAccessor, TenantManager tenantManager, IAppConfigurationAccessor configurationAccessor, IRepository<GRC.DocumentControl.FormFile> formFileRepository, IFormEntriesAppService formEntriesAppService, IFormBuildersAppService formBuildersAppService)
+        public FormBuildersController(IHostEnvironment env, IAbpSession session, IHttpContextAccessor contextAccessor, TenantManager tenantManager, IAppConfigurationAccessor configurationAccessor, IRepository<GRC.DocumentControl.FormFile> formFileRepository, IFormEntriesAppService formEntriesAppService, IFormBuildersAppService formBuildersAppService)
         {
             _formBuildersAppService = formBuildersAppService;
             _formEntriesAppService = formEntriesAppService;
@@ -79,7 +78,6 @@ namespace GRC.Web.Areas.App.Controllers
             _env = env;
             _contextAccessor = contextAccessor;
             _session = session;
-            _dataSourceStorage = configurator.DataSourceStorage as CustomDataSourceStorage;
 
         }
 

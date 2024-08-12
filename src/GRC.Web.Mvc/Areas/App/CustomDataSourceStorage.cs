@@ -41,7 +41,6 @@ public class CustomDataSourceStorage : IDataSourceStorage {
 
         var page = _contextAccessor.HttpContext.Session.GetString("PageName");
         var Id = _contextAccessor.HttpContext.Session.GetString("Id");
-        documents.Clear();
 
         // Registers a JSON data source from a URL.
         //DashboardJsonDataSource jsonDataSourceUrl = new DashboardJsonDataSource(jsonDataSourceUrlId);
