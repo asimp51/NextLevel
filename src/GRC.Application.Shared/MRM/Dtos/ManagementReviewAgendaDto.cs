@@ -1,5 +1,6 @@
 ﻿
 using System;
+using System.Collections.Generic;
 using Abp.Application.Services.Dto;
 
 namespace GRC.MRM.Dtos
@@ -12,6 +13,7 @@ namespace GRC.MRM.Dtos
 
 		public int? Progress { get; set; }
 
+        public List<AgendaMinuteDto> AgendaMinutes { get; set; }
 
 
     }

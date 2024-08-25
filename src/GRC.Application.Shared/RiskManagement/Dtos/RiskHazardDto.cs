@@ -30,8 +30,9 @@ namespace GRC.RiskManagement.Dtos
 		public string ContigencyPlan { get; set; }
 
 		public string ResidualRiskRatingName { get; set; }
+        public virtual int? Progress { get; set; }
 
-		public string ResidualRiskRatingColor { get; set; }
+        public string ResidualRiskRatingColor { get; set; }
 
 		public int? ResidualRiskMatrixToolId { get; set; }
 

@@ -20,6 +20,7 @@ namespace GRC.RiskManagement.Dtos
         public List<long?> MemberedParticipant { get; set; }
 		public  long? RiskOwner { get; set; }
         public virtual int? BaseRiskChangeReasonId { get; set; }
+        public virtual int? Progress { get; set; }
 
         public virtual int? ResidualRiskChangeReasonId { get; set; }
         public string Description { get; set; }
@@ -105,6 +106,7 @@ namespace GRC.RiskManagement.Dtos
         public List<long?> MemberedParticipant { get; set; }
         public long? RiskOwner { get; set; }
         public virtual int? BaseRiskChangeReasonId { get; set; }
+        public virtual int? Progress { get; set; }
 
         public virtual int? ResidualRiskChangeReasonId { get; set; }
         public string Description { get; set; }

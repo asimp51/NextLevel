@@ -20,7 +20,7 @@ namespace GRC.MRM
 
 		Task CreateOrEdit(CreateOrEditTodoAssigneeDto input);
 
-		Task Delete(EntityDto input);
+		Task Delete(CreateOrEditTodoAssigneeDto input);
 
 		Task<FileDto> GetTodoAssigneesToExcel(GetAllTodoAssigneesForExcelInput input);
 

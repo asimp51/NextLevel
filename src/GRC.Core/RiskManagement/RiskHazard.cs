@@ -32,8 +32,9 @@ namespace GRC.RiskManagement
 		public virtual string BaseRiskRatingColor { get; set; }
 		
 		public virtual int? BaseRiskMatrixToolId { get; set; }
-		
-		public virtual int? IsBaseRiskAcceptable { get; set; }
+        public virtual int? Progress { get; set; }
+
+        public virtual int? IsBaseRiskAcceptable { get; set; }
 		public virtual int? NoOfControls { get; set; }
 		public virtual bool? TaskAssigned { get; set; }
 

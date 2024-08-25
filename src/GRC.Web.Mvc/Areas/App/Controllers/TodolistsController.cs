@@ -136,6 +136,23 @@ namespace GRC.Web.Areas.App.Controllers
             return PartialView("_CreateOrEditModal", viewModel);
         }
 
+        [AbpMvcAuthorize(AppPermissions.Pages_Todolists_Create, AppPermissions.Pages_Todolists_Edit)]
+        public async Task<PartialViewResult> EditModal(int? id)
+        {
+            GetTodolistForEditOutput getTodolistForEditOutput;
+
+
+            getTodolistForEditOutput = await _todolistsAppService.GetTodolistForEdit(new EntityDto { Id = (int)id });
+
+            var viewModel = new CreateOrEditTodolistViewModel()
+            {
+                Todolist = getTodolistForEditOutput.Todolist,
+                UserName = getTodolistForEditOutput.UserName,
+                TodolistUserList = await _todolistsAppService.UserListWithDepartment(),
+                Users = (getTodolistForEditOutput.Todolist.Id != null ? await _todolistsAppService.GetAllUserForTableDropdown(getTodolistForEditOutput.Todolist.Id.Value) : null),
+            };
+            return PartialView("_EditModal", viewModel);
+        }
         public async Task<PartialViewResult> ViewSubTasklist()
         {
          

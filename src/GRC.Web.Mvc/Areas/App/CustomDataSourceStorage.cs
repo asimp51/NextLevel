@@ -94,6 +94,9 @@ public class CustomDataSourceStorage : IDataSourceStorage {
             DashboardObjectDataSource FormobjDataSource = new DashboardObjectDataSource(FormobjectDataSourceId);
             FormobjDataSource.DataId = "FormDataSource";
             documents[FormobjectDataSourceId] = new XDocument(FormobjDataSource.SaveToXml());
+            //   documents[jsonDataSourceStringId] = new XDocument(jsonDataSourceString.SaveToXml());
+            //   documents[jsonDataSourceUrlId] = new XDocument(jsonDataSourceUrl.SaveToXml());
+            //   documents[excelDataSourceId] = new XDocument(excelDataSource.SaveToXml());
         }
         else if (page == "Risk")
         {

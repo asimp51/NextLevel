@@ -100,7 +100,7 @@
                             }
                         </td>
                         <td id="c@(Model.RiskActivities[j].RiskHazards[i].Id)">
-                             @if (itm1.RiskControls.Count() > 0)
+               @*               @if (itm1.RiskControls.Count() > 0)
 
                             {
                                 ctrlCount += itm1.RiskControls.Count();
@@ -154,11 +154,11 @@
                             else
                             {
                             TotalctrlScore = (ctrlScore / ctrlCount);
-                            }
+                            } *@
 @*                            <small class="mb-1 d-block">Effectiveness: @TotalctrlScore %</small>
 *@                            <div class="progress progress-md">
-                                <div class="progress-bar" role="progressbar" style="width:@TotalctrlScore%;" aria-valuenow="@TotalctrlScore" aria-valuemin="0" aria-valuemax="100">
-                                    @TotalctrlScore%
+                                <div class="progress-bar" role="progressbar" style="width:@Model.RiskActivities[j].RiskHazards[i].Progress%;" aria-valuenow="@Model.RiskActivities[j].RiskHazards[i].Progress" aria-valuemin="0" aria-valuemax="100">
+                                    @Model.RiskActivities[j].RiskHazards[i].Progress%
                                 </div>
                             </div>
                          </td>

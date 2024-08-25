@@ -1,5 +1,6 @@
 ﻿using DevExpress.DataAccess.Web;
 using GRC.Web.Areas.App.DataSources;
+using GRC.Web.Areas.App.Models.Risks;
 using Microsoft.AspNetCore.Mvc;
 using System;
 using System.Collections.Generic;
@@ -15,7 +16,9 @@ namespace GRC.Web.Areas.App.Services
         {
             return new[] {
                 typeof(EmployeeList),
+                typeof(RiskViewModel),
                 typeof(MeetingDataSource)
+
             };
         }
     }

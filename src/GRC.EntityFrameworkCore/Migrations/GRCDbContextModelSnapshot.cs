@@ -14706,6 +14706,9 @@ namespace GRC.Migrations
                     b.Property<int?>("NoOfControls")
                         .HasColumnType("int");
 
+                    b.Property<int?>("Progress")
+                        .HasColumnType("int");
+
                     b.Property<string>("ReasonForChange")
                         .HasColumnType("nvarchar(max)");
 

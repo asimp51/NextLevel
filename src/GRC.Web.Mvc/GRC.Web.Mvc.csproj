@@ -1633,6 +1633,8 @@
     <None Include="Areas\App\Views\RiskChangeReasons\_CreateOrEditModal.cshtml" />
     <None Include="Areas\App\Views\RiskChangeReasons\_ViewRiskTypeModal.cshtml" />
     <None Include="Areas\App\Views\Risks\Dashboard.cshtml" />
+    <None Include="Areas\App\Views\Risks\DesignReport.cshtml" />
+    <None Include="Areas\App\Views\Risks\DisplayReport.cshtml" />
     <None Include="Areas\App\Views\Risks\RiskAppetite.cshtml" />
     <None Include="Areas\App\Views\Risks\_Dashbaord.cshtml" />
     <None Include="Areas\App\Views\Risks\_GetSummaryModal.cshtml" />
@@ -1783,6 +1785,7 @@
     <None Include="Areas\App\Views\Todolists\ViewTodolist.cshtml" />
     <None Include="Areas\App\Views\Todolists\_CreateOrEdit.cshtml" />
     <None Include="Areas\App\Views\Todolists\_CreateOrEditModal.cshtml" />
+    <None Include="Areas\App\Views\Todolists\_EditModal.cshtml" />
     <None Include="Areas\App\Views\Todolists\_GetActionPlanModal.cshtml" />
     <None Include="Areas\App\Views\Todolists\_GetPrioritizeModal.cshtml" />
     <None Include="Areas\App\Views\Todolists\_GetTaskDashboard.cshtml" />
@@ -2015,8 +2018,10 @@
     <PackageReference Include="ClosedXML" Version="0.95.4" />
     <PackageReference Include="DevExpress.AspNetCore.Dashboard" Version="22.1.3" />
     <PackageReference Include="DevExpress.AspNetCore.Reporting" Version="22.1.3" />
+    <PackageReference Include="DevExpress.Data" Version="22.1.3" />
     <PackageReference Include="DevExpress.DataAccess" Version="22.1.3" />
     <PackageReference Include="DevExpress.Document.Processor" Version="22.1.3" />
+    <PackageReference Include="DevExpress.Drawing" Version="22.1.3" />
     <PackageReference Include="DinkToPdf" Version="1.0.8" />
     <PackageReference Include="ExcelDataReader" Version="3.6.0" />
     <PackageReference Include="ExcelDataReader.DataSet" Version="3.6.0" />

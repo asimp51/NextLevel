@@ -476,14 +476,18 @@
             var div = $('<div/>')
                 .addClass('loading')
                 .text('Loading...');
+            abp.ui.setBusy();
+
             $.ajax({
                 type: "POST",
                 url: abp.appPath + 'App/Risks/GetRiskAssessment',
                 dataType: "html",
                 data: { RiskId: id, IsView: true },
-                async: false,
+                async: true,
                 success: function (data) {
                     //debugger
+                    abp.ui.clearBusy();
+
                     div.html(data).removeClass('loading');
                     div.addClass('detaildata')
                     // record= data;

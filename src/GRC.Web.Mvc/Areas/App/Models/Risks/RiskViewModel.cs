@@ -1,9 +1,12 @@
 ﻿using GRC.RiskManagement.Dtos;
 using GRC.Sessions.Dto;
+using System.ComponentModel;
 using System.Collections.Generic;
+using DevExpress.DataAccess.ObjectBinding;
 
 namespace GRC.Web.Areas.App.Models.Risks
 {
+   
     public class RiskViewModel : GetRiskForViewDto
     {
         public List<RiskDto> Risks { get; set; }

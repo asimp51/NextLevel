@@ -242,6 +242,23 @@ _todolistsService.createList(data).done(function () {
 
             }
 
+
+              $('#assignedTo').on('select2:unselect', function (e) {
+            debugger
+            var data = e.params.data;
+            var Pid = $("#Id").val();
+
+                 _todoAssigneesService.delete({
+                           userId: data.id,
+                           todolistId:Pid
+                        }).done(function () {
+                          
+
+                            abp.notify.success(app.localize('SuccessfullyDeleted'));
+                        });
+            
+        });
+
             modal.find(".priority-input").select2({
                 templateResult: formatState2,
                 templateSelection: formatState2,
@@ -772,7 +789,7 @@ _todolistsService.createList(data).done(function () {
             var User = [];
 
             var todolist = _$todolistInformationForm.serializeFormToObject();
-            $("#assignedTo :selected").each(function () {
+            $("#assignedTo option:selected").each(function () {
 
                 User.push(this.value);
             });

@@ -112,7 +112,7 @@ namespace GRC.MRM
 		//				.WhereIf(input.MaxDueDateFilter != null, e => e.DueDate <= input.MaxDueDateFilter)
 						.WhereIf(input.MaxMasterRecordIdFilter != null, e => e.MasterRecordId == input.MaxMasterRecordIdFilter)
 						 .WhereIf(input.MaxMasterRecordIdFilter != null, e => e.ModuleId == input.MaxModuleIdFilter)
-						.Where(c=>(c.ParentId== null && c.TodoAssignees.All(d=>d.UserId !=null)) /*|| (c.ParentId != null && c.TodoAssignees.Any(d => d.UserId != c.CreatorUserId))*/);
+						.Where(c=>(c.ParentId== null && c.TodoAssignees.All(d=>d.UserId !=null)) || (c.ParentId != null && (c.TodoAssignees.All(d => d.UserId != null) && c.TodoAssignees.Any(d => d.UserId != c.CreatorUserId))));
 
 			var pagedAndFilteredTodolists = filteredTodolists
                 .OrderBy(input.Sorting ?? "id desc")
@@ -275,6 +275,40 @@ namespace GRC.MRM
                             };
      
             return await todolists.ToListAsync(); ;
+        }
+
+
+        public async Task<object> GetAllTodo(int TaskId, int ModuleId)
+        {
+            var UserTodo = (from o in await _todolistRepository.GetAllListAsync()
+                            join o1 in await _lookup_userRepository.GetAllListAsync() on o.AssignedTo equals o1.Id into j1
+                            from s1 in j1.DefaultIfEmpty()
+                            where o.MasterRecordId == TaskId && o.ModuleId == ModuleId
+
+                            let Assignees = (from o7 in _todoAssigneeRepository.GetAll()
+                                             join o51 in _lookup_userRepository.GetAll() on o7.UserId equals o51.Id
+                                             where o.Id == o7.TodolistId
+                                             select o51).ToList()
+                            select new GetTodolistForViewDto()
+                            {
+                                Todolist = new TodolistDto
+                                {
+                                    Title = o.Title,
+                                    Description = o.Description,
+                                    DueDate = o.DueDate,
+                                    ModuleId = o.ModuleId,
+                                    Status = o.Status,
+                                    IsCompleted = o.IsCompleted,
+                                    Id = o.Id,
+                                    AssignedTo = o.AssignedTo,
+                                    AutoCode = o.AutoCode
+                                },
+                                UserName = s1 == null || s1.FullName == null ? "" : s1.FullName.ToString(),
+                                Assignees = ObjectMapper.Map<List<UserListDto>>(Assignees),
+
+                            }).ToList();
+            return UserTodo;
+
         }
 
 
@@ -443,7 +477,6 @@ namespace GRC.MRM
                             await _todoAssigneeRepository.InsertOrUpdateAsync(todoAssignee);
                             await _unitOfWorkManager.Current.SaveChangesAsync();
 
-                            unitOfWork.Complete();
                             await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), input.Title, NotificationSeverity.Info);
                             await BackgroundJobManager.EnqueueAsync<TaskNotificationJob, TaskNotificationJobArgs>(new TaskNotificationJobArgs
                             {
@@ -452,6 +485,7 @@ namespace GRC.MRM
                                 SenderId = AbpSession.UserId
                             });
                         }
+                        unitOfWork.Complete();
 
                     }
 
@@ -805,31 +839,6 @@ namespace GRC.MRM
 			}
 
 
-        public async Task<object> GetAllTodo(int TaskId ,int ModuleId)
-        {
-            var UserTodo = (from o in await _todolistRepository.GetAllListAsync()
-							   join o1 in await _lookup_userRepository.GetAllListAsync() on o.AssignedTo equals o1.Id into j1
-							   from s1 in j1.DefaultIfEmpty()
-							   where o.MasterRecordId== TaskId && o.ModuleId== ModuleId
-							select new GetTodolistForViewDto()
-							   {
-								   Todolist = new TodolistDto
-								   {
-									   Title = o.Title,
-									   Description = o.Description,
-									   DueDate = o.DueDate,
-									   ModuleId = o.ModuleId,
-									   Status = o.Status,
-									   IsCompleted = o.IsCompleted,
-									   Id = o.Id,
-									   AssignedTo=o.AssignedTo,
-									   AutoCode=o.AutoCode
-								   },
-								   UserName = s1 == null || s1.FullName == null ? "" : s1.FullName.ToString()
-							   }).ToList();
-			return UserTodo;
-
-        }
 
 		public virtual async Task<string> GetNextChildCodeAsync(int? parentId)
 		{

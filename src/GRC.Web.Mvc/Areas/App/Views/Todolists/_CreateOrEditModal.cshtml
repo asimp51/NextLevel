@@ -571,7 +571,10 @@
 @if (!Model.Todolist.IsCompleted || Model.Todolist.ModuleId != (int)GRC.Status.ModuleStatusNames.ChatModuleName.Document)
 {
     <div class="modal-footer">
+        @if (Model.IsEditMode && !Model.Todolist.IsCompleted && Model.Todolist.ModuleId != (int)GRC.Status.ModuleStatusNames.ChatModuleName.Document)
+        {
         <p><i class="fas fa-bell mr-2"></i> Please dont forget to update the progress   </p>
+}
     <button type="button" class="btn btn-sm btn-secondary close-button" data-dismiss="modal">@L("Cancel")</button>
     <button type="button" class="btn btn-sm btn-success save-button"><i class="fa fa-save"></i> <span>@L("Save")</span></button>
 </div>

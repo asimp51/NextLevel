@@ -149,9 +149,9 @@ namespace GRC.MRM
              ObjectMapper.Map(input, todoAssignee);
          }
 
-         public async Task Delete(EntityDto input)
+         public async Task Delete(CreateOrEditTodoAssigneeDto input)
          {
-            await _todoAssigneeRepository.DeleteAsync(input.Id);
+            await _todoAssigneeRepository.DeleteAsync(c=>c.UserId==input.UserId && c.TodolistId==input.TodolistId);
          } 
 
 		public async Task<FileDto> GetTodoAssigneesToExcel(GetAllTodoAssigneesForExcelInput input)

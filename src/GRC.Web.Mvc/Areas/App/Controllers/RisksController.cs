@@ -21,6 +21,10 @@ using Microsoft.AspNetCore.Http;
 using DevExpress.DashboardWeb;
 using OpenAI.Chat;
 using System.ClientModel;
+using DevExpress.XtraReports.UI;
+using DevExpress.DataAccess.ObjectBinding;
+using System.ComponentModel;
+using DevExpress.XtraReports.Web.ReportDesigner.Native;
 
 namespace GRC.Web.Areas.App.Controllers
 {
@@ -63,6 +67,45 @@ namespace GRC.Web.Areas.App.Controllers
             var workingMode = !string.IsNullOrEmpty(workingModeString) && workingModeString == "designer" ? WorkingMode.Designer : WorkingMode.Viewer;
 
             return View(workingMode);
+        }
+
+        public async Task<ActionResult> DesignReport(int id)
+        {
+            return View();
+        }
+
+        public async Task<GetRiskForViewDto> GetRiskReport(List<int?> ids)
+        {
+            var Report = await _risksAppService.GetRiskReport(ids);
+
+            // Create an object data source  
+
+            var model = new RiskViewModel()
+            {
+                Risks = Report.Risks,
+                LoginInformations = await _sessionCache.GetCurrentLoginInformationsAsync(),
+                ToolName = Report.ToolName
+            };
+            return model;
+        }
+
+        public async Task<ActionResult> DisplayReport(List<int?> ids)
+        {
+            XtraReport myReport = new XtraReport();
+            var Report = await _risksAppService.GetRiskReport(ids);
+
+            // Create an object data source  
+
+            var model = new RiskViewModel()
+            {
+                Risks = Report.Risks,
+                LoginInformations = await _sessionCache.GetCurrentLoginInformationsAsync(),
+                ToolName = Report.ToolName
+            };
+            ObjectDataSource objectDataSource = new ObjectDataSource();
+            objectDataSource.DataSource = model;
+            myReport.DataSource = objectDataSource;
+            return View(myReport);
         }
         public ActionResult Setup()
         {
@@ -245,7 +288,7 @@ namespace GRC.Web.Areas.App.Controllers
         public async Task<PartialViewResult> GetReport(int Id)
         {
 
-            var Report = await _risksAppService.GetRiskReport(Id);
+            var Report = await _risksAppService.GetRiskReport(new List<int?> { Id });
             var model = new RiskViewModel()
             {
                 Risks = Report.Risks,
@@ -326,19 +369,19 @@ namespace GRC.Web.Areas.App.Controllers
 
 
 
-        public async Task<PartialViewResult> Dashbaord(int Id)
-        {
+        //public async Task<PartialViewResult> Dashbaord(int Id)
+        //{
 
-            var Report = await _risksAppService.GetRiskReport(Id);
-            var model = new RiskViewModel()
-            {
-                Risks = Report.Risks,
-                LoginInformations = await _sessionCache.GetCurrentLoginInformationsAsync(),
-                ToolName = Report.ToolName
-            };
+        //    var Report = await _risksAppService.GetRiskReport(Id);
+        //    var model = new RiskViewModel()
+        //    {
+        //        Risks = Report.Risks,
+        //        LoginInformations = await _sessionCache.GetCurrentLoginInformationsAsync(),
+        //        ToolName = Report.ToolName
+        //    };
 
-            return PartialView("_Dashbaord", model);
-        }
+        //    return PartialView("_Dashbaord", model);
+        //}
         public async Task<ViewComponentResult> GetRiskRegister(int[] RiskId, bool IsList, bool IsTree)
         {
 
@@ -367,7 +410,22 @@ namespace GRC.Web.Areas.App.Controllers
 
             return ViewComponent("RiskMatrixTool");
         }
-
-
     }
+
+
+    //public class MyReport : XtraReport
+    //{
+    //    public MyReport(RisksAppService reportDataSource)
+    //    {
+    //        var objectDataSource = new ObjectDataSource();
+    //        objectDataSource.Name = "ObjectDataSource1";
+    //        objectDataSource.DataSource = reportDataSource;
+    //        objectDataSource.DataMember = "GetRiskReport";
+
+    //        this.DataSource = objectDataSource;
+
+    //        // Define report layout here  
+    //        // You can add bands, labels, and other report controls as needed  
+    //    }
+    //}
 }

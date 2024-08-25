@@ -21,11 +21,11 @@
                 modalClass: 'ViewActionPlanModal'
             });
 
-            var _createOrEditModal = new app.ModalManager({
-                viewUrl: abp.appPath + 'App/Todolists/CreateOrEditModal',
-                scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/Todolists/_CreateOrEditModal.js',
-                modalClass: 'CreateOrEditTaskModal'
-            });
+            var _EditModal = new app.ModalManager({
+            viewUrl: abp.appPath + 'App/Todolists/EditModal',
+            scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/Todolists/_EditModal.js',
+            modalClass: 'EditTaskModal'
+        });
 
             var dataTable = _$todolistsTable.DataTable({
                 paging: true,
@@ -87,7 +87,7 @@
                                         // return _permissions.edit;
                                     },
                                     action: function (data) {
-                                        _createOrEditModal.open({ id: data.record.todolist.id });
+                                        _EditModal.open({ id: data.record.todolist.id });
                                     }
                                 },
                         

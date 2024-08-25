@@ -26,6 +26,7 @@ using GRC.MRM.Dtos;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using GRC.Authorization.Users.Dto;
 using Abp.Domain.Uow;
+using System.ComponentModel;
 
 namespace GRC.RiskManagement
 {
@@ -438,7 +439,9 @@ namespace GRC.RiskManagement
 
 
 		}
-        public async Task<GetRiskForViewDto> GetRiskReport(int Id)
+
+        [DisplayName("RiskReport")]
+        public async Task<GetRiskForViewDto> GetRiskReport(List<int?> ids)
 		{
 		
 				var filteredRiskActivities = await _riskRepository.GetAll()
@@ -449,7 +452,7 @@ namespace GRC.RiskManagement
 							.ThenInclude(e => e.RiskHazards).ThenInclude(e => e.RiskMitigations).Include(e => e.RiskActivities)
 							.ThenInclude(e => e.RiskHazards).ThenInclude(e => e.RiskControls).Include(e => e.RiskActivities)
 							.ThenInclude(e => e.RiskHazards).ThenInclude(e => e.RiskHazardResponsibilties).ThenInclude(e => e.UserFk)
-							.Where(e => e.Id == Id).ToListAsync();
+							.Where(e => ids.Contains(e.Id)).ToListAsync();
 				string toolname = (from a in filteredRiskActivities
 								   join o3 in _riskMatrixRepository.GetAll() on a.RiskMatrixToolId equals o3.Id into j3
 								   from s3 in j3.DefaultIfEmpty()

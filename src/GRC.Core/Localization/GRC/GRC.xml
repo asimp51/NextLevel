@@ -1,6 +1,7 @@
 ﻿<?xml version="1.0" encoding="utf-8" ?>
 <localizationDictionary culture="en">
-  <texts>    <text name="RiskPostMitigation">Risk post mitigation</text>
+  <texts>
+    <text name="RiskPostMitigation">Risk post mitigation</text>
     <text name="GRC.RiskManagement.RiskPostMitigation">RiskPostMitigation</text>
     <text name="RiskPostMitigationsHeaderInfo">Risk post mitigations header info</text>
     <text name="CreateNewRiskPostMitigation">Create new risk post mitigation</text>
