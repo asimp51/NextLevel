@@ -40,4 +40,31 @@ namespace GRC.MRM.Dtos
 
 
 	}
+
+
+    public class GetManagementReview
+    {
+        public ManagementReviewDto ManagementReview { get; set; }
+
+
+        public List<ManagementReviewAgendaDto> Agenda { get; set; }
+        public List<UserLoginInfoDto> Participants { get; set; }
+        public List<AgendaMinuteDto> Minutes { get; set; }
+        public List<TodolistDto> Task { get; set; }
+     //   public List<UserLoginInfoDto> Inviteess { get; set; }
+        //public GetCurrentLoginInformationsOutput LoginInformations { get; set; }
+
+        //public string GetLogoUrl(string appPath, string logoSkin)
+        //{
+        //    if (LoginInformations?.Tenant?.LogoId == null)
+        //    {
+        //        return appPath + $"Common/Images/thinkproxlogo.png";
+        //    }
+
+        //    //id parameter is used to prevent caching only.
+        //    return appPath + "TenantCustomization/GetLogo?tenantId=" + LoginInformations?.Tenant?.Id;
+        //}
+
+
+    }
 }

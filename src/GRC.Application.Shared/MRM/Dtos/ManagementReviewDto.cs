@@ -1,6 +1,8 @@
 ﻿
 using System;
+using System.Collections.Generic;
 using Abp.Application.Services.Dto;
+using GRC.Sessions.Dto;
 
 namespace GRC.MRM.Dtos
 {
@@ -40,4 +42,27 @@ namespace GRC.MRM.Dtos
 
 		 
     }
+
+
+    public class ReportManagementReviewDto : AuditedEntityDto
+    {
+        public DateTime StartTime { get; set; }
+        public string Objective { get; set; }
+      
+        public string MeetingLocation { get; set; }
+
+        public DateTime EndTime { get; set; }
+
+        public string MeetingType { get; set; }
+
+        public string OrganizationUnit { get; set; }
+
+
+        public List<ManagementReviewAgendaDto> Agenda { get; set; }
+        public List<UserLoginInfoDto> Participants { get; set; }
+        public List<UserLoginInfoDto> Inviteess { get; set; }
+
+
+    }
+
 }

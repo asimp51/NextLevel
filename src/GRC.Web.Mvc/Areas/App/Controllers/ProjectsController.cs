@@ -35,11 +35,14 @@ using OpenXmlPowerTools;
 using GRC.Web.Areas.App.Models.ProjectFileWorkflows;
 using Abp.Runtime.Security;
 using DevExpress.DashboardWeb;
+using Abp.Application.Features;
+using GRC.Features;
 
 namespace GRC.Web.Areas.App.Controllers
 {
     [Area("App")]
     [AbpMvcAuthorize(AppPermissions.Pages_Projects)]
+    [RequiresFeature(AppFeatures.WorkManagement)]
     public class ProjectsController : GRCControllerBase
     {
         private readonly IProjectsAppService _projectsAppService;

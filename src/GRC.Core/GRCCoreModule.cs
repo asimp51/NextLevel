@@ -52,6 +52,7 @@ namespace GRC
             //workaround for issue: https://github.com/aspnet/EntityFrameworkCore/issues/9825
             //related github issue: https://github.com/aspnet/EntityFrameworkCore/issues/10407
             AppContext.SetSwitch("Microsoft.EntityFrameworkCore.Issue9825", true);
+            Clock.Provider = ClockProviders.Utc;
 
             Configuration.Auditing.IsEnabledForAnonymousUsers = true;
 

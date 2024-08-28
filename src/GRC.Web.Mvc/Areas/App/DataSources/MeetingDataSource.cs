@@ -18,6 +18,7 @@ using Abp.ObjectMapping;
 using GRC.Web.Controllers;
 using Microsoft.EntityFrameworkCore;
 using GRC.RiskManagement.Dtos;
+using DocumentFormat.OpenXml.Office2010.Excel;
 
 namespace GRC.Web.Areas.App.DataSources
 {
@@ -25,15 +26,18 @@ namespace GRC.Web.Areas.App.DataSources
     [HighlightedClass]
     public class MeetingDataSource 
     {
-        private readonly IRepository<ManagementReview> _managementReviewRepository;
-        public IObjectMapper ObjectMapper { get; set; }
+        private readonly IManagementReviewsAppService _managementReviewsAppService;
+      
+        //public IObjectMapper ObjectMapper { get; set; }
 
 
-        public MeetingDataSource(IRepository<ManagementReview> managementReviewRepository)
+        public MeetingDataSource(IManagementReviewsAppService managementReviewsAppService)
         {
-        
-            _managementReviewRepository = managementReviewRepository;
-            ObjectMapper = NullObjectMapper.Instance;
+
+            _managementReviewsAppService = managementReviewsAppService;
+           
+            //ObjectMapper = NullObjectMapper.Instance;
+            Items = GetMinutes();
 
         }
 
@@ -44,29 +48,21 @@ namespace GRC.Web.Areas.App.DataSources
            // Items = GetMinutes();
 
         }
-        public MeetingDataSource(int Id)
+        //public MeetingDataSource(int Id)
+        //{
+        //    Items = GetMinutes();
+
+        //}
+
+        public async Task<List<GetManagementReview>> GetMinutes()
         {
-            Items = GetMinutes();
 
-        }
-
-        public GetManagementReviewForViewDto GetMinutes()
-        {
-
-
-            var viewModel = _managementReviewRepository.GetAll()
-                             .Include(c=>c.ManagementReviewAgendas).ThenInclude(c=>c.MeetingAgenda)
-                            .Include(c => c.ManagementReviewParticipants)
-                            .Include(c=>c.OrganizationUnitFk)
-                            .Include(c=>c.MeetingTypeFk)
-                           .ToList();
-
-            var output = new GetManagementReviewForViewDto { ManagementReviews = ObjectMapper.Map<List<ManagementReviewDto>>(viewModel) };
+            var output = await _managementReviewsAppService.GetMinutes();
             return output;
 
         }
 
-        public GetManagementReviewForViewDto Items { get; set; }
+        public Task<List<GetManagementReview>> Items { get; set; }
 
     }
 }

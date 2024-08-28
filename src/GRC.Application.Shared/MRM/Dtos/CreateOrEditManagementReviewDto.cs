@@ -104,4 +104,65 @@ namespace GRC.MRM.Dtos
 		public string Name { get; set; }
 
 	}
+
+
+    public class ReportCreateOrEditManagementReviewDto : EntityDto<int?>
+    {
+
+        public DateTime StartTime { get; set; }
+       
+
+        public string Objective { get; set; }
+
+        public string MeetingLocation { get; set; }
+      
+
+        public DateTime EndTime { get; set; }
+
+
+      
+
+      
+
+        public string MeetingTypeName { get; set; }
+
+
+
+        public string DepartmentName { get; set; }
+
+
+
+        public List<ManagementReviewAgendaDto> Agenda { get; set; }
+        public List<UserLoginInfoDto> Participants { get; set; }
+        public List<UserLoginInfoDto> Inviteess { get; set; }
+
+        //public List<long> Participant { get; set; }
+        //public List<long> Invitess { get; set; }
+
+
+        //public GetCurrentLoginInformationsOutput LoginInformations { get; set; }
+
+        //public string GetLogoUrl(string appPath, string logoSkin)
+        //{
+        //    if (LoginInformations?.Tenant?.LogoId == null)
+        //    {
+        //        return appPath + $"Common/Images/thinkproxlogo.png";
+        //    }
+
+        //    //id parameter is used to prevent caching only.
+        //    return appPath + "TenantCustomization/GetLogo?tenantId=" + LoginInformations?.Tenant?.Id;
+        //}
+
+
+        //public string StartTimeS { get; set; }
+
+        //[AllowHtml]
+        //public string TemplateMRM { get; set; }
+
+        //public string EndTimeS { get; set; }
+
+
+
+    }
+
 }

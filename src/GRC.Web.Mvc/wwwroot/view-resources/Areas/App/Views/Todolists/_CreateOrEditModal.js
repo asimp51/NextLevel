@@ -79,7 +79,9 @@
 }
 
             // document.getElementById('actionplan').innerHTML += event.data;
-                        }
+                                }
+           if (event.data == "lengthC" || event.data == 'lengthC' || event.data == "stopC" || event.data == 'stopC') {
+           }
                         else{
                if(!$.isNumeric(event.data) && event.data != "." && event.data != ' "' )
                 newElement.textContent += `${event.data}`;
@@ -646,7 +648,7 @@ _todolistsService.createList(data).done(function () {
                 ParentId: this.id,
                 MasterRecordId: this.id,
                 ModuleId: $('#ModuleId').val(),
-                Title: $('#Title').val(),
+                Title: $('#TodoTitle').val(),
                 AssignedTo :abp.session.userId,
                 Status: 1
             }).done(function () {

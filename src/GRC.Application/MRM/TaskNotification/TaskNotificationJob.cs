@@ -170,7 +170,7 @@ namespace GRC.Authorization.Users.Importing
 
                     var userInfo = await UserManager.GetUserByIdAsync(args.Task.AssignedTo.Value);
 
-                    await _appNotifier.SendMessageAsync(userInfo.ToUserIdentifier(), "A New task has been assigned to you by "+ usermain.FullName, NotificationSeverity.Info);
+                    await _appNotifier.SendMessageAsync(userInfo.ToUserIdentifier(), "A New task '"+ args.Task .Title+ "' has been assigned to you by "+ usermain.FullName, NotificationSeverity.Info);
                        
                     var mailMessage = new StringBuilder();
                   
@@ -181,6 +181,7 @@ namespace GRC.Authorization.Users.Importing
                     mailMessage.Replace("{Sender}", usermain.FullName);
                     mailMessage.Replace("{Date}", args.Task.DueDate.Value.ToString("dd/MM/yyyy"));
                     mailMessage.Replace("{Task_Title}", args.Task.Title);
+                    mailMessage.Replace("{THIS_YEAR}", DateTime.Now.Year.ToString());
 
                     MailMessage mail = new MailMessage
                             {

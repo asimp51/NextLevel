@@ -6,6 +6,7 @@
         var _modalManager;
         var _$objectiveInformationForm = null;
 
+        var isEnabled = abp.features.isEnabled('App.ModuleFeature.WorkManagement');
 
 
         this.init = function (modalManager) {
@@ -386,7 +387,22 @@
 
             }
         });
+        if (!isEnabled) {
+            debugger
+            if ($("#IsEdit").val() == "") {
+                $("#repeater").removeClass("d-none");
+                $("#linked").hide();
+                $("#resp").hide();
+                $("#linkobj").hide();
+                $("#linkUN").hide();
 
+                $(".pd").hide();
+                $(".prospc").hide();
+
+                $(".own").hide();
+                $(".budget").hide();
+            }
+        }
         $('input[name="status"]').change(function () {
             $this = $(this);
             debugger;
@@ -424,7 +440,7 @@
                 $("#repeater").addClass("d-none");
 
                 $(".own").hide();
-                $(".budget").show();
+                $(".budget").hide();
                 $(".objdes").hide();
                 $(".prospc").show();
                 $("#objLbl").text("Project Name");

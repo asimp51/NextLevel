@@ -630,6 +630,7 @@ namespace GRC
             configuration.CreateMap<ManagementReviewAgendaDto, ManagementReviewAgenda>().ReverseMap();
             configuration.CreateMap<CreateOrEditManagementReviewDto, ManagementReview>().ReverseMap();
             configuration.CreateMap<ManagementReviewDto, ManagementReview>().ReverseMap();
+            configuration.CreateMap<ReportCreateOrEditManagementReviewDto, ReportManagementReviewDto>().ReverseMap();
             configuration.CreateMap<CreateOrEditChecklistSubClauseDto, ChecklistSubClause>().ReverseMap();
             configuration.CreateMap<ChecklistSubClauseDto, ChecklistSubClause>().ReverseMap();
             configuration.CreateMap<CreateOrEditManagementSystemTypeDto, ManagementSystemType>().ReverseMap();

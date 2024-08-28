@@ -82,6 +82,7 @@ using DevExpress.DashboardCommon;
 using DevExpress.DataAccess.ConnectionParameters;
 using GRC.Common;
 using DevExpress.Data.Filtering;
+using GRC.Web.Areas.App.PredefinedReports;
 namespace GRC.Web.Startup
 {
     public class Startup
@@ -121,6 +122,8 @@ namespace GRC.Web.Startup
             var context = new CustomAssemblyLoadContext();
             context.LoadUnmanagedLibrary(Path.Combine(Directory.GetCurrentDirectory(), "libwkhtmltox.dll"));
             services.AddScoped<MeetingDataSource>();
+            services.AddScoped<EmployeeList>();
+            services.AddScoped<SampleReport>();
 
             services.AddSingleton(typeof(IConverter), new SynchronizedConverter(new PdfTools()));
             services.AddDevExpressControls();

@@ -98,13 +98,13 @@ namespace GRC.RiskManagement
 						.WhereIf(input.MinIsResidualRiskAcceptableFilter != null, e => e.IsResidualRiskAcceptable >= input.MinIsResidualRiskAcceptableFilter)
 						.WhereIf(input.MaxIsResidualRiskAcceptableFilter != null, e => e.IsResidualRiskAcceptable <= input.MaxIsResidualRiskAcceptableFilter)
 						.WhereIf(!string.IsNullOrWhiteSpace(input.RiskImpactTitleFilter), e => e.RiskImpactFk != null && e.RiskImpactFk.Title == input.RiskImpactTitleFilter)
-						.WhereIf(!string.IsNullOrWhiteSpace(input.RiskTypeTitleFilter), e => e.RiskTypeFk != null && e.RiskTypeFk.Title == input.RiskTypeTitleFilter);
+						.WhereIf(!string.IsNullOrWhiteSpace(input.RiskTypeTitleFilter), e => e.RiskTypeFk != null && e.RiskTypeFk.Title == input.RiskTypeTitleFilter).AsQueryable();
 
 			var pagedAndFilteredRiskHazards = filteredRiskHazards
                 .OrderBy(input.Sorting ?? "id asc")
                 .PageBy(input);
 
-			var riskHazards = from o in pagedAndFilteredRiskHazards
+			var riskHazards = (from o in pagedAndFilteredRiskHazards
                          join o1 in _lookup_riskImpactRepository.GetAll() on o.RiskImpactId equals o1.Id into j1
                          from s1 in j1.DefaultIfEmpty()
                          
@@ -134,13 +134,13 @@ namespace GRC.RiskManagement
 							},
                          	RiskImpactTitle = s1 == null || s1.Title == null ? "" : s1.Title.ToString(),
                          	RiskTypeTitle = s2 == null || s2.Title == null ? "" : s2.Title.ToString()
-						};
+						}).ToListAsync();
 
             var totalCount = await filteredRiskHazards.CountAsync();
 
             return new PagedResultDto<GetRiskHazardForViewDto>(
                 totalCount,
-                await riskHazards.ToListAsync()
+                await riskHazards
             );
          }
 		public async Task<IEnumerable<SelectListItem>> UserListWithDepartment()
@@ -263,7 +263,6 @@ namespace GRC.RiskManagement
 			var riskHazard = (from rh in _riskHazardRepository.GetAll().Include(c => c.RiskMitigations)
 							  .Include(c => c.RiskControls)
 							  .Include(c => c.RiskHazardResponsibilties)
-							
 							  .Include(c=>c.RiskPostMitigations)
 							  where rh.RiskActivityId == input.Id
 							  select new CreateOrEditRiskHazardDto {

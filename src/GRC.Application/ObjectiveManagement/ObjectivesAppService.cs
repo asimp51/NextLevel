@@ -1323,6 +1323,8 @@ namespace GRC.ObjectiveManagement
 
                     foreach (var itm1 in itm.Children.Select(c=>c.Children))
                     {
+                    if (itm1 != null)
+                    {
                         foreach (var item in itm1)
                         {
                             var opt = new SelectListItem();
@@ -1332,7 +1334,7 @@ namespace GRC.ObjectiveManagement
                             opt.Group = group1;
                             List.Add(opt);
                         }
-                       
+                    }
                        
                     }
                 

@@ -404,7 +404,7 @@ namespace GRC.MRM
                         await _unitOfWorkManager.Current.SaveChangesAsync();
 
                         unitOfWork.Complete();
-                        await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), input.Title, NotificationSeverity.Info);
+                      //  await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), input.Title, NotificationSeverity.Info);
                         await BackgroundJobManager.EnqueueAsync<TaskNotificationJob, TaskNotificationJobArgs>(new TaskNotificationJobArgs
                         {
                             TenantId = (int?)AbpSession.TenantId,

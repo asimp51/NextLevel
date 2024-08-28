@@ -8,9 +8,10 @@ namespace GRC.Web.Areas.App.PredefinedReports
     {
         public static Dictionary<string, Func<XtraReport>> Reports = new Dictionary<string, Func<XtraReport>>()
         {
-          ["SampleReport"] = () => new PredefinedReports.SampleReport(),
-          ["EmployeeReport"] = () => new PredefinedReports.EmployeeReport(),
-          ["MeetingReport"] = () => new PredefinedReports.MeetingReport(),
+             ["SampleReport"] = () => new PredefinedReports.SampleReport(),
+            //  ["EmployeeReport"] = () => new PredefinedReports.EmployeeReport(),
+            ["RiskReport"] = () => new PredefinedReports.Risk(),
+            ["MeetingReport"] = () => new PredefinedReports.MeetingReport(),
 
         };
     }

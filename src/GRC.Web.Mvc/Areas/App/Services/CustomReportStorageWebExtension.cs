@@ -25,11 +25,11 @@ namespace GRC.Web.Areas.App.Services
 
         public CustomReportStorageWebExtension(IReportsAppService reportsAppService,IWebHostEnvironment env)
         {
-            ReportDirectory = Path.Combine(env.ContentRootPath, "Reports");
-            if (!Directory.Exists(ReportDirectory))
-            {
-                Directory.CreateDirectory(ReportDirectory);
-            }
+            //ReportDirectory = Path.Combine(env.ContentRootPath, "Reports");
+            //if (!Directory.Exists(ReportDirectory))
+            //{
+            //    Directory.CreateDirectory(ReportDirectory);
+            //}
             _reportsAppService = reportsAppService;
 
         }

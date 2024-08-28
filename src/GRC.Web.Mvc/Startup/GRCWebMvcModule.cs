@@ -49,6 +49,7 @@ namespace GRC.Web.Startup
             Configuration.Modules.AspNetZero().LicenseCode = _appConfiguration["AbpZeroLicenseCode"];
             Configuration.MultiTenancy.IgnoreFeatureCheckForHostUsers = true;
             Configuration.UnitOfWork.Timeout = TimeSpan.FromMinutes(2);
+            Configuration.BackgroundJobs.IsJobExecutionEnabled = true;
 
             //Configuration.Caching.UseRedis(options =>
             //{

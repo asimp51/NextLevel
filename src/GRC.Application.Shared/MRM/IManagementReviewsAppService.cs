@@ -16,8 +16,9 @@ namespace GRC.MRM
 		Task<GetManagementReviewForViewDto> GetManagementReviewForView(int id);
 
 		Task<GetManagementReviewForEditOutput> GetManagementReviewForEdit(EntityDto input);
+        Task<List<GetManagementReview>> GetMinutes();
 
-		Task<object> CreateOrEdit(CreateOrEditManagementReviewDto input);
+        Task<object> CreateOrEdit(CreateOrEditManagementReviewDto input);
 		Task<IEnumerable<SelectListItem>> UserListWithDepartment();
 
 		Task Delete(EntityDto input);

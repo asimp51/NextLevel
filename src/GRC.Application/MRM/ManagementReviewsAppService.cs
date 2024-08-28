@@ -43,6 +43,7 @@ using GRC.DocumentControl.Dtos;
 using Abp.BackgroundJobs;
 using GRC.Authorization.Users.Importing;
 using PayPalCheckoutSdk.Orders;
+using GRC.Sessions.Dto;
 
 namespace GRC.MRM
 {
@@ -71,8 +72,9 @@ namespace GRC.MRM
         private readonly IRepository<MeetingAttendee> _meetingAttendeeRepository;
         private readonly IStoreProcedureRepository _storeProcedureRepository;
         protected readonly IBackgroundJobManager BackgroundJobManager;
+        private readonly IRepository<Todolist> _todolistRepository;
 
-        public ManagementReviewsAppService(IBackgroundJobManager backgroundJobManager,IRepository<MeetingAttendee> meetingAttendeeRepository,IUnitOfWorkManager unitOfWorkManager, IRepository<User, long> lookup_userRepository,IStoreProcedureRepository storeProcedureRepository,IHostEnvironment env,TenantManager tenantManager,IEmailSender emailSender,UserManager userManager,IAppNotifier appNotifier,IUserEmailer userEmailer,IRepository<OrganizationUnit, long> organizationUnitRepository, IRepository<ManagementSystemType> managementSystemTypeRepository, IRepository<AgendaTask> agendaTaskRepository, IRepository<ManagementReviewParticipant> managementReviewParticipantRepository, IRepository<ManagementReviewAgenda> managementReviewAgendaRepository, IRepository<AgendaMinute> agendaMinuteRepository, IRepository<ManagementReview> managementReviewRepository, IManagementReviewsExcelExporter managementReviewsExcelExporter, IRepository<LTMeetingType, int> lookup_ltMeetingTypeRepository, IRepository<OrganizationUnit, long> lookup_organizationUnitRepository, IRepository<LTMonitoringFrequency, int> lookup_ltMonitoringFrequencyRepository)
+        public ManagementReviewsAppService(IRepository<Todolist> todolistRepository,IBackgroundJobManager backgroundJobManager,IRepository<MeetingAttendee> meetingAttendeeRepository,IUnitOfWorkManager unitOfWorkManager, IRepository<User, long> lookup_userRepository,IStoreProcedureRepository storeProcedureRepository,IHostEnvironment env,TenantManager tenantManager,IEmailSender emailSender,UserManager userManager,IAppNotifier appNotifier,IUserEmailer userEmailer,IRepository<OrganizationUnit, long> organizationUnitRepository, IRepository<ManagementSystemType> managementSystemTypeRepository, IRepository<AgendaTask> agendaTaskRepository, IRepository<ManagementReviewParticipant> managementReviewParticipantRepository, IRepository<ManagementReviewAgenda> managementReviewAgendaRepository, IRepository<AgendaMinute> agendaMinuteRepository, IRepository<ManagementReview> managementReviewRepository, IManagementReviewsExcelExporter managementReviewsExcelExporter, IRepository<LTMeetingType, int> lookup_ltMeetingTypeRepository, IRepository<OrganizationUnit, long> lookup_organizationUnitRepository, IRepository<LTMonitoringFrequency, int> lookup_ltMonitoringFrequencyRepository)
 		{
 			_managementReviewRepository = managementReviewRepository;
 			_lookup_ltMeetingTypeRepository = lookup_ltMeetingTypeRepository;
@@ -97,7 +99,7 @@ namespace GRC.MRM
             _unitOfWorkManager = unitOfWorkManager;
 			_meetingAttendeeRepository = meetingAttendeeRepository;
 			            BackgroundJobManager = backgroundJobManager;
-
+			_todolistRepository = todolistRepository;
         }
 
         public async Task<PagedResultDto<GetManagementReviewForViewDto>> GetAll(GetAllManagementReviewsInput input)
@@ -345,7 +347,61 @@ namespace GRC.MRM
            
 		}
 
-		public async Task<GetManagementReviewAgendaForViewDto> GetChartDataWithDepatment(int id)
+
+        public async Task<List<GetManagementReview>> GetMinutes()
+        {
+
+
+            var viewModel = (from o in _managementReviewRepository.GetAll()
+
+                             join o1 in _lookup_ltMeetingTypeRepository.GetAll() on o.MeetingTypeId equals o1.Id into j1
+                             from s1 in j1.DefaultIfEmpty()
+
+                             join o2 in _lookup_organizationUnitRepository.GetAll() on o.OrganizationUnitId equals o2.Id into j2
+                             from s2 in j2.DefaultIfEmpty()
+
+                             join o3 in _lookup_userRepository.GetAll() on o.CreatorUserId equals o3.Id into j3
+                             from s3 in j3.DefaultIfEmpty()
+
+
+                             let Agenda = from a in _managementReviewAgendaRepository.GetAll()
+                                          where a.ManagementReviewId == o.Id
+                                          select a
+                             let Participant = from o1 in _managementReviewParticipantRepository.GetAll()
+                                               join o2 in _lookup_userRepository.GetAll() on o1.ParticipantId equals o2.Id
+                                               where o1.ManagementReviewId == o.Id //o1.UserId == o2.Id &&
+                                               select o2
+                             let Minutes = from a in _managementReviewAgendaRepository.GetAll()
+                                           join m in _agendaMinuteRepository.GetAll() on a.Id equals m.AgendaId
+                                           where a.ManagementReviewId == o.Id //&& a.Id==m.AgendaId
+                                           select m
+                             let Task = from a in _agendaMinuteRepository.GetAll()
+                                        join m in _todolistRepository.GetAll() on a.Id equals m.MasterRecordId
+                                        where m.ModuleId == 1 && m.MasterRecordId == a.Id && o.ManagementReviewAgendas.Any(c => c.Id == a.AgendaId)
+                                        select m
+
+                             select new GetManagementReview()
+                             {
+                                 ManagementReview = new ManagementReviewDto
+                                 {
+                                     Objective = o.Objective,
+                                     StartTime = o.StartTime,
+                                     EndTime = o.EndTime,
+                                     MeetingLocation = o.MeetingLocation,
+                                     MeetingType = s1.MeetingTypeName ,
+                                     OrganizationUnit = s2.DisplayName,
+                                 },
+                                 Agenda = ObjectMapper.Map<List<ManagementReviewAgendaDto>>(Agenda),
+                                 Participants = ObjectMapper.Map<List<UserLoginInfoDto>>(Participant),
+                                 Minutes = ObjectMapper.Map<List<AgendaMinuteDto>>(Minutes),
+                                 Task = ObjectMapper.Map<List<TodolistDto>>(Task.Include(c => c.AssignedToFk))
+
+                             }).ToList();
+            return viewModel;
+
+        }
+
+        public async Task<GetManagementReviewAgendaForViewDto> GetChartDataWithDepatment(int id)
 		{
          
                 var managementReviewAgenda = await _managementReviewAgendaRepository.GetAsync(id);

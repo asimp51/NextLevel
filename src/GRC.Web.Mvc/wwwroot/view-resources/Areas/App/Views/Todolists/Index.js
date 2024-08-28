@@ -84,7 +84,7 @@
             columnDefs: [
                 {
                     //   width: 120,
-                    targets: 7,
+                    targets: 6,
                     data: null,
                     orderable: false,
                     autoWidth: false,
@@ -179,31 +179,31 @@
                         }
                     }
                 },
+                //{
+                //    targets: 1,
+                //    data: "todolist.description",
+                //    name: "description",
+                //    render: function (description, type, row, meta) {
+
+                //        var rev = row.assignees.map(function (index, dom) { return index.id })
+
+                //    if((($.inArray(abp.session.userId, rev) != -1) || row.todolist.creatorUserId == abp.session.userId)) {
+                //            if (description != "") {
+                //                var encrypted = CryptoJS.AES.encrypt("Message", description);
+                //                // alert(encrypted.toString());
+                //                return "<span class='text-blur'>" + encrypted + "</span>";
+                //            }
+                //            else {
+                //                return description;
+                //            }
+                //        }
+                //        else {
+                //            return description;
+                //        }
+                //    }
+                //},
                 {
                     targets: 1,
-                    data: "todolist.description",
-                    name: "description",
-                    //    render: function (description, type, row, meta) {
-
-                    //        var rev = row.assignees.map(function (index, dom) { return index.id })
-
-                    //    if((($.inArray(abp.session.userId, rev) != -1) || row.todolist.creatorUserId == abp.session.userId)) {
-                    //            if (description != "") {
-                    //                var encrypted = CryptoJS.AES.encrypt("Message", description);
-                    //                // alert(encrypted.toString());
-                    //                return "<span class='text-blur'>" + encrypted + "</span>";
-                    //            }
-                    //            else {
-                    //                return description;
-                    //            }
-                    //        }
-                    //        else {
-                    //            return description;
-                    //        }
-                    //    }
-                },
-                {
-                    targets: 2,
                     data: "todolist.dueDate",
                     name: "dueDate",
                     render: function (dueDate) {
@@ -216,7 +216,7 @@
 
                 },
                 {
-                    targets: 3,
+                    targets: 2,
                     data: "todolist.status",
                     name: "Status",
                     render: function (Status) {
@@ -243,7 +243,7 @@
 
                 },
                 {
-                    targets: 4,
+                    targets: 3,
                     data: "todolist.priority",
                     name: "Priority",
                     render: function (Priority) {
@@ -269,7 +269,7 @@
 
 
                 {
-                    targets: 5,
+                    targets: 4,
                     data: "assignees",
                     name: "assignees",
                     render: function (assignees, type, row, meta) {
@@ -338,7 +338,7 @@
 
                 },
                 {
-                    targets: 6,
+                    targets: 5,
                     data: "todolist.progress",
                     name: "progress",
                     render: function (progress) {
@@ -449,7 +449,7 @@
             modalClass: 'OpenAIModal'
         });
 
-        $(document).on("click", ".AIbutton", function (e) {
+        $(document).on("click", ".AIbutton1", function (e) {
             _OpenAIModal.open();
 
             var source = new EventSource(abp.appPath + "App/Todolists/GetPriority");

@@ -27,7 +27,7 @@
 @{ 
     var data = ViewBag.data;
 
-        var isEnabled = IsFeatureEnabled(AppFeatures.WorkManagement);
+      //  var isEnabled = IsFeatureEnabled(AppFeatures.WorkManagement);
 
 }
 <div class="modal-body" id="AuditReportScroll">
@@ -63,11 +63,11 @@
                 <div class="frame-wrap">
                                                 <div class="demo">
                                                     <div class="custom-control custom-radio">
-                                                        <input type="radio" class="custom-control-input" value="1" name="status" id="defaultUncheckedRadio" @Html.Raw((Model.Objective.Status == 1) ? "checked=\"checked\"" : "")>
+                                <input type="radio" class="custom-control-input" value="1" name="status" id="defaultUncheckedRadio" @Html.Raw((Model.Objective.Status == 1) ? "checked=\"checked\"" : "") @(!IsFeatureEnabled(AppFeatures.WorkManagement) ? "checked=\"checked\"" : "")>
                                                         <label class="custom-control-label" for="defaultUncheckedRadio">@L("ThroughObjectiveKeyResults") - @L("Feasibleforsmalltomediumprojects")</label>
                                                     </div>
-                                                    <div class="custom-control custom-radio">
-                                <input type="radio" class="custom-control-input" value="2" name="status" id="defaultCheckedRadio" @Html.Raw((Model.Objective.Status == 2) ? "checked=\"checked\"" : "") @Html.Raw((isEnabled==true) ? "" : "disabled")>
+                            <div class="custom-control custom-radio" @(!IsFeatureEnabled(AppFeatures.WorkManagement) ? "style=display:none" : "style=display:block")>
+                                <input type="radio" class="custom-control-input" value="2" name="status" id="defaultCheckedRadio" @Html.Raw((Model.Objective.Status == 2) ? "checked=\"checked\"" : "")>
                                                         <label class="custom-control-label" for="defaultCheckedRadio"> @L("ThroughProjectManagement") - @L("Feasibleforlargeandcomplexprojects")</label>
                                                     </div>
                                                    
