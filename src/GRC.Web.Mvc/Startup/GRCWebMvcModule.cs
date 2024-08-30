@@ -27,6 +27,7 @@ using GRC.Web.Areas.App.Services;
 using Abp.Runtime.Caching.Redis;
 using GRC.Common;
 using System;
+using GRC.Authorization.Users.Password;
 
 namespace GRC.Web.Startup
 {
@@ -158,6 +159,9 @@ namespace GRC.Web.Startup
             {
                 workManager.Add(IocManager.Resolve<ExpiredAuditLogDeleterWorker>());
             }
+
+            workManager.Add(IocManager.Resolve<PasswordExpirationBackgroundWorker>());
+
         }
     }
 }

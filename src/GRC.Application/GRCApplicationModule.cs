@@ -44,6 +44,8 @@ namespace GRC
         {
             var workManager = IocManager.Resolve<IBackgroundWorkerManager>();
             workManager.Add(IocManager.Resolve<OverdueTaskStatus>());
+           // workManager.Add(IocManager.Resolve<OverdueTaskStatus>());
+
         }
         public override void Initialize()
         {

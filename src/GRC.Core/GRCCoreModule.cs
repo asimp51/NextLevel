@@ -81,7 +81,7 @@ namespace GRC
             Configuration.MultiTenancy.IsEnabled = GRCConsts.MultiTenancyEnabled;
 
             //Enable LDAP authentication 
-            //Configuration.Modules.ZeroLdap().Enable(typeof(AppLdapAuthenticationSource));
+             Configuration.Modules.ZeroLdap().Enable(typeof(AppLdapAuthenticationSource));
 
             //Twilio - Enable this line to activate Twilio SMS integration
             //Configuration.ReplaceService<ISmsSender,TwilioSmsSender>();

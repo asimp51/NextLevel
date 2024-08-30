@@ -25,6 +25,7 @@ namespace GRC.Authorization.Users
         public string SignInToken { get; set; }
 
         public string GoogleAuthenticatorKey { get; set; }
+        public string RecoveryCode { get; set; }
 
         public List<UserOrganizationUnit> OrganizationUnits { get; set; }
 

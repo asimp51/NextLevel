@@ -19,6 +19,8 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using GRC.Authorization.Roles;
 using GRC.Security;
+using GRC.Configuration;
+using Microsoft.EntityFrameworkCore;
 
 namespace GRC.Authorization.Users
 {
@@ -33,6 +35,9 @@ namespace GRC.Authorization.Users
         private readonly ILocalizationManager _localizationManager;
         private readonly ISettingManager _settingManager;
         IOptions<IdentityOptions> _optionsAccessor;
+        private readonly IRepository<RecentPassword, Guid> _recentPasswords;
+        private readonly IPasswordHasher<User> _passwordHasher;
+
         public UserManager(
             UserStore userStore,
             IOptions<IdentityOptions> optionsAccessor,
@@ -51,7 +56,9 @@ namespace GRC.Authorization.Users
             IRepository<UserOrganizationUnit, long> userOrganizationUnitRepository,
             IOrganizationUnitSettings organizationUnitSettings,
             ISettingManager settingManager, 
-            ILocalizationManager localizationManager)
+            ILocalizationManager localizationManager,
+           IRepository<RecentPassword, Guid> recentPasswords
+        )
             : base(
                   roleManager,
                   userStore,
@@ -69,12 +76,15 @@ namespace GRC.Authorization.Users
                   organizationUnitRepository,
                   userOrganizationUnitRepository,
                   organizationUnitSettings,
-                  settingManager)
+                    settingManager
+                )
         {
             _unitOfWorkManager = unitOfWorkManager;
             _settingManager = settingManager;
             _localizationManager = localizationManager;
             _optionsAccessor = optionsAccessor;
+            _recentPasswords = recentPasswords;
+
         }
 
         [UnitOfWork]
@@ -200,6 +210,7 @@ namespace GRC.Authorization.Users
         {
             return _localizationManager.GetString(GRCConsts.LocalizationSourceName, name);
         }
+        protected string L(string name, params object[] args) => string.Format(L(name), args);
 
         public override async Task InitializeOptionsAsync(int? tenantId)
         {
@@ -299,6 +310,122 @@ namespace GRC.Authorization.Users
             return tenantId == null
                 ? _settingManager.GetSettingValueForApplicationAsync<T>(settingName)
                 : _settingManager.GetSettingValueForTenantAsync<T>(settingName, tenantId.Value);
+        }
+
+        public override async Task<IdentityResult> ChangePasswordAsync(User user, string newPassword)
+        {
+            await CheckRecentPasswordsIfNeeded(user, newPassword);
+
+            var result = await base.ChangePasswordAsync(user, newPassword);
+
+            await StoreRecentPasswordIfNeeded(user, result);
+
+            return result;
+        }
+
+        public override async Task<IdentityResult> ChangePasswordAsync(User user, string currentPassword,
+            string newPassword)
+        {
+            await CheckRecentPasswordsIfNeeded(user, currentPassword, newPassword);
+
+            var result = await base.ChangePasswordAsync(user, currentPassword, newPassword);
+
+            await StoreRecentPasswordIfNeeded(user, result);
+
+            return result;
+        }
+
+        private Task CheckRecentPasswordsIfNeeded(User user, string newPassword)
+        {
+            return CheckRecentPasswordsIfNeededInternal(user, user.Password, newPassword);
+        }
+
+        private Task CheckRecentPasswordsIfNeeded(User user, string currentPassword, string newPassword)
+        {
+            var currentPasswordHash = _passwordHasher.HashPassword(user, currentPassword);
+
+            return CheckRecentPasswordsIfNeededInternal(user, currentPasswordHash, newPassword);
+        }
+
+        private async Task CheckRecentPasswordsIfNeededInternal(
+            User user,
+            string currentPasswordHash,
+            string newPassword)
+        {
+            var isCheckingLastXPasswordEnabled = await _settingManager.GetSettingValueAsync<bool>(
+                AppSettings.UserManagement.Password.EnableCheckingLastXPasswordWhenPasswordChange
+            );
+
+            if (!isCheckingLastXPasswordEnabled)
+            {
+                return;
+            }
+
+            var newPasswordAndCurrentPasswordVerificationResult = _passwordHasher.VerifyHashedPassword(
+                user,
+                currentPasswordHash,
+                newPassword
+            );
+
+            var checkingLastXPasswordCount = await _settingManager.GetSettingValueAsync<int>(
+                AppSettings.UserManagement.Password
+                    .CheckingLastXPasswordCount
+            );
+
+            if (newPasswordAndCurrentPasswordVerificationResult != PasswordVerificationResult.Failed)
+            {
+                throw new UserFriendlyException(
+                    L("NewPasswordMustBeDifferentThenLastXPassword", checkingLastXPasswordCount)
+                );
+            }
+
+            var recentPasswords = await _recentPasswords.GetAll()
+                .Where(rp => rp.UserId == user.Id)
+                .OrderByDescending(rp => rp.CreationTime)
+                .Take(checkingLastXPasswordCount)
+                .ToListAsync();
+
+            foreach (var recentPassword in recentPasswords)
+            {
+                var recentPasswordVerificationResult = _passwordHasher.VerifyHashedPassword(
+                    user,
+                    recentPassword.Password,
+                    newPassword
+                );
+
+                if (recentPasswordVerificationResult != PasswordVerificationResult.Failed)
+                {
+                    throw new UserFriendlyException(
+                        L("NewPasswordMustBeDifferentThenLastXPassword", checkingLastXPasswordCount)
+                    );
+                }
+            }
+        }
+
+        private async Task StoreRecentPasswordIfNeeded(User user, IdentityResult result)
+        {
+            if (!result.Succeeded)
+            {
+                return;
+            }
+
+            var isCheckingLastXPasswordEnabled = await _settingManager.GetSettingValueAsync<bool>(
+                AppSettings.UserManagement.Password.EnableCheckingLastXPasswordWhenPasswordChange
+            );
+
+            if (!isCheckingLastXPasswordEnabled)
+            {
+                return;
+            }
+
+            var recentPassword = new RecentPassword
+            {
+                Password = user.Password,
+                UserId = user.Id,
+                TenantId = user.TenantId
+            };
+
+            await _recentPasswords.InsertAsync(recentPassword);
         }
 
     }

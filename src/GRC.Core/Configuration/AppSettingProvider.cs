@@ -106,6 +106,27 @@ namespace GRC.Configuration
                 new SettingDefinition(AppSettings.UiManagement.Theme,
                     GetFromAppSettings(AppSettings.UiManagement.Theme, "default"), isVisibleToClients: true,
                     scopes: SettingScopes.All),
+
+
+                    new SettingDefinition(AppSettings.UserManagement.Password.EnableCheckingLastXPasswordWhenPasswordChange,
+                    GetFromAppSettings(AppSettings.UserManagement.Password.EnableCheckingLastXPasswordWhenPasswordChange, "false"),
+                    isVisibleToClients: true),
+
+                new SettingDefinition(AppSettings.UserManagement.Password.CheckingLastXPasswordCount,
+                    GetFromAppSettings(AppSettings.UserManagement.Password.CheckingLastXPasswordCount, "3"),
+                    isVisibleToClients: true),
+
+                new SettingDefinition(AppSettings.UserManagement.Password.EnablePasswordExpiration,
+                    GetFromAppSettings(AppSettings.UserManagement.Password.EnablePasswordExpiration, "false"),
+                    isVisibleToClients: true),
+
+                new SettingDefinition(AppSettings.UserManagement.Password.PasswordExpirationDayCount,
+                    GetFromAppSettings(AppSettings.UserManagement.Password.PasswordExpirationDayCount, "30"),
+                    isVisibleToClients: true),
+
+                new SettingDefinition(AppSettings.UserManagement.Password.PasswordResetCodeExpirationHours,
+                    GetFromAppSettings(AppSettings.UserManagement.Password.PasswordResetCodeExpirationHours, "24"),
+                    isVisibleToClients: true)
             };
         }
 

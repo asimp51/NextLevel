@@ -1780,6 +1780,35 @@ namespace GRC.Migrations
                     b.ToTable("AbpRoles");
                 });
 
+            modelBuilder.Entity("GRC.Authorization.Users.RecentPassword", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("CreationTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<long?>("CreatorUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("Password")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("TenantId")
+                        .HasColumnType("int");
+
+                    b.Property<long>("UserId")
+                        .HasColumnType("bigint");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TenantId");
+
+                    b.ToTable("AppRecentPasswords");
+                });
+
             modelBuilder.Entity("GRC.Authorization.Users.User", b =>
                 {
                     b.Property<long>("Id")
@@ -1914,6 +1943,9 @@ namespace GRC.Migrations
 
                     b.Property<Guid?>("ProfilePictureId")
                         .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("RecoveryCode")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("SecurityStamp")
                         .HasColumnType("nvarchar(128)")

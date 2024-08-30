@@ -251,6 +251,13 @@
                                         @L("EnableLdapAuthentication")
                                         <span></span>
                                     </label>
+
+                                    <label for="Setting_LdapUseSsl" class="form-check form-check-custom form-check-solid">
+                                        <input id="Setting_LdapUseSsl" type="checkbox" name="UseSsl" class="form-check-input" value="true" @(Model.Settings.Ldap.UseSsl ? "checked=\"checked\"" : "")>
+                                        <span class="form-check-label">
+                                            @L("UseSsl")
+                                        </span>
+                                    </label>
                                     <div class="form-group">
                                         <label for="Domain">@L("DomainName")</label>
                                         <input id="Domain" type="text" name="Domain" class="form-control" value="@Model.Settings.Ldap.Domain" maxlength="128">

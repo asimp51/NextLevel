@@ -113,13 +113,52 @@
             return defaultPasswordComplexitySettings;
         }
 
+        function getSelectedOpenIdResponseTypes() {
+            var openIdResponseTypes = '';
+            if ($('#Setting_OpenIdConnect_ResponseType_Token').prop('checked')) {
+                openIdResponseTypes += 'token';
+            }
+            if ($('#Setting_OpenIdConnect_ResponseType_IdToken').prop('checked')) {
+                if (openIdResponseTypes.length > 0) {
+                    openIdResponseTypes += ',';
+                }
+                openIdResponseTypes += 'id_token';
+            }
+            if ($('#Setting_OpenIdConnect_ResponseType_Code').prop('checked')) {
+                if (openIdResponseTypes.length > 0) {
+                    openIdResponseTypes += ',';
+                }
+                openIdResponseTypes += 'code';
+            }
+
+            return openIdResponseTypes;
+        }
         $('#SaveAllSettingsButton').click(function () {
+
+            if (!IsSmtpSettingsFormValid()) {
+                return;
+            }
+
+            if (!IsUserManagementSettingsFormValid()) {
+                return;
+            }
+
+            if (!IsUserLockOutSettingsFormValid()) {
+                return;
+            }
             var userManagement = $('#UserManagementSettingsForm').serializeFormToObject();
             userManagement.sessionTimeOutSettings = {
                 isEnabled: $('#Setting_IsSessionTimeOutEnabled').is(':checked'),
                 timeOutSecond: $("#Setting_SessionTimeOutSecond").val(),
                 showTimeOutNotificationSecond: $("#Setting_ShowTimeOutNotificationSecond").val(),
                 showLockScreenWhenTimedOut: $('#Setting_ShowLockScreenWhenTimedOut').is(':checked')
+            };
+            userManagement.userPasswordSettings = {
+                enableCheckingLastXPasswordWhenPasswordChange: $('#Setting_EnableCheckingLastXPasswordWhenPasswordChange').is(':checked'),
+                checkingLastXPasswordCount: $('#Setting_CheckingLastXPasswordCount').val(),
+                enablePasswordExpiration: $('#Setting_EnablePasswordExpiration').is(':checked'),
+                passwordExpirationDayCount: $('#Setting_PasswordExpirationDayCount').val(),
+                passwordResetCodeExpirationHours: $('#Setting_PasswordResetCodeExpirationHours').val(),
             };
             _hostSettingsService.updateAllSettings({
                 general: $('#GeneralSettingsForm').serializeFormToObject(),
@@ -226,14 +265,14 @@
 
         function initializeOpenIdConnectClaimsMappings() {
             _openIdConnectClaimsManager.init({
-                containerId: "claimsMappingsContainer",
-                name: "openIdConnectClaimsMappings",
-                keyName: "ClaimKey",
-                valueName: "ClaimValue",
-                items: openIdConnectClaimsMappings.map(x => {
+                containerId: 'claimsMappingsContainer',
+                name: 'openIdConnectClaimsMappings',
+                keyName: 'ClaimKey',
+                valueName: 'ClaimValue',
+                items: openIdConnectClaimsMappings.map((x) => {
                     return {
                         key: x.Key,
-                        value: x.Claim
+                        value: x.Claim,
                     };
                 }),
             });
@@ -242,18 +281,67 @@
 
         function initializeWsFederationClaimsMappings() {
             _wsFederationClaimsManager.init({
-                containerId: "Setting_WsFederation_ClaimsMappingsContainer",
-                name: "wsFederationClaimsMappings",
-                keyName: "ClaimKey",
-                valueName: "ClaimValue",
-                items: wsFederationClaimsMappings.map(x => {
+                containerId: 'Setting_WsFederation_ClaimsMappingsContainer',
+                name: 'wsFederationClaimsMappings',
+                keyName: 'ClaimKey',
+                valueName: 'ClaimValue',
+                items: wsFederationClaimsMappings.map((x) => {
                     return {
                         key: x.Key,
-                        value: x.Claim
+                        value: x.Claim,
                     };
                 }),
             });
         }
         initializeWsFederationClaimsMappings();
+
+        function initializeFormValidations() {
+            $('#EmailSmtpSettingsForm').validate();
+            $('#EmailSmtpSettingsTestForm').validate();
+            $('#UserManagementSettingsForm').validate();
+            $('#UserLockOutSettingsForm').validate();
+        }
+
+        initializeFormValidations();
+
+        function IsSmtpSettingsFormValid() {
+            return $('#EmailSmtpSettingsForm').valid();
+        }
+
+        function IsUserManagementSettingsFormValid() {
+            return $('#UserManagementSettingsForm').valid();
+        }
+
+        function IsUserLockOutSettingsFormValid() {
+            return $('#UserLockOutSettingsForm').valid();
+        }
+
+        function toggleEnableCheckingLastXPasswordWhenPasswordChange() {
+            if ($('#Setting_EnableCheckingLastXPasswordWhenPasswordChange').is(':checked')) {
+                $('#divCheckingLastXPasswordCount').slideDown('fast');
+            } else {
+                $('#divCheckingLastXPasswordCount').slideUp('fast');
+            }
+        }
+
+        $('#Setting_EnableCheckingLastXPasswordWhenPasswordChange').change(function () {
+            toggleEnableCheckingLastXPasswordWhenPasswordChange();
+        });
+
+        toggleEnableCheckingLastXPasswordWhenPasswordChange();
+
+        function toggleEnablePasswordExpiration() {
+            if ($('#Setting_EnablePasswordExpiration').is(':checked')) {
+                $('#divPasswordExpirationDayCount').slideDown('fast');
+            } else {
+                $('#divPasswordExpirationDayCount').slideUp('fast');
+            }
+        }
+
+        $('#Setting_EnablePasswordExpiration').change(function () {
+            toggleEnablePasswordExpiration();
+        });
+
+        toggleEnablePasswordExpiration();
     });
 })(jQuery);

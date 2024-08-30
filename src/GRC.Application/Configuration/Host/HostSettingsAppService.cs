@@ -138,6 +138,14 @@ namespace GRC.Configuration.Host
                     ShowLockScreenWhenTimedOut =
                         await SettingManager.GetSettingValueAsync<bool>(AppSettings.UserManagement.SessionTimeOut
                             .ShowLockScreenWhenTimedOut)
+                },
+                  UserPasswordSettings = new UserPasswordSettingsEditDto()
+                {
+                    EnableCheckingLastXPasswordWhenPasswordChange = await SettingManager.GetSettingValueAsync<bool>(AppSettings.UserManagement.Password.EnableCheckingLastXPasswordWhenPasswordChange),
+                    CheckingLastXPasswordCount = await SettingManager.GetSettingValueAsync<int>(AppSettings.UserManagement.Password.CheckingLastXPasswordCount),
+                    EnablePasswordExpiration = await SettingManager.GetSettingValueAsync<bool>(AppSettings.UserManagement.Password.EnablePasswordExpiration),
+                    PasswordExpirationDayCount = await SettingManager.GetSettingValueAsync<int>(AppSettings.UserManagement.Password.PasswordExpirationDayCount),
+                    PasswordResetCodeExpirationHours = await SettingManager.GetSettingValueAsync<int>(AppSettings.UserManagement.Password.PasswordResetCodeExpirationHours),
                 }
             };
         }
@@ -441,6 +449,36 @@ namespace GRC.Configuration.Host
             );
 
             await UpdateUserManagementSessionTimeOutSettingsAsync(settings.SessionTimeOutSettings);
+            await UpdateUserManagementPasswordSettingsAsync(settings.UserPasswordSettings);
+
+        }
+
+        private async Task UpdateUserManagementPasswordSettingsAsync(UserPasswordSettingsEditDto settings)
+        {
+            await SettingManager.ChangeSettingForApplicationAsync(
+                AppSettings.UserManagement.Password.EnableCheckingLastXPasswordWhenPasswordChange,
+                settings.EnableCheckingLastXPasswordWhenPasswordChange.ToString().ToLowerInvariant()
+            );
+
+            await SettingManager.ChangeSettingForApplicationAsync(
+                AppSettings.UserManagement.Password.CheckingLastXPasswordCount,
+                settings.CheckingLastXPasswordCount.ToString()
+            );
+
+            await SettingManager.ChangeSettingForApplicationAsync(
+                AppSettings.UserManagement.Password.EnablePasswordExpiration,
+                settings.EnablePasswordExpiration.ToString().ToLowerInvariant()
+            );
+
+            await SettingManager.ChangeSettingForApplicationAsync(
+                AppSettings.UserManagement.Password.PasswordExpirationDayCount,
+                settings.PasswordExpirationDayCount.ToString()
+            );
+
+            await SettingManager.ChangeSettingForApplicationAsync(
+                AppSettings.UserManagement.Password.PasswordResetCodeExpirationHours,
+                settings.PasswordResetCodeExpirationHours.ToString()
+            );
         }
 
         private async Task UpdateUserManagementSessionTimeOutSettingsAsync(SessionTimeOutSettingsEditDto settings)

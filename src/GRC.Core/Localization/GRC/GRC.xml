@@ -4688,6 +4688,12 @@
     <text name="PerWeek">Per week</text>
     <text name="ThereIsNoEditionToUpgrade">There is no edition to upgrade</text>
     <text name="RoleIsInheritedFromOrganizationUnit">This role is inherited from one of users departments</text>
+    <text name="EnableCheckingLastXPasswordWhenPasswordChangeSettingLabel">Prevented user's new password from being the same as any of the last x passwords</text>
+    <text name="CheckingLastXPasswordCountSettingLabel">The user's new password must different from how many last passwords?</text>
+    <text name="NewPasswordMustBeDifferentThenLastXPassword">New password must be different then last {0} password</text>
+    <text name="EnablePasswordExpirationSettingLabel">Enable Password Expiration</text>
+    <text name="PasswordExpirationDayCountSettingLabel">Password expiration day count</text>
+    <text name="PasswordResetCodeExpirationHoursSettingLabel">Password reset code expiration hour count</text>
     <text name="AddWidget">Add widget</text>
     <text name="AddPage">Add page</text>
     <text name="PageName">Page name</text>

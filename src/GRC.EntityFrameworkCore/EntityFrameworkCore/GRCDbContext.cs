@@ -66,6 +66,8 @@ namespace GRC.EntityFrameworkCore
     {
         public virtual DbSet<RiskPostMitigation> RiskPostMitigations { get; set; }
 
+        public virtual DbSet<RecentPassword> RecentPasswords { get; set; }
+
         public virtual DbSet<RiskConsequence> RiskConsequences { get; set; }
 
         public virtual DbSet<RiskCause> RiskCauses { get; set; }
@@ -806,6 +808,10 @@ namespace GRC.EntityFrameworkCore
             base.OnModelCreating(modelBuilder);
 
             modelBuilder.Entity<RiskPostMitigation>(r =>
+            {
+                r.HasIndex(e => new { e.TenantId });
+            });
+            modelBuilder.Entity<RecentPassword>(r =>
             {
                 r.HasIndex(e => new { e.TenantId });
             });

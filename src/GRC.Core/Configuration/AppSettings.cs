@@ -98,6 +98,16 @@
             public const string AllowOneConcurrentLoginPerUser = "App.UserManagement.AllowOneConcurrentLoginPerUser";
             public const string AllowUsingGravatarProfilePicture = "App.UserManagement.AllowUsingGravatarProfilePicture";
             public const string UseGravatarProfilePicture = "App.UserManagement.UseGravatarProfilePicture";
+
+            public static class Password
+            {
+                public const string EnableCheckingLastXPasswordWhenPasswordChange = "App.UserManagement.EnableCheckingLastXPasswordWhenPasswordChange";
+                public const string CheckingLastXPasswordCount = "App.UserManagement.CheckingLastXPasswordCount";
+
+                public const string EnablePasswordExpiration = "App.UserManagement.EnablePasswordExpiration";
+                public const string PasswordExpirationDayCount = "App.UserManagement.PasswordExpirationDayCount";
+                public const string PasswordResetCodeExpirationHours = "App.UserManagement.PasswordResetCodeExpirationHours";
+            }
         }
 
         public static class Email
