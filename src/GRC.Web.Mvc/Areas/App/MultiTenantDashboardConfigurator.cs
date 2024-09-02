@@ -20,6 +20,8 @@ using Microsoft.Data.SqlClient;
 using System.Collections.Generic;
 using Abp.ObjectMapping;
 using GRC.MRM.Dtos;
+using Abp.Domain.Repositories;
+using GRC.RiskManagement;
 
 namespace GRC.Web.Areas.App
 {
@@ -29,6 +31,7 @@ namespace GRC.Web.Areas.App
         private readonly IAbpSession _session;
         private readonly IStoreProcedureRepository _storeProcedureRepository;
         public IObjectMapper ObjectMapper { get; set; }
+        private readonly IRepository<Risk> _riskRepository;
 
         public MultiTenantDashboardConfigurator(IStoreProcedureRepository storeProcedureRepository,IAbpSession session, IWebHostEnvironment hostingEnvironment, IHttpContextAccessor contextAccessor)
         {
@@ -133,7 +136,7 @@ namespace GRC.Web.Areas.App
 
                 //if (userName == "Admin")
                 //{
-                e.Data = ObjectMapper.Map<List<DashboardTodolistDto>>(_storeProcedureRepository.GetStoreProcedureService1("StrategyDashboard", parameters));
+                e.Data = ObjectMapper.Map<List<DashboardStrategyDto>>(_storeProcedureRepository.GetStoreProcedureService1("StrategyDashboard", parameters));
                 //}
                 //else if (userName == "User")
                 //{

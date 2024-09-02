@@ -37,6 +37,7 @@ namespace GRC.Authorization.Users
 
 
         Task TryToSendCommentMessageMail(User user, string senderUsername, string senderTenancyName, ApplicationComments chatMessage);
+        Task SendEmailChangeRequestLinkAsync(User user, string emailAddress, string link);
 
     }
 }

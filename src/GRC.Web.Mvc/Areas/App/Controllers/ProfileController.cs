@@ -45,6 +45,23 @@ namespace GRC.Web.Areas.App.Controllers
             return PartialView("_MySettingsModal", viewModel);
         }
 
+        public async Task<PartialViewResult> TwoFactorAuthenticationModal()
+        {
+            var result = await _profileAppService.GenerateGoogleAuthenticatorKey();
+
+            return PartialView("_TwoFactorAuthentication", result);
+        }
+
+        public PartialViewResult ViewRecoveryCodesModal()
+        {
+            return PartialView("_ViewRecoveryCodesModal");
+        }
+
+        public PartialViewResult RemoveAuthenticatorModal()
+        {
+            return PartialView("_RemoveAuthenticatorModal");
+        }
+
         public PartialViewResult ChangePictureModal()
         {
             return PartialView("_ChangePictureModal");

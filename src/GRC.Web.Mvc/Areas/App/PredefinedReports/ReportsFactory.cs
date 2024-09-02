@@ -12,6 +12,7 @@ namespace GRC.Web.Areas.App.PredefinedReports
             //  ["EmployeeReport"] = () => new PredefinedReports.EmployeeReport(),
             ["RiskReport"] = () => new PredefinedReports.Risk(),
             ["MeetingReport"] = () => new PredefinedReports.MeetingReport(),
+         //   ["StrategyReport"] = () => new PredefinedReports.StrategyReport(),
 
         };
     }

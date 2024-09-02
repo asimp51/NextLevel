@@ -1,4 +1,5 @@
 ﻿using Abp.Application.Services.Dto;
+using Abp.Runtime.Session;
 using DevExpress.ReportServer.ServiceModel.DataContracts;
 using DevExpress.XtraReports.UI;
 using DevExpress.XtraReports.Web.Extensions;
@@ -8,6 +9,7 @@ using GRC.Common.Dtos;
 using GRC.Web.Areas.App.PredefinedReports;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -22,6 +24,7 @@ namespace GRC.Web.Areas.App.Services
         readonly string ReportDirectory;
         const string FileExtension = ".repx";
         private readonly IReportsAppService _reportsAppService;
+        public IAbpSession AbpSession { get; set; }
 
         public CustomReportStorageWebExtension(IReportsAppService reportsAppService,IWebHostEnvironment env)
         {
@@ -31,6 +34,7 @@ namespace GRC.Web.Areas.App.Services
             //    Directory.CreateDirectory(ReportDirectory);
             //}
             _reportsAppService = reportsAppService;
+            AbpSession = NullAbpSession.Instance;
 
         }
 
@@ -62,6 +66,9 @@ namespace GRC.Web.Areas.App.Services
         public override async Task<byte[]> GetDataAsync(string url)
         {
             var data= url.Split(',');
+            var Tchk = AbpSession.TenantId;
+            var Uchk = AbpSession.UserId;
+
             GetReportForEditOutput getReportForEditOutput;
 
             if (data!=null)
@@ -102,35 +109,43 @@ namespace GRC.Web.Areas.App.Services
         }
 
 
-        public override Dictionary<string, string> GetUrls()
-        {
-            // Returns a dictionary of the existing report URLs and display names. 
-            // This method is called when running the Report Designer, 
-            // before the Open Report and Save Report dialogs are shown and after a new report is saved to a storage.
+     
 
-            return Directory.GetFiles(ReportDirectory, "*" + FileExtension)
-                                     .Select(Path.GetFileNameWithoutExtension)
-                                     .Union(ReportsFactory.Reports.Select(x => x.Key))
-                                     .ToDictionary<string, string>(x => x);
-        }
-
-        public override void SetData(XtraReport report, string url)
+        public override async Task<Dictionary<string, string>> GetUrlsAsync()
         {
-            // Stores the specified report to a Report Storage using the specified URL. 
-            // This method is called only after the IsValidUrl and CanSetData methods are called.
-            if (!IsWithinReportsFolder(url, ReportDirectory))
-                throw new DevExpress.XtraReports.Web.ClientControls.FaultException("Invalid report name.");
-            report.SaveLayoutToXml(Path.Combine(ReportDirectory, url + FileExtension));
+            var Tchk = AbpSession.TenantId;
+            var Uchk = AbpSession.UserId;
+            var reportData = await _reportsAppService.GetAll();
+            var reports = reportData;
+            return  reports.ToDictionary(x => x.Report.Id.ToString(), y => y.Report.Title);
         }
+        public override async Task SetDataAsync(XtraReport report, string url)
+        {
+            var Tchk = AbpSession.TenantId;
+            var Uchk = AbpSession.UserId;
+            var reportEntity = await _reportsAppService.GetReportForEdit(new EntityDto { Id = Convert.ToInt32(Uchk) });
+            reportEntity.Report.ReportLayout = ReportToByteArray(report);
+            reportEntity.Report.Title = report.DisplayName;
+           // _reportsAppService.CreateOrEdit();
+        }
+     
 
         public override string SetNewData(XtraReport report, string defaultUrl)
         {
-            // Stores the specified report using a new URL. 
-            // The IsValidUrl and CanSetData methods are never called before this method. 
-            // You can validate and correct the specified URL directly in the SetNewData method implementation 
-            // and return the resulting URL used to save a report in your storage.
-            SetData(report, defaultUrl);
-            return defaultUrl;
+            var Tchk = AbpSession.TenantId;
+            var Uchk = AbpSession.UserId;
+            var newReport = new CreateOrEditReportDto() { Title = defaultUrl, ReportLayout = ReportToByteArray(report), UserId = Uchk };
+           
+            return newReport.Id.ToString();
+        }
+
+        static byte[] ReportToByteArray(XtraReport report)
+        {
+            using (var memoryStream = new MemoryStream())
+            {
+                report.SaveLayoutToXml(memoryStream);
+                return memoryStream.ToArray();
+            }
         }
     }
 

@@ -16,6 +16,10 @@ namespace GRC.Url
             throw new NotImplementedException();
         }
 
+        public string CreateEmailChangeRequestUrlFormat(int? tenantId)
+        {
+            throw new NotImplementedException();
+        }
         public string CreatePasswordResetUrlFormat(int? tenantId)
         {
             throw new NotImplementedException();

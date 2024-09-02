@@ -26,13 +26,18 @@ using GRC.Net.Sms;
 using GRC.Security;
 using GRC.Storage;
 using GRC.Timing;
+using AutoMapper;
+using GRC.Url;
+using System.Collections.Generic;
 
 namespace GRC.Authorization.Users.Profile
 {
     [AbpAuthorize]
     public class ProfileAppService : GRCAppServiceBase, IProfileAppService
     {
-        private const int MaxProfilPictureBytes = 5242880; //5MB
+        public IAppUrlService AppUrlService { get; set; }
+
+        private const int MaxProfilePictureBytes = 5242880; //5MB
         private readonly IBinaryObjectManager _binaryObjectManager;
         private readonly ITimeZoneService _timeZoneService;
         private readonly IFriendshipManager _friendshipManager;
@@ -42,9 +47,11 @@ namespace GRC.Authorization.Users.Profile
         private readonly ITempFileCacheManager _tempFileCacheManager;
         private readonly IBackgroundJobManager _backgroundJobManager;
         private readonly ProfileImageServiceFactory _profileImageServiceFactory;
+        private readonly IUserEmailer _userEmailer;
+        private readonly ISettingStore _settingStore;
+        private readonly ITypedCache<string, Dictionary<string, SettingInfo>> _userSettingCache;
 
         public ProfileAppService(
-            IAppFolders appFolders,
             IBinaryObjectManager binaryObjectManager,
             ITimeZoneService timezoneService,
             IFriendshipManager friendshipManager,
@@ -53,7 +60,9 @@ namespace GRC.Authorization.Users.Profile
             ICacheManager cacheManager,
             ITempFileCacheManager tempFileCacheManager,
             IBackgroundJobManager backgroundJobManager,
-            ProfileImageServiceFactory profileImageServiceFactory)
+            ProfileImageServiceFactory profileImageServiceFactory,
+            IUserEmailer userEmailer,
+            ISettingStore settingStore)
         {
             _binaryObjectManager = binaryObjectManager;
             _timeZoneService = timezoneService;
@@ -64,6 +73,11 @@ namespace GRC.Authorization.Users.Profile
             _tempFileCacheManager = tempFileCacheManager;
             _backgroundJobManager = backgroundJobManager;
             _profileImageServiceFactory = profileImageServiceFactory;
+            _userEmailer = userEmailer;
+            _settingStore = settingStore;
+            _userSettingCache = cacheManager.GetUserSettingsCache();
+
+            AppUrlService = NullAppUrlService.Instance;
         }
 
         [DisableAuditing]
@@ -73,43 +87,104 @@ namespace GRC.Authorization.Users.Profile
             var userProfileEditDto = ObjectMapper.Map<CurrentUserProfileEditDto>(user);
 
             userProfileEditDto.QrCodeSetupImageUrl = user.GoogleAuthenticatorKey != null
-                ? _googleTwoFactorAuthenticateService.GenerateSetupCode("GRC",
+                ? _googleTwoFactorAuthenticateService.GenerateSetupCode("NextLevel",
                     user.EmailAddress, user.GoogleAuthenticatorKey, 300, 300).QrCodeSetupImageUrl
                 : "";
             userProfileEditDto.IsGoogleAuthenticatorEnabled = user.GoogleAuthenticatorKey != null;
 
-            if (Clock.SupportsMultipleTimezone)
+            if (!Clock.SupportsMultipleTimezone)
             {
-                userProfileEditDto.Timezone = await SettingManager.GetSettingValueAsync(TimingSettingNames.TimeZone);
+                return userProfileEditDto;
+            }
 
-                var defaultTimeZoneId =
-                    await _timeZoneService.GetDefaultTimezoneAsync(SettingScopes.User, AbpSession.TenantId);
-                if (userProfileEditDto.Timezone == defaultTimeZoneId)
-                {
-                    userProfileEditDto.Timezone = string.Empty;
-                }
+            userProfileEditDto.Timezone = await SettingManager.GetSettingValueAsync(TimingSettingNames.TimeZone);
+
+            var defaultTimeZoneId = await _timeZoneService.GetDefaultTimezoneAsync(
+                SettingScopes.User,
+                AbpSession.TenantId
+            );
+
+            if (userProfileEditDto.Timezone == defaultTimeZoneId)
+            {
+                userProfileEditDto.Timezone = string.Empty;
             }
 
             return userProfileEditDto;
         }
 
-        public async Task DisableGoogleAuthenticator()
+        public async Task DisableGoogleAuthenticator(VerifyAuthenticatorCodeInput input)
         {
+            var result = await VerifyAuthenticatorCode(input);
+
+            if (!result)
+            {
+                throw new UserFriendlyException(L("InvalidVerificationCode"));
+            }
+
             var user = await GetCurrentUserAsync();
+
             user.GoogleAuthenticatorKey = null;
+            user.RecoveryCode = null;
         }
 
-        public async Task<UpdateGoogleAuthenticatorKeyOutput> UpdateGoogleAuthenticatorKey()
+        public async Task<UpdateGoogleAuthenticatorKeyOutput> ViewRecoveryCodes(VerifyAuthenticatorCodeInput input)
+        {
+            var verified = await VerifyAuthenticatorCodeInternal(input);
+
+            if (!verified)
+            {
+                throw new UserFriendlyException(L("InvalidVerificationCode"));
+            }
+
+            var user = await GetCurrentUserAsync();
+
+            var mergedCodes = user.RecoveryCode ?? "";
+            var splitCodes = mergedCodes.Split(';');
+
+            return new UpdateGoogleAuthenticatorKeyOutput
+            {
+                RecoveryCodes = splitCodes
+            };
+        }
+
+        public async Task<GenerateGoogleAuthenticatorKeyOutput> GenerateGoogleAuthenticatorKey()
         {
             var user = await GetCurrentUserAsync();
-            user.GoogleAuthenticatorKey = Guid.NewGuid().ToString().Replace("-", "").Substring(0, 10);
+            var googleAuthenticatorKey = Guid.NewGuid().ToString().Replace("-", "").Substring(0, 10);
+
+            return new GenerateGoogleAuthenticatorKeyOutput
+            {
+                GoogleAuthenticatorKey = googleAuthenticatorKey,
+                QrCodeSetupImageUrl = _googleTwoFactorAuthenticateService.GenerateSetupCode(
+                    "NextLevel",
+                    user.EmailAddress, googleAuthenticatorKey, 195, 195).QrCodeSetupImageUrl
+            };
+        }
+
+        public async Task<UpdateGoogleAuthenticatorKeyOutput> UpdateGoogleAuthenticatorKey(
+            UpdateGoogleAuthenticatorKeyInput input)
+        {
+            var verified = await VerifyAuthenticatorCodeInternal(new VerifyAuthenticatorCodeInput
+            {
+                Code = input.AuthenticatorCode,
+                GoogleAuthenticatorKey = input.GoogleAuthenticatorKey
+            });
+
+            if (!verified)
+            {
+                throw new UserFriendlyException(L("InvalidVerificationCode"));
+            }
+
+            var user = await GetCurrentUserAsync();
+            user.GoogleAuthenticatorKey = input.GoogleAuthenticatorKey;
+
+            var recoveryCodes = await UserManager.GenerateNewTwoFactorRecoveryCodesAsync(user, 10);
+
             CheckErrors(await UserManager.UpdateAsync(user));
 
             return new UpdateGoogleAuthenticatorKeyOutput
             {
-                QrCodeSetupImageUrl = _googleTwoFactorAuthenticateService.GenerateSetupCode(
-                    "GRC",
-                    user.EmailAddress, user.GoogleAuthenticatorKey, 300, 300).QrCodeSetupImageUrl
+                RecoveryCodes = recoveryCodes
             };
         }
 
@@ -117,9 +192,12 @@ namespace GRC.Authorization.Users.Profile
         {
             var code = RandomHelper.GetRandom(100000, 999999).ToString();
             var cacheKey = AbpSession.ToUserIdentifier().ToString();
-            var cacheItem = new SmsVerificationCodeCacheItem {Code = code};
+            var cacheItem = new SmsVerificationCodeCacheItem
+            {
+                Code = code
+            };
 
-            _cacheManager.GetSmsVerificationCodeCache().Set(
+            await _cacheManager.GetSmsVerificationCodeCache().SetAsync(
                 cacheKey,
                 cacheItem
             );
@@ -151,7 +229,8 @@ namespace GRC.Authorization.Users.Profile
         public async Task PrepareCollectedData()
         {
             await _backgroundJobManager.EnqueueAsync<UserCollectedDataPrepareJob, UserIdentifier>(
-                AbpSession.ToUserIdentifier());
+                AbpSession.ToUserIdentifier()
+            );
         }
 
         public async Task UpdateCurrentUserProfile(CurrentUserProfileEditDto input)
@@ -165,6 +244,17 @@ namespace GRC.Authorization.Users.Profile
             else if (user.IsPhoneNumberConfirmed)
             {
                 input.IsPhoneNumberConfirmed = true;
+            }
+
+            if (user.EmailAddress != input.EmailAddress)
+            {
+                await _userEmailer.SendEmailChangeRequestLinkAsync(
+                    user,
+                    input.EmailAddress,
+                    AppUrlService.CreateEmailChangeRequestUrlFormat(AbpSession.TenantId)
+                );
+
+                input.EmailAddress = user.EmailAddress;
             }
 
             ObjectMapper.Map(input, user);
@@ -207,8 +297,74 @@ namespace GRC.Authorization.Users.Profile
 
         public async Task UpdateProfilePicture(UpdateProfilePictureInput input)
         {
+            var userId = AbpSession.GetUserId();
+            if (input.UserId.HasValue && input.UserId.Value != userId)
+            {
+                await CheckUpdateUsersProfilePicturePermission();
+                userId = input.UserId.Value;
+            }
+
+            await UpdateProfilePictureForUser(userId, input);
+        }
+
+        public async Task<bool> VerifyAuthenticatorCode(VerifyAuthenticatorCodeInput input)
+        {
+            var result = await VerifyAuthenticatorCodeInternal(input);
+            return result;
+        }
+
+        private async Task<bool> VerifyAuthenticatorCodeInternal(VerifyAuthenticatorCodeInput input)
+        {
+            var user = await GetCurrentUserAsync();
+
+            var isValid = _googleTwoFactorAuthenticateService.ValidateTwoFactorPin(
+                user.GoogleAuthenticatorKey ?? input.GoogleAuthenticatorKey,
+                input.Code
+            );
+
+            if (isValid)
+            {
+                return true;
+            }
+
+            isValid = (await UserManager.RedeemTwoFactorRecoveryCodeAsync(user, input.Code)).Succeeded;
+
+            return isValid;
+        }
+
+        private async Task CheckUpdateUsersProfilePicturePermission()
+        {
+            var permissionToChangeAnotherUsersProfilePicture = await PermissionChecker.IsGrantedAsync(
+                AppPermissions.Pages_Administration_Users_ChangeProfilePicture
+            );
+
+            if (!permissionToChangeAnotherUsersProfilePicture)
+            {
+                var localizedPermissionName = L("UpdateUsersProfilePicture");
+                throw new AbpAuthorizationException(
+                    string.Format(
+                        L("AllOfThesePermissionsMustBeGranted"),
+                        localizedPermissionName
+                    )
+                );
+            }
+        }
+
+        private async Task UpdateProfilePictureForUser(long userId, UpdateProfilePictureInput input)
+        {
+            var userIdentifier = new UserIdentifier(AbpSession.TenantId, userId);
+            var allowToUseGravatar = await SettingManager.GetSettingValueForUserAsync<bool>(
+                AppSettings.UserManagement.AllowUsingGravatarProfilePicture,
+                user: userIdentifier
+            );
+
+            if (!allowToUseGravatar)
+            {
+                input.UseGravatarProfilePicture = false;
+            }
+
             await SettingManager.ChangeSettingForUserAsync(
-                AbpSession.ToUserIdentifier(),
+                userIdentifier,
                 AppSettings.UserManagement.UseGravatarProfilePicture,
                 input.UseGravatarProfilePicture.ToString().ToLowerInvariant()
             );
@@ -227,37 +383,28 @@ namespace GRC.Authorization.Users.Profile
                 throw new UserFriendlyException("There is no such image file with the token: " + input.FileToken);
             }
 
-            using (var bmpImage = new Bitmap(new MemoryStream(imageBytes)))
-            {
-                var width = (input.Width == 0 || input.Width > bmpImage.Width) ? bmpImage.Width : input.Width;
-                var height = (input.Height == 0 || input.Height > bmpImage.Height) ? bmpImage.Height : input.Height;
-                var bmCrop = bmpImage.Clone(new Rectangle(input.X, input.Y, width, height), bmpImage.PixelFormat);
+            byteArray = imageBytes;
 
-                using (var stream = new MemoryStream())
-                {
-                    bmCrop.Save(stream, bmpImage.RawFormat);
-                    byteArray = stream.ToArray();
-                }
-            }
-
-            if (byteArray.Length > MaxProfilPictureBytes)
+            if (byteArray.Length > MaxProfilePictureBytes)
             {
                 throw new UserFriendlyException(L("ResizedProfilePicture_Warn_SizeLimit",
-                    AppConsts.ResizedMaxProfilPictureBytesUserFriendlyValue));
+                    AppConsts.ResizedMaxProfilePictureBytesUserFriendlyValue));
             }
 
-            var user = await UserManager.GetUserByIdAsync(AbpSession.GetUserId());
+            var user = await UserManager.GetUserByIdAsync(userIdentifier.UserId);
 
             if (user.ProfilePictureId.HasValue)
             {
                 await _binaryObjectManager.DeleteAsync(user.ProfilePictureId.Value);
             }
 
-            var storedFile = new BinaryObject(AbpSession.TenantId, byteArray);
+            var storedFile = new BinaryObject(userIdentifier.TenantId, byteArray,
+               $"Profile picture of user {userIdentifier.UserId}. {DateTime.UtcNow}");
             await _binaryObjectManager.SaveAsync(storedFile);
 
             user.ProfilePictureId = storedFile.Id;
         }
+
 
         [AbpAllowAnonymous]
         public async Task<GetPasswordComplexitySettingOutput> GetPasswordComplexitySetting()
@@ -295,11 +442,10 @@ namespace GRC.Authorization.Users.Profile
                 var profilePictureContent = await profileImageService.Object.GetProfilePictureContentForUser(
                     AbpSession.ToUserIdentifier()
                 );
-                
+
                 return new GetProfilePictureOutput(profilePictureContent);
             }
         }
-       
 
         [AbpAllowAnonymous]
         public async Task<GetProfilePictureOutput> GetProfilePictureByUserName(string username)
@@ -309,7 +455,7 @@ namespace GRC.Authorization.Users.Profile
             {
                 return new GetProfilePictureOutput(string.Empty);
             }
-            
+
             var userIdentifier = new UserIdentifier(AbpSession.TenantId, user.Id);
             using (var profileImageService = await _profileImageServiceFactory.Get(userIdentifier))
             {
@@ -321,17 +467,17 @@ namespace GRC.Authorization.Users.Profile
         public async Task<GetProfilePictureOutput> GetFriendProfilePicture(GetFriendProfilePictureInput input)
         {
             var friendUserIdentifier = input.ToUserIdentifier();
-            //var friendShip = await _friendshipManager.GetFriendshipOrNullAsync(
-            //    AbpSession.ToUserIdentifier(),
-            //    friendUserIdentifier
-            //);
+            var friendShip = await _friendshipManager.GetFriendshipOrNullAsync(
+                AbpSession.ToUserIdentifier(),
+                friendUserIdentifier
+            );
 
-            //if (friendShip == null)
-            //{
-            //    return new GetProfilePictureOutput(string.Empty);
-            //}
+            if (friendShip == null)
+            {
+                return new GetProfilePictureOutput(string.Empty);
+            }
 
-            
+
             using (var profileImageService = await _profileImageServiceFactory.Get(friendUserIdentifier))
             {
                 var image = await profileImageService.Object.GetProfilePictureContentForUser(friendUserIdentifier);
@@ -352,11 +498,32 @@ namespace GRC.Authorization.Users.Profile
 
         public async Task ChangeLanguage(ChangeUserLanguageDto input)
         {
-            await SettingManager.ChangeSettingForUserAsync(
-                AbpSession.ToUserIdentifier(),
-                LocalizationSettingNames.DefaultLanguage,
-                input.LanguageName
+            var languageSetting = await _settingStore.GetSettingOrNullAsync(
+                AbpSession.TenantId,
+                AbpSession.GetUserId(),
+                LocalizationSettingNames.DefaultLanguage
             );
+
+            if (languageSetting == null)
+            {
+                await _settingStore.CreateAsync(new SettingInfo(
+                    AbpSession.TenantId,
+                    AbpSession.UserId,
+                    LocalizationSettingNames.DefaultLanguage,
+                    input.LanguageName
+                ));
+            }
+            else
+            {
+                await _settingStore.UpdateAsync(new SettingInfo(
+                    AbpSession.TenantId,
+                    AbpSession.UserId,
+                    LocalizationSettingNames.DefaultLanguage,
+                    input.LanguageName
+                ));
+            }
+
+            await _userSettingCache.RemoveAsync(AbpSession.ToUserIdentifier().ToString());
         }
 
         private async Task<byte[]> GetProfilePictureByIdOrNull(Guid profilePictureId)

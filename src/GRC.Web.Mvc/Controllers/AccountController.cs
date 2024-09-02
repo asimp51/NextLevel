@@ -49,6 +49,7 @@ using GRC.Web.Authentication.External;
 using GRC.Web.Security.Recaptcha;
 using GRC.Web.Session;
 using GRC.Web.Views.Shared.Components.TenantChange;
+using Abp.Runtime.Security;
 
 namespace GRC.Web.Controllers
 {
@@ -197,6 +198,18 @@ namespace GRC.Web.Controllers
             if (loginResult.User.ShouldChangePasswordOnNextLogin)
             {
                 loginResult.User.SetNewPasswordResetCode();
+                var expireDate =
+                   Uri.EscapeDataString(Clock.Now.AddHours(1).ToString(GRCConsts.DateTimeOffsetFormat));
+
+                var code =
+                    $"?userId={loginResult.User.Id}&resetCode={loginResult.User.PasswordResetCode}&expireDate={expireDate}";
+
+                if (loginResult.User.TenantId.HasValue)
+                {
+                    code += $"&tenantId={loginResult.User.TenantId.ToString()}";
+                }
+
+                var encryptedCode = SimpleStringCipher.Instance.Encrypt(code);
 
                 return Json(new AjaxResponse
                 {
@@ -204,13 +217,24 @@ namespace GRC.Web.Controllers
                         "ResetPassword",
                         new ResetPasswordViewModel
                         {
-                            TenantId = AbpSession.TenantId,
-                            UserId = loginResult.User.Id,
-                            ResetCode = loginResult.User.PasswordResetCode,
                             ReturnUrl = returnUrl,
+                            c = encryptedCode,
                             SingleSignIn = ss
                         })
                 });
+                //return Json(new AjaxResponse
+                //{
+                //    TargetUrl = Url.Action(
+                //        "ResetPassword",
+                //        new ResetPasswordViewModel
+                //        {
+                //            TenantId = AbpSession.TenantId,
+                //            UserId = loginResult.User.Id,
+                //            ResetCode = loginResult.User.PasswordResetCode,
+                //            ReturnUrl = returnUrl,
+                //            SingleSignIn = ss
+                //        })
+                //});
             }
 
             var signInResult = await _signInManager.SignInOrTwoFactorAsync(loginResult, loginModel.RememberMe);

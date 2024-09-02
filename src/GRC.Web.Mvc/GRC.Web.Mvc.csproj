@@ -1486,8 +1486,11 @@
     <None Include="Areas\App\Views\Profile\_LinkAccountModal.cshtml" />
     <None Include="Areas\App\Views\Profile\_LinkedAccountsModal.cshtml" />
     <None Include="Areas\App\Views\Profile\_MySettingsModal.cshtml" />
+    <None Include="Areas\App\Views\Profile\_RemoveAuthenticatorModal.cshtml" />
     <None Include="Areas\App\Views\Profile\_SmsVerificationModal.cshtml" />
+    <None Include="Areas\App\Views\Profile\_TwoFactorAuthentication.cshtml" />
     <None Include="Areas\App\Views\Profile\_UserDelegationsModal.cshtml" />
+    <None Include="Areas\App\Views\Profile\_ViewRecoveryCodesModal.cshtml" />
     <None Include="Areas\App\Views\ProjectAssignees\CreateOrEdit.cshtml" />
     <None Include="Areas\App\Views\ProjectAssignees\Index.cshtml" />
     <None Include="Areas\App\Views\ProjectAssignees\ViewProjectAssignee.cshtml" />

@@ -89,6 +89,53 @@ namespace GRC.Common
 
         }
 
+        public async Task<List<GetReportForViewDto>> GetAll()
+        {
+
+            var filteredReports = _reportRepository.GetAll()
+                        .Include(e => e.UserFk);
+                     
+          
+
+            var reports = from o in filteredReports
+                          join o1 in _lookup_userRepository.GetAll() on o.UserId equals o1.Id into j1
+                          from s1 in j1.DefaultIfEmpty()
+
+                          select new
+                          {
+
+                              o.ReportLayout,
+                              o.Title,
+                              Id = o.Id,
+                              UserName = s1 == null || s1.Name == null ? "" : s1.Name.ToString()
+                          };
+
+            
+
+            var dbList = await reports.ToListAsync();
+            var results = new List<GetReportForViewDto>();
+
+            foreach (var o in dbList)
+            {
+                var res = new GetReportForViewDto()
+                {
+                    Report = new ReportDto
+                    {
+
+                        ReportLayout = o.ReportLayout,
+                        Title = o.Title,
+                        Id = o.Id,
+                    },
+                    UserName = o.UserName
+                };
+
+                results.Add(res);
+            }
+
+            return results;
+        }
+
+
         public async Task<GetReportForViewDto> GetReportForView(int id)
         {
             var report = await _reportRepository.GetAsync(id);
@@ -119,19 +166,20 @@ namespace GRC.Common
             return output;
         }
 
-        public async Task CreateOrEdit(CreateOrEditReportDto input)
+        public async Task<object> CreateOrEdit(CreateOrEditReportDto input)
         {
             if (input.Id == null)
             {
-                await Create(input);
+              return  await Create(input);
             }
             else
             {
                 await Update(input);
+                return input.Id;
             }
         }
 
-        protected virtual async Task Create(CreateOrEditReportDto input)
+        protected virtual async Task<int> Create(CreateOrEditReportDto input)
         {
             var report = ObjectMapper.Map<Report>(input);
 
@@ -140,7 +188,7 @@ namespace GRC.Common
                 report.TenantId = (int?)AbpSession.TenantId;
             }
 
-            await _reportRepository.InsertAsync(report);
+           return await _reportRepository.InsertAndGetIdAsync(report);
 
         }
 

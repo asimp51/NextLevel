@@ -19,6 +19,7 @@ using System.Web;
 using Abp.Runtime.Security;
 using GRC.Net.Emailing;
 using GRC.Common;
+using GRC.Authorization.Users.Password;
 
 namespace GRC.Authorization.Users
 {
@@ -186,6 +187,67 @@ namespace GRC.Authorization.Users
             {
                 Logger.Error(exception.Message, exception);
             }
+        }
+
+        public async Task SendEmailChangeRequestLinkAsync(User user, string emailAddress, string link)
+        {
+
+            await _unitOfWorkManager.WithUnitOfWorkAsync(async () =>
+            {
+                link = link.Replace("{userId}", user.Id.ToString());
+                link = link.Replace("{emailAddress}", Uri.EscapeDataString(emailAddress));
+                link = link.Replace("{oldMailAddress}", Uri.EscapeDataString(user.EmailAddress));
+
+                if (user.TenantId.HasValue)
+                {
+                    link = link.Replace("{tenantId}", user.TenantId.ToString());
+                }
+
+                link = EncryptQueryParameters(link);
+
+                var tenancyName = GetTenancyNameOrNull(user.TenantId);
+                var emailTemplate = GetTitleAndSubTitle(user.TenantId, L("EmailChangeRequest_Title"),
+                    L("EmailChangeRequest_SubTitle"));
+                var mailMessage = new StringBuilder();
+
+                mailMessage.AppendLine("<b>" + L("NameSurname") + "</b>: " + user.Name + " " + user.Surname + "<br />");
+
+                if (!tenancyName.IsNullOrEmpty())
+                {
+                    mailMessage.AppendLine("<b>" + L("TenancyName") + "</b>: " + tenancyName + "<br />");
+                }
+
+                mailMessage.AppendLine("<b>" + L("UserName") + "</b>: " + user.UserName + "<br />");
+
+                mailMessage.AppendLine("<b>" + L("NewEmailAddress") + "</b>: " + emailAddress + "<br />");
+
+                mailMessage.AppendLine("<br />");
+                mailMessage.AppendLine(L("EmailChangeRequest_ClickTheLinkBelowToChangeYourEmail") + "<br /><br />");
+                mailMessage.AppendLine("<a style=\"" + _emailButtonStyle + "\" bg-color=\"" + _emailButtonColor +
+                                       "\" href=\"" + link + "\">" + L("Verify") + "</a>");
+                mailMessage.AppendLine("<br />");
+                mailMessage.AppendLine("<br />");
+                mailMessage.AppendLine("<br />");
+                mailMessage.AppendLine("<span style=\"font-size: 9pt;\">" +
+                                       L("EmailMessage_CopyTheLinkBelowToYourBrowser") + "</span><br />");
+                mailMessage.AppendLine("<span style=\"font-size: 8pt;\">" + link + "</span>");
+
+                await ReplaceBodyAndSendAsync(user.EmailAddress, L("EmailChangeRequest_Subject"), emailTemplate,
+                    mailMessage);
+            });
+        }
+
+        private async Task ReplaceBodyAndSendAsync(string emailAddress, string subject, StringBuilder emailTemplate,
+          StringBuilder mailMessage)
+        {
+            emailTemplate.Replace("{EMAIL_BODY}", mailMessage.ToString());
+            await _emailSender.SendAsync(new MailMessage
+            {
+                To = { emailAddress },
+                Subject = subject,
+                Body = emailTemplate.ToString(),
+                IsBodyHtml = true
+            });
         }
 
         public async Task TryToSendCommentMessageMail(User user, string senderUsername, string senderTenancyName, ApplicationComments chatMessage)

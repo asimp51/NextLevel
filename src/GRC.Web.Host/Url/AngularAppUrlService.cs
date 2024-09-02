@@ -7,6 +7,8 @@ namespace GRC.Web.Url
     {
         public override string EmailActivationRoute => "account/confirm-email";
 
+        public override string EmailChangeRequestRoute => "account/change-email";
+
         public override string PasswordResetRoute => "account/reset-password";
 
         public AngularAppUrlService(

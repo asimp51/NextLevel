@@ -367,8 +367,8 @@ namespace GRC.ObjectiveManagement
                                  join o4 in _lookup_tblTeamRepository.GetAll() on o.TeamId equals o4.Id into j4
                                  from s4 in j4.DefaultIfEmpty()
 
-                                 join o5 in _tblTeamMemberRepository.GetAll() on o.TeamId equals o5.Id into j5
-                                 from s5 in j5.DefaultIfEmpty()
+                                 //join o5 in _tblTeamMemberRepository.GetAll() on o.TeamId equals o5.Id into j5
+                                 //from s5 in j5.DefaultIfEmpty()
 
                                  join o6 in _lookup_userRepository.GetAll() on o.CreatorUserId equals o6.Id into j6
                                  from s6 in j6.DefaultIfEmpty()
@@ -455,8 +455,8 @@ namespace GRC.ObjectiveManagement
                                      join o4 in _lookup_tblTeamRepository.GetAll() on o.TeamId equals o4.Id into j4
                                      from s4 in j4.DefaultIfEmpty()
 
-                                     join o5 in _tblTeamMemberRepository.GetAll() on o.TeamId equals o5.Id into j5
-                                     from s5 in j5.DefaultIfEmpty()
+                                     //join o5 in _tblTeamMemberRepository.GetAll() on o.TeamId equals o5.Id into j5
+                                     //from s5 in j5.DefaultIfEmpty()
 
                                      join o6 in _lookup_userRepository.GetAll() on o.CreatorUserId equals o6.Id into j6
                                      from s6 in j6.DefaultIfEmpty()
@@ -1441,6 +1441,18 @@ namespace GRC.ObjectiveManagement
 			return data;
 
 		}
+
+        public async Task<List<DashboardStrategyDto>> GetAllData()
+        {
+            var parameters = new SqlParameter[] {
+                new  SqlParameter("@TenantId", AbpSession.TenantId ?? 0)
+            };
+
+            var data = ObjectMapper.Map<List<DashboardStrategyDto>>(_storeProcedureRepository.GetStoreProcedureService1("StrategyDashboard", parameters));
+
+            return data;
+
+        }
 
 
         public async Task<List<CreateOrEditObjectiveDto>> MasterStrategyHub(int? id)

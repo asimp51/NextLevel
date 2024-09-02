@@ -84,6 +84,7 @@ namespace GRC.Authorization.Users
             _localizationManager = localizationManager;
             _optionsAccessor = optionsAccessor;
             _recentPasswords = recentPasswords;
+            _passwordHasher = passwordHasher;
 
         }
 

@@ -6,6 +6,7 @@ using GRC.ObjectiveManagement.Dtos;
 using GRC.Dto;
 using System.Collections.Generic;
 using Microsoft.AspNetCore.Mvc.Rendering;
+using GRC.MRM.Dtos;
 
 namespace GRC.ObjectiveManagement
 {
@@ -36,8 +37,9 @@ namespace GRC.ObjectiveManagement
 		Task<IEnumerable<SelectListItem>> UserListWithDepartment();
 
 		Task<object> GetAllObjective(int input);
+		Task<List<DashboardStrategyDto>> GetAllData();
 
-		Task<GetObjectiveForViewDto> LinkedObjective(int?[] id);
+        Task<GetObjectiveForViewDto> LinkedObjective(int?[] id);
 		Task<GetObjectiveForViewDto> PerspectiveObjective(int? id);
 
 

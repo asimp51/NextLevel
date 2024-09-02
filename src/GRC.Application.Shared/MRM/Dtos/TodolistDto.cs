@@ -152,4 +152,176 @@ namespace GRC.MRM.Dtos
     }
 
 
+    public class DashboardStrategyDto
+    {
+        [Display(Name = "Description")]
+        public string Description { get; set; }
+
+        [Display(Name = "Progress")]
+        public int? Progress { get; set; }
+
+        [Display(Name = "FromDate")]
+        public DateTime? FromDate { get; set; }
+
+        [Display(Name = "ToDate")]
+        public DateTime? ToDate { get; set; }
+        
+
+        [Display(Name = "Responsibility")]
+        public string Responsibility { get; set; }
+
+        [Display(Name = "Id")]
+        public int Id { get; set; }
+        [Display(Name = "ParentId")]
+        public int? ParentId { get; set; }
+
+      
+
+        [Display(Name = "LevelName")]
+        public string LevelName { get; set; }
+        public string Department { get; set; }
+
+
+        [Display(Name = "Type")]
+        public string Type { get; set; }
+
+        [Display(Name = "Category")]
+        public string Category { get; set; }
+
+       
+
+
+
+    }
+
+
+    public class DashboardRiskDto
+    {
+        [Display(Name = "Title")]
+        public string Title { get; set; }
+
+        [Display(Name = "Department")]
+        public string Department { get; set; }
+
+        [Display(Name = "Activity")]
+        public string Activity { get; set; }
+
+        [Display(Name = "NextRiskDate")]
+        public DateTime? NextRiskDate { get; set; }
+
+
+        [Display(Name = "BaseRiskRatingName")]
+        public string BaseRiskRatingName { get; set; }
+
+        [Display(Name = "BaseRiskRatingColor")]
+        public string BaseRiskRatingColor { get; set; }
+
+        [Display(Name = "BaseMatrixScore")]
+        public string BaseMatrixScore { get; set; }
+
+        [Display(Name = "ResidualRiskRatingName")]
+        public string ResidualRiskRatingName { get; set; }
+
+        [Display(Name = "ResidualRiskRatingColor")]
+        public string ResidualRiskRatingColor { get; set; }
+
+        [Display(Name = "ResidualMatrixScore")]
+        public string ResidualMatrixScore { get; set; }
+
+        [Display(Name = "Id")]
+        public int Id { get; set; }
+        [Display(Name = "ParentId")]
+        public int? ParentId { get; set; }
+
+
+
+        [Display(Name = "RiskImpact")]
+        public string RiskImpact { get; set; }
+        public string RiskType { get; set; }
+
+
+        [Display(Name = "Risk")]
+        public string Risk { get; set; }
+
+        [Display(Name = "RiskOwner")]
+        public string RiskOwner { get; set; }
+
+        [Display(Name = "ExistingControl")]
+        public string ExistingControl { get; set; }
+
+        [Display(Name = "MitigationControl")]
+        public string MitigationControl { get; set; }
+
+        
+
+
+        
+
+    }
+
+
+    public class DashboardAuditDto
+    {
+        [Display(Name = "Title")]
+        public string Title { get; set; }
+
+        [Display(Name = "Department")]
+        public string Department { get; set; }
+
+        [Display(Name = "Activity")]
+        public string Activity { get; set; }
+
+        [Display(Name = "NextRiskDate")]
+        public DateTime? NextRiskDate { get; set; }
+
+
+        [Display(Name = "BaseRiskRatingName")]
+        public string BaseRiskRatingName { get; set; }
+
+        [Display(Name = "BaseRiskRatingColor")]
+        public string BaseRiskRatingColor { get; set; }
+
+        [Display(Name = "BaseMatrixScore")]
+        public string BaseMatrixScore { get; set; }
+
+        [Display(Name = "ResidualRiskRatingName")]
+        public string ResidualRiskRatingName { get; set; }
+
+        [Display(Name = "ResidualRiskRatingColor")]
+        public string ResidualRiskRatingColor { get; set; }
+
+        [Display(Name = "ResidualMatrixScore")]
+        public string ResidualMatrixScore { get; set; }
+
+        [Display(Name = "Id")]
+        public int Id { get; set; }
+        [Display(Name = "ParentId")]
+        public int? ParentId { get; set; }
+
+
+
+        [Display(Name = "RiskImpact")]
+        public string RiskImpact { get; set; }
+        public string RiskType { get; set; }
+
+
+        [Display(Name = "Risk")]
+        public string Risk { get; set; }
+
+        [Display(Name = "RiskOwner")]
+        public string RiskOwner { get; set; }
+
+        [Display(Name = "ExistingControl")]
+        public string ExistingControl { get; set; }
+
+        [Display(Name = "MitigationControl")]
+        public string MitigationControl { get; set; }
+
+
+
+
+
+
+    }
+
 }

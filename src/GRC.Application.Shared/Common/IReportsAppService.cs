@@ -15,8 +15,8 @@ namespace GRC.Common
         Task<GetReportForViewDto> GetReportForView(int id);
 
         Task<GetReportForEditOutput> GetReportForEdit(EntityDto input);
-
-        Task CreateOrEdit(CreateOrEditReportDto input);
+        Task<List<GetReportForViewDto>> GetAll();
+        Task<object> CreateOrEdit(CreateOrEditReportDto input);
 
         Task Delete(EntityDto input);
 

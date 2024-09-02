@@ -12,6 +12,8 @@ namespace GRC
         /// </summary>
         public const int DefaultPageSize = 10;
 
+        public const int ResizedMaxProfilePictureBytesUserFriendlyValue = 1024;
+
         /// <summary>
         /// Maximum allowed page size for paged requests.
         /// </summary>

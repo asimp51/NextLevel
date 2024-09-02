@@ -8,6 +8,7 @@ namespace GRC.Web.Url
     public abstract class AppUrlServiceBase : IAppUrlService, ITransientDependency
     {
         public abstract string EmailActivationRoute { get; }
+        public abstract string EmailChangeRequestRoute { get; }
 
         public abstract string PasswordResetRoute { get; }
 
@@ -28,6 +29,22 @@ namespace GRC.Web.Url
         public string CreatePasswordResetUrlFormat(int? tenantId)
         {
             return CreatePasswordResetUrlFormat(GetTenancyName(tenantId));
+        }
+        public string CreateEmailChangeRequestUrlFormat(int? tenantId)
+        {
+            return CreateEmailChangeRequestUrlFormat(GetTenancyName(tenantId));
+        }
+        public string CreateEmailChangeRequestUrlFormat(string tenancyName)
+        {
+            var activationLink = WebUrlService.GetSiteRootAddress(tenancyName).EnsureEndsWith('/') +
+                                 EmailChangeRequestRoute + "?userId={userId}&emailAddress={emailAddress}&old={oldMailAddress}";
+
+            if (tenancyName != null)
+            {
+                activationLink = activationLink + "&tenantId={tenantId}";
+            }
+
+            return activationLink;
         }
 
         public string CreateEmailActivationUrlFormat(string tenancyName)
