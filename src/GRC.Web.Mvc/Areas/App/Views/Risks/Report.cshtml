@@ -1,0 +1,41 @@
+﻿@using DevExpress.AspNetCore
+@using GRC.Web.Areas.App.PredefinedReports;
+@using GRC.Web.Areas.App.Startup
+
+
+@{
+    ViewBag.CurrentPageName = AppPageNames.Common.RiskReport;
+}
+
+@section Styles
+{
+        <link href="~/SmartAdmin1/css/dx-reporting-skeleton-screen.css" rel="stylesheet" />
+    <link rel="stylesheet" abp-href="/view-resources/Areas/App/Views/_Bundles/sample-report.css" asp-append-version="true" />
+}
+
+@section HeaderScripts
+{
+    <script src="~/SmartAdmin1/js/vendors.bundle.js" asp-append-version="true"></script>
+    <script abp-src="/view-resources/Areas/App/Views/_Bundles/sample-report.js" asp-append-version="true"></script>
+}
+
+<div class="content d-flex flex-column flex-column-fluid">
+   
+
+    <div class="@(await GetContainerClass())">
+        <div class="card card-custom gutter-b">
+            <div class="card-body">
+            
+@{
+    var viewerRender = Html.DevExpress().WebDocumentViewer("DocumentViewer")
+        .Height("1000px")
+        .MobileMode(true)
+        .Bind("RiskReport");
+    @viewerRender.RenderHtml()
+}
+               
+             
+            </div>
+        </div>
+    </div>
+</div>

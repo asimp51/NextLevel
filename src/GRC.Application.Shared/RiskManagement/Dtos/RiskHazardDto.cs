@@ -2,6 +2,7 @@
 using System;
 using System.Collections.Generic;
 using Abp.Application.Services.Dto;
+using GRC.Authorization.Users.Dto;
 using GRC.MRM.Dtos;
 
 namespace GRC.RiskManagement.Dtos
@@ -28,8 +29,9 @@ namespace GRC.RiskManagement.Dtos
         public string FilePath { get; set; }
 
 		public string ContigencyPlan { get; set; }
+        public DateTime? NextRiskDate { get; set; }
 
-		public string ResidualRiskRatingName { get; set; }
+        public string ResidualRiskRatingName { get; set; }
         public virtual int? Progress { get; set; }
 
         public string ResidualRiskRatingColor { get; set; }
@@ -50,13 +52,14 @@ namespace GRC.RiskManagement.Dtos
 		 		 public int? RiskActivityId { get; set; }
 		public RiskTypeDto RiskTypeFk { get; set; }
 
-
-		public RiskImpactDto RiskImpactFk { get; set; }
+        public UserEditDto UserFk { get; set; }
+        public RiskImpactDto RiskImpactFk { get; set; }
 
 		public virtual List<RiskMitigationDto> RiskMitigations { get; set; }
 		public virtual List<RiskControlDto> RiskControls { get; set; }
+        public virtual List<RiskPostMitigationDto> RiskPostMitigations { get; set; }
 
-		public virtual List<RiskHazardResponsibiltyDto> RiskHazardResponsibilties { get; set; }
+        public virtual List<RiskHazardResponsibiltyDto> RiskHazardResponsibilties { get; set; }
 
 		public virtual List<TodolistDto> Todolists { get; set; }
 

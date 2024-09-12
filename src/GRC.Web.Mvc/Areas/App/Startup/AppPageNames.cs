@@ -8,6 +8,7 @@
             public const string RiskConsequences = "RiskManagement.RiskConsequences";
             public const string RiskCauses = "RiskManagement.RiskCauses";
             public const string Dashboards = "Common.Dashboards";
+            public const string RiskReport = "Risk.Report";
 
             public const string InternalAuditActivityDepartments = "InternalAudit.InternalAuditActivityDepartments";
             public const string TrainingRequireds = "TrainingManagement.TrainingRequireds";

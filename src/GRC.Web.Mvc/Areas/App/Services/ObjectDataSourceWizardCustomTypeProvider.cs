@@ -16,8 +16,10 @@ namespace GRC.Web.Areas.App.Services
         {
             return new[] {
                 typeof(EmployeeList),
-                typeof(RiskViewModel),
-                typeof(MeetingDataSource)
+                typeof(RiskDataSource),
+                typeof(MeetingDataSource),
+                typeof(StrategyDataSource)
+
 
             };
         }

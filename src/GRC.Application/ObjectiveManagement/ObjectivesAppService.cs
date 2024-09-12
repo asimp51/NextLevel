@@ -1448,10 +1448,43 @@ namespace GRC.ObjectiveManagement
                 new  SqlParameter("@TenantId", AbpSession.TenantId ?? 0)
             };
 
-            var data = ObjectMapper.Map<List<DashboardStrategyDto>>(_storeProcedureRepository.GetStoreProcedureService1("StrategyDashboard", parameters));
+            var data = ObjectMapper.Map<List<DashboardStrategyDto>>(_storeProcedureRepository.GetStoreProcedureService1("StrategyReport", parameters));
+           
+             
+            return BuildHierarchy(data);
 
-            return data;
+        }
 
+        public static List<DashboardStrategyDto> BuildHierarchy(List<DashboardStrategyDto> employees)
+        {
+            var employeeLookup = employees.ToDictionary(e => e.Id);
+            List<DashboardStrategyDto> hierarchy = new List<DashboardStrategyDto>();
+
+            foreach (var employee in employees)
+            {
+                if (employee.ParentId.HasValue)
+                {
+                    if (employeeLookup.TryGetValue(employee.ParentId.Value, out var manager))
+                    {
+                        manager.SubStrategy.Add(employee);
+                    }
+                }
+                else
+                {
+                    hierarchy.Add(employee);
+                }
+            }
+
+            return hierarchy;
+        }
+
+        public static void PrintHierarchy(List<DashboardStrategyDto> employees, int level)
+        {
+            foreach (var employee in employees)
+            {
+                Console.WriteLine(new string(' ', level * 2) + employee.Description);
+                PrintHierarchy(employee.SubStrategy, level + 1);
+            }
         }
 
 

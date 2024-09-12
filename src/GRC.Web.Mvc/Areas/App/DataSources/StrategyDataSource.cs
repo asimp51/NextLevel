@@ -9,7 +9,7 @@ using System.ComponentModel;
 
 namespace GRC.Web.Areas.App.DataSources
 {
-    [DisplayName(" Strategy")]
+    [DisplayName("Strategy")]
     [HighlightedClass]
     public class StrategyDataSource
     {

@@ -188,8 +188,10 @@ namespace GRC.MRM.Dtos
         [Display(Name = "Category")]
         public string Category { get; set; }
 
-       
+        [Display(Name = "Hierarchy")]
+        public string Hierarchy { get; set; }
 
+        public List<DashboardStrategyDto> SubStrategy { get; set; } = new List<DashboardStrategyDto>();
 
 
     }

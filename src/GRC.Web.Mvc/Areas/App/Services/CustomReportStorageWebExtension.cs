@@ -123,20 +123,47 @@ namespace GRC.Web.Areas.App.Services
         {
             var Tchk = AbpSession.TenantId;
             var Uchk = AbpSession.UserId;
-            var reportEntity = await _reportsAppService.GetReportForEdit(new EntityDto { Id = Convert.ToInt32(Uchk) });
-            reportEntity.Report.ReportLayout = ReportToByteArray(report);
-            reportEntity.Report.Title = report.DisplayName;
-           // _reportsAppService.CreateOrEdit();
+            int numericValue;
+            bool isNumber = int.TryParse(url, out numericValue);
+            if(isNumber)
+            {
+                var newReport = new CreateOrEditReportDto() { Id= Convert.ToInt16(url), ReportLayout = ReportToByteArray(report), UserId = Uchk };
+
+                await _reportsAppService.CreateOrEdit(newReport);
+            }
+            else
+            {
+                var newReport = new CreateOrEditReportDto() { Title = url, ReportLayout = ReportToByteArray(report), UserId = Uchk };
+
+                await _reportsAppService.CreateOrEdit(newReport);
+
+            }
+           
         }
      
 
-        public override string SetNewData(XtraReport report, string defaultUrl)
+        public override async Task<string> SetNewDataAsync(XtraReport report, string defaultUrl)
         {
             var Tchk = AbpSession.TenantId;
             var Uchk = AbpSession.UserId;
-            var newReport = new CreateOrEditReportDto() { Title = defaultUrl, ReportLayout = ReportToByteArray(report), UserId = Uchk };
-           
-            return newReport.Id.ToString();
+            int numericValue;
+            bool isNumber = int.TryParse(defaultUrl, out numericValue);
+            if (isNumber)
+            {
+                var newReport = new CreateOrEditReportDto() { Id = Convert.ToInt16(defaultUrl), ReportLayout = ReportToByteArray(report), UserId = Uchk };
+
+                var Id = await _reportsAppService.CreateOrEdit(newReport);
+                return Id.ToString();
+            }
+            else
+            {
+                var newReport = new CreateOrEditReportDto() { Title = defaultUrl, ReportLayout = ReportToByteArray(report), UserId = Uchk };
+
+                var Id = await _reportsAppService.CreateOrEdit(newReport);
+                return Id.ToString();
+            }
+
+
         }
 
         static byte[] ReportToByteArray(XtraReport report)

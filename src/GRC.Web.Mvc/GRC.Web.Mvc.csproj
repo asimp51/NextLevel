@@ -1639,6 +1639,7 @@
     <None Include="Areas\App\Views\Risks\DesignReport.cshtml" />
     <None Include="Areas\App\Views\Risks\DisplayReport.cshtml" />
     <None Include="Areas\App\Views\Risks\RiskAppetite.cshtml" />
+    <None Include="Areas\App\Views\Risks\Report.cshtml" />
     <None Include="Areas\App\Views\Risks\_Dashbaord.cshtml" />
     <None Include="Areas\App\Views\Risks\_GetSummaryModal.cshtml" />
     <None Include="Areas\App\Views\Risks\_LinkedProjectModal.cshtml" />

@@ -123,7 +123,7 @@ namespace GRC.Web.Startup
             context.LoadUnmanagedLibrary(Path.Combine(Directory.GetCurrentDirectory(), "libwkhtmltox.dll"));
             services.AddScoped<MeetingDataSource>();
             services.AddScoped<EmployeeList>();
-            services.AddScoped<SampleReport>();
+            services.AddScoped<RiskDataSource>();
             services.AddScoped<StrategyDataSource>();
 
             services.AddSingleton(typeof(IConverter), new SynchronizedConverter(new PdfTools()));

@@ -74,9 +74,9 @@ namespace GRC.Web.Areas.App.Controllers
             return View();
         }
 
-        public async Task<GetRiskForViewDto> GetRiskReport(List<int?> ids)
+        public async Task<GetRiskForViewDto> GetRiskReport(int id)
         {
-            var Report = await _risksAppService.GetRiskReport(ids);
+            var Report = await _risksAppService.GetRiskReport(id);
 
             // Create an object data source  
 
@@ -89,10 +89,10 @@ namespace GRC.Web.Areas.App.Controllers
             return model;
         }
 
-        public async Task<ActionResult> DisplayReport(List<int?> ids)
+        public async Task<ActionResult> DisplayReport(int id)
         {
             XtraReport myReport = new XtraReport();
-            var Report = await _risksAppService.GetRiskReport(ids);
+            var Report = await _risksAppService.GetRiskReport(id);
 
             // Create an object data source  
 
@@ -288,10 +288,10 @@ namespace GRC.Web.Areas.App.Controllers
         public async Task<PartialViewResult> GetReport(int Id)
         {
 
-            var Report = await _risksAppService.GetRiskReport(new List<int?> { Id });
+            var Report = await _risksAppService.GetRiskReport(Id);
             var model = new RiskViewModel()
             {
-                Risks = Report.Risks,
+                Risk = Report.Risk,
                 LoginInformations = await _sessionCache.GetCurrentLoginInformationsAsync(),
                 ToolName = Report.ToolName
             };
@@ -367,21 +367,24 @@ namespace GRC.Web.Areas.App.Controllers
           
         }
 
+        public ActionResult Report()
+        {
+             return View();
+        }
 
+        public async Task<PartialViewResult> Dashbaord(int Id)
+        {
 
-        //public async Task<PartialViewResult> Dashbaord(int Id)
-        //{
+            var Report = await _risksAppService.GetRiskReport(Id);
+            var model = new RiskViewModel()
+            {
+                Risk = Report.Risk,
+                LoginInformations = await _sessionCache.GetCurrentLoginInformationsAsync(),
+                ToolName = Report.ToolName
+            };
 
-        //    var Report = await _risksAppService.GetRiskReport(Id);
-        //    var model = new RiskViewModel()
-        //    {
-        //        Risks = Report.Risks,
-        //        LoginInformations = await _sessionCache.GetCurrentLoginInformationsAsync(),
-        //        ToolName = Report.ToolName
-        //    };
-
-        //    return PartialView("_Dashbaord", model);
-        //}
+            return PartialView("_Dashbaord", model);
+        }
         public async Task<ViewComponentResult> GetRiskRegister(int[] RiskId, bool IsList, bool IsTree)
         {
 
