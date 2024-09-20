@@ -142,7 +142,7 @@
                                     <div class="tab-pane fade @(rId==null ? (j==1  ? "active show" :"") :(rId==itm.Id ? "active show" :""))" id="v-pills-H@(j)" role="tabpanel" aria-labelledby="v-pills-@(i)">
                                         <div class="panel-content">
                                             <div class="row mb-2">
-                                                <div class="col-md-7">
+                                                <div class="col-md-6">
                                                     <div class="panel-tag@(i) ">
                                                        @*  <h5 class="modal-title mt-2">
                                                             <span><img src="~/Images/alarm.gif" height="30"><b>@itm.Description</b></span>
@@ -150,9 +150,12 @@
                                                         <input type="hidden" id="Hdesc@(itm.Id)" value="@itm.Description"/>
                                                     </div>
                                                 </div>
-                                                <div class="col-md-5">
-                                                    <div id="MCR@(itm.Id)" class="@(itm.BaseRiskRatingColor==null ? "" : "d-flex flex-wrap js-update-hdr-color")" @(itm.BaseRiskRatingColor==null ? "style=display:none" : "")>
-                                                        <a href="javascript:void(0);" id="BCR@(itm.Id)" style="background-color:@itm.BaseRiskRatingColor" class="btn d-inline-block  rounded-0  waves-effect waves-themed">
+                                                <div class="col-md-6">
+                                                    <div id="MCR@(itm.Id)" class="@(itm.CurrentRiskRatingColor==null ? "" : "d-flex flex-wrap js-update-hdr-color")" @(itm.CurrentRiskRatingColor == null ? "style=display:none" : "")>
+                                                        <a href="javascript:void(0);" id="CCR@(itm.Id)" style="background-color:@itm.CurrentRiskRatingColor" class="btn d-inline-block  rounded-0  waves-effect waves-themed">
+                                                            <p class="mt-1"><strong style="font-weight:500;font-size:1em">@itm.CurrentRiskRatingName</strong></p>
+                                                        </a>
+                                                        <a href="javascript:void(0);" id="BCR@(itm.Id)" style="background-color:@itm.BaseRiskRatingColor" class="btn d-inline-block  rounded-0  waves-effect waves-themed ml-1">
                                                             <p class="mt-1"><strong style="font-weight:500;font-size:1em">@itm.BaseRiskRatingName</strong></p>
                                                         </a>
                                                       
@@ -181,6 +184,8 @@ Effective (100%): The control is fully implemented, operates as designed, and co
                                                     <script>
                                                          debugger
        $('[data-toggle="popover"]').popover();
+                                                        $('[data-toggle="tooltip"]').tooltip()
+
                            $(document).on("click", "#id@(itm.Id)", function (e) {                     
                                                     debugger
     // YOUR DATA STUFF FIRST
@@ -206,7 +211,7 @@ Effective (100%): The control is fully implemented, operates as designed, and co
 
                                                 <ul class="nav nav-pills" role="tablist">
                                                     <li class="nav-item"><a class="nav-link active" data-toggle="tab" id="js1@(itm.Id)" data-id="1" href="#js_pill_border_icon-1@(itm.Id)">@L("General")</a></li>
-                                                    <li class="nav-item"><a class="nav-link" data-toggle="tab" id="js2@(itm.Id)" data-id="2" href="#js_pill_border_icon-2@(itm.Id)">@L("InherentRiskAssessment")</a></li>
+                                                    <li class="nav-item"><a class="nav-link" data-toggle="tab" id="js2@(itm.Id)" data-id="2" href="#js_pill_border_icon-2@(itm.Id)">@L("CurrentRiskAssessment")</a></li>
                                                 <li class="nav-item"><a class="nav-link @(itm.IsBaseRiskAcceptable==1 ? "disabled" : "")" data-toggle="tab" id="js3@(itm.Id)" data-id="3" href="#js_pill_border_icon-3@(itm.Id)">@L("RiskMitigationandResidualRisk")</a></li>
                                                 <li class="nav-item"><a class="nav-link @* @((itm.IsBaseRiskAcceptable==1 || itm.IsContigencyPlan==2) ? "disabled" : "") *@" data-toggle="tab" data-id="4" id="js4@(itm.Id)" href="#js_pill_border_icon-4@(itm.Id)">@L("ContingencyPlanning")</a></li>
                                                     <li class="nav-item"><a class="nav-link" data-toggle="tab" id="js5@(itm.Id)" data-id="5" href="#js_pill_border_icon-5@(itm.Id)">@L("TaskManagement")</a></li>
@@ -261,36 +266,67 @@ Effective (100%): The control is fully implemented, operates as designed, and co
                 </div>
             </div>-->
                                                             </div>
-
-                                                            <div class="accordion accordion-clean" id="js_demo_accordion-1@(itm.Id)">
-                                                <div class="card">
-                                                    <div class="card-header">
-                                                        <a href="javascript:void(0);" class="card-title collapsed" data-toggle="collapse" data-target="#js_demo_accordion-1a@(itm.Id)" aria-expanded="false">
-                                                            <span class="mr-2">
-                                                                <span class="collapsed-reveal">
-                                                                    <i class="fal fa-minus fs-xl"></i>
-                                                                </span>
-                                                                <span class="collapsed-hidden">
-                                                                    <i class="fal fa-plus fs-xl"></i>
-                                                                </span>
-                                                            </span>
-@L("AdditionalInformation")                                                        </a>
-                                                    </div>
-                                                    <div id="js_demo_accordion-1a@(itm.Id)" class="collapse" data-parent="#js_demo_accordion-1@(itm.Id)" style="">
-                                                        <div class="card-body">
 <div class="row">
-                                                                <div class="col-md-12">
-                                                                    <div class="form-group">
+    <div class="col-md-8">
+                                                                    <div class="accordion accordion-clean" id="js_demo_accordion-1@(itm.Id)">
+                                                                        <div class="card">
+                                                                            <div class="card-header">
+                                                                                <a href="javascript:void(0);" class="card-title collapsed" data-toggle="collapse" data-target="#js_demo_accordion-1a@(itm.Id)" aria-expanded="false">
+                                                                                    <span class="mr-2">
+                                                                                        <span class="collapsed-reveal">
+                                                                                            <i class="fal fa-minus fs-xl"></i>
+                                                                                        </span>
+                                                                                        <span class="collapsed-hidden">
+                                                                                            <i class="fal fa-plus fs-xl"></i>
+                                                                                        </span>
+                                                                                    </span>
+                                                                                    @L("AdditionalInformation")
+                                                                                </a>
+                                                                            </div>
+                                                                            <div id="js_demo_accordion-1a@(itm.Id)" class="collapse" data-parent="#js_demo_accordion-1@(itm.Id)" style="">
+                                                                                <div class="card-body">
+                                                                                    <div class="row">
+                                                                                        <div class="col-md-12">
+                                                                                            <div class="form-group">
 
-                                                                        <textarea rows="6" class="form-control" id="RiskHazard_ExistingControls" value="@itm.ExistingControls" placeholder="@L("AdditionalInformationDescription")" name="existingControls">@itm.ExistingControls</textarea>
+                                                                                                <textarea rows="6" class="form-control" id="RiskHazard_ExistingControls" value="@itm.ExistingControls" placeholder="@L("AdditionalInformationDescription")" name="existingControls">@itm.ExistingControls</textarea>
+                                                                                            </div>
+                                                                                        </div>
+                                                                                    </div>
+                                                                                </div>
+                                                                            </div>
+                                                                        </div>
+
+
                                                                     </div>
+
+    </div>
+                                                                <div class="col-md-4 mt-4">
+                                                                    <div class="form-group">
+                                                                        <label class="form-label" for="RiskHazard_BaseRiskRatingName">@L("BaseRiskRatingName")</label>
+                                                                        <input id="RiskHazard_CurrentRiskRatingName@(itm.Id)" value="@itm.CurrentRiskRatingName" type="hidden" name="currentRiskRatingName" />
+                                                                        <input id="RiskHazard_CurrentRiskRatingColor@(itm.Id)" value="@itm.CurrentRiskRatingColor" type="hidden" name="currentRiskRatingColor" />
+
+                                                                        <input id="RiskHazard_CurrentMatrixLikelihood@(itm.Id)" value="@itm.CurrentMatrixLikelihood" type="hidden" name="currentMatrixLikelihood" />
+                                                                        <input id="RiskHazard_CurrentMatrixConsequences@(itm.Id)" value="@itm.CurrentMatrixConsequences" type="hidden" name="currentMatrixConsequences" />
+
+
+                                                                        <input id="RiskHazard_CurrentRiskMatrixToolId@(itm.Id)" value="@itm.CurrentRiskMatrixToolId" type="hidden" name="currentRiskMatrixToolId" />
+                                                                        <input id="RiskHazard_CurrentMatrixScore@(itm.Id)" value="@itm.CurrentMatrixScore" type="hidden" name="currentMatrixScore" />
+                                                                        <input id="RiskHazard_PCurrentRiskRatingName@(itm.Id)" value="@itm.CurrentRiskRatingName" type="hidden" />
+
+                                                                        <table style="width:10pc;text-align:center;height:30px">
+                                                                            <tr>
+                                                                                <td id="CurrentRiskResult@(itm.Id)" style="background-color:@itm.CurrentRiskRatingColor">@itm.CurrentRiskRatingName</td>
+                                                                            </tr>
+                                                                        </table>
+
+                                                                    </div>
+                                                                    <a href="javascript:void(0);" id="@(itm.Id)" class="btn  btn-lg btn-icon waves-effect waves-themed CurrentRisk">
+                                                                        <img src="~/Images/calculator.gif" height="40" />
+                                                                    </a>
                                                                 </div>
-                                                            </div>                                                        </div>
-                                                    </div>
-                                                </div>
-                                                
-                                                
-                                            </div>
+</div>
                                                             
 
                                                             <div class="accordion accordion-clean" id="js_demo_accordion-2@(itm.Id)">
@@ -904,6 +940,18 @@ Effective (100%): The control is fully implemented, operates as designed, and co
                                             </div>
 
 
+                                            <div class="row mt-3">
+                                                          <div class="col-md-6">
+                                                              <label class="form-label">Likelihood</label>
+                                                              <p id="Clik@(itm.Id)"> @itm.CurrentMatrixLikelihood</p>
+                                                          </div>
+                                                          <div class="col-md-6">
+                                                               <label class="form-label">Consequences</label>
+                                                                    <p id="Ccon@(itm.Id)"> @itm.CurrentMatrixConsequences</p>
+                                                          </div>
+
+                                                      </div>
+
 
                                                         </div>
                                                         <div class="tab-pane fade" id="js_pill_border_icon-2@(itm.Id)" role="tabpanel">
@@ -1408,7 +1456,7 @@ Effective (100%): The control is fully implemented, operates as designed, and co
                                                             <div class="row mt-3">
                                                                 <div class="col-md-4">
                                                                     <div class="form-group">
-                                                                        <label class="form-label" for="RiskHazard_BaseRiskRatingName">@L("BaseRiskRatingName")</label>
+                                                                        <label class="form-label" for="RiskHazard_BaseRiskRatingName">@L("CurrentRiskRatingName")</label>
                                                                         <input id="RiskHazard_BaseRiskRatingName@(itm.Id)" value="@itm.BaseRiskRatingName" type="hidden" name="baseRiskRatingName" />
                                                                         <input id="RiskHazard_BaseRiskRatingColor@(itm.Id)" value="@itm.BaseRiskRatingColor" type="hidden" name="baseRiskRatingColor" />
                                                                         
@@ -2505,6 +2553,8 @@ Effective (100%): The control is fully implemented, operates as designed, and co
                                 <input type="hidden" id="MLV" />
                                 <input type="hidden" id="MCV" />
                                 <input type="hidden" id="BaseRiskId" />
+                                <input type="hidden" id="CurrentRiskId" />
+
                                 <input type="hidden" id="ResidualRiskId" />
                                 <input type="hidden" id="BaseOrResidual" />
 
@@ -3764,7 +3814,7 @@ abp.ui.clearBusy();
 
 
                                                 }
-                                                else
+                                                else if(BaseOrResidual == "1")
                                                 {
                                                     var riskId = $("#ResidualRiskId").val();
                                                     $("#ResidualRiskResult" + riskId).css("background-color", color);
@@ -3792,6 +3842,35 @@ abp.ui.clearBusy();
                                                     $("#MCR" + riskId).addClass("d-flex flex-wrap js-update-hdr-color");
 
                                                     $("#RCR" + riskId).css("background-color", color);
+                                                }
+                                                else
+                                                {
+                                                    var riskId = $("#CurrentRiskId").val();
+                                                    $("#CurrentRiskResult" + riskId).css("background-color", color);
+                                                    $("#CurrentRiskResult" + riskId).text(name);
+                                                    $("#RiskHazard_CurrentRiskMatrixToolId" + riskId).val($("#MatrixId").val());
+                                                    $("#CCR" + riskId).find("strong").text(name);
+
+                                                    // $("#ResidualRiskResult" + riskId).text(name + "(" + value + "-" + fl + ")");
+                                                    $("#RiskHazard_CurrentRiskRatingName" + riskId).val(name);
+                                                    $("#RiskHazard_CurrentMatrixScore" + riskId).val(value);
+
+                                                    $("#RiskHazard_CurrentMatrixLikelihood" + riskId).val($('input[type=radio][name="likelihood"]:checked').next().children(':nth-child(1)').text() + "(" + $('input[type=radio][name="likelihood"]:checked').next().children(':nth-child(2)').text() + ")");
+                                                    $("#RiskHazard_CurrentMatrixConsequences" + riskId).val($('input[type=radio][name="consequences"]:checked').next().children(':nth-child(1)').text() + "(" + $('input[type=radio][name="consequences"]:checked').next().children(':nth-child(2)').text() + ")");
+
+                                                    $("#Clik" + riskId).text($('input[type=radio][name="likelihood"]:checked').next().children(':nth-child(1)').text() + "(" + $('input[type=radio][name="likelihood"]:checked').next().children(':nth-child(2)').text() + ")");
+                                                    $("#Ccon" + riskId).text($('input[type=radio][name="consequences"]:checked').next().children(':nth-child(1)').text() + "(" + $('input[type=radio][name="consequences"]:checked').next().children(':nth-child(2)').text() + ")");
+
+
+                                                    //  $("#RiskHazard_ResidualRiskRatingName" + riskId).val(name + "(" + value + "-" + fl + ")");
+                                                    $("#RiskHazard_CurrentRiskRatingColor" + riskId).val(color);
+                                                    $("#toolL").css("background-color", color);
+                                                    $("#toolR").text(name + "(" + value + "-" + fl + ")");
+
+                                                    $("#MCR" + riskId).show();
+                                                    $("#MCR" + riskId).addClass("d-flex flex-wrap js-update-hdr-color");
+
+                                                    $("#CCR" + riskId).css("background-color", color);
                                                 }
                                             }
 
@@ -3838,7 +3917,7 @@ abp.ui.clearBusy();
 
                                                 $("#BCR" + riskId).css("background-color", color);
                                             }
-                                            else {
+                                            else if (BaseOrResidual == "1"){
                                                 var riskId = $("#ResidualRiskId").val();
                                                 $("#ResidualRiskResult" + riskId).css("background-color", color);
                                                 $("#ResidualRiskResult" + riskId).text(name);
@@ -3864,6 +3943,34 @@ abp.ui.clearBusy();
                                                 $("#MCR" + riskId).addClass("d-flex flex-wrap js-update-hdr-color");
 
                                                 $("#RCR" + riskId).css("background-color", color);
+                                            }
+                                            else
+                                            {
+                                                    var riskId = $("#CurrentRiskId").val();
+                                                    $("#CurrentRiskResult" + riskId).css("background-color", color);
+                                                    $("#CurrentRiskResult" + riskId).text(name);
+                                                    $("#RiskHazard_CurrentRiskMatrixToolId" + riskId).val($("#MatrixId").val());
+                                                    $("#CCR" + riskId).find("strong").text(name);
+
+                                                    // $("#ResidualRiskResult" + riskId).text(name + "(" + value + "-" + fl + ")");
+                                                    $("#RiskHazard_CurrentRiskRatingName" + riskId).val(name);
+                                                    $("#RiskHazard_CurrentMatrixScore" + riskId).val(value);
+
+                                                    $("#RiskHazard_CurrentMatrixLikelihood" + riskId).val($('input[type=radio][name="likelihood"]:checked').next().children(':nth-child(1)').text() + "(" + $('input[type=radio][name="likelihood"]:checked').next().children(':nth-child(2)').text() + ")");
+                                                    $("#RiskHazard_CurrentMatrixConsequences" + riskId).val($('input[type=radio][name="consequences"]:checked').next().children(':nth-child(1)').text() + "(" + $('input[type=radio][name="consequences"]:checked').next().children(':nth-child(2)').text() + ")");
+
+                                                    $("#Clik" + riskId).text($('input[type=radio][name="likelihood"]:checked').next().children(':nth-child(1)').text() + "(" + $('input[type=radio][name="likelihood"]:checked').next().children(':nth-child(2)').text() + ")");
+                                                    $("#Ccon" + riskId).text($('input[type=radio][name="consequences"]:checked').next().children(':nth-child(1)').text() + "(" + $('input[type=radio][name="consequences"]:checked').next().children(':nth-child(2)').text() + ")");
+
+
+                                                    //  $("#RiskHazard_ResidualRiskRatingName" + riskId).val(name + "(" + value + "-" + fl + ")");
+                                                    $("#RiskHazard_CurrentRiskRatingColor" + riskId).val(color);
+                                                    $("#toolL").css("background-color", color);
+                                                    $("#toolR").text(name + "(" + value + "-" + fl + ")");
+                                                    $("#MCR" + riskId).show();
+                                                    $("#MCR" + riskId).addClass("d-flex flex-wrap js-update-hdr-color");
+
+                                                    $("#CCR" + riskId).css("background-color", color);
                                             }
                                         }
                                     });
@@ -3937,6 +4044,20 @@ abp.ui.clearBusy();
 
                                         debugger;
                                         _createOrEditModalRT.open({id: $("#RiskHazard_BaseRiskMatrixToolId" + id).val()});
+
+                                    });
+
+                                     $(document).on('click','.CurrentRisk',function (e) {                 
+                                       e.stopImmediatePropagation();
+                                        debugger;
+                                        var id = this.id;
+                                        $("#CurrentRiskId").val(id);
+
+                                        $("#BaseOrResidual").val(2);
+
+
+                                        debugger;
+                                            _createOrEditModalRT.open({ id: $("#RiskHazard_CurrentRiskMatrixToolId" + id).val() });
 
                                     });
 

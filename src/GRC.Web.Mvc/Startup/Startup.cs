@@ -83,6 +83,7 @@ using DevExpress.DataAccess.ConnectionParameters;
 using GRC.Common;
 using DevExpress.Data.Filtering;
 using GRC.Web.Areas.App.PredefinedReports;
+using DevExpress.XtraReports.Security;
 namespace GRC.Web.Startup
 {
     public class Startup
@@ -128,6 +129,8 @@ namespace GRC.Web.Startup
 
             services.AddSingleton(typeof(IConverter), new SynchronizedConverter(new PdfTools()));
             services.AddDevExpressControls();
+            ScriptPermissionManager.GlobalInstance = new ScriptPermissionManager(ExecutionMode.Unrestricted);
+
             services.AddScoped<IObjectDataSourceInjector, ObjectDataSourceInjector>();
             services.AddScoped<ReportStorageWebExtension, CustomReportStorageWebExtension>();
             services.AddScoped<IWebDocumentViewerReportResolver, CustomWebDocumentViewerReportResolver>();

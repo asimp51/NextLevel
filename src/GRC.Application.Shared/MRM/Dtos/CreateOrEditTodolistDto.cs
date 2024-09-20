@@ -123,6 +123,44 @@ namespace GRC.MRM.Dtos
 
     }
 
+
+    public class Employee
+    {
+        public string Id { get; set; }
+        public string Icon { get; set; }
+        public string ParentId { get; set; }
+        public string UserId { get; set; }
+        public string DisplayName { get; set; }
+
+        public string Fullname { get; set; }
+        public string DesignationTitle { get; set; }
+        public string ActivateLogin { get; set; }
+        public string ProfilePictureId { get; set; }
+
+        public bool? HasTeam { get; set; } = true;
+        public bool? Expanded { get; set; } = true;
+        public bool? selectable { get; set; } = true;
+        public List<Employee> ChildNodes { get; set; } = new List<Employee>();
+    }
+
+    public class Child
+    {
+        public string Id { get; set; }
+        public string UserId { get; set; }
+
+        public string DisplayName { get; set; }
+        public string Icon { get; set; }
+        public string ParentId { get; set; }
+        public string Fullname { get; set; }
+        public string DesignationTitle { get; set; }
+        public string ActivateLogin { get; set; }
+        public string ProfilePictureId { get; set; }
+
+        public bool? HasTeam { get; set; } = true;
+        public bool? Expanded { get; set; } = true;
+        public bool? selectable { get; set; } = true;
+        public List<Employee> ChildNodes { get; set; } = new List<Employee>();
+    }
     public class TaskKanban
 	{
 

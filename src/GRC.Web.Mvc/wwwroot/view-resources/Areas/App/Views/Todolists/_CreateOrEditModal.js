@@ -15,13 +15,13 @@
         this.init = function (modalManager) {
             _modalManager = modalManager;
             modalId = _modalManager.getModalId();
-            debugger;
             var modal = _modalManager.getModal();
             modal.find('.date-picker').datetimepicker({
                 locale: abp.localization.currentLanguage.name,
                 format: 'L',
             });
 
+      
               var _viewActionPlanModal = new app.ModalManager({
             viewUrl: abp.appPath + 'App/Todolists/GetActionPlanModal',
             modalClass: 'ViewActionPlanModal'
@@ -42,11 +42,9 @@
                   var source = new EventSource(abp.appPath + "App/Objectives/GetActionPlan?Task="+id);
        
        source.onmessage = function (event) {
-            debugger;
            if (event.data == "lengthC" || event.data == 'lengthC' || event.data == "stopC" || event.data == 'stopC') {
                     source.close(); // stop retry
     }
-                                debugger;
                                               var eventList = document.getElementById("actionplan");
 
                                 if($.isNumeric(event.data))
@@ -98,7 +96,7 @@
             });
 
     $(document).on('change', ".form-check-input", function (e) {
-       debugger
+       
                        e.stopImmediatePropagation();
  if(this.checked)
             {
@@ -130,7 +128,6 @@
           
         });
            $(document).on('click', ".save-plan", function (e) {
-        debugger
                 abp.ui.setBusy();
                               e.stopImmediatePropagation();
 _todolistsService.createList(data).done(function () {
@@ -216,7 +213,6 @@ _todolistsService.createList(data).done(function () {
                 if (!state.id) {
                     return state.text;
                 }
-                debugger;
                 var profileId;
                 if (state.id == 1) {
                     profileId = '<span><i style="color: rgb(216, 216, 216)" class="fas fa-flag mr-1"></i> ' + state.text + '</span>'
@@ -245,21 +241,21 @@ _todolistsService.createList(data).done(function () {
             }
 
 
-              $('#assignedTo').on('select2:unselect', function (e) {
-            debugger
-            var data = e.params.data;
-            var Pid = $("#Id").val();
+        //      $('#assignedTo').on('select2:unselect', function (e) {
+        //    debugger
+        //    var data = e.params.data;
+        //    var Pid = $("#Id").val();
 
-                 _todoAssigneesService.delete({
-                           userId: data.id,
-                           todolistId:Pid
-                        }).done(function () {
+        //         _todoAssigneesService.delete({
+        //                   userId: data.id,
+        //                   todolistId:Pid
+        //                }).done(function () {
                           
 
-                            abp.notify.success(app.localize('SuccessfullyDeleted'));
-                        });
+        //                    abp.notify.success(app.localize('SuccessfullyDeleted'));
+        //                });
             
-        });
+        //});
 
             modal.find(".priority-input").select2({
                 templateResult: formatState2,

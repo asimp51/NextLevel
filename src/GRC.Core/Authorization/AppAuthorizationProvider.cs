@@ -107,10 +107,10 @@ namespace GRC.Authorization
             trainings.CreateChildPermission(AppPermissions.Pages_Trainings_Edit, L("EditTraining"));
             trainings.CreateChildPermission(AppPermissions.Pages_Trainings_Delete, L("DeleteTraining"));
 
-            var locations = pages.CreateChildPermission(AppPermissions.Pages_Locations, L("Locations"));
-            locations.CreateChildPermission(AppPermissions.Pages_Locations_Create, L("CreateNewLocation"));
-            locations.CreateChildPermission(AppPermissions.Pages_Locations_Edit, L("EditLocation"));
-            locations.CreateChildPermission(AppPermissions.Pages_Locations_Delete, L("DeleteLocation"));
+            //var locations = pages.CreateChildPermission(AppPermissions.Pages_Locations, L("Locations"));
+            //locations.CreateChildPermission(AppPermissions.Pages_Locations_Create, L("CreateNewLocation"));
+            //locations.CreateChildPermission(AppPermissions.Pages_Locations_Edit, L("EditLocation"));
+            //locations.CreateChildPermission(AppPermissions.Pages_Locations_Delete, L("DeleteLocation"));
 
             //var kpiRisks = pages.CreateChildPermission(AppPermissions.Pages_KPIRisks, L("KPIRisks"));
             //kpiRisks.CreateChildPermission(AppPermissions.Pages_KPIRisks_Create, L("CreateNewKPIRisk"));

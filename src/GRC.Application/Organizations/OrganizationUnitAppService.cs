@@ -55,58 +55,121 @@ namespace GRC.Organizations
         public async Task<ListResultDto<OrganizationUnitDto>> GetOrganizationUnits()
         {
             var organizationUnits = await _organizationUnitRepository.GetAllListAsync();
-            //this section need to fixed
-            Dictionary<long?, int> organizationUnitMemberCounts = new Dictionary<long?, int>();
-            Dictionary<long, int> organizationUnitRoleCounts = new Dictionary<long, int>();
-            if (organizationUnits.Count() != 0)
-            {
-                organizationUnitMemberCounts = await _userRepository.GetAll()
-                    .GroupBy(x => x.OrganizationUnitId)
-                    .Select(groupedUsers => new
-                    {
-                        organizationUnitId = groupedUsers.Key,
-                        count = groupedUsers.Count()
-                    }).ToDictionaryAsync(x => x.organizationUnitId, y => y.count);
 
-                organizationUnitRoleCounts = await _organizationUnitRoleRepository.GetAll()
-                   .GroupBy(x => x.OrganizationUnitId)
-                   .Select(groupedRoles => new
-                   {
-                       organizationUnitId = groupedRoles.Key,
-                       count = groupedRoles.Count()
-                   }).ToDictionaryAsync(x => x.organizationUnitId, y => y.count);
-            }
+            var data = (from ouUser in _userOrganizationUnitRepository.GetAll()
+                                               join ou in _organizationUnitRepository.GetAll() on ouUser.OrganizationUnitId equals ou.Id
+                                             //  join user in UserManager.Users on ouUser.UserId equals user.Id
+                                               where ou.ParentId == null
+                                               select ou.Id).ToList();
+
+            //var OrganizationUnitUserCount= organizationUnits.Where(c => data.Contains((long)c.ParentId)).ToList()
+            //  .GroupBy(x => x.ParentId)
+            //  .Select(groupedUsers => new
+            //  {
+            //      organizationUnitId = groupedUsers.Key,
+            //      count = groupedUsers.Count()
+            //  }).ToDictionary(x => x.organizationUnitId, y => y.count);
+
+
+            //this section need to fixed
+            //Dictionary<long?, int> organizationUnitMemberCounts = new Dictionary<long?, int>();
+            //Dictionary<long, int> organizationUnitRoleCounts = new Dictionary<long, int>();
+            //if (organizationUnits.Count() != 0)
+            //{
+            //    organizationUnitMemberCounts = await _userRepository.GetAll()
+            //        .GroupBy(x => x.OrganizationUnitId)
+            //        .Select(groupedUsers => new
+            //        {
+            //            organizationUnitId = groupedUsers.Key,
+            //            count = groupedUsers.Count()
+            //        }).ToDictionaryAsync(x => x.organizationUnitId, y => y.count);
+
+            //    organizationUnitRoleCounts = await _organizationUnitRoleRepository.GetAll()
+            //       .GroupBy(x => x.OrganizationUnitId)
+            //       .Select(groupedRoles => new
+            //       {
+            //           organizationUnitId = groupedRoles.Key,
+            //           count = groupedRoles.Count()
+            //       }).ToDictionaryAsync(x => x.organizationUnitId, y => y.count);
+            //}
+
+            var organizationUnitMemberCounts = await _userOrganizationUnitRepository.GetAll()
+              .GroupBy(x => x.OrganizationUnitId)
+              .Select(groupedUsers => new
+              {
+                  organizationUnitId = groupedUsers.Key,
+                  count = groupedUsers.Count()
+              }).ToDictionaryAsync(x => x.organizationUnitId, y => y.count);
+
+            var organizationUnitRoleCounts = await _organizationUnitRoleRepository.GetAll()
+                .GroupBy(x => x.OrganizationUnitId)
+                .Select(groupedRoles => new
+                {
+                    organizationUnitId = groupedRoles.Key,
+                    count = groupedRoles.Count()
+                }).ToDictionaryAsync(x => x.organizationUnitId, y => y.count);
+
             return new ListResultDto<OrganizationUnitDto>(
                 organizationUnits.Select(ou =>
                 {
                     var organizationUnitDto = ObjectMapper.Map<OrganizationUnitDto>(ou);
                     organizationUnitDto.MemberCount = organizationUnitMemberCounts.ContainsKey(ou.Id) ? organizationUnitMemberCounts[ou.Id] : 0;
                     organizationUnitDto.RoleCount = organizationUnitRoleCounts.ContainsKey(ou.Id) ? organizationUnitRoleCounts[ou.Id] : 0;
+                    //     organizationUnitDto.UserCount = OrganizationUnitUserCount.ContainsKey(ou.Id) ? OrganizationUnitUserCount[ou.Id] : 0;
                     return organizationUnitDto;
                 }).ToList());
         }
 
         public async Task<PagedResultDto<OrganizationUnitUserListDto>> GetOrganizationUnitUsers(GetOrganizationUnitUsersInput input)
         {
-            var query = from ou in _organizationUnitRepository.GetAll()
-                        join user in UserManager.Users on ou.Id equals user.OrganizationUnitId
-                        where user.OrganizationUnitId == input.Id
-                        select new
-                        {
-                            user
-                        };
+            if (input.Id == 0)
+            {
+                var query = from ouUser in _userOrganizationUnitRepository.GetAll()
+                            join ou in _organizationUnitRepository.GetAll() on ouUser.OrganizationUnitId equals ou.Id
+                            join user in UserManager.Users on ouUser.UserId equals user.Id
+                            where ouUser.OrganizationUnitId == input.ParentId
+                            select new
+                            {
+                                ouUser,
+                                user
+                            };
 
-            var totalCount = await query.CountAsync();
-            var items = await query.OrderBy(input.Sorting).PageBy(input).ToListAsync();
+                var totalCount = await query.CountAsync();
+                var items = await query.OrderBy(input.Sorting).PageBy(input).ToListAsync();
 
-            return new PagedResultDto<OrganizationUnitUserListDto>(
-                totalCount,
-                items.Select(item =>
-                {
-                    var organizationUnitUserDto = ObjectMapper.Map<OrganizationUnitUserListDto>(item.user);
-                    organizationUnitUserDto.AddedTime = item.user.CreationTime;
-                    return organizationUnitUserDto;
-                }).ToList());
+                return new PagedResultDto<OrganizationUnitUserListDto>(
+                    totalCount,
+                    items.Select(item =>
+                    {
+                        var organizationUnitUserDto = ObjectMapper.Map<OrganizationUnitUserListDto>(item.user);
+                        organizationUnitUserDto.AddedTime = item.ouUser.CreationTime;
+                        return organizationUnitUserDto;
+                    }).ToList());
+            }
+            else
+            {
+                var query = from ouUser in _userOrganizationUnitRepository.GetAll()
+                            join ou in _organizationUnitRepository.GetAll() on ouUser.OrganizationUnitId equals ou.Id
+                            join user in UserManager.Users on ouUser.UserId equals user.Id
+                            where ouUser.OrganizationUnitId == input.Id
+                            select new
+                            {
+                                ouUser,
+                                user
+                            };
+
+                var totalCount = await query.CountAsync();
+                var items = await query.OrderBy(input.Sorting).PageBy(input).ToListAsync();
+
+                return new PagedResultDto<OrganizationUnitUserListDto>(
+                    totalCount,
+                    items.Select(item =>
+                    {
+                        var organizationUnitUserDto = ObjectMapper.Map<OrganizationUnitUserListDto>(item.user);
+                        organizationUnitUserDto.AddedTime = item.ouUser.CreationTime;
+                        return organizationUnitUserDto;
+                    }).ToList());
+            }
         }
 
         public async Task<PagedResultDto<OrganizationUnitRoleListDto>> GetOrganizationUnitRoles(GetOrganizationUnitRolesInput input)
@@ -142,51 +205,53 @@ namespace GRC.Organizations
             await _organizationUnitManager.CreateAsync(organizationUnit);
             await CurrentUnitOfWork.SaveChangesAsync();
 
-          
-            var project = new Project();
-            project.Name = input.DisplayName;
-            project.Description = "This is Departmental Space for" + input.DisplayName + " _ " + organizationUnit.Id;
-            project.OrganizationUnitId = organizationUnit.Id;
-            project.Icon = "fas fa-door-closed";
-            if (AbpSession.TenantId != null)
+            if (input.ParentId != null)
             {
-                project.TenantId = (int?)AbpSession.TenantId;
+                var project = new Project();
+                project.Name = input.DisplayName;
+                project.Description = "This is Departmental Space for" + input.DisplayName + " _ " + organizationUnit.Id;
+                project.OrganizationUnitId = organizationUnit.Id;
+                project.Icon = "fas fa-door-closed";
+                if (AbpSession.TenantId != null)
+                {
+                    project.TenantId = (int?)AbpSession.TenantId;
+                }
+
+                project.Code = await GetNextChildCodeAsync(project.ParentId);
+                project.AccessType = 2;
+                project.Type = 1;
+                var Pid = await _projectRepository.InsertAndGetIdAsync(project);
+
+                var project1 = new Project();
+                project1.Name = "Draft Documents";
+                project1.Icon = "fas fa-folder text-warning";
+                project1.ParentId = Pid;
+                if (AbpSession.TenantId != null)
+                {
+                    project1.TenantId = (int?)AbpSession.TenantId;
+                }
+
+                project1.Code = await GetNextChildCodeAsync(project1.ParentId);
+                project1.AccessType = 2;
+                project1.Type = 3;
+                await _projectRepository.InsertAsync(project1);
+                await CurrentUnitOfWork.SaveChangesAsync();
+
+                var project2 = new Project();
+                project2.Name = "Approved Documents";
+                project2.Icon = "fas fa-folder text-warning";
+                project2.ParentId = Pid;
+
+                if (AbpSession.TenantId != null)
+                {
+                    project2.TenantId = (int?)AbpSession.TenantId;
+                }
+
+                project2.Code = await GetNextChildCodeAsync(project2.ParentId);
+                project2.AccessType = 2;
+                project2.Type = 3;
+                await _projectRepository.InsertAsync(project2);
             }
-            
-            project.Code = await GetNextChildCodeAsync(project.ParentId);
-            project.AccessType = 2;
-            project.Type = 1;
-           var Pid= await _projectRepository.InsertAndGetIdAsync(project);
-
-            var project1 = new Project();
-            project1.Name = "Draft Documents";
-            project1.Icon = "fas fa-folder text-warning";
-            project1.ParentId = Pid;
-            if (AbpSession.TenantId != null)
-            {
-                project1.TenantId = (int?)AbpSession.TenantId;
-            }
-
-            project1.Code = await GetNextChildCodeAsync(project1.ParentId);
-            project1.AccessType = 2;
-            project1.Type = 3;
-            await _projectRepository.InsertAsync(project1);
-            await CurrentUnitOfWork.SaveChangesAsync();
-
-            var project2 = new Project();
-            project2.Name = "Approved Documents";
-            project2.Icon = "fas fa-folder text-warning";
-            project2.ParentId = Pid;
-
-            if (AbpSession.TenantId != null)
-            {
-                project2.TenantId = (int?)AbpSession.TenantId;
-            }
-
-            project2.Code = await GetNextChildCodeAsync(project2.ParentId);
-            project2.AccessType = 2;
-            project2.Type = 3;
-            await _projectRepository.InsertAsync(project2);
 
             return ObjectMapper.Map<OrganizationUnitDto>(organizationUnit);
         }
@@ -195,12 +260,15 @@ namespace GRC.Organizations
         public async Task<OrganizationUnitDto> UpdateOrganizationUnit(UpdateOrganizationUnitInput input)
         {
             var organizationUnit = await _organizationUnitRepository.GetAsync(input.Id);
-            var project = await _projectRepository.FirstOrDefaultAsync(c => c.OrganizationUnitId == input.Id);
-            organizationUnit.DisplayName = input.DisplayName;
-            project.Name = input.DisplayName;
-            await _organizationUnitManager.UpdateAsync(organizationUnit);
-            await _projectRepository.UpdateAsync(project);
-
+           
+                var project = await _projectRepository.FirstOrDefaultAsync(c => c.OrganizationUnitId == input.Id);
+                organizationUnit.DisplayName = input.DisplayName;
+               await _organizationUnitManager.UpdateAsync(organizationUnit);
+            if (project != null)
+            {
+                project.Name = input.DisplayName;
+                await _projectRepository.UpdateAsync(project);
+            }
             return await CreateOrganizationUnitDto(organizationUnit);
         }
 

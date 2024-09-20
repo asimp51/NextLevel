@@ -3,6 +3,7 @@ using System.Collections.Generic;
 
 using Abp.Extensions;
 using Microsoft.AspNetCore.Mvc.Rendering;
+using static GRC.MRM.TodolistsAppService;
 
 namespace GRC.Web.Areas.App.Models.Todolists
 {
@@ -14,7 +15,7 @@ namespace GRC.Web.Areas.App.Models.Todolists
         public string UserName { get; set;}
 
 
-       public IEnumerable<SelectListItem> TodolistUserList { get; set;}
+       public IEnumerable<Employee> TodolistUserList { get; set;}
 
 
 	   public bool IsEditMode => Todolist.Id.HasValue;

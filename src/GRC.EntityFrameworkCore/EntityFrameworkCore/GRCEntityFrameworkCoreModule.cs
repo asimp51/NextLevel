@@ -53,10 +53,12 @@ namespace GRC.EntityFrameworkCore
 
             Configuration.UnitOfWork.RegisterFilter("MayHaveOrganizationUnit", false);
 			Configuration.UnitOfWork.RegisterFilter("MayHaveLocation", false);
+            Configuration.UnitOfWork.RegisterFilter("MayHaveOrganizationUnits", false);
 
-		}
 
-		public override void Initialize()
+        }
+
+        public override void Initialize()
         {
             IocManager.RegisterAssemblyByConvention(typeof(GRCEntityFrameworkCoreModule).GetAssembly());
             DapperExtensions.DapperExtensions.SetMappingAssemblies(new List<Assembly> { typeof(GRCEntityFrameworkCoreModule).GetAssembly() });

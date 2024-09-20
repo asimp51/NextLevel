@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Threading.Tasks;
 using Abp.Application.Services;
+using Abp.Authorization.Users;
 using GRC.Authorization.Users.Dto;
 using GRC.Authorization.Users.Profile.Dto;
 using GRC.Dto;
@@ -44,6 +45,6 @@ namespace GRC.Authorization.Users.Profile
         Task DisableGoogleAuthenticator(VerifyAuthenticatorCodeInput input);
 
         Task<UpdateGoogleAuthenticatorKeyOutput> ViewRecoveryCodes(VerifyAuthenticatorCodeInput input);
-
+       // Task ChangeOrganizationUnit(UserOrganizationUnit newUserOrganizationUnit);
     }
 }

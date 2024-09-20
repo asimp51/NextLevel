@@ -38,9 +38,17 @@ namespace GRC.RiskManagement.Dtos
         public  string ResidualMatrixConsequences { get; set; }
 
         public string BaseRiskRatingName { get; set; }
-		
-		
-		public string BaseRiskRatingColor { get; set; }
+        public virtual string CurrentRiskRatingName { get; set; }
+
+        public virtual string CurrentRiskRatingColor { get; set; }
+
+        public virtual int? CurrentRiskMatrixToolId { get; set; }
+        public virtual int? CurrentMatrixScore { get; set; }
+        public virtual string CurrentMatrixLikelihood { get; set; }
+        public virtual string CurrentMatrixConsequences { get; set; }
+
+
+        public string BaseRiskRatingColor { get; set; }
 		
 		
 		public int? BaseRiskMatrixToolId { get; set; }
@@ -119,12 +127,19 @@ namespace GRC.RiskManagement.Dtos
         public string ExistingControls { get; set; }
         public string BaseMatrixLikelihood { get; set; }
         public string ResidualMatrixLikelihood { get; set; }
+        public virtual int? CurrentMatrixScore { get; set; }
+        public virtual string CurrentMatrixLikelihood { get; set; }
 
         public string BaseMatrixConsequences { get; set; }
         public string ResidualMatrixConsequences { get; set; }
+        public virtual string CurrentMatrixConsequences { get; set; }
 
         public string BaseRiskRatingName { get; set; }
+        public virtual string CurrentRiskRatingName { get; set; }
 
+        public virtual string CurrentRiskRatingColor { get; set; }
+
+        public virtual int? CurrentRiskMatrixToolId { get; set; }
 
         public string BaseRiskRatingColor { get; set; }
 

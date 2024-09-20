@@ -7,6 +7,7 @@ using GRC.Dto;
 using System.Collections.Generic;
 using GRC.MOC.Dtos;
 using Microsoft.AspNetCore.Mvc.Rendering;
+using GRC.MRM.Dtos;
 
 namespace GRC.WorkManagement
 {
@@ -23,7 +24,7 @@ namespace GRC.WorkManagement
 		Task<List<ProjectFileWorkflowDto>> GetSelectedUser(int? id);
 
 		Task<GetProjectFileForEditOutput> GetProjectFileForEdit(EntityDto input);
-		Task<IEnumerable<SelectListItem>> UserListWithDepartment();
+		Task<IEnumerable<Employee>> UserListWithDepartment();
 		
 		int GetProjectFileWorkflowId(int Id);
         Task<bool> DeleteWorkflow(EntityDto input);

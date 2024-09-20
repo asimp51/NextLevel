@@ -39,6 +39,8 @@ using Abp.Collections.Extensions;
 using GRC.Common;
 using GRC.DocumentControl.Dtos;
 using GRC.Common.Dtos;
+using NPOI.SS.Formula.Functions;
+using PayPalCheckoutSdk.Orders;
 
 namespace GRC.MRM
 {
@@ -862,30 +864,107 @@ namespace GRC.MRM
 
 			return Todolist.CalculateNextCode(lastChildOrNull.Code);
 		}
-		public async Task<IEnumerable<SelectListItem>> UserListWithDepartment()
+		public async Task<IEnumerable<Employee>> UserListWithDepartment()
 		{
 			var parameters = new SqlParameter[] {
 				new  SqlParameter("@TenantId", AbpSession.TenantId ?? 0)
 			};
-            var data = await _storeProcedureRepository.GetStoreProcedureService("GetAllUserWithDepartment", parameters);
-            var selectListGroups = data
-                  .Select(i => i.Department)
-                  .Distinct()
-                  .ToDictionary(i => i,
-                      i => new SelectListGroup
-                      {
-                          Name = i
-                      });
-            return data
-                       .Select(user => new SelectListItem
-                       {
-                           Value = user.Id.ToString(),
-                           Text = user == null || user.FullName == null ? "" : user.FullName.ToString(),
-                           Group = selectListGroups[user.Department],
-                           Disabled = !user.ActivateLogin
-                       });
+            var data = ObjectMapper.Map<List<Employee>>(await _storeProcedureRepository.GetStoreProcedureService("GetAllUserWithDepartment", parameters));
+           var groupedData = data.GroupBy(c => new { c.DisplayName, c.Id,c.ParentId }).ToList();
+            List<Employee> result = new List<Employee>();
+            
+                foreach (var group in groupedData)
+                {
+                var parentNode = new Employee
+                {
+                    Id = group.Key.Id,
+                    ParentId = group.Key.ParentId,
+                    Fullname = group.Key.DisplayName,
+                    Icon = "home",
+                    Expanded = true,
+                    HasTeam = true,
+                    selectable = false,
+                };
+                result.Add(parentNode);
+                Random random = new Random();
+                if (group.Key.ParentId != null)
+                {
+                    foreach(var itm in group)
+                    {
+                        var childNode = new Employee
+                        {
+                            Id = (itm.Id + random.Next(0, 1000000)),
+                            ParentId = group.Key.Id,
+                            UserId = itm.UserId,
+                            Fullname = itm.Fullname,
+                            DesignationTitle = itm.DesignationTitle,
+                            Expanded = true,
+                            HasTeam = true,
+                            selectable = true,
+                        };
+                        result.Add(childNode);
+                    }
+                }
+                    //var parentNode = new Employee
+                    //{
+                    //    Id = group.Key.Id,
+                    //    ParentId = group.Key.ParentId,
+                    //    Fullname = group.Key.DisplayName,
+                    //    Icon = "home",
+                    //    Expanded = true,
+                    //    HasTeam = true,
+                    //    selectable = false,
+                    //    ChildNodes = group.Select(item => new Employee
+                    //    {
+                    //        Id = item.Id,
+                    //        ParentId = item.ParentId == null ? item.Id : item.ParentId,
+                    //        UserId=item.UserId,
+                    //        Fullname = item.Fullname,
+                    //        DesignationTitle = item.DesignationTitle,
+                    //        Expanded = true,
+                    //        HasTeam = true,
+                    //        selectable = true,
+                    //    }).ToList()
+                    //};
+
+                }
+            return result;
+            //var selectListGroups = data
+            //      .Select(i => i.Department)
+            //      .Distinct()
+            //      .ToDictionary(i => i,
+            //          i => new SelectListGroup
+            //          {
+            //              Name = i
+            //          });
+            //return data
+            //           .Select(user => new SelectListItem
+            //           {
+            //               Value = user.Id.ToString(),
+            //               Text = user == null || user.FullName == null ? "" : user.FullName.ToString(),
+            //               Group = selectListGroups[user.Department],
+            //               Disabled = !user.ActivateLogin
+            //           });
 
 
+        }
+
+        private List<Employee> GetTreeData(string parentId, List<Employee> items)
+        {
+            return items
+                .Where(x => x.ParentId == parentId)
+                .Select(x => new Employee
+                {
+                    Id = x.Id,
+                    ParentId = x.ParentId,
+                    Fullname = x.DisplayName,
+                    DesignationTitle = x.ParentId==null ? "": x.DesignationTitle,
+                    Icon = "home",
+                    Expanded = true,
+                    HasTeam = true,
+                    selectable = x.ParentId == null ? false : true,
+                    ChildNodes = GetTreeData(x.Id, items)
+                }).ToList();
         }
         public virtual async Task<Todolist> GetLastChildOrNullAsync(int? parentId)
 		{
@@ -1006,6 +1085,7 @@ namespace GRC.MRM
             return data;
 
         }
+        
 
     }
 }

@@ -1368,7 +1368,6 @@
 
     <text name="Trend">Trend</text>
     <text name="ExistingControl">Existing Control</text>
-    <text name="BaseRisk">Base Risk</text>
     <text name="FurtherControls">Further Controls</text>
     <text name="ResidualRisk">Residual Risk</text>
     <text name="ControlDocument">Control Document</text>
@@ -1663,6 +1662,9 @@
     <text name="Addanothercontrol">Add Control</text>
 
     <text name="InherentRiskAssessment">Inherent Risk Assessment</text>
+    <text name="CurrentRiskAssessment">Current Risk Assessment</text>
+    <text name="BaseRiskAssessment">Base Risk Assessment</text>
+
     <text name="RiskMitigationandResidualRisk">Risk Mitigation and Residual Risk</text>
     <text name="ContingencyPlanning">Contingency Planning</text>
 
@@ -1707,7 +1709,8 @@
     <text name="GRC.RiskManagement.RiskHazard">RiskHazard</text>
     <text name="IsLegelConcern">Is there a legel concern</text>
     <text name="ExistingControls">Existing Controls</text>
-    <text name="BaseRiskRatingName">Inherent Risk Rating</text>
+    <text name="BaseRiskRatingName">Base Risk Rating</text>
+    <text name="CurrentRiskRatingName">Current Risk Rating</text>
     <text name="BaseRiskRatingColor">Base risk rating color</text>
     <text name="BaseRiskMatrixToolId">Base risk matrix tool id</text>
     <text name="IsRiskAcceptable">Is risk acceptable</text>
@@ -3449,7 +3452,8 @@
     <text name="Overdue">Overdue</text>
     <text name="Open">Open</text>
     <text name="Closed">Closed</text>
-    <text name="InherentRisk">Inherent Risk</text>
+    <text name="CurrentRisk">Current Risk</text>
+    <text name="BaseRisk">Base Risk</text>
 
     <text name="Compliant">Compliant</text>
     <text name="AuditorCollaboration">Auditor Collaboration</text>
@@ -3967,24 +3971,31 @@
     <text name="LookingForMpaVersion">Looking for Multi-Page Application Version?</text>
     <text name="LookingForSpaVersion">Looking for Single-Page Application Version?</text>
     <text name="ThisLanguageAlreadyExists">This language already exists!</text>
-    <text name="OrganizationUnitsHeaderInfo">Use Department to organize users and entities</text>
-    <text name="OrganizationTree">Department tree</text>
+    <text name="OrganizationUnitsHeaderInfo">Use organization units to organize users and entities</text>
+    <text name="OrganizationTree">Organization tree</text>
     <text name="Members">Members</text>
     <text name="SelectAnOrganizationUnitToSeeMembers">Select an department to see members.</text>
     <text name="OrganizationUnitDeleteWarningMessage">Are you sure to delete department {0}?</text>
     <text name="AddSubUnit">Add sub-unit</text>
+    <text name="AddDepartment">Add department</text>
+    <text name="AddSubDepartment">Add sub department</text>
+
     <text name="AddMember">Add member</text>
     <text name="SuccessfullyAdded">Successfully added</text>
     <text name="RemoveUserFromOuWarningMessage">Are you sure to remove user {0} from department {1}?</text>
     <text name="SuccessfullyRemoved">Successfully removed</text>
     <text name="SelectAnItem">Select an item</text>
-    <text name="NewOrganizationUnit">New department</text>
+    <text name="NewDepartment">New department</text>
+    <text name="NewOrganizationUnit">New organization unit</text>
+
     <text name="SelectAUser">Select a user</text>
     <text name="Select">Select</text>
     <text name="UserIsAlreadyInTheOrganizationUnit">This user is already in the department!</text>
     <text name="AddRootUnit">Add root unit</text>
+    <text name="AddOrganizationUnit">Add organization unit</text>
+
     <text name="AddUser">Add user</text>
-    <text name="NoOrganizationUnitDefinedYet">No department defined yet.</text>
+    <text name="NoOrganizationUnitDefinedYet">No organization unit defined yet.</text>
     <text name="OrganizationUnitMoveConfirmMessage">Please confirm to move {0} to under {1}.</text>
     <text name="Root">Root</text>
     <text name="SuccessfullyMoved">Successfully moved.</text>
@@ -4422,8 +4433,8 @@
     <text name="StartApprovalWorkflow">Start approval workflow</text>
     <text name="ViewApprovalWorkflow">View approval workflow</text>
 
-    <text name="OrganizationUnits">Departments</text>
-    <text name="YouCanManageUsersOrganizationUnitsFromOrganizationUnitsPage">You can manage User's department From Departments page.</text>
+    <text name="OrganizationUnits">Organization Units</text>
+    <text name="YouCanManageUsersOrganizationUnitsFromOrganizationUnitsPage">You can manage User's department From organization units page.</text>
     <!--<text name="DemoUiComponents">Demo UI Components</text>-->
     <text name="DateAndTimePickers">Date and Time Pickers</text>
     <text name="FileUpload">File Upload</text>

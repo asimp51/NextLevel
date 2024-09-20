@@ -10,6 +10,8 @@ namespace GRC.Organizations.Dto
 
         public string DisplayName { get; set; }
 
+        public int UserCount { get; set; }
+
         public int MemberCount { get; set; }
         
         public int RoleCount { get; set; }

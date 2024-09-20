@@ -32,13 +32,13 @@ namespace GRC.Web.Areas.App.DataSources
         public RiskDataSource()
         {
             // We use this parameterless constructor in the Data Source Wizard only, and not for the actual instantiation of the repository object.
-            throw new NotSupportedException();
-            // Items = GetMinutes(null);
+          //  throw new NotSupportedException();
+             Items = GetRisks(1);
 
         }
         public RiskDataSource(int? Id)
         {
-           Items = GetRisks(Id);
+            Items = GetRisks(1);
 
         }
 

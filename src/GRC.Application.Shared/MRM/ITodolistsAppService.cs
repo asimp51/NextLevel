@@ -24,7 +24,7 @@ namespace GRC.MRM
         Task UpdateFavorite(UpdateFavorite input);
         Task<object> GetAllTodo(int TaskId, int ModuleId);
 
-		Task<IEnumerable<SelectListItem>> UserListWithDepartment();
+		Task<IEnumerable<Employee>> UserListWithDepartment();
 
         Task<GetApplicationCommentsForViewDto> GetApplicationCommentsForView(int id);
 

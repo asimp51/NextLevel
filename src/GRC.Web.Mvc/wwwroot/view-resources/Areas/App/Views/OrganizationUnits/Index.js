@@ -87,16 +87,20 @@
                 id: null,
                 displayName: null,
                 code: null,
-
+                parentId: null,
                 set: function (ouInTree) {
+                    debugger
                     if (!ouInTree) {
                         organizationTree.selectedOu.id = null;
                         organizationTree.selectedOu.displayName = null;
                         organizationTree.selectedOu.code = null;
+                        organizationTree.selectedOu.parentId = null;
                     } else {
                         organizationTree.selectedOu.id = ouInTree.id;
                         organizationTree.selectedOu.displayName = ouInTree.original.displayName;
                         organizationTree.selectedOu.code = ouInTree.original.code;
+                        organizationTree.selectedOu.parentId = ouInTree.parent == '#' ? null : ouInTree.parent;
+
                     }
 
                     members.load();
@@ -125,7 +129,7 @@
                     },
 
                     addSubUnit: {
-                        label: app.localize('AddSubUnit'),
+                        label: node.parent == "#" ? app.localize('AddDepartment') : app.localize('AddSubDepartment'),
                         icon: 'la la-plus',
                         _disabled: !_permissions.manageOrganizationTree,
                         action: function () {
@@ -137,6 +141,7 @@
                         label: app.localize('AddMember'),
                         icon: 'la la-user-plus',
                         _disabled: !_permissions.manageMembers,
+
                         action: function () {
                             members.openAddModal();
                         }
@@ -145,7 +150,7 @@
                     addRole: {
                         label: app.localize('AddRole'),
                         icon: 'la la-user-plus',
-                        _disabled: !_permissions.manageRoles,
+                        _disabled: (!_permissions.manageRoles || node.parent == "#") ? true : false,
                         action: function () {
                             roles.openAddModal();
                         }
@@ -252,6 +257,7 @@
                             id: item.id,
                             parent: item.parentId ? item.parentId : '#',
                             code: item.code,
+                            icon: item.parentId == null ? "fas fa-building " : "fas fa-folder",
                             displayName: item.displayName,
                             memberCount: item.memberCount,
                             roleCount: item.roleCount,
@@ -276,6 +282,7 @@
                             if (data.selected.length != 1) {
                                 organizationTree.selectedOu.set(null);
                             } else {
+                                debugger
                                 var selectedNode = data.instance.get_node(data.selected[0]);
                                 organizationTree.selectedOu.set(selectedNode);
                             }
@@ -467,7 +474,12 @@
                     listAction: {
                         ajaxFunction: _organizationUnitService.getOrganizationUnitUsers,
                         inputFilter: function () {
-                            return { id: organizationTree.selectedOu.id }
+                            debugger
+                            if (organizationTree.selectedOu.parentId == null)
+                                return { parentId: organizationTree.selectedOu.id }
+                            else
+                                return { id: organizationTree.selectedOu.id }
+
                         }
                     },
                     columnDefs: [

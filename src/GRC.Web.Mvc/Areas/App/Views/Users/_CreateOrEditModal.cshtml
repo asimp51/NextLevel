@@ -34,11 +34,11 @@
                 @L("Roles") (<span id="assigned-role-count" class="">@Model.AssignedRoleCount</span>)
             </a>
         </li>
-        @*<li class="nav-item">
+        <li class="nav-item">
             <a href="#OrganizationUnitsTab" data-toggle="tab" role="tab" class="nav-link">
                 @L("OrganizationUnits")
             </a>
-        </li>*@
+        </li>
     </ul>
     <div class="tab-content mt-5">
         <div class="tab-pane active" id="UserInformationsTab" role="tabpanel">
@@ -282,7 +282,7 @@
         </div>
         <div class="tab-pane" id="OrganizationUnitsTab" role="tabpanel">
             <div class="list-group">
-                @*@await Html.PartialAsync("~/Areas/App/Views/Common/_OrganizationTree.cshtml", Model)*@
+                @await Html.PartialAsync("~/Areas/App/Views/Common/_OrganizationTree.cshtml", Model)
             </div>
         </div>
     </div>

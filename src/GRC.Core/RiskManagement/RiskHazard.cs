@@ -32,6 +32,13 @@ namespace GRC.RiskManagement
 		public virtual string BaseRiskRatingColor { get; set; }
 		
 		public virtual int? BaseRiskMatrixToolId { get; set; }
+
+
+        public virtual string CurrentRiskRatingName { get; set; }
+
+        public virtual string CurrentRiskRatingColor { get; set; }
+
+        public virtual int? CurrentRiskMatrixToolId	{get; set;}
         public virtual int? Progress { get; set; }
 
         public virtual int? IsBaseRiskAcceptable { get; set; }
@@ -51,11 +58,17 @@ namespace GRC.RiskManagement
 		public virtual int? FileSize { get; set; }
 
 		public virtual int? LKId { get; set; }
-		public virtual int? BaseMatrixScore { get; set; }
+        public virtual int? CurrentMatrixScore { get; set; }
+
+        public virtual int? BaseMatrixScore { get; set; }
 		public virtual int? ResidualMatrixScore { get; set; }
+
+        public virtual string CurrentMatrixLikelihood { get; set; }
 
         public virtual string BaseMatrixLikelihood { get; set; }
         public virtual string ResidualMatrixLikelihood { get; set; }
+
+        public virtual string CurrentMatrixConsequences { get; set; }
 
         public virtual string BaseMatrixConsequences { get; set; }
         public virtual string ResidualMatrixConsequences { get; set; }

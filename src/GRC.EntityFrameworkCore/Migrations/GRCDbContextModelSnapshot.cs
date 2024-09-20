@@ -14678,6 +14678,24 @@ namespace GRC.Migrations
                     b.Property<long?>("CreatorUserId")
                         .HasColumnType("bigint");
 
+                    b.Property<string>("CurrentMatrixConsequences")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("CurrentMatrixLikelihood")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("CurrentMatrixScore")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("CurrentRiskMatrixToolId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("CurrentRiskRatingColor")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("CurrentRiskRatingName")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<long?>("DeleterUserId")
                         .HasColumnType("bigint");
 

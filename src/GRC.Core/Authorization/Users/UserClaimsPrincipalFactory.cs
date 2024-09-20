@@ -5,12 +5,22 @@ using GRC.Authorization.Roles;
 using System.Security.Claims;
 using System.Threading.Tasks;
 using System.Linq;
+using Microsoft.EntityFrameworkCore;
+using System.Text.Json;
+using Abp.Authorization.Users;
+using Abp.Domain.Repositories;
+using Abp.Organizations;
+using System.Collections.Generic;
+using System.Linq.Dynamic.Core;
 
 namespace GRC.Authorization.Users
 {
     public class UserClaimsPrincipalFactory : AbpUserClaimsPrincipalFactory<User, Role>
     {
-        public UserClaimsPrincipalFactory(
+        private readonly IRepository<OrganizationUnit, long> _organizationUnitRepository;
+        private readonly IRepository<UserOrganizationUnit, long> _userOrganizationUnitRepository;
+        public UserClaimsPrincipalFactory(IRepository<OrganizationUnit, long> organizationUnitRepository,
+            IRepository<UserOrganizationUnit, long> userOrganizationUnitRepository,
             UserManager userManager,
             RoleManager roleManager,
             IOptions<IdentityOptions> optionsAccessor)
@@ -19,15 +29,54 @@ namespace GRC.Authorization.Users
                   roleManager,
                   optionsAccessor)
         {
+            _organizationUnitRepository = organizationUnitRepository;
+            _userOrganizationUnitRepository = userOrganizationUnitRepository;
         }
 
         public override async Task<ClaimsPrincipal> CreateAsync(User user)
         {
-            var claim = await base.CreateAsync(user);
-            claim.Identities.First().AddClaim(new Claim("Application_OrganizationUnitId", user.OrganizationUnitId.HasValue ? user.OrganizationUnitId.Value.ToString() : ""));
-			claim.Identities.First().AddClaim(new Claim("Application_LocationId", user.LocationId.HasValue ? user.LocationId.Value.ToString() : ""));
+            var userWithOrgUnits = await GetUserWithOrganizationUnitsAsync(user.Id);
+            //   var principal = await base.CreateAsync(userWithOrgUnits);
+            var Ou = await GetOrganizationUnitsAsync(user.Id) ?? new List<long>();
+         
+            Ou.AddRange(userWithOrgUnits.OrganizationUnits.Select(c=>c.OrganizationUnitId));
+            string organizationUnitsJson = JsonSerializer.Serialize(Ou);
 
-			return claim;
+            // Serialize the organization units to JSON and add as a claim
+            string organizationUnitJson = JsonSerializer.Serialize(userWithOrgUnits.OrganizationUnits.First());
+
+            var claim = await base.CreateAsync(userWithOrgUnits);
+            claim.Identities.First().AddClaim(new Claim("Application_OrganizationUnitId", organizationUnitJson));
+            //	claim.Identities.First().AddClaim(new Claim("Application_LocationId", user.LocationId.HasValue ? user.LocationId.Value.ToString() : ""));
+            claim.Identities.First().AddClaim(new Claim("Application_Organization_Units", organizationUnitsJson));
+
+            return claim;
+        }
+
+        private async Task<User> GetUserWithOrganizationUnitsAsync(long userId)
+        {
+            return await UserManager.Users
+         .Include(u => u.OrganizationUnits)
+         .Where(x => x.Id == userId)
+         .FirstOrDefaultAsync();
+
+            //return await UserManager.Users
+            //    .Include(u => u.OrganizationUnits)
+            //    .FirstOrDefaultAsync(u => u.Id == userId);
+        }
+
+        private async Task<List<long>> GetOrganizationUnitsAsync(long userId)
+        {
+            var data= await (from uo in _userOrganizationUnitRepository.GetAll()
+                          join ou in _organizationUnitRepository.GetAll() on uo.OrganizationUnitId equals ou.Id
+                          where ou.ParentId == null && uo.UserId == userId
+                          select ou.Id).ToListAsync();
+
+            var data2 = await _organizationUnitRepository.GetAll().Where(c => data.Contains((long)c.ParentId)).ToListAsync();
+           return data2.Select(c=>c.Id).ToList();
+                //return await UserManager.Users
+            //    .Include(u => u.OrganizationUnits)
+            //    .FirstOrDefaultAsync(u => u.Id == userId);
         }
     }
 }

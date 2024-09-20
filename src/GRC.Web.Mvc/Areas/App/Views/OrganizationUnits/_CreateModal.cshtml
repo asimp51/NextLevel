@@ -3,7 +3,7 @@
 @using GRC.Web.Areas.App.Models.OrganizationUnits
 @model CreateOrganizationUnitModalViewModel
 
-@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(L("NewOrganizationUnit")))
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(Model.ParentId == null ? (L("NewOrganizationUnit")) : L("NewDepartment")))
 
 <div class="modal-body">
     <form name="OrganizationUnitForm" role="form" novalidate class="form-validation">

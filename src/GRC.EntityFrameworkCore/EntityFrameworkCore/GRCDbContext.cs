@@ -59,6 +59,7 @@ using System.Linq;
 using System;
 using Microsoft.EntityFrameworkCore.Metadata;
 using System.Linq.Expressions;
+using System.Text.Json;
 
 namespace GRC.EntityFrameworkCore
 {
@@ -154,25 +155,34 @@ namespace GRC.EntityFrameworkCore
 
         public IPrincipalAccessor PrincipalAccessor { get; set; }
 
-        protected virtual int? CurrentOUId => GetCurrentUsersOuIdOrNull();
+     //   protected virtual int? CurrentOUId => GetCurrentUsersOuIdOrNull();
         //protected virtual int? CurrentLocId => GetCurrentUsersLocIdOrNull();
+        public string[] OrganizationUnits
+        {
+            get
+            {
+                var claim = PrincipalAccessor.Principal?.Claims
+                    .FirstOrDefault(c => c.Type == "Application_Organization_Units")?.Value;
 
+                return claim != null ? JsonSerializer.Deserialize<string[]>(claim) : new string[0];
+            }
+        }
         public GRCDbContext(DbContextOptions<GRCDbContext> options)
             : base(options)
         {
 
         }
 
-        protected virtual int? GetCurrentUsersOuIdOrNull()
-        {
-            var userOuClaim = PrincipalAccessor.Principal?.Claims.FirstOrDefault(c => c.Type == "Application_OrganizationUnitId");
-            if (string.IsNullOrEmpty(userOuClaim?.Value))
-            {
-                return null;
-            }
+        //protected virtual int? GetCurrentUsersOuIdOrNull()
+        //{
+        //    var userOuClaim = PrincipalAccessor.Principal?.Claims.FirstOrDefault(c => c.Type == "Application_OrganizationUnitId");
+        //    if (string.IsNullOrEmpty(userOuClaim?.Value))
+        //    {
+        //        return null;
+        //    }
 
-            return Convert.ToInt32(userOuClaim.Value);
-        }
+        //    return Convert.ToInt32(userOuClaim.Value);
+        //}
 
         //protected virtual int? GetCurrentUsersLocIdOrNull()
         //{
@@ -195,23 +205,23 @@ namespace GRC.EntityFrameworkCore
             return base.ShouldFilterEntity<TEntity>(entityType);
         }
 
-        protected override Expression<Func<TEntity, bool>> CreateFilterExpression<TEntity>()
-        {
-            var expression = base.CreateFilterExpression<TEntity>();
+        //protected override Expression<Func<TEntity, bool>> CreateFilterExpression<TEntity>()
+        //{
+        //    var expression = base.CreateFilterExpression<TEntity>();
 
-            if (typeof(IMayHaveOrganizationUnit).IsAssignableFrom(typeof(TEntity)))
-            {
-                Expression<Func<TEntity, bool>> mayHaveOUFilter = e => ((IMayHaveOrganizationUnit)e).OrganizationUnitId == CurrentOUId || (((IMayHaveOrganizationUnit)e).OrganizationUnitId == CurrentOUId) == IsOUFilterEnabled;
-                expression = expression == null ? mayHaveOUFilter : CombineExpressions(expression, mayHaveOUFilter);
-            }
-            //if (typeof(IMayHaveLocation).IsAssignableFrom(typeof(TEntity)))
-            //{
-            //	Expression<Func<TEntity, bool>> mayHaveLOCFilter = e => ((IMayHaveLocation)e).LocationId == CurrentLocId || (((IMayHaveLocation)e).LocationId == CurrentLocId) == IsLOCFilterEnabled;
-            //	expression = expression == null ? mayHaveLOCFilter : CombineExpressions(expression, mayHaveLOCFilter);
-            //}
+        //    if (typeof(IMayHaveOrganizationUnit).IsAssignableFrom(typeof(TEntity)))
+        //    {
+        //        Expression<Func<TEntity, bool>> mayHaveOUFilter = e => ((IMayHaveOrganizationUnit)e).OrganizationUnitId == CurrentOUId || (((IMayHaveOrganizationUnit)e).OrganizationUnitId == CurrentOUId) == IsOUFilterEnabled;
+        //        expression = expression == null ? mayHaveOUFilter : CombineExpressions(expression, mayHaveOUFilter);
+        //    }
+        //    //if (typeof(IMayHaveLocation).IsAssignableFrom(typeof(TEntity)))
+        //    //{
+        //    //	Expression<Func<TEntity, bool>> mayHaveLOCFilter = e => ((IMayHaveLocation)e).LocationId == CurrentLocId || (((IMayHaveLocation)e).LocationId == CurrentLocId) == IsLOCFilterEnabled;
+        //    //	expression = expression == null ? mayHaveLOCFilter : CombineExpressions(expression, mayHaveLOCFilter);
+        //    //}
 
-            return expression;
-        }
+        //    return expression;
+        //}
         protected virtual bool IsOUFilterEnabled => CurrentUnitOfWorkProvider?.Current?.IsFilterEnabled("MayHaveOrganizationUnit") == true;
         //protected virtual bool IsLOCFilterEnabled => CurrentUnitOfWorkProvider?.Current?.IsFilterEnabled("MayHaveLocation") == true;
 

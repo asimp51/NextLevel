@@ -210,8 +210,8 @@ namespace GRC.DocumentControl
             }
             else
             {
-                //using (_unitOfWorkManager.Current.EnableFilter("MayHaveOrganizationUnit"))
-                //{
+                using (_unitOfWorkManager.Current.EnableFilter("MayHaveOrganizationUnit"))
+                {
                     var filteredDocumentManagements = _projectFileRepository.GetAll()
                          .Include(e => e.DisposalMethodFk)
                          .Include(e => e.DocumentTypeFk)
@@ -299,7 +299,7 @@ namespace GRC.DocumentControl
                         totalCount,
                         await documentManagements.ToListAsync()
                     );
-              //  }
+                }
 
 
 			}

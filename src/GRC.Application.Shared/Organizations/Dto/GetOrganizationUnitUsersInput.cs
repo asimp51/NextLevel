@@ -7,8 +7,9 @@ namespace GRC.Organizations.Dto
 {
     public class GetOrganizationUnitUsersInput : PagedAndSortedInputDto, IShouldNormalize
     {
-        [Range(1, long.MaxValue)]
+       // [Range(1, long.MaxValue)]
         public long Id { get; set; }
+        public long ParentId { get; set; }
 
         public void Normalize()
         {

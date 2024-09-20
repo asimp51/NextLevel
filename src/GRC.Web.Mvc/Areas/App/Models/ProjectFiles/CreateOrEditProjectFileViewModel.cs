@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using Abp.Extensions;
 using GRC.DocumentControl.Dtos;
 using Microsoft.AspNetCore.Mvc.Rendering;
+using GRC.MRM.Dtos;
 
 namespace GRC.Web.Areas.App.Models.ProjectFiles
 {
@@ -17,7 +18,7 @@ namespace GRC.Web.Areas.App.Models.ProjectFiles
         public string OrganizationUnitDisplayName { get; set; }
         public string ProjectName { get; set;}
 
-        public IEnumerable<SelectListItem> ProjectFileUserList { get; set; }
+        public IEnumerable<Employee> ProjectFileUserList { get; set; }
 
         public List<ProjectFileWorkflowDto> SelectedApproversId { get; set; }
         public List<ProjectFileProjectLookupTableDto> ProjectFileProjectList { get; set;}

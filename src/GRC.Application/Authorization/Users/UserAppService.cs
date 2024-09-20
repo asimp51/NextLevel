@@ -34,6 +34,7 @@ using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.Data.SqlClient;
 using GRC.StoreProcedure;
 using GRC.EntityFrameworkCore.StoreProcedure;
+using static Abp.Zero.Configuration.AbpZeroSettingNames;
 
 namespace GRC.Authorization.Users
 {
@@ -177,7 +178,7 @@ namespace GRC.Authorization.Users
             var output = new GetUserForEditOutput
             {
                 Roles = userRoleDtos,
-                AllOrganizationUnits = ObjectMapper.Map<List<OrganizationUnitDto>>(allOrganizationUnits),
+                AllOrganizationUnits = ObjectMapper.Map<List<OrganizationUnitDto>>(allOrganizationUnits.Where(c=>c.ParentId==null)),
                 MemberedOrganizationUnits = new List<string>()
             };
 
@@ -361,7 +362,7 @@ namespace GRC.Authorization.Users
                 await _userPolicy.CheckMaxNonUserCountAsync(AbpSession.GetTenantId());
 
             }
-
+           // input.OrganizationUnits.Add((long)input.User.OrganizationUnitId);
             var user = ObjectMapper.Map<User>(input.User); //Passwords is not mapped (see mapping configuration)
             user.TenantId = AbpSession.TenantId;
 
