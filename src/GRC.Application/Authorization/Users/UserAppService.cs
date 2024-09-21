@@ -35,6 +35,7 @@ using Microsoft.Data.SqlClient;
 using GRC.StoreProcedure;
 using GRC.EntityFrameworkCore.StoreProcedure;
 using static Abp.Zero.Configuration.AbpZeroSettingNames;
+using GRC.MRM.Dtos;
 
 namespace GRC.Authorization.Users
 {
@@ -512,62 +513,53 @@ namespace GRC.Authorization.Users
                 }).ToListAsync();
         }
 
-		public async Task<IEnumerable<SelectListItem>> UserListWithDepartment()
+		public async Task<IEnumerable<Employee>> UserListWithDepartment()
 		{
 			var parameters = new SqlParameter[] {
 				new  SqlParameter("@TenantId", AbpSession.TenantId ?? 0)
 			};
-			var data = await _storeProcedureRepository.GetStoreProcedureService("GetAllUserWithDepartment", parameters);
-			var selectListGroups = data
-					.Select(i => i.Department)
-					.Distinct()
-					.ToDictionary(i => i,
-						i => new SelectListGroup
-						{
-							Name = i
-						});
-			return data
-					   .Select(user => new SelectListItem
-					   {
-						   Value = user.Id.ToString(),
-						   Text = user == null || user.FullName == null ? "" : user.FullName.ToString(),
-						   Group = selectListGroups[user.Department],
-						   Disabled = !user.ActivateLogin
-					   });
+            var data = ObjectMapper.Map<List<Employee>>(await _storeProcedureRepository.GetStoreProcedureService("GetAllUserWithDepartment", parameters));
+            var groupedData = data.GroupBy(c => new { c.DisplayName, c.Id, c.ParentId }).ToList();
+            List<Employee> result = new List<Employee>();
 
+            foreach (var group in groupedData)
+            {
+                var parentNode = new Employee
+                {
+                    Id = group.Key.Id,
+                    ParentId = group.Key.ParentId,
+                    Fullname = group.Key.DisplayName,
+                    Icon = "home",
+                    Expanded = true,
+                    HasTeam = true,
+                    selectable = false,
+                };
+                result.Add(parentNode);
+                Random random = new Random();
+                if (group.Key.ParentId != null)
+                {
+                    foreach (var itm in group)
+                    {
+                        var childNode = new Employee
+                        {
+                            Id = (itm.Id + random.Next(0, 1000000)),
+                            ParentId = group.Key.Id,
+                            UserId = itm.UserId,
+                            Fullname = itm.Fullname,
+                            DesignationTitle = itm.DesignationTitle,
+                            Expanded = true,
+                            HasTeam = true,
+                            selectable = true,
+                        };
+                        result.Add(childNode);
+                    }
+                }
+               
 
-			//return data
-			//		   .Select(user => new SelectListItem
-			//		   {
-			//			   Value = user.Id.ToString(),
-			//			   Text = user == null || user.FullName == null ? "" : user.FullName.ToString(),
-			//			   Group = new SelectListGroup { Name = user.Department },
-			//			   Disabled = !user.ActivateLogin
-			//		   }).OrderBy(c=>c.Group.Name);
-			//var User = new List<SelectListItem>();
+            }
+            return result;
 
-			//         var department = data.GroupBy(x => x.Department); // group by department
-			//         foreach (var group in department)
-			//         {
-			//             // Create a SelectListGroup
-			//             var optionGroup = new SelectListGroup() { Name = group.Key };
-			//             // Add SelectListItem's
-			//             foreach (var user in group)
-			//             {
-			//		User.Add(new SelectListItem()
-			//		{
-			//			Value = user.Id.ToString(),
-			//			Text = user == null || user.FullName == null ? "" : user.FullName.ToString(),
-			//			Group = optionGroup,
-			//			Disabled = !user.ActivateLogin
-			//		});
-			//             }
-			//         }
-
-			//return User;
-
-
-		}
+        }
 
 
 		private IQueryable<User> GetUsersFilteredQuery(IGetUsersInput input)

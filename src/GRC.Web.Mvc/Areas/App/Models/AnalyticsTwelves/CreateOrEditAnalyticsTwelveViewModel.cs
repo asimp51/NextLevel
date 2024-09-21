@@ -4,6 +4,7 @@ using System.Collections.Generic;
 
 using Abp.Extensions;
 using Microsoft.AspNetCore.Mvc.Rendering;
+using GRC.MRM.Dtos;
 
 namespace GRC.Web.Areas.App.Models.AnalyticsTwelves
 {
@@ -20,7 +21,7 @@ namespace GRC.Web.Areas.App.Models.AnalyticsTwelves
 		public string AnalyticReportReportName { get; set;}
 
 
-       public IEnumerable<SelectListItem> AnalyticsTwelveUserList { get; set;}
+       public IEnumerable<Employee> AnalyticsTwelveUserList { get; set;}
 
 public List<AnalyticsTwelveOrganizationUnitLookupTableDto> AnalyticsTwelveOrganizationUnitList { get; set;}
 

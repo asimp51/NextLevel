@@ -3,6 +3,7 @@ using System.Linq;
 using Abp.Authorization.Users;
 using Abp.AutoMapper;
 using GRC.Authorization.Users.Dto;
+using GRC.MRM.Dtos;
 using GRC.Security;
 using GRC.Web.Areas.App.Models.Common;
 using Microsoft.AspNetCore.Mvc.Rendering;
@@ -16,7 +17,7 @@ namespace GRC.Web.Areas.App.Models.Users
         public List<DesignationLookupTableDto> DesignationList { get; set; }
         public List<DepartmentLookupTableDto> DepartmentList { get; set; }
 
-		public IEnumerable<SelectListItem> Manager { get; set; }
+		public IEnumerable<Employee> Manager { get; set; }
 
 		public int AssignedRoleCount
         {

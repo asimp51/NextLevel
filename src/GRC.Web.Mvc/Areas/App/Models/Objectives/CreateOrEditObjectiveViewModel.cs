@@ -61,7 +61,7 @@ namespace GRC.Web.Areas.App.Models.Objectives
 
         public List<ObjectiveOrganizationUnitLookupTableDto> ObjectiveOrganizationUnitList { get; set;}
 
-public IEnumerable<SelectListItem> ObjectiveUserList { get; set;}
+public IEnumerable<Employee> ObjectiveUserList { get; set;}
 
 public List<ObjectiveTblTeamLookupTableDto> ObjectiveTblTeamList { get; set;}
 

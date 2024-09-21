@@ -6,6 +6,7 @@ using GRC.KPIManagement.Dtos;
 using GRC.Dto;
 using System.Collections.Generic;
 using Microsoft.AspNetCore.Mvc.Rendering;
+using GRC.MRM.Dtos;
 
 namespace GRC.KPIManagement
 {
@@ -33,7 +34,7 @@ namespace GRC.KPIManagement
         Task<List<KPIOrganizationUnitLookupTableDto>> GetAllKPICategoryForTableDropdown();
         Task<List<KPIOrganizationUnitLookupTableDto>> GetAllKPITableDropdown();
 
-        Task<IEnumerable<SelectListItem>> UserListWithDepartment();
+        Task<IEnumerable<Employee>> UserListWithDepartment();
         Task<IEnumerable<SelectListItem>> KPIWithCategory(string frequency);
 
     }

@@ -240,6 +240,7 @@
                  placeholder: 'Select an employee',
                  headerTemplate: '<div class="head">Employee List</div>',
                  itemTemplate: '${conditionalTemplate(data) }',
+                 valueTemplate: '${selectedTemplate(data) }',
                  fields: {
                      dataSource: dataSource, // Replace with your data source
                      value: 'id',

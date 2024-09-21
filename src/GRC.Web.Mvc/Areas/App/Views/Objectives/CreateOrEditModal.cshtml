@@ -241,8 +241,13 @@
               <div class="col-md-4 mb-3">
                     <div class="form-group">
                         <label class="form-label" for="userId">@L("PrimaryResponsibility")</label>
-                        @Html.DropDownListFor(c => c.Objective.UserId, (IEnumerable<SelectListItem>)Model.ObjectiveUserList, @L("SelectAUser"), new { @class = "form-control select2", @required = "required", @id = "userId" })
-                    </div>
+@*                         @Html.DropDownListFor(c => c.Objective.UserId, (IEnumerable<SelectListItem>)Model.ObjectiveUserList, @L("SelectAUser"), new { @class = "form-control select2", @required = "required", @id = "userId" })
+                    *@                        <ejs-dropdowntree id="userId" width="100%" popupHeight="350px" AllowFiltering="true" cssClass="ddt-template" placeholder="Select an employee" headerTemplate="@Html.Raw("<div class=\"head\">Employee List</div>")"
+                                          itemTemplate="${conditionalTemplate(data)}">
+
+                            <e-dropdowntree-fields imageURL="/Profile/GetProfilePictureByUser?userId=${UserId}" dataSource="@Model.ObjectiveUserList" value="Id" parentValue="ParentId" text="Fullname" hasChildren="HasTeam" expanded="Expanded" selectable="selectable"></e-dropdowntree-fields>
+                        </ejs-dropdowntree>
+                        </div>
                 </div>
                          <div class="col-md-5 mb-3 Wdays" @(Model.Objective.Status==2 ? "" :"style=display:none")>
                         <div class="form-group">
@@ -878,8 +883,13 @@
                 <div class="col-md-3" id="User">
                     <div class="form-group">
                         <label class="form-label" for="userId">@L("PrimaryResponsibility")</label>
-                        @Html.DropDownListFor(c => c.Objective.UserId, (IEnumerable<SelectListItem>)Model.ObjectiveUserList, @L("SelectAUser"), new { @class = "form-control select2", @required = "required", @id = "userId" })
-                    </div>
+@*                         @Html.DropDownListFor(c => c.Objective.UserId, (IEnumerable<SelectListItem>)Model.ObjectiveUserList, @L("SelectAUser"), new { @class = "form-control select2", @required = "required", @id = "userId" })
+                    *@                       <ejs-dropdowntree id="userId" width="100%" popupHeight="350px" AllowFiltering="true" cssClass="ddt-template" placeholder="Select an employee" headerTemplate="@Html.Raw("<div class=\"head\">Employee List</div>")"
+                                                                   itemTemplate="${conditionalTemplate(data)}">
+
+                            <e-dropdowntree-fields imageURL="/Profile/GetProfilePictureByUser?userId=${UserId}" dataSource="@Model.ObjectiveUserList" value="Id" parentValue="ParentId" text="Fullname" hasChildren="HasTeam" expanded="Expanded" selectable="selectable"></e-dropdowntree-fields>
+                        </ejs-dropdowntree>
+                        </div>
                 </div>
                          <div class="col-md-2 mb-3">
                     <div class="form-group">
@@ -1499,6 +1509,44 @@
                 alwaysVisible: true,
                 //    start:'bottom'
             });
+
+    function conditionalTemplate(data) {
+
+        debugger
+        if (data.UserId != null) {
+            return `
+            <div>
+                <img class='profile-image-sm eimage' src='/Profile/GetProfilePictureByUser?userId=${data.UserId}' alt='${data.Fullname}' />
+                <div>
+                    <div class='ename'>${data.Fullname}</div>
+                    <div class='ejob'>${data.DesignationTitle}</div>
+                </div>
+            </div>
+            `;
+        }
+        else if (data.ParentId != null) {
+            return `
+            <div>
+                <img class='profile-image-sm eimage' src='https://cdn-icons-png.flaticon.com/512/1204/1204098.png' alt='${data.Fullname}' />
+                <div>
+                    <div class='ename'>${data.Fullname}</div>
+                </div>
+            </div>
+            `;
+        }
+        else {
+            return `
+            <div>
+                <img class='profile-image-sm eimage' src='https://cdn-icons-png.flaticon.com/512/1570/1570970.png' alt='${data.Fullname}' />
+                <div>
+                    <div class='ename'>${data.Fullname}</div>
+                </div>
+            </div>
+            `;
+        }
+
+
+    }
 </script>
 
 

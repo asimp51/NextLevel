@@ -34,7 +34,7 @@ namespace GRC.ObjectiveManagement
 
 		Task Update(ProgressObjectiveDto input);
 
-		Task<IEnumerable<SelectListItem>> UserListWithDepartment();
+		Task<IEnumerable<Employee>> UserListWithDepartment();
 
 		Task<object> GetAllObjective(int input);
 		Task<List<DashboardStrategyDto>> GetAllData();

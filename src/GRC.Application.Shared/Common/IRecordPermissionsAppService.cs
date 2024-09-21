@@ -6,6 +6,7 @@ using GRC.Common.Dtos;
 using GRC.Dto;
 using System.Collections.Generic;
 using Microsoft.AspNetCore.Mvc.Rendering;
+using GRC.MRM.Dtos;
 
 namespace GRC.Common
 {
@@ -18,7 +19,7 @@ namespace GRC.Common
         Task<GetRecordPermissionForEditOutput> GetRecordPermissionForEdit(EntityDto input);
 
         Task CreateOrEdit(CreateOrEditRecordPermissionDto input);
-		Task<IEnumerable<SelectListItem>> UserListWithDepartment();
+		Task<IEnumerable<Employee>> UserListWithDepartment();
 
 		Task Delete(EntityDto input);
 

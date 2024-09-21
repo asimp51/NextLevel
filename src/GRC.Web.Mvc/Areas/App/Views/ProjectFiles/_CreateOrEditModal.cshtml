@@ -754,6 +754,19 @@ else
 
     }
 
+    function selectedTemplate(data) {
+        debugger
+            return `
+                                    <div>
+                                        <img class='profile-image-sm eimage' src='/Profile/GetProfilePictureByUser?userId=${data.userId}' alt='${data.fullname}'/>
+                                        <div>
+                                            <div class='ename'>${data.fullname}</div>
+                                        </div>
+                                    </div>
+                                `;
+       
+
+    }
     $('#AuditReportScroll').slimScroll(
             {
                 position: 'right',

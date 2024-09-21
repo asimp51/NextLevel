@@ -6,6 +6,7 @@ using Abp.Extensions;
 using System;
 using GRC.WorkManagement.Dtos;
 using Microsoft.AspNetCore.Mvc.Rendering;
+using GRC.MRM.Dtos;
 
 namespace GRC.Web.Areas.App.Models.ManagementOfChanges
 {
@@ -30,7 +31,7 @@ namespace GRC.Web.Areas.App.Models.ManagementOfChanges
         public List<ManagementOfChangeOrganizationUnitLookupTableDto> ManagementOfChangeOrganizationUnitList { get; set; }
         public List<RiskIdentificationDto> RiskIdentification { get; set; }
 
-        public IEnumerable<SelectListItem> ProjectFileUserList { get; set; }
+        public IEnumerable<Employee> ProjectFileUserList { get; set; }
 
         public List<ProjectFileWorkflowDto> SelectedApproversId { get; set; }
         //public List<CreateOrEditRiskIdentificationDto> RiskIdentification { get; set; }

@@ -16,7 +16,7 @@ namespace GRC.Web.Areas.App.Models.ManagementReviews
 
 		public string LTMonitoringFrequencyFrequencyName { get; set;}
 
-        public IEnumerable<SelectListItem> Participant { get; set; }
+        public IEnumerable<Employee> Participant { get; set; }
         public long?[] MemberedParticipant { get; set; }
         public long?[] Attendees { get; set; }
 

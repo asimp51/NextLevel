@@ -120,8 +120,9 @@ namespace GRC.Web.Areas.App.Controllers
 					ManagementReviewLTMeetingTypeList = await _managementReviewsAppService.GetAllLTMeetingTypeForTableDropdown(),
 					ManagementReviewOrganizationUnitList = await _managementReviewsAppService.GetAllOrganizationUnitForTableDropdown(),
 					ManagementReviewLTMonitoringFrequencyList = await _managementReviewsAppService.GetAllLTMonitoringFrequencyForTableDropdown(),
-                    Participant = await _managementReviewsAppService.UserListWithDepartment(),
                     Attendees = Attendees,
+                    Participant = await _managementReviewsAppService.UserListWithDepartment(),
+
             };
 
 				return View(viewModel);
@@ -170,8 +171,9 @@ namespace GRC.Web.Areas.App.Controllers
                     ManagementReviewLTMeetingTypeList = await _managementReviewsAppService.GetAllLTMeetingTypeForTableDropdown(),
                     ManagementReviewOrganizationUnitList = await _managementReviewsAppService.GetAllOrganizationUnitForTableDropdown(),
                     ManagementReviewLTMonitoringFrequencyList = await _managementReviewsAppService.GetAllLTMonitoringFrequencyForTableDropdown(),
-                    Participant = await _managementReviewsAppService.UserListWithDepartment(),
                     Attendees = Attendees,
+                    Participant = await _managementReviewsAppService.UserListWithDepartment(),
+
                 };
 
                 return View(viewModel);

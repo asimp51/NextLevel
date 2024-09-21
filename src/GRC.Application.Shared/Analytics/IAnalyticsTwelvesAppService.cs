@@ -6,6 +6,7 @@ using GRC.Analytics.Dtos;
 using GRC.Dto;
 using System.Collections.Generic;
 using Microsoft.AspNetCore.Mvc.Rendering;
+using GRC.MRM.Dtos;
 
 namespace GRC.Analytics
 {
@@ -21,7 +22,7 @@ namespace GRC.Analytics
         Task<GetAnalyticsTwelveForEditOutput> GetAnalyticsTwelveForEdit(EntityDto input);
 
 		Task<object> CreateOrEdit(CreateOrEditAnalyticsTwelveDto input);
-		Task<IEnumerable<SelectListItem>> UserListWithDepartment();
+		Task<IEnumerable<Employee>> UserListWithDepartment();
 
 		Task Delete(EntityDto input);
 
