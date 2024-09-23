@@ -30,8 +30,8 @@ namespace GRC.Analytics
 
 		
 		Task<List<AnalyticsTwelveUserLookupTableDto>> GetAllUserForTableDropdown();
-		
-		Task<List<AnalyticsTwelveOrganizationUnitLookupTableDto>> GetAllOrganizationUnitForTableDropdown();
+
+        Task<IEnumerable<SelectListItem>> GetAllOrganizationUnitForTableDropdown();
 		
 		Task<List<AnalyticsTwelveHSESiteLookupTableDto>> GetAllHSESiteForTableDropdown();
 		

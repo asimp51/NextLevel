@@ -44,8 +44,8 @@ namespace GRC.RiskManagement
 
 		Task<FileDto> GetRisksToExcel(GetAllRisksForExcelInput input);
 
-		
-		Task<List<RiskOrganizationUnitLookupTableDto>> GetAllOrganizationUnitForTableDropdown();
+
+        Task<IEnumerable<SelectListItem>> GetAllOrganizationUnitForTableDropdown();
 		Task<List<ContextIssueIssueTypeLookupTableDto>> GetAllIssueTypeForTableDropdown();
 
 		Task<List<ContextIssueIssueCategoryLookupTableDto>> GetAllIssueCategoryForTableDropdown();

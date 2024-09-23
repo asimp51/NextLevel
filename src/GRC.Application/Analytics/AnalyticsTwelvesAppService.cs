@@ -28,6 +28,8 @@ using Abp.Domain.Uow;
 using GRC.Authorization.Users.Dto;
 using GRC.DocumentControl.Dtos;
 using GRC.MRM.Dtos;
+using NPOI.POIFS.Crypt.Dsig;
+using static Abp.Domain.Uow.AbpDataFilters;
 
 namespace GRC.Analytics
 {
@@ -446,16 +448,46 @@ namespace GRC.Analytics
 					}).ToListAsync();
 			}
 							
-			[AbpAuthorize(AppPermissions.Pages_AnalyticsTwelves)]
-			public async Task<List<AnalyticsTwelveOrganizationUnitLookupTableDto>> GetAllOrganizationUnitForTableDropdown()
-			{
-				return await _lookup_organizationUnitRepository.GetAll()
-					.Select(organizationUnit => new AnalyticsTwelveOrganizationUnitLookupTableDto
-					{
-						Id = organizationUnit.Id,
-						DisplayName = organizationUnit == null || organizationUnit.DisplayName == null ? "" : organizationUnit.DisplayName.ToString()
-					}).ToListAsync();
-			}
+
+			public async Task<IEnumerable<SelectListItem>> GetAllOrganizationUnitForTableDropdown()
+        {
+            var parameters = new SqlParameter[] {
+                new  SqlParameter("@TenantId", AbpSession.TenantId ?? 0)
+            };
+            var data = await _storeProcedureRepository.GetStoreProcedureService("GetAllDepartmentByCompany", parameters);
+
+
+            var selectListGroups = data
+            .Where(c => c.ParentId == null)
+            .Select(i => new
+            {
+                Code = i.Code,
+                Group = new SelectListGroup { Name = i.DisplayName }
+            })
+            .ToDictionary(x => x.Code, x => x.Group);
+
+            // Create the SelectListItems with appropriate groups  
+            var selectListItems = data
+            .Where(user => user.ParentId != null) // Exclude parent items from the dropdown  
+            .Select(user => new SelectListItem
+            {
+                Value = user.Id.ToString(),
+                Text = user.DisplayName,
+                Group = selectListGroups.FirstOrDefault(g => user.Code.StartsWith(g.Key)).Value
+            })
+            .ToList();
+            //var selectListItems = data
+            //    .Where(user => user.ParentId != null || data.Any(child => child.ParentId == user.Id))
+            //    .Select(user => new SelectListItem
+            //    {
+            //        Value = user.Id.ToString(),
+            //        Text = user.DisplayName,
+            //        Group = user.ParentId == null ? null : selectListGroups.FirstOrDefault(g => user.Code.StartsWith(g.Key)).Value
+            //    })
+            //    .ToList();
+
+            return selectListItems;
+        }
 							
 			[AbpAuthorize(AppPermissions.Pages_AnalyticsTwelves)]
 			public async Task<List<AnalyticsTwelveHSESiteLookupTableDto>> GetAllHSESiteForTableDropdown()
@@ -490,14 +522,13 @@ namespace GRC.Analytics
                     selectable = false,
                 };
                 result.Add(parentNode);
-                Random random = new Random();
                 if (group.Key.ParentId != null)
                 {
                     foreach (var itm in group)
                     {
                         var childNode = new Employee
                         {
-                            Id = (itm.Id + random.Next(0, 1000000)),
+                            Id = (itm.Id + "-" + itm.UserId),
                             ParentId = group.Key.Id,
                             UserId = itm.UserId,
                             Fullname = itm.Fullname,

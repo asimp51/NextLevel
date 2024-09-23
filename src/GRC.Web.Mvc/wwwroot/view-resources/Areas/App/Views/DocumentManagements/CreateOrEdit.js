@@ -1043,6 +1043,8 @@
                 Form.append('ProcessList', $("#documentProcessList").val());
                 Form.append("DocumentCategoryName", $("#documentCategoryId option:selected").text());
                 Form.append("DocumentTypeName", $("#documentTypeId option:selected").text());
+                Form.append("OrganizationUnitId", $("#organizationUnitId").val());
+
 
                 Form.append("DepartmentName", $("#organizationUnitId option:selected").text());
                 abp.ui.setBusy();
@@ -1078,6 +1080,7 @@
                         Form.append("MyFile", file);
                         Form.append("DocumentCategoryName", $("#documentCategoryId option:selected").text());
                         Form.append("DocumentTypeName", $("#documentTypeId option:selected").text());
+                        Form.append("OrganizationUnitId", $("#organizationUnitId").val());
 
                         Form.append("DepartmentName", $("#organizationUnitId option:selected").text());
 

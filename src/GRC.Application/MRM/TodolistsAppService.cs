@@ -458,7 +458,7 @@ namespace GRC.MRM
                 }
                 var todolist = await _todolistRepository.FirstOrDefaultAsync((int)input.Id);
                 ObjectMapper.Map(input, todolist);
-              //  await _todoAssigneeRepository.HardDeleteAsync(x => x.TodolistId == input.Id);
+                await _todoAssigneeRepository.HardDeleteAsync(x => x.TodolistId == input.Id);
 
                
                     foreach (var itm in input.User)
@@ -886,14 +886,13 @@ namespace GRC.MRM
                     selectable = false,
                 };
                 result.Add(parentNode);
-                Random random = new Random();
                 if (group.Key.ParentId != null)
                 {
                     foreach(var itm in group)
                     {
                         var childNode = new Employee
                         {
-                            Id = (itm.Id + random.Next(0, 1000000)),
+                            Id = (itm.Id + "-" + itm.UserId),
                             ParentId = group.Key.Id,
                             UserId = itm.UserId,
                             Fullname = itm.Fullname,

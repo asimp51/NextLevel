@@ -2784,10 +2784,10 @@ Effective (100%): The control is fully implemented, operates as designed, and co
                                 <input type="hidden" id="BaseOrResidual" />
 
                                 <script>
-                                    debugger
+
+
                                     function conditionalTemplate(data) {
 
-      debugger
                 if (data.UserId != null) {
             return `
                             <div>
@@ -2822,8 +2822,36 @@ Effective (100%): The control is fully implemented, operates as designed, and co
             
        
     }
-                                   
 
+                                        $(document).ready(function () {
+                                            debugger;
+                                             var data = @Html.Raw(Json.Serialize(Model.Participant));
+
+                                            var dataSource = @Html.Raw(Json.Serialize(itm.MemberedParticipant));
+                                            var str_array = dataSource.map(String);
+
+                                            var dropDownTreeInstance = ej.base.getComponent(document.getElementById('Participant@(itm.Id)'), 'dropdowntree');
+
+                                            var selectedIds = data.filter(item => str_array.includes(item.userId))
+                                                .map(item => item.id);
+
+                                            if (selectedIds) {
+                                                // Set the selected value based on the id of the matched item
+                                                dropDownTreeInstance.value = selectedIds;
+                                                dropDownTreeInstance.dataBind();
+                                            }
+
+
+                                            var dropDownTreeInstance1 = ej.base.getComponent(document.getElementById('riskOwner@(itm.Id)'), 'dropdowntree');
+
+                                            var selectedItem1 = data.find(item => item.userId === '@itm.RiskOwner');
+
+                                            if (selectedItem1) {
+                                                // Set the selected value based on the id of the matched item
+                                                dropDownTreeInstance1.value = [selectedItem1.id];
+                                                dropDownTreeInstance1.dataBind();
+                                            }
+                                        });
                                       $(document).on("click", ".AIbutton7", function (e) {
                 debugger;
                 var id = this.id;
@@ -3948,17 +3976,17 @@ abp.ui.clearBusy();
                                        
 
                                         //debugger;
-                                    $("#Participant@(itm.Id)").select2({
-                                            templateResult: formatState,
-                                            templateSelection: formatState
+                                 //    $("#Participant@(itm.Id)").select2({
+                                 //            templateResult: formatState,
+                                 //            templateSelection: formatState
 
-                                    });
+                                 //    });
 
-                                 $("#riskOwner@(itm.Id)").select2({
-                                            templateResult: formatState,
-                                            templateSelection: formatState
+                                 // $("#riskOwner@(itm.Id)").select2({
+                                 //            templateResult: formatState,
+                                 //            templateSelection: formatState
 
-                                    });
+                                 //    });
 
                                         function formatState(state) {
                                             if (!state.id) {
@@ -4365,11 +4393,18 @@ abp.ui.clearBusy();
                                             return;
                                         }
                                         var riskHazard@(itm.Id) = _$riskHazardInformationForm@(itm.Id).serializeFormToObject();
-                                        var Participants = [];
-                                        $('#Participant'+id).find("option:selected").each(function () {
-                                            debugger;
-                                            Participants.push(this.value);
-                                        });
+                                       // var Participants = [];
+                                            var dropDownTreeInstance = ej.base.getComponent(document.getElementById('Participant' + id), 'dropdowntree');
+
+                                            var selectedIds = dropDownTreeInstance.value;
+                                            var Participants = selectedIds.map(function (val) {
+                                                var parts = val.split('-');
+                                                return parts.length > 1 ? parts[1] : val;
+                                            });
+                                        // $('#Participant'+id).find("option:selected").each(function () {
+                                        //     debugger;
+                                        //     Participants.push(this.value);
+                                        // });
                                        // taskAssigned
                                         riskHazard@(itm.Id).MemberedParticipant = Participants;//$('#Participant'+id).find("option:selected").toArray().map(item => item.value).join(",");
                                             Mitigation = [];
@@ -4402,7 +4437,10 @@ abp.ui.clearBusy();
                                             return index === self.indexOf(elem);
                                         });
                                         riskHazard@(itm.Id).Mitigation = Mitigation;
-                                        riskHazard@(itm.Id).riskOwner = $("#riskOwner"+id).val();
+
+                                            var dropDownTreeInstance = ej.base.getComponent(document.getElementById('riskOwner'+id), 'dropdowntree');
+                                            var selectedItem =  dropDownTreeInstance.value[0].split("-");
+                                        riskHazard@(itm.Id).riskOwner = selectedItem[1];//$("#riskOwner"+id).val();
 
                                          Cause = [];
                                            var Causecount = $('.cau' + id).length;

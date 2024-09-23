@@ -500,9 +500,10 @@
 
 <script type="text/javascript">
 
+    var data = @Html.Raw(Json.Serialize(Model.Manager));
     function conditionalTemplate(data) {
 
-        debugger
+        
         if (data.UserId != null) {
             return `
                                 <div>
@@ -538,8 +539,7 @@
 
     }
 
-  
-
+   
 
     $('#AuditReportScroll').slimScroll(
         {
@@ -549,5 +549,17 @@
             alwaysVisible: true,
             //    start:'bottom'
         });
+
+    $(document).ready(function () {
+        debugger;
+        var dropDownTreeInstance = ej.base.getComponent(document.getElementById('managerId'), 'dropdowntree');
+        var selectedItem = data.find(item => item.userId === '@Model.User.ManagerId');
+
+        if (selectedItem) {
+            // Set the selected value based on the id of the matched item
+            dropDownTreeInstance.value = [selectedItem.id];
+            dropDownTreeInstance.dataBind();
+        }
+    });
 </script>
 <ejs-scripts></ejs-scripts>

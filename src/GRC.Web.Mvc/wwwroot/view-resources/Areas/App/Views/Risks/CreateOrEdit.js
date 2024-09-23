@@ -695,7 +695,11 @@
 
                 Activity.push(json);
             }
-            risk.approvalId = $("#approvalId").val();
+            var dropDownTreeInstance = ej.base.getComponent(document.getElementById('approvalId'), 'dropdowntree');
+            var selectedItem = dropDownTreeInstance.value[0].split("-");
+            risk.organizationUnitId = $("#organizationUnitId").val();
+
+            risk.approvalId = selectedItem[1];
             risk.Activity = Activity,
                 abp.ui.setBusy();
             _risksService.createOrEdit(
@@ -960,4 +964,4 @@
 
 
     });
-})();
+})(jQuery);

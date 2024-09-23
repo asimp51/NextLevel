@@ -471,11 +471,22 @@
 
             var projectFile = _$projectFileInformationForm.serializeFormToObject();
             var Approvers = [];
-            $(".aprrover").each(function () {
-                debugger;
-                Approvers.push(this.value);
+            var elements = document.getElementsByClassName('aprrover');
 
-            });
+            // Initialize an array to hold the DropDownTree instances  
+
+            // Iterate through the elements and get each DropDownTree instance  
+            for (var i = 0; i < elements.length; i++) {
+                var instance = ej.base.getComponent(elements[i], 'dropdowntree');
+                var selectedItem = instance.value[0].split("-"); 
+                Approvers.push(selectedItem[1]);
+            }  
+          //  var dropDownTreeInstance = ej.base.getComponent(document.getElementsByClassName('aprrover'), 'dropdowntree');
+
+            //$(".aprrover").each(function () {
+            //    debugger;
+
+            //});
             //$.each(projectFile.Repeated, function (i, val) {
 
             //    console.log(val.Approvees);

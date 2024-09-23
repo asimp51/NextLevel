@@ -51,7 +51,7 @@ namespace GRC.WorkManagement.Dtos
 
         public List<DocumentManagementDocumentCategoryLookupTableDto> DocumentManagementDocumentCategoryList { get; set; }
 
-        public List<DocumentManagementOrganizationUnitLookupTableDto> DocumentManagementOrganizationUnitList { get; set; }
+        public IEnumerable<SelectListItem> DocumentManagementOrganizationUnitList { get; set; }
 
     }
 }

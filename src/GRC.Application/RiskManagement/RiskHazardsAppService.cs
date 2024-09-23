@@ -166,14 +166,13 @@ namespace GRC.RiskManagement
                     selectable = false,
                 };
                 result.Add(parentNode);
-                Random random = new Random();
                 if (group.Key.ParentId != null)
                 {
                     foreach (var itm in group)
                     {
                         var childNode = new Employee
                         {
-                            Id = (itm.Id + random.Next(0, 1000000)),
+                            Id = (itm.Id + "-" + itm.UserId),
                             ParentId = group.Key.Id,
                             UserId = itm.UserId,
                             Fullname = itm.Fullname,

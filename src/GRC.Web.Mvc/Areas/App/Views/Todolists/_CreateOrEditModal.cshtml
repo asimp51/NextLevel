@@ -467,7 +467,7 @@
                                                 <label class="form-label" for="ManagementReview_StartTime">@L("AssignedTo")</label>
                                                                 <div id="dropdownTree"></div>
 
-                                                                <ejs-dropdowntree showCheckBox="true" id="assignedTo" width="100%" popupHeight="350px" AllowFiltering="true" cssClass="ddt-template" placeholder="Select an employee" headerTemplate="@Html.Raw("<div class=\"head\">Employee List</div>")"
+                                                                <ejs-dropdowntree showCheckBox="true" id="assigned" width="100%" popupHeight="350px" AllowFiltering="true" cssClass="ddt-template" placeholder="Select an employee" headerTemplate="@Html.Raw("<div class=\"head\">Employee List</div>")"
                                                                  itemTemplate="${conditionalTemplate(data)}">
 
                                                                     <e-dropdowntree-fields  imageURL="/Profile/GetProfilePictureByUser?userId=${UserId}" dataSource="@Model.TodolistUserList" value="Id" parentValue="ParentId"  text="Fullname" hasChildren="HasTeam" expanded="Expanded" selectable="selectable"></e-dropdowntree-fields>
@@ -755,8 +755,8 @@
                                     <input type="hidden" id="status" name="status" value="@Model.Todolist.Status" />
                                     <input type="hidden" id="oldStatus" value="@Model.Todolist.Status" />
 
-                                    <input type="hidden" name="assignedTo" id="assignedTo" value="@Model.Todolist.AssignedTo" />
-                                    <div class="form-row">
+@*                                     <input type="hidden" name="assignedTo" id="assignedTo" value="@Model.Todolist.AssignedTo" />
+ *@                                    <div class="form-row">
                                         <div class="col-md-6 mb-3">
                                             <a asp-controller="ProjectFiles" asp-action="ViewFile" asp-route-id="@Model.Todolist.MasterRecordId" target="_blank">
                                                 <img height="50px" src="~/Images/view.gif" alt="">
@@ -804,9 +804,10 @@
     }   
     <script type="text/javascript">
 
+            var data = @Html.Raw(Json.Serialize(Model.TodolistUserList));
+
     function conditionalTemplate(data) {
 
-      debugger
                 if (data.UserId != null) {
             return `
                             <div>
@@ -841,7 +842,22 @@
             
        
     }
-    
+     $(document).ready(function () {
+        debugger;
+            var dataSource = @Html.Raw(Json.Serialize(Model.Users));
+            var str_array = dataSource.map(String);
+
+        var dropDownTreeInstance = ej.base.getComponent(document.getElementById('assigned'), 'dropdowntree');
+
+        var selectedIds = data.filter(item => str_array.includes(item.userId))  
+                                .map(item => item.id); 
+
+        if (selectedIds) {
+            // Set the selected value based on the id of the matched item
+            dropDownTreeInstance.value = selectedIds;
+            dropDownTreeInstance.dataBind();
+        }
+    });
     // var hierarchicalData = @Html.Raw(Json.Serialize(Model.TodolistUserList));
     //     debugger;
     // var dropdownTree = new ej.dropdowns.DropDownTree({

@@ -16,7 +16,7 @@ namespace GRC.Web.Areas.App.Models.Risks
         public IEnumerable<Employee> RiskOwner { get; set; }
 
 
-        public List<RiskOrganizationUnitLookupTableDto> RiskOrganizationUnitList { get; set;}
+        public IEnumerable<SelectListItem> RiskOrganizationUnitList { get; set;}
         public List<ContextIssueIssueCategoryLookupTableDto> ContextIssueIssueCategoryList { get; set; }
 
         public List<ContextIssueIssueTypeLookupTableDto> ContextIssueIssueTypeList { get; set; }

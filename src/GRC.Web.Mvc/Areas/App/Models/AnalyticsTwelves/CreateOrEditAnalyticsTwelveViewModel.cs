@@ -23,7 +23,7 @@ namespace GRC.Web.Areas.App.Models.AnalyticsTwelves
 
        public IEnumerable<Employee> AnalyticsTwelveUserList { get; set;}
 
-public List<AnalyticsTwelveOrganizationUnitLookupTableDto> AnalyticsTwelveOrganizationUnitList { get; set;}
+public IEnumerable<SelectListItem> AnalyticsTwelveOrganizationUnitList { get; set;}
 
 public List<AnalyticsTwelveHSESiteLookupTableDto> AnalyticsTwelveHSESiteList { get; set;}
 

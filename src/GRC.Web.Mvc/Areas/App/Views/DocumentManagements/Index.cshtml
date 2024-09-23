@@ -58,10 +58,10 @@
                                     <div class="panel-content">
                                         <div id="AdvacedAuditFiltersArea" style="display: none" class="row mb-4">
 
-                                            <div class="col-md-3 mb-3">
+                                           @*  <div class="col-md-3 mb-3">
                                                 <label class="form-label" for="ManagementReview_StartTime">@L("Department")</label>
                                                 @Html.DropDownList("departmentId", new SelectList(Model.DocumentManagementOrganizationUnitList, "Id", "DisplayName"), @L("SelectPlease"), new { @class = "form-control" })
-                                            </div>
+                                            </div> *@
                                             <div class="col-md-3 mb-3">
                                                 <label class="form-label" for="ManagementReview_StartTime">@L("DocumentType")</label>
                                                 @Html.DropDownList("documentTypeId", new SelectList(Model.DocumentManagementDocumentTypeList, "Id", "DisplayName"), @L("SelectPlease"), new { @class = "form-control" })
@@ -134,10 +134,10 @@
                                     <div class="panel-content">
                                         <div id="AdvacedAuditFiltersArea1" style="display: none" class="row mb-4">
 
-                                            <div class="col-md-3 mb-3">
+                                            @* <div class="col-md-3 mb-3">
                                                 <label class="form-label" for="ManagementReview_StartTime">@L("Department")</label>
                                                 @Html.DropDownList("departmentId1", new SelectList(Model.DocumentManagementOrganizationUnitList, "Id", "DisplayName"), @L("SelectPlease"), new { @class = "form-control" })
-                                            </div>
+                                            </div> *@
                                             <div class="col-md-3 mb-3">
                                                 <label class="form-label" for="ManagementReview_StartTime">@L("DocumentType")</label>
                                                 @Html.DropDownList("documentTypeId1", new SelectList(Model.DocumentManagementDocumentTypeList, "Id", "DisplayName"), @L("SelectPlease"), new { @class = "form-control" })

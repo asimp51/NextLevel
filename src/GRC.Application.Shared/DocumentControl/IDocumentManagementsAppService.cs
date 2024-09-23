@@ -42,7 +42,7 @@ namespace GRC.DocumentControl
 		
 		Task<List<DocumentManagementDocumentCategoryLookupTableDto>> GetAllDocumentCategoryForTableDropdown();
 		
-		Task<List<DocumentManagementOrganizationUnitLookupTableDto>> GetAllOrganizationUnitForTableDropdown();
+		Task<IEnumerable<SelectListItem>> GetAllOrganizationUnitForTableDropdown();
 		
 		Task<List<DocumentManagementUserLookupTableDto>> GetAllUserForTableDropdown();
 		Task<List<DocumentManagementUserLookupTableDto>> GetAllUserForDM(int Id);

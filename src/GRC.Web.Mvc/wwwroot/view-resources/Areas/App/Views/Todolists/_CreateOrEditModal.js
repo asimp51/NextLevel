@@ -784,15 +784,18 @@ _todolistsService.createList(data).done(function () {
             //    abp.message.info(app.localize('{0}IsRequired', app.localize('User')));
             //    return;
             //}
-            var User = [];
+            debugger
+            var dropDownTreeInstance = ej.base.getComponent(document.getElementById('assigned'), 'dropdowntree');
 
+            var selectedIds = dropDownTreeInstance.value;
+            var transformedValues = selectedIds.map(function (val) {
+                var parts = val.split('-');
+                return parts.length > 1 ? parts[1] : val;
+            });  
             var todolist = _$todolistInformationForm.serializeFormToObject();
-            $("#assignedTo option:selected").each(function () {
-
-                User.push(this.value);
-            });
+            
             //todolist.assignedTo = $("#assignedTo").val()
-            todolist.User = User;
+            todolist.User = transformedValues;
 
             var ModuleId = $('#ModuleId').val();
             var Id = $('#Id').val();

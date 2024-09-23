@@ -1344,16 +1344,36 @@ namespace GRC.DocumentControl
 					}).ToListAsync();
 			}
 							
-			[AbpAuthorize(AppPermissions.Pages_DocumentManagements)]
-			public async Task<List<DocumentManagementOrganizationUnitLookupTableDto>> GetAllOrganizationUnitForTableDropdown()
+			public async Task<IEnumerable<SelectListItem>> GetAllOrganizationUnitForTableDropdown()
 			{
-				return await _lookup_organizationUnitRepository.GetAll()
-					.Select(organizationUnit => new DocumentManagementOrganizationUnitLookupTableDto
-					{
-						Id = organizationUnit.Id,
-						DisplayName = organizationUnit == null || organizationUnit.DisplayName == null ? "" : organizationUnit.DisplayName.ToString()
-					}).ToListAsync();
-			}
+            var parameters = new SqlParameter[] {
+                new  SqlParameter("@TenantId", AbpSession.TenantId ?? 0)
+            };
+            var data = await _storeProcedureRepository.GetStoreProcedureService("GetAllDepartmentByCompany", parameters);
+
+
+            var selectListGroups = data
+            .Where(c => c.ParentId == null)
+            .Select(i => new
+            {
+                Code = i.Code,
+                Group = new SelectListGroup { Name = i.DisplayName }
+            })
+            .ToDictionary(x => x.Code, x => x.Group);
+
+            // Create the SelectListItems with appropriate groups  
+            var selectListItems = data
+            .Where(user => user.ParentId != null) // Exclude parent items from the dropdown  
+            .Select(user => new SelectListItem
+            {
+                Value = user.Id.ToString(),
+                Text = user.DisplayName,
+                Group = selectListGroups.FirstOrDefault(g => user.Code.StartsWith(g.Key)).Value
+            })
+            .ToList();
+         
+            return selectListItems;
+        }
 							
 			[AbpAuthorize(AppPermissions.Pages_DocumentManagements)]
 			public async Task<List<DocumentManagementUserLookupTableDto>> GetAllUserForTableDropdown()

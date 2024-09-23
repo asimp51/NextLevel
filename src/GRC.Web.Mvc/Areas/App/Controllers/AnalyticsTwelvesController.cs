@@ -100,9 +100,10 @@ namespace GRC.Web.Areas.App.Controllers
 					HSESiteSiteName = getAnalyticsTwelveForEditOutput.HSESiteSiteName,
 					AnalyticReportReportName = getAnalyticsTwelveForEditOutput.AnalyticReportReportName,
 					AnalyticsTwelveUserList = await _analyticsTwelvesAppService.UserListWithDepartment(),
-					AnalyticsTwelveOrganizationUnitList = await _analyticsTwelvesAppService.GetAllOrganizationUnitForTableDropdown(),
 					AnalyticsTwelveHSESiteList = await _analyticsTwelvesAppService.GetAllHSESiteForTableDropdown(),
-					AnalyticsTwelveAnalyticReportList = await _analyticsTwelvesAppService.GetAllAnalyticReportForTableDropdown(),                
+                    AnalyticsTwelveOrganizationUnitList = await _analyticsTwelvesAppService.GetAllOrganizationUnitForTableDropdown(),
+
+                    AnalyticsTwelveAnalyticReportList = await _analyticsTwelvesAppService.GetAllAnalyticReportForTableDropdown(),                
 				};
 
             return View(viewModel);

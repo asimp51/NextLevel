@@ -1,4 +1,5 @@
 ﻿using GRC.DocumentControl.Dtos;
+using Microsoft.AspNetCore.Mvc.Rendering;
 using System.Collections.Generic;
 
 namespace GRC.Web.Areas.App.Models.DocumentManagements
@@ -11,7 +12,7 @@ namespace GRC.Web.Areas.App.Models.DocumentManagements
 
         public List<DocumentManagementDocumentCategoryLookupTableDto> DocumentManagementDocumentCategoryList { get; set; }
 
-        public List<DocumentManagementOrganizationUnitLookupTableDto> DocumentManagementOrganizationUnitList { get; set; }
+        public IEnumerable<SelectListItem> DocumentManagementOrganizationUnitList { get; set; }
 
         public List<DocumentManagementUserLookupTableDto> DocumentManagementUserList { get; set; }
     }

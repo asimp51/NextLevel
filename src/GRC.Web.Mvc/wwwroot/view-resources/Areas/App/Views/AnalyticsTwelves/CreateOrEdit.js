@@ -223,8 +223,12 @@ var pivot;
                     console.log(json);
                     debugger;
                     $("#Period1").val(JSON.stringify(json));
+                    var dropDownTreeInstance = ej.base.getComponent(document.getElementById('userId'), 'dropdowntree');
+                    var selectedItem = dropDownTreeInstance.value[0].split("-");
                     var analyticsTwelve = _$analyticsTwelveInformationForm.serializeFormToObject();
-                    analyticsTwelve.userId = $("#userId").val();
+                    analyticsTwelve.userId = selectedItem[1];
+
+                    analyticsTwelve.organizationUnitId = $("#organizationUnitId").val();
                     abp.ui.setBusy();
                     _analyticsTwelvesService.createOrEdit(
                         analyticsTwelve
@@ -311,7 +315,7 @@ var pivot;
             });
         });
     });
-})();
+})(jQuery);
 
 
 

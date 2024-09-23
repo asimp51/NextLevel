@@ -44,6 +44,8 @@
 
             _passwordComplexityHelper.setPasswordComplexityRules(passwordInputs, window.passwordComplexitySetting);
 
+
+           
             $('#EditUser_SetRandomPassword').change(function () {
                 if ($(this).is(':checked')) {
                     passwordInputGroups.slideUp('fast');
@@ -69,8 +71,13 @@
             _modalManager.getModal().find('[data-toggle=tooltip]').tooltip();
             
         };
-    
-       
+        var selectedUserId;
+        //$('#managerId').on('change', function (e) {
+        //    debugger;
+        //    var selectedItem = e.itemData;
+        //     selectedUserId = selectedItem.userid;
+        //    console.log('Selected User ID:', selectedUserId);
+        //});  
         this.save = function () {
             if (!_$userInformationForm.valid()) {
                 return;
@@ -85,9 +92,21 @@
                 $("#Signature").val($('.sigPad').signaturePad().getSignatureString());
 
             }
+            debugger;
+            
+            var dropDownTreeInstance = ej.base.getComponent(document.getElementById('managerId'), 'dropdowntree');  
+            var selectedItem = data.find(item => item.id == dropDownTreeInstance.value).id.split("-");  
+
+            //var dropdownTreeInstance = $('#managerId')[0].ej2_instances[0]; // Get instance using ej2_instances  
+            //var selectedItems = dropdownTreeInstance.value;  
+
+            //var selectedUserIds = selectedItems.map(function (itemId) {
+            //    var item = data.find(x => x.Id === itemId);
+            //    return item ? item.UserId : null;
+            //}).filter(x => x !== null);  
 
             var user = _$userInformationForm.serializeFormToObject();
-
+            user.managerId = selectedItem[1];
             if (user.SetRandomPassword) {
                 user.Password = null;
             }

@@ -26,7 +26,7 @@ namespace GRC.Web.Areas.App.Models.ProjectFiles
 
         public List<DocumentManagementDocumentCategoryLookupTableDto> DocumentManagementDocumentCategoryList { get; set; }
 
-        public List<DocumentManagementOrganizationUnitLookupTableDto> DocumentManagementOrganizationUnitList { get; set; }
+        public IEnumerable<SelectListItem> DocumentManagementOrganizationUnitList { get; set; }
         public List<SelectListItem> MoveTo { get; private set; } = new List<SelectListItem>
     {
         new SelectListItem { Value = "1", Text = "Move to Recycle Bin" },
