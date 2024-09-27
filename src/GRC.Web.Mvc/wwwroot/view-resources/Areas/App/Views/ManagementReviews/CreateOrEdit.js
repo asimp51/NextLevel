@@ -53,92 +53,92 @@
         //    locale: abp.localization.currentLanguage.name,
         //    format: 'DD/MM/YYYY hh:mm a'
         //});
-        function formatState(item) {
-            if (typeof item.children != 'undefined') {
+        //function formatState(item) {
+        //    if (typeof item.children != 'undefined') {
 
-                var s = $(item.element).find('option').length - $(item.element).find('option:selected').length;
-                // My optgroup element
-                var el = $('<span class="my_select2_optgroup' + (s ? '' : ' my_select2_optgroup_selected') + '">' + item.text + '</span>');
+        //        var s = $(item.element).find('option').length - $(item.element).find('option:selected').length;
+        //        // My optgroup element
+        //        var el = $('<span class="my_select2_optgroup' + (s ? '' : ' my_select2_optgroup_selected') + '">' + item.text + '</span>');
 
-                // Click event
-                el.click(function () {
-                    // Select all optgroup child if there aren't, else deselect all
-                    $('#Participant').find('optgroup[label="' + $(this).text() + '"] option').prop(
-                        'selected',
-                        $(item.element).find('option').length - $(item.element).find('option:selected').length
-                    );
-                    // Trigger change event + close dropdown
-                    $('#Participant').change();
-                    $('#Participant').select2('close');
-                });
+        //        // Click event
+        //        el.click(function () {
+        //            // Select all optgroup child if there aren't, else deselect all
+        //            $('#Participant').find('optgroup[label="' + $(this).text() + '"] option').prop(
+        //                'selected',
+        //                $(item.element).find('option').length - $(item.element).find('option:selected').length
+        //            );
+        //            // Trigger change event + close dropdown
+        //            $('#Participant').change();
+        //            $('#Participant').select2('close');
+        //        });
 
-                // Hover events to properly manage display 
-                el.mouseover(function () {
-                    $('li.select2-results__option--highlighted').removeClass('select2-results__option--highlighted');
-                });
-                el.hover(function () {
-                    el.addClass('my_select2_optgroup_hovered');
-                }, function () {
-                    el.removeClass('my_select2_optgroup_hovered');
-                });
-                return el;
-            }
-            if (!item.id) {
-                return item.text;
-            }
-            var profileId = (item.element.title == "" ? null : item.element.title)
-            var profilePicture = "/Profile/GetProfilePictureByUser?userId=" + item.id + "&profilePictureId=" + profileId;
+        //        // Hover events to properly manage display 
+        //        el.mouseover(function () {
+        //            $('li.select2-results__option--highlighted').removeClass('select2-results__option--highlighted');
+        //        });
+        //        el.hover(function () {
+        //            el.addClass('my_select2_optgroup_hovered');
+        //        }, function () {
+        //            el.removeClass('my_select2_optgroup_hovered');
+        //        });
+        //        return el;
+        //    }
+        //    if (!item.id) {
+        //        return item.text;
+        //    }
+        //    var profileId = (item.element.title == "" ? null : item.element.title)
+        //    var profilePicture = "/Profile/GetProfilePictureByUser?userId=" + item.id + "&profilePictureId=" + profileId;
 
-            var $state = $(
-                '<span><img src="' + profilePicture + '" class="profile-image-sm rounded-circle" /> ' + item.text + '</span>'
-            );
-            return $state;
+        //    var $state = $(
+        //        '<span><img src="' + profilePicture + '" class="profile-image-sm rounded-circle" /> ' + item.text + '</span>'
+        //    );
+        //    return $state;
 
-        }
+        //}
 
 
-        function formatState1(item) {
-            if (typeof item.children != 'undefined') {
+        //function formatState1(item) {
+        //    if (typeof item.children != 'undefined') {
 
-                var s = $(item.element).find('option').length - $(item.element).find('option:selected').length;
-                // My optgroup element
-                var el = $('<span class="my_select2_optgroup' + (s ? '' : ' my_select2_optgroup_selected') + '">' + item.text + '</span>');
+        //        var s = $(item.element).find('option').length - $(item.element).find('option:selected').length;
+        //        // My optgroup element
+        //        var el = $('<span class="my_select2_optgroup' + (s ? '' : ' my_select2_optgroup_selected') + '">' + item.text + '</span>');
 
-                // Click event
-                el.click(function () {
-                    // Select all optgroup child if there aren't, else deselect all
-                    $('#Invitess').find('optgroup[label="' + $(this).text() + '"] option').prop(
-                        'selected',
-                        $(item.element).find('option').length - $(item.element).find('option:selected').length
-                    );
-                    // Trigger change event + close dropdown
-                    $('#Invitess').change();
-                    $('#Invitess').select2('close');
-                });
+        //        // Click event
+        //        el.click(function () {
+        //            // Select all optgroup child if there aren't, else deselect all
+        //            $('#Invitess').find('optgroup[label="' + $(this).text() + '"] option').prop(
+        //                'selected',
+        //                $(item.element).find('option').length - $(item.element).find('option:selected').length
+        //            );
+        //            // Trigger change event + close dropdown
+        //            $('#Invitess').change();
+        //            $('#Invitess').select2('close');
+        //        });
 
-                // Hover events to properly manage display 
-                el.mouseover(function () {
-                    $('li.select2-results__option--highlighted').removeClass('select2-results__option--highlighted');
-                });
-                el.hover(function () {
-                    el.addClass('my_select2_optgroup_hovered');
-                }, function () {
-                    el.removeClass('my_select2_optgroup_hovered');
-                });
-                return el;
-            }
-            if (!item.id) {
-                return item.text;
-            }
-            var profileId = (item.element.title == "" ? null : item.element.title)
-            var profilePicture = "/Profile/GetProfilePictureByUser?userId=" + item.id + "&profilePictureId=" + profileId;
+        //        // Hover events to properly manage display 
+        //        el.mouseover(function () {
+        //            $('li.select2-results__option--highlighted').removeClass('select2-results__option--highlighted');
+        //        });
+        //        el.hover(function () {
+        //            el.addClass('my_select2_optgroup_hovered');
+        //        }, function () {
+        //            el.removeClass('my_select2_optgroup_hovered');
+        //        });
+        //        return el;
+        //    }
+        //    if (!item.id) {
+        //        return item.text;
+        //    }
+        //    var profileId = (item.element.title == "" ? null : item.element.title)
+        //    var profilePicture = "/Profile/GetProfilePictureByUser?userId=" + item.id + "&profilePictureId=" + profileId;
 
-            var $state = $(
-                '<span><img src="' + profilePicture + '" class="profile-image-sm rounded-circle" /> ' + item.text + '</span>'
-            );
-            return $state;
+        //    var $state = $(
+        //        '<span><img src="' + profilePicture + '" class="profile-image-sm rounded-circle" /> ' + item.text + '</span>'
+        //    );
+        //    return $state;
 
-        }
+        //}
 
 
         $("#meetingTypeId").select2().on('select2:open', () => {
@@ -155,65 +155,99 @@
             $(".select2-results:not(:has(a))").append('<a style="float:right;margin-top: 4px;margin-bottom: 4px;" href="#" class="btn btn-sm btn-warning waves-effect waves-themed">Add New</a>');
         })
 
-        $("#Participant").select2({
-            templateResult: formatState,
-            templateSelection: formatState,
-            placeholder: $("#IsEdit").val() == "true" ? app.localize('SelectAttendees') : app.localize('SelectInvitees')
+        //$("#Participant").select2({
+        //    templateResult: formatState,
+        //    templateSelection: formatState,
+        //    placeholder: $("#IsEdit").val() == "true" ? app.localize('SelectAttendees') : app.localize('SelectInvitees')
 
-        });
-        $("#Invitess").select2({
-            templateResult: formatState1,
-            templateSelection: formatState1,
-            placeholder: $("#IsEdit").val() == "true" ? app.localize('SelectAttendees') : app.localize('SelectInvitees')
+        //});
+        //$("#Invitess").select2({
+        //    templateResult: formatState1,
+        //    templateSelection: formatState1,
+        //    placeholder: $("#IsEdit").val() == "true" ? app.localize('SelectAttendees') : app.localize('SelectInvitees')
 
-        });
+        //});
 
-        $('#Participant').on('select2:select', function (e) {
+        //$('#Participant').on('select2:select', function (e) {
 
-            var data = e.params.data;
-            if ($("#IsEdit").val() == "true") {
-                json = {};
-                json["ParticipantId"] = data.id;
-                json["ManagementReviewId"] = $("#id").val();
-                abp.ui.setBusy();
-                _managementReviewParticipantsService.createOrEdit(
-                    json
-                ).done(function () {
-                    abp.notify.info(app.localize('SavedSuccessfully'));
-                    // abp.event.trigger('app.createOrEditMeetingAttendeeModalSaved');
+        //    var data = e.params.data;
+        //    if ($("#IsEdit").val() == "true") {
+        //        json = {};
+        //        json["ParticipantId"] = data.id;
+        //        json["ManagementReviewId"] = $("#id").val();
+        //        abp.ui.setBusy();
+        //        _managementReviewParticipantsService.createOrEdit(
+        //            json
+        //        ).done(function () {
+        //            abp.notify.info(app.localize('SavedSuccessfully'));
+        //            // abp.event.trigger('app.createOrEditMeetingAttendeeModalSaved');
 
-                    //if (typeof (successCallback) === 'function') {
-                    //    successCallback();
-                    //}
-                }).always(function () {
-                    abp.ui.clearBusy();
-                });
+        //            //if (typeof (successCallback) === 'function') {
+        //            //    successCallback();
+        //            //}
+        //        }).always(function () {
+        //            abp.ui.clearBusy();
+        //        });
+        //    }
+
+        //});
+
+        function InvitessonNodeChecked(args) {
+            if (args.action === 'uncheck') {
+                args.data
+                if ($("#IsEdit").val() == "true") {
+                    _meetingAttendeesService.delete({
+                        id: data.id
+                    }).done(function () {
+                        //  getMeetingAttendees(true);
+                        abp.notify.success(app.localize('SuccessfullyDeleted'));
+                    });
+                }
             }
+            else if (args.action === 'check') {
+                if ($("#IsEdit").val() == "true") {
+                    json = {};
+                    json["UserId"] = data.id;
+                    json["ManagementReviewId"] = $("#id").val();
+                    abp.ui.setBusy();
+                    _meetingAttendeesService.createOrEdit(
+                        json
+                    ).done(function () {
+                        abp.notify.info(app.localize('SavedSuccessfully'));
+                        // abp.event.trigger('app.createOrEditMeetingAttendeeModalSaved');
 
-        });
-        $('#Invitess').on('select2:select', function (e) {
-
-            var data = e.params.data;
-            if ($("#IsEdit").val() == "true") {
-                json = {};
-                json["UserId"] = data.id;
-                json["ManagementReviewId"] = $("#id").val();
-                abp.ui.setBusy();
-                _meetingAttendeesService.createOrEdit(
-                    json
-                ).done(function () {
-                    abp.notify.info(app.localize('SavedSuccessfully'));
-                    // abp.event.trigger('app.createOrEditMeetingAttendeeModalSaved');
-
-                    //if (typeof (successCallback) === 'function') {
-                    //    successCallback();
-                    //}
-                }).always(function () {
-                    abp.ui.clearBusy();
-                });
+                        //if (typeof (successCallback) === 'function') {
+                        //    successCallback();
+                        //}
+                    }).always(function () {
+                        abp.ui.clearBusy();
+                    });
+                }
             }
+        }
+        //$('#Invitess').on('select2:select', function (e) {
 
-        });
+        //    var data = e.params.data;
+        //    if ($("#IsEdit").val() == "true") {
+        //        json = {};
+        //        json["UserId"] = data.id;
+        //        json["ManagementReviewId"] = $("#id").val();
+        //        abp.ui.setBusy();
+        //        _meetingAttendeesService.createOrEdit(
+        //            json
+        //        ).done(function () {
+        //            abp.notify.info(app.localize('SavedSuccessfully'));
+        //            // abp.event.trigger('app.createOrEditMeetingAttendeeModalSaved');
+
+        //            //if (typeof (successCallback) === 'function') {
+        //            //    successCallback();
+        //            //}
+        //        }).always(function () {
+        //            abp.ui.clearBusy();
+        //        });
+        //    }
+
+        //});
         //$('#Participant').on('select2-selecting', function (e) {
         //    debugger;
         //    var $select = $(this);
@@ -226,31 +260,65 @@
         //        $select.select2('close');
         //    }
         //});
-        $('#Participant').on('select2:unselect', function (e) {
-            debugger
-            var data = e.params.data;
-            if ($("#IsEdit").val() == "true") {
-                _managementReviewParticipantsService.delete({
-                    id: data.id
-                }).done(function () {
-                    //  getMeetingAttendees(true);
-                    abp.notify.success(app.localize('SuccessfullyDeleted'));
-                });
-            }
-        });
 
-        $('#Invitess').on('select2:unselect', function (e) {
-            debugger
-            var data = e.params.data;
-            if ($("#IsEdit").val() == "true") {
-                _meetingAttendeesService.delete({
-                    id: data.id
-                }).done(function () {
-                    //  getMeetingAttendees(true);
-                    abp.notify.success(app.localize('SuccessfullyDeleted'));
-                });
+        function ParticipantonNodeChecked(args) {
+            if (args.action === 'uncheck') {
+                if ($("#IsEdit").val() == "true") {
+                    _managementReviewParticipantsService.delete({
+                        id: data.id
+                    }).done(function () {
+                        //  getMeetingAttendees(true);
+                        abp.notify.success(app.localize('SuccessfullyDeleted'));
+                    });
+                }
             }
-        });
+            else if (args.action === 'check') {
+                if ($("#IsEdit").val() == "true") {
+                    json = {};
+                    json["ParticipantId"] = data.id;
+                    json["ManagementReviewId"] = $("#id").val();
+                    abp.ui.setBusy();
+                    _managementReviewParticipantsService.createOrEdit(
+                        json
+                    ).done(function () {
+                        abp.notify.info(app.localize('SavedSuccessfully'));
+                        // abp.event.trigger('app.createOrEditMeetingAttendeeModalSaved');
+
+                        //if (typeof (successCallback) === 'function') {
+                        //    successCallback();
+                        //}
+                    }).always(function () {
+                        abp.ui.clearBusy();
+                    });
+                }
+                //console.log('Node checked:', args.data);
+            }
+        }
+        //$('#Participant').on('select2:unselect', function (e) {
+        //    debugger
+        //    var data = e.params.data;
+        //    if ($("#IsEdit").val() == "true") {
+        //        _managementReviewParticipantsService.delete({
+        //            id: data.id
+        //        }).done(function () {
+        //            //  getMeetingAttendees(true);
+        //            abp.notify.success(app.localize('SuccessfullyDeleted'));
+        //        });
+        //    }
+        //});
+
+        //$('#Invitess').on('select2:unselect', function (e) {
+        //    debugger
+        //    var data = e.params.data;
+        //    if ($("#IsEdit").val() == "true") {
+        //        _meetingAttendeesService.delete({
+        //            id: data.id
+        //        }).done(function () {
+        //            //  getMeetingAttendees(true);
+        //            abp.notify.success(app.localize('SuccessfullyDeleted'));
+        //        });
+        //    }
+        //});
 
         //$(document).on('focusout', '.meetingAgenda', function (event) {
         //    debugger;
@@ -698,10 +766,24 @@
             //});
             managementReview.TemplateMRM = $('.templateMRM').html();
             if ($("#IsMeeting").val() == "true") {
-                managementReview.Invitess = $('#Invitess').val();
+                var dropDownTreeInstance = ej.base.getComponent(document.getElementById('Invitess'), 'dropdowntree');
+
+                var selectedIds = dropDownTreeInstance.value;
+                var transformedValues = selectedIds.map(function (val) {
+                    var parts = val.split('-');
+                    return parts.length > 1 ? parts[1] : val;
+                });
+                managementReview.Invitess = transformedValues;
             }
             else {
-                managementReview.Participant = $('#Participant').val();
+                var dropDownTreeInstance = ej.base.getComponent(document.getElementById('Participant'), 'dropdowntree');
+
+                var selectedIds = dropDownTreeInstance.value;
+                var transformedValues = selectedIds.map(function (val) {
+                    var parts = val.split('-');
+                    return parts.length > 1 ? parts[1] : val;
+                });
+                managementReview.Participant = transformedValues;
 
             }
             Agenda = [];
@@ -715,7 +797,8 @@
             }
 
             managementReview.Agenda = Agenda;
-            //managementReview.Department = $("#Department").val(),
+            managementReview.OrganizationUnitId = $("#organizationUnitId").val();
+
             //managementReview.MeetingType = $("#MeetingType").val(),
 
             abp.ui.setBusy();

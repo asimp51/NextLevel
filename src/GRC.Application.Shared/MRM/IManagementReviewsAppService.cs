@@ -30,7 +30,7 @@ namespace GRC.MRM
 
         Task<List<ManagementReviewLTMeetingTypeLookupTableDto>> GetAllLTMeetingTypeForTableDropdown();
 
-		Task<List<ManagementReviewOrganizationUnitLookupTableDto>> GetAllOrganizationUnitForTableDropdown();
+		Task<IEnumerable<SelectListItem>> GetAllOrganizationUnitForTableDropdown();
 
 		Task<List<ManagementReviewLTMonitoringFrequencyLookupTableDto>> GetAllLTMonitoringFrequencyForTableDropdown();
 

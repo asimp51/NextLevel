@@ -138,7 +138,7 @@ namespace GRC.Authorization.Users.Importing
                         }
 
                     }
-                  //  uow.Complete();
+                    uow.Complete();
 
                 }
 
@@ -161,7 +161,7 @@ namespace GRC.Authorization.Users.Importing
                     var userInfo = await UserManager.GetUserByIdAsync(user);
 
                     Attendee attendee = new Attendee();
-                    await _appNotifier.SendMessageAsync(userInfo.ToUserIdentifier(), "A meeting has been created", NotificationSeverity.Info);
+                    AsyncHelper.RunSync(() => _appNotifier.SendMessageAsync(userInfo.ToUserIdentifier(), "A meeting has been created", NotificationSeverity.Info));
                     attendee.AttendeeEmail = userInfo.EmailAddress;
                     attendee.AttendeeName = userInfo.FullName;
                     Attendees.Add(attendee);
@@ -280,6 +280,7 @@ namespace GRC.Authorization.Users.Importing
                         }
                     }
                 }
+                uow.Complete();
             }
         }
         private async Task ProcessImportUsersResultAsync(ImportUsersFromExcelJobArgs args, List<ImportUserDto> invalidUsers)

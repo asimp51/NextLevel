@@ -27,7 +27,7 @@ namespace GRC.Web.Areas.App.Models.ManagementReviews
         public List<ManagementReviewAgendaDto> Agenda { get; set; }
         public List<ManagementReviewLTMeetingTypeLookupTableDto> ManagementReviewLTMeetingTypeList { get; set;}
 
-public List<ManagementReviewOrganizationUnitLookupTableDto> ManagementReviewOrganizationUnitList { get; set;}
+public IEnumerable<SelectListItem> ManagementReviewOrganizationUnitList { get; set;}
 
 public List<ManagementReviewLTMonitoringFrequencyLookupTableDto> ManagementReviewLTMonitoringFrequencyList { get; set;}
 

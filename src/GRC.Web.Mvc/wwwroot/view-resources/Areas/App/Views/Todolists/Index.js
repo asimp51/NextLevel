@@ -83,7 +83,7 @@
             },
             columnDefs: [
                 {
-                    //   width: 120,
+                 //   width: 120,
                     targets: 6,
                     data: null,
                     orderable: false,
@@ -102,10 +102,9 @@
                             {
                                 text: app.localize('Edit'),
                                 visible: function (full) {
-                                    debugger
                                     var rev = full.record.assignees.map(function (index, dom) { return index.id })
-                                    // const toNumbers = rev.map((i) => Number(i));
-                                    // var cir = rev.split(',');
+                                   // const toNumbers = rev.map((i) => Number(i));
+                                   // var cir = rev.split(',');
                                     //const toNumbers1 = cir.map((i) => Number(i));
                                     //if ((toNumbers.indexOf(abp.session.userId) > -1)) {
                                     //    alert("hello")
@@ -113,11 +112,11 @@
                                     if ((($.inArray(abp.session.userId, rev) != -1) || full.record.todolist.creatorUserId == abp.session.userId)) {
                                         return true
                                     }
-
+                                    
                                     else {
                                         return false;
                                     }
-                                    // return _permissions.edit;
+                                   // return _permissions.edit;
                                 },
                                 action: function (data) {
                                     _createOrEditModal.open({ id: data.record.todolist.id });
@@ -139,9 +138,8 @@
                             {
                                 text: app.localize('Delete'),
                                 visible: function (full) {
-                                    debugger
                                     var rev = full.record.assignees.map(function (index, dom) { return index.id })
-
+                                   
                                     if ((($.inArray(abp.session.userId, rev) != -1) || full.record.todolist.creatorUserId == abp.session.userId)) {
                                         return true
                                     }
@@ -335,33 +333,33 @@
 
                     }
 
-
+                   
                 },
                 {
                     targets: 5,
                     data: "todolist.progress",
                     name: "progress",
-                    render: function (progress) {
-                        if (progress) {
-                            return "<small class='mb-1 d-block'></small><div class='progress '><div class='progress-bar bg-primary' role='progressbar' style='width:" + progress + "%;' aria-valuenow='" + progress + "' aria-valuemin='0' aria-valuemax='100'>" + progress + "%</div></div>";
-                            //   return Status + " %";
+                        render: function(progress) {
+                            if (progress) {
+                                return "<small class='mb-1 d-block'></small><div class='progress '><div class='progress-bar bg-primary' role='progressbar' style='width:" + progress + "%;' aria-valuenow='" + progress + "' aria-valuemin='0' aria-valuemax='100'>" + progress + "%</div></div>";
+                                //   return Status + " %";
+                            }
+
+                            return "<small class='mb-1 d-block'></small><div class='progress ' data-progressbar-value='0'><div class='progress-bar bg-primary'></div></div>";
                         }
-
-                        return "<small class='mb-1 d-block'></small><div class='progress ' data-progressbar-value='0'><div class='progress-bar bg-primary'></div></div>";
-                    }
                 },
-                //    {
-                //        targets: 7,
-                //        data: "todolist.isCompleted",
-                //        name: "isCompleted",
-                //        render: function (isCompleted) {
-                //            if (isCompleted) {
-                //                return '<div class="text-center"><i class="fa fa-check kt--font-success" title="True"></i></div>';
-                //            }
-                //            return '<div class="text-center"><i class="fa fa-times-circle" title="False"></i></div>';
-                //        }
+            //    {
+            //        targets: 7,
+            //        data: "todolist.isCompleted",
+            //        name: "isCompleted",
+            //        render: function (isCompleted) {
+            //            if (isCompleted) {
+            //                return '<div class="text-center"><i class="fa fa-check kt--font-success" title="True"></i></div>';
+            //            }
+            //            return '<div class="text-center"><i class="fa fa-times-circle" title="False"></i></div>';
+            //        }
 
-                ////    },
+            ////    },
             ]
         });
 
@@ -412,7 +410,7 @@
                 id: this.id,
                 favorite: true
             }).done(function () {
-                //   abp.event.trigger('app.createOrEditFormBuilderModalSaved');
+             //   abp.event.trigger('app.createOrEditFormBuilderModalSaved');
                 abp.event.trigger('app.UpdateKanbanBoard');
 
 
@@ -435,7 +433,7 @@
                 id: this.id,
                 favorite: false
             }).done(function () {
-                //   abp.event.trigger('app.createOrEditFormBuilderModalSaved');
+             //   abp.event.trigger('app.createOrEditFormBuilderModalSaved');
                 abp.event.trigger('app.UpdateKanbanBoard');
 
 
@@ -498,7 +496,7 @@
 
 
 
-        });
+    });
 
         $("#assignedTo1").select2({
             templateResult: formatState,

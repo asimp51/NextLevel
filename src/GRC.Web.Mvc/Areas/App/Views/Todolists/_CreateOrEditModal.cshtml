@@ -12,6 +12,8 @@
 
 @{
     ViewBag.CurrentPageName = AppPageNames.Common.Todolists;
+        var treeSettings = new Syncfusion.EJ2.DropDowns.DropDownTreeTreeSettings { AutoCheck = true };  
+
 }
 <style>
     .control-wrapper {
@@ -467,10 +469,10 @@
                                                 <label class="form-label" for="ManagementReview_StartTime">@L("AssignedTo")</label>
                                                                 <div id="dropdownTree"></div>
 
-                                                                <ejs-dropdowntree showCheckBox="true" id="assigned" width="100%" popupHeight="350px" AllowFiltering="true" cssClass="ddt-template" placeholder="Select an employee" headerTemplate="@Html.Raw("<div class=\"head\">Employee List</div>")"
+                                                                <ejs-dropdowntree nodeSelecting="onNodeSelecting" showCheckBox="true" treeSettings="@treeSettings" id="assigned" width="100%" popupHeight="350px" AllowFiltering="true" cssClass="ddt-template" placeholder="Select an employee" headerTemplate="@Html.Raw("<div class=\"head\">Employee List</div>")"
                                                                  itemTemplate="${conditionalTemplate(data)}">
-
-                                                                    <e-dropdowntree-fields  imageURL="/Profile/GetProfilePictureByUser?userId=${UserId}" dataSource="@Model.TodolistUserList" value="Id" parentValue="ParentId"  text="Fullname" hasChildren="HasTeam" expanded="Expanded" selectable="selectable"></e-dropdowntree-fields>
+@*                                                                     <e-dropdowntree-treeSettings autoCheck="true"></e-dropdowntree-treeSettings>
+ *@                                                                    <e-dropdowntree-fields  imageURL="/Profile/GetProfilePictureByUser?userId=${UserId}" dataSource="@Model.TodolistUserList" value="Id" parentValue="ParentId"  text="Fullname" hasChildren="HasTeam" expanded="Expanded" selectable="selectable"></e-dropdowntree-fields>
                                                         </ejs-dropdowntree>
 
                                                               
@@ -806,6 +808,20 @@
 
             var data = @Html.Raw(Json.Serialize(Model.TodolistUserList));
 
+             function onNodeSelecting(args) {  
+                 debugger;
+
+        // Check if the node has children  
+        if (args.itemData.id) {  
+            // Cancel the selection  
+            args.cancel = true;  
+        }  
+    }  
+    //   window.onload = function () {
+    //     debugger;
+    //     var dropDownTreeInstance = ej.base.getComponent(document.getElementById('assigned'), 'dropdowntree');
+    //     dropDownTreeInstance.nodeSelecting = onNodeSelecting;
+    // }
     function conditionalTemplate(data) {
 
                 if (data.UserId != null) {

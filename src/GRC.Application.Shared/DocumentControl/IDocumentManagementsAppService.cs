@@ -9,6 +9,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using GRC.WorkManagement.Dtos;
 using GRC.Authorization.Users.Dto;
+using GRC.MRM.Dtos;
 
 namespace GRC.DocumentControl
 {
@@ -26,8 +27,10 @@ namespace GRC.DocumentControl
 
 		Task<object> CreateOrEdit(CreateOrEditDocumentManagementDto input);
 		Task UpdateApprover(CreateOrEditDocumentManagementDto input);
-		Task<IEnumerable<SelectListItem>> UserListWithDepartment();
-		Task<int> GetProjectId(int? Id);
+	//	Task<IEnumerable<SelectListItem>> UserListWithDepartment();
+        Task<IEnumerable<Employee>> UserListWithDepartment();
+
+        Task<int> GetProjectId(int? Id);
 
         Task<string> UploadDocument(IFormFile files, string documentFolder);
 

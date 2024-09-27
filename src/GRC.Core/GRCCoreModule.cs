@@ -96,11 +96,11 @@ namespace GRC
             //Configure roles
             AppRoleConfig.Configure(Configuration.Modules.Zero().RoleManagement);
 
-        //    if (DebugHelper.IsDebug)
-         //   {
-                //Disabling email sending in debug mode
-         //       Configuration.ReplaceService<IEmailSender, NullEmailSender>(DependencyLifeStyle.Transient);
-         //   }
+            if (DebugHelper.IsDebug)
+            {
+              //  Disabling email sending in debug mode
+                Configuration.ReplaceService<IEmailSender, NullEmailSender>(DependencyLifeStyle.Transient);
+            }
 
             Configuration.ReplaceService(typeof(IEmailSenderConfiguration), () =>
             {

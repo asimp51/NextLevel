@@ -214,6 +214,7 @@
                             id: newOu.id,
                             parent: newOu.parentId ? newOu.parentId : '#',
                             code: newOu.code,
+                            icon: newOu.parentId ? "fas fa-folder" : "fas fa-building ",
                             displayName: newOu.displayName,
                             memberCount: 0,
                             roleCount: 0,
@@ -257,7 +258,7 @@
                             id: item.id,
                             parent: item.parentId ? item.parentId : '#',
                             code: item.code,
-                            icon: item.parentId == null ? "fas fa-building " : "fas fa-folder",
+                            icon: item.parentId ? "fas fa-folder" : "fas fa-building ",
                             displayName: item.displayName,
                             memberCount: item.memberCount,
                             roleCount: item.roleCount,
@@ -483,35 +484,35 @@
                         }
                     },
                     columnDefs: [
-                        //{
-                        //    targets: 0,
-                        //    data: null,
-                        //    orderable: false,
-                        //    defaultContent: '',
-                        //    className: 'text-center',
-                        //    rowAction: {
-                        //        targets: 0,
-                        //        data: null,
-                        //        orderable: false,
-                        //        defaultContent: '',
-                        //        element: $("<button/>")
-                        //            .addClass("btn btn-outline-danger btn-icon btn-sm")
-                        //            .attr("title", app.localize('Delete'))
-                        //            .append($("<i/>").addClass("la la-times")).click(function () {
-                        //                var record = $(this).data();
-                        //                members.remove(record);
-                        //            }),
-                        //        visible: function () {
-                        //            return _permissions.manageMembers;
-                        //        }
-                        //    }
-                        //},
                         {
                             targets: 0,
-                            data: "userName"
+                            data: null,
+                            orderable: false,
+                            defaultContent: '',
+                            className: 'text-center',
+                            rowAction: {
+                                targets: 0,
+                                data: null,
+                                orderable: false,
+                                defaultContent: '',
+                                element: $("<button/>")
+                                    .addClass("btn btn-outline-danger btn-icon btn-sm")
+                                    .attr("title", app.localize('Delete'))
+                                    .append($("<i/>").addClass("la la-times")).click(function () {
+                                        var record = $(this).data();
+                                        members.remove(record);
+                                    }),
+                                visible: function () {
+                                    return _permissions.manageMembers;
+                                }
+                            }
                         },
                         {
                             targets: 1,
+                            data: "userName"
+                        },
+                        {
+                            targets: 2,
                             data: "addedTime",
                             render: function (addedTime) {
                                 return moment(addedTime).format('L');

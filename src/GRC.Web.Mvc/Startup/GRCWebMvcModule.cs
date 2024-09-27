@@ -28,6 +28,7 @@ using Abp.Runtime.Caching.Redis;
 using GRC.Common;
 using System;
 using GRC.Authorization.Users.Password;
+using GRC.BackgroundJob;
 
 namespace GRC.Web.Startup
 {
@@ -154,6 +155,7 @@ namespace GRC.Web.Startup
             var workManager = IocManager.Resolve<IBackgroundWorkerManager>();
             workManager.Add(IocManager.Resolve<SubscriptionExpirationCheckWorker>());
             workManager.Add(IocManager.Resolve<SubscriptionExpireEmailNotifierWorker>());
+            workManager.Add(IocManager.Resolve<OverdueTaskStatus>());
 
             if (Configuration.Auditing.IsEnabled && ExpiredAuditLogDeleterWorker.IsEnabled)
             {

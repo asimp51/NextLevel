@@ -133,13 +133,13 @@ namespace GRC.Web.Areas.App.Views.Shared.Components.RiskMatrixTool
             else if (IsReset)
             {
                 LegendKeyList = new List<LegendKeyDto>(){
-                   new LegendKeyDto(){Id=0, Name="Low", Description="",Color="#51e203",IsActive=true,Min=1,Max=4},
-                   new LegendKeyDto(){Id=0, Name="Moderate", Description="",Color="#07deed",IsActive=true,Min=5,Max=11},
-                   new LegendKeyDto(){Id=0, Name="Significant", Description="",Color="#f7ef08",IsActive=true,Min=12,Max=15},
-                   new LegendKeyDto(){Id=0, Name="High", Description="",Color="#f6b709",IsActive=true,Min=16,Max=19},
-                   new LegendKeyDto(){Id=0, Name="Extreme", Description="",Color="#f10909",IsActive=true,Min=20,Max=25},
+                   new LegendKeyDto(){Id=0, Name="Low", Description="",Color="#51e203",IsActive=true,Min=1,Max=4,MatrixValue=""},
+                   new LegendKeyDto(){Id=0, Name="Low-Medium", Description="",Color="#07deed",IsActive=true,Min=5,Max=11,MatrixValue=""},
+                   new LegendKeyDto(){Id=0, Name="Medium", Description="",Color="#f7ef08",IsActive=true,Min=12,Max=15,MatrixValue=""},
+                   new LegendKeyDto(){Id=0, Name="Medium-High", Description="",Color="#f6b709",IsActive=true,Min=16,Max=19,MatrixValue=""},
+                   new LegendKeyDto(){Id=0, Name="High", Description="",Color="#f10909",IsActive=true,Min=20,Max=25,MatrixValue=""},
 
-                    };
+                };
                 LikelihoodList = new List<LikelihoodDto>(){
                    new LikelihoodDto(){Id=0, Name="Almost certain", Description="Very likely to happen(Over 75%)"},
                    new LikelihoodDto(){Id=0, Name="Likely", Description="Will probably occur (51-75%)"},
@@ -163,13 +163,13 @@ namespace GRC.Web.Areas.App.Views.Shared.Components.RiskMatrixTool
             {
 
                 LegendKeyList = new List<LegendKeyDto>(){
-                   new LegendKeyDto(){Id=0, Name="Low", Description="",Color="#51e203",IsActive=true,Min=1,Max=4},
-                   new LegendKeyDto(){Id=0, Name="Moderate", Description="",Color="#07deed",IsActive=true,Min=5,Max=11},
-                   new LegendKeyDto(){Id=0, Name="Significant", Description="",Color="#f7ef08",IsActive=true,Min=12,Max=15},
-                   new LegendKeyDto(){Id=0, Name="High", Description="",Color="#f6b709",IsActive=true,Min=16,Max=19},
-                   new LegendKeyDto(){Id=0, Name="Extreme", Description="",Color="#f10909",IsActive=true,Min=20,Max=25},
+                   new LegendKeyDto(){Id=0, Name="Low", Description="",Color="#51e203",IsActive=true,Min=1,Max=4,MatrixValue=""},
+                   new LegendKeyDto(){Id=0, Name="Low-Medium", Description="",Color="#07deed",IsActive=true,Min=5,Max=11,MatrixValue=""},
+                   new LegendKeyDto(){Id=0, Name="Medium", Description="",Color="#f7ef08",IsActive=true,Min=12,Max=15,MatrixValue=""},
+                   new LegendKeyDto(){Id=0, Name="Medium-High", Description="",Color="#f6b709",IsActive=true,Min=16,Max=19,MatrixValue=""},
+                   new LegendKeyDto(){Id=0, Name="High", Description="",Color="#f10909",IsActive=true,Min=20,Max=25,MatrixValue=""},
 
-                    };
+                };
                 LikelihoodList = new List<LikelihoodDto>(){
                    new LikelihoodDto(){Id=0, Name="Almost certain", Description="Very likely to happen(Over 75%)"},
                    new LikelihoodDto(){Id=0, Name="Likely", Description="Will probably occur (51-75%)"},

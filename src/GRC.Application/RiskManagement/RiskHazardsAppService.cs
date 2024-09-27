@@ -25,6 +25,7 @@ using AutoMapper;
 using Abp.Domain.Uow;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using GRC.MRM.Dtos;
+using Abp.Organizations;
 
 namespace GRC.RiskManagement
 {
@@ -49,9 +50,16 @@ namespace GRC.RiskManagement
         private readonly IRepository<RiskCause> _riskCauseRepository;
         private readonly IRepository<RiskConsequence> _riskConsequenceRepository;
         private readonly IRepository<RiskPostMitigation> _riskPostMitigationRepository;
-        public RiskHazardsAppService(IRepository<RiskPostMitigation> riskPostMitigationRepository,IRepository<RiskConsequence> riskConsequenceRepository,IRepository<RiskCause> riskCauseRepository,IUnitOfWorkManager unitOfWorkManager,IRepository<RiskChangeReason> riskChangeReasonRepository,IRepository<RiskControl> riskControlRepository,IRepository<RiskMatrix> riskMatrixRepository,IStoreProcedureRepository storeProcedureRepository,UserManager userManager, IAppNotifier appNotifier, IUserEmailer userEmailer, IRepository<RiskHazardResponsibilty> riskHazardResponsibiltyRepository, IRepository<RiskMitigation> riskMitigationRepository,IRepository<RiskHazard> riskHazardRepository, IRiskHazardsExcelExporter riskHazardsExcelExporter , IRepository<RiskImpact, int> lookup_riskImpactRepository, IRepository<RiskType, int> lookup_riskTypeRepository) 
+        private readonly IRepository<Risk> _riskRepository;
+        private readonly IRepository<RiskActivity> _riskActivityRepository;
+        private readonly IRepository<OrganizationUnit, long> _organizationUnitRepository;
+
+        public RiskHazardsAppService(IRepository<OrganizationUnit, long> organizationUnitRepository,IRepository<RiskActivity> riskActivityRepository,IRepository<Risk> riskRepository,IRepository<RiskPostMitigation> riskPostMitigationRepository,IRepository<RiskConsequence> riskConsequenceRepository,IRepository<RiskCause> riskCauseRepository,IUnitOfWorkManager unitOfWorkManager,IRepository<RiskChangeReason> riskChangeReasonRepository,IRepository<RiskControl> riskControlRepository,IRepository<RiskMatrix> riskMatrixRepository,IStoreProcedureRepository storeProcedureRepository,UserManager userManager, IAppNotifier appNotifier, IUserEmailer userEmailer, IRepository<RiskHazardResponsibilty> riskHazardResponsibiltyRepository, IRepository<RiskMitigation> riskMitigationRepository,IRepository<RiskHazard> riskHazardRepository, IRiskHazardsExcelExporter riskHazardsExcelExporter , IRepository<RiskImpact, int> lookup_riskImpactRepository, IRepository<RiskType, int> lookup_riskTypeRepository) 
 		  {
-			_riskCauseRepository = riskCauseRepository;
+			_organizationUnitRepository = organizationUnitRepository;
+            _riskActivityRepository = riskActivityRepository;
+            _riskRepository = riskRepository;
+            _riskCauseRepository = riskCauseRepository;
 			_riskConsequenceRepository = riskConsequenceRepository;
 			_riskPostMitigationRepository = riskPostMitigationRepository;
             _riskHazardRepository = riskHazardRepository;
@@ -690,11 +698,16 @@ namespace GRC.RiskManagement
 					DisplayName = analyticReport == null || analyticReport.Name == null ? "" : analyticReport.Name.ToString()
 				}).ToListAsync();
 		}
-		public async Task<List<RiskHazardRiskTypeLookupTableDto>> GetAllRiskTypeForTableDropdown()
+		public async Task<List<RiskHazardRiskTypeLookupTableDto>> GetAllRiskTypeForTableDropdown(int? Id)
 			{
+			var deptId= (from r in _riskRepository.GetAll()
+						join ra in _riskActivityRepository.GetAll() on r.Id equals ra.RiskId
+                        join ou in _organizationUnitRepository.GetAll() on r.OrganizationUnitId equals ou.Id
+                        where ra.Id == Id
+                        select ou.ParentId).FirstOrDefault();
 			//using (_unitOfWorkManager.Current.DisableFilter(AbpDataFilters.MayHaveTenant))
 			//{
-				return await _lookup_riskTypeRepository.GetAll()
+				return await _lookup_riskTypeRepository.GetAll().Where(c=>c.OrganizationUnitId == deptId)
 					.Select(riskType => new RiskHazardRiskTypeLookupTableDto
 					{
 						Id = riskType.Id,

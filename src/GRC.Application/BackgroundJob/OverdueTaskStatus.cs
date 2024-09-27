@@ -48,7 +48,7 @@ namespace GRC.BackgroundJob
                 foreach (var status in TaskStatus)
                 {
                     status.Status = 5;
-                    // BackgroundJobManager.Enqueue<TaskNotificationJob, TaskNotificationJobArgs>(new TaskNotificationJobArgs
+                   //  BackgroundJobManager.Enqueue<TaskNotificationJob, TaskNotificationJobArgs>(new TaskNotificationJobArgs
                     //{
                     //    TenantId = null,
                     //    Task = ObjectMapper.Map<CreateOrEditTodolistDto>(status),

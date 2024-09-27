@@ -804,7 +804,7 @@
                             {
                                 text: app.localize('ManagementOfChange'),
                                 visible: function () {
-                                    return _permissions.edit;
+                                    return  abp.features.isEnabled('App.ModuleFeature.MOC');
                                 },
                                 action: function (data) {
                                     debugger;

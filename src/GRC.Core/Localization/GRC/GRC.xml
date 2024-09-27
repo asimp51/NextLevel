@@ -1709,10 +1709,10 @@
     <text name="GRC.RiskManagement.RiskHazard">RiskHazard</text>
     <text name="IsLegelConcern">Is there a legel concern</text>
     <text name="ExistingControls">Existing Controls</text>
-    <text name="BaseRiskRatingName">Base Risk Rating</text>
+    <text name="InherentRiskRatingName">Inherent Risk Rating</text>
     <text name="CurrentRiskRatingName">Current Risk Rating</text>
-    <text name="BaseRiskRatingColor">Base risk rating color</text>
-    <text name="BaseRiskMatrixToolId">Base risk matrix tool id</text>
+    <text name="InherentRiskRatingColor">Inherent risk rating color</text>
+    <text name="InherentRiskMatrixToolId">Inherent risk matrix tool id</text>
     <text name="IsRiskAcceptable">Is risk acceptable</text>
     <text name="IsContingencyPlan">Is contingency plan required</text>
     <text name="ContingencyPlan">Contingency plan</text>
@@ -3454,6 +3454,7 @@
     <text name="Closed">Closed</text>
     <text name="CurrentRisk">Current Risk</text>
     <text name="BaseRisk">Base Risk</text>
+    <text name="InherentRisk">Inherent Risk</text>
 
     <text name="Compliant">Compliant</text>
     <text name="AuditorCollaboration">Auditor Collaboration</text>

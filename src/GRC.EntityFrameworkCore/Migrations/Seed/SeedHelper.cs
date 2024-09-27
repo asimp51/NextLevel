@@ -8,6 +8,8 @@ using Microsoft.EntityFrameworkCore;
 using GRC.EntityFrameworkCore;
 using GRC.Migrations.Seed.Host;
 using GRC.Migrations.Seed.Tenants;
+using Abp.Runtime.Session;
+using Microsoft.AspNetCore.Http;
 
 namespace GRC.Migrations.Seed
 {
@@ -16,9 +18,9 @@ namespace GRC.Migrations.Seed
         public static void SeedHostDb(IIocResolver iocResolver)
         {
             WithDbContext<GRCDbContext>(iocResolver, SeedHostDb);
-        }
 
-       
+        }
+    
 
         public static void SeedHostDb(GRCDbContext context)
         {
@@ -30,14 +32,20 @@ namespace GRC.Migrations.Seed
             //Default tenant seed (in host database).
             new DefaultTenantBuilder(context).Create();
             new TenantRoleAndUserBuilder(context, 1).Create();
-            new TenantSetupBuilder(context).Create();
+          //  new TenantSetupBuilder(context).Create();
 
         }
 
-        //public static void SeedTenantDb(IIocResolver iocResolver)
-        //{
-        //    WithDbContext<GRCDbContext>(iocResolver, SeedTenantDb);
-        //}
+        public static void SeedTenantDb(IIocResolver iocResolver)
+        {
+            TenantWithDbContext<GRCDbContext>(iocResolver, SeedTenantDb);
+
+        }
+
+        public static void SeedTenantDb(GRCDbContext context)
+        {
+           new TenantSetupBuilder(context).Create();
+        }
         //public static void SeedTenantDb(GRCDbContext context)
         //{
         //    context.SuppressAutoSetTenantId = true;
@@ -60,5 +68,22 @@ namespace GRC.Migrations.Seed
                 }
             }
         }
+
+        private static void TenantWithDbContext<TDbContext>(IIocResolver iocResolver1, Action<TDbContext> contextAction)
+    where TDbContext : DbContext
+        {
+            using (var uowManager = iocResolver1.ResolveAsDisposable<IUnitOfWorkManager>())
+            {
+                using (var uow = uowManager.Object.Begin(TransactionScopeOption.Suppress))
+                {
+                    var context = uowManager.Object.Current.GetDbContext<TDbContext>(MultiTenancySides.Host);
+
+                    contextAction(context);
+
+                    uow.Complete();
+                }
+            }
+        }
+
     }
 }

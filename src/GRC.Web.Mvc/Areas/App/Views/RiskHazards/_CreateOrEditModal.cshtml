@@ -372,7 +372,7 @@
                                                         </a>
                                                       
                                                     <a href="javascript:void(0);" id="RCR@(itm.Id)" style="background-color:@itm.ResidualRiskRatingColor" class="btn d-inline-block  rounded-0  waves-effect waves-themed ml-1">
-                                                        <p class="mt-1"><strong style="font-weight:500;font-size:1em">@itm.ResidualRiskRatingName</strong></p>
+                                                        <p class="mt-1"><strong style="font-weight:500;font-size:1em" id="S@(itm.Id)">@itm.ResidualRiskRatingName</strong></p>
 
                                                     </a>
                                                         
@@ -422,8 +422,8 @@ Effective (100%): The control is fully implemented, operates as designed, and co
                                             <div class="border px-3 pt-3 pb-0 rounded">
 
                                                 <ul class="nav nav-pills" role="tablist">
-                                                    <li class="nav-item"><a class="nav-link active" data-toggle="tab" id="js1@(itm.Id)" data-id="1" href="#js_pill_border_icon-1@(itm.Id)">@L("General")</a></li>
-                                                    <li class="nav-item"><a class="nav-link" data-toggle="tab" id="js2@(itm.Id)" data-id="2" href="#js_pill_border_icon-2@(itm.Id)">@L("CurrentRiskAssessment")</a></li>
+                                                    <li class="nav-item"><a class="nav-link active" data-toggle="tab" id="js1@(itm.Id)" data-id="1" href="#js_pill_border_icon-1@(itm.Id)">@L("InherentRisk")</a></li>
+                                                    <li class="nav-item"><a class="nav-link" data-toggle="tab" id="js2@(itm.Id)" data-id="2" href="#js_pill_border_icon-2@(itm.Id)">@L("CurrentRisk")</a></li>
                                                 <li class="nav-item"><a class="nav-link @(itm.IsBaseRiskAcceptable==1 ? "disabled" : "")" data-toggle="tab" id="js3@(itm.Id)" data-id="3" href="#js_pill_border_icon-3@(itm.Id)">@L("RiskMitigationandResidualRisk")</a></li>
                                                 <li class="nav-item"><a class="nav-link @* @((itm.IsBaseRiskAcceptable==1 || itm.IsContigencyPlan==2) ? "disabled" : "") *@" data-toggle="tab" data-id="4" id="js4@(itm.Id)" href="#js_pill_border_icon-4@(itm.Id)">@L("ContingencyPlanning")</a></li>
                                                     <li class="nav-item"><a class="nav-link" data-toggle="tab" id="js5@(itm.Id)" data-id="5" href="#js_pill_border_icon-5@(itm.Id)">@L("TaskManagement")</a></li>
@@ -439,57 +439,13 @@ Effective (100%): The control is fully implemented, operates as designed, and co
 
                                                     <div class="tab-content py-3">
                                                         <div class="tab-pane fade active show" id="js_pill_border_icon-1@(itm.Id)" role="tabpanel">
-                                                            <div class="row py-2">
-                                                                <div class="col-md-3">
-                                                                    <div class="form-group">
-                                                                        <label class="form-label" for="riskTypeId">@L("RiskType")*</label>
-                                                                        @Html.DropDownList("riskTypeId", new SelectList(Model.RiskHazardRiskTypeList, "Id", "DisplayName", (itm.RiskTypeId.ToString())), @L("SelectPlease"), new { @class = "form-control", @required = "required" })
-                                                                    </div>
-                                                                </div>
-                                                                <div class="col-md-3">
-                                                                    <div class="form-group">
-                                                                        <label class="form-label" for="riskImpactId">@L("RiskImpact")*</label>
-                                                                        @Html.DropDownList("riskImpactId", new SelectList(Model.RiskHazardRiskImpactList, "Id", "DisplayName", (itm.RiskImpactId.ToString())), @L("SelectPlease"), new { @class = "form-control", @required = "required" })
-                                                                    </div>
-                                                                </div>
-                                                                <div class="col-md-3">
-                                                                    <div class="form-group">
-                                                                        <label class="form-label" for="riskImpactId">@L("RiskOwner")*</label>
-@*                                                                         @Html.DropDownList("riskOwner", new SelectList(Model.Participant, "Value", "Text", (itm.RiskOwner.ToString()),"Group.Name"), @L("SelectPlease"), new { @class = "form-control", @required = "required", @id = "riskOwner" + @itm.Id })
-                                                                         @Html.DropDownListFor(c=>c.RiskHazards[z].RiskOwner,(IEnumerable<SelectListItem>)Model.Participant , @L("SelectAUser") , new { @class = "form-control select2-employee", @required = "required" ,@id = "riskOwner"+ @itm.Id })
- *@ 
-     
-                                                                <ejs-dropdowntree name="riskOwner"  id="riskOwner@(itm.Id)" width="100%" popupHeight="350px" AllowFiltering="true" cssClass="ddt-template" placeholder="Select an employee" headerTemplate="@Html.Raw("<div class=\"head\">Employee List</div>")"
-                                                                 itemTemplate="${conditionalTemplate(data)}">
-
-                                                                    <e-dropdowntree-fields  imageURL="/Profile/GetProfilePictureByUser?userId=${UserId}" dataSource="@Model.Participant" value="Id" parentValue="ParentId"  text="Fullname" hasChildren="HasTeam" expanded="Expanded" selectable="selectable"></e-dropdowntree-fields>
-                                                        </ejs-dropdowntree>
-                                                                    </div>
-                                                                </div>
-
-                                                                <!--<div class="col-md-3">
-            <div class="form-group">
-                <label class="form-label" for="RiskHazard_IsLegelConcern">@L("IsLegelConcern")?</label>-->
-                                                                @*<input class="form-control m-input" id="RiskHazard_IsLegelConcern" value="@itm.IsLegelConcern?.ToString(CultureInfo.InvariantCulture)" type="number" name="isLegelConcern" />*@
-                                                                <!--<div class="frame-wrap">
-                        <div class="custom-control custom-radio custom-control-inline">
-                            <input type="radio" class="custom-control-input" id="RiskHazard_IsLegelConcern1@(j)" value="1" name="isLegelConcern" @Html.Raw(itm.IsLegelConcern == 1 ? "checked=\"checked\"" : "")>
-                            <label class="custom-control-label" for="RiskHazard_IsLegelConcern1@(j)">@L("Yes")</label>
-                        </div>
-                        <div class="custom-control custom-radio custom-control-inline">
-                            <input type="radio" class="custom-control-input" id="RiskHazard_IsLegelConcern2@(j)" value="2" name="isLegelConcern" @Html.Raw(itm.IsLegelConcern == 2 ? "checked=\"checked\"" : "")>
-                            <label class="custom-control-label" for="RiskHazard_IsLegelConcern2@(j)">@L("No")</label>
-                        </div>
-                    </div>
-                </div>
-            </div>-->
-                                                            </div>
+                                                            
 <div class="row">
     <div class="col-md-8">
                                                                     <div class="accordion accordion-clean" id="js_demo_accordion-1@(itm.Id)">
                                                                         <div class="card">
                                                                             <div class="card-header">
-                                                                                <a href="javascript:void(0);" class="card-title collapsed" data-toggle="collapse" data-target="#js_demo_accordion-1a@(itm.Id)" aria-expanded="false">
+                                                                                <a href="javascript:void(0);" class="card-title" data-toggle="collapse" data-target="#js_demo_accordion-1a@(itm.Id)" aria-expanded="false">
                                                                                     <span class="mr-2">
                                                                                         <span class="collapsed-reveal">
                                                                                             <i class="fal fa-minus fs-xl"></i>
@@ -501,7 +457,7 @@ Effective (100%): The control is fully implemented, operates as designed, and co
                                                                                     @L("AdditionalInformation")
                                                                                 </a>
                                                                             </div>
-                                                                            <div id="js_demo_accordion-1a@(itm.Id)" class="collapse" data-parent="#js_demo_accordion-1@(itm.Id)" style="">
+                                                                            <div id="js_demo_accordion-1a@(itm.Id)" class="collapse show" data-parent="#js_demo_accordion-1@(itm.Id)" style="">
                                                                                 <div class="card-body">
                                                                                     <div class="row">
                                                                                         <div class="col-md-12">
@@ -521,7 +477,7 @@ Effective (100%): The control is fully implemented, operates as designed, and co
     </div>
                                                                 <div class="col-md-4 mt-4">
                                                                     <div class="form-group">
-                                                                        <label class="form-label" for="RiskHazard_BaseRiskRatingName">@L("BaseRiskRatingName")</label>
+                                                                        <label class="form-label" for="RiskHazard_BaseRiskRatingName">@L("InherentRiskRatingName")</label>
                                                                         <input id="RiskHazard_CurrentRiskRatingName@(itm.Id)" value="@itm.CurrentRiskRatingName" type="hidden" name="currentRiskRatingName" />
                                                                         <input id="RiskHazard_CurrentRiskRatingColor@(itm.Id)" value="@itm.CurrentRiskRatingColor" type="hidden" name="currentRiskRatingColor" />
 
@@ -545,6 +501,52 @@ Effective (100%): The control is fully implemented, operates as designed, and co
                                                                     </a>
                                                                 </div>
 </div>
+
+                                                            <div class="row py-2">
+                                                                <div class="col-md-3">
+                                                                    <div class="form-group">
+                                                                        <label class="form-label" for="riskTypeId">@L("RiskType")*</label>
+                                                                        @Html.DropDownList("riskTypeId", new SelectList(Model.RiskHazardRiskTypeList, "Id", "DisplayName", (itm.RiskTypeId.ToString())), @L("SelectPlease"), new { @class = "form-control", @required = "required" })
+                                                                    </div>
+                                                                </div>
+                                                                <div class="col-md-3">
+                                                                    <div class="form-group">
+                                                                        <label class="form-label" for="riskImpactId">@L("RiskImpact")*</label>
+                                                                        @Html.DropDownList("riskImpactId", new SelectList(Model.RiskHazardRiskImpactList, "Id", "DisplayName", (itm.RiskImpactId.ToString())), @L("SelectPlease"), new { @class = "form-control", @required = "required" })
+                                                                    </div>
+                                                                </div>
+                                                                <div class="col-md-3">
+                                                                    <div class="form-group">
+                                                                        <label class="form-label" for="riskImpactId">@L("RiskOwner")*</label>
+                                                                        @*                                                                         @Html.DropDownList("riskOwner", new SelectList(Model.Participant, "Value", "Text", (itm.RiskOwner.ToString()),"Group.Name"), @L("SelectPlease"), new { @class = "form-control", @required = "required", @id = "riskOwner" + @itm.Id })
+                                                                    @Html.DropDownListFor(c=>c.RiskHazards[z].RiskOwner,(IEnumerable<SelectListItem>)Model.Participant , @L("SelectAUser") , new { @class = "form-control select2-employee", @required = "required" ,@id = "riskOwner"+ @itm.Id })
+                                                                    *@
+
+                                                                        <ejs-dropdowntree name="riskOwner" id="riskOwner@(itm.Id)" width="100%" popupHeight="350px" AllowFiltering="true" cssClass="ddt-template" placeholder="Select an employee" headerTemplate="@Html.Raw("<div class=\"head\">Employee List</div>")"
+                                                                                          itemTemplate="${conditionalTemplate(data)}">
+
+                                                                            <e-dropdowntree-fields imageURL="/Profile/GetProfilePictureByUser?userId=${UserId}" dataSource="@Model.Participant" value="Id" parentValue="ParentId" text="Fullname" hasChildren="HasTeam" expanded="Expanded" selectable="selectable"></e-dropdowntree-fields>
+                                                                        </ejs-dropdowntree>
+                                                                    </div>
+                                                                </div>
+
+                                                                <!--<div class="col-md-3">
+                                                                <div class="form-group">
+                                                                    <label class="form-label" for="RiskHazard_IsLegelConcern">@L("IsLegelConcern")?</label>-->
+                                                                @*<input class="form-control m-input" id="RiskHazard_IsLegelConcern" value="@itm.IsLegelConcern?.ToString(CultureInfo.InvariantCulture)" type="number" name="isLegelConcern" />*@
+                                                                <!--<div class="frame-wrap">
+                                                                            <div class="custom-control custom-radio custom-control-inline">
+                                                                                <input type="radio" class="custom-control-input" id="RiskHazard_IsLegelConcern1@(j)" value="1" name="isLegelConcern" @Html.Raw(itm.IsLegelConcern == 1 ? "checked=\"checked\"" : "")>
+                                                                                <label class="custom-control-label" for="RiskHazard_IsLegelConcern1@(j)">@L("Yes")</label>
+                                                                            </div>
+                                                                            <div class="custom-control custom-radio custom-control-inline">
+                                                                                <input type="radio" class="custom-control-input" id="RiskHazard_IsLegelConcern2@(j)" value="2" name="isLegelConcern" @Html.Raw(itm.IsLegelConcern == 2 ? "checked=\"checked\"" : "")>
+                                                                                <label class="custom-control-label" for="RiskHazard_IsLegelConcern2@(j)">@L("No")</label>
+                                                                            </div>
+                                                                        </div>
+                                                                    </div>
+                                                                </div>-->
+                                                            </div>
                                                             
 
                                                             <div class="accordion accordion-clean" id="js_demo_accordion-2@(itm.Id)">
@@ -3839,7 +3841,6 @@ abp.ui.clearBusy();
 
 
                                     $(document).on("click", ".custom-control-input", function (e) {
-                                        debugger;
                                         if (this.checked && this.name != "clType" && this.name != "name"  &&  this.name != "isBaseRiskAcceptable" && this.name != "isResidualRiskAcceptable" && this.name != "isContigencyPlan" && this.name != "isLegelConcern" && this.name.indexOf("controlLimit") == -1 ) {
                                             e.stopImmediatePropagation();
                                             $("#hazardId").val($(this).attr("data-id"))
@@ -4049,7 +4050,7 @@ abp.ui.clearBusy();
 
                                             var color =  $("#RiskHazard_BaseRiskRatingColor" + riskId).val();
                                             $("#ResidualRiskResult" + riskId).css("background-color", color);
-                                            $("#ResidualRiskResult" + riskId).text(name);
+                                            $("#S" + riskId).text(name);
                                             $("#RiskHazard_ResidualRiskMatrixToolId" + riskId).val($("#MatrixId").val());
 
                                             // $("#ResidualRiskResult" + riskId).text(name + "(" + value + "-" + fl + ")");

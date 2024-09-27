@@ -16,6 +16,9 @@ using GRC.Notifications;
 using Castle.MicroKernel.Registration;
 using GRC.RiskManagement;
 using System.Collections.Generic;
+using Abp.Runtime.Session;
+using Microsoft.AspNetCore.Http;
+using System;
 
 namespace GRC.Migrations.Seed.Tenants
 {
@@ -99,24 +102,29 @@ namespace GRC.Migrations.Seed.Tenants
     public class TenantSetupBuilder
     {
         private readonly GRCDbContext _context;
-
+       
         public TenantSetupBuilder(GRCDbContext context)
         {
+           
             _context = context;
+           
         }
 
         public void Create()
         {
-            var tenant = _context.Tenants.OrderByDescending(c=>c.Id).FirstOrDefault();
+            var tenant = _context.Tenants.OrderByDescending(c => c.Id).FirstOrDefault();
+            var user = _context.Users.OrderByDescending(c => c.Id).FirstOrDefault();
 
-            CreateRiskAppetite(tenant.Id);
+            var oU = _context.OrganizationUnits.OrderByDescending(c => c.Id).FirstOrDefault();
+
+            CreateRiskAppetite(_context.AbpSession.TenantId, oU.Id);
         }
 
 
-        private void CreateRiskAppetite(int _tenantId)
+        public void CreateRiskAppetite(int? _tenantId,long oUId)
         {
 
-            var checkRiskType = _context.RiskTypes.IgnoreQueryFilters().FirstOrDefault(u => u.TenantId == _tenantId);
+            var checkRiskType = _context.RiskTypes.IgnoreQueryFilters().FirstOrDefault(u => u.TenantId == _tenantId && u.OrganizationUnitId == oUId);
 
             if (checkRiskType == null)
             {
@@ -129,6 +137,7 @@ namespace GRC.Migrations.Seed.Tenants
                     Description = "Risks related to achieving long-term objectives and the alignment of business strategies with goals.",
                     IsStatic = true,
                     TenantId = _tenantId,
+                    OrganizationUnitId= oUId,
                     LowAppetiteTitle = "Low",
                     LowAppetiteDescription = "Strongly prefers stability, avoiding significant strategic risks, and maintaining a conservative approach to business strategies to ensure long-term objectives are met with minimal deviation",
                     LowAppetiteExample = "A well-established financial institution remains focused on conservative investment strategies, avoiding high-risk ventures.",
@@ -329,6 +338,7 @@ namespace GRC.Migrations.Seed.Tenants
                     Description = "Risks associated with financial stability, including market fluctuations, credit, liquidity, and solvency.",
                     IsStatic = true,
                     TenantId = _tenantId,
+                    OrganizationUnitId = oUId,
                     LowAppetiteTitle = "Low",
                     LowAppetiteDescription = "Prefers a conservative financial approach, avoiding significant financial risks to ensure financial stability and long-term solvency.",
                     LowAppetiteExample = "A conservative investment firm prioritizes low-risk assets to maintain financial stability and solvency.",

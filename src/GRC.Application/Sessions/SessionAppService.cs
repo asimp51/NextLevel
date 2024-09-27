@@ -159,7 +159,8 @@ namespace GRC.Sessions
 
     public class MyAppSession : ClaimsAbpSession, ITransientDependency
     {
-        private const string OrganizationUnitClaimTypeName = "Application_OrganizationUnitId";
+        private const string OrganizationUnitClaimTypeName = "Application_OrganizationUnit";
+
         private readonly UserManager _userManager;
         public MyAppSession(
             IPrincipalAccessor principalAccessor,
@@ -199,7 +200,7 @@ namespace GRC.Sessions
         }
     }
 
-    public partial class OrganizationUnitManager : DomainService
+    public partial class OrganizationUnitManager 
     {
         private readonly MyAppSession _myAppSession;
         private readonly UserManager _userManager;

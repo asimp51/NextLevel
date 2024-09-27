@@ -12,6 +12,7 @@
             scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/AgendaTasks/_AgendaTaskUserLookupTableModal.js',
             modalClass: 'UserLookupTableModal'
         });
+         var dropDownTreeObj;
         this.init = function (modalManager) {
             _modalManager = modalManager;
             modalId = _modalManager.getModalId();
@@ -20,12 +21,25 @@
                 locale: abp.localization.currentLanguage.name,
                 format: 'L',
             });
+            debugger;
+         dropDownTreeObj = document.getElementById('assigned').ej2_instances[0];  
+                    dropDownTreeObj.refresh();  
 
       
               var _viewActionPlanModal = new app.ModalManager({
             viewUrl: abp.appPath + 'App/Todolists/GetActionPlanModal',
             modalClass: 'ViewActionPlanModal'
         });
+                    dropDownTreeObj.zIndex = 1150
+
+         function onNodeSelecting(args) {  
+                 debugger;
+        // Check if the node has children  
+        if (args.nodeData.hasChildren) {  
+            // Cancel the selection  
+            args.cancel = true;  
+        }  
+    }  
           
               var newElement;
                       $(document).on("click",".AIbutton", function (e) {
@@ -788,10 +802,12 @@ _todolistsService.createList(data).done(function () {
             var dropDownTreeInstance = ej.base.getComponent(document.getElementById('assigned'), 'dropdowntree');
 
             var selectedIds = dropDownTreeInstance.value;
-            var transformedValues = selectedIds.map(function (val) {
-                var parts = val.split('-');
-                return parts.length > 1 ? parts[1] : val;
-            });  
+          var transformedValues = selectedIds.map(function (val) {  
+    var parts = val.split('-');  
+    return parts.length > 1 ? parts[1] : null;  
+}).filter(function (val) {  
+    return val !== null;  
+}); 
             var todolist = _$todolistInformationForm.serializeFormToObject();
             
             //todolist.assignedTo = $("#assignedTo").val()

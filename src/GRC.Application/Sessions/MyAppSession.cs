@@ -17,7 +17,9 @@
 //{
 //    public class MyAppSession : ClaimsAbpSession, ITransientDependency
 //    {
-//        private const string OrganizationUnitClaimTypeName = "Application_OrganizationUnitId";
+//        private const string OrganizationUnitClaimTypeName = "Application_OrganizationUnit";
+//        private const string OrganizationUnitClaimTypeName = "Application_OrganizationUnits";
+
 //        private readonly UserManager _userManager;
 //        public MyAppSession(
 //            IPrincipalAccessor principalAccessor,

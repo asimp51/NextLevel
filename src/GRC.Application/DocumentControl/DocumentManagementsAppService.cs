@@ -44,6 +44,8 @@ using Microsoft.WindowsAzure.Storage.Blob;
 using System.Collections;
 using GRC.FileStorage;
 using System.Net.Http.Headers;
+using static Abp.Zero.Configuration.AbpZeroSettingNames;
+using GRC.MRM.Dtos;
 
 namespace GRC.DocumentControl
 {
@@ -210,9 +212,13 @@ namespace GRC.DocumentControl
             }
             else
             {
-                using (_unitOfWorkManager.Current.EnableFilter("MayHaveOrganizationUnit"))
-                {
-                    var filteredDocumentManagements = _projectFileRepository.GetAll()
+                var organizationUnitIds = _httpContextAccessor.HttpContext.User.Claims
+                    .Where(c => c.Type == "Application_OrganizationUnits")
+                    .Select(c => long.Parse(c.Value))
+                    .ToList();
+                //      using (_unitOfWorkManager.Current.EnableFilter("MayHaveOrganizationUnit"))
+                //      {
+                var filteredDocumentManagements = _projectFileRepository.GetAll()
                          .Include(e => e.DisposalMethodFk)
                          .Include(e => e.DocumentTypeFk)
                          .Include(e => e.DocumentCategoryFk)
@@ -224,7 +230,7 @@ namespace GRC.DocumentControl
                          .WhereIf(input.DocumentTypeDocumentTypeNameFilter != null, e => e.DocumentTypeId == input.DocumentTypeDocumentTypeNameFilter)
                          .WhereIf(input.DocumentCategoryDocumentCategoryNameFilter != null, e => e.DocumentCategoryId == input.DocumentCategoryDocumentCategoryNameFilter)
                          .WhereIf(input.OrganizationUnitDisplayNameFilter != null, e => e.OrganizationUnitId == input.OrganizationUnitDisplayNameFilter)
-        .Where(c => c.IsApproved == false && c.ResolutionStatus != 2 && c.ActiveFile == true && c.ModuleId == (int)GRC.Status.ModuleStatusNames.ChatModuleName.Document  || (c.CreatorUserId == AbpSession.UserId && c.ResolutionStatus != 2 && c.ActiveFile == true) || (c.ProjectFileWorkflows != null && c.ResolutionStatus != 2 && c.ActiveFile == true && c.ProjectFileWorkflows.Any(c => c.UserId == AbpSession.UserId)));
+        .Where(c => c.IsApproved == false && c.ResolutionStatus != 2 && c.ActiveFile == true && c.ModuleId == (int)GRC.Status.ModuleStatusNames.ChatModuleName.Document  || organizationUnitIds.Contains((long)c.OrganizationUnitId) || (c.CreatorUserId == AbpSession.UserId && c.ResolutionStatus != 2 && c.ActiveFile == true) || (c.ProjectFileWorkflows != null && c.ResolutionStatus != 2 && c.ActiveFile == true && c.ProjectFileWorkflows.Any(c => c.UserId == AbpSession.UserId)));
 
 
                     var pagedAndFilteredDocumentManagements = filteredDocumentManagements
@@ -299,7 +305,7 @@ namespace GRC.DocumentControl
                         totalCount,
                         await documentManagements.ToListAsync()
                     );
-                }
+            //    }
 
 
 			}
@@ -416,9 +422,13 @@ namespace GRC.DocumentControl
             }
             else
             {
+                var organizationUnitIds = _httpContextAccessor.HttpContext.User.Claims
+                   .Where(c => c.Type == "Application_OrganizationUnits")
+                   .Select(c => long.Parse(c.Value))
+                   .ToList();
                 //using (_unitOfWorkManager.Current.EnableFilter("MayHaveOrganizationUnit"))
                 //{
-                    var filteredDocumentManagements = _projectFileRepository.GetAll()
+                var filteredDocumentManagements = _projectFileRepository.GetAll()
                         .Include(e => e.DisposalMethodFk)
                         .Include(e => e.DocumentTypeFk)
                         .Include(e => e.DocumentCategoryFk)
@@ -430,7 +440,7 @@ namespace GRC.DocumentControl
                         .WhereIf(input.DocumentTypeDocumentTypeNameFilter != null, e => e.DocumentTypeId == input.DocumentTypeDocumentTypeNameFilter)
                         .WhereIf(input.DocumentCategoryDocumentCategoryNameFilter != null, e => e.DocumentCategoryId == input.DocumentCategoryDocumentCategoryNameFilter)
                         .WhereIf(input.OrganizationUnitDisplayNameFilter != null, e => e.OrganizationUnitId == input.OrganizationUnitDisplayNameFilter)
-                        .Where(c => c.IsApproved == true  && c.ResolutionStatus == 2 && c.CurrentFile == true && c.ModuleId == (int)GRC.Status.ModuleStatusNames.ChatModuleName.Document || (c.CreatorUserId == AbpSession.UserId && c.ResolutionStatus == 2 && c.CurrentFile == true) || (c.ProjectFileWorkflows != null && c.ResolutionStatus == 2 && c.CurrentFile == true && c.ProjectFileWorkflows.Any(c => c.UserId == AbpSession.UserId)));
+                        .Where(c => c.IsApproved == true  && c.ResolutionStatus == 2 && c.CurrentFile == true && c.ModuleId == (int)GRC.Status.ModuleStatusNames.ChatModuleName.Document || organizationUnitIds.Contains((long)c.OrganizationUnitId) || (c.CreatorUserId == AbpSession.UserId && c.ResolutionStatus == 2 && c.CurrentFile == true) || (c.ProjectFileWorkflows != null && c.ResolutionStatus == 2 && c.CurrentFile == true && c.ProjectFileWorkflows.Any(c => c.UserId == AbpSession.UserId)));
 
 
                     var pagedAndFilteredDocumentManagements = filteredDocumentManagements
@@ -1443,30 +1453,50 @@ namespace GRC.DocumentControl
             
            
         }
-        public async Task<IEnumerable<SelectListItem>> UserListWithDepartment()
+        public async Task<IEnumerable<Employee>> UserListWithDepartment()
         {
             var parameters = new SqlParameter[] {
                 new  SqlParameter("@TenantId", AbpSession.TenantId ?? 0)
             };
-            var data = await _storeProcedureRepository.GetStoreProcedureService("GetAllUserWithDepartment", parameters);
-            var selectListGroups = data
-                  .Select(i => i.Department)
-                  .Distinct()
-                  .ToDictionary(i => i,
-                      i => new SelectListGroup
-                      {
-                          Name = i
-                      });
-            return data
-                       .Select(user => new SelectListItem
-                       {
-                           Value = user.Id.ToString(),
-                           Text = user == null || user.FullName == null ? "" : user.FullName.ToString(),
-                           Group = selectListGroups[user.Department],
-                           Disabled = !user.ActivateLogin
-                       });
+            var data = ObjectMapper.Map<List<Employee>>(await _storeProcedureRepository.GetStoreProcedureService("GetAllUserWithDepartment", parameters));
+            var groupedData = data.GroupBy(c => new { c.DisplayName, c.Id, c.ParentId }).ToList();
+            List<Employee> result = new List<Employee>();
 
+            foreach (var group in groupedData)
+            {
+                var parentNode = new Employee
+                {
+                    Id = group.Key.Id,
+                    ParentId = group.Key.ParentId,
+                    Fullname = group.Key.DisplayName,
+                    Icon = "home",
+                    Expanded = true,
+                    HasTeam = true,
+                    selectable = false,
+                };
+                result.Add(parentNode);
+                if (group.Key.ParentId != null)
+                {
+                    foreach (var itm in group)
+                    {
+                        var childNode = new Employee
+                        {
+                            Id = (itm.Id + "-" + itm.UserId),
+                            ParentId = group.Key.Id,
+                            UserId = itm.UserId,
+                            Fullname = itm.Fullname,
+                            DesignationTitle = itm.DesignationTitle,
+                            Expanded = true,
+                            HasTeam = true,
+                            selectable = true,
+                        };
+                        result.Add(childNode);
+                    }
+                }
+              
 
+            }
+            return result;
         }
 
         [AbpAuthorize(AppPermissions.Pages_DocumentManagements)]

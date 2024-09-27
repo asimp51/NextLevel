@@ -16,7 +16,16 @@ namespace GRC.RiskManagement
 		public virtual string Name { get; set; }
 		
 		public virtual string Description { get; set; }
-		
+
+        public virtual int? Min { get; set; }
+
+        public virtual int? Max { get; set; }
+        public virtual int? Currency { get; set; }
+
+        public virtual string CurrencyName { get; set; }
+        public virtual decimal? Capital { get; set; }
+        public virtual decimal? Impact { get; set; }
+
 
     }
 }

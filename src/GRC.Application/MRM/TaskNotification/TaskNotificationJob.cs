@@ -137,7 +137,7 @@ namespace GRC.Authorization.Users.Importing
                         }
 
                     }
-                  //  uow.Complete();
+                    uow.Complete();
 
                 }
 
@@ -170,7 +170,7 @@ namespace GRC.Authorization.Users.Importing
 
                     var userInfo = await UserManager.GetUserByIdAsync(args.Task.AssignedTo.Value);
 
-                    await _appNotifier.SendMessageAsync(userInfo.ToUserIdentifier(), "A New task '"+ args.Task .Title+ "' has been assigned to you by "+ usermain.FullName, NotificationSeverity.Info);
+                    AsyncHelper.RunSync(() =>  _appNotifier.SendMessageAsync(userInfo.ToUserIdentifier(), "A New task '" + args.Task.Title + "' has been assigned to you by " + usermain.FullName, NotificationSeverity.Info));
                        
                     var mailMessage = new StringBuilder();
                   
@@ -197,6 +197,8 @@ namespace GRC.Authorization.Users.Importing
                         
                     
                 }
+                uow.Complete();
+
             }
         }
         private async Task ProcessImportUsersResultAsync(ImportUsersFromExcelJobArgs args, List<ImportUserDto> invalidUsers)

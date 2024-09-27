@@ -16,6 +16,23 @@ using GRC.Authorization.Users;
 using System.Collections.Generic;
 using GRC.WorkManagement;
 using Abp.Linq;
+using GRC.EntityFrameworkCore;
+using GRC.RiskManagement;
+using Abp.Dapper;
+using Abp.IdentityServer4;
+using Abp.Modules;
+using Abp.Zero.EntityFrameworkCore;
+using GRC.Migrations.Seed;
+using Microsoft.AspNetCore.Http;
+using Abp.Dependency;
+using GRC.StoreProcedure;
+using GRC.MRM.Dtos;
+using Microsoft.Data.SqlClient;
+using Abp.BackgroundJobs;
+using GRC.Authorization.Users.Dto;
+using GRC.Authorization.Users.Importing;
+using Abp.Runtime.Session;
+using GRC.RiskManagement.RiskTypeSeedingJob;
 
 namespace GRC.Organizations
 {
@@ -29,6 +46,9 @@ namespace GRC.Organizations
         private readonly RoleManager _roleManager;
         private readonly IRepository<User, long> _userRepository;
         private readonly IRepository<Project> _projectRepository;
+        protected readonly IBackgroundJobManager BackgroundJobManager;
+
+        private readonly IStoreProcedureRepository _storeProcedureRepository;
 
         public OrganizationUnitAppService(
             OrganizationUnitManager organizationUnitManager,
@@ -37,7 +57,9 @@ namespace GRC.Organizations
             RoleManager roleManager,
             IRepository<OrganizationUnitRole, long> organizationUnitRoleRepository,
             IRepository<User, long> userRepository,
-            IRepository<Project> projectRepository)
+            IRepository<Project> projectRepository,
+            IStoreProcedureRepository storeProcedureRepository,
+            IBackgroundJobManager backgroundJobManager)
         {
             _organizationUnitManager = organizationUnitManager;
             _organizationUnitRepository = organizationUnitRepository;
@@ -46,6 +68,8 @@ namespace GRC.Organizations
             _organizationUnitRoleRepository = organizationUnitRoleRepository;
             _userRepository = userRepository;
             _projectRepository = projectRepository;
+            _storeProcedureRepository = storeProcedureRepository;
+            BackgroundJobManager = backgroundJobManager;
         }
         public IAsyncQueryableExecuter AsyncQueryableExecuter
         {
@@ -201,7 +225,6 @@ namespace GRC.Organizations
         public async Task<OrganizationUnitDto> CreateOrganizationUnit(CreateOrganizationUnitInput input)
         {
             var organizationUnit = new OrganizationUnit(AbpSession.TenantId, input.DisplayName, input.ParentId);
-
             await _organizationUnitManager.CreateAsync(organizationUnit);
             await CurrentUnitOfWork.SaveChangesAsync();
 
@@ -251,6 +274,25 @@ namespace GRC.Organizations
                 project2.AccessType = 2;
                 project2.Type = 3;
                 await _projectRepository.InsertAsync(project2);
+            }
+            else
+            {
+                //SeedHelper
+
+                await BackgroundJobManager.EnqueueAsync<RiskTypeSeedingJob, RiskTypeSeedingJobArgs>(new RiskTypeSeedingJobArgs
+                {
+                    TenantId = (int?)AbpSession.TenantId,
+                    OrganizationUnitId = organizationUnit.Id,
+                    User = AbpSession.ToUserIdentifier(),
+                    UserId= AbpSession.UserId
+                });
+                //    var parameters = new SqlParameter[] {
+                //    new  SqlParameter("@TenantId", AbpSession.TenantId ?? 0),
+                //    new  SqlParameter("@OrganizationId", organizationUnit.Id)
+                //};
+                //    var dat
+                //    a = ObjectMapper.Map<List<Employee>>(await _storeProcedureRepository.GetStoreProcedureService("SeedRiskTypeData", parameters));
+
             }
 
             return ObjectMapper.Map<OrganizationUnitDto>(organizationUnit);
@@ -419,5 +461,8 @@ namespace GRC.Organizations
             dto.MemberCount = await _userOrganizationUnitRepository.CountAsync(uou => uou.OrganizationUnitId == organizationUnit.Id);
             return dto;
         }
+
+
+
     }
 }

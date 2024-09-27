@@ -101,7 +101,7 @@ namespace GRC.Web.Areas.App.Controllers
                 RiskTypeTitle = getRiskHazardForEditOutput.RiskTypeTitle,
                 //RiskActivityActivity = getRiskHazardForEditOutput.RiskActivityActivity,
                 RiskHazardRiskImpactList = await _riskHazardsAppService.GetAllRiskImpactForTableDropdown(),
-                RiskHazardRiskTypeList = await _riskHazardsAppService.GetAllRiskTypeForTableDropdown(),
+                RiskHazardRiskTypeList = await _riskHazardsAppService.GetAllRiskTypeForTableDropdown(id),
                 Participant = await _riskHazardsAppService.UserListWithDepartment(),
                 RiskActivityActivity = Activityname
 
@@ -124,7 +124,7 @@ namespace GRC.Web.Areas.App.Controllers
                 RiskTypeTitle = getRiskHazardForEditOutput.RiskTypeTitle,
                 //RiskActivityActivity = getRiskHazardForEditOutput.RiskActivityActivity,
                 RiskHazardRiskImpactList = await _riskHazardsAppService.GetAllRiskImpactForTableDropdown(),
-                RiskHazardRiskTypeList = await _riskHazardsAppService.GetAllRiskTypeForTableDropdown(),
+                RiskHazardRiskTypeList = await _riskHazardsAppService.GetAllRiskTypeForTableDropdown(getRiskHazardForEditOutput.RiskHazard.RiskActivityId),
                 Participant = await _riskHazardsAppService.UserListWithDepartment(),
 
             };

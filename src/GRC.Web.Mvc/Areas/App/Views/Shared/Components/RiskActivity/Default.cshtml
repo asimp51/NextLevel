@@ -29,7 +29,8 @@
                     <th>@L("Activity")</th>
                     <th>@L("Hazard")</th>
                      <th>@L("Controls")</th>
-                    <th>@L("BaseRiskRatingName")</th>
+                     <th>@L("InherentRiskRatingName")</th>
+                    <th>@L("CurrentRiskRatingName")</th>
                     <th>@L("ResidualRiskRatingName")</th>
                     <th>@L("Trend")</th>
                     <th>@L("ControlEffectiveness")</th>
@@ -72,6 +73,7 @@
 
                             }
                         </td>
+                        <td id="i@(Model.RiskActivities[j].RiskHazards[i].Id)"><span class="color-d mr-2" style="background-color:@itm1.CurrentRiskRatingColor"></span>@itm1.CurrentRiskRatingName</td>
 
                         <td id="i@(Model.RiskActivities[j].RiskHazards[i].Id)"><span class="color-d mr-2" style="background-color:@itm1.BaseRiskRatingColor"></span>@itm1.BaseRiskRatingName</td>
                         @if (itm1.IsBaseRiskAcceptable == 1)

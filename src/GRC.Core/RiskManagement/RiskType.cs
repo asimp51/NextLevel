@@ -5,16 +5,20 @@ using Abp.Domain.Entities.Auditing;
 using Abp.Domain.Entities;
 using Castle.MicroKernel.Registration;
 using System.Collections.Generic;
+using Abp.Organizations;
 
 namespace GRC.RiskManagement
 {
 	[Table("RiskTypes")]
-    public class RiskType : FullAuditedEntity , IMayHaveTenant
+    public class RiskType : FullAuditedEntity , IMayHaveTenant, IMayHaveOrganizationUnit
     {
 			public int? TenantId { get; set; }
-			
 
-		public virtual string Title { get; set; }
+        public virtual long? OrganizationUnitId { get; set; }
+
+        [ForeignKey("OrganizationUnitId")]
+        public OrganizationUnit OrganizationUnitFk { get; set; }
+        public virtual string Title { get; set; }
 		
 		public virtual string Description { get; set; }
 		public virtual string HighAppetiteTitle { get; set; }

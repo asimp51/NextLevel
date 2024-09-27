@@ -4,6 +4,7 @@ using System.Collections.Generic;
 
 using Abp.Extensions;
 using Microsoft.AspNetCore.Mvc.Rendering;
+using GRC.MRM.Dtos;
 
 namespace GRC.Web.Areas.App.Models.DocumentManagements
 {
@@ -43,7 +44,7 @@ public List<DocumentManagementDocumentCategoryLookupTableDto> DocumentManagement
 
         public IEnumerable<SelectListItem> DocumentManagementOrganizationUnitList { get; set;}
 
-public IEnumerable<SelectListItem> DocumentManagementUserList { get; set;}
+public IEnumerable<Employee> DocumentManagementUserList { get; set;}
 
 		public List<DocumentManagementUserLookupTableDto> DocumentManagementControllerList { get; set; }
 

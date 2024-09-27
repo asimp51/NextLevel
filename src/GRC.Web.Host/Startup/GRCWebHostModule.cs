@@ -19,6 +19,7 @@ using GRC.EntityFrameworkCore;
 using GRC.MultiTenancy;
 using GRC.Web.Startup.ExternalLoginInfoProviders;
 using GRC.Authorization.Users.Password;
+using GRC.BackgroundJob;
 
 namespace GRC.Web.Startup
 {
@@ -70,6 +71,7 @@ namespace GRC.Web.Startup
                 workManager.Add(IocManager.Resolve<ExpiredAuditLogDeleterWorker>());
             }
             workManager.Add(IocManager.Resolve<PasswordExpirationBackgroundWorker>());
+            workManager.Add(IocManager.Resolve<OverdueTaskStatus>());
 
             ConfigureExternalAuthProviders();
         }

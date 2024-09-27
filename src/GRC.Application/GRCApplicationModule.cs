@@ -7,6 +7,7 @@ using GRC.Authorization;
 using Castle.MicroKernel.Registration;
 using GRC.FileStorage;
 using Abp.Dependency;
+using GRC.Sessions;
 
 namespace GRC
 {
@@ -28,7 +29,6 @@ namespace GRC
 
             //Adding custom AutoMapper configuration
             Configuration.Modules.AbpAutoMapper().Configurators.Add(CustomDtoMapper.CreateMappings);
-            Configuration.BackgroundJobs.IsJobExecutionEnabled = true;
 
             Configuration.ReplaceService(typeof(IBlobMethods), () =>
             {
@@ -40,17 +40,11 @@ namespace GRC
             });
 
         }
-        public override void PostInitialize()
-        {
-            var workManager = IocManager.Resolve<IBackgroundWorkerManager>();
-            workManager.Add(IocManager.Resolve<OverdueTaskStatus>());
-           // workManager.Add(IocManager.Resolve<OverdueTaskStatus>());
-
-        }
+       
         public override void Initialize()
         {
             IocManager.RegisterAssemblyByConvention(typeof(GRCApplicationModule).GetAssembly());
-         //   IocManager.Register(typeof(GRC.FileStorage.BlobMethods), DependencyLifeStyle.Transient);
+           IocManager.Register(typeof(OrganizationUnitManager), DependencyLifeStyle.Transient);
 
         }
     }

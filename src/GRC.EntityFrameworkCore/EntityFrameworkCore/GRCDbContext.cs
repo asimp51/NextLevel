@@ -157,12 +157,12 @@ namespace GRC.EntityFrameworkCore
 
      //   protected virtual int? CurrentOUId => GetCurrentUsersOuIdOrNull();
         //protected virtual int? CurrentLocId => GetCurrentUsersLocIdOrNull();
-        public string[] OrganizationUnits
+        public string[] OrganizationUnit
         {
             get
             {
                 var claim = PrincipalAccessor.Principal?.Claims
-                    .FirstOrDefault(c => c.Type == "Application_Organization_Units")?.Value;
+                    .FirstOrDefault(c => c.Type == "Application_OrganizationUnits")?.Value;
 
                 return claim != null ? JsonSerializer.Deserialize<string[]>(claim) : new string[0];
             }
@@ -791,7 +791,6 @@ namespace GRC.EntityFrameworkCore
 
         //Core System Entities
 
-        public virtual DbSet<OrganizationUnitExtended> OrganizationUnit { get; set; }
 
         // Task Entities
 

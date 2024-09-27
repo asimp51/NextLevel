@@ -53,7 +53,7 @@ namespace GRC.Authorization.Users.Profile
         private readonly IUserEmailer _userEmailer;
         private readonly ISettingStore _settingStore;
         private readonly ITypedCache<string, Dictionary<string, SettingInfo>> _userSettingCache;
-       // private readonly OrganizationUnitManager _organizationUnitManager;
+        private readonly OrganizationUnitManager _organizationUnitManager;
 
         public ProfileAppService(
             IBinaryObjectManager binaryObjectManager,
@@ -66,10 +66,10 @@ namespace GRC.Authorization.Users.Profile
             IBackgroundJobManager backgroundJobManager,
             ProfileImageServiceFactory profileImageServiceFactory,
             IUserEmailer userEmailer,
-            ISettingStore settingStore)
-          //  OrganizationUnitManager organizationUnitManager)
+            ISettingStore settingStore,
+           OrganizationUnitManager organizationUnitManager)
         {
-         //   _organizationUnitManager = organizationUnitManager;
+            _organizationUnitManager = organizationUnitManager;
             _binaryObjectManager = binaryObjectManager;
             _timeZoneService = timezoneService;
             _friendshipManager = friendshipManager;
@@ -554,9 +554,9 @@ namespace GRC.Authorization.Users.Profile
             return new GetProfilePictureOutput(Convert.ToBase64String(bytes));
         }
 
-        //public async Task ChangeOrganizationUnit(UserOrganizationUnit newUserOrganizationUnit)
-        //{
-        //    await _organizationUnitManager.SwitchOrganizationUnitAsync(newUserOrganizationUnit);
-        //}
+        public async Task ChangeOrganizationUnit(UserOrganizationUnit newUserOrganizationUnit)
+        {
+            await _organizationUnitManager.SwitchOrganizationUnitAsync(newUserOrganizationUnit);
+        }
     }
 }

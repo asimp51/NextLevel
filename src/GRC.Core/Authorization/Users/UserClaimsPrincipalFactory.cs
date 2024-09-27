@@ -46,9 +46,9 @@ namespace GRC.Authorization.Users
             string organizationUnitJson = JsonSerializer.Serialize(userWithOrgUnits.OrganizationUnits.First());
 
             var claim = await base.CreateAsync(userWithOrgUnits);
-            claim.Identities.First().AddClaim(new Claim("Application_OrganizationUnitId", organizationUnitJson));
+            claim.Identities.First().AddClaim(new Claim("Application_OrganizationUnit", organizationUnitJson));
             //	claim.Identities.First().AddClaim(new Claim("Application_LocationId", user.LocationId.HasValue ? user.LocationId.Value.ToString() : ""));
-            claim.Identities.First().AddClaim(new Claim("Application_Organization_Units", organizationUnitsJson));
+            claim.Identities.First().AddClaim(new Claim("Application_OrganizationUnits", organizationUnitsJson));
 
             return claim;
         }

@@ -1193,10 +1193,6 @@ namespace GRC.Migrations
                     b.Property<DateTime?>("DeletionTime")
                         .HasColumnType("datetime2");
 
-                    b.Property<string>("Discriminator")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
                     b.Property<string>("DisplayName")
                         .IsRequired()
                         .HasColumnType("nvarchar(128)")
@@ -1224,8 +1220,6 @@ namespace GRC.Migrations
                     b.HasIndex("TenantId", "Code");
 
                     b.ToTable("AbpOrganizationUnits");
-
-                    b.HasDiscriminator<string>("Discriminator").HasValue("OrganizationUnit");
                 });
 
             modelBuilder.Entity("Abp.Organizations.OrganizationUnitRole", b =>
@@ -13994,11 +13988,20 @@ namespace GRC.Migrations
                         .HasColumnType("int")
                         .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
 
+                    b.Property<decimal?>("Capital")
+                        .HasColumnType("decimal(18,2)");
+
                     b.Property<DateTime>("CreationTime")
                         .HasColumnType("datetime2");
 
                     b.Property<long?>("CreatorUserId")
                         .HasColumnType("bigint");
+
+                    b.Property<int?>("Currency")
+                        .HasColumnType("int");
+
+                    b.Property<string>("CurrencyName")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<long?>("DeleterUserId")
                         .HasColumnType("bigint");
@@ -14009,6 +14012,9 @@ namespace GRC.Migrations
                     b.Property<string>("Description")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<decimal?>("Impact")
+                        .HasColumnType("decimal(18,2)");
+
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("bit");
 
@@ -14017,6 +14023,12 @@ namespace GRC.Migrations
 
                     b.Property<long?>("LastModifierUserId")
                         .HasColumnType("bigint");
+
+                    b.Property<int?>("Max")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("Min")
+                        .HasColumnType("int");
 
                     b.Property<string>("Name")
                         .HasColumnType("nvarchar(max)");
@@ -14089,6 +14101,9 @@ namespace GRC.Migrations
                         .HasColumnType("int")
                         .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
 
+                    b.Property<string>("CellValue")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("Color")
                         .HasColumnType("nvarchar(max)");
 
@@ -14118,6 +14133,9 @@ namespace GRC.Migrations
 
                     b.Property<long?>("LastModifierUserId")
                         .HasColumnType("bigint");
+
+                    b.Property<string>("MatrixValue")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<int>("Max")
                         .HasColumnType("int");
@@ -14175,6 +14193,9 @@ namespace GRC.Migrations
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("Percentage")
+                        .HasColumnType("int");
 
                     b.Property<int?>("RiskMatrixId")
                         .HasColumnType("int");
@@ -15146,6 +15167,9 @@ namespace GRC.Migrations
                     b.Property<string>("ModerateHighAppetiteTitle")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<long?>("OrganizationUnitId")
+                        .HasColumnType("bigint");
+
                     b.Property<DateTime?>("PublishDate")
                         .HasColumnType("datetime2");
 
@@ -15156,6 +15180,8 @@ namespace GRC.Migrations
                         .HasColumnType("nvarchar(max)");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("OrganizationUnitId");
 
                     b.HasIndex("TenantId");
 
@@ -16474,20 +16500,6 @@ namespace GRC.Migrations
                     b.ToTable("AbpPermissions");
 
                     b.HasDiscriminator().HasValue("UserPermissionSetting");
-                });
-
-            modelBuilder.Entity("GRC.Organizations.OrganizationUnitExtended", b =>
-                {
-                    b.HasBaseType("Abp.Organizations.OrganizationUnit");
-
-                    b.Property<long?>("HOD")
-                        .HasColumnType("bigint");
-
-                    b.HasIndex("HOD");
-
-                    b.ToTable("AbpOrganizationUnits");
-
-                    b.HasDiscriminator().HasValue("OrganizationUnitExtended");
                 });
 
             modelBuilder.Entity("Abp.Authorization.Roles.RoleClaim", b =>
@@ -18035,6 +18047,13 @@ namespace GRC.Migrations
                         .HasForeignKey("RiskHazardId");
                 });
 
+            modelBuilder.Entity("GRC.RiskManagement.RiskType", b =>
+                {
+                    b.HasOne("Abp.Organizations.OrganizationUnit", "OrganizationUnitFk")
+                        .WithMany()
+                        .HasForeignKey("OrganizationUnitId");
+                });
+
             modelBuilder.Entity("GRC.RiskManagement.RiskTypeExample", b =>
                 {
                     b.HasOne("GRC.RiskManagement.RiskType", "RiskTypeFk")
@@ -18232,13 +18251,6 @@ namespace GRC.Migrations
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
-                });
-
-            modelBuilder.Entity("GRC.Organizations.OrganizationUnitExtended", b =>
-                {
-                    b.HasOne("GRC.Authorization.Users.User", "User")
-                        .WithMany()
-                        .HasForeignKey("HOD");
                 });
 #pragma warning restore 612, 618
         }

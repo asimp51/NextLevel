@@ -180,12 +180,12 @@ namespace GRC.Web.Areas.App.Controllers
         }
 
 
-        public async Task<ActionResult> RiskAppetite()
+        public async Task<ActionResult> RiskAppetite(int? Id)
         {
 
             var model = new RiskAppetiteViewModel()
             {
-                RiskHazardRiskTypeList = await _riskHazardsAppService.GetAllRiskTypeForTableDropdown(),
+                RiskHazardRiskTypeList = await _riskHazardsAppService.GetAllRiskTypeForTableDropdown(Id),
 
 
             };

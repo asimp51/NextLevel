@@ -41,5 +41,15 @@ namespace GRC.Authorization.Users.Dto
         public CreateOrEditTodolistDto1 Task { get; set; }
     }
 
+    public class RiskTypeSeedingJobArgs
+    {
+        public int? TenantId { get; set; }
+
+        public long? OrganizationUnitId { get; set; }
+        public UserIdentifier User { get; set; }
+        public long? UserId { get; set; }
+
+
+    }
 
 }
