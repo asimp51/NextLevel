@@ -21,6 +21,9 @@ using GRC.StoreProcedure;
 using Microsoft.Data.SqlClient;
 using System.Reflection;
 using System;
+using ThirdParty.Json.LitJson;
+using Newtonsoft.Json;
+using Hangfire.Storage;
 
 namespace GRC.Web.Areas.App.Views.Shared.Components.RiskMatrixTool
 {
@@ -52,7 +55,6 @@ namespace GRC.Web.Areas.App.Views.Shared.Components.RiskMatrixTool
             ViewBag.IsViewMatrix = IsViewMatrix;
             ViewBag.data = null;
             ViewBag.data1 = null;
-
             ViewBag.RiskCode = RiskCode;
 
             List<LegendKeyDto> LegendKeyList = new List<LegendKeyDto>();
@@ -119,6 +121,7 @@ namespace GRC.Web.Areas.App.Views.Shared.Components.RiskMatrixTool
             }
             else if (id != null)
             {
+              
                 LegendKeyList = ObjectMapper.Map<List<LegendKeyDto>>(from lk in await _legendKeyRepository.GetAllListAsync()
                                                                      where lk.RiskMatrixId == id
                                                                      select lk).ToList();
@@ -130,66 +133,67 @@ namespace GRC.Web.Areas.App.Views.Shared.Components.RiskMatrixTool
                                                                           select c).ToList();
 
             }
-            else if (IsReset)
-            {
-                LegendKeyList = new List<LegendKeyDto>(){
-                   new LegendKeyDto(){Id=0, Name="Low", Description="",Color="#51e203",IsActive=true,Min=1,Max=4,MatrixValue=""},
-                   new LegendKeyDto(){Id=0, Name="Low-Medium", Description="",Color="#07deed",IsActive=true,Min=5,Max=11,MatrixValue=""},
-                   new LegendKeyDto(){Id=0, Name="Medium", Description="",Color="#f7ef08",IsActive=true,Min=12,Max=15,MatrixValue=""},
-                   new LegendKeyDto(){Id=0, Name="Medium-High", Description="",Color="#f6b709",IsActive=true,Min=16,Max=19,MatrixValue=""},
-                   new LegendKeyDto(){Id=0, Name="High", Description="",Color="#f10909",IsActive=true,Min=20,Max=25,MatrixValue=""},
+            //else if (IsReset)
+            //{
+            //    LegendKeyList = new List<LegendKeyDto>(){
+            //       new LegendKeyDto(){Id=0, Name="Low", Description="",Color="#51e203",IsActive=true,Min=1,Max=4,MatrixValue=""},
+            //       new LegendKeyDto(){Id=0, Name="Low-Medium", Description="",Color="#07deed",IsActive=true,Min=5,Max=11,MatrixValue=""},
+            //       new LegendKeyDto(){Id=0, Name="Medium", Description="",Color="#f7ef08",IsActive=true,Min=12,Max=15,MatrixValue=""},
+            //       new LegendKeyDto(){Id=0, Name="Medium-High", Description="",Color="#f6b709",IsActive=true,Min=16,Max=19,MatrixValue=""},
+            //       new LegendKeyDto(){Id=0, Name="High", Description="",Color="#f10909",IsActive=true,Min=20,Max=25,MatrixValue=""},
 
-                };
-                LikelihoodList = new List<LikelihoodDto>(){
-                   new LikelihoodDto(){Id=0, Name="Almost certain", Description="Very likely to happen(Over 75%)"},
-                   new LikelihoodDto(){Id=0, Name="Likely", Description="Will probably occur (51-75%)"},
-                   new LikelihoodDto(){Id=0, Name="Possible", Description="May occur at some time (26-50%)"},
-                   new LikelihoodDto(){Id=0, Name="Unlikely", Description="Could occur(5-25%)"},
-                   new LikelihoodDto(){Id=0, Name="Rare", Description="Unlikely to occur(less than 5%)"},
+            //    };
+            //    LikelihoodList = new List<LikelihoodDto>(){
+            //       new LikelihoodDto(){Id=0, Name="Almost certain", Description="Very likely to happen(Over 75%)"},
+            //       new LikelihoodDto(){Id=0, Name="Likely", Description="Will probably occur (51-75%)"},
+            //       new LikelihoodDto(){Id=0, Name="Possible", Description="May occur at some time (26-50%)"},
+            //       new LikelihoodDto(){Id=0, Name="Unlikely", Description="Could occur(5-25%)"},
+            //       new LikelihoodDto(){Id=0, Name="Rare", Description="Unlikely to occur(less than 5%)"},
 
-                };
+            //    };
 
-                ConsequencesList = new List<ConsequenceDto>(){
-                   new ConsequenceDto(){Id=0, Name="Minor", Description="First Aid Injury (FAI). Minimal impact on health & safety which can be resolved by daily procedures & pre-start"},
-                   new ConsequenceDto(){Id=0, Name="Serious", Description="Medical Treated Injury (MTI).Treatment requiredby physician or medical personnel(not a First-Aider)"},
-                   new ConsequenceDto(){Id=0, Name="Severe", Description="Lost Time Injury (LTI).Injury sustainedto employee who is unable to work following day or perform usual duties"},
-                   new ConsequenceDto(){Id=0, Name="Major", Description="Single fatality or hospitalization. Permanent disability or long term illness/injury"},
-                   new ConsequenceDto(){Id=0, Name="Catastrophic", Description="Multiple fatalities or permanent debilitating injuries"},
+            //    ConsequencesList = new List<ConsequenceDto>(){
+            //       new ConsequenceDto(){Id=0, Name="Minor", Description="First Aid Injury (FAI). Minimal impact on health & safety which can be resolved by daily procedures & pre-start"},
+            //       new ConsequenceDto(){Id=0, Name="Serious", Description="Medical Treated Injury (MTI).Treatment requiredby physician or medical personnel(not a First-Aider)"},
+            //       new ConsequenceDto(){Id=0, Name="Severe", Description="Lost Time Injury (LTI).Injury sustainedto employee who is unable to work following day or perform usual duties"},
+            //       new ConsequenceDto(){Id=0, Name="Major", Description="Single fatality or hospitalization. Permanent disability or long term illness/injury"},
+            //       new ConsequenceDto(){Id=0, Name="Catastrophic", Description="Multiple fatalities or permanent debilitating injuries"},
 
-                };
-            }
+            //    };
+            //}
 
-            else
-            {
+            //else
+            //{
 
-                LegendKeyList = new List<LegendKeyDto>(){
-                   new LegendKeyDto(){Id=0, Name="Low", Description="",Color="#51e203",IsActive=true,Min=1,Max=4,MatrixValue=""},
-                   new LegendKeyDto(){Id=0, Name="Low-Medium", Description="",Color="#07deed",IsActive=true,Min=5,Max=11,MatrixValue=""},
-                   new LegendKeyDto(){Id=0, Name="Medium", Description="",Color="#f7ef08",IsActive=true,Min=12,Max=15,MatrixValue=""},
-                   new LegendKeyDto(){Id=0, Name="Medium-High", Description="",Color="#f6b709",IsActive=true,Min=16,Max=19,MatrixValue=""},
-                   new LegendKeyDto(){Id=0, Name="High", Description="",Color="#f10909",IsActive=true,Min=20,Max=25,MatrixValue=""},
+            //    LegendKeyList = new List<LegendKeyDto>(){
+            //       new LegendKeyDto(){Id=0, Name="Low", Description="",Color="#51e203",IsActive=true,Min=1,Max=4,MatrixValue=""},
+            //       new LegendKeyDto(){Id=0, Name="Low-Medium", Description="",Color="#07deed",IsActive=true,Min=5,Max=11,MatrixValue=""},
+            //       new LegendKeyDto(){Id=0, Name="Medium", Description="",Color="#f7ef08",IsActive=true,Min=12,Max=15,MatrixValue=""},
+            //       new LegendKeyDto(){Id=0, Name="Medium-High", Description="",Color="#f6b709",IsActive=true,Min=16,Max=19,MatrixValue=""},
+            //       new LegendKeyDto(){Id=0, Name="High", Description="",Color="#f10909",IsActive=true,Min=20,Max=25,MatrixValue=""},
 
-                };
-                LikelihoodList = new List<LikelihoodDto>(){
-                   new LikelihoodDto(){Id=0, Name="Almost certain", Description="Very likely to happen(Over 75%)"},
-                   new LikelihoodDto(){Id=0, Name="Likely", Description="Will probably occur (51-75%)"},
-                   new LikelihoodDto(){Id=0, Name="Possible", Description="May occur at some time (26-50%)"},
-                   new LikelihoodDto(){Id=0, Name="Unlikely", Description="Could occur(5-25%)"},
-                   new LikelihoodDto(){Id=0, Name="Rare", Description="Unlikely to occur(less than 5%)"},
+            //    };
+            //    LikelihoodList = new List<LikelihoodDto>(){
+            //       new LikelihoodDto(){Id=0, Name="Almost certain", Description="Very likely to happen(Over 75%)"},
+            //       new LikelihoodDto(){Id=0, Name="Likely", Description="Will probably occur (51-75%)"},
+            //       new LikelihoodDto(){Id=0, Name="Possible", Description="May occur at some time (26-50%)"},
+            //       new LikelihoodDto(){Id=0, Name="Unlikely", Description="Could occur(5-25%)"},
+            //       new LikelihoodDto(){Id=0, Name="Rare", Description="Unlikely to occur(less than 5%)"},
 
-                };
+            //    };
 
-                ConsequencesList = new List<ConsequenceDto>(){
-                   new ConsequenceDto(){Id=0, Name="Minor", Description="First Aid Injury (FAI). Minimal impact on health & safety which can be resolved by daily procedures & pre-start"},
-                   new ConsequenceDto(){Id=0, Name="Serious", Description="Medical Treated Injury (MTI).Treatment requiredby physician or medical personnel(not a First-Aider)"},
-                   new ConsequenceDto(){Id=0, Name="Severe", Description="Lost Time Injury (LTI).Injury sustainedto employee who is unable to work following day or perform usual duties"},
-                   new ConsequenceDto(){Id=0, Name="Major", Description="Single fatality or hospitalization. Permanent disability or long term illness/injury"},
-                   new ConsequenceDto(){Id=0, Name="Catastrophic", Description="Multiple fatalities or permanent debilitating injuries"},
+            //    ConsequencesList = new List<ConsequenceDto>(){
+            //       new ConsequenceDto(){Id=0, Name="Minor", Description="First Aid Injury (FAI). Minimal impact on health & safety which can be resolved by daily procedures & pre-start"},
+            //       new ConsequenceDto(){Id=0, Name="Serious", Description="Medical Treated Injury (MTI).Treatment requiredby physician or medical personnel(not a First-Aider)"},
+            //       new ConsequenceDto(){Id=0, Name="Severe", Description="Lost Time Injury (LTI).Injury sustainedto employee who is unable to work following day or perform usual duties"},
+            //       new ConsequenceDto(){Id=0, Name="Major", Description="Single fatality or hospitalization. Permanent disability or long term illness/injury"},
+            //       new ConsequenceDto(){Id=0, Name="Catastrophic", Description="Multiple fatalities or permanent debilitating injuries"},
 
-                };
+            //    };
 
 
-            }
+            //}
+           
             var model = new RiskMatrixViewModel()
             {
                 LegendKeyList = LegendKeyList,

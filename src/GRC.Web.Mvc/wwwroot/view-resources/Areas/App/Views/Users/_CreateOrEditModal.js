@@ -93,10 +93,13 @@
 
             }
             debugger;
-            
-            var dropDownTreeInstance = ej.base.getComponent(document.getElementById('managerId'), 'dropdowntree');  
-            var selectedItem = data.find(item => item.id == dropDownTreeInstance.value).id.split("-");  
+            var user = _$userInformationForm.serializeFormToObject();
 
+            var dropDownTreeInstance = ej.base.getComponent(document.getElementById('managerId'), 'dropdowntree');  
+            if (dropDownTreeInstance.value != null) {
+                var selectedItem = data.find(item => item.id == dropDownTreeInstance.value).id.split("-");
+                user.managerId = selectedItem[1];
+            }
             //var dropdownTreeInstance = $('#managerId')[0].ej2_instances[0]; // Get instance using ej2_instances  
             //var selectedItems = dropdownTreeInstance.value;  
 
@@ -105,8 +108,7 @@
             //    return item ? item.UserId : null;
             //}).filter(x => x !== null);  
 
-            var user = _$userInformationForm.serializeFormToObject();
-            user.managerId = selectedItem[1];
+            
             if (user.SetRandomPassword) {
                 user.Password = null;
             }

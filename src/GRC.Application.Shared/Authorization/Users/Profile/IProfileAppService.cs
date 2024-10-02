@@ -45,6 +45,6 @@ namespace GRC.Authorization.Users.Profile
         Task DisableGoogleAuthenticator(VerifyAuthenticatorCodeInput input);
 
         Task<UpdateGoogleAuthenticatorKeyOutput> ViewRecoveryCodes(VerifyAuthenticatorCodeInput input);
-       // Task ChangeOrganizationUnit(UserOrganizationUnit newUserOrganizationUnit);
+       Task ChangeOrganizationUnit(UserOrganizationUnit newUserOrganizationUnit);
     }
 }

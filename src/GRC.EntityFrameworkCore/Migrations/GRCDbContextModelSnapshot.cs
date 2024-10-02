@@ -13988,20 +13988,11 @@ namespace GRC.Migrations
                         .HasColumnType("int")
                         .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
 
-                    b.Property<decimal?>("Capital")
-                        .HasColumnType("decimal(18,2)");
-
                     b.Property<DateTime>("CreationTime")
                         .HasColumnType("datetime2");
 
                     b.Property<long?>("CreatorUserId")
                         .HasColumnType("bigint");
-
-                    b.Property<int?>("Currency")
-                        .HasColumnType("int");
-
-                    b.Property<string>("CurrencyName")
-                        .HasColumnType("nvarchar(max)");
 
                     b.Property<long?>("DeleterUserId")
                         .HasColumnType("bigint");
@@ -14012,9 +14003,6 @@ namespace GRC.Migrations
                     b.Property<string>("Description")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<decimal?>("Impact")
-                        .HasColumnType("decimal(18,2)");
-
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("bit");
 
@@ -14024,11 +14012,11 @@ namespace GRC.Migrations
                     b.Property<long?>("LastModifierUserId")
                         .HasColumnType("bigint");
 
-                    b.Property<int?>("Max")
-                        .HasColumnType("int");
+                    b.Property<decimal?>("Max")
+                        .HasColumnType("decimal(18,2)");
 
-                    b.Property<int?>("Min")
-                        .HasColumnType("int");
+                    b.Property<decimal?>("Min")
+                        .HasColumnType("decimal(18,2)");
 
                     b.Property<string>("Name")
                         .HasColumnType("nvarchar(max)");
@@ -14122,9 +14110,6 @@ namespace GRC.Migrations
                     b.Property<string>("Description")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<bool>("IsActive")
-                        .HasColumnType("bit");
-
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("bit");
 
@@ -14137,7 +14122,7 @@ namespace GRC.Migrations
                     b.Property<string>("MatrixValue")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<int>("Max")
+                    b.Property<int?>("Max")
                         .HasColumnType("int");
 
                     b.Property<int?>("Min")
@@ -14194,8 +14179,8 @@ namespace GRC.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<int?>("Percentage")
-                        .HasColumnType("int");
+                    b.Property<decimal?>("Percentage")
+                        .HasColumnType("decimal(18,2)");
 
                     b.Property<int?>("RiskMatrixId")
                         .HasColumnType("int");
@@ -14684,6 +14669,12 @@ namespace GRC.Migrations
                     b.Property<string>("BaseRiskRatingName")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<decimal?>("Capital")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<int?>("CapitalType")
+                        .HasColumnType("int");
+
                     b.Property<string>("Code")
                         .HasColumnType("nvarchar(max)");
 
@@ -14698,6 +14689,12 @@ namespace GRC.Migrations
 
                     b.Property<long?>("CreatorUserId")
                         .HasColumnType("bigint");
+
+                    b.Property<int?>("Currency")
+                        .HasColumnType("int");
+
+                    b.Property<string>("CurrencyName")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("CurrentMatrixConsequences")
                         .HasColumnType("nvarchar(max)");
@@ -14743,6 +14740,9 @@ namespace GRC.Migrations
 
                     b.Property<int?>("FileSize")
                         .HasColumnType("int");
+
+                    b.Property<decimal?>("Impact")
+                        .HasColumnType("decimal(18,2)");
 
                     b.Property<int?>("IsBaseRiskAcceptable")
                         .HasColumnType("int");
@@ -14955,6 +14955,9 @@ namespace GRC.Migrations
 
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("bit");
+
+                    b.Property<string>("JsonData")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<DateTime?>("LastModificationTime")
                         .HasColumnType("datetime2");

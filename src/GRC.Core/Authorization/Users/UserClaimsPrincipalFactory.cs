@@ -38,17 +38,20 @@ namespace GRC.Authorization.Users
             var userWithOrgUnits = await GetUserWithOrganizationUnitsAsync(user.Id);
             //   var principal = await base.CreateAsync(userWithOrgUnits);
             var Ou = await GetOrganizationUnitsAsync(user.Id) ?? new List<long>();
-         
-            Ou.AddRange(userWithOrgUnits.OrganizationUnits.Select(c=>c.OrganizationUnitId));
+
+            Ou.AddRange(userWithOrgUnits.OrganizationUnits.Select(c => c.OrganizationUnitId));
             string organizationUnitsJson = JsonSerializer.Serialize(Ou);
-
-            // Serialize the organization units to JSON and add as a claim
-            string organizationUnitJson = JsonSerializer.Serialize(userWithOrgUnits.OrganizationUnits.First());
-
             var claim = await base.CreateAsync(userWithOrgUnits);
-            claim.Identities.First().AddClaim(new Claim("Application_OrganizationUnit", organizationUnitJson));
+
+            if (userWithOrgUnits.OrganizationUnits.Count() > 0)
+            { 
+                // Serialize the organization units to JSON and add as a claim
+                string organizationUnitJson = JsonSerializer.Serialize(userWithOrgUnits.OrganizationUnits.First());
+                claim.Identities.First().AddClaim(new Claim("Application_OrganizationUnit", organizationUnitJson));
+                claim.Identities.First().AddClaim(new Claim("Application_OrganizationUnits", organizationUnitsJson));
+
+            }
             //	claim.Identities.First().AddClaim(new Claim("Application_LocationId", user.LocationId.HasValue ? user.LocationId.Value.ToString() : ""));
-            claim.Identities.First().AddClaim(new Claim("Application_OrganizationUnits", organizationUnitsJson));
 
             return claim;
         }

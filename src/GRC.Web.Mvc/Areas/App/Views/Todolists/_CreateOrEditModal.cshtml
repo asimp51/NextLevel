@@ -808,15 +808,15 @@
 
             var data = @Html.Raw(Json.Serialize(Model.TodolistUserList));
 
-             function onNodeSelecting(args) {  
-                 debugger;
+    //          function onNodeSelecting(args) {  
+    //              debugger;
 
-        // Check if the node has children  
-        if (args.itemData.id) {  
-            // Cancel the selection  
-            args.cancel = true;  
-        }  
-    }  
+    //     // Check if the node has children  
+    //     if (args.itemData.id) {  
+    //         // Cancel the selection  
+    //         args.cancel = true;  
+    //     }  
+    // }  
     //   window.onload = function () {
     //     debugger;
     //     var dropDownTreeInstance = ej.base.getComponent(document.getElementById('assigned'), 'dropdowntree');
@@ -860,10 +860,11 @@
     }
      $(document).ready(function () {
         debugger;
+        var dropDownTreeInstance = ej.base.getComponent(document.getElementById('assigned'), 'dropdowntree');
+
             var dataSource = @Html.Raw(Json.Serialize(Model.Users));
             var str_array = dataSource.map(String);
 
-        var dropDownTreeInstance = ej.base.getComponent(document.getElementById('assigned'), 'dropdowntree');
 
         var selectedIds = data.filter(item => str_array.includes(item.userId))  
                                 .map(item => item.id); 

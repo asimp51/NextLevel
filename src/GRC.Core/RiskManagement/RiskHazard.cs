@@ -104,7 +104,15 @@ namespace GRC.RiskManagement
 
 		public virtual long? RiskOwner { get; set; }
 
-		[ForeignKey("RiskOwner")]
+        public virtual int? Currency { get; set; }
+
+        public virtual string CurrencyName { get; set; }
+        public virtual int? CapitalType { get; set; }
+
+        public virtual decimal? Capital { get; set; }
+        public virtual decimal? Impact { get; set; }
+
+        [ForeignKey("RiskOwner")]
 		public User UserFk { get; set; }
 
 		public virtual int? RiskActivityId { get; set; }

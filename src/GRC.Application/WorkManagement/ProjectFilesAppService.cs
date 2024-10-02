@@ -35,6 +35,9 @@ using Abp.Domain.Uow;
 using PayPalCheckoutSdk.Orders;
 using GRC.FileStorage;
 using GRC.MRM.Dtos;
+using Abp.BackgroundJobs;
+using GRC.Authorization.Users.Dto;
+using GRC.Authorization.Users.Importing;
 
 namespace GRC.WorkManagement
 {
@@ -57,10 +60,12 @@ namespace GRC.WorkManagement
         private readonly IRepository<TypeOfChange, int> _lookup_typeOfChangeRepository;
         private readonly IUnitOfWorkManager _unitOfWorkManager;
         private readonly IBlobMethods _blobMethods;
+        protected readonly IBackgroundJobManager BackgroundJobManager;
 
 
-        public ProjectFilesAppService(IBlobMethods blobMethods,IUnitOfWorkManager unitOfWorkManager, IRepository<TypeOfChange, int> lookup_typeOfChangeRepository,IRepository<ManagementOfChange> managementOfChangeRepository,IOnlineClientManager<ChatChannel> onlineClientManager,IChatCommunicator chatCommunicator,IRepository<GRC.DocumentControl.DocumentManagement> documentManagementRepository,IRepository<User, long> lookup_userRepository,UserManager userManager,IAppNotifier appNotifier, IUserEmailer userEmailer, IEmailSender emailSender,IRepository<ProjectFileWorkflow> projectFileWorkflowRepository,IStoreProcedureRepository storeProcedureRepository,IRepository<ProjectFile> projectFileRepository, IProjectFilesExcelExporter projectFilesExcelExporter, IRepository<Project, int> lookup_projectRepository)
+        public ProjectFilesAppService(IBackgroundJobManager backgroundJobManager,IBlobMethods blobMethods,IUnitOfWorkManager unitOfWorkManager, IRepository<TypeOfChange, int> lookup_typeOfChangeRepository,IRepository<ManagementOfChange> managementOfChangeRepository,IOnlineClientManager<ChatChannel> onlineClientManager,IChatCommunicator chatCommunicator,IRepository<GRC.DocumentControl.DocumentManagement> documentManagementRepository,IRepository<User, long> lookup_userRepository,UserManager userManager,IAppNotifier appNotifier, IUserEmailer userEmailer, IEmailSender emailSender,IRepository<ProjectFileWorkflow> projectFileWorkflowRepository,IStoreProcedureRepository storeProcedureRepository,IRepository<ProjectFile> projectFileRepository, IProjectFilesExcelExporter projectFilesExcelExporter, IRepository<Project, int> lookup_projectRepository)
         {
+            BackgroundJobManager = backgroundJobManager;
             _projectFileRepository = projectFileRepository;
             _chatCommunicator = chatCommunicator;
             _onlineClientManager = onlineClientManager;
@@ -642,21 +647,28 @@ namespace GRC.WorkManagement
                                     Reviewer.TenantId = (int?)AbpSession.TenantId;
                                 }
                                 await _projectFileWorkflowRepository.InsertAsync(Reviewer);
-                                await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), projectFile.FileName + " need your approval", NotificationSeverity.Info);
+                            //    await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), projectFile.FileName + " need your approval", NotificationSeverity.Info);
 
-                                MailMessage mail = new MailMessage
-                                {
-                                    Subject = "File that need your approval",
-                                    Body = "hello",//mailMessage.ToString(),
-                                    IsBodyHtml = true,
-                                    To = { user.EmailAddress },
-                                    From = new MailAddress(usermain.EmailAddress)
-                                };
-                                await _emailSender.SendAsync(mail);
+                                //MailMessage mail = new MailMessage
+                                //{
+                                //    Subject = "File that need your approval",
+                                //    Body = "hello",//mailMessage.ToString(),
+                                //    IsBodyHtml = true,
+                                //    To = { user.EmailAddress },
+                                //    From = new MailAddress(usermain.EmailAddress)
+                                //};
+                                //await _emailSender.SendAsync(mail);
                                 var receiver = new UserIdentifier((int?)AbpSession.TenantId, itm);
                                 var sender = new UserIdentifier(AbpSession.TenantId, AbpSession.UserId.Value);
-
-                                var clients = _onlineClientManager.GetAllByUserId(receiver);
+                            await BackgroundJobManager.EnqueueAsync<DocumentNotificationJob, TaskNotificationJobArgs>(new TaskNotificationJobArgs
+                            {
+                                TenantId = (int?)AbpSession.TenantId,
+                                DocumentApproval = input,
+                                NotificationType=2,
+                                UserId = itm,
+                                SenderId = AbpSession.UserId
+                            });
+                            var clients = _onlineClientManager.GetAllByUserId(receiver);
                                 if (clients.Any())
                                 {
                                     await _chatCommunicator.UpdateApproverCount(clients, new ApprovalDetails { Message = projectFile.FileName + " need your approval", UserId = itm });
@@ -700,18 +712,26 @@ namespace GRC.WorkManagement
                                         Reviewer.TenantId = (int?)AbpSession.TenantId;
                                     }
                                     await _projectFileWorkflowRepository.InsertAsync(Reviewer);
-                                    await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), projectFile.FileName + " need your approval", NotificationSeverity.Info);
+                                //    await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), projectFile.FileName + " need your approval", NotificationSeverity.Info);
 
-                                    MailMessage mail = new MailMessage
-                                    {
-                                        Subject = "File that need my approval",
-                                        Body = "hello",//mailMessage.ToString(),
-                                        IsBodyHtml = true,
-                                        To = { user.EmailAddress },
-                                        From = new MailAddress(usermain.EmailAddress)
-                                    };
-                                    await _emailSender.SendAsync(mail);
-                                    var receiver = new UserIdentifier((int?)AbpSession.TenantId, itm);
+                                await BackgroundJobManager.EnqueueAsync<DocumentNotificationJob, TaskNotificationJobArgs>(new TaskNotificationJobArgs
+                                {
+                                    TenantId = (int?)AbpSession.TenantId,
+                                    DocumentApproval = input,
+                                    NotificationType = 2,
+                                    UserId = itm,
+                                    SenderId = AbpSession.UserId
+                                });
+                                //MailMessage mail = new MailMessage
+                                //{
+                                //    Subject = "File that need my approval",
+                                //    Body = "hello",//mailMessage.ToString(),
+                                //    IsBodyHtml = true,
+                                //    To = { user.EmailAddress },
+                                //    From = new MailAddress(usermain.EmailAddress)
+                                //};
+                                //await _emailSender.SendAsync(mail);
+                                var receiver = new UserIdentifier((int?)AbpSession.TenantId, itm);
                                     var sender = new UserIdentifier(AbpSession.TenantId, AbpSession.UserId.Value);
 
                                     var clients = _onlineClientManager.GetAllByUserId(receiver);
@@ -812,18 +832,27 @@ namespace GRC.WorkManagement
                                     Reviewer.TenantId = (int?)AbpSession.TenantId;
                                 }
                                 await _projectFileWorkflowRepository.InsertAsync(Reviewer);
-                                await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), projectFile.FileName + " need your approval", NotificationSeverity.Info);
 
-                                MailMessage mail = new MailMessage
-                                {
-                                    Subject = "File that need your approval",
-                                    Body = "hello",//mailMessage.ToString(),
-                                    IsBodyHtml = true,
-                                    To = { user.EmailAddress },
-                                    From = new MailAddress(usermain.EmailAddress)
-                                };
-                                await _emailSender.SendAsync(mail);
-                                var receiver = new UserIdentifier((int?)AbpSession.TenantId, itm);
+                            await BackgroundJobManager.EnqueueAsync<DocumentNotificationJob, TaskNotificationJobArgs>(new TaskNotificationJobArgs
+                            {
+                                TenantId = (int?)AbpSession.TenantId,
+                                Approval = input,
+                                NotificationType = 2,
+                                UserId = itm,
+                                SenderId = AbpSession.UserId
+                            });
+                            //await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), projectFile.FileName + " need your approval", NotificationSeverity.Info);
+
+                            //MailMessage mail = new MailMessage
+                            //{
+                            //    Subject = "File that need your approval",
+                            //    Body = "hello",//mailMessage.ToString(),
+                            //    IsBodyHtml = true,
+                            //    To = { user.EmailAddress },
+                            //    From = new MailAddress(usermain.EmailAddress)
+                            //};
+                            //await _emailSender.SendAsync(mail);
+                            var receiver = new UserIdentifier((int?)AbpSession.TenantId, itm);
                                 var sender = new UserIdentifier(AbpSession.TenantId, AbpSession.UserId.Value);
 
                                 var clients = _onlineClientManager.GetAllByUserId(receiver);
@@ -871,18 +900,26 @@ namespace GRC.WorkManagement
                                         Reviewer.TenantId = (int?)AbpSession.TenantId;
                                     }
                                     await _projectFileWorkflowRepository.InsertAsync(Reviewer);
-                                    await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), projectFile.FileName + " need your approval", NotificationSeverity.Info);
+                                await BackgroundJobManager.EnqueueAsync<DocumentNotificationJob, TaskNotificationJobArgs>(new TaskNotificationJobArgs
+                                {
+                                    TenantId = (int?)AbpSession.TenantId,
+                                    Approval = input,
+                                    NotificationType = 2,
+                                    UserId = itm,
+                                    SenderId = AbpSession.UserId
+                                });
+                                //await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), projectFile.FileName + " need your approval", NotificationSeverity.Info);
 
-                                    MailMessage mail = new MailMessage
-                                    {
-                                        Subject = "File that need my approval",
-                                        Body = "hello",//mailMessage.ToString(),
-                                        IsBodyHtml = true,
-                                        To = { user.EmailAddress },
-                                        From = new MailAddress(usermain.EmailAddress)
-                                    };
-                                    await _emailSender.SendAsync(mail);
-                                    var receiver = new UserIdentifier((int?)AbpSession.TenantId, itm);
+                                //MailMessage mail = new MailMessage
+                                //{
+                                //    Subject = "File that need my approval",
+                                //    Body = "hello",//mailMessage.ToString(),
+                                //    IsBodyHtml = true,
+                                //    To = { user.EmailAddress },
+                                //    From = new MailAddress(usermain.EmailAddress)
+                                //};
+                                //await _emailSender.SendAsync(mail);
+                                var receiver = new UserIdentifier((int?)AbpSession.TenantId, itm);
                                     var sender = new UserIdentifier(AbpSession.TenantId, AbpSession.UserId.Value);
 
                                     var clients = _onlineClientManager.GetAllByUserId(receiver);

@@ -30,8 +30,7 @@ namespace GRC.DocumentControl
 	//	Task<IEnumerable<SelectListItem>> UserListWithDepartment();
         Task<IEnumerable<Employee>> UserListWithDepartment();
 
-        Task<int> GetProjectId(int? Id);
-
+		Task<int> GetProjectId(int? Id);
         Task<string> UploadDocument(IFormFile files, string documentFolder);
 
         Task Delete(EntityDto input);

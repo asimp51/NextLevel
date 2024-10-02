@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using Abp;
 using GRC.MRM.Dtos;
+using GRC.WorkManagement.Dtos;
 
 namespace GRC.Authorization.Users.Dto
 {
@@ -39,6 +40,11 @@ namespace GRC.Authorization.Users.Dto
         public string HostEmail { get; set; }
 
         public CreateOrEditTodolistDto1 Task { get; set; }
+        public CreateProjectFileDto DocumentApproval { get; set; }
+        public EditProjectFileDto Approval { get; set; }
+        public CreateOrEditProjectFileWorkflowDto WorkFlowApproval { get; set; }
+
+
     }
 
     public class RiskTypeSeedingJobArgs

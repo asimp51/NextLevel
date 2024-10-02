@@ -19,11 +19,10 @@ namespace GRC.RiskManagement
 		
 		public virtual string Color { get; set; }
 		
-		public virtual bool IsActive { get; set; }
 		
 		public virtual int? Min { get; set; }
 		
-		public virtual int Max { get; set; }
+		public virtual int? Max { get; set; }
 
         public virtual string MatrixValue { get; set; }
         public virtual string CellValue { get; set; }

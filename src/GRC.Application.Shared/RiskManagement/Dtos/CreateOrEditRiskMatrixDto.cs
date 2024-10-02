@@ -16,8 +16,9 @@ namespace GRC.RiskManagement.Dtos
 
 
 		public bool IsDefault { get; set; }
-		
-		
+
+        public string JsonData { get; set; }
+
 
     }
 }

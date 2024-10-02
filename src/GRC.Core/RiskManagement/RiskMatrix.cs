@@ -15,7 +15,9 @@ namespace GRC.RiskManagement
 		public virtual string Name { get; set; }
 		
 		public virtual bool IsDefault { get; set; }
-		
+        public string JsonData { get; set; }
+
+
 
     }
 }

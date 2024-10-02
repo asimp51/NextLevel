@@ -237,76 +237,76 @@
             bFilter: false,
             responsive: true,
             fixedHeader: true,
-            dom:
-                /*	--- Layout Structure 
-                    --- Options
-                    l	-	length changing input control
-                    f	-	filtering input
-                    t	-	The table!
-                    i	-	Table information summary
-                    p	-	pagination control
-                    r	-	processing display element
-                    B	-	buttons
-                    R	-	ColReorder
-                    S	-	Select
+            //dom:
+            //    /*	--- Layout Structure 
+            //        --- Options
+            //        l	-	length changing input control
+            //        f	-	filtering input
+            //        t	-	The table!
+            //        i	-	Table information summary
+            //        p	-	pagination control
+            //        r	-	processing display element
+            //        B	-	buttons
+            //        R	-	ColReorder
+            //        S	-	Select
 
-                    --- Markup
-                    < and >				- div element
-                    <"class" and >		- div with a class
-                    <"#id" and >		- div with an ID
-                    <"#id.class" and >	- div with an ID and a class
+            //        --- Markup
+            //        < and >				- div element
+            //        <"class" and >		- div with a class
+            //        <"#id" and >		- div with an ID
+            //        <"#id.class" and >	- div with an ID and a class
 
-                    --- Further reading
-                    https://datatables.net/reference/option/dom
-                    --------------------------------------
-                 */
-                "<'row mb-3'<'col-sm-12 col-md-6 d-flex align-items-center justify-content-start'f><'col-sm-12 col-md-6 d-flex align-items-center justify-content-end'B>>" +
-                "<'row'<'col-sm-12'tr>>" +
-                "<'row'<'col-sm-12 col-md-5'i><'col-sm-12 col-md-7'p>>",
-            buttons: [
-                //{
-                //    text: app.localize('CreateNewDocument'),
-                //    titleAttr: app.localize('CreateNewDocument'),
-                //    className: 'btn btn-success btn-sm mr-1 create'
-                //},
-                {
-                    extend: 'colvis',
-                    text: 'Column Visibility',
-                    titleAttr: 'Col visibility',
-                    className: 'btn-outline-default'
-                },
-                {
-                    extend: 'pdfHtml5',
-                    text: 'PDF',
-                    titleAttr: 'Generate PDF',
-                    className: 'btn-outline-danger btn-sm mr-1'
-                },
-                {
-                    extend: 'excelHtml5',
-                    text: 'Excel',
-                    titleAttr: 'Generate Excel',
-                    className: 'btn-outline-success btn-sm mr-1'
-                },
-                //{
-                //    extend: 'csvHtml5',
-                //    text: 'CSV',
-                //    titleAttr: 'Generate CSV',
-                //    className: 'btn-outline-primary btn-sm mr-1'
-                //},
-                //{
-                //    extend: 'copyHtml5',
-                //    text: 'Copy',
-                //    titleAttr: 'Copy to clipboard',
-                //    className: 'btn-outline-primary btn-sm mr-1'
-                //},
-                {
-                    extend: 'print',
-                    text: 'Print',
-                    titleAttr: 'Print Table',
-                    className: 'btn-outline-primary btn-sm'
-                }
+            //        --- Further reading
+            //        https://datatables.net/reference/option/dom
+            //        --------------------------------------
+            //     */
+            //    "<'row mb-3'<'col-sm-12 col-md-6 d-flex align-items-center justify-content-start'f><'col-sm-12 col-md-6 d-flex align-items-center justify-content-end'B>>" +
+            //    "<'row'<'col-sm-12'tr>>" +
+            //    "<'row'<'col-sm-12 col-md-5'i><'col-sm-12 col-md-7'p>>",
+            //buttons: [
+            //    //{
+            //    //    text: app.localize('CreateNewDocument'),
+            //    //    titleAttr: app.localize('CreateNewDocument'),
+            //    //    className: 'btn btn-success btn-sm mr-1 create'
+            //    //},
+            //    {
+            //        extend: 'colvis',
+            //        text: 'Column Visibility',
+            //        titleAttr: 'Col visibility',
+            //        className: 'btn-outline-default'
+            //    },
+            //    {
+            //        extend: 'pdfHtml5',
+            //        text: 'PDF',
+            //        titleAttr: 'Generate PDF',
+            //        className: 'btn-outline-danger btn-sm mr-1'
+            //    },
+            //    {
+            //        extend: 'excelHtml5',
+            //        text: 'Excel',
+            //        titleAttr: 'Generate Excel',
+            //        className: 'btn-outline-success btn-sm mr-1'
+            //    },
+            //    //{
+            //    //    extend: 'csvHtml5',
+            //    //    text: 'CSV',
+            //    //    titleAttr: 'Generate CSV',
+            //    //    className: 'btn-outline-primary btn-sm mr-1'
+            //    //},
+            //    //{
+            //    //    extend: 'copyHtml5',
+            //    //    text: 'Copy',
+            //    //    titleAttr: 'Copy to clipboard',
+            //    //    className: 'btn-outline-primary btn-sm mr-1'
+            //    //},
+            //    {
+            //        extend: 'print',
+            //        text: 'Print',
+            //        titleAttr: 'Print Table',
+            //        className: 'btn-outline-primary btn-sm'
+            //    }
 
-            ],
+            //],
             listAction: {
                 ajaxFunction: _documentManagementsService.getAll,
                 inputFilter: function () {
@@ -604,76 +604,76 @@
             //},
             responsive: true,
             fixedHeader: true,
-            dom:
-                /*	--- Layout Structure 
-                    --- Options
-                    l	-	length changing input control
-                    f	-	filtering input
-                    t	-	The table!
-                    i	-	Table information summary
-                    p	-	pagination control
-                    r	-	processing display element
-                    B	-	buttons
-                    R	-	ColReorder
-                    S	-	Select
+            //dom:
+            //    /*	--- Layout Structure 
+            //        --- Options
+            //        l	-	length changing input control
+            //        f	-	filtering input
+            //        t	-	The table!
+            //        i	-	Table information summary
+            //        p	-	pagination control
+            //        r	-	processing display element
+            //        B	-	buttons
+            //        R	-	ColReorder
+            //        S	-	Select
 
-                    --- Markup
-                    < and >				- div element
-                    <"class" and >		- div with a class
-                    <"#id" and >		- div with an ID
-                    <"#id.class" and >	- div with an ID and a class
+            //        --- Markup
+            //        < and >				- div element
+            //        <"class" and >		- div with a class
+            //        <"#id" and >		- div with an ID
+            //        <"#id.class" and >	- div with an ID and a class
 
-                    --- Further reading
-                    https://datatables.net/reference/option/dom
-                    --------------------------------------
-                 */
-                "<'row mb-3'<'col-sm-12 col-md-6 d-flex align-items-center justify-content-start'f><'col-sm-12 col-md-6 d-flex align-items-center justify-content-end'B>>" +
-                "<'row'<'col-sm-12'tr>>" +
-                "<'row'<'col-sm-12 col-md-5'i><'col-sm-12 col-md-7'p>>",
-            buttons: [
-                //{
-                //    text: app.localize('CreateNewDocument'),
-                //    titleAttr: app.localize('CreateNewDocument'),
-                //    className: 'btn btn-success btn-sm mr-1 create'
-                //},
-                {
-                    extend: 'colvis',
-                    text: 'Column Visibility',
-                    titleAttr: 'Col visibility',
-                    className: 'btn-outline-default'
-                },
-                {
-                    extend: 'pdfHtml5',
-                    text: 'PDF',
-                    titleAttr: 'Generate PDF',
-                    className: 'btn-outline-danger btn-sm mr-1'
-                },
-                {
-                    extend: 'excelHtml5',
-                    text: 'Excel',
-                    titleAttr: 'Generate Excel',
-                    className: 'btn-outline-success btn-sm mr-1'
-                },
-                //{
-                //    extend: 'csvHtml5',
-                //    text: 'CSV',
-                //    titleAttr: 'Generate CSV',
-                //    className: 'btn-outline-primary btn-sm mr-1'
-                //},
-                //{
-                //    extend: 'copyHtml5',
-                //    text: 'Copy',
-                //    titleAttr: 'Copy to clipboard',
-                //    className: 'btn-outline-primary btn-sm mr-1'
-                //},
-                {
-                    extend: 'print',
-                    text: 'Print',
-                    titleAttr: 'Print Table',
-                    className: 'btn-outline-primary btn-sm'
-                }
+            //        --- Further reading
+            //        https://datatables.net/reference/option/dom
+            //        --------------------------------------
+            //     */
+            //    "<'row mb-3'<'col-sm-12 col-md-6 d-flex align-items-center justify-content-start'f><'col-sm-12 col-md-6 d-flex align-items-center justify-content-end'B>>" +
+            //    "<'row'<'col-sm-12'tr>>" +
+            //    "<'row'<'col-sm-12 col-md-5'i><'col-sm-12 col-md-7'p>>",
+            //buttons: [
+            //    //{
+            //    //    text: app.localize('CreateNewDocument'),
+            //    //    titleAttr: app.localize('CreateNewDocument'),
+            //    //    className: 'btn btn-success btn-sm mr-1 create'
+            //    //},
+            //    {
+            //        extend: 'colvis',
+            //        text: 'Column Visibility',
+            //        titleAttr: 'Col visibility',
+            //        className: 'btn-outline-default'
+            //    },
+            //    {
+            //        extend: 'pdfHtml5',
+            //        text: 'PDF',
+            //        titleAttr: 'Generate PDF',
+            //        className: 'btn-outline-danger btn-sm mr-1'
+            //    },
+            //    {
+            //        extend: 'excelHtml5',
+            //        text: 'Excel',
+            //        titleAttr: 'Generate Excel',
+            //        className: 'btn-outline-success btn-sm mr-1'
+            //    },
+            //    //{
+            //    //    extend: 'csvHtml5',
+            //    //    text: 'CSV',
+            //    //    titleAttr: 'Generate CSV',
+            //    //    className: 'btn-outline-primary btn-sm mr-1'
+            //    //},
+            //    //{
+            //    //    extend: 'copyHtml5',
+            //    //    text: 'Copy',
+            //    //    titleAttr: 'Copy to clipboard',
+            //    //    className: 'btn-outline-primary btn-sm mr-1'
+            //    //},
+            //    {
+            //        extend: 'print',
+            //        text: 'Print',
+            //        titleAttr: 'Print Table',
+            //        className: 'btn-outline-primary btn-sm'
+            //    }
 
-            ],
+            //],
             //       listAction: {
             //           ajaxFunction: _documentManagementsService.getAll,
             //           inputFilter: function () {
@@ -804,7 +804,7 @@
                             {
                                 text: app.localize('ManagementOfChange'),
                                 visible: function () {
-                                    return  abp.features.isEnabled('App.ModuleFeature.MOC');
+                                    return abp.features.isEnabled('App.ModuleFeature.MOC');
                                 },
                                 action: function (data) {
                                     debugger;
@@ -1012,12 +1012,22 @@
         $(document).on('click', '#sendBtn', function (e) {
             e.preventDefault();
             debugger;
+
+            var dropDownTreeInstance = ej.base.getComponent(document.getElementById('UserIds'), 'dropdowntree');
+
+            var selectedIds = dropDownTreeInstance.value;
+            var transformedValues = selectedIds.map(function (val) {
+                var parts = val.split('-');
+                return parts.length > 1 ? parts[1] : null;
+            }).filter(function (val) {
+                return val !== null;
+            });
             _todolistsService.addDocTask({
                 masterRecordId: $("#id").val(),
                 moduleId: 6,
                 title: $("#title").val(),
                 description: $("#description").val(),
-                userIds: $("#UserIds").val()
+                userIds: transformedValues
             }).done(function () {
                 abp.notify.info(app.localize('SavedSuccessfully'));
                 _viewRiskModal.close();

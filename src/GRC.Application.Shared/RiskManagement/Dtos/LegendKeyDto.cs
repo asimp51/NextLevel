@@ -16,7 +16,7 @@ namespace GRC.RiskManagement.Dtos
 
 		public int? Min { get; set; }
 
-		public int Max { get; set; }
+		public int? Max { get; set; }
         public virtual string MatrixValue { get; set; }
         public virtual string CellValue { get; set; }
 

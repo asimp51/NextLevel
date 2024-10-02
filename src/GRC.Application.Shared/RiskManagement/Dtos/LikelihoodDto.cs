@@ -10,7 +10,7 @@ namespace GRC.RiskManagement.Dtos
 
 		public string Description { get; set; }
 
-        public virtual int? Percentage { get; set; }
+        public virtual decimal? Percentage { get; set; }
 
 
     }

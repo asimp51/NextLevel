@@ -40,7 +40,6 @@ namespace GRC.RiskManagement
 						.WhereIf(!string.IsNullOrWhiteSpace(input.NameFilter),  e => e.Name == input.NameFilter)
 						.WhereIf(!string.IsNullOrWhiteSpace(input.DescriptionFilter),  e => e.Description == input.DescriptionFilter)
 						.WhereIf(!string.IsNullOrWhiteSpace(input.ColorFilter),  e => e.Color == input.ColorFilter)
-						.WhereIf(input.IsActiveFilter > -1,  e => (input.IsActiveFilter == 1 && e.IsActive) || (input.IsActiveFilter == 0 && !e.IsActive) )
 						.WhereIf(input.MinMinFilter != null, e => e.Min >= input.MinMinFilter)
 						.WhereIf(input.MaxMinFilter != null, e => e.Min <= input.MaxMinFilter)
 						.WhereIf(input.MinMaxFilter != null, e => e.Max >= input.MinMaxFilter)
@@ -57,7 +56,6 @@ namespace GRC.RiskManagement
                                 Name = o.Name,
                                 Description = o.Description,
                                 Color = o.Color,
-                                IsActive = o.IsActive,
                                 Min = o.Min,
                                 Max = o.Max,
                                 Id = o.Id
@@ -140,7 +138,6 @@ namespace GRC.RiskManagement
 						.WhereIf(!string.IsNullOrWhiteSpace(input.NameFilter),  e => e.Name == input.NameFilter)
 						.WhereIf(!string.IsNullOrWhiteSpace(input.DescriptionFilter),  e => e.Description == input.DescriptionFilter)
 						.WhereIf(!string.IsNullOrWhiteSpace(input.ColorFilter),  e => e.Color == input.ColorFilter)
-						.WhereIf(input.IsActiveFilter > -1,  e => (input.IsActiveFilter == 1 && e.IsActive) || (input.IsActiveFilter == 0 && !e.IsActive) )
 						.WhereIf(input.MinMinFilter != null, e => e.Min >= input.MinMinFilter)
 						.WhereIf(input.MaxMinFilter != null, e => e.Min <= input.MaxMinFilter)
 						.WhereIf(input.MinMaxFilter != null, e => e.Max >= input.MinMaxFilter)
@@ -153,7 +150,6 @@ namespace GRC.RiskManagement
                                 Name = o.Name,
                                 Description = o.Description,
                                 Color = o.Color,
-                                IsActive = o.IsActive,
                                 Min = o.Min,
                                 Max = o.Max,
                                 Id = o.Id
@@ -176,7 +172,6 @@ namespace GRC.RiskManagement
 					if (itm.Id == 1)
 					{
 						var legendKey = await _legendKeyRepository.FirstOrDefaultAsync(itm.Id);
-						legendKey.IsActive = true;
 						legendKey.Min = 1;
 						legendKey.Max = 4;
 						await _legendKeyRepository.InsertOrUpdateAsync(legendKey);
@@ -185,7 +180,6 @@ namespace GRC.RiskManagement
 					else if (itm.Id == 2)
 					{
 						var legendKey = await _legendKeyRepository.FirstOrDefaultAsync(itm.Id);
-						legendKey.IsActive = true;
 						legendKey.Min = 5;
 						legendKey.Max = 11;
 						await _legendKeyRepository.InsertOrUpdateAsync(legendKey);
@@ -194,7 +188,6 @@ namespace GRC.RiskManagement
 					else if (itm.Id == 3)
 					{
 						var legendKey = await _legendKeyRepository.FirstOrDefaultAsync(itm.Id);
-						legendKey.IsActive = true;
 						legendKey.Min = 12;
 						legendKey.Max = 15;
 						await _legendKeyRepository.InsertOrUpdateAsync(legendKey);
@@ -203,7 +196,6 @@ namespace GRC.RiskManagement
 					else if (itm.Id == 4)
 					{
 						var legendKey = await _legendKeyRepository.FirstOrDefaultAsync(itm.Id);
-						legendKey.IsActive = true;
 						legendKey.Min = 16;
 						legendKey.Max = 19;
 						await _legendKeyRepository.InsertOrUpdateAsync(legendKey);
@@ -212,7 +204,6 @@ namespace GRC.RiskManagement
 					else
 					{
 						var legendKey = await _legendKeyRepository.FirstOrDefaultAsync(itm.Id);
-						legendKey.IsActive = true;
 						legendKey.Min = 20;
 						legendKey.Max = 25;
 						await _legendKeyRepository.InsertOrUpdateAsync(legendKey);
@@ -226,7 +217,6 @@ namespace GRC.RiskManagement
 			if (input.Id == 1 && !input.IsActive)
 					{
 						var legendKey = await _legendKeyRepository.FirstOrDefaultAsync((int)input.Id);
-						legendKey.IsActive = input.IsActive;
 						await _legendKeyRepository.InsertOrUpdateAsync(legendKey);
 				var legendKeys = (from lk in _legendKeyRepository.GetAll()
 								  where lk.Id ==2
@@ -244,7 +234,6 @@ namespace GRC.RiskManagement
 						var legendKey = await _legendKeyRepository.FirstOrDefaultAsync((int)input.Id);
 						legendKey.Min = 1;
 						legendKey.Max = 2;
-				        legendKey.IsActive =input.IsActive ;
 				await _legendKeyRepository.InsertOrUpdateAsync(legendKey);
 				var legendKeys = (from lk in _legendKeyRepository.GetAll()
 								  where lk.Id == 2
@@ -259,7 +248,6 @@ namespace GRC.RiskManagement
 		     	else if(input.Id == 2 && !input.IsActive)
 			{
 				var legendKey = await _legendKeyRepository.FirstOrDefaultAsync((int)input.Id);
-				legendKey.IsActive = input.IsActive;
 				await _legendKeyRepository.InsertOrUpdateAsync(legendKey);
 				var legendKeys = (from lk in _legendKeyRepository.GetAll()
 								  where lk.Id == 3
@@ -276,7 +264,6 @@ namespace GRC.RiskManagement
 			{
 				var legendKey = await _legendKeyRepository.FirstOrDefaultAsync((int)input.Id);
 				legendKey.Max = legendKey.Min.Value;
-				legendKey.IsActive = input.IsActive;
 				await _legendKeyRepository.InsertOrUpdateAsync(legendKey);
 				var legendKeys = (from lk in _legendKeyRepository.GetAll()
 								  where lk.Id == 3
@@ -291,7 +278,6 @@ namespace GRC.RiskManagement
 				else if (input.Id == 3 && !input.IsActive)
 			{
 				var legendKey = await _legendKeyRepository.FirstOrDefaultAsync((int)input.Id);
-				legendKey.IsActive = input.IsActive;
 				await _legendKeyRepository.InsertOrUpdateAsync(legendKey);
 				var legendKeys = (from lk in _legendKeyRepository.GetAll()
 								  where lk.Id == 4
@@ -308,7 +294,6 @@ namespace GRC.RiskManagement
 			{
 				var legendKey = await _legendKeyRepository.FirstOrDefaultAsync((int)input.Id);
 				legendKey.Max = legendKey.Min.Value;
-				legendKey.IsActive = input.IsActive;
 				await _legendKeyRepository.InsertOrUpdateAsync(legendKey);
 				var legendKeys = (from lk in _legendKeyRepository.GetAll()
 								  where lk.Id == 4
@@ -322,7 +307,6 @@ namespace GRC.RiskManagement
 				else if (input.Id == 4 && !input.IsActive)
 			{
 				var legendKey = await _legendKeyRepository.FirstOrDefaultAsync((int)input.Id);
-				legendKey.IsActive = input.IsActive;
 				await _legendKeyRepository.InsertOrUpdateAsync(legendKey);
 				var legendKeys = (from lk in _legendKeyRepository.GetAll()
 								  where lk.Id == 5
@@ -339,7 +323,6 @@ namespace GRC.RiskManagement
 			{
 				var legendKey = await _legendKeyRepository.FirstOrDefaultAsync((int)input.Id);
 				legendKey.Max = legendKey.Min.Value;
-				legendKey.IsActive = input.IsActive;
 				await _legendKeyRepository.InsertOrUpdateAsync(legendKey);
 				var legendKeys = (from lk in _legendKeyRepository.GetAll()
 								  where lk.Id == 5

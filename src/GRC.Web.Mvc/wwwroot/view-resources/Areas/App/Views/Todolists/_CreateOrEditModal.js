@@ -22,24 +22,24 @@
                 format: 'L',
             });
             debugger;
-         dropDownTreeObj = document.getElementById('assigned').ej2_instances[0];  
-                    dropDownTreeObj.refresh();  
+         //dropDownTreeObj = document.getElementById('assigned').ej2_instances[0];  
+         //           dropDownTreeObj.refresh();  
 
       
               var _viewActionPlanModal = new app.ModalManager({
             viewUrl: abp.appPath + 'App/Todolists/GetActionPlanModal',
             modalClass: 'ViewActionPlanModal'
         });
-                    dropDownTreeObj.zIndex = 1150
+                 //   dropDownTreeObj.zIndex = 1150
 
-         function onNodeSelecting(args) {  
-                 debugger;
-        // Check if the node has children  
-        if (args.nodeData.hasChildren) {  
-            // Cancel the selection  
-            args.cancel = true;  
-        }  
-    }  
+    //     function onNodeSelecting(args) {  
+    //             debugger;
+    //    // Check if the node has children  
+    //    if (args.nodeData.hasChildren) {  
+    //        // Cancel the selection  
+    //        args.cancel = true;  
+    //    }  
+    //}  
           
               var newElement;
                       $(document).on("click",".AIbutton", function (e) {

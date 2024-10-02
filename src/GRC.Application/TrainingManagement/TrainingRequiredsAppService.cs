@@ -121,7 +121,7 @@ namespace GRC.TrainingManagement
 			var parameters = new SqlParameter[] {
 				new  SqlParameter("@TenantId", AbpSession.TenantId ?? 0)
 			};
-			var data = await _storeProcedureRepository.GetStoreProcedureService("GetAllUserWithDepartment", parameters);
+			var data = await _storeProcedureRepository.GetStoreProcedureService("GetAllUserWithDepartmentOld", parameters);
 			var selectListGroups = data
 					.Select(i => i.Department)
 					.Distinct()

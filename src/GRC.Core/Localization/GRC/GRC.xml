@@ -1807,7 +1807,7 @@
     <text name="Min">Min</text>
     <text name="Max">Max</text>
     <text name="LegendKey">Legend key</text>
-    <text name="GRC.Risk.LegendKey">LegendKey</text>
+    <text name="RiskLegendKey">Risk Legend Key</text>
     <text name="LegendKeysHeaderInfo">Legend keys header info</text>
     <text name="CreateNewLegendKey">Create new legend key</text>
     <text name="EditLegendKey">Edit legend key</text>

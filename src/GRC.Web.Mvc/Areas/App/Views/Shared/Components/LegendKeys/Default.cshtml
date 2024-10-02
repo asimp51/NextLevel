@@ -23,7 +23,7 @@
 
 <table id="LK" class="table m-0 table-striped">
     @{
-        int i = 4;
+        int i = 0;
 
     }
     @foreach (var it in Model.LegendKeyList)
@@ -42,6 +42,6 @@
 @*             <td id="@(i)" class="lkaclass"><div class="custom-control custom-switch"> <input type="checkbox" value="@(i)" id="IsActive@(i)" class="custom-control-input" @Html.Raw(it.IsActive ? "checked=\"checked\"" : "")>    <label class="custom-control-label fw-500" for="IsActive@(i)"></label></div></td>
  *@
         </tr>
-        i--;
+        i++;
     }
 </table>

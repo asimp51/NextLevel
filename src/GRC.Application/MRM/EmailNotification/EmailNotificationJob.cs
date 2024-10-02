@@ -37,7 +37,7 @@ using System.Globalization;
 
 namespace GRC.Authorization.Users.Importing
 {
-    public class EmailNotificationJob : BackgroundJob<EmailNotificationJobArgs>, ITransientDependency
+    public class EmailNotificationJob : AsyncBackgroundJob<EmailNotificationJobArgs>, ITransientDependency
     {
         private readonly RoleManager _roleManager;
         private readonly IUserListExcelDataReader _userListExcelDataReader;
@@ -81,7 +81,7 @@ namespace GRC.Authorization.Users.Importing
             _emailSender = emailSender;
         }
 
-        public override void Execute(EmailNotificationJobArgs args)
+        protected override async Task ExecuteAsync(EmailNotificationJobArgs args)
         {
            // var users = GetUserListFromExcelOrNull(args);
            

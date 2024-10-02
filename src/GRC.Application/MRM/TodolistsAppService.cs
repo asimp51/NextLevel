@@ -411,6 +411,8 @@ namespace GRC.MRM
                         {
                             TenantId = (int?)AbpSession.TenantId,
                             Task = input,
+                            UserId = itm,
+                            NotificationType=1,
                             SenderId = AbpSession.UserId
                         });
                     }
@@ -458,13 +460,13 @@ namespace GRC.MRM
                 }
                 var todolist = await _todolistRepository.FirstOrDefaultAsync((int)input.Id);
                 ObjectMapper.Map(input, todolist);
-                await _todoAssigneeRepository.HardDeleteAsync(x => x.TodolistId == input.Id);
 
-               
-                    foreach (var itm in input.User)
+                foreach (var itm in input.User)
                     {
                     using (var unitOfWork = _unitOfWorkManager.Begin())
                     {
+                        //var usersData = await _todoAssigneeRepository.GetAll().Where(c => c.TodolistId == input.Id).Select(c => c.UserId).ToListAsync();
+                        //if(usersData.Contains(input)
                         var userData = await _todoAssigneeRepository.FirstOrDefaultAsync(x => x.UserId == itm && x.TodolistId==input.Id);
                         if (userData == null)
                         {
@@ -480,7 +482,7 @@ namespace GRC.MRM
                             await _unitOfWorkManager.Current.SaveChangesAsync();
 
                             await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), input.Title, NotificationSeverity.Info);
-                            await BackgroundJobManager.EnqueueAsync<TaskNotificationJob, TaskNotificationJobArgs>(new TaskNotificationJobArgs
+                            await BackgroundJobManager.EnqueueAsync<DocumentNotificationJob, TaskNotificationJobArgs>(new TaskNotificationJobArgs
                             {
                                 TenantId = (int?)AbpSession.TenantId,
                                 Task = input,

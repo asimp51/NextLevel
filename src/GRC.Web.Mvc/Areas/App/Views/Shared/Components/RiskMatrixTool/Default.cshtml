@@ -18,7 +18,7 @@
 <style>
     table {
         border-collapse: collapse;
-        width: 60%;
+        width: 80%;
         margin: 20px auto;
     }
 
@@ -69,7 +69,22 @@
 <input type="hidden" id="MatrixId" value="@MatrixId" />
 @if (!Model.IsTool && !IsHeatMap)
 {
-    <table id="MG" class="table m-0 table-bordered table-sm">
+    @if (MatrixId == null)
+    {
+        <div class="row">
+            <div class="col-md-2"></div>
+            <div class="col-md-4">
+            <label for="size">Matrix Size: </label>
+            <div class="input-group">
+                <input type="number" class="form-control" id="size" min="1" placeholder="Enter number of rows and columns">
+                <div class="input-group-append">
+                    <button class="btn btn-outline-default waves-effect waves-themed" type="button" id="generateMatrix">Generate Matrix</button>
+                </div>
+                </div>
+            </div>
+        </div>
+        <div id="matrixContainer" style="text-align: center;"></div>
+        @* <table id="MG" class="table m-0 table-bordered table-sm">
         <tr>
             <td rowspan="2" style="vertical-align: middle; font-size: large;" align="center">Likelihood</td>
             <td colspan="5" style="text-align: center; font-size: large;">Consequences</td>
@@ -124,7 +139,7 @@
 
                     if (itm.MatrixValue == "")
                     {
-                     
+
                             <td id="@(i+"*"+s)" contenteditable="true" class="dropdown-container" style="background-color: #ffffff;">
                                 <span class="cell-content">@R[g]</span>
                                 <select class="dropdown-select dropdown">
@@ -134,11 +149,11 @@
                                 <option value="#f7ef08" style="background-color: #f7ef08;">Yellow</option>
                                     <option value="#f6b709" style="background-color: #f6b709;">Orange</option>
                                     <option value="#f10909" style="background-color:#f10909; ">Red</option>
-                         
+
                             </select>
                             </td>
                             g++;
-                        
+
                     }
                     else{
                         var k = itm.MatrixValue.Split(",");
@@ -159,7 +174,124 @@
             l++;
             i++;
         }
-    </table>
+    </table> *@
+        <script>
+            $(document).ready(function () {
+            $('#generateMatrix').on('click', function () {
+            const size = parseInt($('#size').val());
+                    $('#RiskMatrixSize').val($('#size').val())
+            if (isNaN(size) || size <= 0) {
+            alert('Please enter a valid positive number for the matrix size.');
+            return;
+            }
+
+            // Generate table headers
+                    let table = '<table id="riskMatrix"><tr><th rowspan="2">Likelihood</th><th colspan="' + size + '">Consequences</th></tr>';
+            table += '<tr>';
+            for (let i = 0; i < size; i++) {
+                        table += `<th class="rmcclass" id="${i}"><span id="C${i}">C ${i + 1}</span> <input type="hidden" id="CTId${ i } " />
+
+                                        <input type="hidden" id="CTName${i}"  />
+                                        <input type="hidden" id="CTDesc${i}"  />
+                                        <input type="hidden" id="CTMin${i}"  value="0" />
+                                                    <input type="hidden" id="CTMax${i}" value="10" /></th>`;
+            }
+            table += '</tr>';
+
+            // Generate table rows
+            for (let i = 0; i < size; i++) {
+                        table += `<tr><th class="rmlclass" id="${i}"><span id="L${i}">L ${size - i}</span> <input type="hidden" id="LHTId${i} " />
+                                        <input type="hidden" id="LHTName${i}" />
+                                        <input type="hidden" id="LHTDesc${i}"  />
+                                        <input type="hidden" id="LHTPerc${i}" value="0" /></th>`;
+            for (let j = 0; j < size; j++) {
+            let cellId = `${size - i}*${j + 1}`;
+            let cellValue = (size - i) * (j + 1);
+            table += `
+            <td id="${cellId}" contenteditable="true" class="dropdown-container" style="background-color: #ffffff;">
+            <span class="cell-content">${cellValue}</span>
+           
+            <select class="dropdown-select dropdown">
+            <option value="" disabled selected hidden>Select an option</option>
+            <option value="#51e203" style="background-color:#51e203; ">Green</option>
+            <option value="#07deed" style="background-color:#07deed; ">Blue</option>
+            <option value="#f7ef08" style="background-color: #f7ef08;">Yellow</option>
+            <option value="#f6b709" style="background-color: #f6b709;">Orange</option>
+            <option value="#f10909" style="background-color:#f10909; ">Red</option>
+
+            </select>
+            </td>
+            `;
+            }
+            table += '</tr>';
+            }
+            table += '</table>';
+
+            // Append table to the matrix container
+            $('#matrixContainer').html(table);
+
+            // Change background color on selection
+            $('.color-select, .dropdown-select').on('change', function () {
+            var selectedColor = $(this).val();
+            $(this).closest('td').css('background-color', selectedColor);
+            });
+            });
+            });
+        </script>
+    }
+    else
+    {
+        <div id="matrixContainer" style="text-align: center;"></div>
+
+        <script>
+            debugger
+            var matrix = JSON.parse($("#JsonData").val());
+            populateMatrix(matrix);
+
+            function populateMatrix(matrix) {
+                let size = matrix[0].length - 1; // Assuming first row is the header
+                let table = '<table id="riskMatrix"><tr><th rowspan="2">Likelihood</th><th colspan="' + matrix[0].length + '">Consequences</th></tr>';
+                table += '<tr>';
+                for (let i = 0; i <= size; i++) {
+                    table += `<th class="rmcclass" id="${matrix[1][i].id}"><span id="C${i - 1}">${matrix[1][i].value}</span>
+                                    ${Object.keys(matrix[1][i].hiddenInputs).map(key => `<input type="hidden" id="${key}" value="${matrix[1][i].hiddenInputs[key]}">`).join('')}
+                                    </th>`;
+                }
+                table += '</tr>';
+                for (let i = 2; i < matrix.length; i++) {
+                    table += `<tr><th class="rmlclass" id="${matrix[i][0].id}"><span id="L${i - 1}">${matrix[i][0].value}</span>
+                                    ${Object.keys(matrix[i][0].hiddenInputs).map(key => `<input type="hidden" id="${key}" value="${matrix[i][0].hiddenInputs[key]}">`).join('')}
+                                    </th>`;
+                    for (let j = 1; j < matrix[i].length; j++) {
+                        table += `<td id="${matrix[i][j].id}" contenteditable="true" class="dropdown-container" style="background-color: ${matrix[i][j].color};">
+                                        <span class="cell-content">${matrix[i][j].value}</span>
+                                        ${Object.keys(matrix[i][j].hiddenInputs).map(key => `<input type="hidden" id="${key}" value="${matrix[i][j].hiddenInputs[key]}">`).join('')}
+                                        <select class="dropdown-select dropdown">
+                                            <option value="" disabled selected hidden>Select an option</option>
+                                            <option value="#51e203" style="background-color:#51e203;">Green</option>
+                                            <option value="#07deed" style="background-color:#07deed;">Blue</option>
+                                            <option value="#f7ef08" style="background-color:#f7ef08;">Yellow</option>
+                                            <option value="#f6b709" style="background-color:#f6b709;">Orange</option>
+                                            <option value="#f10909" style="background-color:#f10909;">Red</option>
+                                        </select>
+                                    </td>`;
+                    }
+                    table += '</tr>';
+                }
+                table += '</table>';
+
+                $('#matrixContainer').html(table);
+
+                // Change background color on selection
+                $('.dropdown-select').on('change', function () {
+                    var selectedColor = $(this).val();
+                    $(this).closest('td').css('background-color', selectedColor);
+                });
+            }
+
+        </script>
+
+    }
 
 }
 else if (IsHeatMap && !IsTool)

@@ -38,7 +38,7 @@ using Microsoft.VisualBasic;
 
 namespace GRC.Authorization.Users.Importing
 {
-    public class TaskNotificationJob : BackgroundJob<TaskNotificationJobArgs>, ITransientDependency
+    public class TaskNotificationJob : AsyncBackgroundJob<TaskNotificationJobArgs>, ITransientDependency
     {
         private readonly RoleManager _roleManager;
         private readonly IUserListExcelDataReader _userListExcelDataReader;
@@ -82,7 +82,7 @@ namespace GRC.Authorization.Users.Importing
             _emailSender = emailSender;
         }
 
-        public override void Execute(TaskNotificationJobArgs args)
+        protected override async Task ExecuteAsync(TaskNotificationJobArgs args)
         {
            // var users = GetUserListFromExcelOrNull(args);
            
@@ -112,7 +112,7 @@ namespace GRC.Authorization.Users.Importing
         //    }
         //}
 
-        private void SendEmailNotification(TaskNotificationJobArgs args)
+        private async void SendEmailNotification(TaskNotificationJobArgs args)
         {
            
 
@@ -123,7 +123,7 @@ namespace GRC.Authorization.Users.Importing
 
                         try
                         {
-                            AsyncHelper.RunSync(() => SendNotificationAsync(args));
+                            await SendNotificationAsync(args);
                         }
                         catch (UserFriendlyException exception)
                         {
@@ -157,20 +157,13 @@ namespace GRC.Authorization.Users.Importing
             {
                 using (CurrentUnitOfWork.SetTenantId(args.TenantId))
                 {
-                    if(args.SenderId == null)
-                    {
-                        usermain = await UserManager.GetUserByIdAsync(args.SenderId.Value);
+                  
+                  usermain = await UserManager.GetUserByIdAsync(args.SenderId.Value);
 
-                    }
-                    else
-                    {
-                        usermain = await UserManager.FindByEmailAsync(args.HostEmail);
+                  
 
-                    }
-
-                    var userInfo = await UserManager.GetUserByIdAsync(args.Task.AssignedTo.Value);
-
-                    AsyncHelper.RunSync(() =>  _appNotifier.SendMessageAsync(userInfo.ToUserIdentifier(), "A New task '" + args.Task.Title + "' has been assigned to you by " + usermain.FullName, NotificationSeverity.Info));
+                    var userInfo = await UserManager.GetUserByIdAsync(args.UserId.Value);
+                    await _appNotifier.SendMessageAsync(userInfo.ToUserIdentifier(), "A New task '" + args.Task.Title + "' has been assigned to you by " + usermain.FullName, NotificationSeverity.Info);
                        
                     var mailMessage = new StringBuilder();
                   
@@ -191,9 +184,9 @@ namespace GRC.Authorization.Users.Importing
                                 To = { userInfo.EmailAddress },
                                 From = new MailAddress(usermain.EmailAddress)
                             };
-                 
 
-                            AsyncHelper.RunSync(() => _emailSender.SendAsync(mail));
+
+                    await _emailSender.SendAsync(mail);
                         
                     
                 }

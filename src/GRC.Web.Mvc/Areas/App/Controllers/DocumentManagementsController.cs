@@ -66,6 +66,8 @@ using DevExpress.DashboardWeb;
 using OpenAI.Chat;
 using System.ClientModel;
 using DocumentFormat.OpenXml.ExtendedProperties;
+using Microsoft.EntityFrameworkCore;
+using Abp.Authorization.Users;
 
 namespace GRC.Web.Areas.App.Controllers
 {
@@ -93,8 +95,11 @@ namespace GRC.Web.Areas.App.Controllers
         private readonly IConfigurationRoot _appConfiguration;
         private readonly IHttpContextAccessor _contextAccessor;
         private readonly IAbpSession _session;
-        public DocumentManagementsController(IAppConfigurationAccessor configurationAccessor, IAbpSession session, IHttpContextAccessor contextAccessor, IRepository<Project> projectRepository, IRepository<OrganizationUnit, long> lookup_organizationUnitRepository, IRepository<ProjectFileWorkflow> projectFileWorkflowRepository, IProjectFilesAppService projectFilesAppService, IConverter converter, IProjectsAppService projectsAppService, IRepository<ProjectFile> projectFileRepository, IRepository<Todolist> todolistRepository, TenantManager tenantManager, UserManager userManager, IHostEnvironment env, IRepository<DocumentChangeRight> documentChangeRightRepository, IRepository<DocumentViewRight> documentViewRightRepository, IRepository<DocumentManagementReviewer> documentManagementReviewerRepository, IRepository<MediaType> mediaTypeRepository, IRepository<DocumentFlowLine> documentFlowLineRepository, IDocumentManagementsAppService documentManagementsAppService)
+        private readonly IRepository<UserOrganizationUnit, long> _userOrganizationUnitRepository;
+
+        public DocumentManagementsController(IRepository<UserOrganizationUnit, long> userOrganizationUnitRepository,IAppConfigurationAccessor configurationAccessor, IAbpSession session, IHttpContextAccessor contextAccessor, IRepository<Project> projectRepository, IRepository<OrganizationUnit, long> lookup_organizationUnitRepository, IRepository<ProjectFileWorkflow> projectFileWorkflowRepository, IProjectFilesAppService projectFilesAppService, IConverter converter, IProjectsAppService projectsAppService, IRepository<ProjectFile> projectFileRepository, IRepository<Todolist> todolistRepository, TenantManager tenantManager, UserManager userManager, IHostEnvironment env, IRepository<DocumentChangeRight> documentChangeRightRepository, IRepository<DocumentViewRight> documentViewRightRepository, IRepository<DocumentManagementReviewer> documentManagementReviewerRepository, IRepository<MediaType> mediaTypeRepository, IRepository<DocumentFlowLine> documentFlowLineRepository, IDocumentManagementsAppService documentManagementsAppService)
         {
+            _userOrganizationUnitRepository = userOrganizationUnitRepository;
             _projectRepository = projectRepository;
             _lookup_organizationUnitRepository = lookup_organizationUnitRepository;
             _documentManagementsAppService = documentManagementsAppService;
@@ -695,8 +700,13 @@ namespace GRC.Web.Areas.App.Controllers
         {
             GetProjectForEditOutput getProjectForEditOutput;
 
-            var DepartmentId = _userManager.FindByIdAsync(AbpSession.GetUserId().ToString()).Result.OrganizationUnitId;
-            var Pid = await _documentManagementsAppService.GetProjectId((int)DepartmentId);
+            //var DepartmentId = (from uo in _userOrganizationUnitRepository.GetAll()
+            //                    join ou in _lookup_organizationUnitRepository.GetAll() on uo.OrganizationUnitId equals ou.Id
+            //                    where ou.ParentId == null && uo.UserId == AbpSession.UserId
+            //                    select ou.Id).ToList();
+            var DepartmentId = Convert.ToInt32(_contextAccessor.HttpContext.Session.GetString("Application_OrganizationUnit"));
+
+            var Pid = await _documentManagementsAppService.GetProjectId(DepartmentId);
             if (Pid != 0)
             {
                 getProjectForEditOutput = await _documentManagementsAppService.GetProjectForEdit(new EntityDto { Id = (int)Pid });
@@ -717,7 +727,7 @@ namespace GRC.Web.Areas.App.Controllers
                 Project = getProjectForEditOutput.Project,
                 WorkingDays = getProjectForEditOutput.WorkingDays,
                 ProjectUserList = await _documentManagementsAppService.UserListWithDepartment(Pid, getProjectForEditOutput.Project.Type),
-                Assignees = await _documentManagementsAppService.GetProjectUsers((int)DepartmentId.Value)
+                Assignees = await _documentManagementsAppService.GetProjectUsers(DepartmentId)
 
             };
 
