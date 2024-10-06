@@ -34,27 +34,27 @@
                 return $state;
 
             }
-            modal.find(".select2-employee").select2({
-                templateResult: formatState,
-                templateSelection: formatState,
-                dropdownParent: $('#' + modalId)
+            //modal.find(".select2-employee").select2({
+            //    templateResult: formatState,
+            //    templateSelection: formatState,
+            //    dropdownParent: $('#' + modalId)
 
-            });
-             $('#assignedTos').on('select2:unselect', function (e) {
-            debugger
-            var data = e.params.data;
-            var Pid = $("#Id").val();
+            //});
+        //     $('#assignedTos').on('select2:unselect', function (e) {
+        //    debugger
+        //    var data = e.params.data;
+        //    var Pid = $("#Id").val();
 
-                 _todoAssigneesService.delete({
-                           userId: data.id,
-                           todolistId:Pid
-                        }).done(function () {
+        //         _todoAssigneesService.delete({
+        //                   userId: data.id,
+        //                   todolistId:Pid
+        //                }).done(function () {
                           
 
-                            abp.notify.success(app.localize('SuccessfullyDeleted'));
-                        });
+        //                    abp.notify.success(app.localize('SuccessfullyDeleted'));
+        //                });
             
-        });
+        //});
 
             function formatState1(state) {
                 if (!state.id) {
@@ -146,15 +146,24 @@
             var User = [];
 
             var todolist = _$todolistInformationForm.serializeFormToObject();
-              $('#assignedTos').trigger('change');
+            //  $('#assignedTos').trigger('change');
 
 
-             $("#assignedTos option:selected").each(function () {
+            // $("#assignedTos option:selected").each(function () {
 
-                User.push(this.value);
-            });
+            //    User.push(this.value);
+            //});
+            var dropDownTreeInstance = ej.base.getComponent(document.getElementById('assignedTos'), 'dropdowntree');
+
+            var selectedIds = dropDownTreeInstance.value;
+            var transformedValues = selectedIds.map(function (val) {
+                var parts = val.split('-');
+                return parts.length > 1 ? parts[1] : null;
+            }).filter(function (val) {
+                return val !== null;
+            }); 
             //todolist.assignedTo = $("#assignedTo").val()
-            todolist.User = User;
+            todolist.User = transformedValues;
 
             var ModuleId = $('#ModuleId').val();
             var Id = $('#Id').val();

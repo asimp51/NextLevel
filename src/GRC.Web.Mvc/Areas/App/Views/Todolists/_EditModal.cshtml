@@ -10,9 +10,6 @@
 @model CreateOrEditTodolistViewModel
 
 
-
-
-
   
 <div class="modal-header modal-header1">
     
@@ -109,9 +106,16 @@
                                                 else
                                                         { 
                                                                 @Html.DropDownListFor(c=>c.Todolist.AssignedTo,(IEnumerable<SelectListItem>)Model.TodolistUserList /* new SelectList(Model.RiskOwner, "Value", "Text", (Model.IsEditMode ? Model.Risk.ApprovalId.ToString() : ""), "Group.Name"),*/, @L("SelectAUser") , new { @class = "form-control select2-employee", @required = "required" ,@id = "assignedTo" })
-                                                        *@      @Html.ListBoxFor(c => c.Users, (IEnumerable<SelectListItem>)Model.TodolistUserList, new { @class = "form-control select2-employee", @required = "required", @id = "assignedTos", @multiple = "multiple" })
+                                                             @Html.ListBoxFor(c => c.Users, (IEnumerable<SelectListItem>)Model.TodolistUserList, new { @class = "form-control select2-employee", @required = "required", @id = "assignedTos", @multiple = "multiple" })
 
-                                                @* } *@
+                                                 } *@
+                                                            <ejs-dropdowntree created="created" showCheckBox="true" id="assignedTos" width="100%" popupHeight="350px" AllowFiltering="true" cssClass="ddt-template" placeholder="Select an employee" headerTemplate="@Html.Raw("<div class=\"head\">Employee List</div>")"
+                                                                              itemTemplate="${conditionalTemplate(data)}"
+                                                                              valueTemplate="${valueTemplate(data)}">
+
+                                                                <e-dropdowntree-treeSettings autoCheck="true"></e-dropdowntree-treeSettings>
+                                                                <e-dropdowntree-fields imageURL="/Profile/GetProfilePictureByUser?userId=${UserId}" dataSource="@Model.TodolistUserList" value="Id" parentValue="ParentId" text="Fullname" hasChildren="HasTeam" expanded="Expanded" selectable="selectable"></e-dropdowntree-fields>
+                                                            </ejs-dropdowntree>
                                             </div>
 
                                         </div>
@@ -190,6 +194,49 @@
 
   
     <script>
+    var data = @Html.Raw(Json.Serialize(Model.TodolistUserList));
+
+    //          function onNodeSelecting(args) {
+    //              debugger;
+
+    //     // Check if the node has children
+    //     if (args.itemData.id) {
+    //         // Cancel the selection
+    //         args.cancel = true;
+    //     }
+    // }
+    //   window.onload = function () {
+    //     debugger;
+    //     var dropDownTreeInstance = ej.base.getComponent(document.getElementById('assigned'), 'dropdowntree');
+    //     dropDownTreeInstance.nodeSelecting = onNodeSelecting;
+    // }
+    function created() {
+        debugger;
+        var dropdownTree = document.getElementById("assignedTos").ej2_instances[0];
+        dropdownTree.treeObj.properties.nodeSelecting = function (args) {
+            if (args.node.classList.contains("e-level-1")) {
+                args.cancel = true;
+            }
+        }
+    }
+  
+    $(document).ready(function () {
+        debugger;
+        var dropDownTreeInstance = ej.base.getComponent(document.getElementById('assignedTos'), 'dropdowntree');
+
+        var dataSource = @Html.Raw(Json.Serialize(Model.Users));
+        var str_array = dataSource.map(String);
+
+
+        var selectedIds = data.filter(item => str_array.includes(item.userId))
+            .map(item => item.id);
+
+        if (selectedIds) {
+            // Set the selected value based on the id of the matched item
+            dropDownTreeInstance.value = selectedIds;
+            dropDownTreeInstance.dataBind();
+        }
+    });
         $('#AuditReportScroll1').slimScroll(
             {
                 position: 'right',
@@ -199,3 +246,4 @@
                 //    start:'bottom'
             });
 </script>
+<ejs-scripts></ejs-scripts>

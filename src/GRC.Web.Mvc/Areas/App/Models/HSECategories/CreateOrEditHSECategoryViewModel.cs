@@ -1,8 +1,8 @@
 ﻿using GRC.HSE.Dtos;
 
 using Abp.Extensions;
-using System.Web.Mvc;
 using System.Collections.Generic;
+using Microsoft.AspNetCore.Mvc.Rendering;
 
 namespace GRC.Web.Areas.App.Models.HSECategories
 {

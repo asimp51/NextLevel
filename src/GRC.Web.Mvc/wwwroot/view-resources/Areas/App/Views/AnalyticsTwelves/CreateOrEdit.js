@@ -96,6 +96,9 @@ var pivot;
             _$analyticsTwelveInformationForm.find('input[name=analyticReportReportName]').val('');
             _$analyticsTwelveInformationForm.find('input[name=analyticReportId]').val('');
         });
+
+                $("#organizationUnitId").select2();
+
         function formatState(state) {
             if (!state.id) {
                 return state.text;
@@ -224,7 +227,7 @@ var pivot;
                     debugger;
                     $("#Period1").val(JSON.stringify(json));
                     var dropDownTreeInstance = ej.base.getComponent(document.getElementById('userId'), 'dropdowntree');
-                    var selectedItem = dropDownTreeInstance.value[0].split("-");
+                    var selectedItem = dropDownTreeInstance.value[0].split("-");  
                     var analyticsTwelve = _$analyticsTwelveInformationForm.serializeFormToObject();
                     analyticsTwelve.userId = selectedItem[1];
 

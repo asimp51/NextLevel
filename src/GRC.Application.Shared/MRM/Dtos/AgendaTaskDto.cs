@@ -1,9 +1,9 @@
 ﻿
 using System;
 using System.Collections.Generic;
-using System.Web.Mvc;
 using Abp.Application.Services.Dto;
 using GRC.Common.Dtos;
+using Microsoft.AspNetCore.Mvc.Rendering;
 
 namespace GRC.MRM.Dtos
 {

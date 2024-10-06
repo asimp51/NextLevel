@@ -45,7 +45,7 @@ namespace GRC.Web.Areas.App.DataSources
         public async Task<List<RiskDto>> GetRisks(int? Id)
         {
 
-            var output = await _risksAppService.GetNewRiskReport(Id);
+            var output = await _risksAppService.GetNewRiskReport(1);
             return output;
 
         }

@@ -264,7 +264,9 @@
                             {
                                 text: app.localize('Report'),
                                 action: function (data) {
-                                    _viewRiskModal.open({ Id: data.record.risk.id });
+                                    window.location = "/App/Risks/Report";
+
+                                    //   _viewRiskModal.open({ Id: data.record.risk.id });
 
                                 },
                                 iconStyle: "fas fa-print pr-2"
@@ -471,6 +473,8 @@
         function format(rowData) {
             debugger;
             var id = rowData.risk.id;
+
+            $("#riskMatrixToolId").val(rowData.risk.riskMatrixToolId);
             $("#MasterRecordId").val(id);
             var record;
             var div = $('<div/>')

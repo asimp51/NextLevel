@@ -177,7 +177,7 @@ namespace GRC.MRM
                         //				.WhereIf(input.MaxDueDateFilter != null, e => e.DueDate <= input.MaxDueDateFilter)
                         //					.WhereIf(input.MaxMasterRecordIdFilter != null, e => e.MasterRecordId == input.MaxMasterRecordIdFilter)
                         //					 .WhereIf(input.MaxMasterRecordIdFilter != null, e => e.ModuleId == input.MaxModuleIdFilter)
-                        .Where(c => c.ParentId == input.Id && c.TodoAssignees.All(d => d.UserId != null));
+                        .Where(c => c.ParentId == input.Id && c.DueDate!=null && c.TodoAssignees.Any(d => d.UserId !=c.CreatorUserId ));
 
             var pagedAndFilteredTodolists = filteredTodolists
                 .OrderBy(input.Sorting ?? "id desc")
@@ -232,7 +232,7 @@ namespace GRC.MRM
             Dictionary<int?, int> subTaskCounts = new Dictionary<int?, int>();
 
 
-            subTaskCounts = await _todolistRepository.GetAll().Where(c => c.ParentId != null && c.TodoAssignees.All(d => d.UserId != null))
+            subTaskCounts = await _todolistRepository.GetAll().Where(c => c.ParentId != null && c.TodoAssignees.Any(d => d.UserId != c.CreatorUserId))
               .GroupBy(x => x.ParentId)
               .Select(groupedRoles => new
               {
@@ -243,7 +243,7 @@ namespace GRC.MRM
             var todolists = from o in _todolistRepository.GetAll()
                             join o1 in _lookup_userRepository.GetAll() on o.CreatorUserId equals o1.Id into j1
                             from s1 in j1.DefaultIfEmpty()
-                            where (o.ParentId==null && o.TodoAssignees.All(c=>c.UserId!=null) /*|| (o.ParentId != null && o.TodoAssignees.Any(d => d.UserId != o.CreatorUserId)*/)
+                            where ((o.ParentId==null && o.TodoAssignees.All(c=>c.UserId!=null) ||(o.DueDate != null && o.TodoAssignees.Any(d => d.UserId != o.CreatorUserId))) /*|| (o.ParentId != null && o.TodoAssignees.Any(d => d.UserId != o.CreatorUserId)*/)
                            
                             let Assignees = (from o7 in _todoAssigneeRepository.GetAll()
                                              join o51 in _lookup_userRepository.GetAll() on o7.UserId equals o51.Id
@@ -283,9 +283,9 @@ namespace GRC.MRM
         public async Task<object> GetAllTodo(int TaskId, int ModuleId)
         {
             var UserTodo = (from o in await _todolistRepository.GetAllListAsync()
-                            join o1 in await _lookup_userRepository.GetAllListAsync() on o.AssignedTo equals o1.Id into j1
+                            join o1 in await _lookup_userRepository.GetAllListAsync() on o.CreatorUserId equals o1.Id into j1
                             from s1 in j1.DefaultIfEmpty()
-                            where o.MasterRecordId == TaskId && o.ModuleId == ModuleId
+                            where o.MasterRecordId == TaskId && o.ModuleId == ModuleId && o.DueDate == null
 
                             let Assignees = (from o7 in _todoAssigneeRepository.GetAll()
                                              join o51 in _lookup_userRepository.GetAll() on o7.UserId equals o51.Id
@@ -406,15 +406,23 @@ namespace GRC.MRM
                         await _unitOfWorkManager.Current.SaveChangesAsync();
 
                         unitOfWork.Complete();
-                      //  await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), input.Title, NotificationSeverity.Info);
-                        await BackgroundJobManager.EnqueueAsync<TaskNotificationJob, TaskNotificationJobArgs>(new TaskNotificationJobArgs
+                        //  await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), input.Title, NotificationSeverity.Info);
+                        if (input.ParentId != null && itm == AbpSession.UserId)
                         {
-                            TenantId = (int?)AbpSession.TenantId,
-                            Task = input,
-                            UserId = itm,
-                            NotificationType=1,
-                            SenderId = AbpSession.UserId
-                        });
+                            await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), input.Title, NotificationSeverity.Info);
+
+                        }
+                        else
+                        { 
+                            await BackgroundJobManager.EnqueueAsync<TaskNotificationJob, TaskNotificationJobArgs>(new TaskNotificationJobArgs
+                            {
+                                TenantId = (int?)AbpSession.TenantId,
+                                Task = input,
+                                UserId = itm,
+                                NotificationType = 1,
+                                SenderId = AbpSession.UserId
+                            });
+                        }
                     }
 
                 
@@ -481,13 +489,24 @@ namespace GRC.MRM
                             await _todoAssigneeRepository.InsertOrUpdateAsync(todoAssignee);
                             await _unitOfWorkManager.Current.SaveChangesAsync();
 
-                            await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), input.Title, NotificationSeverity.Info);
-                            await BackgroundJobManager.EnqueueAsync<DocumentNotificationJob, TaskNotificationJobArgs>(new TaskNotificationJobArgs
+                               await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), input.Title, NotificationSeverity.Info);
+                            if (input.ParentId != null && itm == AbpSession.UserId)
                             {
-                                TenantId = (int?)AbpSession.TenantId,
-                                Task = input,
-                                SenderId = AbpSession.UserId
-                            });
+                                await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), input.Title, NotificationSeverity.Info);
+
+                            }
+                            else
+                            {
+                                await BackgroundJobManager.EnqueueAsync<TaskNotificationJob, TaskNotificationJobArgs>(new TaskNotificationJobArgs
+                                {
+                                    TenantId = (int?)AbpSession.TenantId,
+                                    Task = input,
+                                    UserId = itm,
+                                    NotificationType = 1,
+                                    SenderId = AbpSession.UserId
+                                });
+                            }
+                          
                         }
                         unitOfWork.Complete();
 
@@ -780,7 +799,20 @@ namespace GRC.MRM
 
 
                 await _todolistRepository.InsertAsync(todolist);
-			}
+
+                await _unitOfWorkManager.Current.SaveChangesAsync();
+
+                TodoAssignee todoAssignee = new TodoAssignee();
+                todoAssignee.TodolistId = todolist.Id;
+                todoAssignee.UserId = todolist.AssignedTo;
+                if (AbpSession.TenantId != null)
+                {
+                    todoAssignee.TenantId = (int?)AbpSession.TenantId;
+                }
+                await _todoAssigneeRepository.InsertAsync(todoAssignee);
+                await CurrentUnitOfWork.SaveChangesAsync();
+
+            }
         }
 
         public async Task<FileDto> GetTodolistsToExcel(GetAllTodolistsForExcelInput input)
@@ -883,7 +915,7 @@ namespace GRC.MRM
                     ParentId = group.Key.ParentId,
                     Fullname = group.Key.DisplayName,
                     Icon = "home",
-                    Expanded = true,
+                    Expanded = false,
                     HasTeam = true,
                     selectable = false,
                 };
@@ -899,7 +931,7 @@ namespace GRC.MRM
                             UserId = itm.UserId,
                             Fullname = itm.Fullname,
                             DesignationTitle = itm.DesignationTitle,
-                            Expanded = true,
+                            Expanded = false,
                             HasTeam = true,
                             selectable = true,
                         };

@@ -113,7 +113,7 @@
     <link rel="stylesheet" href="/lib/canvas-gauges-master/fonts/fonts.css" asp-append-version="true" />
     <link rel="stylesheet" href="/lib/editTable-master/jquery.edittable.css" asp-append-version="true" />
     <link rel="stylesheet" href="/lib/drag-drop-image-uploader/dist/image-uploader.min.css" asp-append-version="true" />
-        <script src="https://cdn.syncfusion.com/ej2/27.1.48/dist/ej2.min.js"></script>
+    <script src="https://cdn.syncfusion.com/ej2/27.1.48/dist/ej2.min.js" type="text/javascript"></script>
 
     @*<link rel="stylesheet" href="~/lib/Editable-Table-Plugin-jQuery-TableEdit/css/tableEdit.css" asp-append-version="true" />*@
 
@@ -145,6 +145,226 @@
             color: white;
             font: 10px arial, san serif;
             text-align: left;
+        }
+
+        .e-ddt .e-overflow.e-show-text {
+            padding: 3px 12px 0 0px;
+        }
+
+        .control-wrapper {
+            margin: 0 auto;
+            width: 250px;
+        }
+
+        .ddt-template .head {
+            height: 40px;
+            line-height: 40px;
+            font-size: 14px;
+            margin: 0 auto;
+            width: 100%;
+            padding: 0 20px;
+        }
+
+        .e-rtl.ddt-template .e-badge.icons {
+            left: 0;
+            right: unset;
+        }
+
+        .e-rtl.ddt-template .eimage {
+            padding: 11px 0 11px 16px;
+            float: right;
+        }
+
+        .ddt-template .footer {
+            vertical-align: middle;
+            padding: 10px;
+            text-align: center;
+        }
+
+        .ddt-template .head,
+        .ddt-template .footer {
+            background-color: #F5F5F5;
+            color: #718292;
+            box-sizing: border-box;
+            font-weight: bold;
+        }
+
+        .highcontrast .ddt-template .head,
+        .highcontrast .ddt-template .footer,
+        .highcontrast .ddt-template .footer-content .e-badge {
+            color: #fff;
+            background-color: #000;
+        }
+
+        .material-dark .ddt-template .head,
+        .material-dark .ddt-template .footer,
+        .material-dark .ddt-template .footer-content .e-badge {
+            color: #fff;
+            background-color: #333;
+        }
+
+        .fabric-dark .ddt-template .head,
+        .fabric-dark .ddt-template .footer,
+        .fabric-dark .ddt-template .footer-content .e-badge {
+            color: #fff;
+            background-color: #3333;
+        }
+
+        .e-treeview .e-list-item.e-active > .e-fullrow {
+            background-color: lightgray;
+            border-color: lightgray;
+        }
+
+        .bootstrap-dark .ddt-template .head,
+        .bootstrap-dark .ddt-template .footer,
+        .bootstrap-dark .ddt-template .footer-content .e-badge {
+            color: #fff;
+            background-color: #1A1A1A;
+        }
+
+        .e-treeview .e-list-text {
+            box-sizing: border-box;
+            display: inline-block;
+            /* line-height: 30px; */
+            margin: 0;
+            min-height: 30px;
+            padding: 0 5px;
+            text-decoration: none;
+            vertical-align: middle;
+        }
+
+        .tailwind-dark .ddt-template .head,
+        .tailwind-dark .ddt-template .footer,
+        .tailwind-dark .ddt-template .footer-content .e-badge {
+            color: #fff;
+            background-color: #1f2937;
+        }
+
+        .bootstrap5-dark .ddt-template .head,
+        .bootstrap5-dark .ddt-template .footer,
+        .bootstrap5-dark .ddt-template .footer-content .e-badge {
+            color: #fff;
+            background-color: #212529;
+        }
+
+        .e-treeview .e-list-text {
+            box-sizing: border-box;
+            display: inline-block;
+            line-height: 19px;
+            margin: 0;
+            min-height: 30px;
+            padding: 0 5px;
+            text-decoration: none;
+            vertical-align: middle;
+        }
+
+        .e-bigger .e-ddt.ddt-template .e-treeview .e-fullrow,
+        .e-ddt.ddt-template .e-treeview .e-fullrow {
+            height: 30px;
+        }
+
+        /* .e-ddt.ddt-template .e-treeview .e-list-text {
+                line-height: normal;
+            } */
+
+        .e-ddt.ddt-template .e-treeview .e-list-parent.e-ul {
+            width: 100%;
+        }
+
+        .ddt-template .eimage {
+            float: left;
+            padding: 0px 5px 5px 0;
+            height: 20px;
+            width: 20px;
+            box-sizing: content-box;
+        }
+
+        .ddt-template .ename {
+            font-size: 12px;
+            /*         padding: 14px 0 0;
+         */
+        }
+
+        .ddt-template .ejob {
+            font-size: 13px;
+            color: #979A9C;
+            opacity: .87;
+            /*         padding: 5px;
+         */
+        }
+
+        .e-ddt.e-popup .e-treeview.e-fullrow-wrap .e-text-content {
+            padding-bottom: 0px;
+            padding-top: 0px;
+        }
+
+        .e-treeview .e-checkbox-wrapper {
+            /* margin: 0 0 0 5px; */
+            /* pointer-events: all; */
+            /* position: relative; */
+        }
+
+        .e-checkbox-wrapper .e-frame, .e-css.e-checkbox-wrapper .e-frame {
+            border: 1px solid;
+            border-radius: 3px;
+            box-sizing: border-box;
+            cursor: pointer;
+            display: inline-block;
+            font-family: 'e-icons';
+            height: 14px;
+            line-height: 14px;
+            padding: 0;
+            text-align: center;
+            vertical-align: middle;
+            width: 14px;
+        }
+
+        .ddt-template .e-badge.icons {
+            padding: 0;
+            right: 0;
+            position: absolute;
+            top: 25px;
+            background: transparent;
+        }
+
+        .ddt-template .footer-content .e-badge {
+            display: flex;
+        }
+
+        .ddt-template .display {
+            width: 100%;
+        }
+
+        .ddt-template .status {
+            margin-right: 10px;
+        }
+
+        .ddt-template .footer .e-badge.icons {
+            position: relative;
+        }
+
+        .ddt-template .e-badge.icons span,
+        .ddt-template .status {
+            width: 8px;
+            height: 8px;
+            display: inline-block;
+            border-radius: 50%;
+        }
+
+        .ddt-template .busy {
+            background-color: #FF4B4B;
+        }
+
+        .ddt-template .online {
+            background-color: #98E16E;
+        }
+
+        .ddt-template .away {
+            background-color: #FFE65E;
+        }
+
+        .e-ddt.e-popup.ddt-template .e-treeview {
+            display: block;
         }
     </style>
     @await RenderSectionAsync("Styles", false)
@@ -242,6 +462,53 @@
          **/
         var resetSettings = function () {
             localStorage.setItem("themeSettings", "");
+        }
+
+        function conditionalTemplate(data) {
+            if (data.UserId != null) {
+                return `
+                                    <div>
+                                            <img class='profile-image-sm profile-image-sm eimage ' src='/Profile/GetProfilePictureByUser?userId=${data.UserId}' alt='${data.Fullname}'/>
+                                        <div>
+                                                <div class='ename'>${data.Fullname} <span class='ejob'>(${data.DesignationTitle})</span></div>
+
+                                        </div>
+                                    </div>
+                                `;
+            }
+            else if (data.ParentId != null) {
+                return `
+                                            <div>
+                                                            <img class='profile-image-sm eimage ' src='https://cdn-icons-png.flaticon.com/512/5838/5838911.png' alt='${data.Fullname}'/>
+                                                    <div>
+                                                    <div class='ename'>${data.Fullname}</div>
+                                                </div>
+                                            </div>
+                                        `;
+            }
+            else {
+                return `
+                                        <div>
+                                                        <img class='profile-image-sm eimage ' src='https://cdn-icons-png.flaticon.com/512/1570/1570970.png' alt='${data.Fullname}'/>
+                                                <div>
+                                                <div class='ename'>${data.Fullname}</div>
+                                            </div>
+                                        </div>
+                                    `;
+            }
+
+
+        }
+
+        function valueTemplate(data) {
+            if (data.UserId != null) {
+                return `<span class='ml-2'><img src='/Profile/GetProfilePictureByUser?userId=${data.UserId}' class="profile-image-sm rounded-circle mr-1" alt='${data.Fullname}'/>${data.Fullname}</span>
+
+                                        `;
+            }
+
+
+
         }
 
     </script>

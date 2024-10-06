@@ -11,8 +11,9 @@
 @{
     int? MatrixId = ViewBag.MatrixId;
     bool IsHeatMap = ViewBag.IsHeatMap;
-        bool IsViewMatrix = ViewBag.IsViewMatrix;
+    bool IsViewMatrix = ViewBag.IsViewMatrix;
     bool IsTool = ViewBag.IsTool;
+    bool isJson = ViewBag.jdata;
 
 }
 <style>
@@ -69,22 +70,9 @@
 <input type="hidden" id="MatrixId" value="@MatrixId" />
 @if (!Model.IsTool && !IsHeatMap)
 {
-    @if (MatrixId == null)
+    @if(!isJson && MatrixId != null)
     {
-        <div class="row">
-            <div class="col-md-2"></div>
-            <div class="col-md-4">
-            <label for="size">Matrix Size: </label>
-            <div class="input-group">
-                <input type="number" class="form-control" id="size" min="1" placeholder="Enter number of rows and columns">
-                <div class="input-group-append">
-                    <button class="btn btn-outline-default waves-effect waves-themed" type="button" id="generateMatrix">Generate Matrix</button>
-                </div>
-                </div>
-            </div>
-        </div>
-        <div id="matrixContainer" style="text-align: center;"></div>
-        @* <table id="MG" class="table m-0 table-bordered table-sm">
+    <table id="id="riskMatrix"" class="table m-0 table-bordered table-sm">
         <tr>
             <td rowspan="2" style="vertical-align: middle; font-size: large;" align="center">Likelihood</td>
             <td colspan="5" style="text-align: center; font-size: large;">Consequences</td>
@@ -99,82 +87,72 @@
 
                 <input type="hidden" id="CTName@(j)" value="@it.Name" />
                 <input type="hidden" id="CTDesc@(j)" value="@it.Description" />
-                <input type="hidden" id="CTMin@(j)" value="@it.Description" />
-                <input type="hidden" id="CTMax@(j)" value="@it.Description" />
-                <input type="hidden" id="CTCap@(j)" value="@it.Description" />
-                <input type="hidden" id="CTSel@(j)" value="@it.Description" />
 
                 <td class="rmcclass" id="@(j)" style="font-size: medium;"><a id="C@(j)" class="btn  btn-md btn-block waves-effect waves-themed" href="#">@it.Name</a></td>
                 j++;
             }
         </tr>
         @{
+            int i = 0;
             int l = 0;
-                        int g = 0;
-            int i = 1;
-
-
         }
         @foreach (var it in Model.LikelihoodList)
         {
-                                var s = 1 ;
-
-            int[] FIR = { 5, 15, 20, 20, 25 };
-            int[] SR = { 4, 8, 12, 16, 20 };
-            int[] TR = { 3, 6, 9, 12, 15 };
-            int[] FOR = { 2, 4, 6, 8, 10 };
-            int[] FFR = { 1, 2, 3, 4, 5 };
+            int[] FIR = { 10, 16, 20, 23, 25 };
+            int[] SR = { 7, 12, 17, 21, 24 };
+            int[] TR = { 5, 6, 13, 18, 22 };
+            int[] FOR = { 2, 4, 9, 14, 19 };
+            int[] FFR = { 1, 3, 8, 11, 15 };
             //int[] R = { 10, 16, 20, 23, 25, 7, 12, 17, 21, 24, 5, 6, 13, 18, 22, 2, 4, 9, 14, 19, 1, 3, 8, 11, 15 };
-            int[] R = { 5, 10, 15, 20, 25,4, 8, 12, 16, 20,3, 6, 9, 12, 15,2, 4, 6, 8, 10,1, 2, 3, 4, 5 };
+            int[] R = { 9, 16, 20, 23, 25, 7, 13, 18, 21, 24, 4, 11, 15, 19, 22, 2, 6, 12, 14, 17, 1, 3, 5, 8, 10 };
 
             <tr class="LHL">
                 <input type="hidden" id="LHTId@(l)" value="@it.Id" />
                 <input type="hidden" id="LHTName@(l)" value="@it.Name" />
                 <input type="hidden" id="LHTDesc@(l)" value="@it.Description" />
-                <input type="hidden" id="LHTPerc@(l)" value="@it.Description" />
 
                 <td class="rmlclass" id="@(l)"><a id="L@(l)" class="btn btn-md btn-block waves-effect waves-themed" href="#">@it.Name</a></td>
                 @foreach (var itm in Model.LegendKeyList)
                 {
-
-                    if (itm.MatrixValue == "")
+                    int k = itm.Min.Value;
+                    for (; k <= itm.Max; k++)
                     {
+                        if (k == R[i])
+                        {
+                            <td class="lknclass" id="M@(R[i])" style="background-color:@itm.Color"><button id="LK@(itm.Id)" data-Id="@itm.Id" data-name="@itm.Name" data-color="@itm.Color" data-value="@R[i]" class="btn btn-md btn-block waves-effect waves-themed" href="#">@R[i]</button></td>
+                            if (i < 24)
+                            {
+                                i++;
 
-                            <td id="@(i+"*"+s)" contenteditable="true" class="dropdown-container" style="background-color: #ffffff;">
-                                <span class="cell-content">@R[g]</span>
-                                <select class="dropdown-select dropdown">
-                                      <option value="" disabled selected hidden>Select an option</option>  
-                                    <option value="#51e203" style="background-color:#51e203; ">Green</option>
-                                    <option value="#07deed" style="background-color:#07deed; ">Blue</option>
-                                <option value="#f7ef08" style="background-color: #f7ef08;">Yellow</option>
-                                    <option value="#f6b709" style="background-color: #f6b709;">Orange</option>
-                                    <option value="#f10909" style="background-color:#f10909; ">Red</option>
-
-                            </select>
-                            </td>
-                            g++;
-
-                    }
-                    else{
-                        var k = itm.MatrixValue.Split(",");
-                    foreach(var itm1 in k)
-                    {
-
-                            <td class="lknclass" id="@itm.CellValue" style="background-color:@itm.Color"><button id="LK@(itm.Id)" data-Id="@itm.Id" data-name="@itm.Name" data-color="@itm.Color" data-value="@itm1" class="btn btn-md btn-block waves-effect waves-themed" href="#">@itm1</button></td>
-
-
+                            }
                         }
-                    }
-                                                s++;
 
+                    }
                 }
 
 
             </tr>
             l++;
-            i++;
+
         }
-    </table> *@
+    </table>
+    }
+   else if (MatrixId == null)
+    {
+        <div class="row">
+            <div class="col-md-2"></div>
+            <div class="col-md-4">
+            <label for="size">Matrix Size: </label>
+            <div class="input-group">
+                <input type="number" class="form-control" id="size" min="1" placeholder="Enter number of rows and columns">
+                <div class="input-group-append">
+                    <button class="btn btn-outline-default waves-effect waves-themed" type="button" id="generateMatrix">Generate Matrix</button>
+                </div>
+                </div>
+            </div>
+        </div>
+        <div id="matrixContainer" style="text-align: center;"></div>
+      
         <script>
             $(document).ready(function () {
             $('#generateMatrix').on('click', function () {
@@ -291,7 +269,7 @@
 
         </script>
 
-    }
+    } 
 
 }
 else if (IsHeatMap && !IsTool)
@@ -362,7 +340,7 @@ else if (IsHeatMap && !IsTool)
                             int k = itm.Min.Value;
                             for (; k <= itm.Max; k++)
                             {
-                                if (k == R[i] && itm.IsActive == true)
+                                if (k == R[i])
                                 {
                                     int? cnt = data.ToList().Where(c => c.BaseMatrixScore == R[i]).Select(k => k.count).FirstOrDefault();
                                     int? cnt1 = data1.ToList().Where(c => c.ResidualMatrixScore == R[i]).Select(k => k.count).FirstOrDefault();
@@ -485,7 +463,7 @@ else if (IsHeatMap)
                             int k = itm.Min.Value;
                             for (; k <= itm.Max; k++)
                             {
-                                if (k == R[i] && itm.IsActive == true)
+                                if (k == R[i])
                                 {
                                     int? cnt = data.ToList().Where(c => c.BaseMatrixScore == R[i]).Select(k => k.count).FirstOrDefault();
                                     int? cnt1 = data1.ToList().Where(c => c.ResidualMatrixScore == R[i]).Select(k => k.count).FirstOrDefault();
@@ -600,7 +578,7 @@ else if (IsViewMatrix)
                     int k = itm.Min.Value;
                     for (; k <= itm.Max; k++)
                     {
-                        if (k == R[i] && itm.IsActive == true)
+                        if (k == R[i])
                         {
                             <td class="lknclass" id="M@(R[i])" style="background-color:@itm.Color"><button id="LK@(itm.Id)" data-Id="@itm.Id" data-name="@itm.Name" data-color="@itm.Color" data-value="@R[i]" class="btn btn-md btn-block waves-effect waves-themed" href="#">@R[i]</button></td>
                             if (i < 24)
@@ -638,7 +616,7 @@ else
                 <h4>Likelihood</h4>
 
 
-                @for (int k = 0; k <= 4; k++)
+                @for (int k = 0; k < @Model.LikelihoodList.Count(); k++)
                 {
 
                     <div class="ks-cboxtags">
@@ -660,7 +638,7 @@ else
 
 
 
-                @for (int k = 4; k >= 0; k--)
+                @for (int k = (@Model.ConsequencesList.Count()-1); k >= 0; k--)
                 {
 
 
@@ -688,8 +666,8 @@ else
     </div>
 
 
-
-
+    @if(!isJson)
+    {
     <table id="MTT" class="table m-0 table-striped" style="display:none">
 
         @{
@@ -712,7 +690,7 @@ else
                     int k = itm.Min.Value;
                     for (; k <= itm.Max; k++)
                     {
-                        if (k == R[i] && itm.IsActive == true)
+                        if (k == R[i])
                         {
                             <td class="lknclass" id="LK@(itm.Id)" data-name="@itm.Name" data-color="@itm.Color" data-value="@R[i]" style="background-color:@itm.Color">@R[i]</td>
                             if (i < 24)
@@ -729,7 +707,60 @@ else
             j = j + 1;
         }
     </table>
+    }
+    else
+    {
+         <div id="matrixContainer" style="text-align: center;display:none"></div>
 
+        <script>
+            debugger
+            var matrix = JSON.parse($("#JsonData").val());
+            populateMatrix(matrix);
+
+            function populateMatrix(matrix) {
+                let size = matrix[0].length - 1; // Assuming first row is the header
+                let table = '<table id="riskMatrix"><tr><th rowspan="2">Likelihood</th><th colspan="' + matrix[0].length + '">Consequences</th></tr>';
+                table += '<tr>';
+                for (let i = 0; i <= size; i++) {
+                    table += `<th class="rmcclass" id="${matrix[1][i].id}"><span id="C${i - 1}">${matrix[1][i].value}</span>
+                                    ${Object.keys(matrix[1][i].hiddenInputs).map(key => `<input type="hidden" id="${key}" value="${matrix[1][i].hiddenInputs[key]}">`).join('')}
+                                    </th>`;
+                }
+                table += '</tr>';
+                for (let i = 2; i < matrix.length; i++) {
+                    table += `<tr><th class="rmlclass" id="${matrix[i][0].id}"><span id="L${i - 1}">${matrix[i][0].value}</span>
+                                    ${Object.keys(matrix[i][0].hiddenInputs).map(key => `<input type="hidden" id="${key}" value="${matrix[i][0].hiddenInputs[key]}">`).join('')}
+                                    </th>`;
+                    for (let j = 1; j < matrix[i].length; j++) {
+                        table += `<td id="${matrix[i][j].id}" contenteditable="true" class="dropdown-container" style="background-color: ${matrix[i][j].color};">
+                                        <span class="cell-content">${matrix[i][j].value}</span>
+                                        ${Object.keys(matrix[i][j].hiddenInputs).map(key => `<input type="hidden" id="${key}" value="${matrix[i][j].hiddenInputs[key]}">`).join('')}
+                                        <select class="dropdown-select dropdown">
+                                            <option value="" disabled selected hidden>Select an option</option>
+                                            <option value="#51e203" style="background-color:#51e203;">Green</option>
+                                            <option value="#07deed" style="background-color:#07deed;">Blue</option>
+                                            <option value="#f7ef08" style="background-color:#f7ef08;">Yellow</option>
+                                            <option value="#f6b709" style="background-color:#f6b709;">Orange</option>
+                                            <option value="#f10909" style="background-color:#f10909;">Red</option>
+                                        </select>
+                                    </td>`;
+                    }
+                    table += '</tr>';
+                }
+                table += '</table>';
+
+                $('#matrixContainer').html(table);
+
+                // Change background color on selection
+                $('.dropdown-select').on('change', function () {
+                    var selectedColor = $(this).val();
+                    $(this).closest('td').css('background-color', selectedColor);
+                });
+            }
+
+        </script>
+
+    }
 
 }
 <script>

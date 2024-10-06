@@ -20,7 +20,7 @@ namespace GRC.Web.Areas.App.Models.KPIs
         public string OrganizationUnitDisplayName { get; set; }
 		public IEnumerable<Employee> KPIlistUserList { get; set; }
 
-		public List<KPIOrganizationUnitLookupTableDto> KPIOrganizationUnitList { get; set; }
+		public IEnumerable<SelectListItem> KPIOrganizationUnitList { get; set; }
         public List<KPIOrganizationUnitLookupTableDto> KPICategoryList { get; set; }
         public List<KPIOrganizationUnitLookupTableDto> KPIList { get; set; }
 		public int[] WorkingDays { get; set; }

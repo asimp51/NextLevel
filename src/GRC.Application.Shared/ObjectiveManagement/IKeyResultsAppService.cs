@@ -6,6 +6,7 @@ using GRC.ObjectiveManagement.Dtos;
 using GRC.Dto;
 using System.Collections.Generic;
 using Microsoft.AspNetCore.Mvc.Rendering;
+using GRC.MRM.Dtos;
 
 namespace GRC.ObjectiveManagement
 {
@@ -20,7 +21,7 @@ namespace GRC.ObjectiveManagement
 		Task<object> CreateOrEdit(CreateOrEditObjectiveDto input);
 		Task<object> UpdateProgress(CreateOrEditObjectiveDto input);
 
-		Task<IEnumerable<SelectListItem>> UserListWithDepartment();
+        Task<IEnumerable<Employee>> UserListWithDepartment();
 
 		Task<object> Delete(EntityDto input);
 

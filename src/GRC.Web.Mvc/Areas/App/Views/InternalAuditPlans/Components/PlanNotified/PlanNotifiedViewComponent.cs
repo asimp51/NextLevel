@@ -8,7 +8,6 @@ using System.Threading.Tasks;
 using System.Linq.Dynamic.Core;
 using GRC.InternalAudit;
 using GRC.InternalAudit.Dtos;
-using PowerfulExtensions.Linq;
 
 
 

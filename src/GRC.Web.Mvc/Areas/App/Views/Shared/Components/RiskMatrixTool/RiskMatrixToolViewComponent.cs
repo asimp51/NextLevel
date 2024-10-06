@@ -47,7 +47,7 @@ namespace GRC.Web.Areas.App.Views.Shared.Components.RiskMatrixTool
         }
 
         [UnitOfWork]
-        public async Task<IViewComponentResult> InvokeAsync(bool IsTool, int? RiskId, int? id, string RiskCode, bool IsHeatMap = false, bool IsViewMatrix = false, bool IsReset = false)
+        public async Task<IViewComponentResult> InvokeAsync(string jdata,bool IsTool, int? RiskId, int? id, string RiskCode, bool IsHeatMap = false, bool IsViewMatrix = false, bool IsReset = false)
         {
             ViewBag.MatrixId = id;
             ViewBag.IsHeatMap = IsHeatMap;
@@ -55,8 +55,11 @@ namespace GRC.Web.Areas.App.Views.Shared.Components.RiskMatrixTool
             ViewBag.IsViewMatrix = IsViewMatrix;
             ViewBag.data = null;
             ViewBag.data1 = null;
-            ViewBag.RiskCode = RiskCode;
+            ViewBag.jdata = true;
 
+            ViewBag.RiskCode = RiskCode;
+            if (jdata == null)
+                ViewBag.jdata = false;
             List<LegendKeyDto> LegendKeyList = new List<LegendKeyDto>();
             List<LikelihoodDto> LikelihoodList = new List<LikelihoodDto>();
             List<ConsequenceDto> ConsequencesList = new List<ConsequenceDto>();

@@ -2,6 +2,8 @@
 using System.Collections.Generic;
 
 using Abp.Extensions;
+using System.Threading.Tasks;
+using Microsoft.AspNetCore.Mvc.Rendering;
 
 namespace GRC.Web.Areas.App.Models.FormBuilders
 {
@@ -11,7 +13,7 @@ namespace GRC.Web.Areas.App.Models.FormBuilders
 
         public string OrganizationUnitDisplayName { get; set; }
 
-        public List<FormBuilderOrganizationUnitLookupTableDto> FormBuilderOrganizationUnitList { get; set; }
+        public IEnumerable<SelectListItem> FormBuilderOrganizationUnitList { get; set; }
         public string RecordGroupName { get; set; }
 
         public List<FormBuilderOrganizationUnitLookupTableDto> FormBuilderRecordGroupList { get; set; }

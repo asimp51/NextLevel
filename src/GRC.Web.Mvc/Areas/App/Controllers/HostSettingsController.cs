@@ -12,6 +12,7 @@ using GRC.Timing;
 using GRC.Timing.Dto;
 using GRC.Web.Areas.App.Models.HostSettings;
 using GRC.Web.Controllers;
+using Abp.Runtime.Security;
 
 namespace GRC.Web.Areas.App.Controllers
 {
@@ -53,7 +54,7 @@ namespace GRC.Web.Areas.App.Controllers
 
             ViewBag.CurrentUserEmail = user.EmailAddress;
             ViewBag.ClientKeyId = await SettingManager.GetSettingValueForApplicationAsync(AppSettings.HostManagement.ClientId) ?? "Host" ;
-            ViewBag.ClientKeySecret = await SettingManager.GetSettingValueForApplicationAsync(AppSettings.HostManagement.ClientKey) ?? string.Empty;
+            ViewBag.ClientKeySecret = SimpleStringCipher.Instance.Decrypt(await SettingManager.GetSettingValueForApplicationAsync(AppSettings.HostManagement.ClientKey) ?? string.Empty);
 
             var model = new HostSettingsViewModel
             {

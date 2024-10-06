@@ -10,6 +10,62 @@
 }
     @await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(Model.IsEditMode ? (L("EditKeyResult")+" ("+ @description + ")") : L("CreateNewKeyResult") + " (" + @description + ")"))
 
+<style>
+
+
+
+		.weekDays-selector input {
+			display: none !important;
+		}
+
+			.weekDays-selector input[type=checkbox] + label {
+				display: inline-block;
+				border-radius: 6px;
+				background: #dddddd;
+				height: 40px;
+				width: 40px;
+				margin-right: 3px;
+				line-height: 40px;
+				text-align: center;
+				cursor: pointer;
+			}
+
+			.weekDays-selector input[type=checkbox]:checked + label {
+				background: #2AD705;
+				color: #ffffff;
+			}
+		.irs-line-left {
+	  background: #FFBF00;
+	  width: 40%;
+	}
+
+	.irs-line-mid {
+	  background:#66b032 ;
+	}
+
+	.irs-line-mid:before {
+	  content: '';
+	  background-color: #52a8eccc;
+	  position: absolute;
+	  left: 54%;
+	  top: 0;
+	  right: 0;
+	  bottom: 0;
+	}
+
+	.irs-line-right {
+	  background: #52a8eccc;
+	  width: 40%;
+	}
+
+	.irs-line-mid {
+	  width: 0 !important;
+	}
+
+	.irs-bar {
+	  background: #66b032;
+	}
+</style>
 
     <div class="modal-body">
 
@@ -70,8 +126,12 @@
                             <div class="form-group">
                                 <label for="userId">@L("AssignedTo") *</label>
 @*                                 @Html.DropDownList("userId", new SelectList(Model.KeyResultUserList, "Id", "DisplayName", (Model.IsEditMode ? Model.KeyResult.UserId.ToString() : "")), @L("SelectAUser"), new { @class = "form-control select2-employee", @required = "required" })
-                            *@                            @Html.DropDownListFor(c => c.Objective.UserId, (IEnumerable<SelectListItem>)Model.KeyResultUserList, @L("SelectAUser"), new { @class = "form-control select2-employee", @required = "required", @id = "userId" })
-
+                                                    @Html.DropDownListFor(c => c.Objective.UserId, (IEnumerable<SelectListItem>)Model.KeyResultUserList, @L("SelectAUser"), new { @class = "form-control select2-employee", @required = "required", @id = "userId" })
+							*@  		<ejs-dropdowntree id="userId" width="100%" popupHeight="350px" AllowFiltering="true" cssClass="ddt-template" placeholder="Select an employee" headerTemplate="@Html.Raw("<div class=\"head\">Employee List</div>")"
+											  itemTemplate="${conditionalTemplate(data)}"
+                                                          valueTemplate="${valueTemplate(data)}">
+								<e-dropdowntree-fields imageURL="/Profile/GetProfilePictureByUser?userId=${UserId}" dataSource="@Model.KeyResultUserList" value="Id" parentValue="ParentId" text="Fullname" hasChildren="HasTeam" expanded="Expanded" selectable="selectable"></e-dropdowntree-fields>
+							</ejs-dropdowntree>
                             </div>
                         </div>
 
@@ -158,3 +218,7 @@
 { *@
     @await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithSaveAndCancel.cshtml")
 @* } *@
+
+
+
+<ejs-scripts></ejs-scripts>

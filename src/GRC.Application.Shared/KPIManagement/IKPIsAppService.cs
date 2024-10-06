@@ -30,7 +30,7 @@ namespace GRC.KPIManagement
 
         Task<FileDto> GetKPIsToExcel(GetAllKPIsForExcelInput input);
 
-        Task<List<KPIOrganizationUnitLookupTableDto>> GetAllOrganizationUnitForTableDropdown();
+		Task<IEnumerable<SelectListItem>> GetAllOrganizationUnitForTableDropdown();
         Task<List<KPIOrganizationUnitLookupTableDto>> GetAllKPICategoryForTableDropdown();
         Task<List<KPIOrganizationUnitLookupTableDto>> GetAllKPITableDropdown();
 

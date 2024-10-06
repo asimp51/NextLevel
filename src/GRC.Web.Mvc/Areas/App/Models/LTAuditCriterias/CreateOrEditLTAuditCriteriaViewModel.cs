@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 
 using Abp.Extensions;
-using System.Web.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
 
 namespace GRC.Web.Areas.App.Models.LTAuditCriterias
 {

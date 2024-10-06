@@ -8,7 +8,7 @@ namespace GRC.Web.Areas.App.Models.FormBuilders
     public class FormBuildersViewModel
     {
         public string FilterText { get; set; }
-        public List<FormBuilderOrganizationUnitLookupTableDto> FormBuilderOrganizationUnitList { get; set; }
+        public IEnumerable<SelectListItem> FormBuilderOrganizationUnitList { get; set; }
 
         public List<FormBuilderOrganizationUnitLookupTableDto> FormBuilderRecordGroupList { get; set; }
         public IEnumerable<SelectListItem> UserList { get; set; }

@@ -56,7 +56,7 @@ namespace GRC.ObjectiveManagement
 
 		Task<List<ObjectiveObjectiveLevelLookupTableDto>> GetAllCorporateObjectiveForTableDropdown();
 
-		Task<List<ObjectiveOrganizationUnitLookupTableDto>> GetAllOrganizationUnitForTableDropdown();
+		Task<IEnumerable<SelectListItem>> GetAllOrganizationUnitForTableDropdown();
 
 		Task<List<ObjectiveUserLookupTableDto>> GetAllUserForTableDropdownByDepartment(long Id);
 

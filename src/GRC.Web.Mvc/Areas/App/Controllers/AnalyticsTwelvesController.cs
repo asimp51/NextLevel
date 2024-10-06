@@ -389,7 +389,6 @@ namespace GRC.Web.Areas.App.Controllers
         }
 
         [IgnoreAntiforgeryToken]
-        [System.Web.Mvc.ValidateInput(false)] 
        public async void Save(CreateOrEditAnalyticsTwelveDto saveSettings)
         {
 

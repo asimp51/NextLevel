@@ -92,7 +92,12 @@
             var WorkingDays = [];
 
             var kpi = _$kpiInformationForm.serializeFormToObject();
-            kpi.assignedTo = $("#assignedTo").val();
+                                kpi.organizationUnitId = $("#organizationUnitId").val();
+                                var dropDownTreeInstance = ej.base.getComponent(document.getElementById('assignedTo'), 'dropdowntree');  
+            if (dropDownTreeInstance.value != null) {
+                var selectedItem = data.find(item => item.id == dropDownTreeInstance.value).id.split("-");
+                kpi.assignedTo = selectedItem[1];
+            }
             $('input:checkbox[name="WorkingDays"]:checked').each(function () {
 
                 WorkingDays.push(this.value);

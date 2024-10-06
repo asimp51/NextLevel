@@ -23,6 +23,7 @@ using GRC.StoreProcedure;
 using Microsoft.Data.SqlClient;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
+using GRC.MRM.Dtos;
 
 namespace GRC.ObjectiveManagement
 {
@@ -171,46 +172,69 @@ namespace GRC.ObjectiveManagement
             ObjectMapper.Map(input, keyResult);
         }
 
-        public async Task<IEnumerable<SelectListItem>> UserListWithDepartment()
-		{
-			var parameters = new SqlParameter[] {
-				new  SqlParameter("@TenantId", AbpSession.TenantId ?? 0)
-			};
-            var data = await _storeProcedureRepository.GetStoreProcedureService("GetAllUserWithDepartment", parameters);
-            var selectListGroups = data
-                    .Select(i => i.Department)
-                    .Distinct()
-                    .ToDictionary(i => i,
-                        i => new SelectListGroup
+        public async Task<IEnumerable<Employee>> UserListWithDepartment()
+        {
+            var parameters = new SqlParameter[] {
+                new  SqlParameter("@TenantId", AbpSession.TenantId ?? 0)
+            };
+            var data = ObjectMapper.Map<List<Employee>>(await _storeProcedureRepository.GetStoreProcedureService("GetAllUserWithDepartment", parameters));
+            var groupedData = data.GroupBy(c => new { c.DisplayName, c.Id, c.ParentId }).ToList();
+            List<Employee> result = new List<Employee>();
+
+            foreach (var group in groupedData)
+            {
+                var parentNode = new Employee
+                {
+                    Id = group.Key.Id,
+                    ParentId = group.Key.ParentId,
+                    Fullname = group.Key.DisplayName,
+                    Icon = "home",
+                    Expanded = true,
+                    HasTeam = true,
+                    selectable = false,
+                };
+                result.Add(parentNode);
+                if (group.Key.ParentId != null)
+                {
+                    foreach (var itm in group)
+                    {
+                        var childNode = new Employee
                         {
-                            Name = i
-                        });
-            return data
-                       .Select(user => new SelectListItem
-                       {
-                           Value = user.Id.ToString(),
-                           Text = user == null || user.FullName == null ? "" : user.FullName.ToString(),
-                           Group = selectListGroups[user.Department],
-                           Disabled = !user.ActivateLogin
-                       });
+                            Id = (itm.Id + "-" + itm.UserId),
+                            ParentId = group.Key.Id,
+                            UserId = itm.UserId,
+                            Fullname = itm.Fullname,
+                            DesignationTitle = itm.DesignationTitle,
+                            Expanded = true,
+                            HasTeam = true,
+                            selectable = true,
+                        };
+                        result.Add(childNode);
+                    }
+                }
+       
+
+            }
+            return result;
+  
 
         }
-		//public async Task<object> Update(CreateOrEditKeyResultDto input)
-		//{
-		//	var keyResult = await _keyResultRepository.FirstOrDefaultAsync((int)input.Id);
-		//	//if(input.ModuleId==1)
-		//	//         {
-		//	ObjectMapper.Map(input, keyResult);
-		//	return keyResult;
-		//	//}
-		//	//         else
-		//	//         {
+        //public async Task<object> Update(CreateOrEditKeyResultDto input)
+        //{
+        //	var keyResult = await _keyResultRepository.FirstOrDefaultAsync((int)input.Id);
+        //	//if(input.ModuleId==1)
+        //	//         {
+        //	ObjectMapper.Map(input, keyResult);
+        //	return keyResult;
+        //	//}
+        //	//         else
+        //	//         {
 
-		//	//	}
+        //	//	}
 
 
-		//}
-		public async Task<object> UpdateProgress(CreateOrEditObjectiveDto input)
+        //}
+        public async Task<object> UpdateProgress(CreateOrEditObjectiveDto input)
 		{
 			var keyResult = await _objectiveRepository.FirstOrDefaultAsync((int)input.Id);
 			if(input.IsEdit)
@@ -285,19 +309,18 @@ namespace GRC.ObjectiveManagement
 		}
          public async Task<object> Delete(EntityDto input)
          {
-			var keyResult = await _keyResultRepository.FirstOrDefaultAsync((int)input.Id);
-			var Id = keyResult.ObjectiveId;
+			var keyResult = await _objectiveRepository.FirstOrDefaultAsync((int)input.Id);
+			var Id = keyResult.ParentId;
 			using (var unitOfWork = _unitOfWorkManager.Begin())
 			{
-				await _keyResultRepository.DeleteAsync(input.Id);
+				await _objectiveRepository.DeleteAsync(input.Id);
 				await _unitOfWorkManager.Current.SaveChangesAsync();
 
 				unitOfWork.Complete();
 			}
 			var totalRecord = (from a in _objectiveRepository.GetAll()
-							   join ag in _keyResultRepository.GetAll() on a.Id equals ag.ObjectiveId
-							   where a.Id == keyResult.ObjectiveId
-							   select ag.Progress).ToList();
+							  where a.Id == keyResult.ParentId
+                               select a.Progress).ToList();
 			var totalProgress = Math.Round(totalRecord.Average().Value);
 
 			return totalProgress;

@@ -1,7 +1,11 @@
 ﻿(function ($) {
     app.modals.CreateOrEditTaskModal = function () {
         var _todolistsService = abp.services.app.todolists;
-
+        var _permissions = {
+            create: abp.auth.hasPermission('Pages.Todolists.Create'),
+            edit: abp.auth.hasPermission('Pages.Todolists.Edit'),
+            'delete': abp.auth.hasPermission('Pages.Todolists.Delete')
+        };
         var _modalManager;
         var _$todolistInformationForm = null;
         var _$applicationCommentsesTable = $('#Attachement');
@@ -120,7 +124,7 @@
                         ParentId: $("#MasterId").val(),
                         Title:col3, 
                         MasterRecordId: $("#MasterId").val(),
-                       // ModuleId: $('#ModuleId').val(),
+                        ModuleId: $('#ModuleId').val(),
                          AssignedTo: abp.session.userId,
                         Status: 1                     
                      };
@@ -143,11 +147,12 @@
         });
            $(document).on('click', ".save-plan", function (e) {
                 abp.ui.setBusy();
-                              e.stopImmediatePropagation();
+               e.stopImmediatePropagation();
+               var TaskId = $("#MasterId").val();
 _todolistsService.createList(data).done(function () {
     _viewActionPlanModal.close();
-    abp.event.trigger('app.UpdateTodoVC', { TaskId: $("#MasterId").val(), ModuleId: $('#ModuleId').val() });
-                             abp.event.trigger('app.updateDatatable' + $("#MasterId").val());
+    abp.event.trigger('app.UpdateTodoVC', { TaskId: TaskId, ModuleId: $('#ModuleId').val() });
+    abp.event.trigger('app.updateDatatable' + TaskId);
                                              
 
                                             }).always(function () {
@@ -353,7 +358,12 @@ _todolistsService.createList(data).done(function () {
 
             ]
         });
-
+        abp.event.on('app.createOrEditSubTodolistModalSaved', function () {
+            getSubTodolists();
+        });
+        function getSubTodolists() {
+            dataTable5.ajax.reload();
+        }
 
         var dataTable5 = _$todolistsTable.DataTable({
             paging: true,
@@ -397,7 +407,6 @@ _todolistsService.createList(data).done(function () {
                             {
                                 text: app.localize('Edit'),
                                 visible: function (full) {
-                                    debugger
                                     var rev = full.record.assignees.map(function (index, dom) { return index.id })
                                     // const toNumbers = rev.map((i) => Number(i));
                                     // var cir = rev.split(',');
@@ -422,7 +431,6 @@ _todolistsService.createList(data).done(function () {
                             {
                                 text: app.localize('Delete'),
                                 visible: function (full) {
-                                    debugger
                                     var rev = full.record.assignees.map(function (index, dom) { return index.id })
                                     // const toNumbers = rev.map((i) => Number(i));
                                     // var cir = rev.split(',');
@@ -440,7 +448,7 @@ _todolistsService.createList(data).done(function () {
                                     // return _permissions.edit;
                                 },
                                 action: function (data) {
-                                    deleteTodolist(data.record.todolist);
+                                    deleteTodolist(data.record.todolist.id);
                                 }
                             }]
                     }

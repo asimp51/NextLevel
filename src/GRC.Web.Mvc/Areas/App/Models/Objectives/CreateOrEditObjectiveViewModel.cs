@@ -30,7 +30,7 @@ namespace GRC.Web.Areas.App.Models.Objectives
     };
 
         public TenantEditStrategyDto TenantStrategy { get; set; }
-        public IEnumerable<SelectListItem> KeyResultUserList { get; set; }
+        public IEnumerable<Employee> KeyResultUserList { get; set; }
         public string ObjectiveDescription { get; set; }
         public WeekdayDto[] WorkingDays { get; set; }
 
@@ -59,7 +59,7 @@ namespace GRC.Web.Areas.App.Models.Objectives
 
         public CreateOrEditTodolistViewModel Todo { get; set; }
 
-        public List<ObjectiveOrganizationUnitLookupTableDto> ObjectiveOrganizationUnitList { get; set;}
+        public IEnumerable<SelectListItem> ObjectiveOrganizationUnitList { get; set;}
 
 public IEnumerable<Employee> ObjectiveUserList { get; set;}
 

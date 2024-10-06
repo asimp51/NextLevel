@@ -28,7 +28,6 @@ using DevExpress.Map.Native;
 using System.Net.Http;
 using DocumentFormat.OpenXml.Presentation;
 using Microsoft.Office.Interop.Excel;
-using NetOffice.OfficeApi.Enums;
 using Syncfusion.DocIORenderer;
 using SkiaSharp;
 using Org.BouncyCastle.Crypto.IO;

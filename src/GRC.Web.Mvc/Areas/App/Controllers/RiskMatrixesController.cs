@@ -95,10 +95,10 @@ namespace GRC.Web.Areas.App.Controllers
 
             return ViewComponent("LegendKeys",new { IsReset=IsReset, id= id });
         }
-        public async Task<ViewComponentResult> UpdateRiskMatrixToolVC(bool IsReset,int? id)
+        public async Task<ViewComponentResult> UpdateRiskMatrixToolVC(bool IsReset,int? id, string jdata)
         {
 
-            return ViewComponent("RiskMatrixTool", new { IsReset=IsReset, id = id });
+            return ViewComponent("RiskMatrixTool", new { IsReset=IsReset, id = id,  jdata= jdata });
         }
 
     }

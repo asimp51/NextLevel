@@ -2,8 +2,8 @@
 using System;
 using Abp.Application.Services.Dto;
 using System.ComponentModel.DataAnnotations;
-using System.Web.Mvc;
 using System.Collections.Generic;
+using Microsoft.AspNetCore.Mvc.Rendering;
 
 namespace GRC.ObjectiveManagement.Dtos
 {

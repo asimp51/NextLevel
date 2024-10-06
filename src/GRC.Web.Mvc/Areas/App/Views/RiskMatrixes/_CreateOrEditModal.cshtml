@@ -64,7 +64,7 @@
                     <div class="panel-container">
                         <div class="panel-content RiskMatrixTool">
 
-                            @await Component.InvokeAsync(typeof(RiskMatrixToolViewComponent), new { id = Model.RiskMatrix.Id })
+                            @await Component.InvokeAsync(typeof(RiskMatrixToolViewComponent), new { id = Model.RiskMatrix.Id, jdata = Model.RiskMatrix.JsonData})
                         </div>
                         <div class="panel-content border-faded border-left-0 border-right-0 border-bottom-0 d-flex flex-row align-items-center">
                             @*<div class="custom-control custom-checkbox">
@@ -88,4 +88,4 @@
     </div>
 </div>
 
-@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithSaveAndReset.cshtml")
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithSave.cshtml")

@@ -43,24 +43,24 @@ using Microsoft.Rest.Serialization;
 
 namespace GRC.ObjectiveManagement
 {
-	[AbpAuthorize(AppPermissions.Pages_Objectives)]
+    [AbpAuthorize(AppPermissions.Pages_Objectives)]
     public class ObjectivesAppService : GRCAppServiceBase, IObjectivesAppService
     {
-		 private readonly IRepository<Objective> _objectiveRepository;
-		 private readonly IObjectivesExcelExporter _objectivesExcelExporter;
-		 private readonly IRepository<ObjectiveLevel,int> _lookup_objectiveLevelRepository;
-		 private readonly IRepository<OrganizationUnit,long> _lookup_organizationUnitRepository;
-		 private readonly IRepository<User,long> _lookup_userRepository;
-		private readonly IRepository<UserOrganizationUnit, long> _userOrganizationUnitRepository;
-		private readonly IRepository<AgendaTask> _agendaTaskRepository;
-		private readonly IRepository<TblTeamMember> _tblTeamMemberRepository;
-		private readonly IRepository<CorporateObjective> _corporateObjectiveRepository;
+        private readonly IRepository<Objective> _objectiveRepository;
+        private readonly IObjectivesExcelExporter _objectivesExcelExporter;
+        private readonly IRepository<ObjectiveLevel, int> _lookup_objectiveLevelRepository;
+        private readonly IRepository<OrganizationUnit, long> _lookup_organizationUnitRepository;
+        private readonly IRepository<User, long> _lookup_userRepository;
+        private readonly IRepository<UserOrganizationUnit, long> _userOrganizationUnitRepository;
+        private readonly IRepository<AgendaTask> _agendaTaskRepository;
+        private readonly IRepository<TblTeamMember> _tblTeamMemberRepository;
+        private readonly IRepository<CorporateObjective> _corporateObjectiveRepository;
 
-		private readonly IRepository<TblTeam,int> _lookup_tblTeamRepository;
-		private readonly IRepository<KeyResult> _keyResultRepository;
-		private readonly IRepository<LinkedCorporateObjective> _linkedCorporateObjectiveRepository;
-		private readonly IRepository<LinkedObjective> _linkedObjectiveRepository;
-		private readonly IStoreProcedureRepository _storeProcedureRepository;
+        private readonly IRepository<TblTeam, int> _lookup_tblTeamRepository;
+        private readonly IRepository<KeyResult> _keyResultRepository;
+        private readonly IRepository<LinkedCorporateObjective> _linkedCorporateObjectiveRepository;
+        private readonly IRepository<LinkedObjective> _linkedObjectiveRepository;
+        private readonly IStoreProcedureRepository _storeProcedureRepository;
         private readonly IUnitOfWorkManager _unitOfWorkManager;
         private readonly IRepository<Project> _projectRepository;
         private readonly IRepository<Weekday> _weekdayRepository;
@@ -72,22 +72,22 @@ namespace GRC.ObjectiveManagement
             get;
             set;
         }
-        public ObjectivesAppService(IRepository<ProjectAssignee> projectAssigneeRepository,IRepository<MRM.TaskStatus> taskStatusRepository,IRepository<Weekday> weekdayRepository,IRepository<Project> projectRepository,IUnitOfWorkManager unitOfWorkManager, IStoreProcedureRepository storeProcedureRepository,IRepository<LinkedObjective> linkedObjectiveRepository ,IRepository<LinkedCorporateObjective> linkedCorporateObjectiveRepository,IRepository<KeyResult> keyResultRepository,IRepository<CorporateObjective> corporateObjectiveRepository,IRepository<TblTeamMember> tblTeamMemberRepository,IRepository<AgendaTask> agendaTaskRepository,IRepository<UserOrganizationUnit, long> userOrganizationUnitRepository,IRepository<Objective> objectiveRepository, IObjectivesExcelExporter objectivesExcelExporter , IRepository<ObjectiveLevel, int> lookup_objectiveLevelRepository, IRepository<OrganizationUnit, long> lookup_organizationUnitRepository, IRepository<User, long> lookup_userRepository, IRepository<TblTeam, int> lookup_tblTeamRepository) 
-		  {
-			_objectiveRepository = objectiveRepository;
-			_objectivesExcelExporter = objectivesExcelExporter;
-			_lookup_objectiveLevelRepository = lookup_objectiveLevelRepository;
-		_lookup_organizationUnitRepository = lookup_organizationUnitRepository;
-		_lookup_userRepository = lookup_userRepository;
-		_lookup_tblTeamRepository = lookup_tblTeamRepository;
-			_userOrganizationUnitRepository = userOrganizationUnitRepository;
-			_agendaTaskRepository = agendaTaskRepository;
-			_tblTeamMemberRepository = tblTeamMemberRepository;
-			_corporateObjectiveRepository = corporateObjectiveRepository;
-	_keyResultRepository= keyResultRepository;
-			_linkedCorporateObjectiveRepository = linkedCorporateObjectiveRepository;
-			_linkedObjectiveRepository = linkedObjectiveRepository;
-			_storeProcedureRepository = storeProcedureRepository;
+        public ObjectivesAppService(IRepository<ProjectAssignee> projectAssigneeRepository, IRepository<MRM.TaskStatus> taskStatusRepository, IRepository<Weekday> weekdayRepository, IRepository<Project> projectRepository, IUnitOfWorkManager unitOfWorkManager, IStoreProcedureRepository storeProcedureRepository, IRepository<LinkedObjective> linkedObjectiveRepository, IRepository<LinkedCorporateObjective> linkedCorporateObjectiveRepository, IRepository<KeyResult> keyResultRepository, IRepository<CorporateObjective> corporateObjectiveRepository, IRepository<TblTeamMember> tblTeamMemberRepository, IRepository<AgendaTask> agendaTaskRepository, IRepository<UserOrganizationUnit, long> userOrganizationUnitRepository, IRepository<Objective> objectiveRepository, IObjectivesExcelExporter objectivesExcelExporter, IRepository<ObjectiveLevel, int> lookup_objectiveLevelRepository, IRepository<OrganizationUnit, long> lookup_organizationUnitRepository, IRepository<User, long> lookup_userRepository, IRepository<TblTeam, int> lookup_tblTeamRepository)
+        {
+            _objectiveRepository = objectiveRepository;
+            _objectivesExcelExporter = objectivesExcelExporter;
+            _lookup_objectiveLevelRepository = lookup_objectiveLevelRepository;
+            _lookup_organizationUnitRepository = lookup_organizationUnitRepository;
+            _lookup_userRepository = lookup_userRepository;
+            _lookup_tblTeamRepository = lookup_tblTeamRepository;
+            _userOrganizationUnitRepository = userOrganizationUnitRepository;
+            _agendaTaskRepository = agendaTaskRepository;
+            _tblTeamMemberRepository = tblTeamMemberRepository;
+            _corporateObjectiveRepository = corporateObjectiveRepository;
+            _keyResultRepository = keyResultRepository;
+            _linkedCorporateObjectiveRepository = linkedCorporateObjectiveRepository;
+            _linkedObjectiveRepository = linkedObjectiveRepository;
+            _storeProcedureRepository = storeProcedureRepository;
             _unitOfWorkManager = unitOfWorkManager;
             _projectRepository = projectRepository;
             _weekdayRepository = weekdayRepository;
@@ -95,9 +95,9 @@ namespace GRC.ObjectiveManagement
             _projectAssigneeRepository = projectAssigneeRepository;
         }
         public static string StripHTML(string input)
-		{
-			return Regex.Replace(input, "<.*?>", String.Empty);
-		}
+        {
+            return Regex.Replace(input, "<.*?>", String.Empty);
+        }
 
         public async Task<PagedResultDto<GetObjectiveForViewDto>> GetStrategies(GetAllObjectivesInput input)
         {
@@ -124,27 +124,27 @@ namespace GRC.ObjectiveManagement
                                  {
                                      Description = StripHTML(o.Description),
                                      Id = o.Id,
-                                     Duration=o.Duration,
+                                     Duration = o.Duration,
                                      CreationTime = o.CreationTime,
                                      CreatorUserId = o.CreatorUserId
                                  },
                                  StrategicObjectivesCount = strategicObjectivesCount
-                                 };
+                             };
 
-                var totalCount = await filteredObjectives.CountAsync();
+            var totalCount = await filteredObjectives.CountAsync();
 
-                return new PagedResultDto<GetObjectiveForViewDto>(
-                    totalCount,
-                    await objectives.ToListAsync()
-                );
+            return new PagedResultDto<GetObjectiveForViewDto>(
+                totalCount,
+                await objectives.ToListAsync()
+            );
 
-            
+
 
 
         }
 
         public async Task<PagedResultDto<GetObjectiveForViewDto>> GetAllProjects(GetAllObjectivesInput input)
-         {
+        {
             if (await UserManager.IsInRoleAsync(await UserManager.FindByIdAsync(AbpSession.UserId.ToString()), "Admin"))
             {
                 var filteredObjectives = _objectiveRepository.GetAll()
@@ -180,12 +180,12 @@ namespace GRC.ObjectiveManagement
                                  join o1 in _lookup_objectiveLevelRepository.GetAll() on o.ObjectiveLevelId equals o1.Id into j1
                                  from s1 in j1.DefaultIfEmpty()
 
-                               
+
 
                                  join o3 in _lookup_userRepository.GetAll() on o.UserId equals o3.Id into j3
                                  from s3 in j3.DefaultIfEmpty()
 
-                            
+
                                  join o6 in _lookup_userRepository.GetAll() on o.CreatorUserId equals o6.Id into j6
                                  from s6 in j6.DefaultIfEmpty()
 
@@ -211,13 +211,13 @@ namespace GRC.ObjectiveManagement
                                          UserId = o.UserId,
                                          CreationTime = o.CreationTime,
                                          CreatorUserId = o.CreatorUserId,
-                                         Status=o.Status
+                                         Status = o.Status
                                      },
                                      SpaceId = _projectRepository.GetAll().Where(c => c.MasterRecordId == o.Id && c.ModuleId == (int)GRC.Status.ModuleStatusNames.ChatModuleName.Objective).FirstOrDefault().ParentId,
                                      ObjectiveLevelLevelName = s1 == null || s1.LevelName == null ? "" : s1.LevelName.ToString(),
-                                     UserName3 = s6 == null  ? "" : s6.FullName.ToString(),
-                                     UserName = s3 == null  ? "" : s3.FullName.ToString(),
-                                     ParentName= s2 == null ? "" : s2.Description.ToString()
+                                     UserName3 = s6 == null ? "" : s6.FullName.ToString(),
+                                     UserName = s3 == null ? "" : s3.FullName.ToString(),
+                                     ParentName = s2 == null ? "" : s2.Description.ToString()
                                  };
 
                 var totalCount = await filteredObjectives.CountAsync();
@@ -266,14 +266,14 @@ namespace GRC.ObjectiveManagement
                                      join o1 in _lookup_objectiveLevelRepository.GetAll() on o.ObjectiveLevelId equals o1.Id into j1
                                      from s1 in j1.DefaultIfEmpty()
 
-                                    
+
 
                                      join o3 in _lookup_userRepository.GetAll() on o.UserId equals o3.Id into j3
                                      from s3 in j3.DefaultIfEmpty()
 
-                                     //join o2 in _projectRepository.GetAll() on o.Id equals o2.MasterRecordId
-                                     //where o2.ModuleId ==(int?)GRC.Status.ModuleStatusNames.ChatModuleName.Objective//into j2
-                                     ////from s2 in j2.DefaultIfEmpty()
+                                         //join o2 in _projectRepository.GetAll() on o.Id equals o2.MasterRecordId
+                                         //where o2.ModuleId ==(int?)GRC.Status.ModuleStatusNames.ChatModuleName.Objective//into j2
+                                         ////from s2 in j2.DefaultIfEmpty()
 
 
 
@@ -318,8 +318,8 @@ namespace GRC.ObjectiveManagement
 
             }
 
-           
-         }
+
+        }
 
         public async Task<PagedResultDto<GetObjectiveForViewDto>> GetAll(GetAllObjectivesInput input)
         {
@@ -367,8 +367,8 @@ namespace GRC.ObjectiveManagement
                                  join o4 in _lookup_tblTeamRepository.GetAll() on o.TeamId equals o4.Id into j4
                                  from s4 in j4.DefaultIfEmpty()
 
-                                 //join o5 in _tblTeamMemberRepository.GetAll() on o.TeamId equals o5.Id into j5
-                                 //from s5 in j5.DefaultIfEmpty()
+                                     //join o5 in _tblTeamMemberRepository.GetAll() on o.TeamId equals o5.Id into j5
+                                     //from s5 in j5.DefaultIfEmpty()
 
                                  join o6 in _lookup_userRepository.GetAll() on o.CreatorUserId equals o6.Id into j6
                                  from s6 in j6.DefaultIfEmpty()
@@ -455,8 +455,8 @@ namespace GRC.ObjectiveManagement
                                      join o4 in _lookup_tblTeamRepository.GetAll() on o.TeamId equals o4.Id into j4
                                      from s4 in j4.DefaultIfEmpty()
 
-                                     //join o5 in _tblTeamMemberRepository.GetAll() on o.TeamId equals o5.Id into j5
-                                     //from s5 in j5.DefaultIfEmpty()
+                                         //join o5 in _tblTeamMemberRepository.GetAll() on o.TeamId equals o5.Id into j5
+                                         //from s5 in j5.DefaultIfEmpty()
 
                                      join o6 in _lookup_userRepository.GetAll() on o.CreatorUserId equals o6.Id into j6
                                      from s6 in j6.DefaultIfEmpty()
@@ -504,71 +504,71 @@ namespace GRC.ObjectiveManagement
         }
 
         [AbpAuthorize(AppPermissions.Pages_Objectives_Edit)]
-		 public async Task<GetObjectiveForEditOutput> GetObjectiveForEdit(EntityDto input)
-         {
-           
-                var objective = await _objectiveRepository.FirstOrDefaultAsync(c=>c.Id==input.Id);
+        public async Task<GetObjectiveForEditOutput> GetObjectiveForEdit(EntityDto input)
+        {
 
-                var output = new GetObjectiveForEditOutput { Objective = ObjectMapper.Map<CreateOrEditObjectiveDto>(objective) };
+            var objective = await _objectiveRepository.FirstOrDefaultAsync(c => c.Id == input.Id);
 
-                 
+            var output = new GetObjectiveForEditOutput { Objective = ObjectMapper.Map<CreateOrEditObjectiveDto>(objective) };
+
+
             if (output.Objective.ObjectiveLevelId != null)
-                {
-                    var _lookupObjectiveLevel = await _lookup_objectiveLevelRepository.FirstOrDefaultAsync((int)output.Objective.ObjectiveLevelId);
-                    output.ObjectiveLevelLevelName = _lookupObjectiveLevel?.LevelName?.ToString();
-                }
+            {
+                var _lookupObjectiveLevel = await _lookup_objectiveLevelRepository.FirstOrDefaultAsync((int)output.Objective.ObjectiveLevelId);
+                output.ObjectiveLevelLevelName = _lookupObjectiveLevel?.LevelName?.ToString();
+            }
 
-                if (output.Objective.OrganizationUnitId != null)
-                {
-                    var _lookupOrganizationUnit = await _lookup_organizationUnitRepository.FirstOrDefaultAsync((long)output.Objective.OrganizationUnitId);
-                    output.OrganizationUnitDisplayName = _lookupOrganizationUnit?.DisplayName?.ToString();
-                }
+            if (output.Objective.OrganizationUnitId != null)
+            {
+                var _lookupOrganizationUnit = await _lookup_organizationUnitRepository.FirstOrDefaultAsync((long)output.Objective.OrganizationUnitId);
+                output.OrganizationUnitDisplayName = _lookupOrganizationUnit?.DisplayName?.ToString();
+            }
 
-                if (output.Objective.UserId != null)
-                {
-                    var _lookupUser = await _lookup_userRepository.FirstOrDefaultAsync((long)output.Objective.UserId);
-                    output.UserName = _lookupUser?.Name?.ToString();
-                }
+            if (output.Objective.UserId != null)
+            {
+                var _lookupUser = await _lookup_userRepository.FirstOrDefaultAsync((long)output.Objective.UserId);
+                output.UserName = _lookupUser?.Name?.ToString();
+            }
 
-                if (output.Objective.TeamId != null)
-                {
-                    var _lookupTblTeam = await _lookup_tblTeamRepository.FirstOrDefaultAsync((int)output.Objective.TeamId);
-                    output.TblTeamTeamName = _lookupTblTeam?.TeamName?.ToString();
-                }
+            if (output.Objective.TeamId != null)
+            {
+                var _lookupTblTeam = await _lookup_tblTeamRepository.FirstOrDefaultAsync((int)output.Objective.TeamId);
+                output.TblTeamTeamName = _lookupTblTeam?.TeamName?.ToString();
+            }
 
             if (output.Objective.Status == 2)
             {
-                var _lookupObjective = await _projectRepository.FirstOrDefaultAsync(c=>c.MasterRecordId==(int)output.Objective.Id && c.ModuleId ==(int?)GRC.Status.ModuleStatusNames.ChatModuleName.Objective);
+                var _lookupObjective = await _projectRepository.FirstOrDefaultAsync(c => c.MasterRecordId == (int)output.Objective.Id && c.ModuleId == (int?)GRC.Status.ModuleStatusNames.ChatModuleName.Objective);
                 output.SpaceId = _lookupObjective.ParentId;
                 WeekdayDto[] WeekDay = null;
-               // var ProId = _projectRepository.FirstOrDefault(c => c.Name == output.Objective.Description && c.ParentId == output.SpaceId);
-              
-                    WeekDay = ObjectMapper.Map<WeekdayDto[]>(await _weekdayRepository.GetAll().Where(e => e.ProjectId == _lookupObjective.Id).ToArrayAsync());
+                // var ProId = _projectRepository.FirstOrDefault(c => c.Name == output.Objective.Description && c.ParentId == output.SpaceId);
+
+                WeekDay = ObjectMapper.Map<WeekdayDto[]>(await _weekdayRepository.GetAll().Where(e => e.ProjectId == _lookupObjective.Id).ToArrayAsync());
                 output.WorkingDays = WeekDay;
 
                 //var output = new GetProjectForEditOutput { Project = ObjectMapper.Map<CreateOrEditProjectDto>(project), WorkingDays = WeekDay };
 
             }
             return output;
-            
-         }
+
+        }
 
         public async Task<List<ObjectiveDto>> GetAllPerspective(int? Type, int? Id)
         {
             //using (_unitOfWorkManager.Current.DisableFilter(AbpDataFilters.MayHaveTenant))
             //{
-            var filteredObjectivePerspective = _objectiveRepository.GetAll().Where(c=>c.Type== Type && c.ParentId==Id);
+            var filteredObjectivePerspective = _objectiveRepository.GetAll().Where(c => c.Type == Type && c.ParentId == Id);
 
 
 
             var objectivePerspective = from o in filteredObjectivePerspective
-                            select new ObjectiveDto()
-                            {
-                                Description = o.Description,
-                                Id = o.Id,
-                               ParentId= o.ParentId,
-                                
-                            };
+                                       select new ObjectiveDto()
+                                       {
+                                           Description = o.Description,
+                                           Id = o.Id,
+                                           ParentId = o.ParentId,
+
+                                       };
 
 
             return await objectivePerspective.ToListAsync();
@@ -576,15 +576,15 @@ namespace GRC.ObjectiveManagement
         }
 
         public async Task<object> CreateOrEdit(CreateOrEditObjectiveDto input)
-         {
-			if (input.Id == null)
-			{
-				return await Create(input);
-			}
-			else
-			{
-				return await Update(input);
-			}
+        {
+            if (input.Id == null)
+            {
+                return await Create(input);
+            }
+            else
+            {
+                return await Update(input);
+            }
         }
 
         public async Task<List<CreateOrEditObjectiveDto>> GetAllKeyResults(int? ParentId)
@@ -602,7 +602,7 @@ namespace GRC.ObjectiveManagement
             {
                 obj.ParentId = input.ParentId;
                 obj.Status = input.Status;
-                obj.Type= input.Type;
+                obj.Type = input.Type;
                 var todolist = ObjectMapper.Map<Objective>(obj);
 
 
@@ -648,12 +648,12 @@ namespace GRC.ObjectiveManagement
             {
                 objective.TenantId = (int?)AbpSession.TenantId;
             }
-         //   if(input.Type== (int?)GRC.Status.ModuleStatusNames.ObjectiveType.Project || input.Type == (int?)GRC.Status.ModuleStatusNames.ObjectiveType.KeyResult)
-           // {
-                objective.Code = await GetNextChildCodeAsync(input.ParentId);
+            //   if(input.Type== (int?)GRC.Status.ModuleStatusNames.ObjectiveType.Project || input.Type == (int?)GRC.Status.ModuleStatusNames.ObjectiveType.KeyResult)
+            // {
+            objective.Code = await GetNextChildCodeAsync(input.ParentId);
             objective.Duration = (int?)(input.ToDate.Value - input.FromDate.Value).TotalDays;
 
-           // }
+            // }
 
             //else
             //{
@@ -701,7 +701,7 @@ namespace GRC.ObjectiveManagement
                 }
             }
 
-            if(input.Status==2)
+            if (input.Status == 2)
             {
                 var SpaceId = await _projectRepository.FirstOrDefaultAsync(input.SpaceId.Value);
                 var data = await GetStatus(SpaceId.ParentId);
@@ -779,11 +779,11 @@ namespace GRC.ObjectiveManagement
 
         public async Task Update(ProgressObjectiveDto input)
         {
-        
 
-                var objective = await _objectiveRepository.FirstOrDefaultAsync((int)input.Id);
-                objective.Progress = input.Progress;
-                await _objectiveRepository.InsertOrUpdateAsync(objective);
+
+            var objective = await _objectiveRepository.FirstOrDefaultAsync((int)input.Id);
+            objective.Progress = input.Progress;
+            await _objectiveRepository.InsertOrUpdateAsync(objective);
             //   ObjectMapper.Map(input, objective);
         }
         [UnitOfWork]
@@ -834,9 +834,9 @@ namespace GRC.ObjectiveManagement
             using (var unitOfWork = _unitOfWorkManager.Begin())
             {
                 var objective = await _objectiveRepository.FirstOrDefaultAsync((int)input.Id);
-                  objective.Status = input.Status;
-                   await _objectiveRepository.InsertOrUpdateAsync(objective);
-            //    ObjectMapper.Map(input, objective);
+                objective.Status = input.Status;
+                await _objectiveRepository.InsertOrUpdateAsync(objective);
+                //    ObjectMapper.Map(input, objective);
                 await _unitOfWorkManager.Current.SaveChangesAsync();
 
                 unitOfWork.Complete();
@@ -844,18 +844,18 @@ namespace GRC.ObjectiveManagement
         }
 
         protected virtual async Task<int> Update(CreateOrEditObjectiveDto input)
-         {
-          
-            
+        {
+
+
             var objective = await _objectiveRepository.FirstOrDefaultAsync((int)input.Id);
-            if(input.Status==1)
+            if (input.Status == 1)
             {
                 input.ParentId = objective.ParentId;
             }
             ObjectMapper.Map(input, objective);
             if (input.LinkedObjective != null)
             {
-				await _linkedObjectiveRepository.DeleteAsync(c => c.ObjectiveId == input.Id && c.LinkedObjectiveType==2);
+                await _linkedObjectiveRepository.DeleteAsync(c => c.ObjectiveId == input.Id && c.LinkedObjectiveType == 2);
                 foreach (var item in input.LinkedObjective)
                 {
                     var LinkedObjective = new LinkedObjective();
@@ -874,43 +874,43 @@ namespace GRC.ObjectiveManagement
             }
 
             if (input.UNLinkedObjective != null)
+            {
+
+                foreach (var item in input.UNLinkedObjective)
                 {
+                    await _linkedObjectiveRepository.DeleteAsync(c => c.ObjectiveId == input.Id && c.LinkedObjectiveType == 1);
 
-                    foreach (var item in input.UNLinkedObjective)
+                    var UNLinkedObjective = new LinkedObjective();
+
+
+                    if (AbpSession.TenantId != null)
                     {
-                        await _linkedObjectiveRepository.DeleteAsync(c => c.ObjectiveId == input.Id && c.LinkedObjectiveType == 1);
-
-                        var UNLinkedObjective = new LinkedObjective();
-
-
-                        if (AbpSession.TenantId != null)
-                        {
-                            UNLinkedObjective.TenantId = (int?)AbpSession.TenantId;
-                        }
-                        UNLinkedObjective.LinkedObjectiveId = item;
-                        UNLinkedObjective.LinkedObjectiveType = 1;
-                        UNLinkedObjective.ObjectiveId = input.Id;
-
-                        await _linkedObjectiveRepository.InsertAsync(UNLinkedObjective);
+                        UNLinkedObjective.TenantId = (int?)AbpSession.TenantId;
                     }
+                    UNLinkedObjective.LinkedObjectiveId = item;
+                    UNLinkedObjective.LinkedObjectiveType = 1;
+                    UNLinkedObjective.ObjectiveId = input.Id;
 
+                    await _linkedObjectiveRepository.InsertAsync(UNLinkedObjective);
                 }
 
+            }
+
             return input.Id.Value;
-            
+
         }
 
-		public async Task<GetObjectiveForViewDto> LinkedObjective(int?[] id)
-		{
-         
-                var filteredRiskActivities = _objectiveRepository.GetAll()
-                            .Where(e => id.Contains(e.Id));
+        public async Task<GetObjectiveForViewDto> LinkedObjective(int?[] id)
+        {
 
-                var output = new GetObjectiveForViewDto { Objectives = ObjectMapper.Map<List<ObjectiveDto>>(filteredRiskActivities) };
-                return output;
-            
+            var filteredRiskActivities = _objectiveRepository.GetAll()
+                        .Where(e => id.Contains(e.Id));
 
-		}
+            var output = new GetObjectiveForViewDto { Objectives = ObjectMapper.Map<List<ObjectiveDto>>(filteredRiskActivities) };
+            return output;
+
+
+        }
 
 
         public async Task<GetObjectiveForViewDto> PerspectiveObjective(int? id)
@@ -926,7 +926,7 @@ namespace GRC.ObjectiveManagement
         }
 
 
-        public  async Task CreateOrEditPerspective(CreateOrEditObjectiveDto input)
+        public async Task CreateOrEditPerspective(CreateOrEditObjectiveDto input)
         {
             if (input.Id == null)
             {
@@ -944,7 +944,7 @@ namespace GRC.ObjectiveManagement
                 {
                     objective.TenantId = (int?)AbpSession.TenantId;
                 }
-              
+
                 objective.Code = await GetNextChildCodeAsync(objective.ParentId);
                 objective.Type = (int?)GRC.Status.ModuleStatusNames.ObjectiveType.Strategy;
                 var id = await _objectiveRepository.InsertAndGetIdAsync(objective);
@@ -973,7 +973,7 @@ namespace GRC.ObjectiveManagement
                             unitOfWork.Complete();
                         }
 
-                        
+
                     }
                 }
             }
@@ -1022,74 +1022,74 @@ namespace GRC.ObjectiveManagement
                     }
                 }
             }
-           
+
         }
 
         public async Task CreateOrEditStrategicObjective(CreateOrEditObjectiveDto input)
         {
             foreach (var itm in input.StrategicObjective)
             {
-             //   using (var unitOfWork = _unitOfWorkManager.Begin())
-             //   {
-                    if (itm.FromDateS != "" && itm.ToDateS != "")
+                //   using (var unitOfWork = _unitOfWorkManager.Begin())
+                //   {
+                if (itm.FromDateS != "" && itm.ToDateS != "")
+                {
+                    itm.FromDate = DateTime.ParseExact(itm.FromDateS, "dd/MM/yyyy", CultureInfo.InvariantCulture);
+                    itm.ToDate = DateTime.ParseExact(itm.ToDateS, "dd/MM/yyyy", CultureInfo.InvariantCulture);
+
+
+                }
+                if (itm.Id == null)
+                {
+
+                    var objective = ObjectMapper.Map<Objective>(itm);
+
+
+                    if (AbpSession.TenantId != null)
                     {
-                        itm.FromDate = DateTime.ParseExact(itm.FromDateS, "dd/MM/yyyy", CultureInfo.InvariantCulture);
-                        itm.ToDate = DateTime.ParseExact(itm.ToDateS, "dd/MM/yyyy", CultureInfo.InvariantCulture);
-
-
+                        objective.TenantId = (int?)AbpSession.TenantId;
                     }
-                    if (itm.Id == null)
-                    {
-                        
-                        var objective = ObjectMapper.Map<Objective>(itm);
+
+                    objective.Code = await GetNextChildCodeAsync(itm.ParentId);
+                    objective.Type = (int?)GRC.Status.ModuleStatusNames.ObjectiveType.StrategicObjective;
 
 
-                        if (AbpSession.TenantId != null)
-                        {
-                            objective.TenantId = (int?)AbpSession.TenantId;
-                        }
+                    await _objectiveRepository.InsertOrUpdateAsync(objective);
+                    //  await _unitOfWorkManager.Current.SaveChangesAsync();
 
-                        objective.Code = await GetNextChildCodeAsync(itm.ParentId);
-                        objective.Type = (int?)GRC.Status.ModuleStatusNames.ObjectiveType.StrategicObjective;
-                        
-                        
-                        await _objectiveRepository.InsertOrUpdateAsync(objective);
-                      //  await _unitOfWorkManager.Current.SaveChangesAsync();
+                    //  unitOfWork.Complete();
+                }
+                else
+                {
+                    var objective = await _objectiveRepository.FirstOrDefaultAsync((int)itm.Id);
 
-                      //  unitOfWork.Complete();
-                    }
-                    else
-                    {
-                        var objective = await _objectiveRepository.FirstOrDefaultAsync((int)itm.Id);
+                    ObjectMapper.Map(itm, objective);
 
-                        ObjectMapper.Map(itm, objective);
-
-                    }
-             //   }
+                }
+                //   }
 
             }
         }
 
         public async Task<GetObjectiveForViewDto> GetObjective(int? id)
-		{
-          
-
-                var filteredRiskActivities = (from o in _objectiveRepository.GetAll()
-                                              join lo in _linkedObjectiveRepository.GetAll() on o.Id equals lo.LinkedObjectiveId
-                                              where lo.ObjectiveId == id && lo.LinkedObjectiveType == 2
-                                              select new ObjectiveDto
-                                              {
-                                                  Description = o.Description,
-                                                  Id = o.Id
-                                              }).ToList();
+        {
 
 
+            var filteredRiskActivities = (from o in _objectiveRepository.GetAll()
+                                          join lo in _linkedObjectiveRepository.GetAll() on o.Id equals lo.LinkedObjectiveId
+                                          where lo.ObjectiveId == id && lo.LinkedObjectiveType == 2
+                                          select new ObjectiveDto
+                                          {
+                                              Description = o.Description,
+                                              Id = o.Id
+                                          }).ToList();
 
-                var output = new GetObjectiveForViewDto { Objectives = filteredRiskActivities };
-                return output;
 
-            
-		}
+
+            var output = new GetObjectiveForViewDto { Objectives = filteredRiskActivities };
+            return output;
+
+
+        }
 
 
         public virtual async Task<string> GetNextChildCodeAsync(int? parentId)
@@ -1132,23 +1132,23 @@ namespace GRC.ObjectiveManagement
 
 
 
-        public async Task<object> GetAllObjective (int Id)
-		{
-			//var parameters = new SqlParameter[] {
-			//	new  SqlParameter("@ObjectiveId", Id),
-			//					new  SqlParameter("@TenantId", AbpSession.TenantId ?? 0)
+        public async Task<object> GetAllObjective(int Id)
+        {
+            //var parameters = new SqlParameter[] {
+            //	new  SqlParameter("@ObjectiveId", Id),
+            //					new  SqlParameter("@TenantId", AbpSession.TenantId ?? 0)
 
-			//};
-			//var data = await _storeProcedureRepository.GetStoreProcedureService("LinkedObjType2", parameters);
-			//var data1 = data.GroupBy(c => c.mO).ToList();
-			//var data2 =  _linkedObjectiveRepository.GetAll().Where(c => c.ObjectiveId == Id && c.LinkedObjectiveType == 1).Select(c => c.LinkedObjectiveId).ToList();
+            //};
+            //var data = await _storeProcedureRepository.GetStoreProcedureService("LinkedObjType2", parameters);
+            //var data1 = data.GroupBy(c => c.mO).ToList();
+            //var data2 =  _linkedObjectiveRepository.GetAll().Where(c => c.ObjectiveId == Id && c.LinkedObjectiveType == 1).Select(c => c.LinkedObjectiveId).ToList();
 
-			return null;
+            return null;
 
-		}
-		[AbpAuthorize(AppPermissions.Pages_Objectives_Delete)]
-         public async Task Delete(EntityDto input)
-         {
+        }
+        [AbpAuthorize(AppPermissions.Pages_Objectives_Delete)]
+        public async Task Delete(EntityDto input)
+        {
             var parameters = new SqlParameter[] {
                 new  SqlParameter("@TenantId", AbpSession.TenantId ?? 0),
                new  SqlParameter("@Id", input.Id)
@@ -1161,83 +1161,84 @@ namespace GRC.ObjectiveManagement
                 foreach (var itm in obj)
                 {
                     //if (itm.Key != input.Id)
-                        await _objectiveRepository.DeleteAsync(c => c.ParentId == itm.Key);
+                    await _objectiveRepository.DeleteAsync(c => c.ParentId == itm.Key);
                 }
             }
             await _objectiveRepository.DeleteAsync(input.Id);
-            
-         } 
 
-		public async Task<FileDto> GetObjectivesToExcel(GetAllObjectivesForExcelInput input)
-         {
-			
-			var filteredObjectives = _objectiveRepository.GetAll()
-						.Include( e => e.ObjectiveLevelFk)
-						.Include( e => e.OrganizationUnitFk)
-						.Include( e => e.UserFk)
-						.Include( e => e.TeamFk)
-						.WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false  || e.Description.Contains(input.Filter) || e.Score.Contains(input.Filter))
-						.WhereIf(!string.IsNullOrWhiteSpace(input.DescriptionFilter),  e => e.Description == input.DescriptionFilter)
-						.WhereIf(input.IsArchieveFilter > -1,  e => (input.IsArchieveFilter == 1 && e.IsArchieve) || (input.IsArchieveFilter == 0 && !e.IsArchieve) )
-						.WhereIf(!string.IsNullOrWhiteSpace(input.ScoreFilter),  e => e.Score == input.ScoreFilter)
-						//.WhereIf(input.MinObjectivePeriodFilter != null, e => e.ObjectivePeriod >= input.MinObjectivePeriodFilter)
-						//.WhereIf(input.MaxObjectivePeriodFilter != null, e => e.ObjectivePeriod <= input.MaxObjectivePeriodFilter)
-						.WhereIf(input.MinFromDateFilter != null, e => e.FromDate >= input.MinFromDateFilter)
-						.WhereIf(input.MaxFromDateFilter != null, e => e.FromDate <= input.MaxFromDateFilter)
-						.WhereIf(input.MinToDateFilter != null, e => e.ToDate >= input.MinToDateFilter)
-						.WhereIf(input.MaxToDateFilter != null, e => e.ToDate <= input.MaxToDateFilter)
-						//.WhereIf(input.IsQuarterlyFilter != null,  e => (input.IsQuarterlyFilter == 1 && e.IsQuarterly) || (input.IsQuarterlyFilter == 0 && !e.IsQuarterly) )
-						.WhereIf(input.MinProgressFilter != null, e => e.Progress >= input.MinProgressFilter)
-						.WhereIf(input.MaxProgressFilter != null, e => e.Progress <= input.MaxProgressFilter)
-						//.WhereIf(input.IsTeamFilter != null,  e => (input.IsTeamFilter == 1 && e.IsTeam) || (input.IsTeamFilter == 0 && !e.IsTeam) )
-						.WhereIf(!string.IsNullOrWhiteSpace(input.ObjectiveLevelLevelNameFilter), e => e.ObjectiveLevelFk != null && e.ObjectiveLevelFk.LevelName == input.ObjectiveLevelLevelNameFilter)
-						.WhereIf(!string.IsNullOrWhiteSpace(input.OrganizationUnitDisplayNameFilter), e => e.OrganizationUnitFk != null && e.OrganizationUnitFk.DisplayName == input.OrganizationUnitDisplayNameFilter)
-						.WhereIf(!string.IsNullOrWhiteSpace(input.UserNameFilter), e => e.UserFk != null && e.UserFk.Name == input.UserNameFilter)
-						.WhereIf(!string.IsNullOrWhiteSpace(input.TblTeamTeamNameFilter), e => e.TeamFk != null && e.TeamFk.TeamName == input.TblTeamTeamNameFilter);
+        }
 
-			var query = (from o in filteredObjectives
+        public async Task<FileDto> GetObjectivesToExcel(GetAllObjectivesForExcelInput input)
+        {
+
+            var filteredObjectives = _objectiveRepository.GetAll()
+                        .Include(e => e.ObjectiveLevelFk)
+                        .Include(e => e.OrganizationUnitFk)
+                        .Include(e => e.UserFk)
+                        .Include(e => e.TeamFk)
+                        .WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false || e.Description.Contains(input.Filter) || e.Score.Contains(input.Filter))
+                        .WhereIf(!string.IsNullOrWhiteSpace(input.DescriptionFilter), e => e.Description == input.DescriptionFilter)
+                        .WhereIf(input.IsArchieveFilter > -1, e => (input.IsArchieveFilter == 1 && e.IsArchieve) || (input.IsArchieveFilter == 0 && !e.IsArchieve))
+                        .WhereIf(!string.IsNullOrWhiteSpace(input.ScoreFilter), e => e.Score == input.ScoreFilter)
+                        //.WhereIf(input.MinObjectivePeriodFilter != null, e => e.ObjectivePeriod >= input.MinObjectivePeriodFilter)
+                        //.WhereIf(input.MaxObjectivePeriodFilter != null, e => e.ObjectivePeriod <= input.MaxObjectivePeriodFilter)
+                        .WhereIf(input.MinFromDateFilter != null, e => e.FromDate >= input.MinFromDateFilter)
+                        .WhereIf(input.MaxFromDateFilter != null, e => e.FromDate <= input.MaxFromDateFilter)
+                        .WhereIf(input.MinToDateFilter != null, e => e.ToDate >= input.MinToDateFilter)
+                        .WhereIf(input.MaxToDateFilter != null, e => e.ToDate <= input.MaxToDateFilter)
+                        //.WhereIf(input.IsQuarterlyFilter != null,  e => (input.IsQuarterlyFilter == 1 && e.IsQuarterly) || (input.IsQuarterlyFilter == 0 && !e.IsQuarterly) )
+                        .WhereIf(input.MinProgressFilter != null, e => e.Progress >= input.MinProgressFilter)
+                        .WhereIf(input.MaxProgressFilter != null, e => e.Progress <= input.MaxProgressFilter)
+                        //.WhereIf(input.IsTeamFilter != null,  e => (input.IsTeamFilter == 1 && e.IsTeam) || (input.IsTeamFilter == 0 && !e.IsTeam) )
+                        .WhereIf(!string.IsNullOrWhiteSpace(input.ObjectiveLevelLevelNameFilter), e => e.ObjectiveLevelFk != null && e.ObjectiveLevelFk.LevelName == input.ObjectiveLevelLevelNameFilter)
+                        .WhereIf(!string.IsNullOrWhiteSpace(input.OrganizationUnitDisplayNameFilter), e => e.OrganizationUnitFk != null && e.OrganizationUnitFk.DisplayName == input.OrganizationUnitDisplayNameFilter)
+                        .WhereIf(!string.IsNullOrWhiteSpace(input.UserNameFilter), e => e.UserFk != null && e.UserFk.Name == input.UserNameFilter)
+                        .WhereIf(!string.IsNullOrWhiteSpace(input.TblTeamTeamNameFilter), e => e.TeamFk != null && e.TeamFk.TeamName == input.TblTeamTeamNameFilter);
+
+            var query = (from o in filteredObjectives
                          join o1 in _lookup_objectiveLevelRepository.GetAll() on o.ObjectiveLevelId equals o1.Id into j1
                          from s1 in j1.DefaultIfEmpty()
-                         
+
                          join o2 in _lookup_organizationUnitRepository.GetAll() on o.OrganizationUnitId equals o2.Id into j2
                          from s2 in j2.DefaultIfEmpty()
-                         
+
                          join o3 in _lookup_userRepository.GetAll() on o.UserId equals o3.Id into j3
                          from s3 in j3.DefaultIfEmpty()
-                         
+
                          join o4 in _lookup_tblTeamRepository.GetAll() on o.TeamId equals o4.Id into j4
                          from s4 in j4.DefaultIfEmpty()
-                         
-                         select new GetObjectiveForViewDto() { 
-							Objective = new ObjectiveDto
-							{
-                                Description = o.Description,
-                                IsArchieve = o.IsArchieve,
-                                Score = o.Score,
-                                ObjectivePeriod = o.ObjectivePeriod,
-                                FromDate = o.FromDate,
-                                ToDate = o.ToDate,
-                                IsQuarterly = o.IsQuarterly,
-                                Progress = o.Progress,
-                                IsTeam = o.IsTeam,
-                                Id = o.Id
-							},
-                         	ObjectiveLevelLevelName = s1 == null || s1.LevelName == null ? "" : s1.LevelName.ToString(),
-                         	OrganizationUnitDisplayName = s2 == null || s2.DisplayName == null ? "" : s2.DisplayName.ToString(),
-                         	UserName = s3 == null || s3.Name == null ? "" : s3.Name.ToString(),
-                         	TblTeamTeamName = s4 == null || s4.TeamName == null ? "" : s4.TeamName.ToString()
-						 });
+
+                         select new GetObjectiveForViewDto()
+                         {
+                             Objective = new ObjectiveDto
+                             {
+                                 Description = o.Description,
+                                 IsArchieve = o.IsArchieve,
+                                 Score = o.Score,
+                                 ObjectivePeriod = o.ObjectivePeriod,
+                                 FromDate = o.FromDate,
+                                 ToDate = o.ToDate,
+                                 IsQuarterly = o.IsQuarterly,
+                                 Progress = o.Progress,
+                                 IsTeam = o.IsTeam,
+                                 Id = o.Id
+                             },
+                             ObjectiveLevelLevelName = s1 == null || s1.LevelName == null ? "" : s1.LevelName.ToString(),
+                             OrganizationUnitDisplayName = s2 == null || s2.DisplayName == null ? "" : s2.DisplayName.ToString(),
+                             UserName = s3 == null || s3.Name == null ? "" : s3.Name.ToString(),
+                             TblTeamTeamName = s4 == null || s4.TeamName == null ? "" : s4.TeamName.ToString()
+                         });
 
 
             var objectiveListDtos = await query.ToListAsync();
 
             return _objectivesExcelExporter.ExportToFile(objectiveListDtos);
-         }
+        }
 
 
-			[AbpAuthorize(AppPermissions.Pages_Objectives)]
-			public async Task<List<ObjectiveObjectiveLevelLookupTableDto>> GetAllObjectiveLevelForTableDropdown(int? Type)
-			{
+        [AbpAuthorize(AppPermissions.Pages_Objectives)]
+        public async Task<List<ObjectiveObjectiveLevelLookupTableDto>> GetAllObjectiveLevelForTableDropdown(int? Type)
+        {
             if (Type == (int?)GRC.Status.ModuleStatusNames.ObjectiveType.Project)
             {
                 return await _lookup_objectiveLevelRepository.GetAll().Where(e => e.Type == 1)
@@ -1249,38 +1250,60 @@ namespace GRC.ObjectiveManagement
             }
             else
             {
-                return await _lookup_objectiveLevelRepository.GetAll().Where(e=>e.Type==2)
+                return await _lookup_objectiveLevelRepository.GetAll().Where(e => e.Type == 2)
                     .Select(objectiveLevel => new ObjectiveObjectiveLevelLookupTableDto
                     {
                         Id = objectiveLevel.Id,
                         DisplayName = objectiveLevel == null || objectiveLevel.LevelName == null ? "" : objectiveLevel.LevelName.ToString()
                     }).ToListAsync();
             }
-			}
+        }
 
-		public async Task<List<ObjectiveObjectiveLevelLookupTableDto>> GetAllCorporateObjectiveForTableDropdown()
-		{
-			return await _corporateObjectiveRepository.GetAll()
-				.Select(objectiveLevel => new ObjectiveObjectiveLevelLookupTableDto
-				{
-					Id = objectiveLevel.Id,
-					DisplayName = objectiveLevel == null || objectiveLevel.Objective == null ? "" : objectiveLevel.Objective.ToString()
-				}).ToListAsync();
-		}
+        public async Task<List<ObjectiveObjectiveLevelLookupTableDto>> GetAllCorporateObjectiveForTableDropdown()
+        {
+            return await _corporateObjectiveRepository.GetAll()
+                .Select(objectiveLevel => new ObjectiveObjectiveLevelLookupTableDto
+                {
+                    Id = objectiveLevel.Id,
+                    DisplayName = objectiveLevel == null || objectiveLevel.Objective == null ? "" : objectiveLevel.Objective.ToString()
+                }).ToListAsync();
+        }
 
-		public async Task<List<ObjectiveOrganizationUnitLookupTableDto>> GetAllOrganizationUnitForTableDropdown()
-			{
-				return await _lookup_organizationUnitRepository.GetAll()
-					.Select(organizationUnit => new ObjectiveOrganizationUnitLookupTableDto
-					{
-						Id = organizationUnit.Id,
-						DisplayName = organizationUnit == null || organizationUnit.DisplayName == null ? "" : organizationUnit.DisplayName.ToString()
-					}).ToListAsync();
-			}
+        public async Task<IEnumerable<SelectListItem>> GetAllOrganizationUnitForTableDropdown()
+        {
+            {
+                var parameters = new SqlParameter[] {
+                new  SqlParameter("@TenantId", AbpSession.TenantId ?? 0)
+            };
+                var data = await _storeProcedureRepository.GetStoreProcedureService("GetAllDepartmentByCompany", parameters);
 
+
+                var selectListGroups = data
+                .Where(c => c.ParentId == null)
+                .Select(i => new
+                {
+                    Code = i.Code,
+                    Group = new SelectListGroup { Name = i.DisplayName }
+                })
+                .ToDictionary(x => x.Code, x => x.Group);
+
+                // Create the SelectListItems with appropriate groups  
+                var selectListItems = data
+                .Where(user => user.ParentId != null) // Exclude parent items from the dropdown  
+                .Select(user => new SelectListItem
+                {
+                    Value = user.Id.ToString(),
+                    Text = user.DisplayName,
+                    Group = selectListGroups.FirstOrDefault(g => user.Code.StartsWith(g.Key)).Value
+                })
+                .ToList();
+
+                return selectListItems;
+            }
+        }
         public async Task<List<ObjectiveObjectiveLevelLookupTableDto>> GetAllSpaceForTableDropdown()
         {
-            return await _projectRepository.GetAll().Where(c=>c.Type==1)
+            return await _projectRepository.GetAll().Where(c => c.Type == 1)
                 .Select(organizationUnit => new ObjectiveObjectiveLevelLookupTableDto
                 {
                     Id = organizationUnit.Id,
@@ -1289,7 +1312,7 @@ namespace GRC.ObjectiveManagement
         }
         public async Task<List<ObjectiveObjectiveLevelLookupTableDto>> GetAllStrategicObjective()
         {
-            return await _objectiveRepository.GetAll().Where(c=>c.Type ==(int?)GRC.Status.ModuleStatusNames.ObjectiveType.Strategy)
+            return await _objectiveRepository.GetAll().Where(c => c.Type == (int?)GRC.Status.ModuleStatusNames.ObjectiveType.Strategy)
                 .Select(organizationUnit => new ObjectiveObjectiveLevelLookupTableDto
                 {
                     Id = organizationUnit.Id,
@@ -1308,21 +1331,21 @@ namespace GRC.ObjectiveManagement
         }
         public async Task<IEnumerable<SelectListItem>> GetAllStrategyList()
         {
-            List<SelectListItem> List= new List<SelectListItem>();
+            List<SelectListItem> List = new List<SelectListItem>();
             var data = await _objectiveRepository.GetAll().Where(c => c.Type == (int?)GRC.Status.ModuleStatusNames.ObjectiveType.StrategicObjective || c.Type == (int?)GRC.Status.ModuleStatusNames.ObjectiveType.Perspective || c.Type == (int?)GRC.Status.ModuleStatusNames.ObjectiveType.Strategy).ToListAsync();
             var data1 = data.Where(c => c.ParentId == null).ToList();
 
             foreach (var itm in data1)
             {
                 var group1 = new SelectListGroup();
-                if (itm.Type==(int ?)GRC.Status.ModuleStatusNames.ObjectiveType.Strategy)
+                if (itm.Type == (int?)GRC.Status.ModuleStatusNames.ObjectiveType.Strategy)
                 {
-                    group1.Name = itm.Description ;
+                    group1.Name = itm.Description;
 
                 }
 
-                    foreach (var itm1 in itm.Children.Select(c=>c.Children))
-                    {
+                foreach (var itm1 in itm.Children.Select(c => c.Children))
+                {
                     if (itm1 != null)
                     {
                         foreach (var item in itm1)
@@ -1335,9 +1358,9 @@ namespace GRC.ObjectiveManagement
                             List.Add(opt);
                         }
                     }
-                       
-                    }
-                
+
+                }
+
             }
             return List;
             //var selectListGroups = data.Where(c => c.Type== (int?)GRC.Status.ModuleStatusNames.ObjectiveType.Strategy)
@@ -1359,22 +1382,22 @@ namespace GRC.ObjectiveManagement
 
 
         public async Task<List<ObjectiveUserLookupTableDto>> GetAllUserForTableDropdown()
-			{
-           
-                return await _lookup_userRepository.GetAll()
-                        .Select(user => new ObjectiveUserLookupTableDto
-                        {
-                            Id = user.Id,
-                            DisplayName = user == null || user.FullName == null ? "" : user.FullName.ToString()
-                        }).ToListAsync();
-            
-			}
+        {
 
-		public async Task<IEnumerable<Employee>> UserListWithDepartment()
-		{
-			var parameters = new SqlParameter[] {
-				new  SqlParameter("@TenantId", AbpSession.TenantId ?? 0)
-			};
+            return await _lookup_userRepository.GetAll()
+                    .Select(user => new ObjectiveUserLookupTableDto
+                    {
+                        Id = user.Id,
+                        DisplayName = user == null || user.FullName == null ? "" : user.FullName.ToString()
+                    }).ToListAsync();
+
+        }
+
+        public async Task<IEnumerable<Employee>> UserListWithDepartment()
+        {
+            var parameters = new SqlParameter[] {
+                new  SqlParameter("@TenantId", AbpSession.TenantId ?? 0)
+            };
             var data = ObjectMapper.Map<List<Employee>>(await _storeProcedureRepository.GetStoreProcedureService("GetAllUserWithDepartment", parameters));
             var groupedData = data.GroupBy(c => new { c.DisplayName, c.Id, c.ParentId }).ToList();
             List<Employee> result = new List<Employee>();
@@ -1411,12 +1434,13 @@ namespace GRC.ObjectiveManagement
                         result.Add(childNode);
                     }
                 }
-            
+
 
             }
             return result;
-
         }
+    
+        
         public async Task<List<ObjectiveUserLookupTableDto>> GetAllUserForTableDropdownByDepartment(long Id)
 		{
 

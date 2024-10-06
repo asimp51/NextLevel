@@ -267,7 +267,7 @@ namespace GRC.TrainingManagement
                                 Id = u.Id,
                                 UserName = u.UserName,
                                 Name = u.FullName,
-                                Department = u.OrganizationUnitFk.DisplayName,
+                             //   Department = u.OrganizationUnitFk.DisplayName,
                                 Designation = u.LTDesignationFk.DesignationTitle,
                                 //    Roles= u.Roles,
                                 TrainingCount = TrainingCount
@@ -602,15 +602,15 @@ namespace GRC.TrainingManagement
         {
             var query = UserManager.Users
                 .Include(e => e.LTDesignationFk)
-                .Include(e => e.OrganizationUnitFK)
+             //   .Include(e => e.OrganizationUnitFK)
                 .WhereIf(input.Role.HasValue, u => u.Roles.Any(r => r.RoleId == input.Role.Value))
                 .WhereIf(input.OnlyLockedUsers, u => u.LockoutEndDateUtc.HasValue && u.LockoutEndDateUtc.Value > DateTime.UtcNow)
                 .WhereIf(
                     !string.IsNullOrWhiteSpace(input.Filter),
                     u =>
                         u.FullName.Contains(input.Filter) ||
-                        u.LTDesignationFk.DesignationTitle.Contains(input.Filter) ||
-                        u.OrganizationUnitFK.DisplayName.Contains(input.Filter)
+                        u.LTDesignationFk.DesignationTitle.Contains(input.Filter)
+                   //     u.OrganizationUnitFK.DisplayName.Contains(input.Filter)
                 );
 
          

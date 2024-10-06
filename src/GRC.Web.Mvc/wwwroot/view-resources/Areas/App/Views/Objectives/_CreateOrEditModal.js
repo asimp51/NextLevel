@@ -640,8 +640,13 @@
             });
            // objective.AssigneesId = array;
             objective.WorkingDays = WorkingDays;
-
-            objective.userId = objective["Objective.UserId"]
+            objective.OrganizationUnitId = $("#organizationUnitId").val();
+            var dropDownTreeInstance = ej.base.getComponent(document.getElementById('userId'), 'dropdowntree');
+            if (dropDownTreeInstance.value != null) {
+                var selectedItem = data.find(item => item.id == dropDownTreeInstance.value).id.split("-");
+                objective.userId = selectedItem[1];
+            }
+         //   objective.userId = objective["Objective.UserId"]
             var checkboxes = $('#lnkobj').val();
             var checkboxes1 = [];//$('#UNlnkobj').val();
             //var data = [];

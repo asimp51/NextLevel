@@ -65,10 +65,10 @@
  *@<input type="hidden" id="fbId" value="=" />
  <div id="AdvacedAuditFiltersArea" style="display: none" class="mb-4">
     <div class="row ">
-        <div class="col-md-2 mb-3">
+        @* <div class="col-md-2 mb-3">
             <label class="form-label" for="ManagementReview_StartTime">@L("OrganizationUnits")</label>
             @Html.DropDownList("department", new SelectList(Model.FormBuilderOrganizationUnitList, "Id", "DisplayName", ""), @L("PleaseSelect"), new { @class = "form-control select2-employee1" })
-        </div>
+        </div> *@
         <div class="col-md-2 mb-3">
             <label class="form-label" for="ManagementReview_StartTime">@L("RecordGroup")</label>
             @Html.DropDownList("recordGroup", new SelectList(Model.FormBuilderRecordGroupList, "Id", "DisplayName", ""), @L("PleaseSelect"), new { @class = "form-control select2-employee1" })

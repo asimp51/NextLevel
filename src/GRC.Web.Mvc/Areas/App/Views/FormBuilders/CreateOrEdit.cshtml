@@ -114,8 +114,9 @@
 									<div class="col-md-3">
 <div class="form-group">
 							<label for="organizationUnitId">@L("Department")*</label>
-							@Html.DropDownList("organizationUnitId", new SelectList(Model.FormBuilderOrganizationUnitList,"Id","DisplayName", (Model.IsEditMode ? Model.FormBuilder.OrganizationUnitId.ToString() : "")),@L("SelectAOrganizationUnit"), new { @class = "form-control" ,@required="required"  })
-						</div>
+@* 							@Html.DropDownList("organizationUnitId", new SelectList(Model.FormBuilderOrganizationUnitList,"Id","DisplayName", (Model.IsEditMode ? Model.FormBuilder.OrganizationUnitId.ToString() : "")),@L("SelectAOrganizationUnit"), new { @class = "form-control" ,@required="required"  })
+									*@						  @Html.DropDownListFor(c => c.FormBuilder.OrganizationUnitId, (IEnumerable<SelectListItem>)Model.FormBuilderOrganizationUnitList, @L("SelectAOrganizationUnit"), new { @class = "form-control", @id = "organizationUnitId", @required = "required" })
+</div>
 							</div>
 							<div class="col-md-3">
 								<div class="form-group">
