@@ -421,7 +421,7 @@ namespace GRC.Web.Areas.App.Controllers
 
             ResultCollection<StreamingChatCompletionUpdate> completionUpdates = chatClient.CompleteChatStreaming(
 
-              new UserChatMessage("Create an action plan list of 8 (titles only ) for the following task " + Task + ".")
+              new UserChatMessage("Create an action plan list of 8 (titles only ) for the following task " + Task + ".Please provide your response in a number list and do not use asterisk")
           );
 
             foreach (StreamingChatCompletionUpdate completionUpdate in completionUpdates)
@@ -705,7 +705,7 @@ namespace GRC.Web.Areas.App.Controllers
                         }
                     }
 
-                    if (sta.Assignees.Any(c=>c.Id==AbpSession.UserId) || AbpSession.UserId == sta.CreatorUserId)
+                    if (sta.Status !=4 && (sta.Assignees.Any(c=>c.Id==AbpSession.UserId) || AbpSession.UserId == sta.CreatorUserId))
                     {
                         kanban1.title = "<div class='kanban-item-title'>" +
                                " <span class='text-dark-50 font-weight-bold'> " + sta.Title + "</span>" +

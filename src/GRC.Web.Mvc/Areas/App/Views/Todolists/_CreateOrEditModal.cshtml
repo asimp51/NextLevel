@@ -15,6 +15,7 @@
         var treeSettings = new Syncfusion.EJ2.DropDowns.DropDownTreeTreeSettings { AutoCheck = true };  
 
 }
+
 <style>
    
 
@@ -65,6 +66,7 @@
 </style>
 
 
+<script src="https://code.jquery.com/ui/1.13.1/jquery-ui.js"></script>
 
 
   
@@ -263,10 +265,9 @@
 
                                                                 <ejs-dropdowntree created="created" showCheckBox="true" treeSettings="@treeSettings" id="assigned" width="100%" popupHeight="350px" AllowFiltering="true"  cssClass="ddt-template" placeholder="Select an employee" headerTemplate="@Html.Raw("<div class=\"head\">Employee List</div>")"
                                                                  itemTemplate="${conditionalTemplate(data)}"
-                                                                 valueTemplate="${valueTemplate(data)}">
-
-                                                                 <e-dropdowntree-treeSettings autoCheck="true"></e-dropdowntree-treeSettings>
-                                                                     <e-dropdowntree-fields  imageURL="/Profile/GetProfilePictureByUser?userId=${UserId}" dataSource="@Model.TodolistUserList" value="Id" parentValue="ParentId"  text="Fullname" hasChildren="HasTeam" expanded="Expanded" selectable="selectable"></e-dropdowntree-fields>
+                                                                valueTemplate="${valueTemplate(data)}">
+                                                                <e-dropdowntree-treeSettings autoCheck="true"></e-dropdowntree-treeSettings>
+                                                        <e-dropdowntree-fields  imageURL="/Profile/GetProfilePictureByUser?userId=${UserId}" dataSource="@Model.TodolistUserList" value="Id" parentValue="ParentId"  text="Fullname" hasChildren="HasTeam" expanded="Expanded" selectable="selectable"></e-dropdowntree-fields>
                                                         </ejs-dropdowntree>
 
                                                               
@@ -599,8 +600,9 @@
     var ModuleId =(Model.Todolist.ModuleId==0 ? 10 : Model.Todolist.ModuleId);
     }   
     <script type="text/javascript">
+    var defaultRTE;
 
-            var data = @Html.Raw(Json.Serialize(Model.TodolistUserList));
+    var data = @Html.Raw(Json.Serialize(Model.TodolistUserList));
 
     //          function onNodeSelecting(args) {  
     //              debugger;
@@ -618,7 +620,10 @@
     // }
     function created() {
         debugger;
+        defaultRTE = this;
         var dropdownTree = document.getElementById("assigned").ej2_instances[0];
+        dropdownTree.refresh()
+        defaultRTE.refresh()
         dropdownTree.treeObj.properties.nodeSelecting = function (args) {
             if (args.node.classList.contains("e-level-1")) {
                 args.cancel = true;
@@ -632,7 +637,6 @@
 
             var dataSource = @Html.Raw(Json.Serialize(Model.Users));
             var str_array = dataSource.map(String);
-
 
         var selectedIds = data.filter(item => str_array.includes(item.userId))  
                                 .map(item => item.id); 

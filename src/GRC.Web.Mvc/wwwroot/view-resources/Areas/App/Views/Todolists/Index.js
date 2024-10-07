@@ -60,22 +60,24 @@
             });
 
         }
-
+        var date = new Date();
+        date.setDate(date.getDate() + 1);
         var dataTable = _$todolistsTable.DataTable({
             paging: true,
             serverSide: true,
             processing: true,
+            order: [[6, 'asc']],
             listAction: {
                 ajaxFunction: _todolistsService.getAll,
                 inputFilter: function () {
                     return {
                         filter: $('#TodolistsTableFilter').val(),
-                        titleFilter: $('#TitleFilterId').val(),
-                        descriptionFilter: $('#DescriptionFilterId').val(),
-                        minTaskIdFilter: $('#MinTaskIdFilterId').val(),
-                        maxTaskIdFilter: $('#MaxTaskIdFilterId').val(),
-                        minProgressFilter: $('#MinProgressFilterId').val(),
-                        maxProgressFilter: $('#MaxProgressFilterId').val(),
+                        Assignedto: $("#assignedTo1").val(),
+                        Status: $("#status").val(),
+                        Priority: $("#priority").val(),
+                        From: $("#From").val(),
+                        To: $("#To").val(),
+                        Title: $("#Title").val(),
                         isCompletedFilter: $('#IsCompletedFilterId').val(),
                         userNameFilter: $('#UserNameFilterId').val()
                     };
@@ -109,7 +111,7 @@
                                     //if ((toNumbers.indexOf(abp.session.userId) > -1)) {
                                     //    alert("hello")
                                     //}
-                                    if ((($.inArray(abp.session.userId, rev) != -1) || full.record.todolist.creatorUserId == abp.session.userId)) {
+                                    if (full.record.todolist.status != 4 && (($.inArray(abp.session.userId, rev) != -1) || full.record.todolist.creatorUserId == abp.session.userId)) {
                                         return true
                                     }
 
@@ -140,7 +142,7 @@
                                 visible: function (full) {
                                     var rev = full.record.assignees.map(function (index, dom) { return index.id })
 
-                                    if ((($.inArray(abp.session.userId, rev) != -1) || full.record.todolist.creatorUserId == abp.session.userId)) {
+                                    if (full.record.todolist.status != 4 && (($.inArray(abp.session.userId, rev) != -1) || full.record.todolist.creatorUserId == abp.session.userId)) {
                                         return true
                                     }
 
@@ -270,6 +272,7 @@
                     targets: 4,
                     data: "assignees",
                     name: "assignees",
+                    orderable: false,
                     render: function (assignees, type, row, meta) {
                         var html = "<div class='dropdown fs-sm d-flex align-items-center'>";
                         var html1 = '<div class="dropdown-menu dropdown-md">' +
@@ -579,6 +582,7 @@
         function getTodolists() {
             dataTable.ajax.reload();
         }
+
         $(document).on("change", "input[type='radio'][name='WorkingDays']", function () {
             debugger;
             var Kdata;
@@ -679,8 +683,8 @@
 
                     dragEl: function (el, source) {
                         //  when an item is dragging
-                        debugger;
                         document.addEventListener('mousemove', isDragging);
+                        var sourceId = $(source).closest("div.kanban-board").attr("data-id");
 
                         var str = el.getAttribute('data-userid').split(',');
                         var CreatorId = parseInt(el.getAttribute('data-creatorid'));
@@ -711,7 +715,7 @@
 
                         const toNumbers = str.map((i) => Number(i));
                         var id = el.getAttribute('data-eid');
-                        if (targetId == "5") {
+                        if (targetId == "5" || targetId == "4") {
                             kanban.drake.cancel(true);
                         }
                         else if (data == abp.session.userId)
@@ -778,7 +782,6 @@
                     const allBoards = kanbanEl.querySelectorAll('.kanban-drag');
                     allBoards.forEach(board => {
                         // Get inner item element
-                        debugger;
                         const dragItem = board.querySelector('.gu-transit');
 
                         // Stop drag on inactive board
@@ -916,8 +919,8 @@
 
                     dragEl: function (el, source) {
                         //  when an item is dragging
-                        debugger;
                         document.addEventListener('mousemove', isDragging);
+                        var sourceId = $(source).closest("div.kanban-board").attr("data-id");
 
                         var str = el.getAttribute('data-userid').split(',');
                         var CreatorId = parseInt(el.getAttribute('data-creatorid'));
@@ -1014,7 +1017,6 @@
                     const allBoards = kanbanEl.querySelectorAll('.kanban-drag');
                     allBoards.forEach(board => {
                         // Get inner item element
-                        debugger;
                         const dragItem = board.querySelector('.gu-transit');
 
                         // Stop drag on inactive board
@@ -1154,8 +1156,8 @@
 
                     dragEl: function (el, source) {
                         //  when an item is dragging
-                        debugger;
                         document.addEventListener('mousemove', isDragging);
+                        var sourceId = $(source).closest("div.kanban-board").attr("data-id");
 
                         var str = el.getAttribute('data-userid').split(',');
                         var CreatorId = parseInt(el.getAttribute('data-creatorid'));
@@ -1253,7 +1255,6 @@
                     const allBoards = kanbanEl.querySelectorAll('.kanban-drag');
                     allBoards.forEach(board => {
                         // Get inner item element
-                        debugger;
                         const dragItem = board.querySelector('.gu-transit');
 
                         // Stop drag on inactive board
@@ -1402,8 +1403,8 @@
 
                     dragEl: function (el, source) {
                         //  when an item is dragging
-                        debugger;
                         document.addEventListener('mousemove', isDragging);
+                        var sourceId = $(source).closest("div.kanban-board").attr("data-id");
 
                         var str = el.getAttribute('data-userid').split(',');
                         var CreatorId = parseInt(el.getAttribute('data-creatorid'));
@@ -1501,7 +1502,6 @@
                     const allBoards = kanbanEl.querySelectorAll('.kanban-drag');
                     allBoards.forEach(board => {
                         // Get inner item element
-                        debugger;
                         const dragItem = board.querySelector('.gu-transit');
 
                         // Stop drag on inactive board
@@ -1639,8 +1639,8 @@
 
                     dragEl: function (el, source) {
                         //  when an item is dragging
-                        debugger;
                         document.addEventListener('mousemove', isDragging);
+                        var sourceId = $(source).closest("div.kanban-board").attr("data-id");
 
                         var str = el.getAttribute('data-userid').split(',');
                         var CreatorId = parseInt(el.getAttribute('data-creatorid'));
@@ -1738,7 +1738,6 @@
                     const allBoards = kanbanEl.querySelectorAll('.kanban-drag');
                     allBoards.forEach(board => {
                         // Get inner item element
-                        debugger;
                         const dragItem = board.querySelector('.gu-transit');
 
                         // Stop drag on inactive board
@@ -1877,8 +1876,8 @@
 
                     dragEl: function (el, source) {
                         //  when an item is dragging
-                        debugger;
                         document.addEventListener('mousemove', isDragging);
+                        var sourceId = $(source).closest("div.kanban-board").attr("data-id");
 
                         var str = el.getAttribute('data-userid').split(',');
                         var CreatorId = parseInt(el.getAttribute('data-creatorid'));
@@ -1976,7 +1975,6 @@
                     const allBoards = kanbanEl.querySelectorAll('.kanban-drag');
                     allBoards.forEach(board => {
                         // Get inner item element
-                        debugger;
                         const dragItem = board.querySelector('.gu-transit');
 
                         // Stop drag on inactive board
@@ -2035,6 +2033,8 @@
                 success: function (data) {
                     debugger;
                     abp.ui.clearBusy();
+                    //  abp.event.trigger('app.createOrEditTodoModalSaved');
+                    abp.event.trigger('app.createOrEditTodolistModalSaved');
                     // var array = JSON.parse(@Newtonsoft.Json.JsonConvert.SerializeObject('+data+')'.replace(/&quot;/g, "\""));
                     $("#kt_kanban_4").html("")
                     //  Kdata = JSON.parse(data.result);
@@ -2116,8 +2116,8 @@
 
                 dragEl: function (el, source) {
                     //  when an item is dragging
-                    debugger;
                     document.addEventListener('mousemove', isDragging);
+                    var sourceId = $(source).closest("div.kanban-board").attr("data-id");
 
                     var str = el.getAttribute('data-userid').split(',');
                     var CreatorId = parseInt(el.getAttribute('data-creatorid'));
@@ -2215,7 +2215,6 @@
                 const allBoards = kanbanEl.querySelectorAll('.kanban-drag');
                 allBoards.forEach(board => {
                     // Get inner item element
-                    debugger;
                     const dragItem = board.querySelector('.gu-transit');
 
                     // Stop drag on inactive board
@@ -2326,8 +2325,9 @@
                             id: id
                         }).done(function () {
                             //getTodolists(true);
+                            debugger;
                             abp.event.trigger('app.UpdateKanbanBoard');
-
+                            abp.event.trigger('app.createOrEditSubTodoModalSaved');
                             abp.notify.success(app.localize('SuccessfullyDeleted'));
                         });
                     }
@@ -2392,6 +2392,7 @@
         abp.event.on('app.createOrEditTodolistModalSaved', function () {
             getTodolists();
         });
+
 
 
         $('#isCompleted').on('change', function (e) {
@@ -2550,8 +2551,8 @@ var KTKanbanBoardDemo = function () {
 
             dragEl: function (el, source) {
                 //  when an item is dragging
-                debugger;
                 document.addEventListener('mousemove', isDragging);
+                var sourceId = $(source).closest("div.kanban-board").attr("data-id");
 
                 var str = el.getAttribute('data-userid').split(',');
                 var CreatorId = parseInt(el.getAttribute('data-creatorid'));
@@ -2655,7 +2656,6 @@ var KTKanbanBoardDemo = function () {
             const allBoards = kanbanEl.querySelectorAll('.kanban-drag');
             allBoards.forEach(board => {
                 // Get inner item element
-                debugger;
                 const dragItem = board.querySelector('.gu-transit');
 
                 // Stop drag on inactive board

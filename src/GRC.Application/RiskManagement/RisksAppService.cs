@@ -32,6 +32,8 @@ using GRC.Notifications;
 using GRC.MRM;
 using JetBrains.Annotations;
 using GRC.Organizations.Dto;
+using Newtonsoft.Json;
+using Microsoft.AspNetCore.Http;
 
 namespace GRC.RiskManagement
 {
@@ -64,9 +66,11 @@ namespace GRC.RiskManagement
         private readonly IRepository<Likelihood> _likelihoodRepository;
         private readonly IRepository<Consequence> _consequenceRepository;
         private readonly IRepository<LegendKey> _legendKeyRepository;
+        private readonly IHttpContextAccessor _httpContextAccessor;
 
-        public RisksAppService(IRepository<Todolist> todolistRepository,IRepository<LegendKey> legendKeyRepository,IRepository<Consequence> consequenceRepository,IRepository<Likelihood> likelihoodRepository,IRepository<RiskPostMitigation> riskPostMitigationRepository,IRepository<RiskHazardResponsibilty> riskHazardResponsibiltyRepository,IRepository<RiskControl> riskControlRepository,IRepository<RiskMitigation> riskMitigationRepository,IRepository<RiskType, int> lookup_riskTypeRepository,IRepository<RiskImpact, int> lookup_riskImpactRepository,IRepository<RiskHazard> riskHazardRepository,IUnitOfWorkManager unitOfWorkManager, IRepository<RiskMatrix> riskMatrixRepository,IRepository<User, long> lookup_userRepository,IRepository<IssueCategory, int> lookup_issueCategoryRepository,IRepository<IssueType, int> lookup_issueTypeRepository,IStoreProcedureRepository storeProcedureRepository,IRepository<RiskActivity> riskActivityRepository,IRepository<Risk> riskRepository, IRisksExcelExporter risksExcelExporter , IRepository<OrganizationUnit, long> lookup_organizationUnitRepository) 
+        public RisksAppService(IHttpContextAccessor httpContextAccessor,IRepository<Todolist> todolistRepository,IRepository<LegendKey> legendKeyRepository,IRepository<Consequence> consequenceRepository,IRepository<Likelihood> likelihoodRepository,IRepository<RiskPostMitigation> riskPostMitigationRepository,IRepository<RiskHazardResponsibilty> riskHazardResponsibiltyRepository,IRepository<RiskControl> riskControlRepository,IRepository<RiskMitigation> riskMitigationRepository,IRepository<RiskType, int> lookup_riskTypeRepository,IRepository<RiskImpact, int> lookup_riskImpactRepository,IRepository<RiskHazard> riskHazardRepository,IUnitOfWorkManager unitOfWorkManager, IRepository<RiskMatrix> riskMatrixRepository,IRepository<User, long> lookup_userRepository,IRepository<IssueCategory, int> lookup_issueCategoryRepository,IRepository<IssueType, int> lookup_issueTypeRepository,IStoreProcedureRepository storeProcedureRepository,IRepository<RiskActivity> riskActivityRepository,IRepository<Risk> riskRepository, IRisksExcelExporter risksExcelExporter , IRepository<OrganizationUnit, long> lookup_organizationUnitRepository) 
 		  {
+            _httpContextAccessor = httpContextAccessor;
             _todolistRepository = todolistRepository;
             _likelihoodRepository = likelihoodRepository;
             _consequenceRepository = consequenceRepository;
@@ -162,25 +166,27 @@ namespace GRC.RiskManagement
             }
 			else
 			{
-			
-                using (_unitOfWorkManager.Current.EnableFilter("MayHaveOrganizationUnit"))
-                {
-                    var filteredRisks = _riskRepository.GetAll()
-                        .Include(e => e.OrganizationUnitFk)
-                        .Include(e => e.UserFk)
-                        .Include(e => e.RiskActivities)
-                         .ThenInclude(e => e.RiskHazards)
-                        .WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false || e.Title.Contains(input.Filter) || e.Description.Contains(input.Filter))
-                        .WhereIf(!string.IsNullOrWhiteSpace(input.TitleFilter), e => e.Title == input.TitleFilter)
-                        .WhereIf(!string.IsNullOrWhiteSpace(input.DescriptionFilter), e => e.Description == input.DescriptionFilter)
-                        .WhereIf(input.MinRiskTypeFilter != null, e => e.RiskType >= input.MinRiskTypeFilter)
-                        .WhereIf(input.MaxRiskTypeFilter != null, e => e.RiskType <= input.MaxRiskTypeFilter)
-                        .WhereIf(input.MinRiskScopeFilter != null, e => e.RiskScope >= input.MinRiskScopeFilter)
-                        .WhereIf(input.MaxRiskScopeFilter != null, e => e.RiskScope <= input.MaxRiskScopeFilter)
-                        .WhereIf(input.MinDueDateFilter != null, e => e.NextRiskDate >= input.MinDueDateFilter)
-                        .WhereIf(input.MaxDueDateFilter != null, e => e.NextRiskDate <= input.MaxDueDateFilter)
-                        .WhereIf(!string.IsNullOrWhiteSpace(input.OrganizationUnitDisplayNameFilter), e => e.OrganizationUnitFk != null && e.OrganizationUnitFk.DisplayName == input.OrganizationUnitDisplayNameFilter);
+                var organizationUnitIds = _httpContextAccessor.HttpContext.User.Claims
+                .Where(c => c.Type == "Application_OrganizationUnits").Select(c => JsonConvert.DeserializeObject<IEnumerable<long>>(c.Value)).FirstOrDefault().ToList();
 
+                //   using (_unitOfWorkManager.Current.EnableFilter("MayHaveOrganizationUnit"))
+                //   {
+                var filteredRisks = _riskRepository.GetAll()
+                    .Include(e => e.OrganizationUnitFk)
+                    .Include(e => e.UserFk)
+                    .Include(e => e.RiskActivities)
+                     .ThenInclude(e => e.RiskHazards)
+                    .WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false || e.Title.Contains(input.Filter) || e.Description.Contains(input.Filter))
+                    .WhereIf(!string.IsNullOrWhiteSpace(input.TitleFilter), e => e.Title == input.TitleFilter)
+                    .WhereIf(!string.IsNullOrWhiteSpace(input.DescriptionFilter), e => e.Description == input.DescriptionFilter)
+                    .WhereIf(input.MinRiskTypeFilter != null, e => e.RiskType >= input.MinRiskTypeFilter)
+                    .WhereIf(input.MaxRiskTypeFilter != null, e => e.RiskType <= input.MaxRiskTypeFilter)
+                    .WhereIf(input.MinRiskScopeFilter != null, e => e.RiskScope >= input.MinRiskScopeFilter)
+                    .WhereIf(input.MaxRiskScopeFilter != null, e => e.RiskScope <= input.MaxRiskScopeFilter)
+                    .WhereIf(input.MinDueDateFilter != null, e => e.NextRiskDate >= input.MinDueDateFilter)
+                    .WhereIf(input.MaxDueDateFilter != null, e => e.NextRiskDate <= input.MaxDueDateFilter)
+                    .WhereIf(!string.IsNullOrWhiteSpace(input.OrganizationUnitDisplayNameFilter), e => e.OrganizationUnitFk != null && e.OrganizationUnitFk.DisplayName == input.OrganizationUnitDisplayNameFilter)
+                    .Where(c => organizationUnitIds.Contains((long)c.OrganizationUnitId));
                     var pagedAndFilteredRisks = filteredRisks
                         .OrderBy(input.Sorting ?? "id asc")
                         .PageBy(input);
@@ -225,7 +231,7 @@ namespace GRC.RiskManagement
                     );
                 }
 
-            }
+           // }
         }
 		 public async Task<GetRiskForViewDto> GetRiskForView(int id)
          {

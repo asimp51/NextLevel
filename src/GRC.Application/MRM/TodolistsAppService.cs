@@ -97,7 +97,7 @@ namespace GRC.MRM
             Dictionary<int?, int> subTaskCounts = new Dictionary<int?, int>();
 
 
-            subTaskCounts = await _todolistRepository.GetAll().Where(c => c.ParentId != null && c.TodoAssignees.All(d => d.UserId != null))
+            subTaskCounts = await _todolistRepository.GetAll().Where(c => c.ParentId != null && c.TodoAssignees.Any(d => d.UserId != c.CreatorUserId))
               .GroupBy(x => x.ParentId)
               .Select(groupedRoles => new
               {
@@ -106,15 +106,15 @@ namespace GRC.MRM
               }).ToDictionaryAsync(x => x.ParentId, y => y.count);
 
             var filteredTodolists = _todolistRepository.GetAll()
-						 .Include(e => e.TodoAssignees)
-					//	.WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false || e.Title.Contains(input.Filter) || e.Description.Contains(input.Filter))
-			//			.WhereIf(!string.IsNullOrWhiteSpace(input.TitleFilter), e => e.Title == input.TitleFilter)
-				//		.WhereIf(!string.IsNullOrWhiteSpace(input.DescriptionFilter), e => e.Description == input.DescriptionFilter)
-			//			.WhereIf(input.MinDueDateFilter != null, e => e.DueDate >= input.MinDueDateFilter)
-		//				.WhereIf(input.MaxDueDateFilter != null, e => e.DueDate <= input.MaxDueDateFilter)
-						.WhereIf(input.MaxMasterRecordIdFilter != null, e => e.MasterRecordId == input.MaxMasterRecordIdFilter)
-						 .WhereIf(input.MaxMasterRecordIdFilter != null, e => e.ModuleId == input.MaxModuleIdFilter)
-						.Where(c=>(c.ParentId== null && c.TodoAssignees.All(d=>d.UserId !=null)) || (c.ParentId != null && (c.TodoAssignees.All(d => d.UserId != null) && c.TodoAssignees.Any(d => d.UserId != c.CreatorUserId))));
+                         .Include(e => e.TodoAssignees)
+                        //	.WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false || e.Title.Contains(input.Filter) || e.Description.Contains(input.Filter))
+                        //			.WhereIf(!string.IsNullOrWhiteSpace(input.TitleFilter), e => e.Title == input.TitleFilter)
+                        //		.WhereIf(!string.IsNullOrWhiteSpace(input.DescriptionFilter), e => e.Description == input.DescriptionFilter)
+                        //			.WhereIf(input.MinDueDateFilter != null, e => e.DueDate >= input.MinDueDateFilter)
+                        //				.WhereIf(input.MaxDueDateFilter != null, e => e.DueDate <= input.MaxDueDateFilter)
+                        .WhereIf(input.MaxMasterRecordIdFilter != null, e => e.MasterRecordId == input.MaxMasterRecordIdFilter)
+                         .WhereIf(input.MaxMasterRecordIdFilter != null, e => e.ModuleId == input.MaxModuleIdFilter)
+						.Where(e => e.TodoAssignees.Count() !=0 && ((e.ParentId == null && e.TodoAssignees.All(c => c.UserId != null)) || (e.DueDate != null && e.TodoAssignees.Any(d => d.UserId != e.CreatorUserId))));
 
 			var pagedAndFilteredTodolists = filteredTodolists
                 .OrderBy(input.Sorting ?? "id desc")
@@ -123,7 +123,6 @@ namespace GRC.MRM
             var todolists = from o in pagedAndFilteredTodolists
                             join o1 in _lookup_userRepository.GetAll() on o.CreatorUserId equals o1.Id into j1
                             from s1 in j1.DefaultIfEmpty()
-                                //      where o.ParentId == null || o.TodoAssignees.Count() > 0 || (o.ParentId != null && o.TodoAssignees.Any(d => d.UserId != o.CreatorUserId))
 
                             let Assignees = (from o7 in _todoAssigneeRepository.GetAll()
                                              join o51 in _lookup_userRepository.GetAll() on o7.UserId equals o51.Id
@@ -243,7 +242,7 @@ namespace GRC.MRM
             var todolists = from o in _todolistRepository.GetAll()
                             join o1 in _lookup_userRepository.GetAll() on o.CreatorUserId equals o1.Id into j1
                             from s1 in j1.DefaultIfEmpty()
-                            where ((o.ParentId==null && o.TodoAssignees.All(c=>c.UserId!=null) ||(o.DueDate != null && o.TodoAssignees.Any(d => d.UserId != o.CreatorUserId))) /*|| (o.ParentId != null && o.TodoAssignees.Any(d => d.UserId != o.CreatorUserId)*/)
+                            where ((o.ParentId==null && o.TodoAssignees.All(c=>c.UserId!=null)) ||(o.DueDate != null && o.TodoAssignees.Any(d => d.UserId != o.CreatorUserId))) /*|| (o.ParentId != null && o.TodoAssignees.Any(d => d.UserId != o.CreatorUserId)*/
                            
                             let Assignees = (from o7 in _todoAssigneeRepository.GetAll()
                                              join o51 in _lookup_userRepository.GetAll() on o7.UserId equals o51.Id
@@ -607,11 +606,17 @@ namespace GRC.MRM
 
             if (input.ModuleId != (int)GRC.Status.ModuleStatusNames.ChatModuleName.Checklist)
 			{
+                var user = await UserManager.GetUserByIdAsync(todolist.CreatorUserId.Value);
 
-				if (todolist.Status == 4)
-					todolist.IsCompleted = false;
-				todolist.Status = input.Status;
-				var user = await UserManager.GetUserByIdAsync(todolist.CreatorUserId.Value);
+                if (todolist.Status == 4)
+                {
+                    todolist.IsCompleted = false;
+                    todolist.Progress = 0;
+
+                    await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), todolist.Title + " (This task is open again)", NotificationSeverity.Info);
+
+                }
+                todolist.Status = input.Status;
                 if (input.Status == 4 && todolist.ModuleId == (int)GRC.Status.ModuleStatusNames.ChatModuleName.MOC)
                 {
                     todolist.IsCompleted = true;
@@ -634,6 +639,7 @@ namespace GRC.MRM
                     await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), todolist.Title + " (This task is completed)", NotificationSeverity.Info);
 
 				}
+               
                 //await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), todolist.Title + " (This task is completed)", NotificationSeverity.Info);
 
 

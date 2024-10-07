@@ -163,7 +163,8 @@
                 return val !== null;
             }); 
             //todolist.assignedTo = $("#assignedTo").val()
-            todolist.User = transformedValues;
+            todolist.User = transformedValues.filter((item,
+                index) => transformedValues.indexOf(item) === index);
 
             var ModuleId = $('#ModuleId').val();
             var Id = $('#Id').val();
@@ -176,8 +177,8 @@
                 debugger;
                 $("#status").val("")
                 abp.event.trigger('app.UpdateKanbanBoard');
-                abp.event.trigger('app.createOrEditTodoModalSaved');
-                abp.event.trigger('app.UpdateTodoTVC', { TaskId: $('#Id').val(), ModuleId: ModuleId });
+                abp.event.trigger('app.createOrEditSubTodolistModalSaved');
+                abp.event.trigger('app.UpdateTodoVC', { TaskId: $('#Id').val(), ModuleId: ModuleId });
 
                
 

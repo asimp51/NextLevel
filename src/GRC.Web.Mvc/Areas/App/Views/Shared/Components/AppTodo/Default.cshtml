@@ -90,21 +90,25 @@ else
                     {
                         <li class="complete">
                             <span class="handle ui-sortable-handle">
-                                <label class="checkbox state-disabled" style="display:none">
-                                    <input type="checkbox" name="checkbox-inline" checked="checked" disabled="disabled">
+                                <label class="checkbox state-disabled">
+                                <input type="checkbox" id="@itm.Todolist.Id" name="checkbox-inline" checked="checked">
                                     <i></i>
                                 </label>
                             </span>
-                            @{
-                                var profilePicture = itm.Todolist.AssignedTo == null ? "/Profile/GetDefaultProfilePicture" : "/Profile/GetProfilePictureByUser?userId=" + itm.Todolist.AssignedTo;
-                            }
-                            <img src="@profilePicture" alt="me" class="profile-image-sm rounded-circle" />
-                            <p>
-                                @itm.Todolist.Title@*<span class="date"> @itm.Todolist.DueDate</span>*@
+                        <p>
+                            @itm.Todolist.Title@*<span class="date"> @itm.Todolist.DueDate</span>*@
 
-                                @*<strong>Ticket #17643</strong> - Hotfix for WebApp interface issue [<a href="javascript:void(0);" class="font-xs">More Details</a>] <span class="text-muted">Sea deep blessed bearing under darkness from God air living isn't. </span>
-                                    <span class="date">Jan 1, 2014</span>*@
-                            </p>
+                            @*<strong>Ticket #17643</strong> - Hotfix for WebApp interface issue [<a href="javascript:void(0);" class="font-xs">More Details</a>] <span class="text-muted">Sea deep blessed bearing under darkness from God air living isn't. </span>
+            <span class="date">Jan 1, 2014</span>*@
+                        </p>
+                        @foreach (var itm1 in itm.Assignees)
+                        {
+
+                            var profilePicture = itm1.ProfilePictureId == null ? "/Profile/GetDefaultProfilePicture" : "/Profile/GetProfilePictureByUser?userId=" + itm1.Id;
+
+                            <img src="@profilePicture" alt="me" class="profile-image-sm rounded-circle" />
+                        }
+                          
 
                         </li>
                     }
@@ -153,6 +157,7 @@ else
 
             $('.todo .checkbox > input[type="checkbox"]').click(function () {
                 debugger;
+          
                 var todoId = $(this)[0].id;
                 var $this = $(this).parent().parent().parent();
                 var parentId = $(this).parent().parent().parent().parent()[0].id;
@@ -173,11 +178,25 @@ else
                         $this.remove();
 
                       //  countTasks(parentId);
-                        UpdateTodo(todoId,parentId);
+                        UpdateTodo(todoId,parentId,4);
 
                     });
                 } else {
-                    // insert undo code here...
+                $this.removeClass("complete");
+
+                // remove this if you want to undo a check list once checked
+                //$(this).attr("disabled", true);
+                $(this).parent().hide();
+
+                // once clicked - add class, copy to memory then remove and add to sortable3
+                $this.slideUp(500, function () {
+                    $this.clone().prependTo("#sortablej_" + parentId).effect("highlight", {}, 800);
+                    $this.remove();
+
+                    //  countTasks(parentId);
+                    UpdateTodo(todoId, parentId,1);
+
+                });
                 }
 
             })
@@ -194,12 +213,12 @@ else
                 });
 
             }
-            function UpdateTodo(todoId,parentId) {
+            function UpdateTodo(todoId,parentId,status) {
                 debugger;
                 abp.ui.setBusy();
                 _todolistsService.update({
                     id: todoId,
-                    status: 4
+                    status: status
                 }).done(function (data) {
                     abp.notify.info(app.localize('SavedSuccessfully'));
                  abp.event.trigger('app.UpdateTodoVC', { TaskId: parentId, ModuleId: $('#ModuleId').val() });

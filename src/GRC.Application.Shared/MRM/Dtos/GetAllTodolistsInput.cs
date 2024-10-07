@@ -40,9 +40,27 @@ namespace GRC.MRM.Dtos
 
 
 
+        public DateTime? From { get; set; }
+        public DateTime? To { get; set; }
+
+        public DateTime? DueTo { get; set; }
+        public DateTime? DueFrom { get; set; }
+
+        public string Title { get; set; }
 
 
-		public int Id { get; set; }
+        public int? Status { get; set; }
+        public int? Priority { get; set; }
+
+
+        public int? Assignedby { get; set; }
+        public int? Assignedto { get; set; }
+
+
+
+
+
+        public int Id { get; set; }
 
 		public string UserNameFilter { get; set; }
 

@@ -26,6 +26,7 @@
                 format: 'L',
             });
             debugger;
+          //  defaultRTE.refreshUI(); 
          //dropDownTreeObj = document.getElementById('assigned').ej2_instances[0];  
          //           dropDownTreeObj.refresh();  
 
@@ -57,7 +58,7 @@
 
 
                 e.stopImmediatePropagation();
-                  var source = new EventSource(abp.appPath + "App/Objectives/GetActionPlan?Task="+id);
+                  var source = new EventSource(abp.appPath + "App/Todolists/GetActionPlan?Task="+id);
        
        source.onmessage = function (event) {
            if (event.data == "lengthC" || event.data == 'lengthC' || event.data == "stopC" || event.data == 'stopC') {
@@ -670,7 +671,7 @@ _todolistsService.createList(data).done(function () {
                 AssignedTo :abp.session.userId,
                 Status: 1
             }).done(function () {
-                $("#Title").val("");
+                $("#TodoTitle").val("");
                 abp.notify.info(app.localize('SavedSuccessfully'));
                 abp.event.trigger('app.UpdateTodoTVC', { TaskId: Id, ModuleId: ModuleId});
 
@@ -819,7 +820,8 @@ _todolistsService.createList(data).done(function () {
             var todolist = _$todolistInformationForm.serializeFormToObject();
             
             //todolist.assignedTo = $("#assignedTo").val()
-            todolist.User = transformedValues;
+            todolist.User = transformedValues.filter((item,
+                index) => transformedValues.indexOf(item) === index);
 
             var ModuleId = $('#ModuleId').val();
             var Id = $('#Id').val();
@@ -833,6 +835,8 @@ _todolistsService.createList(data).done(function () {
                 $("#status").val("")
                 abp.event.trigger('app.UpdateKanbanBoard');
                 abp.event.trigger('app.createOrEditTodoModalSaved');
+                abp.event.trigger('app.createOrEditTodolistModalSaved');
+               
                 if ($('#ModuleId').val()=="3")
                 {
                 abp.event.trigger('app.updateDatatable' + $('#keyresultId').val());
@@ -841,6 +845,7 @@ _todolistsService.createList(data).done(function () {
                 }
                 else
                 {
+                    if ($('#Id').val() != undefined)
                     abp.event.trigger('app.UpdateTodoTVC', { TaskId: $('#Id').val(), ModuleId: ModuleId });
 
                 }
