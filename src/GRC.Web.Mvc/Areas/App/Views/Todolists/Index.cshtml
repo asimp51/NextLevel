@@ -98,8 +98,10 @@
     @*<div class="btn btn-sm  btn-pills waves-effect waves-themed AIbutton1">
         <span><img height="50px" src="~/Images/robot2.gif" /></span> <b><u>@L("PrioritizeMyTask") @L("AskZaki") </u></b>
     </div>*@
+    @if (IsGranted(AppPermissions.Pages_Todolists_Create))
+                            {
     <a href="#" id="addTask" class="btn btn-danger btn-sm mt-3 waves-effect waves-themed"><i class="fal fa-pen"></i>  @L("CreateNewTask")</a>
-       
+                            }
 </div>
 
 
@@ -226,6 +228,8 @@
                 </div>
                                 <div class="tab-pane fade" id="js_pill_border_icon-4" role="tabpanel">
                                      <div id="CalenderView" >
+
+                                         <b>Coming Soon</b>
                     </div>
 
                 </div>

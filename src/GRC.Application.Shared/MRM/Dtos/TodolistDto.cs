@@ -13,7 +13,7 @@ namespace GRC.MRM.Dtos
         public  string AutoCode { get; set; }
 
         public virtual DateTime? Completiondate { get; set; }
-
+        public int? ParentId { get; set; }
         public string Description { get; set; }
 
 		public DateTime? DueDate { get; set; }

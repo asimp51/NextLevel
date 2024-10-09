@@ -70,14 +70,18 @@
             listAction: {
                 ajaxFunction: _todolistsService.getAll,
                 inputFilter: function () {
+                    debugger;
                     return {
                         filter: $('#TodolistsTableFilter').val(),
-                        Assignedto: $("#assignedTo1").val(),
-                        Status: $("#status").val(),
-                        Priority: $("#priority").val(),
-                        From: $("#From").val(),
-                        To: $("#To").val(),
-                        Title: $("#Title").val(),
+                        assignedto: ($("input[type='radio'][name='WorkingDays']:checked").val() == "5" ? $("#assignedTo1").val() : abp.session.userId),
+                        status: $("#status").val(),
+                        priority: $("#priority").val(),
+                        from: $("#From").val(),
+                        to: $("#To").val(),
+                        title: $("#Title").val(),
+                        dueFrom: ($("input[type='radio'][name='WorkingDays']:checked").val() == "2" ? new Date().toJSON().slice(0, 10) : $("input[type='radio'][name='WorkingDays']:checked").val() == "3" ? new Date(new Date().setDate(new Date().getDate() + 1)).toJSON().slice(0, 10) : $("input[type='radio'][name='WorkingDays']:checked").val() == "4" ? new Date(new Date().setDate(new Date().getDate() - new Date().getDay())).toJSON().slice(0, 10) : ""),
+                        dueTo: ($("input[type='radio'][name='WorkingDays']:checked").val() == "2" ? new Date().toJSON().slice(0, 10) : $("input[type='radio'][name='WorkingDays']:checked").val() == "3" ? new Date(new Date().setDate(new Date().getDate() + 1)).toJSON().slice(0, 10) : $("input[type='radio'][name='WorkingDays']:checked").val() == "4" ? new Date(new Date().setDate(new Date().getDate() - new Date().getDay() + 6)).toJSON().slice(0, 10) : ""),
+                        assignedby: ($("input[type='radio'][name='WorkingDays']:checked").val() == "6" ? abp.session.userId : ""),
                         isCompletedFilter: $('#IsCompletedFilterId').val(),
                         userNameFilter: $('#UserNameFilterId').val()
                     };
@@ -111,7 +115,7 @@
                                     //if ((toNumbers.indexOf(abp.session.userId) > -1)) {
                                     //    alert("hello")
                                     //}
-                                    if (full.record.todolist.status != 4 && (($.inArray(abp.session.userId, rev) != -1) || full.record.todolist.creatorUserId == abp.session.userId)) {
+                                    if ((($.inArray(abp.session.userId, rev) != -1) || full.record.todolist.creatorUserId == abp.session.userId)) {
                                         return true
                                     }
 
@@ -125,24 +129,24 @@
 
                                 }
                             },
-                            {
-                                text: app.localize('History'),
-                                visible: function () {
-                                    return entityHistoryIsEnabled();
-                                },
-                                action: function (data) {
-                                    _entityTypeHistoryModal.open({
-                                        entityTypeFullName: _entityTypeFullName,
-                                        entityId: data.record.todolist.id
-                                    });
-                                }
-                            },
+                            //{
+                            //    text: app.localize('History'),
+                            //    visible: function () {
+                            //        return entityHistoryIsEnabled();
+                            //    },
+                            //    action: function (data) {
+                            //        _entityTypeHistoryModal.open({
+                            //            entityTypeFullName: _entityTypeFullName,
+                            //            entityId: data.record.todolist.id
+                            //        });
+                            //    }
+                            //},
                             {
                                 text: app.localize('Delete'),
                                 visible: function (full) {
                                     var rev = full.record.assignees.map(function (index, dom) { return index.id })
 
-                                    if (full.record.todolist.status != 4 && (($.inArray(abp.session.userId, rev) != -1) || full.record.todolist.creatorUserId == abp.session.userId)) {
+                                    if ((($.inArray(abp.session.userId, rev) != -1) || full.record.todolist.creatorUserId == abp.session.userId)) {
                                         return true
                                     }
 
@@ -587,7 +591,7 @@
             debugger;
             var Kdata;
             if (this.value == 1) {
-
+                dataTable.ajax.reload();
                 debugger;
                 abp.ui.setBusy();
 
@@ -715,28 +719,25 @@
 
                         const toNumbers = str.map((i) => Number(i));
                         var id = el.getAttribute('data-eid');
-                        if (targetId == "5" || targetId == "4") {
+                        if (targetId == "5") {
                             kanban.drake.cancel(true);
                         }
-                        else if (data == abp.session.userId)
-                            if (source === target) {
-                                kanban.drake.cancel(true);
-                            }
-                            else if ((toNumbers.indexOf(abp.session.userId) > -1) || CreatorId == abp.session.userId) {
-                                _todolistsService.update({
-                                    id: id,
-                                    status: targetId
-                                }).done(function (data) {
-                                    abp.notify.success(app.localize('SavedSuccessfully'));
-                                    debugger;
-                                    abp.event.trigger('app.UpdateTodoVC', { TaskId: id, ModuleId: 10 });
-                                    abp.event.trigger('app.UpdateKanbanBoard');
+
+                        else if ((toNumbers.indexOf(abp.session.userId) > -1) || CreatorId == abp.session.userId) {
+                            _todolistsService.update({
+                                id: id,
+                                status: targetId
+                            }).done(function (data) {
+                                abp.notify.success(app.localize('SavedSuccessfully'));
+                                debugger;
+                                abp.event.trigger('app.UpdateTodoVC', { TaskId: id, ModuleId: 10 });
+                                abp.event.trigger('app.UpdateKanbanBoard');
 
 
-                                }).always(function () {
-                                    abp.ui.clearBusy();
-                                });
-                            }
+                            }).always(function () {
+                                abp.ui.clearBusy();
+                            });
+                        }
 
                     },
 
@@ -825,6 +826,7 @@
             }
             else if (this.value == 2) {
                 debugger;
+                dataTable.ajax.reload();
                 abp.ui.setBusy();
 
                 $.ajax({
@@ -954,25 +956,22 @@
                         if (targetId == "5") {
                             kanban.drake.cancel(true);
                         }
-                        else if (data == abp.session.userId)
-                            if (source === target) {
-                                kanban.drake.cancel(true);
-                            }
-                            else if ((toNumbers.indexOf(abp.session.userId) > -1) || CreatorId == abp.session.userId) {
-                                _todolistsService.update({
-                                    id: id,
-                                    status: targetId
-                                }).done(function (data) {
-                                    abp.notify.success(app.localize('SavedSuccessfully'));
-                                    debugger;
-                                    abp.event.trigger('app.UpdateTodoVC', { TaskId: id, ModuleId: 10 });
-                                    abp.event.trigger('app.UpdateKanbanBoard');
+
+                        else if ((toNumbers.indexOf(abp.session.userId) > -1) || CreatorId == abp.session.userId) {
+                            _todolistsService.update({
+                                id: id,
+                                status: targetId
+                            }).done(function (data) {
+                                abp.notify.success(app.localize('SavedSuccessfully'));
+                                debugger;
+                                abp.event.trigger('app.UpdateTodoVC', { TaskId: id, ModuleId: 10 });
+                                abp.event.trigger('app.UpdateKanbanBoard');
 
 
-                                }).always(function () {
-                                    abp.ui.clearBusy();
-                                });
-                            }
+                            }).always(function () {
+                                abp.ui.clearBusy();
+                            });
+                        }
 
                     },
 
@@ -1060,6 +1059,7 @@
             }
             else if (this.value == 3) {
                 debugger;
+                dataTable.ajax.reload();
                 var date = new Date();
                 date.setDate(date.getDate() + 1);
                 abp.ui.setBusy();
@@ -1191,25 +1191,22 @@
                         if (targetId == "5") {
                             kanban.drake.cancel(true);
                         }
-                        else if (data == abp.session.userId)
-                            if (source === target) {
-                                kanban.drake.cancel(true);
-                            }
-                            else if ((toNumbers.indexOf(abp.session.userId) > -1) || CreatorId == abp.session.userId) {
-                                _todolistsService.update({
-                                    id: id,
-                                    status: targetId
-                                }).done(function (data) {
-                                    abp.notify.success(app.localize('SavedSuccessfully'));
-                                    debugger;
-                                    abp.event.trigger('app.UpdateTodoVC', { TaskId: id, ModuleId: 10 });
-                                    abp.event.trigger('app.UpdateKanbanBoard');
+
+                        else if ((toNumbers.indexOf(abp.session.userId) > -1) || CreatorId == abp.session.userId) {
+                            _todolistsService.update({
+                                id: id,
+                                status: targetId
+                            }).done(function (data) {
+                                abp.notify.success(app.localize('SavedSuccessfully'));
+                                debugger;
+                                abp.event.trigger('app.UpdateTodoVC', { TaskId: id, ModuleId: 10 });
+                                abp.event.trigger('app.UpdateKanbanBoard');
 
 
-                                }).always(function () {
-                                    abp.ui.clearBusy();
-                                });
-                            }
+                            }).always(function () {
+                                abp.ui.clearBusy();
+                            });
+                        }
 
                     },
 
@@ -1298,6 +1295,7 @@
             }
             else if (this.value == 4) {
                 debugger;
+                dataTable.ajax.reload();
                 const today = new Date();
 
                 // ✅ Get the first day of the current week (Sunday)
@@ -1438,25 +1436,22 @@
                         if (targetId == "5") {
                             kanban.drake.cancel(true);
                         }
-                        else if (data == abp.session.userId)
-                            if (source === target) {
-                                kanban.drake.cancel(true);
-                            }
-                            else if ((toNumbers.indexOf(abp.session.userId) > -1) || CreatorId == abp.session.userId) {
-                                _todolistsService.update({
-                                    id: id,
-                                    status: targetId
-                                }).done(function (data) {
-                                    abp.notify.success(app.localize('SavedSuccessfully'));
-                                    debugger;
-                                    abp.event.trigger('app.UpdateTodoVC', { TaskId: id, ModuleId: 10 });
-                                    abp.event.trigger('app.UpdateKanbanBoard');
+
+                        else if ((toNumbers.indexOf(abp.session.userId) > -1) || CreatorId == abp.session.userId) {
+                            _todolistsService.update({
+                                id: id,
+                                status: targetId
+                            }).done(function (data) {
+                                abp.notify.success(app.localize('SavedSuccessfully'));
+                                debugger;
+                                abp.event.trigger('app.UpdateTodoVC', { TaskId: id, ModuleId: 10 });
+                                abp.event.trigger('app.UpdateKanbanBoard');
 
 
-                                }).always(function () {
-                                    abp.ui.clearBusy();
-                                });
-                            }
+                            }).always(function () {
+                                abp.ui.clearBusy();
+                            });
+                        }
 
                     },
 
@@ -1544,7 +1539,7 @@
                 }
             }
             else if (this.value == 6) {
-
+                dataTable.ajax.reload();
                 abp.ui.setBusy();
 
                 $.ajax({
@@ -1674,25 +1669,22 @@
                         if (targetId == "5") {
                             kanban.drake.cancel(true);
                         }
-                        else if (data == abp.session.userId)
-                            if (source === target) {
-                                kanban.drake.cancel(true);
-                            }
-                            else if ((toNumbers.indexOf(abp.session.userId) > -1) || CreatorId == abp.session.userId) {
-                                _todolistsService.update({
-                                    id: id,
-                                    status: targetId
-                                }).done(function (data) {
-                                    abp.notify.success(app.localize('SavedSuccessfully'));
-                                    debugger;
-                                    abp.event.trigger('app.UpdateTodoVC', { TaskId: id, ModuleId: 10 });
-                                    abp.event.trigger('app.UpdateKanbanBoard');
+
+                        else if ((toNumbers.indexOf(abp.session.userId) > -1) || CreatorId == abp.session.userId) {
+                            _todolistsService.update({
+                                id: id,
+                                status: targetId
+                            }).done(function (data) {
+                                abp.notify.success(app.localize('SavedSuccessfully'));
+                                debugger;
+                                abp.event.trigger('app.UpdateTodoVC', { TaskId: id, ModuleId: 10 });
+                                abp.event.trigger('app.UpdateKanbanBoard');
 
 
-                                }).always(function () {
-                                    abp.ui.clearBusy();
-                                });
-                            }
+                            }).always(function () {
+                                abp.ui.clearBusy();
+                            });
+                        }
 
                     },
 
@@ -1783,7 +1775,7 @@
             else if (this.value == 5) {
                 debugger;
                 abp.ui.setBusy();
-
+                dataTable.ajax.reload();
                 $.ajax({
                     type: "POST",
                     url: abp.appPath + 'App/Todolists/GetTasks',
@@ -1911,25 +1903,22 @@
                         if (targetId == "5") {
                             kanban.drake.cancel(true);
                         }
-                        else if (data == abp.session.userId)
-                            if (source === target) {
-                                kanban.drake.cancel(true);
-                            }
-                            else if ((toNumbers.indexOf(abp.session.userId) > -1) || CreatorId == abp.session.userId) {
-                                _todolistsService.update({
-                                    id: id,
-                                    status: targetId
-                                }).done(function (data) {
-                                    abp.notify.success(app.localize('SavedSuccessfully'));
-                                    debugger;
-                                    abp.event.trigger('app.UpdateTodoVC', { TaskId: id, ModuleId: 10 });
-                                    abp.event.trigger('app.UpdateKanbanBoard');
+
+                        else if ((toNumbers.indexOf(abp.session.userId) > -1) || CreatorId == abp.session.userId) {
+                            _todolistsService.update({
+                                id: id,
+                                status: targetId
+                            }).done(function (data) {
+                                abp.notify.success(app.localize('SavedSuccessfully'));
+                                debugger;
+                                abp.event.trigger('app.UpdateTodoVC', { TaskId: id, ModuleId: 10 });
+                                abp.event.trigger('app.UpdateKanbanBoard');
 
 
-                                }).always(function () {
-                                    abp.ui.clearBusy();
-                                });
-                            }
+                            }).always(function () {
+                                abp.ui.clearBusy();
+                            });
+                        }
 
                     },
 
@@ -2020,8 +2009,50 @@
         abp.event.on('app.UpdateKanbanBoard', function () {
             var Kdata;
             debugger;
+            var DueFrom;
+            var DueTo;
+            var Assignedto;
+            var Assignedby;
             abp.ui.setBusy();
+            var filterId = $("input[type='radio'][name='WorkingDays']:checked").val();
+            if (filterId == 1) {
+                Assignedto = abp.session.userId;
+            }
+            else if (filterId == 2) {
+                DueFrom = new Date().toJSON().slice(0, 10);
+                DueTo = new Date().toJSON().slice(0, 10);
+                Assignedto = abp.session.userId;
+            }
+            else if (filterId == 3) {
+                var date = new Date();
+                date.setDate(date.getDate() + 1);
+                DueFrom = date.toJSON().slice(0, 10);
+                DueTo = date.toJSON().slice(0, 10);
+                Assignedto = abp.session.userId;
+            }
+            else if (filterId == 4) {
+                const today = new Date();
 
+                // ✅ Get the first day of the current week (Sunday)
+                const firstDay = new Date(
+                    today.setDate(today.getDate() - today.getDay()),
+                );
+
+                // ✅ Get the last day of the current week (Saturday)
+                const lastDay = new Date(
+                    today.setDate(today.getDate() - today.getDay() + 6),
+                );
+
+                DueFrom = firstDay.toJSON().slice(0, 10);
+                DueTo = lastDay.toJSON().slice(0, 10);
+                Assignedto = abp.session.userId;
+            }
+            else if (filterId == 6) {
+                Assignedby = abp.session.userId;
+            }
+            else if (filterId == 5) {
+
+            }
             $.ajax({
                 type: "POST",
                 url: abp.appPath + 'App/Todolists/GetTasks',
@@ -2029,7 +2060,7 @@
                 traditional: true,
                 async: false,
                 // contentType: "application/json; charset=utf-8",
-                data: { Assignedto: $("#assignedTo1").val(), Status: $("#status").val(), Priority: $("#priority").val(), From: $("#From").val(), To: $("#To").val(), Title: $("#Title").val(), MyTask: $("#MyTask").is(':checked') ? true : null },
+                data: { Assignedto: (filterId == 5 ? $("#assignedTo1").val() : Assignedto), DueFrom: DueFrom, DueTo: DueTo, Status: $("#status").val(), Priority: $("#priority").val(), From: $("#From").val(), To: $("#To").val(), Title: $("#Title").val(), Assignedby: Assignedby, MyTask: $("#MyTask").is(':checked') ? true : null },
                 success: function (data) {
                     debugger;
                     abp.ui.clearBusy();
@@ -2151,25 +2182,22 @@
                     if (targetId == "5") {
                         kanban.drake.cancel(true);
                     }
-                    else if (data == abp.session.userId)
-                        if (source === target) {
-                            kanban.drake.cancel(true);
-                        }
-                        else if ((toNumbers.indexOf(abp.session.userId) > -1) || CreatorId == abp.session.userId) {
-                            _todolistsService.update({
-                                id: id,
-                                status: targetId
-                            }).done(function (data) {
-                                abp.notify.success(app.localize('SavedSuccessfully'));
-                                debugger;
-                                abp.event.trigger('app.UpdateTodoVC', { TaskId: id, ModuleId: 10 });
-                                abp.event.trigger('app.UpdateKanbanBoard');
+
+                    else if ((toNumbers.indexOf(abp.session.userId) > -1) || CreatorId == abp.session.userId) {
+                        _todolistsService.update({
+                            id: id,
+                            status: targetId
+                        }).done(function (data) {
+                            abp.notify.success(app.localize('SavedSuccessfully'));
+                            debugger;
+                            abp.event.trigger('app.UpdateTodoVC', { TaskId: id, ModuleId: 10 });
+                            abp.event.trigger('app.UpdateKanbanBoard');
 
 
-                            }).always(function () {
-                                abp.ui.clearBusy();
-                            });
-                        }
+                        }).always(function () {
+                            abp.ui.clearBusy();
+                        });
+                    }
 
                 },
 
@@ -2343,12 +2371,20 @@
                 deleteTodolist(this.id)
         });
         $(document).on("click", ".editdata", function (e) {
-
-            var data = parseInt($(this).attr('data-creator'))
-            var data1 = parseInt($(this).attr('data-userid'))
-
-            if (data == abp.session.userId || data1 == abp.session.userId)
+            debugger;
+            var data1 = $(this).attr('data-userid');
+            if (data1 == undefined) {
                 _createOrEditModal.open({ id: this.id });
+
+            }
+            else {
+                var data = parseInt($(this).attr('data-creator'))
+                var str = data1.split(',');
+
+                const toNumbers = str.map((i) => Number(i));
+                if ((toNumbers.indexOf(abp.session.userId) > -1) || data == abp.session.userId)
+                    _createOrEditModal.open({ id: this.id });
+            }
 
         });
 
@@ -2364,6 +2400,7 @@
             $('#AdvacedAuditFiltersArea').slideUp();
         });
         $('#Search').click(function () {
+            dataTable.ajax.reload();
             abp.event.trigger('app.UpdateKanbanBoard');
         });
 
@@ -2586,25 +2623,22 @@ var KTKanbanBoardDemo = function () {
                 if (targetId == "5") {
                     kanban.drake.cancel(true);
                 }
-                else if (data == abp.session.userId)
-                    if (source === target) {
-                        kanban.drake.cancel(true);
-                    }
-                    else if ((toNumbers.indexOf(abp.session.userId) > -1) || CreatorId == abp.session.userId) {
-                        _todolistsService.update({
-                            id: id,
-                            status: targetId
-                        }).done(function (data) {
-                            abp.notify.success(app.localize('SavedSuccessfully'));
-                            debugger;
-                            abp.event.trigger('app.UpdateTodoVC', { TaskId: id, ModuleId: 10 });
-                            abp.event.trigger('app.UpdateKanbanBoard');
+
+                else if ((toNumbers.indexOf(abp.session.userId) > -1) || CreatorId == abp.session.userId) {
+                    _todolistsService.update({
+                        id: id,
+                        status: targetId
+                    }).done(function (data) {
+                        abp.notify.success(app.localize('SavedSuccessfully'));
+                        debugger;
+                        abp.event.trigger('app.UpdateTodoVC', { TaskId: id, ModuleId: 10 });
+                        abp.event.trigger('app.UpdateKanbanBoard');
 
 
-                        }).always(function () {
-                            abp.ui.clearBusy();
-                        });
-                    }
+                    }).always(function () {
+                        abp.ui.clearBusy();
+                    });
+                }
 
             },
 

@@ -263,11 +263,11 @@
                                                 <label class="form-label" for="ManagementReview_StartTime">@L("AssignedTo")</label>
                                                                 <div id="dropdownTree"></div>
 
-                                                                <ejs-dropdowntree created="created" showCheckBox="true" treeSettings="@treeSettings" id="assigned" width="100%" popupHeight="350px" AllowFiltering="true"  cssClass="ddt-template" placeholder="Select an employee" headerTemplate="@Html.Raw("<div class=\"head\">Employee List</div>")"
+                                                                <ejs-dropdowntree showCheckBox="true"  id="assigned" width="100%" popupHeight="350px" AllowFiltering="true" cssClass="ddt-template" placeholder="Select an employee" headerTemplate="@Html.Raw("<div class=\"head\">Employee List</div>")"
                                                                  itemTemplate="${conditionalTemplate(data)}"
                                                                 valueTemplate="${valueTemplate(data)}">
                                                                 <e-dropdowntree-treeSettings autoCheck="true"></e-dropdowntree-treeSettings>
-                                                        <e-dropdowntree-fields  imageURL="/Profile/GetProfilePictureByUser?userId=${UserId}" dataSource="@Model.TodolistUserList" value="Id" parentValue="ParentId"  text="Fullname" hasChildren="HasTeam" expanded="Expanded" selectable="selectable"></e-dropdowntree-fields>
+                                                                    <e-dropdowntree-fields imageURL="/Profile/GetProfilePictureByUser?userId=${UserId}" dataSource="@Model.TodolistUserList" value="Id" parentValue="ParentId" text="Fullname" hasChildren="HasTeam" expanded="Expanded" selected="selected" selectable="selectable"></e-dropdowntree-fields>
                                                         </ejs-dropdowntree>
 
                                                               
@@ -427,7 +427,7 @@
                                                                                         <th>@L("AssignedTo")</th>
                                                                                         <th>@L("Progress")</th>
 
-                                                                                        <th>@L("Actions")</th>
+                                                                                       @*  <th>@L("Actions")</th> *@
                                                                                     </tr>
                                                                                 </thead>
                                                                             </table>
@@ -600,7 +600,7 @@
     var ModuleId =(Model.Todolist.ModuleId==0 ? 10 : Model.Todolist.ModuleId);
     }   
     <script type="text/javascript">
-    var defaultRTE;
+    var _todoAssigneesService = abp.services.app.todoAssignees;
 
     var data = @Html.Raw(Json.Serialize(Model.TodolistUserList));
 
@@ -618,17 +618,27 @@
     //     var dropDownTreeInstance = ej.base.getComponent(document.getElementById('assigned'), 'dropdowntree');
     //     dropDownTreeInstance.nodeSelecting = onNodeSelecting;
     // }
-    function created() {
+    
+    function OnNodeSelection(args) {
         debugger;
-        defaultRTE = this;
-        var dropdownTree = document.getElementById("assigned").ej2_instances[0];
-        dropdownTree.refresh()
-        defaultRTE.refresh()
-        dropdownTree.treeObj.properties.nodeSelecting = function (args) {
-            if (args.node.classList.contains("e-level-1")) {
-                args.cancel = true;
-            }
+        var Id = $("#Id").val();
+        var selectedItem = args.itemData.id.split("-");
+        if (args.itemData.isChecked == "false" && Id != undefined) {
+            deleteTodoAssignee(selectedItem[1], Id)
+
         }
+
+    }
+    function deleteTodoAssignee(Id, TodolistId) {
+
+        _todoAssigneesService.delete({
+            userId: Id,
+            todolistId: TodolistId
+        }).done(function () {
+            getTodoAssignees(true);
+            abp.notify.success(app.localize('SuccessfullyDeleted'));
+        });
+
     }
   
      $(document).ready(function () {
@@ -646,6 +656,9 @@
             dropDownTreeInstance.value = selectedIds;
             dropDownTreeInstance.dataBind();
         }
+
+
+        
     });
     // var hierarchicalData = @Html.Raw(Json.Serialize(Model.TodolistUserList));
     //     debugger;
@@ -706,7 +719,7 @@
                 //  var jsonResult = response.result;
                 debugger;
                 chat.sendAllMessage();
-
+            abp.event.trigger('app.updateDocVaultModalSaved');
                 //$('#CommentMessage').val('[image]{"id":"' + jsonResult.result.id + '", "name":"' + jsonResult.result.name + '", "contentType":"' + jsonResult.result.contentType + '"}');
                 //_applicationCommentsesService.createOrEdit({
                 //    comment: $('#CommentMessage').val(),
@@ -751,6 +764,8 @@
                 //var jsonResult = response.result;
                 debugger;
                 chat.sendAllMessage();
+            abp.event.trigger('app.updateDocVaultModalSaved');
+
                 //$('#CommentMessage').val('[file]{"id":"' + jsonResult.result.id + '", "name":"' + jsonResult.result.name + '", "contentType":"' + jsonResult.result.contentType + '"}');
                 //_applicationCommentsesService.createOrEdit({
                 //    comment: $('#CommentMessage').val(),

@@ -179,7 +179,7 @@ namespace GRC.Authorization.Users
             var output = new GetUserForEditOutput
             {
                 Roles = userRoleDtos,
-                AllOrganizationUnits = ObjectMapper.Map<List<OrganizationUnitDto>>(allOrganizationUnits.Where(c=>c.ParentId==null)),
+                AllOrganizationUnits = ObjectMapper.Map<List<OrganizationUnitDto>>(allOrganizationUnits),
                 MemberedOrganizationUnits = new List<string>()
             };
 
@@ -503,14 +503,36 @@ namespace GRC.Authorization.Users
                 }).ToListAsync();
         }
 
-        public async Task<List<DepartmentLookupTableDto>> GetAllDepartmentForTableDropdown()
+        public async Task<IEnumerable<SelectListItem>> GetAllDepartmentForTableDropdown()
         {
-            return await _organizationUnitRepository.GetAll()
-                .Select(department => new DepartmentLookupTableDto
-                {
-                    Id = department.Id,
-                    DisplayName = department == null || department.DisplayName == null ? "" : department.DisplayName.ToString()
-                }).ToListAsync();
+            var parameters = new SqlParameter[] {
+                new  SqlParameter("@TenantId", AbpSession.TenantId ?? 0)
+            };
+            var data = await _storeProcedureRepository.GetStoreProcedureService("GetAllDepartmentByCompany", parameters);
+
+
+            var selectListGroups = data
+            .Where(c => c.ParentId == null)
+            .Select(i => new
+            {
+                Code = i.Code,
+                Group = new SelectListGroup { Name = i.DisplayName }
+            })
+            .ToDictionary(x => x.Code, x => x.Group);
+
+            // Create the SelectListItems with appropriate groups  
+            var selectListItems = data
+            .Where(user => user.ParentId != null) // Exclude parent items from the dropdown  
+            .Select(user => new SelectListItem
+            {
+                Value = user.Id.ToString(),
+                Text = user.DisplayName,
+                Group = selectListGroups.FirstOrDefault(g => user.Code.StartsWith(g.Key)).Value
+            })
+            .ToList();
+          
+
+            return selectListItems;
         }
 
 		public async Task<IEnumerable<Employee>> UserListWithDepartment()

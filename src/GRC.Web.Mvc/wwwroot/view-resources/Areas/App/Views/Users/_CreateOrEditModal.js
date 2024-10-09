@@ -100,6 +100,7 @@
                 var selectedItem = data.find(item => item.id == dropDownTreeInstance.value).id.split("-");
                 user.managerId = selectedItem[1];
             }
+            user.organizationUnitId = $("#organizationUnitId").val();
             //var dropdownTreeInstance = $('#managerId')[0].ej2_instances[0]; // Get instance using ej2_instances  
             //var selectedItems = dropdownTreeInstance.value;  
 

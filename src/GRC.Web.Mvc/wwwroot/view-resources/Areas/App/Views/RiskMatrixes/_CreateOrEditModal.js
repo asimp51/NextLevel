@@ -78,336 +78,336 @@
 
         });
 
-        $(document).on("click", 'tr td:last-child input[type="checkbox"]', function (e) {
-            // alert($(this).is(':checked'))
-            e.stopImmediatePropagation();
+        //$(document).on("click", 'tr td:last-child input[type="checkbox"]', function (e) {
+        //    // alert($(this).is(':checked'))
+        //    e.stopImmediatePropagation();
 
-            debugger;
-            var rowCount = $("#LK tr").length;
-            var id = this.value;
-            var loop = parseInt($("#Min" + id).attr("data-loop"));
-            var min = $("#SB" + loop).data("min");
-            var max = $("#SB" + loop).data("max");
-            var countchecked = $("#LK input[type=checkbox]:checked").length;
-            debugger;
-            if (countchecked >= 3) {
-                //enable/disable all except checkboxes, based on the row is checked or not
-                $(this).closest('tr').find(":input:not(:last)").prop('disabled', !this.checked);
-                if (loop == 4 && $(this).is(':not(:checked)')) {
-                    if (min != 0 && max != 0) {
-                        for (j = min; j <= max; j++) {
-                            if ($("#IsActive3").is(':checked')) {
-                                $("#M" + j).css('background-color', $("#SB3").data("color"));
-                                if (j == min) {
-                                    $("#SB" + loop).html("not in use");
-                                    $("#SB" + loop).data("color", "gray");
-                                    $("#SB" + loop).css('background-color', "gray");
-                                    $("#SB3").data("min", $("#SB" + loop).data("min"));
-                                    $("#SB3").html($("#SB" + loop).data("min") + " - " + $("#SB3").data("max"));
-                                    $("#Min3").val($("#SB" + loop).data("min"));
-                                    $("#Min3").data("loop", $("#SB" + loop).data("min"));
-                                    $("#SB" + loop).data("min", 0);
-                                    $("#SB" + loop).data("max", 0);
-                                    $("#Min" + loop).val(0);
-                                    $("#Max" + loop).val(0);
-                                    $("#Color" + loop).val("gray");
-                                }
-                            }
-                            else if ($("#IsActive2").is(':checked')) {
-                                $("#M" + j).css('background-color', $("#SB2").data("color"));
-                                if (j == min) {
-                                    $("#SB" + loop).html("not in use");
-                                    $("#SB" + loop).data("color", "gray");
-                                    $("#SB" + loop).css('background-color', "gray");
-                                    $("#SB2").data("min", $("#SB" + loop).data("min"));
-                                    $("#SB2").html($("#SB" + loop).data("min") + " - " + $("#SB2").data("max"));
-                                    $("#Min2").val($("#SB" + loop).data("min"));
-                                    $("#Min2").data("loop", $("#SB" + loop).data("min"));
-                                    $("#SB" + loop).data("min", 0);
-                                    $("#SB" + loop).data("max", 0);
-                                    $("#Min" + loop).val(0);
-                                    $("#Max" + loop).val(0);
-                                    $("#Color" + loop).val("gray");
-                                }
-                            }
-                            else if ($("#IsActive1").is(':checked')) {
-                                $("#M" + j).css('background-color', $("#SB1").data("color"));
-                                if (j == min) {
+        //    debugger;
+        //    var rowCount = $("#LK tr").length;
+        //    var id = this.value;
+        //    var loop = parseInt($("#Min" + id).attr("data-loop"));
+        //    var min = $("#SB" + loop).data("min");
+        //    var max = $("#SB" + loop).data("max");
+        //    var countchecked = $("#LK input[type=checkbox]:checked").length;
+        //    debugger;
+        //    if (countchecked >= 3) {
+        //        //enable/disable all except checkboxes, based on the row is checked or not
+        //        $(this).closest('tr').find(":input:not(:last)").prop('disabled', !this.checked);
+        //        if (loop == 4 && $(this).is(':not(:checked)')) {
+        //            if (min != 0 && max != 0) {
+        //                for (j = min; j <= max; j++) {
+        //                    if ($("#IsActive3").is(':checked')) {
+        //                        $("#M" + j).css('background-color', $("#SB3").data("color"));
+        //                        if (j == min) {
+        //                            $("#SB" + loop).html("not in use");
+        //                            $("#SB" + loop).data("color", "gray");
+        //                            $("#SB" + loop).css('background-color', "gray");
+        //                            $("#SB3").data("min", $("#SB" + loop).data("min"));
+        //                            $("#SB3").html($("#SB" + loop).data("min") + " - " + $("#SB3").data("max"));
+        //                            $("#Min3").val($("#SB" + loop).data("min"));
+        //                            $("#Min3").data("loop", $("#SB" + loop).data("min"));
+        //                            $("#SB" + loop).data("min", 0);
+        //                            $("#SB" + loop).data("max", 0);
+        //                            $("#Min" + loop).val(0);
+        //                            $("#Max" + loop).val(0);
+        //                            $("#Color" + loop).val("gray");
+        //                        }
+        //                    }
+        //                    else if ($("#IsActive2").is(':checked')) {
+        //                        $("#M" + j).css('background-color', $("#SB2").data("color"));
+        //                        if (j == min) {
+        //                            $("#SB" + loop).html("not in use");
+        //                            $("#SB" + loop).data("color", "gray");
+        //                            $("#SB" + loop).css('background-color', "gray");
+        //                            $("#SB2").data("min", $("#SB" + loop).data("min"));
+        //                            $("#SB2").html($("#SB" + loop).data("min") + " - " + $("#SB2").data("max"));
+        //                            $("#Min2").val($("#SB" + loop).data("min"));
+        //                            $("#Min2").data("loop", $("#SB" + loop).data("min"));
+        //                            $("#SB" + loop).data("min", 0);
+        //                            $("#SB" + loop).data("max", 0);
+        //                            $("#Min" + loop).val(0);
+        //                            $("#Max" + loop).val(0);
+        //                            $("#Color" + loop).val("gray");
+        //                        }
+        //                    }
+        //                    else if ($("#IsActive1").is(':checked')) {
+        //                        $("#M" + j).css('background-color', $("#SB1").data("color"));
+        //                        if (j == min) {
 
-                                    $("#SB" + loop).html("not in use");
-                                    $("#SB" + loop).data("color", "gray");
-                                    $("#SB" + loop).css('background-color', "gray");
-                                    $("#SB1").data("min", $("#SB" + loop).data("min"));
-                                    $("#SB1").html($("#SB" + loop).data("min") + " - " + $("#SB1").data("max"));
-                                    $("#Min1").val($("#SB" + loop).data("min"));
-                                    $("#Min1").data("loop", $("#SB" + loop).data("min"));
-                                    $("#SB" + loop).data("min", 0);
-                                    $("#SB" + loop).data("max", 0);
-                                    $("#Min" + loop).val(0);
-                                    $("#Max" + loop).val(0);
-                                    $("#Color" + loop).val("gray");
-                                }
-                            }
-                            else {
-                                $("#M" + j).css('background-color', $("#SB0").data("color"));
-                                if (j == min) {
+        //                            $("#SB" + loop).html("not in use");
+        //                            $("#SB" + loop).data("color", "gray");
+        //                            $("#SB" + loop).css('background-color', "gray");
+        //                            $("#SB1").data("min", $("#SB" + loop).data("min"));
+        //                            $("#SB1").html($("#SB" + loop).data("min") + " - " + $("#SB1").data("max"));
+        //                            $("#Min1").val($("#SB" + loop).data("min"));
+        //                            $("#Min1").data("loop", $("#SB" + loop).data("min"));
+        //                            $("#SB" + loop).data("min", 0);
+        //                            $("#SB" + loop).data("max", 0);
+        //                            $("#Min" + loop).val(0);
+        //                            $("#Max" + loop).val(0);
+        //                            $("#Color" + loop).val("gray");
+        //                        }
+        //                    }
+        //                    else {
+        //                        $("#M" + j).css('background-color', $("#SB0").data("color"));
+        //                        if (j == min) {
 
-                                    $("#SB" + loop).html("not in use");
-                                    $("#SB" + loop).data("color", "gray");
-                                    $("#SB" + loop).css('background-color', "gray");
-                                    $("#SB0").data("min", $("#SB" + loop).data("min"));
-                                    $("#SB0").html($("#SB" + loop).data("min") + " - " + $("#SB0").data("max"));
-                                    $("#Min0").val($("#SB" + loop).data("min"));
-                                    $("#Min0").data("loop", $("#SB" + loop).data("min"));
-                                    $("#SB" + loop).data("min", 0);
-                                    $("#SB" + loop).data("max", 0);
-                                    $("#Min" + loop).val(0);
-                                    $("#Max" + loop).val(0);
-                                    $("#Color" + loop).val("gray");
-                                }
-                            }
-                        }
-                    }
-
-
-                }
-                else if (loop == 4) {
-                    $("#SB" + loop).data("color", $("#Low").val());
-
-                    if ($("#SB3").data("max") != 1) {
-                        for (j = 1; j <= 2; j++) {
-                            $("#M" + j).css('background-color', $("#Low").val());
-                        }
-                        $("#SB" + loop).html("1 - 2");
-                        //  $("#SB" + loop).data("color", $("#Low").val());
-                        $("#SB" + loop).css('background-color', $("#Low").val());
+        //                            $("#SB" + loop).html("not in use");
+        //                            $("#SB" + loop).data("color", "gray");
+        //                            $("#SB" + loop).css('background-color', "gray");
+        //                            $("#SB0").data("min", $("#SB" + loop).data("min"));
+        //                            $("#SB0").html($("#SB" + loop).data("min") + " - " + $("#SB0").data("max"));
+        //                            $("#Min0").val($("#SB" + loop).data("min"));
+        //                            $("#Min0").data("loop", $("#SB" + loop).data("min"));
+        //                            $("#SB" + loop).data("min", 0);
+        //                            $("#SB" + loop).data("max", 0);
+        //                            $("#Min" + loop).val(0);
+        //                            $("#Max" + loop).val(0);
+        //                            $("#Color" + loop).val("gray");
+        //                        }
+        //                    }
+        //                }
+        //            }
 
 
+        //        }
+        //        else if (loop == 4) {
+        //            $("#SB" + loop).data("color", $("#Low").val());
 
-                        $("#SB" + loop).data("min", 1);
-                        $("#SB" + loop).data("max", 2);
-                        $("#Min" + loop).val(1);
-                        $("#Max" + loop).val(2);
-                        $("#Color" + loop).val($("#Low").val());
-                        if ($("#IsActive3").is(':checked')) {
-                            $("#Min3").val(3);
-                            $("#SB3").data("min", 3);
-                            $("#SB3").html(($("#SB" + loop).data("max") + 1) + " - " + $("#SB3").data("max"));
-                            $("#Min3").data("loop", 3);
-                        }
-                        else if ($("#IsActive2").is(':checked')) {
-                            $("#Min2").val(3);
-                            $("#SB2").data("min", 3);
-                            $("#SB2").html(($("#SB" + loop).data("max") + 1) + " - " + $("#SB2").data("max"));
-                            $("#Min2").data("loop", 3);
-                        }
-                        else if ($("#IsActive1").is(':checked')) {
-                            $("#Min1").val(3);
-                            $("#SB1").data("min", 3);
-                            $("#SB1").html(($("#SB" + loop).data("max") + 1) + " - " + $("#SB1").data("max"));
-                            $("#Min1").data("loop", 3);
-                        }
-                        else {
-                            $("#Min0").val(3);
-                            $("#SB0").data("min", 3);
-                            $("#SB0").html(($("#SB" + loop).data("max") + 1) + " - " + $("#SB0").data("max"));
-                            $("#Min0").data("loop", 3);
-                        }
-
-                    }
-                }
-
-                else if (loop == 3 && $(this).is(':not(:checked)')) {
-
-                    for (j = min; j <= max; j++) {
-                        $("#M" + j).css('background-color', $("#SB2").data("color"));
-                    }
-                    $("#SB" + loop).html("not in use");
-                    $("#SB" + loop).data("color", "gray");
-                    $("#SB" + loop).css('background-color', "gray");
-                    $("#SB2").data("min", $("#SB" + loop).data("min"));
-                    $("#SB2").html($("#SB" + loop).data("min") + " - " + $("#SB2").data("max"));
-                    $("#Min2").val($("#SB" + loop).data("min"));
-
-                    $("#SB" + loop).data("min", 0);
-                    $("#SB" + loop).data("max", 0);
-                    $("#Min" + loop).val(0);
-                    $("#Max" + loop).val(0);
-                    $("#Color" + loop).val("gray");
-
-                }
-                else if (loop == 3) {
-                    for (j = $("#SB2").data("min"); j <= $("#SB2").data("min"); j++) {
-                        $("#M" + j).css('background-color', $("#Moderate").val());
-                    }
-                    $("#SB" + loop).html($("#SB2").data("min") + " - " + $("#SB2").data("min"));
-                    $("#SB" + loop).data("color", $("#Moderate").val());
-                    $("#SB" + loop).css('background-color', $("#Moderate").val());
-                    $("#SB2").html(($("#SB2").data("min") + 1) + " - " + $("#SB2").data("max"));
-                    $("#SB2").data("min", ($("#SB2").data("min") + 1));
-
-                    $("#Min2").val($("#SB2").data("min"));
-
-                    $("#SB" + loop).data("min", ($("#SB2").data("min") - 1));
-                    $("#SB" + loop).data("max", ($("#SB2").data("min") - 1));
-                    $("#Min" + loop).val(($("#SB2").data("min") - 1));
-                    $("#Max" + loop).val(($("#SB2").data("min") - 1));
-                    $("#Color" + loop).val($("#Moderate").val());
-                }
-
-                else if (loop == 2 && $(this).is(':not(:checked)')) {
-
-                    for (j = $("#SB" + loop).data("min"); j <= $("#SB" + loop).data("max"); j++) {
-                        $("#M" + j).css('background-color', $("#SB1").data("color"));
-                    }
-                    $("#SB" + loop).html("not in use");
-                    $("#SB" + loop).data("color", "gray");
-                    $("#SB" + loop).css('background-color', "gray");
-                    $("#SB1").data("min", $("#SB" + loop).data("min"));
-                    $("#SB1").html($("#SB" + loop).data("min") + " - " + $("#SB1").data("max"));
-                    $("#Min1").val($("#SB" + loop).data("min"));
-
-                    $("#SB" + loop).data("min", 0);
-                    $("#SB" + loop).data("max", 0);
-                    $("#Min" + loop).val(0);
-                    $("#Max" + loop).val(0);
-                    $("#Color" + loop).val("gray");
-
-                }
-                else if (loop == 2) {
-                    for (j = $("#SB1").data("min"); j <= $("#SB1").data("min"); j++) {
-                        $("#M" + j).css('background-color', $("#Significant").val());
-                    }
-                    $("#SB" + loop).html($("#SB1").data("min") + " - " + $("#SB1").data("min"));
-                    $("#SB" + loop).data("color", $("#Significant").val());
-                    $("#SB" + loop).css('background-color', $("#Significant").val());
-                    $("#SB1").html(($("#SB1").data("min") + 1) + " - " + $("#SB1").data("max"));
-                    $("#SB1").data("min", ($("#SB1").data("min") + 1));
-
-                    $("#Min1").val($("#SB1").data("min"));
-
-                    $("#SB" + loop).data("min", ($("#SB1").data("min") - 1));
-                    $("#SB" + loop).data("max", ($("#SB1").data("min") - 1));
-                    $("#Min" + loop).val(($("#SB1").data("min") - 1));
-                    $("#Max" + loop).val(($("#SB1").data("min") - 1));
-                    $("#Color" + loop).val($("#Significant").val());
-                }
-
-                else if (loop == 1 && $(this).is(':not(:checked)')) {
-
-                    for (j = min; j <= max; j++) {
-                        $("#M" + j).css('background-color', $("#SB2").data("color"));
-                    }
-                    $("#SB" + loop).html("not in use");
-                    $("#SB" + loop).data("color", "gray");
-                    $("#SB" + loop).css('background-color', "gray");
-                    if ($("#IsActive0").is(':checked')) {
-
-                        $("#SB0").data("min", $("#SB" + loop).data("min"));
-                        $("#SB0").html($("#SB" + loop).data("min") + " - " + $("#SB0").data("max"));
-                        $("#Min0").val($("#SB" + loop).data("min"));
-                    }
-
-                    $("#SB2").html(($("#SB2").data("min")) + " - " + $("#SB1").data("max"));
-                    $("#SB2").data("min", ($("#SB2").data("min")));
-                    $("#SB2").data("max", ($("#SB1").data("max")));
-
-                    $("#Min2").val($("#SB2").data("min"));
-                    $("#Max2").val($("#SB1").data("max"));
-
-                    $("#SB" + loop).data("min", 25);
-                    $("#SB" + loop).data("max", 25);
-                    $("#Min" + loop).val(25);
-                    $("#Max" + loop).val(25);
-                    $("#Color" + loop).val($("#Moderate").val());
-
-                }
-                else if (loop == 1) {
-                    for (j = $("#SB0").data("min"); j <= $("#SB0").data("max"); j++) {
-                        $("#M" + j).css('background-color', $("#High").val());
-                    }
-                    $("#SB" + loop).html($("#SB0").data("min") + " - " + $("#SB0").data("max"));
-                    $("#SB" + loop).data("color", $("#High").val());
-                    $("#SB" + loop).css('background-color', $("#High").val());
-                    $("#SB2").html($("#SB2").data("min") + " - " + ($("#SB2").data("max") - 1));
-                    $("#SB2").data("min", $("#SB2").data("min"));
-
-                    $("#Min2").val($("#SB2").data("min"));
-
-                    $("#SB" + loop).data("min", ($("#SB2").data("max") + 1));
-                    $("#SB" + loop).data("max", ($("#SB2").data("max") + 1));
-                    $("#Min" + loop).val(($("#SB2").data("max") + 1));
-                    $("#Max" + loop).val(($("#SB2").data("max") + 1));
-                    $("#Color" + loop).val($("#High").val());
-                }
-
-                else if (loop == 0 && $(this).is(':not(:checked)')) {
-
-                    for (j = $("#SB" + loop).data("min"); j <= $("#SB" + loop).data("max"); j++) {
-                        $("#M" + j).css('background-color', $("#SB1").data("color"));
-                    }
-                    $("#SB" + loop).html("not in use");
-                    $("#SB" + loop).data("color", "gray");
-                    $("#SB" + loop).css('background-color', "gray");
-                    $("#SB1").data("max", $("#SB" + loop).data("max"));
-                    $("#SB1").html($("#SB1").data("min") + " - " + $("#SB" + loop).data("max"));
-                    $("#SB" + loop).data("min", 25);
-                    $("#SB" + loop).data("max", 25);
-                    $("#Min" + loop).val(25);
-                    $("#Max" + loop).val(25);
-                    $("#Color" + loop).val("gray");
-
-                }
-                else if (loop == 0) {
-                    if ($("#IsActive1").is(':checked')) {
-                        $("#Min1").val(25);
-                        $("#SB1").data("min", 25);
-                        $("#SB1").html(($("#SB" + loop).data("max") + 1) + " - " + $("#SB3").data("max"));
-                        $("#Min1").data("loop", 25);
-                    }
-                    else if ($("#IsActive2").is(':checked')) {
-                        $("#Min2").val(3);
-                        $("#SB2").data("min", 3);
-                        $("#SB2").html(($("#SB" + loop).data("max") + 1) + " - " + $("#SB2").data("max"));
-                        $("#Min2").data("loop", 3);
-                    }
-                    else if ($("#IsActive3").is(':checked')) {
-                        $("#Min3").val(3);
-                        $("#SB3").data("min", 3);
-                        $("#SB3").html(($("#SB" + loop).data("max") + 1) + " - " + $("#SB1").data("max"));
-                        $("#Min3").data("loop", 3);
-                    }
-                    else {
-                        $("#Min0").val(3);
-                        $("#SB0").data("min", 3);
-                        $("#SB0").html(($("#SB" + loop).data("max") + 1) + " - " + $("#SB0").data("max"));
-                        $("#Min0").data("loop", 3);
-                    }
-                    //for (j = $("#SB2").data("max"); j <= $("#SB0").data("max"); j++) {
-                    //    $("#M" + j).css('background-color', $("#Extreme").val());
-                    //}
-                    //$("#SB" + loop).html($("#SB0").data("min") + " - " + $("#SB0").data("max"));
-                    //$("#SB" + loop).data("color", $("#Extreme").val());
-                    //$("#SB" + loop).css('background-color', $("#Extreme").val());
-                    //$("#SB1").html(($("#SB0").data("min")-1) + " - " + ($("#SB0").data("max") - 1));
-                    //$("#SB1").data("max", ($("#SB0").data("max") - 1));
-
-                    //$("#Max1").val($("#SB0").data("max"));
-
-                    //$("#SB" + loop).data("min", ($("#SB0").data("max") -1));
-                    //$("#SB" + loop).data("max", ($("#SB0").data("max") - 1));
-                    //$("#Min" + loop).val(($("#SB0").data("max") - 1));
-                    //$("#Max" + loop).val(($("#SB0").data("max") - 1));
-                    //$("#Color" + loop).val($("#Extreme").val());
-                }
+        //            if ($("#SB3").data("max") != 1) {
+        //                for (j = 1; j <= 2; j++) {
+        //                    $("#M" + j).css('background-color', $("#Low").val());
+        //                }
+        //                $("#SB" + loop).html("1 - 2");
+        //                //  $("#SB" + loop).data("color", $("#Low").val());
+        //                $("#SB" + loop).css('background-color', $("#Low").val());
 
 
-            }
-            else {
-                $(this).prop('checked', true);
-                bootbox.alert("Cannot disable! A minimum of three legend keys are required.");
-            }
-        });
+
+        //                $("#SB" + loop).data("min", 1);
+        //                $("#SB" + loop).data("max", 2);
+        //                $("#Min" + loop).val(1);
+        //                $("#Max" + loop).val(2);
+        //                $("#Color" + loop).val($("#Low").val());
+        //                if ($("#IsActive3").is(':checked')) {
+        //                    $("#Min3").val(3);
+        //                    $("#SB3").data("min", 3);
+        //                    $("#SB3").html(($("#SB" + loop).data("max") + 1) + " - " + $("#SB3").data("max"));
+        //                    $("#Min3").data("loop", 3);
+        //                }
+        //                else if ($("#IsActive2").is(':checked')) {
+        //                    $("#Min2").val(3);
+        //                    $("#SB2").data("min", 3);
+        //                    $("#SB2").html(($("#SB" + loop).data("max") + 1) + " - " + $("#SB2").data("max"));
+        //                    $("#Min2").data("loop", 3);
+        //                }
+        //                else if ($("#IsActive1").is(':checked')) {
+        //                    $("#Min1").val(3);
+        //                    $("#SB1").data("min", 3);
+        //                    $("#SB1").html(($("#SB" + loop).data("max") + 1) + " - " + $("#SB1").data("max"));
+        //                    $("#Min1").data("loop", 3);
+        //                }
+        //                else {
+        //                    $("#Min0").val(3);
+        //                    $("#SB0").data("min", 3);
+        //                    $("#SB0").html(($("#SB" + loop).data("max") + 1) + " - " + $("#SB0").data("max"));
+        //                    $("#Min0").data("loop", 3);
+        //                }
+
+        //            }
+        //        }
+
+        //        else if (loop == 3 && $(this).is(':not(:checked)')) {
+
+        //            for (j = min; j <= max; j++) {
+        //                $("#M" + j).css('background-color', $("#SB2").data("color"));
+        //            }
+        //            $("#SB" + loop).html("not in use");
+        //            $("#SB" + loop).data("color", "gray");
+        //            $("#SB" + loop).css('background-color', "gray");
+        //            $("#SB2").data("min", $("#SB" + loop).data("min"));
+        //            $("#SB2").html($("#SB" + loop).data("min") + " - " + $("#SB2").data("max"));
+        //            $("#Min2").val($("#SB" + loop).data("min"));
+
+        //            $("#SB" + loop).data("min", 0);
+        //            $("#SB" + loop).data("max", 0);
+        //            $("#Min" + loop).val(0);
+        //            $("#Max" + loop).val(0);
+        //            $("#Color" + loop).val("gray");
+
+        //        }
+        //        else if (loop == 3) {
+        //            for (j = $("#SB2").data("min"); j <= $("#SB2").data("min"); j++) {
+        //                $("#M" + j).css('background-color', $("#Moderate").val());
+        //            }
+        //            $("#SB" + loop).html($("#SB2").data("min") + " - " + $("#SB2").data("min"));
+        //            $("#SB" + loop).data("color", $("#Moderate").val());
+        //            $("#SB" + loop).css('background-color', $("#Moderate").val());
+        //            $("#SB2").html(($("#SB2").data("min") + 1) + " - " + $("#SB2").data("max"));
+        //            $("#SB2").data("min", ($("#SB2").data("min") + 1));
+
+        //            $("#Min2").val($("#SB2").data("min"));
+
+        //            $("#SB" + loop).data("min", ($("#SB2").data("min") - 1));
+        //            $("#SB" + loop).data("max", ($("#SB2").data("min") - 1));
+        //            $("#Min" + loop).val(($("#SB2").data("min") - 1));
+        //            $("#Max" + loop).val(($("#SB2").data("min") - 1));
+        //            $("#Color" + loop).val($("#Moderate").val());
+        //        }
+
+        //        else if (loop == 2 && $(this).is(':not(:checked)')) {
+
+        //            for (j = $("#SB" + loop).data("min"); j <= $("#SB" + loop).data("max"); j++) {
+        //                $("#M" + j).css('background-color', $("#SB1").data("color"));
+        //            }
+        //            $("#SB" + loop).html("not in use");
+        //            $("#SB" + loop).data("color", "gray");
+        //            $("#SB" + loop).css('background-color', "gray");
+        //            $("#SB1").data("min", $("#SB" + loop).data("min"));
+        //            $("#SB1").html($("#SB" + loop).data("min") + " - " + $("#SB1").data("max"));
+        //            $("#Min1").val($("#SB" + loop).data("min"));
+
+        //            $("#SB" + loop).data("min", 0);
+        //            $("#SB" + loop).data("max", 0);
+        //            $("#Min" + loop).val(0);
+        //            $("#Max" + loop).val(0);
+        //            $("#Color" + loop).val("gray");
+
+        //        }
+        //        else if (loop == 2) {
+        //            for (j = $("#SB1").data("min"); j <= $("#SB1").data("min"); j++) {
+        //                $("#M" + j).css('background-color', $("#Significant").val());
+        //            }
+        //            $("#SB" + loop).html($("#SB1").data("min") + " - " + $("#SB1").data("min"));
+        //            $("#SB" + loop).data("color", $("#Significant").val());
+        //            $("#SB" + loop).css('background-color', $("#Significant").val());
+        //            $("#SB1").html(($("#SB1").data("min") + 1) + " - " + $("#SB1").data("max"));
+        //            $("#SB1").data("min", ($("#SB1").data("min") + 1));
+
+        //            $("#Min1").val($("#SB1").data("min"));
+
+        //            $("#SB" + loop).data("min", ($("#SB1").data("min") - 1));
+        //            $("#SB" + loop).data("max", ($("#SB1").data("min") - 1));
+        //            $("#Min" + loop).val(($("#SB1").data("min") - 1));
+        //            $("#Max" + loop).val(($("#SB1").data("min") - 1));
+        //            $("#Color" + loop).val($("#Significant").val());
+        //        }
+
+        //        else if (loop == 1 && $(this).is(':not(:checked)')) {
+
+        //            for (j = min; j <= max; j++) {
+        //                $("#M" + j).css('background-color', $("#SB2").data("color"));
+        //            }
+        //            $("#SB" + loop).html("not in use");
+        //            $("#SB" + loop).data("color", "gray");
+        //            $("#SB" + loop).css('background-color', "gray");
+        //            if ($("#IsActive0").is(':checked')) {
+
+        //                $("#SB0").data("min", $("#SB" + loop).data("min"));
+        //                $("#SB0").html($("#SB" + loop).data("min") + " - " + $("#SB0").data("max"));
+        //                $("#Min0").val($("#SB" + loop).data("min"));
+        //            }
+
+        //            $("#SB2").html(($("#SB2").data("min")) + " - " + $("#SB1").data("max"));
+        //            $("#SB2").data("min", ($("#SB2").data("min")));
+        //            $("#SB2").data("max", ($("#SB1").data("max")));
+
+        //            $("#Min2").val($("#SB2").data("min"));
+        //            $("#Max2").val($("#SB1").data("max"));
+
+        //            $("#SB" + loop).data("min", 25);
+        //            $("#SB" + loop).data("max", 25);
+        //            $("#Min" + loop).val(25);
+        //            $("#Max" + loop).val(25);
+        //            $("#Color" + loop).val($("#Moderate").val());
+
+        //        }
+        //        else if (loop == 1) {
+        //            for (j = $("#SB0").data("min"); j <= $("#SB0").data("max"); j++) {
+        //                $("#M" + j).css('background-color', $("#High").val());
+        //            }
+        //            $("#SB" + loop).html($("#SB0").data("min") + " - " + $("#SB0").data("max"));
+        //            $("#SB" + loop).data("color", $("#High").val());
+        //            $("#SB" + loop).css('background-color', $("#High").val());
+        //            $("#SB2").html($("#SB2").data("min") + " - " + ($("#SB2").data("max") - 1));
+        //            $("#SB2").data("min", $("#SB2").data("min"));
+
+        //            $("#Min2").val($("#SB2").data("min"));
+
+        //            $("#SB" + loop).data("min", ($("#SB2").data("max") + 1));
+        //            $("#SB" + loop).data("max", ($("#SB2").data("max") + 1));
+        //            $("#Min" + loop).val(($("#SB2").data("max") + 1));
+        //            $("#Max" + loop).val(($("#SB2").data("max") + 1));
+        //            $("#Color" + loop).val($("#High").val());
+        //        }
+
+        //        else if (loop == 0 && $(this).is(':not(:checked)')) {
+
+        //            for (j = $("#SB" + loop).data("min"); j <= $("#SB" + loop).data("max"); j++) {
+        //                $("#M" + j).css('background-color', $("#SB1").data("color"));
+        //            }
+        //            $("#SB" + loop).html("not in use");
+        //            $("#SB" + loop).data("color", "gray");
+        //            $("#SB" + loop).css('background-color', "gray");
+        //            $("#SB1").data("max", $("#SB" + loop).data("max"));
+        //            $("#SB1").html($("#SB1").data("min") + " - " + $("#SB" + loop).data("max"));
+        //            $("#SB" + loop).data("min", 25);
+        //            $("#SB" + loop).data("max", 25);
+        //            $("#Min" + loop).val(25);
+        //            $("#Max" + loop).val(25);
+        //            $("#Color" + loop).val("gray");
+
+        //        }
+        //        else if (loop == 0) {
+        //            if ($("#IsActive1").is(':checked')) {
+        //                $("#Min1").val(25);
+        //                $("#SB1").data("min", 25);
+        //                $("#SB1").html(($("#SB" + loop).data("max") + 1) + " - " + $("#SB3").data("max"));
+        //                $("#Min1").data("loop", 25);
+        //            }
+        //            else if ($("#IsActive2").is(':checked')) {
+        //                $("#Min2").val(3);
+        //                $("#SB2").data("min", 3);
+        //                $("#SB2").html(($("#SB" + loop).data("max") + 1) + " - " + $("#SB2").data("max"));
+        //                $("#Min2").data("loop", 3);
+        //            }
+        //            else if ($("#IsActive3").is(':checked')) {
+        //                $("#Min3").val(3);
+        //                $("#SB3").data("min", 3);
+        //                $("#SB3").html(($("#SB" + loop).data("max") + 1) + " - " + $("#SB1").data("max"));
+        //                $("#Min3").data("loop", 3);
+        //            }
+        //            else {
+        //                $("#Min0").val(3);
+        //                $("#SB0").data("min", 3);
+        //                $("#SB0").html(($("#SB" + loop).data("max") + 1) + " - " + $("#SB0").data("max"));
+        //                $("#Min0").data("loop", 3);
+        //            }
+        //            //for (j = $("#SB2").data("max"); j <= $("#SB0").data("max"); j++) {
+        //            //    $("#M" + j).css('background-color', $("#Extreme").val());
+        //            //}
+        //            //$("#SB" + loop).html($("#SB0").data("min") + " - " + $("#SB0").data("max"));
+        //            //$("#SB" + loop).data("color", $("#Extreme").val());
+        //            //$("#SB" + loop).css('background-color', $("#Extreme").val());
+        //            //$("#SB1").html(($("#SB0").data("min")-1) + " - " + ($("#SB0").data("max") - 1));
+        //            //$("#SB1").data("max", ($("#SB0").data("max") - 1));
+
+        //            //$("#Max1").val($("#SB0").data("max"));
+
+        //            //$("#SB" + loop).data("min", ($("#SB0").data("max") -1));
+        //            //$("#SB" + loop).data("max", ($("#SB0").data("max") - 1));
+        //            //$("#Min" + loop).val(($("#SB0").data("max") - 1));
+        //            //$("#Max" + loop).val(($("#SB0").data("max") - 1));
+        //            //$("#Color" + loop).val($("#Extreme").val());
+        //        }
+
+
+        //    }
+        //    else {
+        //        $(this).prop('checked', true);
+        //        bootbox.alert("Cannot disable! A minimum of three legend keys are required.");
+        //    }
+        //});
 
 
 
@@ -437,76 +437,76 @@
             }
         })
 
-        //$(document).on("click", ".lknclass", function (e) {
-        //    debugger;
-        //    e.stopImmediatePropagation();
+        $(document).on("click", ".lknclass", function (e) {
+            debugger;
+            e.stopImmediatePropagation();
 
-        //    var id = this.id;
-        //    var Name = $("#Name" + id).val();
-        //    if (Name != "") {
-        //        bootbox.dialog({
-        //            title: "",
-        //            message: '<div class="row">  ' +
-        //                '<div class="col-md-12"> ' +
-        //                '<form class="form-horizontal"> ' +
-        //                '<div class="form-group"> ' +
-        //                '<label class="form-label" for="name">Likelihood</label> ' +
-        //                '<input id="name" name="name" type="search" placeholder="Your name" value="' + Name + '" class="form-control input-md"> ' +
+            var id = this.id;
+            var Name = $("#Name" + id).val();
+            if (Name != "") {
+                bootbox.dialog({
+                    title: "",
+                    message: '<div class="row">  ' +
+                        '<div class="col-md-12"> ' +
+                        '<form class="form-horizontal"> ' +
+                        '<div class="form-group"> ' +
+                        '<label class="form-label" for="name">Risk Legend Key</label> ' +
+                        '<input id="name" name="name" type="search" placeholder="Your name" value="' + Name + '" class="form-control input-md"> ' +
 
-        //                '</div> ' +
-        //                '</div>' +
-        //                '</form> </div>  </div>',
-        //            buttons: {
-        //                success: {
-        //                    label: "Save",
-        //                    className: "btn-success",
-        //                    callback: function () {
-        //                        debugger;
-        //                        var name = $('#name').val();
-        //                        $("#Name" + id).val(name)
-        //                        $("#LB" + id).html(name)
-
-
-        //                        //  var answer = $("input[name='awesomeness']:checked").val()
-        //                        //  console.log("Hello " + name + ". You've chosen " + answer + "")
-        //                    }
-        //                }
-        //            }
-        //        });
-        //    }
-        //    else {
-        //        bootbox.dialog({
-        //            title: "",
-        //            message: '<div class="row">  ' +
-        //                '<div class="col-md-12"> ' +
-        //                '<form class="form-horizontal"> ' +
-        //                '<div class="form-group"> ' +
-        //                '<label class="form-label" for="name">Likelihood</label> ' +
-        //                '<input id="name" name="name" type="search" placeholder="Your name" value="" class="form-control input-md"> ' +
-
-        //                '</div> ' +
-        //                '</div>' +
-        //                '</form> </div>  </div>',
-        //            buttons: {
-        //                success: {
-        //                    label: "Save",
-        //                    className: "btn-success",
-        //                    callback: function () {
-        //                        debugger;
-        //                        var name = $('#name').val();
-        //                        $("#Name" + id).val(name)
-        //                        $("#LB" + id).html(name)
+                        '</div> ' +
+                        '</div>' +
+                        '</form> </div>  </div>',
+                    buttons: {
+                        success: {
+                            label: "Save",
+                            className: "btn-success",
+                            callback: function () {
+                                debugger;
+                                var name = $('#name').val();
+                                $("#Name" + id).val(name)
+                                $("#LB" + id).html(name)
 
 
-        //                        //  var answer = $("input[name='awesomeness']:checked").val()
-        //                        //  console.log("Hello " + name + ". You've chosen " + answer + "")
-        //                    }
-        //                }
-        //            }
-        //        });
+                                //  var answer = $("input[name='awesomeness']:checked").val()
+                                //  console.log("Hello " + name + ". You've chosen " + answer + "")
+                            }
+                        }
+                    }
+                });
+            }
+            else {
+                bootbox.dialog({
+                    title: "",
+                    message: '<div class="row">  ' +
+                        '<div class="col-md-12"> ' +
+                        '<form class="form-horizontal"> ' +
+                        '<div class="form-group"> ' +
+                        '<label class="form-label" for="name">Risk Legend Key</label> ' +
+                        '<input id="name" name="name" type="search" placeholder="Your name" value="" class="form-control input-md"> ' +
 
-        //    }
-        //});
+                        '</div> ' +
+                        '</div>' +
+                        '</form> </div>  </div>',
+                    buttons: {
+                        success: {
+                            label: "Save",
+                            className: "btn-success",
+                            callback: function () {
+                                debugger;
+                                var name = $('#name').val();
+                                $("#Name" + id).val(name)
+                                $("#LB" + id).html(name)
+
+
+                                //  var answer = $("input[name='awesomeness']:checked").val()
+                                //  console.log("Hello " + name + ". You've chosen " + answer + "")
+                            }
+                        }
+                    }
+                });
+
+            }
+        });
 
         //        $(document).on("click", ".lkrclass", function (e) {
         //            debugger;
@@ -2116,7 +2116,7 @@
             editor = CKEDITOR.replace("description", { toolbar: 'Basic', extraPlugins: 'ckwebspeech', height: 200 });
         });
 
-        $("#saveBtn").on("click", function (e) {
+        $(".save-button").on("click", function (e) {
             debugger;
             e.stopImmediatePropagation();
 
@@ -2215,10 +2215,11 @@
             }
         });
         function save(successCallback) {
+            debugger
             if (!_$riskMatrixInformationForm.valid()) {
                 return;
             }
-            debugger
+            
 
             let matrix = [];
             $('#riskMatrix tr').each(function (rowIdx, row) {

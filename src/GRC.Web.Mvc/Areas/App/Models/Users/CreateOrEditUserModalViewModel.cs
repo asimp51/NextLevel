@@ -15,7 +15,7 @@ namespace GRC.Web.Areas.App.Models.Users
     {
         public bool CanChangeUserName => User.UserName != AbpUserBase.AdminUserName;
         public List<DesignationLookupTableDto> DesignationList { get; set; }
-        public List<DepartmentLookupTableDto> DepartmentList { get; set; }
+        public IEnumerable<SelectListItem> DepartmentList { get; set; }
 
 		public IEnumerable<Employee> Manager { get; set; }
 

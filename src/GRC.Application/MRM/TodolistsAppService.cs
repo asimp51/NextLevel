@@ -107,13 +107,17 @@ namespace GRC.MRM
 
             var filteredTodolists = _todolistRepository.GetAll()
                          .Include(e => e.TodoAssignees)
-                        //	.WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false || e.Title.Contains(input.Filter) || e.Description.Contains(input.Filter))
-                        //			.WhereIf(!string.IsNullOrWhiteSpace(input.TitleFilter), e => e.Title == input.TitleFilter)
-                        //		.WhereIf(!string.IsNullOrWhiteSpace(input.DescriptionFilter), e => e.Description == input.DescriptionFilter)
-                        //			.WhereIf(input.MinDueDateFilter != null, e => e.DueDate >= input.MinDueDateFilter)
-                        //				.WhereIf(input.MaxDueDateFilter != null, e => e.DueDate <= input.MaxDueDateFilter)
+                        .WhereIf(!string.IsNullOrWhiteSpace(input.Title), e => false || e.Title.Contains(input.Title))
+                        .WhereIf(!string.IsNullOrWhiteSpace(input.TitleFilter), e => e.Title == input.TitleFilter)
+                        .WhereIf(!string.IsNullOrWhiteSpace(input.DescriptionFilter), e => e.Description == input.DescriptionFilter)
+                        .WhereIf(input.DueFrom != null, e => e.DueDate >= input.DueFrom)
+                        .WhereIf(input.DueTo != null, e => e.DueDate <= input.DueTo)
+                        .WhereIf(input.From != null, e => e.CreationTime >= input.DueFrom)
+                        .WhereIf(input.To != null, e => e.CreationTime <= input.DueTo)
+                        .WhereIf(input.Assignedto != null, e => e.TodoAssignees.Any(d => d.UserId == input.Assignedto))
+                        .WhereIf(input.Assignedby != null, e => e.CreatorUserId == input.Assignedby)
                         .WhereIf(input.MaxMasterRecordIdFilter != null, e => e.MasterRecordId == input.MaxMasterRecordIdFilter)
-                         .WhereIf(input.MaxMasterRecordIdFilter != null, e => e.ModuleId == input.MaxModuleIdFilter)
+                        .WhereIf(input.MaxMasterRecordIdFilter != null, e => e.ModuleId == input.MaxModuleIdFilter)
 						.Where(e => e.TodoAssignees.Count() !=0 && ((e.ParentId == null && e.TodoAssignees.All(c => c.UserId != null)) || (e.DueDate != null && e.TodoAssignees.Any(d => d.UserId != e.CreatorUserId))));
 
 			var pagedAndFilteredTodolists = filteredTodolists
@@ -266,7 +270,8 @@ namespace GRC.MRM
                                     CreatorUserId = o.CreatorUserId,
                                     AssignedTo = o.AssignedTo,
                                     DueDate = o.DueDate,
-                                    AutoCode = o.AutoCode
+                                    AutoCode = o.AutoCode,
+                                    ParentId=o.ParentId
                                 },
                                 UserName = s1 == null || s1.FullName == null ? "" : s1.FullName.ToString(),
                                 Assignees = ObjectMapper.Map<List<UserListDto>>(Assignees),
@@ -284,7 +289,7 @@ namespace GRC.MRM
             var UserTodo = (from o in await _todolistRepository.GetAllListAsync()
                             join o1 in await _lookup_userRepository.GetAllListAsync() on o.CreatorUserId equals o1.Id into j1
                             from s1 in j1.DefaultIfEmpty()
-                            where o.MasterRecordId == TaskId && o.ModuleId == ModuleId && o.DueDate == null
+                            where o.ParentId == TaskId && o.ModuleId == ModuleId && o.DueDate == null
 
                             let Assignees = (from o7 in _todoAssigneeRepository.GetAll()
                                              join o51 in _lookup_userRepository.GetAll() on o7.UserId equals o51.Id
@@ -466,13 +471,21 @@ namespace GRC.MRM
 
                 }
                 var todolist = await _todolistRepository.FirstOrDefaultAsync((int)input.Id);
+                if (todolist.Status == 4)
+                {
+                    input.IsCompleted = false;
+                    input.Progress = 0;
+
+
+                }
                 ObjectMapper.Map(input, todolist);
+               // await _todoAssigneeRepository.HardDeleteAsync(c => c.TodolistId == input.Id);
+               // await CurrentUnitOfWork.SaveChangesAsync();
 
                 foreach (var itm in input.User)
                     {
                     using (var unitOfWork = _unitOfWorkManager.Begin())
                     {
-                        //var usersData = await _todoAssigneeRepository.GetAll().Where(c => c.TodolistId == input.Id).Select(c => c.UserId).ToListAsync();
                         //if(usersData.Contains(input)
                         var userData = await _todoAssigneeRepository.FirstOrDefaultAsync(x => x.UserId == itm && x.TodolistId==input.Id);
                         if (userData == null)
@@ -766,8 +779,9 @@ namespace GRC.MRM
 				await _riskMitigationRepository.UpdateAsync(mitigation);
 
 			}
+            await _todolistRepository.DeleteAsync(c=>c.ParentId== input.Id);
 
-			await _todolistRepository.DeleteAsync(input.Id);
+            await _todolistRepository.DeleteAsync(input.Id);
          }
 
 

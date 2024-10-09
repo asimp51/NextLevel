@@ -19,7 +19,7 @@ namespace GRC.Authorization.Users
 
         Task<GetUserForEditOutput> GetUserForEdit(NullableIdDto<long> input);
         Task<List<DesignationLookupTableDto>> GetAllDesignationForTableDropdown();
-        Task<List<DepartmentLookupTableDto>> GetAllDepartmentForTableDropdown();
+        Task<IEnumerable<SelectListItem>> GetAllDepartmentForTableDropdown();
 
         Task<GetUserPermissionsForEditOutput> GetUserPermissionsForEdit(EntityDto<long> input);
 

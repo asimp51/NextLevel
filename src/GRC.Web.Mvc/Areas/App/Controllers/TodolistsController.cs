@@ -483,6 +483,7 @@ namespace GRC.Web.Areas.App.Controllers
                                  DueDate = tl == null ? null : tl.Todolist.DueDate,
                                  CreationTime = tl == null ? DateTime.Now : tl.Todolist.CreationTime,
                                  Id = tl == null ? 0 : tl.Todolist.Id,
+                                 ParentId = tl == null ? 0 : tl.Todolist.ParentId,
                                  CreatorUserId = tl == null ? null : tl.Todolist.CreatorUserId == null ? null : tl.Todolist.CreatorUserId,
                                  Assignees = tl == null ? null : tl.Assignees,
                                  Status = tl == null ? null : tl.Todolist.Status == null ? null : tl.Todolist.Status,
@@ -705,7 +706,7 @@ namespace GRC.Web.Areas.App.Controllers
                         }
                     }
 
-                    if (sta.Status !=4 && (sta.Assignees.Any(c=>c.Id==AbpSession.UserId) || AbpSession.UserId == sta.CreatorUserId))
+                    if (/*(IsGranted(AppPermissions.Pages_Todolists_Edit) && */(sta.Assignees.Any(c=>c.Id==AbpSession.UserId) || AbpSession.UserId == sta.CreatorUserId))
                     {
                         kanban1.title = "<div class='kanban-item-title'>" +
                                " <span class='text-dark-50 font-weight-bold'> " + sta.Title + "</span>" +
@@ -744,13 +745,14 @@ namespace GRC.Web.Areas.App.Controllers
                            " <li>" + (sta.DueDate == null ? " " : "<span class='label label-inline label-light-primary font-weight-bold mb-1'>" + sta.DueDate.Value.ToString("dd/MM/yyyy") + "</span>") + "</li> " +
                                  "<li>" + (sta.Priority == null ? " " : sta.Priority == 1 ? "<span class='badge1 ml-2' style='background: rgb(216, 216, 216); color: rgb(35, 109, 56)'>Low</span>" : sta.Priority == 2 ? "<span class='badge1 ml-2' style='background: rgb(111, 221, 255); color: rgb(32, 68, 141)'>Medium</span>" : sta.Priority == 3 ? "<span class='badge1 ml-2' style='background: rgb(255, 204, 0); color: rgb(130, 96, 18)'>High</span>" : "<span class='badge1 ml-2' style='background: rgb(245, 0, 0); color: #fff'>Urgent</span>") + " </li>" +
                               "<li><span class='badge1 border ml-2'>" + sta.SubTaskCount + "</span><a href='' class='mysub' id = '" + kanban1.id + "' ><i class='fas fa-folder-tree ml-1'></i></a></li>" +
+                              "<li><a href='' class='"+ (sta.ParentId == null ? "d-none " : "editdata") + "' id = '" + sta.ParentId + "' ><i class='fas fa-link ml-1'></i></a></li>"+
                            "</ul>" +
                           "   <ul class='kanban-item-tags'>" +
                            " <li><span style='white-space: nowrap;font-size: 12px;'>Assigned By:" + user.FullName + "</span></li> " +
                              "</ul>" +
                                 "   <ul class='kanban-item-tags'>" +
                            " <li><span style='white-space: nowrap;font-size: 12px;'>Assigned On:" + kanban1.createdon + "</span></li> " +
-                             "</ul>" +
+                           "</ul>" +
                           "  <div class='kanban-item-meta'>" +
                            "     <ul class='kanban-item-meta-list'>" +
                            html2 +

@@ -9,6 +9,7 @@
         var _modalManager;
         var _$todolistInformationForm = null;
         var _$applicationCommentsesTable = $('#Attachement');
+
         var _applicationCommentsesService = abp.services.app.applicationCommentses;
         var _$todolistsTable = $('#SubTasklistsTable');
         var _AgendaTaskuserLookupTableModal = new app.ModalManager({
@@ -26,26 +27,14 @@
                 format: 'L',
             });
             debugger;
-          //  defaultRTE.refreshUI(); 
-         //dropDownTreeObj = document.getElementById('assigned').ej2_instances[0];  
-         //           dropDownTreeObj.refresh();  
-
-      
+           
               var _viewActionPlanModal = new app.ModalManager({
             viewUrl: abp.appPath + 'App/Todolists/GetActionPlanModal',
             modalClass: 'ViewActionPlanModal'
         });
                  //   dropDownTreeObj.zIndex = 1150
 
-    //     function onNodeSelecting(args) {  
-    //             debugger;
-    //    // Check if the node has children  
-    //    if (args.nodeData.hasChildren) {  
-    //        // Cancel the selection  
-    //        args.cancel = true;  
-    //    }  
-    //}  
-          
+           
               var newElement;
                       $(document).on("click",".AIbutton", function (e) {
              //   abp.ui.setBusy();
@@ -124,7 +113,6 @@
                      let task = {
                         ParentId: $("#MasterId").val(),
                         Title:col3, 
-                        MasterRecordId: $("#MasterId").val(),
                         ModuleId: $('#ModuleId').val(),
                          AssignedTo: abp.session.userId,
                         Status: 1                     
@@ -137,7 +125,6 @@
                      let task = {
                         ParentId: $("#MasterId").val(),
                         Title:col3, 
-                        MasterRecordId: $("#MasterId").val(),
                          ModuleId: $('#ModuleId').val(),
                          AssignedTo: abp.session.userId,
                         Status: 1                     
@@ -282,9 +269,22 @@ _todolistsService.createList(data).done(function () {
                 templateSelection: formatState2,
                 dropdownParent: $('#' + modalId)
             });
+
+
+            abp.event.on('app.updateDocVaultModalSaved', function () {
+                getDoclists();
+            });
+
+
+            abp.event.on('app.createOrEditSubTodolistModalSaved', function () {
+                getSubTodolists();
+            });
         };
 
-
+        
+        function getDoclists() {
+            dataTable4.ajax.reload();
+        }
 
         var dataTable4 = _$applicationCommentsesTable.DataTable({
             paging: true,
@@ -359,12 +359,12 @@ _todolistsService.createList(data).done(function () {
 
             ]
         });
-        abp.event.on('app.createOrEditSubTodolistModalSaved', function () {
-            getSubTodolists();
-        });
+     
         function getSubTodolists() {
             dataTable5.ajax.reload();
         }
+
+       
 
         var dataTable5 = _$todolistsTable.DataTable({
             paging: true,
@@ -388,72 +388,72 @@ _todolistsService.createList(data).done(function () {
                 }
             },
             columnDefs: [
-                {
-                    //   width: 120,
-                    targets: 7,
-                    data: null,
-                    orderable: false,
-                    autoWidth: false,
-                    defaultContent: '',
-                    rowAction: {
-                        cssClass: '',
-                        text: '<i class="fal fa-ellipsis-v btnfont"></i> <span class="caret"></span>',
-                        items: [
-                            //{
-                            //    text: app.localize('View'),
-                            //    action: function (data) {
-                            //        window.location = "/App/Todolists/ViewTodolist/" + data.record.todolist.id;
-                            //    }
-                            //},
-                            {
-                                text: app.localize('Edit'),
-                                visible: function (full) {
-                                    var rev = full.record.assignees.map(function (index, dom) { return index.id })
-                                    // const toNumbers = rev.map((i) => Number(i));
-                                    // var cir = rev.split(',');
-                                    //const toNumbers1 = cir.map((i) => Number(i));
-                                    //if ((toNumbers.indexOf(abp.session.userId) > -1)) {
-                                    //    alert("hello")
-                                    //}
-                                    if ((($.inArray(abp.session.userId, rev) != -1) || _permissions.edit == true)) {
-                                        return true
-                                    }
+                //{
+                //    //   width: 120,
+                //    targets: 7,
+                //    data: null,
+                //    orderable: false,
+                //    autoWidth: false,
+                //    defaultContent: '',
+                //    rowAction: {
+                //        cssClass: '',
+                //        text: '<i class="fal fa-ellipsis-v btnfont"></i> <span class="caret"></span>',
+                //        items: [
+                //            //{
+                //            //    text: app.localize('View'),
+                //            //    action: function (data) {
+                //            //        window.location = "/App/Todolists/ViewTodolist/" + data.record.todolist.id;
+                //            //    }
+                //            //},
+                //            {
+                //                text: app.localize('Edit'),
+                //                visible: function (full) {
+                //                    var rev = full.record.assignees.map(function (index, dom) { return index.id })
+                //                    // const toNumbers = rev.map((i) => Number(i));
+                //                    // var cir = rev.split(',');
+                //                    //const toNumbers1 = cir.map((i) => Number(i));
+                //                    //if ((toNumbers.indexOf(abp.session.userId) > -1)) {
+                //                    //    alert("hello")
+                //                    //}
+                //                    if ((($.inArray(abp.session.userId, rev) != -1) || _permissions.edit == true)) {
+                //                        return true
+                //                    }
 
-                                    else {
-                                        return false;
-                                    }
-                                    // return _permissions.edit;
-                                },
-                                action: function (data) {
-                                    _createOrEditModal.open({ id: data.record.todolist.id });
-                                }
-                            },
+                //                    else {
+                //                        return false;
+                //                    }
+                //                    // return _permissions.edit;
+                //                },
+                //                action: function (data) {
+                //                    _createOrEditModal.open({ id: data.record.todolist.id });
+                //                }
+                //            },
 
-                            {
-                                text: app.localize('Delete'),
-                                visible: function (full) {
-                                    var rev = full.record.assignees.map(function (index, dom) { return index.id })
-                                    // const toNumbers = rev.map((i) => Number(i));
-                                    // var cir = rev.split(',');
-                                    //const toNumbers1 = cir.map((i) => Number(i));
-                                    //if ((toNumbers.indexOf(abp.session.userId) > -1)) {
-                                    //    alert("hello")
-                                    //}
-                                    if ((($.inArray(abp.session.userId, rev) != -1) || _permissions.delete == true)) {
-                                        return true
-                                    }
+                //            {
+                //                text: app.localize('Delete'),
+                //                visible: function (full) {
+                //                    var rev = full.record.assignees.map(function (index, dom) { return index.id })
+                //                    // const toNumbers = rev.map((i) => Number(i));
+                //                    // var cir = rev.split(',');
+                //                    //const toNumbers1 = cir.map((i) => Number(i));
+                //                    //if ((toNumbers.indexOf(abp.session.userId) > -1)) {
+                //                    //    alert("hello")
+                //                    //}
+                //                    if ((($.inArray(abp.session.userId, rev) != -1) || _permissions.delete == true)) {
+                //                        return true
+                //                    }
 
-                                    else {
-                                        return false;
-                                    }
-                                    // return _permissions.edit;
-                                },
-                                action: function (data) {
-                                    deleteTodolist(data.record.todolist.id);
-                                }
-                            }]
-                    }
-                },
+                //                    else {
+                //                        return false;
+                //                    }
+                //                    // return _permissions.edit;
+                //                },
+                //                action: function (data) {
+                //                    deleteTodolist(data.record.todolist.id);
+                //                }
+                //            }]
+                //    }
+                //},
                 {
                     targets: 0,
                     data: "todolist.title",
@@ -661,6 +661,8 @@ _todolistsService.createList(data).done(function () {
         $(document).on("click", ".addKR", function (e) {
             debugger;
             e.stopImmediatePropagation();
+            var transformedValues = [];
+            transformedValues.push(abp.session.userId)
             var ModuleId = $('#ModuleId').val();
             var Id = this.id;
             _todolistsService.createOrEdit({
@@ -668,12 +670,12 @@ _todolistsService.createList(data).done(function () {
                 MasterRecordId: this.id,
                 ModuleId: $('#ModuleId').val(),
                 Title: $('#TodoTitle').val(),
-                AssignedTo :abp.session.userId,
+                User: transformedValues,
                 Status: 1
             }).done(function () {
                 $("#TodoTitle").val("");
                 abp.notify.info(app.localize('SavedSuccessfully'));
-                abp.event.trigger('app.UpdateTodoTVC', { TaskId: Id, ModuleId: ModuleId});
+                abp.event.trigger('app.UpdateTodoVC', { TaskId: Id, ModuleId: ModuleId});
 
 
             }).always(function () {
@@ -820,8 +822,7 @@ _todolistsService.createList(data).done(function () {
             var todolist = _$todolistInformationForm.serializeFormToObject();
             
             //todolist.assignedTo = $("#assignedTo").val()
-            todolist.User = transformedValues.filter((item,
-                index) => transformedValues.indexOf(item) === index);
+            todolist.User = transformedValues
 
             var ModuleId = $('#ModuleId').val();
             var Id = $('#Id').val();

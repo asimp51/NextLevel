@@ -109,12 +109,12 @@
                                                              @Html.ListBoxFor(c => c.Users, (IEnumerable<SelectListItem>)Model.TodolistUserList, new { @class = "form-control select2-employee", @required = "required", @id = "assignedTos", @multiple = "multiple" })
 
                                                  } *@
-                                                            <ejs-dropdowntree created="created" showCheckBox="true" id="assignedTos" width="100%" popupHeight="350px" AllowFiltering="true" cssClass="ddt-template" placeholder="Select an employee" headerTemplate="@Html.Raw("<div class=\"head\">Employee List</div>")"
+                                                            <ejs-dropdowntree showCheckBox="true" id="assignedTos" width="100%" popupHeight="350px" AllowFiltering="true" cssClass="ddt-template" placeholder="Select an employee" headerTemplate="@Html.Raw("<div class=\"head\">Employee List</div>")"
                                                                               itemTemplate="${conditionalTemplate(data)}"
                                                                               valueTemplate="${valueTemplate(data)}">
 
                                                                 <e-dropdowntree-treeSettings autoCheck="true"></e-dropdowntree-treeSettings>
-                                                                <e-dropdowntree-fields imageURL="/Profile/GetProfilePictureByUser?userId=${UserId}" dataSource="@Model.TodolistUserList" value="Id" parentValue="ParentId" text="Fullname" hasChildren="HasTeam" expanded="Expanded" selectable="selectable"></e-dropdowntree-fields>
+                                                                <e-dropdowntree-fields imageURL="/Profile/GetProfilePictureByUser?userId=${UserId}" dataSource="@Model.TodolistUserList" value="Id" parentValue="ParentId" text="Fullname" hasChildren="HasTeam" expanded="Expanded" selected="selected" selectable="selectable"></e-dropdowntree-fields>
                                                             </ejs-dropdowntree>
                                             </div>
 
@@ -195,29 +195,26 @@
   
     <script>
     var data = @Html.Raw(Json.Serialize(Model.TodolistUserList));
+    var _todoAssigneesService = abp.services.app.todoAssignees;
+    function OnNodeSelection(args) {
+        var Id = $("#Id").val();
+        var selectedItem = args.itemData.id.split("-");
+        if (args.itemData.isChecked == "false" && Id != undefined) {
+            deleteTodoAssignee(selectedItem[1], Id)
 
-    //          function onNodeSelecting(args) {
-    //              debugger;
-
-    //     // Check if the node has children
-    //     if (args.itemData.id) {
-    //         // Cancel the selection
-    //         args.cancel = true;
-    //     }
-    // }
-    //   window.onload = function () {
-    //     debugger;
-    //     var dropDownTreeInstance = ej.base.getComponent(document.getElementById('assigned'), 'dropdowntree');
-    //     dropDownTreeInstance.nodeSelecting = onNodeSelecting;
-    // }
-    function created() {
-        debugger;
-        var dropdownTree = document.getElementById("assignedTos").ej2_instances[0];
-        dropdownTree.treeObj.properties.nodeSelecting = function (args) {
-            if (args.node.classList.contains("e-level-1")) {
-                args.cancel = true;
-            }
         }
+
+    }
+    function deleteTodoAssignee(Id, TodolistId) {
+
+        _todoAssigneesService.delete({
+            userId: Id,
+            todolistId: TodolistId
+        }).done(function () {
+            getTodoAssignees(true);
+            abp.notify.success(app.localize('SuccessfullyDeleted'));
+        });
+
     }
   
     $(document).ready(function () {

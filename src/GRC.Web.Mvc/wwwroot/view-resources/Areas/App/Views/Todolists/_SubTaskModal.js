@@ -27,6 +27,13 @@
             modalClass: 'EditTaskModal'
         });
 
+            abp.event.on('app.UpdateSubTaskTodolistModalSaved', function () {
+                UpdateSubTaskTodolists();
+            });
+
+            function UpdateSubTaskTodolists() {
+                dataTable.ajax.reload();
+            }
             var dataTable = _$todolistsTable.DataTable({
                 paging: true,
                 serverSide: true,
