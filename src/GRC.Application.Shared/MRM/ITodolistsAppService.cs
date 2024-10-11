@@ -15,7 +15,7 @@ namespace GRC.MRM
     public interface ITodolistsAppService : IApplicationService 
     {
         Task<PagedResultDto<GetTodolistForViewDto>> GetAll(GetAllTodolistsInput input);
-
+        Task<PagedResultDto<GetTodolistForViewDto>> GetAllModule(GetAllTodolistsInput input);
         Task<GetTodolistForViewDto> GetTodolistForView(int id);
         Task<List<GetTodolistForViewDto>> GetTasks();
         Task CreateList(List<CreateOrEditTodolistDto1> input);

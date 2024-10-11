@@ -731,6 +731,7 @@
     <Compile Include="Areas\App\Views\ProjectFiles\Components\DecisionResult\DecisionResultViewComponent.cs" />
     <Compile Include="Areas\App\Views\Projects\Components\Breadcrumbs\BreadcrumbsViewComponent.cs" />
     <Compile Include="Areas\App\Views\Projects\Components\ProjectStats\ProjectStatsViewComponent.cs" />
+    <Compile Include="Areas\App\Views\RiskHazards\Components\Risk\RiskViewComponent.cs" />
     <Compile Include="Areas\App\Views\Shared\Components\RiskByRiskType\RiskByRiskTypeViewComponent.cs" />
     <Compile Include="Areas\App\Views\Shared\Components\KPIDashboardFilter\KPIDashboardFilterViewComponent.cs" />
     <Compile Include="Areas\App\Views\Shared\Components\RiskActivity\RiskActivityViewComponent.cs" />
@@ -1585,6 +1586,7 @@
     <None Include="Areas\App\Views\RiskAppetites\Index.cshtml" />
     <None Include="Areas\App\Views\RiskAppetites\_CreateOrEditModal.cshtml" />
     <None Include="Areas\App\Views\RiskAppetites\_GetRiskAppetite.cshtml" />
+    <None Include="Areas\App\Views\RiskAppetites\_GetRiskType.cshtml" />
     <None Include="Areas\App\Views\RiskAppetites\_GetSingleStrategyHub.cshtml" />
     <None Include="Areas\App\Views\RiskAppetites\_GetStrategyHub.cshtml" />
     <None Include="Areas\App\Views\RiskAppetites\_RiskSummery.cshtml" />
@@ -1599,6 +1601,7 @@
     <None Include="Areas\App\Views\RiskHazardResponsibilties\Index.cshtml" />
     <None Include="Areas\App\Views\RiskHazardResponsibilties\ViewRiskHazardResponsibilty.cshtml" />
     <None Include="Areas\App\Views\RiskHazards\AddOrEdit.cshtml" />
+    <None Include="Areas\App\Views\RiskHazards\Components\Risk\Default.cshtml" />
     <None Include="Areas\App\Views\RiskHazards\CreateOrEdit.cshtml" />
     <None Include="Areas\App\Views\RiskHazards\GetControlSuggestions.cshtml" />
     <None Include="Areas\App\Views\RiskHazards\GetExistingControl.cshtml" />
@@ -1613,6 +1616,7 @@
     <None Include="Areas\App\Views\RiskHazards\_GetControlSuggestionsModal.cshtml" />
     <None Include="Areas\App\Views\RiskHazards\_GetSuggestions.cshtml" />
     <None Include="Areas\App\Views\RiskHazards\_RiskChangeReason.cshtml" />
+    <None Include="Areas\App\Views\RiskHazards\_RiskPartial.cshtml" />
     <None Include="Areas\App\Views\RiskHazards\_ViewRiskHazardModal.cshtml" />
     <None Include="Areas\App\Views\RiskIdentifications\Index.cshtml" />
     <None Include="Areas\App\Views\RiskIdentifications\_CreateOrEditModal.cshtml" />
@@ -2115,6 +2119,9 @@
       <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
     </None>
     <None Update="Areas\App\Views\RiskChangeReasons\_ViewRiskTypeModal.cshtml">
+      <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+    </None>
+    <None Update="Areas\App\Views\RiskHazards\Components\Risk\Default.cshtml">
       <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
     </None>
     <None Update="Areas\App\Views\Shared\Components\RiskByRiskType\Default.cshtml">

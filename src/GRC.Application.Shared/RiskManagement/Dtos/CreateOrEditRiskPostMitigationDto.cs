@@ -10,6 +10,8 @@ namespace GRC.RiskManagement.Dtos
         public string Description { get; set; }
 
         public int? RiskHazardId { get; set; }
+        public virtual int? Type { get; set; }
+
 
     }
 }

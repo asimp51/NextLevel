@@ -23,7 +23,7 @@ namespace GRC.Web.Areas.App.Models.RiskHazards
         public string RiskTypeTitle { get; set;}
 
 		public string RiskActivityActivity { get; set;}
-
+        
 
         public List<RiskHazardRiskImpactLookupTableDto> RiskHazardRiskImpactList { get; set;}
 

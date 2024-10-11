@@ -31,12 +31,9 @@ namespace GRC.Web.Areas.App.Controllers
 
         public async Task<ActionResult> Index()
         {
-            var model = new RiskAppetitesViewModel
-            {
-               RiskTypeList = await _riskTypesAppService.GetAllType(),
-            };
+           
 
-            return View(model);
+            return View();
         }
 
         public async Task<PartialViewResult> CreateOrEditModal(int? id)
@@ -81,6 +78,16 @@ namespace GRC.Web.Areas.App.Controllers
             return PartialView("_ViewRiskAppetiteModal", model);
         }
 
+        public async Task<PartialViewResult> GetRiskType(long OrgId)
+        {
+            var model = new RiskAppetitesViewModel
+            {
+                RiskTypeList = await _riskTypesAppService.GetAllType(OrgId),
+            };
+
+
+            return PartialView("_GetRiskType", model);
+        }
         public async Task<PartialViewResult> GetRiskAppetite(int AppetiteId)
         {
             var getRiskAppetiteForViewDto = await _riskAppetitesAppService.GetRiskAppetite(AppetiteId);

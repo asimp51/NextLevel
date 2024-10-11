@@ -105,6 +105,60 @@ namespace GRC.MRM.Dtos
 
     }
 
+
+    //public class DashboardRiskDto
+    //{
+    //    public string Title { get; set; }
+    //    public string Department { get; set; }
+
+    //   public string Activity { get; set; }
+    //    public string Risk { get; set; }
+
+    //    public string CurrentRiskRatingName { get; set; }
+
+    //    public string CurrentRiskRatingColor { get; set; }
+    //    public string CurrentMatrixScore { get; set; }
+
+    //    public string BaseRiskRatingName { get; set; }
+
+    //    public string BaseRiskRatingColor { get; set; }
+    //    public string BaseMatrixScore { get; set; }
+
+    //    public string ResidualRiskRatingName { get; set; }
+
+    //    public string ResidualRiskRatingColor { get; set; }
+    //    public string ResidualMatrixScore { get; set; }
+
+
+    //    public string ContigencyPlan { get; set; }
+
+    //    public string RiskImpact { get; set; }
+    //    public string RiskType { get; set; }
+
+
+    //    public string RiskOwner { get; set; }
+
+    //    public string ExistingControl { get; set; }
+    //    public string ExistingControlLimit { get; set; }
+
+    //    public string MitigationControl { get; set; }
+
+    //    public string MiigationControlLimit { get; set; }
+    //    public string ExistingControlLimit { get; set; }
+
+    //    public string Cause { get; set; }
+    //    public string Consequence { get; set; }
+    //    public string PostMitigation { get; set; }
+
+
+    //    [Display(Name = "Next Review Date")]
+    //    public DateTime? NextReviewDate { get; set; }
+        
+
+
+
+    //}
+
     public class DashboardDocumentDto
     {
         [Display(Name = "Document Name")]
@@ -211,6 +265,10 @@ namespace GRC.MRM.Dtos
         [Display(Name = "NextRiskDate")]
         public DateTime? NextRiskDate { get; set; }
 
+        public string CurrentRiskRatingName { get; set; }
+
+        public string CurrentRiskRatingColor { get; set; }
+        public string CurrentMatrixScore { get; set; }
 
         [Display(Name = "BaseRiskRatingName")]
         public string BaseRiskRatingName { get; set; }
@@ -235,7 +293,9 @@ namespace GRC.MRM.Dtos
         [Display(Name = "ParentId")]
         public int? ParentId { get; set; }
 
-
+        public string Cause { get; set; }
+        public string Consequence { get; set; }
+        public string PostMitigation { get; set; }
 
         [Display(Name = "RiskImpact")]
         public string RiskImpact { get; set; }

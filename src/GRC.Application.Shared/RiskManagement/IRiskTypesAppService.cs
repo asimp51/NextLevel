@@ -12,7 +12,7 @@ namespace GRC.RiskManagement
     {
         Task<PagedResultDto<GetRiskTypeForViewDto>> GetAll(GetAllRiskTypesInput input);
 
-		Task<List<RiskTypeDto>> GetAllType();
+		Task<List<RiskTypeDto>> GetAllType(long OrganizationId);
         Task<List<RiskActivityDto>> GetAllType(int?[] Ids);
 
 

@@ -155,15 +155,19 @@
             //});
             var dropDownTreeInstance = ej.base.getComponent(document.getElementById('assignedTos'), 'dropdowntree');
 
+           if(dropDownTreeInstance.value!=null)
+            {
             var selectedIds = dropDownTreeInstance.value;
-            var transformedValues = selectedIds.map(function (val) {
-                var parts = val.split('-');
-                return parts.length > 1 ? parts[1] : null;
-            }).filter(function (val) {
-                return val !== null;
-            }); 
+          var transformedValues = selectedIds.map(function (val) {  
+    var parts = val.split('-');  
+    return parts.length > 1 ? parts[1] : null;  
+}).filter(function (val) {  
+    return val !== null;  
+}); 
+            
             //todolist.assignedTo = $("#assignedTo").val()
             todolist.User = transformedValues
+            }
 
             var ModuleId = $('#ModuleId').val();
             var Id = $('#Id').val();

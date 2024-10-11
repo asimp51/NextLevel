@@ -151,7 +151,7 @@ namespace GRC.Web.Areas.App
 
                 //if (userName == "Admin")
                 //{
-                e.Data = ObjectMapper.Map<List<DashboardTodolistDto>>(_storeProcedureRepository.GetStoreProcedureService1("RiskDashboard", parameters));
+                e.Data = ObjectMapper.Map<List<DashboardRiskDto>>(_storeProcedureRepository.GetStoreProcedureService1("RiskDashboard", parameters));
                 //}
                 //else if (userName == "User")
                 //{

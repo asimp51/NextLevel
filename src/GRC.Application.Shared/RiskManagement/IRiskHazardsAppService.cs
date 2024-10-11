@@ -15,8 +15,10 @@ namespace GRC.RiskManagement
         Task<PagedResultDto<GetRiskHazardForViewDto>> GetAll(GetAllRiskHazardsInput input);
 		Task<GetRiskHazardForEditOutput> GetRiskBowTie(int? id);
         Task<GetRiskHazardForEditOutput> GetRiskHazardForView(int id);
-
-		Task<GetRiskHazardForEditOutput> GetRiskHazardForEdit(EntityDto input);
+		Task<List<CreateOrEditRiskPostMitigationDto>> GetRiskPostMitigation(int RiskId, int Type);
+		Task<List<CreateOrEditRiskMitigationDto>> GetRiskMitigation(int RiskId);
+		Task<List<CreateOrEditRiskControlDto>> GetRiskControl(int RiskId);
+        Task<GetRiskHazardForEditOutput> GetRiskHazardForEdit(EntityDto input);
 		Task<RiskHazardDto> GetRiskHazardReport(int Id);
 
 		Task<GetRiskHazardForEditOutput> GetAllRiskHazard(EntityDto input);

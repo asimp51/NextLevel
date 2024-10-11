@@ -37,10 +37,14 @@ namespace GRC.Authorization.Users
         {
             var userWithOrgUnits = await GetUserWithOrganizationUnitsAsync(user.Id);
             //   var principal = await base.CreateAsync(userWithOrgUnits);
-            var Ou = await GetOrganizationUnitsAsync(user.Id) ?? new List<long>();
+            var pOU = await GetOrganizationUnitsAsync(user.Id) ?? new List<long>();
+
+            var Ou = await _organizationUnitRepository.GetAll().Where(c => pOU.Contains((long)c.ParentId)).Select(c => c.Id).ToListAsync();
 
             Ou.AddRange(userWithOrgUnits.OrganizationUnits.Select(c => c.OrganizationUnitId));
             string organizationUnitsJson = JsonSerializer.Serialize(Ou);
+            string parentOrganizationUnitsJson = JsonSerializer.Serialize(pOU);
+
             var claim = await base.CreateAsync(userWithOrgUnits);
 
             if (userWithOrgUnits.OrganizationUnits.Count() > 0)
@@ -49,6 +53,7 @@ namespace GRC.Authorization.Users
                 string organizationUnitJson = JsonSerializer.Serialize(userWithOrgUnits.OrganizationUnits.First());
                 claim.Identities.First().AddClaim(new Claim("Application_OrganizationUnit", organizationUnitJson));
                 claim.Identities.First().AddClaim(new Claim("Application_OrganizationUnits", organizationUnitsJson));
+                claim.Identities.First().AddClaim(new Claim("Application_ParentOrganizationUnits", parentOrganizationUnitsJson));
 
             }
             //	claim.Identities.First().AddClaim(new Claim("Application_LocationId", user.LocationId.HasValue ? user.LocationId.Value.ToString() : ""));
@@ -70,13 +75,12 @@ namespace GRC.Authorization.Users
 
         private async Task<List<long>> GetOrganizationUnitsAsync(long userId)
         {
-            var data= await (from uo in _userOrganizationUnitRepository.GetAll()
+            return await (from uo in _userOrganizationUnitRepository.GetAll()
                           join ou in _organizationUnitRepository.GetAll() on uo.OrganizationUnitId equals ou.Id
                           where ou.ParentId == null && uo.UserId == userId
                           select ou.Id).ToListAsync();
 
-            var data2 = await _organizationUnitRepository.GetAll().Where(c => data.Contains((long)c.ParentId)).ToListAsync();
-           return data2.Select(c=>c.Id).ToList();
+          
                 //return await UserManager.Users
             //    .Include(u => u.OrganizationUnits)
             //    .FirstOrDefaultAsync(u => u.Id == userId);

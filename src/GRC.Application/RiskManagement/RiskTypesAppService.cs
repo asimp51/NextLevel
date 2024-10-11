@@ -68,11 +68,11 @@ namespace GRC.RiskManagement
 			//}
          }
 
-		public async Task<List<RiskTypeDto>> GetAllType()
+		public async Task<List<RiskTypeDto>> GetAllType(long OrganizationId)
 		{
 			//using (_unitOfWorkManager.Current.DisableFilter(AbpDataFilters.MayHaveTenant))
 			//{
-				var filteredRiskTypes = _riskTypeRepository.GetAll();
+				var filteredRiskTypes = _riskTypeRepository.GetAll().Where(c=>c.OrganizationUnitId== OrganizationId);
 
 
 

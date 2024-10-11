@@ -26,6 +26,7 @@ using Abp.Domain.Uow;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using GRC.MRM.Dtos;
 using Abp.Organizations;
+using PayPalCheckoutSdk.Orders;
 
 namespace GRC.RiskManagement
 {
@@ -212,43 +213,49 @@ namespace GRC.RiskManagement
                                   Id = rh.Id,
                                   Description = rh.Description,
                                   RiskOwner = rh.RiskOwner,
-                                  //     IsLegelConcern = rh.IsLegelConcern,
-                                  ExistingControls = rh.ExistingControls,
-                                  BaseRiskRatingName = rh.BaseRiskRatingName,
-                                  BaseRiskRatingColor = rh.BaseRiskRatingColor,
-                                  BaseRiskMatrixToolId = rh.BaseRiskMatrixToolId,
-                                  IsBaseRiskAcceptable = rh.IsBaseRiskAcceptable,
-                                  IsContigencyPlan = rh.IsContigencyPlan,
-                                  FilePath = rh.FilePath,
-                                  NextRiskDate = rh.NextRiskDate ?? DateTime.Now,
-                                  ContigencyPlan = rh.ContigencyPlan,
-                                  ResidualRiskRatingName = rh.ResidualRiskRatingName,
-                                  ResidualRiskRatingColor = rh.ResidualRiskRatingColor,
-                                  ResidualRiskMatrixToolId = rh.ResidualRiskMatrixToolId,
-                                  IsResidualRiskAcceptable = rh.IsResidualRiskAcceptable,
-                                  RiskImpactId = rh.RiskImpactId,
-                                  RiskTypeId = rh.RiskTypeId,
-                                  BaseRiskChangeReasonId = rh.BaseRiskChangeReasonId,
-                                  ResidualRiskChangeReasonId = rh.ResidualRiskChangeReasonId,
-                                  RiskActivityId = rh.RiskActivityId,
-                                  NoOfControls = rh.NoOfControls,
-                                  BaseMatrixScore = rh.BaseMatrixScore,
-                                  LastModifierUserId = rh.LastModifierUserId,
-                                  LastModificationTime = rh.LastModificationTime,
-                                  CreationTime = rh.CreationTime,
-                                  CreatorUserId = rh.CreatorUserId,
-                                  ResidualMatrixScore = rh.ResidualMatrixScore,
-                                  BaseMatrixLikelihood = rh.BaseMatrixLikelihood,
-                                  BaseMatrixConsequences = rh.BaseMatrixConsequences,
-                                  ResidualMatrixLikelihood = rh.ResidualMatrixLikelihood,
-                                  ResidualMatrixConsequences = rh.ResidualMatrixConsequences,
-                                  Control = ObjectMapper.Map<List<CreateOrEditRiskControlDto>>(rh.RiskControls),
-                                  Mitigation = ObjectMapper.Map<List<CreateOrEditRiskMitigationDto>>(rh.RiskMitigations),
-                                  Cause = ObjectMapper.Map<List<CreateOrEditRiskPostMitigationDto>>(rh.RiskPostMitigations.Where(c => c.Type == 1)),
-                                  Consequence = ObjectMapper.Map<List<CreateOrEditRiskPostMitigationDto>>(rh.RiskPostMitigations.Where(c => c.Type == 2)),
-                                  PostMitigation = ObjectMapper.Map<List<CreateOrEditRiskPostMitigationDto>>(rh.RiskPostMitigations.Where(c => c.Type == 3)),
-                                  MemberedParticipant = rh.RiskHazardResponsibilties.Select(c => c.UserId).ToList()
-                              }).FirstOrDefault();
+								  //     IsLegelConcern = rh.IsLegelConcern,
+								  ExistingControls = rh.ExistingControls,
+								  BaseRiskRatingName = rh.BaseRiskRatingName,
+								  BaseRiskRatingColor = rh.BaseRiskRatingColor,
+								  BaseRiskMatrixToolId = rh.BaseRiskMatrixToolId,
+								  CurrentRiskRatingName = rh.CurrentRiskRatingName,
+								  CurrentRiskRatingColor = rh.CurrentRiskRatingColor,
+								  CurrentRiskMatrixToolId = rh.CurrentRiskMatrixToolId,
+								  IsBaseRiskAcceptable = rh.IsBaseRiskAcceptable,
+								  IsContigencyPlan = rh.IsContigencyPlan,
+								  FilePath = rh.FilePath,
+								  NextRiskDate = rh.NextRiskDate ?? DateTime.Now,
+								  ContigencyPlan = rh.ContigencyPlan,
+								  ResidualRiskRatingName = rh.ResidualRiskRatingName,
+								  ResidualRiskRatingColor = rh.ResidualRiskRatingColor,
+								  ResidualRiskMatrixToolId = rh.ResidualRiskMatrixToolId,
+								  IsResidualRiskAcceptable = rh.IsResidualRiskAcceptable,
+								  RiskImpactId = rh.RiskImpactId,
+								  RiskTypeId = rh.RiskTypeId,
+								  BaseRiskChangeReasonId = rh.BaseRiskChangeReasonId,
+								  ResidualRiskChangeReasonId = rh.ResidualRiskChangeReasonId,
+								  RiskActivityId = rh.RiskActivityId,
+								  NoOfControls = rh.NoOfControls,
+								  BaseMatrixScore = rh.BaseMatrixScore,
+								  CurrentMatrixScore = rh.CurrentMatrixScore,
+								  LastModifierUserId = rh.LastModifierUserId,
+								  LastModificationTime = rh.LastModificationTime,
+								  CreationTime = rh.CreationTime,
+								  CreatorUserId = rh.CreatorUserId,
+								  ResidualMatrixScore = rh.ResidualMatrixScore,
+								  BaseMatrixLikelihood = rh.BaseMatrixLikelihood,
+								  BaseMatrixConsequences = rh.BaseMatrixConsequences,
+								  CurrentMatrixLikelihood = rh.CurrentMatrixLikelihood,
+								  CurrentMatrixConsequences = rh.CurrentMatrixConsequences,
+								  ResidualMatrixLikelihood = rh.ResidualMatrixLikelihood,
+								  ResidualMatrixConsequences = rh.ResidualMatrixConsequences,
+								  Control = ObjectMapper.Map<List<CreateOrEditRiskControlDto>>(rh.RiskControls),
+								  Mitigation = ObjectMapper.Map<List<CreateOrEditRiskMitigationDto>>(rh.RiskMitigations),
+								  Cause = ObjectMapper.Map<List<CreateOrEditRiskPostMitigationDto>>(rh.RiskPostMitigations.Where(c => c.Type == 1)),
+								  Consequence = ObjectMapper.Map<List<CreateOrEditRiskPostMitigationDto>>(rh.RiskPostMitigations.Where(c => c.Type == 2)),
+								  PostMitigation = ObjectMapper.Map<List<CreateOrEditRiskPostMitigationDto>>(rh.RiskPostMitigations.Where(c => c.Type == 3)),
+								  MemberedParticipant = rh.RiskHazardResponsibilties.Select(c => c.UserId).ToList()
+							  }).FirstOrDefault();
 
 
             var output = new GetRiskHazardForEditOutput { RiskHazard = ObjectMapper.Map<CreateOrEditRiskHazardDto>(riskHazard) };
@@ -291,57 +298,57 @@ namespace GRC.RiskManagement
 
 		public async Task<GetRiskHazardForEditOutput> GetAllRiskHazard(EntityDto input)
 		{
-			var riskHazard = (from rh in _riskHazardRepository.GetAll().Include(c => c.RiskMitigations)
-							  .Include(c => c.RiskControls)
-							  .Include(c => c.RiskHazardResponsibilties)
-							  .Include(c=>c.RiskPostMitigations)
+			var riskHazard = (from rh in _riskHazardRepository.GetAll()//.Include(c => c.RiskMitigations)
+							//  .Include(c => c.RiskControls)
+							 // .Include(c => c.RiskHazardResponsibilties)
+							 // .Include(c=>c.RiskPostMitigations)
 							  where rh.RiskActivityId == input.Id
 							  select new CreateOrEditRiskHazardDto {
 								  Id = rh.Id,
 								  Description = rh.Description,
-								  RiskOwner = rh.RiskOwner,
-							 //     IsLegelConcern = rh.IsLegelConcern,
-								  ExistingControls = rh.ExistingControls,
-								  BaseRiskRatingName = rh.BaseRiskRatingName,
-								  BaseRiskRatingColor = rh.BaseRiskRatingColor,
-								  BaseRiskMatrixToolId = rh.BaseRiskMatrixToolId,
-                                  CurrentRiskRatingName = rh.CurrentRiskRatingName,
-                                  CurrentRiskRatingColor = rh.CurrentRiskRatingColor,
-                                  CurrentRiskMatrixToolId = rh.CurrentRiskMatrixToolId,
-                                  IsBaseRiskAcceptable = rh.IsBaseRiskAcceptable,
-								  IsContigencyPlan = rh.IsContigencyPlan,
-								  FilePath = rh.FilePath,
-								  NextRiskDate = rh.NextRiskDate ?? DateTime.Now,
-								  ContigencyPlan = rh.ContigencyPlan,
-								  ResidualRiskRatingName = rh.ResidualRiskRatingName,
-								  ResidualRiskRatingColor = rh.ResidualRiskRatingColor,
-								  ResidualRiskMatrixToolId = rh.ResidualRiskMatrixToolId,
-								  IsResidualRiskAcceptable = rh.IsResidualRiskAcceptable,
-								  RiskImpactId = rh.RiskImpactId,
-								  RiskTypeId = rh.RiskTypeId,
-								  BaseRiskChangeReasonId = rh.BaseRiskChangeReasonId,
-								  ResidualRiskChangeReasonId= rh.ResidualRiskChangeReasonId,
-								  RiskActivityId = rh.RiskActivityId,
-								  NoOfControls = rh.NoOfControls,
-								  BaseMatrixScore = rh.BaseMatrixScore,
-                                  CurrentMatrixScore = rh.CurrentMatrixScore,
-                                  LastModifierUserId = rh.LastModifierUserId,
-								  LastModificationTime = rh.LastModificationTime,
-								  CreationTime = rh.CreationTime,
-								  CreatorUserId = rh.CreatorUserId,
-								  ResidualMatrixScore = rh.ResidualMatrixScore,
-								  BaseMatrixLikelihood=rh.BaseMatrixLikelihood,
-								  BaseMatrixConsequences = rh.BaseMatrixConsequences,
-                                  CurrentMatrixLikelihood = rh.CurrentMatrixLikelihood,
-                                  CurrentMatrixConsequences = rh.CurrentMatrixConsequences,
-                                  ResidualMatrixLikelihood =rh.ResidualMatrixLikelihood,
-								  ResidualMatrixConsequences=rh.ResidualMatrixConsequences,
-								  Control = ObjectMapper.Map<List<CreateOrEditRiskControlDto>>(rh.RiskControls),
-								  Mitigation = ObjectMapper.Map<List<CreateOrEditRiskMitigationDto>>(rh.RiskMitigations),
-                                  Cause = ObjectMapper.Map<List<CreateOrEditRiskPostMitigationDto>>(rh.RiskPostMitigations.Where(c=>c.Type==1)),
-                                  Consequence = ObjectMapper.Map<List<CreateOrEditRiskPostMitigationDto>>(rh.RiskPostMitigations.Where(c => c.Type == 2)),
-                                  PostMitigation = ObjectMapper.Map<List<CreateOrEditRiskPostMitigationDto>>(rh.RiskPostMitigations.Where(c => c.Type == 3)),
-                                  MemberedParticipant = rh.RiskHazardResponsibilties.Select(c => c.UserId).ToList()
+								//  RiskOwner = rh.RiskOwner,
+							 ////     IsLegelConcern = rh.IsLegelConcern,
+								//  ExistingControls = rh.ExistingControls,
+								//  BaseRiskRatingName = rh.BaseRiskRatingName,
+								//  BaseRiskRatingColor = rh.BaseRiskRatingColor,
+								//  BaseRiskMatrixToolId = rh.BaseRiskMatrixToolId,
+        //                          CurrentRiskRatingName = rh.CurrentRiskRatingName,
+        //                          CurrentRiskRatingColor = rh.CurrentRiskRatingColor,
+        //                          CurrentRiskMatrixToolId = rh.CurrentRiskMatrixToolId,
+        //                          IsBaseRiskAcceptable = rh.IsBaseRiskAcceptable,
+								//  IsContigencyPlan = rh.IsContigencyPlan,
+								//  FilePath = rh.FilePath,
+								//  NextRiskDate = rh.NextRiskDate ?? DateTime.Now,
+								//  ContigencyPlan = rh.ContigencyPlan,
+								//  ResidualRiskRatingName = rh.ResidualRiskRatingName,
+								//  ResidualRiskRatingColor = rh.ResidualRiskRatingColor,
+								//  ResidualRiskMatrixToolId = rh.ResidualRiskMatrixToolId,
+								//  IsResidualRiskAcceptable = rh.IsResidualRiskAcceptable,
+								//  RiskImpactId = rh.RiskImpactId,
+								//  RiskTypeId = rh.RiskTypeId,
+								//  BaseRiskChangeReasonId = rh.BaseRiskChangeReasonId,
+								//  ResidualRiskChangeReasonId= rh.ResidualRiskChangeReasonId,
+								//  RiskActivityId = rh.RiskActivityId,
+								//  NoOfControls = rh.NoOfControls,
+								//  BaseMatrixScore = rh.BaseMatrixScore,
+        //                          CurrentMatrixScore = rh.CurrentMatrixScore,
+        //                          LastModifierUserId = rh.LastModifierUserId,
+								//  LastModificationTime = rh.LastModificationTime,
+								//  CreationTime = rh.CreationTime,
+								//  CreatorUserId = rh.CreatorUserId,
+								//  ResidualMatrixScore = rh.ResidualMatrixScore,
+								//  BaseMatrixLikelihood=rh.BaseMatrixLikelihood,
+								//  BaseMatrixConsequences = rh.BaseMatrixConsequences,
+        //                          CurrentMatrixLikelihood = rh.CurrentMatrixLikelihood,
+        //                          CurrentMatrixConsequences = rh.CurrentMatrixConsequences,
+        //                          ResidualMatrixLikelihood =rh.ResidualMatrixLikelihood,
+								//  ResidualMatrixConsequences=rh.ResidualMatrixConsequences,
+								//  Control = ObjectMapper.Map<List<CreateOrEditRiskControlDto>>(rh.RiskControls),
+								//  Mitigation = ObjectMapper.Map<List<CreateOrEditRiskMitigationDto>>(rh.RiskMitigations),
+        //                          Cause = ObjectMapper.Map<List<CreateOrEditRiskPostMitigationDto>>(rh.RiskPostMitigations.Where(c=>c.Type==1)),
+        //                          Consequence = ObjectMapper.Map<List<CreateOrEditRiskPostMitigationDto>>(rh.RiskPostMitigations.Where(c => c.Type == 2)),
+        //                          PostMitigation = ObjectMapper.Map<List<CreateOrEditRiskPostMitigationDto>>(rh.RiskPostMitigations.Where(c => c.Type == 3)),
+        //                          MemberedParticipant = rh.RiskHazardResponsibilties.Select(c => c.UserId).ToList()
 							  }).ToList();
 			
 			
@@ -677,6 +684,22 @@ namespace GRC.RiskManagement
                     Id = riskChangeReason.Id,
                     DisplayName = riskChangeReason == null || riskChangeReason.Title == null ? "" : riskChangeReason.Title.ToString()
                 }).ToListAsync();
+        }
+
+        public async Task<List<CreateOrEditRiskPostMitigationDto>> GetRiskPostMitigation(int RiskId,int Type)
+        {
+			return ObjectMapper.Map<List<CreateOrEditRiskPostMitigationDto>>(await _riskPostMitigationRepository.GetAll().Where(c => c.RiskHazardId == RiskId && c.Type == Type).ToListAsync());
+            
+        }
+        public async Task<List<CreateOrEditRiskMitigationDto>> GetRiskMitigation(int RiskId)
+        {
+            return ObjectMapper.Map<List<CreateOrEditRiskMitigationDto>>(await _riskMitigationRepository.GetAll().Where(c => c.RiskHazardId == RiskId).ToListAsync());
+
+        }
+        public async Task<List<CreateOrEditRiskControlDto>> GetRiskControl(int RiskId)
+        {
+            return ObjectMapper.Map<List<CreateOrEditRiskControlDto>>(await _riskControlRepository.GetAll().Where(c => c.RiskHazardId == RiskId).ToListAsync());
+
         }
 
         public async Task<List<RiskHazardRiskImpactLookupTableDto>> GetAllRiskImpactForTableDropdown()

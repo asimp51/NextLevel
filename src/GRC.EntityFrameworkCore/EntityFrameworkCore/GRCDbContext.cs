@@ -167,6 +167,17 @@ namespace GRC.EntityFrameworkCore
                 return claim != null ? JsonSerializer.Deserialize<string[]>(claim) : new string[0];
             }
         }
+
+        public string[] ParentOrganizationUnit
+        {
+            get
+            {
+                var claim = PrincipalAccessor.Principal?.Claims
+                    .FirstOrDefault(c => c.Type == "Application_ParentOrganizationUnits")?.Value;
+
+                return claim != null ? JsonSerializer.Deserialize<string[]>(claim) : new string[0];
+            }
+        }
         public GRCDbContext(DbContextOptions<GRCDbContext> options)
             : base(options)
         {

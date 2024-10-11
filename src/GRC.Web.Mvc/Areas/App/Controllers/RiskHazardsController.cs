@@ -111,6 +111,26 @@ namespace GRC.Web.Areas.App.Controllers
             return PartialView("_CreateOrEditModal", viewModel);
         }
 
+        public async Task<PartialViewResult> RiskPartial(int id)
+        {
+            GetRiskHazardForEditOutput getRiskHazardForEditOutput;
+            getRiskHazardForEditOutput = await _riskHazardsAppService.GetRiskHazardForView(id);
+
+            var viewModel = new CreateOrEditRiskHazardModalViewModel()
+            {
+                RiskHazard = getRiskHazardForEditOutput.RiskHazard,
+                RiskImpactTitle = getRiskHazardForEditOutput.RiskImpactTitle,
+                RiskTypeTitle = getRiskHazardForEditOutput.RiskTypeTitle,
+                //RiskActivityActivity = getRiskHazardForEditOutput.RiskActivityActivity,
+                RiskHazardRiskImpactList = await _riskHazardsAppService.GetAllRiskImpactForTableDropdown(),
+                RiskHazardRiskTypeList = await _riskHazardsAppService.GetAllRiskTypeForTableDropdown(getRiskHazardForEditOutput.RiskHazard.RiskActivityId),
+                Participant = await _riskHazardsAppService.UserListWithDepartment(),
+
+            };
+            //ViewBag.Users = new MultiSelectList(await _riskHazardsAppService.UserListWithDepartment(), "Id", "FullName", getRiskHazardForEditOutput.RiskHazard.MemberedParticipant.ToArray(), "Department");
+
+            return PartialView("_RiskPartial", viewModel);
+        }
 
         public async Task<PartialViewResult> UpdateModal(int id)
         {
@@ -690,6 +710,13 @@ namespace GRC.Web.Areas.App.Controllers
 
         }
 
+        
+        [HttpPost]
+        public async Task<ViewComponentResult> UpdateRiskVC(int Id,int Type,bool IsRisk)
+        {
+
+            return ViewComponent("Risk", new { Id = Id ,Type =Type, IsRisk= IsRisk });
+        }
 
         //public async Task<PartialViewResult> ViewRiskHazardModal(int id)
         //{

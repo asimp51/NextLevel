@@ -302,8 +302,8 @@ _todolistsService.createList(data).done(function () {
                         minReadStateFilter: $('#MinReadStateFilterId').val(),
                         maxReadStateFilter: $('#MaxReadStateFilterId').val(),
                         minReceiverReadStateFilter: $('#MinReceiverReadStateFilterId').val(),
-                        id: $('#Id').val(),
-                        moduleId: 10,
+                        id:($('#MasterRecordId').val()=="" ? $('#Id').val() :$('#MasterRecordId').val()),
+                        moduleId: $('#ModuleId').val(),
 
                         maxReceiverReadStateFilter: $('#MaxReceiverReadStateFilterId').val(),
                         userNameFilter: $('#UserNameFilterId').val(),
@@ -809,9 +809,12 @@ _todolistsService.createList(data).done(function () {
             //    abp.message.info(app.localize('{0}IsRequired', app.localize('User')));
             //    return;
             //}
+                        var todolist = _$todolistInformationForm.serializeFormToObject();
+
             debugger
             var dropDownTreeInstance = ej.base.getComponent(document.getElementById('assigned'), 'dropdowntree');
-
+            if(dropDownTreeInstance.value!=null)
+            {
             var selectedIds = dropDownTreeInstance.value;
           var transformedValues = selectedIds.map(function (val) {  
     var parts = val.split('-');  
@@ -819,10 +822,10 @@ _todolistsService.createList(data).done(function () {
 }).filter(function (val) {  
     return val !== null;  
 }); 
-            var todolist = _$todolistInformationForm.serializeFormToObject();
             
             //todolist.assignedTo = $("#assignedTo").val()
             todolist.User = transformedValues
+            }
 
             var ModuleId = $('#ModuleId').val();
             var Id = $('#Id').val();
