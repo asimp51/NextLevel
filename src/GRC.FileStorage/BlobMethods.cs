@@ -158,6 +158,24 @@ namespace GRC.FileStorage
             return blob.Uri.AbsoluteUri + sas;
         }
 
+
+        public async Task<string> GetUri(string blobName, CloudBlobContainer container)
+        {
+            DateTime toDateTime = DateTime.Now.AddMinutes(60);
+
+            //SharedAccessBlobPolicy policy = new SharedAccessBlobPolicy
+            //{
+            //    Permissions = SharedAccessBlobPermissions.Read,
+            //    SharedAccessStartTime = null,
+            //    SharedAccessExpiryTime = new DateTimeOffset(toDateTime)
+            //};
+
+            CloudBlockBlob blob = container.GetBlockBlobReference(blobName);
+            //string sas = blob.GetSharedAccessSignature(policy);
+
+            return blob.Uri.AbsoluteUri ;
+        }
+
         public async Task<string> CreateSnapshot(string targetFileName)
         {
             CloudBlockBlob blob = CloudBlobContainer.GetBlockBlobReference(targetFileName);

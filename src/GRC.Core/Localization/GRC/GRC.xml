@@ -692,8 +692,8 @@
     <text name="EditCorporateObjective">Edit corporate objective</text>
     <text name="DeleteCorporateObjective">Delete corporate objective</text>
     <text name="CorporateObjectives">Corporate objectives</text>
-    <text name="IncidentResponce">Incident responce</text>
-    <text name="GRC.Inspection.IncidentResponce">IncidentResponce</text>
+    <text name="IncidentResponse">Incident response</text>
+    <text name="GRC.Inspection.IncidentResponse">IncidentResponse</text>
     <text name="Reportable">Is this a reportable incident?</text>
     <text name="ExternalOrganization">Which external organization(s) have been notified?</text>
     <text name="WhoNoified">Who noified</text>
@@ -709,11 +709,11 @@
     <text name="LWD">Total Lost Workday(LWD)</text>
     <text name="IncidentCostId">Is an incident cost estimation required?</text>
     <text name="InvestigationRequired">Is a detailed investigation required?</text>
-    <text name="IncidentResponcesHeaderInfo">Incident responces header info</text>
-    <text name="CreateNewIncidentResponce">Create new incident responce</text>
-    <text name="EditIncidentResponce">Edit incident responce</text>
-    <text name="DeleteIncidentResponce">Delete incident responce</text>
-    <text name="IncidentResponces">Incident responces</text>
+    <text name="IncidentResponsesHeaderInfo">Incident responses header info</text>
+    <text name="CreateNewIncidentResponse">Create new incident response</text>
+    <text name="EditIncidentResponse">Edit incident response</text>
+    <text name="DeleteIncidentResponse">Delete incident response</text>
+    <text name="IncidentResponses">Incident responses</text>
     <text name="NotifiedDateRange">Notified date range</text>
     <text name="IncidentUnsafePractice">Incident unsafe practice</text>
     <text name="GRC.Inspection.IncidentUnsafePractice">IncidentUnsafePractice</text>

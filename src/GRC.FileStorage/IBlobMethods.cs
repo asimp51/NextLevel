@@ -24,6 +24,8 @@ namespace GRC.FileStorage
         Task<string> GetSharedAccessUri(string blobName, CloudBlobContainer container);
          Task<string> CreateSnapshot(string targetFileName);
 
+        Task<string> GetUri(string blobName, CloudBlobContainer container);
+
         Task<CloudBlockBlob> UploadFromByteArray(Byte[] uploadBytes, string targetFileName, string blobContentType);
         Task<CloudBlockBlob> UploadFromByteArray(Byte[] uploadBytes, string targetFileName, string blobContentType, Dictionary<string, string> MetaData, string cacheControl);
       //  Task<CloudBlockBlob> UploadFromStream(FileStream stream, string targetFileName, string blobContentType, Dictionary<string, string> MetaData, string cacheControl);

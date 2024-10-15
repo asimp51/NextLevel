@@ -16,6 +16,8 @@ using Abp.Extensions;
 using Abp.Authorization;
 using Microsoft.EntityFrameworkCore;
 using Abp.Domain.Uow;
+using Newtonsoft.Json;
+using Microsoft.AspNetCore.Http;
 
 namespace GRC.RiskManagement
 {
@@ -24,14 +26,15 @@ namespace GRC.RiskManagement
 		 private readonly IRepository<RiskType> _riskTypeRepository;
 		 private readonly IRiskTypesExcelExporter _riskTypesExcelExporter;
         private readonly IUnitOfWorkManager _unitOfWorkManager;
+        private readonly IHttpContextAccessor _httpContextAccessor;
 
 
-        public RiskTypesAppService(IUnitOfWorkManager unitOfWorkManager,IRepository<RiskType> riskTypeRepository, IRiskTypesExcelExporter riskTypesExcelExporter ) 
+        public RiskTypesAppService(IHttpContextAccessor httpContextAccessor,IUnitOfWorkManager unitOfWorkManager,IRepository<RiskType> riskTypeRepository, IRiskTypesExcelExporter riskTypesExcelExporter ) 
 		  {
 			_riskTypeRepository = riskTypeRepository;
 			_riskTypesExcelExporter = riskTypesExcelExporter;
 			_unitOfWorkManager = unitOfWorkManager;
-
+			_httpContextAccessor = httpContextAccessor;
 
           }
 
@@ -72,7 +75,8 @@ namespace GRC.RiskManagement
 		{
 			//using (_unitOfWorkManager.Current.DisableFilter(AbpDataFilters.MayHaveTenant))
 			//{
-				var filteredRiskTypes = _riskTypeRepository.GetAll().Where(c=>c.OrganizationUnitId== OrganizationId);
+		
+                var filteredRiskTypes = _riskTypeRepository.GetAll().Where(c=>c.OrganizationUnitId== OrganizationId);
 
 
 

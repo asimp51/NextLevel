@@ -123,7 +123,35 @@ namespace GRC.MRM.Dtos
 
     }
 
+    public class FolderPermission
+    {
+        public bool copy { get; set; }
+        public bool download { get; set; }
+        public bool write { get; set; }
+        public bool writeContents { get; set; }
+        public bool read { get; set; }
+        public bool upload { get; set; }
+        public string message { get; set; }
+    }
 
+    public class FileData
+    {
+        public DateTime dateCreated { get; set; }
+        public DateTime dateModified { get; set; }
+        public string filterPath { get; set; }
+        public bool hasChild { get; set; }
+        public string id { get; set; }
+        public bool isFile { get; set; }
+        public string name { get; set; }
+        public string Hierarchy { get; set; }
+
+
+        public string parentId { get; set; }
+        public int size { get; set; }
+        public string type { get; set; }
+        public FolderPermission permission { get; set; }
+        public string imageUrl { get; set; }
+    }
     public class Employee
     {
         public string Id { get; set; }

@@ -15,7 +15,6 @@ using System.Collections.Generic;
 using GRC.Lookups;
 using System.Linq;
 using System.Linq.Dynamic.Core;
-using System.Threading.Tasks;
 
 namespace GRC.Web.Areas.App.Controllers
 {

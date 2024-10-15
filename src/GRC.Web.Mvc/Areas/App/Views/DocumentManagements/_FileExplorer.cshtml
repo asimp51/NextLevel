@@ -1,0 +1,33 @@
+﻿@using System.Globalization
+@using GRC.Web.Areas.App.Models.Common.Modals
+@using GRC.Web.Areas.App.Models.Projects
+
+@model CreateOrEditProjectModalViewModel
+
+@{
+    string[] items = new string[] { "NewFolder", "Cut", "Copy", "Paste", "Delete", "Download", "Rename", "SortBy", "Refresh", "Selection", "View" };
+    string[] layout = new string[] { "SortBy", "View", "Refresh", "|", "Paste", "|", "NewFolder", "|", "Details", "|", "SelectAll" };
+    string[] file = new string[] { "Cut", "Copy", "|", "Delete", "Download", "Rename", "|", "Details" };
+}
+<div class="row">
+
+    <div class="col-xl-12 mt-3" id="leftPanel">
+        <div class="panel-content" id="fileExplorer">
+            <ejs-filemanager id="filemanager"  enableRangeSelection="true" allowMultiSelection="true" enableVirtualization="true" fileSystemData="@ViewBag.resultData">
+                <e-filemanager-ajaxsettings url="/App/DocumentManagements/FileOperations"
+                                            downloadUrl="/App/DocumentManagements/Download"
+                                            uploadUrl="/App/DocumentManagements/Upload"
+                                            getImageUrl="/App/DocumentManagements/GetImage">
+                </e-filemanager-ajaxsettings>
+               <e-filemanager-toolbarsettings items="items">
+                 
+                </e-filemanager-toolbarsettings>
+                <e-filemanager-contextmenusettings file="file" layout="layout">
+                </e-filemanager-contextmenusettings>
+            </ejs-filemanager>
+        </div>
+
+    </div>
+</div>
+
+<ejs-scripts></ejs-scripts>

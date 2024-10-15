@@ -978,6 +978,7 @@
     <None Include="Areas\App\Views\DocumentManagements\_DMCategoryByDepartmentChart.cshtml" />
     <None Include="Areas\App\Views\DocumentManagements\_DMTypeByDepartmentChart.cshtml" />
     <None Include="Areas\App\Views\DocumentManagements\_DraftDoc.cshtml" />
+    <None Include="Areas\App\Views\DocumentManagements\_FileExplorer.cshtml" />
     <None Include="Areas\App\Views\DocumentManagements\_GetSuggestions.cshtml" />
     <None Include="Areas\App\Views\DocumentManagements\_SendTask.cshtml" />
     <None Include="Areas\App\Views\DocumentManagements\_UploadFile.cshtml" />
@@ -1590,6 +1591,7 @@
     <None Include="Areas\App\Views\RiskAppetites\_GetSingleStrategyHub.cshtml" />
     <None Include="Areas\App\Views\RiskAppetites\_GetStrategyHub.cshtml" />
     <None Include="Areas\App\Views\RiskAppetites\_RiskSummery.cshtml" />
+    <None Include="Areas\App\Views\RiskAppetites\_RiskType.cshtml" />
     <None Include="Areas\App\Views\RiskAppetites\_ViewRiskAppetiteModal.cshtml" />
     <None Include="Areas\App\Views\RiskCategories\Index.cshtml" />
     <None Include="Areas\App\Views\RiskCategories\_CreateOrEditModal.cshtml" />

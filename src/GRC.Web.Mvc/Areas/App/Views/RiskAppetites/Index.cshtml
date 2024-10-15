@@ -3,8 +3,7 @@
 @using GRC.Web.Areas.App.Startup
 @{
     ViewBag.CurrentPageName = AppPageNames.Common.RiskAppetites;
-     int i = 1;
-        int j = 1;
+    
 }
 @section Scripts
 {
@@ -34,6 +33,27 @@
     <a href="\App\Risks\Index" class="btn btn-danger btn-sm mt-3 waves-effect waves-themed"><i class="fal fa-arrow-left"></i> @L("Dashboard")</a>
 
 </div>
+
+  <div class="row">
+                        <div class="col-lg-12">
+                          
+
+                                           @*  <div class="col-md-3 mb-3">
+                                                <label class="form-label" for="ManagementReview_StartTime">@L("Department")</label>
+                                                @Html.DropDownList("departmentId", new SelectList(Model.DocumentManagementOrganizationUnitList, "Id", "DisplayName"), @L("SelectPlease"), new { @class = "form-control" })
+                                            </div> *@
+                                            <div class="col-md-3 mb-3">
+                                                <label class="form-label" for="ManagementReview_StartTime">@L("Company")</label>
+                                                @Html.DropDownList("organizationUnitId", new SelectList(Model.OrganizationUnitList, "Id", "DisplayName"), new { @class = "form-control" })
+
+                                            </div>
+                                                                                  
+
+
+                                        </div>
+                                 
+
+                    </div>
 <div class="row border">
     <div class="col-lg-12 mt-4 mb-4">
          <ul  class="nav nav-tabs mt-3" role="tablist">
@@ -50,7 +70,6 @@
 
                     <div class="panel-container show">
                         <div class="panel-content"  id="Appetite">
-                            
 
                         </div>
                     </div>

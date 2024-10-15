@@ -4,6 +4,7 @@ using System.Collections.Generic;
 
 using Abp.Extensions;
 using Microsoft.AspNetCore.Mvc.Rendering;
+using GRC.MRM.Dtos;
 
 namespace GRC.Web.Areas.App.Models.IncidentAssaults
 {
@@ -18,9 +19,9 @@ namespace GRC.Web.Areas.App.Models.IncidentAssaults
 		public string IncidentIncidentName { get; set;}
 
 
-       public IEnumerable<SelectListItem> IncidentAssaultUserList { get; set;}
+        public IEnumerable<Employee>  IncidentAssaultUserList { get; set;}
 
-public List<IncidentAssaultOrganizationUnitLookupTableDto> IncidentAssaultOrganizationUnitList { get; set;}
+public IEnumerable<SelectListItem> IncidentAssaultOrganizationUnitList { get; set;}
 
 public List<IncidentAssaultIncidentLookupTableDto> IncidentAssaultIncidentList { get; set;}
 

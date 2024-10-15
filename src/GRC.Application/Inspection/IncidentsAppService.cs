@@ -24,6 +24,7 @@ using GRC.Notifications;
 using Abp.Notifications;
 using GRC.MOC;
 using Microsoft.AspNetCore.Mvc.Rendering;
+using GRC.MRM.Dtos;
 
 namespace GRC.Inspection
 {
@@ -792,29 +793,50 @@ namespace GRC.Inspection
 			}
 
 
-		public async Task<IEnumerable<SelectListItem>> UserListWithDepartment()
+		public async Task<IEnumerable<Employee>> UserListWithDepartment()
 		{
-			var parameters = new SqlParameter[] {
-				new  SqlParameter("@TenantId", AbpSession.TenantId ?? 0)
-			};
-            var data = await _storeProcedureRepository.GetStoreProcedureService("GetAllUserWithDepartmentOld", parameters);
-            var selectListGroups = data
-                  .Select(i => i.Department)
-                  .Distinct()
-                  .ToDictionary(i => i,
-                      i => new SelectListGroup
-                      {
-                          Name = i
-                      });
-            return data
-                       .Select(user => new SelectListItem
-                       {
-                           Value = user.Id.ToString(),
-                           Text = user == null || user.FullName == null ? "" : user.FullName.ToString(),
-                           Group = selectListGroups[user.Department],
-                           Disabled = !user.ActivateLogin
-                       });
+            var parameters = new SqlParameter[] {
+                new  SqlParameter("@TenantId", AbpSession.TenantId ?? 0)
+            };
+            var data = ObjectMapper.Map<List<Employee>>(await _storeProcedureRepository.GetStoreProcedureService("GetAllUserWithDepartment", parameters));
+            var groupedData = data.GroupBy(c => new { c.DisplayName, c.Id, c.ParentId }).ToList();
+            List<Employee> result = new List<Employee>();
 
+            foreach (var group in groupedData)
+            {
+                var parentNode = new Employee
+                {
+                    Id = group.Key.Id,
+                    ParentId = group.Key.ParentId,
+                    Fullname = group.Key.DisplayName,
+                    Icon = "home",
+                    Expanded = false,
+                    HasTeam = true,
+                    selectable = false,
+                };
+                result.Add(parentNode);
+                if (group.Key.ParentId != null)
+                {
+                    foreach (var itm in group)
+                    {
+                        var childNode = new Employee
+                        {
+                            Id = (itm.Id + "-" + itm.UserId),
+                            ParentId = group.Key.Id,
+                            UserId = itm.UserId,
+                            Fullname = itm.Fullname,
+                            DesignationTitle = itm.DesignationTitle,
+                            Expanded = false,
+                            HasTeam = true,
+                            selectable = true,
+                        };
+                        result.Add(childNode);
+                    }
+                }
+              
+
+            }
+            return result;
 
         }
 
@@ -862,16 +884,45 @@ namespace GRC.Inspection
 					}).ToListAsync();
 			}
 							
-			[AbpAuthorize(AppPermissions.Pages_Incidents)]
-			public async Task<List<IncidentOrganizationUnitLookupTableDto>> GetAllOrganizationUnitForTableDropdown()
+			public async Task<IEnumerable<SelectListItem>> GetAllOrganizationUnitForTableDropdown()
 			{
-				return await _lookup_organizationUnitRepository.GetAll()
-					.Select(organizationUnit => new IncidentOrganizationUnitLookupTableDto
-					{
-						Id = organizationUnit.Id,
-						DisplayName = organizationUnit == null || organizationUnit.DisplayName == null ? "" : organizationUnit.DisplayName.ToString()
-					}).ToListAsync();
-			}
+            var parameters = new SqlParameter[] {
+                new  SqlParameter("@TenantId", AbpSession.TenantId ?? 0)
+            };
+            var data = await _storeProcedureRepository.GetStoreProcedureService("GetAllDepartmentByCompany", parameters);
+
+
+            var selectListGroups = data
+            .Where(c => c.ParentId == null)
+            .Select(i => new
+            {
+                Code = i.Code,
+                Group = new SelectListGroup { Name = i.DisplayName }
+            })
+            .ToDictionary(x => x.Code, x => x.Group);
+
+            // Create the SelectListItems with appropriate groups  
+            var selectListItems = data
+            .Where(user => user.ParentId != null) // Exclude parent items from the dropdown  
+            .Select(user => new SelectListItem
+            {
+                Value = user.Id.ToString(),
+                Text = user.DisplayName,
+                Group = selectListGroups.FirstOrDefault(g => user.Code.StartsWith(g.Key)).Value
+            })
+            .ToList();
+            //var selectListItems = data
+            //    .Where(user => user.ParentId != null || data.Any(child => child.ParentId == user.Id))
+            //    .Select(user => new SelectListItem
+            //    {
+            //        Value = user.Id.ToString(),
+            //        Text = user.DisplayName,
+            //        Group = user.ParentId == null ? null : selectListGroups.FirstOrDefault(g => user.Code.StartsWith(g.Key)).Value
+            //    })
+            //    .ToList();
+
+            return selectListItems;
+        }
 
 		
 		[AbpAuthorize(AppPermissions.Pages_Incidents)]

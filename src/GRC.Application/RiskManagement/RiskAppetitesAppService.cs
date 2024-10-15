@@ -18,6 +18,12 @@ using Microsoft.EntityFrameworkCore;
 using Abp.UI;
 using GRC.Storage;
 using System.Text.RegularExpressions;
+using Microsoft.AspNetCore.Mvc.Rendering;
+using Microsoft.Data.SqlClient;
+using Abp.Organizations;
+using GRC.DocumentControl.Dtos;
+using Newtonsoft.Json;
+using Microsoft.AspNetCore.Http;
 
 namespace GRC.RiskManagement
 {
@@ -26,13 +32,16 @@ namespace GRC.RiskManagement
         private readonly IRepository<RiskAppetite> _riskAppetiteRepository;
         private readonly IRiskAppetitesExcelExporter _riskAppetitesExcelExporter;
         private readonly IRepository<RiskType, int> _lookup_riskTypeRepository;
+        private readonly IRepository<OrganizationUnit, long> _lookup_organizationUnitRepository;
+        private readonly IHttpContextAccessor _httpContextAccessor;
 
-        public RiskAppetitesAppService(IRepository<RiskAppetite> riskAppetiteRepository, IRiskAppetitesExcelExporter riskAppetitesExcelExporter, IRepository<RiskType, int> lookup_riskTypeRepository)
+        public RiskAppetitesAppService(IHttpContextAccessor httpContextAccessor,IRepository<OrganizationUnit, long> lookup_organizationUnitRepository,IRepository<RiskAppetite> riskAppetiteRepository, IRiskAppetitesExcelExporter riskAppetitesExcelExporter, IRepository<RiskType, int> lookup_riskTypeRepository)
         {
+            _httpContextAccessor = httpContextAccessor;
             _riskAppetiteRepository = riskAppetiteRepository;
             _riskAppetitesExcelExporter = riskAppetitesExcelExporter;
             _lookup_riskTypeRepository = lookup_riskTypeRepository;
-
+            _lookup_organizationUnitRepository = lookup_organizationUnitRepository;
         }
 
         public async Task<PagedResultDto<GetRiskAppetiteForViewDto>> GetAll(GetAllRiskAppetitesInput input)
@@ -127,7 +136,7 @@ namespace GRC.RiskManagement
             return output;
         }
 
-        public async Task<List<GetRiskAppetiteForViewDto>> GetStrategyHub()
+        public async Task<List<GetRiskAppetiteForViewDto>> GetStrategyHub(long OuId)
         {
             var filteredRiskAppetites = _riskAppetiteRepository.GetAll()
                          .Include(e => e.RiskTypeFk).Where(c => c.SelectedId != null);
@@ -136,8 +145,9 @@ namespace GRC.RiskManagement
             var output = (from o in filteredRiskAppetites
                          join o1 in _lookup_riskTypeRepository.GetAll() on o.RiskTypeId equals o1.Id into j1
                          from s1 in j1.DefaultIfEmpty()
+                         where s1.OrganizationUnitId == OuId
 
-                         select new GetRiskAppetiteForViewDto()
+                          select new GetRiskAppetiteForViewDto()
                          {
                              RiskAppetite = new RiskAppetiteDto
                              {
@@ -310,6 +320,34 @@ namespace GRC.RiskManagement
                     DisplayName = riskType == null || riskType.Title == null ? "" : riskType.Title.ToString()
                 }).ToListAsync();
         }
+
+        public async Task<List<DocumentManagementOrganizationUnitLookupTableDto>> GetAllOrganizationUnitForTableDropdown()
+        {
+            if (await UserManager.IsInRoleAsync(await UserManager.FindByIdAsync(AbpSession.UserId.ToString()), "Admin"))
+            {
+                return await _lookup_organizationUnitRepository.GetAll().Where(c=>c.ParentId==null)
+                .Select(organizationUnit => new DocumentManagementOrganizationUnitLookupTableDto
+                {
+                    Id = organizationUnit.Id,
+                    DisplayName = organizationUnit == null || organizationUnit.DisplayName == null ? "" : organizationUnit.DisplayName.ToString()
+                }).ToListAsync();
+            }
+            else
+            {
+                var organizationUnitIds = _httpContextAccessor.HttpContext.User.Claims
+             .Where(c => c.Type == "Application_ParentOrganizationUnits").Select(c => JsonConvert.DeserializeObject<IEnumerable<long>>(c.Value)).FirstOrDefault().ToList();
+
+
+                return await _lookup_organizationUnitRepository.GetAll().Where(c => organizationUnitIds.Contains(c.Id))
+               .Select(organizationUnit => new DocumentManagementOrganizationUnitLookupTableDto
+               {
+                   Id = organizationUnit.Id,
+                   DisplayName = organizationUnit == null || organizationUnit.DisplayName == null ? "" : organizationUnit.DisplayName.ToString()
+               }).ToListAsync();
+
+            }
+        }
+
 
     }
 }

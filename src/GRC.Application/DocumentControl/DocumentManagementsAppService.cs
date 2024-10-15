@@ -47,6 +47,7 @@ using System.Net.Http.Headers;
 using static Abp.Zero.Configuration.AbpZeroSettingNames;
 using GRC.MRM.Dtos;
 using Newtonsoft.Json;
+using Org.BouncyCastle.Utilities;
 
 namespace GRC.DocumentControl
 {
@@ -642,6 +643,77 @@ namespace GRC.DocumentControl
                 return input.Id;
 			}
          }
+
+
+        public async Task<List<FileData>> GetOrganizationFolders()
+        {
+            var organizationUnitIds = _httpContextAccessor.HttpContext.User.Claims
+             .Where(c => c.Type == "Application_OrganizationUnits").Select(c => JsonConvert.DeserializeObject<IEnumerable<long>>(c.Value)).FirstOrDefault().ToList();
+            string Ids = string.Join(",", organizationUnitIds.Select(i => i.ToString()));
+            var parameters = new SqlParameter[] {
+                                new  SqlParameter("@Id",Ids),
+
+                new  SqlParameter("@TenantId", AbpSession.TenantId ?? 0)
+            };
+       
+            var data = ObjectMapper.Map<List<FileData>>(await _storeProcedureRepository.GetStoreProcedureService("GetOrganizationUnitsFolders", parameters));
+            var groupedData = data.GroupBy(c => new { c.name, c.id, c.parentId, c.dateCreated, c.dateModified }).ToList();
+            List<FileData> result = new List<FileData>();
+            result.Add(new FileData
+            {
+                dateCreated = DateTime.Now,
+                dateModified = DateTime.Parse("2024-01-08T18:16:38.4384894+05:30"),
+                filterPath = "",
+                hasChild = true,
+                id = "0",
+                isFile = false,
+                name = "File Explorer",
+                parentId = "",
+                type = "folder",
+            });
+            foreach (var group in groupedData)
+            {
+                if (group.Key.parentId == null)
+                {
+                    var parentNode = new FileData
+                    {
+                        id = group.Key.id,
+                        parentId = "0",
+                        name = group.Key.name,
+                        filterPath = "\\",
+                        isFile = false,
+                        type = "folder",
+                        hasChild = true,
+                        dateCreated = group.Key.dateCreated,
+                        dateModified = group.Key.dateModified,
+                    };
+                    result.Add(parentNode);
+                }
+                if (group.Key.parentId != null)
+                { 
+                    foreach (var itm in group)
+                    {
+                        var childNode = new FileData
+                        {
+                            id = group.Key.id,
+                            parentId = group.Key.parentId,
+                            name = group.Key.name,
+                            filterPath = "\\" + itm.Hierarchy + "\\",
+                            isFile = false,
+                            type = "folder",
+                            hasChild = true,
+                            dateCreated = group.Key.dateCreated,
+                            dateModified = group.Key.dateModified,
+                        };
+                        result.Add(childNode);
+                    }
+            }
+              
+
+            }
+        
+            return result;
+        }
 
         public async Task UpdateApprover(CreateOrEditDocumentManagementDto input)
         {
@@ -1313,12 +1385,23 @@ namespace GRC.DocumentControl
         public async Task<int> GetProjectId(int? Id)
         {
           
-                return (from o in _lookup_organizationUnitRepository.GetAll()
+                return await (from o in _lookup_organizationUnitRepository.GetAll()
                         join p in _lookup_projectRepository.GetAll() on o.Id equals p.OrganizationUnitId
                         where o.Id == Id
-                        select p.Id).FirstOrDefault();
+                        select p.Id).FirstOrDefaultAsync();
             
            
+        }
+
+        public async Task<List<int>> GetProjectsWithIds(List<long> Ids)
+        {
+
+            return await (from o in _lookup_organizationUnitRepository.GetAll()
+                    join p in _lookup_projectRepository.GetAll() on o.Id equals p.OrganizationUnitId
+                    where Ids.Contains(o.Id)
+                    select p.Id).ToListAsync();
+
+
         }
         [AbpAuthorize(AppPermissions.Pages_DocumentManagements)]
 			public async Task<List<DocumentManagementDisposalMethodLookupTableDto>> GetAllDisposalMethodForTableDropdown()
@@ -1577,5 +1660,13 @@ namespace GRC.DocumentControl
             return data;
 
         }
+
+
+
+
     }
+
+
+
+   
 }

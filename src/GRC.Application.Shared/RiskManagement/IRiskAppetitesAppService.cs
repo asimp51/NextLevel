@@ -5,6 +5,7 @@ using Abp.Application.Services.Dto;
 using GRC.RiskManagement.Dtos;
 using GRC.Dto;
 using System.Collections.Generic;
+using GRC.DocumentControl.Dtos;
 
 namespace GRC.RiskManagement
 {
@@ -14,7 +15,8 @@ namespace GRC.RiskManagement
 
         Task<GetRiskAppetiteForViewDto> GetRiskAppetiteForView(int Typeid, int AppetiteId);
         Task<GetRiskAppetiteForViewDto> GetRiskAppetite(int AppetiteId);
-        Task<List<GetRiskAppetiteForViewDto>> GetStrategyHub();
+        Task<List<DocumentManagementOrganizationUnitLookupTableDto>> GetAllOrganizationUnitForTableDropdown();
+        Task<List<GetRiskAppetiteForViewDto>> GetStrategyHub(long oUId);
         Task<GetRiskAppetiteForViewDto> GetSingleStrategyHub(int TypeId);
         Task<GetRiskAppetiteForEditOutput> GetRiskAppetiteForEdit(EntityDto input);
 

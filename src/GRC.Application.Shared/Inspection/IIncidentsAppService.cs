@@ -6,6 +6,7 @@ using GRC.Inspection.Dtos;
 using GRC.Dto;
 using System.Collections.Generic;
 using Microsoft.AspNetCore.Mvc.Rendering;
+using GRC.MRM.Dtos;
 
 namespace GRC.Inspection
 {
@@ -23,7 +24,7 @@ namespace GRC.Inspection
 
 		Task<FileDto> GetIncidentsToExcel(GetAllIncidentsForExcelInput input);
 
-		Task<IEnumerable<SelectListItem>> UserListWithDepartment();
+        Task<IEnumerable<Employee>> UserListWithDepartment();
 
 		Task<List<IncidentUserLookupTableDto>> GetAllUserForTableDropdown();
 
@@ -35,8 +36,8 @@ namespace GRC.Inspection
 		Task<List<IncidentIncidentAnalysisLookupTableDto>> GetAllIncidentAnalysisForTableDropdown();
 		
 		Task<List<IncidentIncidentTreatmentLookupTableDto>> GetAllIncidentTreatmentForTableDropdown();
-		
-		Task<List<IncidentOrganizationUnitLookupTableDto>> GetAllOrganizationUnitForTableDropdown();
+
+        Task<IEnumerable<SelectListItem>> GetAllOrganizationUnitForTableDropdown();
 		
 		Task<List<IncidentIncidentUnsafeConditionLookupTableDto>> GetAllIncidentUnsafeConditionForTableDropdown();
 		Task<List<IncidentIncidentUnsafeConditionLookupTableDto>> GetAllEnvironmentConditionForTableDropdown();

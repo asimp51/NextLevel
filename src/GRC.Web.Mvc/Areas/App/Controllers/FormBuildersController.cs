@@ -43,7 +43,6 @@ using DocumentFormat.OpenXml.Wordprocessing;
 using Newtonsoft.Json;
 using System.Text;
 using System.Net;
-using OpenAI;
 using OpenAI.Chat;
 using DocumentFormat.OpenXml.Spreadsheet;
 using DocumentFormat.OpenXml.ExtendedProperties;

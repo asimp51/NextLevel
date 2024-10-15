@@ -1026,6 +1026,15 @@ namespace GRC.WorkManagement
 
         }
 
+        public async Task<string> GetUri()
+        {
+            var container = await _blobMethods.SetUpContainer();
+            var tenant = await TenantManager.FindByIdAsync((int)AbpSession.TenantId);
+
+            var URI = await _blobMethods.GetUri(tenant.TenancyName.ToLower(), container);
+            return URI;
+
+        }
 
         public async Task<object> RetentoinUpdate(RetentionProjectFileDto input)
         {

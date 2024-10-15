@@ -100,11 +100,11 @@ namespace GRC.Inspection
            
 		    var output = new GetIncidentFileForEditOutput {IncidentFile = ObjectMapper.Map<CreateOrEditIncidentFileDto>(incidentFile)};
 
-		    if (output.IncidentFile.IncidentId != null)
-            {
-                var _lookupIncident = await _lookup_incidentRepository.FirstOrDefaultAsync((int)output.IncidentFile.IncidentId);
-                output.IncidentIncidentName = _lookupIncident?.IncidentName?.ToString();
-            }
+		    //if (output.IncidentFile.IncidentId != null)
+      //      {
+      //          var _lookupIncident = await _lookup_incidentRepository.FirstOrDefaultAsync((int)output.IncidentFile.IncidentId);
+      //          output.IncidentIncidentName = _lookupIncident?.IncidentName?.ToString();
+      //      }
 			
             return output;
          }

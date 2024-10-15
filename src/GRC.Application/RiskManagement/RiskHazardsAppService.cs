@@ -232,6 +232,7 @@ namespace GRC.RiskManagement
 								  IsResidualRiskAcceptable = rh.IsResidualRiskAcceptable,
 								  RiskImpactId = rh.RiskImpactId,
 								  RiskTypeId = rh.RiskTypeId,
+								  Progress=rh.Progress,
 								  BaseRiskChangeReasonId = rh.BaseRiskChangeReasonId,
 								  ResidualRiskChangeReasonId = rh.ResidualRiskChangeReasonId,
 								  RiskActivityId = rh.RiskActivityId,

@@ -19,9 +19,11 @@ namespace GRC.Web.Areas.App.Views.Incidents.Components.Assault
     public class AssaultViewComponent : GRCViewComponent
     {
         private readonly IIncidentAssaultsAppService _incidentAssaultsAppService;
+        private readonly IIncidentsAppService _incidentsAppService;
 
-        public AssaultViewComponent(IIncidentAssaultsAppService incidentAssaultsAppService)
+        public AssaultViewComponent(IIncidentsAppService incidentsAppService,IIncidentAssaultsAppService incidentAssaultsAppService)
         {
+			_incidentsAppService = incidentsAppService;
             _incidentAssaultsAppService = incidentAssaultsAppService;
         }
         public async Task<IViewComponentResult> InvokeAsync(int? id)
@@ -46,8 +48,8 @@ namespace GRC.Web.Areas.App.Views.Incidents.Components.Assault
 				UserName = getIncidentAssaultForEditOutput.UserName,
 				OrganizationUnitDisplayName = getIncidentAssaultForEditOutput.OrganizationUnitDisplayName,
 				IncidentIncidentName = getIncidentAssaultForEditOutput.IncidentIncidentName,
-				IncidentAssaultUserList = await _incidentAssaultsAppService.UserListWithDepartment(),
-				IncidentAssaultOrganizationUnitList = await _incidentAssaultsAppService.GetAllOrganizationUnitForTableDropdown(),
+				IncidentAssaultUserList = await _incidentsAppService.UserListWithDepartment(),
+				IncidentAssaultOrganizationUnitList = await _incidentsAppService.GetAllOrganizationUnitForTableDropdown(),
 				IncidentAssaultIncidentList = await _incidentAssaultsAppService.GetAllIncidentForTableDropdown(),
 			};
 

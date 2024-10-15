@@ -92,7 +92,7 @@
         type: "POST",
         url: abp.appPath + 'App/RiskAppetites/GetStrategyHub',
         dataType: "html",
-        data: {IsSummary :true},
+        data: {Id :$('#organizationUnitId').val(),IsSummary :true},
         async: false,
         success: function (data) {
         debugger

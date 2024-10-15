@@ -29,8 +29,10 @@ namespace GRC.DocumentControl
 		Task UpdateApprover(CreateOrEditDocumentManagementDto input);
 	//	Task<IEnumerable<SelectListItem>> UserListWithDepartment();
         Task<IEnumerable<Employee>> UserListWithDepartment();
+		Task<List<FileData>> GetOrganizationFolders();
 
-		Task<int> GetProjectId(int? Id);
+        Task<int> GetProjectId(int? Id);
+		Task<List<int>> GetProjectsWithIds(List<long> Ids);
         Task<string> UploadDocument(IFormFile files, string documentFolder);
 
         Task Delete(EntityDto input);

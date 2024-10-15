@@ -16,10 +16,12 @@ namespace GRC.Web.Areas.App.Controllers
     public class IncidentAssaultsController : GRCControllerBase
     {
         private readonly IIncidentAssaultsAppService _incidentAssaultsAppService;
+        private readonly IIncidentsAppService _incidentsAppService;
 
-        public IncidentAssaultsController(IIncidentAssaultsAppService incidentAssaultsAppService)
+        public IncidentAssaultsController(IIncidentsAppService incidentsAppService,IIncidentAssaultsAppService incidentAssaultsAppService)
         {
             _incidentAssaultsAppService = incidentAssaultsAppService;
+            _incidentsAppService = incidentsAppService;
         }
 
         public ActionResult Index()
@@ -51,8 +53,8 @@ namespace GRC.Web.Areas.App.Controllers
 					UserName = getIncidentAssaultForEditOutput.UserName,
 					OrganizationUnitDisplayName = getIncidentAssaultForEditOutput.OrganizationUnitDisplayName,
 					IncidentIncidentName = getIncidentAssaultForEditOutput.IncidentIncidentName,
-					IncidentAssaultUserList = await _incidentAssaultsAppService.UserListWithDepartment(),
-					IncidentAssaultOrganizationUnitList = await _incidentAssaultsAppService.GetAllOrganizationUnitForTableDropdown(),
+					IncidentAssaultUserList = await _incidentsAppService.UserListWithDepartment(),
+					IncidentAssaultOrganizationUnitList = await _incidentsAppService.GetAllOrganizationUnitForTableDropdown(),
 					IncidentAssaultIncidentList = await _incidentAssaultsAppService.GetAllIncidentForTableDropdown(),                
 				};
 

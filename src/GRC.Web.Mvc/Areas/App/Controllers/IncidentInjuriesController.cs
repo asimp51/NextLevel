@@ -16,10 +16,12 @@ namespace GRC.Web.Areas.App.Controllers
     public class IncidentInjuriesController : GRCControllerBase
     {
         private readonly IIncidentInjuriesAppService _incidentInjuriesAppService;
+        private readonly IIncidentsAppService _incidentsAppService;
 
-        public IncidentInjuriesController(IIncidentInjuriesAppService incidentInjuriesAppService)
+        public IncidentInjuriesController(IIncidentsAppService incidentsAppService,IIncidentInjuriesAppService incidentInjuriesAppService)
         {
             _incidentInjuriesAppService = incidentInjuriesAppService;
+			_incidentsAppService = incidentsAppService;
         }
 
         public ActionResult Index()
@@ -56,8 +58,8 @@ namespace GRC.Web.Areas.App.Controllers
 					IncidentTreatmentName = getIncidentInjuryForEditOutput.IncidentTreatmentName,
 					InjuryClassificationName = getIncidentInjuryForEditOutput.InjuryClassificationName,
 					IncidentIncidentName = getIncidentInjuryForEditOutput.IncidentIncidentName,
-					IncidentInjuryUserList = await _incidentInjuriesAppService.UserListWithDepartment(),
-					IncidentInjuryOrganizationUnitList = await _incidentInjuriesAppService.GetAllOrganizationUnitForTableDropdown(),
+					IncidentInjuryUserList = await _incidentsAppService.UserListWithDepartment(),
+					IncidentInjuryOrganizationUnitList = await _incidentsAppService.GetAllOrganizationUnitForTableDropdown(),
 					IncidentInjuryLTDesignationList = await _incidentInjuriesAppService.GetAllLTDesignationForTableDropdown(),
 					IncidentInjuryBodyPartList = await _incidentInjuriesAppService.GetAllBodyPartForTableDropdown(),
 					IncidentInjuryInjuryNatureList = await _incidentInjuriesAppService.GetAllInjuryNatureForTableDropdown(),

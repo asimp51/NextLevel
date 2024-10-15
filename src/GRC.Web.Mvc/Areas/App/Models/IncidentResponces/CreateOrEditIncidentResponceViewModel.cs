@@ -1,8 +1,8 @@
 ﻿using GRC.Inspection.Dtos;
 using System.Collections.Generic;
-using System.Collections.Generic;
 
 using Abp.Extensions;
+using GRC.MRM.Dtos;
 
 namespace GRC.Web.Areas.App.Models.IncidentResponces
 {
@@ -15,7 +15,7 @@ namespace GRC.Web.Areas.App.Models.IncidentResponces
 		public string IncidentIncidentCode { get; set;}
 
 
-       public List<IncidentResponceUserLookupTableDto> IncidentResponceUserList { get; set;}
+       public IEnumerable<Employee> IncidentResponceUserList { get; set;}
 
 public List<IncidentResponceIncidentLookupTableDto> IncidentResponceIncidentList { get; set;}
 

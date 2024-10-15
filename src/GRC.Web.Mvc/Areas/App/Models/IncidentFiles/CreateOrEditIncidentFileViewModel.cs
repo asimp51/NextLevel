@@ -3,6 +3,7 @@ using System.Collections.Generic;
 
 using Abp.Extensions;
 using Microsoft.AspNetCore.Mvc.Rendering;
+using GRC.MRM.Dtos;
 
 namespace GRC.Web.Areas.App.Models.IncidentFiles
 {
@@ -16,7 +17,7 @@ namespace GRC.Web.Areas.App.Models.IncidentFiles
 
         public List<IncidentFileIncidentLookupTableDto> IncidentFileIncidentList { get; set;}
 
-        public IEnumerable<SelectListItem> IncidentUserList { get; set; }
+        public IEnumerable<Employee> IncidentUserList { get; set; }
 
         public List<IncidentInjuryDto> IncidentInjury { get; set; }
 
