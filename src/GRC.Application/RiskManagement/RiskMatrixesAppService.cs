@@ -204,49 +204,37 @@ namespace GRC.RiskManagement
             var riskMatrix = await _riskMatrixRepository.FirstOrDefaultAsync((int)input.Id);
              ObjectMapper.Map(input, riskMatrix);
 
-			var cdata = _consequenceRepository.GetAll().Where(c => c.RiskMatrixId == (int)input.Id).ToList();
-			foreach (var itm in cdata)
-			{
-				await _consequenceRepository.HardDeleteAsync(itm);
+			//await _consequenceRepository.DeleteAsync(c => c.RiskMatrixId == (int)input.Id);
+   //         await _likelihoodRepository.DeleteAsync(c => c.RiskMatrixId == (int)input.Id);
+     //       await _legendKeyRepository.DeleteAsync(c => c.RiskMatrixId == (int)input.Id);
 
-			}
 
-			foreach (var itm in input.ConsequencesList)
-			{
-				var Consequences = ObjectMapper.Map<Consequence>(itm);
-				if (AbpSession.TenantId != null)
-				{
-					Consequences.TenantId = (int?)AbpSession.TenantId;
-				}
-				Consequences.RiskMatrixId = input.Id;
+   //         foreach (var itm in input.ConsequencesList)
+			//{
+			//	var Consequences = ObjectMapper.Map<Consequence>(itm);
+			//	if (AbpSession.TenantId != null)
+			//	{
+			//		Consequences.TenantId = (int?)AbpSession.TenantId;
+			//	}
+			//	Consequences.RiskMatrixId = input.Id;
 
-				await _consequenceRepository.InsertOrUpdateAndGetIdAsync(Consequences);
-			}
+			//	await _consequenceRepository.InsertOrUpdateAndGetIdAsync(Consequences);
+			//}
 
-			var lhdata = _likelihoodRepository.GetAll().Where(c => c.RiskMatrixId == (int)input.Id).ToList();
-			foreach (var itm in lhdata)
-			{
-				await _likelihoodRepository.HardDeleteAsync(itm);
+		
+			//foreach (var itm in input.LikelihoodList)
+			//{
+			//	var Likelihood = ObjectMapper.Map<Likelihood>(itm);
+			//	if (AbpSession.TenantId != null)
+			//	{
+			//		Likelihood.TenantId = (int?)AbpSession.TenantId;
+			//	}
+			//	Likelihood.RiskMatrixId = input.Id;
 
-			}
-			foreach (var itm in input.LikelihoodList)
-			{
-				var Likelihood = ObjectMapper.Map<Likelihood>(itm);
-				if (AbpSession.TenantId != null)
-				{
-					Likelihood.TenantId = (int?)AbpSession.TenantId;
-				}
-				Likelihood.RiskMatrixId = input.Id;
+			//	await _likelihoodRepository.InsertOrUpdateAndGetIdAsync(Likelihood);
+			//}
 
-				await _likelihoodRepository.InsertOrUpdateAndGetIdAsync(Likelihood);
-			}
-
-			var lkdata =  _legendKeyRepository.GetAll().Where(c => c.RiskMatrixId == (int)input.Id).ToList();
-			foreach (var itm in lkdata)
-			{
-				await _legendKeyRepository.HardDeleteAsync(itm);
-
-			}
+			
 			foreach (var itm in input.LegendKeyList)
 			{
 				var LegendKey = ObjectMapper.Map<LegendKey>(itm);

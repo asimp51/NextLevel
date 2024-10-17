@@ -32,10 +32,21 @@ namespace GRC.Web.Areas.App.Models.Risks
 
         public List<LikelihoodDto> LikelihoodList { get; set; }
         public List<ConsequenceDto> ConsequencesList { get; set; }
+        public List<TdData> TdCellData { get; set; }
+
+
         public bool IsTool { get; set; }
         public string JsonData { get; set; }
 
 
+    }
+
+    public class TdData
+    {
+        public string Id { get; set; }
+        public string Value { get; set; }
+        public string Color { get; set; }
+        public string Title { get; set; }
     }
 
 

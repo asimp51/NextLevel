@@ -1,5 +1,7 @@
 ﻿(function () {
     $(function () {
+        debugger;
+                            GetRiskType($('#organizationUnitId').val())
 
         var _$riskAppetitesTable = $('#RiskAppetitesTable');
         var _riskAppetitesService = abp.services.app.riskAppetites;
@@ -42,7 +44,6 @@
 
         });
 
-        GetAppetite($('div#myTab  a.active').attr('id'))
 
         $('a[data-toggle="pill"]').on('shown.bs.tab', function (e) {
             var target = $(e.target).attr("id") // activated tab
@@ -55,7 +56,7 @@
             var target = $(e.target).attr("href") // activated tab
 
             if (target == "#tab_direction-5") {
-
+                abp.ui.setBusy();
                 $.ajax({
                     type: "POST",
                     url: abp.appPath + 'App/RiskAppetites/RiskSummery',
@@ -64,7 +65,7 @@
                     //  async: false,
                     success: function (data) {
                         debugger
-
+                         abp.ui.clearBusy();
                         $("#Statement").html("");
                         $("#Hub").html("");
                         $("#Statement").html(data);
@@ -78,15 +79,40 @@
 
             }
             else if (target == "#tab_direction-3") {
+                abp.ui.setBusy();
                 $.ajax({
                     type: "POST",
                     url: abp.appPath + 'App/RiskAppetites/GetStrategyHub',
                     dataType: "html",
-                    // data: {Typeid :tid, AppetiteId: aid },
+                     data: {Id :$('#organizationUnitId').val() },
                     // async: false,
                     success: function (data) {
                         debugger
+                         abp.ui.clearBusy();
+                        $("#Hub").html("");
+                        $("#Statement").html("");
+                        $("#Hub").html(data);
 
+
+                    },
+                    error: function (data) {
+
+                    },
+                });
+
+            }
+
+             else if (target == "#tab_direction-3") {
+                 abp.ui.setBusy();
+                $.ajax({
+                    type: "POST",
+                    url: abp.appPath + 'App/RiskAppetites/GetStrategyHub',
+                    dataType: "html",
+                     data: {Id :$('#organizationUnitId').val() },
+                    // async: false,
+                    success: function (data) {
+                        debugger
+                         abp.ui.clearBusy();
                         $("#Hub").html("");
                         $("#Statement").html("");
                         $("#Hub").html(data);
@@ -102,6 +128,38 @@
 
 
         });
+
+         $('#organizationUnitId').on('change', function (e) {
+            var id = this.value;
+           
+            GetRiskType(id);
+
+        });
+                function GetRiskType(id) {
+            debugger;
+            abp.ui.setBusy();
+            $.ajax({
+                type: "POST",
+                url: abp.appPath + 'App/RiskAppetites/RiskType',
+                dataType: "html",
+                data: { Id: id },
+                async: false,
+                success: function (data) {
+                    debugger
+                     abp.ui.clearBusy();
+                    $("#Appetite").html("");
+                    $("#Appetite").html(data);
+
+                 GetAppetite($('div#myTab  a.active').attr('id'))
+
+
+                },
+                error: function (data) {
+
+                },
+            });
+        }
+
         function OpenAppetite(tid, aid) {
             debugger;
             $.ajax({

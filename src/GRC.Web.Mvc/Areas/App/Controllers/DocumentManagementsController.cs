@@ -81,6 +81,7 @@ using GRC.FileStorage;
 using GRC.TrainingManagement.Dtos;
 using Microsoft.WindowsAzure.Storage.Blob;
 using NPOI.POIFS.FileSystem;
+using DocumentFormat.OpenXml.Office2010.Excel;
 
 
 namespace GRC.Web.Areas.App.Controllers
@@ -791,7 +792,7 @@ namespace GRC.Web.Areas.App.Controllers
                 {
                     args.Path = !args.Path.Contains(blobPath) ? (blobPath + args.Path).Replace("//", "/") : (args.Path).Replace("//", "/");
                  //   args.TargetPath = (originalPath + args.TargetPath).Replace("//", "/");
-                    return Json(ToCamelCase(GetFiles(args.Path)));
+                    return Json(ToCamelCase(GetFiles(args.Id,args.Path)));
 
                 }
                 else if (args.Action == "delete")
@@ -1291,41 +1292,68 @@ namespace GRC.Web.Areas.App.Controllers
         }
 
       //  Reads the storage
-        public FileManagerResponse GetFiles(string FolderId)
+        public FileManagerResponse GetFiles(string folderId,string path)
         {
-            return GetFilesAsync(FolderId).GetAwaiter().GetResult();
+            return GetFilesAsync(folderId, path).GetAwaiter().GetResult();
         }
 
    //     Reads the storage files
-        protected async Task<FileManagerResponse> GetFilesAsync(string FolderId)
+        protected async Task<FileManagerResponse> GetFilesAsync(string folderId, string path)
         {
             FileManagerResponse readResponse = new FileManagerResponse();
             List<FileManagerDirectoryContent> details = new List<FileManagerDirectoryContent>();
             try
             {
-                var container = await _blobMethods.SetUpContainer();
-
-                var blobs = await _blobMethods.GetFilesInSubfolder("directoryName");
-                var model = new List<SkillSetResultDto>();
-
-                foreach (IListBlobItem blobItem in blobs)
+                if(folderId=="" || folderId==null)
                 {
-                    CloudBlockBlob blob = (CloudBlockBlob)blobItem;
-                    await blob.FetchAttributesAsync();
 
-                   
-                    FileManagerDirectoryContent entry = new FileManagerDirectoryContent();
-                    entry.Name = Path.GetFileNameWithoutExtension(blob.Name);
-                    entry.Type = Path.GetExtension(blob.Name);
-                    entry.IsFile = true;
-                    entry.Size = blob.Properties.Length;
-                    entry.DateModified = blob.Properties.LastModified.Value.LocalDateTime;
-                    entry.HasChild = false;
-                //    entry.FilterPath = selectedItems.Length > 0 ? path.Replace(rootPath, "") : "/";
-                 //   entry.Permission = GetPermission(item.Name.Replace(entry.Name, ""), entry.Name, true);
-                    details.Add(entry);
+                    var blobs = await _documentManagementsAppService.GetOrganizationFolders();
+                    foreach (var blob in blobs)
+                    {
 
+
+                        FileManagerDirectoryContent entry = new FileManagerDirectoryContent();
+                        entry.Name = Path.GetFileNameWithoutExtension(blob.name);
+                        entry.Id=blob.id;
+                        entry.Type = blob.type;
+                        entry.IsFile = blob.isFile;
+                        entry.DateModified = blob.dateModified;
+                        entry.DateCreated = blob.dateCreated;   
+                        entry.HasChild = blob.hasChild;
+                        entry.FilterPath = blob.filterPath;
+                        entry.ParentId=blob.parentId;
+                        entry.Size= blob.size;
+                        //   entry.Permission = GetPermission(item.Name.Replace(entry.Name, ""), entry.Name, true);
+                        details.Add(entry);
+
+                    }
                 }
+                else
+                {
+                    var container = await _blobMethods.SetUpContainer();
+
+                    var blobs = await _blobMethods.GetFilesInSubfolder("directoryName");
+
+                    foreach (IListBlobItem blobItem in blobs)
+                    {
+                        CloudBlockBlob blob = (CloudBlockBlob)blobItem;
+                        await blob.FetchAttributesAsync();
+
+
+                        FileManagerDirectoryContent entry = new FileManagerDirectoryContent();
+                        entry.Name = Path.GetFileNameWithoutExtension(blob.Name);
+                        entry.Type = Path.GetExtension(blob.Name);
+                        entry.IsFile = true;
+                        entry.Size = blob.Properties.Length;
+                        entry.DateModified = blob.Properties.LastModified.Value.LocalDateTime;
+                        entry.HasChild = false;
+                        //    entry.FilterPath = selectedItems.Length > 0 ? path.Replace(rootPath, "") : "/";
+                        //   entry.Permission = GetPermission(item.Name.Replace(entry.Name, ""), entry.Name, true);
+                        details.Add(entry);
+
+                    }
+                }
+               
 
             }
             catch (Exception)
@@ -2359,7 +2387,7 @@ namespace GRC.Web.Areas.App.Controllers
         public FileManagerResponse Search(string path, string searchString, bool showHiddenItems, bool caseSensitive, params FileManagerDirectoryContent[] data)
         {
             directoryContentItems.Clear();
-            FileManagerResponse searchResponse = GetFiles(path);
+            FileManagerResponse searchResponse = GetFiles(path, searchString);
             directoryContentItems.AddRange(searchResponse.Files);
             GetAllFiles(path, searchResponse);
             searchResponse.Files = directoryContentItems.Where(item => new Regex(WildcardToRegex(searchString), (caseSensitive ? RegexOptions.None : RegexOptions.IgnoreCase)).IsMatch(item.Name));
@@ -2373,7 +2401,7 @@ namespace GRC.Web.Areas.App.Controllers
             directoryList.Files = data.Files.Where(item => item.IsFile == false);
             for (int i = 0; i < directoryList.Files.Count(); i++)
             {
-                FileManagerResponse innerData = GetFiles(path);
+                FileManagerResponse innerData = GetFiles(path,"");
                 innerData.Files = innerData.Files.Select(file => new FileManagerDirectoryContent
                 {
                     Name = file.Name,

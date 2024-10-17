@@ -2109,11 +2109,11 @@
                         $("#LHTPerc" + id).val(data.from);
                     }
                 });
+            editor = CKEDITOR.replace("description", { toolbar: 'Basic', extraPlugins: 'ckwebspeech', height: 200 });
 
 
             }
            
-            editor = CKEDITOR.replace("description", { toolbar: 'Basic', extraPlugins: 'ckwebspeech', height: 200 });
         });
 
         $(".save-button").on("click", function (e) {
@@ -2214,6 +2214,13 @@
 
             }
         });
+
+
+         function rgbToHex(rgb) {  
+        var result = rgb.match(/\d+/g);  
+        return "#" + ((1 << 24) + (parseInt(result[0]) << 16) + (parseInt(result[1]) << 8) + parseInt(result[2])).toString(16).slice(1).toUpperCase();  
+    }  
+
         function save(successCallback) {
             debugger
             if (!_$riskMatrixInformationForm.valid()) {
@@ -2229,11 +2236,26 @@
                     $(cell).find('input[type="hidden"]').each(function () {
                         hiddenInputs[$(this).attr('id')] = $(this).val();
                     });
+
+                        var targetColorHex = rgbToHex($(cell).css('background-color'));  
+
+                     // Find the td with class 'lkrclass' and the specific data-color  
+    var $targetTd = $('td.lkrclass button[data-color="' + targetColorHex + '"]').closest('td');  
+     var buttonText;
+    // If such a td is found  
+    if ($targetTd.length > 0) {  
+        // Find the sibling td with class 'lknclass'  
+        var $siblingTd = $targetTd.siblings('td.lknclass');  
+  
+        // Get the button text inside that td  
+         buttonText = $siblingTd.find('button').text();  
+        }
                     let cellData = {
                         tag: cell.tagName.toLowerCase(),
                         id: cell.id,
                         value: $(cell).find('.cell-content').text() || $(cell).text(),
                         color: $(cell).css('background-color'),
+                        title: buttonText,
                         hiddenInputs: hiddenInputs
                     };
                     rowData.push(cellData);
@@ -2244,10 +2266,10 @@
             let matrixJson = JSON.stringify(matrix, null, 2);
 
             var riskMatrix = _$riskMatrixInformationForm.serializeFormToObject();
-            LegendKeyList = [];
-            LikelihoodList = [];
-            ConsequencesList = [];
-            const size = parseInt($('#RiskMatrixSize').val());
+           LegendKeyList = [];
+         //   LikelihoodList = [];
+         //   ConsequencesList = [];
+        //    const size = parseInt($('#RiskMatrixSize').val());
             for (i = 0; i <= 4; i++) {
                 var json = {};
                 json["Id"] = $("#Id" + i).val();
@@ -2257,33 +2279,33 @@
                 //  json["IsActive"] = $("#IsActive" + i).is(':checked') ? true : false;
 
                 LegendKeyList.push(json);
-            }
-            for (i = 0; i < size; i++) {
-                var json = {};
-                json["Id"] = $("#LHTId" + i).val();
-                json["Name"] = $("#LHTName" + i).val();
-                json["Description"] = $("#LHTDesc" + i).val();
-                json["Percentage"] = parseFloat($("#LHTPerc" + i).val());
-                if ($("#LHTName" + i).val() != "")
-                    LikelihoodList.push(json);
-            }
-            for (i = 0; i < size; i++) {
-                var json = {};
-                json["Id"] = $("#CTId" + i).val();
-                json["Name"] = $("#CTName" + i).val();
-                json["Description"] = $("#CTDesc" + i).val();
-                json["Min"] = parseFloat($("#CTMin" + i).val());
-                json["Max"] = parseFloat($("#CTMax" + i).val());
-                if ($("#CTName" + i).val() != "")
-                    ConsequencesList.push(json);
-            }
-            if (ConsequencesList.length == 0 || LikelihoodList.length == 0) {
-                return;
+           }
+      //      for (i = 0; i < size; i++) {
+      //          var json = {};
+       //         json["Id"] = $("#LHTId" + i).val();
+      //          json["Name"] = $("#LHTName" + i).val();
+     //           json["Description"] = $("#LHTDesc" + i).val();
+    //            json["Percentage"] = parseFloat($("#LHTPerc" + i).val());
+    //            if ($("#LHTName" + i).val() != "")
+    //                LikelihoodList.push(json);
+    //        }
+      //      for (i = 0; i < size; i++) {
+      //          var json = {};
+      //          json["Id"] = $("#CTId" + i).val();
+     //           json["Name"] = $("#CTName" + i).val();
+     //           json["Description"] = $("#CTDesc" + i).val();
+     //           json["Min"] = parseFloat($("#CTMin" + i).val());
+    //            json["Max"] = parseFloat($("#CTMax" + i).val());
+    //            if ($("#CTName" + i).val() != "")
+    //                ConsequencesList.push(json);
+    //        }
+    //        if (ConsequencesList.length == 0 || LikelihoodList.length == 0) {
+    //            return;
 
-            }
-            riskMatrix.ConsequencesList = ConsequencesList,
+    //        }
+     //       riskMatrix.ConsequencesList = ConsequencesList,
 
-                riskMatrix.LikelihoodList = LikelihoodList,
+      //          riskMatrix.LikelihoodList = LikelihoodList,
 
                 riskMatrix.LegendKeyList = LegendKeyList,
                 riskMatrix.JsonData = matrixJson

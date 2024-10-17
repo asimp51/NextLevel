@@ -6,6 +6,7 @@
 @using GRC.Web.Areas.App.Models.Risks
 @using GRC.Web.Areas.App.Startup
 @model RiskMatrixViewModel
+@using Newtonsoft.Json;
 @using GRC.Web.Areas.App.Models.Common.Modals
 
 @{
@@ -14,9 +15,23 @@
     bool IsViewMatrix = ViewBag.IsViewMatrix;
     bool IsTool = ViewBag.IsTool;
     bool isJson = ViewBag.jdata;
-
+    var JsonData = ViewBag.JsonData == null ? null : JsonConvert.DeserializeObject<object>(ViewBag.JsonData);
 }
 <style>
+
+    .cke_bottom {
+        display: none !important
+    }
+
+    .cke_top {
+        display: none !important
+    }
+
+    .text-wrap {
+        position: relative;
+   
+    }
+
     table {
         border-collapse: collapse;
         width: 80%;
@@ -68,6 +83,8 @@
 </style>
 
 <input type="hidden" id="MatrixId" value="@MatrixId" />
+<input type="hidden" id="isJsonE" value="@ViewBag.jdata.ToString()" />
+
 @if (!Model.IsTool && !IsHeatMap)
 {
     @if(!isJson && MatrixId != null)
@@ -139,7 +156,7 @@
     }
    else if (MatrixId == null)
     {
-        <div class="row">
+        <div class="row mb-2">
             <div class="col-md-2"></div>
             <div class="col-md-4">
             <label for="size">Matrix Size: </label>
@@ -190,12 +207,13 @@
             <span class="cell-content">${cellValue}</span>
            
             <select class="dropdown-select dropdown">
-            <option value="" disabled selected hidden>Select an option</option>
-            <option value="#51e203" style="background-color:#51e203; ">Green</option>
-            <option value="#07deed" style="background-color:#07deed; ">Blue</option>
-            <option value="#f7ef08" style="background-color: #f7ef08;">Yellow</option>
-            <option value="#f6b709" style="background-color: #f6b709;">Orange</option>
-            <option value="#f10909" style="background-color:#f10909; ">Red</option>
+                            <option value="" disabled selected hidden>Select an option</option>
+                             <option value="#FF0000" style="background-color:#FF0000; ">Red</option>
+                             <option value="#FFA500" style="background-color:#FFA500;">Orange</option>
+                              <option value="#FFFF00" style="background-color: #FFFF00;">Yellow</option>
+                             <option value="#90EE90" style="background-color:#90EE90; ">Light Green</option>
+                             <option value="#008000" style="background-color:#008000; ">Green</option>
+
 
             </select>
             </td>
@@ -227,30 +245,31 @@
             populateMatrix(matrix);
 
             function populateMatrix(matrix) {
-                let size = matrix[0].length - 1; // Assuming first row is the header
+                let size = matrix.length; 
+                 $('#RiskMatrixSize').val(size);
                 let table = '<table id="riskMatrix"><tr><th rowspan="2">Likelihood</th><th colspan="' + matrix[1].length + '">Consequences</th></tr>';
                 table += '<tr>';
                 for (let i = 0; i < matrix[1].length; i++) {
-                    table += `<th class="rmcclass" id="${matrix[1][i].id}"><span id="C${i - 1}">${matrix[1][i].value}</span>
+                    table += `<th class="rmcclass" id="${matrix[1][i].id}"><span id="C${i}">${matrix[1][i].value}</span>
                                     ${Object.keys(matrix[1][i].hiddenInputs).map(key => `<input type="hidden" id="${key}" value='${matrix[1][i].hiddenInputs[key]}'>`).join('')}
                                     </th>`;
                 }
                 table += '</tr>';
                 for (let i = 2; i < matrix.length; i++) {
-                    table += `<tr><th class="rmlclass" id="${matrix[i][0].id}"><span id="L${i - 1}">${matrix[i][0].value}</span>
+                    table += `<tr><th class="rmlclass" id="${matrix[i][0].id}"><span id="L${matrix[i][0].id}">${matrix[i][0].value}</span>
                                     ${Object.keys(matrix[i][0].hiddenInputs).map(key => `<input type="hidden" id="${key}" value='${matrix[i][0].hiddenInputs[key]}'>`).join('')}
                                     </th>`;
                     for (let j = 1; j < matrix[i].length; j++) {
-                        table += `<td id="${matrix[i][j].id}" contenteditable="true" class="dropdown-container" style="background-color: ${matrix[i][j].color};">
+                        table += `<td id="${matrix[i][j].id}" contenteditable="true" data-value="${matrix[i][j].value}" data-title="${matrix[i][j].title}" class="dropdown-container" style="background-color: ${matrix[i][j].color};">
                                         <span class="cell-content">${matrix[i][j].value}</span>
                                         ${Object.keys(matrix[i][j].hiddenInputs).map(key => `<input type="hidden" id="${key}" value='${matrix[i][j].hiddenInputs[key]}'>`).join('')}
                                         <select class="dropdown-select dropdown">
-                                            <option value="" disabled selected hidden>Select an option</option>
-                                            <option value="#51e203" style="background-color:#51e203;">Green</option>
-                                            <option value="#07deed" style="background-color:#07deed;">Blue</option>
-                                            <option value="#f7ef08" style="background-color:#f7ef08;">Yellow</option>
-                                            <option value="#f6b709" style="background-color:#f6b709;">Orange</option>
-                                            <option value="#f10909" style="background-color:#f10909;">Red</option>
+                                           <option value="" disabled selected hidden>Select an option</option>
+                             <option value="#FF0000" style="background-color:#FF0000; ">Red</option>
+                             <option value="#FFA500" style="background-color:#FFA500;">Orange</option>
+                              <option value="#FFFF00" style="background-color: #FFFF00;">Yellow</option>
+                             <option value="#90EE90" style="background-color:#90EE90; ">Light Green</option>
+                             <option value="#008000" style="background-color:#008000; ">Green</option>
                                         </select>
                                     </td>`;
                     }
@@ -530,9 +549,10 @@ else if (IsViewMatrix)
     <div class="modal-body">
        
 
+    @if(!isJson)
+    {
 
-
-        <div id="controlTree">
+   <div id="controlTree">
     <table id="MG" class="table m-0 table-bordered table-sm">
         <tr>
             <td rowspan="2" style="vertical-align: middle; font-size: large;" align="center">Likelihood</td>
@@ -599,6 +619,61 @@ else if (IsViewMatrix)
     </table>
         </div>
        
+
+    }
+    else
+    {
+          <div id="matrixContainer" style="text-align: center;"></div>
+
+        <script>
+            debugger
+            var matrix = @Html.Raw(JsonData);
+            populateMatrix(matrix);
+
+            function populateMatrix(matrix) {
+                 let size = matrix.length; 
+                 $('#RiskMatrixSize').val(size);
+                 let table = '<table id="riskMatrix"><tr><th rowspan="2">Likelihood</th><th colspan="' + matrix[1].length + '">Consequences</th></tr>';
+                 table += '<tr>';
+                 for (let i = 0; i < matrix[1].length; i++) {
+                     table += `<th class="rmcclass" id="${matrix[1][i].id}"><span id="C${i}">${matrix[1][i].value}</span>
+                                     ${Object.keys(matrix[1][i].hiddenInputs).map(key => `<input type="hidden" id="${key}" value='${matrix[1][i].hiddenInputs[key]}'>`).join('')}
+                                     </th>`;
+                 }
+                 table += '</tr>';
+                 for (let i = 2; i < matrix.length; i++) {
+                     table += `<tr><th class="rmlclass" id="${matrix[i][0].id}"><span id="L${matrix[i][0].id}">${matrix[i][0].value}</span>
+                                     ${Object.keys(matrix[i][0].hiddenInputs).map(key => `<input type="hidden" id="${key}" value='${matrix[i][0].hiddenInputs[key]}'>`).join('')}
+                                     </th>`;
+                     for (let j = 1; j < matrix[i].length; j++) {
+                            table += `<td id="${matrix[i][j].id}" contenteditable="true" data-value="${matrix[i][j].value}" data-title="${matrix[i][j].title}" class="dropdown-container" style="background-color: ${matrix[i][j].color};">
+                                         <span class="cell-content">${matrix[i][j].value}</span>
+                                         ${Object.keys(matrix[i][j].hiddenInputs).map(key => `<input type="hidden" id="${key}" value='${matrix[i][j].hiddenInputs[key]}'>`).join('')}
+                                         <select class="dropdown-select dropdown">
+                                             <option value="" disabled selected hidden>Select an option</option>
+                             <option value="#FF0000" style="background-color:#FF0000; ">Red</option>
+                             <option value="#FFA500" style="background-color:#FFA500;">Orange</option>
+                              <option value="#FFFF00" style="background-color: #FFFF00;">Yellow</option>
+                             <option value="#90EE90" style="background-color:#90EE90; ">Light Green</option>
+                             <option value="#008000" style="background-color:#008000; ">Green</option>
+                                         </select>
+                                     </td>`;
+                     }
+                     table += '</tr>';
+                 }
+                 table += '</table>';
+
+                 $('#matrixContainer').html(table);
+
+                 // Change background color on selection
+                 $('.dropdown-select').on('change', function () {
+                     var selectedColor = $(this).val();
+                     $(this).closest('td').css('background-color', selectedColor);
+                 });
+             }
+
+        </script>
+    }
     </div>
 
     @await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithClose.cshtml")
@@ -610,64 +685,67 @@ else
 
     <input type="hidden" id="lh" />
     <input type="hidden" id="cn" />
-    <div class="row">
-        <div class="col-sm-5">
-            <div class="risk-links">
-                <h4>Likelihood</h4>
-
-
-                @for (int k = 0; k < @Model.LikelihoodList.Count(); k++)
-                {
-
-                    <div class="ks-cboxtags">
-                        <input type="radio" name="likelihood" value="@k" id="checkboxOne@(k)">
-                        <label for="checkboxOne@(k)">
-                            <h3>@Model.LikelihoodList[k].Name</h3><p>@Model.LikelihoodList[k].Description</p>
-                        </label>
-                    </div>
-                }
-
-
-
-
-            </div>
-        </div>
-        <div class="col-sm-7">
-            <div class="risk-links risk-links1">
-                <h4>Consequences</h4>
-
-
-
-                @for (int k = (@Model.ConsequencesList.Count()-1); k >= 0; k--)
-                {
-
-
-                    <div class="ks-cboxtags">
-                        <input type="radio" name="consequences" value="@k" id="checkboxOne@(k)1">
-                        <label for="checkboxOne@(k)1">
-                            <h3>@Model.ConsequencesList[k].Name</h3><p>@Model.ConsequencesList[k].Description</p>
-                        </label>
-                    </div>
-                }
-
-
-
-            </div>
-        </div>
-    </div>
-    <div class="row">
-        <div class="col-sm-12">
-            <div class="ks-cboxtags1">
-                <label for="toolR" id="toolL">
-                    <h3 id="toolR"></h3>
-                </label>
-            </div>
-        </div>
-    </div>
+   
+   
 
 
     @if(!isJson)
     {
+        <div class="row">
+            <div class="col-sm-12">
+                <div class="ks-cboxtags1">
+                    <label for="toolR" id="toolL">
+                        <h3 id="toolR"></h3>
+                    </label>
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-sm-6">
+                <div class="risk-links">
+                    <h4>Likelihood</h4>
+
+
+                    @for (int k = 0; k < @Model.LikelihoodList.Count(); k++)
+                    {
+
+                        <div class="ks-cboxtags">
+                            <input type="radio" name="likelihood" value="@k" id="checkboxOne@(k)">
+                            <label for="checkboxOne@(k)">
+                                <h3>@Model.LikelihoodList[k].Name</h3><p>@Model.LikelihoodList[k].Description</p>
+                            </label>
+                        </div>
+                    }
+
+
+
+
+                </div>
+            </div>
+            <div class="col-sm-6">
+                <div class="risk-links risk-links1">
+                    <h4>Consequences</h4>
+
+
+
+                    @for (int k = (@Model.ConsequencesList.Count() - 1); k >= 0; k--)
+                    {
+
+
+                        <div class="ks-cboxtags">
+                            <input type="radio" name="consequences" value="@k" id="checkboxOne@(k)1">
+                            <label for="checkboxOne@(k)1">
+                                <h3>@Model.ConsequencesList[k].Name</h3>
+                            </label>
+                            <input type="hidden" id="" value="@Model.ConsequencesList[k].Description" />
+                        </div>
+                    }
+
+
+
+                </div>
+            </div>
+        </div>
     <table id="MTT" class="table m-0 table-striped" style="display:none">
 
         @{
@@ -710,38 +788,123 @@ else
     }
     else
     {
+        @for (int k = 0; k < Model.TdCellData.Count(); k++)
+        {
+            <div class="ks-cboxtags1">
+                <input type="hidden" id="td-id-@(k)" data-id="@Model.TdCellData[k].Id" value="@Model.TdCellData[k].Id" />
+                <input type="hidden" id="td-value-@(k)" data-id="@Model.TdCellData[k].Id" value="@Model.TdCellData[k].Value" />
+                <input type="hidden" id="td-color-@(k)" data-id="@Model.TdCellData[k].Id" value="@Model.TdCellData[k].Color" />
+                <input type="hidden" id="td-title-@(k)" data-id="@Model.TdCellData[k].Id" value="@Model.TdCellData[k].Title" />
+            </div>
+        }
+        <div class="row">
+            <div class="col-sm-12">
+                <div class="ks-cboxtags1">
+                    <label for="toolR" id="toolL">
+                        <h3 id="toolR"></h3>
+                    </label>
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-sm-6">
+                <div class="risk-links">
+                    <h4>Likelihood</h4>
+                    @{
+                        int i = 3;
+                    }
+
+                    @for (int k = 0; k < @Model.LikelihoodList.Count(); k++)
+                    {
+                        
+
+                        <div class="ks-cboxtags">
+                            <input type="radio" name="likelihood" value="@i" id="checkboxOne@(k)">
+                            <label for="checkboxOne@(k)">
+                                <h3>@Model.LikelihoodList[k].Name</h3>
+                            </label>
+                            <input type="hidden" id="likelihood-description-@(i)" value="@Model.LikelihoodList[k].Description" />
+                            <input type="hidden" id="likelihood-percentage-@(i)" value="@Model.LikelihoodList[k].Percentage" />
+                           
+                        </div>
+                        i--;
+                    }
+
+
+
+
+                </div>
+            </div>
+            <div class="col-sm-6">
+                <div class="risk-links risk-links1">
+                    <h4>Consequences</h4>
+
+                    @{
+                        int j = 3;
+                    }
+
+                    @for (int k = (@Model.ConsequencesList.Count() - 1); k >= 0; k--)
+                    {
+
+                       
+                        <div class="ks-cboxtags">
+                            <input type="radio" name="consequences" value="@j" id="checkboxOne@(k)1">
+                            <label for="checkboxOne@(k)1">
+                                <h3>@Model.ConsequencesList[k].Name</h3>
+                            </label>
+                            <input type="hidden" id="consequence-min-@(j)" value="@Model.ConsequencesList[k].Min" />
+                            <input type="hidden" id="consequence-max-@(j)" value="@Model.ConsequencesList[k].Max" />
+                            <input type="hidden" id="consequence-description-@(j)" value="@Html.Raw(Model.ConsequencesList[k].Description)" />
+                        </div>
+                        j--;
+                    }
+
+
+
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-sm-12">
+                <textarea rows="5" class="form-control" id="description" name="description"></textarea>
+            </div>
+          @*   <div class="col-sm-6">
+                
+            </div> *@
+        </div>
          <div id="matrixContainer" style="text-align: center;display:none"></div>
 
         <script>
             debugger
-            var matrix = JSON.parse($("#JsonData").val());
+             var matrix = @Html.Raw(JsonData);
             populateMatrix(matrix);
 
             function populateMatrix(matrix) {
-                 let size = matrix[0].length - 1; // Assuming first row is the header
+                 let size = matrix.length; 
+                 $('#RiskMatrixSize').val(size);
                  let table = '<table id="riskMatrix"><tr><th rowspan="2">Likelihood</th><th colspan="' + matrix[1].length + '">Consequences</th></tr>';
                  table += '<tr>';
                  for (let i = 0; i < matrix[1].length; i++) {
-                     table += `<th class="rmcclass" id="${matrix[1][i].id}"><span id="C${i - 1}">${matrix[1][i].value}</span>
+                     table += `<th class="rmcclass" id="${matrix[1][i].id}"><span id="C${i}">${matrix[1][i].value}</span>
                                      ${Object.keys(matrix[1][i].hiddenInputs).map(key => `<input type="hidden" id="${key}" value='${matrix[1][i].hiddenInputs[key]}'>`).join('')}
                                      </th>`;
                  }
                  table += '</tr>';
                  for (let i = 2; i < matrix.length; i++) {
-                     table += `<tr><th class="rmlclass" id="${matrix[i][0].id}"><span id="L${i - 1}">${matrix[i][0].value}</span>
+                     table += `<tr><th class="rmlclass" id="${matrix[i][0].id}"><span id="L${matrix[i][0].id}">${matrix[i][0].value}</span>
                                      ${Object.keys(matrix[i][0].hiddenInputs).map(key => `<input type="hidden" id="${key}" value='${matrix[i][0].hiddenInputs[key]}'>`).join('')}
                                      </th>`;
                      for (let j = 1; j < matrix[i].length; j++) {
-                         table += `<td id="${matrix[i][j].id}" contenteditable="true" class="dropdown-container" style="background-color: ${matrix[i][j].color};">
+                        table += `<td id="${matrix[i][j].id}" contenteditable="true" data-value="${matrix[i][j].value}" data-title="${matrix[i][j].title}" class="dropdown-container" style="background-color: ${matrix[i][j].color};">
                                          <span class="cell-content">${matrix[i][j].value}</span>
                                          ${Object.keys(matrix[i][j].hiddenInputs).map(key => `<input type="hidden" id="${key}" value='${matrix[i][j].hiddenInputs[key]}'>`).join('')}
                                          <select class="dropdown-select dropdown">
                                              <option value="" disabled selected hidden>Select an option</option>
-                                             <option value="#51e203" style="background-color:#51e203;">Green</option>
-                                             <option value="#07deed" style="background-color:#07deed;">Blue</option>
-                                             <option value="#f7ef08" style="background-color:#f7ef08;">Yellow</option>
-                                             <option value="#f6b709" style="background-color:#f6b709;">Orange</option>
-                                             <option value="#f10909" style="background-color:#f10909;">Red</option>
+                             <option value="#FF0000" style="background-color:#FF0000; ">Red</option>
+                             <option value="#FFA500" style="background-color:#FFA500;">Orange</option>
+                              <option value="#FFFF00" style="background-color: #FFFF00;">Yellow</option>
+                             <option value="#90EE90" style="background-color:#90EE90; ">Light Green</option>
+                             <option value="#008000" style="background-color:#008000; ">Green</option>
                                          </select>
                                      </td>`;
                      }
@@ -757,6 +920,7 @@ else
                      $(this).closest('td').css('background-color', selectedColor);
                  });
              }
+            var editor = CKEDITOR.replace("description", { removePlugins: 'toolbar', height: 200 });
 
         </script>
 
