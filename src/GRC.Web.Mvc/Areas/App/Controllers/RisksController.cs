@@ -25,6 +25,10 @@ using DevExpress.XtraReports.UI;
 using DevExpress.DataAccess.ObjectBinding;
 using System.ComponentModel;
 using DevExpress.XtraReports.Web.ReportDesigner.Native;
+using DevExpress.ReportServer.ServiceModel.DataContracts;
+using System.IO;
+using DevExpress.XtraCharts;
+using System.Linq;
 
 namespace GRC.Web.Areas.App.Controllers
 {
@@ -367,9 +371,23 @@ namespace GRC.Web.Areas.App.Controllers
           
         }
 
-        public ActionResult Report()
+        public async Task<ActionResult> Report(int? id)
         {
-             return View();
+           var risk= await _risksAppService.GetNewRiskReport(id);
+            var reportdata = await _risksAppService.GetReport();
+            XtraReport report = new PredefinedReports.SampleReport();
+            using (var ms = new MemoryStream(reportdata.Report.ReportLayout))
+            {
+                report.LoadLayout(ms);
+            }
+            // Set the parameter value  
+        //    report.Parameters["ReportId"].Value = id;
+            report.DataSource = risk.FirstOrDefault();
+
+            // Pass the report to the view  
+            ViewData["Report"] = report;
+
+            return View();
         }
 
         public async Task<PartialViewResult> Dashbaord(int Id)

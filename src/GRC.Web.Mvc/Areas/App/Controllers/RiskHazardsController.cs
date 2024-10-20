@@ -405,6 +405,78 @@ namespace GRC.Web.Areas.App.Controllers
             return PartialView("GetMitigationControl", ids);
         }
 
+        
+                    public async Task GetReason(string Hazard, string Activity)
+        {
+
+            List<string> apiresult = new List<string>();
+            List<string> data = new List<string>();
+
+            var response = Response;
+            response.Headers.Add("Content-Type", "text/event-stream");
+
+
+            string endpoint = _appConfiguration["AzureOpenAI:EndPoint"];
+            string key = _appConfiguration["AzureOpenAI:Key"];
+            AzureOpenAIClient azureClient = null;
+
+            try
+            {
+                azureClient = new AzureOpenAIClient(new Uri(endpoint), new AzureKeyCredential(key));
+            }
+            catch (Exception ex)
+            {
+
+            }
+            ChatClient chatClient = azureClient.GetChatClient("MyNextLevelAIDeployment");
+            string FinishReason = "stop";
+            string FinishReason1 = "length";
+
+ 
+            ResultCollection<StreamingChatCompletionUpdate> completionUpdates = chatClient.CompleteChatStreaming(
+                new SystemChatMessage("The Assistant is equipped as an expert in enterprise risk management, well-versed in a multitude of risk assessment models and methodologies. When instructed to draft a contingency plan, please present it in a structured list format, with headings emphasized in bold. Begin with the title 'Contingency Plan,' formatted in bold and enlarged text. Ensure the contingency plan is concise, ideally not surpassing 300 words."),
+         new UserChatMessage("suggest reasonable worst case scenario / Maximum Foreseeable Loss (MFL) for the following in 2-3 lines: Activity : " + Activity + " Risk details: " + Hazard)
+     );
+
+            foreach (StreamingChatCompletionUpdate completionUpdate in completionUpdates)
+            {
+                if (completionUpdate.FinishReason == ChatFinishReason.Stop || completionUpdate.FinishReason == ChatFinishReason.Length)
+                {
+                    if (completionUpdate.FinishReason == ChatFinishReason.Stop)
+                    {
+                        await response.WriteAsync($"data: {FinishReason}C\n\n");
+                    }
+                    else
+                    {
+                        await response.WriteAsync($"data: {FinishReason1}C\n\n");
+
+                    }
+                    await response.Body.FlushAsync();
+                    await response.CompleteAsync();
+
+                }
+                else
+                {
+                    foreach (ChatMessageContentPart contentPart in completionUpdate.ContentUpdate)
+                    {
+
+                        if (!string.IsNullOrWhiteSpace(contentPart.Text))
+                        {
+                            await response.WriteAsync($"data: {contentPart.Text}\n\n");
+                            await response.Body.FlushAsync();
+
+
+                        }
+
+
+                    }
+                }
+            }
+
+
+
+        }
+
         public async Task GetPlan(string Hazard, string Activity)
         {
 

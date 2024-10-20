@@ -82,6 +82,8 @@ using GRC.TrainingManagement.Dtos;
 using Microsoft.WindowsAzure.Storage.Blob;
 using NPOI.POIFS.FileSystem;
 using DocumentFormat.OpenXml.Office2010.Excel;
+using GRC.MRM.Dtos;
+using Abp.Linq;
 
 
 namespace GRC.Web.Areas.App.Controllers
@@ -161,7 +163,11 @@ namespace GRC.Web.Areas.App.Controllers
             _operation = new PhysicalFileProvider();
 
         }
-
+        public IAsyncQueryableExecuter AsyncQueryableExecuter
+        {
+            get;
+            set;
+        }
         public async Task<ActionResult> Index()
         {
             var model = new DocumentManagementsViewModel
@@ -776,84 +782,209 @@ namespace GRC.Web.Areas.App.Controllers
 
         public async Task<PartialViewResult> FileExplorer()
         {
+            List<object> items = new List<object>();
+
             ViewBag.resultData = await _documentManagementsAppService.GetOrganizationFolders();
 
-            return PartialView("_FileExplorer");
+        items.Add(new { text = "Folder", });
+        items.Add(new {  text = "Files",});
+            ViewBag.items = items;
+return PartialView("_FileExplorer");
         }
 
         [HttpPost]
         [IgnoreAntiforgeryToken]
-        public async Task<ActionResult> FileOperations([FromBody] FileManagerDirectoryContent args)
+        public async Task<object> GetFiles([FromBody] FileManagerDirectoryContent args)
         {
-             blobPath = await _projectFilesAppService.GetUri();
+            var resultData = await _documentManagementsAppService.GetOrganizationFolders();
+            FileManagerResponse fileManagerResponse = new FileManagerResponse();
 
-           
-            if(args.Action== "read")
-                {
-                    args.Path = !args.Path.Contains(blobPath) ? (blobPath + args.Path).Replace("//", "/") : (args.Path).Replace("//", "/");
-                 //   args.TargetPath = (originalPath + args.TargetPath).Replace("//", "/");
-                    return Json(ToCamelCase(GetFiles(args.Id,args.Path)));
-
-                }
-                else if (args.Action == "delete")
-                {
-                    return Json(_operation.ToCamelCase(_operation.Delete(args.Path, args.Names)));
-
-                }
-                else if(args.Action == "details")
-                {
-                    return Json(_operation.ToCamelCase(_operation.Details(args.Path, args.Names)));
-
-                }
-                else if (args.Action == "create")
-                {
-                    return Json(_operation.ToCamelCase(_operation.Create(args.Path, args.Name)));
-
-                }
-                else if (args.Action == "search")
-                {
-                    return Json(_operation.ToCamelCase(_operation.Search(args.Path, args.SearchString, args.ShowHiddenItems, args.CaseSensitive)));
-
-                }
-                else if (args.Action == "copy")
-                {
-                    return Json(_operation.ToCamelCase(_operation.Copy(args.Path, args.TargetPath, args.Names, args.RenameFiles, args.TargetData)));
-
-                }
-                else if (args.Action == "move")
-                {
-                    return Json(_operation.ToCamelCase(_operation.Move(args.Path, args.TargetPath, args.Names, args.RenameFiles, args.TargetData)));
-
-                }
-              
-              
-            
-            return null;
-        }
-
-        [HttpPost]
-        public async Task<ActionResult> Upload(string path, IList<IFormFile> uploadFiles)
-        {
-            foreach (var file in uploadFiles)
+            var items =  resultData
+            .Where(i => i.parentId == args.Id)
+            .Select(i => new FileManagerDirectoryContent
             {
-                //var filePath = Path.Combine(_basePath, path, file.FileName);
-                //using (var stream = new FileStream(filePath, FileMode.Create))
-                //{
-                //    file.CopyTo(stream);
-                //}
+                Id = i.id,
+                ParentId = i.parentId,
+                Name = i.name,
+                FilterPath = i.filterPath,
+                IsFile = i.isFile,
+                Type = i.type,
+                HasChild = resultData.Any(c => c.parentId == i.id),
+                DateCreated = i.dateCreated,
+                DateModified = i.dateModified,
+            }).ToList();
+
+            var cwd = new FileManagerDirectoryContent
+            {
+                DateCreated = DateTime.Now,
+                DateModified = DateTime.Parse("2024-01-08T18:16:38.4384894+05:30"),
+                FilterPath = "",
+                HasChild = true,
+                Id = "0",
+                IsFile = false,
+                Name = "File Explorer",
+                ParentId = "",
+                Type = "folder",
+
+            };
+
+            return Json(new {files =items,cwd = cwd });
+        }
+
+
+        private bool BeforeDelete(FileManagerDirectoryContent args)
+        {
+            Console.WriteLine("Before Delete: " + args.Path);
+            // Implement logic to prevent deletion if necessary  
+            foreach (var name in args.Names)
+            {
+                if (name.Equals("RestrictedFile.txt"))
+                {
+                    Console.WriteLine("Deletion restricted for: " + name);
+                    return true; // Cancel the delete operation  
+                }
             }
-            return Json(new { result = "success" });
+            return false;
+        }
+
+        private void OnDelete(FileManagerDirectoryContent args)
+        {
+            Console.WriteLine("File Deleted: " + args.Path);
+            // Implement logic to handle post-deletion actions  
+        }
+
+        private bool BeforeFolderCreate(FileManagerDirectoryContent args)
+        {
+            Console.WriteLine("Before Folder Create: " + args.Name);
+            // Implement logic to restrict folder creation if necessary  
+            if (args.Name.Equals("RestrictedFolder"))
+            {
+                Console.WriteLine("Folder creation restricted for: " + args.Name);
+                return true; // Cancel the folder creation  
+            }
+            return false;
+        }
+        [HttpPost]
+        public async Task<ActionResult> OnFolderCreate(int Pid,string Name)
+        {
+            var project1 = new Project();
+            project1.Name = Name;
+            project1.Icon = "fas fa-folder text-warning";
+            project1.ParentId = Pid;
+            if (AbpSession.TenantId != null)
+            {
+                project1.TenantId = (int?)AbpSession.TenantId;
+            }
+
+            project1.Code = await GetNextChildCodeAsync(project1.ParentId);
+            project1.AccessType = 2;
+            project1.Type = 3;
+            await _projectRepository.InsertAsync(project1);
+            await CurrentUnitOfWork.SaveChangesAsync();
+            // Implement logic to handle post-folder-creation actions  
+
+            return Json(true);
+        }
+
+        private void OnSearch(FileManagerDirectoryContent args)
+        {
+            Console.WriteLine("Search: " + args.SearchString);
+            // Implement logic for handling search actions  
+        }
+
+        private bool BeforeRename(FileManagerDirectoryContent args)
+        {
+            Console.WriteLine("Before Rename: " + args.Path);
+            // Implement logic to restrict rename action if necessary  
+            if (args.Name.Equals("RestrictedFile.txt"))
+            {
+                Console.WriteLine("Rename restricted for: " + args.Name);
+                return true; // Cancel the rename operation  
+            }
+            return false;
+        }
+
+        private void OnRename(FileManagerDirectoryContent args)
+        {
+            Console.WriteLine("File Renamed: " + args.Path);
+            // Implement logic to handle post-rename actions  
+        }
+
+        private bool BeforeMove(FileManagerDirectoryContent args)
+        {
+            Console.WriteLine("Before Move: " + args.Path);
+            // Implement logic to handle before move actions  
+            if (args.Names.Contains("RestrictedFile.txt"))
+            {
+                Console.WriteLine("Move restricted for: " + args.Names);
+                return true; // Cancel the move operation  
+            }
+            return false;
+        }
+
+        private void OnMove(FileManagerDirectoryContent args)
+        {
+            Console.WriteLine("File Moved: " + args.Path);
+            // Implement logic to handle post-move actions  
         }
 
         [HttpPost]
-        public async Task<ActionResult> Download([FromBody] string downloadInput)
+        [IgnoreAntiforgeryToken]
+        public async Task<IActionResult> Upload(FileManagerDirectoryContent args)
         {
-            var args = JsonConvert.DeserializeObject<FileManagerDirectoryContent>(downloadInput);
-            //var filePath = Path.Combine(_basePath, args.Path, args.Names[0]);
-            var fileBytes = System.IO.File.ReadAllBytes("filePath");
-            return File(fileBytes, "application/octet-stream", args.Names[0]);
+            int lastInteger = GetLastIntegerFromString(args.Path);
+
+            if (args.UploadFiles == null || args.UploadFiles.Count == 0)
+                return BadRequest("Upload files.");
+
+            foreach (var filedata in args.UploadFiles)
+            {
+                var URL = await _documentManagementsAppService.UploadDocument(filedata, "DocumentManagement/"+ lastInteger);
+
+                ProjectFile Pf = new ProjectFile();
+                Pf.FileExtension = Path.GetExtension(filedata.FileName);
+                Pf.ContentType = filedata.ContentType;
+                Pf.FilePath = SimpleStringCipher.Instance.Encrypt(URL);
+                Pf.FileName = Path.GetFileNameWithoutExtension(filedata.FileName);
+                Pf.DocumentName = filedata.Name;
+                Pf.FileSize = filedata.Length;
+                Pf.RecordId = lastInteger;
+                Pf.ProjectId = lastInteger;
+                //Pf.OldProjectId = filedata.OldProjectId;
+            //    Pf.Hierarchy = args.Hierarchy;
+                //Pf.DocumentTemplateType = filedata.DocumentTemplateType;
+                //Pf.OrganizationUnitId = filedata.OrganizationUnitId;
+                //Pf.DocumentCategoryId = filedata.DocumentCategoryId;
+                //Pf.DocumentTypeId = filedata.DocumentTypeId;
+               // Pf.ParentId = lastInteger;
+                Pf.ResolutionStatus = 4;
+                Pf.ActiveFile = true;
+                Pf.RetentionType = 1;
+                Pf.ModuleId = (int?)GRC.Status.ModuleStatusNames.ChatModuleName.Document;
+                if (AbpSession.TenantId != null)
+                {
+                    Pf.TenantId = (int?)AbpSession.TenantId;
+                }
+                await _projectFileRepository.InsertAsync(Pf);
+                await CurrentUnitOfWork.SaveChangesAsync();
+            }
+            return Json(new { success = true });
+
+        }
+
+        public static int GetLastIntegerFromString(string input)
+        {
+            // Split the string by '/' and filter out empty entries  
+            var parts = input.Split(new char[] { '/' }, StringSplitOptions.RemoveEmptyEntries);
+
+            // Convert the string parts to integers  
+            var integers = parts.Select(int.Parse).ToList();
+
+            // Get the last integer value  
+            return integers.Last();
         }
         [HttpGet]
+        [IgnoreAntiforgeryToken]
         public async Task<ActionResult> GetImage(FileManagerDirectoryContent args)
         {
             return _operation.GetImage(args.Path, args.Id, true, null, null);
@@ -1746,128 +1877,128 @@ namespace GRC.Web.Areas.App.Controllers
         }
 
         // Upload file(s) to the storage
-        public FileManagerResponse Upload(string path, IList<IFormFile> files, string action, params FileManagerDirectoryContent[] data)
-        {
-            return UploadAsync(files, action, path, data).GetAwaiter().GetResult();
-        }
+        //public FileManagerResponse Upload(string path, IList<IFormFile> files, string action, params FileManagerDirectoryContent[] data)
+        //{
+        //    return UploadAsync(files, action, path, data).GetAwaiter().GetResult();
+        //}
 
         // Upload file(s) to the storage
-        protected async Task<FileManagerResponse> UploadAsync(IEnumerable<IFormFile> files, string action, string path, IEnumerable<object> selectedItems = null)
-        {
-            FileManagerResponse uploadResponse = new FileManagerResponse();
-            try
-            {
-                AccessPermission PathPermission = GetPathPermission(path, false);
-                if (PathPermission != null && (!PathPermission.Read || !PathPermission.Upload))
-                {
-                    accessMessage = PathPermission.Message;
-                    throw new UnauthorizedAccessException("'" + this.getFileNameFromPath(path) + "' is not accessible. You need permission to perform the upload action.");
-                }
-                foreach (IFormFile file in files)
-                {
-                    if (files != null)
-                    {
-                        BlockBlobClient blockBlobClient = container.GetBlockBlobClient(path.Replace(blobPath, "") + file.FileName);
-                        BlobClient blockBlob = container.GetBlobClient(path.Replace(blobPath, "") + file.FileName);
-                        string fileName = file.FileName;
-                        string absoluteFilePath = Path.Combine(path, fileName);
-                        if (action == "save")
-                        {
-                            if (!await IsFileExists(absoluteFilePath))
-                            {
-                                await PerformUpload(file, blockBlobClient, blockBlob);
-                            }
-                            else
-                            {
-                                existFiles.Add(fileName);
-                            }
-                        }
-                        else if (action == "replace")
-                        {
-                            if (await IsFileExists(absoluteFilePath))
-                            {
-                                await blockBlob.DeleteAsync();
-                            }
-                            await PerformUpload(file, blockBlobClient, blockBlob);
-                        }
-                        else if (action == "keepboth")
-                        {
-                            string newAbsoluteFilePath = absoluteFilePath;
-                            string newFileName = file.FileName;
-                            int index = absoluteFilePath.LastIndexOf(".");
-                            int indexValue = newFileName.LastIndexOf(".");
-                            if (index >= 0)
-                            {
-                                newAbsoluteFilePath = absoluteFilePath.Substring(0, index);
-                                newFileName = newFileName.Substring(0, indexValue);
-                            }
-                            int fileCount = 0;
-                            while (await IsFileExists(newAbsoluteFilePath + (fileCount > 0 ? "(" + fileCount.ToString() + ")" + Path.GetExtension(fileName) : Path.GetExtension(fileName))))
-                            {
-                                fileCount++;
-                            }
-                            newAbsoluteFilePath = newFileName + (fileCount > 0 ? "(" + fileCount.ToString() + ")" : "") + Path.GetExtension(fileName);
-                            BlobClient newBlob = container.GetBlobClient(path.Replace(blobPath, "") + newAbsoluteFilePath);
-                            BlockBlobClient newBlockBlobClient = container.GetBlockBlobClient(path.Replace(blobPath, "") + file.FileName);
-                            await PerformUpload(file, newBlockBlobClient, newBlob);
-                        }
-                    }
-                }
-                if (existFiles.Count != 0)
-                {
-                    ErrorDetails error = new ErrorDetails();
-                    error.FileExists = existFiles;
-                    error.Code = "400";
-                    error.Message = "File Already Exists";
-                    uploadResponse.Error = error;
-                }
-            }
-            catch (Exception e)
-            {
-                ErrorDetails er = new ErrorDetails();
+        //protected async Task<FileManagerResponse> UploadAsync(IEnumerable<IFormFile> files, string action, string path, IEnumerable<object> selectedItems = null)
+        //{
+        //    FileManagerResponse uploadResponse = new FileManagerResponse();
+        //    try
+        //    {
+        //        AccessPermission PathPermission = GetPathPermission(path, false);
+        //        if (PathPermission != null && (!PathPermission.Read || !PathPermission.Upload))
+        //        {
+        //            accessMessage = PathPermission.Message;
+        //            throw new UnauthorizedAccessException("'" + this.getFileNameFromPath(path) + "' is not accessible. You need permission to perform the upload action.");
+        //        }
+        //        foreach (IFormFile file in files)
+        //        {
+        //            if (files != null)
+        //            {
+        //                BlockBlobClient blockBlobClient = container.GetBlockBlobClient(path.Replace(blobPath, "") + file.FileName);
+        //                BlobClient blockBlob = container.GetBlobClient(path.Replace(blobPath, "") + file.FileName);
+        //                string fileName = file.FileName;
+        //                string absoluteFilePath = Path.Combine(path, fileName);
+        //                if (action == "save")
+        //                {
+        //                    if (!await IsFileExists(absoluteFilePath))
+        //                    {
+        //                        await PerformUpload(file, blockBlobClient, blockBlob);
+        //                    }
+        //                    else
+        //                    {
+        //                        existFiles.Add(fileName);
+        //                    }
+        //                }
+        //                else if (action == "replace")
+        //                {
+        //                    if (await IsFileExists(absoluteFilePath))
+        //                    {
+        //                        await blockBlob.DeleteAsync();
+        //                    }
+        //                    await PerformUpload(file, blockBlobClient, blockBlob);
+        //                }
+        //                else if (action == "keepboth")
+        //                {
+        //                    string newAbsoluteFilePath = absoluteFilePath;
+        //                    string newFileName = file.FileName;
+        //                    int index = absoluteFilePath.LastIndexOf(".");
+        //                    int indexValue = newFileName.LastIndexOf(".");
+        //                    if (index >= 0)
+        //                    {
+        //                        newAbsoluteFilePath = absoluteFilePath.Substring(0, index);
+        //                        newFileName = newFileName.Substring(0, indexValue);
+        //                    }
+        //                    int fileCount = 0;
+        //                    while (await IsFileExists(newAbsoluteFilePath + (fileCount > 0 ? "(" + fileCount.ToString() + ")" + Path.GetExtension(fileName) : Path.GetExtension(fileName))))
+        //                    {
+        //                        fileCount++;
+        //                    }
+        //                    newAbsoluteFilePath = newFileName + (fileCount > 0 ? "(" + fileCount.ToString() + ")" : "") + Path.GetExtension(fileName);
+        //                    BlobClient newBlob = container.GetBlobClient(path.Replace(blobPath, "") + newAbsoluteFilePath);
+        //                    BlockBlobClient newBlockBlobClient = container.GetBlockBlobClient(path.Replace(blobPath, "") + file.FileName);
+        //                    await PerformUpload(file, newBlockBlobClient, newBlob);
+        //                }
+        //            }
+        //        }
+        //        if (existFiles.Count != 0)
+        //        {
+        //            ErrorDetails error = new ErrorDetails();
+        //            error.FileExists = existFiles;
+        //            error.Code = "400";
+        //            error.Message = "File Already Exists";
+        //            uploadResponse.Error = error;
+        //        }
+        //    }
+        //    catch (Exception e)
+        //    {
+        //        ErrorDetails er = new ErrorDetails();
 
-                er.Message = (e.GetType().Name == "UnauthorizedAccessException") ? "'" + this.getFileNameFromPath(path) + "' is not accessible. You need permission to perform the upload action." : e.Message.ToString();
-                er.Code = er.Message.Contains("is not accessible. You need permission") ? "401" : "417";
-                if ((er.Code == "401") && !string.IsNullOrEmpty(accessMessage)) { er.Message = accessMessage; }
-                uploadResponse.Error = er;
-                return uploadResponse;
-            }
-            return uploadResponse;
-        }
+        //        er.Message = (e.GetType().Name == "UnauthorizedAccessException") ? "'" + this.getFileNameFromPath(path) + "' is not accessible. You need permission to perform the upload action." : e.Message.ToString();
+        //        er.Code = er.Message.Contains("is not accessible. You need permission") ? "401" : "417";
+        //        if ((er.Code == "401") && !string.IsNullOrEmpty(accessMessage)) { er.Message = accessMessage; }
+        //        uploadResponse.Error = er;
+        //        return uploadResponse;
+        //    }
+        //    return uploadResponse;
+        //}
 
-        private async Task PerformUpload(IFormFile file, BlockBlobClient blockBlobClient, BlobClient blockBlob)
-        {
-            if (file.ContentType == "application/octet-stream")
-            {
-                if (HttpContext?.Request?.Form != null)
-                {
-                    var chunkIndex = Convert.ToInt32(HttpContext.Request.Form["chunk-index"]);
-                    var totalChunk = Convert.ToInt32(HttpContext.Request.Form["total-chunk"]);
-                    using (var fileStream = file.OpenReadStream())
-                    {
-                        var blockId = Convert.ToBase64String(Encoding.UTF8.GetBytes(chunkIndex.ToString("d6")));
+        //private async Task PerformUpload(IFormFile file, BlockBlobClient blockBlobClient, BlobClient blockBlob)
+        //{
+        //    if (file.ContentType == "application/octet-stream")
+        //    {
+        //        if (HttpContext?.Request?.Form != null)
+        //        {
+        //            var chunkIndex = Convert.ToInt32(HttpContext.Request.Form["chunk-index"]);
+        //            var totalChunk = Convert.ToInt32(HttpContext.Request.Form["total-chunk"]);
+        //            using (var fileStream = file.OpenReadStream())
+        //            {
+        //                var blockId = Convert.ToBase64String(Encoding.UTF8.GetBytes(chunkIndex.ToString("d6")));
 
-                        await blockBlobClient.StageBlockAsync(blockId, fileStream);
+        //                await blockBlobClient.StageBlockAsync(blockId, fileStream);
 
-                        if (chunkIndex == totalChunk - 1)
-                        {
-                            var blockList = Enumerable.Range(0, totalChunk)
-                                .Select(i => Convert.ToBase64String(Encoding.UTF8.GetBytes(i.ToString("d6")))).ToList();
+        //                if (chunkIndex == totalChunk - 1)
+        //                {
+        //                    var blockList = Enumerable.Range(0, totalChunk)
+        //                        .Select(i => Convert.ToBase64String(Encoding.UTF8.GetBytes(i.ToString("d6")))).ToList();
 
-                            await blockBlobClient.CommitBlockListAsync(blockList);
-                        }
-                    }
-                }
-                else
-                {
-                    throw new InvalidOperationException("HttpContext or Request Form data is not available.");
-                }
-            }
-            else
-            {
-                await blockBlob.UploadAsync(file.OpenReadStream());
-            }
-        }
+        //                    await blockBlobClient.CommitBlockListAsync(blockList);
+        //                }
+        //            }
+        //        }
+        //        else
+        //        {
+        //            throw new InvalidOperationException("HttpContext or Request Form data is not available.");
+        //        }
+        //    }
+        //    else
+        //    {
+        //        await blockBlob.UploadAsync(file.OpenReadStream());
+        //    }
+        //}
 
         protected async Task CopyFileToTemp(string path, BlobClient blockBlob)
         {
@@ -2571,7 +2702,30 @@ namespace GRC.Web.Areas.App.Controllers
             return System.Text.Json.JsonSerializer.Serialize(userData, options);
         }
 
+        public virtual async Task<string> GetNextChildCodeAsync(int? parentId)
+        {
+            Project project = await GetLastChildOrNullAsync(parentId);
+            if (project == null)
+            {
+                string parentCode = (!parentId.HasValue) ? null : (await GetCodeAsync(parentId.Value));
+                return Project.AppendCode(parentCode, Project.CreateCode(1));
+            }
 
+            return Project.CalculateNextCode(project.Code);
+        }
+        public virtual async Task<Project> GetLastChildOrNullAsync(int? parentId)
+        {
+            IOrderedQueryable<Project> queryable = from ou in _projectRepository.GetAll()
+                                                   where ou.ParentId == parentId
+                                                   orderby ou.Code descending
+                                                   select ou;
+            return await AsyncQueryableExecuter.FirstOrDefaultAsync(queryable);
+        }
+
+        public virtual async Task<string> GetCodeAsync(int id)
+        {
+            return (await _projectRepository.GetAsync(id)).Code;
+        }
 
         //[IgnoreAntiforgeryToken]
         //public IActionResult Open(IFormCollection openRequest)

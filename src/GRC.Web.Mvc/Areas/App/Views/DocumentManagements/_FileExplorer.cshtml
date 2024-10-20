@@ -5,6 +5,8 @@
 @model CreateOrEditProjectModalViewModel
 
 @{
+        string dropButton = "#drop-Button";
+
     string[] items = new string[] { "NewFolder", "Cut", "Copy", "Paste", "Delete", "Download", "Rename", "SortBy", "Refresh", "Selection", "View" };
     string[] layout = new string[] { "SortBy", "View", "Refresh", "|", "Paste", "|", "NewFolder", "|", "Details", "|", "SelectAll" };
     string[] file = new string[] { "Cut", "Copy", "|", "Delete", "Download", "Rename", "|", "Details" };
@@ -13,21 +15,163 @@
 
     <div class="col-xl-12 mt-3" id="leftPanel">
         <div class="panel-content" id="fileExplorer">
-            <ejs-filemanager id="filemanager"  enableRangeSelection="true" allowMultiSelection="true" enableVirtualization="true" fileSystemData="@ViewBag.resultData">
-                <e-filemanager-ajaxsettings url="/App/DocumentManagements/FileOperations"
-                                            downloadUrl="/App/DocumentManagements/Download"
-                                            uploadUrl="/App/DocumentManagements/Upload"
-                                            getImageUrl="/App/DocumentManagements/GetImage">
+                                        <form id="TodolistInformationsForm" name="TodolistInformationsForm" role="form" novalidate class="form-validation" enctype="multipart/form-data" method="post">
+                                            @Html.AntiForgeryToken()  
+
+            <ejs-filemanager id="filemanager" enableRangeSelection="true" 
+            allowMultiSelection="true" enableVirtualization="true" fileSystemData="@ViewBag.resultData"
+                 success="onSuccess",
+beforeSend="onBeforeSend",
+                             showThumbnail= "true",
+                             enablePersistence= "true",
+                             beforeDelete= "onBeforeDelete",
+                             delete= "onDelete",
+                             beforeFolderCreate= "onBeforeFolderCreate",
+                             folderCreate= "onFolderCreate",
+                             search= "onSearch",
+                             beforeRename= "onBeforeRename",
+                             rename= "onRename",
+                             beforeMove= "onBeforeMove",
+                             onmousemove= "onMove">
+                  <e-filemanager-toolbaritems>
+                    <e-filemanager-toolbaritem Name="NewFolder"></e-filemanager-toolbaritem>
+                    <e-filemanager-toolbaritem Template="@dropButton" Name="Upload"></e-filemanager-toolbaritem>
+                    <e-filemanager-toolbaritem Name="SortBy"></e-filemanager-toolbaritem>
+                    <e-filemanager-toolbaritem Name="Refresh"></e-filemanager-toolbaritem>
+                    <e-filemanager-toolbaritem Name="Cut"></e-filemanager-toolbaritem>
+                    <e-filemanager-toolbaritem Name="Copy"></e-filemanager-toolbaritem>
+                    <e-filemanager-toolbaritem Name="Paste"></e-filemanager-toolbaritem>
+                    <e-filemanager-toolbaritem Name="Delete"></e-filemanager-toolbaritem>
+                    <e-filemanager-toolbaritem Name="Download"></e-filemanager-toolbaritem>
+                    <e-filemanager-toolbaritem Name="Rename"></e-filemanager-toolbaritem>
+                    <e-filemanager-toolbaritem Name="Selection"></e-filemanager-toolbaritem>
+                    <e-filemanager-toolbaritem Name="View"></e-filemanager-toolbaritem>
+                    <e-filemanager-toolbaritem Name="Details"></e-filemanager-toolbaritem>
+                </e-filemanager-toolbaritems>
+                             <e-filemanager-ajaxsettings 
+                                           
+                                            uploadUrl="/App/DocumentManagements/Upload">
                 </e-filemanager-ajaxsettings>
-               <e-filemanager-toolbarsettings items="items">
-                 
-                </e-filemanager-toolbarsettings>
+
                 <e-filemanager-contextmenusettings file="file" layout="layout">
                 </e-filemanager-contextmenusettings>
+                 <e-filemanager-uploadsettings   
+        url="/App/DocumentManagements/Upload"  
+        allowedExtensions=".jpg,.png,.txt,.pdf,.docx,.xlsx,.zip"   
+        minFileSize="0"   
+        maxFileSize="10000000" /> 
+
             </ejs-filemanager>
+                 </form>
         </div>
+        <ejs-dropdownbutton id="drop-Button" items="@ViewBag.items" iconCss="e-icons e-fe-upload" content="Upload" select="onSelect" CssClass="e-tbar-btn e-tbtn-txt"></ejs-dropdownbutton>
 
     </div>
 </div>
+<script>
+    
+      function onSuccess(args) {
+          debugger;
+            if (document.getElementById("drop-Button").classList.contains("e-dropdown-btn")) {
+				document.getElementById('drop-Button').onclick = function (args) {
+					args.stopPropagation();
+            // const fileManagerObj = document.getElementById('filemanager').ej2_instances[0];
+            //                fileManagerObj.uploadFiles();
 
+
+
+               };
+            }
+        }
+        function onSelect(args) {
+                      debugger;
+
+            var fileObject = document.getElementById("filemanager").ej2_instances[0];
+            if (args.item.text === 'Folder') {
+                fileObject.uploadSettings.directoryUpload = true;
+            } else {
+                fileObject.uploadSettings.directoryUpload = false;
+            }
+            setTimeout(function () {
+                         debugger;
+
+                let uploadBtn = document.querySelector('.e-file-select-wrap button');
+                uploadBtn.click();
+            }, 100);
+        }
+     function onBeforeDelete(args) {  
+            console.log('Before Delete:', args);  
+            // Implement logic to prevent deletion if necessary  
+        }  
+
+        function onBeforeSend(args) {
+        var token = document.querySelector('input[name="__RequestVerificationToken"]').value;
+        // Add the antiforgery token to the request headers
+       args.ajaxSettings.headers = {  
+        "X-CSRF-TOKEN": token  
+    };  
+    debugger;
+      //  args.ajaxSettings.data = args;  
+
+    }
+
+        function onDelete(args) {  
+            console.log('File Deleted:', args);  
+            // Implement logic to handle post-deletion actions  
+        }  
+  
+        function onBeforeFolderCreate(args) {  
+            console.log('Before Folder Create:', args);  
+            // Implement logic to restrict folder creation if necessary  
+        }  
+  
+        function onFolderCreate(args) {  
+            debugger
+              abp.ui.setBusy();
+
+            $.ajax({
+                method: 'POST',
+                url: abp.appPath + "App/DocumentManagements/OnFolderCreate",
+                datatype: 'json',
+             //   async: true,
+                data: { Pid: args.parentFolder[0].id, Name :args.folderName },
+                success: function (response) {
+                    abp.ui.clearBusy();
+                  abp.event.trigger("app.UpdateFileExplorer");
+                    // var fileManagerObj = document.getElementById('filemanager').ej2_instances[0];  
+                    // fileManagerObj.refresh();  
+                  
+                }
+            });
+
+            console.log('Folder Created:', args);  
+            // Implement logic to handle post-folder-creation actions  
+        }  
+  
+        function onSearch(args) {  
+            console.log('Search:', args);  
+            // Implement logic for handling search actions  
+        }  
+  
+        function onBeforeRename(args) {  
+            console.log('Before Rename:', args);  
+            // Implement logic to restrict rename action if necessary  
+        }  
+  
+        function onRename(args) {  
+            console.log('File Renamed:', args);  
+            // Implement logic to handle post-rename actions  
+        }  
+  
+        function onBeforeMove(args) {  
+            console.log('Before Move:', args);  
+            // Implement logic to handle before move actions  
+        }  
+  
+        function onMove(args) {  
+            console.log('File Moved:', args);  
+            // Implement logic to handle post-move actions  
+        }  
+   
+</script>
 <ejs-scripts></ejs-scripts>

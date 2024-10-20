@@ -16,6 +16,9 @@
     var TotalctrlScore = 0;
     var ctrlCount = 0;
 }
+
+<input type="hidden" id="MLV" />
+<input type="hidden" id="MCV" />
 @if(IsRisk)
 {
     if(Type==1)
@@ -1977,6 +1980,9 @@ else
                                                             </span>
                                                         </span>
                                                         @L("AdditionalInformation")
+                                                        <div data-val="@Model.RiskHazard.Id" class="AIbutton10 btn btn-sm  btn-pills waves-effect waves-themed">
+                                                            <span><img height="50px" src="~/Images/robot2.gif" /></span> <b><u>@L("AskZaki")</u></b>
+                                                        </div>
                                                     </a>
                                                 </div>
                                                 <div id="js_demo_accordion-1a@(Model.RiskHazard.Id)" class="collapse show" data-parent="#js_demo_accordion-1@(Model.RiskHazard.Id)" style="">
@@ -1985,7 +1991,7 @@ else
                                                             <div class="col-md-12">
                                                                 <div class="form-group">
 
-                                                                    <textarea rows="6" class="form-control" id="RiskHazard_ExistingControls" value="@Model.RiskHazard.ExistingControls" placeholder="@L("AdditionalInformationDescription")" name="existingControls">@Model.RiskHazard.ExistingControls</textarea>
+                                                                    <textarea rows="6" class="form-control" id="RiskHazard_ExistingControls@(Model.RiskHazard.Id)" value="@Model.RiskHazard.ExistingControls" placeholder="@L("AdditionalInformationDescription")" name="existingControls">@Model.RiskHazard.ExistingControls</textarea>
                                                                 </div>
                                                             </div>
                                                         </div>
@@ -2764,6 +2770,54 @@ else
 
 
             // CKEDITOR.replace('RiskHazard_ContigencyPlan"'id", { height: 100 });
+
+            $('#js_demo_accordion-1@(Model.RiskHazard.Id)').on('click', function (event) {
+                event.preventDefault(); // Prevent the default anchor behavior
+
+                // Trigger a click event on the span element inside the anchor
+                $(this).find('.AIbutton10').trigger('click');
+            });
+            $(document).on("click", ".AIbutton10", function (e) {
+                debugger;
+                abp.ui.setBusy();
+                var id = $(this).data("val");
+                var hazard = $("#Hdesc" + id).val();
+                var activity = $("#PId").val();
+
+                e.stopImmediatePropagation();
+                var source = new EventSource(abp.appPath + "App/RiskHazards/GetReason?Hazard=" + hazard + "&Activity=" + activity);
+
+                source.onmessage = function (event) {
+                    if (event.data == "lengthC" || event.data == 'lengthC' || event.data == "stopC" || event.data == 'stopC') {
+                        debugger;
+
+                        abp.ui.clearBusy();
+                        source.close(); // stop retry
+
+                    }
+                    debugger;
+                    var name = "RiskHazard_ExistingControls" + id;
+
+
+                    if ($.isNumeric(event.data) || event.data == " -") {
+                        document.getElementById(name).value += "\n";
+
+                        document.getElementById(name).value += event.data;
+
+                    }
+                    if (event.data == "lengthC" || event.data == 'lengthC' || event.data == "stopC" || event.data == 'stopC') {
+
+                        //    document.getElementsByName(name)[0].value =event.data;
+                    }
+                    else {
+                        document.getElementById(name).value += event.data;
+
+                    }
+
+
+                }
+
+            });
 
             $(document).on("click", ".AIbutton1", function (e) {
                 debugger;
@@ -4351,7 +4405,7 @@ else
                 });
                   riskHazard@(Model.RiskHazard.Id).PostMitigation = PostMitigation;
                 debugger;
-                 riskHazard@(Model.RiskHazard.Id).Progress = $('#CT' + id).text().slice(0, -1);
+                 riskHazard@(Model.RiskHazard.Id).Progress = ($('#CT' + id).text().slice(0, -1).trim() =="" ? "0" : $('#CT' + id).text().slice(0, -1));
 
 
                 abp.ui.setBusy();

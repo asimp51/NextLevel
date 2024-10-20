@@ -2237,11 +2237,14 @@
                         hiddenInputs[$(this).attr('id')] = $(this).val();
                     });
 
-                        var targetColorHex = rgbToHex($(cell).css('background-color'));  
+                        var targetColorHex = rgbToHex($(cell).css('background-color')).toLowerCase();  
 
                      // Find the td with class 'lkrclass' and the specific data-color  
-    var $targetTd = $('td.lkrclass button[data-color="' + targetColorHex + '"]').closest('td');  
-     var buttonText;
+var $targetTd = $('td.lkrclass button').filter(function() {  
+    // Normalize data-color attribute to lowercase for comparison  
+    return $(this).attr('data-color').toLowerCase() === targetColorHex;  
+}).closest('td');
+var buttonText;
     // If such a td is found  
     if ($targetTd.length > 0) {  
         // Find the sibling td with class 'lknclass'  

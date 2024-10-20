@@ -48,6 +48,7 @@ using static Abp.Zero.Configuration.AbpZeroSettingNames;
 using GRC.MRM.Dtos;
 using Newtonsoft.Json;
 using Org.BouncyCastle.Utilities;
+using PayPalCheckoutSdk.Orders;
 
 namespace GRC.DocumentControl
 {
@@ -655,7 +656,18 @@ namespace GRC.DocumentControl
 
                 new  SqlParameter("@TenantId", AbpSession.TenantId ?? 0)
             };
-       
+
+            var permission = new FolderPermission
+            {
+                copy = false,
+                download = false,
+                write = false,
+                writeContents = false,
+                read = true,
+                upload = false,
+                message = ""
+            };
+
             var data = ObjectMapper.Map<List<FileData>>(await _storeProcedureRepository.GetStoreProcedureService("GetOrganizationUnitsFolders", parameters));
             var groupedData = data.GroupBy(c => new { c.name, c.id, c.parentId, c.dateCreated, c.dateModified }).ToList();
             List<FileData> result = new List<FileData>();
@@ -693,19 +705,40 @@ namespace GRC.DocumentControl
                 { 
                     foreach (var itm in group)
                     {
-                        var childNode = new FileData
+                        if (!result.Contains(itm))
                         {
-                            id = group.Key.id,
-                            parentId = group.Key.parentId,
-                            name = group.Key.name,
-                            filterPath = "\\" + itm.Hierarchy + "\\",
-                            isFile = false,
-                            type = "folder",
-                            hasChild = true,
-                            dateCreated = group.Key.dateCreated,
-                            dateModified = group.Key.dateModified,
-                        };
-                        result.Add(childNode);
+                            var childNode = new FileData
+                            {
+                                id = itm.id,
+                                parentId = itm.parentId,
+                                name = itm.name,
+                                filterPath = "\\" + itm.Hierarchy + "\\",
+                                isFile = false,
+                                type = "folder",
+                                hasChild = true,
+                                dateCreated = itm.dateCreated,
+                                dateModified = itm.dateModified,
+                            };
+                            result.Add(childNode);
+                        }
+                        if (itm.filename != null)
+                        {
+
+                            var childNode1 = new FileData
+                            {
+                                fileid = itm.fileid,
+                                id= itm.fileid + " "+itm.id,
+                                parentId = itm.id,
+                                name = itm.filename,
+                                filterPath = "\\" + itm.Hierarchy + "\\",
+                                isFile = true,
+                                type = "file",
+                                hasChild = false,
+                                dateCreated = itm.filecreation,
+                                dateModified = itm.filemodification,
+                            };
+                            result.Add(childNode1);
+                        }
                     }
             }
               

@@ -8,13 +8,14 @@ using System.Collections.Generic;
 using GRC.OrganizationContext.Dtos;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using GRC.MRM.Dtos;
+using GRC.Common.Dtos;
 
 namespace GRC.RiskManagement
 {
     public interface IRisksAppService : IApplicationService 
     {
         Task<PagedResultDto<GetRiskForViewDto>> GetAll(GetAllRisksInput input);
-
+        Task<GetReportForViewDto> GetReport();
         Task<GetRiskForViewDto> GetRiskForView(int id);
 		Task<GetRiskForViewDto> GetRiskReport(int? id);
         Task<List<RiskDto>> GetNewRiskReport(int? Id);

@@ -21,7 +21,7 @@
             viewUrl: abp.appPath + 'App/Risks/GetReport',
             modalClass: 'ViewRiskModal'
         });
-         var _viewRiskSummaryModal = new app.ModalManager({
+        var _viewRiskSummaryModal = new app.ModalManager({
             viewUrl: abp.appPath + 'App/Risks/GetSummaryModal',
             modalClass: 'ViewRiskSummaryModal'
         });
@@ -48,73 +48,68 @@
             _viewRiskModal.open({ Id: this.id });
         });
 
-          $(document).on('click focus', '#RiskList td .AIbutton' , function (e) {
-                debugger;
-             //   abp.ui.setBusy();
-                var id = this.id;
-                var rowId=this.dataset.row;
-                var hazard = $("#h" + id).text();
-                 var activity = $("#a" + rowId).text();
-                var inherent = $("#i"+ id).text();
-                 var residual = $("#r" + id).text();
-                var trend = $("#t" + id +"> i").attr("class");
-                 var control = $("#c" + id+"> div:nth-child(1)").text();
-                var task = $("#t" + id+"> span").text();
-
-                _viewRiskSummaryModal.open({ Activity : activity, Hazard : hazard,Rating : residual});
-
-                e.stopImmediatePropagation();
-                  var source = new EventSource(abp.appPath + "App/Risks/GetSummary?Activity="+activity+"&Hazard="+hazard+"&Inherent="+inherent+"&Residual="+residual+"&Trend="+trend+"&Control="+control+"&Task="+task);
-       
-        source.onmessage = function (event) {
+        $(document).on('click focus', '#RiskList td .AIbutton', function (e) {
             debugger;
-            if (event.data == "lengthC" || event.data == 'lengthC' || event.data == "stopC" || event.data == 'stopC') {
-        source.close(); // stop retry
-    }
-                        if(event.data==":")
-                        {
-                           CKEDITOR.instances['Summary'].insertHtml(event.data)
+            //   abp.ui.setBusy();
+            var id = this.id;
+            var rowId = this.dataset.row;
+            var hazard = $("#h" + id).text();
+            var activity = $("#a" + rowId).text();
+            var inherent = $("#i" + id).text();
+            var residual = $("#r" + id).text();
+            var trend = $("#t" + id + "> i").attr("class");
+            var control = $("#c" + id + "> div:nth-child(1)").text();
+            var task = $("#t" + id + "> span").text();
 
-                          //  CKEDITOR.instances['Summary'].insertHtml("<br>");
-                          CKEDITOR.instances['Summary'].insertHtml("<br>");
+            _viewRiskSummaryModal.open({ Activity: activity, Hazard: hazard, Rating: residual });
 
-                        }
-                         else if(event.data.indexOf("Recomme") != -1)
-                        {
-                           CKEDITOR.instances['Summary'].insertHtml("<br>");
-                           CKEDITOR.instances['Summary'].insertHtml("<br>");
+            e.stopImmediatePropagation();
+            var source = new EventSource(abp.appPath + "App/Risks/GetSummary?Activity=" + activity + "&Hazard=" + hazard + "&Inherent=" + inherent + "&Residual=" + residual + "&Trend=" + trend + "&Control=" + control + "&Task=" + task);
 
-                           CKEDITOR.instances['Summary'].insertHtml(event.data)
+            source.onmessage = function (event) {
+                debugger;
+                if (event.data == "lengthC" || event.data == 'lengthC' || event.data == "stopC" || event.data == 'stopC') {
+                    source.close(); // stop retry
+                }
+                if (event.data == ":") {
+                    CKEDITOR.instances['Summary'].insertHtml(event.data)
 
-                        }
-                         else if($.isNumeric(event.data))
-                        {
-                          CKEDITOR.instances['Summary'].insertHtml("<br>");
+                    //  CKEDITOR.instances['Summary'].insertHtml("<br>");
+                    CKEDITOR.instances['Summary'].insertHtml("<br>");
 
-                           CKEDITOR.instances['Summary'].insertHtml(event.data)
+                }
+                else if (event.data.indexOf("Recomme") != -1) {
+                    CKEDITOR.instances['Summary'].insertHtml("<br>");
+                    CKEDITOR.instances['Summary'].insertHtml("<br>");
 
-                        }
-                        else if (event.data == "lengthC" || event.data == 'lengthC' || event.data == "stopC" || event.data == 'stopC')
-                        {
+                    CKEDITOR.instances['Summary'].insertHtml(event.data)
 
-                        }
-                        else
-                        {
-                          CKEDITOR.instances['Summary'].insertHtml(event.data)
+                }
+                else if ($.isNumeric(event.data)) {
+                    CKEDITOR.instances['Summary'].insertHtml("<br>");
 
-                        }
+                    CKEDITOR.instances['Summary'].insertHtml(event.data)
 
-   //                     var e = CKEDITOR.instances['Summary'];
-    //  if(e){
-     //       e.value += event.data;
-     // }
-             // document.getElementById("Summary").innerHTML+=e.data 
-           
-        }
+                }
+                else if (event.data == "lengthC" || event.data == 'lengthC' || event.data == "stopC" || event.data == 'stopC') {
 
-     
-         
-            });
+                }
+                else {
+                    CKEDITOR.instances['Summary'].insertHtml(event.data)
+
+                }
+
+                //                     var e = CKEDITOR.instances['Summary'];
+                //  if(e){
+                //       e.value += event.data;
+                // }
+                // document.getElementById("Summary").innerHTML+=e.data 
+
+            }
+
+
+
+        });
         var getDateFilter = function (element) {
             if (element.data("DateTimePicker").date() == null) {
                 return null;
@@ -269,9 +264,9 @@
                             {
                                 text: app.localize('Report'),
                                 action: function (data) {
-                              window.location = "/App/Risks/Report";
+                                    window.location = "/App/Risks/Report/" + data.record.risk.id;
 
-                                 //   _viewRiskModal.open({ Id: data.record.risk.id });
+                                    //   _viewRiskModal.open({ Id: data.record.risk.id });
 
                                 },
                                 iconStyle: "fas fa-print pr-2"
@@ -478,7 +473,7 @@
         function format(rowData) {
             debugger;
             var id = rowData.risk.id;
-            
+
             $("#riskMatrixToolId").val(rowData.risk.riskMatrixToolId);
             $("#MasterRecordId").val(id);
             var record;
@@ -493,7 +488,7 @@
                 dataType: "html",
                 data: { RiskId: id, IsView: true },
                 async: true,
-                cache:true,
+                cache: true,
                 success: function (data) {
                     //debugger
                     abp.ui.clearBusy();
@@ -549,26 +544,26 @@
             $('#ShowAdvancedFiltersSpan').show();
             $('#AdvacedAuditFiltersArea').slideUp();
         });
-         var _createOrEditRModal = new app.XL1ModalManager({
+        var _createOrEditRModal = new app.XL1ModalManager({
             viewUrl: abp.appPath + 'App/RiskHazards/CreateOrEditModal',
             //  scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/RiskHazards/_CreateOrEditModal.js',
             modalClass: 'CreateOrEditRiskHazardModal'
         });
 
-       $(document).on('click focus', '#RiskList tr', function(event) {
-   // alert($(this).closest('tr').attr('id'));
-   debugger;
-   var rId;
-             var id = this.id;
+        $(document).on('click focus', '#RiskList tr', function (event) {
+            // alert($(this).closest('tr').attr('id'));
+            debugger;
+            var rId;
+            var id = this.id;
             var activity = $(this).data("title");
-           rId =$(this).find('td:nth-child(2)').attr("data-rId");
-       //     if(rId==undefined)
-       //      rId=$(this).find('td:nth-child(1)').attr("data-rId");
+            rId = $(this).find('td:nth-child(2)').attr("data-rId");
+            //     if(rId==undefined)
+            //      rId=$(this).find('td:nth-child(1)').attr("data-rId");
 
 
-               _createOrEditRModal.open({ id: id, Activityname: activity,rId :rId });
+            _createOrEditRModal.open({ id: id, Activityname: activity, rId: rId });
 
-  });
+        });
 
         $('#ExportToExcelButton').click(function () {
             _risksService

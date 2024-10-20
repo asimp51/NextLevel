@@ -88,15 +88,25 @@ namespace GRC.Web.Areas.App.Views.Shared.Components.RiskMatrixTool
 
             else if (IsHeatMap)
             {
+                var rm = await _riskMatrixRepository.GetAsync((int)id);
+
                 LegendKeyList = ObjectMapper.Map<List<LegendKeyDto>>(from lk in await _legendKeyRepository.GetAllListAsync()
                                                                      where lk.RiskMatrixId == id
                                                                      select lk).ToList();
-                LikelihoodList = ObjectMapper.Map<List<LikelihoodDto>>(from lh in await _likelihoodRepository.GetAllListAsync()
-                                                                       where lh.RiskMatrixId == id
-                                                                       select lh).ToList();
-                ConsequencesList = ObjectMapper.Map<List<ConsequenceDto>>(from c in await _consequenceRepository.GetAllListAsync()
-                                                                          where c.RiskMatrixId == id
-                                                                          select c).ToList();
+                if (rm.JsonData != null)
+                {
+                    ViewBag.JsonData = JsonConvert.SerializeObject(rm.JsonData);
+                    ViewBag.jdata = true;
+                }
+                else
+                {
+                    LikelihoodList = ObjectMapper.Map<List<LikelihoodDto>>(from lh in await _likelihoodRepository.GetAllListAsync()
+                                                                           where lh.RiskMatrixId == id
+                                                                           select lh).ToList();
+                    ConsequencesList = ObjectMapper.Map<List<ConsequenceDto>>(from c in await _consequenceRepository.GetAllListAsync()
+                                                                              where c.RiskMatrixId == id
+                                                                              select c).ToList();
+                }
                 var parameters = new SqlParameter[] {
                 new  SqlParameter("@TenantId", AbpSession.TenantId ?? 0),
                 new  SqlParameter("@RiskId", RiskId)

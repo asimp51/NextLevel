@@ -34,6 +34,8 @@ using JetBrains.Annotations;
 using GRC.Organizations.Dto;
 using Newtonsoft.Json;
 using Microsoft.AspNetCore.Http;
+using GRC.Common.Dtos;
+using GRC.Common;
 
 namespace GRC.RiskManagement
 {
@@ -67,9 +69,11 @@ namespace GRC.RiskManagement
         private readonly IRepository<Consequence> _consequenceRepository;
         private readonly IRepository<LegendKey> _legendKeyRepository;
         private readonly IHttpContextAccessor _httpContextAccessor;
+        private readonly IRepository<Report> _reportRepository;
 
-        public RisksAppService(IHttpContextAccessor httpContextAccessor,IRepository<Todolist> todolistRepository,IRepository<LegendKey> legendKeyRepository,IRepository<Consequence> consequenceRepository,IRepository<Likelihood> likelihoodRepository,IRepository<RiskPostMitigation> riskPostMitigationRepository,IRepository<RiskHazardResponsibilty> riskHazardResponsibiltyRepository,IRepository<RiskControl> riskControlRepository,IRepository<RiskMitigation> riskMitigationRepository,IRepository<RiskType, int> lookup_riskTypeRepository,IRepository<RiskImpact, int> lookup_riskImpactRepository,IRepository<RiskHazard> riskHazardRepository,IUnitOfWorkManager unitOfWorkManager, IRepository<RiskMatrix> riskMatrixRepository,IRepository<User, long> lookup_userRepository,IRepository<IssueCategory, int> lookup_issueCategoryRepository,IRepository<IssueType, int> lookup_issueTypeRepository,IStoreProcedureRepository storeProcedureRepository,IRepository<RiskActivity> riskActivityRepository,IRepository<Risk> riskRepository, IRisksExcelExporter risksExcelExporter , IRepository<OrganizationUnit, long> lookup_organizationUnitRepository) 
+        public RisksAppService(IRepository<Report> reportRepository,IHttpContextAccessor httpContextAccessor,IRepository<Todolist> todolistRepository,IRepository<LegendKey> legendKeyRepository,IRepository<Consequence> consequenceRepository,IRepository<Likelihood> likelihoodRepository,IRepository<RiskPostMitigation> riskPostMitigationRepository,IRepository<RiskHazardResponsibilty> riskHazardResponsibiltyRepository,IRepository<RiskControl> riskControlRepository,IRepository<RiskMitigation> riskMitigationRepository,IRepository<RiskType, int> lookup_riskTypeRepository,IRepository<RiskImpact, int> lookup_riskImpactRepository,IRepository<RiskHazard> riskHazardRepository,IUnitOfWorkManager unitOfWorkManager, IRepository<RiskMatrix> riskMatrixRepository,IRepository<User, long> lookup_userRepository,IRepository<IssueCategory, int> lookup_issueCategoryRepository,IRepository<IssueType, int> lookup_issueTypeRepository,IStoreProcedureRepository storeProcedureRepository,IRepository<RiskActivity> riskActivityRepository,IRepository<Risk> riskRepository, IRisksExcelExporter risksExcelExporter , IRepository<OrganizationUnit, long> lookup_organizationUnitRepository) 
 		  {
+            _reportRepository = reportRepository;
             _httpContextAccessor = httpContextAccessor;
             _todolistRepository = todolistRepository;
             _likelihoodRepository = likelihoodRepository;
@@ -464,6 +468,21 @@ namespace GRC.RiskManagement
 
             }
             return result;
+        }
+
+        public async Task<GetReportForViewDto> GetReport()
+        {
+            var report = await _reportRepository.FirstOrDefaultAsync(c=>c.Title== "Risk Report");
+
+            var output = new GetReportForViewDto { Report = ObjectMapper.Map<ReportDto>(report) };
+
+            //if (output.Report.UserId != null)
+            //{
+            //    var _lookupUser = await _lookup_userRepository.FirstOrDefaultAsync((long)output.Report.UserId);
+            //    output.UserName = _lookupUser?.Name?.ToString();
+            //}
+
+            return output;
         }
 
         public async Task<GetRiskForViewDto> GetRiskReport(int? id)

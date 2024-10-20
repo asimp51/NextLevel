@@ -138,11 +138,17 @@ namespace GRC.MRM.Dtos
     {
         public DateTime dateCreated { get; set; }
         public DateTime dateModified { get; set; }
+        public DateTime filecreation { get; set; }
+        public DateTime filemodification { get; set; }
         public string filterPath { get; set; }
         public bool hasChild { get; set; }
         public string id { get; set; }
+        public string fileid { get; set; }
+
         public bool isFile { get; set; }
         public string name { get; set; }
+        public string filename { get; set; }
+
         public string Hierarchy { get; set; }
 
 

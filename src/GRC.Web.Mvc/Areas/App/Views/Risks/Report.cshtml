@@ -1,10 +1,13 @@
 ﻿@using DevExpress.AspNetCore
 @using GRC.Web.Areas.App.PredefinedReports;
 @using GRC.Web.Areas.App.Startup
-
+@using DevExpress.AspNetCore.Reporting
 
 @{
     ViewBag.CurrentPageName = AppPageNames.Common.RiskReport;
+   
+    var report = ViewData["Report"] as DevExpress.XtraReports.UI.XtraReport;  
+
 }
 
 @section Styles
@@ -30,7 +33,7 @@
     var viewerRender = Html.DevExpress().WebDocumentViewer("DocumentViewer")
         .Height("1000px")
         .MobileMode(true)
-        .Bind("RiskReport");
+                    .Bind(report);
     @viewerRender.RenderHtml()
 }
                
