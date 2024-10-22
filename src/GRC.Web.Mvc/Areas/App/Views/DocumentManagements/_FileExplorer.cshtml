@@ -5,12 +5,21 @@
 @model CreateOrEditProjectModalViewModel
 
 @{
-        string dropButton = "#drop-Button";
-
-    string[] items = new string[] { "NewFolder", "Cut", "Copy", "Paste", "Delete", "Download", "Rename", "SortBy", "Refresh", "Selection", "View" };
+     //   string dropButton = "#drop-Button";
+    // "Cut", "Copy", "Paste", "Delete", "Download", "Rename", "SortBy", "Refresh", "Selection", "View"
+    string[] items = new string[] { "NewFolder"};
     string[] layout = new string[] { "SortBy", "View", "Refresh", "|", "Paste", "|", "NewFolder", "|", "Details", "|", "SelectAll" };
-    string[] file = new string[] { "Cut", "Copy", "|", "Delete", "Download", "Rename", "|", "Details" };
+    // "Cut", "Copy", "|", "Delete", "Download", "Rename", "|", "Details"
+    string[] file = new string[] { "Download" };
+    string[] folder = new string[] { "Open"};
+
 }
+@* @{
+    string[] items = new string[] { "NewFolder", "Cut", "Copy", "Paste", "Delete", "Rename", "SortBy", "Refresh", "Selection", "View", "Details" };
+    string[] layout = new string[] { "SortBy", "View", "Refresh", "|", "Paste", "|", "NewFolder", "|", "Details", "|", "SelectAll" };
+    string[] file = new string[] { "Cut", "Copy", "|", "Delete", "Rename", "|", "Details" };
+    string[] folder = new string[] { "Open", "|", "Cut", "Copy", "Paste", "|", "Delete", "Rename", "|", "Details" };
+} *@
 <div class="row">
 
     <div class="col-xl-12 mt-3" id="leftPanel">
@@ -20,8 +29,7 @@
 
             <ejs-filemanager id="filemanager" enableRangeSelection="true" 
             allowMultiSelection="true" enableVirtualization="true" fileSystemData="@ViewBag.resultData"
-                 success="onSuccess",
-beforeSend="onBeforeSend",
+                                 beforeSend="onBeforeSend" ,
                              showThumbnail= "true",
                              enablePersistence= "true",
                              beforeDelete= "onBeforeDelete",
@@ -35,37 +43,40 @@ beforeSend="onBeforeSend",
                              onmousemove= "onMove">
                   <e-filemanager-toolbaritems>
                     <e-filemanager-toolbaritem Name="NewFolder"></e-filemanager-toolbaritem>
-                    <e-filemanager-toolbaritem Template="@dropButton" Name="Upload"></e-filemanager-toolbaritem>
-                    <e-filemanager-toolbaritem Name="SortBy"></e-filemanager-toolbaritem>
-                    <e-filemanager-toolbaritem Name="Refresh"></e-filemanager-toolbaritem>
-                    <e-filemanager-toolbaritem Name="Cut"></e-filemanager-toolbaritem>
-                    <e-filemanager-toolbaritem Name="Copy"></e-filemanager-toolbaritem>
-                    <e-filemanager-toolbaritem Name="Paste"></e-filemanager-toolbaritem>
-                    <e-filemanager-toolbaritem Name="Delete"></e-filemanager-toolbaritem>
+                 
                     <e-filemanager-toolbaritem Name="Download"></e-filemanager-toolbaritem>
-                    <e-filemanager-toolbaritem Name="Rename"></e-filemanager-toolbaritem>
-                    <e-filemanager-toolbaritem Name="Selection"></e-filemanager-toolbaritem>
-                    <e-filemanager-toolbaritem Name="View"></e-filemanager-toolbaritem>
-                    <e-filemanager-toolbaritem Name="Details"></e-filemanager-toolbaritem>
+             
                 </e-filemanager-toolbaritems>
-                             <e-filemanager-ajaxsettings 
-                                           
-                                            uploadUrl="/App/DocumentManagements/Upload">
-                </e-filemanager-ajaxsettings>
-
-                <e-filemanager-contextmenusettings file="file" layout="layout">
+                    <e-filemanager-ajaxsettings downloadUrl="/App/DocumentManagements/DownloadFile">
+                    </e-filemanager-ajaxsettings>
+                    <e-filemanager-contextmenusettings visible="false" file="file" folder="folder" layout="layout">
                 </e-filemanager-contextmenusettings>
-                 <e-filemanager-uploadsettings   
-        url="/App/DocumentManagements/Upload"  
-        allowedExtensions=".jpg,.png,.txt,.pdf,.docx,.xlsx,.zip"   
-        minFileSize="0"   
-        maxFileSize="10000000" /> 
+               
 
             </ejs-filemanager>
                  </form>
         </div>
-        <ejs-dropdownbutton id="drop-Button" items="@ViewBag.items" iconCss="e-icons e-fe-upload" content="Upload" select="onSelect" CssClass="e-tbar-btn e-tbtn-txt"></ejs-dropdownbutton>
+        @*      success="onSuccess",
+       <ejs-dropdownbutton id="drop-Button" items="@ViewBag.items" iconCss="e-icons e-fe-upload" content="Upload" select="onSelect" CssClass="e-tbar-btn e-tbtn-txt"></ejs-dropdownbutton>
+       
+        <e-filemanager-toolbaritem Name="Cut"></e-filemanager-toolbaritem>
+        <e-filemanager-toolbaritem Name="Copy"></e-filemanager-toolbaritem>
+        <e-filemanager-toolbaritem Name="Paste"></e-filemanager-toolbaritem>
+        <e-filemanager-toolbaritem Name="Delete"></e-filemanager-toolbaritem>
+        <e-filemanager-toolbaritem Name="Download"></e-filemanager-toolbaritem>
+        <e-filemanager-toolbaritem Name="Rename"></e-filemanager-toolbaritem>
+        <e-filemanager-toolbaritem Name="Selection"></e-filemanager-toolbaritem>
+        <e-filemanager-toolbaritem Name="View"></e-filemanager-toolbaritem>
+        <e-filemanager-toolbaritem Name="Details"></e-filemanager-toolbaritem>
+        
+        <e-filemanager-toolbaritem Template="@dropButton" Name="Upload"></e-filemanager-toolbaritem>
 
+         <e-filemanager-ajaxsettings uploadUrl="/App/DocumentManagements/Upload">
+        </e-filemanager-ajaxsettings>
+        <e-filemanager-uploadsettings url="/App/DocumentManagements/Upload"
+                                      allowedExtensions=".jpg,.png,.txt,.pdf,.docx,.xlsx,.zip"
+                                      minFileSize="0"
+                                      maxFileSize="10000000" /> *@
     </div>
 </div>
 <script>
@@ -111,7 +122,15 @@ beforeSend="onBeforeSend",
         "X-CSRF-TOKEN": token  
     };  
     debugger;
-      //  args.ajaxSettings.data = args;  
+        // beforeSend: function(args) {
+        //     if (args.action == "Upload") {
+        //         var data = JSON.parse(args.ajaxSettings.data);
+        //         // Add custom parameter column
+        //         data.push({ custom: "1" });
+        //         // Add custom parameter in ajax settings
+        //         args.ajaxSettings.data = JSON.stringify(data);
+        //     }
+        // }
 
     }
 

@@ -49,6 +49,7 @@ using GRC.MRM.Dtos;
 using Newtonsoft.Json;
 using Org.BouncyCastle.Utilities;
 using PayPalCheckoutSdk.Orders;
+using NPOI.HPSF;
 
 namespace GRC.DocumentControl
 {
@@ -732,7 +733,7 @@ namespace GRC.DocumentControl
                                 name = itm.filename,
                                 filterPath = "\\" + itm.Hierarchy + "\\",
                                 isFile = true,
-                                type = "file",
+                                type = Path.GetExtension(itm.filename),
                                 hasChild = false,
                                 dateCreated = itm.filecreation,
                                 dateModified = itm.filemodification,

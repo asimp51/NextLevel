@@ -879,7 +879,7 @@ else
                             <label for="checkboxOne@(k)">
                                 <h3>@Model.LikelihoodList[k].Name</h3>
                             </label>
-                            <input type="hidden" id="likelihood-description-@(i)" value="@Model.LikelihoodList[k].Description" />
+                            <input type="hidden" id="likelihood-description-@(i)" value='@Html.Raw(Model.LikelihoodList[k].Description)' />
                             <input type="hidden" id="likelihood-percentage-@(i)" value="@Model.LikelihoodList[k].Percentage" />
                            
                         </div>
@@ -910,7 +910,7 @@ else
                             </label>
                             <input type="hidden" id="consequence-min-@(j)" value="@Model.ConsequencesList[k].Min" />
                             <input type="hidden" id="consequence-max-@(j)" value="@Model.ConsequencesList[k].Max" />
-                            <input type="hidden" id="consequence-description-@(j)" value="@Html.Raw(Model.ConsequencesList[k].Description)" />
+                            <input type="hidden" id="consequence-description-@(j)" value='@Html.Raw(Model.ConsequencesList[k].Description)' />
                         </div>
                         j--;
                     }
@@ -922,7 +922,7 @@ else
         </div>
         <div class="row">
             <div class="col-sm-12">
-                <textarea rows="5" class="form-control" id="description" name="description"></textarea>
+                <textarea rows="5" class="form-control" id="Tooldescription" name="Tooldescription"></textarea>
             </div>
           @*   <div class="col-sm-6">
                 
@@ -976,7 +976,7 @@ else
                      $(this).closest('td').css('background-color', selectedColor);
                  });
              }
-            var editor = CKEDITOR.replace("description", { removePlugins: 'toolbar', height: 200 });
+            var editor = CKEDITOR.replace("Tooldescription", { removePlugins: 'toolbar', height: 200 });
 
         </script>
 

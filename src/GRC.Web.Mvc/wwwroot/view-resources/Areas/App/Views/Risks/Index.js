@@ -264,7 +264,8 @@
                             {
                                 text: app.localize('Report'),
                                 action: function (data) {
-                                    window.location = "/App/Risks/Report/" + data.record.risk.id;
+                                    debugger
+                                    window.open("/App/Risks/Report/" + data.record.risk.id, '_blank');
 
                                     //   _viewRiskModal.open({ Id: data.record.risk.id });
 

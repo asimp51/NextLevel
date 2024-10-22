@@ -131,6 +131,8 @@ namespace GRC.Web.Startup
             services.AddDevExpressControls();
             ScriptPermissionManager.GlobalInstance = new ScriptPermissionManager(ExecutionMode.Unrestricted);
 
+            services.AddScoped<IWebDocumentViewerAuthorizationService, DocumentViewerAuthorizationService>();
+            services.AddScoped<WebDocumentViewerOperationLogger, DocumentViewerAuthorizationService>();
             services.AddScoped<IObjectDataSourceInjector, ObjectDataSourceInjector>();
             services.AddScoped<ReportStorageWebExtension, CustomReportStorageWebExtension>();
             services.AddScoped<IWebDocumentViewerReportResolver, CustomWebDocumentViewerReportResolver>();

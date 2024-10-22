@@ -6,6 +6,8 @@ using GRC.Web.Areas.App.DataSources;
 using Microsoft.AspNetCore.Mvc;
 using System.IO;
 using System;
+using System.Threading.Tasks;
+using DocumentFormat.OpenXml.Office2010.Excel;
 
 namespace GRC.Web.Areas.App.Services
 {
@@ -23,16 +25,18 @@ namespace GRC.Web.Areas.App.Services
 
         public XtraReport Resolve(string reportEntry)
         {
-            var reportData = ReportStorageWebExtension.GetData(reportEntry);
-            if (reportData != null)
-            {
+
+           if (reportEntry.StartsWith("RiskReport"))
+           {
+                var reportData = Task.Run(async () => await ReportStorageWebExtension.GetDataAsync(reportEntry)).Result;
+
                 using (MemoryStream ms = new MemoryStream(reportData))
                 {
                     var report = XtraReport.FromStream(ms);
                     DataSourceInjector.Process(report);
                     return report;
                 }
-            }
+           }
             else
             {
                 if (reportEntry.StartsWith("EmployeeReport"))

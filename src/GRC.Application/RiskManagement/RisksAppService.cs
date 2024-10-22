@@ -34,8 +34,8 @@ using JetBrains.Annotations;
 using GRC.Organizations.Dto;
 using Newtonsoft.Json;
 using Microsoft.AspNetCore.Http;
-using GRC.Common.Dtos;
 using GRC.Common;
+using GRC.Common.Dtos;
 
 namespace GRC.RiskManagement
 {
@@ -472,7 +472,7 @@ namespace GRC.RiskManagement
 
         public async Task<GetReportForViewDto> GetReport()
         {
-            var report = await _reportRepository.FirstOrDefaultAsync(c=>c.Title== "Risk Report");
+            var report = await _reportRepository.FirstOrDefaultAsync(c=>c.Title== "RiskReport");
 
             var output = new GetReportForViewDto { Report = ObjectMapper.Map<ReportDto>(report) };
 

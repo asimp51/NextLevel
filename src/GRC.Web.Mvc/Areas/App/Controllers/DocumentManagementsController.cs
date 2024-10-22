@@ -971,7 +971,45 @@ return PartialView("_FileExplorer");
             return Json(new { success = true });
 
         }
+        [HttpPost]
+        public async Task<IActionResult> ViewFile(int id)
+        {
+            var getProjectFileForEditOutput = await _projectFilesAppService.GetProjectFileForEdit(new EntityDto { Id = (int)id });
 
+            if (getProjectFileForEditOutput.ProjectFile.FileExtension == ".docx" || getProjectFileForEditOutput.ProjectFile.FileExtension == ".xlsx" || getProjectFileForEditOutput.ProjectFile.FileExtension == ".pptx")
+            {
+                string tenant = "Next Level";
+
+                if (AbpSession.TenantId != null)
+                {
+                    tenant = _tenantManager.GetByIdAsync(AbpSession.GetTenantId()).Result.TenancyName;
+                }
+                var dir = Path.Combine(_env.ContentRootPath + "\\wwwroot\\Clients\\" + tenant);
+                if (!Directory.Exists(dir))
+                {
+                    Directory.CreateDirectory(dir);
+                }
+                string filePath = Path.Combine(dir, (getProjectFileForEditOutput.ProjectFile.FileName + getProjectFileForEditOutput.ProjectFile.FileExtension));
+                using var stream = System.IO.File.Create(filePath);
+                stream.Write(getProjectFileForEditOutput.ProjectFile.Bytes, 0, getProjectFileForEditOutput.ProjectFile.Bytes.Length);
+                //Uri siteUri = new Uri("http://www.contoso.com/");
+
+                string url = "https://mynextlevel.online/Clients/" + $"{tenant}/{getProjectFileForEditOutput.ProjectFile.FileName + getProjectFileForEditOutput.ProjectFile.FileExtension}";
+                return View(model: url);
+            }
+            else
+            {
+                return File(getProjectFileForEditOutput.ProjectFile.Bytes, getProjectFileForEditOutput.ProjectFile.ContentType);
+
+            }
+        }
+        [HttpPost]
+        public async Task<IActionResult> DownloadFile(int id)
+        {
+            var getProjectFileForEditOutput = await _projectFilesAppService.GetProjectFileForEdit(new EntityDto { Id = (int)id });
+
+            return File(getProjectFileForEditOutput.ProjectFile.Bytes, getProjectFileForEditOutput.ProjectFile.ContentType, getProjectFileForEditOutput.ProjectFile.FileName + getProjectFileForEditOutput.ProjectFile.FileExtension);
+        }
         public static int GetLastIntegerFromString(string input)
         {
             // Split the string by '/' and filter out empty entries  
@@ -2009,136 +2047,136 @@ return PartialView("_FileExplorer");
             //}
         }
 
-        // Download file(s) from the storage
-        public virtual FileStreamResult Download(string path, string[] names = null, params FileManagerDirectoryContent[] selectedItems)
-        {
-            return DownloadAsync(filesPath + path + "", names, selectedItems).GetAwaiter().GetResult();
-        }
+        //// Download file(s) from the storage
+        //public virtual FileStreamResult Download(string path, string[] names = null, params FileManagerDirectoryContent[] selectedItems)
+        //{
+        //    return DownloadAsync(filesPath + path + "", names, selectedItems).GetAwaiter().GetResult();
+        //}
 
-        // Download file(s) from the storage
-        protected async Task<FileStreamResult> DownloadAsync(string path, string[] names = null, params FileManagerDirectoryContent[] selectedItems)
-        {
-            try
-            {
-                foreach (FileManagerDirectoryContent file in selectedItems)
-                {
-                    AccessPermission FilePermission = GetPermission(path.Replace(this.blobPath, ""), file.Name, file.IsFile);
-                    if (FilePermission != null && (!FilePermission.Read || !FilePermission.Download))
-                    {
-                        throw new UnauthorizedAccessException("'" + this.rootName + path + file.Name + "' is not accessible. Access is denied.");
-                    }
-                    AccessPermission FolderPermission = GetPathPermission(path.Replace(this.blobPath, ""), file.IsFile);
-                    if (FolderPermission != null && (!FolderPermission.Read || !FolderPermission.Download))
-                    {
-                        throw new UnauthorizedAccessException("'" + this.rootName + path + file.Name + "' is not accessible. Access is denied.");
-                    }
-                    if (file.IsFile && selectedItems.Length == 1)
-                    {
-                        string relativeFilePath = filesPath + selectedItems[0].FilterPath;
-                        relativeFilePath = relativeFilePath.Replace(blobPath, "");
-                        // Initialize BlobClient object with the container, relative file path, and the name of the selected item in Azure Blob Storage.
-                        BlobClient blockBlob = container.GetBlobClient(relativeFilePath + selectedItems[0].Name);
-                        string absoluteFilePath = Path.GetTempPath() + selectedItems[0].Name;
-                        // Copy file from Azure Blob Storage to a temporary location using the CopyFileToTemp method.
-                        await CopyFileToTemp(absoluteFilePath, blockBlob);
-                        FileStream fileStreamInput = new FileStream(absoluteFilePath, FileMode.Open, FileAccess.Read, FileShare.Delete);
-                        FileStreamResult fileStreamResult = new FileStreamResult(fileStreamInput, "APPLICATION/octet-stream");
-                        fileStreamResult.FileDownloadName = selectedItems[0].Name;
-                        return fileStreamResult;
-                    }
-                    else
-                    {
-                        ZipArchiveEntry zipEntry = null;
-                        ZipArchive archive;
-                        string tempPath = Path.Combine(Path.GetTempPath(), "temp.zip");
-                        using (archive = ZipFile.Open(tempPath, ZipArchiveMode.Update))
-                        {
-                            foreach (FileManagerDirectoryContent files in selectedItems)
-                            {
-                                if (String.IsNullOrEmpty(files.FilterPath))
-                                {
-                                    files.FilterPath = "/";
-                                }
-                                string relativeFilePath = filesPath + files.FilterPath;
-                                relativeFilePath = relativeFilePath.Replace(blobPath, "");
-                                currentFolderName = files.Name;
-                                if (files.IsFile)
-                                {
-                                    BlobClient blockBlob = container.GetBlobClient(relativeFilePath + files.Name);
-                                    //if (File.Exists(Path.Combine(Path.GetTempPath(), files.Name)))
-                                    //{
-                                    //    File.Delete(Path.Combine(Path.GetTempPath(), files.Name));
-                                    //}
-                                    //string absoluteFilePath = Path.GetTempPath() + files.Name;
-                                    //await CopyFileToTemp(absoluteFilePath, blockBlob);
-                                    //zipEntry = archive.CreateEntryFromFile(absoluteFilePath, files.Name, CompressionLevel.Fastest);
-                                    //if (File.Exists(Path.Combine(Path.GetTempPath(), files.Name)))
-                                    //{
-                                    //    File.Delete(Path.Combine(Path.GetTempPath(), files.Name));
-                                    //}
-                                }
-                                else
-                                {
-                                    relativeFilePath = relativeFilePath.Replace(blobPath, "");
-                                    pathValue = relativeFilePath == files.Name + files.FilterPath ? relativeFilePath : relativeFilePath + files.Name + "/";
-                                    previousFolderName = relativeFilePath == files.Name + files.FilterPath ? "" : relativeFilePath;
-                                    await DownloadFolder(relativeFilePath, files.Name, zipEntry, archive);
-                                }
-                            }
-                        }
-                        archive.Dispose();
-                        FileStream fileStreamInput = new FileStream(tempPath, FileMode.Open, FileAccess.Read, FileShare.Delete);
-                        FileStreamResult fileStreamResult = new FileStreamResult(fileStreamInput, "APPLICATION/octet-stream");
-                        fileStreamResult.FileDownloadName = selectedItems.Length == 1 && selectedItems[0].Name != "" ? selectedItems[0].Name + ".zip" : "Files.zip";
-                        //if (File.Exists(Path.Combine(Path.GetTempPath(), "temp.zip")))
-                        //{
-                        //    File.Delete(Path.Combine(Path.GetTempPath(), "temp.zip"));
-                        //}
-                        return fileStreamResult;
-                    }
-                }
-            }
-            catch (Exception)
-            {
-                return null;
-            }
-            return null;
-        }
+        //// Download file(s) from the storage
+        //protected async Task<FileStreamResult> DownloadAsync(string path, string[] names = null, params FileManagerDirectoryContent[] selectedItems)
+        //{
+        //    try
+        //    {
+        //        foreach (FileManagerDirectoryContent file in selectedItems)
+        //        {
+        //            AccessPermission FilePermission = GetPermission(path.Replace(this.blobPath, ""), file.Name, file.IsFile);
+        //            if (FilePermission != null && (!FilePermission.Read || !FilePermission.Download))
+        //            {
+        //                throw new UnauthorizedAccessException("'" + this.rootName + path + file.Name + "' is not accessible. Access is denied.");
+        //            }
+        //            AccessPermission FolderPermission = GetPathPermission(path.Replace(this.blobPath, ""), file.IsFile);
+        //            if (FolderPermission != null && (!FolderPermission.Read || !FolderPermission.Download))
+        //            {
+        //                throw new UnauthorizedAccessException("'" + this.rootName + path + file.Name + "' is not accessible. Access is denied.");
+        //            }
+        //            if (file.IsFile && selectedItems.Length == 1)
+        //            {
+        //                string relativeFilePath = filesPath + selectedItems[0].FilterPath;
+        //                relativeFilePath = relativeFilePath.Replace(blobPath, "");
+        //                // Initialize BlobClient object with the container, relative file path, and the name of the selected item in Azure Blob Storage.
+        //                BlobClient blockBlob = container.GetBlobClient(relativeFilePath + selectedItems[0].Name);
+        //                string absoluteFilePath = Path.GetTempPath() + selectedItems[0].Name;
+        //                // Copy file from Azure Blob Storage to a temporary location using the CopyFileToTemp method.
+        //                await CopyFileToTemp(absoluteFilePath, blockBlob);
+        //                FileStream fileStreamInput = new FileStream(absoluteFilePath, FileMode.Open, FileAccess.Read, FileShare.Delete);
+        //                FileStreamResult fileStreamResult = new FileStreamResult(fileStreamInput, "APPLICATION/octet-stream");
+        //                fileStreamResult.FileDownloadName = selectedItems[0].Name;
+        //                return fileStreamResult;
+        //            }
+        //            else
+        //            {
+        //                ZipArchiveEntry zipEntry = null;
+        //                ZipArchive archive;
+        //                string tempPath = Path.Combine(Path.GetTempPath(), "temp.zip");
+        //                using (archive = ZipFile.Open(tempPath, ZipArchiveMode.Update))
+        //                {
+        //                    foreach (FileManagerDirectoryContent files in selectedItems)
+        //                    {
+        //                        if (String.IsNullOrEmpty(files.FilterPath))
+        //                        {
+        //                            files.FilterPath = "/";
+        //                        }
+        //                        string relativeFilePath = filesPath + files.FilterPath;
+        //                        relativeFilePath = relativeFilePath.Replace(blobPath, "");
+        //                        currentFolderName = files.Name;
+        //                        if (files.IsFile)
+        //                        {
+        //                            BlobClient blockBlob = container.GetBlobClient(relativeFilePath + files.Name);
+        //                            //if (File.Exists(Path.Combine(Path.GetTempPath(), files.Name)))
+        //                            //{
+        //                            //    File.Delete(Path.Combine(Path.GetTempPath(), files.Name));
+        //                            //}
+        //                            //string absoluteFilePath = Path.GetTempPath() + files.Name;
+        //                            //await CopyFileToTemp(absoluteFilePath, blockBlob);
+        //                            //zipEntry = archive.CreateEntryFromFile(absoluteFilePath, files.Name, CompressionLevel.Fastest);
+        //                            //if (File.Exists(Path.Combine(Path.GetTempPath(), files.Name)))
+        //                            //{
+        //                            //    File.Delete(Path.Combine(Path.GetTempPath(), files.Name));
+        //                            //}
+        //                        }
+        //                        else
+        //                        {
+        //                            relativeFilePath = relativeFilePath.Replace(blobPath, "");
+        //                            pathValue = relativeFilePath == files.Name + files.FilterPath ? relativeFilePath : relativeFilePath + files.Name + "/";
+        //                            previousFolderName = relativeFilePath == files.Name + files.FilterPath ? "" : relativeFilePath;
+        //                            await DownloadFolder(relativeFilePath, files.Name, zipEntry, archive);
+        //                        }
+        //                    }
+        //                }
+        //                archive.Dispose();
+        //                FileStream fileStreamInput = new FileStream(tempPath, FileMode.Open, FileAccess.Read, FileShare.Delete);
+        //                FileStreamResult fileStreamResult = new FileStreamResult(fileStreamInput, "APPLICATION/octet-stream");
+        //                fileStreamResult.FileDownloadName = selectedItems.Length == 1 && selectedItems[0].Name != "" ? selectedItems[0].Name + ".zip" : "Files.zip";
+        //                //if (File.Exists(Path.Combine(Path.GetTempPath(), "temp.zip")))
+        //                //{
+        //                //    File.Delete(Path.Combine(Path.GetTempPath(), "temp.zip"));
+        //                //}
+        //                return fileStreamResult;
+        //            }
+        //        }
+        //    }
+        //    catch (Exception)
+        //    {
+        //        return null;
+        //    }
+        //    return null;
+        //}
 
-        // Download folder(s) from the storage
-        private async Task DownloadFolder(string path, string folderName, ZipArchiveEntry zipEntry, ZipArchive archive)
-        {
-            zipEntry = archive.CreateEntry(currentFolderName + "/");
-            foreach (Azure.Page<BlobHierarchyItem> page in container.GetBlobsByHierarchy(prefix: pathValue, delimiter: "/").AsPages())
-            {
-                foreach (BlobItem item in page.Values.Where(item => item.IsBlob).Select(item => item.Blob))
-                {
-                    BlobClient blob = container.GetBlobClient(item.Name);
-                    int index = blob.Name.LastIndexOf("/");
-                    string fileName = blob.Name.Substring(index + 1);
-                    string absoluteFilePath = Path.GetTempPath() + blob.Name.Split("/").Last();
-                    //if (File.Exists(absoluteFilePath))
-                    //{
-                    //    File.Delete(absoluteFilePath);
-                    //}
-                    //await CopyFileToTemp(absoluteFilePath, blob);
-                    //zipEntry = archive.CreateEntryFromFile(absoluteFilePath, currentFolderName + "\\" + fileName, CompressionLevel.Fastest);
-                    //if (File.Exists(absoluteFilePath))
-                    //{
-                    //    File.Delete(absoluteFilePath);
-                    //}
-                }
-                foreach (string item in page.Values.Where(item => item.IsPrefix).Select(item => item.Prefix))
-                {
-                    string absoluteFilePath = item.Replace(blobPath, ""); // <-- Change your download target path here
-                    pathValue = absoluteFilePath;
-                    string targetPath = item.Replace(filesPath + "/", "");
-                    string folderPath = new DirectoryInfo(targetPath).Name;
-                    currentFolderName = previousFolderName.Length > 1 ? item.Replace(previousFolderName, "").Trim('/') : item.Trim('/');
-                    await DownloadFolder(absoluteFilePath, folderPath, zipEntry, archive);
-                }
-            }
-        }
+        //// Download folder(s) from the storage
+        //private async Task DownloadFolder(string path, string folderName, ZipArchiveEntry zipEntry, ZipArchive archive)
+        //{
+        //    zipEntry = archive.CreateEntry(currentFolderName + "/");
+        //    foreach (Azure.Page<BlobHierarchyItem> page in container.GetBlobsByHierarchy(prefix: pathValue, delimiter: "/").AsPages())
+        //    {
+        //        foreach (BlobItem item in page.Values.Where(item => item.IsBlob).Select(item => item.Blob))
+        //        {
+        //            BlobClient blob = container.GetBlobClient(item.Name);
+        //            int index = blob.Name.LastIndexOf("/");
+        //            string fileName = blob.Name.Substring(index + 1);
+        //            string absoluteFilePath = Path.GetTempPath() + blob.Name.Split("/").Last();
+        //            //if (File.Exists(absoluteFilePath))
+        //            //{
+        //            //    File.Delete(absoluteFilePath);
+        //            //}
+        //            //await CopyFileToTemp(absoluteFilePath, blob);
+        //            //zipEntry = archive.CreateEntryFromFile(absoluteFilePath, currentFolderName + "\\" + fileName, CompressionLevel.Fastest);
+        //            //if (File.Exists(absoluteFilePath))
+        //            //{
+        //            //    File.Delete(absoluteFilePath);
+        //            //}
+        //        }
+        //        foreach (string item in page.Values.Where(item => item.IsPrefix).Select(item => item.Prefix))
+        //        {
+        //            string absoluteFilePath = item.Replace(blobPath, ""); // <-- Change your download target path here
+        //            pathValue = absoluteFilePath;
+        //            string targetPath = item.Replace(filesPath + "/", "");
+        //            string folderPath = new DirectoryInfo(targetPath).Name;
+        //            currentFolderName = previousFolderName.Length > 1 ? item.Replace(previousFolderName, "").Trim('/') : item.Trim('/');
+        //            await DownloadFolder(absoluteFilePath, folderPath, zipEntry, archive);
+        //        }
+        //    }
+        //}
 
         // Check whether the directory has child
         private async Task<bool> HasChildDirectory(string path)

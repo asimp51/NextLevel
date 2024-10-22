@@ -4,6 +4,7 @@
 @using Abp.Application.Services.Dto
 @using GRC.RiskManagement.Dtos
 @using GRC.Web.Areas.App.Views.Shared.Components.RiskListing
+@using GRC.Features;
 @model RisksViewModel
 @{
     ViewBag.CurrentPageName = AppPageNames.Common.Risks;
@@ -346,9 +347,12 @@
                         <a class="dropdown-item" data-toggle="tab" href="#tab_default-3" role="tab">@L("SelectedRiskRegister")</a>
                     </div>
                 </li>
+                 @if (IsFeatureEnabled(AppFeatures.CorrectiveActions))
+                                        {
                  @if (IsGranted(AppPermissions.Pages_CorrectiveActions_Create))
                                         {
                                 <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#js_pill_border_icon-15"><i class="fal fa fa-indent mr-1"></i>@L("Incidents")</a></li>
+                                        }
                                         }
             </ul>
             <div class="tab-content py-3">

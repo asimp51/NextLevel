@@ -6,9 +6,9 @@ using System.Drawing;
 
 namespace GRC.Web.Areas.App.PredefinedReports
 {
-    public partial class Risk : DevExpress.XtraReports.UI.XtraReport
+    public partial class RiskReport : DevExpress.XtraReports.UI.XtraReport
     {
-        public Risk()
+        public RiskReport()
         {
             InitializeComponent();
         }

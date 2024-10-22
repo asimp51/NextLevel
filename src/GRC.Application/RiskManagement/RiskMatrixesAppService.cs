@@ -150,28 +150,28 @@ namespace GRC.RiskManagement
 		
 
            var id= await _riskMatrixRepository.InsertAndGetIdAsync(riskMatrix);
-			foreach (var itm in input.ConsequencesList)
-			{
-				var Consequences = ObjectMapper.Map<Consequence>(itm);
-				if (AbpSession.TenantId != null)
-				{
-					Consequences.TenantId = (int?)AbpSession.TenantId;
-				}
-				Consequences.RiskMatrixId = id;
+			//foreach (var itm in input.ConsequencesList)
+			//{
+			//	var Consequences = ObjectMapper.Map<Consequence>(itm);
+			//	if (AbpSession.TenantId != null)
+			//	{
+			//		Consequences.TenantId = (int?)AbpSession.TenantId;
+			//	}
+			//	Consequences.RiskMatrixId = id;
 
-				await _consequenceRepository.InsertOrUpdateAndGetIdAsync(Consequences);
-			}
-			foreach (var itm in input.LikelihoodList)
-			{
-				var Likelihood = ObjectMapper.Map<Likelihood>(itm);
-				if (AbpSession.TenantId != null)
-				{
-					Likelihood.TenantId = (int?)AbpSession.TenantId;
-				}
-				Likelihood.RiskMatrixId = id;
+			//	await _consequenceRepository.InsertOrUpdateAndGetIdAsync(Consequences);
+			//}
+			//foreach (var itm in input.LikelihoodList)
+			//{
+			//	var Likelihood = ObjectMapper.Map<Likelihood>(itm);
+			//	if (AbpSession.TenantId != null)
+			//	{
+			//		Likelihood.TenantId = (int?)AbpSession.TenantId;
+			//	}
+			//	Likelihood.RiskMatrixId = id;
 
-				await _likelihoodRepository.InsertOrUpdateAndGetIdAsync(Likelihood);
-			}
+			//	await _likelihoodRepository.InsertOrUpdateAndGetIdAsync(Likelihood);
+			//}
 			foreach (var itm in input.LegendKeyList)
 			{
 				var LegendKey = ObjectMapper.Map<LegendKey>(itm);

@@ -1622,8 +1622,9 @@
         <text name="CompanyInformation">Company Information</text>
     <text name="StrategyPlanning">Strategy Planning</text>
 
+    <text name="Company">Company</text>
 
-     <text name="StrategyManagement">Strategy Management</text>
+    <text name="StrategyManagement">Strategy Management</text>
 
     <text name="Doyouwanttorenotify">Do you want to renotify?</text>
     <text name="EditHazard">Edit Risk</text>

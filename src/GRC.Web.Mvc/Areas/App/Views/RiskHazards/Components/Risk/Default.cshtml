@@ -7,6 +7,7 @@
 @using System.Globalization
 @using GRC.Web.Areas.App.Models.Common.Modals
 @using GRC.Web.Areas.App.Models.RiskHazards
+@using GRC.Features;
 @model CreateOrEditRiskHazardModalViewModel
 
 @{
@@ -16,7 +17,19 @@
     var TotalctrlScore = 0;
     var ctrlCount = 0;
 }
+<style>
+    .cke_bottom {
+        display: none !important
+    }
 
+    .cke_top {
+        display: none !important
+    }
+
+    .text-wrap {
+        position: relative;
+    }
+</style>
 <input type="hidden" id="MLV" />
 <input type="hidden" id="MCV" />
 @if(IsRisk)
@@ -1911,9 +1924,15 @@ else
                             <a href="javascript:void(0);" id="@Model.RiskHazard.Id" class="border btn d-inline-block width-4 height-4 p-0 ml-1 open-bowtie" title="Bowtie">
                                 <img src="~/Images/bowtie.png" style="width: 40px;">
                             </a>
-                            <a href="javascript:void(0);" id="@Model.RiskHazard.Id" class="border btn d-inline-block width-4 height-4 p-0 ml-1 report-incident" title="Report Incident">
-                                <img src="~/Images/exclamation.png" style="width: 40px;">
-                            </a>
+                               @if (IsFeatureEnabled(AppFeatures.CorrectiveActions))
+                            {
+                                @if (IsGranted(AppPermissions.Pages_CorrectiveActions_Create))
+                                {
+                                    <a href="javascript:void(0);" id="@Model.RiskHazard.Id" class="border btn d-inline-block width-4 height-4 p-0 ml-1 report-incident" title="Report Incident">
+                                        <img src="~/Images/exclamation.png" style="width: 40px;">
+                                    </a>
+                                }
+                            }
                         </div>
                         <script>
                             debugger
@@ -1951,10 +1970,13 @@ else
                         <li class="nav-item"><a class="nav-link @* @((Model.RiskHazard.IsBaseRiskAcceptable==1 || Model.RiskHazard.IsContigencyPlan==2) ? " disabled" : "" ) *@" data-toggle="tab" data-id="4" id="js4@(Model.RiskHazard.Id)" href="#js_pill_border_icon-4@(Model.RiskHazard.Id)">@L("ContingencyPlanning")</a></li>
                         <li class="nav-item"><a class="nav-link" data-toggle="tab" id="js5@(Model.RiskHazard.Id)" data-id="5" href="#js_pill_border_icon-5@(Model.RiskHazard.Id)">@L("TaskManagement")</a></li>
                         <li class="nav-item"><a class="nav-link" data-toggle="tab" id="js6@(Model.RiskHazard.Id)" data-id="6" href="#js_pill_border_icon-6@(Model.RiskHazard.Id)">@L("Communication")</a></li>
+                        @if (IsFeatureEnabled(AppFeatures.KPIs))
+    {
                         @if (IsGranted(AppPermissions.Pages_Administration_KPIs_Create))
                         {
                             <li class="nav-item"><a class="nav-link" data-toggle="tab" id="js7@(Model.RiskHazard.Id)" data-id="7" href="#js_pill_border_icon-7@(Model.RiskHazard.Id)">@L("LinkKPI/KRI")</a></li>
                         }
+    }
                     </ul>
                     <form name="RiskHazardInformationsForm@(Model.RiskHazard.Id)" role="form" novalidate class="form">
                         <input type="hidden" name="id" value="@Model.RiskHazard.Id" />
@@ -2125,11 +2147,11 @@ else
                                 <div class="row mt-3">
                                     <div class="col-md-6">
                                         <label class="form-label">Likelihood</label>
-                                        <p id="Clik@(Model.RiskHazard.Id)"> @Model.RiskHazard.CurrentMatrixLikelihood</p>
+                                        <span id="Clik@(Model.RiskHazard.Id)"> @Html.Raw(Model.RiskHazard.CurrentMatrixLikelihood)</span>
                                     </div>
                                     <div class="col-md-6">
                                         <label class="form-label">Consequences</label>
-                                        <p id="Ccon@(Model.RiskHazard.Id)"> @Model.RiskHazard.CurrentMatrixConsequences</p>
+                                        <span id="Ccon@(Model.RiskHazard.Id)"> @Html.Raw(Model.RiskHazard.CurrentMatrixConsequences)</span>
                                     </div>
 
                                 </div>
@@ -2210,11 +2232,11 @@ else
                                 <div class="row mt-3">
                                     <div class="col-md-6">
                                         <label class="form-label">Likelihood</label>
-                                        <p id="Blik@(Model.RiskHazard.Id)"> @Model.RiskHazard.BaseMatrixLikelihood</p>
+                                        <span id="Blik@(Model.RiskHazard.Id)"> @Html.Raw(Model.RiskHazard.BaseMatrixLikelihood)</span>
                                     </div>
                                     <div class="col-md-6">
                                         <label class="form-label">Consequences</label>
-                                        <p id="Bcon@(Model.RiskHazard.Id)"> @Model.RiskHazard.BaseMatrixConsequences</p>
+                                        <span id="Bcon@(Model.RiskHazard.Id)"> @Html.Raw(Model.RiskHazard.BaseMatrixConsequences)</span>
                                     </div>
 
                                 </div>
@@ -2298,11 +2320,11 @@ else
                                 <div class="row mt-3">
                                     <div class="col-md-6">
                                         <label class="form-label">Likelihood</label>
-                                        <p id="Rlik@(Model.RiskHazard.Id)"> @Model.RiskHazard.ResidualMatrixLikelihood</p>
+                                        <span id="Rlik@(Model.RiskHazard.Id)"> @Html.Raw(Model.RiskHazard.ResidualMatrixLikelihood)</span>
                                     </div>
                                     <div class="col-md-6">
                                         <label class="form-label">Consequences</label>
-                                        <p id="Rcon@(Model.RiskHazard.Id)"> @Model.RiskHazard.ResidualMatrixConsequences</p>
+                                        <span id="Rcon@(Model.RiskHazard.Id)"> @Html.Raw(Model.RiskHazard.ResidualMatrixConsequences)</span>
                                     </div>
 
                                 </div>
@@ -2402,17 +2424,21 @@ else
                                     @await Component.InvokeAsync(typeof(AppCommentsViewComponent), new { MasterRecordId = @Model.RiskHazard.Id, ModuleId = GRC.Status.ModuleStatusNames.ChatModuleName.Risk })
 
                                     <div class="modal-footer">
-
-                                        @if (IsGranted(AppPermissions.Pages_CorrectiveActions_Create))
+                                        @if (IsFeatureEnabled(AppFeatures.CorrectiveActions))
+                                        {
+                                           @if (IsGranted(AppPermissions.Pages_CorrectiveActions_Create))
                                         {
                                             <button type="button" id="@Model.RiskHazard.Id" class="btn btn-sm btn-danger report-incident"> <span>@L("ReportIncident")</span></button>
                                         }
+                                        }
+                                       
                                     </div>
                                 </div>
                             </div>
 
                             <div class="tab-pane fade" id="js_pill_border_icon-7@(Model.RiskHazard.Id)" role="tabpanel">
-
+                                 @if (IsFeatureEnabled(AppFeatures.KPIs))
+    {
                                 @if (IsGranted(AppPermissions.Pages_Administration_KPIs_Create))
                                 {
                                     <a href="#" style="float:left;" id="@Model.RiskHazard.Id" class="btn btn-primary btn-sm mr-3 KRI"><i class="fa fa-plus"></i> @L("LinkKPI/KRI")</a>
@@ -2438,6 +2464,7 @@ else
                                         </thead>
                                     </table>
                                 }
+    }
                             </div>
 
 
@@ -2479,6 +2506,7 @@ else
 
              <script>
 
+            var editor = CKEDITOR.replace("existingControls", { removePlugins: 'toolbar', height: 200 });
 
 
             $(document).ready(function () {
@@ -2800,9 +2828,10 @@ else
 
 
                     if ($.isNumeric(event.data) || event.data == " -") {
-                        document.getElementById(name).value += "\n";
+                        CKEDITOR.instances[name].insertHtml("<br>");
 
-                        document.getElementById(name).value += event.data;
+                        CKEDITOR.instances[name].insertHtml(event.data)
+
 
                     }
                     if (event.data == "lengthC" || event.data == 'lengthC' || event.data == "stopC" || event.data == 'stopC') {
@@ -2810,7 +2839,7 @@ else
                         //    document.getElementsByName(name)[0].value =event.data;
                     }
                     else {
-                        document.getElementById(name).value += event.data;
+                        CKEDITOR.instances[name].insertHtml(event.data)
 
                     }
 
@@ -3788,7 +3817,7 @@ else
                             //   $("#RiskHazard_BaseRiskRatingName" + riskId).val(name + "(" + value + "-" + fl + ")");
                             $("#RiskHazard_BaseRiskRatingColor" + riskId).val(color);
                             $("#toolL").css("background-color", color);
-                            $("#toolR").text(name + "(" + value + "-" + fl + ")");
+                            $("#toolR").text(name + " [" + value + "-" + fl + "] ");
                             $("#MCR" + riskId).show();
                             $("#MCR" + riskId).addClass("d-flex flex-wrap js-update-hdr-color");
 
@@ -3817,7 +3846,7 @@ else
                             //  $("#RiskHazard_ResidualRiskRatingName" + riskId).val(name + "(" + value + "-" + fl + ")");
                             $("#RiskHazard_ResidualRiskRatingColor" + riskId).val(color);
                             $("#toolL").css("background-color", color);
-                            $("#toolR").text(name + "(" + value + "-" + fl + ")");
+                            $("#toolR").text(name + " [" + value + "-" + fl + "] ");
 
                             $("#MCR" + riskId).show();
                             $("#MCR" + riskId).addClass("d-flex flex-wrap js-update-hdr-color");
@@ -3845,7 +3874,7 @@ else
                             //  $("#RiskHazard_ResidualRiskRatingName" + riskId).val(name + "(" + value + "-" + fl + ")");
                             $("#RiskHazard_CurrentRiskRatingColor" + riskId).val(color);
                             $("#toolL").css("background-color", color);
-                            $("#toolR").text(name + "(" + value + "-" + fl + ")");
+                            $("#toolR").text(name + " [" + value + "-" + fl + "] ");
 
                             $("#MCR" + riskId).show();
                             $("#MCR" + riskId).addClass("d-flex flex-wrap js-update-hdr-color");
@@ -3861,7 +3890,7 @@ else
                     var index = $(this).val();
 
                     conDesc = $("#consequence-description-" + index).val();
-                                var editorInstance = CKEDITOR.instances.description;
+                                var editorInstance = CKEDITOR.instances.Tooldescription;
                     editorInstance.setData(conDesc);
 
 
@@ -3884,14 +3913,14 @@ else
                             $("#RiskHazard_BaseMatrixLikelihood" + riskId).val($('input[type=radio][name="likelihood"]:checked').next().children(':nth-child(1)').text() + "(" + likDesc+ ")");
                                 $("#RiskHazard_BaseMatrixConsequences" + riskId).val($('input[type=radio][name="consequences"]:checked').next().children(':nth-child(1)').text() + "(" + conDesc + ")");
 
-                            $("#Blik" + riskId).html($('input[type=radio][name="likelihood"]:checked').next().children(':nth-child(1)').text() + "(" + likDesc + ")");
-                            $("#Bcon" + riskId).html($('input[type=radio][name="consequences"]:checked').next().children(':nth-child(1)').text() + "(" + conDesc + ")");
+                            $("#Blik" + riskId).html($('input[type=radio][name="likelihood"]:checked').next().children(':nth-child(1)').text() /* + '(' + likDesc + ')' */);
+                            $("#Bcon" + riskId).html($('input[type=radio][name="consequences"]:checked').next().children(':nth-child(1)').text() /* + '(' + conDesc  + ')' */);
 
 
                             //   $("#RiskHazard_BaseRiskRatingName" + riskId).val(name + "(" + value + "-" + fl + ")");
                             $("#RiskHazard_BaseRiskRatingColor" + riskId).val(color);
                             $("#toolL").css("background-color", color);
-                            $("#toolR").text(name + "(" + value + "-" + fl + ")");
+                            $("#toolR").text(name + " [" + value + "-" + fl + "] ");
                             $("#MCR" + riskId).show();
                             $("#MCR" + riskId).addClass("d-flex flex-wrap js-update-hdr-color");
 
@@ -3913,14 +3942,14 @@ else
                             $("#RiskHazard_ResidualMatrixLikelihood" + riskId).val($('input[type=radio][name="likelihood"]:checked').next().children(':nth-child(1)').text() + "(" + likDesc + ")");
                             $("#RiskHazard_ResidualMatrixConsequences" + riskId).val($('input[type=radio][name="consequences"]:checked').next().children(':nth-child(1)').text() + "(" + conDesc + ")");
 
-                            $("#Rlik" + riskId).html($('input[type=radio][name="likelihood"]:checked').next().children(':nth-child(1)').text() + "(" + likDesc + ")");
-                            $("#Rcon" + riskId).html($('input[type=radio][name="consequences"]:checked').next().children(':nth-child(1)').text() + "(" + conDesc + ")");
+                            $("#Rlik" + riskId).html($('input[type=radio][name="likelihood"]:checked').next().children(':nth-child(1)').text() /* + "(" + likDesc+ ")" */);
+                            $("#Rcon" + riskId).html($('input[type=radio][name="consequences"]:checked').next().children(':nth-child(1)').text() /* + '(' + conDesc + ')' */);
 
 
                             //  $("#RiskHazard_ResidualRiskRatingName" + riskId).val(name + "(" + value + "-" + fl + ")");
                             $("#RiskHazard_ResidualRiskRatingColor" + riskId).val(color);
                             $("#toolL").css("background-color", color);
-                            $("#toolR").text(name + "(" + value + "-" + fl + ")");
+                            $("#toolR").text(name + " [" + value + "-" + fl + "] ");
 
                             $("#MCR" + riskId).show();
                             $("#MCR" + riskId).addClass("d-flex flex-wrap js-update-hdr-color");
@@ -3941,14 +3970,14 @@ else
                             $("#RiskHazard_CurrentMatrixLikelihood" + riskId).val($('input[type=radio][name="likelihood"]:checked').next().children(':nth-child(1)').text() + "(" + likDesc + ")");
                             $("#RiskHazard_CurrentMatrixConsequences" + riskId).val($('input[type=radio][name="consequences"]:checked').next().children(':nth-child(1)').text() + "(" + conDesc + ")");
 
-                            $("#Clik" + riskId).html($('input[type=radio][name="likelihood"]:checked').next().children(':nth-child(1)').text() + "(" + likDesc + ")");
-                            $("#Ccon" + riskId).html($('input[type=radio][name="consequences"]:checked').next().children(':nth-child(1)').text() + "(" + conDesc + ")");
+                            $("#Clik" + riskId).html($('input[type=radio][name="likelihood"]:checked').next().children(':nth-child(1)').text() /* + "(" + likDesc + ")" */);
+                            $("#Ccon" + riskId).html($('input[type=radio][name="consequences"]:checked').next().children(':nth-child(1)').text() /* + '(' + conDesc + ')' */);
 
 
                             //  $("#RiskHazard_ResidualRiskRatingName" + riskId).val(name + "(" + value + "-" + fl + ")");
                             $("#RiskHazard_CurrentRiskRatingColor" + riskId).val(color);
                             $("#toolL").css("background-color", color);
-                            $("#toolR").text(name + "(" + value + "-" + fl + ")");
+                            $("#toolR").text(name + " [" + value + "-" + fl + "]");
 
                             $("#MCR" + riskId).show();
                             $("#MCR" + riskId).addClass("d-flex flex-wrap js-update-hdr-color");
@@ -3998,7 +4027,7 @@ else
                         //  $("#RiskHazard_BaseRiskRatingName" + riskId).val(name + "(" + value + "-" + fl + ")");
                         $("#RiskHazard_BaseRiskRatingColor" + riskId).val(color);
                         $("#toolL").css("background-color", color);
-                        $("#toolR").text(name + "(" + value + "-" + fl + ")");
+                        $("#toolR").text(name + " [" + value + "-" + fl + "]");
                         $("#MCR" + riskId).show();
                         $("#MCR" + riskId).addClass("d-flex flex-wrap js-update-hdr-color");
 
@@ -4025,7 +4054,7 @@ else
                         //  $("#RiskHazard_ResidualRiskRatingName" + riskId).val(name + "(" + value + "-" + fl + ")");
                         $("#RiskHazard_ResidualRiskRatingColor" + riskId).val(color);
                         $("#toolL").css("background-color", color);
-                        $("#toolR").text(name + "(" + value + "-" + fl + ")");
+                        $("#toolR").text(name + " [" + value + "-" + fl + "]");
                         $("#MCR" + riskId).show();
                         $("#MCR" + riskId).addClass("d-flex flex-wrap js-update-hdr-color");
 
@@ -4052,7 +4081,7 @@ else
                         //  $("#RiskHazard_ResidualRiskRatingName" + riskId).val(name + "(" + value + "-" + fl + ")");
                         $("#RiskHazard_CurrentRiskRatingColor" + riskId).val(color);
                         $("#toolL").css("background-color", color);
-                        $("#toolR").text(name + "(" + value + "-" + fl + ")");
+                        $("#toolR").text(name + " [" + value + "-" + fl + "]");
                         $("#MCR" + riskId).show();
                         $("#MCR" + riskId).addClass("d-flex flex-wrap js-update-hdr-color");
 
@@ -4066,7 +4095,7 @@ else
                     var index = $(this).val();
 
                      likDesc = $("#likelihood-description-" + index).val();
-                    var editorInstance = CKEDITOR.instances.description;
+                    var editorInstance = CKEDITOR.instances.Tooldescription;
                     editorInstance.setData(likDesc);
                     if ($("#MLV").val() != "" && $("#MCV").val() != "") {
                         var tdId = $("#MLV").val() + "*" + $("#MCV").val();
@@ -4092,14 +4121,14 @@ else
                             $("#RiskHazard_BaseMatrixLikelihood" + riskId).val($('input[type=radio][name="likelihood"]:checked').next().children(':nth-child(1)').text() + "(" + likDesc + ")");
                             $("#RiskHazard_BaseMatrixConsequences" + riskId).val($('input[type=radio][name="consequences"]:checked').next().children(':nth-child(1)').text() + "(" + conDesc + ")");
 
-                            $("#Blik" + riskId).html($('input[type=radio][name="likelihood"]:checked').next().children(':nth-child(1)').text() + "(" + likDesc + ")");
-                            $("#Bcon" + riskId).html($('input[type=radio][name="consequences"]:checked').next().children(':nth-child(1)').text() + "(" + conDesc + ")");
+                            $("#Blik" + riskId).html($('input[type=radio][name="likelihood"]:checked').next().children(':nth-child(1)').text() /* + "(" + likDesc + ")" */);
+                            $("#Bcon" + riskId).html($('input[type=radio][name="consequences"]:checked').next().children(':nth-child(1)').text() /* + '(' + conDesc  + ')' */);
 
 
                             //  $("#RiskHazard_BaseRiskRatingName" + riskId).val(name + "(" + value + "-" + fl + ")");
                             $("#RiskHazard_BaseRiskRatingColor" + riskId).val(color);
                             $("#toolL").css("background-color", color);
-                            $("#toolR").text(name + "(" + value + "-" + fl + ")");
+                            $("#toolR").text(name + " [" + value + "-" + fl + "]");
                             $("#MCR" + riskId).show();
                             $("#MCR" + riskId).addClass("d-flex flex-wrap js-update-hdr-color");
 
@@ -4119,14 +4148,14 @@ else
                             $("#RiskHazard_ResidualMatrixLikelihood" + riskId).val($('input[type=radio][name="likelihood"]:checked').next().children(':nth-child(1)').text() + "(" + likDesc + ")");
                             $("#RiskHazard_ResidualMatrixConsequences" + riskId).val($('input[type=radio][name="consequences"]:checked').next().children(':nth-child(1)').text() + "(" + conDesc + ")");
 
-                            $("#Rlik" + riskId).html($('input[type=radio][name="likelihood"]:checked').next().children(':nth-child(1)').text() + "(" + likDesc + ")");
-                            $("#Rcon" + riskId).html($('input[type=radio][name="consequences"]:checked').next().children(':nth-child(1)').text() + "(" + conDesc + ")");
+                            $("#Rlik" + riskId).html($('input[type=radio][name="likelihood"]:checked').next().children(':nth-child(1)').text() /* + "(" + likDesc + ")" */);
+                            $("#Rcon" + riskId).html($('input[type=radio][name="consequences"]:checked').next().children(':nth-child(1)').text()/*  + '(' + conDesc  + ')' */);
 
 
                             //  $("#RiskHazard_ResidualRiskRatingName" + riskId).val(name + "(" + value + "-" + fl + ")");
                             $("#RiskHazard_ResidualRiskRatingColor" + riskId).val(color);
                             $("#toolL").css("background-color", color);
-                            $("#toolR").text(name + "(" + value + "-" + fl + ")");
+                            $("#toolR").text(name + " [" + value + "-" + fl + "] ");
                             $("#MCR" + riskId).show();
                             $("#MCR" + riskId).addClass("d-flex flex-wrap js-update-hdr-color");
 
@@ -4146,14 +4175,14 @@ else
                             $("#RiskHazard_CurrentMatrixLikelihood" + riskId).val($('input[type=radio][name="likelihood"]:checked').next().children(':nth-child(1)').text() + "(" + likDesc+ ")");
                             $("#RiskHazard_CurrentMatrixConsequences" + riskId).val($('input[type=radio][name="consequences"]:checked').next().children(':nth-child(1)').text() + "(" + conDesc + ")");
 
-                            $("#Clik" + riskId).html($('input[type=radio][name="likelihood"]:checked').next().children(':nth-child(1)').text() + "(" + likDesc + ")");
-                            $("#Ccon" + riskId).html($('input[type=radio][name="consequences"]:checked').next().children(':nth-child(1)').text() + "(" + conDesc + ")");
+                            $("#Clik" + riskId).html($('input[type=radio][name="likelihood"]:checked').next().children(':nth-child(1)').text() /* + "(" + likDesc + ")" */);
+                            $("#Ccon" + riskId).html($('input[type=radio][name="consequences"]:checked').next().children(':nth-child(1)').text() /* + '(' + conDesc + ')' */);
 
 
                             //  $("#RiskHazard_ResidualRiskRatingName" + riskId).val(name + "(" + value + "-" + fl + ")");
                             $("#RiskHazard_CurrentRiskRatingColor" + riskId).val(color);
                             $("#toolL").css("background-color", color);
-                            $("#toolR").text(name + "(" + value + "-" + fl + ")");
+                            $("#toolR").text(name + " [" + value + "-" + fl + "] ");
                             $("#MCR" + riskId).show();
                             $("#MCR" + riskId).addClass("d-flex flex-wrap js-update-hdr-color");
 
@@ -4406,7 +4435,7 @@ else
                   riskHazard@(Model.RiskHazard.Id).PostMitigation = PostMitigation;
                 debugger;
                  riskHazard@(Model.RiskHazard.Id).Progress = ($('#CT' + id).text().slice(0, -1).trim() =="" ? "0" : $('#CT' + id).text().slice(0, -1));
-
+                riskHazard@(Model.RiskHazard.Id).ExistingControls = editor.getData();
 
                 abp.ui.setBusy();
                 _riskHazardsService.update(

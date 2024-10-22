@@ -435,7 +435,7 @@ namespace GRC.Web.Areas.App.Controllers
  
             ResultCollection<StreamingChatCompletionUpdate> completionUpdates = chatClient.CompleteChatStreaming(
                 new SystemChatMessage("The Assistant is equipped as an expert in enterprise risk management, well-versed in a multitude of risk assessment models and methodologies. When instructed to draft a contingency plan, please present it in a structured list format, with headings emphasized in bold. Begin with the title 'Contingency Plan,' formatted in bold and enlarged text. Ensure the contingency plan is concise, ideally not surpassing 300 words."),
-         new UserChatMessage("suggest reasonable worst case scenario / Maximum Foreseeable Loss (MFL) for the following in 2-3 lines: Activity : " + Activity + " Risk details: " + Hazard)
+         new UserChatMessage("Define the most severe and adverse outcome that could reasonably occur from the risk of " + Hazard + " related to " + Activity + " activity in 2-3 lines, considering the highest impact and highest likelihood, to evaluate maximum potential damage and develop mitigation strategies")
      );
 
             foreach (StreamingChatCompletionUpdate completionUpdate in completionUpdates)
