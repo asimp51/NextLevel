@@ -85,12 +85,14 @@
                            
                             <div class="col-md-4">
                                 <label for="Surname">@L("Designation")*</label>
-                                @Html.DropDownList("designationId", new SelectList(Model.DesignationList, "Id", "DisplayName", (Model.IsEditMode ? Model.User.DesignationId.ToString() : "")), @L("SelectPlease"), new { @class = "form-control", @required = "required" })
+                                @Html.DropDownList("designationId", new SelectList(Model.DesignationList, "Id", "DisplayName", (Model.IsEditMode ? Model.User.DesignationId.ToString() : "")), @L("SelectPlease"), new { @class = "form-control select2-employee", @required = "required" })
                             </div>
                              <div class="col-md-4">
                                 <label for="Surname">@L("Department")*</label>
 @*                                 @Html.DropDownList("organizationUnitId", new SelectList(Model.DepartmentList, "Id", "DisplayName", (Model.IsEditMode ? Model.User.OrganizationUnitId.ToString() : "")), @L("SelectPlease"), new { @class = "form-control", @required = "required" })
-                                *@                         @Html.DropDownListFor(c => c.User.OrganizationUnitId, (IEnumerable<SelectListItem>)Model.DepartmentList, @L("SelectAOrganizationUnit"), new { @class = "form-control", @id = "organizationUnitId" })
+                                                       @Html.DropDownListFor(c => c.User.OrganizationUnitId, (IEnumerable<SelectListItem>)Model.DepartmentList, @L("SelectAOrganizationUnit"), new { @class = "form-control", @id = "organizationUnitId" })
+                                *@                @Html.DropDownList("organizationUnitId", new SelectList(Model.DepartmentList, "Value", "Text", (Model.IsEditMode ? Model.User.OrganizationUnitId.ToString() : ""), "Group.Name"), @L("SelectPlease"), new { @class = "form-control select2-employee", @required = "required" })
+
 </div>
                              <div class="col-md-4">
                              <label for="PhoneNumber">@L("Manager")</label>

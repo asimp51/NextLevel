@@ -25,6 +25,16 @@ using Abp.Notifications;
 using GRC.MOC;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using GRC.MRM.Dtos;
+using GRC.WorkManagement;
+using static Abp.Zero.Configuration.AbpZeroSettingNames;
+using Abp.Linq;
+using Abp.Timing;
+using Microsoft.AspNetCore.Http;
+using Microsoft.WindowsAzure.Storage.Blob;
+using System.IO;
+using GRC.FileStorage;
+using GRC.Authorization.Roles;
+using GRC.TrainingManagement.Dtos;
 
 namespace GRC.Inspection
 {
@@ -52,9 +62,10 @@ namespace GRC.Inspection
 		private readonly IRepository<IncidentInjusryBodyPart> _incidentInjusryBodyPartRepository;
 		private readonly IRepository<IncidentinjuryNature> _incidentinjuryNatureRepository;
 		private readonly IRepository<IncidentInjuryTreatment> _incidentInjuryTreatmentRepository;
+        private readonly IRepository<Project> _projectRepository;
 
 
-		private readonly IRepository<EnvironmentCondition, int> _lookup_incidentEnvironmentConditionRepository;
+        private readonly IRepository<EnvironmentCondition, int> _lookup_incidentEnvironmentConditionRepository;
 		private readonly IRepository<IncidentUnsafeWorkplace> _incidentUnsafeWorkplaceRepository;
 		private readonly IRepository<SuggestedChange> _suggestedChangeRepository;
 		private readonly IRepository<IncidentUnsafePractice> _incidentUnsafePracticeRepository;
@@ -62,13 +73,22 @@ namespace GRC.Inspection
 		private readonly IEmailSender _emailSender;
 		private readonly IRepository<IncidentResponce> _incidentResponceRepository;
 		private readonly IRepository<EventSubCategory> _eventSubCategoryRepository;
+        private readonly IBlobMethods _blobMethods;
 
 
-		private readonly IUserEmailer _userEmailer;
+        private readonly IUserEmailer _userEmailer;
 		private readonly IAppNotifier _appNotifier;
-		public IncidentsAppService(IRepository<EventSubCategory> eventSubCategoryRepository,IRepository<IncidentResponce> incidentResponceRepository,IRepository<IncidentInjuryTreatment> incidentInjuryTreatmentRepository,IRepository<IncidentinjuryNature> incidentinjuryNatureRepository,IAppNotifier appNotifier,IUserEmailer userEmailer,IEmailSender emailSender,IRepository<IncidentCollaboration> incidentCollaborationRepository,IRepository<IncidentUnsafePractice> incidentUnsafePracticeRepository,IRepository<SuggestedChange> suggestedChangeRepository,IRepository<IncidentUnsafeWorkplace> incidentUnsafeWorkplaceRepository,IRepository<IncidentInjusryBodyPart> incidentInjusryBodyPartRepository,IRepository<IncidentTreatment> incidentTreatmentRepository,IRepository<InjuryNature> injuryNatureRepository,IRepository<IncidentInjury> incidentInjuryRepository,IRepository<IncidentHarm> incidentHarmRepository,IStoreProcedureRepository storeProcedureRepository,IRepository<EnvironmentCondition, int> lookup_incidentEnvironmentConditionRepository,IRepository<IncidentClassification, int> lookup_incidentClassificationRepository,IRepository<EventSubCategory, int> lookup_eventSubCategoryRepository,IRepository<Incident> incidentRepository, IIncidentsExcelExporter incidentsExcelExporter , IRepository<User, long> lookup_userRepository, IRepository<IncidentCategory, int> lookup_incidentCategoryRepository, IRepository<IncidentSubCategory, int> lookup_incidentSubCategoryRepository, IRepository<IncidentAnalysis, int> lookup_incidentAnalysisRepository, IRepository<IncidentTreatment, int> lookup_incidentTreatmentRepository, IRepository<OrganizationUnit, long> lookup_organizationUnitRepository, IRepository<IncidentUnsafeCondition, int> lookup_incidentUnsafeConditionRepository, IRepository<IncidentUnsafePeople, int> lookup_incidentUnsafePeopleRepository, IRepository<IncidentPrevention, int> lookup_incidentPreventionRepository) 
+
+        public IAsyncQueryableExecuter AsyncQueryableExecuter
+        {
+            get;
+            set;
+        }
+        public IncidentsAppService(IBlobMethods blobMethods,IRepository<Project> projectRepository,IRepository<EventSubCategory> eventSubCategoryRepository,IRepository<IncidentResponce> incidentResponceRepository,IRepository<IncidentInjuryTreatment> incidentInjuryTreatmentRepository,IRepository<IncidentinjuryNature> incidentinjuryNatureRepository,IAppNotifier appNotifier,IUserEmailer userEmailer,IEmailSender emailSender,IRepository<IncidentCollaboration> incidentCollaborationRepository,IRepository<IncidentUnsafePractice> incidentUnsafePracticeRepository,IRepository<SuggestedChange> suggestedChangeRepository,IRepository<IncidentUnsafeWorkplace> incidentUnsafeWorkplaceRepository,IRepository<IncidentInjusryBodyPart> incidentInjusryBodyPartRepository,IRepository<IncidentTreatment> incidentTreatmentRepository,IRepository<InjuryNature> injuryNatureRepository,IRepository<IncidentInjury> incidentInjuryRepository,IRepository<IncidentHarm> incidentHarmRepository,IStoreProcedureRepository storeProcedureRepository,IRepository<EnvironmentCondition, int> lookup_incidentEnvironmentConditionRepository,IRepository<IncidentClassification, int> lookup_incidentClassificationRepository,IRepository<EventSubCategory, int> lookup_eventSubCategoryRepository,IRepository<Incident> incidentRepository, IIncidentsExcelExporter incidentsExcelExporter , IRepository<User, long> lookup_userRepository, IRepository<IncidentCategory, int> lookup_incidentCategoryRepository, IRepository<IncidentSubCategory, int> lookup_incidentSubCategoryRepository, IRepository<IncidentAnalysis, int> lookup_incidentAnalysisRepository, IRepository<IncidentTreatment, int> lookup_incidentTreatmentRepository, IRepository<OrganizationUnit, long> lookup_organizationUnitRepository, IRepository<IncidentUnsafeCondition, int> lookup_incidentUnsafeConditionRepository, IRepository<IncidentUnsafePeople, int> lookup_incidentUnsafePeopleRepository, IRepository<IncidentPrevention, int> lookup_incidentPreventionRepository) 
 		  {
-			_incidentInjuryTreatmentRepository = incidentInjuryTreatmentRepository;
+            _blobMethods = blobMethods;
+            _projectRepository = projectRepository;
+            _incidentInjuryTreatmentRepository = incidentInjuryTreatmentRepository;
 			_incidentinjuryNatureRepository = incidentinjuryNatureRepository;
 			_emailSender = emailSender;
 			_userEmailer = userEmailer;
@@ -227,7 +247,12 @@ namespace GRC.Inspection
 							join o13 in _incidentResponceRepository.GetAll() on o.Id equals o13.IncidentId into j13
 							from s13 in j13.DefaultIfEmpty()
 
-							select new GetIncidentForViewDto() {
+                            join o14 in _lookup_organizationUnitRepository.GetAll() on o.OrganizationUnitId equals o14.Id into j14
+                            from s14 in j14.DefaultIfEmpty()
+
+                            join o15 in _lookup_userRepository.GetAll() on o.CreatorUserId equals o15.Id into j15
+                            from s15 in j15.DefaultIfEmpty()
+                            select new GetIncidentForViewDto() {
 							Incident = new IncidentDto
 							{
                                 AutoCode = o.AutoCode,
@@ -235,6 +260,7 @@ namespace GRC.Inspection
 								IncidentSubCategoryId=o.IncidentSubCategoryId,
 								Priority = o.Priority,
                                 Status = o.Status,
+                                OrganizationUnitId = o.OrganizationUnitId,
                                 DueDate = o.DueDate,
                                 IncidentName = o.IncidentName,
                                 IncidentDescription = o.IncidentDescription,
@@ -273,7 +299,10 @@ namespace GRC.Inspection
                                 PossibleCause = o.PossibleCause,
                                 PossibleAction = o.PossibleAction,
                                 Id = o.Id,
-								Reportable=s13.Reportable
+								Reportable=s13.Reportable,
+                                CreationTime=o.CreationTime,
+                                CreatorUserId=o.CreatorUserId
+                                
 							},
                          	UserName = s1 == null || s1.Name == null ? "" : s1.Name.ToString(),
                          	IncidentCategoryCategoryName = s2 == null || s2.CategoryName == null ? "" : s2.CategoryName.ToString(),
@@ -282,8 +311,8 @@ namespace GRC.Inspection
                          	UserName3 = s5 == null || s5.Name == null ? "" : s5.Name.ToString(),
                          	IncidentAnalysisName = s6 == null || s6.Name == null ? "" : s6.Name.ToString(),
                          	IncidentTreatmentName = s7 == null || s7.Name == null ? "" : s7.Name.ToString(),
-                         	UserName4 = s8 == null || s8.Name == null ? "" : s8.Name.ToString(),
-                         	OrganizationUnitDisplayName = s9 == null || s9.DisplayName == null ? "" : s9.DisplayName.ToString(),
+                         	UserName4 = s15 == null || s15.FullName == null ? "" : s15.FullName.ToString(),
+                         	OrganizationUnitDisplayName = s14 == null || s14.DisplayName == null ? "" : s14.DisplayName.ToString(),
                          	IncidentUnsafeConditionName = s10 == null || s10.Name == null ? "" : s10.Name.ToString(),
                          	IncidentUnsafePeopleName = s11 == null || s11.Name == null ? "" : s11.Name.ToString(),
                          	IncidentPreventionName = s12 == null || s12.Name == null ? "" : s12.Name.ToString()
@@ -382,10 +411,31 @@ namespace GRC.Inspection
 		 public async Task<GetIncidentForEditOutput> GetIncidentForEdit(EntityDto input)
          {
             var incident = await _incidentRepository.FirstOrDefaultAsync(input.Id);
-           
-		    var output = new GetIncidentForEditOutput {Incident = ObjectMapper.Map<CreateOrEditIncidentDto>(incident)};
+            var incidentResponce = (from i in await _incidentResponceRepository.GetAllListAsync()
+                                    where i.IncidentId == (input.Id)
+                                    select i).FirstOrDefault();
+            string category;
 
-		    if (output.Incident.Assignee != null)
+            var output = new GetIncidentForEditOutput { IncidentResponce= ObjectMapper.Map<CreateOrEditIncidentResponceDto>(incidentResponce), Incident = ObjectMapper.Map<CreateOrEditIncidentDto>(incident)};
+
+            if (incident.IncidentCategoryId == 1)
+            {
+                category = "Accident";
+               
+            }
+            else if (incident.IncidentCategoryId == 2)
+            {
+                category = "Near Miss";
+              
+            }
+            else
+            {
+                category = "Observation";
+              
+            }
+            output.MyFiles = await GetFilesInSubfolder("Incident/" + category + "/" + incident.AutoCode);
+
+            if (output.Incident.Assignee != null)
             {
                 var _lookupUser = await _lookup_userRepository.FirstOrDefaultAsync((long)output.Incident.Assignee);
                 output.UserName = _lookupUser?.Name?.ToString();
@@ -462,35 +512,66 @@ namespace GRC.Inspection
 
 		 public async Task<object> CreateOrEdit(CreateOrEditIncidentDto input)
          {
-			int Id = 0;
 			if (input.Id == null){
-				Id = await Create(input);
+				return await Create(input);
 			}
 			else{
-				Id = await Update(input);
+				return await Update(input);
 			}
-			return Id;
 
 		}
 
 		[AbpAuthorize(AppPermissions.Pages_Incidents_Create)]
-		 protected virtual async Task<int> Create(CreateOrEditIncidentDto input)
+		 protected virtual async Task<object> Create(CreateOrEditIncidentDto input)
          {
             var incident = ObjectMapper.Map<Incident>(input);
             if (input.UnsafeWorkplaces != null)
             {
-              input.UnsafeWorkplaceData = string.Join(",", input.UnsafeWorkplaces);
+                incident.UnsafeWorkplaceData = string.Join(",", input.UnsafeWorkplaces);
 
             }
-            if (input.UnsafePracticeData != null)
+            if (input.UnsafePractices != null)
             {
-                input.UnsafePracticeData = string.Join(",", input.UnsafePractices);
+                incident.UnsafePracticeData = string.Join(",", input.UnsafePractices);
 
             }
-            if (input.PreventionData != null)
+            if (input.Prevention != null)
             {
-                input.PreventionData = string.Join(",", input.Prevention);
+                incident.PreventionData = string.Join(",", input.Prevention);
 
+            }
+            if (input.Incidentharm != null)
+            {
+                incident.IncidentHarmData = string.Join(",", input.Incidentharm);
+
+            }
+            if (input.IncidentCollaborations != null)
+            {
+                incident.IncidentCollaborationData = string.Join(",", input.IncidentCollaborations);
+
+            }
+
+            if (AbpSession.TenantId != null)
+			{
+				incident.TenantId = (int?) AbpSession.TenantId;
+			}
+            if(input.IsSubmit)
+            {
+                incident.Status = 2;
+              
+            }
+
+            var id = await _incidentRepository.InsertAndGetIdAsync(incident);
+            if (input.IsSubmit)
+            {
+                var data = await UserManager.GetUsersInRoleAsync(StaticRoleNames.Tenants.QHSEReviewer);
+                foreach (var itm in data)
+                {
+                    var user = await UserManager.GetUserByIdAsync(itm.Id);
+                    var usermain = await UserManager.GetUserByIdAsync(AbpSession.UserId.Value);
+                    await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), "An incident is reported with Id" + incident.AutoCode, NotificationSeverity.Info);
+
+                }
             }
             //if (input.IncidentCollaborations != null)
             //{
@@ -521,77 +602,378 @@ namespace GRC.Inspection
             //    }
             //}
 
-            if (AbpSession.TenantId != null)
+
+
+            if (input.Repeated != null)
 			{
-				incident.TenantId = (int?) AbpSession.TenantId;
-			}
+                foreach (var itm in input.Repeated)
+                {
+                    if (itm.IsInternal != null)
+                    { 
+                    var incidentInjury = ObjectMapper.Map<IncidentInjury>(itm);
 
+                    incidentInjury.IncidentId = id;
+                    if (AbpSession.TenantId != null)
+                    {
+                        incidentInjury.TenantId = (int?)AbpSession.TenantId;
+                    }
+                        if (itm.injurypart != null)
+                        {
+                            incidentInjury.BodyPartData = string.Join(",", itm.injurypart);
 
-			var id = await _incidentRepository.InsertAndGetIdAsync(incident);
+                        }
+                        if (itm.incidentTreatment != null)
+                        {
+                            incidentInjury.IncidentTreatmentData = string.Join(",", itm.incidentTreatment);
 
-			if (input.Incidentharm != null)
-			{
-				foreach (var itm in input.Incidentharm)
-				{
-					IncidentHarm incidentHarm = new IncidentHarm();
-					incidentHarm.IncidentId = id;
-					incidentHarm.HarmId = itm;
-					if (AbpSession.TenantId != null)
-					{
-						incidentHarm.TenantId = (int?)AbpSession.TenantId;
-					}
-					await _incidentHarmRepository.InsertAsync(incidentHarm);
-				}
-			}
-			
-			if (input.Repeated != null)
-			{
-				foreach (var itm in input.Repeated)
-				{
-					var incidentInjury = ObjectMapper.Map<IncidentInjury>(itm);
+                        }
+                        if (itm.injuryNature != null)
+                        {
+                            incidentInjury.InjuryNatureData = string.Join(",", itm.injuryNature);
 
-					incidentInjury.IncidentId = id;
-					if (AbpSession.TenantId != null)
-					{
-						incidentInjury.TenantId = (int?)AbpSession.TenantId;
-					}
-					var Id=await _incidentInjuryRepository.InsertAndGetIdAsync(incidentInjury);
+                        }
+                       
 
-					if (itm.injuryNature != null)
-					{
-						foreach (var itm1 in itm.injuryNature)
-						{
-							
-						}
-					}
-					if (itm.incidentTreatment != null)
-					{
-						foreach (var itm1 in itm.incidentTreatment)
-						{
-							
-						}
-					}
-					if (itm.injurypart != null)
-					{
-						
-					}
+                        var Id = await _incidentInjuryRepository.InsertAndGetIdAsync(incidentInjury);
+
+                       
+                    }
 				}
 			}
 
-			return id;
+            if (input.Repeated1 != null)
+            {
+                foreach (var itm in input.Repeated)
+                {
+                    if (itm.IsInternal != null)
+                    {
+                        var incidentInjury = ObjectMapper.Map<IncidentInjury>(itm);
+
+                        incidentInjury.IncidentId = id;
+                        if (AbpSession.TenantId != null)
+                        {
+                            incidentInjury.TenantId = (int?)AbpSession.TenantId;
+                        }
+                        var Id = await _incidentInjuryRepository.InsertAndGetIdAsync(incidentInjury);
+
+                    
+                    }
+                }
+            }
+
+            if (input.Repeated2 != null)
+            {
+                foreach (var itm in input.Repeated)
+                {
+                    if (itm.IsInternal != null)
+                    {
+                        var incidentInjury = ObjectMapper.Map<IncidentInjury>(itm);
+
+                        incidentInjury.IncidentId = id;
+                        if (AbpSession.TenantId != null)
+                        {
+                            incidentInjury.TenantId = (int?)AbpSession.TenantId;
+                        }
+                        var Id = await _incidentInjuryRepository.InsertAndGetIdAsync(incidentInjury);
+
+
+                    }
+                }
+            }
+
+            return incident;
 
 		}
 
 		[AbpAuthorize(AppPermissions.Pages_Incidents_Edit)]
-		 protected virtual async Task<int> Update(CreateOrEditIncidentDto input)
+		 protected virtual async Task<object> Update(CreateOrEditIncidentDto input)
          {
             var incident = await _incidentRepository.FirstOrDefaultAsync((int)input.Id);
-             ObjectMapper.Map(input, incident);
-			return (int)input.Id;
+            if (input.UnsafeWorkplaces != null)
+            {
+                input.UnsafeWorkplaceData = string.Join(",", input.UnsafeWorkplaces);
+
+            }
+            if (input.UnsafePractices != null)
+            {
+                input.UnsafePracticeData = string.Join(",", input.UnsafePractices);
+
+            }
+            if (input.Prevention != null)
+            {
+                input.PreventionData = string.Join(",", input.Prevention);
+
+            }
+            if (input.Incidentharm != null)
+            {
+                input.IncidentHarmData = string.Join(",", input.Incidentharm);
+
+            }
+            if (input.IncidentCollaborations != null)
+            {
+                input.IncidentCollaborationData = string.Join(",", input.IncidentCollaborations);
+
+            }
+            if (input.IsSubmit)
+            {
+                input.Status = 2;
+                var data = await UserManager.GetUsersInRoleAsync(StaticRoleNames.Tenants.QHSEReviewer);
+                foreach (var itm in data)
+                {
+                    var user = await UserManager.GetUserByIdAsync(itm.Id);
+                    var usermain = await UserManager.GetUserByIdAsync(AbpSession.UserId.Value);
+                    await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), "An incident is reported with Id" + incident.AutoCode, NotificationSeverity.Info);
+
+                }
+            }
+            ObjectMapper.Map(input, incident);
+
+            if(input.IncidentResponce !=null)
+            {
+              var response=  await _incidentInjuryRepository.FirstOrDefaultAsync(c => c.IncidentId == input.Id);
+                if(response==null)
+                {
+                    var IncidentResponce = ObjectMapper.Map<IncidentResponce>(input.IncidentResponce);
+
+                    await _incidentResponceRepository.InsertAsync(IncidentResponce);
+
+                }
+                else
+                {
+                    ObjectMapper.Map(input.IncidentResponce, response);
+
+                }
+
+            }
+
+            if (input.Repeated != null)
+            {
+                await _incidentInjuryRepository.DeleteAsync(c => c.IncidentId == input.Id);
+
+                foreach (var itm in input.Repeated)
+                {
+                    if (itm.IsInternal != null)
+                    {
+                        var incidentInjury = ObjectMapper.Map<IncidentInjury>(itm);
+
+                        incidentInjury.IncidentId = input.Id;
+                        if (AbpSession.TenantId != null)
+                        {
+                            incidentInjury.TenantId = (int?)AbpSession.TenantId;
+                        }
+                        if (itm.injurypart != null)
+                        {
+                            incidentInjury.BodyPartData = string.Join(",", itm.injurypart);
+
+                        }
+                        if (itm.incidentTreatment != null)
+                        {
+                            incidentInjury.IncidentTreatmentData = string.Join(",", itm.incidentTreatment);
+
+                        }
+                        if (itm.injuryNature != null)
+                        {
+                            incidentInjury.InjuryNatureData = string.Join(",", itm.injuryNature);
+
+                        }
+
+
+                        var Id = await _incidentInjuryRepository.InsertAndGetIdAsync(incidentInjury);
+
+
+                    }
+                }
+            }
+
+            if (input.Repeated1 != null)
+            {
+                foreach (var itm in input.Repeated)
+                {
+                    if (itm.IsInternal != null)
+                    {
+                        var incidentInjury = ObjectMapper.Map<IncidentInjury>(itm);
+
+                        incidentInjury.IncidentId = input.Id;
+                        if (AbpSession.TenantId != null)
+                        {
+                            incidentInjury.TenantId = (int?)AbpSession.TenantId;
+                        }
+                        var Id = await _incidentInjuryRepository.InsertAndGetIdAsync(incidentInjury);
+
+
+                    }
+                }
+            }
+
+            if (input.Repeated2 != null)
+            {
+                foreach (var itm in input.Repeated)
+                {
+                    if (itm.IsInternal != null)
+                    {
+                        var incidentInjury = ObjectMapper.Map<IncidentInjury>(itm);
+
+                        incidentInjury.IncidentId = input.Id;
+                        if (AbpSession.TenantId != null)
+                        {
+                            incidentInjury.TenantId = (int?)AbpSession.TenantId;
+                        }
+                        var Id = await _incidentInjuryRepository.InsertAndGetIdAsync(incidentInjury);
+
+
+                    }
+                }
+            }
+            return incident;
 
 		}
 
-		[AbpAuthorize(AppPermissions.Pages_Incidents_Delete)]
+        public async Task MakeFolder()
+        {
+            string[] array = { "Accident", "Observation", "Near Miss" };
+
+			var projectChk = _projectRepository.GetAll().Where(c => array.Contains(c.Name)).ToList();
+			if(projectChk.Count() == 0)
+			{
+                var project = new Project();
+                project.Name = "Incident";
+                project.Description = "This is Incident Space";
+                project.Icon = "fas fa-door-closed";
+                if (AbpSession.TenantId != null)
+                {
+                    project.TenantId = (int?)AbpSession.TenantId;
+                }
+
+                project.Code = await GetNextChildCodeAsync(project.ParentId);
+                project.AccessType = 2;
+                project.Type = 1;
+                var Pid = await _projectRepository.InsertAndGetIdAsync(project);
+
+                var project1 = new Project();
+                project1.Name = "Accident";
+                project1.Icon = "fas fa-folder text-warning";
+                project1.ParentId = Pid;
+                if (AbpSession.TenantId != null)
+                {
+                    project1.TenantId = (int?)AbpSession.TenantId;
+                }
+
+                project1.Code = await GetNextChildCodeAsync(project1.ParentId);
+                project1.AccessType = 2;
+                project1.Type = 3;
+                await _projectRepository.InsertAsync(project1);
+                await CurrentUnitOfWork.SaveChangesAsync();
+
+                var project3 = new Project();
+                project3.Name = "Observation";
+                project3.Icon = "fas fa-folder text-warning";
+                project3.ParentId = Pid;
+                if (AbpSession.TenantId != null)
+                {
+                    project3.TenantId = (int?)AbpSession.TenantId;
+                }
+
+                project3.Code = await GetNextChildCodeAsync(project3.ParentId);
+                project3.AccessType = 2;
+                project3.Type = 3;
+                await _projectRepository.InsertAsync(project3);
+                await CurrentUnitOfWork.SaveChangesAsync();
+
+                var project2 = new Project();
+                project2.Name = "Near Miss";
+                project2.Icon = "fas fa-folder text-warning";
+                project2.ParentId = Pid;
+
+                if (AbpSession.TenantId != null)
+                {
+                    project2.TenantId = (int?)AbpSession.TenantId;
+                }
+
+                project2.Code = await GetNextChildCodeAsync(project2.ParentId);
+                project2.AccessType = 2;
+                project2.Type = 3;
+                await _projectRepository.InsertAsync(project2);
+            }
+        }
+
+
+        public async Task<string> UploadDocument(IFormFile files, string documentFolder)
+        {
+            var URL = "";
+
+            //https://developer.telerik.com/products/kendo-ui/file-uploads-azure-asp-angular/
+            // Connect to Azure
+            var container = await _blobMethods.SetUpContainer();
+
+            if (files.Length > 0)
+            {
+                //process file
+                using (var ms = new MemoryStream())
+                {
+                    var FileName = files.FileName;
+                    //take out the timestamp
+                    //  var Timestamp = FindTextBetween(FileName, "[", "]");
+                    //   FileName = FileName.Replace("[" + Timestamp + "]", "");
+
+                    var FileNameWithoutExtension = Path.GetFileNameWithoutExtension(FileName);
+                    var Extension = Path.GetExtension(FileName);
+                    //put the timestamp back in
+                    //   FileName = documentFolder + "/" + FileNameWithoutExtension + "[" + GetTimestamp() + "]" + Extension;
+
+                    FileName = documentFolder + "/" + FileNameWithoutExtension + Extension;
+
+                    var DisplayString = L("DocumentUploadedBy", UserManager.GetUserById((long)AbpSession.UserId).FullName, Clock.Now.ToLocalTime().ToString("ddd d MMM yyyy H:mm"));
+                    var MediaType = files.ContentType;
+
+                    files.CopyTo(ms);
+                    var fileBytes = ms.ToArray();
+
+                    // post to BlobStorage
+                    var metaData = new Dictionary<string, string>();
+                    metaData.Add("MediaType", MediaType);
+                    metaData.Add("TenantId", AbpSession.TenantId.ToString());
+                    metaData.Add("UserId", AbpSession.UserId.ToString());
+                    metaData.Add("DisplayString", DisplayString);
+                    metaData.Add("DocumentFolder", documentFolder);
+
+                    var blob = await _blobMethods.UploadFromByteArray(fileBytes, FileName, MediaType, metaData, "no-cache");
+
+                    // Get a reference to a blob  
+                    CloudBlockBlob blockBlob = container.GetBlockBlobReference(files.FileName);
+                    URL = blob.Uri.ToString();
+                }
+            }
+            return URL;
+        }
+
+        public async Task<List<IncidentFileDto>> GetFilesInSubfolder(string directoryName)
+        {
+
+            //https://developer.telerik.com/products/kendo-ui/file-uploads-azure-asp-angular/
+            // Connect to Azure
+            var container = await _blobMethods.SetUpContainer();
+
+            var blobs = await _blobMethods.GetFilesInSubfolder(directoryName);
+            var model = new List<IncidentFileDto>();
+
+            foreach (IListBlobItem blobItem in blobs)
+            {
+                CloudBlockBlob blob = (CloudBlockBlob)blobItem;
+                await blob.FetchAttributesAsync();
+                var obj = new IncidentFileDto();
+
+                obj.URL = blob.Uri.ToString();
+                obj.FileName = Path.GetFileNameWithoutExtension(blob.Name);
+                obj.FileExtension = Path.GetExtension(blob.Name);
+                model.Add(obj);
+
+            }
+
+            return model;
+        }
+
+
+        [AbpAuthorize(AppPermissions.Pages_Incidents_Delete)]
          public async Task Delete(EntityDto input)
          {
             await _incidentRepository.DeleteAsync(input.Id);
@@ -945,8 +1327,33 @@ namespace GRC.Inspection
 					DisplayName = incidentUnsafeCondition == null || incidentUnsafeCondition.Name == null ? "" : incidentUnsafeCondition.Name.ToString()
 				}).ToListAsync();
 		}
-           
-		[AbpAuthorize(AppPermissions.Pages_Incidents)]
+
+        public virtual async Task<string> GetNextChildCodeAsync(int? parentId)
+        {
+            Project project = await GetLastChildOrNullAsync(parentId);
+            if (project == null)
+            {
+                string parentCode = (!parentId.HasValue) ? null : (await GetCodeAsync(parentId.Value));
+                return Project.AppendCode(parentCode, Project.CreateCode(1));
+            }
+
+            return Project.CalculateNextCode(project.Code);
+        }
+        public virtual async Task<Project> GetLastChildOrNullAsync(int? parentId)
+        {
+            IOrderedQueryable<Project> queryable = from ou in _projectRepository.GetAll()
+                                                   where ou.ParentId == parentId
+                                                   orderby ou.Code descending
+                                                   select ou;
+            return await AsyncQueryableExecuter.FirstOrDefaultAsync(queryable);
+        }
+
+        public virtual async Task<string> GetCodeAsync(int id)
+        {
+            return (await _projectRepository.GetAsync(id)).Code;
+        }
+
+        [AbpAuthorize(AppPermissions.Pages_Incidents)]
 			public async Task<List<IncidentIncidentUnsafePeopleLookupTableDto>> GetAllIncidentUnsafePeopleForTableDropdown()
 			{
 				return await _lookup_incidentUnsafePeopleRepository.GetAll()

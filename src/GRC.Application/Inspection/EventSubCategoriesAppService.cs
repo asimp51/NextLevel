@@ -50,7 +50,8 @@ namespace GRC.Inspection
 							{
                                 SubCategory = o.SubCategory,
                                 EventId = o.EventId,
-                                Id = o.Id
+                                Id = o.Id,
+								IsStatic=o.IsStatic
 							}
 						};
 

@@ -29,6 +29,8 @@ using GRC.Common;
 using System;
 using GRC.Authorization.Users.Password;
 using GRC.BackgroundJob;
+using Abp.MultiTenancy;
+using Abp.Zero.Configuration;
 
 namespace GRC.Web.Startup
 {

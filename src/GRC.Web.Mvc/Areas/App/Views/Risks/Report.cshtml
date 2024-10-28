@@ -3,6 +3,7 @@
 @using GRC.Web.Areas.App.PredefinedReports;
 @using GRC.Web.Areas.App.Startup
 @using DevExpress.AspNetCore.Reporting
+@model DevExpress.XtraReports.Web.WebDocumentViewer.WebDocumentViewerModel
 
 @{
     ViewBag.CurrentPageName = AppPageNames.Common.RiskReport;
@@ -33,9 +34,11 @@
                     .Height("1000px")
                     .Bind(report)) *@
                 @(Html.DevExpress().WebDocumentViewer("DocumentViewer")
-                    .Height("1000px")
-                   //  .MobileMode(true)
+                               .Height("1000px")
+                  //   .MobileMode(true)
                     .Bind("RiskReport")
+                   // .ClientSideEvents(configure => { configure.DocumentReady("documentReady"); })
+
                     )
 
                 @* @{
@@ -51,3 +54,15 @@
         </div>
     </div>
 </div>
+<script>
+    function documentReady(e, s) {
+        DevExpress.Reporting.Viewer.Settings.AIServicesEnabled(true);
+        DevExpress.Reporting.Viewer.Settings.AILanguages([
+            { key: 'en', text: 'English' },
+            { key: 'es', text: 'Spanish' },
+            { key: 'de', text: 'German' },
+            { key: 'ar', text: 'Arabic' }
+
+        ]);
+    }
+</script>

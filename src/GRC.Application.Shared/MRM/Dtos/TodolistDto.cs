@@ -29,8 +29,9 @@ namespace GRC.MRM.Dtos
 
 		public bool IsCompleted { get; set; }
 
+        public string AssigneeName { get; set; }
 
-		 public long? AssignedTo { get; set; }
+        public long? AssignedTo { get; set; }
 
 		public virtual string FilePath { get; set; }
         public virtual string StatusName { get; set; }

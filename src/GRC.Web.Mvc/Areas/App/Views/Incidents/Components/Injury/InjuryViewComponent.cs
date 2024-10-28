@@ -13,6 +13,9 @@ using GRC.Authorization;
 using GRC.Inspection;
 using GRC.Inspection.Dtos;
 using Abp.Application.Services.Dto;
+using GRC.RiskManagement.Dtos;
+using System.Collections.Generic;
+using DocumentFormat.OpenXml.Office2010.Excel;
 
 namespace GRC.Web.Areas.App.Views.Incidents.Components.Injury
 {
@@ -29,40 +32,24 @@ namespace GRC.Web.Areas.App.Views.Incidents.Components.Injury
         }
 		public async Task<IViewComponentResult> InvokeAsync(int? id)
 		{
-			GetIncidentInjuryForEditOutput getIncidentInjuryForEditOutput;
+            List<CreateOrEditIncidentInjuryDto> getIncidentInjuryForEditOutput;
 
-			//if (id.HasValue)
-			//{
-			//	getIncidentInjuryForEditOutput = await _incidentInjuriesAppService.GetIncidentInjuryForEdit(new EntityDto { Id = (int)id });
-			//}
-			//else
-			//{
-				getIncidentInjuryForEditOutput = new GetIncidentInjuryForEditOutput
-				{
-					IncidentInjury = new CreateOrEditIncidentInjuryDto()
-				};
-			//}
+		    getIncidentInjuryForEditOutput = await _incidentInjuriesAppService.GetInjuries((int)id);
+			
 
 			var viewModel = new CreateOrEditIncidentInjuryViewModel()
 			{
-				IncidentInjury = getIncidentInjuryForEditOutput.IncidentInjury,
-				UserName = getIncidentInjuryForEditOutput.UserName,
-				OrganizationUnitDisplayName = getIncidentInjuryForEditOutput.OrganizationUnitDisplayName,
-				LTDesignationDesignationTitle = getIncidentInjuryForEditOutput.LTDesignationDesignationTitle,
-				BodyPartBodyName = getIncidentInjuryForEditOutput.BodyPartBodyName,
-				InjuryNatureInjuryNatureName = getIncidentInjuryForEditOutput.InjuryNatureInjuryNatureName,
-				IncidentTreatmentName = getIncidentInjuryForEditOutput.IncidentTreatmentName,
-				InjuryClassificationName = getIncidentInjuryForEditOutput.InjuryClassificationName,
-				IncidentIncidentName = getIncidentInjuryForEditOutput.IncidentIncidentName,
-				IncidentInjuryUserList = await _incidentsAppService.UserListWithDepartment(),
+                IncidentInjuries = getIncidentInjuryForEditOutput,
+                IncidentInjuryUserList = await _incidentsAppService.UserListWithDepartment(),
 				IncidentInjuryOrganizationUnitList = await _incidentsAppService.GetAllOrganizationUnitForTableDropdown(),
 				IncidentInjuryLTDesignationList = await _incidentInjuriesAppService.GetAllLTDesignationForTableDropdown(),
 				IncidentInjuryBodyPartList = await _incidentInjuriesAppService.GetAllBodyPartForTableDropdown(),
 				IncidentInjuryInjuryNatureList = await _incidentInjuriesAppService.GetAllInjuryNatureForTableDropdown(),
 				IncidentInjuryIncidentTreatmentList = await _incidentInjuriesAppService.GetAllIncidentTreatmentForTableDropdown(),
 				IncidentInjuryInjuryClassificationList = await _incidentInjuriesAppService.GetAllInjuryClassificationForTableDropdown(),
-				IncidentInjuryIncidentList = await _incidentInjuriesAppService.GetAllIncidentForTableDropdown(),
-			};
+				//IncidentInjuryIncidentList = await _incidentInjuriesAppService.GetAllIncidentForTableDropdown(),
+		        
+            };
 
 
 

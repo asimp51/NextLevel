@@ -35,6 +35,7 @@ using GRC.MultiTenancy;
 using GRC.Net.Emailing;
 using GRC.Notifications;
 using GRC.WebHooks;
+using Abp.MultiTenancy;
 
 namespace GRC
 {
@@ -60,6 +61,9 @@ namespace GRC
             Configuration.Modules.Zero().EntityTypes.Tenant = typeof(Tenant);
             Configuration.Modules.Zero().EntityTypes.Role = typeof(Role);
             Configuration.Modules.Zero().EntityTypes.User = typeof(User);
+            IocManager.Register<StaticRoleCreator>();
+
+            Configuration.Modules.Zero().RoleManagement.StaticRoles.Add(new StaticRoleDefinition("QHSE Reviewer", MultiTenancySides.Tenant));
 
             GRCLocalizationConfigurer.Configure(Configuration.Localization);
 
@@ -131,6 +135,8 @@ namespace GRC
 
             IocManager.Resolve<ChatUserStateWatcher>().Initialize();
             IocManager.Resolve<AppTimes>().StartupTime = Clock.Now;
+            var staticRoleCreator = IocManager.Resolve<StaticRoleCreator>();
+            staticRoleCreator.CreateRolesForExistingTenantsAsync().GetAwaiter().GetResult();
         }
     }
 }

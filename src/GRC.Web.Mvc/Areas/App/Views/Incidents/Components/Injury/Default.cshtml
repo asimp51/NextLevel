@@ -3,26 +3,32 @@
 @using GRC.Web.Areas.App.Models.IncidentInjuries
 @using GRC.Web.Areas.App.Startup
 @model CreateOrEditIncidentInjuryViewModel
+@using Syncfusion.EJ2.Base
+@using Syncfusion.EJ2.DropDowns
+@using Syncfusion.EJ2
 
 <div id="kt_repeater_3">
 
     <div data-repeater-list="Repeated" class="repeat">
-
-        <div data-repeater-item="">
-            <div class="row mb-4">
+        @if (Model.IncidentInjuries.Count() > 0)
+        {
+                @foreach (var it in Model.IncidentInjuries)
+                {
+                <div data-repeater-item="" >
+                    <div class="row mb-4 ir">
                 <div class="col-lg-6 col-md-12 col-sm-12">
                     <div class="form-group">
                         <label for="Project_AccessType">@L("Type")</label>
                         <div class="frame-wrap">
                             <div class="form-check-inline ml-auto">
                                 <div class="custom-control custom-radio">
-                                    <input type="radio" class="custom-control-input ctrl" value="1" id="Project_AccessType1" name="isInternal" @(Model.IncidentInjury.IsInternal == 1 ? "checked=checked" : "") />
+                                    <input type="radio" class="custom-control-input ctrl" value="1" id="Project_AccessType1" required name="isInternal" @(it.IsInternal == 1? "checked=checked" : "") />
                                     <label class="custom-control-label" for="Project_AccessType1">@L("Internal")</label>
                                 </div>
                             </div>
                             <div class="form-check-inline">
                                 <div class="custom-control custom-radio">
-                                    <input type="radio" class="custom-control-input ctrl" value="2" id="Project_AccessType2" name="isInternal" @(Model.IncidentInjury.IsInternal == 2 ? "checked=checked" : "")>
+                                            <input type="radio" class="custom-control-input ctrl" value="2" id="Project_AccessType2" required name="isInternal" @(it.IsInternal == 2) ? "checked=checked" : "" )>
                                     <label class="custom-control-label" for="Project_AccessType2">@L("External")</label>
                                 </div>
 
@@ -31,61 +37,105 @@
                         @*<input class="form-control m-input" id="Project_AccessType" value="@Model.Project.AccessType?.ToString(CultureInfo.InvariantCulture)" type="number" name="accessType" />*@
                     </div>
 
-                    <div class="form-group internaluser" style="display:none">
+                    <div class="form-group" style="display:none">
                         <label for="userId">@L("WhoInjured")</label>
 @*                         @Html.DropDownList("userId", new SelectList(Model.IncidentInjuryUserList, "Id", "FullName", (Model.IsEditMode ? Model.IncidentInjury.UserId.ToString() : "")), @L("SelectAUser"), new { @class = "form-control select2-employee" })
  *@                    </div>
-                    @*<div class="form-group">
+                     <div class="row internaluser">
+                        <div class="col-md-6">
+                            <div class="form-group" >
                         <label for="IncidentInjury_EmployeeName">@L("InjuredName")</label>
-                        <input class="form-control" id="IncidentInjury_EmployeeName" value="@Model.IncidentInjury.EmployeeName" type="text" name="employeeName" />
-                    </div>*@
-                    <div class="form-group EmpDetail" style="display:none">
-                    <div class="card mb-g">
-                        <div class="card-body pb-0 px-4">
-                            <div class="d-flex flex-row pb-3 pt-2  border-top-0 border-left-0 border-right-0">
-                                <div class="d-inline-block align-middle status status-success mr-3">
-                                    <span class="profile-image rounded-circle d-block" style="background-image:url('/img/demo/avatars/avatar-e.png'); background-size: cover;"></span>
-                                </div>
-                                <h5 class="mb-0 flex-1 text-dark fw-500">
-                                    Dr. John Cook PhD
-                                    <small class="m-0 l-h-n">
-                                        Human Resources &amp; Psychiatry Division
-                                    </small>
-                                </h5>
-                                <span class="text-muted fs-xs opacity-70">
-                                    3 hours
-                                </span>
-                            </div>
-
-
+                                        <input class="form-control" id="IncidentInjury_EmployeeName" value="@it.EmployeeName" type="text" name="employeeName" />
+                                    </div>
                         </div>
+                         <div class="col-md-3">
+                             <div class="form-group" >
+                        <label for="userId">@L("Sex")</label>
+                           @Html.DropDownList("sex", new SelectList(Model.SexType, "Value", "Text", it.Sex.ToString()), @L("SelectPlease"), new { @class = "form-control select2-employee" })
+                   
+                    </div>
+                         </div>
+                       
+                         <div class="col-md-3">
+                             <div class="form-group" >
+                        <label for="userId">@L("Age")</label>
+                        <input class="form-control" id="IncidentInjury_Age"  type="number" value="@it.Age" name="age" />
+                   
+                    </div>
+                         </div>
+                         </div>
+                         <div class="row internaluser1" style="display:none">
+                             <div class="col-md-6">
+                            <div class="form-group" >
+                        <label for="IncidentInjury_EmployeeName">@L("Department")</label>
+                                    <div id="dropdownTree"></div>
+                                    <ejs-dropdownlist id="OrganizationUnitId"  name="OrganizationUnitId" dataSource="@Model.IncidentInjuryOrganizationUnitList" value="@it.OrganizationUnitId" allowObjectBinding="true" placeholder="@L("SelectOrganzationUnit")">
+                                        <e-dropdownlist-fields groupBy='Group.Name' text="Text" value="Value"></e-dropdownlist-fields>
+                                    </ejs-dropdownlist>
+                                </div>
+                        </div>
+                         <div class="col-md-6">
+                             <div class="form-group" >
+                        <label for="userId">@L("Designation")</label>
+                    @Html.DropDownList("lTDesignationId", new SelectList(Model.IncidentInjuryLTDesignationList, "Id", "DisplayName", it.LTDesignationId.ToString()), @L("SelectPlease"), new { @class = "form-control select2-employee" })
 
+                                </div>
+                         </div>
                     </div>
-                    </div>
+
+                 
+                 
                     <div class="form-group externalOrg" style="display:none">
                         <label for="IncidentInjury_Organizationname">@L("OrganizationName")</label>
-                        <input class="form-control" id="IncidentInjury_Organizationname" value="@Model.IncidentInjury.Organizationname" type="text" name="organizationname" />
+                                <input class="form-control" id="IncidentInjury_Organizationname" value="@it.Organizationname" type="text" name="organizationname" />
                     </div>
 
                     <div class="form-group externalDes" style="display:none">
                         <label for="IncidentInjury_Description">@L("Description")</label>
-                        <input class="form-control" id="IncidentInjury_Description" value="@Model.IncidentInjury.Description" type="text" name="description" />
+                                <input class="form-control" id="IncidentInjury_Description" value="@it.Description" type="text" name="description" />
                     </div>
+                            <div class="form-group">
+                                <label for="IncidentInjury_Organizationname">@L("NameAddressOfHospital")</label>
+                                <textarea class="form-control" id="IncidentInjury_NameAddressOfHospital" type="text" name="nameAddressOfHospital">"@it.NameAddressOfHospital"</textarea>
+                            </div>
 
-                    <div class="form-group">
-                        <label for="injuryNatureId">@L("InjuryNature")</label>
-                        @Html.DropDownList("injuryNatureId", new SelectList(Model.IncidentInjuryInjuryNatureList, "Id", "DisplayName", (Model.IsEditMode ? Model.IncidentInjury.InjuryNatureId.ToString() : "")), @L("SelectAInjuryNature"), new { @class = "form-control injury", @multiple = "multiple" })
-                    </div>
+                            <div class="form-group">
+                                <label for="IncidentInjury_Description">@L("NameAddressOfPhysician")</label>
+                                <textarea class="form-control" id="IncidentInjury_NameAddressOfPhysician" type="text" name="nameAddressOfPhysician">"@it.NameAddressOfPhysician"</textarea>
+                            </div>
 
-                    <div class="form-group">
-                        <label for="incidentTreatmentId">@L("IncidentTreatment")</label>
-                        @Html.DropDownList("incidentTreatmentId", new SelectList(Model.IncidentInjuryIncidentTreatmentList, "Id", "DisplayName", (Model.IsEditMode ? Model.IncidentInjury.IncidentTreatmentId.ToString() : "")), @L("SelectAIncidentTreatment"), new { @class = "form-control treatment", @multiple = "multiple" })
-                    </div>
+                            <div class="form-group">
+                                <label for="injuryNatureId">@L("InjuryNature")</label>
+                                <div id="dropdownTree"></div>
 
-                    <div class="form-group">
-                        <label for="injuryClassificationId">@L("InjuryClassification")</label>
-                        @Html.DropDownList("injuryClassificationId", new SelectList(Model.IncidentInjuryInjuryClassificationList, "Id", "DisplayName", (Model.IsEditMode ? Model.IncidentInjury.InjuryClassificationId.ToString() : "")), @L("SelectAInjuryClassification"), new { @class = "form-control classification" })
-                    </div>
+                                <ejs-multiselect id="injuryNatureId" class="injuryN" name="injuryNatureId" dataSource="@Model.IncidentInjuryInjuryNatureList" allowObjectBinding="true" placeholder=" @L("SelectAInjuryNature")" mode="Box">
+                                    <e-multiselect-fields text="DisplayName" value="Id"></e-multiselect-fields>
+
+                                </ejs-multiselect>
+                                @*                         @Html.DropDownList("injuryNatureId", new SelectList(Model.IncidentInjuryInjuryNatureList, "Id", "DisplayName", Model.IncidentInjury.InjuryNatureId.ToString()), @L("SelectAInjuryNature"), new { @class = "form-control injury", @multiple = "multiple" })
+                        *@
+                            </div>
+
+                            <div class="form-group">
+                                <label for="incidentTreatmentId">@L("IncidentTreatment")</label>
+                                <div id="dropdownTree"></div>
+
+                                <ejs-multiselect id="incidentTreatmentId" class="injuryT" name="incidentTreatmentId" dataSource="@Model.IncidentInjuryIncidentTreatmentList" allowObjectBinding="true" placeholder="@L("SelectAIncidentTreatment")" mode="Box">
+                                    <e-multiselect-fields text="DisplayName" value="Id"></e-multiselect-fields>
+
+                                </ejs-multiselect>
+                                @*                         @Html.DropDownList("incidentTreatmentId", new SelectList(Model.IncidentInjuryIncidentTreatmentList, "Id", "DisplayName", Model.IncidentInjury.IncidentTreatmentId.ToString()), @L("SelectAIncidentTreatment"), new { @class = "form-control treatment", @multiple = "multiple" })
+                        *@
+                            </div>
+
+                            <div class="form-group">
+                                <label for="injuryClassificationId">@L("InjuryClassification")</label>
+                                @*                             @Html.DropDownList("injuryClassificationId", new SelectList(Model.IncidentInjuryInjuryClassificationList, "Id", "DisplayName"), @L("SelectAInjuryClassification"), new { @class = "form-control classification" })
+                        *@            <ejs-dropdownlist id="injuryClassificationId" class="injuryC" name="injuryClassificationId" dataSource="@Model.IncidentInjuryInjuryClassificationList" allowObjectBinding="true" placeholder="@L("SelectAInjuryClassification")">
+                                    <e-dropdownlist-fields text="DisplayName" value="Id"></e-dropdownlist-fields>
+                                </ejs-dropdownlist>
+
+                            </div>
 
                     <div class="form-group">
                         <div class="input-group-append" data-repeater-delete="">
@@ -96,6 +146,7 @@
                     </div>
 
                 </div>
+
                 <div class="col-lg-6 col-md-12 col-sm-12">
                     <div class="img-box">
                         <div class="checkbox-wrapper">
@@ -254,20 +305,332 @@
                         </div>
 
                         <!--<div class="form-group">
-    <label for="bodyPartId">@L("AffectedBodyPart")</label>
-    <textarea class="form-control" id="bodyPartId"></textarea>-->
-                        @*@Html.DropDownList("bodyPartId", new SelectList(Model.IncidentInjuryBodyPartList, "Id", "DisplayName", (Model.IsEditMode ? Model.IncidentInjury.BodyPartId.ToString() : "")), @L("SelectABodyPart"), new { @class = "form-control" })*@
+                        <label for="bodyPartId">@L("AffectedBodyPart")</label>
+                        <textarea class="form-control" id="bodyPartId"></textarea>-->
+                    @*@Html.DropDownList("bodyPartId", new SelectList(Model.IncidentInjuryBodyPartList, "Id", "DisplayName", Model.IncidentInjury.BodyPartId.ToString()), @L("SelectABodyPart"), new { @class = "form-control" })*@
                         <!--</div>-->
 
-                   
-                        
+
+
                     </div>
                 </div>
-            </div>
-        
+                    </div>
 
+            </div>
+             }
+          
+      
+        }
+        else
+        {
+         <div data-repeater-item="" >
+            <div class="row mb-4 ir">
+                <div class="col-lg-6 col-md-12 col-sm-12">
+                    <div class="form-group">
+                        <label for="Project_AccessType">@L("Type")</label>
+                        <div class="frame-wrap">
+                            <div class="form-check-inline ml-auto">
+                                <div class="custom-control custom-radio">
+                                    <input type="radio" class="custom-control-input ctrl" value="1" id="Project_AccessType1" required name="isInternal" />
+                                    <label class="custom-control-label" for="Project_AccessType1">@L("Internal")</label>
+                                </div>
+                            </div>
+                            <div class="form-check-inline">
+                                <div class="custom-control custom-radio">
+                                    <input type="radio" class="custom-control-input ctrl" value="2" id="Project_AccessType2" required name="isInternal" />
+                                    <label class="custom-control-label" for="Project_AccessType2">@L("External")</label>
+                                </div>
+
+                            </div>
+                        </div>
+                        @*<input class="form-control m-input" id="Project_AccessType" value="@Model.Project.AccessType?.ToString(CultureInfo.InvariantCulture)" type="number" name="accessType" />*@
+                    </div>
+
+                    <div class="form-group" style="display:none">
+                        <label for="userId">@L("WhoInjured")</label>
+                        @*                         @Html.DropDownList("userId", new SelectList(Model.IncidentInjuryUserList, "Id", "FullName", Model.IncidentInjury.UserId.ToString()), @L("SelectAUser"), new { @class = "form-control select2-employee" })
+                    *@
+                    </div>
+                    <div class="row internaluser">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                        <label for="IncidentInjury_EmployeeName">@L("InjuredName")</label>
+                        <input class="form-control" id="IncidentInjury_EmployeeName"  type="text" name="employeeName" />
+                    </div>
+                        </div>
+                         <div class="col-md-3">
+                             <div class="form-group" >
+                        <label for="userId">@L("Sex")</label>
+                           @Html.DropDownList("sex", new SelectList(Model.SexType, "Value", "Text", ""), @L("SelectPlease"), new { @class = "form-control select2-employee" })
+                   
+                    </div>
+                         </div>
+                         <div class="col-md-3">
+                             <div class="form-group" >
+                        <label for="userId">@L("Age")</label>
+                        <input class="form-control" id="IncidentInjury_Age"  type="number" name="age" />
+                   
+                    </div>
+                         </div>
+                         </div>
+                         <div class="row internaluser1" style="display:none">
+                             <div class="col-md-6">
+                            <div class="form-group" >
+                        <label for="IncidentInjury_EmployeeName">@L("Department")</label>
+                                    <div id="dropdownTree"></div>
+                                    <ejs-dropdownlist id="OrganizationUnitId"  name="OrganizationUnitId" dataSource="@Model.IncidentInjuryOrganizationUnitList"  allowObjectBinding="true" placeholder="@L("SelectOrganzationUnit")">
+                                        <e-dropdownlist-fields groupBy='Group.Name' text="Text" value="Value"></e-dropdownlist-fields>
+                                    </ejs-dropdownlist>
+                                </div>
+                        </div>
+                         <div class="col-md-6">
+                             <div class="form-group" >
+                        <label for="userId">@L("Designation")</label>
+                    @Html.DropDownList("lTDesignationId", new SelectList(Model.IncidentInjuryLTDesignationList, "Id", "DisplayName", ""), @L("SelectPlease"), new { @class = "form-control select2-employee" })
+
+                                </div>
+                         </div>
+                    </div>
+                   
+                  
+                    <div class="form-group externalOrg" style="display:none">
+                        <label for="IncidentInjury_Organizationname">@L("OrganizationName")</label>
+                        <input class="form-control" id="IncidentInjury_Organizationname"  type="text" name="organizationname" />
+                    </div>
+
+                    <div class="form-group externalDes" style="display:none">
+                        <label for="IncidentInjury_Description">@L("Description")</label>
+                        <input class="form-control" id="IncidentInjury_Description"  type="text" name="description" />
+                    </div>
+
+                        <div class="form-group">
+                            <label for="IncidentInjury_Organizationname">@L("NameAddressOfHospital")</label>
+                            <textarea class="form-control" id="IncidentInjury_NameAddressOfHospital" type="text" name="nameAddressOfHospital" ></textarea>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="IncidentInjury_Description">@L("NameAddressOfPhysician")</label>
+                            <textarea class="form-control" id="IncidentInjury_NameAddressOfPhysician" type="text" name="nameAddressOfPhysician" ></textarea>
+                        </div>
+
+                    <div class="form-group">
+                        <label for="injuryNatureId">@L("InjuryNature")</label>
+                            <input name="injuryNature" class="injuryN" type="text" id='injuryNatureId' />
+
+                            @*    <ejs-multiselect id="injuryNatureId" class="injuryN" name="injuryNatureId" dataSource="@Model.IncidentInjuryInjuryNatureList" allowObjectBinding="true" placeholder=" @L("SelectAInjuryNature")" mode="Box">
+                                <e-multiselect-fields text="DisplayName" value="Id"></e-multiselect-fields>
+
+                            </ejs-multiselect>
+                                                   @Html.DropDownList("injuryNatureId", new SelectList(Model.IncidentInjuryInjuryNatureList, "Id", "DisplayName", Model.IncidentInjury.InjuryNatureId.ToString()), @L("SelectAInjuryNature"), new { @class = "form-control injury", @multiple = "multiple" })
+                    *@
+                    </div>
+
+                    <div class="form-group">
+                        <label for="incidentTreatmentId">@L("IncidentTreatment")</label>
+                            <input name="incidentTreatment" class="injuryT" type="text" id='incidentTreatmentId' />
+
+                            @*    <ejs-multiselect id="incidentTreatmentId" class="injuryT" name="incidentTreatmentId" dataSource="@Model.IncidentInjuryIncidentTreatmentList" allowObjectBinding="true" placeholder="@L("SelectAIncidentTreatment")" mode="Box">
+                                <e-multiselect-fields text="DisplayName" value="Id"></e-multiselect-fields>
+
+                            </ejs-multiselect>
+                                                    @Html.DropDownList("incidentTreatmentId", new SelectList(Model.IncidentInjuryIncidentTreatmentList, "Id", "DisplayName", Model.IncidentInjury.IncidentTreatmentId.ToString()), @L("SelectAIncidentTreatment"), new { @class = "form-control treatment", @multiple = "multiple" })
+                    *@
+                    </div>
+
+                    <div class="form-group">
+                        <label for="injuryClassificationId">@L("InjuryClassification")</label>
+                            <input name="injuryClassificationId" class="injuryC" type="text" id='injuryClassificationId' />
+
+@*                             @Html.DropDownList("injuryClassificationId", new SelectList(Model.IncidentInjuryInjuryClassificationList, "Id", "DisplayName"), @L("SelectAInjuryClassification"), new { @class = "form-control classification" })
+                                <ejs-dropdownlist id="injuryClassificationId" class="injuryC"  name="injuryClassificationId" dataSource="@Model.IncidentInjuryInjuryClassificationList" allowObjectBinding="true" placeholder="@L("SelectAInjuryClassification")">
+                                <e-dropdownlist-fields text="DisplayName" value="Id"></e-dropdownlist-fields>
+                        </ejs-dropdownlist> *@
+
+                        </div>
+
+                    <div class="form-group">
+                        <div class="input-group-append" data-repeater-delete="">
+                            <span class="input-group-text bg-transparent">
+                                <i class="fal fa-trash-alt"></i>
+                            </span>
+                        </div>
+                    </div>
+
+                </div>
+
+                <div class="col-lg-6 col-md-12 col-sm-12">
+                    <div class="img-box">
+                        <div class="checkbox-wrapper">
+                            <label class="check-box">
+                                <b>Two</b>
+                                <input type="checkbox" value="1" name="injurypart" data-name="Head">
+                                <span class="checkmark1"></span>
+                            </label>
+                        </div>
+                        <div class="checkbox-wrapper checkbox-wrapper1">
+                            <label class="check-box">
+                                <b>Two</b>
+                                <input type="checkbox" value="2" name="injurypart" data-name="Neck">
+                                <span class="checkmark1"></span>
+                            </label>
+                        </div>
+                        <div class="checkbox-wrapper checkbox-wrapper2">
+                            <label class="check-box">
+                                <b>Two</b>
+                                <input type="checkbox" value="3" name="injurypart" data-name="Face">
+                                <span class="checkmark1"></span>
+                            </label>
+                        </div>
+                        <div class="clearfix"></div>
+
+                        <div class="checkbox-wrapper">
+                            <label class="check-box">
+                                <b>Two</b>
+                                <input type="checkbox" value="4" name="injurypart" data-name="Left Shoulder">
+                                <span class="checkmark1"></span>
+                            </label>
+                        </div>
+                        <div class="checkbox-wrapper checkbox-wrapper1">
+                            <label class="check-box">
+                                <b>Two</b>
+                                <input type="checkbox" value="5" name="injurypart" data-name="Chest">
+                                <span class="checkmark1"></span>
+                            </label>
+                        </div>
+                        <div class="checkbox-wrapper checkbox-wrapper2">
+                            <label class="check-box">
+                                <b>Two</b>
+                                <input type="checkbox" value="6" name="injurypart" data-name="Right Shoulder">
+                                <span class="checkmark1"></span>
+                            </label>
+                        </div>
+                        <div class="clearfix"></div>
+
+
+
+                        <div class="checkbox-wrapper">
+                            <label class="check-box">
+                                <b>Two</b>
+                                <input type="checkbox" value="7" name="injurypart" data-name="Left Arm">
+                                <span class="checkmark1"></span>
+                            </label>
+                        </div>
+                        <div class="checkbox-wrapper checkbox-wrapper1">
+                            <label class="check-box">
+                                <b>Two</b>
+                                <input type="checkbox" value="8" name="injurypart" data-name="Back">
+                                <span class="checkmark1"></span>
+                            </label>
+                        </div>
+                        <div class="checkbox-wrapper checkbox-wrapper2">
+                            <label class="check-box">
+                                <b>Two</b>
+                                <input type="checkbox" value="9" name="injurypart" data-name="Right Arm">
+                                <span class="checkmark1"></span>
+                            </label>
+                        </div>
+                        <div class="clearfix"></div>
+
+
+                        <div class="checkbox-wrapper checkbox-wrapper-left">
+                            <label class="check-box">
+                                <b>Two</b>
+                                <input type="checkbox" value="10" name="injurypart" data-name="Left Hand">
+                                <span class="checkmark1"></span>
+                            </label>
+                        </div>
+                        <div class="checkbox-wrapper checkbox-wrapper2 checkbox-wrapper-right">
+                            <label class="check-box">
+                                <b>Two</b>
+                                <input type="checkbox" value="11" name="injurypart" data-name="Right Hand">
+                                <span class="checkmark1"></span>
+                            </label>
+                        </div>
+                        <div class="clearfix"></div>
+
+
+                        <div class="checkbox-wrapper checkbox-wrapper-left">
+                            <label class="check-box">
+                                <b>Two</b>
+                                <input type="checkbox" value="12" name="injurypart" data-name="Left Thigh">
+                                <span class="checkmark1"></span>
+                            </label>
+                        </div>
+                        <div class="checkbox-wrapper checkbox-wrapper2 checkbox-wrapper-right">
+                            <label class="check-box">
+                                <b>Two</b>
+                                <input type="checkbox" value="13" name="injurypart" data-name="Right Thigh">
+                                <span class="checkmark1"></span>
+                            </label>
+                        </div>
+                        <div class="clearfix"></div>
+
+
+                        <div class="checkbox-wrapper checkbox-wrapper-left">
+                            <label class="check-box">
+                                <b>Two</b>
+                                <input type="checkbox" value="14" name="injurypart" data-name="Left Knee">
+                                <span class="checkmark1"></span>
+                            </label>
+                        </div>
+                        <div class="checkbox-wrapper checkbox-wrapper2 checkbox-wrapper-right">
+                            <label class="check-box">
+                                <b>Two</b>
+                                <input type="checkbox" value="15" name="injurypart" data-name="Right Knee">
+                                <span class="checkmark1"></span>
+                            </label>
+                        </div>
+                        <div class="clearfix"></div>
+
+
+                        <div class="checkbox-wrapper checkbox-wrapper-left">
+                            <label class="check-box">
+                                <b>Two</b>
+                                <input type="checkbox" value="16" name="injurypart" data-name="Left Leg">
+                                <span class="checkmark1"></span>
+                            </label>
+                        </div>
+                        <div class="checkbox-wrapper checkbox-wrapper2 checkbox-wrapper-right">
+                            <label class="check-box">
+                                <b>Two</b>
+                                <input type="checkbox" value="17" name="injurypart" data-name="Right Leg">
+                                <span class="checkmark1"></span>
+                            </label>
+                        </div>
+                        <div class="clearfix"></div>
+
+
+                        <div class="checkbox-wrapper checkbox-wrapper-left">
+                            <label class="check-box">
+                                <b>Two</b>
+                                <input type="checkbox" value="18" name="injurypart" data-name="Left Foot">
+                                <span class="checkmark1"></span>
+                            </label>
+                        </div>
+                        <div class="checkbox-wrapper checkbox-wrapper2 checkbox-wrapper-right">
+                            <label class="check-box">
+                                <b>Two</b>
+                                <input type="checkbox" value="19" name="injurypart" data-name="Right Foot">
+                                <span class="checkmark1"></span>
+                            </label>
+                        </div>
+
+                        <!--<div class="form-group">
+                        <label for="bodyPartId">@L("AffectedBodyPart")</label>
+                        <textarea class="form-control" id="bodyPartId"></textarea>-->
+                            @*@Html.DropDownList("bodyPartId", new SelectList(Model.IncidentInjuryBodyPartList, "Id", "DisplayName", Model.IncidentInjury.BodyPartId.ToString()), @L("SelectABodyPart"), new { @class = "form-control" })*@
+                        <!--</div>-->
+
+
+
+                    </div>
+                </div>
+
+            </div>
            
-        </div>
+         </div>
+        }
+   
     </div>
     <div class="form-row">
         <div class="col-md-4 mb-3">
@@ -276,5 +639,134 @@
             </div>
         </div>
     </div>
-
 </div>
+
+
+<script type="text/javascript">
+
+    var $jq = jQuery.noConflict();
+
+    var dataSource = @Html.Raw(Json.Serialize(Model.IncidentInjuryInjuryNatureList));
+    var dataSource1 = @Html.Raw(Json.Serialize(Model.IncidentInjuryIncidentTreatmentList));
+
+    var dataSource2 = @Html.Raw(Json.Serialize(Model.IncidentInjuryInjuryClassificationList));
+
+    $jq(document).ready(function () {
+        $('#kt_repeater_3').repeater({
+        initEmpty: false,
+
+        defaultValues: {
+            'text-input': 'foo'
+        },
+
+        show: function () {
+            debugger;
+      var repeaterItems = $("div[data-repeater-item] > div.ir").length;
+            el = Math.random();
+
+            $(this).find("input*[id*='Project_AccessType1']").attr('id', "Project_AccessType1" + (el + repeaterItems));
+            $(this).find("label*[for*='Project_AccessType1']").attr('for', "Project_AccessType1" + (el + repeaterItems));
+            $(this).find("input*[id*='Project_AccessType2']").attr('id', "Project_AccessType2" + (el + repeaterItems));
+            $(this).find("label*[for*='Project_AccessType2']").attr('for', "Project_AccessType2" + (el + repeaterItems));
+            //var repeaterItems = $('span[id="increment"]').length;
+            //$(this).find("span[id='increment'").text(repeaterItems);
+            //var id = $(this).find("a")[1].id;
+            //$(this).find("a[id='" + id + "'").attr('id', "0");
+
+            //  $(this).find("a[class='addNote'").val(0);
+
+            $(this).slideDown();
+                $(this).find(".injuryN").attr("id", "injuryNatureId" + repeaterItems)
+                $(this).find(".injuryT").attr("id", "incidentTreatmentId" + repeaterItems)
+                $(this).find(".injuryC").attr("id", "injuryClassificationId" + repeaterItems)
+
+
+            initializeDropDownTree(document.getElementById($(this).find(".injuryN").attr("id")));
+            initializeDropDownTree1(document.getElementById($(this).find(".injuryT").attr("id")));
+            initializeDropDownTree2(document.getElementById($(this).find(".injuryC").attr("id")));
+            //$(this).find('.injury').each(function (index) {
+            //                         debugger;
+
+            //          $(this).removeAttr('id');
+            //          if ($(this).attr("type") != "hidden") {
+            //              $(this).select2({
+            //                  placeholder: "select please",
+            //                  allowClear: true,
+
+            //              });
+            //          }
+            //          });
+        },
+
+        hide: function (deleteElement) {
+
+            abp.message.confirm(
+                '',
+                app.localize('AreYouSure'),
+                function (isConfirmed) {
+                    if (isConfirmed) {
+                        $(this).slideUp(deleteElement);
+                        abp.notify.success(app.localize('SuccessfullyDeleted'));
+                    }
+                }
+            );
+
+        },
+        ready: function () {
+            debugger
+            initializeDropDownTree("#injuryNatureId");
+            initializeDropDownTree1("#incidentTreatmentId");
+            initializeDropDownTree2("#injuryClassificationId");
+
+        }
+    });
+
+
+    function initializeDropDownTree(element) {
+        debugger
+        console.log('Initializing DropDownTree for element:', element);
+        console.log('Data source:', dataSource);
+        var dropdownList = new ej.dropdowns.MultiSelect({
+            dataSource: dataSource,
+            fields: { text: 'displayName', value: 'id' },
+            placeholder: 'Select please',
+        });
+
+
+        dropdownList.appendTo(element);
+
+
+
+    }
+    function initializeDropDownTree1(element) {
+        debugger
+        console.log('Initializing DropDownTree for element:', element);
+        console.log('Data source:', dataSource);
+
+
+        var multiSelect = new ej.dropdowns.MultiSelect({
+            dataSource: dataSource1,
+            fields: { text: 'displayName', value: 'id' },
+            placeholder: 'Select please',
+        });
+        multiSelect.appendTo(element);
+
+
+
+    }
+    function initializeDropDownTree2(element) {
+        debugger
+        console.log('Initializing DropDownTree for element:', element);
+        console.log('Data source:', dataSource);
+
+
+        var multiSelect = new ej.dropdowns.DropDownList({
+            dataSource: dataSource2,
+            fields: { text: 'displayName', value: 'id' },
+            placeholder: 'Select please',
+        });
+        multiSelect.appendTo(element);
+
+    }
+    });
+</script>

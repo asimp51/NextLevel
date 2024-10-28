@@ -2116,6 +2116,11 @@
            
         });
 
+        $(document).keypress(function (e) {
+            if (e.which === 13) {
+                e.preventDefault();
+            }
+        });
         $(".save-button").on("click", function (e) {
             debugger;
             e.stopImmediatePropagation();

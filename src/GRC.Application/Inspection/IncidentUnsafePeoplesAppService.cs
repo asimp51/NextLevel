@@ -47,7 +47,8 @@ namespace GRC.Inspection
 							IncidentUnsafePeople = new IncidentUnsafePeopleDto
 							{
                                 Name = o.Name,
-                                Id = o.Id
+                                Id = o.Id,
+								IsStatic=o.IsStatic
 							}
 						};
 

@@ -1,14 +1,19 @@
 ﻿using System;
 using Abp.Application.Services.Dto;
 using System.ComponentModel.DataAnnotations;
+using GRC.TrainingManagement.Dtos;
+using System.Collections.Generic;
 
 namespace GRC.Inspection.Dtos
 {
     public class GetIncidentForEditOutput
     {
 		public CreateOrEditIncidentDto Incident { get; set; }
+        public CreateOrEditIncidentResponceDto IncidentResponce { get; set; }
+        public List<IncidentFileDto> MyFiles { get; set; } = new List<IncidentFileDto>();
 
-		public string UserName { get; set;}
+
+        public string UserName { get; set;}
 
 		public string IncidentCategoryCategoryName { get; set;}
 

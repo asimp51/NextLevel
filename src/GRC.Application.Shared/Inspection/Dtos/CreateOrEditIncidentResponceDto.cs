@@ -13,9 +13,11 @@ namespace GRC.Inspection.Dtos
 		public  int? FiveId { get; set; }
 
 		public string ExternalOrganization { get; set; }
-		
-		
-		public int? WhoNoified { get; set; }
+        public virtual string PriorIncidentDescription { get; set; }
+
+        public virtual string IncidentDescription { get; set; }
+
+        public string WhoNoified { get; set; }
 		
 		
 		public DateTime? NotifiedDate { get; set; }
@@ -39,7 +41,7 @@ namespace GRC.Inspection.Dtos
 		public string RCADescription { get; set; }
 		
 		
-		public int? LWD { get; set; }
+		public decimal? LWD { get; set; }
 		
 		
 		public int? IncidentCostId { get; set; }

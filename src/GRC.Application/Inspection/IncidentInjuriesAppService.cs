@@ -26,6 +26,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Data.SqlClient;
 using GRC.StoreProcedure;
 using Microsoft.AspNetCore.Mvc.Rendering;
+using GRC.RiskManagement.Dtos;
 
 namespace GRC.Inspection
 {
@@ -43,10 +44,12 @@ namespace GRC.Inspection
 		 private readonly IRepository<Incident,int> _lookup_incidentRepository;
 		private readonly IStoreProcedureRepository _storeProcedureRepository;
 
+        private readonly IRepository<IncidentInjusryBodyPart> _incidentInjusryBodyPartRepository;
 
-		public IncidentInjuriesAppService(IStoreProcedureRepository storeProcedureRepository,IRepository<IncidentInjury> incidentInjuryRepository, IIncidentInjuriesExcelExporter incidentInjuriesExcelExporter , IRepository<User, long> lookup_userRepository, IRepository<OrganizationUnit, long> lookup_organizationUnitRepository, IRepository<LTDesignation, int> lookup_ltDesignationRepository, IRepository<BodyPart, int> lookup_bodyPartRepository, IRepository<InjuryNature, int> lookup_injuryNatureRepository, IRepository<IncidentTreatment, int> lookup_incidentTreatmentRepository, IRepository<InjuryClassification, int> lookup_injuryClassificationRepository, IRepository<Incident, int> lookup_incidentRepository) 
+        public IncidentInjuriesAppService(IRepository<IncidentInjusryBodyPart> incidentInjusryBodyPartRepository,IStoreProcedureRepository storeProcedureRepository,IRepository<IncidentInjury> incidentInjuryRepository, IIncidentInjuriesExcelExporter incidentInjuriesExcelExporter , IRepository<User, long> lookup_userRepository, IRepository<OrganizationUnit, long> lookup_organizationUnitRepository, IRepository<LTDesignation, int> lookup_ltDesignationRepository, IRepository<BodyPart, int> lookup_bodyPartRepository, IRepository<InjuryNature, int> lookup_injuryNatureRepository, IRepository<IncidentTreatment, int> lookup_incidentTreatmentRepository, IRepository<InjuryClassification, int> lookup_injuryClassificationRepository, IRepository<Incident, int> lookup_incidentRepository) 
 		  {
-			_incidentInjuryRepository = incidentInjuryRepository;
+            _incidentInjusryBodyPartRepository = incidentInjusryBodyPartRepository;
+            _incidentInjuryRepository = incidentInjuryRepository;
 			_incidentInjuriesExcelExporter = incidentInjuriesExcelExporter;
 			_lookup_userRepository = lookup_userRepository;
 		_lookup_organizationUnitRepository = lookup_organizationUnitRepository;
@@ -188,48 +191,53 @@ namespace GRC.Inspection
 			
             return output;
          }
-		 
-		 public async Task<GetIncidentInjuryForEditOutput> GetIncidentInjuryForEdit(EntityDto input)
+
+        public async Task<List<CreateOrEditIncidentInjuryDto>> GetInjuries(int incidentId)
+        {
+            return ObjectMapper.Map<List<CreateOrEditIncidentInjuryDto>>(await _incidentInjuryRepository.GetAll().Where(c => c.IncidentId == incidentId).ToListAsync());
+
+        }
+        public async Task<GetIncidentInjuryForEditOutput> GetIncidentInjuryForEdit(EntityDto input)
          {
-            var incidentInjury = await _incidentInjuryRepository.FirstOrDefaultAsync(input.Id);
+            var incidentInjury = await _incidentInjuryRepository.FirstOrDefaultAsync(c=>c.IncidentId==input.Id);
            
 		    var output = new GetIncidentInjuryForEditOutput {IncidentInjury = ObjectMapper.Map<CreateOrEditIncidentInjuryDto>(incidentInjury)};
 
-		    if (output.IncidentInjury.UserId != null)
-            {
-                var _lookupUser = await _lookup_userRepository.FirstOrDefaultAsync((long)output.IncidentInjury.UserId);
-                output.UserName = _lookupUser?.Name?.ToString();
-            }
+		    //if (output.IncidentInjury.UserId != null)
+      //      {
+      //          var _lookupUser = await _lookup_userRepository.FirstOrDefaultAsync((long)output.IncidentInjury.UserId);
+      //          output.UserName = _lookupUser?.Name?.ToString();
+      //      }
 
-		    if (output.IncidentInjury.BodyPartId != null)
-            {
-                var _lookupBodyPart = await _lookup_bodyPartRepository.FirstOrDefaultAsync((int)output.IncidentInjury.BodyPartId);
-                output.BodyPartBodyName = _lookupBodyPart?.BodyName?.ToString();
-            }
+		    //if (output.IncidentInjury.BodyPartId != null)
+      //      {
+      //          var _lookupBodyPart = await _lookup_bodyPartRepository.FirstOrDefaultAsync((int)output.IncidentInjury.BodyPartId);
+      //          output.BodyPartBodyName = _lookupBodyPart?.BodyName?.ToString();
+      //      }
 
-		    if (output.IncidentInjury.InjuryNatureId != null)
-            {
-                var _lookupInjuryNature = await _lookup_injuryNatureRepository.FirstOrDefaultAsync((int)output.IncidentInjury.InjuryNatureId);
-                output.InjuryNatureInjuryNatureName = _lookupInjuryNature?.InjuryNatureName?.ToString();
-            }
+		    //if (output.IncidentInjury.InjuryNatureId != null)
+      //      {
+      //          var _lookupInjuryNature = await _lookup_injuryNatureRepository.FirstOrDefaultAsync((int)output.IncidentInjury.InjuryNatureId);
+      //          output.InjuryNatureInjuryNatureName = _lookupInjuryNature?.InjuryNatureName?.ToString();
+      //      }
 
-		    if (output.IncidentInjury.IncidentTreatmentId != null)
-            {
-                var _lookupIncidentTreatment = await _lookup_incidentTreatmentRepository.FirstOrDefaultAsync((int)output.IncidentInjury.IncidentTreatmentId);
-                output.IncidentTreatmentName = _lookupIncidentTreatment?.Name?.ToString();
-            }
+		    //if (output.IncidentInjury.IncidentTreatmentId != null)
+      //      {
+      //          var _lookupIncidentTreatment = await _lookup_incidentTreatmentRepository.FirstOrDefaultAsync((int)output.IncidentInjury.IncidentTreatmentId);
+      //          output.IncidentTreatmentName = _lookupIncidentTreatment?.Name?.ToString();
+      //      }
 
-		    if (output.IncidentInjury.InjuryClassificationId != null)
-            {
-                var _lookupInjuryClassification = await _lookup_injuryClassificationRepository.FirstOrDefaultAsync((int)output.IncidentInjury.InjuryClassificationId);
-                output.InjuryClassificationName = _lookupInjuryClassification?.Name?.ToString();
-            }
+		    //if (output.IncidentInjury.InjuryClassificationId != null)
+      //      {
+      //          var _lookupInjuryClassification = await _lookup_injuryClassificationRepository.FirstOrDefaultAsync((int)output.IncidentInjury.InjuryClassificationId);
+      //          output.InjuryClassificationName = _lookupInjuryClassification?.Name?.ToString();
+      //      }
 
-		    if (output.IncidentInjury.IncidentId != null)
-            {
-                var _lookupIncident = await _lookup_incidentRepository.FirstOrDefaultAsync((int)output.IncidentInjury.IncidentId);
-                output.IncidentIncidentName = _lookupIncident?.IncidentName?.ToString();
-            }
+		    //if (output.IncidentInjury.IncidentId != null)
+      //      {
+      //          var _lookupIncident = await _lookup_incidentRepository.FirstOrDefaultAsync((int)output.IncidentInjury.IncidentId);
+      //          output.IncidentIncidentName = _lookupIncident?.IncidentName?.ToString();
+      //      }
 			
             return output;
          }
@@ -389,11 +397,11 @@ namespace GRC.Inspection
 							
 			public async Task<List<IncidentInjuryBodyPartLookupTableDto>> GetAllBodyPartForTableDropdown()
 			{
-				return await _lookup_bodyPartRepository.GetAll()
+				return await _incidentInjusryBodyPartRepository.GetAll()
 					.Select(bodyPart => new IncidentInjuryBodyPartLookupTableDto
 					{
 						Id = bodyPart.Id,
-						DisplayName = bodyPart == null || bodyPart.BodyName == null ? "" : bodyPart.BodyName.ToString()
+						//DisplayName = bodyPart == null || bodyPart.dis == null ? "" : bodyPart.BodyName.ToString()
 					}).ToListAsync();
 			}
 							

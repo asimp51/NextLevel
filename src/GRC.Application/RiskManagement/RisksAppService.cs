@@ -532,204 +532,204 @@ namespace GRC.RiskManagement
 
         public async Task<List<RiskDto>> GetNewRiskReport(int? Id)
         {
-			if (Id == null)
-			{
+			//if (Id == null)
+			//{
 
-                var viewModel = (from o in _riskRepository.GetAll()
-                            join o1 in _lookup_organizationUnitRepository.GetAll() on o.OrganizationUnitId equals o1.Id into j1
-                            from s1 in j1.DefaultIfEmpty()
-                            join o2 in _lookup_userRepository.GetAll() on o.ApprovalId equals o2.Id into j2
-                            from s2 in j2.DefaultIfEmpty()
-                            join o3 in _riskMatrixRepository.GetAll() on o.RiskMatrixToolId equals o3.Id into j3
-                            from s3 in j3.DefaultIfEmpty()
+   //             var viewModel = (from o in _riskRepository.GetAll()
+   //                         join o1 in _lookup_organizationUnitRepository.GetAll() on o.OrganizationUnitId equals o1.Id into j1
+   //                         from s1 in j1.DefaultIfEmpty()
+   //                         join o2 in _lookup_userRepository.GetAll() on o.ApprovalId equals o2.Id into j2
+   //                         from s2 in j2.DefaultIfEmpty()
+   //                         join o3 in _riskMatrixRepository.GetAll() on o.RiskMatrixToolId equals o3.Id into j3
+   //                         from s3 in j3.DefaultIfEmpty()
 
                                 
-                                 let Activities = _riskActivityRepository.GetAll()
-                                .Where(e => e.RiskId == o.Id)
-                                .Select(e => new RiskActivityDto
-                                {
-                                    Id = e.Id,
-                                    Activity = e.Activity,
-                                    RiskHazards = e.RiskHazards.Select(rh => new RiskHazardDto
-                                    {
-                                        Id = rh.Id,
-                                        Description = rh.Description,
-                                        BaseMatrixScore = rh.BaseMatrixScore,
-                                        BaseRiskRatingColor = rh.BaseRiskRatingColor,
-                                        BaseRiskRatingName = rh.BaseRiskRatingName,
-                                        ContigencyPlan = rh.ContigencyPlan,
-                                        ExistingControls = rh.ExistingControls,
-                                        IsBaseRiskAcceptable = rh.IsBaseRiskAcceptable,
-                                        IsResidualRiskAcceptable = rh.IsResidualRiskAcceptable,
-                                        NextRiskDate = rh.NextRiskDate,
-                                        Progress = rh.Progress,
-                                        ResidualMatrixScore = rh.ResidualMatrixScore,
-                                        ResidualRiskRatingColor = rh.ResidualRiskRatingColor,
-                                        ResidualRiskRatingName = rh.ResidualRiskRatingName,
-                                        RiskTypeFk = rh.RiskTypeFk == null ? null : new RiskTypeDto
-                                        {
-                                            Id = rh.RiskTypeFk.Id,
-                                            Title = rh.RiskTypeFk.Title
-                                        },
-                                        //RiskImpactFk = rh.RiskImpactFk == null ? null : new RiskImpactDto
-                                        //{
-                                        //    Id = rh.RiskImpactFk.Id,
-                                        //    Title = rh.RiskImpactFk.Title
-                                        //},
-                                        UserFk = rh.UserFk == null ? null : new UserEditDto
-                                        {
-                                            Id = rh.UserFk.Id,
-                                            FullName = rh.UserFk.FullName
-                                        },
-                                        RiskMitigations = rh.RiskMitigations.Select(rm => new RiskMitigationDto
-                                        {
-                                            Id = rm.Id,
-                                            Description = rm.Description,
-                                            ControlId=rm.ControlId,
-                                            ControlLimit=rm.ControlLimit
-                                        }).ToList(),
-                                        RiskControls = rh.RiskControls.Select(rc => new RiskControlDto
-                                        {
-                                            Id = rc.Id,
-                                            Description = rc.Description,
-                                            ControlLimit = rc.ControlLimit
-                                        }).ToList(),
-                                        RiskPostMitigations = rh.RiskPostMitigations.Select(rpm => new RiskPostMitigationDto
-                                        {
-                                            Id = rpm.Id,
-                                            Description = rpm.Description,
-                                            Type= rpm.Type
-                                        }).ToList(),
-                                        //RiskHazardResponsibilties = rh.RiskHazardResponsibilties.Select(rhr => new RiskHazardResponsibiltyDto
-                                        //{
-                                        //    Id = rhr.Id,
-                                        //    UserId = rhr.UserId,
-                                        //    UserFk = rhr.UserFk == null ? null : new UserEditDto
-                                        //    {
-                                        //        Id = rhr.UserFk.Id,
-                                        //        FullName = rhr.UserFk.FullName
-                                        //    }
-                                        //}).ToList(),
-                                        Todolists = _todolistRepository.GetAll().Include(c=>c.TodoAssignees).ThenInclude(c=>c.UserFk)
-                                            .Where(t => t.MasterRecordId == rh.Id && t.ModuleId == 9)
-                                            .Select(t => new TodolistDto
-                                            {
-                                                Id = t.Id,
-                                                Title = t.Title,
-                                                Description=t.Description,
-                                                Status=t.Status,
-                                                Priority=t.Priority,
-                                                CreationTime=t.CreationTime,
-                                                CreatorUserId=t.CreatorUserId,
-                                                Assignees= ObjectMapper.Map<List<UserListDto>>(t.TodoAssignees.Select(c=>c.UserFk)),
-                                            }).ToList()
-                                    }).ToList()
-                                }).ToList()
-                                 let LegendKeys = _legendKeyRepository.GetAll()
-     .Where(lk => lk.RiskMatrixId == o.RiskMatrixToolId)
-     .Select(lk => new LegendKeyDto
-     {
-         Id = lk.Id,
-         Description = lk.Description,
-         Color=lk.Color,
-         Name=lk.Name,
-         Max=lk.Max,
-         Min=lk.Min,
-     }).ToList()
-                                 let Likelihoods = _likelihoodRepository.GetAll()
-                                     .Where(lh => lh.RiskMatrixId == o.RiskMatrixToolId)
-                                     .Select(lh => new LikelihoodDto
-                                     {
-                                         Id = lh.Id,
-                                         Description = lh.Description,
-                                         Name=lh.Name,
+   //                              let Activities = _riskActivityRepository.GetAll()
+   //                             .Where(e => e.RiskId == o.Id)
+   //                             .Select(e => new RiskActivityDto
+   //                             {
+   //                                 Id = e.Id,
+   //                                 Activity = e.Activity,
+   //                                 RiskHazards = e.RiskHazards.Select(rh => new RiskHazardDto
+   //                                 {
+   //                                     Id = rh.Id,
+   //                                     Description = rh.Description,
+   //                                     BaseMatrixScore = rh.BaseMatrixScore,
+   //                                     BaseRiskRatingColor = rh.BaseRiskRatingColor,
+   //                                     BaseRiskRatingName = rh.BaseRiskRatingName,
+   //                                     ContigencyPlan = rh.ContigencyPlan,
+   //                                     ExistingControls = rh.ExistingControls,
+   //                                     IsBaseRiskAcceptable = rh.IsBaseRiskAcceptable,
+   //                                     IsResidualRiskAcceptable = rh.IsResidualRiskAcceptable,
+   //                                     NextRiskDate = rh.NextRiskDate,
+   //                                     Progress = rh.Progress,
+   //                                     ResidualMatrixScore = rh.ResidualMatrixScore,
+   //                                     ResidualRiskRatingColor = rh.ResidualRiskRatingColor,
+   //                                     ResidualRiskRatingName = rh.ResidualRiskRatingName,
+   //                                     RiskTypeFk = rh.RiskTypeFk == null ? null : new RiskTypeDto
+   //                                     {
+   //                                         Id = rh.RiskTypeFk.Id,
+   //                                         Title = rh.RiskTypeFk.Title
+   //                                     },
+   //                                     //RiskImpactFk = rh.RiskImpactFk == null ? null : new RiskImpactDto
+   //                                     //{
+   //                                     //    Id = rh.RiskImpactFk.Id,
+   //                                     //    Title = rh.RiskImpactFk.Title
+   //                                     //},
+   //                                     UserFk = rh.UserFk == null ? null : new UserEditDto
+   //                                     {
+   //                                         Id = rh.UserFk.Id,
+   //                                         FullName = rh.UserFk.FullName
+   //                                     },
+   //                                     RiskMitigations = rh.RiskMitigations.Select(rm => new RiskMitigationDto
+   //                                     {
+   //                                         Id = rm.Id,
+   //                                         Description = rm.Description,
+   //                                         ControlId=rm.ControlId,
+   //                                         ControlLimit=rm.ControlLimit
+   //                                     }).ToList(),
+   //                                     RiskControls = rh.RiskControls.Select(rc => new RiskControlDto
+   //                                     {
+   //                                         Id = rc.Id,
+   //                                         Description = rc.Description,
+   //                                         ControlLimit = rc.ControlLimit
+   //                                     }).ToList(),
+   //                                     RiskPostMitigations = rh.RiskPostMitigations.Select(rpm => new RiskPostMitigationDto
+   //                                     {
+   //                                         Id = rpm.Id,
+   //                                         Description = rpm.Description,
+   //                                         Type= rpm.Type
+   //                                     }).ToList(),
+   //                                     //RiskHazardResponsibilties = rh.RiskHazardResponsibilties.Select(rhr => new RiskHazardResponsibiltyDto
+   //                                     //{
+   //                                     //    Id = rhr.Id,
+   //                                     //    UserId = rhr.UserId,
+   //                                     //    UserFk = rhr.UserFk == null ? null : new UserEditDto
+   //                                     //    {
+   //                                     //        Id = rhr.UserFk.Id,
+   //                                     //        FullName = rhr.UserFk.FullName
+   //                                     //    }
+   //                                     //}).ToList(),
+   //                                     Todolists = _todolistRepository.GetAll().Include(c=>c.TodoAssignees).ThenInclude(c=>c.UserFk)
+   //                                         .Where(t => t.MasterRecordId == rh.Id && t.ModuleId == 9)
+   //                                         .Select(t => new TodolistDto
+   //                                         {
+   //                                             Id = t.Id,
+   //                                             Title = t.Title,
+   //                                             Description=t.Description,
+   //                                             Status=t.Status,
+   //                                             Priority=t.Priority,
+   //                                             CreationTime=t.CreationTime,
+   //                                             CreatorUserId=t.CreatorUserId,
+   //                                             Assignees= ObjectMapper.Map<List<UserListDto>>(t.TodoAssignees.Select(c=>c.UserFk)),
+   //                                         }).ToList()
+   //                                 }).ToList()
+   //                             }).ToList()
+   //                              let LegendKeys = _legendKeyRepository.GetAll()
+   //  .Where(lk => lk.RiskMatrixId == o.RiskMatrixToolId)
+   //  .Select(lk => new LegendKeyDto
+   //  {
+   //      Id = lk.Id,
+   //      Description = lk.Description,
+   //      Color=lk.Color,
+   //      Name=lk.Name,
+   //      Max=lk.Max,
+   //      Min=lk.Min,
+   //  }).ToList()
+   //                              let Likelihoods = _likelihoodRepository.GetAll()
+   //                                  .Where(lh => lh.RiskMatrixId == o.RiskMatrixToolId)
+   //                                  .Select(lh => new LikelihoodDto
+   //                                  {
+   //                                      Id = lh.Id,
+   //                                      Description = lh.Description,
+   //                                      Name=lh.Name,
 
-                                     }).ToList()
-                                 let Consequences = _consequenceRepository.GetAll()
-                                     .Where(c => c.RiskMatrixId == o.RiskMatrixToolId)
-                                     .Select(c => new ConsequenceDto
-                                     {
-                                         Id = c.Id,
-                                         Description = c.Description,
-                                         Name=c.Name,
-                                     }).ToList()
-                //                 let RiskCounts = (from rh in _riskHazardRepository.GetAll()
-                //                                   join ra in _riskActivityRepository.GetAll() on rh.RiskActivityId equals ra.Id
-                //                                   where ra.RiskId == o.Id
-                //                                   group rh by new { rh.BaseMatrixScore, rh.ResidualMatrixScore } into g
-                //                                   select new RiskCountDto
-                //                                   {
-                //                                       BaseRiskScore = g.Key.BaseMatrixScore,
-                //                                       ResidualRiskScore = g.Key.ResidualMatrixScore,
-                //                                       BaseRiskCount = g.Count(),
-                //                                       ResidualRiskCount = g.Count()
-                //                                   }).ToList()
-                //                 let RiskHazards = _riskHazardRepository.GetAll()
-                //                     .Join(_riskActivityRepository.GetAll(), rh => rh.RiskActivityId, ra => ra.Id, (rh, ra) => new { rh, ra })
-                //                     .Where(joined => joined.ra.RiskId == o.Id)
-                //                     .Select(joined => new
-                //                     {
-                //                         joined.rh.ResidualMatrixScore,
-                //                         joined.rh.BaseMatrixScore,
-                //                         joined.rh.BaseRiskRatingColor,
-                //                         joined.rh.ResidualRiskRatingColor
-                //                     }).ToList()
-                //                 let StaticNumbers = new int[][]
-                //                 {
-                //new int[] { 9, 16, 20, 23, 25 },
-                //new int[] { 7, 13, 18, 21, 24 },
-                //new int[] { 4, 11, 15, 19, 22 },
-                //new int[] { 2, 6, 12, 14, 17 },
-                //new int[] { 1, 3, 5, 8, 10 }
-                //                 }
-                //                 let MatrixCells = (from i in Enumerable.Range(0, Likelihoods.Count)
-                //                                    from j in Enumerable.Range(0, Consequences.Count)
-                //                                    let number = StaticNumbers[i][j]
-                //                                    let baseRiskColor = RiskHazards != null ? RiskHazards.FirstOrDefault(rh => rh.BaseMatrixScore == number).BaseRiskRatingColor : null
-                //                                    let residualRiskColor = RiskHazards != null ? RiskHazards.FirstOrDefault(rh => rh.ResidualMatrixScore == number).ResidualRiskRatingColor : null
-                //                                    let baseRiskCount = RiskCounts != null ? RiskCounts.FirstOrDefault(rc => rc.BaseRiskScore == number).BaseRiskCount : 0
-                //                                    let residualRiskCount = RiskCounts != null ? RiskCounts.FirstOrDefault(rc => rc.ResidualRiskScore == number).ResidualRiskCount : 0
-                //                                    select new MatrixCellDto
-                //                                    {
-                //                                        LikelihoodId = Likelihoods[i].Id,
-                //                                        ConsequenceId = Consequences[j].Id,
-                //                                        Number = number,
-                //                                        BaseRiskColor = baseRiskColor,
-                //                                        ResidualRiskColor = residualRiskColor,
-                //                                        BaseRiskCount = baseRiskCount,
-                //                                        ResidualRiskCount = residualRiskCount
-                //                                    }).ToList()
+   //                                  }).ToList()
+   //                              let Consequences = _consequenceRepository.GetAll()
+   //                                  .Where(c => c.RiskMatrixId == o.RiskMatrixToolId)
+   //                                  .Select(c => new ConsequenceDto
+   //                                  {
+   //                                      Id = c.Id,
+   //                                      Description = c.Description,
+   //                                      Name=c.Name,
+   //                                  }).ToList()
+   //             //                 let RiskCounts = (from rh in _riskHazardRepository.GetAll()
+   //             //                                   join ra in _riskActivityRepository.GetAll() on rh.RiskActivityId equals ra.Id
+   //             //                                   where ra.RiskId == o.Id
+   //             //                                   group rh by new { rh.BaseMatrixScore, rh.ResidualMatrixScore } into g
+   //             //                                   select new RiskCountDto
+   //             //                                   {
+   //             //                                       BaseRiskScore = g.Key.BaseMatrixScore,
+   //             //                                       ResidualRiskScore = g.Key.ResidualMatrixScore,
+   //             //                                       BaseRiskCount = g.Count(),
+   //             //                                       ResidualRiskCount = g.Count()
+   //             //                                   }).ToList()
+   //             //                 let RiskHazards = _riskHazardRepository.GetAll()
+   //             //                     .Join(_riskActivityRepository.GetAll(), rh => rh.RiskActivityId, ra => ra.Id, (rh, ra) => new { rh, ra })
+   //             //                     .Where(joined => joined.ra.RiskId == o.Id)
+   //             //                     .Select(joined => new
+   //             //                     {
+   //             //                         joined.rh.ResidualMatrixScore,
+   //             //                         joined.rh.BaseMatrixScore,
+   //             //                         joined.rh.BaseRiskRatingColor,
+   //             //                         joined.rh.ResidualRiskRatingColor
+   //             //                     }).ToList()
+   //             //                 let StaticNumbers = new int[][]
+   //             //                 {
+   //             //new int[] { 9, 16, 20, 23, 25 },
+   //             //new int[] { 7, 13, 18, 21, 24 },
+   //             //new int[] { 4, 11, 15, 19, 22 },
+   //             //new int[] { 2, 6, 12, 14, 17 },
+   //             //new int[] { 1, 3, 5, 8, 10 }
+   //             //                 }
+   //             //                 let MatrixCells = (from i in Enumerable.Range(0, Likelihoods.Count)
+   //             //                                    from j in Enumerable.Range(0, Consequences.Count)
+   //             //                                    let number = StaticNumbers[i][j]
+   //             //                                    let baseRiskColor = RiskHazards != null ? RiskHazards.FirstOrDefault(rh => rh.BaseMatrixScore == number).BaseRiskRatingColor : null
+   //             //                                    let residualRiskColor = RiskHazards != null ? RiskHazards.FirstOrDefault(rh => rh.ResidualMatrixScore == number).ResidualRiskRatingColor : null
+   //             //                                    let baseRiskCount = RiskCounts != null ? RiskCounts.FirstOrDefault(rc => rc.BaseRiskScore == number).BaseRiskCount : 0
+   //             //                                    let residualRiskCount = RiskCounts != null ? RiskCounts.FirstOrDefault(rc => rc.ResidualRiskScore == number).ResidualRiskCount : 0
+   //             //                                    select new MatrixCellDto
+   //             //                                    {
+   //             //                                        LikelihoodId = Likelihoods[i].Id,
+   //             //                                        ConsequenceId = Consequences[j].Id,
+   //             //                                        Number = number,
+   //             //                                        BaseRiskColor = baseRiskColor,
+   //             //                                        ResidualRiskColor = residualRiskColor,
+   //             //                                        BaseRiskCount = baseRiskCount,
+   //             //                                        ResidualRiskCount = residualRiskCount
+   //             //                                    }).ToList()
 
-                                 select new RiskDto
-                            {
-                                Id = o.Id,
-                                     AutoCode = o.AutoCode,
-                                     Title = o.Title,
-                                RiskType=o.RiskType,
-                                Description=o.Description,
-                                OrganizationUnitFk = s1 == null ? null : new OrganizationUnitDto
-                                {
-                                    Id = s1.Id,
-                                    DisplayName = s1.DisplayName
-                                },
-                                UserFk = s2 == null ? null : new UserEditDto
-                                {
-                                    Id = s2.Id,
-                                    FullName = s2.FullName
-                                },
-                                OrganizationUnitDisplayName=s1.DisplayName,
-                                RiskActivities = Activities,
-                                LikelihoodList = Likelihoods,
-                                LegendKeyList = LegendKeys,
-                               ConsequencesList = Consequences,
-                              //  RiskCounts = RiskCounts,
-                                 }).ToList();
+   //                              select new RiskDto
+   //                         {
+   //                             Id = o.Id,
+   //                                  AutoCode = o.AutoCode,
+   //                                  Title = o.Title,
+   //                             RiskType=o.RiskType,
+   //                             Description=o.Description,
+   //                             OrganizationUnitFk = s1 == null ? null : new OrganizationUnitDto
+   //                             {
+   //                                 Id = s1.Id,
+   //                                 DisplayName = s1.DisplayName
+   //                             },
+   //                             UserFk = s2 == null ? null : new UserEditDto
+   //                             {
+   //                                 Id = s2.Id,
+   //                                 FullName = s2.FullName
+   //                             },
+   //                             OrganizationUnitDisplayName=s1.DisplayName,
+   //                             RiskActivities = Activities,
+   //                             LikelihoodList = Likelihoods,
+   //                             LegendKeyList = LegendKeys,
+   //                            ConsequencesList = Consequences,
+   //                           //  RiskCounts = RiskCounts,
+   //                              }).ToList();
               
-                  return  viewModel;
+   //               return  viewModel;
 
-            }
-			else
-			{
+   //         }
+			//else
+			//{
                 var viewModel =  (from o in _riskRepository.GetAll()
 
                                  join o1 in _lookup_organizationUnitRepository.GetAll() on o.OrganizationUnitId equals o1.Id into j1
@@ -821,6 +821,7 @@ namespace GRC.RiskManagement
                                               CreationTime = t.CreationTime,
                                               CreatorUserId = t.CreatorUserId,
                                               Assignees = ObjectMapper.Map<List<UserListDto>>(t.TodoAssignees.Select(c => c.UserFk)),
+                                              AssigneeName= string.Join(", ", t.TodoAssignees.Select(c => c.UserFk.FullName))
                                           }).ToList()
                                   }).ToList()
                               }).ToList()
@@ -926,7 +927,7 @@ namespace GRC.RiskManagement
 
                 return viewModel;
 
-            }
+        //    }
 
 
 

@@ -20,6 +20,10 @@ using Abp.Domain.Repositories;
 using GRC.Web.Areas.App.Models.IncidentFiles;
 using Abp.IO.Extensions;
 using Abp.UI;
+using Abp.Runtime.Security;
+using DocumentFormat.OpenXml.Office2010.Excel;
+using DocumentFormat.OpenXml.Bibliography;
+using GRC.WorkManagement;
 
 namespace GRC.Web.Areas.App.Controllers
 {
@@ -35,9 +39,13 @@ namespace GRC.Web.Areas.App.Controllers
         private readonly IRepository<IncidentFile> _incidentFileRepository;
         private readonly IRepository<IncidentInjury> _incidentInjuryRepository;
         private readonly IRepository<IncidentResponce> _incidentResponceRepository;
+        private readonly IRepository<Project> _projectRepository;
+        private readonly IRepository<ProjectFile> _projectFileRepository;
 
-        public IncidentsController(IRepository<IncidentResponce> incidentResponceRepository, IRepository<IncidentInjury> incidentInjuryRepository, IRepository<IncidentFile> incidentFileRepository, IIncidentFilesAppService incidentFilesAppService, TenantManager tenantManager, UserManager userManager, IHostEnvironment env, IIncidentsAppService incidentsAppService)
+        public IncidentsController(IRepository<ProjectFile> projectFileRepository,IRepository<Project> projectRepository,IRepository<IncidentResponce> incidentResponceRepository, IRepository<IncidentInjury> incidentInjuryRepository, IRepository<IncidentFile> incidentFileRepository, IIncidentFilesAppService incidentFilesAppService, TenantManager tenantManager, UserManager userManager, IHostEnvironment env, IIncidentsAppService incidentsAppService)
         {
+            _projectFileRepository = projectFileRepository;
+            _projectRepository = projectRepository;
             _incidentsAppService = incidentsAppService;
             _env = env;
             _userManager = userManager;
@@ -111,19 +119,23 @@ namespace GRC.Web.Areas.App.Controllers
             }
             else
             {
+                 await _incidentsAppService.MakeFolder();
+
                 getIncidentForEditOutput = new GetIncidentForEditOutput
                 {
                     Incident = new CreateOrEditIncidentDto
                     {
                         IncidentCategoryId = EventId,
+                        Status = 1
                     }
                 };
-                getIncidentForEditOutput.Incident.DueDate = DateTime.Now;
-                getIncidentForEditOutput.Incident.IncidentDate = DateTime.Now;
+             //   getIncidentForEditOutput.Incident.ReportedDate = DateTime.Now;
+              //  getIncidentForEditOutput.Incident.IncidentDate = DateTime.Now;
             }
 
             var viewModel = new CreateOrEditIncidentViewModel()
             {
+                IncidentResponce = getIncidentForEditOutput.IncidentResponce ?? new CreateOrEditIncidentResponceDto(),
                 Incident = getIncidentForEditOutput.Incident,
                 UserName = getIncidentForEditOutput.UserName,
                 IncidentCategoryCategoryName = getIncidentForEditOutput.IncidentCategoryCategoryName,
@@ -139,7 +151,7 @@ namespace GRC.Web.Areas.App.Controllers
                 IncidentPreventionName = getIncidentForEditOutput.IncidentPreventionName,
                 IncidentUserList = await _incidentsAppService.UserListWithDepartment(),
                 IncidentIncidentCategoryList = await _incidentsAppService.GetAllIncidentCategoryForTableDropdown(),
-                IncidentIncidentSubCategoryList = await _incidentsAppService.GetAllIncidentSubCategoryForTableDropdown(EventId),
+                IncidentIncidentSubCategoryList = (id.HasValue ? await _incidentsAppService.GetAllIncidentSubCategoryForTableDropdown((int)getIncidentForEditOutput.Incident.IncidentCategoryId) : await _incidentsAppService.GetAllIncidentSubCategoryForTableDropdown(EventId)),
                 IncidentIncidentAnalysisList = await _incidentsAppService.GetAllIncidentAnalysisForTableDropdown(),
                 IncidentIncidentTreatmentList = await _incidentsAppService.GetAllIncidentTreatmentForTableDropdown(),
                 IncidentOrganizationUnitList = await _incidentsAppService.GetAllOrganizationUnitForTableDropdown(),
@@ -147,6 +159,10 @@ namespace GRC.Web.Areas.App.Controllers
                 IncidentIncidentUnsafePeopleList = await _incidentsAppService.GetAllIncidentUnsafePeopleForTableDropdown(),
                 IncidentIncidentPreventionList = await _incidentsAppService.GetAllIncidentPreventionForTableDropdown(),
                 IncidentWeatherConditionList = await _incidentsAppService.GetAllEnvironmentConditionForTableDropdown(),
+                HarmList= getIncidentForEditOutput.Incident.IncidentHarmData!=null ?getIncidentForEditOutput.Incident.IncidentHarmData.Split(',').Select(item => item.Trim().ToString()).ToArray() : null,
+                UnsafePeopleList = getIncidentForEditOutput.Incident.UnsafePracticeData !=null ? getIncidentForEditOutput.Incident.UnsafePracticeData.Split(',').Select(item => item.Trim().ToString()).ToArray() :null,
+                UnsafeConditionList = getIncidentForEditOutput.Incident.UnsafeWorkplaceData != null ?getIncidentForEditOutput.Incident.UnsafeWorkplaceData.Split(',').Select(item => item.Trim().ToString()).ToArray() : null,
+                PreventionList = getIncidentForEditOutput.Incident.PreventionData !=null ? getIncidentForEditOutput.Incident.PreventionData.Split(',').Select(item => item.Trim().ToString()).ToArray() :null,
 
             };
 
@@ -156,29 +172,36 @@ namespace GRC.Web.Areas.App.Controllers
         public async Task<ActionResult> AddFile(CreateOrEditIncidentDto obj)
         {
 
-
-            ///////////////////   Non AjaxBased      /////////////////
-            //var uniqueFileName = GetUniqueFileName(items.FileUpload.FileName);
-            //var dir = Path.Combine(_env.ContentRootPath, "Images");
-            //if (!Directory.Exists(dir))
-            //{
-            //    Directory.CreateDirectory(dir);
-            //}
-            //var filePath = Path.Combine(dir, uniqueFileName);
-            //await items.FileUpload.CopyToAsync(new FileStream(filePath, FileMode.Create));
-
-
-            var id = await _incidentsAppService.CreateOrEdit(obj);
-
-
-
+            var incident = ObjectMapper.Map<CreateOrEditIncidentDto>(await _incidentsAppService.CreateOrEdit(obj));
+            int projectId;
+            string category;
+            if(obj.IncidentCategoryId==1)
+            {
+                category = "Accident";
+                projectId = (from pf in _projectRepository.GetAll()
+                           where pf.Name.Contains("Accident")
+                           select pf.Id).FirstOrDefault();
+            }
+            else if(obj.IncidentCategoryId==2)
+            {
+                category = "Near Miss";
+                projectId = (from pf in _projectRepository.GetAll()
+                             where pf.Name.Contains("Near Miss")
+                             select pf.Id).FirstOrDefault();
+            }
+            else
+            {
+                category = "Observation";
+                projectId = (from pf in _projectRepository.GetAll()
+                             where pf.Name.Contains("Observation")
+                             select pf.Id).FirstOrDefault();
+            }
 
             if (Request.Form.Files.Count > 0)
             {
                 foreach (var itm in Request.Form.Files)
                 {
-                    CreateOrEditIncidentFileDto IncidentFile = new CreateOrEditIncidentFileDto();
-                    IncidentFile.IncidentId = (int)id;
+                    ProjectFile Pf = new ProjectFile();
                     var file = itm;
 
                     //Check input
@@ -192,20 +215,49 @@ namespace GRC.Web.Areas.App.Controllers
                         throw new UserFriendlyException(L("File_SizeLimit_Error"));
                     }
 
-                    byte[] fileBytes;
-                    using (var stream = file.OpenReadStream())
-                    {
-                        fileBytes = stream.GetAllBytes();
-                        //long fileSizeibKbs = fileSizeibBytes / 1024;
-                        //long fileSizeibMbs = fileSizeibBytes / (1024 * 1024);
-                    }
-                    IncidentFile.FileExtension = Path.GetExtension(file.FileName);
-                    IncidentFile.Bytes = fileBytes;
-                    IncidentFile.ContentType = file.ContentType;
-                    IncidentFile.FileName = file.FileName;
-                    IncidentFile.FileSize = file.Length;
+                    var URL = await _incidentsAppService.UploadDocument(file, "Incident/"+category+"/" + incident.AutoCode);
 
-                    await _incidentFilesAppService.CreateOrEdit(IncidentFile);
+                    Pf.FileExtension = Path.GetExtension(file.FileName);
+                    Pf.FilePath = SimpleStringCipher.Instance.Encrypt(URL); ;
+                    Pf.ContentType = file.ContentType;
+                    Pf.FileName = Path.GetFileNameWithoutExtension(file.FileName);
+                    Pf.DocumentName = Path.GetFileNameWithoutExtension(file.FileName);
+                    Pf.FileSize = file.Length;
+                    Pf.RecordId = (int)incident.Id; //subfolders.FirstOrDefault().Project.Id;
+                    //Pf.DocumentTemplateType = obj.DocumentTemplateType;
+                    //Pf.OrganizationUnitId = obj.OrganizationUnitId;
+                    //Pf.DocumentCategoryId = obj.DocumentCategoryId;
+                    //Pf.DocumentTypeId = obj.DocumentTypeId;
+                    Pf.ProjectId = projectId;
+                    Pf.OldProjectId = projectId;
+                    Pf.Hierarchy = "Incident >"+ category;
+                    Pf.ActiveFile = true;
+                    Pf.CurrentFile = false;
+                    Pf.RetentionType = 1;
+                    Pf.ResolutionStatus = 4;
+                //    Pf.DocumentNo = obj.DocumentNo;
+                    //  Pf.Version = "1";
+                    Pf.ModuleId = (int?)GRC.Status.ModuleStatusNames.ChatModuleName.Incident;
+                    if (AbpSession.TenantId != null)
+                    {
+                        Pf.TenantId = (int?)AbpSession.TenantId;
+                    }
+                    await _projectFileRepository.InsertAsync(Pf);
+                    await CurrentUnitOfWork.SaveChangesAsync();
+                    //byte[] fileBytes;
+                    //using (var stream = file.OpenReadStream())
+                    //{
+                    //    fileBytes = stream.GetAllBytes();
+                    //    //long fileSizeibKbs = fileSizeibBytes / 1024;
+                    //    //long fileSizeibMbs = fileSizeibBytes / (1024 * 1024);
+                    //}
+                    //IncidentFile.FileExtension = Path.GetExtension(file.FileName);
+                    //IncidentFile.Bytes = fileBytes;
+                    //IncidentFile.ContentType = file.ContentType;
+                    //IncidentFile.FileName = file.FileName;
+                    //IncidentFile.FileSize = file.Length;
+
+                    //await _incidentFilesAppService.CreateOrEdit(IncidentFile);
                 }
             }
 
@@ -277,26 +329,26 @@ namespace GRC.Web.Areas.App.Controllers
         //    return Json(true);
         //}
 
-        public ActionResult GetAttachments(int? id)
+        public ActionResult GetAttachments(string autoCode, string name)
         {
-            var data = (from caf in _incidentFileRepository.GetAll()
-                        where caf.IncidentId == id
-                        select caf).ToList();
+            //var data = (from caf in _incidentFileRepository.GetAll()
+            //            where caf.IncidentId == id
+            //            select caf).ToList();
             //Get the images list from repository
             var attachmentsList = new List<AttachmentsModel>();
-            foreach (var itm in data)
-            {
-                attachmentsList.Add(new AttachmentsModel
-                {
-                    AttachmentID = itm.Id,
-                    FileName = itm.FileName,
-                    FileSize = itm.FileSize,
-                    FileExtention = itm.FileExtension,
-                    FilePath = itm.FilePath,
-                    Status = itm.Status
-                });
+            //foreach (var itm in data)
+            //{
+            //    attachmentsList.Add(new AttachmentsModel
+            //    {
+            //        AttachmentID = itm.Id,
+            //        FileName = itm.FileName,
+            //        FileSize = itm.FileSize,
+            //        FileExtention = itm.FileExtension,
+            //        FilePath = itm.FilePath,
+            //        Status = itm.Status
+            //    });
 
-            }
+            //}
 
 
 

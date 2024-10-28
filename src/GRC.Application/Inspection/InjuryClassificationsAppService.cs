@@ -49,7 +49,8 @@ namespace GRC.Inspection
 							{
                                 Name = o.Name,
                                 Description = o.Description,
-                                Id = o.Id
+                                Id = o.Id,
+								IsStatic=o.IsStatic
 							}
 						};
 

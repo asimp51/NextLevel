@@ -5,6 +5,8 @@
         public const string MaxUserCount = "App.MaxUserCount";
         public const string MaxNonUserCount = "App.MaxNonUserCount";
         public const string ChatFeature = "App.ChatFeature";
+        public const string AIFeature = "App.AIFeature";
+
         public const string TenantToTenantChatFeature = "App.ChatFeature.TenantToTenant";
         public const string TenantToHostChatFeature = "App.ChatFeature.TenantToHost";
         public const string TestCheckFeature = "App.TestCheckFeature";

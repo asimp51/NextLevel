@@ -15,7 +15,8 @@ namespace GRC.Inspection
 		public virtual string SubCategory { get; set; }
 		
 		public virtual int? EventId { get; set; }
-		
+        public virtual bool IsStatic { get; set; }
+
 
     }
 }

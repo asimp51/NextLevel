@@ -10,6 +10,7 @@ namespace GRC.Inspection.Dtos
 
 		public int? EventId { get; set; }
 
+        public virtual bool IsStatic { get; set; }
 
 
     }

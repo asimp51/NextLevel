@@ -5,14 +5,16 @@ using System.Collections.Generic;
 using Abp.Extensions;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using GRC.MRM.Dtos;
+using GRC.RiskManagement.Dtos;
 
 namespace GRC.Web.Areas.App.Models.IncidentInjuries
 {
     public class CreateOrEditIncidentInjuryViewModel
     {
        public CreateOrEditIncidentInjuryDto IncidentInjury { get; set; }
+        public List<CreateOrEditIncidentInjuryDto> IncidentInjuries { get; set; }
 
-	   		public string UserName { get; set;}
+        public string UserName { get; set;}
 
 		public string OrganizationUnitDisplayName { get; set;}
 
@@ -48,12 +50,16 @@ public List<IncidentInjuryIncidentLookupTableDto> IncidentInjuryIncidentList { g
 	{
 		new SelectListItem { Value = "1", Text = "Male" },
 		new SelectListItem { Value = "2", Text = "Female" },
+        new SelectListItem { Value = "3", Text = "Rather not say" },
 
 
 
 
-	};
+    };
+        public virtual string InjuryNatureData { get; set; }
 
-		public bool IsEditMode => IncidentInjury.Id.HasValue;
+        public virtual string IncidentTreatmentData { get; set; }
+
+        public virtual string BodyPartData { get; set; }
     }
 }

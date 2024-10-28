@@ -125,7 +125,7 @@
 			columnDefs: [
 				{
 					//width: 120,
-					targets: 6,
+					targets: 7,
 					data: null,
 					orderable: false,
 					autoWidth: false,
@@ -134,23 +134,23 @@
 						cssClass: '',
 						text: '<i class="fal fa-ellipsis-v btnfont"></i> <span class="caret"></span>',
 						items: [
-							{
-								text: app.localize('Response'),
-								action: function (data) {
-									_createOrEditModal.open({ Incidentid: data.record.incident.id });
-								}
-							},
-							{
-								text: app.localize('Report'),
-								//visible: function (data) {
-								//	debugger;
-								//	if (data.record.incident.reportable!=null)
-								//		return data.record.incident.reportable;
-								//},
-								action: function (data) {
-									_createOrEditModal1.open({ id: data.record.incident.id });
-								}
-							},
+							//{
+							//	text: app.localize('Response'),
+							//	action: function (data) {
+							//		_createOrEditModal.open({ Incidentid: data.record.incident.id });
+							//	}
+							//},
+							//{
+							//	text: app.localize('Report'),
+							//	//visible: function (data) {
+							//	//	debugger;
+							//	//	if (data.record.incident.reportable!=null)
+							//	//		return data.record.incident.reportable;
+							//	//},
+							//	action: function (data) {
+							//		_createOrEditModal1.open({ id: data.record.incident.id });
+							//	}
+							//},
 							{
 								text: app.localize('Edit'),
 								visible: function () {
@@ -178,6 +178,11 @@
 				},
 				{
 					targets: 1,
+					data: "organizationUnitDisplayName",
+					name: "organizationUnitDisplayName"
+				},
+				{
+					targets: 2,
 					data: "incident.incidentCategoryId",
 					name: "incidentCategoryId",
 					render: (data, type, row, meta) => {
@@ -210,32 +215,88 @@
 
 				},
 				{
-					targets: 2,
+					targets: 3,
 					data: "incidentSubCategoryName",
 					name: "incidentSubCategoryName",
 
 				},
 				{
-					targets: 3,
-					data: "incident.IncidentDate",
+					targets: 4,
+					data: "incident.incidentDate",
 					name: "incidentDate",
-					render: function (dueDate) {
-						if (dueDate) {
-							return moment(dueDate).format('L');
+					render: function (incidentDate) {
+						if (incidentDate) {
+							return moment(incidentDate).format('L');
 						}
 						return "";
 					}
 
 				},
 				{
-					targets: 4,
-					data: "incident.shift",
-					name: "shift"
+					targets: 5,
+					data: "userName4",
+					name: "userFk.FullName",
+
+					render: function (userName2, type, row, meta) {
+						var $container = $("<span/>");
+						var profilePicture = "/Profile/GetProfilePictureByUser?userId=" + row.incident.creatorUserId;
+
+						if (profilePicture) {
+							var $link = $("<a/>").attr("href", profilePicture).attr("target", "_blank");
+							var $img = $("<img/>")
+								.addClass("profile-image-sm rounded-circle")
+								.attr("src", profilePicture);
+
+							$link.append($img);
+							$container.append($link);
+						}
+
+						$container.append(userName2);
+						return $container[0].outerHTML;
+					}
 				},
 				{
-					targets: 5,
-					data: "incident.site",
-					name: "site"
+					targets: 6,
+					data: "incident.status",
+					name: "status",
+					render: (data, type, row, meta) => {
+						var Type = {
+							1:
+							{
+								'title': 'Initiated (Not Submitted)',
+								'class': 'label kt-badge kt-badge--danger kt-badge--inline'
+							},
+							2:
+							{
+								'title': 'QHSE Review',
+								'class': 'label kt-badge kt-badge--info kt-badge--inline'
+							},
+							3:
+							{
+								'title': 'Under Investigation',
+								'class': 'label kt-badge kt-badge--warning kt-badge--inline'
+							},
+							4:
+							{
+								'title': 'Closed',
+								'class': 'label kt-badge kt-badge--success kt-badge--inline'
+							},
+							5:
+							{
+								'title': 'In Process',
+								'class': 'label kt-badge kt-badge--info kt-badge--inline'
+							},
+
+
+						};
+						if (typeof Type[data] === 'undefined') {
+							return '';
+						}
+						return '<span class="' + Type[data].class + '">' + Type[data].title + '</span>';
+
+
+					}
+
 				},
 				//{
 				//	targets: 6,

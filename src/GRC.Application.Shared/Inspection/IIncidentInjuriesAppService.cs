@@ -18,8 +18,10 @@ namespace GRC.Inspection
 		Task<GetIncidentInjuryForEditOutput> GetIncidentInjuryForEdit(EntityDto input);
 
 		Task CreateOrEdit(CreateOrEditIncidentInjuryDto input);
+		Task<List<CreateOrEditIncidentInjuryDto>> GetInjuries(int incidentId);
 
-		Task Delete(EntityDto input);
+
+        Task Delete(EntityDto input);
 
 		Task<FileDto> GetIncidentInjuriesToExcel(GetAllIncidentInjuriesForExcelInput input);
 

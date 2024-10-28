@@ -137,7 +137,7 @@ namespace GRC.DocumentControl
         .WhereIf(input.DocumentTypeDocumentTypeNameFilter != null, e => e.DocumentTypeId == input.DocumentTypeDocumentTypeNameFilter)
         .WhereIf(input.DocumentCategoryDocumentCategoryNameFilter != null, e => e.DocumentCategoryId == input.DocumentCategoryDocumentCategoryNameFilter)
         .WhereIf(input.OrganizationUnitDisplayNameFilter != null, e => e.OrganizationUnitId == input.OrganizationUnitDisplayNameFilter)
-        .Where(c => c.IsApproved == false && c.ResolutionStatus!=2 && c.ActiveFile == true && c.ModuleId == (int)GRC.Status.ModuleStatusNames.ChatModuleName.Document);
+        .Where(c => (c.IsApproved == false && c.ResolutionStatus != 2 && c.ActiveFile == true && c.ModuleId == (int)GRC.Status.ModuleStatusNames.ChatModuleName.Document) || (c.CreatorUserId == AbpSession.UserId && c.ResolutionStatus != 2 && c.ActiveFile == true && c.ModuleId == (int)GRC.Status.ModuleStatusNames.ChatModuleName.Document  || (c.ProjectFileWorkflows != null && c.ResolutionStatus != 2 && c.ActiveFile == true && c.ModuleId == (int)GRC.Status.ModuleStatusNames.ChatModuleName.Document  && c.ProjectFileWorkflows.Any(c => c.UserId == AbpSession.UserId))));
 
 
                 var pagedAndFilteredDocumentManagements = filteredDocumentManagements
@@ -233,7 +233,7 @@ namespace GRC.DocumentControl
                          .WhereIf(input.DocumentTypeDocumentTypeNameFilter != null, e => e.DocumentTypeId == input.DocumentTypeDocumentTypeNameFilter)
                          .WhereIf(input.DocumentCategoryDocumentCategoryNameFilter != null, e => e.DocumentCategoryId == input.DocumentCategoryDocumentCategoryNameFilter)
                          .WhereIf(input.OrganizationUnitDisplayNameFilter != null, e => e.OrganizationUnitId == input.OrganizationUnitDisplayNameFilter)
-        .Where(c => c.IsApproved == false && c.ResolutionStatus != 2 && c.ActiveFile == true && c.ModuleId == (int)GRC.Status.ModuleStatusNames.ChatModuleName.Document  || /*organizationUnitIds.Contains((long)c.OrganizationUnitId) ||*/ (c.CreatorUserId == AbpSession.UserId && c.ResolutionStatus != 2 && c.ActiveFile == true) || (c.ProjectFileWorkflows != null && c.ResolutionStatus != 2 && c.ActiveFile == true && c.ProjectFileWorkflows.Any(c => c.UserId == AbpSession.UserId)));
+        .Where(c => (c.IsApproved == false && c.ResolutionStatus != 2 && c.ActiveFile == true && c.ModuleId == (int)GRC.Status.ModuleStatusNames.ChatModuleName.Document && organizationUnitIds.Contains((long)c.OrganizationUnitId)) || (c.CreatorUserId == AbpSession.UserId && c.ResolutionStatus != 2 && c.ActiveFile == true && c.ModuleId == (int)GRC.Status.ModuleStatusNames.ChatModuleName.Document && organizationUnitIds.Contains((long)c.OrganizationUnitId)) || (c.ProjectFileWorkflows != null && c.ResolutionStatus != 2 && c.ActiveFile == true && c.ModuleId == (int)GRC.Status.ModuleStatusNames.ChatModuleName.Document && organizationUnitIds.Contains((long)c.OrganizationUnitId)  && c.ProjectFileWorkflows.Any(c => c.UserId == AbpSession.UserId)));
 
 
                     var pagedAndFilteredDocumentManagements = filteredDocumentManagements

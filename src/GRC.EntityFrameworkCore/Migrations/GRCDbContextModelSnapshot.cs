@@ -3674,7 +3674,7 @@ namespace GRC.Migrations
                     b.Property<string>("DocumentName")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<int>("DocumentTemplateType")
+                    b.Property<int?>("DocumentTemplateType")
                         .HasColumnType("int");
 
                     b.Property<int?>("DocumentTypeId")
@@ -7191,6 +7191,9 @@ namespace GRC.Migrations
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("bit");
 
+                    b.Property<bool>("IsStatic")
+                        .HasColumnType("bit");
+
                     b.Property<DateTime?>("LastModificationTime")
                         .HasColumnType("datetime2");
 
@@ -7354,6 +7357,9 @@ namespace GRC.Migrations
                     b.Property<string>("IncidentDescription")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("IncidentHarmData")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("IncidentName")
                         .HasColumnType("nvarchar(max)");
 
@@ -7361,6 +7367,9 @@ namespace GRC.Migrations
                         .HasColumnType("int");
 
                     b.Property<string>("IncidentNotifiedName")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("IncidentPreventionDescription")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<int?>("IncidentPreventionId")
@@ -7390,8 +7399,14 @@ namespace GRC.Migrations
                     b.Property<bool>("IsEmployee")
                         .HasColumnType("bit");
 
+                    b.Property<bool>("IsRepeated")
+                        .HasColumnType("bit");
+
                     b.Property<int?>("IsSafe")
                         .HasColumnType("int");
+
+                    b.Property<bool>("IsSubmit")
+                        .HasColumnType("bit");
 
                     b.Property<DateTime?>("LastModificationTime")
                         .HasColumnType("datetime2");
@@ -7432,6 +7447,9 @@ namespace GRC.Migrations
                     b.Property<int?>("ObservationWitness")
                         .HasColumnType("int");
 
+                    b.Property<long?>("OrganizationUnitId")
+                        .HasColumnType("bigint");
+
                     b.Property<int?>("PoliceCalled")
                         .HasColumnType("int");
 
@@ -7455,6 +7473,9 @@ namespace GRC.Migrations
 
                     b.Property<DateTime?>("ReportedDate")
                         .HasColumnType("datetime2");
+
+                    b.Property<string>("SafetyMeasures")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("Shift")
                         .HasColumnType("nvarchar(max)");
@@ -7499,6 +7520,8 @@ namespace GRC.Migrations
                     b.HasIndex("IncidentUnsafeConditionId");
 
                     b.HasIndex("IncidentUnsafePeopleId");
+
+                    b.HasIndex("OrganizationUnitId");
 
                     b.HasIndex("ReportedById");
 
@@ -7943,6 +7966,9 @@ namespace GRC.Migrations
                         .HasColumnType("int")
                         .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
 
+                    b.Property<int?>("Age")
+                        .HasColumnType("int");
+
                     b.Property<string>("BodyPartData")
                         .HasColumnType("nvarchar(max)");
 
@@ -7961,11 +7987,17 @@ namespace GRC.Migrations
                     b.Property<DateTime?>("DeletionTime")
                         .HasColumnType("datetime2");
 
+                    b.Property<string>("Department")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("Description")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("EmployeeName")
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("EmploymentCategory")
+                        .HasColumnType("int");
 
                     b.Property<int?>("IncidentId")
                         .HasColumnType("int");
@@ -8000,11 +8032,26 @@ namespace GRC.Migrations
                     b.Property<long?>("LastModifierUserId")
                         .HasColumnType("bigint");
 
+                    b.Property<int?>("LengthOfEmployment")
+                        .HasColumnType("int");
+
+                    b.Property<string>("NameAddressOfHospital")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("NameAddressOfPhysician")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("OccupationTime")
+                        .HasColumnType("int");
+
                     b.Property<long?>("OrganizationUnitId")
                         .HasColumnType("bigint");
 
                     b.Property<string>("Organizationname")
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("Sex")
+                        .HasColumnType("int");
 
                     b.Property<int?>("TenantId")
                         .HasColumnType("int");
@@ -8121,8 +8168,6 @@ namespace GRC.Migrations
                         .HasColumnType("int");
 
                     b.HasKey("Id");
-
-                    b.HasIndex("BodyPartId");
 
                     b.HasIndex("IncidentInjuryId");
 
@@ -8279,6 +8324,9 @@ namespace GRC.Migrations
                     b.Property<int?>("IncidentCrisisTeamId")
                         .HasColumnType("int");
 
+                    b.Property<string>("IncidentDescription")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<int?>("IncidentId")
                         .HasColumnType("int");
 
@@ -8294,8 +8342,8 @@ namespace GRC.Migrations
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("bit");
 
-                    b.Property<int?>("LWD")
-                        .HasColumnType("int");
+                    b.Property<decimal?>("LWD")
+                        .HasColumnType("decimal(18,2)");
 
                     b.Property<DateTime?>("LastModificationTime")
                         .HasColumnType("datetime2");
@@ -8308,6 +8356,9 @@ namespace GRC.Migrations
 
                     b.Property<int?>("PriorIncident")
                         .HasColumnType("int");
+
+                    b.Property<string>("PriorIncidentDescription")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<int?>("RCA")
                         .HasColumnType("int");
@@ -8324,8 +8375,8 @@ namespace GRC.Migrations
                     b.Property<int?>("TenantId")
                         .HasColumnType("int");
 
-                    b.Property<int?>("WhoNoified")
-                        .HasColumnType("int");
+                    b.Property<string>("WhoNoified")
+                        .HasColumnType("nvarchar(max)");
 
                     b.HasKey("Id");
 
@@ -17226,6 +17277,10 @@ namespace GRC.Migrations
                         .WithMany()
                         .HasForeignKey("IncidentUnsafePeopleId");
 
+                    b.HasOne("Abp.Organizations.OrganizationUnit", "OrganizationUnitFk")
+                        .WithMany()
+                        .HasForeignKey("OrganizationUnitId");
+
                     b.HasOne("GRC.Authorization.Users.User", "ReportedByFk")
                         .WithMany()
                         .HasForeignKey("ReportedById");
@@ -17344,10 +17399,6 @@ namespace GRC.Migrations
 
             modelBuilder.Entity("GRC.Inspection.IncidentInjusryBodyPart", b =>
                 {
-                    b.HasOne("GRC.Inspection.BodyPart", "BodyPartFk")
-                        .WithMany()
-                        .HasForeignKey("BodyPartId");
-
                     b.HasOne("GRC.Inspection.IncidentInjury", "IncidentInjuryFk")
                         .WithMany()
                         .HasForeignKey("IncidentInjuryId");

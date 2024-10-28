@@ -3,6 +3,7 @@
     Dropzone.options.myDropzone = false;
     $(function () {
         var _incidentsService = abp.services.app.incidents;
+        var _todolistsService = abp.services.app.todolists;
 
         var _$incidentInformationForm = $('form[name=IncidentInformationsForm]');
         _$incidentInformationForm.validate();
@@ -47,7 +48,7 @@
 
         $('.date-picker').datetimepicker({
             locale: abp.localization.currentLanguage.name,
-            format: 'L'
+            format: 'L LT'
         });
 
         $('#OpenUserLookupTableButton').click(function () {
@@ -84,12 +85,12 @@
 
         }
 
-        //$("#injuryNatureId,#incidentTreatmentId,#injuryClassificationId,#sex,#userId,#userId1,#ltDesignationId,#organizationUnitId,#assaultDepartmentId,#incidentUnsafeConditionId,#incidentUnsafePeopleId,#incidentPreventionId,#incidentSubCategoryId,#classification,#weatherCondition").select2();
+        $("#organizationUnit,#UnsafePractices,#Prevention,#incidentUnsafeConditionId,#UnsafeWorkplaces,#incidentUnsafePeopleId,#assaultDepartmentId,#incidentPreventionId,#incidentSubCategoryId,#classification,#weatherCondition").select2();
 
-        $('select').select2({
-            width: '100%'
-            //theme: "bootstrap"
-        });
+        //$('select').select2({
+        //    width: '100%'
+        //    //theme: "bootstrap"
+        //});
         const dropzones = []
 
         $('#kt_repeater_1').repeater({
@@ -218,62 +219,118 @@
             }
         });
 
-        $('#kt_repeater_3').repeater({
-            initEmpty: false,
+        //$('#kt_repeater_3').repeater({
+        //    initEmpty: false,
 
-            defaultValues: {
-                'text-input': 'foo'
-            },
+        //    defaultValues: {
+        //        'text-input': 'foo'
+        //    },
 
-            show: function () {
-                debugger;
-                //  var id = $(this).find("a")[1].id;
+        //    show: function () {
+        //        debugger;
+        //        var repeaterItems = $(this).length;
+        //        el = Math.random();
+
+        //        $(this).find("input*[id*='Project_AccessType1']").attr('id', "Project_AccessType1" + (el + repeaterItems));
+        //        $(this).find("label*[for*='Project_AccessType1']").attr('for', "Project_AccessType1" + (el + repeaterItems));
+        //        $(this).find("input*[id*='Project_AccessType2']").attr('id', "Project_AccessType2" + (el + repeaterItems));
+        //        $(this).find("label*[for*='Project_AccessType2']").attr('for', "Project_AccessType2" + (el + repeaterItems));
+        //        //var repeaterItems = $('span[id="increment"]').length;
+        //        //$(this).find("span[id='increment'").text(repeaterItems);
+        //        //var id = $(this).find("a")[1].id;
+        //        //$(this).find("a[id='" + id + "'").attr('id', "0");
+
+        //        //  $(this).find("a[class='addNote'").val(0);
+
+        //        $(this).slideDown();
+
+        //        initializeDropDownTree(document.getElementById($(this).find(".injuryN").attr("id")));
+        //        initializeDropDownTree1(document.getElementById($(this).find(".injuryT").attr("id")));
+        //        initializeDropDownTree2(document.getElementById($(this).find(".injuryC").attr("id")));
+        //      //$(this).find('.injury').each(function (index) {
+        //      //                         debugger;
+
+        //      //          $(this).removeAttr('id');
+        //      //          if ($(this).attr("type") != "hidden") {
+        //      //              $(this).select2({
+        //      //                  placeholder: "select please",
+        //      //                  allowClear: true,
+
+        //      //              });
+        //      //          }
+        //      //          });
+        //    },
+
+        //    hide: function (deleteElement) {
+
+        //        abp.message.confirm(
+        //            '',
+        //            app.localize('AreYouSure'),
+        //            function (isConfirmed) {
+        //                if (isConfirmed) {
+        //                    $(this).slideUp(deleteElement);
+        //                    abp.notify.success(app.localize('SuccessfullyDeleted'));
+        //                }
+        //            }
+        //        );
+
+        //    },
+        //    ready: function () {
+        //        debugger
+        //        initializeDropDownTree("#injuryNatureId");
+        //        initializeDropDownTree1("#incidentTreatmentId");
+        //        initializeDropDownTree2("#injuryClassificationId");
+
+        //    }
+        //});
+
+
+        //function initializeDropDownTree(element) {
+        //    debugger
+        //    console.log('Initializing DropDownTree for element:', element);
+        //    console.log('Data source:', dataSource);
+        //    var dropdownList = new ej.dropdowns.MultiSelect({
+        //        dataSource: dataSource,
+        //        fields: { text: 'DisplayName', value: 'Id' },
+        //        placeholder: 'Select please',
+        //    });  
+
+
+        //    dropdownList.appendTo(element);  
 
 
 
-                //var repeaterItems = $('span[id="increment"]').length;
-                //$(this).find("span[id='increment'").text(repeaterItems);
-                //var id = $(this).find("a")[1].id;
-                //$(this).find("a[id='" + id + "'").attr('id', "0");
+        //}
+        //function initializeDropDownTree1(element) {
+        //    debugger
+        //    console.log('Initializing DropDownTree for element:', element);
+        //    console.log('Data source:', dataSource);
 
-                //  $(this).find("a[class='addNote'").val(0);
 
-                $(this).slideDown();
+        //    var multiSelect = new ej.dropdowns.MultiSelect({
+        //        dataSource: dataSource1,
+        //        fields: { text: 'DisplayName', value: 'Id' },
+        //        placeholder: 'Select please',
+        //    });  
+        //    multiSelect.appendTo(element);
 
-                $(this).find('.select2-container').remove();
-                $(this).find('select').select2({
-                    width: '100%',
-                });
 
-                ////$(this).find('.select2').removeClass('select2-hidden-accessible');
-                ////$(this).find('.select2-container').remove();
-                //$(this).find('.select2').select2();
-                //$(this).find('.select2-employee').select2();
-            },
 
-            hide: function (deleteElement) {
+        //}
+        //function initializeDropDownTree2(element) {
+        //    debugger
+        //    console.log('Initializing DropDownTree for element:', element);
+        //    console.log('Data source:', dataSource);
 
-                abp.message.confirm(
-                    '',
-                    app.localize('AreYouSure'),
-                    function (isConfirmed) {
-                        if (isConfirmed) {
-                            $(this).slideUp(deleteElement);
-                            abp.notify.success(app.localize('SuccessfullyDeleted'));
-                        }
-                    }
-                );
 
-            },
-            //ready: function () {
-            //    // Init select
-            //    //$('.select2').select2();
-            //    //$('.select2-employee').select2();
+        //    var multiSelect = new ej.dropdowns.DropDownList({
+        //        dataSource: dataSource2,
+        //        fields: { text: 'DisplayName', value: 'Id' },
+        //        placeholder: 'Select please',
+        //    });  
+        //    multiSelect.appendTo(element);
 
-            //    // Init flatpickr
-
-            //}
-        });
+        //}
 
         $('#OpenIncidentSubCategoryLookupTableButton').click(function () {
 
@@ -436,6 +493,43 @@
 
 
         });
+
+        $('input:radio[name="priorIncident"]').on('change', function (e) {
+            var id = this.value;
+            if (id == 1) {
+                $("#priorIncidentName").show();
+            }
+            else {
+                $("#priorIncidentName").hide();
+            }
+
+
+        });
+
+        $('input:radio[name="incidentCondition"]').on('change', function (e) {
+            var id = this.value;
+            if (id == 1) {
+                $("#incidentConditionName").show();
+            }
+            else {
+                $("#incidentConditionName").hide();
+            }
+
+
+        });
+
+        $('input:radio[name="policeCalled"]').on('change', function (e) {
+            var id = this.value;
+            if (id == 1) {
+                $("#PoliceDescription").show();
+            }
+            else {
+                $("#PoliceDescription").hide();
+            }
+
+
+        });
+
         $('input:radio[name="observationWitness"]').on('change', function (e) {
             var id = this.value;
             if (id == 1) {
@@ -474,39 +568,148 @@
 
         });
 
-        $('#incidentSubCategoryId').on('change', function (e) {
+        //$('#form').data('serialize', $('#form').serialize()); // On load save form current state
+
+        //$(window).bind('beforeunload', function (e) {
+        //    if ($('#form').serialize() != $('#form').data('serialize')) return true;
+        //    else e = null; // i.e; if form state change show warning box, else don't show it.
+        //});
+        $('input:radio[name="investigationRequired"]').on('change', function (e) {
             var id = this.value;
-            if (id == 10) {
+            if (id == 1) {
+                $("#Incident_Status").val(3);
+            }
+            else {
+                $("#Incident_Status").val(2);
+            }
+
+
+        });
+
+        Incident_Status
+
+        $('#incidentSubCategoryId').on('change', function (e) {
+            debugger
+            var id = $("#incidentSubCategoryId option:selected").text();
+            if (id == "Assault or workplace violence") {
                 $("#Assaultdiv").show();
                 $("#Transportationdiv").hide();
                 $("#AllAccident").hide();
                 $("#AllAccidentdiv").hide();
+                $("#EquipmentLabel").text("Perpetrator Details");
+                $("#SafetyMeasuresLabel").text("Security Measures in Place");
 
 
             }
-            else if (id == 3) {
+            else if (id == "Transportation and vehicle-related accident") {
                 $("#Transportationdiv").show();
                 $("#Assaultdiv").hide();
                 $("#AllAccident").hide();
                 $("#AllAccidentdiv").hide();
+                $("#EquipmentLabel").text();
+                $("#SafetyMeasuresLabel").text();
 
+            }
+            else if (id == "Struck by moving machinery") {
+                $("#Assaultdiv").hide();
+                $("#Transportationdiv").hide();
+                $("#AllAccident").show();
+                $("#AllAccidentdiv").show();
+                $("#EquipmentLabel").text("Machine Involved");
+                $("#SafetyMeasuresLabel").text("Safety Measures in Place");
+
+            }
+            else if (id == "Falling object accident") {
+                $("#Assaultdiv").hide();
+                $("#Transportationdiv").hide();
+                $("#AllAccident").show();
+                $("#AllAccidentdiv").show();
+                $("#EquipmentLabel").text("Object Details");
+                $("#SafetyMeasuresLabel").text("Safety Measures in Place");
+
+            }
+            else if (id == "Structural collapse") {
+                $("#Assaultdiv").hide();
+                $("#Transportationdiv").hide();
+                $("#AllAccident").show();
+                $("#AllAccidentdiv").show();
+                $("#EquipmentLabel").text("Structure Details");
+                $("#SafetyMeasuresLabel").text("Safety Measures in Place");
+
+            }
+            else if (id == "Machine entanglement") {
+                $("#Assaultdiv").hide();
+                $("#Transportationdiv").hide();
+                $("#AllAccident").show();
+                $("#AllAccidentdiv").show();
+                $("#EquipmentLabel").text("Machine Involved");
+                $("#SafetyMeasuresLabel").text("Safety Measures in Place");
+            }
+            else if (id == "Electrical accident (shock, burn, electrocution)") {
+                $("#Assaultdiv").hide();
+                $("#Transportationdiv").hide();
+                $("#AllAccident").show();
+                $("#AllAccidentdiv").show();
+                $("#EquipmentLabel").text("Electrical Source");
+                $("#SafetyMeasuresLabel").text("Safety Measures in Place");
+            }
+            else if (id == "Confined space accident (slip, trip, fall, suffocation, fire, explosion)") {
+                $("#Assaultdiv").hide();
+                $("#Transportationdiv").hide();
+                $("#AllAccident").show();
+                $("#AllAccidentdiv").show();
+                $("#EquipmentLabel").text("Confined Space Details");
+                $("#SafetyMeasuresLabel").text("Safety Measures in Place");
+            }
+            else if (id == "Fire incident/ Explosion") {
+                $("#Assaultdiv").hide();
+                $("#Transportationdiv").hide();
+                $("#AllAccident").show();
+                $("#AllAccidentdiv").show();
+                $("#EquipmentLabel").text("Cause of Fire/Explosion");
+                $("#SafetyMeasuresLabel").text("Safety Measures in Place");
+            }
+            else if (id == "Oil/ Gas/ Chemical spill and leakage") {
+                $("#Assaultdiv").hide();
+                $("#Transportationdiv").hide();
+                $("#AllAccident").show();
+                $("#AllAccidentdiv").show();
+                $("#EquipmentLabel").text("Substance Details");
+                $("#SafetyMeasuresLabel").text("Containment Measures in Place");
+            }
+            else if (id == "Major release of hazardous substance") {
+                $("#Assaultdiv").hide();
+                $("#Transportationdiv").hide();
+                $("#AllAccident").show();
+                $("#AllAccidentdiv").show();
+                $("#EquipmentLabel").text("Substance Details");
+                $("#SafetyMeasuresLabel").text("Containment Measures in Place");
+            }
+            else if (id == "Other (not calssified elsewhere)") {
+                $("#Assaultdiv").hide();
+                $("#Transportationdiv").hide();
+                $("#AllAccident").show();
+                $("#AllAccidentdiv").show();
+                $("#EquipmentLabel").text("Immediate Actions Taken");
+                $("#SafetyMeasuresLabel").text("Safety Measures in Place");
             }
             else {
                 $("#Assaultdiv").hide();
                 $("#Transportationdiv").hide();
                 $("#AllAccident").show();
                 $("#AllAccidentdiv").show();
-
+                $("#EquipmentLabel").text();
+                $("#SafetyMeasuresLabel").text();
             }
 
 
         });
 
-        $(".select2-employee").select2({
-            templateResult: formatState,
-            templateSelection: formatState
+        //$(".select2-employee").select2({
+        //    templateResult: formatState,
+        //    templateSelection: formatState
 
-        });
+        //});
 
         $('input:checkbox[name="incidentAnyWitness"]').on('change', function (e) {
             var id = this.value;
@@ -515,6 +718,29 @@
             }
             else {
                 $("#IncidentWitnessName").hide();
+            }
+
+
+        });
+        $(document).on("click", ".ctrl", function (e) {
+            //$('input:radio[name="isInternal"]').on('change', function (e) {
+            debugger;
+
+            var closetDiv = $(this).closest(".ir")
+
+            var id = this.value;
+            if (id == 1) {
+                //  closetDiv.find(".internaluser").show();
+                closetDiv.find(".internaluser1").show();
+
+                closetDiv.find(".externalOrg").hide();
+                closetDiv.find(".externalDes").hide();
+            }
+            else {
+                closetDiv.find(".internaluser1").hide();
+                closetDiv.find(".externalOrg").show();
+                closetDiv.find(".externalDes").show();
+
             }
 
 
@@ -538,65 +764,67 @@
 
 
         $('.dropzone').each(function (i, el) {
-            const name = 'g_' + $(el).data('field')
-            var myDropzone = new Dropzone(el, {
-                url: "/App/Incidents/AddFile",
-                autoProcessQueue: false,
-                uploadMultiple: true,
-                parallelUploads: 10,
-                maxFiles: 10,
-                paramName: name,
-                addRemoveLinks: true,
-                init: function () {
-                    var thisDropzone = this;
+            const name = 'g_' + el.id
+            if (el.id != "kt_inbox_compose_attachments") {
+                var myDropzone = new Dropzone(el, {
+                    url: "/App/Incidents/AddFile",
+                    autoProcessQueue: false,
+                    uploadMultiple: true,
+                    parallelUploads: 20,
+                    maxFiles: 20,
+                    paramName: name,
+                    addRemoveLinks: true,
+                    init: function () {
+                        var thisDropzone = this;
+                        debugger;
+                        //Call the action method to load the images from the server
+                        if ($("#id").val() != "") {
+                            $.getJSON(abp.appPath + "App/Incidents/GetAttachments/?autoCode=" + $("#autoCode").val()).done(function (data) {
+                                if (data.result != '') {
+                                    debugger;
+                                    $.each(data.result, function (index, item) {
+                                        //// Create the mock file:
+                                        var mockFile = {
+                                            name: item.fileName,
+                                            size: item.fileSize,
+                                        };
 
-                    //Call the action method to load the images from the server
-                    if ($("#id").val() != "") {
-                        $.getJSON(abp.appPath + "App/CorrectiveActions/GetAttachments/?id=" + $("#id").val()).done(function (data) {
-                            if (data.result != '') {
-                                debugger;
-                                $.each(data.result, function (index, item) {
-                                    //// Create the mock file:
-                                    var mockFile = {
-                                        name: item.fileName,
-                                        size: item.fileSize,
-                                    };
+                                        // Call the default addedfile event handler
+                                        thisDropzone.emit("addedfile", mockFile);
 
-                                    // Call the default addedfile event handler
-                                    thisDropzone.emit("addedfile", mockFile);
+                                        // And optionally show the thumbnail of the file:
+                                        thisDropzone.emit("thumbnail", mockFile, item.filePath);
+                                        // the following line already exists
+                                        if (thisDropzone.options.addRemoveLinks) {
 
-                                    // And optionally show the thumbnail of the file:
-                                    thisDropzone.emit("thumbnail", mockFile, item.filePath);
-                                    // the following line already exists
-                                    if (thisDropzone.options.addRemoveLinks) {
+                                            /* NEW PART */
+                                            mockFile._openLink = el.createElement("<a class=\"dz-open\" href=\"javascript:undefined;\">Open File</a>");
+                                            mockFile._openLink.addEventListener("click", function (e) {
+                                                e.preventDefault();
+                                                e.stopPropagation();
+                                                window.open(abp.appPath + item.filePath);
+                                            });
+                                        }
+                                        /* END OF NEW PART */
 
-                                        /* NEW PART */
-                                        mockFile._openLink = el.createElement("<a class=\"dz-open\" href=\"javascript:undefined;\">Open File</a>");
-                                        mockFile._openLink.addEventListener("click", function (e) {
-                                            e.preventDefault();
-                                            e.stopPropagation();
-                                            window.open(abp.appPath + item.filePath);
-                                        });
-                                    }
-                                    /* END OF NEW PART */
-
-                                    // the following lines already exist
-                                    //        file._removeLink = Dropzone.createElement("<a class=\"dz-remove\" href=\"javascript:undefined;\">" + this.options.dictRemoveFile + "</a>");
-                                    //       file._removeLink.addEventListener("click", function (e) {
-                                    // If you use the maxFiles option, make sure you adjust it to the
-                                    // correct amount:
-                                    //var existingFileCount = 1; // The number of files already uploaded
-                                    //myDropzone.options.maxFiles = myDropzone.options.maxFiles - existingFileCount;
-                                });
-                            }
-                        });
+                                        // the following lines already exist
+                                        //        file._removeLink = Dropzone.createElement("<a class=\"dz-remove\" href=\"javascript:undefined;\">" + this.options.dictRemoveFile + "</a>");
+                                        //       file._removeLink.addEventListener("click", function (e) {
+                                        // If you use the maxFiles option, make sure you adjust it to the
+                                        // correct amount:
+                                        //var existingFileCount = 1; // The number of files already uploaded
+                                        //myDropzone.options.maxFiles = myDropzone.options.maxFiles - existingFileCount;
+                                    });
+                                }
+                            });
+                        }
                     }
-                }
 
 
 
-            })
-            dropzones.push(myDropzone)
+                })
+                dropzones.push(myDropzone)
+            }
         })
 
         function save(successCallback) {
@@ -746,7 +974,7 @@
                 debugger;
 
                 abp.notify.info(app.localize('SavedSuccessfully'));
-                window.location = "/App/CorrectiveActions";
+                window.location = "/App/Incidents";
             }).always(function () {
                 abp.ui.clearBusy();
             });
@@ -805,6 +1033,266 @@
             return false;
         });
 
+        var _$todolistsTable = $('#TodolistsTable');
+        var _permissions = {
+            create: abp.auth.hasPermission('Pages.Todolists.Create'),
+            edit: abp.auth.hasPermission('Pages.Todolists.Edit'),
+            'delete': abp.auth.hasPermission('Pages.Todolists.Delete')
+        };
+
+        var _createOrEditModal = new app.ModalManager({
+            viewUrl: abp.appPath + 'App/Todolists/CreateOrEditModal',
+            scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/Todolists/_CreateOrEditModal.js',
+            modalClass: 'CreateOrEditTaskModal'
+        });
+        $(".addTask").click(function (e) {
+            debugger;
+            e.stopImmediatePropagation();
+
+            _createOrEditModal.open({ MasterRecordId: this.id, ModuleId: 7 });
+        });
+
+        abp.event.on('app.createOrEditTodolist', function () {
+            debugger;
+            getTodolists();
+        });
+
+        function getTodolists() {
+            debugger;
+
+            dataTable.ajax.reload();
+        }
+
+
+        function deleteTodolist(todolist) {
+            abp.message.confirm(
+                '',
+                app.localize('AreYouSure'),
+                function (isConfirmed) {
+                    if (isConfirmed) {
+                        _todolistsService.delete({
+                            id: todolist
+                        }).done(function () {
+                            getTodolists();
+                            abp.notify.success(app.localize('SuccessfullyDeleted'));
+                        });
+                    }
+                }
+            );
+        }
+        var dataTable = _$todolistsTable.DataTable({
+            paging: true,
+            serverSide: true,
+            processing: true,
+            bFilter: false,
+
+            listAction: {
+                ajaxFunction: _todolistsService.getAllModule,
+                inputFilter: function () {
+                    return {
+                        filter: $('#TodolistsTableFilter').val(),
+                        titleFilter: $('#TitleFilterId').val(),
+                        descriptionFilter: $('#DescriptionFilterId').val(),
+                        maxMasterRecordIdFilter: $('#id').val(),
+                        maxModuleIdFilter: 7
+                    };
+                }
+            },
+            columnDefs: [
+
+                {
+                    targets: 6,
+                    data: null,
+                    orderable: false,
+                    autoWidth: false,
+                    defaultContent: '',
+                    rowAction: {
+                        cssClass: '',
+                        text: '<i class="fal fa-ellipsis-v btnfont"></i> <span class="caret"></span>',
+                        items: [
+
+                            {
+                                text: app.localize('Edit'),
+                                visible: function () {
+                                    return _permissions.edit;
+                                },
+                                action: function (data) {
+                                    $("#hazardId").val(data.record.todolist.masterRecordId)
+
+                                    _createOrEditModal.open({ id: data.record.todolist.id, MasterRecordId: data.record.todolist.masterRecordId, ModuleId: 9 });
+                                }
+                            },
+                            //{
+                            //    text: app.localize('History'),
+                            //    visible: function () {
+                            //        return entityHistoryIsEnabled();
+                            //    },
+                            //    action: function (data) {
+                            //        _entityTypeHistoryModal.open({
+                            //            entityTypeFullName: _entityTypeFullName,
+                            //            entityId: data.record.todolist.id
+                            //        });
+                            //    }
+                            //},
+                            {
+                                text: app.localize('Delete'),
+                                visible: function () {
+                                    return _permissions.delete;
+                                },
+                                action: function (data) {
+                                    debugger;
+                                    deleteTodolist(data.record.todolist.id);
+                                }
+                            }
+                        ]
+                    }
+                },
+                {
+                    targets: 0,
+                    data: "todolist.title",
+                    name: "title"
+                },
+                {
+                    targets: 1,
+                    data: "todolist.description",
+                    name: "description"
+                },
+                {
+                    targets: 2,
+                    data: "todolist.dueDate",
+                    name: "dueDate",
+                    render: function (dueDate) {
+                        if (dueDate) {
+                            return moment(dueDate).format('L');
+                        }
+                        return "";
+                    }
+
+                },
+                {
+                    targets: 3,
+                    data: "todolist.status",
+                    name: "Status",
+                    render: function (Status) {
+                        if (Status == 1) {
+                            return '<span>🆕 New</span>';
+                        }
+                        if (Status == 2) {
+                            return '<span>🏃‍ In Progress</span>';
+                        }
+                        if (Status == 3) {
+                            return '<span>🚩 On Hold</span>';
+                        }
+                        if (Status == 4) {
+                            return '<span>✅  Completed</span>';
+                        }
+                        else {
+                            return '<span>⏰  Overdue</span>';
+                        }
+
+
+                        //   return Status + " %";
+                    }
+
+
+                },
+                {
+                    targets: 4,
+                    data: "todolist.priority",
+                    name: "Priority",
+                    render: function (Priority) {
+                        if (Priority == 1) {
+                            return '<span><i style="color: rgb(216, 216, 216)" class="fas fa-flag mr-1"></i> Low</span>';
+                        }
+                        if (Priority == 2) {
+                            return '<span> <i style="color: rgb(111, 221, 255)" class="fas fa-flag mr-1"></i> Medium</span>';
+                        }
+                        if (Priority == 3) {
+                            return '<span> <i style="color: rgb(255, 204, 0)" class="fas fa-flag mr-1"></i>High</span>';
+                        }
+
+                        if (Priority == 4) {
+                            return '<span> <i style="color: rgb(245, 0, 0)" class="fas fa-flag mr-1"></i>Urgent</span>';
+                        }
+                        else {
+                            return "";
+                        }
+                        //   return Status + " %";
+                    }
+                },
+
+
+                {
+                    targets: 5,
+                    data: "assignees",
+                    name: "assignees",
+                    render: function (assignees, type, row, meta) {
+                        var html = "<div class='dropdown fs-sm d-flex align-items-center'>";
+                        var html1 = '<div class="dropdown-menu dropdown-md">' +
+                            '<ul class="link-list-opt no-bdr">';
+                        var html3 = "";
+                        if (assignees.length > 0) {
+                            for (i = 0; i < assignees.length; i++) {
+                                var profilePicture1 = "/Profile/GetProfilePictureByUser?userId=" + assignees[i].id;
+
+                                if (i < 4) {
+
+                                    html += '<a href="#" class="btn-m-s" title="' + assignees[i].fullName + '"><img src = "' + profilePicture1 + '" class="profile-image-sm rounded-circle">  </a >';
+                                }
+                                else if (i == 4) {
+                                    html += '<a href="#" class="btn-m-s fs-xs dropdown-toggle" data-toggle="dropdown" title="' + assignees[i].fullName + '">' +
+                                        '<span data-hasmore="+' + (i + 1) + '" class="rounded-circle profile-image-sm">' +
+                                        '<img src="' + profilePicture1 + '" title="' + assignees[i].fullName + '" class="profile-image-sm rounded-circle" alt="aa">' +
+                                        '</span>' +
+                                        '</a>';
+                                }
+                                else {
+
+
+                                    var profilePicture1 = "/Profile/GetProfilePictureByUser?userId=" + assignees[i].id;
+
+                                    html3 += ' <li>' +
+                                        '<div class="user-card">';
+                                    if (assignees[i].profilePictureId != null) {
+                                        html3 += '<div class="">' +
+                                            ' <a href="#" class="btn-m-s" title="' + assignees[i].fullName + '">' +
+                                            '<img src="' + profilePicture1 + '" title="' + assignees[i].fullName + '" class="profile-image-sm rounded-circle" alt="' + assignees[i].fullName + '">' +
+                                            '</a>' +
+                                            ' </div>';
+                                    }
+                                    else {
+                                        html3 += '<div class="user-avatar sm bg-primary">' +
+                                            '<span>"' + assignees[i].name.charAt(0).toUpperCase() + ' " "' + assignees[i].surname.charAt(0).toUpperCase() + '"</span>' +
+                                            '</div>';
+                                    }
+
+                                    html3 += '<div class="user-name">' +
+                                        ' <span class="tb-lead">' + assignees[i].fullName + '</span>' +
+                                        '  </div>' +
+                                        '  </div>' +
+                                        ' </li>';
+                                }
+                            }
+
+
+                            return html + html1 + html3 + '</ul>' +
+                                '</div>';
+
+
+                        }
+                        else {
+                            var profilePicture1 = "/Profile/GetDefaultProfilePicture";
+                            html += '<a href="#" class="btn-m-s"><img src = "' + profilePicture1 + '" class="profile-image-sm rounded-circle">  </a >';
+                            return html;
+
+                        }
+
+                    }
+
+
+                },
+            ]
+        });
 
 
         function clearForm() {
@@ -825,4 +1313,4 @@
             });
         });
     });
-})();
+})(jQuery);

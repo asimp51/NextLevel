@@ -63,16 +63,16 @@
                         cssClass: '',
                         text: '<i class="fal fa-ellipsis-v btnfont"></i> <span class="caret"></span>',
                         items: [
-                            {
-                                text: app.localize('View'),
-                                action: function (data) {
-                                    _viewInjuryNatureModal.open({ id: data.record.injuryNature.id });
-                                }
-                            },
+                            //{
+                            //    text: app.localize('View'),
+                            //    action: function (data) {
+                            //        _viewInjuryNatureModal.open({ id: data.record.injuryNature.id });
+                            //    }
+                            //},
                             {
                                 text: app.localize('Edit'),
-                                visible: function () {
-                                    return _permissions.edit;
+                                visible: function (data) {
+                                    return !data.record.injuryNature.isStatic && _permissions.delete;
                                 },
                                 action: function (data) {
                                     _createOrEditModal.open({ id: data.record.injuryNature.id });
@@ -80,8 +80,8 @@
                             },
                             {
                                 text: app.localize('Delete'),
-                                visible: function () {
-                                    return _permissions.delete;
+                                visible: function (data) {
+                                    return !data.record.injuryNature.isStatic && _permissions.delete;
                                 },
                                 action: function (data) {
                                     deleteInjuryNature(data.record.injuryNature);
@@ -233,16 +233,16 @@
                         cssClass: '',
                         text: '<i class="fal fa-ellipsis-v btnfont"></i> <span class="caret"></span>',
                         items: [
-                            {
-                                text: app.localize('View'),
-                                action: function (data) {
-                                    _viewEventSubCategoryModal.open({ id: data.record.eventSubCategory.id });
-                                }
-                            },
+                            //{
+                            //    text: app.localize('View'),
+                            //    action: function (data) {
+                            //        _viewEventSubCategoryModal.open({ id: data.record.eventSubCategory.id });
+                            //    }
+                            //},
                             {
                                 text: app.localize('Edit'),
-                                visible: function () {
-                                    return _permissions.edit;
+                                visible: function (data) {
+                                    return !data.record.eventSubCategory.isStatic && _permissions.edit;
                                 },
                                 action: function (data) {
                                     _createOrEditModal1.open({ id: data.record.eventSubCategory.id });
@@ -250,9 +250,10 @@
                             },
                             {
                                 text: app.localize('Delete'),
-                                visible: function () {
-                                    return _permissions.delete;
+                                visible: function (data) {
+                                    return !data.record.eventSubCategory.isStatic && _permissions.delete;
                                 },
+
                                 action: function (data) {
                                     deleteEventSubCategory(data.record.eventSubCategory);
                                 }
@@ -431,16 +432,16 @@
                         cssClass: '',
                         text: '<i class="fal fa-ellipsis-v btnfont"></i> <span class="caret"></span>',
                         items: [
-                            {
-                                text: app.localize('View'),
-                                action: function (data) {
-                                    _viewIncidentClassificationModal.open({ id: data.record.incidentClassification.id });
-                                }
-                            },
+                            //{
+                            //    text: app.localize('View'),
+                            //    action: function (data) {
+                            //        _viewIncidentClassificationModal.open({ id: data.record.incidentClassification.id });
+                            //    }
+                            //},
                             {
                                 text: app.localize('Edit'),
-                                visible: function () {
-                                    return _permissions.edit;
+                                visible: function (data) {
+                                    return !data.record.incidentClassification.isStatic && _permissions.edit;
                                 },
                                 action: function (data) {
                                     _createOrEditModal2.open({ id: data.record.incidentClassification.id });
@@ -448,8 +449,8 @@
                             },
                             {
                                 text: app.localize('Delete'),
-                                visible: function () {
-                                    return _permissions.delete;
+                                visible: function (data) {
+                                    return !data.record.incidentClassification.isStatic && _permissions.delete;
                                 },
                                 action: function (data) {
                                     deleteIncidentClassification(data.record.incidentClassification);
@@ -600,16 +601,16 @@
                         cssClass: '',
                         text: '<i class="fal fa-ellipsis-v btnfont"></i> <span class="caret"></span>',
                         items: [
-                            {
-                                text: app.localize('View'),
-                                action: function (data) {
-                                    _viewInjuryClassificationModal.open({ id: data.record.injuryClassification.id });
-                                }
-                            },
+                            //{
+                            //    text: app.localize('View'),
+                            //    action: function (data) {
+                            //        _viewInjuryClassificationModal.open({ id: data.record.injuryClassification.id });
+                            //    }
+                            //},
                             {
                                 text: app.localize('Edit'),
-                                visible: function () {
-                                    return _permissions.edit;
+                                visible: function (data) {
+                                    return !data.record.injuryClassification.isStatic && _permissions.edit;
                                 },
                                 action: function (data) {
                                     _createOrEditModal3.open({ id: data.record.injuryClassification.id });
@@ -617,8 +618,8 @@
                             },
                             {
                                 text: app.localize('Delete'),
-                                visible: function () {
-                                    return _permissions.delete;
+                                visible: function (data) {
+                                    return !data.record.injuryClassification.isStatic && _permissions.delete;
                                 },
                                 action: function (data) {
                                     deleteInjuryClassification(data.record.injuryClassification);
@@ -771,16 +772,16 @@
                         cssClass: '',
                         text: '<i class="fal fa-ellipsis-v btnfont"></i> <span class="caret"></span>',
                         items: [
-                            {
-                                text: app.localize('View'),
-                                action: function (data) {
-                                    _viewEnvironmentConditionModal.open({ id: data.record.environmentCondition.id });
-                                }
-                            },
+                            //{
+                            //    text: app.localize('View'),
+                            //    action: function (data) {
+                            //        _viewEnvironmentConditionModal.open({ id: data.record.environmentCondition.id });
+                            //    }
+                            //},
                             {
                                 text: app.localize('Edit'),
-                                visible: function () {
-                                    return _permissions.edit;
+                                visible: function (data) {
+                                    return !data.record.environmentCondition.isStatic && _permissions.edit;
                                 },
                                 action: function (data) {
                                     _createOrEditModal4.open({ id: data.record.environmentCondition.id });
@@ -788,8 +789,8 @@
                             },
                             {
                                 text: app.localize('Delete'),
-                                visible: function () {
-                                    return _permissions.delete;
+                                visible: function (data) {
+                                    return !data.record.environmentCondition.isStatic && _permissions.delete;
                                 },
                                 action: function (data) {
                                     deleteEnvironmentCondition(data.record.environmentCondition);
@@ -939,16 +940,16 @@
                         cssClass: '',
                         text: '<i class="fal fa-ellipsis-v btnfont"></i> <span class="caret"></span>',
                         items: [
-                            {
-                                text: app.localize('View'),
-                                action: function (data) {
-                                    _viewBodyPartModal.open({ id: data.record.bodyPart.id });
-                                }
-                            },
+                            //{
+                            //    text: app.localize('View'),
+                            //    action: function (data) {
+                            //        _viewBodyPartModal.open({ id: data.record.bodyPart.id });
+                            //    }
+                            //},
                             {
                                 text: app.localize('Edit'),
-                                visible: function () {
-                                    return _permissions.edit;
+                                visible: function (data) {
+                                    return !data.record.bodyPart.isStatic && _permissions.edit;
                                 },
                                 action: function (data) {
                                     _createOrEditModal5.open({ id: data.record.bodyPart.id });
@@ -956,8 +957,8 @@
                             },
                             {
                                 text: app.localize('Delete'),
-                                visible: function () {
-                                    return _permissions.delete;
+                                visible: function (data) {
+                                    return !data.record.bodyPart.isStatic && _permissions.delete;
                                 },
                                 action: function (data) {
                                     deleteBodyPart(data.record.bodyPart);
@@ -1102,12 +1103,12 @@
                         cssClass: '',
                         text: '<i class="fal fa-ellipsis-v btnfont"></i> <span class="caret"></span>',
                         items: [
-                            {
-                                text: app.localize('View'),
-                                action: function (data) {
-                                    _viewPossibleCauseModal.open({ id: data.record.possibleCause.id });
-                                }
-                            },
+                            //{
+                            //    text: app.localize('View'),
+                            //    action: function (data) {
+                            //        _viewPossibleCauseModal.open({ id: data.record.possibleCause.id });
+                            //    }
+                            //},
                             {
                                 text: app.localize('Edit'),
                                 visible: function () {
@@ -1120,7 +1121,7 @@
                             {
                                 text: app.localize('Delete'),
                                 visible: function () {
-                                    return _permissions.delete;
+                                    return !data.record.isStatic && _permissions.delete;
                                 },
                                 action: function (data) {
                                     deletePossibleCause(data.record.possibleCause);
@@ -1270,16 +1271,16 @@
                         cssClass: '',
                         text: '<i class="fal fa-ellipsis-v btnfont"></i> <span class="caret"></span>',
                         items: [
-                            {
-                                text: app.localize('View'),
-                                action: function (data) {
-                                    _viewIncidentPreventionModal.open({ id: data.record.incidentPrevention.id });
-                                }
-                            },
+                            //{
+                            //    text: app.localize('View'),
+                            //    action: function (data) {
+                            //        _viewIncidentPreventionModal.open({ id: data.record.incidentPrevention.id });
+                            //    }
+                            //},
                             {
                                 text: app.localize('Edit'),
-                                visible: function () {
-                                    return _permissions.edit;
+                                visible: function (data) {
+                                    return !data.record.incidentPrevention.isStatic && _permissions.edit;
                                 },
                                 action: function (data) {
                                     _createOrEditModal7.open({ id: data.record.incidentPrevention.id });
@@ -1287,8 +1288,8 @@
                             },
                             {
                                 text: app.localize('Delete'),
-                                visible: function () {
-                                    return _permissions.delete;
+                                visible: function (data) {
+                                    return !data.record.incidentPrevention.isStatic && _permissions.delete;
                                 },
                                 action: function (data) {
                                     deleteIncidentPrevention(data.record.incidentPrevention);
@@ -1432,16 +1433,16 @@
                         cssClass: '',
                         text: '<i class="fal fa-ellipsis-v btnfont"></i> <span class="caret"></span>',
                         items: [
-                            {
-                                text: app.localize('View'),
-                                action: function (data) {
-                                    _viewIncidentTreatmentModal.open({ id: data.record.incidentTreatment.id });
-                                }
-                            },
+                            //{
+                            //    text: app.localize('View'),
+                            //    action: function (data) {
+                            //        _viewIncidentTreatmentModal.open({ id: data.record.incidentTreatment.id });
+                            //    }
+                            //},
                             {
                                 text: app.localize('Edit'),
-                                visible: function () {
-                                    return _permissions.edit;
+                                visible: function (data) {
+                                    return !data.record.incidentTreatment.isStatic && _permissions.edit;
                                 },
                                 action: function (data) {
                                     _createOrEditModal8.open({ id: data.record.incidentTreatment.id });
@@ -1449,8 +1450,8 @@
                             },
                             {
                                 text: app.localize('Delete'),
-                                visible: function () {
-                                    return _permissions.delete;
+                                visible: function (data) {
+                                    return !data.record.incidentTreatment.isStatic && _permissions.delete;
                                 },
                                 action: function (data) {
                                     deleteIncidentTreatment(data.record.incidentTreatment);
@@ -1764,16 +1765,16 @@
                         cssClass: '',
                         text: '<i class="fal fa-ellipsis-v btnfont"></i> <span class="caret"></span>',
                         items: [
-                            {
-                                text: app.localize('View'),
-                                action: function (data) {
-                                    _viewIncidentUnsafeConditionModal.open({ id: data.record.incidentUnsafeCondition.id });
-                                }
-                            },
+                            //{
+                            //    text: app.localize('View'),
+                            //    action: function (data) {
+                            //        _viewIncidentUnsafeConditionModal.open({ id: data.record.incidentUnsafeCondition.id });
+                            //    }
+                            //},
                             {
                                 text: app.localize('Edit'),
-                                visible: function () {
-                                    return _permissions.edit;
+                                visible: function (data) {
+                                    return !data.record.incidentUnsafeCondition.isStatic && _permissions.edit;
                                 },
                                 action: function (data) {
                                     _createOrEditModal10.open({ id: data.record.incidentUnsafeCondition.id });
@@ -1781,8 +1782,8 @@
                             },
                             {
                                 text: app.localize('Delete'),
-                                visible: function () {
-                                    return _permissions.delete;
+                                visible: function (data) {
+                                    return !data.record.incidentUnsafeCondition.isStatic && _permissions.delete;
                                 },
                                 action: function (data) {
                                     deleteIncidentUnsafeCondition(data.record.incidentUnsafeCondition);
@@ -1924,16 +1925,16 @@
                         cssClass: '',
                         text: '<i class="fal fa-ellipsis-v btnfont"></i> <span class="caret"></span>',
                         items: [
-                            {
-                                text: app.localize('View'),
-                                action: function (data) {
-                                    _viewIncidentUnsafePeopleModal.open({ id: data.record.incidentUnsafePeople.id });
-                                }
-                            },
+                            //{
+                            //    text: app.localize('View'),
+                            //    action: function (data) {
+                            //        _viewIncidentUnsafePeopleModal.open({ id: data.record.incidentUnsafePeople.id });
+                            //    }
+                            //},
                             {
                                 text: app.localize('Edit'),
-                                visible: function () {
-                                    return _permissions.edit;
+                                visible: function (data) {
+                                    return !data.record.incidentUnsafePeople.isStatic && _permissions.edit;
                                 },
                                 action: function (data) {
                                     _createOrEditModal11.open({ id: data.record.incidentUnsafePeople.id });
@@ -1941,8 +1942,8 @@
                             },
                             {
                                 text: app.localize('Delete'),
-                                visible: function () {
-                                    return _permissions.delete;
+                                visible: function (data) {
+                                    return !data.record.incidentUnsafePeople.isStatic && _permissions.delete;
                                 },
                                 action: function (data) {
                                     deleteIncidentUnsafePeople(data.record.incidentUnsafePeople);

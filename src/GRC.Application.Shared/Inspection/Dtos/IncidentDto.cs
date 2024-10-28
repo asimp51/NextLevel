@@ -4,14 +4,15 @@ using Abp.Application.Services.Dto;
 
 namespace GRC.Inspection.Dtos
 {
-    public class IncidentDto : EntityDto
+    public class IncidentDto : AuditedEntityDto
     {
 		public int? Priority { get; set; }
 		public  string AutoCode { get; set; }
 
 		public int? Status { get; set; }
+        public  long? OrganizationUnitId { get; set; }
 
-		public DateTime? DueDate { get; set; }
+        public DateTime? DueDate { get; set; }
 
 		public string IncidentName { get; set; }
 

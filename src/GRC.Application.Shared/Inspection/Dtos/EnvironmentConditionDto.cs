@@ -9,6 +9,7 @@ namespace GRC.Inspection.Dtos
 		public string Name { get; set; }
 
 		public string Description { get; set; }
+        public virtual bool IsStatic { get; set; }
 
 
 

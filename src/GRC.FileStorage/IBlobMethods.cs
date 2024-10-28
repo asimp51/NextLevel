@@ -39,5 +39,6 @@ namespace GRC.FileStorage
         Task<bool> DeleteBlob(CloudBlobContainer container, string Uri);
 		Task<CloudBlockBlob> CopyDeleteBlob(string destinationDirectoryName, string sourceDirectoryName, string Url);
 
-	}
+
+    }
 }

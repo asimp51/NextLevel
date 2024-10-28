@@ -18,9 +18,9 @@ namespace GRC.Inspection
 		public virtual int? Reportable { get; set; }
 		
 		public virtual string ExternalOrganization { get; set; }
-		
-		public virtual int? WhoNoified { get; set; }
-		public virtual int? FiveId { get; set; }
+
+        public virtual string WhoNoified { get; set; }
+        public virtual int? FiveId { get; set; }
 		public virtual int? IncidentCrisisTeamId { get; set; }
 		public virtual int? IncidentResponseTeamId { get; set; }
 		public string FilePath { get; set; }
@@ -33,10 +33,13 @@ namespace GRC.Inspection
 		public virtual DateTime? NotifiedDate { get; set; }
 		
 		public virtual int? PriorIncident { get; set; }
-		
-		public virtual int? IncidentCondition { get; set; }
-		
-		public virtual int? IncidentRisk { get; set; }
+        public virtual string PriorIncidentDescription { get; set; }
+
+        public virtual int? IncidentCondition { get; set; }
+        public virtual string IncidentDescription { get; set; }
+
+
+        public virtual int? IncidentRisk { get; set; }
 		
 		public virtual int? DirectCause { get; set; }
 		
@@ -44,7 +47,7 @@ namespace GRC.Inspection
 		
 		public virtual string RCADescription { get; set; }
 		
-		public virtual int? LWD { get; set; }
+		public virtual decimal? LWD { get; set; }
 		
 		public virtual int? IncidentCostId { get; set; }
 		

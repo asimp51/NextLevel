@@ -47,7 +47,8 @@ namespace GRC.Inspection
 							IncidentPrevention = new IncidentPreventionDto
 							{
                                 Name = o.Name,
-                                Id = o.Id
+                                Id = o.Id,
+								IsStatic=o.IsStatic
 							}
 						};
 

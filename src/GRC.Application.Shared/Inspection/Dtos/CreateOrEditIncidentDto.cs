@@ -10,8 +10,11 @@ namespace GRC.Inspection.Dtos
     {
 
 		public int Priority { get; set; }
+        public  string AutoCode { get; set; }
+        public virtual long? OrganizationUnitId { get; set; }
+        public virtual string IncidentPreventionDescription { get; set; }
 
-		public  string IncidentCode { get; set; }
+        public string IncidentCode { get; set; }
 
 		public int Status { get; set; }
 
@@ -21,7 +24,10 @@ namespace GRC.Inspection.Dtos
         public DateTime DueDate { get; set; }
         public  int? IsInternal { get; set; }
 
+        public virtual bool IsSubmit { get; set; }
+        public virtual bool IsRepeated { get; set; }
 
+        public virtual string SafetyMeasures { get; set; }
         public string IncidentName { get; set; }
 		
 		
@@ -153,13 +159,18 @@ namespace GRC.Inspection.Dtos
 		 		 public int? IncidentUnsafePeopleId { get; set; }
 		 
 		 		 public int? IncidentPreventionId { get; set; }
+        public CreateOrEditIncidentResponceDto IncidentResponce { get; set; }
 
-		public List<int> Incidentharm { get; set; }
+        public List<int> Incidentharm { get; set; }
 		public List<IncidentInjuryDto> Repeated { get; set; }
-		public List<int> UnsafeWorkplaces { get; set; }
+        public List<IncidentAssaultDto> Repeated1 { get; set; }
+        public List<IncidentVehicleDto> Repeated2 { get; set; }
+
+        public List<int> UnsafeWorkplaces { get; set; }
         public virtual string UnsafeWorkplaceData { get; set; }
 
         public virtual string PreventionData { get; set; }
+        public virtual string IncidentHarmData { get; set; }
 
         public List<int> UnsafePractices { get; set; }
         public List<long> IncidentCollaborations { get; set; }

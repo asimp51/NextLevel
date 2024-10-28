@@ -341,7 +341,7 @@ namespace GRC.FileStorage
 
 			var result = await directory.ListBlobsSegmentedAsync(true, BlobListingDetails.None, 500, null, null, null);
             var listOBlobs = result.Results;
-            //List<string> listOBlob = new List<string>();
+            List<string> listOBlob = new List<string>();
             //foreach (IListBlobItem blobItem in listOBlobs)
             //{
             //    string oneFile = GetFileNameFromBlobURI(blobItem.Uri, ContainerName);

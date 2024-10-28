@@ -7,20 +7,23 @@ using GRC.Dto;
 using System.Collections.Generic;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using GRC.MRM.Dtos;
+using Microsoft.AspNetCore.Http;
 
 namespace GRC.Inspection
 {
     public interface IIncidentsAppService : IApplicationService 
     {
         Task<PagedResultDto<GetIncidentForViewDto>> GetAll(GetAllIncidentsInput input);
+        Task<string> UploadDocument(IFormFile files, string documentFolder);
 
         Task<GetIncidentForViewDto> GetIncidentForView(int id);
 
 		Task<GetIncidentForEditOutput> GetIncidentForEdit(EntityDto input);
 
 		Task<object> CreateOrEdit(CreateOrEditIncidentDto input);
+        Task MakeFolder();
 
-		Task Delete(EntityDto input);
+        Task Delete(EntityDto input);
 
 		Task<FileDto> GetIncidentsToExcel(GetAllIncidentsForExcelInput input);
 
@@ -32,8 +35,9 @@ namespace GRC.Inspection
 		Task<List<IncidentIncidentCategoryLookupTableDto>> GetAllIncidentCategoryForTableDropdown();
 		
 		Task<List<IncidentIncidentSubCategoryLookupTableDto>> GetAllIncidentSubCategoryForTableDropdown(int id);
-		
-		Task<List<IncidentIncidentAnalysisLookupTableDto>> GetAllIncidentAnalysisForTableDropdown();
+		Task<List<IncidentFileDto>> GetFilesInSubfolder(string directoryName);
+
+        Task<List<IncidentIncidentAnalysisLookupTableDto>> GetAllIncidentAnalysisForTableDropdown();
 		
 		Task<List<IncidentIncidentTreatmentLookupTableDto>> GetAllIncidentTreatmentForTableDropdown();
 

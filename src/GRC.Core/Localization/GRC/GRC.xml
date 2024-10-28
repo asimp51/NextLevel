@@ -551,6 +551,9 @@
     <text name="EditIncidentFile">Edit incident file</text>
     <text name="DeleteIncidentFile">Delete incident file</text>
     <text name="IncidentFiles">Incident files</text>
+        <text name="Harmresultingfromtheevent">Harm(s) resulting from the event?</text>
+
+    
     <text name="AssessRisk">Assess Risk</text>
     <text name="TodoList">Todo list</text>
     <text name="AssignedTasks">Assigned Tasks</text>
@@ -1097,6 +1100,9 @@
     <text name="HSEMains">HSE Data Reporting</text>
     <text name="ReportingPeriodRange">Reporting period range</text>
     <text name="ReportingPeriod">Reporting Period</text>
+    <text name="ReportedBy">Reported By</text>
+    
+    <text name="Unverified">Unverified</text>
 
     <text name="HSESite">HSE Site</text>
     <text name="LeadingIndicatorYTD">Leading Indicator YTD</text>
@@ -1106,7 +1112,7 @@
     <text name="Filter">Data Filter</text>
 
     <text name="SiteName">Site name</text>
-    <text name="Site">Site</text>
+    <text name="Site">Site /Project</text>
     <text name="ReportedDate">Reported Date</text>
     <text name="InvestigationDate">Investigation Date</text>
 
@@ -1428,6 +1434,11 @@
     <text name="AskZakiForBiteSize">Ask Zaki For Bite Size :</text>
     <text name="SafetyInstructions">Safety Instructions</text>
     <text name="OperationalInstructions">Operational Instructions</text>
+    <text name="SafetyMeasures">Safety Measures In Place</text>
+    <text name="QHSEReview">QHSE Review/Evaluation</text>
+    <text name="NameAddressOfHospital">Name and Address Of Hospital</text>
+    <text name="NameAddressOfPhysician">Name and Address Of Physician</text>
+
 
     <text name="DraftDocument">Draft Document</text>
     <text name="UploadDraftDocument">Upload Draft Document</text>

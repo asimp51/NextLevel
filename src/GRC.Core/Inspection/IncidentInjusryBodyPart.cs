@@ -22,8 +22,7 @@ namespace GRC.Inspection
 		
 		public virtual int? BodyPartId { get; set; }
 		
-        [ForeignKey("BodyPartId")]
-		public BodyPart BodyPartFk { get; set; }
+   
 		
     }
 }

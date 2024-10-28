@@ -67,11 +67,24 @@ namespace GRC.Inspection
 
         public virtual string BodyPartData { get; set; }
 
+        public int? Sex { get; set; }
+     
+        public string NameAddressOfHospital { get; set; }
+        public string NameAddressOfPhysician { get; set; }
 
+
+        public int? Age { get; set; }
         public virtual int? IncidentId { get; set; }
 		
         [ForeignKey("IncidentId")]
 		public Incident IncidentFk { get; set; }
-		
+
+        public virtual string Department { get; set; }
+        public virtual int? LengthOfEmployment { get; set; }
+        public virtual int? OccupationTime { get; set; }
+        public virtual int? EmploymentCategory { get; set; }
+
+
+
     }
 }

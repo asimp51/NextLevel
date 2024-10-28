@@ -11,8 +11,9 @@ namespace GRC.Web.Areas.App.Models.Incidents
     public class CreateOrEditIncidentViewModel
     {
        public CreateOrEditIncidentDto Incident { get; set; }
+        public CreateOrEditIncidentResponceDto IncidentResponce { get; set; }
 
-	   		public string UserName { get; set;}
+        public string UserName { get; set;}
 
 		public string IncidentCategoryCategoryName { get; set;}
 
@@ -49,13 +50,14 @@ namespace GRC.Web.Areas.App.Models.Incidents
 	new IncidentUserLookupTableDto{ DisplayName = "Major structural failure or collapse", Id=5 },
 	new IncidentUserLookupTableDto{ DisplayName = "Property, material, or equipment Damage", Id=6 },
 	new IncidentUserLookupTableDto{ DisplayName = "Environmental Impact", Id=7 },
-	new IncidentUserLookupTableDto{ DisplayName = "Reputational Loss", Id=8 },
-	new IncidentUserLookupTableDto{ DisplayName = "Finacial Loss", Id=9 },
-		new IncidentUserLookupTableDto{ DisplayName = "Vehicle Accident", Id=10 }
+	new IncidentUserLookupTableDto{ DisplayName = "Reputational Damage", Id=8 },
+    new IncidentUserLookupTableDto{ DisplayName = "Vehicle Accident", Id=9 },
+    new IncidentUserLookupTableDto{ DisplayName = "Other", Id= 10},
 
 };
-		
-		public List<IncidentIncidentCategoryLookupTableDto> IncidentIncidentCategoryList { get; set;}
+
+        public string[] HarmList { get; set; }
+        public List<IncidentIncidentCategoryLookupTableDto> IncidentIncidentCategoryList { get; set;}
 
 public List<IncidentIncidentSubCategoryLookupTableDto> IncidentIncidentSubCategoryList { get; set;}
 
@@ -66,11 +68,14 @@ public List<IncidentIncidentTreatmentLookupTableDto> IncidentIncidentTreatmentLi
 public IEnumerable<SelectListItem> IncidentOrganizationUnitList { get; set;}
 
 public List<IncidentIncidentUnsafeConditionLookupTableDto> IncidentIncidentUnsafeConditionList { get; set;}
+        public string[] UnsafeConditionList { get; set; }
+        public List<IncidentIncidentUnsafePeopleLookupTableDto> IncidentIncidentUnsafePeopleList { get; set;}
+        public string[] UnsafePeopleList { get; set; }
 
-public List<IncidentIncidentUnsafePeopleLookupTableDto> IncidentIncidentUnsafePeopleList { get; set;}
+        public List<IncidentIncidentPreventionLookupTableDto> IncidentIncidentPreventionList { get; set;}
+        public string[] PreventionList { get; set; }
 
-public List<IncidentIncidentPreventionLookupTableDto> IncidentIncidentPreventionList { get; set;}
-		public List<IncidentIncidentUnsafeConditionLookupTableDto> IncidentWeatherConditionList { get; set; }
+        public List<IncidentIncidentUnsafeConditionLookupTableDto> IncidentWeatherConditionList { get; set; }
 
 
 		public bool IsEditMode => Incident.Id.HasValue;

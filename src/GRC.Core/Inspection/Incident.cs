@@ -17,15 +17,19 @@ namespace GRC.Inspection
         [DatabaseGenerated(DatabaseGeneratedOption.Computed)]
         public virtual string AutoCode { get; set; }
         public virtual int? Priority { get; set; }
-		
-		public virtual int? Status { get; set; }
+        public virtual bool IsRepeated { get; set; }
+
+
+        public virtual int? Status { get; set; }
 		
 		public virtual DateTime? DueDate { get; set; }
         public virtual DateTime? ReportedDate { get; set; }
 
         public virtual DateTime? InvestigationDate { get; set; }
+        public virtual long? OrganizationUnitId { get; set; }
 
-
+        [ForeignKey("OrganizationUnitId")]
+        public OrganizationUnit OrganizationUnitFk { get; set; }
         public virtual string IncidentName { get; set; }
 		
 		public virtual string IncidentDescription { get; set; }
@@ -158,7 +162,10 @@ namespace GRC.Inspection
 		
         [ForeignKey("IncidentPreventionId")]
 		public IncidentPrevention IncidentPreventionFk { get; set; }
-		public virtual List<IncidentResponce> IncidentResponces { get; set; }
+
+        public virtual string IncidentPreventionDescription { get; set; }
+
+        public virtual List<IncidentResponce> IncidentResponces { get; set; }
 
         public virtual string UnsafeWorkplaceData { get; set; }
 
@@ -166,6 +173,10 @@ namespace GRC.Inspection
 
         public virtual string UnsafePracticeData { get; set; }
 
+        public virtual string IncidentHarmData { get; set; }
+        public virtual bool IsSubmit { get; set; }
+
+        public virtual string SafetyMeasures { get; set; }
 
         public virtual string IncidentCollaborationData { get; set; }
 

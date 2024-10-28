@@ -83,6 +83,15 @@ namespace GRC.Features
                 inputType: new CheckboxInputType()
             );
 
+
+            // AI
+
+            var aIeature = context.Create(
+                AppFeatures.AIFeature,
+                defaultValue: "false",
+                displayName: L("AIFeature"),
+                inputType: new CheckboxInputType()
+            );
             ///  Module
 
 

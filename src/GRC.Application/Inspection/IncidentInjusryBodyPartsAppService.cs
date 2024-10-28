@@ -39,13 +39,11 @@ namespace GRC.Inspection
 
 		 public async Task<PagedResultDto<GetIncidentInjusryBodyPartForViewDto>> GetAll(GetAllIncidentInjusryBodyPartsInput input)
          {
-			
+
 			var filteredIncidentInjusryBodyParts = _incidentInjusryBodyPartRepository.GetAll()
-						.Include( e => e.IncidentInjuryFk)
-						.Include( e => e.BodyPartFk)
-						.WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false )
-						.WhereIf(!string.IsNullOrWhiteSpace(input.IncidentInjuryDescriptionFilter), e => e.IncidentInjuryFk != null && e.IncidentInjuryFk.Description == input.IncidentInjuryDescriptionFilter)
-						.WhereIf(!string.IsNullOrWhiteSpace(input.BodyPartBodyNameFilter), e => e.BodyPartFk != null && e.BodyPartFk.BodyName == input.BodyPartBodyNameFilter);
+						.Include(e => e.IncidentInjuryFk)
+						.WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false)
+						.WhereIf(!string.IsNullOrWhiteSpace(input.IncidentInjuryDescriptionFilter), e => e.IncidentInjuryFk != null && e.IncidentInjuryFk.Description == input.IncidentInjuryDescriptionFilter);
 
 			var pagedAndFilteredIncidentInjusryBodyParts = filteredIncidentInjusryBodyParts
                 .OrderBy(input.Sorting ?? "id asc")
@@ -154,13 +152,11 @@ namespace GRC.Inspection
 
 		public async Task<FileDto> GetIncidentInjusryBodyPartsToExcel(GetAllIncidentInjusryBodyPartsForExcelInput input)
          {
-			
+
 			var filteredIncidentInjusryBodyParts = _incidentInjusryBodyPartRepository.GetAll()
-						.Include( e => e.IncidentInjuryFk)
-						.Include( e => e.BodyPartFk)
-						.WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false )
-						.WhereIf(!string.IsNullOrWhiteSpace(input.IncidentInjuryDescriptionFilter), e => e.IncidentInjuryFk != null && e.IncidentInjuryFk.Description == input.IncidentInjuryDescriptionFilter)
-						.WhereIf(!string.IsNullOrWhiteSpace(input.BodyPartBodyNameFilter), e => e.BodyPartFk != null && e.BodyPartFk.BodyName == input.BodyPartBodyNameFilter);
+						.Include(e => e.IncidentInjuryFk)
+						.WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false)
+						.WhereIf(!string.IsNullOrWhiteSpace(input.IncidentInjuryDescriptionFilter), e => e.IncidentInjuryFk != null && e.IncidentInjuryFk.Description == input.IncidentInjuryDescriptionFilter);
 
 			var query = (from o in filteredIncidentInjusryBodyParts
                          join o1 in _lookup_incidentInjuryRepository.GetAll() on o.IncidentInjuryId equals o1.Id into j1

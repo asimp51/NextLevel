@@ -33,12 +33,14 @@ namespace GRC.Inspection.Dtos
 		 		 public int? InjuryClassificationId { get; set; }
 
 		 		 public int? IncidentId { get; set; }
-		public List<int> injuryNature { get; set; }
-		public List<int> incidentTreatment { get; set; }
+		public List<int?> injuryNature { get; set; }
+		public List<int?> incidentTreatment { get; set; }
 
-		public List<int> injurypart { get; set; }
-
-		public List<dynamic> IncidentUserList { get; set; }
+		public List<int?> injurypart { get; set; }
+        public virtual int? IsInternal { get; set; }
+        public string NameAddressOfHospital { get; set; }
+        public string NameAddressOfPhysician { get; set; }
+        public List<dynamic> IncidentUserList { get; set; }
 		public List<IncidentUserLookupTableDto> IncidentUserReportList { get; set; }
 
 

@@ -837,6 +837,10 @@ _todolistsService.createList(data).done(function () {
                 _modalManager.close();
                 debugger;
                 $("#status").val("")
+                $("#Incident_Status").val(3);
+                $("#Save-incident").val(3);
+
+                
                 abp.event.trigger('app.UpdateKanbanBoard');
                 abp.event.trigger('app.createOrEditTodoModalSaved');
                 abp.event.trigger('app.createOrEditTodolistModalSaved');
