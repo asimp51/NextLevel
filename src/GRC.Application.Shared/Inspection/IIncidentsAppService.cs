@@ -20,9 +20,11 @@ namespace GRC.Inspection
 
 		Task<GetIncidentForEditOutput> GetIncidentForEdit(EntityDto input);
 
-		Task<object> CreateOrEdit(CreateOrEditIncidentDto input);
+		Task<object> CreateOrEdit(CreateOrEditIncidentDto1 input);
         Task MakeFolder();
+        Task<Tuple<Byte[], string>> DownloadDocument(string url);
 
+        Task<bool> DeleteDocument(string Uri);
         Task Delete(EntityDto input);
 
 		Task<FileDto> GetIncidentsToExcel(GetAllIncidentsForExcelInput input);
@@ -42,8 +44,9 @@ namespace GRC.Inspection
 		Task<List<IncidentIncidentTreatmentLookupTableDto>> GetAllIncidentTreatmentForTableDropdown();
 
         Task<IEnumerable<SelectListItem>> GetAllOrganizationUnitForTableDropdown();
-		
-		Task<List<IncidentIncidentUnsafeConditionLookupTableDto>> GetAllIncidentUnsafeConditionForTableDropdown();
+        Task<List<IncidentIncidentUnsafeConditionLookupTableDto>> GetAllIncidentPossibleCauseForTableDropdown();
+
+        Task<List<IncidentIncidentUnsafeConditionLookupTableDto>> GetAllIncidentUnsafeConditionForTableDropdown();
 		Task<List<IncidentIncidentUnsafeConditionLookupTableDto>> GetAllEnvironmentConditionForTableDropdown();
 
 		Task<List<IncidentIncidentUnsafePeopleLookupTableDto>> GetAllIncidentUnsafePeopleForTableDropdown();

@@ -30,7 +30,9 @@
                 locale: abp.localization.currentLanguage.name,
                 format: 'L'
             });
-
+            //$('#' + modalId).on('shown.bs.modal', function () {
+            //    $(document).off('focusin.modal');
+            //});
             _$riskHazardInformationForm = _modalManager.getModal().find('form[name=RiskHazardInformationsForm]');
             _$riskHazardInformationForm.validate();
 

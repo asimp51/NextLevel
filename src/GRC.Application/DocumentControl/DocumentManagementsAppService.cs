@@ -706,7 +706,7 @@ namespace GRC.DocumentControl
                 { 
                     foreach (var itm in group)
                     {
-                        if (!result.Contains(itm))
+                        if (result.Where(c=>c.id==itm.id).Count()==0)
                         {
                             var childNode = new FileData
                             {
@@ -1339,10 +1339,10 @@ namespace GRC.DocumentControl
 		 [AbpAuthorize(AppPermissions.Pages_DocumentManagements_Delete)]
          public async Task Delete(EntityDto input)
          {
-         
-                await _projectFileWorkflowRepository.DeleteAsync(c => c.ProjectFileId == input.Id);
+          var pf=  await _projectFileRepository.FirstOrDefaultAsync(input.Id);
+
+            await _projectFileWorkflowRepository.DeleteAsync(c => c.ProjectFileId == input.Id);
                 await _projectFileRepository.DeleteAsync(input.Id);
-            
            
          } 
 

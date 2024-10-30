@@ -35,7 +35,7 @@ namespace GRC.FileStorage
         Task<bool> BlobExists(CloudBlobContainer container, string fileName);
         Task<string> GetFileNameFromBlobURI(Uri theUri, string containerName);
         Task<IEnumerable<IListBlobItem>> GetFilesInSubfolder(string directoryName);
-        Task<bool> DeleteBlob(string sourceDirectoryName,string blobName);
+        Task<bool> DeleteBlob(CloudBlobContainer container, string sourceDirectoryName, string blobName);
         Task<bool> DeleteBlob(CloudBlobContainer container, string Uri);
 		Task<CloudBlockBlob> CopyDeleteBlob(string destinationDirectoryName, string sourceDirectoryName, string Url);
 

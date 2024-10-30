@@ -13,7 +13,9 @@
             debugger;
             _modalManager = modalManager;
             var modalId = _modalManager.getModalId();
-
+            //$('#' + modalId).on('shown.bs.modal', function () {
+            //    $(document).off('focusin.modal');
+            //});
             var modal = _modalManager.getModal();
             modal.find('.date-picker').datetimepicker({
                 locale: abp.localization.currentLanguage.name,

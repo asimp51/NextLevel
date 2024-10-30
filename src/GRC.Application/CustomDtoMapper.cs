@@ -424,6 +424,8 @@ namespace GRC
             configuration.CreateMap<CreateOrEditIncidentCommentDto, IncidentComment>().ReverseMap();
             configuration.CreateMap<IncidentCommentDto, IncidentComment>().ReverseMap();
             configuration.CreateMap<CreateOrEditIncidentDto, Incident>().ReverseMap();
+            configuration.CreateMap<CreateOrEditIncidentDto1, Incident>().ReverseMap();
+
             configuration.CreateMap<IncidentDto, Incident>().ReverseMap();
             configuration.CreateMap<CreateOrEditIncidentCategoryDto, IncidentCategory>().ReverseMap();
             configuration.CreateMap<IncidentCategoryDto, IncidentCategory>().ReverseMap();

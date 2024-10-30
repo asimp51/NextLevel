@@ -12,6 +12,7 @@ namespace GRC.Web.Areas.App.Models.Incidents
     {
        public CreateOrEditIncidentDto Incident { get; set; }
         public CreateOrEditIncidentResponceDto IncidentResponce { get; set; }
+        public List<IncidentFileDto> MyFiles { get; set; } = new List<IncidentFileDto>();
 
         public string UserName { get; set;}
 
@@ -67,7 +68,9 @@ public List<IncidentIncidentTreatmentLookupTableDto> IncidentIncidentTreatmentLi
 
 public IEnumerable<SelectListItem> IncidentOrganizationUnitList { get; set;}
 
-public List<IncidentIncidentUnsafeConditionLookupTableDto> IncidentIncidentUnsafeConditionList { get; set;}
+        public List<IncidentIncidentUnsafeConditionLookupTableDto> IncidentPossibleCauseList { get; set; }
+        public string[] PossibleCauseList { get; set; }
+        public List<IncidentIncidentUnsafeConditionLookupTableDto> IncidentIncidentUnsafeConditionList { get; set;}
         public string[] UnsafeConditionList { get; set; }
         public List<IncidentIncidentUnsafePeopleLookupTableDto> IncidentIncidentUnsafePeopleList { get; set;}
         public string[] UnsafePeopleList { get; set; }

@@ -6,7 +6,7 @@ using System.Collections.Generic;
 
 namespace GRC.Inspection.Dtos
 {
-    public class CreateOrEditIncidentDto : EntityDto<int?>
+    public class CreateOrEditIncidentDto : AuditedEntityDto<int?>
     {
 
 		public int Priority { get; set; }
@@ -167,6 +167,8 @@ namespace GRC.Inspection.Dtos
         public List<IncidentVehicleDto> Repeated2 { get; set; }
 
         public List<int> UnsafeWorkplaces { get; set; }
+        public List<int> PossibleCauseList { get; set; }
+
         public virtual string UnsafeWorkplaceData { get; set; }
 
         public virtual string PreventionData { get; set; }
@@ -184,4 +186,186 @@ namespace GRC.Inspection.Dtos
 
 
     }
+
+    public class CreateOrEditIncidentDto1 : EntityDto<int?>
+    {
+
+        public int Priority { get; set; }
+        public string AutoCode { get; set; }
+        public virtual long? OrganizationUnitId { get; set; }
+        public virtual string IncidentPreventionDescription { get; set; }
+
+        public string IncidentCode { get; set; }
+
+        public int Status { get; set; }
+
+        public DateTime? ReportedDate { get; set; }
+
+        public DateTime? InvestigationDate { get; set; }
+        public DateTime DueDate { get; set; }
+        public int? IsInternal { get; set; }
+
+        public virtual bool IsSubmit { get; set; }
+        public virtual bool IsRepeated { get; set; }
+
+        public virtual string SafetyMeasures { get; set; }
+        public string IncidentName { get; set; }
+
+
+        public string IncidentDescription { get; set; }
+
+
+        public string NameReportedby { get; set; }
+
+
+        public string Location { get; set; }
+
+
+        public string Latitude { get; set; }
+
+
+        public string Longitude { get; set; }
+
+
+        public DateTime? IncidentDate { get; set; }
+
+
+        public string Shift { get; set; }
+
+
+        public bool IsEmployee { get; set; }
+
+
+        public string EmployeeName { get; set; }
+
+
+        public string DetailInformation { get; set; }
+
+
+        public string Site { get; set; }
+
+
+        public int? Classification { get; set; }
+
+
+        public int? IsSafe { get; set; }
+
+
+        public string ObservationSituation { get; set; }
+
+
+        public string ObservationInvolved { get; set; }
+
+
+        public string ObservationLocation { get; set; }
+
+
+        public string ObservationShift { get; set; }
+
+
+        public int? ObservationWitness { get; set; }
+
+
+        public string ObservationWintnessName { get; set; }
+
+
+        public int? ObservationNotification { get; set; }
+
+
+        public string Activities { get; set; }
+
+
+        public string Equipment { get; set; }
+
+
+        public string WhatHappend { get; set; }
+
+
+        public int? EquipSpecified { get; set; }
+
+
+        public int? EquipAvailable { get; set; }
+
+
+        public int? EquipUsed { get; set; }
+
+
+        public int? IncidentNotified { get; set; }
+
+
+        public string IncidentNotifiedName { get; set; }
+
+
+        public int? IncidentAnyWitness { get; set; }
+
+
+        public string IncidentWitnessName { get; set; }
+
+
+        public int? WeatherCondition { get; set; }
+
+
+        public int? PoliceCalled { get; set; }
+
+
+        public string PoliceDescription { get; set; }
+
+
+        public string PossibleCause { get; set; }
+
+
+        public string PossibleAction { get; set; }
+
+
+        public long? Assignee { get; set; }
+
+        public int? IncidentCategoryId { get; set; }
+
+        public int? IncidentSubCategoryId { get; set; }
+
+        public long? ReportedById { get; set; }
+
+        public long? EmployeeId { get; set; }
+
+        public int? IncidentAnalysisId { get; set; }
+
+        public int? IncidentTreatmentId { get; set; }
+
+        public long? AssaultUserId { get; set; }
+
+        public long? AssaultDepartmentId { get; set; }
+
+        public int? IncidentUnsafeConditionId { get; set; }
+
+        public int? IncidentUnsafePeopleId { get; set; }
+
+        public int? IncidentPreventionId { get; set; }
+        public CreateOrEditIncidentResponceDto IncidentResponce { get; set; }
+
+        public List<int> Incidentharm { get; set; }
+        public List<IncidentInjuryDto> Repeated { get; set; }
+        public List<IncidentAssaultDto> Repeated1 { get; set; }
+        public List<IncidentVehicleDto> Repeated2 { get; set; }
+
+        public List<int> UnsafeWorkplaces { get; set; }
+        public List<int> PossibleCauseList { get; set; }
+
+        public virtual string UnsafeWorkplaceData { get; set; }
+
+        public virtual string PreventionData { get; set; }
+        public virtual string IncidentHarmData { get; set; }
+
+        public List<int> UnsafePractices { get; set; }
+        public List<long> IncidentCollaborations { get; set; }
+        public List<int> Prevention { get; set; }
+
+        public virtual string UnsafePracticeData { get; set; }
+
+
+        public virtual string IncidentCollaborationData { get; set; }
+
+
+
+    }
+
 }

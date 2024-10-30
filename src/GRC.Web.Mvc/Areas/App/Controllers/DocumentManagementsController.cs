@@ -655,6 +655,7 @@ namespace GRC.Web.Areas.App.Controllers
                 Pf.Hierarchy = subfolders.FirstOrDefault().Project.Hierarchy;
                 Pf.ActiveFile = true;
                 Pf.CurrentFile = false;
+                Pf.RecordId = (int)Id; //subfolders.FirstOrDefault().Project.Id;
                 Pf.DocumentTemplateType = obj.DocumentTemplateType;
                 Pf.OrganizationUnitId = obj.OrganizationUnitId;
                 Pf.DocumentCategoryId = obj.DocumentCategoryId;

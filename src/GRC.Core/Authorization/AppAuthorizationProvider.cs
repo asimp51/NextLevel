@@ -399,10 +399,10 @@ namespace GRC.Authorization
             //suggestedChanges.CreateChildPermission(AppPermissions.Pages_SuggestedChanges_Edit, L("EditSuggestedChange"));
             //suggestedChanges.CreateChildPermission(AppPermissions.Pages_SuggestedChanges_Delete, L("DeleteSuggestedChange"));
 
-            //var possibleCauses = pages.CreateChildPermission(AppPermissions.Pages_PossibleCauses, L("PossibleCauses"));
-            //possibleCauses.CreateChildPermission(AppPermissions.Pages_PossibleCauses_Create, L("CreateNewPossibleCause"));
-            //possibleCauses.CreateChildPermission(AppPermissions.Pages_PossibleCauses_Edit, L("EditPossibleCause"));
-            //possibleCauses.CreateChildPermission(AppPermissions.Pages_PossibleCauses_Delete, L("DeletePossibleCause"));
+            var possibleCauses = pages.CreateChildPermission(AppPermissions.Pages_PossibleCauses, L("PossibleCauses"));
+            possibleCauses.CreateChildPermission(AppPermissions.Pages_PossibleCauses_Create, L("CreateNewPossibleCause"));
+            possibleCauses.CreateChildPermission(AppPermissions.Pages_PossibleCauses_Edit, L("EditPossibleCause"));
+            possibleCauses.CreateChildPermission(AppPermissions.Pages_PossibleCauses_Delete, L("DeletePossibleCause"));
 
             var environmentConditions = pages.CreateChildPermission(AppPermissions.Pages_EnvironmentConditions, L("EnvironmentConditions"), featureDependency: new SimpleFeatureDependency(AppFeatures.IncidentsManagement));
             environmentConditions.CreateChildPermission(AppPermissions.Pages_EnvironmentConditions_Create, L("CreateNewEnvironmentCondition"));
@@ -419,10 +419,10 @@ namespace GRC.Authorization
             injuryClassifications.CreateChildPermission(AppPermissions.Pages_InjuryClassifications_Edit, L("EditInjuryClassification"));
             injuryClassifications.CreateChildPermission(AppPermissions.Pages_InjuryClassifications_Delete, L("DeleteInjuryClassification"));
 
-            var bodyParts = pages.CreateChildPermission(AppPermissions.Pages_BodyParts, L("BodyParts"), featureDependency: new SimpleFeatureDependency(AppFeatures.IncidentsManagement));
-            bodyParts.CreateChildPermission(AppPermissions.Pages_BodyParts_Create, L("CreateNewBodyPart"));
-            bodyParts.CreateChildPermission(AppPermissions.Pages_BodyParts_Edit, L("EditBodyPart"));
-            bodyParts.CreateChildPermission(AppPermissions.Pages_BodyParts_Delete, L("DeleteBodyPart"));
+            //var bodyParts = pages.CreateChildPermission(AppPermissions.Pages_BodyParts, L("BodyParts"), featureDependency: new SimpleFeatureDependency(AppFeatures.IncidentsManagement));
+            //bodyParts.CreateChildPermission(AppPermissions.Pages_BodyParts_Create, L("CreateNewBodyPart"));
+            //bodyParts.CreateChildPermission(AppPermissions.Pages_BodyParts_Edit, L("EditBodyPart"));
+            //bodyParts.CreateChildPermission(AppPermissions.Pages_BodyParts_Delete, L("DeleteBodyPart"));
 
             var injuryNatures = pages.CreateChildPermission(AppPermissions.Pages_InjuryNatures, L("InjuryNatures"), featureDependency: new SimpleFeatureDependency(AppFeatures.IncidentsManagement));
             injuryNatures.CreateChildPermission(AppPermissions.Pages_InjuryNatures_Create, L("CreateNewInjuryNature"));

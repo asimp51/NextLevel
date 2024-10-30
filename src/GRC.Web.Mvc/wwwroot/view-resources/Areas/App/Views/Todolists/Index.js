@@ -64,6 +64,7 @@
         date.setDate(date.getDate() + 1);
         var dataTable = _$todolistsTable.DataTable({
             paging: true,
+            bFilter: false,
             serverSide: true,
             processing: true,
             order: [[6, 'asc']],
@@ -80,7 +81,7 @@
                         to: $("#To").val(),
                         title: $("#Title").val(),
                         dueFrom: ($("input[type='radio'][name='WorkingDays']:checked").val() == "2" ? new Date().toJSON().slice(0, 10) : $("input[type='radio'][name='WorkingDays']:checked").val() == "3" ? new Date(new Date().setDate(new Date().getDate() + 1)).toJSON().slice(0, 10) : $("input[type='radio'][name='WorkingDays']:checked").val() == "4" ? new Date(new Date().setDate(new Date().getDate() - new Date().getDay())).toJSON().slice(0, 10) : ""),
-                        dueTo: ($("input[type='radio'][name='WorkingDays']:checked").val() == "2" ? new Date().toJSON().slice(0, 10) : $("input[type='radio'][name='WorkingDays']:checked").val() == "3" ? new Date(new Date().setDate(new Date().getDate() + 1)).toJSON().slice(0, 10) : $("input[type='radio'][name='WorkingDays']:checked").val() == "4" ? new Date(new Date().setDate(new Date().getDate() - new Date().getDay() +6)).toJSON().slice(0, 10) : ""),
+                        dueTo: ($("input[type='radio'][name='WorkingDays']:checked").val() == "2" ? new Date().toJSON().slice(0, 10) : $("input[type='radio'][name='WorkingDays']:checked").val() == "3" ? new Date(new Date().setDate(new Date().getDate() + 1)).toJSON().slice(0, 10) : $("input[type='radio'][name='WorkingDays']:checked").val() == "4" ? new Date(new Date().setDate(new Date().getDate() - new Date().getDay() + 6)).toJSON().slice(0, 10) : ""),
                         assignedby: ($("input[type='radio'][name='WorkingDays']:checked").val() == "6" ? abp.session.userId : ""),
                         isCompletedFilter: $('#IsCompletedFilterId').val(),
                         userNameFilter: $('#UserNameFilterId').val()
@@ -89,7 +90,7 @@
             },
             columnDefs: [
                 {
-                 //   width: 120,
+                    //   width: 120,
                     targets: 6,
                     data: null,
                     orderable: false,
@@ -108,29 +109,29 @@
                             {
                                 text: app.localize('Edit'),
                                 visible: function (full) {
-                                 //   var rev = full.record.assignees.map(function (index, dom) { return index.id })
-                                 //  // const toNumbers = rev.map((i) => Number(i));
-                                 //  // var cir = rev.split(',');
-                                 //   //const toNumbers1 = cir.map((i) => Number(i));
-                                 //   //if ((toNumbers.indexOf(abp.session.userId) > -1)) {
-                                 //   //    alert("hello")
-                                 //   //}
-                                //    if ((($.inArray(abp.session.userId, rev) != -1) || full.record.todolist.creatorUserId == abp.session.userId)) {
-                                //        return true
-                                //    }
-                                    
-                                //    else {
-                                 //       return false;
-                                  //  }
+                                    //   var rev = full.record.assignees.map(function (index, dom) { return index.id })
+                                    //  // const toNumbers = rev.map((i) => Number(i));
+                                    //  // var cir = rev.split(',');
+                                    //   //const toNumbers1 = cir.map((i) => Number(i));
+                                    //   //if ((toNumbers.indexOf(abp.session.userId) > -1)) {
+                                    //   //    alert("hello")
+                                    //   //}
+                                    //    if ((($.inArray(abp.session.userId, rev) != -1) || full.record.todolist.creatorUserId == abp.session.userId)) {
+                                    //        return true
+                                    //    }
+
+                                    //    else {
+                                    //       return false;
+                                    //  }
                                     return _permissions.edit;
                                 },
                                 action: function (full) {
                                     var rev = full.record.assignees.map(function (index, dom) { return index.id })
-                                 
+
                                     if ((($.inArray(abp.session.userId, rev) != -1) || full.record.todolist.creatorUserId == abp.session.userId)) {
-                                    _createOrEditModal.open({ id: full.record.todolist.id });
+                                        _createOrEditModal.open({ id: full.record.todolist.id });
                                     }
-                                    
+
 
                                 }
                             },
@@ -149,22 +150,22 @@
                             {
                                 text: app.localize('Delete'),
                                 visible: function (full) {
-                               //     var rev = full.record.assignees.map(function (index, dom) { return index.id })
-                                   
-                               //     if ((($.inArray(abp.session.userId, rev) != -1) || full.record.todolist.creatorUserId == abp.session.userId)) {
-                                //        return true
-                                //    }
+                                    //     var rev = full.record.assignees.map(function (index, dom) { return index.id })
+
+                                    //     if ((($.inArray(abp.session.userId, rev) != -1) || full.record.todolist.creatorUserId == abp.session.userId)) {
+                                    //        return true
+                                    //    }
 
                                     //else {
-                                     //   return false;
-                                   // }
+                                    //   return false;
+                                    // }
                                     return _permissions.delete;
                                 },
                                 action: function (full) {
-                                     var rev = full.record.assignees.map(function (index, dom) { return index.id })
-                                   
+                                    var rev = full.record.assignees.map(function (index, dom) { return index.id })
+
                                     if ((($.inArray(abp.session.userId, rev) != -1) || full.record.todolist.creatorUserId == abp.session.userId)) {
-                                    deleteTodolist(full.record.todolist.id);
+                                        deleteTodolist(full.record.todolist.id);
                                     }
 
                                 }
@@ -350,33 +351,33 @@
 
                     }
 
-                   
+
                 },
                 {
                     targets: 5,
                     data: "todolist.progress",
                     name: "progress",
-                        render: function(progress) {
-                            if (progress) {
-                                return "<small class='mb-1 d-block'></small><div class='progress '><div class='progress-bar bg-primary' role='progressbar' style='width:" + progress + "%;' aria-valuenow='" + progress + "' aria-valuemin='0' aria-valuemax='100'>" + progress + "%</div></div>";
-                                //   return Status + " %";
-                            }
-
-                            return "<small class='mb-1 d-block'></small><div class='progress ' data-progressbar-value='0'><div class='progress-bar bg-primary'></div></div>";
+                    render: function (progress) {
+                        if (progress) {
+                            return "<small class='mb-1 d-block'></small><div class='progress '><div class='progress-bar bg-primary' role='progressbar' style='width:" + progress + "%;' aria-valuenow='" + progress + "' aria-valuemin='0' aria-valuemax='100'>" + progress + "%</div></div>";
+                            //   return Status + " %";
                         }
-                },
-            //    {
-            //        targets: 7,
-            //        data: "todolist.isCompleted",
-            //        name: "isCompleted",
-            //        render: function (isCompleted) {
-            //            if (isCompleted) {
-            //                return '<div class="text-center"><i class="fa fa-check kt--font-success" title="True"></i></div>';
-            //            }
-            //            return '<div class="text-center"><i class="fa fa-times-circle" title="False"></i></div>';
-            //        }
 
-            ////    },
+                        return "<small class='mb-1 d-block'></small><div class='progress ' data-progressbar-value='0'><div class='progress-bar bg-primary'></div></div>";
+                    }
+                },
+                //    {
+                //        targets: 7,
+                //        data: "todolist.isCompleted",
+                //        name: "isCompleted",
+                //        render: function (isCompleted) {
+                //            if (isCompleted) {
+                //                return '<div class="text-center"><i class="fa fa-check kt--font-success" title="True"></i></div>';
+                //            }
+                //            return '<div class="text-center"><i class="fa fa-times-circle" title="False"></i></div>';
+                //        }
+
+                ////    },
             ]
         });
 
@@ -427,7 +428,7 @@
                 id: this.id,
                 favorite: true
             }).done(function () {
-             //   abp.event.trigger('app.createOrEditFormBuilderModalSaved');
+                //   abp.event.trigger('app.createOrEditFormBuilderModalSaved');
                 abp.event.trigger('app.UpdateKanbanBoard');
 
 
@@ -450,7 +451,7 @@
                 id: this.id,
                 favorite: false
             }).done(function () {
-             //   abp.event.trigger('app.createOrEditFormBuilderModalSaved');
+                //   abp.event.trigger('app.createOrEditFormBuilderModalSaved');
                 abp.event.trigger('app.UpdateKanbanBoard');
 
 
@@ -513,7 +514,7 @@
 
 
 
-    });
+        });
 
         $("#assignedTo1").select2({
             templateResult: formatState,
@@ -596,7 +597,7 @@
         function getTodolists() {
             dataTable.ajax.reload();
         }
-        
+
         $(document).on("change", "input[type='radio'][name='WorkingDays']", function () {
             debugger;
             var Kdata;
@@ -732,22 +733,22 @@
                         if (targetId == "5") {
                             kanban.drake.cancel(true);
                         }
-                     
-                            else if ((toNumbers.indexOf(abp.session.userId) > -1) || CreatorId == abp.session.userId) {
-                                _todolistsService.update({
-                                    id: id,
-                                    status: targetId
-                                }).done(function (data) {
-                                    abp.notify.success(app.localize('SavedSuccessfully'));
-                                    debugger;
-                                    abp.event.trigger('app.UpdateTodoVC', { TaskId: id, ModuleId: 10 });
-                                    abp.event.trigger('app.UpdateKanbanBoard');
+
+                        else if ((toNumbers.indexOf(abp.session.userId) > -1) || CreatorId == abp.session.userId) {
+                            _todolistsService.update({
+                                id: id,
+                                status: targetId
+                            }).done(function (data) {
+                                abp.notify.success(app.localize('SavedSuccessfully'));
+                                debugger;
+                                abp.event.trigger('app.UpdateTodoVC', { TaskId: id, ModuleId: 10 });
+                                abp.event.trigger('app.UpdateKanbanBoard');
 
 
-                                }).always(function () {
-                                    abp.ui.clearBusy();
-                                });
-                            }
+                            }).always(function () {
+                                abp.ui.clearBusy();
+                            });
+                        }
 
                     },
 
@@ -966,22 +967,22 @@
                         if (targetId == "5") {
                             kanban.drake.cancel(true);
                         }
-                  
-                            else if ((toNumbers.indexOf(abp.session.userId) > -1) || CreatorId == abp.session.userId) {
-                                _todolistsService.update({
-                                    id: id,
-                                    status: targetId
-                                }).done(function (data) {
-                                    abp.notify.success(app.localize('SavedSuccessfully'));
-                                    debugger;
-                                    abp.event.trigger('app.UpdateTodoVC', { TaskId: id, ModuleId: 10 });
-                                    abp.event.trigger('app.UpdateKanbanBoard');
+
+                        else if ((toNumbers.indexOf(abp.session.userId) > -1) || CreatorId == abp.session.userId) {
+                            _todolistsService.update({
+                                id: id,
+                                status: targetId
+                            }).done(function (data) {
+                                abp.notify.success(app.localize('SavedSuccessfully'));
+                                debugger;
+                                abp.event.trigger('app.UpdateTodoVC', { TaskId: id, ModuleId: 10 });
+                                abp.event.trigger('app.UpdateKanbanBoard');
 
 
-                                }).always(function () {
-                                    abp.ui.clearBusy();
-                                });
-                            }
+                            }).always(function () {
+                                abp.ui.clearBusy();
+                            });
+                        }
 
                     },
 
@@ -1201,22 +1202,22 @@
                         if (targetId == "5") {
                             kanban.drake.cancel(true);
                         }
-                       
-                            else if ((toNumbers.indexOf(abp.session.userId) > -1) || CreatorId == abp.session.userId) {
-                                _todolistsService.update({
-                                    id: id,
-                                    status: targetId
-                                }).done(function (data) {
-                                    abp.notify.success(app.localize('SavedSuccessfully'));
-                                    debugger;
-                                    abp.event.trigger('app.UpdateTodoVC', { TaskId: id, ModuleId: 10 });
-                                    abp.event.trigger('app.UpdateKanbanBoard');
+
+                        else if ((toNumbers.indexOf(abp.session.userId) > -1) || CreatorId == abp.session.userId) {
+                            _todolistsService.update({
+                                id: id,
+                                status: targetId
+                            }).done(function (data) {
+                                abp.notify.success(app.localize('SavedSuccessfully'));
+                                debugger;
+                                abp.event.trigger('app.UpdateTodoVC', { TaskId: id, ModuleId: 10 });
+                                abp.event.trigger('app.UpdateKanbanBoard');
 
 
-                                }).always(function () {
-                                    abp.ui.clearBusy();
-                                });
-                            }
+                            }).always(function () {
+                                abp.ui.clearBusy();
+                            });
+                        }
 
                     },
 
@@ -1446,22 +1447,22 @@
                         if (targetId == "5") {
                             kanban.drake.cancel(true);
                         }
-                   
-                            else if ((toNumbers.indexOf(abp.session.userId) > -1) || CreatorId == abp.session.userId) {
-                                _todolistsService.update({
-                                    id: id,
-                                    status: targetId
-                                }).done(function (data) {
-                                    abp.notify.success(app.localize('SavedSuccessfully'));
-                                    debugger;
-                                    abp.event.trigger('app.UpdateTodoVC', { TaskId: id, ModuleId: 10 });
-                                    abp.event.trigger('app.UpdateKanbanBoard');
+
+                        else if ((toNumbers.indexOf(abp.session.userId) > -1) || CreatorId == abp.session.userId) {
+                            _todolistsService.update({
+                                id: id,
+                                status: targetId
+                            }).done(function (data) {
+                                abp.notify.success(app.localize('SavedSuccessfully'));
+                                debugger;
+                                abp.event.trigger('app.UpdateTodoVC', { TaskId: id, ModuleId: 10 });
+                                abp.event.trigger('app.UpdateKanbanBoard');
 
 
-                                }).always(function () {
-                                    abp.ui.clearBusy();
-                                });
-                            }
+                            }).always(function () {
+                                abp.ui.clearBusy();
+                            });
+                        }
 
                     },
 
@@ -1679,22 +1680,22 @@
                         if (targetId == "5") {
                             kanban.drake.cancel(true);
                         }
-                      
-                            else if ((toNumbers.indexOf(abp.session.userId) > -1) || CreatorId == abp.session.userId) {
-                                _todolistsService.update({
-                                    id: id,
-                                    status: targetId
-                                }).done(function (data) {
-                                    abp.notify.success(app.localize('SavedSuccessfully'));
-                                    debugger;
-                                    abp.event.trigger('app.UpdateTodoVC', { TaskId: id, ModuleId: 10 });
-                                    abp.event.trigger('app.UpdateKanbanBoard');
+
+                        else if ((toNumbers.indexOf(abp.session.userId) > -1) || CreatorId == abp.session.userId) {
+                            _todolistsService.update({
+                                id: id,
+                                status: targetId
+                            }).done(function (data) {
+                                abp.notify.success(app.localize('SavedSuccessfully'));
+                                debugger;
+                                abp.event.trigger('app.UpdateTodoVC', { TaskId: id, ModuleId: 10 });
+                                abp.event.trigger('app.UpdateKanbanBoard');
 
 
-                                }).always(function () {
-                                    abp.ui.clearBusy();
-                                });
-                            }
+                            }).always(function () {
+                                abp.ui.clearBusy();
+                            });
+                        }
 
                     },
 
@@ -1913,22 +1914,22 @@
                         if (targetId == "5") {
                             kanban.drake.cancel(true);
                         }
-                    
-                            else if ((toNumbers.indexOf(abp.session.userId) > -1) || CreatorId == abp.session.userId) {
-                                _todolistsService.update({
-                                    id: id,
-                                    status: targetId
-                                }).done(function (data) {
-                                    abp.notify.success(app.localize('SavedSuccessfully'));
-                                    debugger;
-                                    abp.event.trigger('app.UpdateTodoVC', { TaskId: id, ModuleId: 10 });
-                                    abp.event.trigger('app.UpdateKanbanBoard');
+
+                        else if ((toNumbers.indexOf(abp.session.userId) > -1) || CreatorId == abp.session.userId) {
+                            _todolistsService.update({
+                                id: id,
+                                status: targetId
+                            }).done(function (data) {
+                                abp.notify.success(app.localize('SavedSuccessfully'));
+                                debugger;
+                                abp.event.trigger('app.UpdateTodoVC', { TaskId: id, ModuleId: 10 });
+                                abp.event.trigger('app.UpdateKanbanBoard');
 
 
-                                }).always(function () {
-                                    abp.ui.clearBusy();
-                                });
-                            }
+                            }).always(function () {
+                                abp.ui.clearBusy();
+                            });
+                        }
 
                     },
 
@@ -2029,9 +2030,9 @@
                 Assignedto = abp.session.userId;
             }
             else if (filterId == 2) {
-                 DueFrom = new Date().toJSON().slice(0, 10);
-                 DueTo = new Date().toJSON().slice(0, 10);
-                 Assignedto = abp.session.userId;
+                DueFrom = new Date().toJSON().slice(0, 10);
+                DueTo = new Date().toJSON().slice(0, 10);
+                Assignedto = abp.session.userId;
             }
             else if (filterId == 3) {
                 var date = new Date();
@@ -2074,7 +2075,7 @@
                 success: function (data) {
                     debugger;
                     abp.ui.clearBusy();
-                  //  abp.event.trigger('app.createOrEditTodoModalSaved');
+                    //  abp.event.trigger('app.createOrEditTodoModalSaved');
                     abp.event.trigger('app.createOrEditTodolistModalSaved');
                     // var array = JSON.parse(@Newtonsoft.Json.JsonConvert.SerializeObject('+data+')'.replace(/&quot;/g, "\""));
                     $("#kt_kanban_4").html("")
@@ -2192,22 +2193,22 @@
                     if (targetId == "5") {
                         kanban.drake.cancel(true);
                     }
-                
-                        else if ((toNumbers.indexOf(abp.session.userId) > -1) || CreatorId == abp.session.userId) {
-                            _todolistsService.update({
-                                id: id,
-                                status: targetId
-                            }).done(function (data) {
-                                abp.notify.success(app.localize('SavedSuccessfully'));
-                                debugger;
-                                abp.event.trigger('app.UpdateTodoVC', { TaskId: id, ModuleId: 10 });
-                                abp.event.trigger('app.UpdateKanbanBoard');
+
+                    else if ((toNumbers.indexOf(abp.session.userId) > -1) || CreatorId == abp.session.userId) {
+                        _todolistsService.update({
+                            id: id,
+                            status: targetId
+                        }).done(function (data) {
+                            abp.notify.success(app.localize('SavedSuccessfully'));
+                            debugger;
+                            abp.event.trigger('app.UpdateTodoVC', { TaskId: id, ModuleId: 10 });
+                            abp.event.trigger('app.UpdateKanbanBoard');
 
 
-                            }).always(function () {
-                                abp.ui.clearBusy();
-                            });
-                        }
+                        }).always(function () {
+                            abp.ui.clearBusy();
+                        });
+                    }
 
                 },
 
@@ -2388,13 +2389,13 @@
 
             }
             else {
-            var data = parseInt($(this).attr('data-creator'))
-            var str = data1.split(',');
+                var data = parseInt($(this).attr('data-creator'))
+                var str = data1.split(',');
 
-            const toNumbers = str.map((i) => Number(i));
-            if ((toNumbers.indexOf(abp.session.userId) > -1) || data == abp.session.userId)
-                _createOrEditModal.open({ id: this.id });
-                }
+                const toNumbers = str.map((i) => Number(i));
+                if ((toNumbers.indexOf(abp.session.userId) > -1) || data == abp.session.userId)
+                    _createOrEditModal.open({ id: this.id });
+            }
 
         });
 
@@ -2439,7 +2440,7 @@
         abp.event.on('app.createOrEditTodolistModalSaved', function () {
             getTodolists();
         });
-      
+
 
 
         $('#isCompleted').on('change', function (e) {
@@ -2633,22 +2634,22 @@ var KTKanbanBoardDemo = function () {
                 if (targetId == "5") {
                     kanban.drake.cancel(true);
                 }
-              
-                    else if ((toNumbers.indexOf(abp.session.userId) > -1) || CreatorId == abp.session.userId) {
-                        _todolistsService.update({
-                            id: id,
-                            status: targetId
-                        }).done(function (data) {
-                            abp.notify.success(app.localize('SavedSuccessfully'));
-                            debugger;
-                            abp.event.trigger('app.UpdateTodoVC', { TaskId: id, ModuleId: 10 });
-                            abp.event.trigger('app.UpdateKanbanBoard');
+
+                else if ((toNumbers.indexOf(abp.session.userId) > -1) || CreatorId == abp.session.userId) {
+                    _todolistsService.update({
+                        id: id,
+                        status: targetId
+                    }).done(function (data) {
+                        abp.notify.success(app.localize('SavedSuccessfully'));
+                        debugger;
+                        abp.event.trigger('app.UpdateTodoVC', { TaskId: id, ModuleId: 10 });
+                        abp.event.trigger('app.UpdateKanbanBoard');
 
 
-                        }).always(function () {
-                            abp.ui.clearBusy();
-                        });
-                    }
+                    }).always(function () {
+                        abp.ui.clearBusy();
+                    });
+                }
 
             },
 

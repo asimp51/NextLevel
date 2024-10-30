@@ -1084,12 +1084,15 @@ namespace GRC.WorkManagement
 
         public async Task Delete(EntityDto input)
         {
-          
 
-                var projectFile = await _projectFileRepository.FirstOrDefaultAsync((int)input.Id);
-                if (projectFile.ResolutionStatus != 2)
+            var container = await _blobMethods.SetUpContainer();
+
+            var projectFile = await _projectFileRepository.FirstOrDefaultAsync((int)input.Id);
+            if (projectFile.ResolutionStatus != 2)
                 {
-                    await _projectFileWorkflowRepository.DeleteAsync(c => c.ProjectFileId == input.Id);
+                await _blobMethods.DeleteBlob(container, "DocumentManagement/" + projectFile.RecordId + "/", projectFile.FileName + projectFile.FileExtension);
+
+                await _projectFileWorkflowRepository.DeleteAsync(c => c.ProjectFileId == input.Id);
                     await _projectFileRepository.DeleteAsync(input.Id);
                     await CurrentUnitOfWork.SaveChangesAsync();
 

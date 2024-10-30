@@ -135,6 +135,7 @@ namespace GRC.Web.Areas.App.Controllers
 
             var viewModel = new CreateOrEditIncidentViewModel()
             {
+                MyFiles= getIncidentForEditOutput.MyFiles,
                 IncidentResponce = getIncidentForEditOutput.IncidentResponce ?? new CreateOrEditIncidentResponceDto(),
                 Incident = getIncidentForEditOutput.Incident,
                 UserName = getIncidentForEditOutput.UserName,
@@ -159,17 +160,19 @@ namespace GRC.Web.Areas.App.Controllers
                 IncidentIncidentUnsafePeopleList = await _incidentsAppService.GetAllIncidentUnsafePeopleForTableDropdown(),
                 IncidentIncidentPreventionList = await _incidentsAppService.GetAllIncidentPreventionForTableDropdown(),
                 IncidentWeatherConditionList = await _incidentsAppService.GetAllEnvironmentConditionForTableDropdown(),
-                HarmList= getIncidentForEditOutput.Incident.IncidentHarmData!=null ?getIncidentForEditOutput.Incident.IncidentHarmData.Split(',').Select(item => item.Trim().ToString()).ToArray() : null,
+                IncidentPossibleCauseList = await _incidentsAppService.GetAllIncidentPossibleCauseForTableDropdown(),
+                HarmList = getIncidentForEditOutput.Incident.IncidentHarmData!=null ?getIncidentForEditOutput.Incident.IncidentHarmData.Split(',').Select(item => item.Trim().ToString()).ToArray() : null,
                 UnsafePeopleList = getIncidentForEditOutput.Incident.UnsafePracticeData !=null ? getIncidentForEditOutput.Incident.UnsafePracticeData.Split(',').Select(item => item.Trim().ToString()).ToArray() :null,
                 UnsafeConditionList = getIncidentForEditOutput.Incident.UnsafeWorkplaceData != null ?getIncidentForEditOutput.Incident.UnsafeWorkplaceData.Split(',').Select(item => item.Trim().ToString()).ToArray() : null,
                 PreventionList = getIncidentForEditOutput.Incident.PreventionData !=null ? getIncidentForEditOutput.Incident.PreventionData.Split(',').Select(item => item.Trim().ToString()).ToArray() :null,
+                PossibleCauseList = getIncidentForEditOutput.Incident.PossibleCause != null ? getIncidentForEditOutput.Incident.PossibleCause.Split(',').Select(item => item.Trim().ToString()).ToArray() : null,
 
             };
 
             return View(viewModel);
         }
         [AbpMvcAuthorize(AppPermissions.Pages_Incidents_Create, AppPermissions.Pages_Incidents_Edit)]
-        public async Task<ActionResult> AddFile(CreateOrEditIncidentDto obj)
+        public async Task<ActionResult> AddFile(CreateOrEditIncidentDto1 obj)
         {
 
             var incident = ObjectMapper.Map<CreateOrEditIncidentDto>(await _incidentsAppService.CreateOrEdit(obj));
@@ -263,7 +266,35 @@ namespace GRC.Web.Areas.App.Controllers
 
             return Json(true);
         }
+        public async Task<IActionResult> ViewFile(string url, string ext)
+        {
 
+            if (ext == ".docx" || ext == ".xlsx" || ext == ".pptx")
+            {
+
+                return View(model: url);
+            }
+            else
+            {
+                var file = await _incidentsAppService.DownloadDocument(url);
+
+                return File(file.Item1, file.Item2);
+
+            }
+        }
+
+        public async Task<IActionResult> DownloadFile(string url)
+        {
+            var file = await _incidentsAppService.DownloadDocument(url);
+
+            return File(file.Item1, file.Item2);
+        }
+        public async Task<JsonResult> DeleteFile(string url)
+        {
+            var file = await _incidentsAppService.DeleteDocument(url);
+
+            return Json(file);
+        }
 
         //public async Task<ActionResult> AddReportFile(List<CreateOrEditIncidentFileDto> obj)
         //{

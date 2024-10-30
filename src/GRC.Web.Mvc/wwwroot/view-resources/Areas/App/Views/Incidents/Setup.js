@@ -1112,7 +1112,7 @@
                             {
                                 text: app.localize('Edit'),
                                 visible: function () {
-                                    return _permissions.edit;
+                                    return !data.record.possibleCause.isStatic && _permissions.edit;
                                 },
                                 action: function (data) {
                                     _createOrEditModal6.open({ id: data.record.possibleCause.id });
@@ -1121,7 +1121,7 @@
                             {
                                 text: app.localize('Delete'),
                                 visible: function () {
-                                    return !data.record.isStatic && _permissions.delete;
+                                    return !data.record.possibleCause.isStatic && _permissions.delete;
                                 },
                                 action: function (data) {
                                     deletePossibleCause(data.record.possibleCause);

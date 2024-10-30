@@ -1170,6 +1170,7 @@
     <None Include="Areas\App\Views\Incidents\CreateOrEdit.cshtml" />
     <None Include="Areas\App\Views\Incidents\Index.cshtml" />
     <None Include="Areas\App\Views\Incidents\Setup.cshtml" />
+    <None Include="Areas\App\Views\Incidents\ViewFile.cshtml" />
     <None Include="Areas\App\Views\Incidents\ViewIncident.cshtml" />
     <None Include="Areas\App\Views\Incidents\_Filter.cshtml" />
     <None Include="Areas\App\Views\Incidents\_SelectIcon.cshtml" />

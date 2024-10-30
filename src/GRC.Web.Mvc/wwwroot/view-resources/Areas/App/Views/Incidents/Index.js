@@ -153,8 +153,8 @@
 							//},
 							{
 								text: app.localize('Edit'),
-								visible: function () {
-									return _permissions.edit;
+								visible: function (data) {
+									return !data.record.incident.isSubmit || data_permissions.edit;
 								},
 								action: function (data) {
 									window.location = "/App/Incidents/CreateOrEdit/" + data.record.incident.id;

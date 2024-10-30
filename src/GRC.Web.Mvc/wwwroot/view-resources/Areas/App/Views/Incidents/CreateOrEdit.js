@@ -494,7 +494,7 @@
 
         });
 
-        $('input:radio[name="priorIncident"]').on('change', function (e) {
+        $('input:radio[name="IncidentResponce.priorIncident"]').on('change', function (e) {
             var id = this.value;
             if (id == 1) {
                 $("#priorIncidentName").show();
@@ -506,7 +506,7 @@
 
         });
 
-        $('input:radio[name="incidentCondition"]').on('change', function (e) {
+        $('input:radio[name="IncidentResponce.incidentCondition"]').on('change', function (e) {
             var id = this.value;
             if (id == 1) {
                 $("#incidentConditionName").show();
@@ -574,7 +574,8 @@
         //    if ($('#form').serialize() != $('#form').data('serialize')) return true;
         //    else e = null; // i.e; if form state change show warning box, else don't show it.
         //});
-        $('input:radio[name="investigationRequired"]').on('change', function (e) {
+        $('input:radio[name="IncidentResponce.investigationRequired"]').on('change', function (e) {
+            debugger
             var id = this.value;
             if (id == 1) {
                 $("#Incident_Status").val(3);
@@ -586,7 +587,6 @@
 
         });
 
-        Incident_Status
 
         $('#incidentSubCategoryId').on('change', function (e) {
             debugger
@@ -904,6 +904,9 @@
             if (!_$incidentInformationForm.valid()) {
                 return;
             }
+
+            $("#isSubmit").removeAttr("disabled");
+
             var incident = _$incidentInformationForm.serializeFormToObject();
 
             //var incidentharm = [];
@@ -979,6 +982,32 @@
                 abp.ui.clearBusy();
             });
 
+            table = document.querySelector('#FileHistoryVersion');
+
+            const filesListOptions = {
+                "info": false,
+                'order': [],
+                serverSide: false,
+                "deferLoading": [57, 100],
+                'pageLength': 5,
+                "lengthChange": false,
+                'ordering': false,
+                bFilter: false,
+                'columns': [
+                    { data: 'filename' },
+
+                    { data: 'action' },
+                ],
+                'language': {
+                    emptyTable: `<div class="d-flex flex-column flex-center">
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                    <img src="${abp.appPath}wwwroot/Images/5.png" class="mw-400px" />
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                    <div class="fs-1 fw-bolder text-dark mb-4">No items found.</div>
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                    <div class="fs-6">Start creating new folders or uploading a new file!</div>
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                </div>`
+                },
+                conditionalPaging: true
+            };
+            $(table).dataTable(filesListOptions);
             //var options = {
             //    //beforeSerialize: function ($form, options) {
 

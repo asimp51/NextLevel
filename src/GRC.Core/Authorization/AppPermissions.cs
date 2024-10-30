@@ -298,10 +298,10 @@
         //public const string Pages_SuggestedChanges_Edit = "Pages.SuggestedChanges.Edit";
         //public const string Pages_SuggestedChanges_Delete = "Pages.SuggestedChanges.Delete";
 
-        //public const string Pages_PossibleCauses = "Pages.PossibleCauses";
-        //public const string Pages_PossibleCauses_Create = "Pages.PossibleCauses.Create";
-        //public const string Pages_PossibleCauses_Edit = "Pages.PossibleCauses.Edit";
-        //public const string Pages_PossibleCauses_Delete = "Pages.PossibleCauses.Delete";
+        public const string Pages_PossibleCauses = "Pages.PossibleCauses";
+        public const string Pages_PossibleCauses_Create = "Pages.PossibleCauses.Create";
+        public const string Pages_PossibleCauses_Edit = "Pages.PossibleCauses.Edit";
+        public const string Pages_PossibleCauses_Delete = "Pages.PossibleCauses.Delete";
 
         public const string Pages_EnvironmentConditions = "Pages.EnvironmentConditions";
         public const string Pages_EnvironmentConditions_Create = "Pages.EnvironmentConditions.Create";
@@ -318,10 +318,10 @@
         public const string Pages_InjuryClassifications_Edit = "Pages.InjuryClassifications.Edit";
         public const string Pages_InjuryClassifications_Delete = "Pages.InjuryClassifications.Delete";
 
-        public const string Pages_BodyParts = "Pages.BodyParts";
-        public const string Pages_BodyParts_Create = "Pages.BodyParts.Create";
-        public const string Pages_BodyParts_Edit = "Pages.BodyParts.Edit";
-        public const string Pages_BodyParts_Delete = "Pages.BodyParts.Delete";
+        //public const string Pages_BodyParts = "Pages.BodyParts";
+        //public const string Pages_BodyParts_Create = "Pages.BodyParts.Create";
+        //public const string Pages_BodyParts_Edit = "Pages.BodyParts.Edit";
+        //public const string Pages_BodyParts_Delete = "Pages.BodyParts.Delete";
 
         public const string Pages_InjuryNatures = "Pages.InjuryNatures";
         public const string Pages_InjuryNatures_Create = "Pages.InjuryNatures.Create";

@@ -190,7 +190,9 @@
 }
 
     <button type="button" class="close" data-dismiss="modal" aria-hidden="true">x</button>
-
+    <div class="panel-toolbar mt-1">
+        <button id="toggle_fullscreen" class="btn btn-panel bg-transparent fs-xl w-auto h-auto rounded-0 waves-effect waves-themed" data-action="panel-fullscreen" data-toggle="tooltip" data-original-title="Fullscreen"><i class="fal fa-expand"></i></button>
+    </div>
 </div>
 <div class="modal-body" id="AuditReportScroll">
     @if (@Model.Todolist.ModuleId != (int)GRC.Status.ModuleStatusNames.ChatModuleName.Document)
@@ -213,8 +215,9 @@
 
                                 }
                                 <input type="hidden" name="ParentId" value="@Model.Todolist.ParentId" />
+                                <input type="hidden" id="IsEditMode" value="@(Model.IsEditMode ? "true" : "false")" />
 
-                                <input type="hidden" id="MasterRecordId" name="MasterRecordId" value="@(Model.Todolist.MasterRecordId==0 ? Model.Todolist.Id: Model.Todolist.MasterRecordId)" />
+                                <input type="hidden" id="MasterRecordId" name="MasterRecordId" value="@((Model.Todolist.MasterRecordId==0||Model.Todolist.MasterRecordId==null) ? Model.Todolist.Id: Model.Todolist.MasterRecordId)" />
                                 <input type="hidden" id="ModuleId" value="@(Model.Todolist.ModuleId==0 ? 10 : Model.Todolist.ModuleId)" name="ModuleId" />
                                 <div class="panel-content">
                                     <div class="form-row">
@@ -262,7 +265,6 @@
                                             <div class="col-md-12 mb-3">
                                                 <label class="form-label" for="ManagementReview_StartTime">@L("AssignedTo")</label>
                                                                 <div id="dropdownTree"></div>
-
                                                                 <ejs-dropdowntree showCheckBox="true"  id="assigned" width="100%" popupHeight="350px" AllowFiltering="true" cssClass="ddt-template" placeholder="Select an employee" headerTemplate="@Html.Raw("<div class=\"head\">Employee List</div>")"
                                                                  itemTemplate="${conditionalTemplate(data)}"
                                                                 valueTemplate="${valueTemplate(data)}">
@@ -604,6 +606,35 @@
 
     var data = @Html.Raw(Json.Serialize(Model.TodolistUserList));
 
+   
+        debugger;
+    // var dropdownTree = new ej.dropdowns.DropDownTree({
+    //     fields: {
+    //         dataSource: data,
+    //         value: 'id',
+    //         parentValue:"parentId",
+    //         text: 'fullname',
+    //         hasChildren:"hasTeam",
+    //         expanded:"expanded",
+    //         selectable:"selectable",
+    //         selected:"selected",
+    //         iconCss:"icon" ,
+    //         imageURL:"/Profile/GetProfilePictureByUser?userId=${userId}",
+    //         headerTemplate: function () { return '<div class="head">Employee List</div>'; },
+    //         itemTemplate: function (data) { return conditionalTemplate(data); },
+    //         valueTemplate: function (data) { return valueTemplate(data); }
+    //     },
+    //     placeholder: 'Select Please',
+    //     popupHeight: '350px',
+    //     width:"100%",
+    //     showCheckBox: true, // Ensures multi-select functionality
+    //     allowFiltering:true,
+    //     cssClass:"ddt-template",
+    //     placeholder:"Select an employee"
+    // });
+
+  //  dropdownTree.appendTo('#assigned');
+
     //          function onNodeSelecting(args) {  
     //              debugger;
 
@@ -657,7 +688,7 @@
             dropDownTreeInstance.dataBind();
         }
 
-
+       
         
     });
     // var hierarchicalData = @Html.Raw(Json.Serialize(Model.TodolistUserList));
@@ -718,8 +749,9 @@
             done: function (e, response) {
                 //  var jsonResult = response.result;
                 debugger;
-                chat.sendAllMessage();
             abp.event.trigger('app.updateDocVaultModalSaved');
+
+                chat.sendAllMessage();
                 //$('#CommentMessage').val('[image]{"id":"' + jsonResult.result.id + '", "name":"' + jsonResult.result.name + '", "contentType":"' + jsonResult.result.contentType + '"}');
                 //_applicationCommentsesService.createOrEdit({
                 //    comment: $('#CommentMessage').val(),
@@ -763,8 +795,9 @@
             done: function (e, response) {
                 //var jsonResult = response.result;
                 debugger;
-                chat.sendAllMessage();
             abp.event.trigger('app.updateDocVaultModalSaved');
+
+                chat.sendAllMessage();
 
                 //$('#CommentMessage').val('[file]{"id":"' + jsonResult.result.id + '", "name":"' + jsonResult.result.name + '", "contentType":"' + jsonResult.result.contentType + '"}');
                 //_applicationCommentsesService.createOrEdit({

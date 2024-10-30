@@ -22,6 +22,7 @@
             _modalManager = modalManager;
             modalId = _modalManager.getModalId();
             var modal = _modalManager.getModal();
+
             modal.find('.date-picker').datetimepicker({
                 locale: abp.localization.currentLanguage.name,
                 format: 'L',
@@ -33,7 +34,29 @@
             modalClass: 'ViewActionPlanModal'
         });
                  //   dropDownTreeObj.zIndex = 1150
+           
+            $('#' + modalId).on('shown.bs.modal', function () {
+                $(document).off('focusin.modal');
+            });
 
+            $("#toggle_fullscreen").click(function (e) {
+                debugger;
+                e.preventDefault();
+                debugger;
+                var $this = $(this);
+                var parentElement = $this.closest('.modal-dialog');
+                if (parentElement.hasClass('modal-lg')) {
+                    // Remove the class 'existing-class' from the parent element
+                    parentElement.removeClass('modal-lg');
+                    parentElement.addClass('modal-fullscreen');
+                }
+                else if (parentElement.hasClass('modal-fullscreen')) {
+
+                    parentElement.removeClass('modal-fullscreen');
+                    parentElement.addClass('modal-lg');
+                }
+
+            });
            
               var newElement;
                       $(document).on("click",".AIbutton", function (e) {
@@ -791,9 +814,11 @@ _todolistsService.createList(data).done(function () {
                 return;
             }
             debugger;
-            var Mid = $('#MasterRecordId').val();
-            if (Mid != "")
+            var IsEditMode = $('#IsEditMode').val();
+            if (IsEditMode != "false")
             {
+                var Mid = $('#MasterRecordId').val();
+
                 var messageLength = CKEDITOR.instances['comment' + Mid].getData().trim().length;
 
             if (messageLength != 0) {
@@ -860,6 +885,7 @@ _todolistsService.createList(data).done(function () {
                
                
                 abp.event.trigger('app.createOrEditTodolist' + $('#hazardId').val());
+                abp.event.trigger('app.createOrEditTodolist');
 
 
             }).always(function () {

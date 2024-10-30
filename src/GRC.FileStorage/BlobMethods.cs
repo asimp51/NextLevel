@@ -269,10 +269,10 @@ namespace GRC.FileStorage
         }
 
 
-        public async Task<bool> DeleteBlob(string sourceDirectoryName, string blobName)
+        public async Task<bool> DeleteBlob(CloudBlobContainer container, string sourceDirectoryName, string blobName)
         {
             string status = string.Empty;
-			CloudBlobDirectory sourceCloudBlobDirectory = CloudBlobContainer.GetDirectoryReference(sourceDirectoryName);
+			CloudBlobDirectory sourceCloudBlobDirectory = container.GetDirectoryReference(sourceDirectoryName);
 
 			CloudBlockBlob blobSource = sourceCloudBlobDirectory.GetBlockBlobReference(blobName);
            return await blobSource.DeleteIfExistsAsync();

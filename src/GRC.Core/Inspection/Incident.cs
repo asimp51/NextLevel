@@ -100,8 +100,8 @@ namespace GRC.Inspection
 		public virtual string PoliceDescription { get; set; }
 		
 		public virtual string PossibleCause { get; set; }
-		
-		public virtual string PossibleAction { get; set; }
+
+        public virtual string PossibleAction { get; set; }
 		
 
 		public virtual long? Assignee { get; set; }
