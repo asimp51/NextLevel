@@ -790,6 +790,10 @@
                                                                 <input type="radio" class="custom-control-input" id="IncidentResponce_Reportable2" name="IncidentResponce.reportable" value="2" @Html.Raw(Model.IncidentResponce.Reportable == 2 ? "checked=\"checked\"" : "")>
                                     <label class="custom-control-label" for="IncidentResponce_Reportable2">@L("No")</label>
                                 </div>
+                                                            <div class="custom-control custom-radio custom-control-inline">
+                                                                <input type="radio" class="custom-control-input" id="IncidentResponce_Reportable3" name="IncidentResponce.reportable" value="3" @Html.Raw(Model.IncidentResponce.Reportable == 3 ? "checked=\"checked\"" : "")>
+                                                                <label class="custom-control-label" for="IncidentResponce_Reportable3">@L("NA")</label>
+                                                            </div>
 
                             </div>
                         </div>
@@ -1033,7 +1037,7 @@
                                         </div>
                                     </div>
                                 </div>
- *@                     
+                   
                                 <div class="card afterEdit" @(Model.IsEditMode ? "style=display:block" : "style=display:none")>
                                     <div class="card-header">
                                         <a href="javascript:void(0);" class="card-title collapsed" data-toggle="collapse" data-target="#js_demo_accordion-3h" aria-expanded="false">
@@ -1055,7 +1059,7 @@
                                         </div>
                                     </div>
                                 </div>
-
+                            *@
                                 <div class="card afterEdit" @(Model.IncidentResponce.InvestigationRequired==1 ? "style=display:block" : "style=display:none")>
                                     <div class="card-header">
                                         <a href="javascript:void(0);" class="card-title collapsed" data-toggle="collapse" data-target="#js_demo_accordion-3i" aria-expanded="false">
@@ -1073,7 +1077,307 @@
                                     </div>
                                     <div id="js_demo_accordion-3i" class="collapse">
                                         <div class="card-body">
-                                        
+                                            <div class="panel-container show">
+                                                <div class="panel-content">
+
+                                                    <ul class="nav nav-tabs" role="tablist">
+                                                        <li class="nav-item"><a class="nav-link active" data-toggle="tab" href="#js_change_pill_justified-1">@L("PositionEvidence")</a></li>
+                                                        <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#js_change_pill_justified-2">@L("PeopleEvidence")</a></li>
+                                                        <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#js_change_pill_justified-3">@L("PartEvidence")</a></li>
+                                                        <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#js_change_pill_justified-4">@L("PaperEvidence")</a></li>
+                                                        <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#js_change_pill_justified-5">@L("IncidentCosting")</a></li>
+                                                        <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#js_change_pill_justified-6">@L("RouteCauseAnalysis")</a></li>
+
+                                                    </ul>
+                                                    <div class="tab-content py-3">
+                                                        <div class="tab-pane fade show active" id="js_change_pill_justified-1" role="tabpanel">
+                                                            <div class="row">
+
+
+                                                                <div class="col-md-6">
+                                                                    <div class="card border mb-g">
+
+                                                                        <div class="card-body">
+
+
+
+                                                                            @*<label class="form-label"> Upload evidence </label>*@
+
+                                                                            <div class="row">
+                                                                                <div class="col-md-12">
+                                                                                    <textarea class="form-control" id="Incident_ObservationSituation" value="" name="observationSituation"></textarea>
+                                                                                </div>
+
+
+                                                                            </div>
+
+
+
+
+                                                                        </div>
+
+
+                                                                    </div>
+                                                                </div>
+
+
+
+                                                                <div class="col-md-6">
+                                                                    <div class="card border mb-g">
+
+                                                                        <div class="card-body">
+
+                                                                            @*<label class="form-label"> Upload evidence </label>*@
+
+                                                                            <div class="row">
+                                                                                <div class="col-md-12">
+                                                                                    <div class="dropzoneI needsclick" id="myDropzone1">
+                                                                                        <div class="dz-message needsclick">
+                                                                                            <i class="fal fa-cloud-upload text-muted mb-3"></i> <br>
+                                                                                            <span class="text-uppercase">Drop files here or click to upload.</span>
+                                                                                            <br>
+                                                                                        </div>
+                                                                                    </div>
+                                                                                </div>
+
+
+                                                                            </div>
+
+
+
+                                                                        </div>
+                                                                    </div>
+
+                                                                </div>
+
+
+
+                                                            </div>
+
+                                                        </div>
+                                                        <div class="tab-pane fade" id="js_change_pill_justified-2" role="tabpanel">
+                                                            <div class="row">
+
+
+                                                                <div class="col-md-6">
+                                                                    <div class="card border mb-g">
+
+                                                                        <div class="card-body">
+
+
+
+                                                                            @*<label class="form-label">@L("PosEvidence")</label>*@
+
+                                                                            <div class="row">
+                                                                                <div class="col-md-12">
+                                                                                   
+
+
+
+
+                                                                                </div>
+
+
+                                                                            </div>
+                                                                        </div>
+
+                                                                    </div>
+                                                                </div>
+
+                                                                <div class="col-md-6">
+                                                                    <div class="card border mb-g">
+
+                                                                        <div class="card-body">
+
+                                                                            <div class="row">
+                                                                                <div class="col-md-12">
+                                                                                    <div class="dropzoneI needsclick" id="myDropzone2">
+                                                                                        <div class="dz-message needsclick">
+                                                                                            <i class="fal fa-cloud-upload text-muted mb-3"></i> <br>
+                                                                                            <span class="text-uppercase">Drop files here or click to upload.</span>
+                                                                                            <br>
+                                                                                        </div>
+                                                                                    </div>
+                                                                                </div>
+
+
+                                                                            </div>
+
+
+
+                                                                        </div>
+                                                                    </div>
+
+                                                                </div>
+
+
+
+                                                            </div>
+                                                        </div>
+
+
+                                                        <div class="tab-pane fade" id="js_change_pill_justified-3" role="tabpanel">
+                                                            <div class="row">
+
+
+                                                                <div class="col-md-6">
+                                                                    <div class="card border mb-g">
+
+                                                                        <div class="card-body">
+
+
+
+                                                                            @*<label class="form-label"> Upload evidence </label>*@
+
+                                                                            <div class="row">
+                                                                                <div class="col-md-12">
+                                                                                    <textarea class="form-control" id="Incident_ObservationSituation" value="" name="observationSituation"></textarea>
+                                                                                </div>
+
+
+                                                                            </div>
+
+
+
+
+                                                                        </div>
+
+
+                                                                    </div>
+                                                                </div>
+
+
+
+                                                                <div class="col-md-6">
+                                                                    <div class="card border mb-g">
+
+                                                                        <div class="card-body">
+
+                                                                            @*<label class="form-label"> Upload evidence </label>*@
+
+                                                                            <div class="row">
+                                                                                <div class="col-md-12">
+                                                                                    <div class="dropzoneI needsclick" id="myDropzone3">
+                                                                                        <div class="dz-message needsclick">
+                                                                                            <i class="fal fa-cloud-upload text-muted mb-3"></i> <br>
+                                                                                            <span class="text-uppercase">Drop files here or click to upload.</span>
+                                                                                            <br>
+                                                                                        </div>
+                                                                                    </div>
+                                                                                </div>
+
+
+                                                                            </div>
+
+
+
+                                                                        </div>
+                                                                    </div>
+
+                                                                </div>
+
+
+
+                                                            </div>
+
+                                                        </div>
+                                                        <div class="tab-pane fade" id="js_change_pill_justified-4" role="tabpanel">
+                                                            <div class="row">
+
+
+                                                                <div class="col-md-6">
+                                                                    <div class="card border mb-g">
+
+                                                                        <div class="card-body">
+
+
+
+                                                                            @*<label class="form-label"> Upload evidence </label>*@
+
+                                                                            <div class="row">
+                                                                                <div class="col-md-12">
+                                                                                    <textarea class="form-control" id="Incident_ObservationSituation" value="" name="observationSituation"></textarea>
+                                                                                </div>
+
+
+                                                                            </div>
+
+
+
+
+                                                                        </div>
+
+
+                                                                    </div>
+                                                                </div>
+
+
+
+                                                                <div class="col-md-6">
+                                                                    <div class="card border mb-g">
+
+                                                                        <div class="card-body">
+
+                                                                            @*<label class="form-label"> Upload evidence </label>*@
+
+                                                                            <div class="row">
+                                                                                <div class="col-md-12">
+                                                                                    <div class="dropzoneI needsclick" id="myDropzone4">
+                                                                                        <div class="dz-message needsclick">
+                                                                                            <i class="fal fa-cloud-upload text-muted mb-3"></i> <br>
+                                                                                            <span class="text-uppercase">Drop files here or click to upload.</span>
+                                                                                            <br>
+                                                                                        </div>
+                                                                                    </div>
+                                                                                </div>
+
+
+                                                                            </div>
+
+
+
+                                                                        </div>
+                                                                    </div>
+
+                                                                </div>
+
+
+
+                                                            </div>
+
+                                                        </div>
+
+                                                        <div class="tab-pane fade" id="js_change_pill_justified-5" role="tabpanel">
+                                                        </div>
+
+                                                        <div class="tab-pane fade" id="js_change_pill_justified-6" role="tabpanel">
+                                                            <div class="form-row mb-3">
+
+                                                                <div class="col-md-3 mt-4 viewDiv">
+                                                                    <div class="form-group">
+                                                                        <button type="button" id="@Model.Incident.Id" class="btn btn-sm btn-outline-primary waves-effect waves-themed viewRCA">
+                                                                            <i class="fal fa-eye mr-1"></i>Open
+                                                                        </button>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                            <div class="form-row">
+                                                                <div class="col-md-12">
+                                                                    <button type="button" class="btn btn-sm btn-outline-primary waves-effect waves-themed mb-3 downloadRCA">
+                                                                        <i class="fal fa-download mr-1"></i>Download
+                                                                    </button>
+                                                                    <div id="WhysTables">
+                                                                    </div>
+
+
+                                                                </div>
+                                                            </div>
+
+                                                        </div>
+
+                                                    </div>
+                                                </div>
+                                            </div>
                                         </div>
                                     </div>
                                 </div>
