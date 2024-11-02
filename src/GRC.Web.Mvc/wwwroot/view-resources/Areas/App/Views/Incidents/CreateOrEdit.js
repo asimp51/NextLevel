@@ -293,10 +293,10 @@
         //        dataSource: dataSource,
         //        fields: { text: 'DisplayName', value: 'Id' },
         //        placeholder: 'Select please',
-        //    });
+        //    });  
 
 
-        //    dropdownList.appendTo(element);
+        //    dropdownList.appendTo(element);  
 
 
 
@@ -311,7 +311,7 @@
         //        dataSource: dataSource1,
         //        fields: { text: 'DisplayName', value: 'Id' },
         //        placeholder: 'Select please',
-        //    });
+        //    });  
         //    multiSelect.appendTo(element);
 
 
@@ -327,43 +327,11 @@
         //        dataSource: dataSource2,
         //        fields: { text: 'DisplayName', value: 'Id' },
         //        placeholder: 'Select please',
-        //    });
+        //    });  
         //    multiSelect.appendTo(element);
 
         //}
 
-        $(document).on('click', '.delFile', function () {
-
-            var id = this.id;
-            abp.message.confirm(
-                '',
-                app.localize('AreYouSure'),
-                function (isConfirmed) {
-                    if (isConfirmed) {
-                        $(this).remove();
-
-                        $.ajax({
-                            type: "POST",
-                            dataType: 'json',
-                            url: abp.appPath + 'App/Incidents/DeleteFile',
-                            data: { url: this.id },
-                            success: function (response) {
-                                debugger;
-                                abp.ui.clearBusy();
-                                abp.notify.success(app.localize('SuccessfullyDeleted'));
-
-
-                            },
-                            error: function (e) {
-                                abp.ui.clearBusy();
-
-                            }
-                        });
-
-                    }
-                }
-            );
-        });
         $('#OpenIncidentSubCategoryLookupTableButton').click(function () {
 
             var incident = _$incidentInformationForm.serializeFormToObject();
