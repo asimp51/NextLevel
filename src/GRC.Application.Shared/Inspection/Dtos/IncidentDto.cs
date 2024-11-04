@@ -41,8 +41,9 @@ namespace GRC.Inspection.Dtos
 		public int? Classification { get; set; }
 
 		public int? IsSafe { get; set; }
+        public virtual bool IsSubmit { get; set; }
 
-		public string ObservationSituation { get; set; }
+        public string ObservationSituation { get; set; }
 
 		public string ObservationInvolved { get; set; }
 

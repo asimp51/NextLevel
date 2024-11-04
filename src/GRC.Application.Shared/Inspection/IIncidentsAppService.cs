@@ -8,6 +8,7 @@ using System.Collections.Generic;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using GRC.MRM.Dtos;
 using Microsoft.AspNetCore.Http;
+using GRC.DocumentControl.Dtos;
 
 namespace GRC.Inspection
 {
@@ -15,7 +16,7 @@ namespace GRC.Inspection
     {
         Task<PagedResultDto<GetIncidentForViewDto>> GetAll(GetAllIncidentsInput input);
         Task<string> UploadDocument(IFormFile files, string documentFolder);
-
+        Task<List<DocumentManagementUserLookupTableDto>> GetSelectedUserForDM(int Id);
         Task<GetIncidentForViewDto> GetIncidentForView(int id);
 
 		Task<GetIncidentForEditOutput> GetIncidentForEdit(EntityDto input);
@@ -31,7 +32,7 @@ namespace GRC.Inspection
 
         Task<IEnumerable<Employee>> UserListWithDepartment();
 
-		Task<List<IncidentUserLookupTableDto>> GetAllUserForTableDropdown();
+		Task<List<IncidentUserLookupTableDto1>> GetAllUserForTableDropdown();
 
 
 		Task<List<IncidentIncidentCategoryLookupTableDto>> GetAllIncidentCategoryForTableDropdown();

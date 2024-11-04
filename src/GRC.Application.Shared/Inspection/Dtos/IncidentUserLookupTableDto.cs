@@ -6,6 +6,14 @@ namespace GRC.Inspection.Dtos
     {
 		public long Id { get; set; }
 
-		public string DisplayName { get; set; }
+
+        public string DisplayName { get; set; }
+    }
+    public class IncidentUserLookupTableDto1
+    {
+        public string Id { get; set; }
+
+        public string Text { get; set; }
+        
     }
 }

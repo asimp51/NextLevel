@@ -39,7 +39,7 @@ namespace GRC.Web.Areas.App.Models.Incidents
 		public string IncidentPreventionName { get; set;}
 
 		public IEnumerable<Employee> IncidentUserList { get; set; }
-		public List<IncidentUserLookupTableDto> IncidentUserReportList { get; set; }
+		public List<IncidentUserLookupTableDto1> IncidentUserReportList { get; set; }
 
 
 		public List<IncidentUserLookupTableDto> IncidentHarm = new List<IncidentUserLookupTableDto>
@@ -74,6 +74,10 @@ public IEnumerable<SelectListItem> IncidentOrganizationUnitList { get; set;}
         public string[] UnsafeConditionList { get; set; }
         public List<IncidentIncidentUnsafePeopleLookupTableDto> IncidentIncidentUnsafePeopleList { get; set;}
         public string[] UnsafePeopleList { get; set; }
+        public string[] IncidentNotifiedNameList { get; set; }
+
+
+        public string[] IncidentWitnessNameList { get; set; }
 
         public List<IncidentIncidentPreventionLookupTableDto> IncidentIncidentPreventionList { get; set;}
         public string[] PreventionList { get; set; }

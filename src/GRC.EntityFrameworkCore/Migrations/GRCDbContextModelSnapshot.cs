@@ -7287,6 +7287,9 @@ namespace GRC.Migrations
                     b.Property<long?>("AssaultUserId")
                         .HasColumnType("bigint");
 
+                    b.Property<long?>("AssignedToId")
+                        .HasColumnType("bigint");
+
                     b.Property<long?>("Assignee")
                         .HasColumnType("bigint");
 
@@ -7311,6 +7314,9 @@ namespace GRC.Migrations
 
                     b.Property<string>("DetailInformation")
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("DirectCause")
+                        .HasColumnType("int");
 
                     b.Property<DateTime?>("DueDate")
                         .HasColumnType("datetime2");
@@ -7339,10 +7345,31 @@ namespace GRC.Migrations
                     b.Property<int?>("EventSubCategoryId")
                         .HasColumnType("int");
 
+                    b.Property<string>("ExternalOrganization")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("FileExtension")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("FileName")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("FilePath")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("FileSize")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("FiveId")
+                        .HasColumnType("int");
+
                     b.Property<int?>("IncidentAnalysisId")
                         .HasColumnType("int");
 
                     b.Property<int?>("IncidentAnyWitness")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("IncidentCalculatorId")
                         .HasColumnType("int");
 
                     b.Property<int?>("IncidentCategoryId")
@@ -7350,6 +7377,15 @@ namespace GRC.Migrations
 
                     b.Property<string>("IncidentCollaborationData")
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("IncidentCondition")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("IncidentCostId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("IncidentCrisisTeamId")
+                        .HasColumnType("int");
 
                     b.Property<DateTime?>("IncidentDate")
                         .HasColumnType("datetime2");
@@ -7375,6 +7411,12 @@ namespace GRC.Migrations
                     b.Property<int?>("IncidentPreventionId")
                         .HasColumnType("int");
 
+                    b.Property<int?>("IncidentResponseTeamId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("IncidentRisk")
+                        .HasColumnType("int");
+
                     b.Property<int?>("IncidentSubCategoryId")
                         .HasColumnType("int");
 
@@ -7393,6 +7435,9 @@ namespace GRC.Migrations
                     b.Property<DateTime?>("InvestigationDate")
                         .HasColumnType("datetime2");
 
+                    b.Property<int?>("InvestigationRequired")
+                        .HasColumnType("int");
+
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("bit");
 
@@ -7407,6 +7452,9 @@ namespace GRC.Migrations
 
                     b.Property<bool>("IsSubmit")
                         .HasColumnType("bit");
+
+                    b.Property<decimal?>("LWD")
+                        .HasColumnType("decimal(18,2)");
 
                     b.Property<DateTime?>("LastModificationTime")
                         .HasColumnType("datetime2");
@@ -7425,6 +7473,9 @@ namespace GRC.Migrations
 
                     b.Property<string>("NameReportedby")
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("NotifiedDate")
+                        .HasColumnType("datetime2");
 
                     b.Property<string>("ObservationInvolved")
                         .HasColumnType("nvarchar(max)");
@@ -7450,6 +7501,9 @@ namespace GRC.Migrations
                     b.Property<long?>("OrganizationUnitId")
                         .HasColumnType("bigint");
 
+                    b.Property<string>("PersonalId")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<int?>("PoliceCalled")
                         .HasColumnType("int");
 
@@ -7465,7 +7519,22 @@ namespace GRC.Migrations
                     b.Property<string>("PreventionData")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<int?>("PriorIncident")
+                        .HasColumnType("int");
+
+                    b.Property<string>("PriorIncidentDescription")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<int?>("Priority")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("RCA")
+                        .HasColumnType("int");
+
+                    b.Property<string>("RCADescription")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("Reportable")
                         .HasColumnType("int");
 
                     b.Property<long?>("ReportedById")
@@ -7473,6 +7542,9 @@ namespace GRC.Migrations
 
                     b.Property<DateTime?>("ReportedDate")
                         .HasColumnType("datetime2");
+
+                    b.Property<string>("ResponseDescription")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("SafetyMeasures")
                         .HasColumnType("nvarchar(max)");
@@ -7485,6 +7557,9 @@ namespace GRC.Migrations
 
                     b.Property<int?>("Status")
                         .HasColumnType("int");
+
+                    b.Property<DateTime?>("TargetDate")
+                        .HasColumnType("datetime2");
 
                     b.Property<int?>("TenantId")
                         .HasColumnType("int");
@@ -7501,11 +7576,16 @@ namespace GRC.Migrations
                     b.Property<string>("WhatHappend")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("WhoNoified")
+                        .HasColumnType("nvarchar(max)");
+
                     b.HasKey("Id");
 
                     b.HasIndex("AssaultDepartmentId");
 
                     b.HasIndex("AssaultUserId");
+
+                    b.HasIndex("AssignedToId");
 
                     b.HasIndex("Assignee");
 
@@ -8050,6 +8130,9 @@ namespace GRC.Migrations
                     b.Property<string>("Organizationname")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("PersonalId")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<int?>("Sex")
                         .HasColumnType("int");
 
@@ -8353,6 +8436,9 @@ namespace GRC.Migrations
 
                     b.Property<DateTime?>("NotifiedDate")
                         .HasColumnType("datetime2");
+
+                    b.Property<string>("PersonalId")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<int?>("PriorIncident")
                         .HasColumnType("int");
@@ -17248,6 +17334,10 @@ namespace GRC.Migrations
                     b.HasOne("GRC.Authorization.Users.User", "AssaultUserFk")
                         .WithMany()
                         .HasForeignKey("AssaultUserId");
+
+                    b.HasOne("GRC.Authorization.Users.User", "AssignedToFk")
+                        .WithMany()
+                        .HasForeignKey("AssignedToId");
 
                     b.HasOne("GRC.Authorization.Users.User", "AssigneeFk")
                         .WithMany()

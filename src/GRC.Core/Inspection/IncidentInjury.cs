@@ -66,6 +66,7 @@ namespace GRC.Inspection
         public virtual string IncidentTreatmentData { get; set; }
 
         public virtual string BodyPartData { get; set; }
+        public virtual string PersonalId { get; set; }
 
         public int? Sex { get; set; }
      

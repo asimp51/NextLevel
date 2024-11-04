@@ -831,8 +831,55 @@ namespace GRC.MRM
 
         }
 
+        public async Task AddIncidentTask(CreateOrEditTodolistDto1 input)
+        {
+            foreach (var itm in input.UserIds)
+            {
+                var todolist = (from td in _todolistRepository.GetAll()
+                                where td.MasterRecordId == input.MasterRecordId
+                                && td.ModuleId == input.ModuleId
+                               && td.AssignedTo == itm
+                                select td).FirstOrDefault();
+                if (todolist == null)
+                {
+                    var todo = new Todolist();
+                    todo.Title = input.Title;
+                    todo.MasterRecordId = (int)input.MasterRecordId;
+                    todo.ModuleId = (int)input.ModuleId;
+                    todo.Description = input.Description;
+                    todo.Status = 1;
+                    todo.AssignedTo = itm;
+                    if (AbpSession.TenantId != null)
+                    {
+                        todo.TenantId = (int?)AbpSession.TenantId;
+                    }
+                    //Id = await _todolistRepository.InsertOrUpdateAndGetIdAsync(todolist);
+                    //var todolist = new Todolist(AbpSession.TenantId, input.AssignedTo, input.ParentId);
+                    todo.Code = await GetNextChildCodeAsync(todo.ParentId);
+                    await _todolistRepository.InsertAsync(todo);
+                    await CurrentUnitOfWork.SaveChangesAsync();
 
-		[AbpAuthorize(AppPermissions.Pages_Todolists_Delete)]
+                    var user = await UserManager.GetUserByIdAsync(itm);
+                    await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), input.Description, NotificationSeverity.Info);
+                }
+
+            }
+            var total = (from td in _todolistRepository.GetAll()
+                         where td.ModuleId == (int)GRC.Status.ModuleStatusNames.ChatModuleName.Incident && td.MasterRecordId == input.MasterRecordId
+                         select td).Count();
+            var comp = (from td in _todolistRepository.GetAll()
+                        where td.ModuleId == (int)GRC.Status.ModuleStatusNames.ChatModuleName.Incident && td.MasterRecordId == input.MasterRecordId && td.IsCompleted == true
+                        select td).Count();
+            var progress = (comp * 100) / total;
+            var documentManagement = (from pf in _projectFileRepository.GetAll()
+                                      where pf.ModuleId == (int)GRC.Status.ModuleStatusNames.ChatModuleName.Incident && pf.Id == (int)input.MasterRecordId
+                                      select pf).FirstOrDefault();
+            documentManagement.Progress = progress;
+            await _projectFileRepository.UpdateAsync(documentManagement);
+
+        }
+
+        [AbpAuthorize(AppPermissions.Pages_Todolists_Delete)]
          public async Task Delete(EntityDto input)
          {
 			var todolist = await _todolistRepository.FirstOrDefaultAsync((int)input.Id);
