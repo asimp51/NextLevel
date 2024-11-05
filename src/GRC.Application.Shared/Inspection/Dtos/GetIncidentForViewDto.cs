@@ -6,6 +6,7 @@
 
 		public string UserName { get; set;}
 
+		public bool IsReviewer { get; set;}
 		public string IncidentCategoryCategoryName { get; set;}
 
 		public string IncidentSubCategoryName { get; set;}

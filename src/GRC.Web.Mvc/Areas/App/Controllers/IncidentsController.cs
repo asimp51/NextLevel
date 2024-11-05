@@ -24,6 +24,13 @@ using Abp.Runtime.Security;
 using DocumentFormat.OpenXml.Office2010.Excel;
 using DocumentFormat.OpenXml.Bibliography;
 using GRC.WorkManagement;
+using Azure.AI.OpenAI;
+using Azure;
+using OpenAI.Chat;
+using System.Text.RegularExpressions;
+using Microsoft.Extensions.Configuration;
+using GRC.Configuration;
+using Mono.Unix.Native;
 
 namespace GRC.Web.Areas.App.Controllers
 {
@@ -41,8 +48,10 @@ namespace GRC.Web.Areas.App.Controllers
         private readonly IRepository<IncidentResponce> _incidentResponceRepository;
         private readonly IRepository<Project> _projectRepository;
         private readonly IRepository<ProjectFile> _projectFileRepository;
+        private readonly IConfigurationRoot _appConfiguration;
+        private readonly IRepository<IncidentCollaboration> _incidentCollaborationRepository;
 
-        public IncidentsController(IRepository<ProjectFile> projectFileRepository,IRepository<Project> projectRepository,IRepository<IncidentResponce> incidentResponceRepository, IRepository<IncidentInjury> incidentInjuryRepository, IRepository<IncidentFile> incidentFileRepository, IIncidentFilesAppService incidentFilesAppService, TenantManager tenantManager, UserManager userManager, IHostEnvironment env, IIncidentsAppService incidentsAppService)
+        public IncidentsController(IRepository<IncidentCollaboration> incidentCollaborationRepository,IAppConfigurationAccessor configurationAccessor, IRepository<ProjectFile> projectFileRepository,IRepository<Project> projectRepository,IRepository<IncidentResponce> incidentResponceRepository, IRepository<IncidentInjury> incidentInjuryRepository, IRepository<IncidentFile> incidentFileRepository, IIncidentFilesAppService incidentFilesAppService, TenantManager tenantManager, UserManager userManager, IHostEnvironment env, IIncidentsAppService incidentsAppService)
         {
             _projectFileRepository = projectFileRepository;
             _projectRepository = projectRepository;
@@ -54,6 +63,8 @@ namespace GRC.Web.Areas.App.Controllers
             _incidentFileRepository = incidentFileRepository;
             _incidentInjuryRepository = incidentInjuryRepository;
             _incidentResponceRepository = incidentResponceRepository;
+            _appConfiguration = configurationAccessor.Configuration;
+            _incidentCollaborationRepository = incidentCollaborationRepository;
         }
 
         public ActionResult Index()
@@ -136,7 +147,7 @@ namespace GRC.Web.Areas.App.Controllers
             var viewModel = new CreateOrEditIncidentViewModel()
             {
                 MyFiles= getIncidentForEditOutput.MyFiles,
-                IncidentResponce = getIncidentForEditOutput.IncidentResponce ?? new CreateOrEditIncidentResponceDto(),
+               // IncidentResponce = getIncidentForEditOutput.IncidentResponce ?? new CreateOrEditIncidentResponceDto(),
                 Incident = getIncidentForEditOutput.Incident,
                 UserName = getIncidentForEditOutput.UserName,
                 IncidentCategoryCategoryName = getIncidentForEditOutput.IncidentCategoryCategoryName,
@@ -166,6 +177,9 @@ namespace GRC.Web.Areas.App.Controllers
                 UnsafeConditionList = getIncidentForEditOutput.Incident.UnsafeWorkplaceData != null ?getIncidentForEditOutput.Incident.UnsafeWorkplaceData.Split(',').Select(item => item.Trim().ToString()).ToArray() : null,
                 PreventionList = getIncidentForEditOutput.Incident.PreventionData !=null ? getIncidentForEditOutput.Incident.PreventionData.Split(',').Select(item => item.Trim().ToString()).ToArray() :null,
                 PossibleCauseList = getIncidentForEditOutput.Incident.PossibleCause != null ? getIncidentForEditOutput.Incident.PossibleCause.Split(',').Select(item => item.Trim().ToString()).ToArray() : null,
+                IncidentUserReportList= await _incidentsAppService.GetAllUserForTableDropdown(),
+                IncidentNotifiedNameList= getIncidentForEditOutput.Incident.IncidentNotifiedName != null ? getIncidentForEditOutput.Incident.IncidentNotifiedName.Split(',').Select(item => item.Trim().ToString()).ToArray() : null,
+                IncidentWitnessNameList= getIncidentForEditOutput.Incident.IncidentWitnessName != null ? getIncidentForEditOutput.Incident.IncidentWitnessName.Split(',').Select(item => item.Trim().ToString()).ToArray() : null,
 
             };
 
@@ -294,6 +308,129 @@ namespace GRC.Web.Areas.App.Controllers
             var file = await _incidentsAppService.DeleteDocument(url);
 
             return Json(file);
+        }
+
+        [HttpPost]
+        public async Task<JsonResult> GetAIData(string Notes, bool IsGrammer)
+        {
+            //var api = new OpenAIClient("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", null);
+            string endpoint = _appConfiguration["AzureOpenAI:EndPoint"];
+            string key = _appConfiguration["AzureOpenAI:Key"];
+            AzureOpenAIClient azureClient = null;
+
+            try
+            {
+                azureClient = new AzureOpenAIClient(new Uri(endpoint), new AzureKeyCredential(key));
+            }
+            catch (Exception ex)
+            {
+
+            }
+            ChatClient chatClient = azureClient.GetChatClient("MyNextLevelAIDeployment");
+
+            if (IsGrammer)
+            {
+
+                ChatMessage[] messages =
+           {
+              // new SystemChatMessage("You are a helpful assistant that helps describe images."),
+                new UserChatMessage("Fix all spelling and grammatical errors and rewrite the following in more professional manner: " + StripHTML(Notes))
+                };
+                //var options = new ChatCompletionOptions()
+                //{
+                //    MaxTokens = 2048,
+                //};
+
+                ChatCompletion completion = chatClient.CompleteChat(messages);
+                // System messages represent instructions or other guidance about how the assistant should behave
+                //new SystemChatMessage("You are a helpful assistant that talks like a pirate."),
+                //// User messages represent user input, whether historical or the most recen tinput
+                //new UserChatMessage("Hi, can you help me?"),
+                //// Assistant messages in a request represent conversation history for responses
+                //new AssistantChatMessage("Arrr! Of course, me hearty! What can I do for ye?"),
+
+
+
+                var result = completion.Content[0].Text;
+                return Json(result);
+
+
+            }
+            else
+            {
+
+
+                ChatCompletion completion = chatClient.CompleteChat(
+                              // System messages represent instructions or other guidance about how the assistant should behave
+                              //new SystemChatMessage("You are a helpful assistant that talks like a pirate."),
+                              //// User messages represent user input, whether historical or the most recen tinput
+                              //new UserChatMessage("Hi, can you help me?"),
+                              //// Assistant messages in a request represent conversation history for responses
+                              //new AssistantChatMessage("Arrr! Of course, me hearty! What can I do for ye?"),
+                              new UserChatMessage("Fix the Grammatical errors in the following:: " + StripHTML(Notes) + ". Do not write anything before and after this.")
+
+                          );
+
+
+                var result = completion.Content[0].Text;
+                return Json(result);
+
+
+
+
+            }
+        }
+        public static string StripHTML(string input)
+        {
+            return Regex.Replace(input, "<.*?>", String.Empty);
+        }
+
+        public async Task<PartialViewResult> SendTask(int id, string title, string description)
+        {
+            ViewBag.UserList = await _incidentsAppService.UserListWithDepartment();
+            ViewBag.Selected = await _incidentsAppService.GetSelectedUserForDM(id);
+
+            //var todo = (from td in _todolistRepository.GetAll()
+            //            where td.MasterRecordId == id && td.ModuleId == Convert.ToInt32(ModuleStatusNames.ChatModuleName.Document)
+            //            select td.AssignedTo).ToList();
+            Selected Selected = new Selected();
+
+            Selected.SelectedIds = new List<long?>();
+
+            ViewBag.val = null;
+            ViewBag.Id = id;
+
+            if (ViewBag.Selected.Count == 0)
+            {
+            
+                var MemberedReviewer = (from o in _incidentCollaborationRepository.GetAllList()
+                                        where o.IncidentId == id
+                                        select (long?)o.UserId).ToList();
+                if (MemberedReviewer.Count != 0)
+                {
+                    Selected.SelectedIds.AddRange(MemberedReviewer);
+                }
+            }
+            //else
+            //{
+            //    ViewBag.val = new[] { string.Join(",", todo) };
+
+            //}
+            ViewBag.Id = id;
+            ViewBag.Title = "Incident Id - (" + title + ")";
+            ViewBag.Description = title + " is ready for your review.Click on the button to view the document and acknowledge by clicking the checkbox";
+            //if (ViewBag.val == null)
+            //{
+            //    ViewBag.Users = new MultiSelectList(ViewBag.UserList, "Id", "DisplayName");
+            //}
+            //else
+            //{
+            //    ViewBag.Users = new MultiSelectList(ViewBag.UserList, "Id", "DisplayName", ViewBag.val);
+
+            //}
+
+            return PartialView("_SendTask", Selected);
+
         }
 
         //public async Task<ActionResult> AddReportFile(List<CreateOrEditIncidentFileDto> obj)

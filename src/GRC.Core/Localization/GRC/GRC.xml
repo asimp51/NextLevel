@@ -23,8 +23,10 @@
     <text name="DeleteRiskCause">Delete risk cause</text>
     <text name="RiskCauses">Risk causes</text>
     <text name="SelectARiskHazard">Select a risk hazard</text>
+	  <text name="AnyOtherDetail">Any Other Detail</text>
+	  <text name="OtherDetail">Other Detail</text>
 
-    <text name="GRC.Common.Dashboard">Dashboard</text>
+	  <text name="GRC.Common.Dashboard">Dashboard</text>
     <text name="DashboardsHeaderInfo">Dashboards header info</text>
     <text name="CreateNewDashboard">Create new dashboard</text>
     <text name="EditDashboard">Edit dashboard</text>
@@ -809,7 +811,7 @@
     <text name="PickIncidentUnsafePeople">Pick incident unsafe people</text>
     <text name="IncidentPreventionName">Incident prevention name</text>
     <text name="PickIncidentPrevention">Pick incident prevention</text>
-    <text name="IncidentPrevention">Incident prevention</text>
+    <text name="IncidentPrevention">Suggested Incident prevention</text>
     <text name="GRC.Inspection.IncidentPrevention">IncidentPrevention</text>
     <text name="IncidentPreventionsHeaderInfo">Incident preventions header info</text>
     <text name="CreateNewIncidentPrevention">Create new incident prevention</text>
@@ -864,15 +866,16 @@
 
     <text name="StayAnonymous">I'd rather stay anonymous</text>
     <text name="ProEquip">Was any personal protective equipment:</text>
+	  <text name="IncidentInvestigation">Incident Investigation</text>
 
-    <text name="IncidentNotified">Was someone immediately notified of this incident?</text>
+	  <text name="IncidentNotified">Was someone immediately notified of this incident?</text>
     <text name="IncidentNotifiedName">Incident notified name</text>
     <text name="IncidentAnyWitness">Were there any witnesses to this incident?</text>
     <text name="IncidentWitnessName">Incident witness name</text>
     <text name="WeatherCondition">What were the weather / environmental conditions at the time of accident?</text>
-    <text name="PoliceCalled">Was police called to the accident scene?</text>
+    <text name="PoliceCalled">Was emergency service (Police,Embulance, Fire Brigade) called to the accident scene?</text>
     <text name="PoliceDescription">Police description</text>
-    <text name="PossibleAction">Possible action</text>
+    <text name="PossibleAction">Additional Recommendations</text>
     <text name="OrganizationalChart">Organizational Chart</text>
     <text name="GRC.LookUps.OrganizationalChart">OrganizationalChart</text>
     <text name="OrganizationalChartsHeaderInfo">Organizational charts header info</text>
@@ -957,7 +960,7 @@
     <text name="CreateNewSuggestedChange">Create new suggested change</text>
     <text name="EditSuggestedChange">Edit suggested change</text>
     <text name="DeleteSuggestedChange">Delete suggested change</text>
-    <text name="PossibleCause">Possible cause</text>
+    <text name="PossibleCause">Detail of action taken</text>
     <text name="GRC.Inspection.PossibleCause">PossibleCause</text>
     <text name="PossibleCausesHeaderInfo">Possible causes header info</text>
     <text name="CreateNewPossibleCause">Create new possible cause</text>
@@ -1436,7 +1439,7 @@
     <text name="OperationalInstructions">Operational Instructions</text>
     <text name="SafetyMeasures">Safety Measures In Place</text>
     <text name="QHSEReview">QHSE Review/Evaluation</text>
-    <text name="NameAddressOfHospital">Name and Address Of Hospital</text>
+    <text name="NameAddressOfHospital">Name and Address Of Hospital and Physician</text>
     <text name="NameAddressOfPhysician">Name and Address Of Physician</text>
 
 
@@ -2099,8 +2102,9 @@
     <text name="Tree">Tree</text>
     <text name="Stats">Stats</text>
     <text name="CreateNewTask">Create New Task</text>
+	  <text name="ReviewAndClosure">Review and Closure</text>
 
-    <text name="GRC.MRM.Todolist">Todolist</text>
+	  <text name="GRC.MRM.Todolist">Todolist</text>
     <text name="TaskId">Task id</text>
     <text name="TodolistsHeaderInfo">Todolists header info</text>
     <text name="CreateNewTodolist">Create new task</text>

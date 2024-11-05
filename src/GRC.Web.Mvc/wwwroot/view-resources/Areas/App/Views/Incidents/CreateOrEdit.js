@@ -50,6 +50,20 @@
             locale: abp.localization.currentLanguage.name,
             format: 'L LT'
         });
+        getLocation();
+        function getLocation() {
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(showPosition);
+            } else {
+                x.innerHTML = "Geolocation is not supported by this browser.";
+            }
+        }
+
+        function showPosition(position) {
+            $("#Incident_Latitude").val(position.coords.latitude);
+            $("#Incident_Longitude").val(position.coords.longitude)
+
+        }
 
         $('#OpenUserLookupTableButton').click(function () {
 
@@ -293,10 +307,10 @@
         //        dataSource: dataSource,
         //        fields: { text: 'DisplayName', value: 'Id' },
         //        placeholder: 'Select please',
-        //    });  
+        //    });
 
 
-        //    dropdownList.appendTo(element);  
+        //    dropdownList.appendTo(element);
 
 
 
@@ -311,7 +325,7 @@
         //        dataSource: dataSource1,
         //        fields: { text: 'DisplayName', value: 'Id' },
         //        placeholder: 'Select please',
-        //    });  
+        //    });
         //    multiSelect.appendTo(element);
 
 
@@ -327,11 +341,43 @@
         //        dataSource: dataSource2,
         //        fields: { text: 'DisplayName', value: 'Id' },
         //        placeholder: 'Select please',
-        //    });  
+        //    });
         //    multiSelect.appendTo(element);
 
         //}
 
+        $(document).on('click', '.delFile', function () {
+
+            var id = this.id;
+            abp.message.confirm(
+                '',
+                app.localize('AreYouSure'),
+                function (isConfirmed) {
+                    if (isConfirmed) {
+                        $(this).remove();
+
+                        $.ajax({
+                            type: "POST",
+                            dataType: 'json',
+                            url: abp.appPath + 'App/Incidents/DeleteFile',
+                            data: { url: this.id },
+                            success: function (response) {
+                                debugger;
+                                abp.ui.clearBusy();
+                                abp.notify.success(app.localize('SuccessfullyDeleted'));
+
+
+                            },
+                            error: function (e) {
+                                abp.ui.clearBusy();
+
+                            }
+                        });
+
+                    }
+                }
+            );
+        });
         $('#OpenIncidentSubCategoryLookupTableButton').click(function () {
 
             var incident = _$incidentInformationForm.serializeFormToObject();
@@ -481,7 +527,61 @@
             _$incidentInformationForm.find('input[name=incidentPreventionName]').val('');
             _$incidentInformationForm.find('input[name=incidentPreventionId]').val('');
         });
+        var editor = CKEDITOR.replace("Incident_WhatHappend", { height: 250 });
 
+        $("#Incident_IncidentNotifiedName,#Incident_IncidentWitnessName").select2({
+            tags: true,
+            tokenSeparators: [','],
+            createTag: function (params) {
+                var term = params.term;
+
+                // Check if the term contains an '@' symbol  
+                if (term.indexOf('@') !== -1) {
+                    // Remove the '@' symbol from the term  
+                    var cleanTerm = term.replace('@', '');
+
+                    // Return the cleaned term as the new tag  
+                    return {
+                        id: cleanTerm,
+                        text: cleanTerm
+                    };
+                }
+
+                // Return null to disable tag creation if '@' is not present  
+                return null;
+            }
+
+        });
+
+        $('input:radio[name="Incident_IsSafe"]').on('change', function (e) {
+            var id = this.value;
+            if (id == 1) {
+                $("#UnsafeConditionId").show();
+                $("#UnsafePeopleId").hide();
+
+            }
+            else if (id == 2) {
+                $("#UnsafeConditionId").hide();
+                $("#UnsafePeopleId").show();
+            }
+            else {
+                $("#UnsafeConditionId").show();
+                $("#UnsafePeopleId").show();
+            }
+
+
+        });
+
+        $('input:checkbox[name="isSubmit"]').on('change', function (e) {
+            if (this.checked) {
+                $("#Save-incident").text("Submit");
+            }
+            else {
+                $("#Save-incident").text("Save");
+            }
+
+
+        });
         $('input:radio[name="incidentNotified"]').on('change', function (e) {
             var id = this.value;
             if (id == 1) {
@@ -906,6 +1006,7 @@
             }
 
             $("#isSubmit").removeAttr("disabled");
+            document.getElementById('Incident_WhatHappend').value = editor.getData();
 
             var incident = _$incidentInformationForm.serializeFormToObject();
 
@@ -1078,7 +1179,49 @@
             debugger;
             e.stopImmediatePropagation();
 
-            _createOrEditModal.open({ MasterRecordId: this.id, ModuleId: 7 });
+            _createOrEditModal.open({ Title: $("#autoCode").val(), MasterRecordId: this.id, ModuleId: 7 });
+        });
+
+        $(document).on("click", ".AIbutton", function (e) {
+            debugger;
+            abp.ui.setBusy();
+            e.stopImmediatePropagation();
+            $.ajax({
+                method: 'POST',
+                url: abp.appPath + "App/Incidents/GetAIData",
+                datatype: 'json',
+                async: true,
+                data: { Notes: CKEDITOR.instances.Incident_WhatHappend.getData(), IsGrammer: false },
+                success: function (response) {
+                    abp.ui.clearBusy();
+
+                    CKEDITOR.instances.Incident_WhatHappend.setData(response.result)
+
+                }
+            }).always(function () {
+                abp.ui.clearBusy();
+            });;
+        });
+
+        $(document).on("click", ".AIbutton1", function (e) {
+            debugger;
+            abp.ui.setBusy();
+            e.stopImmediatePropagation();
+            $.ajax({
+                method: 'POST',
+                url: abp.appPath + "App/Incidents/GetAIData",
+                datatype: 'json',
+                async: true,
+                data: { Notes: CKEDITOR.instances.Incident_WhatHappend.getData(), IsGrammer: true },
+                success: function (response) {
+                    abp.ui.clearBusy();
+
+                    CKEDITOR.instances.Incident_WhatHappend.setData(response.result)
+
+                }
+            }).always(function () {
+                abp.ui.clearBusy();
+            });;
         });
 
         abp.event.on('app.createOrEditTodolist', function () {

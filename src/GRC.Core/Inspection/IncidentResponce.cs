@@ -18,6 +18,7 @@ namespace GRC.Inspection
 		public virtual int? Reportable { get; set; }
 		
 		public virtual string ExternalOrganization { get; set; }
+        public virtual string PersonalId { get; set; }
 
         public virtual string WhoNoified { get; set; }
         public virtual int? FiveId { get; set; }

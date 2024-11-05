@@ -125,7 +125,7 @@
 			columnDefs: [
 				{
 					//width: 120,
-					targets: 7,
+					targets: 6,
 					data: null,
 					orderable: false,
 					autoWidth: false,
@@ -134,12 +134,18 @@
 						cssClass: '',
 						text: '<i class="fal fa-ellipsis-v btnfont"></i> <span class="caret"></span>',
 						items: [
-							//{
-							//	text: app.localize('Response'),
-							//	action: function (data) {
-							//		_createOrEditModal.open({ Incidentid: data.record.incident.id });
-							//	}
-							//},
+							{
+								text: app.localize('Response'),
+								visible: function (data) {
+									debugger
+									return data.record.incident.isSubmit && data.record.isReviewer && _permissions.edit;
+								},
+								action: function (data) {
+									window.location = "/App/Incidents/CreateOrEdit/" + data.record.incident.id;
+
+									//	_createOrEditModal.open({ Incidentid: data.record.incident.id });
+								}
+							},
 							//{
 							//	text: app.localize('Report'),
 							//	//visible: function (data) {
@@ -154,7 +160,16 @@
 							{
 								text: app.localize('Edit'),
 								visible: function (data) {
-									return !data.record.incident.isSubmit || data_permissions.edit;
+									return !data.record.incident.isSubmit && _permissions.edit;
+								},
+								action: function (data) {
+									window.location = "/App/Incidents/CreateOrEdit/" + data.record.incident.id;
+								}
+							},
+							{
+								text: app.localize('View'),
+								visible: function (data) {
+									return data.record.incident.isSubmit && !data.record.isReviewer && _permissions.edit;
 								},
 								action: function (data) {
 									window.location = "/App/Incidents/CreateOrEdit/" + data.record.incident.id;
@@ -214,26 +229,26 @@
 					}
 
 				},
+				//{
+				//	targets: 3,
+				//	data: "incidentSubCategoryName",
+				//	name: "incidentSubCategoryName",
+
+				//},
 				{
 					targets: 3,
-					data: "incidentSubCategoryName",
-					name: "incidentSubCategoryName",
-
-				},
-				{
-					targets: 4,
 					data: "incident.incidentDate",
 					name: "incidentDate",
 					render: function (incidentDate) {
 						if (incidentDate) {
-							return moment(incidentDate).format('L');
+							return moment(incidentDate).format('L LT');
 						}
 						return "";
 					}
 
 				},
 				{
-					targets: 5,
+					targets: 4,
 					data: "userName4",
 					name: "userFk.FullName",
 
@@ -256,7 +271,7 @@
 					}
 				},
 				{
-					targets: 6,
+					targets: 5,
 					data: "incident.status",
 					name: "status",
 					render: (data, type, row, meta) => {
