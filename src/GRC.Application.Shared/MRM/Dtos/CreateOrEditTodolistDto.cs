@@ -12,7 +12,8 @@ namespace GRC.MRM.Dtos
 
 		public string Title { get; set; }
         public List<long?> User { get; set; }
-
+        public virtual int? Type { get; set; }
+        public virtual int? Category { get; set; }
         public int? ParentId { get; set; }
 
 		public string Description { get; set; }
@@ -67,7 +68,8 @@ namespace GRC.MRM.Dtos
     public class CreateOrEditTodolistDto1 : EntityDto<int?>
     {
         public List<TodoAssigneeDto> TodoAssignees { get; set; }
-
+        public virtual int? Type { get; set; }
+        public virtual int? Category { get; set; }
         public virtual bool IsArchieve { get; set; }
 
 

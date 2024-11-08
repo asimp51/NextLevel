@@ -7,12 +7,12 @@ using Abp.Domain.Entities;
 namespace GRC.QMS.App.InternalAudit
 {
 	[Table("InternalAuditPlanChecklists")]
-    public class InternalAuditPlanChecklist : CreationAuditedEntity , IMayHaveTenant
+    public class InternalAuditPlanChecklist : FullAuditedEntity, IMayHaveTenant
     {
-			public int? TenantId { get; set; }
-			
+        public int? TenantId { get; set; }
 
-		public virtual int? InternalAuditPlanId { get; set; }
+
+        public virtual int? InternalAuditPlanId { get; set; }
         public virtual int? InternalAuditScheduleId { get; set; }
 
         public virtual int ChecklistId { get; set; }

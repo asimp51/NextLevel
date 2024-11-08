@@ -147,7 +147,8 @@ namespace GRC.Web.Areas.App.Controllers
             var viewModel = new CreateOrEditIncidentViewModel()
             {
                 MyFiles= getIncidentForEditOutput.MyFiles,
-               // IncidentResponce = getIncidentForEditOutput.IncidentResponce ?? new CreateOrEditIncidentResponceDto(),
+                Involved = getIncidentForEditOutput.Involved,
+                Approver = getIncidentForEditOutput.Approver,
                 Incident = getIncidentForEditOutput.Incident,
                 UserName = getIncidentForEditOutput.UserName,
                 IncidentCategoryCategoryName = getIncidentForEditOutput.IncidentCategoryCategoryName,
@@ -180,6 +181,7 @@ namespace GRC.Web.Areas.App.Controllers
                 IncidentUserReportList= await _incidentsAppService.GetAllUserForTableDropdown(),
                 IncidentNotifiedNameList= getIncidentForEditOutput.Incident.IncidentNotifiedName != null ? getIncidentForEditOutput.Incident.IncidentNotifiedName.Split(',').Select(item => item.Trim().ToString()).ToArray() : null,
                 IncidentWitnessNameList= getIncidentForEditOutput.Incident.IncidentWitnessName != null ? getIncidentForEditOutput.Incident.IncidentWitnessName.Split(',').Select(item => item.Trim().ToString()).ToArray() : null,
+                WhoNoifiedList = getIncidentForEditOutput.Incident.WhoNoified != null ? getIncidentForEditOutput.Incident.WhoNoified.Split(',').Select(item => item.Trim().ToString()).ToArray() : null,
 
             };
 
@@ -402,7 +404,7 @@ namespace GRC.Web.Areas.App.Controllers
 
             if (ViewBag.Selected.Count == 0)
             {
-            
+
                 var MemberedReviewer = (from o in _incidentCollaborationRepository.GetAllList()
                                         where o.IncidentId == id
                                         select (long?)o.UserId).ToList();

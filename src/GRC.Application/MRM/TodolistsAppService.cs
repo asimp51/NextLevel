@@ -41,6 +41,7 @@ using GRC.DocumentControl.Dtos;
 using GRC.Common.Dtos;
 using NPOI.SS.Formula.Functions;
 using PayPalCheckoutSdk.Orders;
+using GRC.Inspection;
 
 namespace GRC.MRM
 {
@@ -65,15 +66,16 @@ namespace GRC.MRM
         protected readonly IBackgroundJobManager BackgroundJobManager;
         private readonly IRepository<TodoAssignee> _todoAssigneeRepository;
         private readonly IRepository<ApplicationComments> _applicationCommentsRepository;
-
+        private readonly IRepository<IncidentCollaboration> _incidentCollaborationRepository;
         public IAsyncQueryableExecuter AsyncQueryableExecuter
 		{
 			get;
 			set;
 		}
-		public TodolistsAppService(IRepository<ApplicationComments> applicationCommentsRepository,IRepository<TodoAssignee> todoAssigneeRepository,IBackgroundJobManager backgroundJobManager,IRepository<ManagementOfChange> managementOfChangeRepository,IRepository<ProjectFile> projectFileRepository,IRepository<RiskHazard> riskHazardRepository,IRepository<RiskMitigation> riskMitigationRepository,IRepository<GRC.DocumentControl.DocumentManagement> documentManagementRepository,IAppNotifier appNotifier, IUserEmailer userEmailer,IEmailSender emailSender, IStoreProcedureRepository storeProcedureRepository,IUnitOfWorkManager unitOfWorkManager,IHostEnvironment env,IRepository<Todolist> todolistRepository, ITodolistsExcelExporter todolistsExcelExporter , IRepository<User, long> lookup_userRepository) 
+		public TodolistsAppService(IRepository<IncidentCollaboration> incidentCollaborationRepository,IRepository<ApplicationComments> applicationCommentsRepository,IRepository<TodoAssignee> todoAssigneeRepository,IBackgroundJobManager backgroundJobManager,IRepository<ManagementOfChange> managementOfChangeRepository,IRepository<ProjectFile> projectFileRepository,IRepository<RiskHazard> riskHazardRepository,IRepository<RiskMitigation> riskMitigationRepository,IRepository<GRC.DocumentControl.DocumentManagement> documentManagementRepository,IAppNotifier appNotifier, IUserEmailer userEmailer,IEmailSender emailSender, IStoreProcedureRepository storeProcedureRepository,IUnitOfWorkManager unitOfWorkManager,IHostEnvironment env,IRepository<Todolist> todolistRepository, ITodolistsExcelExporter todolistsExcelExporter , IRepository<User, long> lookup_userRepository) 
 		  {
-			_todolistRepository = todolistRepository;
+            _incidentCollaborationRepository = incidentCollaborationRepository;
+            _todolistRepository = todolistRepository;
 			_todolistsExcelExporter = todolistsExcelExporter;
 			_lookup_userRepository = lookup_userRepository;
 			_env = env;
@@ -788,11 +790,12 @@ namespace GRC.MRM
 			foreach(var itm in input.UserIds)
             {
 				var todolist = (from td in _todolistRepository.GetAll()
+                                join a in _todoAssigneeRepository.GetAll() on td.Id equals a.TodolistId
 							   where td.MasterRecordId==input.MasterRecordId 
 							   && td.ModuleId==input.ModuleId
-				              && td.AssignedTo == itm
-								select td).FirstOrDefault();
-				if (todolist == null)
+				              && a.UserId == itm
+								select td).Count();
+				if (todolist == 0)
 				{
 					var todo = new Todolist();
 					todo.Title = input.Title;
@@ -800,7 +803,7 @@ namespace GRC.MRM
 					todo.ModuleId = (int)input.ModuleId;
 					todo.Description = input.Description;
 					todo.Status = 1;
-					todo.AssignedTo = itm;
+			//		todo.AssignedTo = itm;
 					if (AbpSession.TenantId != null)
 					{
 						todo.TenantId = (int?)AbpSession.TenantId;
@@ -811,8 +814,39 @@ namespace GRC.MRM
 					await _todolistRepository.InsertAsync(todo);
 					await CurrentUnitOfWork.SaveChangesAsync();
 
-					var user = await UserManager.GetUserByIdAsync(itm);
-					await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), input.Description, NotificationSeverity.Info);
+                    using (var unitOfWork = _unitOfWorkManager.Begin())
+                    {
+                        //if(usersData.Contains(input)
+                     //   var userData = await _todoAssigneeRepository.FirstOrDefaultAsync(x => x.UserId == itm && x.TodolistId == todo.Id);
+                   //     if (userData == null)
+                   //     {
+                            var user = await UserManager.GetUserByIdAsync((long)itm);
+                            TodoAssignee todoAssignee = new TodoAssignee();
+                            todoAssignee.TodolistId = todo.Id;
+                            todoAssignee.UserId = itm;
+                            if (AbpSession.TenantId != null)
+                            {
+                                todoAssignee.TenantId = (int?)AbpSession.TenantId;
+                            }
+                            await _todoAssigneeRepository.InsertOrUpdateAsync(todoAssignee);
+                            await _unitOfWorkManager.Current.SaveChangesAsync();
+
+                            await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), input.Title, NotificationSeverity.Info);
+                          
+                                await BackgroundJobManager.EnqueueAsync<TaskNotificationJob, TaskNotificationJobArgs>(new TaskNotificationJobArgs
+                                {
+                                    TenantId = (int?)AbpSession.TenantId,
+                                    Task = input,
+                                    UserId = itm,
+                                    NotificationType = 1,
+                                    SenderId = AbpSession.UserId
+                                });
+                            
+
+                     //   }
+                        unitOfWork.Complete();
+
+                    }
 				}
 
 			}
@@ -836,11 +870,12 @@ namespace GRC.MRM
             foreach (var itm in input.UserIds)
             {
                 var todolist = (from td in _todolistRepository.GetAll()
+                                join a in _todoAssigneeRepository.GetAll() on td.Id equals a.TodolistId
                                 where td.MasterRecordId == input.MasterRecordId
                                 && td.ModuleId == input.ModuleId
-                               && td.AssignedTo == itm
-                                select td).FirstOrDefault();
-                if (todolist == null)
+                               && a.UserId == itm
+                                select td).Count();
+                if (todolist == 0)
                 {
                     var todo = new Todolist();
                     todo.Title = input.Title;
@@ -848,7 +883,7 @@ namespace GRC.MRM
                     todo.ModuleId = (int)input.ModuleId;
                     todo.Description = input.Description;
                     todo.Status = 1;
-                    todo.AssignedTo = itm;
+                    //		todo.AssignedTo = itm;
                     if (AbpSession.TenantId != null)
                     {
                         todo.TenantId = (int?)AbpSession.TenantId;
@@ -859,23 +894,50 @@ namespace GRC.MRM
                     await _todolistRepository.InsertAsync(todo);
                     await CurrentUnitOfWork.SaveChangesAsync();
 
-                    var user = await UserManager.GetUserByIdAsync(itm);
-                    await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), input.Description, NotificationSeverity.Info);
+                    using (var unitOfWork = _unitOfWorkManager.Begin())
+                    {
+                        //if(usersData.Contains(input)
+                        //   var userData = await _todoAssigneeRepository.FirstOrDefaultAsync(x => x.UserId == itm && x.TodolistId == todo.Id);
+                        //     if (userData == null)
+                        //     {
+                        var user = await UserManager.GetUserByIdAsync((long)itm);
+                        TodoAssignee todoAssignee = new TodoAssignee();
+                        todoAssignee.TodolistId = todo.Id;
+                        todoAssignee.UserId = itm;
+                        if (AbpSession.TenantId != null)
+                        {
+                            todoAssignee.TenantId = (int?)AbpSession.TenantId;
+                        }
+                        await _todoAssigneeRepository.InsertOrUpdateAsync(todoAssignee);
+                        await _unitOfWorkManager.Current.SaveChangesAsync();
+
+                        await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), input.Title, NotificationSeverity.Info);
+
+                        await BackgroundJobManager.EnqueueAsync<TaskNotificationJob, TaskNotificationJobArgs>(new TaskNotificationJobArgs
+                        {
+                            TenantId = (int?)AbpSession.TenantId,
+                            Task = input,
+                            UserId = itm,
+                            NotificationType = 1,
+                            SenderId = AbpSession.UserId
+                        });
+
+
+                        //   }
+                        unitOfWork.Complete();
+
+                    }
                 }
 
             }
-            var total = (from td in _todolistRepository.GetAll()
-                         where td.ModuleId == (int)GRC.Status.ModuleStatusNames.ChatModuleName.Incident && td.MasterRecordId == input.MasterRecordId
-                         select td).Count();
-            var comp = (from td in _todolistRepository.GetAll()
-                        where td.ModuleId == (int)GRC.Status.ModuleStatusNames.ChatModuleName.Incident && td.MasterRecordId == input.MasterRecordId && td.IsCompleted == true
-                        select td).Count();
-            var progress = (comp * 100) / total;
-            var documentManagement = (from pf in _projectFileRepository.GetAll()
-                                      where pf.ModuleId == (int)GRC.Status.ModuleStatusNames.ChatModuleName.Incident && pf.Id == (int)input.MasterRecordId
-                                      select pf).FirstOrDefault();
-            documentManagement.Progress = progress;
-            await _projectFileRepository.UpdateAsync(documentManagement);
+            //var total = (from td in _todolistRepository.GetAll()
+            //             where td.ModuleId == (int)GRC.Status.ModuleStatusNames.ChatModuleName.Incident && td.MasterRecordId == input.MasterRecordId
+            //             select td).Count();
+            //var comp = (from td in _todolistRepository.GetAll()
+            //            where td.ModuleId == (int)GRC.Status.ModuleStatusNames.ChatModuleName.Incident && td.MasterRecordId == input.MasterRecordId && td.IsCompleted == true
+            //            select td).Count();
+            //var progress = (comp * 100) / total;
+          
 
         }
 

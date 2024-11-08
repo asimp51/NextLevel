@@ -2039,7 +2039,6 @@ namespace GRC.CAR
                 await _correctiveActionRepository.DeleteAsync(input.Id);
 
         }
-        [AbpAuthorize(AppPermissions.Pages_CorrectiveActions_Delete)]
          public async Task UpdateFive(CreateOrEditCorrectiveActionDto input)
          {
           

@@ -8,7 +8,7 @@ using System.Collections.Generic;
 namespace GRC.InternalAudit
 {
 	[Table("ChecklistQuestions")]
-    public class ChecklistQuestion : AuditedEntity , IMayHaveTenant 
+    public class ChecklistQuestion : FullAuditedEntity, IMayHaveTenant 
 	{
 			public int? TenantId { get; set; }
 			

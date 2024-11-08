@@ -15,9 +15,10 @@ namespace GRC.CAR.Dtos
 
 		public int? ParentId { get; set; }
 		public int? CARId { get; set; }
+        public int? IncidentId { get; set; }
 
 
-		public string Code { get; set; }
+        public string Code { get; set; }
 		
 		
 		public string Color { get; set; }

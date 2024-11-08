@@ -229,8 +229,11 @@ namespace GRC.InternalAudit
 
 					internalAuditScheduleDepartment.InternalAuditScheduleId = Id;
 					internalAuditScheduleDepartment.OrganizationUnitId = Convert.ToInt64(item);
-
-					await _internalAuditScheduleDepartmentsRepository.InsertAsync(internalAuditScheduleDepartment);
+                    if (AbpSession.TenantId != null)
+                    {
+                        internalAuditScheduleDepartment.TenantId = (int?)AbpSession.TenantId;
+                    }
+                    await _internalAuditScheduleDepartmentsRepository.InsertAsync(internalAuditScheduleDepartment);
 				}
 			}
 			if (input.MemberedAuditCriteria != null)
@@ -240,8 +243,11 @@ namespace GRC.InternalAudit
 					var internalAuditScheduleAuditCriteria = new InternalAuditScheduleAuditCriterias();
 					internalAuditScheduleAuditCriteria.InternalAuditScheduleId = Id;
 					internalAuditScheduleAuditCriteria.LTAuditCriteriaId = Convert.ToInt32(item);
-
-					await _internalAuditScheduleAuditCriteriasRepository.InsertAsync(internalAuditScheduleAuditCriteria);
+                    if (AbpSession.TenantId != null)
+                    {
+                        internalAuditScheduleAuditCriteria.TenantId = (int?)AbpSession.TenantId;
+                    }
+                    await _internalAuditScheduleAuditCriteriasRepository.InsertAsync(internalAuditScheduleAuditCriteria);
 				}
 			}
 			return Id;

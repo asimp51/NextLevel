@@ -18,8 +18,9 @@ namespace GRC.Inspection
         Task<string> UploadDocument(IFormFile files, string documentFolder);
         Task<List<DocumentManagementUserLookupTableDto>> GetSelectedUserForDM(int Id);
         Task<GetIncidentForViewDto> GetIncidentForView(int id);
+        Task UpdateFive(CreateOrEditIncidentDto input);
 
-		Task<GetIncidentForEditOutput> GetIncidentForEdit(EntityDto input);
+        Task<GetIncidentForEditOutput> GetIncidentForEdit(EntityDto input);
 
 		Task<object> CreateOrEdit(CreateOrEditIncidentDto1 input);
         Task MakeFolder();

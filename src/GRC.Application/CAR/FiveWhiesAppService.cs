@@ -16,6 +16,8 @@ using Abp.Extensions;
 using Abp.Authorization;
 using Microsoft.EntityFrameworkCore;
 using Abp.Linq;
+using GRC.Inspection.Dtos;
+using GRC.Inspection;
 
 namespace GRC.CAR
 {
@@ -24,20 +26,23 @@ namespace GRC.CAR
 		 private readonly IRepository<FiveWhy> _fiveWhyRepository;
 		 private readonly IFiveWhiesExcelExporter _fiveWhiesExcelExporter;
 		private readonly ICorrectiveActionsAppService _correctiveActionsAppService;
+        private readonly IIncidentsAppService _incidentsAppService;
 
-		public IAsyncQueryableExecuter AsyncQueryableExecuter
+        public IAsyncQueryableExecuter AsyncQueryableExecuter
 		{
 			get;
 			set;
 		}
 
 
-		public FiveWhiesAppService(ICorrectiveActionsAppService correctiveActionsAppService,IRepository<FiveWhy> fiveWhyRepository, IFiveWhiesExcelExporter fiveWhiesExcelExporter ) 
+		public FiveWhiesAppService(IIncidentsAppService incidentsAppService,ICorrectiveActionsAppService correctiveActionsAppService,IRepository<FiveWhy> fiveWhyRepository, IFiveWhiesExcelExporter fiveWhiesExcelExporter ) 
 		  {
 			_fiveWhyRepository = fiveWhyRepository;
 			_fiveWhiesExcelExporter = fiveWhiesExcelExporter;
 			_correctiveActionsAppService = correctiveActionsAppService;
-		  }
+			_incidentsAppService = incidentsAppService;
+
+          }
 
 		 public async Task<PagedResultDto<GetFiveWhyForViewDto>> GetAll(GetAllFiveWhiesInput input)
          {
@@ -136,7 +141,7 @@ namespace GRC.CAR
 				await CurrentUnitOfWork.SaveChangesAsync();
 
 			}
-			if(input.ParentId==null)
+			if(input.ParentId==null && input.CARId !=null)
             {
 				var car = new CreateOrEditCorrectiveActionDto {
 					Id = input.CARId,
@@ -145,6 +150,15 @@ namespace GRC.CAR
                 };
 				await _correctiveActionsAppService.UpdateFive(car);
 			}
+			else if(input.ParentId == null && input.IncidentId != null)
+			{
+                var car = new CreateOrEditIncidentDto
+                {
+                    Id = input.IncidentId,
+                    FiveId = Id
+                };
+                await _incidentsAppService.UpdateFive(car);
+            }
 			return Id;
          }
 

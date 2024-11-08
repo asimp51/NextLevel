@@ -1933,6 +1933,9 @@ else
                                     </a>
                                 }
                             }
+                            <a href="javascript:void(0);"  class="border btn d-inline-block width-4 height-4 p-0 ml-1 RMV" title="Matrix">
+                                <img src="~/Images/matrix.png" style="width: 40px;">
+                            </a>
                         </div>
                         <script>
                             debugger
@@ -1955,6 +1958,21 @@ else
                                     },
                                     error: function (data) { $(".error").show().html('Oops! Something went wrong! The error has been registered into our system and will be solved as soon as possible.'); }
                                 });
+                            });
+
+                            $(document).on('click', '.RMV', function (e) {
+                                e.stopImmediatePropagation()
+                                e.preventDefault();
+                                var id = $("#riskMatrixToolId").val();
+                                debugger;
+                                if (id != "")
+                                    _viewMatrixGridModal.open({ RiskMatrixToolId: id });
+                            });
+
+                            var _viewMatrixGridModal = new app.ModalManager({
+                                viewUrl: abp.appPath + 'App/Risks/ViewMatrixGrid',
+                                scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/RiskMatrixes/_CreateOrEditModal.js',
+                                modalClass: 'CreateOrEditRiskMatrixModal'
                             });
                         </script>
 

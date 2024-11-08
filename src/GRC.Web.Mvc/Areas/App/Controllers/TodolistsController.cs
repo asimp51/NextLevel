@@ -105,7 +105,7 @@ namespace GRC.Web.Areas.App.Controllers
 
 
         [AbpMvcAuthorize(AppPermissions.Pages_Todolists_Create, AppPermissions.Pages_Todolists_Edit)]
-        public async Task<PartialViewResult> CreateOrEditModal(int? id,string Title, int MasterRecordId, int ModuleId, int? ParentId)
+        public async Task<PartialViewResult> CreateOrEditModal(int? id,string Title,string Description, int MasterRecordId, int ModuleId, int? ParentId)
         {
             GetTodolistForEditOutput getTodolistForEditOutput;
 
@@ -128,6 +128,12 @@ namespace GRC.Web.Areas.App.Controllers
                     getTodolistForEditOutput.Todolist.Title = Title;
 
                 }
+                if (Description != null)
+                {
+                    getTodolistForEditOutput.Todolist.Description = Description;
+
+                }
+
 
             }
 

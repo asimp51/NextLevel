@@ -5,8 +5,12 @@
 @using GRC.Web.Areas.App.Models.Todolists
 @using GRC.Web.Areas.App.Startup
 @using GRC.WorkManagement;
+@using GRC.DocumentControl.Dtos
 @model Selected
-
+@{
+    var selectedObjects = ViewBag.Selected as List<DocumentManagementUserLookupTableDto>;
+    var ids = selectedObjects.Select(o => o.Id).ToList();
+}
 
 <div class="modal-header">
                                         <img height="50px" src="~/Images/connection.gif"  alt="">
@@ -105,7 +109,7 @@
  
      $(document).ready(function () {
         debugger;
-            var dataSource = @Html.Raw(Json.Serialize(Model));
+        var dataSource = @Html.Raw(Json.Serialize(ids));
             var str_array = dataSource.map(String);
 
         var dropDownTreeInstance = ej.base.getComponent(document.getElementById('UserIds'), 'dropdowntree');

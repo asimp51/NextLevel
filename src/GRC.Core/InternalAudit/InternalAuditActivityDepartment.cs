@@ -9,8 +9,9 @@ using Abp.Domain.Entities;
 namespace GRC.InternalAudit
 {
     [Table("InternalAuditActivityDepartments")]
-    public class InternalAuditActivityDepartment : Entity
+    public class InternalAuditActivityDepartment : FullAuditedEntity, IMayHaveTenant
     {
+        public int? TenantId { get; set; }
 
         public virtual long? OrganizationUnitId { get; set; }
 

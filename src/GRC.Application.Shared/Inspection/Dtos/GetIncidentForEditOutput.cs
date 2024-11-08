@@ -3,6 +3,8 @@ using Abp.Application.Services.Dto;
 using System.ComponentModel.DataAnnotations;
 using GRC.TrainingManagement.Dtos;
 using System.Collections.Generic;
+using GRC.Authorization.Users.Dto;
+using GRC.DocumentControl.Dtos;
 
 namespace GRC.Inspection.Dtos
 {
@@ -14,6 +16,10 @@ namespace GRC.Inspection.Dtos
         public CreateOrEditIncidentResponceDto IncidentResponce { get; set; }
         public List<IncidentFileDto> MyFiles { get; set; } = new List<IncidentFileDto>();
 
+		public List<UserEditDto> Involved { get; set; }
+        public List<DocumentManagementUserLookupTableDto> Approver { get; set; }
+
+        
 
         public string UserName { get; set;}
 

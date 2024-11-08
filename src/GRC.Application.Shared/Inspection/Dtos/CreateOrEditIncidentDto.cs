@@ -4,6 +4,8 @@ using Abp.Application.Services.Dto;
 using System.ComponentModel.DataAnnotations;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations.Schema;
+using GRC.MRM.Dtos;
+using GRC.Authorization.Users.Dto;
 
 namespace GRC.Inspection.Dtos
 {
@@ -14,6 +16,7 @@ namespace GRC.Inspection.Dtos
         public  string AutoCode { get; set; }
         public virtual long? OrganizationUnitId { get; set; }
         public virtual string IncidentPreventionDescription { get; set; }
+        public List<UserEditDto> Involved { get; set; }
 
         public string IncidentCode { get; set; }
 
@@ -26,6 +29,8 @@ namespace GRC.Inspection.Dtos
         public  int? IsInternal { get; set; }
 
         public virtual bool IsSubmit { get; set; }
+        public virtual bool IsTask { get; set; }
+
         public virtual bool IsRepeated { get; set; }
 
         public virtual string SafetyMeasures { get; set; }
@@ -233,6 +238,7 @@ namespace GRC.Inspection.Dtos
 
     public class CreateOrEditIncidentDto1 : EntityDto<int?>
     {
+        public List<UserEditDto> Involved { get; set; }
 
         public int Priority { get; set; }
         public string AutoCode { get; set; }
@@ -418,6 +424,7 @@ namespace GRC.Inspection.Dtos
         public virtual string ExternalOrganization { get; set; }
 
         public virtual string WhoNoified { get; set; }
+        public List<string> WhoNoifiedList { get; set; }
         public virtual int? IncidentCrisisTeamId { get; set; }
         public virtual int? IncidentResponseTeamId { get; set; }
         public string FilePath { get; set; }
@@ -459,6 +466,12 @@ namespace GRC.Inspection.Dtos
 
        
 
+    }
+
+    public class IncidentTaskDto
+    {
+        public TodolistDto Todolist { get; set; }
+        public ICollection<TodoAssigneeDto> TodoAssignees { get; set; }
     }
 
 }

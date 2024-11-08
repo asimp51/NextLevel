@@ -7,11 +7,12 @@ using Abp.Domain.Entities;
 namespace GRC.InternalAudit
 {
 	[Table("InternalAuditScheduleAuditCriteriases")]
-    public class InternalAuditScheduleAuditCriterias : AuditedEntity 
+    public class InternalAuditScheduleAuditCriterias : FullAuditedEntity, IMayHaveTenant
     {
-		
+        public int? TenantId { get; set; }
 
-		public virtual int LTAuditCriteriaId { get; set; }
+
+        public virtual int LTAuditCriteriaId { get; set; }
 		
 		public virtual int InternalAuditScheduleId { get; set; }
 		

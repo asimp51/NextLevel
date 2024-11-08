@@ -107,7 +107,7 @@
         //});
         const dropzones = []
 
-        $('#kt_repeater_1').repeater({
+        $('#kt_repeater_10').repeater({
             initEmpty: false,
 
             defaultValues: {
@@ -529,7 +529,7 @@
         });
         var editor = CKEDITOR.replace("Incident_WhatHappend", { height: 250 });
 
-        $("#Incident_IncidentNotifiedName,#Incident_IncidentWitnessName").select2({
+        $("#Incident_IncidentNotifiedName,#Incident_IncidentWitnessName,#IncidentResponce_WhoNoified").select2({
             tags: true,
             tokenSeparators: [','],
             createTag: function (params) {
@@ -553,6 +553,43 @@
 
         });
 
+        debugger;
+        // Add pre-selected tags to Select2
+        if (preselectedNTags != null) {
+            preselectedNTags.forEach(function (tag) {
+                var option = new Option(tag, tag, true, true);
+                $('#Incident_IncidentNotifiedName').append(option).trigger('change');
+            });
+        }
+        if (preselectedWTags != null) {
+            preselectedWTags.forEach(function (tag) {
+                var option = new Option(tag, tag, true, true);
+                $('#Incident_IncidentWitnessName').append(option).trigger('change');
+            });
+        }
+
+        if (preselectedWNTags != null) {
+            preselectedWNTags.forEach(function (tag) {
+                var option = new Option(tag, tag, true, true);
+                $('#IncidentResponce_WhoNoified').append(option).trigger('change');
+            });
+        }
+
+
+
+        var _createOrEditModal = new app.ModalManager({
+            viewUrl: abp.appPath + 'App/FiveWhies/CreateOrEditModal',
+            scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/FiveWhies/_CreateOrEditModal.js',
+            modalClass: 'CreateOrEditFiveWhyModal'
+        });
+        $('input:radio[name="rca"]').on('change', function (e) {
+            e.stopImmediatePropagation();
+            var id = this.value;
+            if (id == 1) {
+                _createOrEditModal.open({ Type: id });
+            }
+
+        });
         $('input:radio[name="Incident_IsSafe"]').on('change', function (e) {
             var id = this.value;
             if (id == 1) {
@@ -570,6 +607,70 @@
             }
 
 
+        });
+
+        $('.viewRCA').click(function () {
+            var id = this.id;
+
+            _createOrEditModal.open({ id: id, Type: 1 });
+
+
+        });
+        $(document).on('click', ".mynode", function () {
+            debugger;
+            var Id = $(this).data("myid");
+            _createOrEditModal.open({ id: Id, Type: 1 });
+
+
+        });
+
+        $('#js_demo_accordion-3h').on('shown.bs.collapse', function () {
+            if ($("#FiveId").val() != "") {
+                $.ajax({
+                    url: abp.appPath + "App/FiveWhies/ViewFiveWhy",
+                    type: 'POST',
+                    datatype: 'html',
+                    async: false,
+                    data: { id: $("#FiveId").val(), Type: 1 },
+                    success: function (data) {
+
+                        $("#WhysTables").html("");
+                        $("#WhysTables").html(data);
+                    }
+
+                });
+
+            }
+        });
+
+        $(".rcaMethod").click(function (event) {
+            event.stopImmediatePropagation();
+
+            _createOrEditModal.open({ Type: 1 });
+
+
+        });
+        $('.downloadRCA').click(function () {
+            html2canvas(document.querySelector("#WhysTables"), {
+                height: window.outerHeight + window.innerHeight,
+                windowHeight: window.outerHeight + window.innerHeight,
+                scrollY: -window.scrollY
+            }).then(canvas => {
+                var base64 = canvas.toDataURL('image/png');
+                var a = document.createElement('a');
+                // toDataURL defaults to png, so we need to request a jpeg, then convert for file download.
+                a.href = canvas.toDataURL("image/png").replace("image/png", "image/octet-stream");
+                a.download = 'RCA.png';
+                a.click();
+                //_internalAuditSchedulesService.createOrEdit(
+                //    Id = $("#reportAuditId").val(),
+                //    Status = 7
+
+
+                //).done(function () {
+
+
+            });
         });
 
         $('input:checkbox[name="isSubmit"]').on('change', function (e) {
@@ -1170,7 +1271,7 @@
             'delete': abp.auth.hasPermission('Pages.Todolists.Delete')
         };
 
-        var _createOrEditModal = new app.ModalManager({
+        var _createOrEditModal1 = new app.ModalManager({
             viewUrl: abp.appPath + 'App/Todolists/CreateOrEditModal',
             scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/Todolists/_CreateOrEditModal.js',
             modalClass: 'CreateOrEditTaskModal'
@@ -1179,9 +1280,46 @@
             debugger;
             e.stopImmediatePropagation();
 
-            _createOrEditModal.open({ Title: $("#autoCode").val(), MasterRecordId: this.id, ModuleId: 7 });
+            _createOrEditModal1.open({ Title: $("#autoCode").val(), Description: window.location.href, MasterRecordId: this.id, ModuleId: 7 });
         });
 
+        var _viewRiskModal = new app.ModalManager({
+            viewUrl: abp.appPath + 'App/Incidents/SendTask',
+            modalClass: 'ViewRiskModal'
+        });
+        $(document).on('click', '.communicate', function () {
+
+            _viewRiskModal.open({ Id: this.id, Title: $("#autoCode").val(), Description: window.location.href });
+        });
+
+        $(document).on('click', '#sendBtn', function (e) {
+            e.preventDefault();
+            debugger;
+
+            var dropDownTreeInstance = ej.base.getComponent(document.getElementById('UserIds'), 'dropdowntree');
+
+            var selectedIds = dropDownTreeInstance.value;
+            var transformedValues = selectedIds.map(function (val) {
+                var parts = val.split('-');
+                return parts.length > 1 ? parts[1] : null;
+            }).filter(function (val) {
+                return val !== null;
+            });
+            _todolistsService.addIncidentTask({
+                masterRecordId: $("#id").val(),
+                moduleId: 7,
+                title: $("#autoCode").val(),
+                description: window.location.href,
+                userIds: transformedValues
+            }).done(function () {
+                abp.notify.info(app.localize('SavedSuccessfully'));
+                _viewRiskModal.close();
+
+
+            }).always(function () {
+            });
+
+        });
         $(document).on("click", ".AIbutton", function (e) {
             debugger;
             abp.ui.setBusy();
@@ -1291,7 +1429,7 @@
                                 action: function (data) {
                                     $("#hazardId").val(data.record.todolist.masterRecordId)
 
-                                    _createOrEditModal.open({ id: data.record.todolist.id, MasterRecordId: data.record.todolist.masterRecordId, ModuleId: 9 });
+                                    _createOrEditModal1.open({ id: data.record.todolist.id, MasterRecordId: data.record.todolist.masterRecordId, ModuleId: 9 });
                                 }
                             },
                             //{
@@ -1472,17 +1610,18 @@
         }
 
         $('#saveBtn').click(function () {
-            save(function () {
-                window.location = "/App/Incidents";
+            $('#saveBtn').click(function () {
+                save(function () {
+                    window.location = "/App/Incidents";
+                });
             });
-        });
 
-        $('#saveAndNewBtn').click(function () {
-            save(function () {
-                if (!$('input[name=id]').val()) {//if it is create page
-                    clearForm();
-                }
+            $('#saveAndNewBtn').click(function () {
+                save(function () {
+                    if (!$('input[name=id]').val()) {//if it is create page
+                        clearForm();
+                    }
+                });
             });
         });
-    });
-})(jQuery);
+    })(jQuery);

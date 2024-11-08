@@ -5,6 +5,8 @@ using System.Collections.Generic;
 using Abp.Extensions;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using GRC.MRM.Dtos;
+using GRC.Authorization.Users.Dto;
+using GRC.DocumentControl.Dtos;
 
 namespace GRC.Web.Areas.App.Models.Incidents
 {
@@ -13,6 +15,8 @@ namespace GRC.Web.Areas.App.Models.Incidents
        public CreateOrEditIncidentDto Incident { get; set; }
         public CreateOrEditIncidentResponceDto IncidentResponce { get; set; }
         public List<IncidentFileDto> MyFiles { get; set; } = new List<IncidentFileDto>();
+        public List<UserEditDto> Involved { get; set; }
+        public List<DocumentManagementUserLookupTableDto> Approver { get; set; }
 
         public string UserName { get; set;}
 
@@ -76,8 +80,9 @@ public IEnumerable<SelectListItem> IncidentOrganizationUnitList { get; set;}
         public string[] UnsafePeopleList { get; set; }
         public string[] IncidentNotifiedNameList { get; set; }
 
-
         public string[] IncidentWitnessNameList { get; set; }
+
+        public string[] WhoNoifiedList { get; set; }
 
         public List<IncidentIncidentPreventionLookupTableDto> IncidentIncidentPreventionList { get; set;}
         public string[] PreventionList { get; set; }

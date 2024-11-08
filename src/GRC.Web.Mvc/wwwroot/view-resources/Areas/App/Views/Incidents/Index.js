@@ -125,7 +125,7 @@
 			columnDefs: [
 				{
 					//width: 120,
-					targets: 6,
+					targets: 7,
 					data: null,
 					orderable: false,
 					autoWidth: false,
@@ -143,7 +143,7 @@
 								action: function (data) {
 									window.location = "/App/Incidents/CreateOrEdit/" + data.record.incident.id;
 
-									//	_createOrEditModal.open({ Incidentid: data.record.incident.id });
+								//	_createOrEditModal.open({ Incidentid: data.record.incident.id });
 								}
 							},
 							//{
@@ -189,7 +189,16 @@
 				{
 					targets: 0,
 					data: "incident.autoCode",
-					name: "id"
+					name: "id",
+					render:  function (id, type, row, meta) {
+						debugger
+                        if (row.taskCount) {
+                            return id +"<span style='font-size: 1em; color: #f10909;' id="+id+"><i class='fas fa-flag'></i></span>"  ;
+                            //   return Status + " %";
+                        }
+
+                        return id;
+                    }
 				},
 				{
 					targets: 1,
@@ -552,11 +561,14 @@
 				//	 data: "incidentUnsafePeopleName" ,
 				//	 name: "incidentUnsafePeopleFk.name" 
 				//},
-				//{
-				//	targets: 51,
-				//	 data: "incidentPreventionName" ,
-				//	 name: "incidentPreventionFk.name" 
-				//}
+				{
+					targets: 6,
+					 data: "taskCount" ,
+					 name: "taskCount" ,
+					 render: function (taskCount) {
+						 return "<span class='badge1 bg-danger-500 ml-2'>"+taskCount+" </span>";
+						 }
+				}
 			]
 		});
 

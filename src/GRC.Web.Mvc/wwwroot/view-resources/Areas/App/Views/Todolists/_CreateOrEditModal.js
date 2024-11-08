@@ -818,12 +818,14 @@ _todolistsService.createList(data).done(function () {
             if (IsEditMode != "false")
             {
                 var Mid = $('#MasterRecordId').val();
-
+                if (typeof CKEDITOR !== 'undefined' && CKEDITOR.instances['comment' + Mid])
+                {
                 var messageLength = CKEDITOR.instances['comment' + Mid].getData().trim().length;
 
             if (messageLength != 0) {
                 abp.message.warn('Please post the comment before saving');
                 return;
+            }
             }
         }
             //if (($('#OldProgress').val() != undefined && $('#OldProgress').val() == $('#Progress').val())) {
@@ -837,6 +839,8 @@ _todolistsService.createList(data).done(function () {
                         var todolist = _$todolistInformationForm.serializeFormToObject();
 
             debugger
+                    var element = document.getElementById('assigned');  
+                    if (element) { 
             var dropDownTreeInstance = ej.base.getComponent(document.getElementById('assigned'), 'dropdowntree');
             if(dropDownTreeInstance.value!=null)
             {
@@ -851,7 +855,7 @@ _todolistsService.createList(data).done(function () {
             //todolist.assignedTo = $("#assignedTo").val()
             todolist.User = transformedValues
             }
-
+            }
             var ModuleId = $('#ModuleId').val();
             var Id = $('#Id').val();
             _modalManager.setBusy(true);
@@ -864,8 +868,12 @@ _todolistsService.createList(data).done(function () {
                 $("#status").val("")
                 $("#Incident_Status").val(3);
                 $("#Save-incident").val(3);
-
                 
+                $("#TaskH").show();
+                 var currentUrl = window.location.href;
+
+            // Check if "Incident" is present in the URL  
+            if (!currentUrl.includes("Incidents")) {
                 abp.event.trigger('app.UpdateKanbanBoard');
                 abp.event.trigger('app.createOrEditTodoModalSaved');
                 abp.event.trigger('app.createOrEditTodolistModalSaved');
@@ -885,6 +893,7 @@ _todolistsService.createList(data).done(function () {
                
                
                 abp.event.trigger('app.createOrEditTodolist' + $('#hazardId').val());
+                }
                 abp.event.trigger('app.createOrEditTodolist');
 
 

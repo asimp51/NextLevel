@@ -60,6 +60,7 @@ namespace GRC.Web.Areas.App.Controllers
         private readonly IRepository<UserRole, long> _userRoleRepository;
         private readonly IRepository<Role> _roleRepository;
         private readonly IUnitOfWorkManager _unitOfWorkManager;
+        private readonly UserManager _userManager;
 
         private readonly IRepository<InternalAuditPlanAuditor> _internalAuditPlanAuditorRepository;
         private readonly IRepository<InternalAuditPlanAuditTeam> _internalAuditPlanAuditTeamRepository;
@@ -77,8 +78,9 @@ namespace GRC.Web.Areas.App.Controllers
         private readonly IRepository<OrganizationProcess> _organizationProcessRepository;
         private readonly IRepository<InternalAuditActivityDepartment> _internalAuditActivityDepartmentRepository;
 
-        public InternalAuditPlansController(IRepository<InternalAuditActivityDepartment> internalAuditActivityDepartmentRepository,IRepository<InternalAuditActivity> internalAuditActivityRepository,IRepository<InternalAuditActivityAuditTeam> internalAuditActivityAuditTeamRepository,IPerRequestSessionCache sessionCache,IUnitOfWorkManager unitOfWorkManager,IRepository<OrganizationProcess> organizationProcessRepository,IRepository<ChecklistQuestionOrganizationProcess> checklistQuestionOrganizationProcessRepository,IRepository<Role> roleRepository,IRepository<UserRole, long> userRoleRepository,IRepository<AuditQuestion> auditQuestionRepository,IRepository<InternalAuditPlanChecklist> internalAuditPlanChecklistRepository,IRepository<ChecklistDetail> checklistDetailRepository, IRepository<ChecklistQuestion> checklistQuestionRepository,IRepository<ChecklistSubClause> checklistSubClauseRepository,IRepository<ManagementSystemType> managementSystemTypeRepository,IRepository<ChecklistMaster> checklistMastersRepository,IRepository<InternalAuditPlanAuditTeam> internalAuditPlanAuditTeamRepository, IRepository<InternalAuditPlanAuditor> internalAuditPlanAuditorRepository, IRepository<User, long> userRepository, IRepository<LTAuditType> ltAuditTypeRepository, IRepository<InternalAuditSchedule> internalAuditScheduleRepository, IRepository<InternalAuditPlan> internalAuditPlanRepository, IInternalAuditPlansAppService internalAuditPlansAppService, IRepository<InternalAuditScheduleAuditCriterias> internalAuditScheduleAuditCriteriasRepository, IInternalAuditSchedulesAppService internalAuditSchedulesAppService, IRepository<OrganizationUnit, long> organizationUnitRepository, IRepository<InternalAuditScheduleDepartments> internalAuditScheduleDepartmentsRepository, IRepository<LTAuditCriteria> ltAuditCriteriaRepository, IRepository<LTAuditType, int> lookup_ltAuditTypeRepository)
+        public InternalAuditPlansController(UserManager userManager,IRepository<InternalAuditActivityDepartment> internalAuditActivityDepartmentRepository,IRepository<InternalAuditActivity> internalAuditActivityRepository,IRepository<InternalAuditActivityAuditTeam> internalAuditActivityAuditTeamRepository,IPerRequestSessionCache sessionCache,IUnitOfWorkManager unitOfWorkManager,IRepository<OrganizationProcess> organizationProcessRepository,IRepository<ChecklistQuestionOrganizationProcess> checklistQuestionOrganizationProcessRepository,IRepository<Role> roleRepository,IRepository<UserRole, long> userRoleRepository,IRepository<AuditQuestion> auditQuestionRepository,IRepository<InternalAuditPlanChecklist> internalAuditPlanChecklistRepository,IRepository<ChecklistDetail> checklistDetailRepository, IRepository<ChecklistQuestion> checklistQuestionRepository,IRepository<ChecklistSubClause> checklistSubClauseRepository,IRepository<ManagementSystemType> managementSystemTypeRepository,IRepository<ChecklistMaster> checklistMastersRepository,IRepository<InternalAuditPlanAuditTeam> internalAuditPlanAuditTeamRepository, IRepository<InternalAuditPlanAuditor> internalAuditPlanAuditorRepository, IRepository<User, long> userRepository, IRepository<LTAuditType> ltAuditTypeRepository, IRepository<InternalAuditSchedule> internalAuditScheduleRepository, IRepository<InternalAuditPlan> internalAuditPlanRepository, IInternalAuditPlansAppService internalAuditPlansAppService, IRepository<InternalAuditScheduleAuditCriterias> internalAuditScheduleAuditCriteriasRepository, IInternalAuditSchedulesAppService internalAuditSchedulesAppService, IRepository<OrganizationUnit, long> organizationUnitRepository, IRepository<InternalAuditScheduleDepartments> internalAuditScheduleDepartmentsRepository, IRepository<LTAuditCriteria> ltAuditCriteriaRepository, IRepository<LTAuditType, int> lookup_ltAuditTypeRepository)
         {
+            _userManager = userManager;
             _internalAuditPlansAppService = internalAuditPlansAppService;
             _internalAuditPlanRepository = internalAuditPlanRepository;
             _internalAuditSchedulesAppService = internalAuditSchedulesAppService;
@@ -337,7 +339,9 @@ namespace GRC.Web.Areas.App.Controllers
                                                                         TeamDetailName=  Team,
                                                                         DepartmentName= string.Join(", ", Department),
                                                                         DayDate=a.DayDate
-                                                                    }).ToList();
+                                                                    })   
+                  .OrderBy(a => a.StartTime)
+                  .ThenBy(a => a.EndTime).ToList();
             var internalAuditSchedules = (from o in _internalAuditScheduleRepository.GetAll()
                                           join ia in  _internalAuditPlanRepository.GetAll() on o.Id equals ia.InternalAuditScheduleId into ps1
                                           from ia in ps1.DefaultIfEmpty()
@@ -377,12 +381,18 @@ namespace GRC.Web.Areas.App.Controllers
             internalAuditSchedules.AuditTeam = GetAuditTeams(id).Result;
             internalAuditSchedules.LoginInformations = await _sessionCache.GetCurrentLoginInformationsAsync();
             ViewData["Detail"] = internalAuditSchedules;
-            var MR = (from u in _userRepository.GetAll()
-                       join ur in _userRoleRepository.GetAll() on u.Id equals ur.UserId
-                       join r in _roleRepository.GetAll() on ur.RoleId equals r.Id
-                       where r.Name == StaticRoleNames.Tenants.ManagementRepresentative
-                      select u.FullName).FirstOrDefault();
-            ViewBag.MR = MR;
+            var userList =  await _userManager.GetUsersInRoleAsync(StaticRoleNames.Tenants.ManagementRepresentative);
+
+            // Check if the list is empty  
+            if (userList == null || !userList.Any())
+            {
+                ViewBag.MR = ""; // Handle the case where the list is empty  
+            }
+            else
+            {
+                // Create a comma-separated string of full names  
+                ViewBag.MR = string.Join(", ", userList.Select(user => user.FullName));
+            }
 
 
             return PartialView("_GetPlan", data.ToList());

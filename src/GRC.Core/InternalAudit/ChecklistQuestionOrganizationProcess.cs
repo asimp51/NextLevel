@@ -7,7 +7,7 @@ using Abp.Domain.Entities;
 namespace GRC.InternalAudit
 {
 	[Table("ChecklistQuestionOrganizationProcesses")]
-    public class ChecklistQuestionOrganizationProcess : Entity , IMayHaveTenant
+    public class ChecklistQuestionOrganizationProcess : FullAuditedEntity, IMayHaveTenant
     {
 			public int? TenantId { get; set; }
 			

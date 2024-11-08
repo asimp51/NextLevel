@@ -37,6 +37,9 @@ using GRC.Authorization.Roles;
 using GRC.TrainingManagement.Dtos;
 using GRC.DocumentControl.Dtos;
 using GRC.MRM;
+using GRC.CAR.Dtos;
+using GRC.Authorization.Users.Dto;
+using IdentityServer4.Test;
 
 namespace GRC.Inspection
 {
@@ -215,118 +218,122 @@ namespace GRC.Inspection
                 .OrderBy(input.Sorting ?? "id asc")
                 .PageBy(input);
 
-			var incidents = from o in pagedAndFilteredIncidents
-                         join o1 in _lookup_userRepository.GetAll() on o.Assignee equals o1.Id into j1
-                         from s1 in j1.DefaultIfEmpty()
-                         
-                         join o2 in _lookup_incidentCategoryRepository.GetAll() on o.IncidentCategoryId equals o2.Id into j2
-                         from s2 in j2.DefaultIfEmpty()
-                         
-                         join o3 in _eventSubCategoryRepository.GetAll() on o.IncidentSubCategoryId equals o3.Id into j3
-                         from s3 in j3.DefaultIfEmpty()
-                         
-                         join o4 in _lookup_userRepository.GetAll() on o.ReportedById equals o4.Id into j4
-                         from s4 in j4.DefaultIfEmpty()
-                         
-                         join o5 in _lookup_userRepository.GetAll() on o.EmployeeId equals o5.Id into j5
-                         from s5 in j5.DefaultIfEmpty()
-                         
-                         join o6 in _lookup_incidentAnalysisRepository.GetAll() on o.IncidentAnalysisId equals o6.Id into j6
-                         from s6 in j6.DefaultIfEmpty()
-                         
-                         join o7 in _lookup_incidentTreatmentRepository.GetAll() on o.IncidentTreatmentId equals o7.Id into j7
-                         from s7 in j7.DefaultIfEmpty()
-                         
-                         join o8 in _lookup_userRepository.GetAll() on o.AssaultUserId equals o8.Id into j8
-                         from s8 in j8.DefaultIfEmpty()
-                         
-                         join o9 in _lookup_organizationUnitRepository.GetAll() on o.AssaultDepartmentId equals o9.Id into j9
-                         from s9 in j9.DefaultIfEmpty()
-                         
-                         join o10 in _lookup_incidentUnsafeConditionRepository.GetAll() on o.IncidentUnsafeConditionId equals o10.Id into j10
-                         from s10 in j10.DefaultIfEmpty()
-                         
-                         join o11 in _lookup_incidentUnsafePeopleRepository.GetAll() on o.IncidentUnsafePeopleId equals o11.Id into j11
-                         from s11 in j11.DefaultIfEmpty()
-                         
-                         join o12 in _lookup_incidentPreventionRepository.GetAll() on o.IncidentPreventionId equals o12.Id into j12
-                         from s12 in j12.DefaultIfEmpty()
+            var incidents = from o in pagedAndFilteredIncidents
+                            join o1 in _lookup_userRepository.GetAll() on o.Assignee equals o1.Id into j1
+                            from s1 in j1.DefaultIfEmpty()
 
-							join o13 in _incidentResponceRepository.GetAll() on o.Id equals o13.IncidentId into j13
-							from s13 in j13.DefaultIfEmpty()
+                            join o2 in _lookup_incidentCategoryRepository.GetAll() on o.IncidentCategoryId equals o2.Id into j2
+                            from s2 in j2.DefaultIfEmpty()
+
+                            join o3 in _eventSubCategoryRepository.GetAll() on o.IncidentSubCategoryId equals o3.Id into j3
+                            from s3 in j3.DefaultIfEmpty()
+
+                            join o4 in _lookup_userRepository.GetAll() on o.ReportedById equals o4.Id into j4
+                            from s4 in j4.DefaultIfEmpty()
+
+                            join o5 in _lookup_userRepository.GetAll() on o.EmployeeId equals o5.Id into j5
+                            from s5 in j5.DefaultIfEmpty()
+
+                            join o6 in _lookup_incidentAnalysisRepository.GetAll() on o.IncidentAnalysisId equals o6.Id into j6
+                            from s6 in j6.DefaultIfEmpty()
+
+                            join o7 in _lookup_incidentTreatmentRepository.GetAll() on o.IncidentTreatmentId equals o7.Id into j7
+                            from s7 in j7.DefaultIfEmpty()
+
+                            join o8 in _lookup_userRepository.GetAll() on o.AssaultUserId equals o8.Id into j8
+                            from s8 in j8.DefaultIfEmpty()
+
+                            join o9 in _lookup_organizationUnitRepository.GetAll() on o.AssaultDepartmentId equals o9.Id into j9
+                            from s9 in j9.DefaultIfEmpty()
+
+                            join o10 in _lookup_incidentUnsafeConditionRepository.GetAll() on o.IncidentUnsafeConditionId equals o10.Id into j10
+                            from s10 in j10.DefaultIfEmpty()
+
+                            join o11 in _lookup_incidentUnsafePeopleRepository.GetAll() on o.IncidentUnsafePeopleId equals o11.Id into j11
+                            from s11 in j11.DefaultIfEmpty()
+
+                            join o12 in _lookup_incidentPreventionRepository.GetAll() on o.IncidentPreventionId equals o12.Id into j12
+                            from s12 in j12.DefaultIfEmpty()
+
+                            join o13 in _incidentResponceRepository.GetAll() on o.Id equals o13.IncidentId into j13
+                            from s13 in j13.DefaultIfEmpty()
 
                             join o14 in _lookup_organizationUnitRepository.GetAll() on o.OrganizationUnitId equals o14.Id into j14
                             from s14 in j14.DefaultIfEmpty()
 
                             join o15 in _lookup_userRepository.GetAll() on o.CreatorUserId equals o15.Id into j15
                             from s15 in j15.DefaultIfEmpty()
-                 
-                            select new GetIncidentForViewDto() {
-							Incident = new IncidentDto
-							{
-                                AutoCode = o.AutoCode,
-								IncidentCategoryId=o.IncidentCategoryId,
-								IncidentSubCategoryId=o.IncidentSubCategoryId,
-								Priority = o.Priority,
-                                Status = o.Status,
-                                OrganizationUnitId = o.OrganizationUnitId,
-                                DueDate = o.DueDate,
-                                IncidentName = o.IncidentName,
-                                IncidentDescription = o.IncidentDescription,
-                                NameReportedby = o.NameReportedby,
-                                Location = o.Location,
-                                IsSubmit=o.IsSubmit,
-                                Latitude = o.Latitude,
-                                Longitude = o.Longitude,
-                                IncidentDate = o.IncidentDate,
-                                Shift = o.Shift,
-                                IsEmployee = o.IsEmployee,
-                                EmployeeName = o.EmployeeName,
-                                DetailInformation = o.DetailInformation,
-                                Site = o.Site,
-                                Classification = o.Classification,
-                                IsSafe = o.IsSafe,
-                                ObservationSituation = o.ObservationSituation,
-                                ObservationInvolved = o.ObservationInvolved,
-                                ObservationLocation = o.ObservationLocation,
-                                ObservationShift = o.ObservationShift,
-                                ObservationWitness = o.ObservationWitness,
-                                ObservationWintnessName = o.ObservationWintnessName,
-                                ObservationNotification = o.ObservationNotification,
-                                Activities = o.Activities,
-                                Equipment = o.Equipment,
-                                WhatHappend = o.WhatHappend,
-                                EquipSpecified = o.EquipSpecified,
-                                EquipAvailable = o.EquipAvailable,
-                                EquipUsed = o.EquipUsed,
-                                IncidentNotified = o.IncidentNotified,
-                                IncidentNotifiedName = o.IncidentNotifiedName,
-                                IncidentAnyWitness = o.IncidentAnyWitness,
-                                IncidentWitnessName = o.IncidentWitnessName,
-                                WeatherCondition = o.WeatherCondition,
-                                PoliceCalled = o.PoliceCalled,
-                                PoliceDescription = o.PoliceDescription,
-                                PossibleCause = o.PossibleCause,
-                                PossibleAction = o.PossibleAction,
-                                Id = o.Id,
-								Reportable=s13.Reportable,
-                                CreationTime=o.CreationTime,
-                                CreatorUserId=o.CreatorUserId
-                                
-							},
-                         	UserName = s1 == null || s1.Name == null ? "" : s1.Name.ToString(),
-                         	IncidentCategoryCategoryName = s2 == null || s2.CategoryName == null ? "" : s2.CategoryName.ToString(),
-                         	IncidentSubCategoryName = s3 == null || s3.SubCategory == null ? "" : s3.SubCategory.ToString(),
-                         	UserName2 = s4 == null || s4.Name == null ? "" : s4.Name.ToString(),
-                         	UserName3 = s5 == null || s5.Name == null ? "" : s5.Name.ToString(),
-                         	IncidentAnalysisName = s6 == null || s6.Name == null ? "" : s6.Name.ToString(),
-                         	IncidentTreatmentName = s7 == null || s7.Name == null ? "" : s7.Name.ToString(),
-                         	UserName4 = s15 == null || s15.FullName == null ? "" : s15.FullName.ToString(),
-                         	OrganizationUnitDisplayName = s14 == null || s14.DisplayName == null ? "" : s14.DisplayName.ToString(),
-                         	IncidentUnsafeConditionName = s10 == null || s10.Name == null ? "" : s10.Name.ToString(),
-                         	IncidentUnsafePeopleName = s11 == null || s11.Name == null ? "" : s11.Name.ToString(),
-                         	IncidentPreventionName = s12 == null || s12.Name == null ? "" : s12.Name.ToString(),
-						     IsReviewer=  IsReviewer()
+
+                            let taskCount = _todolistRepository.GetAll().Where(c => !c.IsCompleted && c.Type == null && c.MasterRecordId == o.Id && c.ModuleId == (int)GRC.Status.ModuleStatusNames.ChatModuleName.Incident).Count()
+
+                            select new GetIncidentForViewDto()
+                            {
+                                Incident = new IncidentDto
+                                {
+                                    AutoCode = o.AutoCode,
+                                    IncidentCategoryId = o.IncidentCategoryId,
+                                    IncidentSubCategoryId = o.IncidentSubCategoryId,
+                                    Priority = o.Priority,
+                                    Status = o.Status,
+                                    OrganizationUnitId = o.OrganizationUnitId,
+                                    DueDate = o.DueDate,
+                                    IncidentName = o.IncidentName,
+                                    IncidentDescription = o.IncidentDescription,
+                                    NameReportedby = o.NameReportedby,
+                                    Location = o.Location,
+                                    IsSubmit = o.IsSubmit,
+                                    Latitude = o.Latitude,
+                                    Longitude = o.Longitude,
+                                    IncidentDate = o.IncidentDate,
+                                    Shift = o.Shift,
+                                    IsEmployee = o.IsEmployee,
+                                    EmployeeName = o.EmployeeName,
+                                    DetailInformation = o.DetailInformation,
+                                    Site = o.Site,
+                                    Classification = o.Classification,
+                                    IsSafe = o.IsSafe,
+                                    ObservationSituation = o.ObservationSituation,
+                                    ObservationInvolved = o.ObservationInvolved,
+                                    ObservationLocation = o.ObservationLocation,
+                                    ObservationShift = o.ObservationShift,
+                                    ObservationWitness = o.ObservationWitness,
+                                    ObservationWintnessName = o.ObservationWintnessName,
+                                    ObservationNotification = o.ObservationNotification,
+                                    Activities = o.Activities,
+                                    Equipment = o.Equipment,
+                                    WhatHappend = o.WhatHappend,
+                                    EquipSpecified = o.EquipSpecified,
+                                    EquipAvailable = o.EquipAvailable,
+                                    EquipUsed = o.EquipUsed,
+                                    IncidentNotified = o.IncidentNotified,
+                                    IncidentNotifiedName = o.IncidentNotifiedName,
+                                    IncidentAnyWitness = o.IncidentAnyWitness,
+                                    IncidentWitnessName = o.IncidentWitnessName,
+                                    WeatherCondition = o.WeatherCondition,
+                                    PoliceCalled = o.PoliceCalled,
+                                    PoliceDescription = o.PoliceDescription,
+                                    PossibleCause = o.PossibleCause,
+                                    PossibleAction = o.PossibleAction,
+                                    Id = o.Id,
+                                    Reportable = s13.Reportable,
+                                    CreationTime = o.CreationTime,
+                                    CreatorUserId = o.CreatorUserId
+
+                                },
+                                UserName = s1 == null || s1.Name == null ? "" : s1.Name.ToString(),
+                                IncidentCategoryCategoryName = s2 == null || s2.CategoryName == null ? "" : s2.CategoryName.ToString(),
+                                IncidentSubCategoryName = s3 == null || s3.SubCategory == null ? "" : s3.SubCategory.ToString(),
+                                UserName2 = s4 == null || s4.Name == null ? "" : s4.Name.ToString(),
+                                UserName3 = s5 == null || s5.Name == null ? "" : s5.Name.ToString(),
+                                IncidentAnalysisName = s6 == null || s6.Name == null ? "" : s6.Name.ToString(),
+                                IncidentTreatmentName = s7 == null || s7.Name == null ? "" : s7.Name.ToString(),
+                                UserName4 = s15 == null || s15.FullName == null ? "" : s15.FullName.ToString(),
+                                OrganizationUnitDisplayName = s14 == null || s14.DisplayName == null ? "" : s14.DisplayName.ToString(),
+                                IncidentUnsafeConditionName = s10 == null || s10.Name == null ? "" : s10.Name.ToString(),
+                                IncidentUnsafePeopleName = s11 == null || s11.Name == null ? "" : s11.Name.ToString(),
+                                IncidentPreventionName = s12 == null || s12.Name == null ? "" : s12.Name.ToString(),
+                                IsReviewer = IsReviewer(),
+                                TaskCount = taskCount
                             };
 
             var totalCount = await filteredIncidents.CountAsync();
@@ -432,9 +439,12 @@ namespace GRC.Inspection
 		 public async Task<GetIncidentForEditOutput> GetIncidentForEdit(EntityDto input)
          {
             var incident = await _incidentRepository.FirstOrDefaultAsync(input.Id);
-         //   var incidentResponce = await _incidentResponceRepository.FirstOrDefaultAsync(c => c.IncidentId == input.Id);
-                                   
+            var incidenttask = await _todolistRepository.GetAll().Include(c=>c.TodoAssignees)
+                .Where(c => !c.IsCompleted && c.Type==null && c.MasterRecordId == input.Id && c.ModuleId==(int)GRC.Status.ModuleStatusNames.ChatModuleName.Incident).ToListAsync();
             string category;
+            List<User> Involved = new List<User>();
+
+            List<DocumentManagementUserLookupTableDto> approver = await GetSelectedUserForDM(input.Id) ?? new List<DocumentManagementUserLookupTableDto>();
 
             var output = new GetIncidentForEditOutput { Incident = ObjectMapper.Map<CreateOrEditIncidentDto>(incident)};
 
@@ -454,14 +464,24 @@ namespace GRC.Inspection
               
             }
             output.MyFiles = await GetFilesInSubfolder("Incident/" + category + "/" + incident.AutoCode);
-
-            if (output.Incident.Assignee != null)
+            output.Incident.IsTask= (incidenttask.Count() > 0 ? true: false);
+            output.Approver = approver;
+                var _lookupUser = await _lookup_userRepository.FirstOrDefaultAsync((long)output.Incident.CreatorUserId);
+                Involved.Add(_lookupUser);
+            var data = await UserManager.GetUsersInRoleAsync(StaticRoleNames.Tenants.QHSEReviewer);
+            if (data.Count > 0)
+                Involved.AddRange(data);
+            if (incidenttask.Count > 0)
             {
-                var _lookupUser = await _lookup_userRepository.FirstOrDefaultAsync((long)output.Incident.Assignee);
-                output.UserName = _lookupUser?.Name?.ToString();
-            }
+                var assignees= incidenttask.SelectMany(c => c.TodoAssignees);
+              var taskUser= (from iu in assignees
+                join u in _lookup_userRepository.GetAll() on iu.UserId equals u.Id
+                select u).ToList();
+                Involved.AddRange(taskUser);
 
-		    if (output.Incident.IncidentCategoryId != null)
+            }
+            output.Involved = ObjectMapper.Map<List<UserEditDto>>(Involved);
+            if (output.Incident.IncidentCategoryId != null)
             {
                 var _lookupIncidentCategory = await _lookup_incidentCategoryRepository.FirstOrDefaultAsync((int)output.Incident.IncidentCategoryId);
                 output.IncidentCategoryCategoryName = _lookupIncidentCategory?.CategoryName?.ToString();
@@ -473,59 +493,7 @@ namespace GRC.Inspection
                 output.IncidentSubCategoryName = _lookupIncidentSubCategory?.Name?.ToString();
             }
 
-		    if (output.Incident.ReportedById != null)
-            {
-                var _lookupUser = await _lookup_userRepository.FirstOrDefaultAsync((long)output.Incident.ReportedById);
-                output.UserName2 = _lookupUser?.Name?.ToString();
-            }
-
-		    if (output.Incident.EmployeeId != null)
-            {
-                var _lookupUser = await _lookup_userRepository.FirstOrDefaultAsync((long)output.Incident.EmployeeId);
-                output.UserName3 = _lookupUser?.Name?.ToString();
-            }
-
-		    if (output.Incident.IncidentAnalysisId != null)
-            {
-                var _lookupIncidentAnalysis = await _lookup_incidentAnalysisRepository.FirstOrDefaultAsync((int)output.Incident.IncidentAnalysisId);
-                output.IncidentAnalysisName = _lookupIncidentAnalysis?.Name?.ToString();
-            }
-
-		    if (output.Incident.IncidentTreatmentId != null)
-            {
-                var _lookupIncidentTreatment = await _lookup_incidentTreatmentRepository.FirstOrDefaultAsync((int)output.Incident.IncidentTreatmentId);
-                output.IncidentTreatmentName = _lookupIncidentTreatment?.Name?.ToString();
-            }
-
-		    if (output.Incident.AssaultUserId != null)
-            {
-                var _lookupUser = await _lookup_userRepository.FirstOrDefaultAsync((long)output.Incident.AssaultUserId);
-                output.UserName4 = _lookupUser?.Name?.ToString();
-            }
-
-		    if (output.Incident.AssaultDepartmentId != null)
-            {
-                var _lookupOrganizationUnit = await _lookup_organizationUnitRepository.FirstOrDefaultAsync((long)output.Incident.AssaultDepartmentId);
-                output.OrganizationUnitDisplayName = _lookupOrganizationUnit?.DisplayName?.ToString();
-            }
-
-		    if (output.Incident.IncidentUnsafeConditionId != null)
-            {
-                var _lookupIncidentUnsafeCondition = await _lookup_incidentUnsafeConditionRepository.FirstOrDefaultAsync((int)output.Incident.IncidentUnsafeConditionId);
-                output.IncidentUnsafeConditionName = _lookupIncidentUnsafeCondition?.Name?.ToString();
-            }
-
-		    if (output.Incident.IncidentUnsafePeopleId != null)
-            {
-                var _lookupIncidentUnsafePeople = await _lookup_incidentUnsafePeopleRepository.FirstOrDefaultAsync((int)output.Incident.IncidentUnsafePeopleId);
-                output.IncidentUnsafePeopleName = _lookupIncidentUnsafePeople?.Name?.ToString();
-            }
-
-		    if (output.Incident.IncidentPreventionId != null)
-            {
-                var _lookupIncidentPrevention = await _lookup_incidentPreventionRepository.FirstOrDefaultAsync((int)output.Incident.IncidentPreventionId);
-                output.IncidentPreventionName = _lookupIncidentPrevention?.Name?.ToString();
-            }
+		   
 			
             return output;
          }
@@ -733,6 +701,11 @@ namespace GRC.Inspection
             if (input.IncidentWitnessNameList != null)
             {
                 input.IncidentWitnessName = string.Join(",", input.IncidentWitnessNameList);
+
+            }
+            if (input.WhoNoifiedList != null)
+            {
+                input.WhoNoified = string.Join(",", input.WhoNoifiedList);
 
             }
             if (input.UnsafePractices != null)
@@ -1239,9 +1212,17 @@ namespace GRC.Inspection
 							Text = u.FullName
 						}).ToListAsync();
 			}
+        public async Task UpdateFive(CreateOrEditIncidentDto input)
+        {
+
+            var correctiveAction = await _incidentRepository.FirstOrDefaultAsync((int)input.Id);
+            correctiveAction.FiveId = input.FiveId;
+            await _incidentRepository.UpdateAsync(correctiveAction);
 
 
-		public async Task<IEnumerable<Employee>> UserListWithDepartment()
+        }
+
+        public async Task<IEnumerable<Employee>> UserListWithDepartment()
 		{
             var parameters = new SqlParameter[] {
                 new  SqlParameter("@TenantId", AbpSession.TenantId ?? 0)
@@ -1289,24 +1270,27 @@ namespace GRC.Inspection
         }
 
 
-        //public async Task<List<DocumentManagementUserLookupTableDto>> GetSelectedUserForDM(int Id)
-        //{
+        public async Task<List<DocumentManagementUserLookupTableDto>> GetSelectedUserForDM(int Id)
+        {
 
-        //    return (from u in await _lookup_userRepository.GetAllListAsync()
-        //            join tu in await _todolistRepository.GetAllListAsync() on u.Id equals op.AssignedTo into ps3
-        //            from sub1 in ps3.DefaultIfEmpty()
-        //            where u.Id == (sub == null ? 0 : sub.AssignedTo) && sub.MasterRecordId == Id && sub.ModuleId == (int)GRC.Status.ModuleStatusNames.ChatModuleName.Incident
+            return (from u in _lookup_userRepository.GetAll()
+                    join ta in _todoAssigneeRepository.GetAll() on u.Id equals ta.UserId into userAssignees
+                    from ua in userAssignees.DefaultIfEmpty()
+                    join oc in _todolistRepository.GetAll() on ua.TodolistId equals oc.Id into todoAssignees
+                    from sub in todoAssignees.DefaultIfEmpty()
+                    where u.Id == (ua == null ? 0 : ua.UserId)
+                          && sub.MasterRecordId == Id
+                          && sub.ModuleId == (int)GRC.Status.ModuleStatusNames.ChatModuleName.Incident
+                          && sub.Type==1
+                    select new DocumentManagementUserLookupTableDto
+                    {
+                        Id = u.Id,
+                        DisplayName = u.FullName,
+                        Status = sub.Status,
+                        Date = sub.CreationTime
+                    }).ToList();
 
-        //            select new DocumentManagementUserLookupTableDto
-        //            {
-        //                Id = u.Id,
-        //                DisplayName = u.FullName,
-        //                Status = sub.Status,
-        //                Date = sub.CreationTime
-        //            }).ToList();
-
-
-        //}
+        }
 
 
         [AbpAuthorize(AppPermissions.Pages_Incidents)]

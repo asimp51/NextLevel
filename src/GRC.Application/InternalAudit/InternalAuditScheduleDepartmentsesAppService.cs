@@ -95,9 +95,12 @@ namespace GRC.InternalAudit
          {
             var internalAuditScheduleDepartments = ObjectMapper.Map<InternalAuditScheduleDepartments>(input);
 
-			
-			
-		
+
+            if (AbpSession.TenantId != null)
+            {
+                internalAuditScheduleDepartments.TenantId = (int?)AbpSession.TenantId;
+            }
+
 
             await _internalAuditScheduleDepartmentsRepository.InsertAsync(internalAuditScheduleDepartments);
          }

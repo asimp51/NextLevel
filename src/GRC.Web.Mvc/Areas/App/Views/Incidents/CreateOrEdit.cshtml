@@ -39,6 +39,9 @@
 
 @section Scripts
 {
+    <script src="~/lib/jsPlumbTree-master/jsPlumbTree-master/demo/jsplumb-1.7.10.js" asp-append-version="true"></script>
+    <script src="~/lib/jsPlumbTree-master/jsPlumbTree-master/jsplumb-tree.js" asp-append-version="true"></script>
+
     <script abp-src="/view-resources/Areas/App/Views/Incidents/CreateOrEdit.js" asp-append-version="true"></script>
     	<script src="https://unpkg.com/json-form-data@('@')^1.7.0/dist/jsonToFormData.min.js"></script>
 
@@ -590,7 +593,7 @@
                                                     </div>
 
                                                 </div>
-                                                @if (Model.IsEditMode)
+                                               @*  @if (Model.IsEditMode)
                                                 {
 
 
@@ -667,7 +670,7 @@
                                                         </table>
 
                                                     </div>
-                                                }
+                                                } *@
                                             </div>
                                            
                                            
@@ -971,8 +974,10 @@
 
                     <div class="col-md-6">
                         <label class="form-label" for="IncidentResponce_WhoNoified">@L("WhoNoified")</label>
-                                                    <input class="form-control m-input" id="IncidentResponce_WhoNoified" value="@Model.Incident.WhoNoified?.ToString(CultureInfo.InvariantCulture)" type="text" name="whoNoified" />
-                    </div>
+                                                    @Html.DropDownList("WhoNoifiedList[]", new MultiSelectList(Model.IncidentUserReportList, "Id", "Text", null), new { @class = "form-control", @multiple = "multiple", id = "IncidentResponce_WhoNoified" })
+
+@*                                                     <input class="form-control m-input" id="IncidentResponce_WhoNoified" value="@Model.Incident.WhoNoified?.ToString(CultureInfo.InvariantCulture)" type="text" name="whoNoified" />
+ *@                    </div>
                     <div class="col-md-2">
                         <label class="form-label" for="IncidentResponce_NotifiedDate">@L("NotifiedDate")</label>
                                                     <input class="form-control m-input date-picker" id="IncidentResponce_NotifiedDate" type="text" name="notifiedDate" value="@Model.Incident.NotifiedDate" />
@@ -1192,7 +1197,84 @@
                                     </div>
                                     <div id="js_demo_accordion-3g" class="collapse">
                                         <div class="card-body">
-                                            
+                                            @if (Model.IsEditMode)
+                                            {
+
+
+
+                                                <div class="col-md-12">
+                                                    <table id="FileHistoryVersion" class="table m-0 table-sm table-striped table-light table-bordered table-hover w-100 dt-responsive nowrap">
+                                                        <thead>
+                                                            <tr>
+                                                                <th>@L("FileName")</th>
+
+                                                                <th>@L("Actions")</th>
+
+                                                            </tr>
+                                                        </thead>
+                                                        <tbody class="fw-bold text-gray-600">
+                                                            @if (Model.MyFiles.Count > 0)
+                                                            {
+                                                                @foreach (var itm in Model.MyFiles)
+                                                                {
+                                                                    <tr>
+                                                                        <td>
+
+                                                                            @if (itm.FileExtension == ".docx")
+                                                                            {
+
+                                                                                <span><img width="20px" src="/images/docx.png" />@itm.FileName</span>
+
+                                                                            }
+                                                                            else if (itm.FileExtension == ".xlsx")
+                                                                            {
+                                                                                <span><img width="20px" src="/images/xlsx.png" />@itm.FileName</span>
+
+                                                                            }
+                                                                            else if (itm.FileExtension == ".pptx")
+                                                                            {
+
+                                                                                <span><img width="20px" src="/images/pptx.png" />@itm.FileName</span>
+
+                                                                            }
+                                                                            else if (itm.FileExtension == ".pdf")
+                                                                            {
+
+                                                                                <span><img width="20px" src="/images/pdf.png" />@itm.FileName</span>
+
+                                                                            }
+                                                                            else
+                                                                            {
+
+                                                                                <span><img width="20px" src="@itm.URL" />@itm.FileName</span>
+
+                                                                            }
+
+                                                                        </td>
+
+
+                                                                        <td>
+                                                                            <a href="@Url.Action("ViewFile", "Incidents", new { url =@itm.URL  ,ext =@itm.FileExtension })" target="_blank" title="@itm.FileName" class="download mr-2"><i class="fas fa-eye"></i></a>
+
+                                                                            <a href="#" id="@itm.URL" class="delFile"><i class="fas fa-trash-alt"></i></a>
+
+                                                                        </td>
+                                                                        <!--end::Actions-->
+                                                                    </tr>
+
+                                                                }
+
+                                                            }
+                                                            else
+                                                            {
+                                                                <tr><td colspan="4" style="text-align:center">No record found</td></tr>
+                                                            }
+                                                        </tbody>
+
+                                                    </table>
+
+                                                </div>
+                                            }
                                         </div>
                                     </div>
                                 </div>
@@ -1214,7 +1296,41 @@
                                     </div>
                                     <div id="js_demo_accordion-3h" class="collapse">
                                         <div class="card-body">
-                                           
+                                            <div class="form-row">
+                                                <div class="col-md-3 viewDiv" @(Model.Incident.FiveId == null ? ("style=display:block") : ("style=display:none"))>
+                                                    <div class="form-group">
+                                                        <button type="button" id="@Model.Incident.FiveId" class="btn btn-sm btn-outline-primary waves-effect waves-themed rcaMethod">
+                                                            <i class="fal fa-eye mr-1"></i>Create 5 Why Analysis
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                                <div class="col-md-1  viewDiv" @(Model.Incident.FiveId != null ? ("style=display:block") : ("style=display:none"))>
+                                                    <div class="form-group">
+                                                        <button type="button" id="@Model.Incident.FiveId" class="btn btn-sm btn-outline-primary waves-effect waves-themed viewRCA">
+                                                            <i class="fal fa-eye mr-1"></i>Open
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                                <div class="col-md-2 viewDiv" @(Model.Incident.FiveId != null ? ("style=display:block") : ("style=display:none"))>
+                                                    <div class="form-group">
+                                                        <button type="button" class="btn btn-sm btn-outline-primary waves-effect waves-themed mb-3 downloadRCA">
+                                                            <i class="fal fa-download mr-1"></i>Download
+                                                        </button>
+
+                                                    </div>
+                                                </div>
+                                            </div>
+
+                                            <div class="form-row">
+                                                <div class="col-md-12">
+                                                   
+                                                    <div id="WhysTables">
+                                                    </div>
+
+
+                                                </div>
+
+                                            </div>
                                         </div>
                                     </div>
                                 </div>
@@ -1245,7 +1361,6 @@
                                                         <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#js_change_pill_justified-3">@L("PartEvidence")</a></li>
                                                         <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#js_change_pill_justified-4">@L("PaperEvidence")</a></li>
                                                         <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#js_change_pill_justified-5">@L("IncidentCosting")</a></li>
-                                                        <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#js_change_pill_justified-6">@L("RouteCauseAnalysis")</a></li>
 
                                                     </ul>
                                                     <div class="tab-content py-3">
@@ -1510,27 +1625,7 @@
                                                         </div>
 
                                                         <div class="tab-pane fade" id="js_change_pill_justified-6" role="tabpanel">
-                                                            <div class="form-row mb-3">
-
-                                                                <div class="col-md-3 mt-4 viewDiv">
-                                                                    <div class="form-group">
-                                                                        <button type="button" id="@Model.Incident.Id" class="btn btn-sm btn-outline-primary waves-effect waves-themed viewRCA">
-                                                                            <i class="fal fa-eye mr-1"></i>Open
-                                                                        </button>
-                                                                    </div>
-                                                                </div>
-                                                            </div>
-                                                            <div class="form-row">
-                                                                <div class="col-md-12">
-                                                                    <button type="button" class="btn btn-sm btn-outline-primary waves-effect waves-themed mb-3 downloadRCA">
-                                                                        <i class="fal fa-download mr-1"></i>Download
-                                                                    </button>
-                                                                    <div id="WhysTables">
-                                                                    </div>
-
-
-                                                                </div>
-                                                            </div>
+                                                          
 
                                                         </div>
 
@@ -1557,11 +1652,28 @@
                                     </div>
                                     <div id="js_demo_accordion-3j" class="collapse">
                                         <div class="card-body">
-                                          
+                                           <div class="mb-g">
+                        <div class="row row-grid no-gutters">
+                                                    @foreach (var itm in Model.Involved)
+                            {
+                                var profilePicture = "/Profile/GetProfilePictureByUser?userId=" + @itm.Id + "&profilePictureId=" + @itm.ProfilePictureId;
+
+                                <div class="col-2">
+                                    <a href="javascript:void(0);" class="text-center p-3 d-flex flex-column hover-highlight">
+                                        <span class="profile-image rounded-circle d-block m-auto" style="background-image: url('@profilePicture'); background-size: cover;"></span>
+                                        <span class="d-block text-truncate text-muted fs-xs mt-1">@itm.FullName</span>
+                                    </a>
+                                </div>
+                            }
+
+
+
+                        </div>
+                    </div>
                                         </div>
                                     </div>
                                 </div>
-                                <div class="card afterEdit" @(Model.Incident.IsSubmit ? "style=display:block" : "style=display:none")>
+                                <div id="TaskH" class="card afterEdit" @(Model.Incident.IsTask ? "style=display:block" : "style=display:none")>
                                     <div class="card-header">
                                         <a href="javascript:void(0);" class="card-title collapsed" data-toggle="collapse" data-target="#js_demo_accordion-3k" aria-expanded="false">
                                             <i class="fal fa-list-ol width-2 fs-xl"></i>
@@ -1624,7 +1736,7 @@
                                         </div>
                                     </div>
                                 </div>
-                                <div class="card afterEdit" @(Model.Incident.IsSubmit ? "style=display:block" : "style=display:none")>
+                                <div class="card showHideClosure" @((Model.Incident.IsSubmit  && !Model.Incident.IsTask) ? "style=display:block" : "style=display:none")>
                                     <div class="card-header">
                                         <a href="javascript:void(0);" class="card-title collapsed" data-toggle="collapse" data-target="#js_demo_accordion-3m" aria-expanded="false">
                                             <i class="fal fa-list-ol width-2 fs-xl"></i>
@@ -1641,7 +1753,70 @@
                                     </div>
                                     <div id="js_demo_accordion-3m" class="collapse">
                                         <div class="card-body">
-                                          
+                                            <div class="col-md-1  viewDiv" style="display:block">
+                                                <div class="form-group">
+                                                    <button type="button" id="@Model.Incident.Id" class="btn btn-sm btn-outline-primary waves-effect waves-themed communicate">
+                                                        <i class="fal fa-eye mr-1"></i>Approval Circle
+                                                    </button>
+                                                </div>
+                                            </div>
+
+                                            <div class="row row-grid no-gutters">
+                                                <div class="col-12">
+                                                    <div class="p-3">
+                                                        <h2 class="mb-0 fs-xl">
+                                                            @L("ThisDocumenthasalreadybeencommunicatedto")
+                                                        </h2>
+                                                    </div>
+                                                </div>
+                                                @if (Model.Approver.Count != 0)
+                                                {
+                                                    @foreach (var itm in Model.Approver)
+                                                    {
+                                                        var profilePicture = "/Profile/GetProfilePictureByUser?userId=" + @itm.Id;
+
+                                                        if (itm.Status == 4)
+                                                        {
+                                                            <div class="col-2 ribbon ribbon-top ribbon-ver">
+                                                                <div class="ribbon-target bg-success">
+                                                                    <i class="fa fa-check text-white"></i>
+                                                                </div>
+                                                                <a href="javascript:void(0);" class="text-center p-3 d-flex flex-column hover-highlight">
+                                                                    <span class="profile-image rounded-circle d-block m-auto" style="background-image:url('@profilePicture'); background-size: cover;"></span>
+                                                                    <span class="d-block text-truncate text-muted fs-xs mt-1">@itm.DisplayName</span>
+                                                                    <span class="d-block text-truncate text-muted fs-xs mt-1">@itm.Date.ToString("dd/MM/yyyy")</span>
+
+                                                                </a>
+                                                            </div>
+                                                        }
+                                                        else
+                                                        {
+                                                            <div class="col-2">
+                                                                <a href="javascript:void(0);" class="text-center p-3 d-flex flex-column hover-highlight">
+                                                                    <span class="profile-image rounded-circle d-block m-auto" style="background-image:url('@profilePicture'); background-size: cover;"></span>
+                                                                    <span class="d-block text-truncate text-muted fs-xs mt-1">@itm.DisplayName</span>
+                                                                    <span class="d-block text-truncate text-muted fs-xs mt-1">@itm.Date.ToString("dd/MM/yyyy")</span>
+
+                                                                </a>
+                                                            </div>
+                                                        }
+                                                    }
+                                                }
+
+
+
+                                            </div>
+
+
+                                            <div class="frame-wrap">
+
+                                                <div class="custom-control custom-checkbox custom-control-inline float-right mt-4 mr-3">
+                                                    <input type="checkbox" class="custom-control-input" value="true" id="isCompleted" name="isCompleted" @Html.Raw(Model.Incident.Status == 4 ? "checked=\"checked\"" : "") @Html.Raw(Model.Incident.Status == 4 ? "disabled=\"disabled\"" : "")>
+                                                    <label class="custom-control-label" for="isSubmit">Mark as Completed</label>
+
+                                                </div>
+
+                                            </div>
                                         </div>
                                     </div>
                                 </div>
@@ -1671,7 +1846,7 @@
                         </div>
                     </div>
                     <div>
-                    <button class="btn btn-success float-right ml-auto waves-effect waves-themed mb-3 mt-3" id="Save-incident" type="submit" @Html.Raw((Model.Incident.IsSubmit && Model.Incident.CreatorUserId == AbpSession.UserId) ?  "style=display:none" : "")>@L("Save")</button>
+                    <button class="btn btn-success float-right ml-auto waves-effect waves-themed mb-3 mt-3" id="Save-incident" type="submit" @Html.Raw((Model.Incident.IsSubmit && Model.Incident.CreatorUserId == AbpSession.UserId) ||(Model.Incident.Status==4) ?  "style=display:none" : "")>@L("Save")</button>
 
                     <div class="frame-wrap">
                        
@@ -1698,6 +1873,9 @@
 
     
     var preselectedWTags = @Html.Raw(Json.Serialize(Model.IncidentWitnessNameList));
+
+    var preselectedWNTags = @Html.Raw(Json.Serialize(Model.WhoNoifiedList));
+
 
     // Add pre-selected tags to Select2
    

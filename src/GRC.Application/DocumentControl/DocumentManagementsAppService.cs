@@ -50,6 +50,7 @@ using Newtonsoft.Json;
 using Org.BouncyCastle.Utilities;
 using PayPalCheckoutSdk.Orders;
 using NPOI.HPSF;
+using NPOI.SS.Formula.Functions;
 
 namespace GRC.DocumentControl
 {
@@ -88,9 +89,11 @@ namespace GRC.DocumentControl
         private readonly IRepository<MRM.TaskStatus> _taskStatusRepository;
         private readonly IRepository<TaskPriority> _taskPriorityRepository;
         private readonly IRepository<Weekday> _weekdayRepository;
+        private readonly IRepository<TodoAssignee> _todoAssigneeRepository;
 
-        public DocumentManagementsAppService(IBlobMethods blobMethods,IRepository<Weekday> weekdayRepository,IRepository<ProjectAssignee> projectAssigneeRepository,IRepository<TaskPriority> taskPriorityRepository,IRepository<MRM.TaskStatus> taskStatusRepository,IUnitOfWorkManager unitOfWorkManager, IRepository<ManagementOfChange> managementOfChangeRepository, IRepository<Project, int> lookup_projectRepository,IRepository<ProjectFile> projectFileRepository,IRepository<ProjectFileWorkflow> projectFileWorkflowRepository,IRepository<Todolist> todolistRepository,IRepository<Role> roleRepository,IRepository<UserRole, long> userRoleRepository,IStoreProcedureRepository storeProcedureRepository,IRepository<DocumentManagementReviewer> documentManagementReviewerRepository,IRepository<DocumentChangeRight> documentChangeRightRepository,IRepository<DocumentViewRight> documentViewRightRepository,IHttpContextAccessor httpContextAccessor,TenantManager tenantManager,IHostEnvironment env,IRepository<DocumentManagement> documentManagementRepository, IDocumentManagementsExcelExporter documentManagementsExcelExporter , IRepository<DisposalMethod, int> lookup_disposalMethodRepository, IRepository<DocumentType, int> lookup_documentTypeRepository, IRepository<DocumentCategory, int> lookup_documentCategoryRepository, IRepository<OrganizationUnit, long> lookup_organizationUnitRepository, IRepository<User, long> lookup_userRepository) 
+        public DocumentManagementsAppService(IRepository<TodoAssignee> todoAssigneeRepository,IBlobMethods blobMethods,IRepository<Weekday> weekdayRepository,IRepository<ProjectAssignee> projectAssigneeRepository,IRepository<TaskPriority> taskPriorityRepository,IRepository<MRM.TaskStatus> taskStatusRepository,IUnitOfWorkManager unitOfWorkManager, IRepository<ManagementOfChange> managementOfChangeRepository, IRepository<Project, int> lookup_projectRepository,IRepository<ProjectFile> projectFileRepository,IRepository<ProjectFileWorkflow> projectFileWorkflowRepository,IRepository<Todolist> todolistRepository,IRepository<Role> roleRepository,IRepository<UserRole, long> userRoleRepository,IStoreProcedureRepository storeProcedureRepository,IRepository<DocumentManagementReviewer> documentManagementReviewerRepository,IRepository<DocumentChangeRight> documentChangeRightRepository,IRepository<DocumentViewRight> documentViewRightRepository,IHttpContextAccessor httpContextAccessor,TenantManager tenantManager,IHostEnvironment env,IRepository<DocumentManagement> documentManagementRepository, IDocumentManagementsExcelExporter documentManagementsExcelExporter , IRepository<DisposalMethod, int> lookup_disposalMethodRepository, IRepository<DocumentType, int> lookup_documentTypeRepository, IRepository<DocumentCategory, int> lookup_documentCategoryRepository, IRepository<OrganizationUnit, long> lookup_organizationUnitRepository, IRepository<User, long> lookup_userRepository) 
 		  {
+            _todoAssigneeRepository = todoAssigneeRepository;
             _blobMethods = blobMethods;
             _weekdayRepository = weekdayRepository;
             _taskStatusRepository = taskStatusRepository;
@@ -1553,12 +1556,14 @@ namespace GRC.DocumentControl
         public async Task<List<DocumentManagementUserLookupTableDto>> GetSelectedUserForDM(int Id)
         {
            
-                return (from u in await _lookup_userRepository.GetAllListAsync()
-
-                        join oc in await _todolistRepository.GetAllListAsync() on u.Id equals oc.AssignedTo into ps2
-                        from sub in ps2.DefaultIfEmpty()
-                        where u.Id == (sub == null ? 0 : sub.AssignedTo) && sub.MasterRecordId == Id && sub.ModuleId == (int)GRC.Status.ModuleStatusNames.ChatModuleName.Document
-
+                return (from u in _lookup_userRepository.GetAll()
+                        join ta in _todoAssigneeRepository.GetAll() on u.Id equals ta.UserId into userAssignees
+                        from ua in userAssignees.DefaultIfEmpty()
+                        join oc in _todolistRepository.GetAll() on ua.TodolistId equals oc.Id into todoAssignees
+                        from sub in todoAssignees.DefaultIfEmpty()
+                        where u.Id == (ua == null ? 0 : ua.UserId)
+                              && sub.MasterRecordId == Id
+                              && sub.ModuleId == (int)GRC.Status.ModuleStatusNames.ChatModuleName.Document
                         select new DocumentManagementUserLookupTableDto
                         {
                             Id = u.Id,
@@ -1566,8 +1571,7 @@ namespace GRC.DocumentControl
                             Status = sub.Status,
                             Date = sub.CreationTime
                         }).ToList();
-            
-           
+
         }
         public async Task<IEnumerable<Employee>> UserListWithDepartment()
         {

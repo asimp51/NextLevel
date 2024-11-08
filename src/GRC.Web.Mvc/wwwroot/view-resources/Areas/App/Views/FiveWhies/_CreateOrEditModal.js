@@ -107,8 +107,15 @@
                 }
             });
 
+            var currentUrl = window.location.href;
 
-            modal.find('#CARId').val($("#id").val());
+            // Check if "Incident" is present in the URL  
+            if (currentUrl.includes("Incidents")) {
+                modal.find('#IncidentId').val($("#id").val());
+            } else {
+                modal.find('#CARId').val($("#id").val());
+            }  
+
 
 
         };
@@ -296,7 +303,9 @@
                          $("#FiveId").val(data);
                          $(".viewDiv").show();
                          $(".downloadRCA").show();
-                         $(".viewRCA").attr("id",data);
+                         $(".viewRCA").attr("id", data);
+                         $(".rcaMethod").hide();
+
 
                      }
                  }

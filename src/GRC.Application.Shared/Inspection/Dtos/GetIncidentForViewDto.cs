@@ -20,8 +20,10 @@
 		public string IncidentTreatmentName { get; set;}
 
 		public string UserName4 { get; set;}
+        public int TaskCount { get; set; }
 
-		public string OrganizationUnitDisplayName { get; set;}
+
+        public string OrganizationUnitDisplayName { get; set;}
 
 		public string IncidentUnsafeConditionName { get; set;}
 

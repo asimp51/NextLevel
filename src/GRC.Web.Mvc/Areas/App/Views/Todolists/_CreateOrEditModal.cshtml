@@ -72,9 +72,9 @@
   
 <div class="modal-header modal-header1">
     <div class="ribbon ribbon-clip ribbon-left">
-        @if (Model.IsEditMode && Model.Todolist.DueDate.HasValue && Model.Todolist.Status!=4)
+        @if(Model.IsEditMode && Model.Todolist.DueDate.HasValue && Model.Todolist.Status!=4)
         {
-            if (Model.Todolist.DueDate.Value.Subtract(DateTime).Hours <= 24)
+            if (Model.Todolist.DueDate.Value.Subtract(DateTime.UtcNow).TotalHours <= 24)
             {
                 <div class="ribbon-target">
 
@@ -82,15 +82,15 @@
                     Due Today
                 </div>
             }
-            else if (Model.Todolist.DueDate.Value.Subtract(DateTime).Hours > 24)
+            else if (Model.Todolist.DueDate.Value.Subtract(DateTime.UtcNow).TotalHours > 24)
             {
                 <div class="ribbon-target">
 
                     <span class="ribbon-inner bg-success"></span>
-                    @Model.Todolist.DueDate.Value.Subtract(DateTime).Days days left
+                    @Model.Todolist.DueDate.Value.Subtract(DateTime.UtcNow).Days days left
                 </div>
             }
-            else if (Model.Todolist.DueDate.Value.Subtract(DateTime).Days < 0)
+            else if (Model.Todolist.DueDate.Value.Subtract(DateTime.UtcNow).Days < 0)
             {
                 <div class="ribbon-target">
 
@@ -601,17 +601,22 @@
                                 @if (Model.IsEditMode)
                                 {
                                     <input type="hidden" name="Id" id="Id" value="@Model.Todolist.Id" />
+                                    <input type="hidden" name="Progress" id="Progress" value="@Model.Todolist.Progress" />
+                                    <input type="hidden" name="Favorite" id="Favorite" value="@(Model.Todolist.Favorite ? "true" : "false")" />
+
+                                    <input type="hidden" name="OldProgress" id="OldProgress" value="@Model.Todolist.Progress" />
 
                                 }
                                 <input type="hidden" name="ParentId" value="@Model.Todolist.ParentId" />
+                                <input type="hidden" id="IsEditMode" value="@(Model.IsEditMode ? "true" : "false")" />
 
-                                <input type="hidden" name="MasterRecordId" value="@Model.Todolist.MasterRecordId" />
-                                <input type="hidden" id="ModuleId" value="@Model.Todolist.ModuleId" name="ModuleId" />
+                                <input type="hidden" id="MasterRecordId" name="MasterRecordId" value="@((Model.Todolist.MasterRecordId==0||Model.Todolist.MasterRecordId==null) ? Model.Todolist.Id: Model.Todolist.MasterRecordId)" />
+                                <input type="hidden" id="ModuleId" value="@(Model.Todolist.ModuleId==0 ? 10 : Model.Todolist.ModuleId)" name="ModuleId" />
                                 <div class="panel-content">
                                     <div class="form-row">
 
                                         <div class="col-md-12 mb-3">
-                                            <label for="Todolist_Title">@L("TaskTitle")*</label>
+                                            <label for="Todolist_Title">@(Model.Todolist.ModuleId != (int)GRC.Status.ModuleStatusNames.ChatModuleName.KeyResult ? @L("TaskTitle") : @L("ActionPlanTitle"))*</label>
                                             <input class="form-control" id="Todolist_Title" value="@Model.Todolist.Title" type="text" name="title" required maxlength="40" />
                                             <div class="valid-feedback">
                                                 Looks good!
@@ -619,39 +624,276 @@
                                         </div>
                                     </div>
 
+                                    <div class="accordion accordion-clean" id="js_demo_accordion-1">
+                                        <div class="card">
+                                            <div class="card-header">
+                                                <a href="javascript:void(0);" class="card-title" data-toggle="collapse" data-target="#js_demo_accordion-1a" aria-expanded="true">
+                                                    <span class="mr-2">
+                                                        <span class="collapsed-reveal">
+                                                            <i class="fal fa-minus fs-xl"></i>
+                                                        </span>
+                                                        <span class="collapsed-hidden">
+                                                            <i class="fal fa-plus fs-xl"></i>
+                                                        </span>
+                                                    </span>
+                                                    Task Description
+                                                </a>
+                                            </div>
+                                            <div id="js_demo_accordion-1a" class="collapse show" data-parent="#js_demo_accordion-1">
+                                                <div class="card-body">
+                                                    @if (Model.IsEditMode || (!Model.IsEditMode && Model.Todolist.ModuleId != (int)GRC.Status.ModuleStatusNames.ChatModuleName.Task))
+                                                    {
 
-                                    <div class="form-row">
+                                                        <div class="form-row">
 
-                                        <div class="col-md-12 mb-3">
-                                            <label class="form-label" for="ManagementReview_MeetingType">@L("Description")</label>
-                                            <textarea class="form-control" id="AgendaTask_TaskDetail" value="@Model.Todolist.Description" type="text" name="description">@Model.Todolist.Description</textarea>
+                                                            <div class="col-md-12 mb-3">
+                                                                @*                                                 <label class="form-label" for="ManagementReview_MeetingType">@(Model.Todolist.ModuleId != (int)GRC.Status.ModuleStatusNames.ChatModuleName.KeyResult ? @L("Description") : @L("ActionPlanDescription"))</label>
+                                                        *@                                                <textarea placeholder="@(Model.Todolist.ModuleId != (int)GRC.Status.ModuleStatusNames.ChatModuleName.KeyResult ? @L("Description") : @L("ActionPlanDescription"))" rows="3" class="form-control" id="AgendaTask_TaskDetail" value="@Model.Todolist.Description" type="text" name="description">@Model.Todolist.Description</textarea>
 
 
-                                        </div>
-                                    </div>
+                                                            </div>
+                                                        </div>
+                                                        <div class="form-row">
 
-                                    <input type="hidden" id="status" name="status" value="@Model.Todolist.Status" />
-                                    <input type="hidden" id="oldStatus" value="@Model.Todolist.Status" />
+                                                            <div class="col-md-12 mb-3">
+                                                                <label class="form-label" for="ManagementReview_StartTime">@L("AssignedTo")</label>
+                                                                <div id="dropdownTree"></div>
+                                                                <ejs-dropdowntree showCheckBox="true" id="assigned" width="100%" popupHeight="350px" AllowFiltering="true" cssClass="ddt-template" placeholder="Select an employee" headerTemplate="@Html.Raw("<div class=\"head\">Employee List</div>")"
+                                                                                  itemTemplate="${conditionalTemplate(data)}"
+                                                                                  valueTemplate="${valueTemplate(data)}">
+                                                                    <e-dropdowntree-treeSettings autoCheck="true"></e-dropdowntree-treeSettings>
+                                                                    <e-dropdowntree-fields imageURL="/Profile/GetProfilePictureByUser?userId=${UserId}" dataSource="@Model.TodolistUserList" value="Id" parentValue="ParentId" text="Fullname" hasChildren="HasTeam" expanded="Expanded" selected="selected" selectable="selectable"></e-dropdowntree-fields>
+                                                                </ejs-dropdowntree>
 
-                                    @*                                     <input type="hidden" name="assignedTo" id="assignedTo" value="@Model.Todolist.AssignedTo" />
-                                *@                                    <div class="form-row">
-                                        <div class="col-md-6 mb-3">
-                                            <a asp-controller="ProjectFiles" asp-action="ViewFile" asp-route-id="@Model.Todolist.MasterRecordId" target="_blank">
-                                                <img height="50px" src="~/Images/view.gif" alt="">
-                                            </a>
-                                        </div>
-                                    </div>
-                                    <div class="row mb-3">
-                                        <div class="col-md-12 mb-3">
-                                            <div class="custom-control custom-checkbox">
 
-                                                <input type="checkbox" class="custom-control-input" id="isCompleted" name="isCompleted" value="true" @Html.Raw(Model.Todolist.Status == 4 ? "checked=\"checked\"" : "")>
-                                                <label class="custom-control-label" for="isCompleted">@L("Consent")</label>
+                                                                @*                                                 @Html.DropDownList("assignedTo", new SelectList(Model.TodolistUserList, "Value", "Text", (Model.IsEditMode ? Model.Todolist.AssignedTo.ToString() : ""), "Group.Name"), @L("SelectAUser"), new { @class = "form-control select2-employee",@required = "required" })
+                                                        @if(AbpSession.UserId== Model.Todolist.AssignedTo &&  AbpSession.UserId != Model.Todolist.CreatorUserId)
+                                                        {
+                                                        <input type="hidden" id="assignedTo" name="assignedTo" value="@Model.Todolist.AssignedTo" />
+                                                        <input type="text" class="form-control" readonly  value="@Model.UserName" />
+                                                        footerTemplate="@Html.Raw("<div class=\"footer\"><div class=\"footer-content\"><span class=\"e-badge\"><span class=\"display available\"><span class=\"status online\"></span>Available</span><span class=\"display meeting\"><span class=\"status busy\"></span>Busy</span><span class=\"display unavailable\"><span class=\"status away\"></span>Away</span></span></div></div>")"
+                                                        }
+                                                        else
+                                                        {
+                                                        @Html.DropDownListFor(c=>c.Todolist.AssignedTo,(IEnumerable<SelectListItem>)Model.TodolistUserList /* new SelectList(Model.RiskOwner, "Value", "Text", (Model.IsEditMode ? Model.Risk.ApprovalId.ToString() : ""), "Group.Name"),*/, @L("SelectAUser") , new { @class = "form-control select2-employee", @required = "required" ,@id = "assignedTo" })
+                                                        @Html.ListBoxFor(c => c.Users, (IEnumerable<SelectListItem>)Model.TodolistUserList, new { @class = "form-control select2-employee", @required = "required", @id = "assignedTo", @multiple = "multiple" })
+
+                                                        } *@
+                                                            </div>
+
+                                                        </div>
+
+                                                        <div class="form-row">
+                                                            <div class="col-md-4 mb-3">
+                                                                <label class="form-label" for="ManagementReview_Department">@L("DueDate")<span class="text-danger">*</span></label>
+                                                                <div class="input-group">
+                                                                    <div class="input-group-prepend">
+                                                                        <span class="input-group-text fs-xl">
+                                                                            <i class="fal fa-calendar"></i>
+                                                                        </span>
+                                                                    </div>
+                                                                    <input class="form-control m-input date-picker" id="AgendaTask_TargetDate" required type="text" name="dueDate" value="@(Model.Todolist.DueDate != null ? Model.Todolist.DueDate.Value.ToString() : "")" />
+
+                                                                </div>
+
+                                                                @*, @required = "required",@disabled = @Model.IsEditMode ? "disabled" : ""*@
+                                                                <div class="invalid-feedback">
+                                                                    Please provide a Department.
+                                                                </div>
+                                                            </div>
+                                                            <div class="col-md-4 mb-3">
+                                                                <label class="form-label" for="ManagementReview_StartTime">@L("Status")</label>
+                                                                @Html.DropDownList("status", new SelectList(Model.TaskStatus, "Value", "Text", (Model.IsEditMode ? Model.Todolist.Status.ToString() : "")), new { @class = "form-control status-input", @required = "required" })
+
+
+
+                                                            </div>
+                                                            <div class="col-md-4 mb-3">
+                                                                <label class="form-label" for="ManagementReview_MeetingLocation">@L("Priority")</label>
+                                                                @Html.DropDownList("priority", new SelectList(Model.TaskPriority, "Value", "Text", (Model.IsEditMode ? Model.Todolist.Priority.ToString() : "")), new { @class = "form-control priority-input", @required = "required" })
+
+
+                                                            </div>
+
+                                                        </div>
+
+                                                        @*   <div class="form-row">
+                                                <div class="col-md-12 mb-3">
+                                                <label class="form-label" for="AgendaTask_FilePath">@L("AddCustomVisual")</label>
+                                                <div class="custom-file">
+                                                <input class="custom-file-input" accept="image/*" id="AgendaTask_FilePath" type="file" name="FilePath" />
+                                                <label class="custom-file-label" for="customFile">Choose file</label>
+                                                </div>
+
+
+                                                </div>
+                                                </div> *@
+                                                    }
+                                                </div>
                                             </div>
                                         </div>
+                                        @if(Model.IsEditMode)
+                                        {
+                                           @*  <div class="row mb-3">
+                                                <div class="col-md-12 mb-3">
+                                                    <div class="custom-control custom-checkbox">
+
+                                                        <input type="checkbox" class="custom-control-input" id="isCompleted" name="isCompleted" value="true" @Html.Raw(Model.Todolist.Status == 4 ? "checked=\"checked\"" : "")>
+                                                        <label class="custom-control-label" for="isCompleted">@L("Consent")</label>
+                                                    </div>
+                                                </div>
+
+                                            </div> *@
+                                        }
+                                       @*  @if (Model.IsEditMode)
+                                        {
+                                            <div class="accordion accordion-clean" id="js_demo_accordion-2">
+                                                <div class="card">
+                                                    <div class="card-header">
+                                                        <a href="javascript:void(0);" class="card-title collapsed" data-toggle="collapse" data-target="#js_demo_accordion-2a" aria-expanded="false">
+                                                            <span class="mr-2">
+                                                                <span class="collapsed-reveal">
+                                                                    <i class="fal fa-minus fs-xl"></i>
+                                                                </span>
+                                                                <span class="collapsed-hidden">
+                                                                    <i class="fal fa-plus fs-xl"></i>
+                                                                </span>
+                                                            </span>
+                                                            Task Management
+                                                        </a>
+                                                    </div>
+                                                    <div id="js_demo_accordion-2a" class="collapse" data-parent="#js_demo_accordion-1">
+                                                        <div class="card-body">
+                                                            <div class="row">
+                                                                <div class="col-lg-12">
+                                                                    <ul class="nav nav-pills" role="tablist">
+                                                                        <li class="nav-item">
+                                                                            <a class="nav-link active" data-toggle="tab" id="KR" href="#js_pill_border_icon-140"><i class="fal fa-th-list mr-1"></i>@L("ActionPlan")<span class="badge1 border ml-2" id="taskscounts"></span></a>
+                                                                        </li>
+                                                                        <li class="nav-item">
+                                                                            <a class="nav-link" data-toggle="tab" id="TL" href="#js_pill_border_icon-160"><i class="fal fa-th-list mr-1"></i>@L("TaskList")</a>
+                                                                        </li>
+                                                                        <li class="nav-item">
+                                                                            <a class="nav-link" id="comments" data-toggle="tab" href="#js_pill_border_icon-150"><i class="fal fa fa-indent mr-1"></i>@L("Comments")</a>
+                                                                        </li>
+                                                                        <li class="nav-item"><a class="nav-link" id="history" data-toggle="tab" href="#js_pill_border_icon-180"><i class="fas fa-cabinet-filing mr-1"></i>@L("DocumentVault")</a></li>
+
+                                                                        <li class="nav-item"><a class="nav-link" id="history" data-toggle="tab" href="#js_pill_border_icon-170"><i class="fal  fa-stopwatch mr-1"></i>@L("Timer")</a></li>
+
+                                                                    </ul>
+                                                                    <div class="tab-content py-3">
+                                                                        <div class="tab-pane fade active show" id="js_pill_border_icon-140" role="tabpanel">
+                                                                            <div class="form-group">
+                                                                                <div class="input-group">
+                                                                                    <input type="text" class="form-control" aria-label="Text input with segmented dropdown button" id="TodoTitle">
+                                                                                    <div class="input-group-append">
+                                                                                        <button id="@Model.Todolist.Id" type="button" class="btn btn-secondary waves-effect waves-themed addKR">@L("AddtoMyTodolist")</button>
+
+
+                                                                                    </div>
+                                                                                </div>
+                                                                            </div>
+                                                                            <div id="@Model.Todolist.Title" data-id="@Model.Todolist.Id" class="btn btn-sm  btn-pills waves-effect waves-themed AIbutton">
+                                                                                <span><img height="50px" src="~/Images/robot2.gif" /></span> <b><u>@L("AskZaki")</u></b>
+                                                                            </div>
+                                                                            <div id="taskManagement">
+                                                                                @await Component.InvokeAsync(typeof(AppTodoViewComponent), new { TaskId = Model.Todolist.Id, ModuleId = Model.Todolist.ModuleId })
+
+                                                                            </div>
+
+                                                                        </div>
+                                                                        <div class="tab-pane fade" id="js_pill_border_icon-150" role="tabpanel">
+                                                                            <div id="panel-2" class="panel panel-sortable" data-panel-fullscreen="false" role="widget">
+                                                                              
+                                                                                <div class="panel-container show" role="content">
+
+                                                                                    @await Component.InvokeAsync(typeof(AppCommentsViewComponent), new { MasterRecordId = ((@Model.Todolist.MasterRecordId == 0 || @Model.Todolist.MasterRecordId == null) ? @Model.Todolist.Id : @Model.Todolist.MasterRecordId), ModuleId = Model.Todolist.ModuleId })
+
+
+                                                                                </div>
+                                                                            </div>
+                                                                        </div>
+                                                                        <div class="tab-pane fade" id="js_pill_border_icon-160" role="tabpanel">
+                                                                            <table id="SubTasklistsTable" class="table m-0 table-sm table-striped table-light table-bordered table-hover w-100">
+                                                                                <thead>
+                                                                                    <tr>
+                                                                                        <th>@L("TaskTitle")</th>
+                                                                                        <th>@L("TaskDescription")</th>
+
+                                                                                        <th>@L("DueDate")</th>
+
+                                                                                        <th>@L("Status")</th>
+                                                                                        <th>@L("Priority")</th>
+
+                                                                                        <th>@L("AssignedTo")</th>
+                                                                                        <th>@L("Progress")</th>
+
+                                                                                    </tr>
+                                                                                </thead>
+                                                                            </table>
+                                                                        </div>
+                                                                        <div class="tab-pane fade" id="js_pill_border_icon-180" role="tabpanel">
+                                                                            <table id="Attachement" class="table m-0 table-sm table-striped table-light table-bordered table-hover w-100 table-responsive-sm table-responsive-ms table-responsive-lg table-responsive-xl">
+                                                                                <thead>
+                                                                                    <tr>
+                                                                                        <th>@L("FileName")</th>
+                                                                                        <th>@L("Action")</th>
+
+                                                                                    </tr>
+                                                                                </thead>
+                                                                            </table>
+                                                                        </div>
+                                                                        <div class="tab-pane fade" id="js_pill_border_icon-170" role="tabpanel">
+                                                                            <section class="clock">
+                                                                                <div class="container">
+                                                                                    <div class="row">
+                                                                                        <div class="col-md-8 input-wrapper">
+                                                                                            <div class="input">
+                                                                                                <input type="number" id="num" class="form-control" min="0">
+                                                                                                <select id="measure" class="form-control">
+                                                                                                    <option value="0">Select Unit</option>
+                                                                                                    <option value="s">Seconds</option>
+                                                                                                    <option value="m">Minutes</option>
+                                                                                                    <option value="h">Hours</option>
+                                                                                                </select>
+                                                                                            </div>
+                                                                                            <div class="buttons-wrapper">
+                                                                                                <button class="btn" id="start-cronometer">@L("StartTimer")</button>
+                                                                                                <button class="btn" id="start-countdown">@L("StartCountdown")</button>
+                                                                                            </div>
+                                                                                        </div>
+                                                                                        <div id="timer" class="col-12">
+                                                                                            <div class="clock-wrapper">
+                                                                                                <span class="hours">00</span>
+                                                                                                <span class="dots">:</span>
+                                                                                                <span class="minutes">00</span>
+                                                                                                <span class="dots">:</span>
+                                                                                                <span class="seconds">00</span>
+                                                                                            </div>
+                                                                                        </div>
+                                                                                        <div class="buttons-wrapper">
+                                                                                            <button class="btn" id="resume-timer">Resume Timer</button>
+                                                                                            <button class="btn" id="stop-timer">Stop Timer</button>
+                                                                                            <button class="btn" id="reset-timer">Reset Timer</button>
+                                                                                        </div>
+                                                                                    </div>
+                                                                                </div>
+                                                                            </section>
+                                                                        </div>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+
+
+                                            </div>
+
+
+                                        } *@
 
                                     </div>
-
 
                                 </div>
                             </form>

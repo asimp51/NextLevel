@@ -7,9 +7,9 @@ using Abp.Domain.Entities;
 namespace GRC.QMS.InternalAudit.Question
 {
 	[Table("AuditQuestions")]
-    public class AuditQuestion : AuditedEntity , IMayHaveTenant
+    public class AuditQuestion : FullAuditedEntity, IMayHaveTenant
     {
-			public int? TenantId { get; set; }
+        public int? TenantId { get; set; }
 			
 
 		public virtual int? QuestionId { get; set; }
