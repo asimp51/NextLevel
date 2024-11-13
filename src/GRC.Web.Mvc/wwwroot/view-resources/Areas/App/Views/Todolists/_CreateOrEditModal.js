@@ -895,6 +895,7 @@ _todolistsService.createList(data).done(function () {
                 abp.event.trigger('app.createOrEditTodolist' + $('#hazardId').val());
                 }
                 abp.event.trigger('app.createOrEditTodolist');
+                abp.event.trigger('app.ShowHideClosure');
 
 
             }).always(function () {

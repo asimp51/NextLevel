@@ -33,12 +33,13 @@
                  @{
                         var profilePicture = "/Profile/GetProfilePictureByUser?userId=" + itm.Objective.UserId;
                     }
-                     @if (itm.Objective.StartValue != null && itm.Objective.TargetValue != null)
-                {
+               
                     <img src="~/Images/gauge.png" style="width:42px" class="mr-2"/>
                     <h2>
                         <span class="">@itm.Objective.Description</span>
                     </h2>
+                @if (itm.Objective.StartValue != null && itm.Objective.TargetValue != null)
+                {
                 <div class="js-easy-pie-chart color-info-500 position-relative d-inline-flex align-items-center justify-content-center" data-percent="@itm.Objective.Progress" data-piesize="40" data-linewidth="10" data-scalelength="5">
 							<div title="@itm.UserName" class="d-flex align-items-center justify-content-center position-absolute">
 								<img src="@profilePicture" class="profile-image-md rounded-circle d-block" alt="@itm.UserName">
@@ -412,12 +413,14 @@
             e.stopImmediatePropagation();
             var ModuleId = 3;
             var Id = this.id;
+                                                                var transformedValues = [];
+                                                                transformedValues.push(abp.session.userId)
             _todolistsService.createOrEdit({
                // ParentId: this.id,
                 MasterRecordId: this.id,
                 ModuleId: 3,
                 Title: $('#Title'+this.id).val(),
-                AssignedTo: abp.session.userId,
+                                                                    User: transformedValues,
                 Status: 1
             }).done(function () {
                 abp.notify.info(app.localize('SavedSuccessfully'));
@@ -587,6 +590,8 @@
                         Title:col3, 
                         MasterRecordId: $("#MasterId").val(),
                         ModuleId: 3,
+                        AssignedTo: abp.session.userId,
+
                         Status: 1                     
                      };
                     data.push(task)
@@ -598,6 +603,8 @@
                         Title:col3, 
                         MasterRecordId: $("#MasterId").val(),
                         ModuleId: 3,
+                        AssignedTo: abp.session.userId,
+
                         Status: 1                     
                      };
                     data.pop(task)

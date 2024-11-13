@@ -99,7 +99,8 @@ namespace GRC.Web.Controllers
 
             return File(Convert.FromBase64String(output.ProfilePicture), MimeTypeNames.ImageJpeg);
         }
-        
+
+        [AllowAnonymous]
         protected FileResult GetDefaultProfilePictureInternal()
         {
             return File(

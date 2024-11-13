@@ -1174,6 +1174,7 @@
     <None Include="Areas\App\Views\Incidents\ViewIncident.cshtml" />
     <None Include="Areas\App\Views\Incidents\_Filter.cshtml" />
     <None Include="Areas\App\Views\Incidents\_SelectIcon.cshtml" />
+    <None Include="Areas\App\Views\Incidents\_SendTask.cshtml" />
     <None Include="Areas\App\Views\IncidentTreatments\Index.cshtml" />
     <None Include="Areas\App\Views\IncidentTreatments\_CreateOrEditModal.cshtml" />
     <None Include="Areas\App\Views\IncidentTreatments\_ViewIncidentTreatmentModal.cshtml" />
@@ -2055,7 +2056,6 @@
     <PackageReference Include="NCalcSync" Version="3.8.0" />
     <PackageReference Include="OpenAI" Version="2.0.0-beta.7" />
     <PackageReference Include="OpenXmlPowerTools-NetStandard" Version="4.4.21" />
-    <PackageReference Include="PeachPied.WordPress.AspNetCore" Version="5.9.0-preview15" />
     <PackageReference Include="QuestPDF" Version="2022.11.0" />
     <PackageReference Include="Syncfusion.DocIO.Net.Core" Version="27.1.48" />
     <PackageReference Include="Syncfusion.DocIORenderer.Net.Core" Version="27.1.48" />

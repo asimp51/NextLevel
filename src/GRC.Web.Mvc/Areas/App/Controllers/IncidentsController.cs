@@ -30,7 +30,8 @@ using OpenAI.Chat;
 using System.Text.RegularExpressions;
 using Microsoft.Extensions.Configuration;
 using GRC.Configuration;
-using Mono.Unix.Native;
+using DevExpress.Office.Utils;
+using GRC.Authorization.Users.Dto;
 
 namespace GRC.Web.Areas.App.Controllers
 {
@@ -127,6 +128,29 @@ namespace GRC.Web.Areas.App.Controllers
             if (id.HasValue)
             {
                 getIncidentForEditOutput = await _incidentsAppService.GetIncidentForEdit(new EntityDto { Id = (int)id });
+                ViewBag.Selected = await _incidentsAppService.GetSelectedUserForDM((int)id);
+
+                //var todo = (from td in _todolistRepository.GetAll()
+                //            where td.MasterRecordId == id && td.ModuleId == Convert.ToInt32(ModuleStatusNames.ChatModuleName.Document)
+                //            select td.AssignedTo).ToList();
+                Selected Selected = new Selected();
+
+                Selected.SelectedIds = new List<long?>();
+
+                ViewBag.val = null;
+                ViewBag.Id = id;
+
+                if (ViewBag.Selected.Count == 0)
+                {
+
+                    var MemberedReviewer = (from o in _incidentCollaborationRepository.GetAllList()
+                                            where o.IncidentId == id
+                                            select (long?)o.UserId).ToList();
+                    if (MemberedReviewer.Count != 0)
+                    {
+                        Selected.SelectedIds.AddRange(MemberedReviewer);
+                    }
+                }
             }
             else
             {
@@ -147,7 +171,7 @@ namespace GRC.Web.Areas.App.Controllers
             var viewModel = new CreateOrEditIncidentViewModel()
             {
                 MyFiles= getIncidentForEditOutput.MyFiles,
-                Involved = getIncidentForEditOutput.Involved,
+                Involved = getIncidentForEditOutput.Involved ,
                 Approver = getIncidentForEditOutput.Approver,
                 Incident = getIncidentForEditOutput.Incident,
                 UserName = getIncidentForEditOutput.UserName,
@@ -311,6 +335,13 @@ namespace GRC.Web.Areas.App.Controllers
 
             return Json(file);
         }
+        public async Task<JsonResult> ShowHideClosure(int? id)
+        {
+            var ShowHideClosure = await _incidentsAppService.ShowHideClosure(id);
+
+            return Json(ShowHideClosure);
+        }
+        
 
         [HttpPost]
         public async Task<JsonResult> GetAIData(string Notes, bool IsGrammer)

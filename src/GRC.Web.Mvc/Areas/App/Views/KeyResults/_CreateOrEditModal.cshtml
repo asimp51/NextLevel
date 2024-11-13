@@ -214,11 +214,24 @@
                     </form>
                 </div>
         </div>*@
-@* @if (Model.Objective.CreatorUserId == AbpSession.UserId || Model.Objective.CreatorUserId==null)
-{ *@
-    @await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithSaveAndCancel.cshtml")
-@* } *@
 
+    @await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithSaveAndCancel.cshtml")
+<script>
+    var data = @Html.Raw(Json.Serialize(Model.KeyResultUserList));
+
+
+    $(document).ready(function () {
+        debugger;
+        var dropDownTreeInstance = ej.base.getComponent(document.getElementById('userId'), 'dropdowntree');
+        var selectedItem = data.find(item => item.userId === '@Model.Objective.UserId');
+
+        if (selectedItem) {
+            // Set the selected value based on the id of the matched item
+            dropDownTreeInstance.value = [selectedItem.id];
+            dropDownTreeInstance.dataBind();
+        }
+    });
+</script>
 
 
 <ejs-scripts></ejs-scripts>

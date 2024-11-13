@@ -1410,37 +1410,74 @@ namespace GRC.ObjectiveManagement
                     ParentId = group.Key.ParentId,
                     Fullname = group.Key.DisplayName,
                     Icon = "home",
-                    Expanded = true,
+                    Expanded = false,
                     HasTeam = true,
                     selectable = false,
                 };
                 result.Add(parentNode);
-                Random random = new Random();
                 if (group.Key.ParentId != null)
                 {
                     foreach (var itm in group)
                     {
                         var childNode = new Employee
                         {
-                            Id = (itm.Id + random.Next(0, 1000000)),
+                            Id = (itm.Id + "-" + itm.UserId),
                             ParentId = group.Key.Id,
                             UserId = itm.UserId,
                             Fullname = itm.Fullname,
                             DesignationTitle = itm.DesignationTitle,
-                            Expanded = true,
+                            Expanded = false,
                             HasTeam = true,
                             selectable = true,
                         };
                         result.Add(childNode);
                     }
                 }
-
+                //var parentNode = new Employee
+                //{
+                //    Id = group.Key.Id,
+                //    ParentId = group.Key.ParentId,
+                //    Fullname = group.Key.DisplayName,
+                //    Icon = "home",
+                //    Expanded = true,
+                //    HasTeam = true,
+                //    selectable = false,
+                //    ChildNodes = group.Select(item => new Employee
+                //    {
+                //        Id = item.Id,
+                //        ParentId = item.ParentId == null ? item.Id : item.ParentId,
+                //        UserId=item.UserId,
+                //        Fullname = item.Fullname,
+                //        DesignationTitle = item.DesignationTitle,
+                //        Expanded = true,
+                //        HasTeam = true,
+                //        selectable = true,
+                //    }).ToList()
+                //};
 
             }
             return result;
+            //var selectListGroups = data
+            //      .Select(i => i.Department)
+            //      .Distinct()
+            //      .ToDictionary(i => i,
+            //          i => new SelectListGroup
+            //          {
+            //              Name = i
+            //          });
+            //return data
+            //           .Select(user => new SelectListItem
+            //           {
+            //               Value = user.Id.ToString(),
+            //               Text = user == null || user.FullName == null ? "" : user.FullName.ToString(),
+            //               Group = selectListGroups[user.Department],
+            //               Disabled = !user.ActivateLogin
+            //           });
+
+
         }
-    
-        
+
+
         public async Task<List<ObjectiveUserLookupTableDto>> GetAllUserForTableDropdownByDepartment(long Id)
 		{
 

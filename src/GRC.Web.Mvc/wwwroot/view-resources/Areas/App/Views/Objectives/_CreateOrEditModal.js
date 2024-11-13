@@ -11,13 +11,16 @@
 
         this.init = function (modalManager) {
             _modalManager = modalManager;
+            modalId = _modalManager.getModalId();
 
             var modal = _modalManager.getModal();
             modal.find('.date-picker').datetimepicker({
                 locale: abp.localization.currentLanguage.name,
                 format: 'L'
             });
-
+            $('#' + modalId).on('shown.bs.modal', function () {
+                $(document).off('focusin.modal');
+            });
             _$objectiveInformationForm = _modalManager.getModal().find('form[name=ObjectiveInformationsForm]');
             _$objectiveInformationForm.validate();
             $('#Objective_FromDate').datetimepicker({
@@ -641,6 +644,7 @@
            // objective.AssigneesId = array;
             objective.WorkingDays = WorkingDays;
             objective.OrganizationUnitId = $("#organizationUnitId").val();
+            debugger
             var dropDownTreeInstance = ej.base.getComponent(document.getElementById('userId'), 'dropdowntree');
             if (dropDownTreeInstance.value != null) {
                 var selectedItem = data.find(item => item.id == dropDownTreeInstance.value).id.split("-");

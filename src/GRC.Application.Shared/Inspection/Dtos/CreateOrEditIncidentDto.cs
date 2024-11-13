@@ -30,6 +30,7 @@ namespace GRC.Inspection.Dtos
 
         public virtual bool IsSubmit { get; set; }
         public virtual bool IsTask { get; set; }
+        public virtual bool TaskCount { get; set; }
 
         public virtual bool IsRepeated { get; set; }
 
@@ -244,6 +245,8 @@ namespace GRC.Inspection.Dtos
         public string AutoCode { get; set; }
         public virtual long? OrganizationUnitId { get; set; }
         public virtual string IncidentPreventionDescription { get; set; }
+        public virtual bool IsTask { get; set; }
+        public virtual bool TaskCount { get; set; }
 
         public string IncidentCode { get; set; }
 

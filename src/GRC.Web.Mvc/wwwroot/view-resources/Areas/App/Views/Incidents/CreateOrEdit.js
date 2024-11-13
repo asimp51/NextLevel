@@ -58,13 +58,101 @@
                 x.innerHTML = "Geolocation is not supported by this browser.";
             }
         }
-
+        var map, pin;
         function showPosition(position) {
             $("#Incident_Latitude").val(position.coords.latitude);
-            $("#Incident_Longitude").val(position.coords.longitude)
+            $("#Incident_Longitude").val(position.coords.longitude);
+
+            initMap();
 
         }
 
+        function initMap() {
+            debugger
+            setMapHeight();
+            var longitude = parseFloat(document.getElementById('Incident_Longitude').value);
+            var latitude = parseFloat(document.getElementById('Incident_Latitude').value);
+
+            if (!map) {
+                map = new atlas.Map('map', {
+                    center: [longitude, latitude], // Longitude, Latitude  
+                    zoom: 10,
+                    language: 'en-US',
+                    authOptions: {
+                        authType: 'subscriptionKey',
+                        subscriptionKey: 'FjWU5dH8tg862xUMYOkiRpH7cceIy1XnV0lJFq0PC8AyTuy7R6l3JQQJ99AKAC5RqLJROXZFAAAgAZMP2FNA'
+                    },
+                    interactive: true
+
+                });
+
+                map.events.add('ready', function () {
+                    addPin(longitude, latitude);
+                    map.controls.add(new atlas.control.ZoomControl(), {
+                        position: 'top-right'
+                    });
+                    // Disable scroll zoom interaction  
+                    map.scrollZoom.disable();
+                });
+            } else {
+                map.setCamera({
+                    center: [longitude, latitude],
+                    zoom: 10
+                });
+                addPin(longitude, latitude);
+            }
+        }
+
+        function addPin(longitude, latitude) {
+            // Clear any existing pins  
+            if (pin) {
+                map.markers.remove(pin);
+            }
+
+            // Create a pin  
+            pin = new atlas.HtmlMarker({
+                draggable: true,
+                position: [longitude, latitude]
+            });
+
+            // Add the pin to the map  
+            map.markers.add(pin);
+
+            // Add event to get new coordinates when the pin is moved  
+            pin.addEventListener('dragend', function (e) {
+                debugger;
+                var position = e.target.getOptions().position;
+                document.getElementById('Incident_Longitude').value = position[0];
+                document.getElementById('Incident_Latitude').value = position[1];
+            });
+        }
+
+        function updateMap() {
+            var longitude = parseFloat(document.getElementById('Incident_Longitude').value);
+            var latitude = parseFloat(document.getElementById('Incident_Latitude').value);
+
+            if (map) {
+                map.setCamera({
+                    center: [longitude, latitude],
+                    zoom: 10
+                });
+                addPin(longitude, latitude);
+            } else {
+                initMap();
+            }
+        }
+
+        function setMapHeight() {
+            var mapContainer = $('#map');
+            mapContainer.height($(window).height() * 0.5); // Set height to 50% of the viewport height       
+        }
+
+        $(document).resize(function () {
+            setMapHeight();
+            if (map) {
+                map.resize();
+            }
+        });
         $('#OpenUserLookupTableButton').click(function () {
 
             var incident = _$incidentInformationForm.serializeFormToObject();
@@ -169,6 +257,8 @@
 
             }
         });
+
+
 
         $('#kt_repeater_2').repeater({
             initEmpty: false,
@@ -529,6 +619,12 @@
         });
         var editor = CKEDITOR.replace("Incident_WhatHappend", { height: 250 });
 
+        //var editor = CKEDITOR.replace("Incident_WhatHappend", { height: 150 });
+        //var editor = CKEDITOR.replace("Incident_WhatHappend", { height: 150 });
+        //var editor = CKEDITOR.replace("Incident_WhatHappend", { height: 150 });
+        //var editor = CKEDITOR.replace("Incident_WhatHappend", { height: 150 });
+
+
         $("#Incident_IncidentNotifiedName,#Incident_IncidentWitnessName,#IncidentResponce_WhoNoified").select2({
             tags: true,
             tokenSeparators: [','],
@@ -683,6 +779,19 @@
 
 
         });
+        $('input:checkbox[name="isCompleted"]').on('change', function (e) {
+            if (this.checked) {
+                $("#Status").val(4);
+            }
+            else {
+                $("Status").val(5);
+            }
+
+
+        });
+
+
+
         $('input:radio[name="incidentNotified"]').on('change', function (e) {
             var id = this.value;
             if (id == 1) {
@@ -1310,6 +1419,7 @@
                 moduleId: 7,
                 title: $("#autoCode").val(),
                 description: window.location.href,
+                type: 1,
                 userIds: transformedValues
             }).done(function () {
                 abp.notify.info(app.localize('SavedSuccessfully'));
@@ -1359,9 +1469,38 @@
                 }
             }).always(function () {
                 abp.ui.clearBusy();
-            });;
+            });
         });
 
+
+        abp.event.on('app.ShowHideClosure', function () {
+            debugger;
+            ShowHideClosure();
+        });
+
+        function ShowHideClosure() {
+            abp.ui.setBusy();
+            $.ajax({
+                method: 'POST',
+                url: abp.appPath + "App/Incidents/ShowHideClosure",
+                datatype: 'json',
+                async: true,
+                data: { id: $("#id").val() },
+                success: function (response) {
+                    debugger;
+                    if (response.result) {
+                        $(".showHideClosure").show()
+                    }
+                    else {
+                        $(".showHideClosure").hide()
+
+                    }
+
+                }
+            }).always(function () {
+                abp.ui.clearBusy();
+            });
+        }
         abp.event.on('app.createOrEditTodolist', function () {
             debugger;
             getTodolists();
@@ -1609,19 +1748,19 @@
             _$incidentInformationForm[0].reset();
         }
 
-        $('#saveBtn').click(function () {
-            $('#saveBtn').click(function () {
-                save(function () {
-                    window.location = "/App/Incidents";
-                });
-            });
 
-            $('#saveAndNewBtn').click(function () {
-                save(function () {
-                    if (!$('input[name=id]').val()) {//if it is create page
-                        clearForm();
-                    }
-                });
+        $('#saveBtn').click(function () {
+            save(function () {
+                window.location = "/App/Incidents";
             });
         });
-    })(jQuery);
+
+        $('#saveAndNewBtn').click(function () {
+            save(function () {
+                if (!$('input[name=id]').val()) {//if it is create page
+                    clearForm();
+                }
+            });
+        });
+    });
+})(jQuery);

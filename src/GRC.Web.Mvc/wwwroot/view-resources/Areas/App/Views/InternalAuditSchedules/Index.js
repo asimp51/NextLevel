@@ -48,6 +48,12 @@
             modalClass: "GetAuditReport"
         });
 
+        var _ViewPlanModal = new app.RightModalManager({
+            viewUrl: abp.appPath + 'App/InternalAuditPlans/GetPlan',
+            // scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/AgendaTasks/_CreateOrEditModal.js',
+            modalClass: 'GetPlanModal'
+        });
+
         var _$internalAuditSchedulesTable = $('#InternalAuditSchedulesTable');
         var _internalAuditSchedulesService = abp.services.app.internalAuditSchedules;
 
@@ -225,6 +231,54 @@
 
                                 },
                                 iconStyle: "flaticon-list pr-2"
+
+                            },
+                            {
+                                text: app.localize('ViewPlan'),
+                                visible: function (data) {
+                                    if (data.record.internalAuditSchedule.status == 4 || data.record.internalAuditSchedule.auditTypeId == 5 || data.record.internalAuditSchedule.auditTypeId == 6)
+                                        return false;
+                                    else {
+                                        return true;
+                                    }
+
+                                },
+                                action: function (data) {
+                                    debugger
+                                    var Id = data.record.internalAuditPlan.id;
+                                    // var IsCompleted = data.record.managementReview.isCompleted;
+                                    if (Id != "")
+                                        _ViewPlanModal.open({ id: Id });
+
+                                },
+                                iconStyle: "fas fa-file-search pr-2"
+
+                            },
+                            {
+                                text: app.localize('SendAuditPlan'),
+                                visible: function (data) {
+                                    if (data.record.internalAuditSchedule.status == 4 || data.record.internalAuditSchedule.auditTypeId == 5 || data.record.internalAuditSchedule.auditTypeId == 6)
+                                        return false;
+                                    else {
+                                        return true;
+                                    }
+
+                                },
+                                action: function (data) {
+                                    debugger
+                                    var Id = data.record.internalAuditPlan.id;
+
+                                    abp.ui.setBusy();
+                                    _internalAuditPlansService.sendAndNotify({
+                                        id: Id
+                                    }).done(function (data) {
+                                        abp.notify.success(app.localize('NotificationHasBeenSent'));
+
+                                    }).always(function () {
+                                        abp.ui.clearBusy();
+                                    });
+                                },
+                                iconStyle: "fas fa-paper-plane pr-2"
 
                             },
                             {

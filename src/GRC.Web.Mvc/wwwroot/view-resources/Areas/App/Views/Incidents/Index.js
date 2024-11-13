@@ -143,7 +143,7 @@
 								action: function (data) {
 									window.location = "/App/Incidents/CreateOrEdit/" + data.record.incident.id;
 
-								//	_createOrEditModal.open({ Incidentid: data.record.incident.id });
+									//	_createOrEditModal.open({ Incidentid: data.record.incident.id });
 								}
 							},
 							//{
@@ -190,15 +190,15 @@
 					targets: 0,
 					data: "incident.autoCode",
 					name: "id",
-					render:  function (id, type, row, meta) {
+					render: function (id, type, row, meta) {
 						debugger
-                        if (row.taskCount) {
-                            return id +"<span style='font-size: 1em; color: #f10909;' id="+id+"><i class='fas fa-flag'></i></span>"  ;
-                            //   return Status + " %";
-                        }
+						if (row.taskCount > 0) {
+							return id + "<span style='font-size: 1em; color: #f10909;' id=" + id + "><i class='fas fa-flag ml-2'></i></span>";
+							//   return Status + " %";
+						}
 
-                        return id;
-                    }
+						return id;
+					}
 				},
 				{
 					targets: 1,
@@ -268,7 +268,7 @@
 						if (profilePicture) {
 							var $link = $("<a/>").attr("href", profilePicture).attr("target", "_blank");
 							var $img = $("<img/>")
-								.addClass("profile-image-sm rounded-circle")
+								.addClass("profile-image-sm rounded-circle mr-2")
 								.attr("src", profilePicture);
 
 							$link.append($img);
@@ -563,11 +563,11 @@
 				//},
 				{
 					targets: 6,
-					 data: "taskCount" ,
-					 name: "taskCount" ,
-					 render: function (taskCount) {
-						 return "<span class='badge1 bg-danger-500 ml-2'>"+taskCount+" </span>";
-						 }
+					data: "taskCount",
+					name: "taskCount",
+					render: function (taskCount) {
+						return "<span class='badge1 bg-danger-500 ml-2'>" + taskCount + " </span>";
+					}
 				}
 			]
 		});

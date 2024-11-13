@@ -16,10 +16,9 @@ namespace GRC.Inspection.Dtos
         public CreateOrEditIncidentResponceDto IncidentResponce { get; set; }
         public List<IncidentFileDto> MyFiles { get; set; } = new List<IncidentFileDto>();
 
-		public List<UserEditDto> Involved { get; set; }
-        public List<DocumentManagementUserLookupTableDto> Approver { get; set; }
+		public List<UserEditDto> Involved { get; set; } = new List<UserEditDto>();
+		public List<DocumentManagementUserLookupTableDto> Approver { get; set; } = new List<DocumentManagementUserLookupTableDto>();
 
-        
 
         public string UserName { get; set;}
 

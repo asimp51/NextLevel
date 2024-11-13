@@ -115,8 +115,8 @@ namespace GRC.Authorization.Users.Importing
         {
            
 
-            foreach (var user in args.UserIds)
-            {
+            //foreach (var user in args.UserIds)
+            //{
                 using (var uow = _unitOfWorkManager.Begin())
                 {
                     using (CurrentUnitOfWork.SetTenantId(args.TenantId))
@@ -124,7 +124,7 @@ namespace GRC.Authorization.Users.Importing
 
                         try
                         {
-                            AsyncHelper.RunSync(() => SendNotificationAsync(user, args));
+                            AsyncHelper.RunSync(() => SendNotificationAsync(args));
                         }
                         catch (UserFriendlyException exception)
                         {
@@ -142,145 +142,218 @@ namespace GRC.Authorization.Users.Importing
 
                 }
 
-            }
+           // }
 
          
         }
 
-        private async Task SendNotificationAsync(long user ,EmailNotificationJobArgs args)
+        private async Task SendNotificationAsync(EmailNotificationJobArgs args)
         {
-         //   var tenantId = CurrentUnitOfWork.GetTenantId();
+            //   var tenantId = CurrentUnitOfWork.GetTenantId();
 
-         //   await UserManager.InitializeOptionsAsync(tenantId);
-            List<Attendee> Attendees = new List<Attendee>();
-            using (var uow = _unitOfWorkManager.Begin())
+            //   await UserManager.InitializeOptionsAsync(tenantId);
+            if (args.ManagementReview != null)
             {
-                using (CurrentUnitOfWork.SetTenantId(args.TenantId))
+                List<Attendee> Attendees = new List<Attendee>();
+                using (var uow = _unitOfWorkManager.Begin())
                 {
-
-                    var userInfo = await UserManager.GetUserByIdAsync(user);
-
-                    Attendee attendee = new Attendee();
-                    AsyncHelper.RunSync(() => _appNotifier.SendMessageAsync(userInfo.ToUserIdentifier(), "A meeting has been created", NotificationSeverity.Info));
-                    attendee.AttendeeEmail = userInfo.EmailAddress;
-                    attendee.AttendeeName = userInfo.FullName;
-                    Attendees.Add(attendee);
-
-                    var usermain = await UserManager.GetUserByIdAsync(args.UserId.Value);
-                    Attendee attendeemain = new Attendee();
-                    attendeemain.AttendeeEmail = usermain.EmailAddress;
-                    attendeemain.AttendeeName = usermain.FullName;
-                    Attendees.Add(attendeemain);
-                    var attendees = Attendees.Select(x => new Ical.Net.DataTypes.Attendee()
+                    using (CurrentUnitOfWork.SetTenantId(args.TenantId))
                     {
-                        CommonName = x.AttendeeName,
-                        ParticipationStatus = "REQ-PARTICIPANT",
-                        Rsvp = true,
-                        Value = new Uri($"mailto:{x.AttendeeEmail}")
-                    }).ToList();
-
-                    var e = new CalendarEvent
-                    {
-                        Summary = args.ManagementReview.Objective,
-                        Description = args.ManagementReview.Objective,
-                        Location = args.ManagementReview.MeetingLocation,
-                        // 15th of march 2021 12 o'clock.
-                        Start = new CalDateTime(DateTime.ParseExact(args.ManagementReview.StartTimeS, "dd/MM/yyyy hh:mm tt", CultureInfo.InvariantCulture)),
-                        // Ends 3 hours later.
-                        End = new CalDateTime(DateTime.ParseExact(args.ManagementReview.EndTimeS, "dd/MM/yyyy hh:mm tt", CultureInfo.InvariantCulture)),
-                        Organizer = new Organizer()
+                        foreach (var itm in args.UserIds)
                         {
-                            CommonName = "Nexel Level Meeting",
-                            Value = new Uri($"mailto:{usermain.EmailAddress}")
-                        },
-                        Attendees = attendees,
-                        Transparency = TransparencyType.Transparent,
+                            var userInfo = await UserManager.GetUserByIdAsync(itm);
 
-                    };
-
-                    var calendar = new Ical.Net.Calendar();
-                    calendar.Method = "REQUEST";
-                    calendar.ProductId = "-//Next Level";
-                    calendar.AddProperty("X-WR-CALNAME", "Next Level Calendar");
-                    calendar.Events.Add(e);
-
-                    var serializer = new CalendarSerializer();
-                    var serializedCalendar = serializer.SerializeToString(calendar);
-
-                    var bytesCalendar = Encoding.ASCII.GetBytes(serializedCalendar);
-                    //	string base64 = input.TemplateMRM.Split(',')[1];
-
-                    //	byte[] bytes = Convert.FromBase64String(base64);
-                    //	string base64 = input.TemplateMRM.Split(',')[1];
-                    //	var plainTextBytes = System.Text.Encoding.UTF8.GetBytes(plainText);
-                    //System.Convert.ToBase64String(plainTextBytes);
-                    //var converter = new HtmlConverter();
-
-                    //byte[] bytes = Convert.FromBase64String(input.TemplateMRM);//converter.FromHtmlString(input.TemplateMRM); 
-
-                    var mailMessage = new StringBuilder();
-
-                    //var Username = UserManager.FindByIdAsync(User.ToString()).Result.FullName;
-
-                    // string tenant = "Next Level";
-
-                    //if (AbpSession.TenantId != null)
-                    //{
-                    //    tenant = _tenantManager.GetByIdAsync(AbpSession.GetTenantId()).Result.TenancyName;
-                    //}
-
-                    //string filePath = string.Empty;
-                    //string DirPath = "/Clients/" + tenant + "/ManagementReview/" + input.Objective + "/";
-
-                    //var dir = Path.Combine(_env.ContentRootPath + "\\wwwroot\\Clients\\" + tenant, "ManagementReview\\" + input.Objective);
-                    //filePath = Path.Combine(dir, "Meeting.png");
-
-                    //if (!Directory.Exists(dir))
-                    //{
-                    //    Directory.CreateDirectory(dir);
-                    //}
-                    ////  fileName = Path.GetFileNameWithoutExtension(file.FileName);
-                    ////  fileExt = Path.GetExtension(file.FileName);
-                    //File.WriteAllBytes(filePath, bytes);
-
-
-                    // mailMessage.AppendLine("<html><body><img src=\"cid:filename\"></body></html>");
-                    mailMessage = await _userEmailer.RepalceBody(args.ManagementReview.TemplateMRM, args.TenantId);
-                    MemoryStream ms = new MemoryStream(bytesCalendar);
-                    using (ms)
-                    {
-                        ms.Position = 0;
-                        foreach (var itm in Attendees)
+                            Attendee attendee = new Attendee();
+                            AsyncHelper.RunSync(() => _appNotifier.SendMessageAsync(userInfo.ToUserIdentifier(), "A meeting has been created", NotificationSeverity.Info));
+                            attendee.AttendeeEmail = userInfo.EmailAddress;
+                            attendee.AttendeeName = userInfo.FullName;
+                            Attendees.Add(attendee);
+                        }
+                        var usermain = await UserManager.GetUserByIdAsync(args.UserId.Value);
+                        Attendee attendeemain = new Attendee();
+                        attendeemain.AttendeeEmail = usermain.EmailAddress;
+                        attendeemain.AttendeeName = usermain.FullName;
+                        Attendees.Add(attendeemain);
+                        var attendees = Attendees.Select(x => new Ical.Net.DataTypes.Attendee()
                         {
-                            MailMessage mail = new MailMessage
+                            CommonName = x.AttendeeName,
+                            ParticipationStatus = "REQ-PARTICIPANT",
+                            Rsvp = true,
+                            Value = new Uri($"mailto:{x.AttendeeEmail}")
+                        }).ToList();
+
+                        var e = new CalendarEvent
+                        {
+                            Summary = args.ManagementReview.Objective,
+                            Description = args.ManagementReview.Objective,
+                            Location = args.ManagementReview.MeetingLocation,
+                            // 15th of march 2021 12 o'clock.
+                            Start = new CalDateTime(args.ManagementReview.StartTime.ToUniversalTime()),
+                            // Ends 3 hours later.
+                            End = new CalDateTime(args.ManagementReview.EndTime.ToUniversalTime()),
+                            Organizer = new Organizer()
                             {
-                                Subject = args.ManagementReview.Notification,
-                                Body = mailMessage.ToString(),
-                                IsBodyHtml = true,
-                                To = { itm.AttendeeEmail },
-                                From = new MailAddress(usermain.EmailAddress)
-                            };
-                            //var emailBody = new BodyBuilder();
-                            //emailBody.Attachments.Add("calendar.ics", ms);
-                            System.Net.Mail.Attachment attach = new System.Net.Mail.Attachment(ms, "Meeting.ics");
+                                CommonName = "Nexel Level Meeting",
+                                Value = new Uri($"mailto:{usermain.EmailAddress}")
+                            },
+                            Attendees = attendees,
+                            Transparency = TransparencyType.Transparent,
 
-                            mail.Attachments.Add(attach);
+                        };
 
-                            System.Net.Mime.ContentType contype = new System.Net.Mime.ContentType("text/calendar");
-                            contype.Parameters.Add("charset", "utf-8");
-                            contype.Parameters.Add("method", "REQUEST");
-                            contype.Parameters.Add("name", "Meeting.ics");
-                            AlternateView avCal = AlternateView.CreateAlternateViewFromString(serializedCalendar, contype);
-                            //LinkedResource inline = new LinkedResource(filePath, MediaTypeNames.Image.Jpeg);
-                            //inline.ContentId = "filename";
-                            //avCal.LinkedResources.Add(inline);
-                            mail.AlternateViews.Add(avCal);
+                        var calendar = new Ical.Net.Calendar();
+                        calendar.Method = "REQUEST";
+                        calendar.ProductId = "-//Next Level";
+                        calendar.AddProperty("X-WR-CALNAME", "Next Level Calendar");
+                        calendar.Events.Add(e);
 
-                            AsyncHelper.RunSync(() => _emailSender.SendAsync(mail));
+                        var serializer = new CalendarSerializer();
+                        var serializedCalendar = serializer.SerializeToString(calendar);
+
+                        var bytesCalendar = Encoding.ASCII.GetBytes(serializedCalendar);
+
+                        var mailMessage = new StringBuilder();
+
+                        mailMessage = await _userEmailer.RepalceBody(args.Template, args.TenantId);
+                        MemoryStream ms = new MemoryStream(bytesCalendar);
+                        using (ms)
+                        {
+                            ms.Position = 0;
+                            foreach (var itm in Attendees)
+                            {
+                                MailMessage mail = new MailMessage
+                                {
+                                    Subject = args.ManagementReview.Objective,
+                                    Body = mailMessage.ToString(),
+                                    IsBodyHtml = true,
+                                    To = { itm.AttendeeEmail },
+                                    From = new MailAddress(usermain.EmailAddress)
+                                };
+                                //var emailBody = new BodyBuilder();
+                                //emailBody.Attachments.Add("calendar.ics", ms);
+                                System.Net.Mail.Attachment attach = new System.Net.Mail.Attachment(ms, "Meeting1.ics");
+
+                                mail.Attachments.Add(attach);
+
+                                System.Net.Mime.ContentType contype = new System.Net.Mime.ContentType("text/calendar");
+                                contype.Parameters.Add("charset", "utf-8");
+                                contype.Parameters.Add("method", "REQUEST");
+                                contype.Parameters.Add("name", "Meeting.ics");
+                                AlternateView avCal = AlternateView.CreateAlternateViewFromString(serializedCalendar, contype);
+                                //LinkedResource inline = new LinkedResource(filePath, MediaTypeNames.Image.Jpeg);
+                                //inline.ContentId = "filename";
+                                //avCal.LinkedResources.Add(inline);
+                                mail.AlternateViews.Add(avCal);
+
+                                AsyncHelper.RunSync(() => _emailSender.SendAsync(mail));
+                            }
                         }
                     }
+                    uow.Complete();
                 }
-                uow.Complete();
+            }
+            else
+            {
+                List<Attendee> Attendees = new List<Attendee>();
+                using (var uow = _unitOfWorkManager.Begin())
+                {
+                    using (CurrentUnitOfWork.SetTenantId(args.TenantId))
+                    {
+                        foreach (var itm in args.UserIds)
+                        {
+                            var userInfo = await UserManager.GetUserByIdAsync(itm);
+
+                            Attendee attendee = new Attendee();
+                            AsyncHelper.RunSync(() => _appNotifier.SendMessageAsync(userInfo.ToUserIdentifier(), "A Auditplan has been received", NotificationSeverity.Info));
+                            attendee.AttendeeEmail = userInfo.EmailAddress;
+                            attendee.AttendeeName = userInfo.FullName;
+                            Attendees.Add(attendee);
+                        }
+                        var usermain = await UserManager.GetUserByIdAsync(args.UserId.Value);
+                        Attendee attendeemain = new Attendee();
+                        attendeemain.AttendeeEmail = usermain.EmailAddress;
+                        attendeemain.AttendeeName = usermain.FullName;
+                        Attendees.Add(attendeemain);
+                        var attendees = Attendees.Select(x => new Ical.Net.DataTypes.Attendee()
+                        {
+                            CommonName = x.AttendeeName,
+                            ParticipationStatus = "REQ-PARTICIPANT",
+                            Rsvp = true,
+                            Value = new Uri($"mailto:{x.AttendeeEmail}")
+                        }).ToList();
+
+                        //var e = new CalendarEvent
+                        //{
+                        //    Summary = args.AuditPlan.InternalAuditPlan..InternalAuditPlan,
+                        //    Description = args.ManagementReview.Objective,
+                        //    Location = args.ManagementReview.MeetingLocation,
+                        //    // 15th of march 2021 12 o'clock.
+                        //    Start = new CalDateTime(args.AuditPlan.StartDate.ToUniversalTime()),
+                        //    // Ends 3 hours later.
+                        //    End = new CalDateTime(args.ManagementReview.EndTime.ToUniversalTime()),
+                        //    Organizer = new Organizer()
+                        //    {
+                        //        CommonName = "Nexel Level AuditPlan",
+                        //        Value = new Uri($"mailto:{usermain.EmailAddress}")
+                        //    },
+                        //    Attendees = attendees,
+                        //    Transparency = TransparencyType.Transparent,
+
+                        //};
+
+                        //var calendar = new Ical.Net.Calendar();
+                        //calendar.Method = "REQUEST";
+                        //calendar.ProductId = "-//Next Level";
+                        //calendar.AddProperty("X-WR-CALNAME", "Next Level Calendar");
+                        //calendar.Events.Add(e);
+
+                        //var serializer = new CalendarSerializer();
+                        //var serializedCalendar = serializer.SerializeToString(calendar);
+
+                        //var bytesCalendar = Encoding.ASCII.GetBytes(serializedCalendar);
+
+                        var mailMessage = new StringBuilder();
+                        var html = @" <p>Dear Team,</p>  
+    <p>As part of our upcoming internal audit, please find attached the detailed audit plan. Your involvement and cooperation are crucial for a successful audit process. Kindly review the plan thoroughly and ensure that you are prepared for your respective roles and responsibilities.</p>  
+    <p>If you have any questions or require further clarification, do not hesitate to reach out.</p>  
+    <p>Thank you for your attention and support.</p> </br>";
+                        mailMessage = await _userEmailer.RepalceBody(args.Template, args.TenantId);
+                      //  MemoryStream ms = new MemoryStream(bytesCalendar);
+                        //using (ms)
+                        //{
+                        //    ms.Position = 0;
+                            foreach (var itm in Attendees)
+                            {
+                                MailMessage mail = new MailMessage
+                                {
+                                    Subject = "ISO Audit Plan and Preparation",
+                                    Body = html+ mailMessage.ToString(),
+                                    IsBodyHtml = true,
+                                    To = { itm.AttendeeEmail },
+                                    From = new MailAddress(usermain.EmailAddress)
+                                };
+                                //var emailBody = new BodyBuilder();
+                                //emailBody.Attachments.Add("calendar.ics", ms);
+                                //System.Net.Mail.Attachment attach = new System.Net.Mail.Attachment(ms, "Meeting1.ics");
+
+                                //mail.Attachments.Add(attach);
+
+                                //System.Net.Mime.ContentType contype = new System.Net.Mime.ContentType("text/calendar");
+                                //contype.Parameters.Add("charset", "utf-8");
+                                //contype.Parameters.Add("method", "REQUEST");
+                                //contype.Parameters.Add("name", "Meeting.ics");
+                                //AlternateView avCal = AlternateView.CreateAlternateViewFromString(serializedCalendar, contype);
+                                ////LinkedResource inline = new LinkedResource(filePath, MediaTypeNames.Image.Jpeg);
+                                ////inline.ContentId = "filename";
+                                ////avCal.LinkedResources.Add(inline);
+                                //mail.AlternateViews.Add(avCal);
+
+                                AsyncHelper.RunSync(() => _emailSender.SendAsync(mail));
+                            }
+                     //   }
+                    }
+                    uow.Complete();
+                }
             }
         }
         private async Task ProcessImportUsersResultAsync(ImportUsersFromExcelJobArgs args, List<ImportUserDto> invalidUsers)

@@ -19,7 +19,7 @@ namespace GRC.Inspection
         Task<List<DocumentManagementUserLookupTableDto>> GetSelectedUserForDM(int Id);
         Task<GetIncidentForViewDto> GetIncidentForView(int id);
         Task UpdateFive(CreateOrEditIncidentDto input);
-
+        Task<bool> ShowHideClosure(int? id);
         Task<GetIncidentForEditOutput> GetIncidentForEdit(EntityDto input);
 
 		Task<object> CreateOrEdit(CreateOrEditIncidentDto1 input);

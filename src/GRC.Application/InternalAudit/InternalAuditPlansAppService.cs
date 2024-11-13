@@ -39,6 +39,10 @@ using GRC.Authorization.Roles;
 using Abp.Authorization.Users;
 using Abp.Organizations;
 using GRC.LookUps;
+using GRC.Authorization.Users.Dto;
+using Abp.BackgroundJobs;
+using GRC.Authorization.Users.Importing;
+using GRC.MRM.Dtos;
 
 namespace GRC.InternalAudit
 {
@@ -63,9 +67,18 @@ namespace GRC.InternalAudit
         private readonly IRepository<InternalAuditScheduleDepartments> _internalAuditScheduleDepartmentsRepository;
         private readonly IRepository<LTAuditCriteria> _ltAuditCriteriaRepository;
         private readonly IRepository<InternalAuditScheduleAuditCriterias> _internalAuditScheduleAuditCriteriasRepository;
+        private readonly IRepository<InternalAuditActivity> _internalAuditActivityRepository;
+        private readonly IRepository<InternalAuditActivityAuditor> _internalAuditActivityAuditorRepository;
+        private readonly IRepository<InternalAuditActivityAuditTeam> _internalAuditActivityAuditTeamRepository;
+        protected readonly IBackgroundJobManager BackgroundJobManager;
 
-        public InternalAuditPlansAppService(IRepository<InternalAuditScheduleAuditCriterias> internalAuditScheduleAuditCriteriasRepository,IRepository<LTAuditCriteria> ltAuditCriteriaRepository,IRepository<InternalAuditScheduleDepartments> internalAuditScheduleDepartmentsRepository,IRepository<InternalAuditActivityDepartment> internalAuditActivityDepartmentRepository,IRepository<OrganizationUnit, long> organizationUnitRepository,IRepository<Role> roleRepository,IRepository<UserRole, long> userRoleRepository,IRepository<User, long> userRepository,IHostEnvironment env, TenantManager tenantManager, IEmailSender emailSender, UserManager userManager, IAppNotifier appNotifier, IUserEmailer userEmailer, IStoreProcedureRepository storeProcedureRepository,IRepository<InternalAuditSchedule> internalAuditScheduleRepository,IRepository<InternalAuditPlan> internalAuditPlanRepository , IRepository<InternalAuditPlanAuditor> internalAuditPlanAuditorRepository, IRepository<InternalAuditPlanAuditTeam> internalAuditPlanAuditTeamRepository) 
+        public InternalAuditPlansAppService(IBackgroundJobManager backgroundJobManager,IRepository<InternalAuditActivityAuditTeam> internalAuditActivityAuditTeamRepository,IRepository<InternalAuditActivityAuditor> internalAuditActivityAuditorRepository,IRepository<InternalAuditActivity> internalAuditActivityRepository,IRepository<InternalAuditScheduleAuditCriterias> internalAuditScheduleAuditCriteriasRepository,IRepository<LTAuditCriteria> ltAuditCriteriaRepository,IRepository<InternalAuditScheduleDepartments> internalAuditScheduleDepartmentsRepository,IRepository<InternalAuditActivityDepartment> internalAuditActivityDepartmentRepository,IRepository<OrganizationUnit, long> organizationUnitRepository,IRepository<Role> roleRepository,IRepository<UserRole, long> userRoleRepository,IRepository<User, long> userRepository,IHostEnvironment env, TenantManager tenantManager, IEmailSender emailSender, UserManager userManager, IAppNotifier appNotifier, IUserEmailer userEmailer, IStoreProcedureRepository storeProcedureRepository,IRepository<InternalAuditSchedule> internalAuditScheduleRepository,IRepository<InternalAuditPlan> internalAuditPlanRepository , IRepository<InternalAuditPlanAuditor> internalAuditPlanAuditorRepository, IRepository<InternalAuditPlanAuditTeam> internalAuditPlanAuditTeamRepository) 
 		  {
+            BackgroundJobManager = backgroundJobManager;
+
+            _internalAuditActivityRepository = internalAuditActivityRepository;
+            _internalAuditActivityAuditorRepository = internalAuditActivityAuditorRepository;
+            _internalAuditActivityAuditTeamRepository = internalAuditActivityAuditTeamRepository;
             _internalAuditScheduleAuditCriteriasRepository = internalAuditScheduleAuditCriteriasRepository;
             _ltAuditCriteriaRepository = ltAuditCriteriaRepository;
             _internalAuditScheduleDepartmentsRepository = internalAuditScheduleDepartmentsRepository;
@@ -278,177 +291,315 @@ namespace GRC.InternalAudit
          }
 
 
-		public async Task SendAndNotify(CreateOrEditInternalAuditPlanDto input)
+		public async Task SendAndNotify(EntityDto input)
 		{
-			var internalAuditPlan = await _internalAuditPlanRepository.FirstOrDefaultAsync((int)input.Id);
-			internalAuditPlan.NotificationDate = DateTime.Now;
-			internalAuditPlan.TemplateMRM = input.TemplateMRM;
-			await _internalAuditPlanRepository.UpdateAsync(internalAuditPlan);
 
-            var memberparticipent = (from mp in _internalAuditPlanAuditTeamRepository.GetAll()
-                                     where mp.InternalAuditPlanId == input.Id
-                                     select mp).ToList();
-            var usermain = await UserManager.GetUserByIdAsync(AbpSession.UserId.Value);
-            var mailMessage = new StringBuilder();
+            var data = (from a in _internalAuditActivityRepository.GetAll()
+
+                        let Department = (from ad in _internalAuditActivityDepartmentRepository.GetAll()
+                                          join ou in _organizationUnitRepository.GetAll() on ad.OrganizationUnitId equals ou.Id
+                                          where ad.InternalAuditActivityId == a.Id
+                                          select ou.DisplayName).ToList()
+
+                        let Team = ObjectMapper.Map<List<UserListDto>>((from o1 in _internalAuditActivityAuditTeamRepository.GetAll()
+                                                                        join o2 in _userRepository.GetAll() on o1.AuditTeamId equals o2.Id
+                                                                        where o1.InternalAuditActivityId == a.Id
+                                                                        select o2).ToList())
+
+                       
+            where a.InternalAuditPlanId == input.Id
+                        select new InternalAuditActivityDto
+                        {
+                            StartTime = a.StartTime,
+                            EndTime = a.EndTime,
+                            Description = a.Description,
+                            TeamDetailName = Team,
+                            DepartmentName = string.Join(", ", Department),
+                            DayDate = a.DayDate
+                        })
+                                                                  .OrderBy(a => a.DayDate)
+                .ThenBy(a => a.StartTime)
+                .ThenBy(a => a.EndTime).ToList();
+            var internalAuditSchedules = (from o in _internalAuditScheduleRepository.GetAll()
+                                          join ia in _internalAuditPlanRepository.GetAll() on o.Id equals ia.InternalAuditScheduleId into ps1
+                                          from ia in ps1.DefaultIfEmpty()
 
 
-            mailMessage = await _userEmailer.RepalceBody(input.TemplateMRM, AbpSession.TenantId);
-            foreach (var itm in memberparticipent)
+                                          let InternalAuditPlans = ObjectMapper.Map<InternalAuditPlanDto>(ia)
+                                          where ia.Id == input.Id
+
+                                          let DepartmentName = (from o1 in _internalAuditScheduleDepartmentsRepository.GetAll()
+                                                                join o2 in _organizationUnitRepository.GetAll() on o1.OrganizationUnitId equals o2.Id
+                                                                where o1.InternalAuditScheduleId == input.Id
+                                                                select o2.DisplayName).ToList()
+
+                                          let AuditTeam = (from o1 in _internalAuditPlanAuditTeamRepository.GetAll()
+                                                                                               join o2 in _userRepository.GetAll() on o1.AuditTeamId equals o2.Id
+                                                                                               where o1.InternalAuditPlanId == input.Id
+                                                                                               select o2).ToList()
+                                          let LeadAuditor = (from o1 in _internalAuditPlanAuditorRepository.GetAll()
+                                                                                                 join o2 in _userRepository.GetAll() on o1.AuditorId equals o2.Id
+                                                                                                 where o1.InternalAuditPlanId == input.Id
+                                                                                                 select o2).ToList()
+                                          let AuditCriteriaName = (from o1 in _internalAuditScheduleAuditCriteriasRepository.GetAll()
+                                                                   join o2 in _ltAuditCriteriaRepository.GetAll() on o1.LTAuditCriteriaId equals o2.Id
+                                                                   where o1.InternalAuditScheduleId == input.Id
+                                                                   select o2.AuditCriteriaName).ToList()
+
+                                          select new GetInternalAuditScheduleForViewDto()
+                                          {
+                                              InternalAuditSchedule = new InternalAuditScheduleDto
+                                              {
+                                                  AuditType = AuditTypeName(o.AuditTypeId),
+                                                  AuditLocation = o.AuditLocation,
+                                                  AuditPurpose = o.AuditPurpose,
+                                                  CustomerId = o.CustomerId,
+                                                  Date = o.Date,
+                                                  OrganizationName = o.OrganizationName,
+                                                  SupplierId = o.SupplierId,
+                                                  Id = o.Id,
+                                                  AuditTypeId = o.AuditTypeId,
+                                                  Status = o.Status,
+                                                  CancelReason = o.CancelReason,
+                                                  Confidentiality = o.Confidentiality,
+                                                  AuditSummary = o.AuditSummary,
+                                                  Objective = o.Objective,
+                                                  Observation = o.Observation,
+
+                                              },
+                                              InternalAuditPlan = InternalAuditPlans,
+                                              AuditCriteria = string.Join(", ", AuditCriteriaName),
+                                              OrganizationUnit = string.Join(", ", AuditCriteriaName),
+                                              Auditor= ObjectMapper.Map<List<UserListDto>>(LeadAuditor),
+                                              AuditTeam = ObjectMapper.Map<List<UserListDto>>(AuditTeam),
+                                              TenantName= TenantManager.FindById((int)AbpSession.TenantId).TenancyName
+                                          }).FirstOrDefault();
+            var userList = await _userManager.GetUsersInRoleAsync(StaticRoleNames.Tenants.ManagementRepresentative);
+
+            List<UserListDto> users = new List<UserListDto>();
+            users.AddRange(internalAuditSchedules.Auditor);
+            users.AddRange(internalAuditSchedules.AuditTeam);
+            users.AddRange(ObjectMapper.Map<List<UserListDto>>(userList));
+
+            // Check if the list is empty  
+            if (userList == null || !userList.Any())
             {
-                Attendee attendee = new Attendee();
-                var user = await UserManager.GetUserByIdAsync(itm.AuditTeamId);
-                //await _userEmailer.(
-                await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), "A Audit plan has been notified", NotificationSeverity.Info);
-                MailMessage mail = new MailMessage
-                {
-                    Subject ="Audit Plan Notification",
-                    Body = mailMessage.ToString(),
-                    IsBodyHtml = true,
-                    To = { user.EmailAddress },
-                    From = new MailAddress(usermain.EmailAddress)
-                };
-
-
-
-                await _emailSender.SendAsync(mail);
+                internalAuditSchedules.MR = ""; // Handle the case where the list is empty  
+            }
+            else
+            {
+                // Create a comma-separated string of full names  
+                internalAuditSchedules.MR = string.Join(", ", userList.Select(user => user.FullName));
             }
 
+            var sb = new StringBuilder();
+            sb.AppendLine("<div data-size=\"A4\" class=\"table-responsive templateMRM\">");
 
+            sb.AppendLine("<table border=\"1\" cellspacing=\"0\" cellpadding=\"0\" class=\"mb-3\">");
+            sb.AppendLine("<tbody>");
+            sb.AppendLine("<tr>");
+            sb.AppendLine("<td height=\"120\" width=\"175\" rowspan=\"2\" valign=\"middle\">");
+            sb.AppendLine($"<img src=\"https://mynextlevel.online/{internalAuditSchedules.GetLogoUrl("/", "")}\" width=\"150\" height=\"55\" alt=\"Next Level\">");
+            sb.AppendLine("</td>");
+            sb.AppendLine("</tr>");
+            sb.AppendLine("<tr>");
+            sb.AppendLine("<td width=\"552\" valign=\"middle\" style=\"text-align:center\">");
+            sb.AppendLine("<p style=\"font-size:xx-large\">Audit Plan</p>");
+            sb.AppendLine("</td>");
+            sb.AppendLine("</tr>");
+            sb.AppendLine("</tbody>");
+            sb.AppendLine("</table>");
 
-          
+            sb.AppendLine("<table class=\"table-responsive\" border =\"1\" cellspacing=\"0\" cellpadding=\"0\">");
+            sb.AppendLine("<tbody>");
+            sb.AppendLine("<tr>");
+            sb.AppendLine("<td width=\"170\" valign=\"top\"><p><strong>ORGANIZATION NAME</strong></p></td>");
+            sb.AppendLine($"<td width=\"558\" colspan=\"8\" valign=\"top\"><p>{internalAuditSchedules.TenantName}</p></td>");
+            sb.AppendLine("</tr>");
+            sb.AppendLine("<tr>");
+            sb.AppendLine("<td width=\"170\" valign=\"top\"><p><strong>MANAGEMENT REPRESENTATIVE</strong></p></td>");
+            sb.AppendLine($"<td width=\"558\" colspan=\"8\" valign=\"top\"><p>{internalAuditSchedules.MR}</p></td>");
+            sb.AppendLine("</tr>");
+            sb.AppendLine("<tr>");
+            sb.AppendLine("<td width=\"170\" valign=\"top\"><p><strong>AUDIT START DATE</strong></p></td>");
+            sb.AppendLine($"<td width=\"208\" colspan=\"3\" valign=\"top\"><p>{internalAuditSchedules.InternalAuditPlan.StartDate:ddd, dd MMM yyyy}</p></td>");
+            sb.AppendLine("<td width=\"170\" colspan=\"2\" valign=\"top\"><p><strong>AUDIT END DATE</strong></p></td>");
+            sb.AppendLine($"<td width=\"236\" colspan=\"3\" valign=\"top\"><p>{internalAuditSchedules.InternalAuditPlan.EndDate:ddd, dd MMM yyyy}</p></td>");
+            sb.AppendLine("</tr>");
+            sb.AppendLine("<tr>");
+            sb.AppendLine("<td width=\"170\" valign=\"top\"><p><strong>AUDIT TYPE</strong></p></td>");
+            sb.AppendLine($"<td width=\"208\" colspan=\"3\" valign=\"top\"><p>{internalAuditSchedules.InternalAuditSchedule.AuditType}</p></td>");
+            sb.AppendLine("<td width=\"113\" colspan=\"2\" valign=\"top\"><p><strong>AUDIT CRITERIA</strong></p></td>");
+            sb.AppendLine($"<td width=\"236\" colspan=\"3\" valign=\"top\"><p>{internalAuditSchedules.AuditCriteria}</p></td>");
+            sb.AppendLine("</tr>");
+            sb.AppendLine("<tr>");
+            sb.AppendLine("<td width=\"170\" rowspan=\"2\" valign=\"top\"><p><strong>AUDIT TEAM</strong></p></td>");
+            sb.AppendLine("<td width=\"142\" valign=\"top\"><p><strong><u>Lead Auditor</u></strong></p></td>");
+            sb.AppendLine("<td width=\"142\" colspan=\"7\" valign=\"top\"><p><strong><u>Audit Team</u></strong></p></td>");
+            sb.AppendLine("</tr>");
+            sb.AppendLine("<tr>");
+            sb.AppendLine("<td width=\"142\" valign=\"top\">");
 
-            //List<Attendee> Attendees = new List<Attendee>();
-            //foreach (var itm in input.Participant)
-            //{
-            //	var ManagementReviewParticipant = new ManagementReviewParticipant();
-            //	if (AbpSession.TenantId != null)
-            //	{
-            //		ManagementReviewParticipant.TenantId = (int?)AbpSession.TenantId;
-            //	}
-            //	ManagementReviewParticipant.ManagementReviewId = id;
-            //	ManagementReviewParticipant.ParticipantId = itm;
-            //	await _managementReviewParticipantRepository.InsertAsync(ManagementReviewParticipant);
-            //	Attendee attendee = new Attendee();
-            //	var user = await UserManager.GetUserByIdAsync(itm);
-            //	//await _userEmailer.(
-            //	await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), "A audit plan has been", NotificationSeverity.Info);
-            //	attendee.AttendeeEmail = user.EmailAddress;
-            //	attendee.AttendeeName = user.FullName;
-            //	Attendees.Add(attendee);
-            //}
-            //var usermain = await UserManager.GetUserByIdAsync(AbpSession.UserId.Value);
-            //Attendee attendeemain = new Attendee();
-            //attendeemain.AttendeeEmail = usermain.EmailAddress;
-            //attendeemain.AttendeeName = usermain.FullName;
-            //Attendees.Add(attendeemain);
-            //var attendees = Attendees.Select(x => new Ical.Net.DataTypes.Attendee()
-            //{
-            //	CommonName = x.AttendeeName,
-            //	ParticipationStatus = "REQ-PARTICIPANT",
-            //	Rsvp = true,
-            //	Value = new Uri($"mailto:{x.AttendeeEmail}")
-            //}).ToList();
+            foreach (var itm in internalAuditSchedules.Auditor)
+            {
+                //<img src=\"https://mynextlevel.online{profilePicture}\" class=\"profile-image-sm rounded-circle\"  /> var profilePicture = $"/Profile/GetProfilePictureByUser?userId={itm.Id}&profilePictureId={itm.ProfilePictureId}";
+                sb.AppendLine($"<p>{itm.FullName}</p>");
+            }
 
-            //var e = new CalendarEvent
-            //{
-            //	Summary = input.Objective,
-            //	Description = input.Objective,
-            //	Location = input.MeetingLocation,
-            //	// 15th of march 2021 12 o'clock.
-            //	Start = new CalDateTime(input.StartTime),
-            //	// Ends 3 hours later.
-            //	End = new CalDateTime(input.EndTime),
-            //	Organizer = new Organizer()
-            //	{
-            //		CommonName = "Nexel Level Meeting",
-            //		Value = new Uri($"mailto:{usermain.EmailAddress}")
-            //	},
-            //	Attendees = attendees,
-            //	Transparency = TransparencyType.Transparent,
+            sb.AppendLine("</td>");
+            sb.AppendLine("<td width=\"142\" colspan=\"7\" valign=\"top\">");
 
-            //};
+            foreach (var itm in internalAuditSchedules.AuditTeam)
+            {
+                // <p><img src=\"https://mynextlevel.online{profilePicture}\" class=\"profile-image-sm rounded-circle\" /> var profilePicture = $"/Profile/GetProfilePictureByUser?userId={itm.Id}&profilePictureId={itm.ProfilePictureId}";
+                sb.AppendLine($"<p>{itm.FullName}</p>");
+            }
 
-            //var calendar = new Ical.Net.Calendar();
-            //calendar.Method = "REQUEST";
-            //calendar.ProductId = "-//Next Level";
-            //calendar.AddProperty("X-WR-CALNAME", "Next Level Calendar");
-            //calendar.Events.Add(e);
+            sb.AppendLine("</td>");
+            sb.AppendLine("</tr>");
+            sb.AppendLine("<tr height=\"0\">");
+            sb.AppendLine("<td width=\"170\"></td>");
+            sb.AppendLine("<td width=\"136\"></td>");
+            sb.AppendLine("<td width=\"43\"></td>");
+            sb.AppendLine("<td width=\"17\"></td>");
+            sb.AppendLine("<td width=\"75\"></td>");
+            sb.AppendLine("<td width=\"37\"></td>");
+            sb.AppendLine("<td width=\"52\"></td>");
+            sb.AppendLine("<td width=\"35\"></td>");
+            sb.AppendLine("<td width=\"134\"></td>");
+            sb.AppendLine("</tr>");
+            sb.AppendLine("</tbody>");
+            sb.AppendLine("</table>");
 
-            //var serializer = new CalendarSerializer();
-            //var serializedCalendar = serializer.SerializeToString(calendar);
+            if (data.Count > 0)
+            {
+                sb.AppendLine("<div class=\"row\">");
+                sb.AppendLine("<div class=\"col-sm-12\">");
+                sb.AppendLine("<div class=\"table-responsive\">");
+                sb.AppendLine("<table class=\"table mt-5\" border=\"1\">");
+                sb.AppendLine("<thead style=\"background-color: lightgray;\">");
+                sb.AppendLine("<tr>");
+                sb.AppendLine("<th style=\"white-space:nowrap\">Start Time</th>");
+                sb.AppendLine("<th style=\"white-space:nowrap\">End Time</th>");
+                sb.AppendLine("<th>Description</th>");
+                sb.AppendLine("<th>Department</th>");
+                sb.AppendLine("<th>Audit Team</th>");
+                sb.AppendLine("</tr>");
+                sb.AppendLine("</thead>");
+                sb.AppendLine("<tbody>");
 
-            //var bytesCalendar = Encoding.ASCII.GetBytes(serializedCalendar);
-            //string base64 = input.TemplateMRM.Split(',')[1];
-            //byte[] bytes = Convert.FromBase64String(base64);
+                var group = data.GroupBy(c => new { c.DayDate });
 
-            //var mailMessage = new StringBuilder();
-            ////	var data=System.Net.WebUtility.HtmlDecode(input.TemplateMRM);
-            ////	var eBody = await _userEmailer.RepalceBody(data, AbpSession.TenantId);
-            //var Username = _userManager.FindByIdAsync(AbpSession.GetUserId().ToString()).Result.FullName;
+                foreach (var itmg in group)
+                {
+                    sb.AppendLine($"<tr class=\"group\"><td colspan=\"5\" style=\"font-weight:bolder\">{itmg.Key.DayDate:dddd, dd MMMM yyyy}</td></tr>");
 
-            //string tenant = "Next Level";
+                    foreach (var itma in itmg)
+                    {
+                        sb.AppendLine("<tr>");
+                        sb.AppendLine($"<td>{itma.StartTime:hh\\:mm}</td>");
+                        sb.AppendLine($"<td>{itma.EndTime:hh\\:mm}</td>");
+                        sb.AppendLine($"<td>{itma.Description}</td>");
+                        sb.AppendLine($"<td>{itma.DepartmentName}</td>");
 
-            //if (AbpSession.TenantId != null)
-            //{
-            //	tenant = _tenantManager.GetByIdAsync(AbpSession.GetTenantId()).Result.TenancyName;
-            //}
+                        var teamNames = itma.TeamDetailName.Select(flag => $"{flag.Name} {flag.Surname}").ToList();
+                        var team = string.Join(", ", teamNames);
 
-            //string filePath = string.Empty;
-            //string DirPath = "/Clients/" + tenant + "/ManagementReview/" + input.Objective + "/";
+                        sb.AppendLine($"<td>{team}</td>");
+                        sb.AppendLine("</tr>");
+                    }
+                }
 
-            //var dir = Path.Combine(_env.ContentRootPath + "\\wwwroot\\Clients\\" + tenant, "ManagementReview\\" + input.Objective);
-            //filePath = Path.Combine(dir, "Meeting.png");
+                sb.AppendLine("</tbody>");
+                sb.AppendLine("</table>");
+                sb.AppendLine("</div>");
+                sb.AppendLine("</div>");
+                sb.AppendLine("</div>");
+            }
 
-            //if (!Directory.Exists(dir))
-            //{
-            //	Directory.CreateDirectory(dir);
-            //}
-            ////  fileName = Path.GetFileNameWithoutExtension(file.FileName);
-            ////  fileExt = Path.GetExtension(file.FileName);
-            //File.WriteAllBytes(filePath, bytes);
+            sb.AppendLine("<br clear=\"all\" />");
+            sb.AppendLine("<table cellspacing=\"0\" cellpadding=\"0\">");
+            sb.AppendLine("<tbody>");
+            sb.AppendLine("<tr>");
+            sb.AppendLine($"<td width=\"365\" valign=\"top\"><p id=\"sDate\"><strong>Date: {DateTime.Now:dd/MM/yyyy HH:mm}</strong></p></td>");
+            sb.AppendLine("</tr>");
+            sb.AppendLine("</tbody>");
+            sb.AppendLine("</table>");
+            sb.AppendLine("</div>");
 
+           string htmlContent = sb.ToString();
 
-            //mailMessage.AppendLine("<html><body><img src=\"cid:filename\"></body></html>");
-            //MemoryStream ms = new MemoryStream(bytesCalendar);
-            //using (ms)
-            //{
-            //	ms.Position = 0;
-            //	foreach (var itm in Attendees)
-            //	{
-            //		MailMessage mail = new MailMessage
-            //		{
-            //			Subject = "Meeting Notification",
-            //			Body = mailMessage.ToString(),
-            //			IsBodyHtml = true,
-            //			To = { itm.AttendeeEmail },
-            //			From = new MailAddress(usermain.EmailAddress)
-            //		};
-            //		//var emailBody = new BodyBuilder();
-            //		//emailBody.Attachments.Add("calendar.ics", ms);
-            //		System.Net.Mail.Attachment attach = new System.Net.Mail.Attachment(ms, "AuditPlan.ics");
-
-            //		mail.Attachments.Add(attach);
-
-            //		System.Net.Mime.ContentType contype = new System.Net.Mime.ContentType("text/calendar");
-            //		contype.Parameters.Add("charset", "utf-8");
-            //		contype.Parameters.Add("method", "REQUEST");
-            //		contype.Parameters.Add("name", "Meeting.ics");
-            //		AlternateView avCal = AlternateView.CreateAlternateViewFromString(serializedCalendar, contype);
-            //		LinkedResource inline = new LinkedResource(filePath, MediaTypeNames.Image.Jpeg);
-            //		inline.ContentId = "filename";
-            //		avCal.LinkedResources.Add(inline);
-            //		mail.AlternateViews.Add(avCal);
-
-            //		await _emailSender.SendAsync(mail);
-            //	}
-            //	}
+            await BackgroundJobManager.EnqueueAsync<EmailNotificationJob, EmailNotificationJobArgs>(new EmailNotificationJobArgs
+            {
+                TenantId = (int?)AbpSession.TenantId,
+                UserIds = users.Select(c => c.Id).ToList(),
+                Template = htmlContent,
+                ManagementReview = null,
+                AuditPlan=internalAuditSchedules,
+                UserId = AbpSession.UserId
+            });
         }
-         public async Task Delete(EntityDto input)
+        public async Task Delete(EntityDto input)
          {
             await _internalAuditPlanRepository.DeleteAsync(input.Id);
          }
 
-		public async Task<IEnumerable<SelectListItem>> UserListWithDepartment()
+        public static string AuditTypeName(int id)
+        {
+            var AuditTypeList = new List<LTAuditType>
+             {
+        new LTAuditType { Id = 1, AuditTypeName = "Internal Audit" },
+        new LTAuditType { Id = 2, AuditTypeName = "Operational Audit" },
+        new LTAuditType { Id = 3, AuditTypeName = "Financial Audit" },
+        new LTAuditType { Id = 4, AuditTypeName = "Supply Chain Audit" },
+        new LTAuditType { Id = 5, AuditTypeName = "Customer Audit" },
+        new LTAuditType { Id = 6, AuditTypeName = "External Audit" },
+
+    };
+            string AuditTypeName = AuditTypeList.Where(c => c.Id == id).Select(c => c.AuditTypeName).FirstOrDefault();
+            return AuditTypeName;
+        }
+
+
+        public async Task<List<UserListDto>> GetAuditors(int id)
+        {
+
+            var User = ObjectMapper.Map<List<UserListDto>>((from o1 in _internalAuditPlanAuditorRepository.GetAll()
+                                                            join o2 in _userRepository.GetAll() on o1.AuditorId equals o2.Id
+                                                            where o1.InternalAuditPlanId == id
+                                                            select o2).ToList());
+            return User;
+        }
+        public async Task<List<UserListDto>> GetAuditTeams(int id)
+        {
+
+            var User = ObjectMapper.Map<List<UserListDto>>((from o1 in _internalAuditPlanAuditTeamRepository.GetAll()
+                                                            join o2 in _userRepository.GetAll() on o1.AuditTeamId equals o2.Id
+                                                            where o1.InternalAuditPlanId == id
+                                                            select o2).ToList());
+            return User;
+        }
+
+        public async Task<List<string>> GetDepartments(int id)
+        {
+
+            var DepartmentsName = (from o1 in _internalAuditScheduleDepartmentsRepository.GetAll()
+                                   join o2 in _organizationUnitRepository.GetAll() on o1.OrganizationUnitId equals o2.Id
+                                   where o1.InternalAuditScheduleId == id
+                                   select o2.DisplayName).ToList();
+            return DepartmentsName;
+        }
+        public async Task<List<string>> GetCriteria(int id)
+        {
+
+            var AuditCriteriaName = (from o1 in _internalAuditScheduleAuditCriteriasRepository.GetAll()
+                                     join o2 in _ltAuditCriteriaRepository.GetAll() on o1.LTAuditCriteriaId equals o2.Id
+                                     where o1.InternalAuditScheduleId == id
+                                     select o2.AuditCriteriaName).ToList();
+            return AuditCriteriaName;
+        }
+
+        public async Task<IEnumerable<SelectListItem>> UserListWithDepartment()
 		{
 			var parameters = new SqlParameter[] {
 				new  SqlParameter("@TenantId", AbpSession.TenantId ?? 0)

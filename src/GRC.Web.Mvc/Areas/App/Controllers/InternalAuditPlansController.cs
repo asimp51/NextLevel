@@ -339,8 +339,9 @@ namespace GRC.Web.Areas.App.Controllers
                                                                         TeamDetailName=  Team,
                                                                         DepartmentName= string.Join(", ", Department),
                                                                         DayDate=a.DayDate
-                                                                    })   
-                  .OrderBy(a => a.StartTime)
+                                                                    }) 
+                                                                    .OrderBy(a=>a.DayDate)
+                  .ThenBy(a => a.StartTime)
                   .ThenBy(a => a.EndTime).ToList();
             var internalAuditSchedules = (from o in _internalAuditScheduleRepository.GetAll()
                                           join ia in  _internalAuditPlanRepository.GetAll() on o.Id equals ia.InternalAuditScheduleId into ps1

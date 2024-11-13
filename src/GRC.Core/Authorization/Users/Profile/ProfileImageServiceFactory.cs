@@ -1,5 +1,6 @@
 ﻿using System.Threading.Tasks;
 using Abp;
+using Abp.Authorization;
 using Abp.Configuration;
 using Abp.Dependency;
 using GRC.Configuration;
@@ -18,7 +19,7 @@ namespace GRC.Authorization.Users.Profile
             _settingManager = settingManager;
             _iocResolver = iocResolver;
         }
-
+        [AbpAllowAnonymous]
         public async Task<IDisposableDependencyObjectWrapper<IProfileImageService>> Get(UserIdentifier userIdentifier)
         {
             if (await _settingManager.GetSettingValueForUserAsync<bool>(AppSettings.UserManagement.UseGravatarProfilePicture, userIdentifier))

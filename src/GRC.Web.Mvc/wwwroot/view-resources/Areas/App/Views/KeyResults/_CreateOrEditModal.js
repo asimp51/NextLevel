@@ -19,13 +19,16 @@
 
         this.init = function (modalManager) {
             _modalManager = modalManager;
+            modalId = _modalManager.getModalId();
 
 			var modal = _modalManager.getModal();
             modal.find('.date-picker').datetimepicker({
                 locale: abp.localization.currentLanguage.name,
                 format: 'L'
             });
-
+            $('#' + modalId).on('shown.bs.modal', function () {
+                $(document).off('focusin.modal');
+            });
             _$keyResultInformationForm = _modalManager.getModal().find('form[name=KeyResultInformationsForm]');
             _$keyResultInformationForm.validate();
             function formatState(state) {
@@ -143,7 +146,11 @@
             }
             var objectiveId = $("input[name='objectiveId']").val();
             var keyResult = _$keyResultInformationForm.serializeFormToObject();
-            keyResult.userId = $("#userId").val();
+            var dropDownTreeInstance = ej.base.getComponent(document.getElementById('userId'), 'dropdowntree');
+            if (dropDownTreeInstance.value != null) {
+                var selectedItem = data.find(item => item.id == dropDownTreeInstance.value).id.split("-");
+                keyResult.userId = selectedItem[1];
+            }
             var Id = $("input[name='Id']").val();
 			 _modalManager.setBusy(true);
             _objectivesService.createOrEdit(

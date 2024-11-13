@@ -10,6 +10,9 @@ namespace GRC.InternalAudit.Dtos
 		public InternalAuditScheduleDto InternalAuditSchedule { get; set; }
 
         public string AuditCriteria { get; set; }
+        public string TenantName { get; set; }
+        public string MR { get; set; }
+
 
         public string OrganizationUnit { get; set; }
 		public  Task<List<string>> AuditCriterias { get; set; }

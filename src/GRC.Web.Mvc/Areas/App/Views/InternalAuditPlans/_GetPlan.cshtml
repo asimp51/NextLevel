@@ -8,7 +8,7 @@
 @{
 
     var AuditDetail = ViewBag.Detail;
-    var MR = ViewBag.MR 
+    var MR = ViewBag.MR;
 
 
 }
@@ -373,20 +373,20 @@ else
             <strong></strong>
         </p>
 
-        <table border="1" cellspacing="0" cellpadding="0">
+        <table  cellspacing="0" cellpadding="0">
             <tbody>
                 <tr>
-                    @*<td width="365" valign="top">
+                    <td width="365" valign="top">
                             <p id="sDate">
-                                <strong>Date: @DateTime.Now.ToString("dd.MM.yyy")</strong>
+                                <strong>Date: @DateTime.Now.ToString("dd/MM/yyyy HH:mm")</strong>
                             </p>
-                        </td>*@
-                    <td width="730" valign="top">
+                        </td>
+                  @*   <td width="730" valign="top">
                         <p>
                             <strong>Lead Auditor Signature:</strong>
                             <div id="sSig"></div>
                         </p>
-                    </td>
+                    </td> *@
 
                 </tr>
 

@@ -111,7 +111,8 @@ namespace GRC.MRM
                         .WhereIf(input.Assignedto != null, e => e.TodoAssignees.Any(d => d.UserId == input.Assignedto))
                         .WhereIf(input.Assignedby != null, e => e.CreatorUserId == input.Assignedby)
                         .WhereIf(input.MaxMasterRecordIdFilter != null, e => e.MasterRecordId == input.MaxMasterRecordIdFilter)
-                        .WhereIf(input.MaxModuleIdFilter != null, e => e.ModuleId == input.MaxModuleIdFilter);
+                        .WhereIf(input.MaxModuleIdFilter != null, e => e.ModuleId == input.MaxModuleIdFilter)
+                        .Where(e => e.Type == null);
 
             var pagedAndFilteredTodolists = filteredTodolists
                 .OrderBy(input.Sorting ?? "id desc")
@@ -358,7 +359,7 @@ namespace GRC.MRM
             var UserTodo = (from o in await _todolistRepository.GetAllListAsync()
                             join o1 in await _lookup_userRepository.GetAllListAsync() on o.CreatorUserId equals o1.Id into j1
                             from s1 in j1.DefaultIfEmpty()
-                            where o.ParentId == TaskId && o.ModuleId == ModuleId && o.DueDate == null
+                            where o.MasterRecordId == TaskId && o.ModuleId == ModuleId && o.DueDate == null
 
                             let Assignees = (from o7 in _todoAssigneeRepository.GetAll()
                                              join o51 in _lookup_userRepository.GetAll() on o7.UserId equals o51.Id
@@ -873,6 +874,7 @@ namespace GRC.MRM
                                 join a in _todoAssigneeRepository.GetAll() on td.Id equals a.TodolistId
                                 where td.MasterRecordId == input.MasterRecordId
                                 && td.ModuleId == input.ModuleId
+                                && td.Type==1
                                && a.UserId == itm
                                 select td).Count();
                 if (todolist == 0)
@@ -883,7 +885,7 @@ namespace GRC.MRM
                     todo.ModuleId = (int)input.ModuleId;
                     todo.Description = input.Description;
                     todo.Status = 1;
-                    //		todo.AssignedTo = itm;
+               		todo.Type = input.Type;
                     if (AbpSession.TenantId != null)
                     {
                         todo.TenantId = (int?)AbpSession.TenantId;

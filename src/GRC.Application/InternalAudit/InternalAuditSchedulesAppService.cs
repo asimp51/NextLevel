@@ -83,7 +83,7 @@ namespace GRC.InternalAudit
 						.WhereIf(input.MaxSupplierIdFilter != null, e => e.SupplierId <= input.MaxSupplierIdFilter);
 
 			var pagedAndFilteredInternalAuditSchedules = filteredInternalAuditSchedules
-                .OrderBy(input.Sorting ?? "id asc")
+                .OrderBy(input.Sorting ?? "id desc")
                 .PageBy(input);
 			var AuditorRole = (from u in _userRepository.GetAllList()
 							   join ur in _userRoleRepository.GetAllList() on u.Id equals ur.UserId

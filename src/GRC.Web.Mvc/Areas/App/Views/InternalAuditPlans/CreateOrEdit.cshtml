@@ -22,7 +22,7 @@
             @(Model.IsEditMode ? (L("EditInternalAuditPlan")) : L("CreateNewInternalAuditPlan"))
         </small>
     </h1>
-    <a href="\App\InternalAuditSchedules\Index" class="btn btn-danger btn-sm mt-3 waves-effect waves-themed"><i class="fal fa-arrow-left"></i> @L("Dashboard")</a>
+    <a href="\App\InternalAuditSchedules\Index" class="btn btn-danger btn-sm mt-3 waves-effect waves-themed"><i class="fal fa-arrow-left"></i> @L("Home")</a>
 
 </div>
 <div class="border row">
@@ -189,8 +189,8 @@
 						<label class="custom-control-label" for="defaultInline1Radio">Create Audit Plan</label>
 					</div>
 					<div class="custom-control custom-radio custom-control-inline">
-						<input type="radio" class="custom-control-input" disabled value="1" id="defaultInline2Radio" name="isPlanUpload" @Html.Raw(@Model.InternalAuditPlan.IsPlanUpload == 2 ? "checked=\"checked\"" : "")>
-						<label class="custom-control-label" for="defaultInline2Radio">Upload Audit Plan (In progress)</label>
+						<input type="radio" class="custom-control-input"  value="2" id="defaultInline2Radio" name="isPlanUpload" @Html.Raw(@Model.InternalAuditPlan.IsPlanUpload == 2 ? "checked=\"checked\"" : "")>
+						<label class="custom-control-label" for="defaultInline2Radio">Upload Audit Plan</label>
 					</div>
 
 					
@@ -208,14 +208,13 @@
 
                     </div>
 
-                                        <div id="planActivitiesUpload"@Html.Raw(@Model.InternalAuditPlan.IsPlanUpload == 2 ? "" : "style=display:none") >
-                        @if (Model.IsEditMode)
-                        {
-                            <input type="file"  class="form-control"/>
-                        }
-
+                     <div id="planActivitiesUpload" @Html.Raw(@Model.InternalAuditPlan.IsPlanUpload == 2 ? "" : "style=display:none") >
+                      
+                            <input type="file"  class="form-control mb-3"/>
+                       
 
                     </div>
+
 
 
 

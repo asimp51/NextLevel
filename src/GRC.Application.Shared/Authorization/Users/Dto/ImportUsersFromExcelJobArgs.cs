@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using Abp;
+using GRC.InternalAudit.Dtos;
 using GRC.MRM.Dtos;
 using GRC.WorkManagement.Dtos;
 
@@ -22,9 +23,13 @@ namespace GRC.Authorization.Users.Dto
         public List<long> UserIds { get; set; }
 
         public long? UserId { get; set; }
+        public string Template { get; set; }
+
 
         public CreateOrEditManagementReviewDto ManagementReview { get; set; }
-}
+        public GetInternalAuditScheduleForViewDto AuditPlan { get; set; }
+
+    }
 
 
     public class TaskNotificationJobArgs

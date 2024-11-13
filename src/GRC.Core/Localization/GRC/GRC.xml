@@ -23,8 +23,8 @@
     <text name="DeleteRiskCause">Delete risk cause</text>
     <text name="RiskCauses">Risk causes</text>
     <text name="SelectARiskHazard">Select a risk hazard</text>
-	  <text name="AnyOtherDetail">Any Other Detail</text>
-	  <text name="OtherDetail">Other Detail</text>
+	  <text name="AnyOtherDetails">Any other details</text>
+	  <text name="OtherDetails">Other details</text>
 
 	  <text name="GRC.Common.Dashboard">Dashboard</text>
     <text name="DashboardsHeaderInfo">Dashboards header info</text>
@@ -701,7 +701,7 @@
     <text name="GRC.Inspection.IncidentResponse">IncidentResponse</text>
     <text name="Reportable">Is this a reportable incident?</text>
     <text name="ExternalOrganization">Which external organization(s) have been notified?</text>
-    <text name="WhoNoified">Who noified</text>
+    <text name="Whowasnotified">Who was notified</text>
     <text name="NotifiedDate">Notified date</text>
     <text name="PriorIncident">Have there been similar incident or near misses prior to this one?</text>
     <text name="IncidentCondition">Were the unsafe acts or conditions reported prior to the incident?</text>
@@ -862,7 +862,9 @@
     <text name="DirecrtlyInvolved">Who was directly involved in this incident?</text>
 
     <text name="IncidentActivities">Process / Activity being performed at the time of accident</text>
-    <text name="IncidentEquipment">Equipment / Tools / Material being used</text>
+	  <text name="IncidentActivities1">Process / Activity being performed at the time of Incident</text>
+
+	  <text name="IncidentEquipment">Equipment / Tools / Material being used</text>
 
     <text name="StayAnonymous">I'd rather stay anonymous</text>
     <text name="ProEquip">Was any personal protective equipment:</text>
@@ -873,9 +875,11 @@
     <text name="IncidentAnyWitness">Were there any witnesses to this incident?</text>
     <text name="IncidentWitnessName">Incident witness name</text>
     <text name="WeatherCondition">What were the weather / environmental conditions at the time of accident?</text>
-    <text name="PoliceCalled">Was emergency service (Police,Embulance, Fire Brigade) called to the accident scene?</text>
+	  <text name="WeatherCondition1">What were the weather / environmental conditions at the time of incident?</text>
+
+	  <text name="PoliceCalled">Was emergency service (Police,Ambulance, Fire Brigade) called to the accident scene?</text>
     <text name="PoliceDescription">Police description</text>
-    <text name="PossibleAction">Additional Recommendations</text>
+    <text name="PossibleAction">Additional Recommendations (if any)</text>
     <text name="OrganizationalChart">Organizational Chart</text>
     <text name="GRC.LookUps.OrganizationalChart">OrganizationalChart</text>
     <text name="OrganizationalChartsHeaderInfo">Organizational charts header info</text>
@@ -960,7 +964,7 @@
     <text name="CreateNewSuggestedChange">Create new suggested change</text>
     <text name="EditSuggestedChange">Edit suggested change</text>
     <text name="DeleteSuggestedChange">Delete suggested change</text>
-    <text name="PossibleCause">Detail of action taken</text>
+    <text name="PossibleCause">Details of action taken</text>
     <text name="GRC.Inspection.PossibleCause">PossibleCause</text>
     <text name="PossibleCausesHeaderInfo">Possible causes header info</text>
     <text name="CreateNewPossibleCause">Create new possible cause</text>
@@ -2213,7 +2217,7 @@
 
     <text name="VehicleDetail">Vehicle Detail</text>
     <text name="InjuryDetail">Injury Detail</text>
-    <text name="PossibleDirectCause">Possible Direct and Underlaying Causes</text>
+    <text name="PossibleDirectCause">Possible Direct and Underlying Causes</text>
 
     <text name="DueDate">Due date</text>
     <text name="IncidentStats">Incident Stats</text>

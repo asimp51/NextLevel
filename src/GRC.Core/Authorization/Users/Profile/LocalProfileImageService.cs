@@ -4,6 +4,7 @@ using System.Threading.Tasks;
 using Abp;
 using Abp.Dependency;
 using GRC.Storage;
+using Microsoft.AspNetCore.Authorization;
 
 namespace GRC.Authorization.Users.Profile
 {
@@ -19,7 +20,7 @@ namespace GRC.Authorization.Users.Profile
             _binaryObjectManager = binaryObjectManager;
             _userManager = userManager;
         }
-        
+        [AllowAnonymous]
         public async Task<string> GetProfilePictureContentForUser(UserIdentifier userIdentifier)
         {
             var user = await _userManager.GetUserAsync(userIdentifier);

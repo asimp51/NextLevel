@@ -113,7 +113,10 @@ namespace GRC.InternalAudit
 							 Auditors = string.Join(", ", Auditor),
 
 										  };
-
+            internalAuditActivities = internalAuditActivities
+                          .OrderBy(x => x.InternalAuditActivity.DayDate)
+                          .ThenBy(x => x.InternalAuditActivity.StartTime)
+                          .ThenBy(x => x.InternalAuditActivity.EndTime);
             var totalCount = await filteredInternalAuditActivities.CountAsync();
 
             return new PagedResultDto<GetInternalAuditActivityForViewDto>(
