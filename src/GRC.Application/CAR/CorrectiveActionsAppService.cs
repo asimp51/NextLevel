@@ -30,6 +30,16 @@ using System.Net.Mail;
 using GRC.MOC;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Abp.Domain.Uow;
+using GRC.Inspection;
+using GRC.MRM.Dtos;
+using GRC.WorkManagement;
+using Abp.Linq;
+using Abp.Timing;
+using GRC.Inspection.Dtos;
+using Microsoft.AspNetCore.Http;
+using Microsoft.WindowsAzure.Storage.Blob;
+using System.IO;
+using GRC.FileStorage;
 
 namespace GRC.CAR
 {
@@ -54,9 +64,19 @@ namespace GRC.CAR
         private readonly IAppNotifier _appNotifier;
         private readonly IRepository<UserOrganizationUnit, long> _userOrganizationUnitRepository;
         private readonly IUnitOfWorkManager _unitOfWorkManager;
+        private readonly IRepository<Project> _projectRepository;
+        private readonly IBlobMethods _blobMethods;
 
-        public CorrectiveActionsAppService(IUnitOfWorkManager unitOfWorkManager, IEmailSender emailSender,IStoreProcedureRepository storeProcedureRepository,IRepository<UserOrganizationUnit, long> userOrganizationUnitRepository,IRepository<AuditFinding> auditFindingRepository,IAppNotifier appNotifier,IUserEmailer userEmailer,IRepository<Role> roleRepository,IRepository<UserRole, long> userRoleRepository,IRepository<CorrectiveAction> correctiveActionRepository, ICorrectiveActionsExcelExporter correctiveActionsExcelExporter , IRepository<NCSource, int> lookup_ncSourceRepository, IRepository<InternalAuditSchedule, int> lookup_internalAuditScheduleRepository, IRepository<OrganizationUnit, long> lookup_organizationUnitRepository, IRepository<GRC.DocumentControl.DocumentManagement, int> lookup_documentManagementRepository, IRepository<User, long> lookup_userRepository) 
+        public IAsyncQueryableExecuter AsyncQueryableExecuter
+        {
+            get;
+            set;
+        }
+
+        public CorrectiveActionsAppService(IBlobMethods blobMethods,IRepository<Project> projectRepository,IUnitOfWorkManager unitOfWorkManager, IEmailSender emailSender,IStoreProcedureRepository storeProcedureRepository,IRepository<UserOrganizationUnit, long> userOrganizationUnitRepository,IRepository<AuditFinding> auditFindingRepository,IAppNotifier appNotifier,IUserEmailer userEmailer,IRepository<Role> roleRepository,IRepository<UserRole, long> userRoleRepository,IRepository<CorrectiveAction> correctiveActionRepository, ICorrectiveActionsExcelExporter correctiveActionsExcelExporter , IRepository<NCSource, int> lookup_ncSourceRepository, IRepository<InternalAuditSchedule, int> lookup_internalAuditScheduleRepository, IRepository<OrganizationUnit, long> lookup_organizationUnitRepository, IRepository<GRC.DocumentControl.DocumentManagement, int> lookup_documentManagementRepository, IRepository<User, long> lookup_userRepository) 
 		  {
+            _blobMethods = blobMethods;
+            _projectRepository = projectRepository;
             _auditFindingRepository = auditFindingRepository;
             _correctiveActionRepository = correctiveActionRepository;
 			_correctiveActionsExcelExporter = correctiveActionsExcelExporter;
@@ -236,7 +256,7 @@ namespace GRC.CAR
                 //.WhereIf(!string.IsNullOrWhiteSpace(input.OrganizationUnitDisplayName4Filter), e => e.OrganizationUnitFk != null && e.OrganizationUnitFk.DisplayName == input.OrganizationUnitDisplayName4Filter);
 
                 var pagedAndFilteredCorrectiveActions = filteredCorrectiveActions
-                    .OrderBy(input.Sorting ?? "id asc")
+                    .OrderBy(input.Sorting ?? "id desc")
                     .PageBy(input);
 
                 var correctiveActions = from o in pagedAndFilteredCorrectiveActions
@@ -413,7 +433,8 @@ namespace GRC.CAR
                                             UserName12 = s18 == null || s18.Name == null ? "" : s18.Name.ToString(),
                                             UserName13 = s19 == null || s19.Name == null ? "" : s19.Name.ToString(),
                                             UserName14 = s20 == null || s20.Name == null ? "" : s20.Name.ToString(),
-                                            OrganizationUnitDisplayName4 = s21 == null || s21.DisplayName == null ? "" : s21.DisplayName.ToString()
+                                            OrganizationUnitDisplayName4 = s21 == null || s21.DisplayName == null ? "" : s21.DisplayName.ToString(),
+                                            IsMR= IsMR(),
                                         };
 
                 var totalCount = await filteredCorrectiveActions.CountAsync();
@@ -1365,7 +1386,12 @@ namespace GRC.CAR
 
                 var output = new GetCorrectiveActionForEditOutput { CorrectiveAction = ObjectMapper.Map<CreateOrEditCorrectiveActionDto>(correctiveAction) };
 
-                if (output.CorrectiveAction.NCSourceId != null)
+            var data = await UserManager.GetUsersInRoleAsync(StaticRoleNames.Tenants.ManagementRepresentative);
+            if (data.Count > 0)
+                output.CorrectiveAction.IsMR = true;
+            output.MyFiles = await GetFilesInSubfolder("CorrectiveAction/" + correctiveAction.Id);
+
+            if (output.CorrectiveAction.NCSourceId != null)
                 {
                     var _lookupNCSource = await _lookup_ncSourceRepository.FirstOrDefaultAsync((int)output.CorrectiveAction.NCSourceId);
                     output.NCSourceName = _lookupNCSource?.Name?.ToString();
@@ -1672,15 +1698,14 @@ namespace GRC.CAR
                 {
                     correctiveAction.TenantId = (int?)AbpSession.TenantId;
                 }
-                var MR = (from u in _lookup_userRepository.GetAllList()
-                          join ur in _userRoleRepository.GetAllList() on u.Id equals ur.UserId
-                          join r in _roleRepository.GetAllList() on ur.RoleId equals r.Id
-                          where r.Name == "Management Representative"
-                          select u).FirstOrDefault();
+            var MR = await UserManager.GetUsersInRoleAsync(StaticRoleNames.Tenants.ManagementRepresentative);
+                         
                 var Id = await _correctiveActionRepository.InsertAndGetIdAsync(correctiveAction);
-                if (MR != null)
+            if (MR.Count > 0)
+            {
+                foreach (var itm in MR)
                 {
-                    var user = await UserManager.GetUserByIdAsync(MR.Id);
+                    var user = await UserManager.GetUserByIdAsync(itm.Id);
                     var usermain = await UserManager.GetUserByIdAsync(AbpSession.UserId.Value);
                     await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), "A Corective action is created", NotificationSeverity.Info);
                     MailMessage mail = new MailMessage
@@ -1692,9 +1717,8 @@ namespace GRC.CAR
                         From = new MailAddress(usermain.EmailAddress)
                     };
 
-
-
-                    await _emailSender.SendAsync(mail);
+                }
+               
                 }
 
 
@@ -2032,7 +2056,90 @@ namespace GRC.CAR
             
          
          }
+        public bool IsMR()
+        {
+            var Reviewer = Task.Run(async () => await UserManager.GetUsersInRoleAsync(StaticRoleNames.Tenants.ManagementRepresentative)).Result;
+            if (Reviewer == null)
+                return false;
+            else
+                return Reviewer.Any(user => user.Id == AbpSession.UserId);
 
+
+        }
+        public async Task<string> UploadDocument(IFormFile files, string documentFolder)
+        {
+            var URL = "";
+
+            //https://developer.telerik.com/products/kendo-ui/file-uploads-azure-asp-angular/
+            // Connect to Azure
+            var container = await _blobMethods.SetUpContainer();
+
+            if (files.Length > 0)
+            {
+                //process file
+                using (var ms = new MemoryStream())
+                {
+                    var FileName = files.FileName;
+                    //take out the timestamp
+                    //  var Timestamp = FindTextBetween(FileName, "[", "]");
+                    //   FileName = FileName.Replace("[" + Timestamp + "]", "");
+
+                    var FileNameWithoutExtension = Path.GetFileNameWithoutExtension(FileName);
+                    var Extension = Path.GetExtension(FileName);
+                    //put the timestamp back in
+                    //   FileName = documentFolder + "/" + FileNameWithoutExtension + "[" + GetTimestamp() + "]" + Extension;
+
+                    FileName = documentFolder + "/" + FileNameWithoutExtension + Extension;
+
+                    var DisplayString = L("DocumentUploadedBy", UserManager.GetUserById((long)AbpSession.UserId).FullName, Clock.Now.ToLocalTime().ToString("ddd d MMM yyyy H:mm"));
+                    var MediaType = files.ContentType;
+
+                    files.CopyTo(ms);
+                    var fileBytes = ms.ToArray();
+
+                    // post to BlobStorage
+                    var metaData = new Dictionary<string, string>();
+                    metaData.Add("MediaType", MediaType);
+                    metaData.Add("TenantId", AbpSession.TenantId.ToString());
+                    metaData.Add("UserId", AbpSession.UserId.ToString());
+                    metaData.Add("DisplayString", DisplayString);
+                    metaData.Add("DocumentFolder", documentFolder);
+
+                    var blob = await _blobMethods.UploadFromByteArray(fileBytes, FileName, MediaType, metaData, "no-cache");
+
+                    // Get a reference to a blob  
+                    CloudBlockBlob blockBlob = container.GetBlockBlobReference(files.FileName);
+                    URL = blob.Uri.ToString();
+                }
+            }
+            return URL;
+        }
+
+        public async Task<List<IncidentFileDto>> GetFilesInSubfolder(string directoryName)
+        {
+
+            //https://developer.telerik.com/products/kendo-ui/file-uploads-azure-asp-angular/
+            // Connect to Azure
+            var container = await _blobMethods.SetUpContainer();
+
+            var blobs = await _blobMethods.GetFilesInSubfolder(directoryName);
+            var model = new List<IncidentFileDto>();
+
+            foreach (IListBlobItem blobItem in blobs)
+            {
+                CloudBlockBlob blob = (CloudBlockBlob)blobItem;
+                await blob.FetchAttributesAsync();
+                var obj = new IncidentFileDto();
+
+                obj.URL = blob.Uri.ToString();
+                obj.FileName = Path.GetFileNameWithoutExtension(blob.Name);
+                obj.FileExtension = Path.GetExtension(blob.Name);
+                model.Add(obj);
+
+            }
+
+            return model;
+        }
         public async Task Delete(EntityDto input)
         {
            
@@ -2407,18 +2514,47 @@ namespace GRC.CAR
 					}).ToListAsync();
 			}
 							
-			[AbpAuthorize(AppPermissions.Pages_CorrectiveActions)]
-			public async Task<List<CorrectiveActionOrganizationUnitLookupTableDto>> GetAllOrganizationUnitForTableDropdown()
-			{
-				return await _lookup_organizationUnitRepository.GetAll()
-					.Select(organizationUnit => new CorrectiveActionOrganizationUnitLookupTableDto
-					{
-						Id = organizationUnit.Id,
-						DisplayName = organizationUnit == null || organizationUnit.DisplayName == null ? "" : organizationUnit.DisplayName.ToString()
-					}).ToListAsync();
-			}
-							
-			[AbpAuthorize(AppPermissions.Pages_CorrectiveActions)]
+        public async Task<IEnumerable<SelectListItem>> GetAllOrganizationUnitForTableDropdown()
+        {
+            var parameters = new SqlParameter[] {
+                new  SqlParameter("@TenantId", AbpSession.TenantId ?? 0)
+            };
+            var data = await _storeProcedureRepository.GetStoreProcedureService("GetAllDepartmentByCompany", parameters);
+
+
+            var selectListGroups = data
+            .Where(c => c.ParentId == null)
+            .Select(i => new
+            {
+                Code = i.Code,
+                Group = new SelectListGroup { Name = i.DisplayName }
+            })
+            .ToDictionary(x => x.Code, x => x.Group);
+
+            // Create the SelectListItems with appropriate groups  
+            var selectListItems = data
+            .Where(user => user.ParentId != null) // Exclude parent items from the dropdown  
+            .Select(user => new SelectListItem
+            {
+                Value = user.Id.ToString(),
+                Text = user.DisplayName,
+                Group = selectListGroups.FirstOrDefault(g => user.Code.StartsWith(g.Key)).Value
+            })
+            .ToList();
+            //var selectListItems = data
+            //    .Where(user => user.ParentId != null || data.Any(child => child.ParentId == user.Id))
+            //    .Select(user => new SelectListItem
+            //    {
+            //        Value = user.Id.ToString(),
+            //        Text = user.DisplayName,
+            //        Group = user.ParentId == null ? null : selectListGroups.FirstOrDefault(g => user.Code.StartsWith(g.Key)).Value
+            //    })
+            //    .ToList();
+
+            return selectListItems;
+        }
+
+        [AbpAuthorize(AppPermissions.Pages_CorrectiveActions)]
 			public async Task<List<CorrectiveActionDocumentManagementLookupTableDto>> GetAllDocumentManagementForTableDropdown()
 			{
 				return await _lookup_documentManagementRepository.GetAll()
@@ -2434,7 +2570,7 @@ namespace GRC.CAR
             var parameters = new SqlParameter[] {
                 new  SqlParameter("@TenantId", AbpSession.TenantId ?? 0)
             };
-            var data = await _storeProcedureRepository.GetStoreProcedureService("GetAllUserWithDepartmentOld", parameters);
+            var data = await _storeProcedureRepository.GetStoreProcedureService("GetAllUserWithDepartment", parameters);
             var selectListGroups = data
                     .Select(i => i.Department)
                     .Distinct()
@@ -2453,6 +2589,101 @@ namespace GRC.CAR
                        });
 
         }
+        public async Task<Tuple<Byte[], string>> DownloadDocument(string url)
+        {
+
+            //https://developer.telerik.com/products/kendo-ui/file-uploads-azure-asp-angular/
+            // Connect to Azure
+            var container = await _blobMethods.SetUpContainer();
+
+            var blob = await _blobMethods.DownloadToByteArray(container, url);
+
+
+            return blob;
+        }
+
+        public async Task<bool> DeleteDocument(string url)
+        {
+
+            //https://developer.telerik.com/products/kendo-ui/file-uploads-azure-asp-angular/
+            // Connect to Azure
+            var container = await _blobMethods.SetUpContainer();
+
+            var blob = await _blobMethods.DeleteBlob(container, url);
+
+
+            return blob;
+        }
+        public async Task MakeFolder()
+        {
+
+            var projectChk = _projectRepository.FirstOrDefaultAsync(c => c.Name=="Corrective Active");
+            if (projectChk ==null)
+            {
+                var project = new Project();
+                project.Name = "Corrective Action";
+                project.Icon = "fas fa-folder text-warning";
+                if (AbpSession.TenantId != null)
+                {
+                    project.TenantId = (int?)AbpSession.TenantId;
+                }
+
+                project.Code = await GetNextChildCodeAsync(project.ParentId);
+                project.AccessType = 2;
+                project.Type = 3;
+                var Pid = await _projectRepository.InsertAndGetIdAsync(project);
+
+               
+            }
+        }
+
+        public async Task<IEnumerable<Employee>> UserListWithDepartment()
+        {
+            var parameters = new SqlParameter[] {
+                new  SqlParameter("@TenantId", AbpSession.TenantId ?? 0)
+            };
+            var data = ObjectMapper.Map<List<Employee>>(await _storeProcedureRepository.GetStoreProcedureService("GetAllUserWithDepartment", parameters));
+            var groupedData = data.GroupBy(c => new { c.DisplayName, c.Id, c.ParentId }).ToList();
+            List<Employee> result = new List<Employee>();
+
+            foreach (var group in groupedData)
+            {
+                var parentNode = new Employee
+                {
+                    Id = group.Key.Id,
+                    ParentId = group.Key.ParentId,
+                    Fullname = group.Key.DisplayName,
+                    Icon = "home",
+                    Expanded = false,
+                    HasTeam = true,
+                    selectable = false,
+                };
+                result.Add(parentNode);
+                if (group.Key.ParentId != null)
+                {
+                    foreach (var itm in group)
+                    {
+                        var childNode = new Employee
+                        {
+                            Id = (itm.Id + "-" + itm.UserId),
+                            ParentId = group.Key.Id,
+                            UserId = itm.UserId,
+                            Fullname = itm.Fullname,
+                            DesignationTitle = itm.DesignationTitle,
+                            Expanded = false,
+                            HasTeam = true,
+                            selectable = true,
+                        };
+                        result.Add(childNode);
+                    }
+                }
+
+
+            }
+            return result;
+
+        }
+
         public async Task<List<CorrectiveActionUserLookupTableDto>> GetAllUserWithoutForTableDropdown()
         {
           
@@ -2499,6 +2730,30 @@ namespace GRC.CAR
 
             return data;
 
+        }
+        public virtual async Task<string> GetNextChildCodeAsync(int? parentId)
+        {
+            Project project = await GetLastChildOrNullAsync(parentId);
+            if (project == null)
+            {
+                string parentCode = (!parentId.HasValue) ? null : (await GetCodeAsync(parentId.Value));
+                return Project.AppendCode(parentCode, Project.CreateCode(1));
+            }
+
+            return Project.CalculateNextCode(project.Code);
+        }
+        public virtual async Task<Project> GetLastChildOrNullAsync(int? parentId)
+        {
+            IOrderedQueryable<Project> queryable = from ou in _projectRepository.GetAll()
+                                                   where ou.ParentId == parentId
+                                                   orderby ou.Code descending
+                                                   select ou;
+            return await AsyncQueryableExecuter.FirstOrDefaultAsync(queryable);
+        }
+
+        public virtual async Task<string> GetCodeAsync(int id)
+        {
+            return (await _projectRepository.GetAsync(id)).Code;
         }
         public async Task<dynamic> CARByDepartmentChart()
         {

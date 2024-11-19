@@ -51,8 +51,13 @@
 					<div class="form-group">
 
 						<label for="SkillSet_Title" class="form-label">@L("AssessmentValidation")</label>
-						@Html.DropDownList("managerId", new SelectList(Model.UserList, "Value", "Text", Model.SkillSetResult.ManagerId.ToString()), @L("SelectYourManagerForValidation"), new { @class = "form-control" })
-					</div>
+@* 						@Html.DropDownList("managerId", new SelectList(Model.UserList, "Value", "Text", Model.SkillSetResult.ManagerId.ToString()), @L("SelectYourManagerForValidation"), new { @class = "form-control" })
+						*@					  <ejs-dropdowntree id="managerId" name="managerId" width="100%" popupHeight="350px" AllowFiltering="true" cssClass="ddt-template" placeholder="Select an employee" headerTemplate="@Html.Raw("<div class=\"head\">Employee List</div>")"
+											itemTemplate="${conditionalTemplate(data)}"
+											valueTemplate="${valueTemplate(data)}">
+							<e-dropdowntree-fields imageURL="/Profile/GetProfilePictureByUser?userId=${UserId}" dataSource="@Model.UserList" value="Id" parentValue="ParentId" text="Fullname" hasChildren="HasTeam" expanded="Expanded" selectable="selectable"></e-dropdowntree-fields>
+						</ejs-dropdowntree>
+</div>
 				</div>
 			</div>
 			
@@ -168,4 +173,20 @@
         </div>
 </div>
 
+<script type="text/javascript">
+
+	var data = @Html.Raw(Json.Serialize(Model.UserList));
+	$(document).ready(function () {
+		debugger;
+		var dropDownTreeInstance = ej.base.getComponent(document.getElementById('managerId'), 'dropdowntree');
+		var selectedItem = data.find(item => item.userId === '@Model.SkillSetResult.ManagerId');
+
+		if (selectedItem) {
+			// Set the selected value based on the id of the matched item
+			dropDownTreeInstance.value = [selectedItem.id];
+			dropDownTreeInstance.dataBind();
+		}
+	});
+</script>
+<ejs-scripts></ejs-scripts>
 @await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithSaveAndCancel.cshtml")

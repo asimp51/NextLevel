@@ -439,23 +439,24 @@
         $(document).on('click', '.delFile', function () {
 
             var id = this.id;
+            var $this = $(this);
             abp.message.confirm(
                 '',
                 app.localize('AreYouSure'),
                 function (isConfirmed) {
                     if (isConfirmed) {
-                        $(this).remove();
+                        debugger
 
                         $.ajax({
                             type: "POST",
                             dataType: 'json',
                             url: abp.appPath + 'App/Incidents/DeleteFile',
-                            data: { url: this.id },
+                            data: { url: id },
                             success: function (response) {
                                 debugger;
                                 abp.ui.clearBusy();
                                 abp.notify.success(app.localize('SuccessfullyDeleted'));
-
+                                $this.closest('tr').remove();
 
                             },
                             error: function (e) {
@@ -625,7 +626,7 @@
         //var editor = CKEDITOR.replace("Incident_WhatHappend", { height: 150 });
 
 
-        $("#Incident_IncidentNotifiedName,#Incident_IncidentWitnessName,#IncidentResponce_WhoNoified").select2({
+        $("#Incident_IncidentNotifiedName,#Incident_IncidentWitnessName,#IncidentResponce_WhoNoified,#Incident_ObservationInvolved,#Incident_ObservationWintnessName").select2({
             tags: true,
             tokenSeparators: [','],
             createTag: function (params) {
@@ -671,7 +672,19 @@
             });
         }
 
+        if (preselectedOITags != null) {
+            preselectedOITags.forEach(function (tag) {
+                var option = new Option(tag, tag, true, true);
+                $('#Incident_ObservationInvolved').append(option).trigger('change');
+            });
+        }
 
+        if (preselectedOWTags != null) {
+            preselectedOWTags.forEach(function (tag) {
+                var option = new Option(tag, tag, true, true);
+                $('#Incident_ObservationWintnessName').append(option).trigger('change');
+            });
+        }
 
         var _createOrEditModal = new app.ModalManager({
             viewUrl: abp.appPath + 'App/FiveWhies/CreateOrEditModal',
@@ -894,6 +907,24 @@
                 $("#Incident_Status").val(2);
             }
 
+
+        });
+
+        $('input:radio[name="isSafe"]').on('change', function (e) {
+            debugger
+            var id = this.value;
+            if (id == 2) {
+                $("#UnsafeConditionId").show();
+                $("#UnsafePeopleId").hide();
+            }
+            else if (id == 1) {
+                $("#UnsafePeopleId").show();
+                $("#UnsafeConditionId").hide();
+            }
+            else {
+                $("#UnsafePeopleId").show();
+                $("#UnsafeConditionId").show();
+            }
 
         });
 

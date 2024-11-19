@@ -386,7 +386,7 @@ namespace GRC.Web.Areas.App.Controllers
 
             //// Pass the report to the view  
             //ViewData["Report"] = report;
-            HttpContext.Session.SetString("ReportId", id.ToString());
+            HttpContext.Session.SetString("RiskReportId", id.ToString());
 
             return View();
         }

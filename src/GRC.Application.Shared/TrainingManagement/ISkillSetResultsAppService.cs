@@ -7,6 +7,7 @@ using GRC.Dto;
 using System.Collections.Generic;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.AspNetCore.Http;
+using GRC.MRM.Dtos;
 
 namespace GRC.TrainingManagement
 {
@@ -22,7 +23,7 @@ namespace GRC.TrainingManagement
 
 		Task<GetSkillSetResultForViewDto> GetSkillSetResultForView(int id);
 		Task<long?> GetUserManagerId(long userId);
-		Task<IEnumerable<SelectListItem>> UserListWithDepartment();
+        Task<IEnumerable<Employee>> UserListWithDepartment();
 		Task<GetSkillSetResultForViewDto> GetSkillSetResult(int? id);
 
 

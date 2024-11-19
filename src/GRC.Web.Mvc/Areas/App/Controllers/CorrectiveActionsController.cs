@@ -39,6 +39,10 @@ using Microsoft.AspNetCore.Http;
 using OpenAI.Chat;
 using System.ClientModel;
 using DevExpress.XtraReports.Native.CodeCompletion;
+using GRC.WorkManagement;
+using Abp.Organizations;
+using Abp.Runtime.Security;
+using GRC.Inspection;
 
 namespace GRC.Web.Areas.App.Controllers
 {
@@ -57,9 +61,16 @@ namespace GRC.Web.Areas.App.Controllers
         private readonly IRepository<AuditFinding> _auditFindingRepository;
         private readonly IRepository<CorrectiveActionFile> _correctiveActionFileRepository;
         private readonly IConfigurationRoot _appConfiguration;
+        private readonly IRepository<Project> _projectRepository;
+        private readonly IRepository<ProjectFile> _projectFileRepository;
 
-        public CorrectiveActionsController(IAppConfigurationAccessor configurationAccessor, IRepository<CorrectiveActionFile> correctiveActionFileRepository, IRepository<AuditFinding> auditFindingRepository, IRepository<InternalAuditPlan> internalAuditPlanRepository, ICorrectiveActionFilesAppService correctiveActionFilesAppService, TenantManager tenantManager, UserManager userManager, IHostEnvironment env, IRCAProposedPersonsAppService rcaProposedPersonsAppService, IProposedActionCommunicatesAppService proposedActionCommunicatesAppService, ICorrectiveActionsAppService correctiveActionsAppService)
+        private readonly IRepository<OrganizationUnit, long> _lookup_organizationUnitRepository;
+
+        public CorrectiveActionsController(IRepository<ProjectFile> projectFileRepository,IRepository<OrganizationUnit, long> lookup_organizationUnitRepository,IRepository<Project> projectRepository,IAppConfigurationAccessor configurationAccessor, IRepository<CorrectiveActionFile> correctiveActionFileRepository, IRepository<AuditFinding> auditFindingRepository, IRepository<InternalAuditPlan> internalAuditPlanRepository, ICorrectiveActionFilesAppService correctiveActionFilesAppService, TenantManager tenantManager, UserManager userManager, IHostEnvironment env, IRCAProposedPersonsAppService rcaProposedPersonsAppService, IProposedActionCommunicatesAppService proposedActionCommunicatesAppService, ICorrectiveActionsAppService correctiveActionsAppService)
         {
+            _projectFileRepository = projectFileRepository;
+            _lookup_organizationUnitRepository = lookup_organizationUnitRepository;
+            _projectRepository = projectRepository;
             _correctiveActionsAppService = correctiveActionsAppService;
             _proposedActionCommunicatesAppService = proposedActionCommunicatesAppService;
             _rcaProposedPersonsAppService = rcaProposedPersonsAppService;
@@ -188,7 +199,7 @@ namespace GRC.Web.Areas.App.Controllers
                 CorrectiveActionOrganizationUnitList = await _correctiveActionsAppService.GetAllOrganizationUnitForTableDropdown(),
                 CorrectiveActionDocumentManagementList = await _correctiveActionsAppService.GetAllDocumentManagementForTableDropdown(),
                 CorrectiveActionUserWithoutDepartmentList = await _correctiveActionsAppService.GetAllUserWithoutForTableDropdown(),
-                CorrectiveActionUserList = await _correctiveActionsAppService.GetAllUserForTableDropdown(),
+                CorrectiveActionUserList = await _correctiveActionsAppService.UserListWithDepartment(),
             };
 
 
@@ -246,7 +257,7 @@ namespace GRC.Web.Areas.App.Controllers
                 CorrectiveActionOrganizationUnitList = await _correctiveActionsAppService.GetAllOrganizationUnitForTableDropdown(),
                 CorrectiveActionDocumentManagementList = await _correctiveActionsAppService.GetAllDocumentManagementForTableDropdown(),
                 CorrectiveActionUserWithoutDepartmentList = await _correctiveActionsAppService.GetAllUserWithoutForTableDropdown(),
-                CorrectiveActionUserList = await _correctiveActionsAppService.GetAllUserForTableDropdown(),
+                CorrectiveActionUserList = await _correctiveActionsAppService.UserListWithDepartment(),
                 MasterRecordId = id,
                 ModuleId = (int)GRC.Status.ModuleStatusNames.ChatModuleName.Risk
             };
@@ -429,31 +440,25 @@ namespace GRC.Web.Areas.App.Controllers
         {
 
             var id = await _correctiveActionsAppService.CreateOrEdit(obj);
+            int projectId;
 
-
-            ////////////////////// AjaxBased ///////////////////////////////
-            // var Username = _userManager.FindByIdAsync(AbpSession.GetUserId().ToString()).Result.FullName;
-
-            //string tenant = "Next Level";
-
-            //if (AbpSession.TenantId != null)
-            //{
-            //    tenant = _tenantManager.GetByIdAsync(AbpSession.GetTenantId()).Result.TenancyName;
-            //}
-
-            //string filePath = string.Empty;
-            //string DirPath = "/Clients/" + tenant + "/CAR/" + id + "/";
-            //string DirPathWithFileName = string.Empty;
-            //string fileName = string.Empty;
-            //string fileExt = string.Empty;
-            //var dir = Path.Combine(_env.ContentRootPath + "\\wwwroot\\Clients\\" + tenant, "CAR\\" + id);
+            var project = (from pf in _projectRepository.GetAll()
+                           where pf.Name.Contains("Corrective Action")
+                           select pf).FirstOrDefault();
+            var ou = _lookup_organizationUnitRepository.FirstOrDefault(c => c.Id == obj.OrganizationUnitId);
+            var project1 = (from pf in _projectRepository.GetAll()
+                            where pf.Name.Contains(ou.DisplayName)
+                            select pf).FirstOrDefault();
+            project.ParentId = project1.Id;
+            await _projectRepository.UpdateAsync(project);
+            projectId = project.Id;
 
             if (Request.Form.Files.Count > 0)
             {
-                for (int i = 0; i < Request.Form.Files.Count; i++)
+                foreach (var itm in Request.Form.Files)
                 {
-                    var file = Request.Form.Files[i];
-                    var uniqueFileName = GetUniqueFileName(file.FileName);
+                    ProjectFile Pf = new ProjectFile();
+                    var file = itm;
 
                     //Check input
                     if (file == null)
@@ -466,24 +471,49 @@ namespace GRC.Web.Areas.App.Controllers
                         throw new UserFriendlyException(L("File_SizeLimit_Error"));
                     }
 
-                    byte[] fileBytes;
-                    using (var stream = file.OpenReadStream())
+                    var URL = await _correctiveActionsAppService.UploadDocument(file, "CorrectiveAction/"  + id);
+
+                    Pf.FileExtension = Path.GetExtension(file.FileName);
+                    Pf.FilePath = SimpleStringCipher.Instance.Encrypt(URL); ;
+                    Pf.ContentType = file.ContentType;
+                    Pf.FileName = Path.GetFileNameWithoutExtension(file.FileName);
+                    Pf.DocumentName = Path.GetFileNameWithoutExtension(file.FileName);
+                    Pf.FileSize = file.Length;
+                    Pf.RecordId = (int)id; //subfolders.FirstOrDefault().Project.Id;
+                    //Pf.DocumentTemplateType = obj.DocumentTemplateType;
+                    //Pf.OrganizationUnitId = obj.OrganizationUnitId;
+                    //Pf.DocumentCategoryId = obj.DocumentCategoryId;
+                    //Pf.DocumentTypeId = obj.DocumentTypeId;
+                    Pf.ProjectId = projectId;
+                    Pf.OldProjectId = projectId;
+                    Pf.Hierarchy = "Corective >";
+                    Pf.ActiveFile = true;
+                    Pf.CurrentFile = false;
+                    Pf.RetentionType = 1;
+                    Pf.ResolutionStatus = 4;
+                    //    Pf.DocumentNo = obj.DocumentNo;
+                    //  Pf.Version = "1";
+                    Pf.ModuleId = (int?)GRC.Status.ModuleStatusNames.ChatModuleName.CorrectiveAction;
+                    if (AbpSession.TenantId != null)
                     {
-                        fileBytes = stream.GetAllBytes();
-                        //long fileSizeibKbs = fileSizeibBytes / 1024;
-                        //long fileSizeibMbs = fileSizeibBytes / (1024 * 1024);
+                        Pf.TenantId = (int?)AbpSession.TenantId;
                     }
-                    CorrectiveActionFile CorectiveFile = new CorrectiveActionFile();
-                    CorectiveFile.CorrectiveActionId = (int)id;
-                    CorectiveFile.StatusName = obj.StatusName;
-                    CorectiveFile.Status = obj.Status;
-                    CorectiveFile.FileName = uniqueFileName;
-                    CorectiveFile.FileExtension = Path.GetExtension(file.FileName);
-                    CorectiveFile.Bytes = fileBytes;
-                    CorectiveFile.ContentType = file.ContentType;
-                    CorectiveFile.FileSize = file.Length;
-                    await _correctiveActionFileRepository.InsertAsync(CorectiveFile);
+                    await _projectFileRepository.InsertAsync(Pf);
                     await CurrentUnitOfWork.SaveChangesAsync();
+                    //byte[] fileBytes;
+                    //using (var stream = file.OpenReadStream())
+                    //{
+                    //    fileBytes = stream.GetAllBytes();
+                    //    //long fileSizeibKbs = fileSizeibBytes / 1024;
+                    //    //long fileSizeibMbs = fileSizeibBytes / (1024 * 1024);
+                    //}
+                    //IncidentFile.FileExtension = Path.GetExtension(file.FileName);
+                    //IncidentFile.Bytes = fileBytes;
+                    //IncidentFile.ContentType = file.ContentType;
+                    //IncidentFile.FileName = file.FileName;
+                    //IncidentFile.FileSize = file.Length;
+
+                    //await _incidentFilesAppService.CreateOrEdit(IncidentFile);
                 }
             }
 

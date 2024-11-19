@@ -13,7 +13,9 @@ namespace GRC.CAR.Dtos
 		public string PossibleCauseDescription { get; set; }
 
 		public long? MRId { get; set; }
-		public  string CARCode { get; set; }
+        public bool IsMR { get; set; }
+
+        public string CARCode { get; set; }
 
 		public int? FiveId { get; set; }
 		

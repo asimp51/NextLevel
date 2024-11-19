@@ -83,6 +83,10 @@ public IEnumerable<SelectListItem> IncidentOrganizationUnitList { get; set;}
         public string[] IncidentWitnessNameList { get; set; }
 
         public string[] WhoNoifiedList { get; set; }
+        public string[] ObservationInvolvedList { get; set; }
+
+        public string[] ObservationWintnessList { get; set; }
+
 
         public List<IncidentIncidentPreventionLookupTableDto> IncidentIncidentPreventionList { get; set;}
         public string[] PreventionList { get; set; }

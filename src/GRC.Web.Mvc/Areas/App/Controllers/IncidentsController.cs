@@ -32,6 +32,7 @@ using Microsoft.Extensions.Configuration;
 using GRC.Configuration;
 using DevExpress.Office.Utils;
 using GRC.Authorization.Users.Dto;
+using Abp.Organizations;
 
 namespace GRC.Web.Areas.App.Controllers
 {
@@ -51,9 +52,11 @@ namespace GRC.Web.Areas.App.Controllers
         private readonly IRepository<ProjectFile> _projectFileRepository;
         private readonly IConfigurationRoot _appConfiguration;
         private readonly IRepository<IncidentCollaboration> _incidentCollaborationRepository;
+        private readonly IRepository<OrganizationUnit, long> _lookup_organizationUnitRepository;
 
-        public IncidentsController(IRepository<IncidentCollaboration> incidentCollaborationRepository,IAppConfigurationAccessor configurationAccessor, IRepository<ProjectFile> projectFileRepository,IRepository<Project> projectRepository,IRepository<IncidentResponce> incidentResponceRepository, IRepository<IncidentInjury> incidentInjuryRepository, IRepository<IncidentFile> incidentFileRepository, IIncidentFilesAppService incidentFilesAppService, TenantManager tenantManager, UserManager userManager, IHostEnvironment env, IIncidentsAppService incidentsAppService)
+        public IncidentsController(IRepository<OrganizationUnit, long> lookup_organizationUnitRepository,IRepository<IncidentCollaboration> incidentCollaborationRepository,IAppConfigurationAccessor configurationAccessor, IRepository<ProjectFile> projectFileRepository,IRepository<Project> projectRepository,IRepository<IncidentResponce> incidentResponceRepository, IRepository<IncidentInjury> incidentInjuryRepository, IRepository<IncidentFile> incidentFileRepository, IIncidentFilesAppService incidentFilesAppService, TenantManager tenantManager, UserManager userManager, IHostEnvironment env, IIncidentsAppService incidentsAppService)
         {
+            _lookup_organizationUnitRepository = lookup_organizationUnitRepository;
             _projectFileRepository = projectFileRepository;
             _projectRepository = projectRepository;
             _incidentsAppService = incidentsAppService;
@@ -206,6 +209,8 @@ namespace GRC.Web.Areas.App.Controllers
                 IncidentNotifiedNameList= getIncidentForEditOutput.Incident.IncidentNotifiedName != null ? getIncidentForEditOutput.Incident.IncidentNotifiedName.Split(',').Select(item => item.Trim().ToString()).ToArray() : null,
                 IncidentWitnessNameList= getIncidentForEditOutput.Incident.IncidentWitnessName != null ? getIncidentForEditOutput.Incident.IncidentWitnessName.Split(',').Select(item => item.Trim().ToString()).ToArray() : null,
                 WhoNoifiedList = getIncidentForEditOutput.Incident.WhoNoified != null ? getIncidentForEditOutput.Incident.WhoNoified.Split(',').Select(item => item.Trim().ToString()).ToArray() : null,
+                ObservationInvolvedList = getIncidentForEditOutput.Incident.ObservationInvolved != null ? getIncidentForEditOutput.Incident.ObservationInvolved.Split(',').Select(item => item.Trim().ToString()).ToArray() : null,
+                ObservationWintnessList = getIncidentForEditOutput.Incident.ObservationWintnessName != null ? getIncidentForEditOutput.Incident.ObservationWintnessName.Split(',').Select(item => item.Trim().ToString()).ToArray() : null,
 
             };
 
@@ -219,25 +224,46 @@ namespace GRC.Web.Areas.App.Controllers
             int projectId;
             string category;
             if(obj.IncidentCategoryId==1)
-            {
+            { 
                 category = "Accident";
-                projectId = (from pf in _projectRepository.GetAll()
+                var project = (from pf in _projectRepository.GetAll()
                            where pf.Name.Contains("Accident")
-                           select pf.Id).FirstOrDefault();
+                           select pf).FirstOrDefault();
+                var ou =_lookup_organizationUnitRepository.FirstOrDefault(c=>c.Id== obj.OrganizationUnitId);
+                var project1=(from pf in _projectRepository.GetAll()
+                 where pf.Name.Contains(ou.DisplayName)
+                 select pf).FirstOrDefault();
+                project.ParentId = project1.Id;
+                await _projectRepository.UpdateAsync(project);
+                projectId = project.Id;
             }
             else if(obj.IncidentCategoryId==2)
             {
                 category = "Near Miss";
-                projectId = (from pf in _projectRepository.GetAll()
+               var project = (from pf in _projectRepository.GetAll()
                              where pf.Name.Contains("Near Miss")
-                             select pf.Id).FirstOrDefault();
+                             select pf).FirstOrDefault();
+                var ou = _lookup_organizationUnitRepository.FirstOrDefault(c => c.Id == obj.OrganizationUnitId);
+                var project1 = (from pf in _projectRepository.GetAll()
+                                where pf.Name.Contains(ou.DisplayName)
+                                select pf).FirstOrDefault();
+                project.ParentId = project1.Id;
+                await _projectRepository.UpdateAsync(project);
+                projectId = project.Id;
             }
             else
             {
                 category = "Observation";
-                projectId = (from pf in _projectRepository.GetAll()
+              var  project = (from pf in _projectRepository.GetAll()
                              where pf.Name.Contains("Observation")
-                             select pf.Id).FirstOrDefault();
+                             select pf).FirstOrDefault();
+                var ou = _lookup_organizationUnitRepository.FirstOrDefault(c => c.Id == obj.OrganizationUnitId);
+                var project1 = (from pf in _projectRepository.GetAll()
+                                where pf.Name.Contains(ou.DisplayName)
+                                select pf).FirstOrDefault();
+                project.ParentId = project1.Id;
+                await _projectRepository.UpdateAsync(project);
+                projectId = project.Id;
             }
 
             if (Request.Form.Files.Count > 0)

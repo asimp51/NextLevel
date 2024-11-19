@@ -330,7 +330,7 @@ namespace GRC.InternalAudit
 
                                           let DepartmentName = (from o1 in _internalAuditScheduleDepartmentsRepository.GetAll()
                                                                 join o2 in _organizationUnitRepository.GetAll() on o1.OrganizationUnitId equals o2.Id
-                                                                where o1.InternalAuditScheduleId == input.Id
+                                                                where o1.InternalAuditScheduleId == o.Id
                                                                 select o2.DisplayName).ToList()
 
                                           let AuditTeam = (from o1 in _internalAuditPlanAuditTeamRepository.GetAll()
@@ -343,7 +343,7 @@ namespace GRC.InternalAudit
                                                                                                  select o2).ToList()
                                           let AuditCriteriaName = (from o1 in _internalAuditScheduleAuditCriteriasRepository.GetAll()
                                                                    join o2 in _ltAuditCriteriaRepository.GetAll() on o1.LTAuditCriteriaId equals o2.Id
-                                                                   where o1.InternalAuditScheduleId == input.Id
+                                                                   where o1.InternalAuditScheduleId == o.Id
                                                                    select o2.AuditCriteriaName).ToList()
 
                                           select new GetInternalAuditScheduleForViewDto()
@@ -369,10 +369,10 @@ namespace GRC.InternalAudit
                                               },
                                               InternalAuditPlan = InternalAuditPlans,
                                               AuditCriteria = string.Join(", ", AuditCriteriaName),
-                                              OrganizationUnit = string.Join(", ", AuditCriteriaName),
+                                              OrganizationUnit = string.Join(", ", DepartmentName),
                                               Auditor= ObjectMapper.Map<List<UserListDto>>(LeadAuditor),
                                               AuditTeam = ObjectMapper.Map<List<UserListDto>>(AuditTeam),
-                                              TenantName= TenantManager.FindById((int)AbpSession.TenantId).TenancyName
+                                              TenantName= TenantManager.FindById((int)AbpSession.TenantId).Name
                                           }).FirstOrDefault();
             var userList = await _userManager.GetUsersInRoleAsync(StaticRoleNames.Tenants.ManagementRepresentative);
 
@@ -399,7 +399,7 @@ namespace GRC.InternalAudit
             sb.AppendLine("<tbody>");
             sb.AppendLine("<tr>");
             sb.AppendLine("<td height=\"120\" width=\"175\" rowspan=\"2\" valign=\"middle\">");
-            sb.AppendLine($"<img src=\"https://mynextlevel.online/{internalAuditSchedules.GetLogoUrl("/", "")}\" width=\"150\" height=\"55\" alt=\"Next Level\">");
+            sb.AppendLine($"<img src=\"https://mynextlevel.online/TenantCustomization/GetLogo?tenantId={AbpSession.TenantId}\" width=\"150\" height=\"55\" alt=\"Next Level\">");
             sb.AppendLine("</td>");
             sb.AppendLine("</tr>");
             sb.AppendLine("<tr>");
@@ -457,17 +457,17 @@ namespace GRC.InternalAudit
 
             sb.AppendLine("</td>");
             sb.AppendLine("</tr>");
-            sb.AppendLine("<tr height=\"0\">");
-            sb.AppendLine("<td width=\"170\"></td>");
-            sb.AppendLine("<td width=\"136\"></td>");
-            sb.AppendLine("<td width=\"43\"></td>");
-            sb.AppendLine("<td width=\"17\"></td>");
-            sb.AppendLine("<td width=\"75\"></td>");
-            sb.AppendLine("<td width=\"37\"></td>");
-            sb.AppendLine("<td width=\"52\"></td>");
-            sb.AppendLine("<td width=\"35\"></td>");
-            sb.AppendLine("<td width=\"134\"></td>");
-            sb.AppendLine("</tr>");
+            //sb.AppendLine("<tr height=\"0\">");
+            //sb.AppendLine("<td width=\"170\"></td>");
+            //sb.AppendLine("<td width=\"136\"></td>");
+            //sb.AppendLine("<td width=\"43\"></td>");
+            //sb.AppendLine("<td width=\"17\"></td>");
+            //sb.AppendLine("<td width=\"75\"></td>");
+            //sb.AppendLine("<td width=\"37\"></td>");
+            //sb.AppendLine("<td width=\"52\"></td>");
+            //sb.AppendLine("<td width=\"35\"></td>");
+            //sb.AppendLine("<td width=\"134\"></td>");
+            //sb.AppendLine("</tr>");
             sb.AppendLine("</tbody>");
             sb.AppendLine("</table>");
 

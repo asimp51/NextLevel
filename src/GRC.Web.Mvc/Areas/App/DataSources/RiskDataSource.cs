@@ -47,7 +47,7 @@ namespace GRC.Web.Areas.App.DataSources
 
         public async Task<List<RiskDto>> GetRisks()
         {
-            var Id = Convert.ToInt32(_contextAccessor.HttpContext.Session.GetString("ReportId"));
+            var Id = Convert.ToInt32(_contextAccessor.HttpContext.Session.GetString("RiskReportId"));
 
             var output = await _risksAppService.GetNewRiskReport(Id);
             return output;

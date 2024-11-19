@@ -6,6 +6,7 @@ using DevExpress.XtraReports.Web.Extensions;
 using DocumentFormat.OpenXml.Office2010.Excel;
 using GRC.Common;
 using GRC.Common.Dtos;
+using GRC.InternalAudit;
 using GRC.RiskManagement;
 using GRC.Web.Areas.App.PredefinedReports;
 using Microsoft.AspNetCore.Hosting;
@@ -26,15 +27,18 @@ namespace GRC.Web.Areas.App.Services
         const string FileExtension = ".repx";
         private readonly IReportsAppService _reportsAppService;
         public IAbpSession AbpSession { get; set; }
-        private readonly IRisksAppService _risksAppService;
 
-        public CustomReportStorageWebExtension(IRisksAppService risksAppService,IReportsAppService reportsAppService,IWebHostEnvironment env)
+        private readonly IRisksAppService _risksAppService;
+        private readonly IInternalAuditSchedulesAppService _internalAuditSchedulesAppService;
+
+        public CustomReportStorageWebExtension(IInternalAuditSchedulesAppService internalAuditSchedulesAppService,IRisksAppService risksAppService,IReportsAppService reportsAppService,IWebHostEnvironment env)
         {
             //ReportDirectory = Path.Combine(env.ContentRootPath, "Reports");
             //if (!Directory.Exists(ReportDirectory))
             //{
             //    Directory.CreateDirectory(ReportDirectory);
             //}
+            _internalAuditSchedulesAppService = internalAuditSchedulesAppService;
             _risksAppService = risksAppService;
             _reportsAppService = reportsAppService;
             AbpSession = NullAbpSession.Instance;
@@ -76,6 +80,7 @@ namespace GRC.Web.Areas.App.Services
 
             if (url == "RiskReport")
             {
+                
                 getReportForEditOutput = await _risksAppService.GetReport();
                 if (getReportForEditOutput != null)
                 {
@@ -106,6 +111,16 @@ namespace GRC.Web.Areas.App.Services
 
                 //}
             }
+            else if(url=="3")
+            {
+
+                getReportForEditOutput = await _internalAuditSchedulesAppService.GetReport();
+                if (getReportForEditOutput != null)
+                {
+                    return getReportForEditOutput.Report.ReportLayout;
+
+                }
+            }
             // Returns report layout data stored in a Report Storage using the specified URL. 
             // This method is called only for valid URLs after the IsValidUrl method is called.
             throw new DevExpress.XtraReports.Web.ClientControls.FaultException(string.Format("Could not find report '{0}'.", url));
@@ -120,7 +135,9 @@ namespace GRC.Web.Areas.App.Services
             var Uchk = AbpSession.UserId;
             var reportData = await _reportsAppService.GetAll();
             var reports = reportData;
-            return  reports.ToDictionary(x => x.Report.Id.ToString(), y => y.Report.Title);
+            //     return  reports.ToDictionary(x => x.Report.Id.ToString(), y => y.Report.Title);
+            return reports.ToDictionary(x => x.Report.Id.ToString(), y => y.Report.Title);
+
         }
         public override async Task SetDataAsync(XtraReport report, string url)
         {

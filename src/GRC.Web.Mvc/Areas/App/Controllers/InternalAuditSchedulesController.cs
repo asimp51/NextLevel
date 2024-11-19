@@ -304,7 +304,17 @@ namespace GRC.Web.Areas.App.Controllers
             return PartialView("_AuditByDepartmentChart", ViewBag.DepartmentData);
 		}
 
-		[HttpPost]
+
+        public async Task<ActionResult> Report(int? id,int Type)
+        {
+           
+            HttpContext.Session.SetString("AuditReportId", id.ToString());
+            HttpContext.Session.SetString("Type", Type.ToString());
+
+            return View();
+        }
+
+        [HttpPost]
 		public async Task<ActionResult> AuditCount()
 		{
 			IEnumerable<dynamic> AuditCountByStatus = await _internalAuditSchedulesAppService.AuditCountByStatus();

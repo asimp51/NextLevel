@@ -552,7 +552,16 @@ namespace GRC.Inspection
                 incident.IncidentWitnessName = string.Join(",", input.IncidentWitnessNameList);
 
             }
+            if (input.ObservationInvolvedList != null)
+            {
+                input.ObservationInvolved = string.Join(",", input.ObservationInvolvedList);
 
+            }
+            if (input.ObservationWintnessList != null)
+            {
+                input.ObservationWintnessName = string.Join(",", input.ObservationWintnessList);
+
+            }
             if (input.UnsafePractices != null)
             {
                 incident.UnsafePracticeData = string.Join(",", input.UnsafePractices);
@@ -732,6 +741,16 @@ namespace GRC.Inspection
                 input.WhoNoified = string.Join(",", input.WhoNoifiedList);
 
             }
+            if (input.ObservationInvolvedList != null)
+            {
+                input.ObservationInvolved = string.Join(",", input.ObservationInvolvedList);
+
+            }
+            if (input.ObservationWintnessList != null)
+            {
+                input.ObservationWintnessName = string.Join(",", input.ObservationWintnessList);
+
+            }
             if (input.UnsafePractices != null)
             {
                 input.UnsafePracticeData = string.Join(",", input.UnsafePractices);
@@ -907,8 +926,7 @@ namespace GRC.Inspection
 			{
                 var project = new Project();
                 project.Name = "Incident";
-                project.Description = "This is Incident Space";
-                project.Icon = "fas fa-door-closed";
+                project.Icon = "fas fa-folder text-warning";
                 if (AbpSession.TenantId != null)
                 {
                     project.TenantId = (int?)AbpSession.TenantId;
@@ -916,7 +934,7 @@ namespace GRC.Inspection
 
                 project.Code = await GetNextChildCodeAsync(project.ParentId);
                 project.AccessType = 2;
-                project.Type = 1;
+                project.Type = 3;
                 var Pid = await _projectRepository.InsertAndGetIdAsync(project);
 
                 var project1 = new Project();

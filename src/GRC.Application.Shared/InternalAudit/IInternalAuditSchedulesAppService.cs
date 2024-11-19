@@ -4,6 +4,10 @@ using Abp.Application.Services;
 using Abp.Application.Services.Dto;
 using GRC.InternalAudit.Dtos;
 using GRC.Dto;
+using GRC.RiskManagement.Dtos;
+using System.Collections.Generic;
+using GRC.Common.Dtos;
+using GRC.Inspection.Dtos;
 
 
 namespace GRC.InternalAudit
@@ -11,10 +15,13 @@ namespace GRC.InternalAudit
     public interface IInternalAuditSchedulesAppService : IApplicationService 
     {
         Task<PagedResultDto<GetInternalAuditScheduleForViewDto>> GetAll(GetAllInternalAuditSchedulesInput input);
+        Task<GetReportForViewDto> GetReport();
+        Task<List<IncidentFileDto>> GetFilesInSubfolder(string directoryName);
 
         Task<GetInternalAuditScheduleForViewDto> GetInternalAuditScheduleForView(int id);
 
 		Task<GetInternalAuditScheduleForEditOutput> GetInternalAuditScheduleForEdit(EntityDto input);
+        Task<AuditReportViewModel> GetAuditReport(int Id,int Type);
 
         Task<object> CreateOrEdit(CreateOrEditInternalAuditScheduleDto input);
         Task<dynamic> GetByAudit(int? planId);

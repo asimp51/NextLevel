@@ -14,12 +14,12 @@
     </div>*@
     <div class="row">
         <div class="col-lg-12">
-         
-                        <form name="AuditFindingInformationsForm" role="form" novalidate class="form-validation">
+
+            <form name="AuditFindingInformationsForm" id="AuditFindingInformationsForm" role="form" novalidate class="form-validation" enctype="multipart/form-data" method="post" action="~/App/AuditFindings/UploadFile">
 
                             @if (Model.IsEditMode)
                             {
-                                <input type="hidden" name="id" value="@Model.AuditFinding.Id" />
+                                <input type="hidden" name="id" id="id" value="@Model.AuditFinding.Id" />
                             }
 
                             <input type="hidden" id="isReportRefresh" name="isReportRefresh" value="@Model.isReportRefresh" />
@@ -75,8 +75,13 @@
                                 </div>
                                 <div class="col-md-6 mb-3">
                                     <label class="form-label" for="AuditFinding_FilePath">@L("AttachEvidence")</label>
-                                    <input class="form-control" id="AuditFinding_FilePath" value="@Model.AuditFinding.FilePath" type="file" name="filePath" />
-
+                        <div class="dropzone needsclick" id="myDropzone3">
+                            <div class="dz-message needsclick">
+                                <i class="fal fa-cloud-upload text-muted mb-3"></i> <br>
+                                <span class="text-uppercase">Drop files here or click to upload.</span>
+                                <br>
+                            </div>
+                        </div>
 
                                 </div>
 
@@ -85,7 +90,88 @@
 
                             </div>
 
+                            <div class="form-row">
+                                <div class="col-md-12">
+                        @if (Model.IsEditMode)
+                        {
 
+
+
+                            <div class="col-md-12">
+                                <table id="FileHistoryVersion" class="table m-0 table-sm table-striped table-light table-bordered table-hover w-100 dt-responsive nowrap">
+                                    <thead>
+                                        <tr>
+                                            <th>@L("FileName")</th>
+
+                                            <th>@L("Actions")</th>
+
+                                        </tr>
+                                    </thead>
+                                    <tbody class="fw-bold text-gray-600">
+                                        @if (Model.MyFiles.Count > 0)
+                                        {
+                                            @foreach (var itm in Model.MyFiles)
+                                            {
+                                                <tr>
+                                                    <td>
+
+                                                        @if (itm.FileExtension == ".docx")
+                                                        {
+
+                                                            <span><img width="20px" src="/images/docx.png" />@itm.FileName</span>
+
+                                                        }
+                                                        else if (itm.FileExtension == ".xlsx")
+                                                        {
+                                                            <span><img width="20px" src="/images/xlsx.png" />@itm.FileName</span>
+
+                                                        }
+                                                        else if (itm.FileExtension == ".pptx")
+                                                        {
+
+                                                            <span><img width="20px" src="/images/pptx.png" />@itm.FileName</span>
+
+                                                        }
+                                                        else if (itm.FileExtension == ".pdf")
+                                                        {
+
+                                                            <span><img width="20px" src="/images/pdf.png" />@itm.FileName</span>
+
+                                                        }
+                                                        else
+                                                        {
+
+                                                            <span><img width="20px" src="@itm.URL" />@itm.FileName</span>
+
+                                                        }
+
+                                                    </td>
+
+
+                                                    <td>
+                                                        <a href="@Url.Action("ViewFile", "AuditFindings", new { url =@itm.URL  ,ext =@itm.FileExtension })" target="_blank" title="@itm.FileName" class="download mr-2"><i class="fas fa-eye"></i></a>
+
+                                                        <a href="#" id="@itm.URL" class="delFile"><i class="fas fa-trash-alt"></i></a>
+
+                                                    </td>
+                                                    <!--end::Actions-->
+                                                </tr>
+
+                                            }
+
+                                        }
+                                        else
+                                        {
+                                            <tr><td colspan="4" style="text-align:center">No record found</td></tr>
+                                        }
+                                    </tbody>
+
+                                </table>
+
+                            </div>
+                        }
+                                </div>
+                            </div>
 
 
                         </form>
@@ -95,4 +181,8 @@
 
 </div>
 
-@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithSaveAndCancel.cshtml")
+<div class="modal-footer">
+    <button type="button" class="btn btn-sm btn-secondary close-button" data-dismiss="modal">@L("Cancel")</button>
+    <button type="button" class="btn btn-sm btn-success save-button"><i class="fa fa-save"></i> @L("Save")</button>
+</div>
+@* @await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithSaveAndCancel.cshtml") *@

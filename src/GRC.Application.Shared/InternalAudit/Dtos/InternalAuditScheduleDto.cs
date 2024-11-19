@@ -2,6 +2,7 @@
 using System;
 using System.Collections.Generic;
 using Abp.Application.Services.Dto;
+using GRC.Authorization.Users.Dto;
 
 namespace GRC.InternalAudit.Dtos
 {
@@ -19,8 +20,12 @@ namespace GRC.InternalAudit.Dtos
 
 		public int? CustomerId { get; set; }
 		public string CustomerName { get; set; }
+        public string AuditCriteria { get; set; }
+        public string OrganizationUnit { get; set; }
+        public List<UserListDto> Auditor { get; set; }
+        public List<UserListDto> AuditTeam { get; set; }
 
-		public DateTime Date { get; set; }
+        public DateTime Date { get; set; }
 
 		public string OrganizationName { get; set; }
 
@@ -45,6 +50,58 @@ namespace GRC.InternalAudit.Dtos
 
 		public virtual string Objective { get; set; }
 		public virtual string AutoCode { get; set; }
+        public InternalAuditPlanDto InternalAuditPlan { get; set; }
 
-	}
+
+    }
+
+
+    public class AuditReportViewModel
+    {
+        public int Type { get; set; }
+        public bool IsReport { get; set; }
+        public GetInternalAuditScheduleForViewDto InternalAuditSchedule { get; set; }
+        public List<AuditReportDto> AuditReports { get; set; }
+        public List<string> MainClause { get; set; }
+        public List<double?> MainClausePer { get; set; }
+        public int TotalFindings { get; set; }
+        public int FindingCount1 { get; set; }
+        public int FindingCount2 { get; set; }
+        public int FindingCount3 { get; set; }
+        public int FindingCount4 { get; set; }
+        public IEnumerable<dynamic> Findings { get; set; }
+        public dynamic LoginInformations { get; set; }
+        public int AuditPlanId { get; set; }
+    }
+
+    public class PercentageDto
+    {
+        public int? Compliant { get; set; }
+        public string Question { get; set; }
+        public int? QuestionId { get; set; }
+
+        public string Description { get; set; }
+        public long CreatorUserId { get; set; }
+        public int AuditfindingId { get; set; }
+
+
+    }
+    public class SubClasueDto
+    {
+        public int? SId { get; set; }
+
+        public string Description { get; set; }
+        public List<PercentageDto> Question { get; set; }
+        public int CPercentage { get; set; }
+        public int NPercentage { get; set; }
+
+    }
+    public class AuditReportDto
+    {
+        public List<SubClasueDto> SubClasue { get; set; }
+        public string MasterTitle { get; set; }
+        public int? Id { get; set; }
+
+
+    }
 }

@@ -126,6 +126,7 @@ namespace GRC.Web.Startup
             services.AddScoped<EmployeeList>();
             services.AddScoped<RiskDataSource>();
             services.AddScoped<StrategyDataSource>();
+            services.AddScoped<AuditDataSource>();
 
             services.AddSingleton(typeof(IConverter), new SynchronizedConverter(new PdfTools()));
             services.AddDevExpressControls();

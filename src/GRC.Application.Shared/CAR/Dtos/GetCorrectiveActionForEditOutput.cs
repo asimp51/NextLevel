@@ -1,6 +1,8 @@
 ﻿using System;
 using Abp.Application.Services.Dto;
 using System.ComponentModel.DataAnnotations;
+using GRC.Inspection.Dtos;
+using System.Collections.Generic;
 
 namespace GRC.CAR.Dtos
 {
@@ -9,8 +11,9 @@ namespace GRC.CAR.Dtos
 		public CreateOrEditCorrectiveActionDto CorrectiveAction { get; set; }
 
 		public string NCSourceName { get; set;}
+        public List<IncidentFileDto> MyFiles { get; set; } = new List<IncidentFileDto>();
 
-		public string InternalAuditScheduleAuditPurpose { get; set;}
+        public string InternalAuditScheduleAuditPurpose { get; set;}
 
 		public string OrganizationUnitDisplayName { get; set;}
 

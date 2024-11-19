@@ -30,6 +30,7 @@ using Stripe;
 using NPOI.POIFS.FileSystem;
 using NPOI.HPSF;
 using GRC.ObjectiveManagement;
+using GRC.MRM.Dtos;
 
 namespace GRC.TrainingManagement
 {
@@ -235,30 +236,51 @@ namespace GRC.TrainingManagement
             return output;
         }
 
-		public async Task<IEnumerable<SelectListItem>> UserListWithDepartment()
+		public async Task<IEnumerable<Employee>> UserListWithDepartment()
 		{
-			var parameters = new SqlParameter[] {
-				new  SqlParameter("@TenantId", AbpSession.TenantId ?? 0)
-			};
-			var data = await _storeProcedureRepository.GetStoreProcedureService("GetAllUserWithDepartment", parameters);
-			var selectListGroups = data
-					.Select(i => i.Department)
-					.Distinct()
-					.ToDictionary(i => i,
-						i => new SelectListGroup
-						{
-							Name = i
-						});
-			return data
-					   .Select(user => new SelectListItem
-					   {
-						   Value = user.Id.ToString(),
-						   Text = user == null || user.FullName == null ? "" : user.FullName.ToString(),
-						   Group = selectListGroups[user.Department],
-						   Disabled = !user.ActivateLogin
-					   });
+            var parameters = new SqlParameter[] {
+                new  SqlParameter("@TenantId", AbpSession.TenantId ?? 0)
+            };
+            var data = ObjectMapper.Map<List<Employee>>(await _storeProcedureRepository.GetStoreProcedureService("GetAllUserWithDepartment", parameters));
+            var groupedData = data.GroupBy(c => new { c.DisplayName, c.Id, c.ParentId }).ToList();
+            List<Employee> result = new List<Employee>();
 
-		}
+            foreach (var group in groupedData)
+            {
+                var parentNode = new Employee
+                {
+                    Id = group.Key.Id,
+                    ParentId = group.Key.ParentId,
+                    Fullname = group.Key.DisplayName,
+                    Icon = "home",
+                    Expanded = false,
+                    HasTeam = true,
+                    selectable = false,
+                };
+                result.Add(parentNode);
+                if (group.Key.ParentId != null)
+                {
+                    foreach (var itm in group)
+                    {
+                        var childNode = new Employee
+                        {
+                            Id = (itm.Id + "-" + itm.UserId),
+                            ParentId = group.Key.Id,
+                            UserId = itm.UserId,
+                            Fullname = itm.Fullname,
+                            DesignationTitle = itm.DesignationTitle,
+                            Expanded = false,
+                            HasTeam = true,
+                            selectable = true,
+                        };
+                        result.Add(childNode);
+                    }
+                }
+
+
+            }
+            return result;
+        }
 
 		public async Task<long?> GetUserManagerId(long userId)
 		{

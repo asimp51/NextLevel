@@ -269,13 +269,13 @@
 
             }
 
-            $("#managerId").select2({
-                templateResult: formatState,
-                templateSelection: formatState,
-                dropdownParent: $('#' + modalId)
+            //$("#managerId").select2({
+            //    templateResult: formatState,
+            //    templateSelection: formatState,
+            //    dropdownParent: $('#' + modalId)
 
 
-            });
+            //});
             $(".assessmentList").select2({
                 templateResult: formatState2,
                 templateSelection: formatState2,

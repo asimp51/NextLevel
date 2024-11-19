@@ -43,8 +43,9 @@
 		public string UserName13 { get; set;}
 
 		public string UserName14 { get; set;}
+        public bool IsMR { get; set; }
 
-		public string OrganizationUnitDisplayName4 { get; set;}
+        public string OrganizationUnitDisplayName4 { get; set;}
 
 
     }

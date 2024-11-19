@@ -428,6 +428,9 @@ namespace GRC.Inspection.Dtos
 
         public virtual string WhoNoified { get; set; }
         public List<string> WhoNoifiedList { get; set; }
+        public List<string> ObservationInvolvedList { get; set; }
+        public List<string> ObservationWintnessList { get; set; }
+
         public virtual int? IncidentCrisisTeamId { get; set; }
         public virtual int? IncidentResponseTeamId { get; set; }
         public string FilePath { get; set; }

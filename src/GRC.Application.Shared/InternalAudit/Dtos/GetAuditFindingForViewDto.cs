@@ -1,4 +1,7 @@
-﻿namespace GRC.InternalAudit.Dtos
+﻿using GRC.Inspection.Dtos;
+using System.Collections.Generic;
+
+namespace GRC.InternalAudit.Dtos
 {
     public class GetAuditFindingForViewDto
     {
@@ -7,8 +10,9 @@
 		public string ChecklistQuestionQuestion { get; set;}
 		public string AuditCriteriaName { get; set; }
 
+        public List<IncidentFileDto> MyFiles { get; set; } = new List<IncidentFileDto>();
 
-		public string OrganizationProcessOrganizationProcessName { get; set;}
+        public string OrganizationProcessOrganizationProcessName { get; set;}
 
 		public string OrganizationUnitDisplayName { get; set;}
 

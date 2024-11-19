@@ -239,8 +239,11 @@ namespace GRC.InternalAudit
 					var InternalAuditPlanActivityAuditor = new InternalAuditActivityAuditor();
 					InternalAuditPlanActivityAuditor.InternalAuditActivityId = Id;
 					InternalAuditPlanActivityAuditor.AuditorId = item;
-
-					await _internalAuditActivityAuditorRepository.InsertAsync(InternalAuditPlanActivityAuditor);
+                    if (AbpSession.TenantId != null)
+                    {
+                        InternalAuditPlanActivityAuditor.TenantId = (int?)AbpSession.TenantId;
+                    }
+                    await _internalAuditActivityAuditorRepository.InsertAsync(InternalAuditPlanActivityAuditor);
 				}
 			}
 			if (input.MemberedActivityAuditTeam.Count > 0)
@@ -252,8 +255,11 @@ namespace GRC.InternalAudit
 					var InternalAuditPlanActivityAuditTeam = new InternalAuditActivityAuditTeam();
 					InternalAuditPlanActivityAuditTeam.InternalAuditActivityId = Id;
 					InternalAuditPlanActivityAuditTeam.AuditTeamId = item;
-
-					await _internalAuditActivityAuditTeamRepository.InsertAsync(InternalAuditPlanActivityAuditTeam);
+                    if (AbpSession.TenantId != null)
+                    {
+                        InternalAuditPlanActivityAuditTeam.TenantId = (int?)AbpSession.TenantId;
+                    }
+                    await _internalAuditActivityAuditTeamRepository.InsertAsync(InternalAuditPlanActivityAuditTeam);
 				}
 			}
             if (input.MemberedOrganizationUnit.Count > 0)
@@ -266,8 +272,11 @@ namespace GRC.InternalAudit
 				var InternalAuditActivityDepartment = new InternalAuditActivityDepartment();
 				InternalAuditActivityDepartment.InternalAuditActivityId = Id;
 				InternalAuditActivityDepartment.OrganizationUnitId = item;
-
-				await _internalAuditActivityDepartmentRepository.InsertAsync(InternalAuditActivityDepartment);
+                    if (AbpSession.TenantId != null)
+                    {
+                        InternalAuditActivityDepartment.TenantId = (int?)AbpSession.TenantId;
+                    }
+                    await _internalAuditActivityDepartmentRepository.InsertAsync(InternalAuditActivityDepartment);
 			}
 		}
          //   }

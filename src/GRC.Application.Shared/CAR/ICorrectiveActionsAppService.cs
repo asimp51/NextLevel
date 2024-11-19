@@ -6,6 +6,9 @@ using GRC.CAR.Dtos;
 using GRC.Dto;
 using System.Collections.Generic;
 using Microsoft.AspNetCore.Mvc.Rendering;
+using GRC.MRM.Dtos;
+using Microsoft.AspNetCore.Http;
+using GRC.Inspection.Dtos;
 
 namespace GRC.CAR
 {
@@ -27,20 +30,25 @@ namespace GRC.CAR
 
 		
 		Task<List<CorrectiveActionNCSourceLookupTableDto>> GetAllNCSourceForTableDropdown();
-		
-		Task<List<CorrectiveActionInternalAuditScheduleLookupTableDto>> GetAllInternalAuditScheduleForTableDropdown();
-		
-		Task<List<CorrectiveActionOrganizationUnitLookupTableDto>> GetAllOrganizationUnitForTableDropdown();
+        Task MakeFolder();
+        Task<Tuple<Byte[], string>> DownloadDocument(string url);
+
+        Task<bool> DeleteDocument(string Uri);
+        Task<List<CorrectiveActionInternalAuditScheduleLookupTableDto>> GetAllInternalAuditScheduleForTableDropdown();
+		Task<IEnumerable<Employee>> UserListWithDepartment();
+        Task<string> UploadDocument(IFormFile files, string documentFolder);
 		
 		Task<List<CorrectiveActionDocumentManagementLookupTableDto>> GetAllDocumentManagementForTableDropdown();
-		
-		Task<IEnumerable<SelectListItem>> GetAllUserForTableDropdown();
+        Task<IEnumerable<SelectListItem>> GetAllOrganizationUnitForTableDropdown();
+
+        Task<IEnumerable<SelectListItem>> GetAllUserForTableDropdown();
 		Task<List<CorrectiveActionUserLookupTableDto>> GetAllUserWithoutForTableDropdown();
 
 		Task<List<CorrectiveActionUserLookupTableDto>> GetAllFindingDropdown(int id);
 
+        Task<List<IncidentFileDto>> GetFilesInSubfolder(string directoryName);
 
-		Task<dynamic> CARByDepartmentChart();
+        Task<dynamic> CARByDepartmentChart();
 		Task<dynamic> CARChartYTD();
 		Task<dynamic> CARCountByStatus();
 		Task<dynamic> ByCARCategoryChart();

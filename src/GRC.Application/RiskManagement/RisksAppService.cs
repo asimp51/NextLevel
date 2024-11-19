@@ -907,6 +907,7 @@ namespace GRC.RiskManagement
                                       Title = o.Title,
                                       RiskType = o.RiskType,
                                       Description = o.Description,
+                                      TenantId=o.TenantId,
                                       OrganizationUnitFk = s1 == null ? null : new OrganizationUnitDto
                                       {
                                           Id = s1.Id,

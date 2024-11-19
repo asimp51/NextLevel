@@ -37,6 +37,7 @@
 			serverSide: true,
 			processing: true,
 			bFilter: false,
+			order:[0,'desc'],
 			listAction: {
 				ajaxFunction: _correctiveActionsService.getAll,
 				inputFilter: function () {

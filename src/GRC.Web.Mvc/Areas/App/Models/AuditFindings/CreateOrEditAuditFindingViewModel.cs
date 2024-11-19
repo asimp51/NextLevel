@@ -3,14 +3,16 @@ using System.Collections.Generic;
 
 
 using Abp.Extensions;
+using GRC.Inspection.Dtos;
 
 namespace GRC.Web.Areas.App.Models.AuditFindings
 {
     public class CreateOrEditAuditFindingModalViewModel
     {
        public CreateOrEditAuditFindingDto AuditFinding { get; set; }
+		public List<IncidentFileDto> MyFiles { get; set; } = new List<IncidentFileDto>();
 
-	   		public string ChecklistQuestionQuestion { get; set;}
+		public string ChecklistQuestionQuestion { get; set;}
 
 		public string OrganizationProcessOrganizationProcessName { get; set;}
 

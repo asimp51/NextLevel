@@ -4,6 +4,7 @@ using System.Collections.Generic;
 
 using Abp.Extensions;
 using Microsoft.AspNetCore.Mvc.Rendering;
+using GRC.MRM.Dtos;
 
 namespace GRC.Web.Areas.App.Models.CorrectiveActions
 {
@@ -62,11 +63,11 @@ namespace GRC.Web.Areas.App.Models.CorrectiveActions
 
 public List<CorrectiveActionInternalAuditScheduleLookupTableDto> CorrectiveActionInternalAuditScheduleList { get; set;}
 
-public List<CorrectiveActionOrganizationUnitLookupTableDto> CorrectiveActionOrganizationUnitList { get; set;}
+public IEnumerable<SelectListItem> CorrectiveActionOrganizationUnitList { get; set;}
 
 public List<CorrectiveActionDocumentManagementLookupTableDto> CorrectiveActionDocumentManagementList { get; set;}
 
-		public IEnumerable<SelectListItem> CorrectiveActionUserList { get; set; }
+		public IEnumerable<Employee> CorrectiveActionUserList { get; set; }
 		public List<CorrectiveActionUserLookupTableDto> CorrectiveActionUserWithoutDepartmentList { get; set; }
 
 

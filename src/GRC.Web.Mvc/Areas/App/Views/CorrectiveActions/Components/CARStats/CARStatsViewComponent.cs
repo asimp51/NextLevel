@@ -98,7 +98,7 @@ namespace GRC.Web.Areas.App.Views.CorrectiveActions.Components.CARStats
 
 			IEnumerable<dynamic> DepartmentData = await _correctiveActionsAppService.CARByDepartmentChart();
 
-            if (DepartmentData.Count() != 0)
+            if (DepartmentData != null && DepartmentData.Count() != 0)
             {
                 var series = new List<Serie>();
 

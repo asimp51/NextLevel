@@ -25,6 +25,18 @@ using GRC.Authorization.Roles;
 using GRC.Authorization.Users;
 using Abp.Authorization.Users;
 using GRC.QMS.InternalAudit.Question;
+using GRC.Authorization.Users.Dto;
+using GRC.MRM.Dtos;
+using GRC.RiskManagement.Dtos;
+using NPOI.SS.Formula.Functions;
+using GRC.Common;
+using GRC.Inspection.Dtos;
+using Microsoft.WindowsAzure.Storage.Blob;
+using System.IO;
+using GRC.FileStorage;
+using GRC.Analytics;
+using Microsoft.AspNetCore.Mvc;
+using GRC.Common.Dtos;
 
 namespace GRC.InternalAudit
 {
@@ -45,10 +57,24 @@ namespace GRC.InternalAudit
 		private readonly IRepository<UserRole, long> _userRoleRepository;
 		private readonly IRepository<Role> _roleRepository;
 		private readonly IRepository<AuditQuestion> _auditQuestionRepository;
+        private readonly IRepository<AuditFinding> _auditFindingRepository;
+        private readonly IRepository<InternalAuditPlanAuditor> _internalAuditPlanAuditorRepository;
+        private readonly IRepository<InternalAuditPlanAuditTeam> _internalAuditPlanAuditTeamRepository;
+        private readonly IBlobMethods _blobMethods;
+        private readonly IRepository<ChecklistQuestion, int> _lookup_checklistQuestionRepository;
+        private readonly IRepository<OrganizationProcess, int> _lookup_organizationProcessRepository;
+        private readonly IRepository<Report> _reportRepository;
 
-		public InternalAuditSchedulesAppService(IRepository<AuditQuestion> auditQuestionRepository,IRepository<Role> roleRepository, IRepository<UserRole, long> userRoleRepository, IRepository<User, long> userRepository, IStoreProcedureRepository storeProcedureRepository,IRepository<InternalAuditPlanChecklist> internalAuditPlanChecklistRepository,IRepository<InternalAuditPlan> internalAuditPlanRepository,IRepository<LTAuditCriteria> ltAuditCriteriaRepository, IRepository<OrganizationUnit, long> organizationUnitRepository, IRepository<LTAuditType> ltAuditTypeRepository, IRepository<InternalAuditScheduleAuditCriterias> internalAuditScheduleAuditCriteriasRepository, IRepository<InternalAuditSchedule> internalAuditScheduleRepository, IInternalAuditSchedulesExcelExporter internalAuditSchedulesExcelExporter, IRepository<InternalAuditScheduleDepartments> internalAuditScheduleDepartmentsRepository)
+        public InternalAuditSchedulesAppService(IRepository<Report> reportRepository,IRepository<OrganizationProcess, int> lookup_organizationProcessRepository,IRepository<ChecklistQuestion, int> lookup_checklistQuestionRepository,IBlobMethods blobMethods,IRepository<InternalAuditPlanAuditTeam> internalAuditPlanAuditTeamRepository,IRepository<InternalAuditPlanAuditor> internalAuditPlanAuditorRepository,IRepository<AuditFinding> auditFindingRepository,IRepository<AuditQuestion> auditQuestionRepository,IRepository<Role> roleRepository, IRepository<UserRole, long> userRoleRepository, IRepository<User, long> userRepository, IStoreProcedureRepository storeProcedureRepository,IRepository<InternalAuditPlanChecklist> internalAuditPlanChecklistRepository,IRepository<InternalAuditPlan> internalAuditPlanRepository,IRepository<LTAuditCriteria> ltAuditCriteriaRepository, IRepository<OrganizationUnit, long> organizationUnitRepository, IRepository<LTAuditType> ltAuditTypeRepository, IRepository<InternalAuditScheduleAuditCriterias> internalAuditScheduleAuditCriteriasRepository, IRepository<InternalAuditSchedule> internalAuditScheduleRepository, IInternalAuditSchedulesExcelExporter internalAuditSchedulesExcelExporter, IRepository<InternalAuditScheduleDepartments> internalAuditScheduleDepartmentsRepository)
 		{
-			_internalAuditScheduleRepository = internalAuditScheduleRepository;
+			_lookup_organizationProcessRepository = lookup_organizationProcessRepository;
+			_reportRepository = reportRepository;
+            _lookup_checklistQuestionRepository = lookup_checklistQuestionRepository;
+            _blobMethods = blobMethods;
+            _internalAuditPlanAuditTeamRepository = internalAuditPlanAuditTeamRepository;
+            _internalAuditPlanAuditorRepository = internalAuditPlanAuditorRepository;
+            _auditFindingRepository = auditFindingRepository;
+            _internalAuditScheduleRepository = internalAuditScheduleRepository;
 			_internalAuditSchedulesExcelExporter = internalAuditSchedulesExcelExporter;
 			_internalAuditScheduleDepartmentsRepository = internalAuditScheduleDepartmentsRepository;
 			_internalAuditScheduleAuditCriteriasRepository = internalAuditScheduleAuditCriteriasRepository;
@@ -62,6 +88,7 @@ namespace GRC.InternalAudit
 			_userRoleRepository = userRoleRepository;
 			_roleRepository = roleRepository;
 			_auditQuestionRepository = auditQuestionRepository;
+
 		}
 
 		public async Task<PagedResultDto<GetInternalAuditScheduleForViewDto>> GetAll(GetAllInternalAuditSchedulesInput input)
@@ -362,8 +389,265 @@ namespace GRC.InternalAudit
 			return Id;
 
 		}
+        public async Task<GetReportForViewDto> GetReport()
+        {
+            var report = await _reportRepository.FirstOrDefaultAsync(c => c.Title == "AuditReport");
 
-		[AbpAuthorize(AppPermissions.Pages_InternalAuditSchedules_Delete)]
+            var output = new GetReportForViewDto { Report = ObjectMapper.Map<ReportDto>(report) };
+
+            //if (output.Report.UserId != null)
+            //{
+            //    var _lookupUser = await _lookup_userRepository.FirstOrDefaultAsync((long)output.Report.UserId);
+            //    output.UserName = _lookupUser?.Name?.ToString();
+            //}
+
+            return output;
+        }
+        public async Task<AuditReportViewModel> GetAuditReport(int auditPlanId, int type)
+        {
+            var model = new AuditReportViewModel
+            {
+                Type = type,
+                AuditReports = new List<AuditReportDto>()
+            };
+
+            // Fetch internal audit schedules and related data  
+            var internalAuditSchedules = (from o in _internalAuditScheduleRepository.GetAll()
+                                          join ia in _internalAuditPlanRepository.GetAll() on o.Id equals ia.InternalAuditScheduleId into ps1
+                                          from ia in ps1.DefaultIfEmpty()
+
+
+                                          let InternalAuditPlans = ObjectMapper.Map<InternalAuditPlanDto>(ia)
+                                          where ia.Id == auditPlanId
+
+                                          let DepartmentName = (from o1 in _internalAuditScheduleDepartmentsRepository.GetAll()
+                                                                join o2 in _organizationUnitRepository.GetAll() on o1.OrganizationUnitId equals o2.Id
+                                                                where o1.InternalAuditScheduleId == o.Id
+                                                                select o2.DisplayName).ToList()
+
+                                          let AuditTeam = (from o1 in _internalAuditPlanAuditTeamRepository.GetAll()
+                                                           join o2 in _userRepository.GetAll() on o1.AuditTeamId equals o2.Id
+                                                           where o1.InternalAuditPlanId == auditPlanId
+                                                           select o2).ToList()
+                                          let LeadAuditor = (from o1 in _internalAuditPlanAuditorRepository.GetAll()
+                                                             join o2 in _userRepository.GetAll() on o1.AuditorId equals o2.Id
+                                                             where o1.InternalAuditPlanId == auditPlanId
+                                                             select o2).ToList()
+                                          let AuditCriteriaName = (from o1 in _internalAuditScheduleAuditCriteriasRepository.GetAll()
+                                                                   join o2 in _ltAuditCriteriaRepository.GetAll() on o1.LTAuditCriteriaId equals o2.Id
+                                                                   where o1.InternalAuditScheduleId == o.Id
+                                                                   select o2.AuditCriteriaName).ToList()
+
+                                          select new GetInternalAuditScheduleForViewDto()
+                                          {
+                                              InternalAuditSchedule = new InternalAuditScheduleDto
+                                              {
+                                                    
+                                                   AuditType = o.AuditTypeId ==1 ? "Internal Audit" : o.AuditTypeId==2 ? "Operational Audit" : "Financial Audit" ,
+                                                  AuditLocation = o.AuditLocation,
+                                                  AuditPurpose = o.AuditPurpose,
+                                                  CustomerId = o.CustomerId,
+                                                  Date = o.Date,
+                                                  OrganizationName = o.OrganizationName,
+                                                  SupplierId = o.SupplierId,
+                                                  Id = o.Id,
+                                                  AuditTypeId = o.AuditTypeId,
+                                                  Status = o.Status,
+                                                  CancelReason = o.CancelReason,
+                                                  Confidentiality = o.Confidentiality,
+                                                  AuditSummary = o.AuditSummary,
+                                                  Objective = o.Objective,
+                                                  Observation = o.Observation,
+
+                                              },
+                                              InternalAuditPlan = InternalAuditPlans,
+                                              AuditCriteria = string.Join(", ", AuditCriteriaName),
+                                              OrganizationUnit = string.Join(", ", DepartmentName),
+                                              Auditor = ObjectMapper.Map<List<UserListDto>>(LeadAuditor),
+                                              AuditTeam = ObjectMapper.Map<List<UserListDto>>(AuditTeam),
+                                              TenantName = TenantManager.FindById((int)AbpSession.TenantId).Name
+                                          }).FirstOrDefault();
+
+
+            model.InternalAuditSchedule = internalAuditSchedules;
+
+			var queryResult = (from o in _auditFindingRepository.GetAll()
+									 join o1 in _lookup_checklistQuestionRepository.GetAll() on o.ChecklistQuestionId equals o1.Id into j1
+									 from s1 in j1.DefaultIfEmpty()
+									 join o2 in _lookup_organizationProcessRepository.GetAll() on o.OrganizationProcessId equals o2.Id into j2
+									 from s2 in j2.DefaultIfEmpty()
+									 join o3 in _organizationUnitRepository.GetAll() on o.OrganizationUnitId equals o3.Id into j3
+									 from s3 in j3.DefaultIfEmpty()
+									 join o4 in _ltAuditCriteriaRepository.GetAll() on o.Standard equals o4.Id into j4
+									 from s4 in j4.DefaultIfEmpty()
+									 where o.InternalAuditPlanId == auditPlanId
+
+									 select new
+									 {
+										 o,
+										 s1,
+										 s2,
+										 s3,
+										 s4
+									 }).ToList();
+
+			// Create a list of tasks to fetch files asynchronously
+			var findingsTasks = queryResult.Select(async x => new GetAuditFindingForViewDto
+			{
+				AuditFinding = new AuditFindingDto
+				{
+					Standard = x.o.Standard,
+					Requirement = x.o.Requirement,
+					Finding = x.o.Finding,
+					Evidence = x.o.Evidence,
+					FilePath = x.o.FilePath,
+					Classification = x.o.Classification,
+					InternalAuditPlanId = x.o.InternalAuditPlanId,
+					Id = x.o.Id
+				},
+				ChecklistQuestionQuestion = x.s1?.Question ?? "",
+				OrganizationProcessOrganizationProcessName = x.s2?.OrganizationProcessName ?? "",
+				OrganizationUnitDisplayName = x.s3?.DisplayName ?? "",
+				AuditCriteriaName = x.s4?.AuditCriteriaName ?? "",
+				MyFiles = await GetFilesInSubfolder("AuditPlan/" + x.o.InternalAuditPlanId + "/" + x.o.ChecklistQuestionId)
+			}).ToList();
+
+
+			var findings = await Task.WhenAll(findingsTasks);
+			model.Findings = findings.ToList();
+			model.FindingCount1 = findings.Count(c => c.AuditFinding.Classification == 1);
+			model.FindingCount2 = findings.Count(c => c.AuditFinding.Classification == 2);
+			model.FindingCount3 = findings.Count(c => c.AuditFinding.Classification == 3);
+			model.FindingCount4 = findings.Count(c => c.AuditFinding.Classification == 4);
+
+			// Fetch and process data based on type  
+			var parameters = new SqlParameter[] { new SqlParameter("@PlanId", auditPlanId) };
+            var data2 = type == 1
+                ? await _storeProcedureRepository.GetStoreProcedureService("AuditReportByClause", parameters)
+                : await _storeProcedureRepository.GetStoreProcedureService("AuditReportByProcess", parameters);
+
+            var data26 = data2.GroupBy(c => new { c.Name, c.Id }).ToList();
+            var data21 = new List<double?>();
+            var data31 = new List<string>();
+
+            foreach (var itm in data26)
+            {
+                int count = 0;
+                int fcount = 0;
+                data31.Add(itm.Key.Name);
+                foreach (var itm1 in itm)
+                {
+                    if (itm1.finding == 1 || itm1.finding == 2)
+                    {
+                        count += itm1.Count;
+                    }
+                    if (itm1.finding == 1)
+                    {
+                        fcount += itm1.Count;
+                    }
+                }
+                data21.Add((fcount * 100) / count);
+            }
+
+            model.MainClause = data31;
+            model.MainClausePer = data21;
+            var total = data2.Where(c => c.finding == 1 || c.finding == 2).Count();
+            var f3 = data2.Where(c => c.finding == 1).Count();
+            var f3count = (f3 * 100) / total;
+            model.TotalFindings = f3count;
+
+            foreach (var itm2 in data26)
+            {
+                var ars = new AuditReportDto
+                {
+                    MasterTitle = itm2.Key.Name,
+                    Id = itm2.Key.Id,
+                    SubClasue = new List<SubClasueDto>()
+                };
+
+                var subdata = itm2.GroupBy(c => new { c.SubName, c.SubId }).ToList();
+                foreach (var itm in subdata)
+                {
+                    int count = 0;
+                    int f1count = 0;
+                    int f2count = 0;
+                    var qList = new List<PercentageDto>();
+                    var s1 = new SubClasueDto
+                    {
+                        Description = itm.Key.SubName,
+                        SId = itm.Key.SubId
+                    };
+
+                    foreach (var itm1 in itm)
+                    {
+                        var q1 = new PercentageDto
+                        {
+                            Question = itm1.Question,
+                            Description = itm1.Description,
+                            QuestionId = itm1.QuestionId,
+                            CreatorUserId = itm1.QCreator,
+                            AuditfindingId = itm1.auditfindingId,
+                            Compliant = itm1.finding ?? 0
+                        };
+
+                        if (itm1.finding == 1 || itm1.finding == 2)
+                        {
+                            count += itm1.Count;
+                        }
+                        if (itm1.finding == 1)
+                        {
+                            f1count += itm1.Count;
+                        }
+                        qList.Add(q1);
+
+                        if (itm1.finding == 2)
+                        {
+                            f2count += itm1.Count;
+                        }
+                    }
+
+                    s1.Question = new List<PercentageDto>(qList);
+                    if (count != 0)
+                    {
+                        s1.CPercentage = (f1count * 100) / count;
+                        s1.NPercentage = (f2count * 100) / count;
+                        ars.SubClasue.Add(s1);
+                    }
+                }
+                model.AuditReports.Add(ars);
+            }
+
+         
+
+            return model;
+        }
+        public async Task<List<IncidentFileDto>> GetFilesInSubfolder(string directoryName)
+        {
+
+            //https://developer.telerik.com/products/kendo-ui/file-uploads-azure-asp-angular/
+            // Connect to Azure
+            var container = await _blobMethods.SetUpContainer();
+
+            var blobs = await _blobMethods.GetFilesInSubfolder(directoryName);
+            var model = new List<IncidentFileDto>();
+
+            foreach (IListBlobItem blobItem in blobs)
+            {
+                CloudBlockBlob blob = (CloudBlockBlob)blobItem;
+                await blob.FetchAttributesAsync();
+                var obj = new IncidentFileDto();
+
+                obj.URL = blob.Uri.ToString();
+                obj.FileName = Path.GetFileNameWithoutExtension(blob.Name);
+                obj.FileExtension = Path.GetExtension(blob.Name);
+                model.Add(obj);
+
+            }
+
+            return model;
+        }
+
+        [AbpAuthorize(AppPermissions.Pages_InternalAuditSchedules_Delete)]
          public async Task Delete(EntityDto input)
          {
 			var internalAuditSchedule = await _internalAuditScheduleRepository.FirstOrDefaultAsync((int)input.Id);

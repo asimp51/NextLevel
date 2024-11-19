@@ -125,8 +125,10 @@
             GetQuestionPartial($("#QuestionId1").val(), $("#OrganizationProcessId").val(), $("#ChecklistSubClauseId").val(), $("#InternalAuditPlanChecklistId1").val())
         });
         //$('ul#InnerUl > li.resp-tab-active').attr()
-        $(document).on('click', '.InnerUl li', function (e) { /*$("").click(function () {*/
+        $(document).on('click touchstart', '.InnerUl li', function (e) { /*$("").click(function () {*/
             debugger;
+            var data = $(this)[0].id;
+            $("#SubClauseText").val($(this)[0].innerText);
             $("#OldChecklistSubClauseId").val($("#ChecklistSubClauseId").val());
             var Old = $("#OldChecklistSubClauseId").val();
             var ids = this.id.split("-")

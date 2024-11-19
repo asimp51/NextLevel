@@ -706,20 +706,21 @@
 
                                             <div class="frame-wrap">
                                                 <div class="custom-control custom-radio custom-control-inline">
-                                                    <input type="radio" class="custom-control-input" value="1" id="Incident_IsSafe" name="isSafe">
-                                                    <label class="custom-control-label" for="Incident_IsSafe">@L("UnsafeAct")</label>
-                                                </div>
-                                                <div class="custom-control custom-radio custom-control-inline">
-                                                    <input type="radio" class="custom-control-input" value="2" id="Incident_IsSafe1" name="isSafe">
+                                                    <input type="radio" class="custom-control-input" value="2" id="Incident_IsSafe1" name="isSafe" @Html.Raw(Model.Incident.IsSafe == 2 ? "checked=\"checked\"" : "")>
                                                     <label class="custom-control-label" for="Incident_IsSafe1">@L("UnsafeCondition")</label>
                                                 </div>
                                                 <div class="custom-control custom-radio custom-control-inline">
-                                                    <input type="radio" class="custom-control-input" value="3" id="Incident_IsSafe2" name="isSafe">
+                                                    <input type="radio" class="custom-control-input" value="1" id="Incident_IsSafe" name="isSafe" @Html.Raw(Model.Incident.IsSafe == 1 ? "checked=\"checked\"" : "")>
+                                                    <label class="custom-control-label" for="Incident_IsSafe">@L("UnsafeAct")</label>
+                                                </div>
+                                               
+                                                <div class="custom-control custom-radio custom-control-inline">
+                                                    <input type="radio" class="custom-control-input" value="3" id="Incident_IsSafe2" name="isSafe" @Html.Raw((Model.Incident.IsSafe == 3 || Model.Incident.IsSafe == null) ? "checked=\"checked\"" : "")>
                                                     <label class="custom-control-label" for="Incident_IsSafe2">@L("Both")</label>
                                                 </div>
                                             </div>
-                                            <div class="row mb-4">
-                                                <div class="col-md-6" id="UnsafeConditionId">
+                                            <div class="row mb-2">
+                                                <div class="col-md-12" id="UnsafeConditionId">
                                                     <div class="form-group">
                                                         <label class="form-label" for="incidentUnsafeConditionId">@L("IncidentUnsafeCondition")</label>
                                                         @Html.DropDownList("incidentUnsafeConditionId", new SelectList(Model.IncidentIncidentUnsafeConditionList, "Id", "DisplayName", (Model.IsEditMode ? Model.Incident.IncidentUnsafeConditionId.ToString() : "")), @L("SelectAIncidentUnsafeCondition"), new { @class = "form-control select2", @multiple = "multiple" })
@@ -727,7 +728,9 @@
 
 
                                                 </div>
-                                                <div class="col-md-6" id="UnsafePeopleId">
+                                            </div>
+                                                <div class="row mb-2">
+                                                <div class="col-md-12" id="UnsafePeopleId">
                                                     <div class="form-group">
                                                         <label class="form-label" for="incidentUnsafePeopleId">@L("IncidentUnsafePeople")</label>
                                                         @Html.DropDownList("incidentUnsafePeopleId", new SelectList(Model.IncidentIncidentUnsafePeopleList, "Id", "DisplayName", (Model.IsEditMode ? Model.Incident.IncidentUnsafePeopleId.ToString() : "")), @L("SelectAIncidentUnsafePeople"), new { @class = "form-control select2", @multiple = "multiple" })
@@ -768,8 +771,10 @@
                                                 <div class="col-md-12">
                                                     <div class="form-group">
                                                         <label class="form-label" for="Incident_ObservationInvolved">@L("ObservationInvolved")</label>
-                                                        <input class="form-control" id="Incident_ObservationInvolved" value="@Model.Incident.ObservationInvolved" type="text" name="observationInvolved" />
-                                                    </div>
+@*                                                         <input class="form-control" id="Incident_ObservationInvolved" value="@Model.Incident.ObservationInvolved" type="text" name="observationInvolved" />
+                                                    *@                                                @Html.DropDownList("ObservationInvolvedList[]", new MultiSelectList(Model.IncidentUserReportList, "Id", "Text", null), new { @class = "form-control", @multiple = "multiple", id = "Incident_ObservationInvolved" })
+
+</div>
                                                 </div>
 
                                             </div>
@@ -797,11 +802,11 @@
                                                         <label class="form-label" for="Incident_ObservationWitness">@L("ObservationWitness")</label>
                                                         <div class="frame-wrap">
                                                             <div class="custom-control custom-radio custom-control-inline">
-                                                                <input type="radio" class="custom-control-input" value="1" id="Incident_ObservationWitness" name="observationWitness">
+                                                                <input type="radio" class="custom-control-input" value="1" id="Incident_ObservationWitness" name="observationWitness" @Html.Raw(Model.Incident.ObservationWitness == 1 ? "checked=\"checked\"" : "")>
                                                                 <label class="custom-control-label" for="Incident_ObservationWitness">@L("Yes")</label>
                                                             </div>
                                                             <div class="custom-control custom-radio custom-control-inline">
-                                                                <input type="radio" class="custom-control-input" value="2" id="Incident_ObservationWitness1" name="observationWitness">
+                                                                <input type="radio" class="custom-control-input" value="2" id="Incident_ObservationWitness1" name="observationWitness" @Html.Raw(Model.Incident.ObservationWitness == 2 ? "checked=\"checked\"" : "")>
                                                                 <label class="custom-control-label" for="Incident_ObservationWitness1">@L("No")</label>
                                                             </div>
 
@@ -815,7 +820,8 @@
                                                 <div class="col-md-12">
                                                     <div class="form-group">
                                                         <label class="form-label" for="Incident_ObservationWintnessName">@L("ObservationWintnessName")</label>
-                                                        <input class="form-control" id="Incident_ObservationWintnessName" value="@Model.Incident.ObservationWintnessName" type="text" name="observationWintnessName" />
+@*                                                         <input class="form-control" id="Incident_ObservationWintnessName" value="@Model.Incident.ObservationWintnessName" type="text" name="observationWintnessName" />
+                                                    *@    @Html.DropDownList("ObservationWintnessList[]", new MultiSelectList(Model.IncidentUserReportList, "Id", "Text", null), new { @class = "form-control", @multiple = "multiple", id = "Incident_ObservationWintnessName" })
                                                     </div>
                                                 </div>
 
@@ -826,11 +832,11 @@
                                                         <label class="form-label" for="Incident_ObservationNotification">@L("ObservationNotification")</label>
                                                         <div class="frame-wrap">
                                                             <div class="custom-control custom-radio custom-control-inline">
-                                                                <input type="radio" class="custom-control-input" id="defaultInline11Radio" name="observationNotification">
+                                                                <input type="radio" class="custom-control-input" id="defaultInline11Radio" value="1" name="observationNotification" @Html.Raw(Model.Incident.ObservationNotification == 1 ? "checked=\"checked\"" : "")>
                                                                 <label class="custom-control-label" for="defaultInline11Radio">@L("Yes")</label>
                                                             </div>
                                                             <div class="custom-control custom-radio custom-control-inline">
-                                                                <input type="radio" class="custom-control-input" id="defaultInline12Radio" name="observationNotification">
+                                                                <input type="radio" class="custom-control-input" id="defaultInline12Radio" value="2" name="observationNotification" @Html.Raw(Model.Incident.ObservationNotification == 2 ? "checked=\"checked\"" : "")>
                                                                 <label class="custom-control-label" for="defaultInline12Radio">@L("StayAnonymous")</label>
                                                             </div>
 
@@ -1777,6 +1783,10 @@
     var preselectedWTags = @Html.Raw(Json.Serialize(Model.IncidentWitnessNameList));
 
     var preselectedWNTags = @Html.Raw(Json.Serialize(Model.WhoNoifiedList));
+
+    var preselectedOITags = @Html.Raw(Json.Serialize(Model.ObservationInvolvedList));
+
+    var preselectedOWTags = @Html.Raw(Json.Serialize(Model.ObservationWintnessList));
 
 
     // Add pre-selected tags to Select2

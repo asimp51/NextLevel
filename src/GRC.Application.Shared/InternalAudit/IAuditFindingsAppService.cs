@@ -7,6 +7,8 @@ using GRC.Dto;
 using System.Collections.Generic;
 using System.Collections.Generic;
 using System.Collections.Generic;
+using GRC.Inspection.Dtos;
+using Microsoft.AspNetCore.Http;
 
 
 namespace GRC.InternalAudit
@@ -19,14 +21,18 @@ namespace GRC.InternalAudit
 
 		Task<GetAuditFindingForEditOutput> GetAuditFindingForEdit(EntityDto input,bool Isview);
 
-		Task CreateOrEdit(CreateOrEditAuditFindingDto input);
+        Task<object> CreateOrEdit(CreateOrEditAuditFindingDto input);
 
 		Task Delete(EntityDto input);
+        Task<Tuple<Byte[], string>> DownloadDocument(string url);
+        Task<string> UploadDocument(IFormFile files, string documentFolder);
 
-		Task<FileDto> GetAuditFindingsToExcel(GetAllAuditFindingsForExcelInput input);
+        Task<bool> DeleteDocument(string Uri);
+        Task<FileDto> GetAuditFindingsToExcel(GetAllAuditFindingsForExcelInput input);
 
-		
-		Task<List<AuditFindingChecklistQuestionLookupTableDto>> GetAllChecklistQuestionForTableDropdown();
+        Task<List<IncidentFileDto>> GetFilesInSubfolder(string directoryName);
+
+        Task<List<AuditFindingChecklistQuestionLookupTableDto>> GetAllChecklistQuestionForTableDropdown();
 		
 		Task<List<AuditFindingOrganizationProcessLookupTableDto>> GetAllOrganizationProcessForTableDropdown();
 		

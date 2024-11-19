@@ -3,6 +3,8 @@
 using Abp.Extensions;
 using System.Collections.Generic;
 using Microsoft.AspNetCore.Mvc.Rendering;
+using GRC.MRM.Dtos;
+using System.Threading.Tasks;
 
 namespace GRC.Web.Areas.App.Models.SkillSetResults
 {
@@ -14,7 +16,7 @@ namespace GRC.Web.Areas.App.Models.SkillSetResults
 
 		public List<SkillSetResultDto> ManagerFiles { get; set; }
 		public long? ManagerId { get; set; }
-		public IEnumerable<SelectListItem> UserList { get; set; }
+		public IEnumerable<Employee> UserList { get; set; }
 
 		public List<SelectListItem> SkillLevel { get; private set; } = new List<SelectListItem>
 	{

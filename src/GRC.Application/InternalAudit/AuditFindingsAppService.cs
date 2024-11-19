@@ -21,6 +21,13 @@ using Abp.Authorization;
 using Microsoft.EntityFrameworkCore;
 using GRC.QMS.InternalAudit.Question;
 using GRC.LookUps;
+using GRC.Inspection;
+using Abp.Timing;
+using GRC.Inspection.Dtos;
+using Microsoft.AspNetCore.Http;
+using Microsoft.WindowsAzure.Storage.Blob;
+using System.IO;
+using GRC.FileStorage;
 
 namespace GRC.InternalAudit
 {
@@ -32,10 +39,11 @@ namespace GRC.InternalAudit
 		 private readonly IRepository<OrganizationProcess,int> _lookup_organizationProcessRepository;
 		 private readonly IRepository<OrganizationUnit,long> _lookup_organizationUnitRepository;
 		private readonly IRepository<LTAuditCriteria> _ltAuditCriteriaRepository;
+        private readonly IBlobMethods _blobMethods;
 
-		private readonly IRepository<AuditQuestion> _auditQuestionRepository;
+        private readonly IRepository<AuditQuestion> _auditQuestionRepository;
 
-		public AuditFindingsAppService(IRepository<LTAuditCriteria> ltAuditCriteriaRepository,IRepository<AuditQuestion> auditQuestionRepository ,IRepository<AuditFinding> auditFindingRepository, IAuditFindingsExcelExporter auditFindingsExcelExporter , IRepository<ChecklistQuestion, int> lookup_checklistQuestionRepository, IRepository<OrganizationProcess, int> lookup_organizationProcessRepository, IRepository<OrganizationUnit, long> lookup_organizationUnitRepository) 
+		public AuditFindingsAppService(IBlobMethods blobMethods,IRepository<LTAuditCriteria> ltAuditCriteriaRepository,IRepository<AuditQuestion> auditQuestionRepository ,IRepository<AuditFinding> auditFindingRepository, IAuditFindingsExcelExporter auditFindingsExcelExporter , IRepository<ChecklistQuestion, int> lookup_checklistQuestionRepository, IRepository<OrganizationProcess, int> lookup_organizationProcessRepository, IRepository<OrganizationUnit, long> lookup_organizationUnitRepository) 
 		  {
 			_auditFindingRepository = auditFindingRepository;
 			_auditFindingsExcelExporter = auditFindingsExcelExporter;
@@ -44,7 +52,9 @@ namespace GRC.InternalAudit
 		_lookup_organizationUnitRepository = lookup_organizationUnitRepository;
 			_auditQuestionRepository = auditQuestionRepository;
 			_ltAuditCriteriaRepository = ltAuditCriteriaRepository;
-		  }
+            _blobMethods = blobMethods;
+
+          }
 
 		 public async Task<PagedResultDto<GetAuditFindingForViewDto>> GetAll(GetAllAuditFindingsInput input)
          {
@@ -73,44 +83,54 @@ namespace GRC.InternalAudit
                 .OrderBy(input.Sorting ?? "id asc")
                 .PageBy(input);
 
-			var auditFindings = from o in pagedAndFilteredAuditFindings
-                         join o1 in _lookup_checklistQuestionRepository.GetAll() on o.ChecklistQuestionId equals o1.Id into j1
-                         from s1 in j1.DefaultIfEmpty()
-                         
-                         join o2 in _lookup_organizationProcessRepository.GetAll() on o.OrganizationProcessId equals o2.Id into j2
-                         from s2 in j2.DefaultIfEmpty()
-                         
-                         join o3 in _lookup_organizationUnitRepository.GetAll() on o.OrganizationUnitId equals o3.Id into j3
-                         from s3 in j3.DefaultIfEmpty()
+            var queryResult = (from o in pagedAndFilteredAuditFindings
+                               join o1 in _lookup_checklistQuestionRepository.GetAll() on o.ChecklistQuestionId equals o1.Id into j1
+                               from s1 in j1.DefaultIfEmpty()
+                               join o2 in _lookup_organizationProcessRepository.GetAll() on o.OrganizationProcessId equals o2.Id into j2
+                               from s2 in j2.DefaultIfEmpty()
+                               join o3 in _lookup_organizationUnitRepository.GetAll() on o.OrganizationUnitId equals o3.Id into j3
+                               from s3 in j3.DefaultIfEmpty()
+                               join o4 in _ltAuditCriteriaRepository.GetAll() on o.Standard equals o4.Id into j4
+                               from s4 in j4.DefaultIfEmpty()
+                               select new
+                               {
+                                   o,
+                                   s1,
+                                   s2,
+                                   s3,
+                                   s4
+                               }).ToList();
 
-								join o4 in _ltAuditCriteriaRepository.GetAll() on o.Standard equals o4.Id into j4
-								from s4 in j4.DefaultIfEmpty()
+            // Create a list of tasks to fetch files asynchronously
+            var tasks = queryResult.Select(async x => new GetAuditFindingForViewDto
+            {
+                AuditFinding = new AuditFindingDto
+                {
+                    Standard = x.o.Standard,
+                    Requirement = x.o.Requirement,
+                    Finding = x.o.Finding,
+                    Evidence = x.o.Evidence,
+                    FilePath = x.o.FilePath,
+                    Classification = x.o.Classification,
+                    InternalAuditPlanId = x.o.InternalAuditPlanId,
+                    Id = x.o.Id
+                },
+                ChecklistQuestionQuestion = x.s1?.Question ?? "",
+                OrganizationProcessOrganizationProcessName = x.s2?.OrganizationProcessName ?? "",
+                OrganizationUnitDisplayName = x.s3?.DisplayName ?? "",
+                AuditCriteriaName = x.s4?.AuditCriteriaName ?? "",
+                MyFiles = await GetFilesInSubfolder("AuditPlan/" + x.o.InternalAuditPlanId + "/" + x.o.ChecklistQuestionId)
+            }).ToList();
 
-								select new GetAuditFindingForViewDto() {
-							AuditFinding = new AuditFindingDto
-							{
-                                Standard = o.Standard,
-                                Requirement = o.Requirement,
-                                Finding = o.Finding,
-                                Evidence = o.Evidence,
-                                FilePath = o.FilePath,
-                                Classification = o.Classification,
-                                InternalAuditPlanId = o.InternalAuditPlanId,
-                                Id = o.Id
-							},
-                         	ChecklistQuestionQuestion = s1 == null || s1.Question == null ? "" : s1.Question.ToString(),
-                         	OrganizationProcessOrganizationProcessName = s2 == null || s2.OrganizationProcessName == null ? "" : s2.OrganizationProcessName.ToString(),
-                         	OrganizationUnitDisplayName = s3 == null || s3.DisplayName == null ? "" : s3.DisplayName.ToString(),
-							 AuditCriteriaName = s4 == null || s4.AuditCriteriaName == null ? "" : s4.AuditCriteriaName.ToString()
+            // Wait for all tasks to complete and gather results
+            var auditFindings = await Task.WhenAll(tasks);
 
-							
-								};
 
             var totalCount = await filteredAuditFindings.CountAsync();
 
             return new PagedResultDto<GetAuditFindingForViewDto>(
                 totalCount,
-                await auditFindings.ToListAsync()
+                 auditFindings.ToList()
             );
          }
 		 
@@ -175,21 +195,24 @@ namespace GRC.InternalAudit
                 var _lookupOrganizationUnit = await _lookup_organizationUnitRepository.FirstOrDefaultAsync((long)output.AuditFinding.OrganizationUnitId);
                 output.OrganizationUnitDisplayName = _lookupOrganizationUnit?.DisplayName?.ToString();
             }
-			
-            return output;
+
+			output.MyFiles = await GetFilesInSubfolder("AuditPlan/" + output.AuditFinding.InternalAuditPlanId + "/" + output.AuditFinding.ChecklistQuestionId);
+
+
+			return output;
          }
 
-		 public async Task CreateOrEdit(CreateOrEditAuditFindingDto input)
+		 public async Task<object> CreateOrEdit(CreateOrEditAuditFindingDto input)
          {
             if(input.Id == null){
-				await Create(input);
+				return await Create(input);
 			}
 			else{
-				await Update(input);
+                return await Update(input);
 			}
          }
 
-		 protected virtual async Task Create(CreateOrEditAuditFindingDto input)
+		 protected virtual async Task<object> Create(CreateOrEditAuditFindingDto input)
          {
 			var auditQuestion =  (from a in _auditQuestionRepository.GetAll()
 											where a.QuestionId == input.ChecklistQuestionId
@@ -225,16 +248,122 @@ namespace GRC.InternalAudit
 
             await _auditFindingRepository.InsertAsync(auditFinding);
 			await _auditQuestionRepository.UpdateAsync(auditQuestion);
+            return auditFinding;
 
-		}
 
-		 protected virtual async Task Update(CreateOrEditAuditFindingDto input)
+        }
+
+        protected virtual async Task<object> Update(CreateOrEditAuditFindingDto input)
          {
             var auditFinding = await _auditFindingRepository.FirstOrDefaultAsync((int)input.Id);
              ObjectMapper.Map(input, auditFinding);
-         }
 
-         public async Task Delete(EntityDto input)
+            return auditFinding;
+
+        }
+
+
+        public async Task<string> UploadDocument(IFormFile files, string documentFolder)
+        {
+            var URL = "";
+
+            //https://developer.telerik.com/products/kendo-ui/file-uploads-azure-asp-angular/
+            // Connect to Azure
+            var container = await _blobMethods.SetUpContainer();
+
+            if (files.Length > 0)
+            {
+                //process file
+                using (var ms = new MemoryStream())
+                {
+                    var FileName = files.FileName;
+                    //take out the timestamp
+                    //  var Timestamp = FindTextBetween(FileName, "[", "]");
+                    //   FileName = FileName.Replace("[" + Timestamp + "]", "");
+
+                    var FileNameWithoutExtension = Path.GetFileNameWithoutExtension(FileName);
+                    var Extension = Path.GetExtension(FileName);
+                    //put the timestamp back in
+                    //   FileName = documentFolder + "/" + FileNameWithoutExtension + "[" + GetTimestamp() + "]" + Extension;
+
+                    FileName = documentFolder + "/" + FileNameWithoutExtension + Extension;
+
+                    var DisplayString = L("DocumentUploadedBy", UserManager.GetUserById((long)AbpSession.UserId).FullName, Clock.Now.ToLocalTime().ToString("ddd d MMM yyyy H:mm"));
+                    var MediaType = files.ContentType;
+
+                    files.CopyTo(ms);
+                    var fileBytes = ms.ToArray();
+
+                    // post to BlobStorage
+                    var metaData = new Dictionary<string, string>();
+                    metaData.Add("MediaType", MediaType);
+                    metaData.Add("TenantId", AbpSession.TenantId.ToString());
+                    metaData.Add("UserId", AbpSession.UserId.ToString());
+                    metaData.Add("DisplayString", DisplayString);
+                    metaData.Add("DocumentFolder", documentFolder);
+
+                    var blob = await _blobMethods.UploadFromByteArray(fileBytes, FileName, MediaType, metaData, "no-cache");
+
+                    // Get a reference to a blob  
+                    CloudBlockBlob blockBlob = container.GetBlockBlobReference(files.FileName);
+                    URL = blob.Uri.ToString();
+                }
+            }
+            return URL;
+        }
+
+        public async Task<List<IncidentFileDto>> GetFilesInSubfolder(string directoryName)
+        {
+
+            //https://developer.telerik.com/products/kendo-ui/file-uploads-azure-asp-angular/
+            // Connect to Azure
+            var container = await _blobMethods.SetUpContainer();
+
+            var blobs = await _blobMethods.GetFilesInSubfolder(directoryName);
+            var model = new List<IncidentFileDto>();
+
+            foreach (IListBlobItem blobItem in blobs)
+            {
+                CloudBlockBlob blob = (CloudBlockBlob)blobItem;
+                await blob.FetchAttributesAsync();
+                var obj = new IncidentFileDto();
+
+                obj.URL = blob.Uri.ToString();
+                obj.FileName = Path.GetFileNameWithoutExtension(blob.Name);
+                obj.FileExtension = Path.GetExtension(blob.Name);
+                model.Add(obj);
+
+            }
+
+            return model;
+        }
+
+        public async Task<Tuple<Byte[], string>> DownloadDocument(string url)
+        {
+
+            //https://developer.telerik.com/products/kendo-ui/file-uploads-azure-asp-angular/
+            // Connect to Azure
+            var container = await _blobMethods.SetUpContainer();
+
+            var blob = await _blobMethods.DownloadToByteArray(container, url);
+
+
+            return blob;
+        }
+
+        public async Task<bool> DeleteDocument(string url)
+        {
+
+            //https://developer.telerik.com/products/kendo-ui/file-uploads-azure-asp-angular/
+            // Connect to Azure
+            var container = await _blobMethods.SetUpContainer();
+
+            var blob = await _blobMethods.DeleteBlob(container, url);
+
+
+            return blob;
+        }
+        public async Task Delete(EntityDto input)
          {
 			var data = (from a in _auditFindingRepository.GetAll()
 						where a.ChecklistQuestionId == input.Id
