@@ -250,7 +250,7 @@
 					name: "incidentDate",
 					render: function (incidentDate) {
 						if (incidentDate) {
-							return moment(incidentDate).format('L LT');
+							return moment.utc(incidentDate).format('L LT');
 						}
 						return "";
 					}
@@ -297,7 +297,7 @@
 							},
 							3:
 							{
-								'title': 'Under Investigation',
+								'title': 'In Process',
 								'class': 'label kt-badge kt-badge--warning kt-badge--inline'
 							},
 							4:
@@ -305,11 +305,11 @@
 								'title': 'Closed',
 								'class': 'label kt-badge kt-badge--success kt-badge--inline'
 							},
-							5:
-							{
-								'title': 'In Process',
-								'class': 'label kt-badge kt-badge--info kt-badge--inline'
-							},
+							//5:
+							//{
+							//	'title': 'In Process',
+							//	'class': 'label kt-badge kt-badge--secondary kt-badge--inline'
+							//},
 
 
 						};

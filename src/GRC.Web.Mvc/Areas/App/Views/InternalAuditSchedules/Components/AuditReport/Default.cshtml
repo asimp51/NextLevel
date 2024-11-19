@@ -11,12 +11,12 @@
     int MainCount = MainClause.Count;
     int auditPlanId = ViewBag.auditPlanId;
     int scheduleId = AuditDetail.InternalAuditSchedule.Id;
-    IEnumerable<dynamic> finding = ViewBag.finding;
+    IEnumerable<dynamic> finding = ViewBag.findings;
     int Type = ViewBag.Type;
-    var finding1 = ViewBag.finding1;
-    var finding2 = ViewBag.finding2;
-    var finding3 = ViewBag.finding3;
-    var finding4 = ViewBag.finding4;
+    var finding1 = ViewBag.findingCount1;
+    var finding2 = ViewBag.findingCount2;
+    var finding3 = ViewBag.findingCount3;
+    var finding4 = ViewBag.findingCount4;
     //Chart pieChart = (Chart)ViewData["PieChart"];
     int i = 0;
     bool IsReport = ViewBag.IsReport;
@@ -392,9 +392,9 @@
                                                                         {
                                                                             <div class="panel-tag1" style="font-weight:600">
                                                                                 <span>@k-</span>  @itm2.Question
-                                                                                @if (finding.Where(c => c.ChecklistQuestionId == itm2.QuestionId).Count() > 0)
+                                                                                @if (finding.Where(c => c.AuditFinding.ChecklistQuestionId == itm2.QuestionId).Count() > 0)
                                                                                 {
-                                                                                    int id = finding.Where(c => c.ChecklistQuestionId == itm2.QuestionId).FirstOrDefault().Id;
+                                                                                    int id = finding.Where(c => c.AuditFinding.ChecklistQuestionId == itm2.QuestionId).FirstOrDefault().AuditFinding.Id;
                                                                                     <a href="javascript:void(0);" id="@id" class="btn btn-success btn-xs btn-icon waves-effect waves-themed ml-2 del">
                                                                                         <i class="fal fa-trash"></i>
                                                                                     </a>
@@ -2235,7 +2235,7 @@ else
                                         targets: 5,
                                         data: "auditFinding.filePath",
                                         name: "filePath",
-                        render: function (files, type, row, meta) {
+                      @*   render: function (files, type, row, meta) {
                             var html = "<div class='dropdown fs-sm d-flex align-items-center'>";
                             var html1 = '<div class="dropdown-menu dropdown-md">' +
                                 '<ul class="link-list-opt no-bdr">';
@@ -2296,7 +2296,7 @@ else
 
                             }
 
-                        }
+                        } *@
 
                                     },
                                     {

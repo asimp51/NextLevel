@@ -41,14 +41,14 @@
 {
     <script src="~/lib/jsPlumbTree-master/jsPlumbTree-master/demo/jsplumb-1.7.10.js" asp-append-version="true"></script>
     <script src="~/lib/jsPlumbTree-master/jsPlumbTree-master/jsplumb-tree.js" asp-append-version="true"></script>
-
+    <script src="https://atlas.microsoft.com/sdk/javascript/mapcontrol/3/atlas.min.js"></script>
     <script abp-src="/view-resources/Areas/App/Views/Incidents/CreateOrEdit.js" asp-append-version="true"></script>
     	<script src="https://unpkg.com/json-form-data@('@')^1.7.0/dist/jsonToFormData.min.js"></script>
 
 }
 @section Styles
 {
-
+    <link href="https://atlas.microsoft.com/sdk/javascript/mapcontrol/3/atlas.min.css" rel="stylesheet" />
     <link rel="stylesheet" href="https://cdn.syncfusion.com/ej2/19.4.38/bootstrap.css" />
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@@syncfusion/ej2-icons@@19.4.38/styles/bootstrap4.css" />
     <style>
@@ -237,10 +237,10 @@
                                                     </div>
                                                      <div class="row mt-3">
                                                     <div class="col-md-12">
-                                                        <div class="form-group">
-                                                                <div id="map" class="map-container" style="flex: 1,width: 100%;"></div>
+                                                        
+                                                                <div id="map" class="map-container" style="width: 100%;"></div>
 
-                                                        </div>
+                                                        
                                                         </div>
                                                     </div>
                                               </div>
@@ -343,7 +343,14 @@
                                                         </div>
                                                       
                                                     </div>
+                                                    <div class="row mt-3">
+                                                        <div class="col-md-12">
 
+                                                            <div id="map" class="map-container" style="width: 100%;"></div>
+
+
+                                                        </div>
+                                                    </div>
                                                 </div>
 
 
@@ -703,7 +710,20 @@
                                     </div>
                                     <div id="js_demo_accordion-3b" class="collapse">
                                         <div class="card-body">
+                                            <div class="row mt-3 mb-4">
+                                                <div class="col-md-12">
 
+                                                    <div class="form-group">
+                                                        <label class="form-label" for="Incident_WhatHappend">@L("WhatHappend")</label>
+                                                        <button type="button" class="btn btn-xs btn-outline-secondary  AIbutton waves-effect waves-themed ml-6" style="">
+                                                            Fix Grammar
+                                                        </button>
+                                                        <textarea rows="12" class="form-control" id="Incident_WhatHappend" value="@Model.Incident.WhatHappend" type="text" name="whatHappend">@Model.Incident.WhatHappend</textarea>
+                                                    </div>
+
+
+                                                </div>
+                                            </div>
                                             <div class="frame-wrap">
                                                 <div class="custom-control custom-radio custom-control-inline">
                                                     <input type="radio" class="custom-control-input" value="2" id="Incident_IsSafe1" name="isSafe" @Html.Raw(Model.Incident.IsSafe == 2 ? "checked=\"checked\"" : "")>
@@ -723,7 +743,7 @@
                                                 <div class="col-md-12" id="UnsafeConditionId">
                                                     <div class="form-group">
                                                         <label class="form-label" for="incidentUnsafeConditionId">@L("IncidentUnsafeCondition")</label>
-                                                        @Html.DropDownList("incidentUnsafeConditionId", new SelectList(Model.IncidentIncidentUnsafeConditionList, "Id", "DisplayName", (Model.IsEditMode ? Model.Incident.IncidentUnsafeConditionId.ToString() : "")), @L("SelectAIncidentUnsafeCondition"), new { @class = "form-control select2", @multiple = "multiple" })
+                                                        @Html.DropDownList("incidentUnsafeConditionId", new SelectList(Model.IncidentIncidentUnsafeConditionList, "Id", "DisplayName", (Model.IsEditMode ? Model.Incident.IncidentUnsafeConditionId.ToString() : "")), @L("PleaseSelect"), new { @class = "form-control select2", @multiple = "multiple" })
                                                     </div>
 
 
@@ -733,7 +753,7 @@
                                                 <div class="col-md-12" id="UnsafePeopleId">
                                                     <div class="form-group">
                                                         <label class="form-label" for="incidentUnsafePeopleId">@L("IncidentUnsafePeople")</label>
-                                                        @Html.DropDownList("incidentUnsafePeopleId", new SelectList(Model.IncidentIncidentUnsafePeopleList, "Id", "DisplayName", (Model.IsEditMode ? Model.Incident.IncidentUnsafePeopleId.ToString() : "")), @L("SelectAIncidentUnsafePeople"), new { @class = "form-control select2", @multiple = "multiple" })
+                                                        @Html.DropDownList("incidentUnsafePeopleId", new SelectList(Model.IncidentIncidentUnsafePeopleList, "Id", "DisplayName", (Model.IsEditMode ? Model.Incident.IncidentUnsafePeopleId.ToString() : "")), @L("PleaseSelect"), new { @class = "form-control select2", @multiple = "multiple" })
                                                     </div>
                                                 </div>
                                                 @* <div class="col-md-6">

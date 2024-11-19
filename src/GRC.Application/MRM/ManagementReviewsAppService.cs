@@ -45,6 +45,8 @@ using GRC.Authorization.Users.Importing;
 using PayPalCheckoutSdk.Orders;
 using GRC.Sessions.Dto;
 using Microsoft.AspNetCore.Mvc.ApplicationParts;
+using Newtonsoft.Json;
+using Microsoft.AspNetCore.Http;
 
 namespace GRC.MRM
 {
@@ -74,10 +76,11 @@ namespace GRC.MRM
         private readonly IStoreProcedureRepository _storeProcedureRepository;
         protected readonly IBackgroundJobManager BackgroundJobManager;
         private readonly IRepository<Todolist> _todolistRepository;
-
-        public ManagementReviewsAppService(IRepository<Todolist> todolistRepository,IBackgroundJobManager backgroundJobManager,IRepository<MeetingAttendee> meetingAttendeeRepository,IUnitOfWorkManager unitOfWorkManager, IRepository<User, long> lookup_userRepository,IStoreProcedureRepository storeProcedureRepository,IHostEnvironment env,TenantManager tenantManager,IEmailSender emailSender,UserManager userManager,IAppNotifier appNotifier,IUserEmailer userEmailer,IRepository<OrganizationUnit, long> organizationUnitRepository, IRepository<ManagementSystemType> managementSystemTypeRepository, IRepository<AgendaTask> agendaTaskRepository, IRepository<ManagementReviewParticipant> managementReviewParticipantRepository, IRepository<ManagementReviewAgenda> managementReviewAgendaRepository, IRepository<AgendaMinute> agendaMinuteRepository, IRepository<ManagementReview> managementReviewRepository, IManagementReviewsExcelExporter managementReviewsExcelExporter, IRepository<LTMeetingType, int> lookup_ltMeetingTypeRepository, IRepository<OrganizationUnit, long> lookup_organizationUnitRepository, IRepository<LTMonitoringFrequency, int> lookup_ltMonitoringFrequencyRepository)
+        private readonly IHttpContextAccessor _httpContextAccessor;
+        public ManagementReviewsAppService(IHttpContextAccessor httpContextAccessor,IRepository<Todolist> todolistRepository,IBackgroundJobManager backgroundJobManager,IRepository<MeetingAttendee> meetingAttendeeRepository,IUnitOfWorkManager unitOfWorkManager, IRepository<User, long> lookup_userRepository,IStoreProcedureRepository storeProcedureRepository,IHostEnvironment env,TenantManager tenantManager,IEmailSender emailSender,UserManager userManager,IAppNotifier appNotifier,IUserEmailer userEmailer,IRepository<OrganizationUnit, long> organizationUnitRepository, IRepository<ManagementSystemType> managementSystemTypeRepository, IRepository<AgendaTask> agendaTaskRepository, IRepository<ManagementReviewParticipant> managementReviewParticipantRepository, IRepository<ManagementReviewAgenda> managementReviewAgendaRepository, IRepository<AgendaMinute> agendaMinuteRepository, IRepository<ManagementReview> managementReviewRepository, IManagementReviewsExcelExporter managementReviewsExcelExporter, IRepository<LTMeetingType, int> lookup_ltMeetingTypeRepository, IRepository<OrganizationUnit, long> lookup_organizationUnitRepository, IRepository<LTMonitoringFrequency, int> lookup_ltMonitoringFrequencyRepository)
 		{
-			_managementReviewRepository = managementReviewRepository;
+            _httpContextAccessor = httpContextAccessor;
+            _managementReviewRepository = managementReviewRepository;
 			_lookup_ltMeetingTypeRepository = lookup_ltMeetingTypeRepository;
 			_lookup_organizationUnitRepository = lookup_organizationUnitRepository;
 			_lookup_ltMonitoringFrequencyRepository = lookup_ltMonitoringFrequencyRepository;
@@ -186,9 +189,12 @@ namespace GRC.MRM
             }
             else
             {
-                using (_unitOfWorkManager.Current.EnableFilter("MayHaveOrganizationUnit"))
-                {
-                    var filteredManagementReviews = _managementReviewRepository.GetAll();
+                var organizationUnitIds = _httpContextAccessor.HttpContext.User.Claims
+              .Where(c => c.Type == "Application_OrganizationUnits" && c.Type == "Application_OrganizationUnit").Select(c => JsonConvert.DeserializeObject<IEnumerable<long>>(c.Value)).FirstOrDefault().ToList();
+
+                //using (_unitOfWorkManager.Current.EnableFilter("MayHaveOrganizationUnit"))
+                //{
+                var filteredManagementReviews = _managementReviewRepository.GetAll();
                     //.Include(e => e.MeetingTypeFk)
                     //.Include(e => e.OrganizationUnitFk)
                     //.WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false || e.MeetingLocation.Contains(input.Filter))
@@ -263,7 +269,7 @@ namespace GRC.MRM
                         totalCount,
                         await managementReviews.ToListAsync()
                     );
-                }
+              //  }
 
 
             }

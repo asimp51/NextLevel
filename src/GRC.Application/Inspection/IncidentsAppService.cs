@@ -42,6 +42,7 @@ using GRC.Authorization.Users.Dto;
 using IdentityServer4.Test;
 using Abp.Domain.Uow;
 using GRC.QMS.App.InternalAudit.Importing;
+using Newtonsoft.Json;
 
 namespace GRC.Inspection
 {
@@ -89,14 +90,16 @@ namespace GRC.Inspection
 		private readonly IAppNotifier _appNotifier;
         private readonly IRepository<Todolist> _todolistRepository;
         private readonly IRepository<TodoAssignee> _todoAssigneeRepository;
+        private readonly IHttpContextAccessor _httpContextAccessor;
 
         public IAsyncQueryableExecuter AsyncQueryableExecuter
         {
             get;
             set;
         }
-        public IncidentsAppService(IUnitOfWorkManager unitOfWorkManager,IRepository<TodoAssignee> todoAssigneeRepository,IRepository<Todolist> todolistRepository,IRepository<PossibleCause> possibleCauseRepository,IBlobMethods blobMethods,IRepository<Project> projectRepository,IRepository<EventSubCategory> eventSubCategoryRepository,IRepository<IncidentResponce> incidentResponceRepository,IRepository<IncidentInjuryTreatment> incidentInjuryTreatmentRepository,IRepository<IncidentinjuryNature> incidentinjuryNatureRepository,IAppNotifier appNotifier,IUserEmailer userEmailer,IEmailSender emailSender,IRepository<IncidentCollaboration> incidentCollaborationRepository,IRepository<IncidentUnsafePractice> incidentUnsafePracticeRepository,IRepository<SuggestedChange> suggestedChangeRepository,IRepository<IncidentUnsafeWorkplace> incidentUnsafeWorkplaceRepository,IRepository<IncidentInjusryBodyPart> incidentInjusryBodyPartRepository,IRepository<IncidentTreatment> incidentTreatmentRepository,IRepository<InjuryNature> injuryNatureRepository,IRepository<IncidentInjury> incidentInjuryRepository,IRepository<IncidentHarm> incidentHarmRepository,IStoreProcedureRepository storeProcedureRepository,IRepository<EnvironmentCondition, int> lookup_incidentEnvironmentConditionRepository,IRepository<IncidentClassification, int> lookup_incidentClassificationRepository,IRepository<EventSubCategory, int> lookup_eventSubCategoryRepository,IRepository<Incident> incidentRepository, IIncidentsExcelExporter incidentsExcelExporter , IRepository<User, long> lookup_userRepository, IRepository<IncidentCategory, int> lookup_incidentCategoryRepository, IRepository<IncidentSubCategory, int> lookup_incidentSubCategoryRepository, IRepository<IncidentAnalysis, int> lookup_incidentAnalysisRepository, IRepository<IncidentTreatment, int> lookup_incidentTreatmentRepository, IRepository<OrganizationUnit, long> lookup_organizationUnitRepository, IRepository<IncidentUnsafeCondition, int> lookup_incidentUnsafeConditionRepository, IRepository<IncidentUnsafePeople, int> lookup_incidentUnsafePeopleRepository, IRepository<IncidentPrevention, int> lookup_incidentPreventionRepository) 
+        public IncidentsAppService(IHttpContextAccessor httpContextAccessor,IUnitOfWorkManager unitOfWorkManager,IRepository<TodoAssignee> todoAssigneeRepository,IRepository<Todolist> todolistRepository,IRepository<PossibleCause> possibleCauseRepository,IBlobMethods blobMethods,IRepository<Project> projectRepository,IRepository<EventSubCategory> eventSubCategoryRepository,IRepository<IncidentResponce> incidentResponceRepository,IRepository<IncidentInjuryTreatment> incidentInjuryTreatmentRepository,IRepository<IncidentinjuryNature> incidentinjuryNatureRepository,IAppNotifier appNotifier,IUserEmailer userEmailer,IEmailSender emailSender,IRepository<IncidentCollaboration> incidentCollaborationRepository,IRepository<IncidentUnsafePractice> incidentUnsafePracticeRepository,IRepository<SuggestedChange> suggestedChangeRepository,IRepository<IncidentUnsafeWorkplace> incidentUnsafeWorkplaceRepository,IRepository<IncidentInjusryBodyPart> incidentInjusryBodyPartRepository,IRepository<IncidentTreatment> incidentTreatmentRepository,IRepository<InjuryNature> injuryNatureRepository,IRepository<IncidentInjury> incidentInjuryRepository,IRepository<IncidentHarm> incidentHarmRepository,IStoreProcedureRepository storeProcedureRepository,IRepository<EnvironmentCondition, int> lookup_incidentEnvironmentConditionRepository,IRepository<IncidentClassification, int> lookup_incidentClassificationRepository,IRepository<EventSubCategory, int> lookup_eventSubCategoryRepository,IRepository<Incident> incidentRepository, IIncidentsExcelExporter incidentsExcelExporter , IRepository<User, long> lookup_userRepository, IRepository<IncidentCategory, int> lookup_incidentCategoryRepository, IRepository<IncidentSubCategory, int> lookup_incidentSubCategoryRepository, IRepository<IncidentAnalysis, int> lookup_incidentAnalysisRepository, IRepository<IncidentTreatment, int> lookup_incidentTreatmentRepository, IRepository<OrganizationUnit, long> lookup_organizationUnitRepository, IRepository<IncidentUnsafeCondition, int> lookup_incidentUnsafeConditionRepository, IRepository<IncidentUnsafePeople, int> lookup_incidentUnsafePeopleRepository, IRepository<IncidentPrevention, int> lookup_incidentPreventionRepository) 
 		  {
+            _httpContextAccessor = httpContextAccessor;
             _unitOfWorkManager = unitOfWorkManager;
             _todoAssigneeRepository = todoAssigneeRepository;
             _possibleCauseRepository = possibleCauseRepository;
@@ -139,213 +142,429 @@ namespace GRC.Inspection
 
     public async Task<PagedResultDto<GetIncidentForViewDto>> GetAll(GetAllIncidentsInput input)
          {
-			
-			var filteredIncidents = _incidentRepository.GetAll()
-						.Include( e => e.AssigneeFk)
-						
-						.Include( e => e.ReportedByFk)
-						.Include( e => e.EmployeeFk)
-						.Include( e => e.IncidentAnalysisFk)
-						.Include( e => e.IncidentTreatmentFk)
-						.Include( e => e.AssaultUserFk)
-						.Include( e => e.AssaultDepartmentFk)
-						.Include( e => e.IncidentUnsafeConditionFk)
-						.Include( e => e.IncidentUnsafePeopleFk)
-						.Include( e => e.IncidentPreventionFk)
-						.WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false  || e.IncidentName.Contains(input.Filter) || e.IncidentDescription.Contains(input.Filter) || e.NameReportedby.Contains(input.Filter) || e.Location.Contains(input.Filter) || e.Latitude.Contains(input.Filter) || e.Longitude.Contains(input.Filter) || e.Shift.Contains(input.Filter) || e.EmployeeName.Contains(input.Filter) || e.DetailInformation.Contains(input.Filter) || e.Site.Contains(input.Filter) || e.ObservationSituation.Contains(input.Filter) || e.ObservationInvolved.Contains(input.Filter) || e.ObservationLocation.Contains(input.Filter) || e.ObservationShift.Contains(input.Filter) || e.ObservationWintnessName.Contains(input.Filter) || e.Activities.Contains(input.Filter) || e.Equipment.Contains(input.Filter) || e.WhatHappend.Contains(input.Filter) || e.IncidentNotifiedName.Contains(input.Filter) || e.IncidentWitnessName.Contains(input.Filter) || e.PoliceDescription.Contains(input.Filter) || e.PossibleCause.Contains(input.Filter) || e.PossibleAction.Contains(input.Filter))
-						.WhereIf(input.MinPriorityFilter != null, e => e.Priority >= input.MinPriorityFilter)
-						.WhereIf(input.MaxPriorityFilter != null, e => e.Priority <= input.MaxPriorityFilter)
-						.WhereIf(input.MinStatusFilter != null, e => e.Status >= input.MinStatusFilter)
-						.WhereIf(input.MaxStatusFilter != null, e => e.Status <= input.MaxStatusFilter)
-						.WhereIf(input.MinDueDateFilter != null, e => e.DueDate >= input.MinDueDateFilter)
-						.WhereIf(input.MaxDueDateFilter != null, e => e.DueDate <= input.MaxDueDateFilter)
-						.WhereIf(!string.IsNullOrWhiteSpace(input.IncidentNameFilter),  e => e.IncidentName == input.IncidentNameFilter)
-						.WhereIf(!string.IsNullOrWhiteSpace(input.IncidentDescriptionFilter),  e => e.IncidentDescription == input.IncidentDescriptionFilter)
-						.WhereIf(!string.IsNullOrWhiteSpace(input.NameReportedbyFilter),  e => e.NameReportedby == input.NameReportedbyFilter)
-						.WhereIf(!string.IsNullOrWhiteSpace(input.LocationFilter),  e => e.Location == input.LocationFilter)
-						.WhereIf(!string.IsNullOrWhiteSpace(input.LatitudeFilter),  e => e.Latitude == input.LatitudeFilter)
-						.WhereIf(!string.IsNullOrWhiteSpace(input.LongitudeFilter),  e => e.Longitude == input.LongitudeFilter)
-						.WhereIf(input.MinIncidentDateFilter != null, e => e.IncidentDate >= input.MinIncidentDateFilter)
-						.WhereIf(input.MaxIncidentDateFilter != null, e => e.IncidentDate <= input.MaxIncidentDateFilter)
-						.WhereIf(!string.IsNullOrWhiteSpace(input.ShiftFilter),  e => e.Shift == input.ShiftFilter)
-						.WhereIf(input.IsEmployeeFilter > -1,  e => (input.IsEmployeeFilter == 1 && e.IsEmployee) || (input.IsEmployeeFilter == 0 && !e.IsEmployee) )
-						.WhereIf(!string.IsNullOrWhiteSpace(input.EmployeeNameFilter),  e => e.EmployeeName == input.EmployeeNameFilter)
-						.WhereIf(!string.IsNullOrWhiteSpace(input.DetailInformationFilter),  e => e.DetailInformation == input.DetailInformationFilter)
-						.WhereIf(!string.IsNullOrWhiteSpace(input.SiteFilter),  e => e.Site == input.SiteFilter)
-						.WhereIf(input.MinClassificationFilter != null, e => e.Classification >= input.MinClassificationFilter)
-						.WhereIf(input.MaxClassificationFilter != null, e => e.Classification <= input.MaxClassificationFilter)
-						.WhereIf(input.MinIsSafeFilter != null, e => e.IsSafe >= input.MinIsSafeFilter)
-						.WhereIf(input.MaxIsSafeFilter != null, e => e.IsSafe <= input.MaxIsSafeFilter)
-						.WhereIf(!string.IsNullOrWhiteSpace(input.ObservationSituationFilter),  e => e.ObservationSituation == input.ObservationSituationFilter)
-						.WhereIf(!string.IsNullOrWhiteSpace(input.ObservationInvolvedFilter),  e => e.ObservationInvolved == input.ObservationInvolvedFilter)
-						.WhereIf(!string.IsNullOrWhiteSpace(input.ObservationLocationFilter),  e => e.ObservationLocation == input.ObservationLocationFilter)
-						.WhereIf(!string.IsNullOrWhiteSpace(input.ObservationShiftFilter),  e => e.ObservationShift == input.ObservationShiftFilter)
-						.WhereIf(input.MinObservationWitnessFilter != null, e => e.ObservationWitness >= input.MinObservationWitnessFilter)
-						.WhereIf(input.MaxObservationWitnessFilter != null, e => e.ObservationWitness <= input.MaxObservationWitnessFilter)
-						.WhereIf(!string.IsNullOrWhiteSpace(input.ObservationWintnessNameFilter),  e => e.ObservationWintnessName == input.ObservationWintnessNameFilter)
-						.WhereIf(input.MinObservationNotificationFilter != null, e => e.ObservationNotification >= input.MinObservationNotificationFilter)
-						.WhereIf(input.MaxObservationNotificationFilter != null, e => e.ObservationNotification <= input.MaxObservationNotificationFilter)
-						.WhereIf(!string.IsNullOrWhiteSpace(input.ActivitiesFilter),  e => e.Activities == input.ActivitiesFilter)
-						.WhereIf(!string.IsNullOrWhiteSpace(input.EquipmentFilter),  e => e.Equipment == input.EquipmentFilter)
-						.WhereIf(!string.IsNullOrWhiteSpace(input.WhatHappendFilter),  e => e.WhatHappend == input.WhatHappendFilter)
-						.WhereIf(input.MinEquipSpecifiedFilter != null, e => e.EquipSpecified >= input.MinEquipSpecifiedFilter)
-						.WhereIf(input.MaxEquipSpecifiedFilter != null, e => e.EquipSpecified <= input.MaxEquipSpecifiedFilter)
-						.WhereIf(input.MinEquipAvailableFilter != null, e => e.EquipAvailable >= input.MinEquipAvailableFilter)
-						.WhereIf(input.MaxEquipAvailableFilter != null, e => e.EquipAvailable <= input.MaxEquipAvailableFilter)
-						.WhereIf(input.MinEquipUsedFilter != null, e => e.EquipUsed >= input.MinEquipUsedFilter)
-						.WhereIf(input.MaxEquipUsedFilter != null, e => e.EquipUsed <= input.MaxEquipUsedFilter)
-						.WhereIf(input.MinIncidentNotifiedFilter != null, e => e.IncidentNotified >= input.MinIncidentNotifiedFilter)
-						.WhereIf(input.MaxIncidentNotifiedFilter != null, e => e.IncidentNotified <= input.MaxIncidentNotifiedFilter)
-						.WhereIf(!string.IsNullOrWhiteSpace(input.IncidentNotifiedNameFilter),  e => e.IncidentNotifiedName == input.IncidentNotifiedNameFilter)
-						.WhereIf(input.MinIncidentAnyWitnessFilter != null, e => e.IncidentAnyWitness >= input.MinIncidentAnyWitnessFilter)
-						.WhereIf(input.MaxIncidentAnyWitnessFilter != null, e => e.IncidentAnyWitness <= input.MaxIncidentAnyWitnessFilter)
-						.WhereIf(!string.IsNullOrWhiteSpace(input.IncidentWitnessNameFilter),  e => e.IncidentWitnessName == input.IncidentWitnessNameFilter)
-						.WhereIf(input.MinWeatherConditionFilter != null, e => e.WeatherCondition >= input.MinWeatherConditionFilter)
-						.WhereIf(input.MaxWeatherConditionFilter != null, e => e.WeatherCondition <= input.MaxWeatherConditionFilter)
-						.WhereIf(input.MinPoliceCalledFilter != null, e => e.PoliceCalled >= input.MinPoliceCalledFilter)
-						.WhereIf(input.MaxPoliceCalledFilter != null, e => e.PoliceCalled <= input.MaxPoliceCalledFilter)
-						.WhereIf(!string.IsNullOrWhiteSpace(input.PoliceDescriptionFilter),  e => e.PoliceDescription == input.PoliceDescriptionFilter)
-						.WhereIf(!string.IsNullOrWhiteSpace(input.PossibleCauseFilter),  e => e.PossibleCause == input.PossibleCauseFilter)
-						.WhereIf(!string.IsNullOrWhiteSpace(input.PossibleActionFilter),  e => e.PossibleAction == input.PossibleActionFilter)
-						.WhereIf(!string.IsNullOrWhiteSpace(input.UserNameFilter), e => e.AssigneeFk != null && e.AssigneeFk.Name == input.UserNameFilter)
-						.WhereIf(!string.IsNullOrWhiteSpace(input.UserName2Filter), e => e.ReportedByFk != null && e.ReportedByFk.Name == input.UserName2Filter)
-						.WhereIf(!string.IsNullOrWhiteSpace(input.UserName3Filter), e => e.EmployeeFk != null && e.EmployeeFk.Name == input.UserName3Filter)
-						.WhereIf(!string.IsNullOrWhiteSpace(input.IncidentAnalysisNameFilter), e => e.IncidentAnalysisFk != null && e.IncidentAnalysisFk.Name == input.IncidentAnalysisNameFilter)
-						.WhereIf(!string.IsNullOrWhiteSpace(input.IncidentTreatmentNameFilter), e => e.IncidentTreatmentFk != null && e.IncidentTreatmentFk.Name == input.IncidentTreatmentNameFilter)
-						.WhereIf(!string.IsNullOrWhiteSpace(input.UserName4Filter), e => e.AssaultUserFk != null && e.AssaultUserFk.Name == input.UserName4Filter)
-						.WhereIf(!string.IsNullOrWhiteSpace(input.OrganizationUnitDisplayNameFilter), e => e.AssaultDepartmentFk != null && e.AssaultDepartmentFk.DisplayName == input.OrganizationUnitDisplayNameFilter)
-						.WhereIf(!string.IsNullOrWhiteSpace(input.IncidentUnsafeConditionNameFilter), e => e.IncidentUnsafeConditionFk != null && e.IncidentUnsafeConditionFk.Name == input.IncidentUnsafeConditionNameFilter)
-						.WhereIf(!string.IsNullOrWhiteSpace(input.IncidentUnsafePeopleNameFilter), e => e.IncidentUnsafePeopleFk != null && e.IncidentUnsafePeopleFk.Name == input.IncidentUnsafePeopleNameFilter)
-						.WhereIf(!string.IsNullOrWhiteSpace(input.IncidentPreventionNameFilter), e => e.IncidentPreventionFk != null && e.IncidentPreventionFk.Name == input.IncidentPreventionNameFilter);
+            if (await UserManager.IsInRoleAsync(await UserManager.FindByIdAsync(AbpSession.UserId.ToString()), "Admin"))
+            {
+                var filteredIncidents = _incidentRepository.GetAll()
+                        .Include(e => e.AssigneeFk)
 
-			var pagedAndFilteredIncidents = filteredIncidents
-                .OrderBy(input.Sorting ?? "id desc")
-                .PageBy(input);
+                        .Include(e => e.ReportedByFk)
+                        .Include(e => e.EmployeeFk)
+                        .Include(e => e.IncidentAnalysisFk)
+                        .Include(e => e.IncidentTreatmentFk)
+                        .Include(e => e.AssaultUserFk)
+                        .Include(e => e.AssaultDepartmentFk)
+                        .Include(e => e.IncidentUnsafeConditionFk)
+                        .Include(e => e.IncidentUnsafePeopleFk)
+                        .Include(e => e.IncidentPreventionFk)
+                        .WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false || e.IncidentName.Contains(input.Filter) || e.IncidentDescription.Contains(input.Filter) || e.NameReportedby.Contains(input.Filter) || e.Location.Contains(input.Filter) || e.Latitude.Contains(input.Filter) || e.Longitude.Contains(input.Filter) || e.Shift.Contains(input.Filter) || e.EmployeeName.Contains(input.Filter) || e.DetailInformation.Contains(input.Filter) || e.Site.Contains(input.Filter) || e.ObservationSituation.Contains(input.Filter) || e.ObservationInvolved.Contains(input.Filter) || e.ObservationLocation.Contains(input.Filter) || e.ObservationShift.Contains(input.Filter) || e.ObservationWintnessName.Contains(input.Filter) || e.Activities.Contains(input.Filter) || e.Equipment.Contains(input.Filter) || e.WhatHappend.Contains(input.Filter) || e.IncidentNotifiedName.Contains(input.Filter) || e.IncidentWitnessName.Contains(input.Filter) || e.PoliceDescription.Contains(input.Filter) || e.PossibleCause.Contains(input.Filter) || e.PossibleAction.Contains(input.Filter))
+                        .WhereIf(input.MinPriorityFilter != null, e => e.Priority >= input.MinPriorityFilter)
+                        .WhereIf(input.MaxPriorityFilter != null, e => e.Priority <= input.MaxPriorityFilter)
+                        .WhereIf(input.MinStatusFilter != null, e => e.Status >= input.MinStatusFilter)
+                        .WhereIf(input.MaxStatusFilter != null, e => e.Status <= input.MaxStatusFilter)
+                        .WhereIf(input.MinDueDateFilter != null, e => e.DueDate >= input.MinDueDateFilter)
+                        .WhereIf(input.MaxDueDateFilter != null, e => e.DueDate <= input.MaxDueDateFilter)
+                        .WhereIf(!string.IsNullOrWhiteSpace(input.IncidentNameFilter), e => e.IncidentName == input.IncidentNameFilter)
+                        .WhereIf(!string.IsNullOrWhiteSpace(input.IncidentDescriptionFilter), e => e.IncidentDescription == input.IncidentDescriptionFilter)
+                        .WhereIf(!string.IsNullOrWhiteSpace(input.NameReportedbyFilter), e => e.NameReportedby == input.NameReportedbyFilter)
+                        .WhereIf(!string.IsNullOrWhiteSpace(input.LocationFilter), e => e.Location == input.LocationFilter)
+                        .WhereIf(!string.IsNullOrWhiteSpace(input.LatitudeFilter), e => e.Latitude == input.LatitudeFilter)
+                        .WhereIf(!string.IsNullOrWhiteSpace(input.LongitudeFilter), e => e.Longitude == input.LongitudeFilter)
+                        .WhereIf(input.MinIncidentDateFilter != null, e => e.IncidentDate >= input.MinIncidentDateFilter)
+                        .WhereIf(input.MaxIncidentDateFilter != null, e => e.IncidentDate <= input.MaxIncidentDateFilter)
+                        .WhereIf(!string.IsNullOrWhiteSpace(input.ShiftFilter), e => e.Shift == input.ShiftFilter)
+                        .WhereIf(input.IsEmployeeFilter > -1, e => (input.IsEmployeeFilter == 1 && e.IsEmployee) || (input.IsEmployeeFilter == 0 && !e.IsEmployee))
+                        .WhereIf(!string.IsNullOrWhiteSpace(input.EmployeeNameFilter), e => e.EmployeeName == input.EmployeeNameFilter)
+                        .WhereIf(!string.IsNullOrWhiteSpace(input.DetailInformationFilter), e => e.DetailInformation == input.DetailInformationFilter)
+                        .WhereIf(!string.IsNullOrWhiteSpace(input.SiteFilter), e => e.Site == input.SiteFilter)
+                        .WhereIf(input.MinClassificationFilter != null, e => e.Classification >= input.MinClassificationFilter)
+                        .WhereIf(input.MaxClassificationFilter != null, e => e.Classification <= input.MaxClassificationFilter)
+                        .WhereIf(input.MinIsSafeFilter != null, e => e.IsSafe >= input.MinIsSafeFilter)
+                        .WhereIf(input.MaxIsSafeFilter != null, e => e.IsSafe <= input.MaxIsSafeFilter)
+                        .WhereIf(!string.IsNullOrWhiteSpace(input.ObservationSituationFilter), e => e.ObservationSituation == input.ObservationSituationFilter)
+                        .WhereIf(!string.IsNullOrWhiteSpace(input.ObservationInvolvedFilter), e => e.ObservationInvolved == input.ObservationInvolvedFilter)
+                        .WhereIf(!string.IsNullOrWhiteSpace(input.ObservationLocationFilter), e => e.ObservationLocation == input.ObservationLocationFilter)
+                        .WhereIf(!string.IsNullOrWhiteSpace(input.ObservationShiftFilter), e => e.ObservationShift == input.ObservationShiftFilter)
+                        .WhereIf(input.MinObservationWitnessFilter != null, e => e.ObservationWitness >= input.MinObservationWitnessFilter)
+                        .WhereIf(input.MaxObservationWitnessFilter != null, e => e.ObservationWitness <= input.MaxObservationWitnessFilter)
+                        .WhereIf(!string.IsNullOrWhiteSpace(input.ObservationWintnessNameFilter), e => e.ObservationWintnessName == input.ObservationWintnessNameFilter)
+                        .WhereIf(input.MinObservationNotificationFilter != null, e => e.ObservationNotification >= input.MinObservationNotificationFilter)
+                        .WhereIf(input.MaxObservationNotificationFilter != null, e => e.ObservationNotification <= input.MaxObservationNotificationFilter)
+                        .WhereIf(!string.IsNullOrWhiteSpace(input.ActivitiesFilter), e => e.Activities == input.ActivitiesFilter)
+                        .WhereIf(!string.IsNullOrWhiteSpace(input.EquipmentFilter), e => e.Equipment == input.EquipmentFilter)
+                        .WhereIf(!string.IsNullOrWhiteSpace(input.WhatHappendFilter), e => e.WhatHappend == input.WhatHappendFilter)
+                        .WhereIf(input.MinEquipSpecifiedFilter != null, e => e.EquipSpecified >= input.MinEquipSpecifiedFilter)
+                        .WhereIf(input.MaxEquipSpecifiedFilter != null, e => e.EquipSpecified <= input.MaxEquipSpecifiedFilter)
+                        .WhereIf(input.MinEquipAvailableFilter != null, e => e.EquipAvailable >= input.MinEquipAvailableFilter)
+                        .WhereIf(input.MaxEquipAvailableFilter != null, e => e.EquipAvailable <= input.MaxEquipAvailableFilter)
+                        .WhereIf(input.MinEquipUsedFilter != null, e => e.EquipUsed >= input.MinEquipUsedFilter)
+                        .WhereIf(input.MaxEquipUsedFilter != null, e => e.EquipUsed <= input.MaxEquipUsedFilter)
+                        .WhereIf(input.MinIncidentNotifiedFilter != null, e => e.IncidentNotified >= input.MinIncidentNotifiedFilter)
+                        .WhereIf(input.MaxIncidentNotifiedFilter != null, e => e.IncidentNotified <= input.MaxIncidentNotifiedFilter)
+                        .WhereIf(!string.IsNullOrWhiteSpace(input.IncidentNotifiedNameFilter), e => e.IncidentNotifiedName == input.IncidentNotifiedNameFilter)
+                        .WhereIf(input.MinIncidentAnyWitnessFilter != null, e => e.IncidentAnyWitness >= input.MinIncidentAnyWitnessFilter)
+                        .WhereIf(input.MaxIncidentAnyWitnessFilter != null, e => e.IncidentAnyWitness <= input.MaxIncidentAnyWitnessFilter)
+                        .WhereIf(!string.IsNullOrWhiteSpace(input.IncidentWitnessNameFilter), e => e.IncidentWitnessName == input.IncidentWitnessNameFilter)
+                        .WhereIf(input.MinWeatherConditionFilter != null, e => e.WeatherCondition >= input.MinWeatherConditionFilter)
+                        .WhereIf(input.MaxWeatherConditionFilter != null, e => e.WeatherCondition <= input.MaxWeatherConditionFilter)
+                        .WhereIf(input.MinPoliceCalledFilter != null, e => e.PoliceCalled >= input.MinPoliceCalledFilter)
+                        .WhereIf(input.MaxPoliceCalledFilter != null, e => e.PoliceCalled <= input.MaxPoliceCalledFilter)
+                        .WhereIf(!string.IsNullOrWhiteSpace(input.PoliceDescriptionFilter), e => e.PoliceDescription == input.PoliceDescriptionFilter)
+                        .WhereIf(!string.IsNullOrWhiteSpace(input.PossibleCauseFilter), e => e.PossibleCause == input.PossibleCauseFilter)
+                        .WhereIf(!string.IsNullOrWhiteSpace(input.PossibleActionFilter), e => e.PossibleAction == input.PossibleActionFilter)
+                        .WhereIf(!string.IsNullOrWhiteSpace(input.UserNameFilter), e => e.AssigneeFk != null && e.AssigneeFk.Name == input.UserNameFilter)
+                        .WhereIf(!string.IsNullOrWhiteSpace(input.UserName2Filter), e => e.ReportedByFk != null && e.ReportedByFk.Name == input.UserName2Filter)
+                        .WhereIf(!string.IsNullOrWhiteSpace(input.UserName3Filter), e => e.EmployeeFk != null && e.EmployeeFk.Name == input.UserName3Filter)
+                        .WhereIf(!string.IsNullOrWhiteSpace(input.IncidentAnalysisNameFilter), e => e.IncidentAnalysisFk != null && e.IncidentAnalysisFk.Name == input.IncidentAnalysisNameFilter)
+                        .WhereIf(!string.IsNullOrWhiteSpace(input.IncidentTreatmentNameFilter), e => e.IncidentTreatmentFk != null && e.IncidentTreatmentFk.Name == input.IncidentTreatmentNameFilter)
+                        .WhereIf(!string.IsNullOrWhiteSpace(input.UserName4Filter), e => e.AssaultUserFk != null && e.AssaultUserFk.Name == input.UserName4Filter)
+                        .WhereIf(!string.IsNullOrWhiteSpace(input.OrganizationUnitDisplayNameFilter), e => e.AssaultDepartmentFk != null && e.AssaultDepartmentFk.DisplayName == input.OrganizationUnitDisplayNameFilter)
+                        .WhereIf(!string.IsNullOrWhiteSpace(input.IncidentUnsafeConditionNameFilter), e => e.IncidentUnsafeConditionFk != null && e.IncidentUnsafeConditionFk.Name == input.IncidentUnsafeConditionNameFilter)
+                        .WhereIf(!string.IsNullOrWhiteSpace(input.IncidentUnsafePeopleNameFilter), e => e.IncidentUnsafePeopleFk != null && e.IncidentUnsafePeopleFk.Name == input.IncidentUnsafePeopleNameFilter)
+                        .WhereIf(!string.IsNullOrWhiteSpace(input.IncidentPreventionNameFilter), e => e.IncidentPreventionFk != null && e.IncidentPreventionFk.Name == input.IncidentPreventionNameFilter);
 
-            var incidents = from o in pagedAndFilteredIncidents
-                            join o1 in _lookup_userRepository.GetAll() on o.Assignee equals o1.Id into j1
-                            from s1 in j1.DefaultIfEmpty()
+                var pagedAndFilteredIncidents = filteredIncidents
+                    .OrderBy(input.Sorting ?? "id desc")
+                    .PageBy(input);
 
-                            join o2 in _lookup_incidentCategoryRepository.GetAll() on o.IncidentCategoryId equals o2.Id into j2
-                            from s2 in j2.DefaultIfEmpty()
+                var incidents = from o in pagedAndFilteredIncidents
+                                join o1 in _lookup_userRepository.GetAll() on o.Assignee equals o1.Id into j1
+                                from s1 in j1.DefaultIfEmpty()
 
-                            join o3 in _eventSubCategoryRepository.GetAll() on o.IncidentSubCategoryId equals o3.Id into j3
-                            from s3 in j3.DefaultIfEmpty()
+                                join o2 in _lookup_incidentCategoryRepository.GetAll() on o.IncidentCategoryId equals o2.Id into j2
+                                from s2 in j2.DefaultIfEmpty()
 
-                            join o4 in _lookup_userRepository.GetAll() on o.ReportedById equals o4.Id into j4
-                            from s4 in j4.DefaultIfEmpty()
+                                join o3 in _eventSubCategoryRepository.GetAll() on o.IncidentSubCategoryId equals o3.Id into j3
+                                from s3 in j3.DefaultIfEmpty()
 
-                            join o5 in _lookup_userRepository.GetAll() on o.EmployeeId equals o5.Id into j5
-                            from s5 in j5.DefaultIfEmpty()
+                                join o4 in _lookup_userRepository.GetAll() on o.ReportedById equals o4.Id into j4
+                                from s4 in j4.DefaultIfEmpty()
 
-                            join o6 in _lookup_incidentAnalysisRepository.GetAll() on o.IncidentAnalysisId equals o6.Id into j6
-                            from s6 in j6.DefaultIfEmpty()
+                                join o5 in _lookup_userRepository.GetAll() on o.EmployeeId equals o5.Id into j5
+                                from s5 in j5.DefaultIfEmpty()
 
-                            join o7 in _lookup_incidentTreatmentRepository.GetAll() on o.IncidentTreatmentId equals o7.Id into j7
-                            from s7 in j7.DefaultIfEmpty()
+                                join o6 in _lookup_incidentAnalysisRepository.GetAll() on o.IncidentAnalysisId equals o6.Id into j6
+                                from s6 in j6.DefaultIfEmpty()
 
-                            join o8 in _lookup_userRepository.GetAll() on o.AssaultUserId equals o8.Id into j8
-                            from s8 in j8.DefaultIfEmpty()
+                                join o7 in _lookup_incidentTreatmentRepository.GetAll() on o.IncidentTreatmentId equals o7.Id into j7
+                                from s7 in j7.DefaultIfEmpty()
 
-                            join o9 in _lookup_organizationUnitRepository.GetAll() on o.AssaultDepartmentId equals o9.Id into j9
-                            from s9 in j9.DefaultIfEmpty()
+                                join o8 in _lookup_userRepository.GetAll() on o.AssaultUserId equals o8.Id into j8
+                                from s8 in j8.DefaultIfEmpty()
 
-                            join o10 in _lookup_incidentUnsafeConditionRepository.GetAll() on o.IncidentUnsafeConditionId equals o10.Id into j10
-                            from s10 in j10.DefaultIfEmpty()
+                                join o9 in _lookup_organizationUnitRepository.GetAll() on o.AssaultDepartmentId equals o9.Id into j9
+                                from s9 in j9.DefaultIfEmpty()
 
-                            join o11 in _lookup_incidentUnsafePeopleRepository.GetAll() on o.IncidentUnsafePeopleId equals o11.Id into j11
-                            from s11 in j11.DefaultIfEmpty()
+                                join o10 in _lookup_incidentUnsafeConditionRepository.GetAll() on o.IncidentUnsafeConditionId equals o10.Id into j10
+                                from s10 in j10.DefaultIfEmpty()
 
-                            join o12 in _lookup_incidentPreventionRepository.GetAll() on o.IncidentPreventionId equals o12.Id into j12
-                            from s12 in j12.DefaultIfEmpty()
+                                join o11 in _lookup_incidentUnsafePeopleRepository.GetAll() on o.IncidentUnsafePeopleId equals o11.Id into j11
+                                from s11 in j11.DefaultIfEmpty()
 
-                            join o13 in _incidentResponceRepository.GetAll() on o.Id equals o13.IncidentId into j13
-                            from s13 in j13.DefaultIfEmpty()
+                                join o12 in _lookup_incidentPreventionRepository.GetAll() on o.IncidentPreventionId equals o12.Id into j12
+                                from s12 in j12.DefaultIfEmpty()
 
-                            join o14 in _lookup_organizationUnitRepository.GetAll() on o.OrganizationUnitId equals o14.Id into j14
-                            from s14 in j14.DefaultIfEmpty()
+                                join o13 in _incidentResponceRepository.GetAll() on o.Id equals o13.IncidentId into j13
+                                from s13 in j13.DefaultIfEmpty()
 
-                            join o15 in _lookup_userRepository.GetAll() on o.CreatorUserId equals o15.Id into j15
-                            from s15 in j15.DefaultIfEmpty()
+                                join o14 in _lookup_organizationUnitRepository.GetAll() on o.OrganizationUnitId equals o14.Id into j14
+                                from s14 in j14.DefaultIfEmpty()
 
-                            let taskCount = _todolistRepository.GetAll().Where(c => !c.IsCompleted && c.Type == null && c.MasterRecordId == o.Id && c.ModuleId == (int)GRC.Status.ModuleStatusNames.ChatModuleName.Incident).Count()
+                                join o15 in _lookup_userRepository.GetAll() on o.CreatorUserId equals o15.Id into j15
+                                from s15 in j15.DefaultIfEmpty()
 
-                            select new GetIncidentForViewDto()
-                            {
-                                Incident = new IncidentDto
+                                let taskCount = _todolistRepository.GetAll().Where(c => !c.IsCompleted && c.Type == null && c.MasterRecordId == o.Id && c.ModuleId == (int)GRC.Status.ModuleStatusNames.ChatModuleName.Incident).Count()
+
+                                select new GetIncidentForViewDto()
                                 {
-                                    AutoCode = o.AutoCode,
-                                    IncidentCategoryId = o.IncidentCategoryId,
-                                    IncidentSubCategoryId = o.IncidentSubCategoryId,
-                                    Priority = o.Priority,
-                                    Status = o.Status,
-                                    OrganizationUnitId = o.OrganizationUnitId,
-                                    DueDate = o.DueDate,
-                                    IncidentName = o.IncidentName,
-                                    IncidentDescription = o.IncidentDescription,
-                                    NameReportedby = o.NameReportedby,
-                                    Location = o.Location,
-                                    IsSubmit = o.IsSubmit,
-                                    Latitude = o.Latitude,
-                                    Longitude = o.Longitude,
-                                    IncidentDate = o.IncidentDate,
-                                    Shift = o.Shift,
-                                    IsEmployee = o.IsEmployee,
-                                    EmployeeName = o.EmployeeName,
-                                    DetailInformation = o.DetailInformation,
-                                    Site = o.Site,
-                                    Classification = o.Classification,
-                                    IsSafe = o.IsSafe,
-                                    ObservationSituation = o.ObservationSituation,
-                                    ObservationInvolved = o.ObservationInvolved,
-                                    ObservationLocation = o.ObservationLocation,
-                                    ObservationShift = o.ObservationShift,
-                                    ObservationWitness = o.ObservationWitness,
-                                    ObservationWintnessName = o.ObservationWintnessName,
-                                    ObservationNotification = o.ObservationNotification,
-                                    Activities = o.Activities,
-                                    Equipment = o.Equipment,
-                                    WhatHappend = o.WhatHappend,
-                                    EquipSpecified = o.EquipSpecified,
-                                    EquipAvailable = o.EquipAvailable,
-                                    EquipUsed = o.EquipUsed,
-                                    IncidentNotified = o.IncidentNotified,
-                                    IncidentNotifiedName = o.IncidentNotifiedName,
-                                    IncidentAnyWitness = o.IncidentAnyWitness,
-                                    IncidentWitnessName = o.IncidentWitnessName,
-                                    WeatherCondition = o.WeatherCondition,
-                                    PoliceCalled = o.PoliceCalled,
-                                    PoliceDescription = o.PoliceDescription,
-                                    PossibleCause = o.PossibleCause,
-                                    PossibleAction = o.PossibleAction,
-                                    Id = o.Id,
-                                    Reportable = s13.Reportable,
-                                    CreationTime = o.CreationTime,
-                                    CreatorUserId = o.CreatorUserId
+                                    Incident = new IncidentDto
+                                    {
+                                        AutoCode = o.AutoCode,
+                                        IncidentCategoryId = o.IncidentCategoryId,
+                                        IncidentSubCategoryId = o.IncidentSubCategoryId,
+                                        Priority = o.Priority,
+                                        Status = o.Status,
+                                        OrganizationUnitId = o.OrganizationUnitId,
+                                        DueDate = o.DueDate,
+                                        IncidentName = o.IncidentName,
+                                        IncidentDescription = o.IncidentDescription,
+                                        NameReportedby = o.NameReportedby,
+                                        Location = o.Location,
+                                        IsSubmit = o.IsSubmit,
+                                        Latitude = o.Latitude,
+                                        Longitude = o.Longitude,
+                                        IncidentDate = o.IncidentDate,
+                                        Shift = o.Shift,
+                                        IsEmployee = o.IsEmployee,
+                                        EmployeeName = o.EmployeeName,
+                                        DetailInformation = o.DetailInformation,
+                                        Site = o.Site,
+                                        Classification = o.Classification,
+                                        IsSafe = o.IsSafe,
+                                        ObservationSituation = o.ObservationSituation,
+                                        ObservationInvolved = o.ObservationInvolved,
+                                        ObservationLocation = o.ObservationLocation,
+                                        ObservationShift = o.ObservationShift,
+                                        ObservationWitness = o.ObservationWitness,
+                                        ObservationWintnessName = o.ObservationWintnessName,
+                                        ObservationNotification = o.ObservationNotification,
+                                        Activities = o.Activities,
+                                        Equipment = o.Equipment,
+                                        WhatHappend = o.WhatHappend,
+                                        EquipSpecified = o.EquipSpecified,
+                                        EquipAvailable = o.EquipAvailable,
+                                        EquipUsed = o.EquipUsed,
+                                        IncidentNotified = o.IncidentNotified,
+                                        IncidentNotifiedName = o.IncidentNotifiedName,
+                                        IncidentAnyWitness = o.IncidentAnyWitness,
+                                        IncidentWitnessName = o.IncidentWitnessName,
+                                        WeatherCondition = o.WeatherCondition,
+                                        PoliceCalled = o.PoliceCalled,
+                                        PoliceDescription = o.PoliceDescription,
+                                        PossibleCause = o.PossibleCause,
+                                        PossibleAction = o.PossibleAction,
+                                        Id = o.Id,
+                                        Reportable = s13.Reportable,
+                                        CreationTime = o.CreationTime,
+                                        CreatorUserId = o.CreatorUserId
 
-                                },
-                                UserName = s1 == null || s1.Name == null ? "" : s1.Name.ToString(),
-                                IncidentCategoryCategoryName = s2 == null || s2.CategoryName == null ? "" : s2.CategoryName.ToString(),
-                                IncidentSubCategoryName = s3 == null || s3.SubCategory == null ? "" : s3.SubCategory.ToString(),
-                                UserName2 = s4 == null || s4.Name == null ? "" : s4.Name.ToString(),
-                                UserName3 = s5 == null || s5.Name == null ? "" : s5.Name.ToString(),
-                                IncidentAnalysisName = s6 == null || s6.Name == null ? "" : s6.Name.ToString(),
-                                IncidentTreatmentName = s7 == null || s7.Name == null ? "" : s7.Name.ToString(),
-                                UserName4 = s15 == null || s15.FullName == null ? "" : s15.FullName.ToString(),
-                                OrganizationUnitDisplayName = s14 == null || s14.DisplayName == null ? "" : s14.DisplayName.ToString(),
-                                IncidentUnsafeConditionName = s10 == null || s10.Name == null ? "" : s10.Name.ToString(),
-                                IncidentUnsafePeopleName = s11 == null || s11.Name == null ? "" : s11.Name.ToString(),
-                                IncidentPreventionName = s12 == null || s12.Name == null ? "" : s12.Name.ToString(),
-                                IsReviewer = IsReviewer(),
-                                TaskCount = taskCount
-                            };
+                                    },
+                                    UserName = s1 == null || s1.Name == null ? "" : s1.Name.ToString(),
+                                    IncidentCategoryCategoryName = s2 == null || s2.CategoryName == null ? "" : s2.CategoryName.ToString(),
+                                    IncidentSubCategoryName = s3 == null || s3.SubCategory == null ? "" : s3.SubCategory.ToString(),
+                                    UserName2 = s4 == null || s4.Name == null ? "" : s4.Name.ToString(),
+                                    UserName3 = s5 == null || s5.Name == null ? "" : s5.Name.ToString(),
+                                    IncidentAnalysisName = s6 == null || s6.Name == null ? "" : s6.Name.ToString(),
+                                    IncidentTreatmentName = s7 == null || s7.Name == null ? "" : s7.Name.ToString(),
+                                    UserName4 = s15 == null || s15.FullName == null ? "" : s15.FullName.ToString(),
+                                    OrganizationUnitDisplayName = s14 == null || s14.DisplayName == null ? "" : s14.DisplayName.ToString(),
+                                    IncidentUnsafeConditionName = s10 == null || s10.Name == null ? "" : s10.Name.ToString(),
+                                    IncidentUnsafePeopleName = s11 == null || s11.Name == null ? "" : s11.Name.ToString(),
+                                    IncidentPreventionName = s12 == null || s12.Name == null ? "" : s12.Name.ToString(),
+                                    IsReviewer = IsReviewer(),
+                                    TaskCount = taskCount
+                                };
 
-            var totalCount = await filteredIncidents.CountAsync();
+                var totalCount = await filteredIncidents.CountAsync();
 
-            return new PagedResultDto<GetIncidentForViewDto>(
-                totalCount,
-                await incidents.ToListAsync()
-            );
+                return new PagedResultDto<GetIncidentForViewDto>(
+                    totalCount,
+                    await incidents.ToListAsync()
+                );
+            }
+            else
+            {
+                var organizationUnitIds = _httpContextAccessor.HttpContext.User.Claims
+              .Where(c => c.Type == "Application_OrganizationUnits" && c.Type == "Application_OrganizationUnit").Select(c => JsonConvert.DeserializeObject<IEnumerable<long>>(c.Value)).FirstOrDefault().ToList();
+
+                var filteredIncidents = _incidentRepository.GetAll()
+         .Include(e => e.AssigneeFk)
+
+         .Include(e => e.ReportedByFk)
+         .Include(e => e.EmployeeFk)
+         .Include(e => e.IncidentAnalysisFk)
+         .Include(e => e.IncidentTreatmentFk)
+         .Include(e => e.AssaultUserFk)
+         .Include(e => e.AssaultDepartmentFk)
+         .Include(e => e.IncidentUnsafeConditionFk)
+         .Include(e => e.IncidentUnsafePeopleFk)
+         .Include(e => e.IncidentPreventionFk)
+         .WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false || e.IncidentName.Contains(input.Filter) || e.IncidentDescription.Contains(input.Filter) || e.NameReportedby.Contains(input.Filter) || e.Location.Contains(input.Filter) || e.Latitude.Contains(input.Filter) || e.Longitude.Contains(input.Filter) || e.Shift.Contains(input.Filter) || e.EmployeeName.Contains(input.Filter) || e.DetailInformation.Contains(input.Filter) || e.Site.Contains(input.Filter) || e.ObservationSituation.Contains(input.Filter) || e.ObservationInvolved.Contains(input.Filter) || e.ObservationLocation.Contains(input.Filter) || e.ObservationShift.Contains(input.Filter) || e.ObservationWintnessName.Contains(input.Filter) || e.Activities.Contains(input.Filter) || e.Equipment.Contains(input.Filter) || e.WhatHappend.Contains(input.Filter) || e.IncidentNotifiedName.Contains(input.Filter) || e.IncidentWitnessName.Contains(input.Filter) || e.PoliceDescription.Contains(input.Filter) || e.PossibleCause.Contains(input.Filter) || e.PossibleAction.Contains(input.Filter))
+         .WhereIf(input.MinPriorityFilter != null, e => e.Priority >= input.MinPriorityFilter)
+         .WhereIf(input.MaxPriorityFilter != null, e => e.Priority <= input.MaxPriorityFilter)
+         .WhereIf(input.MinStatusFilter != null, e => e.Status >= input.MinStatusFilter)
+         .WhereIf(input.MaxStatusFilter != null, e => e.Status <= input.MaxStatusFilter)
+         .WhereIf(input.MinDueDateFilter != null, e => e.DueDate >= input.MinDueDateFilter)
+         .WhereIf(input.MaxDueDateFilter != null, e => e.DueDate <= input.MaxDueDateFilter)
+         .WhereIf(!string.IsNullOrWhiteSpace(input.IncidentNameFilter), e => e.IncidentName == input.IncidentNameFilter)
+         .WhereIf(!string.IsNullOrWhiteSpace(input.IncidentDescriptionFilter), e => e.IncidentDescription == input.IncidentDescriptionFilter)
+         .WhereIf(!string.IsNullOrWhiteSpace(input.NameReportedbyFilter), e => e.NameReportedby == input.NameReportedbyFilter)
+         .WhereIf(!string.IsNullOrWhiteSpace(input.LocationFilter), e => e.Location == input.LocationFilter)
+         .WhereIf(!string.IsNullOrWhiteSpace(input.LatitudeFilter), e => e.Latitude == input.LatitudeFilter)
+         .WhereIf(!string.IsNullOrWhiteSpace(input.LongitudeFilter), e => e.Longitude == input.LongitudeFilter)
+         .WhereIf(input.MinIncidentDateFilter != null, e => e.IncidentDate >= input.MinIncidentDateFilter)
+         .WhereIf(input.MaxIncidentDateFilter != null, e => e.IncidentDate <= input.MaxIncidentDateFilter)
+         .WhereIf(!string.IsNullOrWhiteSpace(input.ShiftFilter), e => e.Shift == input.ShiftFilter)
+         .WhereIf(input.IsEmployeeFilter > -1, e => (input.IsEmployeeFilter == 1 && e.IsEmployee) || (input.IsEmployeeFilter == 0 && !e.IsEmployee))
+         .WhereIf(!string.IsNullOrWhiteSpace(input.EmployeeNameFilter), e => e.EmployeeName == input.EmployeeNameFilter)
+         .WhereIf(!string.IsNullOrWhiteSpace(input.DetailInformationFilter), e => e.DetailInformation == input.DetailInformationFilter)
+         .WhereIf(!string.IsNullOrWhiteSpace(input.SiteFilter), e => e.Site == input.SiteFilter)
+         .WhereIf(input.MinClassificationFilter != null, e => e.Classification >= input.MinClassificationFilter)
+         .WhereIf(input.MaxClassificationFilter != null, e => e.Classification <= input.MaxClassificationFilter)
+         .WhereIf(input.MinIsSafeFilter != null, e => e.IsSafe >= input.MinIsSafeFilter)
+         .WhereIf(input.MaxIsSafeFilter != null, e => e.IsSafe <= input.MaxIsSafeFilter)
+         .WhereIf(!string.IsNullOrWhiteSpace(input.ObservationSituationFilter), e => e.ObservationSituation == input.ObservationSituationFilter)
+         .WhereIf(!string.IsNullOrWhiteSpace(input.ObservationInvolvedFilter), e => e.ObservationInvolved == input.ObservationInvolvedFilter)
+         .WhereIf(!string.IsNullOrWhiteSpace(input.ObservationLocationFilter), e => e.ObservationLocation == input.ObservationLocationFilter)
+         .WhereIf(!string.IsNullOrWhiteSpace(input.ObservationShiftFilter), e => e.ObservationShift == input.ObservationShiftFilter)
+         .WhereIf(input.MinObservationWitnessFilter != null, e => e.ObservationWitness >= input.MinObservationWitnessFilter)
+         .WhereIf(input.MaxObservationWitnessFilter != null, e => e.ObservationWitness <= input.MaxObservationWitnessFilter)
+         .WhereIf(!string.IsNullOrWhiteSpace(input.ObservationWintnessNameFilter), e => e.ObservationWintnessName == input.ObservationWintnessNameFilter)
+         .WhereIf(input.MinObservationNotificationFilter != null, e => e.ObservationNotification >= input.MinObservationNotificationFilter)
+         .WhereIf(input.MaxObservationNotificationFilter != null, e => e.ObservationNotification <= input.MaxObservationNotificationFilter)
+         .WhereIf(!string.IsNullOrWhiteSpace(input.ActivitiesFilter), e => e.Activities == input.ActivitiesFilter)
+         .WhereIf(!string.IsNullOrWhiteSpace(input.EquipmentFilter), e => e.Equipment == input.EquipmentFilter)
+         .WhereIf(!string.IsNullOrWhiteSpace(input.WhatHappendFilter), e => e.WhatHappend == input.WhatHappendFilter)
+         .WhereIf(input.MinEquipSpecifiedFilter != null, e => e.EquipSpecified >= input.MinEquipSpecifiedFilter)
+         .WhereIf(input.MaxEquipSpecifiedFilter != null, e => e.EquipSpecified <= input.MaxEquipSpecifiedFilter)
+         .WhereIf(input.MinEquipAvailableFilter != null, e => e.EquipAvailable >= input.MinEquipAvailableFilter)
+         .WhereIf(input.MaxEquipAvailableFilter != null, e => e.EquipAvailable <= input.MaxEquipAvailableFilter)
+         .WhereIf(input.MinEquipUsedFilter != null, e => e.EquipUsed >= input.MinEquipUsedFilter)
+         .WhereIf(input.MaxEquipUsedFilter != null, e => e.EquipUsed <= input.MaxEquipUsedFilter)
+         .WhereIf(input.MinIncidentNotifiedFilter != null, e => e.IncidentNotified >= input.MinIncidentNotifiedFilter)
+         .WhereIf(input.MaxIncidentNotifiedFilter != null, e => e.IncidentNotified <= input.MaxIncidentNotifiedFilter)
+         .WhereIf(!string.IsNullOrWhiteSpace(input.IncidentNotifiedNameFilter), e => e.IncidentNotifiedName == input.IncidentNotifiedNameFilter)
+         .WhereIf(input.MinIncidentAnyWitnessFilter != null, e => e.IncidentAnyWitness >= input.MinIncidentAnyWitnessFilter)
+         .WhereIf(input.MaxIncidentAnyWitnessFilter != null, e => e.IncidentAnyWitness <= input.MaxIncidentAnyWitnessFilter)
+         .WhereIf(!string.IsNullOrWhiteSpace(input.IncidentWitnessNameFilter), e => e.IncidentWitnessName == input.IncidentWitnessNameFilter)
+         .WhereIf(input.MinWeatherConditionFilter != null, e => e.WeatherCondition >= input.MinWeatherConditionFilter)
+         .WhereIf(input.MaxWeatherConditionFilter != null, e => e.WeatherCondition <= input.MaxWeatherConditionFilter)
+         .WhereIf(input.MinPoliceCalledFilter != null, e => e.PoliceCalled >= input.MinPoliceCalledFilter)
+         .WhereIf(input.MaxPoliceCalledFilter != null, e => e.PoliceCalled <= input.MaxPoliceCalledFilter)
+         .WhereIf(!string.IsNullOrWhiteSpace(input.PoliceDescriptionFilter), e => e.PoliceDescription == input.PoliceDescriptionFilter)
+         .WhereIf(!string.IsNullOrWhiteSpace(input.PossibleCauseFilter), e => e.PossibleCause == input.PossibleCauseFilter)
+         .WhereIf(!string.IsNullOrWhiteSpace(input.PossibleActionFilter), e => e.PossibleAction == input.PossibleActionFilter)
+         .WhereIf(!string.IsNullOrWhiteSpace(input.UserNameFilter), e => e.AssigneeFk != null && e.AssigneeFk.Name == input.UserNameFilter)
+         .WhereIf(!string.IsNullOrWhiteSpace(input.UserName2Filter), e => e.ReportedByFk != null && e.ReportedByFk.Name == input.UserName2Filter)
+         .WhereIf(!string.IsNullOrWhiteSpace(input.UserName3Filter), e => e.EmployeeFk != null && e.EmployeeFk.Name == input.UserName3Filter)
+         .WhereIf(!string.IsNullOrWhiteSpace(input.IncidentAnalysisNameFilter), e => e.IncidentAnalysisFk != null && e.IncidentAnalysisFk.Name == input.IncidentAnalysisNameFilter)
+         .WhereIf(!string.IsNullOrWhiteSpace(input.IncidentTreatmentNameFilter), e => e.IncidentTreatmentFk != null && e.IncidentTreatmentFk.Name == input.IncidentTreatmentNameFilter)
+         .WhereIf(!string.IsNullOrWhiteSpace(input.UserName4Filter), e => e.AssaultUserFk != null && e.AssaultUserFk.Name == input.UserName4Filter)
+         .WhereIf(!string.IsNullOrWhiteSpace(input.OrganizationUnitDisplayNameFilter), e => e.AssaultDepartmentFk != null && e.AssaultDepartmentFk.DisplayName == input.OrganizationUnitDisplayNameFilter)
+         .WhereIf(!string.IsNullOrWhiteSpace(input.IncidentUnsafeConditionNameFilter), e => e.IncidentUnsafeConditionFk != null && e.IncidentUnsafeConditionFk.Name == input.IncidentUnsafeConditionNameFilter)
+         .WhereIf(!string.IsNullOrWhiteSpace(input.IncidentUnsafePeopleNameFilter), e => e.IncidentUnsafePeopleFk != null && e.IncidentUnsafePeopleFk.Name == input.IncidentUnsafePeopleNameFilter)
+         .WhereIf(!string.IsNullOrWhiteSpace(input.IncidentPreventionNameFilter), e => e.IncidentPreventionFk != null && e.IncidentPreventionFk.Name == input.IncidentPreventionNameFilter)
+         .Where(c => organizationUnitIds.Contains((long)c.OrganizationUnitId));
+
+
+                var pagedAndFilteredIncidents = filteredIncidents
+                    .OrderBy(input.Sorting ?? "id desc")
+                    .PageBy(input);
+
+                var incidents = from o in pagedAndFilteredIncidents
+                                join o1 in _lookup_userRepository.GetAll() on o.Assignee equals o1.Id into j1
+                                from s1 in j1.DefaultIfEmpty()
+
+                                join o2 in _lookup_incidentCategoryRepository.GetAll() on o.IncidentCategoryId equals o2.Id into j2
+                                from s2 in j2.DefaultIfEmpty()
+
+                                join o3 in _eventSubCategoryRepository.GetAll() on o.IncidentSubCategoryId equals o3.Id into j3
+                                from s3 in j3.DefaultIfEmpty()
+
+                                join o4 in _lookup_userRepository.GetAll() on o.ReportedById equals o4.Id into j4
+                                from s4 in j4.DefaultIfEmpty()
+
+                                join o5 in _lookup_userRepository.GetAll() on o.EmployeeId equals o5.Id into j5
+                                from s5 in j5.DefaultIfEmpty()
+
+                                join o6 in _lookup_incidentAnalysisRepository.GetAll() on o.IncidentAnalysisId equals o6.Id into j6
+                                from s6 in j6.DefaultIfEmpty()
+
+                                join o7 in _lookup_incidentTreatmentRepository.GetAll() on o.IncidentTreatmentId equals o7.Id into j7
+                                from s7 in j7.DefaultIfEmpty()
+
+                                join o8 in _lookup_userRepository.GetAll() on o.AssaultUserId equals o8.Id into j8
+                                from s8 in j8.DefaultIfEmpty()
+
+                                join o9 in _lookup_organizationUnitRepository.GetAll() on o.AssaultDepartmentId equals o9.Id into j9
+                                from s9 in j9.DefaultIfEmpty()
+
+                                join o10 in _lookup_incidentUnsafeConditionRepository.GetAll() on o.IncidentUnsafeConditionId equals o10.Id into j10
+                                from s10 in j10.DefaultIfEmpty()
+
+                                join o11 in _lookup_incidentUnsafePeopleRepository.GetAll() on o.IncidentUnsafePeopleId equals o11.Id into j11
+                                from s11 in j11.DefaultIfEmpty()
+
+                                join o12 in _lookup_incidentPreventionRepository.GetAll() on o.IncidentPreventionId equals o12.Id into j12
+                                from s12 in j12.DefaultIfEmpty()
+
+                                join o13 in _incidentResponceRepository.GetAll() on o.Id equals o13.IncidentId into j13
+                                from s13 in j13.DefaultIfEmpty()
+
+                                join o14 in _lookup_organizationUnitRepository.GetAll() on o.OrganizationUnitId equals o14.Id into j14
+                                from s14 in j14.DefaultIfEmpty()
+
+                                join o15 in _lookup_userRepository.GetAll() on o.CreatorUserId equals o15.Id into j15
+                                from s15 in j15.DefaultIfEmpty()
+
+                                let taskCount = _todolistRepository.GetAll().Where(c => !c.IsCompleted && c.Type == null && c.MasterRecordId == o.Id && c.ModuleId == (int)GRC.Status.ModuleStatusNames.ChatModuleName.Incident).Count()
+
+                                select new GetIncidentForViewDto()
+                                {
+                                    Incident = new IncidentDto
+                                    {
+                                        AutoCode = o.AutoCode,
+                                        IncidentCategoryId = o.IncidentCategoryId,
+                                        IncidentSubCategoryId = o.IncidentSubCategoryId,
+                                        Priority = o.Priority,
+                                        Status = o.Status,
+                                        OrganizationUnitId = o.OrganizationUnitId,
+                                        DueDate = o.DueDate,
+                                        IncidentName = o.IncidentName,
+                                        IncidentDescription = o.IncidentDescription,
+                                        NameReportedby = o.NameReportedby,
+                                        Location = o.Location,
+                                        IsSubmit = o.IsSubmit,
+                                        Latitude = o.Latitude,
+                                        Longitude = o.Longitude,
+                                        IncidentDate = o.IncidentDate,
+                                        Shift = o.Shift,
+                                        IsEmployee = o.IsEmployee,
+                                        EmployeeName = o.EmployeeName,
+                                        DetailInformation = o.DetailInformation,
+                                        Site = o.Site,
+                                        Classification = o.Classification,
+                                        IsSafe = o.IsSafe,
+                                        ObservationSituation = o.ObservationSituation,
+                                        ObservationInvolved = o.ObservationInvolved,
+                                        ObservationLocation = o.ObservationLocation,
+                                        ObservationShift = o.ObservationShift,
+                                        ObservationWitness = o.ObservationWitness,
+                                        ObservationWintnessName = o.ObservationWintnessName,
+                                        ObservationNotification = o.ObservationNotification,
+                                        Activities = o.Activities,
+                                        Equipment = o.Equipment,
+                                        WhatHappend = o.WhatHappend,
+                                        EquipSpecified = o.EquipSpecified,
+                                        EquipAvailable = o.EquipAvailable,
+                                        EquipUsed = o.EquipUsed,
+                                        IncidentNotified = o.IncidentNotified,
+                                        IncidentNotifiedName = o.IncidentNotifiedName,
+                                        IncidentAnyWitness = o.IncidentAnyWitness,
+                                        IncidentWitnessName = o.IncidentWitnessName,
+                                        WeatherCondition = o.WeatherCondition,
+                                        PoliceCalled = o.PoliceCalled,
+                                        PoliceDescription = o.PoliceDescription,
+                                        PossibleCause = o.PossibleCause,
+                                        PossibleAction = o.PossibleAction,
+                                        Id = o.Id,
+                                        Reportable = s13.Reportable,
+                                        CreationTime = o.CreationTime,
+                                        CreatorUserId = o.CreatorUserId
+
+                                    },
+                                    UserName = s1 == null || s1.Name == null ? "" : s1.Name.ToString(),
+                                    IncidentCategoryCategoryName = s2 == null || s2.CategoryName == null ? "" : s2.CategoryName.ToString(),
+                                    IncidentSubCategoryName = s3 == null || s3.SubCategory == null ? "" : s3.SubCategory.ToString(),
+                                    UserName2 = s4 == null || s4.Name == null ? "" : s4.Name.ToString(),
+                                    UserName3 = s5 == null || s5.Name == null ? "" : s5.Name.ToString(),
+                                    IncidentAnalysisName = s6 == null || s6.Name == null ? "" : s6.Name.ToString(),
+                                    IncidentTreatmentName = s7 == null || s7.Name == null ? "" : s7.Name.ToString(),
+                                    UserName4 = s15 == null || s15.FullName == null ? "" : s15.FullName.ToString(),
+                                    OrganizationUnitDisplayName = s14 == null || s14.DisplayName == null ? "" : s14.DisplayName.ToString(),
+                                    IncidentUnsafeConditionName = s10 == null || s10.Name == null ? "" : s10.Name.ToString(),
+                                    IncidentUnsafePeopleName = s11 == null || s11.Name == null ? "" : s11.Name.ToString(),
+                                    IncidentPreventionName = s12 == null || s12.Name == null ? "" : s12.Name.ToString(),
+                                    IsReviewer = IsReviewer(),
+                                    TaskCount = taskCount
+                                };
+
+                var totalCount = await filteredIncidents.CountAsync();
+
+                return new PagedResultDto<GetIncidentForViewDto>(
+                    totalCount,
+                    await incidents.ToListAsync()
+                );
+            }
          }
 		 
         public bool IsReviewer()
@@ -508,7 +727,7 @@ namespace GRC.Inspection
         public async Task<bool> ShowHideClosure(int? id)
         {
             var incident = await _incidentRepository.FirstOrDefaultAsync((int)id);
-            incident.Status = 5;
+            incident.Status = 3;
             await _incidentRepository.UpdateAsync(incident);
             //    using (var unitOfWork = _unitOfWorkManager.Begin())
             //    {

@@ -48,9 +48,10 @@ namespace GRC.Authorization.Users
             var claim = await base.CreateAsync(userWithOrgUnits);
 
             if (userWithOrgUnits.OrganizationUnits.Count() > 0)
-            { 
+            {
                 // Serialize the organization units to JSON and add as a claim
-                string organizationUnitJson = JsonSerializer.Serialize(userWithOrgUnits.OrganizationUnits.First());
+               var OuId = await UserManager.Users.Where(x => x.Id == user.Id).Select(c=>c.OrganizationUnitId).FirstOrDefaultAsync();
+                string organizationUnitJson = JsonSerializer.Serialize(OuId);
                 claim.Identities.First().AddClaim(new Claim("Application_OrganizationUnit", organizationUnitJson));
                 claim.Identities.First().AddClaim(new Claim("Application_OrganizationUnits", organizationUnitsJson));
                 claim.Identities.First().AddClaim(new Claim("Application_ParentOrganizationUnits", parentOrganizationUnitsJson));

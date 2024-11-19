@@ -40,6 +40,8 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.WindowsAzure.Storage.Blob;
 using System.IO;
 using GRC.FileStorage;
+using static Abp.Zero.Configuration.AbpZeroSettingNames;
+using Newtonsoft.Json;
 
 namespace GRC.CAR
 {
@@ -66,6 +68,7 @@ namespace GRC.CAR
         private readonly IUnitOfWorkManager _unitOfWorkManager;
         private readonly IRepository<Project> _projectRepository;
         private readonly IBlobMethods _blobMethods;
+        private readonly IHttpContextAccessor _httpContextAccessor;
 
         public IAsyncQueryableExecuter AsyncQueryableExecuter
         {
@@ -73,8 +76,9 @@ namespace GRC.CAR
             set;
         }
 
-        public CorrectiveActionsAppService(IBlobMethods blobMethods,IRepository<Project> projectRepository,IUnitOfWorkManager unitOfWorkManager, IEmailSender emailSender,IStoreProcedureRepository storeProcedureRepository,IRepository<UserOrganizationUnit, long> userOrganizationUnitRepository,IRepository<AuditFinding> auditFindingRepository,IAppNotifier appNotifier,IUserEmailer userEmailer,IRepository<Role> roleRepository,IRepository<UserRole, long> userRoleRepository,IRepository<CorrectiveAction> correctiveActionRepository, ICorrectiveActionsExcelExporter correctiveActionsExcelExporter , IRepository<NCSource, int> lookup_ncSourceRepository, IRepository<InternalAuditSchedule, int> lookup_internalAuditScheduleRepository, IRepository<OrganizationUnit, long> lookup_organizationUnitRepository, IRepository<GRC.DocumentControl.DocumentManagement, int> lookup_documentManagementRepository, IRepository<User, long> lookup_userRepository) 
+        public CorrectiveActionsAppService(IHttpContextAccessor httpContextAccessor,IBlobMethods blobMethods,IRepository<Project> projectRepository,IUnitOfWorkManager unitOfWorkManager, IEmailSender emailSender,IStoreProcedureRepository storeProcedureRepository,IRepository<UserOrganizationUnit, long> userOrganizationUnitRepository,IRepository<AuditFinding> auditFindingRepository,IAppNotifier appNotifier,IUserEmailer userEmailer,IRepository<Role> roleRepository,IRepository<UserRole, long> userRoleRepository,IRepository<CorrectiveAction> correctiveActionRepository, ICorrectiveActionsExcelExporter correctiveActionsExcelExporter , IRepository<NCSource, int> lookup_ncSourceRepository, IRepository<InternalAuditSchedule, int> lookup_internalAuditScheduleRepository, IRepository<OrganizationUnit, long> lookup_organizationUnitRepository, IRepository<GRC.DocumentControl.DocumentManagement, int> lookup_documentManagementRepository, IRepository<User, long> lookup_userRepository) 
 		  {
+            _httpContextAccessor = httpContextAccessor;
             _blobMethods = blobMethods;
             _projectRepository = projectRepository;
             _auditFindingRepository = auditFindingRepository;
@@ -446,10 +450,12 @@ namespace GRC.CAR
             }
             else
             {
-                
-                using (_unitOfWorkManager.Current.EnableFilter("MayHaveOrganizationUnit"))
-                {
-                    var filteredCorrectiveActions = _correctiveActionRepository.GetAll()
+                var organizationUnitIds = _httpContextAccessor.HttpContext.User.Claims
+              .Where(c => c.Type == "Application_OrganizationUnits" && c.Type == "Application_OrganizationUnit").Select(c => JsonConvert.DeserializeObject<IEnumerable<long>>(c.Value)).FirstOrDefault().ToList();
+
+                //using (_unitOfWorkManager.Current.EnableFilter("MayHaveOrganizationUnit"))
+                //{
+                var filteredCorrectiveActions = _correctiveActionRepository.GetAll()
                                 .Include(e => e.InternalAuditScheduleFk)
                                 .Include(e => e.ProductionOrganizationUnitFk)
                                 .Include(e => e.DocumentManagementFk)
@@ -470,7 +476,9 @@ namespace GRC.CAR
                                 .Include(e => e.SentbackUserFk)
                                 .Include(e => e.ActionVerfiedUserFk)
                                 .Include(e => e.OrganizationUnitFk)
-                                .WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false || e.CustomerName.Contains(input.Filter) || e.CustomerRepresentative.Contains(input.Filter) || e.CustomerContact.Contains(input.Filter) || e.CustomerEmail.Contains(input.Filter) || e.ProcessDescription.Contains(input.Filter) || e.ProcessLocation.Contains(input.Filter) || e.ProductDescription.Contains(input.Filter) || e.BatchNo.Contains(input.Filter) || e.DesignDescription.Contains(input.Filter) || e.DesignFileNo.Contains(input.Filter) || e.CurrentVersion.Contains(input.Filter) || e.ServiceDescription.Contains(input.Filter) || e.ServiceLocation.Contains(input.Filter) || e.ServiceCustomer.Contains(input.Filter) || e.FieldStaff.Contains(input.Filter) || e.LegalIssue.Contains(input.Filter) || e.ExternalAuthority.Contains(input.Filter) || e.Jurisdiction.Contains(input.Filter) || e.CaseId.Contains(input.Filter) || e.SupplierName.Contains(input.Filter) || e.SupplierContact.Contains(input.Filter) || e.SupplierLocation.Contains(input.Filter) || e.POId.Contains(input.Filter) || e.EquipmentName.Contains(input.Filter) || e.EquipmentId.Contains(input.Filter) || e.EquipmentLocation.Contains(input.Filter) || e.SupplierEmail.Contains(input.Filter) || e.NCSubject.Contains(input.Filter) || e.NCDescription.Contains(input.Filter) || e.NCSignature.Contains(input.Filter) || e.IsAcceptedReason.Contains(input.Filter) || e.MRSignature.Contains(input.Filter) || e.CorrectionDescription.Contains(input.Filter) || e.CorrectionSingature.Contains(input.Filter) || e.ReviewAndVerficationDescription.Contains(input.Filter) || e.ReviewAndVerficationSignature.Contains(input.Filter) || e.InvestigationDescription.Contains(input.Filter) || e.ConclusionReason.Contains(input.Filter) || e.CorrectiveDescription.Contains(input.Filter) || e.RCASignature.Contains(input.Filter) || e.ReviewAndApprovedSignature.Contains(input.Filter) || e.CorrectiveActionComments.Contains(input.Filter) || e.CorrectiveActionSignature.Contains(input.Filter) || e.ActionSignature.Contains(input.Filter));
+                                .WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false || e.CustomerName.Contains(input.Filter) || e.CustomerRepresentative.Contains(input.Filter) || e.CustomerContact.Contains(input.Filter) || e.CustomerEmail.Contains(input.Filter) || e.ProcessDescription.Contains(input.Filter) || e.ProcessLocation.Contains(input.Filter) || e.ProductDescription.Contains(input.Filter) || e.BatchNo.Contains(input.Filter) || e.DesignDescription.Contains(input.Filter) || e.DesignFileNo.Contains(input.Filter) || e.CurrentVersion.Contains(input.Filter) || e.ServiceDescription.Contains(input.Filter) || e.ServiceLocation.Contains(input.Filter) || e.ServiceCustomer.Contains(input.Filter) || e.FieldStaff.Contains(input.Filter) || e.LegalIssue.Contains(input.Filter) || e.ExternalAuthority.Contains(input.Filter) || e.Jurisdiction.Contains(input.Filter) || e.CaseId.Contains(input.Filter) || e.SupplierName.Contains(input.Filter) || e.SupplierContact.Contains(input.Filter) || e.SupplierLocation.Contains(input.Filter) || e.POId.Contains(input.Filter) || e.EquipmentName.Contains(input.Filter) || e.EquipmentId.Contains(input.Filter) || e.EquipmentLocation.Contains(input.Filter) || e.SupplierEmail.Contains(input.Filter) || e.NCSubject.Contains(input.Filter) || e.NCDescription.Contains(input.Filter) || e.NCSignature.Contains(input.Filter) || e.IsAcceptedReason.Contains(input.Filter) || e.MRSignature.Contains(input.Filter) || e.CorrectionDescription.Contains(input.Filter) || e.CorrectionSingature.Contains(input.Filter) || e.ReviewAndVerficationDescription.Contains(input.Filter) || e.ReviewAndVerficationSignature.Contains(input.Filter) || e.InvestigationDescription.Contains(input.Filter) || e.ConclusionReason.Contains(input.Filter) || e.CorrectiveDescription.Contains(input.Filter) || e.RCASignature.Contains(input.Filter) || e.ReviewAndApprovedSignature.Contains(input.Filter) || e.CorrectiveActionComments.Contains(input.Filter) || e.CorrectiveActionSignature.Contains(input.Filter) || e.ActionSignature.Contains(input.Filter))
+                                 .Where(c => organizationUnitIds.Contains((long)c.OrganizationUnitId));
+
                     //.WhereIf(input.MinNCCategoryIdFilter != null, e => e.NCCategoryId >= input.MinNCCategoryIdFilter)
                     //.WhereIf(input.MaxNCCategoryIdFilter != null, e => e.NCCategoryId <= input.MaxNCCategoryIdFilter)
                     //.WhereIf(!string.IsNullOrWhiteSpace(input.CustomerNameFilter),  e => e.CustomerName == input.CustomerNameFilter)
@@ -791,7 +799,7 @@ namespace GRC.CAR
                         totalCount,
                         await correctiveActions.ToListAsync()
                     );
-                }
+            //    }
 
 
             }

@@ -220,7 +220,7 @@ namespace GRC.DocumentControl
             else
             {
                 var organizationUnitIds = _httpContextAccessor.HttpContext.User.Claims
-             .Where(c => c.Type == "Application_OrganizationUnits").Select(c => JsonConvert.DeserializeObject<IEnumerable<long>>(c.Value)).FirstOrDefault().ToList();
+             .Where(c => c.Type == "Application_OrganizationUnits" && c.Type== "Application_OrganizationUnit").Select(c => JsonConvert.DeserializeObject<IEnumerable<long>>(c.Value)).FirstOrDefault().ToList();
           
                 //      using (_unitOfWorkManager.Current.EnableFilter("MayHaveOrganizationUnit"))
                 //      {
