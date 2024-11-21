@@ -33,6 +33,7 @@ using GRC.Configuration;
 using DevExpress.Office.Utils;
 using GRC.Authorization.Users.Dto;
 using Abp.Organizations;
+using GRC.WorkManagement.Dtos;
 
 namespace GRC.Web.Areas.App.Controllers
 {
@@ -582,6 +583,26 @@ namespace GRC.Web.Areas.App.Controllers
             return Json(attachmentsList);
         }
 
+        public async Task<PartialViewResult> UploadFiles(int id)
+        {
+            ViewBag.Id = id;
+            return PartialView("_UploadFiles");
+        }
+        public async Task<PartialViewResult> UploadFile(int id)
+        {
+            ViewBag.Id = id;
+
+            return PartialView("_UploadFile");
+        }
+
+        public async Task<PartialViewResult> FileExplorer(int id)
+        {
+           
+
+            
+            return PartialView("_FileExplorer");
+
+        }
 
         private string GetUniqueFileName(string fileName)
         {

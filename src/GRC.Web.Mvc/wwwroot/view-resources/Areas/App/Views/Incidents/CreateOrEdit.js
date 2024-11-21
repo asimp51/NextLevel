@@ -670,12 +670,23 @@
             tokenSeparators: [','],
             createTag: function (params) {
                 var term = params.term;
-
+                debugger;
+                var $element = $(this.$element); // Get the current Select2 element 
+                var elementId = $element.attr('id'); // Get the ID of the Select2 element
                 // Check if the term contains an '@' symbol  
                 if (term.indexOf('@') !== -1) {
                     // Remove the '@' symbol from the term  
                     var cleanTerm = term.replace('@', '');
 
+                    // Get the select2 element's ID 
+                    // Check if the term already exists in the options of the current select2 element
+                    var exists = false;
+                    $("#" + elementId + " option").each(function () {
+                        if ($.trim($(this).text()) === cleanTerm) {
+                            exists = true; return false; // Exit the loop
+                        }
+                    }); // Return null if the term already exists to avoid duplication 
+                    if (exists) { return null; }
                     // Return the cleaned term as the new tag  
                     return {
                         id: cleanTerm,
@@ -688,6 +699,49 @@
             }
 
         });
+
+        // Function to remove duplicates from select options 
+        function removeDuplicates(selectElement) {
+            debugger;
+            var selectedOptions = []; $(selectElement).find('option').each(function () {
+                var optionText = $.trim($(this).text()).toLowerCase(); if (selectedOptions.indexOf(optionText) > -1) {
+                    $(this).remove(); // Remove the duplicate option 
+                } else {
+                    selectedOptions.push(optionText); // Add to the list of selected options 
+                }
+            });
+        } // Initial removal of duplicates in all select2 elements 
+        $("#Incident_IncidentNotifiedName,#Incident_IncidentWitnessName,#IncidentResponce_WhoNoified,#Incident_ObservationInvolved,#Incident_ObservationWintnessName").on("select2:select", function (e) {
+            removeDuplicates(this);
+        });
+
+        //$("#Incident_IncidentNotifiedName,#Incident_IncidentWitnessName,#IncidentResponce_WhoNoified,#Incident_ObservationInvolved,#Incident_ObservationWintnessName").on("select2:select", function (e) {
+        //    var $select = $(this);
+        //    var selectedText = $.trim(e.params.data.text).toLowerCase();
+
+        //    // Get all selected options and check for duplicates
+        //    var selectedOptions = $select.select2('data').map(function (item) {
+        //        return $.trim(item.text).toLowerCase();
+        //    });
+
+        //    if (selectedOptions.filter(function (option) { return option === selectedText; }).length > 1) {
+        //        // If the selected option is a duplicate, remove the new duplicate
+        //        $select.find('option').filter(function () {
+        //            return $.trim($(this).text()).toLowerCase() === selectedText && !$(this).prop("selected");
+        //        }).remove();
+
+        //        // Ensure only one instance is selected
+        //        $select.find('option').each(function () {
+        //            if ($.trim($(this).text()).toLowerCase() === selectedText) {
+        //                $(this).prop("selected", true); // Select the existing option
+        //                return false; // Exit the loop
+        //            }
+        //        });
+
+        //        $select.trigger("change"); // Trigger change event to update Select2
+        //    }
+        //});
+
 
         debugger;
         // Add pre-selected tags to Select2
@@ -1286,7 +1340,8 @@
             }
 
             $("#isSubmit").removeAttr("disabled");
-            document.getElementById('Incident_WhatHappend').value = editor.getData();
+
+            document.getElementById('Incident_WhatHappend').value = CKEDITOR.instances.Incident_WhatHappend.getData();
 
             var incident = _$incidentInformationForm.serializeFormToObject();
 

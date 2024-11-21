@@ -4453,7 +4453,8 @@ else
                   riskHazard@(Model.RiskHazard.Id).PostMitigation = PostMitigation;
                 debugger;
                  riskHazard@(Model.RiskHazard.Id).Progress = ($('#CT' + id).text().slice(0, -1).trim() =="" ? "0" : $('#CT' + id).text().slice(0, -1));
-                riskHazard@(Model.RiskHazard.Id).ExistingControls = editor.getData();
+                var name = "RiskHazard_ExistingControls" + id;
+                           riskHazard@(Model.RiskHazard.Id).ExistingControls = CKEDITOR.instances[name].getData();
 
                 abp.ui.setBusy();
                 _riskHazardsService.update(

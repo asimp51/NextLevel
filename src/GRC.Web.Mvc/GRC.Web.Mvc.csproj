@@ -1172,9 +1172,12 @@
     <None Include="Areas\App\Views\Incidents\Setup.cshtml" />
     <None Include="Areas\App\Views\Incidents\ViewFile.cshtml" />
     <None Include="Areas\App\Views\Incidents\ViewIncident.cshtml" />
+    <None Include="Areas\App\Views\Incidents\_FileExplorer.cshtml" />
     <None Include="Areas\App\Views\Incidents\_Filter.cshtml" />
     <None Include="Areas\App\Views\Incidents\_SelectIcon.cshtml" />
     <None Include="Areas\App\Views\Incidents\_SendTask.cshtml" />
+    <None Include="Areas\App\Views\Incidents\_UploadFile.cshtml" />
+    <None Include="Areas\App\Views\Incidents\_UploadFiles.cshtml" />
     <None Include="Areas\App\Views\IncidentTreatments\Index.cshtml" />
     <None Include="Areas\App\Views\IncidentTreatments\_CreateOrEditModal.cshtml" />
     <None Include="Areas\App\Views\IncidentTreatments\_ViewIncidentTreatmentModal.cshtml" />
@@ -2044,6 +2047,7 @@
     <PackageReference Include="Microsoft.AspNetCore.Authentication.Twitter" Version="3.1.4" />
     <PackageReference Include="Microsoft.AspNetCore.Mvc.Razor.RuntimeCompilation" Version="3.1.4" />
     <PackageReference Include="Microsoft.AspNetCore.Session" Version="2.2.0" />
+    <PackageReference Include="Microsoft.CodeAnalysis" Version="4.11.0" />
     <PackageReference Include="Microsoft.Office.Interop.Word" Version="15.0.4797.1004" />
     <PackageReference Include="Microsoft.TypeScript.MSBuild" Version="5.4.4">
       <PrivateAssets>all</PrivateAssets>
@@ -2080,6 +2084,15 @@
 
   <ItemGroup>
     <None Update="Areas\App\Views\DocumentManagements\_UploadFile.cshtml">
+      <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+    </None>
+    <None Update="Areas\App\Views\Incidents\_FileExplorer.cshtml">
+      <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+    </None>
+    <None Update="Areas\App\Views\Incidents\_UploadFile.cshtml">
+      <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+    </None>
+    <None Update="Areas\App\Views\Incidents\_UploadFiles.cshtml">
       <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
     </None>
     <None Update="Areas\App\Views\KPIs\Components\KPIData\Default.cshtml">

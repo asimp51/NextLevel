@@ -40,23 +40,26 @@ namespace GRC.Authorization.Users
             var pOU = await GetOrganizationUnitsAsync(user.Id) ?? new List<long>();
 
             var Ou = await _organizationUnitRepository.GetAll().Where(c => pOU.Contains((long)c.ParentId)).Select(c => c.Id).ToListAsync();
-
-            Ou.AddRange(userWithOrgUnits.OrganizationUnits.Select(c => c.OrganizationUnitId));
+            if (userWithOrgUnits.OrganizationUnitId !=null)
+            {
+                Ou.Add((long)userWithOrgUnits.OrganizationUnitId);
+            }
             string organizationUnitsJson = JsonSerializer.Serialize(Ou);
             string parentOrganizationUnitsJson = JsonSerializer.Serialize(pOU);
 
             var claim = await base.CreateAsync(userWithOrgUnits);
 
-            if (userWithOrgUnits.OrganizationUnits.Count() > 0)
+
+            // Serialize the organization units to JSON and add as a claim
+            if (userWithOrgUnits.OrganizationUnitId != null )
             {
-                // Serialize the organization units to JSON and add as a claim
-               var OuId = await UserManager.Users.Where(x => x.Id == user.Id).Select(c=>c.OrganizationUnitId).FirstOrDefaultAsync();
-                string organizationUnitJson = JsonSerializer.Serialize(OuId);
+                string organizationUnitJson = JsonSerializer.Serialize(userWithOrgUnits.OrganizationUnitId);
                 claim.Identities.First().AddClaim(new Claim("Application_OrganizationUnit", organizationUnitJson));
+            }
                 claim.Identities.First().AddClaim(new Claim("Application_OrganizationUnits", organizationUnitsJson));
                 claim.Identities.First().AddClaim(new Claim("Application_ParentOrganizationUnits", parentOrganizationUnitsJson));
 
-            }
+            
             //	claim.Identities.First().AddClaim(new Claim("Application_LocationId", user.LocationId.HasValue ? user.LocationId.Value.ToString() : ""));
 
             return claim;
@@ -64,10 +67,12 @@ namespace GRC.Authorization.Users
 
         private async Task<User> GetUserWithOrganizationUnitsAsync(long userId)
         {
-            return await UserManager.Users
-         .Include(u => u.OrganizationUnits)
-         .Where(x => x.Id == userId)
-         .FirstOrDefaultAsync();
+            return await UserManager.Users.Where(x => x.Id == userId).FirstOrDefaultAsync();
+
+            //   return await UserManager.Users
+            //.Include(u => u.OrganizationUnits)
+            //.Where(x => x.Id == userId)
+            //.FirstOrDefaultAsync();
 
             //return await UserManager.Users
             //    .Include(u => u.OrganizationUnits)
