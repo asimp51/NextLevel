@@ -61,7 +61,7 @@ namespace GRC
             Configuration.Modules.Zero().EntityTypes.Tenant = typeof(Tenant);
             Configuration.Modules.Zero().EntityTypes.Role = typeof(Role);
             Configuration.Modules.Zero().EntityTypes.User = typeof(User);
-            IocManager.Register<StaticRoleCreator>();
+     //       IocManager.Register<StaticRoleCreator>();
 
             Configuration.Modules.Zero().RoleManagement.StaticRoles.Add(new StaticRoleDefinition("QHSE Reviewer", MultiTenancySides.Tenant));
 
@@ -135,8 +135,10 @@ namespace GRC
 
             IocManager.Resolve<ChatUserStateWatcher>().Initialize();
             IocManager.Resolve<AppTimes>().StartupTime = Clock.Now;
-            var staticRoleCreator = IocManager.Resolve<StaticRoleCreator>();
-            staticRoleCreator.CreateRolesForExistingTenantsAsync().GetAwaiter().GetResult();
+            // disable following line for intiale create of static role
+
+          //  var staticRoleCreator = IocManager.Resolve<StaticRoleCreator>();
+          //  staticRoleCreator.CreateRolesForExistingTenantsAsync().GetAwaiter().GetResult();
         }
     }
 }

@@ -119,7 +119,7 @@ namespace GRC.InternalAudit
                 OrganizationProcessOrganizationProcessName = x.s2?.OrganizationProcessName ?? "",
                 OrganizationUnitDisplayName = x.s3?.DisplayName ?? "",
                 AuditCriteriaName = x.s4?.AuditCriteriaName ?? "",
-                MyFiles = await GetFilesInSubfolder("AuditPlan/" + x.o.InternalAuditPlanId + "/" + x.o.ChecklistQuestionId)
+            //    MyFiles = await GetFilesInSubfolder("AuditPlan/" + x.o.InternalAuditPlanId + "/" + x.o.ChecklistQuestionId)
             }).ToList();
 
             // Wait for all tasks to complete and gather results
