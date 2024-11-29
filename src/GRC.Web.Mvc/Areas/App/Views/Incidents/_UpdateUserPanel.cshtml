@@ -1,0 +1,15 @@
+﻿@using GRC.Authorization.Users.Dto
+@model List<UserEditDto>
+
+
+@foreach (var itm in Model)
+{
+    var profilePicture = "/Profile/GetProfilePictureByUser?userId=" + @itm.Id + "&profilePictureId=" + @itm.ProfilePictureId;
+
+    <div class="col-2">
+        <a href="javascript:void(0);" class="text-center p-3 d-flex flex-column hover-highlight">
+            <span class="profile-image rounded-circle d-block m-auto" style="background-image: url('@profilePicture'); background-size: cover;"></span>
+            <span class="d-block text-truncate text-muted fs-xs mt-1">@itm.FullName</span>
+        </a>
+    </div>
+}

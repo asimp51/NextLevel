@@ -76,8 +76,13 @@ namespace GRC.Inspection
 		public virtual int? ObservationNotification { get; set; }
 		
 		public virtual string Activities { get; set; }
-		
-		public virtual string Equipment { get; set; }
+        public virtual string PositionEvidence { get; set; }
+
+        public virtual string PartEvidence { get; set; }
+
+        public virtual string PaperEvidence { get; set; }
+
+        public virtual string Equipment { get; set; }
 		
 		public virtual string WhatHappend { get; set; }
 		
@@ -217,6 +222,7 @@ namespace GRC.Inspection
         public virtual decimal? LWD { get; set; }
 
         public virtual int? IncidentCostId { get; set; }
+        public virtual decimal? IncidentCost { get; set; }
 
         public virtual int? InvestigationRequired { get; set; }
 

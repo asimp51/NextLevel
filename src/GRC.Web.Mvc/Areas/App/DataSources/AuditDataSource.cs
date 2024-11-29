@@ -45,15 +45,16 @@ namespace GRC.Web.Areas.App.DataSources
 
         //}
 
-        public async Task<AuditReportViewModel> GetAudits()
+        public async Task<List<AuditReportViewModel>> GetAudits()
         {
             var Id = Convert.ToInt32(_contextAccessor.HttpContext.Session.GetString("AuditReportId"));
+            var Type = Convert.ToInt32(_contextAccessor.HttpContext.Session.GetString("Type"));
 
-            var output = await _internalAuditSchedulesAppService.GetAuditReport(10,1);
+            var output = await _internalAuditSchedulesAppService.GetAuditReport(Id, Type);
             return output;
 
         }
 
-        public Task<AuditReportViewModel> Items { get; set; }
+        public Task<List<AuditReportViewModel>> Items { get; set; }
     }
 }

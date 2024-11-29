@@ -7381,6 +7381,9 @@ namespace GRC.Migrations
                     b.Property<int?>("IncidentCondition")
                         .HasColumnType("int");
 
+                    b.Property<decimal?>("IncidentCost")
+                        .HasColumnType("decimal(18,2)");
+
                     b.Property<int?>("IncidentCostId")
                         .HasColumnType("int");
 
@@ -7501,6 +7504,12 @@ namespace GRC.Migrations
                     b.Property<long?>("OrganizationUnitId")
                         .HasColumnType("bigint");
 
+                    b.Property<string>("PaperEvidence")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("PartEvidence")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("PersonalId")
                         .HasColumnType("nvarchar(max)");
 
@@ -7508,6 +7517,9 @@ namespace GRC.Migrations
                         .HasColumnType("int");
 
                     b.Property<string>("PoliceDescription")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("PositionEvidence")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("PossibleAction")

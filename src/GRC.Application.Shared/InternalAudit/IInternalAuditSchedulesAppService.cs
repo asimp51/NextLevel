@@ -21,7 +21,7 @@ namespace GRC.InternalAudit
         Task<GetInternalAuditScheduleForViewDto> GetInternalAuditScheduleForView(int id);
 
 		Task<GetInternalAuditScheduleForEditOutput> GetInternalAuditScheduleForEdit(EntityDto input);
-        Task<AuditReportViewModel> GetAuditReport(int Id,int Type);
+        Task<List<AuditReportViewModel>> GetAuditReport(int Id,int Type);
 
         Task<object> CreateOrEdit(CreateOrEditInternalAuditScheduleDto input);
         Task<dynamic> GetByAudit(int? planId);

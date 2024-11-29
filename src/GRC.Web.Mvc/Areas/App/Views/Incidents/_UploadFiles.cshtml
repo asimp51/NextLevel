@@ -8,7 +8,11 @@
 <div class="modal-body">
     <form id="ProjectsForm" name="ProjectsForm" method="post" role="form" novalidate class="form-validation" enctype="multipart/form-data" action="~/App/Projects/AddFile" id="kt_modal_upload_form">
 
-        <input type="hidden" id="id" name="id" value="@ViewBag.Id" />
+        <input type="hidden" id="id" name="id" value="@ViewBag.id" />
+        <input type="hidden" id="incidentCategoryId" name="incidentCategoryId" value="@ViewBag.incidentCategoryId" />
+        <input type="hidden" id="organizationUnitId" name="organizationUnitId" value="@ViewBag.organizationUnitId" />
+        <input type="hidden" id="autoCode" name="autoCode" value="@ViewBag.autoCode" />
+
         <!--begin::Input group-->
         <div class="form-group">
             <!--begin::Dropzone-->

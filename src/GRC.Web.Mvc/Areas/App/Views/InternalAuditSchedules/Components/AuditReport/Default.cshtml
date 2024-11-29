@@ -1129,14 +1129,14 @@ else
                                 </td>
                                 <td width="92">
                                     <div class="custom-control custom-checkbox custom-control-inline">
-                                        <input type="checkbox" class="custom-control-input" id="defaultInline@(o)" @Html.Raw(itm.Classification == 1 ? "checked=\"checked\"" : "") disabled="">
-                                        <label class="custom-control-label" for="defaultInline@(o)">@itm.ClassificationName</label>
+                                            <input type="checkbox" class="custom-control-input" id="defaultInline@(o)" @Html.Raw(itm.AuditFinding.Classification == 1 ? "checked=\"checked\"" : "") disabled="">
+                                            <label class="custom-control-label" for="defaultInline@(o)">Major</label>
                                     </div>
                                 </td>
                                 <td width="235">
                                     <div class="custom-control custom-checkbox custom-control-inline">
-                                        <input type="checkbox" class="custom-control-input" id="defaultInline@(o)" @Html.Raw(itm.Classification == 2 ? "checked=\"checked\"" : "") disabled="">
-                                        <label class="custom-control-label" for="defaultInline@(o)">@itm.ClassificationName</label>
+                                            <input type="checkbox" class="custom-control-input" id="defaultInline@(o)" @Html.Raw(itm.AuditFinding.Classification == 2 ? "checked=\"checked\"" : "") disabled="">
+                                            <label class="custom-control-label" for="defaultInline@(o)">Minor</label>
                                     </div>
                                 </td>
                             </tr>
@@ -1145,13 +1145,13 @@ else
                                     <p>Department / Function:</p>
                                 </td>
                                 <td width="210">
-                                    <p>@itm.OrganizationUnitId</p>
+                                        <p>@itm.OrganizationUnitDisplayName</p>
                                 </td>
                                 <td width="92">
                                     <p>Standard Ref.:</p>
                                 </td>
                                 <td width="235">
-                                    <p>@itm.Requirement</p>
+                                        <p>@itm.AuditFinding.Requirement</p>
                                 </td>
                             </tr>
                             @*<tr>
@@ -1173,7 +1173,7 @@ else
                                     <p>Details of Nonconformity:</p>
                                 </td>
                                 <td colspan="3" width="537">
-                                    <p>@itm.Finding</p>
+                                        <p>@itm.AuditFinding.Finding</p>
                                     <p>&nbsp;</p>
                                 </td>
                             </tr>
@@ -1919,7 +1919,10 @@ else
     $(document).on("click", "#generatereport", function (e) {
         debugger;
         e.stopImmediatePropagation();
-        $.ajax({
+var url = "/App/InternalAuditSchedules/Report/?id=" + '@(auditPlanId)' + "&Type=" + '@(Type)';
+    window.open(url, '_blank');
+
+     @*    $.ajax({
             type: "POST",
             url: abp.appPath + "App/InternalAuditSchedules/GetReport",
             dataType: "html",
@@ -1938,7 +1941,7 @@ else
                 $("#print").show();
 
             }
-        });
+        }); *@
 
 
     })

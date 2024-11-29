@@ -50,7 +50,12 @@
             locale: abp.localization.currentLanguage.name,
             format: 'L LT'
         });
-        getLocation();
+        // apply condition if it is submited then dont get location
+        debugger;
+        if (isSubmitMap)
+            initMap();
+        else
+            getLocation();
         function getLocation() {
             if (navigator.geolocation) {
                 navigator.geolocation.getCurrentPosition(showPosition);
@@ -167,6 +172,7 @@
                 type: 'fly'
             });
         }
+
         function updateMap() {
             var longitude = parseFloat(document.getElementById('Incident_Longitude').value);
             var latitude = parseFloat(document.getElementById('Incident_Latitude').value);
@@ -186,12 +192,15 @@
             var mapContainer = $('#map');
             mapContainer.height($(window).height() * 0.5); // Set height to 50% of the viewport height       
         }
+
         $(document).resize(function () {
             setMapHeight();
             if (map) {
                 map.resize();
             }
         });
+
+
         $('#OpenUserLookupTableButton').click(function () {
 
             var incident = _$incidentInformationForm.serializeFormToObject();
@@ -233,7 +242,110 @@
         //    //theme: "bootstrap"
         //});
         const dropzones = []
+        $('#kt_repeater_3').repeater({
+            initEmpty: false,
 
+            defaultValues: {
+                'text-input': 'foo'
+            },
+
+            show: function () {
+                debugger;
+                var url = window.location.href;
+                if (!isLastSegmentDigit(url)) {
+                    var repeaterItems = $("div[data-repeater-item] > div.ir").length;
+                    el = Math.random();
+
+                    $(this).find("input*[id*='Project_AccessType1']").attr('id', "Project_AccessType1" + (el + repeaterItems));
+                    $(this).find("label*[for*='Project_AccessType1']").attr('for', "Project_AccessType1" + (el + repeaterItems));
+                    $(this).find("input*[id*='Project_AccessType2']").attr('id', "Project_AccessType2" + (el + repeaterItems));
+                    $(this).find("label*[for*='Project_AccessType2']").attr('for', "Project_AccessType2" + (el + repeaterItems));
+                    //var repeaterItems = $('span[id="increment"]').length;
+                    //$(this).find("span[id='increment'").text(repeaterItems);
+                    //var id = $(this).find("a")[1].id;
+                    //$(this).find("a[id='" + id + "'").attr('id', "0");
+
+                    //  $(this).find("a[class='addNote'").val(0);
+
+                    $(this).slideDown();
+
+                    $(this).find(".deprt").attr("id", "OrganizationUnitId" + repeaterItems)
+
+                    $(this).find(".injuryN").attr("id", "injuryNatureId" + repeaterItems)
+                    $(this).find(".injuryT").attr("id", "incidentTreatmentId" + repeaterItems)
+                    $(this).find(".injuryC").attr("id", "injuryClassificationId" + repeaterItems)
+
+                    initializeDropDownTree0(document.getElementById($(this).find(".deprt").attr("id")));
+
+                    initializeDropDownTree(document.getElementById($(this).find(".injuryN").attr("id")));
+                    initializeDropDownTree1(document.getElementById($(this).find(".injuryT").attr("id")));
+                    initializeDropDownTree2(document.getElementById($(this).find(".injuryC").attr("id")));
+
+                }
+                else {
+                    var repeaterItems = $("div[data-repeater-item] > div.ir").length - 1;
+                    el = Math.random();
+
+                    $(this).find("input*[id*='Project_AccessType1']").attr('id', "Project_AccessType1" + (el + repeaterItems));
+                    $(this).find("label*[for*='Project_AccessType1']").attr('for', "Project_AccessType1" + (el + repeaterItems));
+                    $(this).find("input*[id*='Project_AccessType2']").attr('id', "Project_AccessType2" + (el + repeaterItems));
+                    $(this).find("label*[for*='Project_AccessType2']").attr('for', "Project_AccessType2" + (el + repeaterItems));
+                    //var repeaterItems = $('span[id="increment"]').length;
+                    //$(this).find("span[id='increment'").text(repeaterItems);
+                    //var id = $(this).find("a")[1].id;
+                    //$(this).find("a[id='" + id + "'").attr('id', "0");
+
+                    //  $(this).find("a[class='addNote'").val(0);
+
+                    $(this).slideDown();
+
+                    $(this).find(".deprt").attr("id", "OrganizationUnitId" + repeaterItems)
+
+                    $(this).find(".injuryN").attr("id", "injuryNatureId" + repeaterItems)
+                    $(this).find(".injuryT").attr("id", "incidentTreatmentId" + repeaterItems)
+                    $(this).find(".injuryC").attr("id", "injuryClassificationId" + repeaterItems)
+
+                    initializeDropDownTree0(document.getElementById($(this).find(".deprt").attr("id")));
+
+                    initializeDropDownTree(document.getElementById($(this).find(".injuryN").attr("id")));
+                    initializeDropDownTree1(document.getElementById($(this).find(".injuryT").attr("id")));
+                    initializeDropDownTree2(document.getElementById($(this).find(".injuryC").attr("id")));
+                }
+            },
+
+            hide: function (deleteElement) {
+
+                abp.message.confirm(
+                    '',
+                    app.localize('AreYouSure'),
+                    function (isConfirmed) {
+                        if (isConfirmed) {
+                            $(this).slideUp(deleteElement);
+                            abp.notify.success(app.localize('SuccessfullyDeleted'));
+                        }
+                    }
+                );
+
+            },
+            ready: function () {
+                debugger
+
+                var url = window.location.href;
+                if (!isLastSegmentDigit(url)) {
+                    initializeDropDownTree0("#OrganizationUnitId");
+                    initializeDropDownTree("#injuryNatureId");
+
+                    initializeDropDownTree1("#incidentTreatmentId");
+                    initializeDropDownTree2("#injuryClassificationId");
+                }
+
+            }
+        });
+        function isLastSegmentDigit(url) {
+            var pattern = /\/(\d+)$/;
+            // Regular expression to match a trailing digit after a slash 
+            return pattern.test(url);
+        }
         $('#kt_repeater_10').repeater({
             initEmpty: false,
 
@@ -659,9 +771,9 @@
         });
         var editor = CKEDITOR.replace("Incident_WhatHappend", { height: 250 });
 
-        //var editor = CKEDITOR.replace("Incident_WhatHappend", { height: 150 });
-        //var editor = CKEDITOR.replace("Incident_WhatHappend", { height: 150 });
-        //var editor = CKEDITOR.replace("Incident_WhatHappend", { height: 150 });
+        var editor = CKEDITOR.replace("Incident_PositionEvidence", { height: 150 });
+        var editor = CKEDITOR.replace("Incident_PartEvidence", { height: 150 });
+        var editor = CKEDITOR.replace("Incident_PaperEvidence", { height: 150 });
         //var editor = CKEDITOR.replace("Incident_WhatHappend", { height: 150 });
 
 
@@ -792,6 +904,22 @@
             }
 
         });
+
+        $('input:radio[name="reportable"]').on('change', function (e) {
+            var id = this.value;
+            if (id == 1) {
+                $("#QHSEDetails").show();
+
+            }
+
+            else {
+                $("#QHSEDetails").hide();
+            }
+
+
+        });
+
+
         $('input:radio[name="Incident_IsSafe"]').on('change', function (e) {
             var id = this.value;
             if (id == 1) {
@@ -886,8 +1014,26 @@
 
         });
         $('input:checkbox[name="isCompleted"]').on('change', function (e) {
+            _id = $(this);
             if (this.checked) {
-                $("#Status").val(4);
+                abp.message.confirm(
+                    '',
+                    app.localize('AreYouSure'),
+                    function (isConfirmed) {
+                        if (isConfirmed) {
+                            $("#Status").val(4);
+
+                            $("#IncidentInformationsForm").submit();
+
+                        }
+                        else {
+                            debugger
+                            _id.prop("checked", false);
+                        }
+                    }
+                );
+
+
             }
             else {
                 $("Status").val(3);
@@ -1342,6 +1488,9 @@
             $("#isSubmit").removeAttr("disabled");
 
             document.getElementById('Incident_WhatHappend').value = CKEDITOR.instances.Incident_WhatHappend.getData();
+            document.getElementById('Incident_PositionEvidence').value = CKEDITOR.instances.Incident_PositionEvidence.getData();
+            document.getElementById('Incident_PartEvidence').value = CKEDITOR.instances.Incident_PartEvidence.getData();
+            document.getElementById('Incident_PaperEvidence').value = CKEDITOR.instances.Incident_PaperEvidence.getData();
 
             var incident = _$incidentInformationForm.serializeFormToObject();
 
@@ -1551,6 +1700,7 @@
                 _viewRiskModal.close();
 
 
+
             }).always(function () {
             });
 
@@ -1626,6 +1776,32 @@
                 abp.ui.clearBusy();
             });
         }
+
+        abp.event.on('app.UpdateUserPanel', function () {
+            debugger;
+            UpdateUserPanel();
+        });
+        function UpdateUserPanel() {
+            abp.ui.setBusy();
+            $.ajax({
+                method: 'POST',
+                url: abp.appPath + "App/Incidents/UpdateUserPanel",
+                datatype: 'html',
+                async: true,
+                data: { id: $("#id").val() },
+                success: function (response) {
+                    debugger;
+
+                    $("#InvolvedUser").html("")
+
+                    $(".InvolvedUser").html(response.result)
+
+
+                }
+            }).always(function () {
+                abp.ui.clearBusy();
+            });
+        }
         abp.event.on('app.createOrEditTodolist', function () {
             debugger;
             getTodolists();
@@ -1638,6 +1814,22 @@
         }
 
 
+        var _uploadFiles = new app.ModalManager({
+            viewUrl: abp.appPath + "App/Incidents/UploadFiles",
+            scriptUrl: abp.appPath + "view-resources/Areas/App/Views/Incidents/FileExplorer.js",
+            modalClass: "UploadFileModal"
+        });
+        var _uploadFile = new app.ModalManager({
+            viewUrl: abp.appPath + "App/Incidents/UploadFile",
+            scriptUrl: abp.appPath + "view-resources/Areas/App/Views/Incidents/SingleFileExplorer.js",
+            modalClass: "UploadSingleFileModal"
+        });
+        $(document).on("click", "#file-upload", function (event) {
+            event.preventDefault();
+            event.stopImmediatePropagation()
+
+            _uploadFiles.open({ id: $("#id").val(), incidentCategoryId: $("#IncidentCategoryId").val(), organizationUnitId: $("#organizationUnitId").val(), autoCode: $("#autoCode").val() })
+        });
         function deleteTodolist(todolist) {
             abp.message.confirm(
                 '',

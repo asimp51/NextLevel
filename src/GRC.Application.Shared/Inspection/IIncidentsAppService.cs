@@ -9,6 +9,7 @@ using Microsoft.AspNetCore.Mvc.Rendering;
 using GRC.MRM.Dtos;
 using Microsoft.AspNetCore.Http;
 using GRC.DocumentControl.Dtos;
+using GRC.Authorization.Users.Dto;
 
 namespace GRC.Inspection
 {
@@ -17,6 +18,7 @@ namespace GRC.Inspection
         Task<PagedResultDto<GetIncidentForViewDto>> GetAll(GetAllIncidentsInput input);
         Task<string> UploadDocument(IFormFile files, string documentFolder);
         Task<List<DocumentManagementUserLookupTableDto>> GetSelectedUserForDM(int Id);
+        Task<List<UserEditDto>> GetIncidentUsers(int? id);
         Task<GetIncidentForViewDto> GetIncidentForView(int id);
         Task UpdateFive(CreateOrEditIncidentDto input);
         Task<bool> ShowHideClosure(int? id);
@@ -40,6 +42,7 @@ namespace GRC.Inspection
 		
 		Task<List<IncidentIncidentSubCategoryLookupTableDto>> GetAllIncidentSubCategoryForTableDropdown(int id);
 		Task<List<IncidentFileDto>> GetFilesInSubfolder(string directoryName);
+        Task<List<IncidentFileDto>> GetIncidentFiles(int? id);
 
         Task<List<IncidentIncidentAnalysisLookupTableDto>> GetAllIncidentAnalysisForTableDropdown();
 		

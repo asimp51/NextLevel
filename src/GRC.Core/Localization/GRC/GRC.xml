@@ -5001,7 +5001,9 @@
     <text name="ExternalProperty">External Property</text>-->
     <text name="KPI">KPI</text>
     <text name="ThisDocumenthasalreadybeencommunicatedto">This Document has already been communicated to:</text>
-    <text name="ChangeManagement">Change Management</text>
+	  <text name="ThisIncidnenthasalreadybeensentto">This incident has already been sent to:</text>
+
+	  <text name="ChangeManagement">Change Management</text>
     <text name="Quality">Quality</text>
     <!--<text name="IncomingInpectionQualityPlan">Incoming Inpection Quality Plan</text>
     <text name="InProcessQualityPlan">In Process Quality Plan</text>

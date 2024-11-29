@@ -804,7 +804,7 @@
                             {
                                 text: app.localize('ManagementOfChange'),
                                 visible: function () {
-                                    return  abp.features.isEnabled('App.ModuleFeature.MOC');
+                                    return abp.features.isEnabled('App.ModuleFeature.MOC');
                                 },
                                 action: function (data) {
                                     debugger;
@@ -1021,7 +1021,7 @@
                 return parts.length > 1 ? parts[1] : null;
             }).filter(function (val) {
                 return val !== null;
-            }); 
+            });
             _todolistsService.addDocTask({
                 masterRecordId: $("#id").val(),
                 moduleId: 6,
@@ -1047,25 +1047,23 @@
             getDocumentManagements1();
 
         });
-         abp.event.on('app.UpdateFileExplorer', function () {
+        abp.event.on('app.UpdateFileExplorer', function () {
+            debugger;
+            $.ajax({
+                url: abp.appPath + "App/DocumentManagements/FileExplorer",
+                type: 'POST',
+                datatype: 'html',
+                success: function (data) {
+                    debugger
+                    $("#js_pill_border_icon-3").html("");
+                    $("#js_pill_border_icon-3").html(data);
 
-               $.ajax({
-                    url: abp.appPath + "App/DocumentManagements/FileExplorer",
-                    type: 'POST',
-                    datatype: 'html',
-                    //data: { Startdate: startdate, Enddate: enddate, planId: $("#id").val() },
-                    success: function (data) {
-                        abp.ui.clearBusy();
-                        debugger
-                        $("#js_pill_border_icon-3").html("");
-                        $("#js_pill_border_icon-3").html(data);
 
-                       
-                    }
+                }
 
-                });
+            });
 
-         
+
         });
 
 
@@ -1111,7 +1109,7 @@
                         $("#js_pill_border_icon-3").html("");
                         $("#js_pill_border_icon-3").html(data);
 
-                       
+
                     }
 
                 });

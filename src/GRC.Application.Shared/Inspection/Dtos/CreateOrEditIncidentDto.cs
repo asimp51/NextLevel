@@ -127,9 +127,13 @@ namespace GRC.Inspection.Dtos
 		
 		
 		public string IncidentWitnessName { get; set; }
-		
-		
-		public int? WeatherCondition { get; set; }
+
+        public virtual string PositionEvidence { get; set; }
+
+        public virtual string PartEvidence { get; set; }
+
+        public virtual string PaperEvidence { get; set; }
+        public int? WeatherCondition { get; set; }
 		
 		
 		public int? PoliceCalled { get; set; }

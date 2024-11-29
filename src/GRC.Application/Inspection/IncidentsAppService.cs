@@ -723,6 +723,54 @@ namespace GRC.Inspection
             return output;
          }
 
+        public async Task<List<IncidentFileDto>> GetIncidentFiles(int? id)
+        {
+            string category;
+
+            List<IncidentFileDto> Files = new List<IncidentFileDto>();
+            var incident = await _incidentRepository.FirstOrDefaultAsync((int)id);
+            if (incident.IncidentCategoryId == 1)
+            {
+                category = "Accident";
+
+            }
+            else if (incident.IncidentCategoryId == 2)
+            {
+                category = "Near Miss";
+
+            }
+            else
+            {
+                category = "Observation";
+
+            }
+            Files = await GetFilesInSubfolder("Incident/" + category + "/" + incident.AutoCode);
+            return Files.ToList();
+        }
+
+        public async Task<List<UserEditDto>> GetIncidentUsers(int? id)
+        {
+            List<UserEditDto> Involved= new List<UserEditDto>();
+            var incident = await _incidentRepository.FirstOrDefaultAsync((int)id);
+            var incidenttask = await _todolistRepository.GetAll().Include(c => c.TodoAssignees)
+             .Where(c => c.Type == null && c.MasterRecordId == id && c.ModuleId == (int)GRC.Status.ModuleStatusNames.ChatModuleName.Incident).ToListAsync();
+
+            var _lookupUser = ObjectMapper.Map<UserEditDto>(await _lookup_userRepository.FirstOrDefaultAsync((long)incident.CreatorUserId));
+            Involved.Add(_lookupUser);
+            var data = ObjectMapper.Map<List<UserEditDto>>(await UserManager.GetUsersInRoleAsync(StaticRoleNames.Tenants.QHSEReviewer));
+            if (data.Count > 0)
+                Involved.AddRange(data);
+            if (incidenttask.Count > 0)
+            {
+                var assignees = incidenttask.SelectMany(c => c.TodoAssignees);
+                var taskUser = ObjectMapper.Map<List<UserEditDto>>((from iu in assignees
+                                join u in _lookup_userRepository.GetAll() on iu.UserId equals u.Id
+                                select u).ToList());
+                Involved.AddRange(taskUser);
+
+            }
+            return Involved.Distinct().ToList();
+        }
 
         public async Task<bool> ShowHideClosure(int? id)
         {
@@ -1069,45 +1117,45 @@ namespace GRC.Inspection
                 }
             }
 
-            if (input.Repeated1 != null)
-            {
-                foreach (var itm in input.Repeated)
-                {
-                    if (itm.IsInternal != null)
-                    {
-                        var incidentInjury = ObjectMapper.Map<IncidentInjury>(itm);
+            //if (input.Repeated1 != null)
+            //{
+            //    foreach (var itm in input.Repeated1)
+            //    {
+            //        if (itm.IsInternal != null)
+            //        {
+            //            var incidentInjury = ObjectMapper.Map<IncidentInjury>(itm);
 
-                        incidentInjury.IncidentId = input.Id;
-                        if (AbpSession.TenantId != null)
-                        {
-                            incidentInjury.TenantId = (int?)AbpSession.TenantId;
-                        }
-                        var Id = await _incidentInjuryRepository.InsertAndGetIdAsync(incidentInjury);
-
-
-                    }
-                }
-            }
-
-            if (input.Repeated2 != null)
-            {
-                foreach (var itm in input.Repeated)
-                {
-                    if (itm.IsInternal != null)
-                    {
-                        var incidentInjury = ObjectMapper.Map<IncidentInjury>(itm);
-
-                        incidentInjury.IncidentId = input.Id;
-                        if (AbpSession.TenantId != null)
-                        {
-                            incidentInjury.TenantId = (int?)AbpSession.TenantId;
-                        }
-                        var Id = await _incidentInjuryRepository.InsertAndGetIdAsync(incidentInjury);
+            //            incidentInjury.IncidentId = input.Id;
+            //            if (AbpSession.TenantId != null)
+            //            {
+            //                incidentInjury.TenantId = (int?)AbpSession.TenantId;
+            //            }
+            //            var Id = await _incidentInjuryRepository.InsertAndGetIdAsync(incidentInjury);
 
 
-                    }
-                }
-            }
+            //        }
+            //    }
+            //}
+
+            //if (input.Repeated2 != null)
+            //{
+            //    foreach (var itm in input.Repeated2)
+            //    {
+            //        if (itm.IsInternal != null)
+            //        {
+            //            var incidentInjury = ObjectMapper.Map<IncidentInjury>(itm);
+
+            //            incidentInjury.IncidentId = input.Id;
+            //            if (AbpSession.TenantId != null)
+            //            {
+            //                incidentInjury.TenantId = (int?)AbpSession.TenantId;
+            //            }
+            //            var Id = await _incidentInjuryRepository.InsertAndGetIdAsync(incidentInjury);
+
+
+            //        }
+            //    }
+            //}
             return incident;
 
 		}

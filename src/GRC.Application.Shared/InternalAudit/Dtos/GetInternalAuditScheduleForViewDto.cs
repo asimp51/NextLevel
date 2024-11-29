@@ -26,8 +26,12 @@ namespace GRC.InternalAudit.Dtos
 
 		public InternalAuditPlanAuditorDto InternalAuditPlanAuditor { get; set; }
 		public InternalAuditPlanAuditTeamDto InternalAuditPlanAuditTeam { get; set; }
-
-		public InternalAuditPlanChecklistDto InternalAuditPlanChecklist { get; set; }
+        public int FindingCount1 { get; set; }
+        public int FindingCount2 { get; set; }
+        public int FindingCount3 { get; set; }
+        public int FindingCount4 { get; set; }
+        public IEnumerable<dynamic> Findings { get; set; }
+        public InternalAuditPlanChecklistDto InternalAuditPlanChecklist { get; set; }
 		public GetCurrentLoginInformationsOutput LoginInformations { get; set; }
 
 		public string GetLogoUrl(string appPath, string logoSkin)

@@ -16,7 +16,7 @@
     // HarmList of IncidentUserLookupTableDto
 
     // Define the target IDs to check for
-    var targetIds = new List<long> { 3, 4 };
+    var targetIds = new List<long> { 3, 2 };
 
     // Check if harmListString contains the required IDs
     var harmListStringContainsTargetIds = harmListString != null && targetIds.All(id => harmListString.Contains(id.ToString()));
@@ -114,7 +114,7 @@
                              <input type="hidden" id="autoCode"  value="@Model.Incident.AutoCode" />
 
                             }
-                        <input type="hidden" name="incidentCategoryId" value="@Model.Incident.IncidentCategoryId" />
+                        <input type="hidden" name="incidentCategoryId" id="IncidentCategoryId" value="@Model.Incident.IncidentCategoryId" />
 
                         <input type="hidden" id="Incident_Status" value="@Model.Incident.Status"  name="status" />
 
@@ -756,15 +756,7 @@
                                                         @Html.DropDownList("incidentUnsafePeopleId", new SelectList(Model.IncidentIncidentUnsafePeopleList, "Id", "DisplayName", (Model.IsEditMode ? Model.Incident.IncidentUnsafePeopleId.ToString() : "")), @L("PleaseSelect"), new { @class = "form-control select2", @multiple = "multiple" })
                                                     </div>
                                                 </div>
-                                                @* <div class="col-md-6">
-                                                    <div class="dropzone needsclick" id="myDropzone1">
-                                                        <div class="dz-message needsclick">
-                                                            <i class="fal fa-cloud-upload text-muted mb-3"></i> <br>
-                                                            <span class="text-uppercase">Drop files here or click to upload.</span>
-                                                            <br>
-                                                        </div>
-                                                    </div>
-                                                </div> *@
+                                             
                                             </div>
                                             <div class="row">
                                                
@@ -873,8 +865,9 @@
                             }
 
 
-                              @if (Model.Incident.IncidentCategoryId != 3)
+                              @if (Model.Incident.IncidentCategoryId ==1)
                             {
+
                                 <div class="card" id="injuryDetail" @(showInjuryDetail ? "" : "style = display:none")>
                                     <div class="card-header">
                                         <a href="javascript:void(0);" class="card-title collapsed" data-toggle="collapse" data-target="#js_demo_accordion-3d" aria-expanded="false">
@@ -947,7 +940,7 @@
                                         </div>
                                     </div>
                                 </div>
-                                <div class="card afterEdit" @(!Model.Incident.IsSubmit ? "style=display:none" : "style=display:block")>
+                                <div class="card afterEdit" @(!Model.Incident.IsSubmit ? "style=display:none" : "")>
                                     <div class="card-header">
                                         <a href="javascript:void(0);" class="card-title collapsed" data-toggle="collapse" data-target="#js_demo_accordion-3f" aria-expanded="false">
                                             <i class="fas fa-search width-2 fs-xl"></i>
@@ -998,7 +991,7 @@
             <label for="IncidentResponce_Reportable">@L("Reportable")</label>
             <input class="form-control m-input" id="IncidentResponce_Reportable" value="@Model.IncidentResponce.Reportable?.ToString(CultureInfo.InvariantCulture)" type="number" name="reportable"  />
         </div>*@
-                <div class="row mt-2">
+                                            <div class="row mt-2" id="QHSEDetails" @(Model.Incident.Reportable!=1 ? "style=display:none" : "")>
                     <div class="col-md-4">
                         <label class="form-label" for="IncidentResponce_ExternalOrganization">@L("ExternalOrganization")</label>
                                                     <input class="form-control" id="IncidentResponce_ExternalOrganization" value="@Model.Incident.ExternalOrganization" type="text" name="externalOrganization" />
@@ -1138,12 +1131,12 @@
                     <input class="form-control" id="IncidentResponce_RCADescription" value="@Model.IncidentResponce.RCADescription" type="text" name="rcaDescription" />
                 </div> *@
 
-                <div class="form-group mt-2">
+                                            <div class="form-group mt-2" @Html.Raw(Model.Incident.IncidentCategoryId == 1 ? "" : "style=display:none")>
                     <label class="form-label" for="IncidentResponce_LWD">@L("LWD")</label>
                                                 <input class="form-control m-input" id="IncidentResponce_LWD" value="@Model.Incident.LWD?.ToString(CultureInfo.InvariantCulture)" type="number" name="lwd" />
                 </div>
 
-                <div class="row mt-2">
+                                            <div class="row mt-2" @Html.Raw(Model.Incident.IncidentCategoryId == 1 ? "" : "style=display:none")>
                     <div class="col-md-12">
                         <div class="form-group">
                             <label class="form-label" for="IncidentResponce_IncidentCostId">@L("IncidentCostId")</label>
@@ -1213,7 +1206,7 @@
                                         </div>
                                     </div>
                                 </div>
-                                <div class="card afterEdit" @(Model.Incident.IsSubmit ? "style=display:block" : "style=display:none")>
+                                <div class="card afterEdit" @(Model.Incident.IsSubmit ? "" : "style=display:none")>
                                     <div class="card-header">
                                         <a href="javascript:void(0);" class="card-title collapsed" data-toggle="collapse" data-target="#js_demo_accordion-3g" aria-expanded="false">
                                             <i class="fas fa-cabinet-filing width-2 fs-xl"></i>
@@ -1249,7 +1242,7 @@
 
                                                             </tr>
                                                         </thead>
-                                                        <tbody class="fw-bold text-gray-600">
+                                                        <tbody class="fw-bold text-gray-600" id="fileExplorer">
                                                             @if (Model.MyFiles.Count > 0)
                                                             {
                                                                 @foreach (var itm in Model.MyFiles)
@@ -1316,7 +1309,7 @@
                                     </div>
                                 </div>
                      
-                                <div class="card afterEdit" @(Model.Incident.IsSubmit ? "style=display:block" : "style=display:none")>
+                                <div class="card afterEdit" @(Model.Incident.IsSubmit ? "" : "style=display:none")>
                                     <div class="card-header">
                                         <a href="javascript:void(0);" class="card-title collapsed" data-toggle="collapse" data-target="#js_demo_accordion-3h" aria-expanded="false">
                                             <i class="fas fa-check-circle width-2 fs-xl"></i>
@@ -1334,21 +1327,21 @@
                                     <div id="js_demo_accordion-3h" class="collapse">
                                         <div class="card-body">
                                             <div class="form-row">
-                                                <div class="col-md-3 viewDiv" @(Model.Incident.FiveId == null ? ("style=display:block") : ("style=display:none"))>
+                                                <div class="col-md-3 viewDiv" @(Model.Incident.FiveId == null ? ("") : ("style=display:none"))>
                                                     <div class="form-group">
                                                         <button type="button" id="@Model.Incident.FiveId" class="btn btn-sm btn-outline-primary waves-effect waves-themed rcaMethod">
                                                             <i class="fal fa-eye mr-1"></i>Create 5 Why Analysis
                                                         </button>
                                                     </div>
                                                 </div>
-                                                <div class="col-md-1  viewDiv" @(Model.Incident.FiveId != null ? ("style=display:block") : ("style=display:none"))>
+                                                <div class="col-md-1  viewDiv" @(Model.Incident.FiveId != null ? ("") : ("style=display:none"))>
                                                     <div class="form-group">
                                                         <button type="button" id="@Model.Incident.FiveId" class="btn btn-sm btn-outline-primary waves-effect waves-themed viewRCA">
                                                             <i class="fal fa-eye mr-1"></i>Open
                                                         </button>
                                                     </div>
                                                 </div>
-                                                <div class="col-md-2 viewDiv" @(Model.Incident.FiveId != null ? ("style=display:block") : ("style=display:none"))>
+                                                <div class="col-md-2 viewDiv" @(Model.Incident.FiveId != null ? ("") : ("style=display:none"))>
                                                     <div class="form-group">
                                                         <button type="button" class="btn btn-sm btn-outline-primary waves-effect waves-themed mb-3 downloadRCA">
                                                             <i class="fal fa-download mr-1"></i>Download
@@ -1372,7 +1365,7 @@
                                     </div>
                                 </div>
 
-                                <div class="card afterEdit" @(Model.Incident.InvestigationRequired==1 ? "style=display:block" : "style=display:none")>
+                                <div class="card afterEdit" @(Model.Incident.InvestigationRequired==1 ? "" : "style=display:none")>
                                     <div class="card-header">
                                         <a href="javascript:void(0);" class="card-title collapsed" data-toggle="collapse" data-target="#js_demo_accordion-3i" aria-expanded="false">
                                             <i class="fas fa-book-open width-2 fs-xl"></i>
@@ -1397,8 +1390,9 @@
                                                         <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#js_change_pill_justified-2">@L("PeopleEvidence")</a></li>
                                                         <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#js_change_pill_justified-3">@L("PartEvidence")</a></li>
                                                         <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#js_change_pill_justified-4">@L("PaperEvidence")</a></li>
-                                                        <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#js_change_pill_justified-5">@L("IncidentCosting")</a></li>
-
+@*                                                         <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#js_change_pill_justified-5">@L("IncidentCosting")</a></li>
+                                                             <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#js_change_pill_justified-6">@L("IncidentCosting")</a></li>
+                                                             *@
                                                     </ul>
                                                     <div class="tab-content py-3">
                                                         <div class="tab-pane fade show active" id="js_change_pill_justified-1" role="tabpanel">
@@ -1412,14 +1406,21 @@
 
 
 
-                                                                            @*<label class="form-label"> Upload evidence </label>*@
 
                                                                             <div class="row">
-                                                                                <div class="col-md-12">
-                                                                                    <textarea class="form-control" id="Incident_ObservationSituation" value="" name="observationSituation"></textarea>
+                                                                                <div class="col-md-8">
+                                                                                    <textarea class="form-control" id="Incident_PositionEvidence" value="@Model.Incident.PositionEvidence" name="positionEvidence">@Model.Incident.PositionEvidence</textarea>
                                                                                 </div>
 
-
+                                                                                <div class="col-md-4">
+                                                    <div class="dropzone needsclick" id="myDropzone1">
+                                                        <div class="dz-message needsclick">
+                                                            <i class="fal fa-cloud-upload text-muted mb-3"></i> <br>
+                                                            <span class="text-uppercase">Drop files here or click to upload.</span>
+                                                            <br>
+                                                        </div>
+                                                    </div>
+                                                </div>
                                                                             </div>
 
 
@@ -1487,10 +1488,18 @@
                                                                             @*<label class="form-label"> Upload evidence </label>*@
 
                                                                             <div class="row">
-                                                                                <div class="col-md-12">
-                                                                                    <textarea class="form-control" id="Incident_ObservationSituation" value="" name="observationSituation"></textarea>
+                                                                                <div class="col-md-8">
+                                                                                    <textarea class="form-control" id="Incident_PartEvidence" value="@Model.Incident.PartEvidence" name="partEvidence">@Model.Incident.PartEvidence</textarea>
                                                                                 </div>
-
+                                                                                <div class="col-md-4">
+                                                    <div class="dropzone needsclick" id="myDropzone4">
+                                                        <div class="dz-message needsclick">
+                                                            <i class="fal fa-cloud-upload text-muted mb-3"></i> <br>
+                                                            <span class="text-uppercase">Drop files here or click to upload.</span>
+                                                            <br>
+                                                        </div>
+                                                    </div>
+                                                </div>
 
                                                                             </div>
 
@@ -1524,10 +1533,18 @@
                                                                             @*<label class="form-label"> Upload evidence </label>*@
 
                                                                             <div class="row">
-                                                                                <div class="col-md-12">
-                                                                                    <textarea class="form-control" id="Incident_ObservationSituation" value="" name="observationSituation"></textarea>
+                                                                                <div class="col-md-8">
+                                                                                    <textarea class="form-control" id="Incident_PaperEvidence" value="@Model.Incident.PaperEvidence" name="@Model.Incident.PaperEvidence"></textarea>
                                                                                 </div>
-
+                                                                                   <div class="col-md-4">
+                                                    <div class="dropzone needsclick" id="myDropzone5">
+                                                        <div class="dz-message needsclick">
+                                                            <i class="fal fa-cloud-upload text-muted mb-3"></i> <br>
+                                                            <span class="text-uppercase">Drop files here or click to upload.</span>
+                                                            <br>
+                                                        </div>
+                                                    </div>
+                                                </div>
 
                                                                             </div>
 
@@ -1550,13 +1567,13 @@
 
                                                         </div>
 
-                                                        <div class="tab-pane fade" id="js_change_pill_justified-5" role="tabpanel">
-                                                        </div>
+                                                    @*     <div class="tab-pane fade" id="js_change_pill_justified-5" role="tabpanel">
+                                                        </div> *@
 
-                                                        <div class="tab-pane fade" id="js_change_pill_justified-6" role="tabpanel">
+                                                     @*    <div class="tab-pane fade" id="js_change_pill_justified-6" role="tabpanel">
                                                           
 
-                                                        </div>
+                                                        </div> *@
 
                                                     </div>
                                                 </div>
@@ -1564,7 +1581,7 @@
                                         </div>
                                     </div>
                                 </div>
-                                <div class="card afterEdit" @(Model.Incident.IsSubmit ? "style=display:block" : "style=display:none")>
+                                <div class="card afterEdit" @(Model.Incident.IsSubmit ? "" : "style=display:none")>
                                     <div class="card-header">
                                         <a href="javascript:void(0);" class="card-title collapsed" data-toggle="collapse" data-target="#js_demo_accordion-3j" aria-expanded="false">
                                             <i class="fas fa-users width-2 fs-xl"></i>
@@ -1582,7 +1599,7 @@
                                     <div id="js_demo_accordion-3j" class="collapse">
                                         <div class="card-body">
                                            <div class="mb-g">
-                        <div class="row row-grid no-gutters">
+                        <div class="row row-grid no-gutters" id="InvolvedUser">
                                                     @foreach (var itm in Model.Involved)
                             {
                                 var profilePicture = "/Profile/GetProfilePictureByUser?userId=" + @itm.Id + "&profilePictureId=" + @itm.ProfilePictureId;
@@ -1602,7 +1619,7 @@
                                         </div>
                                     </div>
                                 </div>
-                                <div id="TaskH" class="card afterEdit" @((Model.Incident.IsSubmit  && Model.Incident.TaskCount) ? "style=display:block" : "style=display:none")>
+                                <div id="TaskH" class="card afterEdit" @((Model.Incident.IsSubmit  && Model.Incident.TaskCount) ? "" : "style=display:none")>
                                     <div class="card-header">
                                         <a href="javascript:void(0);" class="card-title collapsed" data-toggle="collapse" data-target="#js_demo_accordion-3k" aria-expanded="false">
                                             <i class="fas fa-tasks width-2 fs-xl"></i>
@@ -1644,7 +1661,7 @@
                                         </div>
                                     </div>
                                 </div>
-                                <div class="card afterEdit" @(Model.Incident.IncidentCostId == 1 ? "style=display:block" : "style=display:none")>
+                                <div class="card afterEdit" @(Model.Incident.IncidentCostId == 1 ? "" : "style=display:none")>
                                     <div class="card-header">
                                         <a href="javascript:void(0);" class="card-title collapsed" data-toggle="collapse" data-target="#js_demo_accordion-3l" aria-expanded="false">
                                             <i class="fas fa-sack-dollar width-2 fs-xl"></i>
@@ -1665,7 +1682,7 @@
                                         </div>
                                     </div>
                                 </div>
-                                <div class="card showHideClosure" @((Model.Incident.IsSubmit  && Model.Incident.IsTask) ? "style=display:block" : "style=display:none")>
+                                <div class="card showHideClosure" @((Model.Incident.IsSubmit  && Model.Incident.IsTask) ? "" : "style=display:none")>
                                     <div class="card-header">
                                         <a href="javascript:void(0);" class="card-title collapsed" data-toggle="collapse" data-target="#js_demo_accordion-3m" aria-expanded="false">
                                             <i class="fas fa-file-signature width-2 fs-xl"></i>
@@ -1696,7 +1713,7 @@
                                                 <div class="col-12">
                                                     <div class="p-3">
                                                         <h2 class="mb-0 fs-xl">
-                                                            @L("ThisDocumenthasalreadybeencommunicatedto")
+                                                            @L("ThisIncidnenthasalreadybeensentto")
                                                         </h2>
                                                     </div>
                                                 </div>
@@ -1800,7 +1817,15 @@
 </div>
 
 <script>
+    debugger
+        var isSubmitMap =  "@Model.Incident.IsSubmit" ; // This could be "True" or "False" from the server
+
+    // Convert "True"/"False" to true/false
+    isSubmitMap = (isSubmitMap === "True");
+
     // Pre-selected tags from the model
+
+  
     var preselectedNTags = @Html.Raw(Json.Serialize(Model.IncidentNotifiedNameList));
 
     
@@ -2105,7 +2130,7 @@
 
                             <div class="form-group">
                                 <label class="form-label" for="Incident_PossibleCause">@L("PossibleCause")</label>
-                                <input class="form-control" id="Incident_PossibleCause" value="@Model.Incident.PossibleCause" type="text" name="possibleCause" />
+                                <input class="form-control" id="Incident_PossibleCauseIncident_PossibleCause" value="@Model.Incident.PossibleCause" type="text" name="possibleCause" />
                             </div>
 
                             <div class="form-group">

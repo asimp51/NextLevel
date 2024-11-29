@@ -1,6 +1,7 @@
 ﻿
 using System;
 using System.Collections.Generic;
+using System.Threading.Tasks;
 using Abp.Application.Services.Dto;
 using GRC.Authorization.Users.Dto;
 
@@ -9,7 +10,9 @@ namespace GRC.InternalAudit.Dtos
     public class InternalAuditScheduleDto : EntityDto
     {
 		public int AuditTypeId { get; set; }
-		public string AuditType { get; set; }
+        public long? TenantId { get; set; }
+
+        public string AuditType { get; set; }
 		public bool? isAuditor { get; set; }
 
 		public int? Status { get; set; }
@@ -54,24 +57,52 @@ namespace GRC.InternalAudit.Dtos
 
 
     }
-
-
-    public class AuditReportViewModel
+    public class AuditReportTypeDataViewModel
     {
-        public int Type { get; set; }
-        public bool IsReport { get; set; }
-        public GetInternalAuditScheduleForViewDto InternalAuditSchedule { get; set; }
         public List<AuditReportDto> AuditReports { get; set; }
         public List<string> MainClause { get; set; }
         public List<double?> MainClausePer { get; set; }
-        public int TotalFindings { get; set; }
+        public double TotalFindings { get; set; }
+
+    }
+
+    public class AuditReportViewModel
+    {
+        public AuditReportTypeDataViewModel AuditReportTypeData { get; set; }
+
+
+        
+        public int Type { get; set; }
+        public bool IsReport { get; set; }
+        public InternalAuditScheduleDto InternalAuditSchedule { get; set; }
+
+        public string AuditCriteria { get; set; }
+        public string TenantName { get; set; }
+        public string MR { get; set; }
+
+
+        public string OrganizationUnit { get; set; }
+        public Task<List<string>> AuditCriterias { get; set; }
+
+        public Task<List<string>> OrganizationUnits { get; set; }
+
+        public InternalAuditPlanDto InternalAuditPlan { get; set; }
+        public List<UserListDto> Auditor { get; set; }
+        public List<UserListDto> AuditTeam { get; set; }
+        public Task<dynamic> ComplianceMeter { get; set; }
+
+        public InternalAuditPlanAuditorDto InternalAuditPlanAuditor { get; set; }
+        public InternalAuditPlanAuditTeamDto InternalAuditPlanAuditTeam { get; set; }
         public int FindingCount1 { get; set; }
         public int FindingCount2 { get; set; }
         public int FindingCount3 { get; set; }
         public int FindingCount4 { get; set; }
         public IEnumerable<dynamic> Findings { get; set; }
-        public dynamic LoginInformations { get; set; }
-        public int AuditPlanId { get; set; }
+ 
+
+
+
+
     }
 
     public class PercentageDto
@@ -81,7 +112,7 @@ namespace GRC.InternalAudit.Dtos
         public int? QuestionId { get; set; }
 
         public string Description { get; set; }
-        public long CreatorUserId { get; set; }
+        public long? CreatorUserId { get; set; }
         public int AuditfindingId { get; set; }
 
 
@@ -92,8 +123,8 @@ namespace GRC.InternalAudit.Dtos
 
         public string Description { get; set; }
         public List<PercentageDto> Question { get; set; }
-        public int CPercentage { get; set; }
-        public int NPercentage { get; set; }
+        public double CPercentage { get; set; }
+        public double NPercentage { get; set; }
 
     }
     public class AuditReportDto

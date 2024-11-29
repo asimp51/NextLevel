@@ -1,0 +1,68 @@
+﻿@using DevExpress.AspNetCore
+@using GRC.Web.Areas.App.DataSources
+@using GRC.Web.Areas.App.PredefinedReports;
+@using GRC.Web.Areas.App.Startup
+@using DevExpress.AspNetCore.Reporting
+@model DevExpress.XtraReports.Web.WebDocumentViewer.WebDocumentViewerModel
+
+@{
+    ViewBag.CurrentPageName = AppPageNames.Common.AuditReport;
+
+    // var report = ViewData["Report"] as DevExpress.XtraReports.UI.XtraReport;
+
+}
+
+@section Styles
+{
+    <link href="~/SmartAdmin1/css/dx-reporting-skeleton-screen.css" rel="stylesheet" />
+    <link rel="stylesheet" abp-href="/view-resources/Areas/App/Views/_Bundles/sample-report.css" asp-append-version="true" />
+}
+
+@section HeaderScripts
+{
+    <script src="~/SmartAdmin1/js/vendors.bundle.js" asp-append-version="true"></script>
+    <script abp-src="/view-resources/Areas/App/Views/_Bundles/sample-report.js" asp-append-version="true"></script>
+}
+
+<div class="content d-flex flex-column flex-column-fluid">
+
+
+    <div class="@(await GetContainerClass())">
+        <div class="card card-custom gutter-b">
+            <div class="card-body">
+                @*   @(Html.DevExpress().ReportDesigner("reportDesigner")
+                    .Height("1000px")
+                    .Bind(report)) *@
+                @(Html.DevExpress().WebDocumentViewer("DocumentViewer")
+                    .Height("1000px")
+                    //   .MobileMode(true)
+                    .Bind("AuditReport")
+                    // .ClientSideEvents(configure => { configure.DocumentReady("documentReady"); })
+
+                    )
+
+                @* @{
+    var viewerRender = Html.DevExpress().WebDocumentViewer("DocumentViewer")
+        .Height("1000px")
+        .MobileMode(true)
+                    .Bind(report);
+    @viewerRender.RenderHtml()
+} *@
+
+
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+    function documentReady(e, s) {
+        DevExpress.Reporting.Viewer.Settings.AIServicesEnabled(true);
+        DevExpress.Reporting.Viewer.Settings.AILanguages([
+            { key: 'en', text: 'English' },
+            { key: 'es', text: 'Spanish' },
+            { key: 'de', text: 'German' },
+            { key: 'ar', text: 'Arabic' }
+
+        ]);
+    }
+</script>

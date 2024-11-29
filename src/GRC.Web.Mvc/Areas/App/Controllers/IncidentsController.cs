@@ -34,6 +34,8 @@ using DevExpress.Office.Utils;
 using GRC.Authorization.Users.Dto;
 using Abp.Organizations;
 using GRC.WorkManagement.Dtos;
+using Microsoft.AspNetCore.Http;
+using static Abp.Zero.Configuration.AbpZeroSettingNames;
 
 namespace GRC.Web.Areas.App.Controllers
 {
@@ -55,7 +57,7 @@ namespace GRC.Web.Areas.App.Controllers
         private readonly IRepository<IncidentCollaboration> _incidentCollaborationRepository;
         private readonly IRepository<OrganizationUnit, long> _lookup_organizationUnitRepository;
 
-        public IncidentsController(IRepository<OrganizationUnit, long> lookup_organizationUnitRepository,IRepository<IncidentCollaboration> incidentCollaborationRepository,IAppConfigurationAccessor configurationAccessor, IRepository<ProjectFile> projectFileRepository,IRepository<Project> projectRepository,IRepository<IncidentResponce> incidentResponceRepository, IRepository<IncidentInjury> incidentInjuryRepository, IRepository<IncidentFile> incidentFileRepository, IIncidentFilesAppService incidentFilesAppService, TenantManager tenantManager, UserManager userManager, IHostEnvironment env, IIncidentsAppService incidentsAppService)
+        public IncidentsController(IRepository<OrganizationUnit, long> lookup_organizationUnitRepository, IRepository<IncidentCollaboration> incidentCollaborationRepository, IAppConfigurationAccessor configurationAccessor, IRepository<ProjectFile> projectFileRepository, IRepository<Project> projectRepository, IRepository<IncidentResponce> incidentResponceRepository, IRepository<IncidentInjury> incidentInjuryRepository, IRepository<IncidentFile> incidentFileRepository, IIncidentFilesAppService incidentFilesAppService, TenantManager tenantManager, UserManager userManager, IHostEnvironment env, IIncidentsAppService incidentsAppService)
         {
             _lookup_organizationUnitRepository = lookup_organizationUnitRepository;
             _projectFileRepository = projectFileRepository;
@@ -158,7 +160,7 @@ namespace GRC.Web.Areas.App.Controllers
             }
             else
             {
-                 await _incidentsAppService.MakeFolder();
+                await _incidentsAppService.MakeFolder();
 
                 getIncidentForEditOutput = new GetIncidentForEditOutput
                 {
@@ -168,14 +170,14 @@ namespace GRC.Web.Areas.App.Controllers
                         Status = 1
                     }
                 };
-             //   getIncidentForEditOutput.Incident.ReportedDate = DateTime.Now;
-              //  getIncidentForEditOutput.Incident.IncidentDate = DateTime.Now;
+                //   getIncidentForEditOutput.Incident.ReportedDate = DateTime.Now;
+                //  getIncidentForEditOutput.Incident.IncidentDate = DateTime.Now;
             }
 
             var viewModel = new CreateOrEditIncidentViewModel()
             {
-                MyFiles= getIncidentForEditOutput.MyFiles,
-                Involved = getIncidentForEditOutput.Involved ,
+                MyFiles = getIncidentForEditOutput.MyFiles,
+                Involved = getIncidentForEditOutput.Involved,
                 Approver = getIncidentForEditOutput.Approver,
                 Incident = getIncidentForEditOutput.Incident,
                 UserName = getIncidentForEditOutput.UserName,
@@ -201,14 +203,14 @@ namespace GRC.Web.Areas.App.Controllers
                 IncidentIncidentPreventionList = await _incidentsAppService.GetAllIncidentPreventionForTableDropdown(),
                 IncidentWeatherConditionList = await _incidentsAppService.GetAllEnvironmentConditionForTableDropdown(),
                 IncidentPossibleCauseList = await _incidentsAppService.GetAllIncidentPossibleCauseForTableDropdown(),
-                HarmList = getIncidentForEditOutput.Incident.IncidentHarmData!=null ?getIncidentForEditOutput.Incident.IncidentHarmData.Split(',').Select(item => item.Trim().ToString()).ToArray() : null,
-                UnsafePeopleList = getIncidentForEditOutput.Incident.UnsafePracticeData !=null ? getIncidentForEditOutput.Incident.UnsafePracticeData.Split(',').Select(item => item.Trim().ToString()).ToArray() :null,
-                UnsafeConditionList = getIncidentForEditOutput.Incident.UnsafeWorkplaceData != null ?getIncidentForEditOutput.Incident.UnsafeWorkplaceData.Split(',').Select(item => item.Trim().ToString()).ToArray() : null,
-                PreventionList = getIncidentForEditOutput.Incident.PreventionData !=null ? getIncidentForEditOutput.Incident.PreventionData.Split(',').Select(item => item.Trim().ToString()).ToArray() :null,
+                HarmList = getIncidentForEditOutput.Incident.IncidentHarmData != null ? getIncidentForEditOutput.Incident.IncidentHarmData.Split(',').Select(item => item.Trim().ToString()).ToArray() : null,
+                UnsafePeopleList = getIncidentForEditOutput.Incident.UnsafePracticeData != null ? getIncidentForEditOutput.Incident.UnsafePracticeData.Split(',').Select(item => item.Trim().ToString()).ToArray() : null,
+                UnsafeConditionList = getIncidentForEditOutput.Incident.UnsafeWorkplaceData != null ? getIncidentForEditOutput.Incident.UnsafeWorkplaceData.Split(',').Select(item => item.Trim().ToString()).ToArray() : null,
+                PreventionList = getIncidentForEditOutput.Incident.PreventionData != null ? getIncidentForEditOutput.Incident.PreventionData.Split(',').Select(item => item.Trim().ToString()).ToArray() : null,
                 PossibleCauseList = getIncidentForEditOutput.Incident.PossibleCause != null ? getIncidentForEditOutput.Incident.PossibleCause.Split(',').Select(item => item.Trim().ToString()).ToArray() : null,
-                IncidentUserReportList= await _incidentsAppService.GetAllUserForTableDropdown(),
-                IncidentNotifiedNameList= getIncidentForEditOutput.Incident.IncidentNotifiedName != null ? getIncidentForEditOutput.Incident.IncidentNotifiedName.Split(',').Select(item => item.Trim().ToString()).ToArray() : null,
-                IncidentWitnessNameList= getIncidentForEditOutput.Incident.IncidentWitnessName != null ? getIncidentForEditOutput.Incident.IncidentWitnessName.Split(',').Select(item => item.Trim().ToString()).ToArray() : null,
+                IncidentUserReportList = await _incidentsAppService.GetAllUserForTableDropdown(),
+                IncidentNotifiedNameList = getIncidentForEditOutput.Incident.IncidentNotifiedName != null ? getIncidentForEditOutput.Incident.IncidentNotifiedName.Split(',').Select(item => item.Trim().ToString()).ToArray() : null,
+                IncidentWitnessNameList = getIncidentForEditOutput.Incident.IncidentWitnessName != null ? getIncidentForEditOutput.Incident.IncidentWitnessName.Split(',').Select(item => item.Trim().ToString()).ToArray() : null,
                 WhoNoifiedList = getIncidentForEditOutput.Incident.WhoNoified != null ? getIncidentForEditOutput.Incident.WhoNoified.Split(',').Select(item => item.Trim().ToString()).ToArray() : null,
                 ObservationInvolvedList = getIncidentForEditOutput.Incident.ObservationInvolved != null ? getIncidentForEditOutput.Incident.ObservationInvolved.Split(',').Select(item => item.Trim().ToString()).ToArray() : null,
                 ObservationWintnessList = getIncidentForEditOutput.Incident.ObservationWintnessName != null ? getIncidentForEditOutput.Incident.ObservationWintnessName.Split(',').Select(item => item.Trim().ToString()).ToArray() : null,
@@ -224,26 +226,26 @@ namespace GRC.Web.Areas.App.Controllers
             var incident = ObjectMapper.Map<CreateOrEditIncidentDto>(await _incidentsAppService.CreateOrEdit(obj));
             int projectId;
             string category;
-            if(obj.IncidentCategoryId==1)
-            { 
+            if (obj.IncidentCategoryId == 1)
+            {
                 category = "Accident";
                 var project = (from pf in _projectRepository.GetAll()
-                           where pf.Name.Contains("Accident")
-                           select pf).FirstOrDefault();
-                var ou =_lookup_organizationUnitRepository.FirstOrDefault(c=>c.Id== obj.OrganizationUnitId);
-                var project1=(from pf in _projectRepository.GetAll()
-                 where pf.Name.Contains(ou.DisplayName)
-                 select pf).FirstOrDefault();
+                               where pf.Name.Contains("Accident")
+                               select pf).FirstOrDefault();
+                var ou = _lookup_organizationUnitRepository.FirstOrDefault(c => c.Id == obj.OrganizationUnitId);
+                var project1 = (from pf in _projectRepository.GetAll()
+                                where pf.Name.Contains(ou.DisplayName)
+                                select pf).FirstOrDefault();
                 project.ParentId = project1.Id;
                 await _projectRepository.UpdateAsync(project);
                 projectId = project.Id;
             }
-            else if(obj.IncidentCategoryId==2)
+            else if (obj.IncidentCategoryId == 2)
             {
                 category = "Near Miss";
-               var project = (from pf in _projectRepository.GetAll()
-                             where pf.Name.Contains("Near Miss")
-                             select pf).FirstOrDefault();
+                var project = (from pf in _projectRepository.GetAll()
+                               where pf.Name.Contains("Near Miss")
+                               select pf).FirstOrDefault();
                 var ou = _lookup_organizationUnitRepository.FirstOrDefault(c => c.Id == obj.OrganizationUnitId);
                 var project1 = (from pf in _projectRepository.GetAll()
                                 where pf.Name.Contains(ou.DisplayName)
@@ -255,9 +257,9 @@ namespace GRC.Web.Areas.App.Controllers
             else
             {
                 category = "Observation";
-              var  project = (from pf in _projectRepository.GetAll()
-                             where pf.Name.Contains("Observation")
-                             select pf).FirstOrDefault();
+                var project = (from pf in _projectRepository.GetAll()
+                               where pf.Name.Contains("Observation")
+                               select pf).FirstOrDefault();
                 var ou = _lookup_organizationUnitRepository.FirstOrDefault(c => c.Id == obj.OrganizationUnitId);
                 var project1 = (from pf in _projectRepository.GetAll()
                                 where pf.Name.Contains(ou.DisplayName)
@@ -285,7 +287,7 @@ namespace GRC.Web.Areas.App.Controllers
                         throw new UserFriendlyException(L("File_SizeLimit_Error"));
                     }
 
-                    var URL = await _incidentsAppService.UploadDocument(file, "Incident/"+category+"/" + incident.AutoCode);
+                    var URL = await _incidentsAppService.UploadDocument(file, "Incident/" + category + "/" + incident.AutoCode);
 
                     Pf.FileExtension = Path.GetExtension(file.FileName);
                     Pf.FilePath = SimpleStringCipher.Instance.Encrypt(URL); ;
@@ -300,12 +302,12 @@ namespace GRC.Web.Areas.App.Controllers
                     //Pf.DocumentTypeId = obj.DocumentTypeId;
                     Pf.ProjectId = projectId;
                     Pf.OldProjectId = projectId;
-                    Pf.Hierarchy = "Incident >"+ category;
+                    Pf.Hierarchy = "Incident >" + category;
                     Pf.ActiveFile = true;
                     Pf.CurrentFile = false;
                     Pf.RetentionType = 1;
                     Pf.ResolutionStatus = 4;
-                //    Pf.DocumentNo = obj.DocumentNo;
+                    //    Pf.DocumentNo = obj.DocumentNo;
                     //  Pf.Version = "1";
                     Pf.ModuleId = (int?)GRC.Status.ModuleStatusNames.ChatModuleName.Incident;
                     if (AbpSession.TenantId != null)
@@ -368,7 +370,7 @@ namespace GRC.Web.Areas.App.Controllers
 
             return Json(ShowHideClosure);
         }
-        
+
 
         [HttpPost]
         public async Task<JsonResult> GetAIData(string Notes, bool IsGrammer)
@@ -445,6 +447,36 @@ namespace GRC.Web.Areas.App.Controllers
             return Regex.Replace(input, "<.*?>", String.Empty);
         }
 
+        public async Task<PartialViewResult> UpdateApprovalSection(int id)
+        { 
+        ViewBag.Selected = await _incidentsAppService.GetSelectedUserForDM((int) id);
+
+        //var todo = (from td in _todolistRepository.GetAll()
+        //            where td.MasterRecordId == id && td.ModuleId == Convert.ToInt32(ModuleStatusNames.ChatModuleName.Document)
+        //            select td.AssignedTo).ToList();
+        Selected Selected = new Selected();
+
+        Selected.SelectedIds = new List<long?>();
+
+                ViewBag.val = null;
+                ViewBag.Id = id;
+
+            if (ViewBag.Selected.Count == 0)
+            {
+
+                var MemberedReviewer = (from o in _incidentCollaborationRepository.GetAllList()
+                                        where o.IncidentId == id
+                                        select (long?)o.UserId).ToList();
+                if (MemberedReviewer.Count != 0)
+                {
+                    Selected.SelectedIds.AddRange(MemberedReviewer);
+                }
+            }
+            return PartialView("_UpdateApprovalSection", Selected);
+
+        }
+
+
         public async Task<PartialViewResult> SendTask(int id, string title, string description)
         {
             ViewBag.UserList = await _incidentsAppService.UserListWithDepartment();
@@ -493,6 +525,141 @@ namespace GRC.Web.Areas.App.Controllers
 
         }
 
+
+        public async Task<PartialViewResult> UpdateUserPanel(int? id)
+        {
+            var UserList = await _incidentsAppService.GetIncidentUsers(id);
+           
+
+            return PartialView("_UpdateUserPanel", UserList);
+
+        }
+
+
+        [HttpPost]
+        public async Task<ActionResult> UploadFile(IFormCollection form)
+        {
+
+            var Id = Convert.ToInt32(form["id"]);
+            var IncidentCategoryId = Convert.ToInt32(form["incidentCategoryId"]);
+            var OrganizationUnitId = Convert.ToInt32(form["organizationUnitId"]);
+            var AutoCode = form["autoCode"];
+
+            //var getIncidentForViewDto = await _incidentsAppService.GetIncidentForView(Id);
+
+
+            int projectId;
+            string category;
+            if (IncidentCategoryId == 1)
+            {
+                category = "Accident";
+                var project = (from pf in _projectRepository.GetAll()
+                               where pf.Name.Contains("Accident")
+                               select pf).FirstOrDefault();
+                var ou = _lookup_organizationUnitRepository.FirstOrDefault(c => c.Id == OrganizationUnitId);
+                var project1 = (from pf in _projectRepository.GetAll()
+                                where pf.Name.Contains(ou.DisplayName)
+                                select pf).FirstOrDefault();
+                project.ParentId = project1.Id;
+                await _projectRepository.UpdateAsync(project);
+                projectId = project.Id;
+            }
+            else if (IncidentCategoryId == 2)
+            {
+                category = "Near Miss";
+                var project = (from pf in _projectRepository.GetAll()
+                               where pf.Name.Contains("Near Miss")
+                               select pf).FirstOrDefault();
+                var ou = _lookup_organizationUnitRepository.FirstOrDefault(c => c.Id == OrganizationUnitId);
+                var project1 = (from pf in _projectRepository.GetAll()
+                                where pf.Name.Contains(ou.DisplayName)
+                                select pf).FirstOrDefault();
+                project.ParentId = project1.Id;
+                await _projectRepository.UpdateAsync(project);
+                projectId = project.Id;
+            }
+            else
+            {
+                category = "Observation";
+                var project = (from pf in _projectRepository.GetAll()
+                               where pf.Name.Contains("Observation")
+                               select pf).FirstOrDefault();
+                var ou = _lookup_organizationUnitRepository.FirstOrDefault(c => c.Id == OrganizationUnitId);
+                var project1 = (from pf in _projectRepository.GetAll()
+                                where pf.Name.Contains(ou.DisplayName)
+                                select pf).FirstOrDefault();
+                project.ParentId = project1.Id;
+                await _projectRepository.UpdateAsync(project);
+                projectId = project.Id;
+            }
+
+            if (Request.Form.Files.Count > 0)
+            {
+                foreach (var itm in Request.Form.Files)
+                {
+                    ProjectFile Pf = new ProjectFile();
+                    var file = itm;
+
+                    //Check input
+                    if (file == null)
+                    {
+                        throw new UserFriendlyException(L("File_Empty_Error"));
+                    }
+
+                    if (file.Length > 10000000) //10MB
+                    {
+                        throw new UserFriendlyException(L("File_SizeLimit_Error"));
+                    }
+
+                    var URL = await _incidentsAppService.UploadDocument(file, "Incident/" + category + "/" + AutoCode);
+
+                    Pf.FileExtension = Path.GetExtension(file.FileName);
+                    Pf.FilePath = SimpleStringCipher.Instance.Encrypt(URL); ;
+                    Pf.ContentType = file.ContentType;
+                    Pf.FileName = Path.GetFileNameWithoutExtension(file.FileName);
+                    Pf.DocumentName = Path.GetFileNameWithoutExtension(file.FileName);
+                    Pf.FileSize = file.Length;
+                    Pf.RecordId = (int)Id; //subfolders.FirstOrDefault().Project.Id;
+                    //Pf.DocumentTemplateType = obj.DocumentTemplateType;
+                    //Pf.OrganizationUnitId = obj.OrganizationUnitId;
+                    //Pf.DocumentCategoryId = obj.DocumentCategoryId;
+                    //Pf.DocumentTypeId = obj.DocumentTypeId;
+                    Pf.ProjectId = projectId;
+                    Pf.OldProjectId = projectId;
+                    Pf.Hierarchy = "Incident >" + category;
+                    Pf.ActiveFile = true;
+                    Pf.CurrentFile = false;
+                    Pf.RetentionType = 1;
+                    Pf.ResolutionStatus = 4;
+                    //    Pf.DocumentNo = obj.DocumentNo;
+                    //  Pf.Version = "1";
+                    Pf.ModuleId = (int?)GRC.Status.ModuleStatusNames.ChatModuleName.Incident;
+                    if (AbpSession.TenantId != null)
+                    {
+                        Pf.TenantId = (int?)AbpSession.TenantId;
+                    }
+                    await _projectFileRepository.InsertAsync(Pf);
+                    await CurrentUnitOfWork.SaveChangesAsync();
+                    //byte[] fileBytes;
+                    //using (var stream = file.OpenReadStream())
+                    //{
+                    //    fileBytes = stream.GetAllBytes();
+                    //    //long fileSizeibKbs = fileSizeibBytes / 1024;
+                    //    //long fileSizeibMbs = fileSizeibBytes / (1024 * 1024);
+                    //}
+                    //IncidentFile.FileExtension = Path.GetExtension(file.FileName);
+                    //IncidentFile.Bytes = fileBytes;
+                    //IncidentFile.ContentType = file.ContentType;
+                    //IncidentFile.FileName = file.FileName;
+                    //IncidentFile.FileSize = file.Length;
+
+                    //await _incidentFilesAppService.CreateOrEdit(IncidentFile);
+                }
+            }
+
+
+            return Json(true);
+        }
         //public async Task<ActionResult> AddReportFile(List<CreateOrEditIncidentFileDto> obj)
         //{
 
@@ -583,24 +750,27 @@ namespace GRC.Web.Areas.App.Controllers
             return Json(attachmentsList);
         }
 
-        public async Task<PartialViewResult> UploadFiles(int id)
+        public async Task<PartialViewResult> UploadFiles(int id,int incidentCategoryId,int organizationUnitId,string autoCode)
         {
-            ViewBag.Id = id;
+            ViewBag.id = id;
+            ViewBag.incidentCategoryId = incidentCategoryId;
+            ViewBag.organizationUnitId = organizationUnitId;
+            ViewBag.autoCode = autoCode;
             return PartialView("_UploadFiles");
         }
-        public async Task<PartialViewResult> UploadFile(int id)
-        {
-            ViewBag.Id = id;
+        //public async Task<PartialViewResult> UploadFile(int id)
+        //{
+        //    ViewBag.Id = id;
 
-            return PartialView("_UploadFile");
-        }
+        //    return PartialView("_UploadFile");
+        //}
 
         public async Task<PartialViewResult> FileExplorer(int id)
         {
-           
+            var Files = await _incidentsAppService.GetIncidentFiles(id);
 
             
-            return PartialView("_FileExplorer");
+            return PartialView("_FileExplorer", Files);
 
         }
 
