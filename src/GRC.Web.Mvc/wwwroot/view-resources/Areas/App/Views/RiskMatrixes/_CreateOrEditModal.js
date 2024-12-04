@@ -1873,7 +1873,7 @@
 
                         '</div> ' +
                         '<div class="form-group"> ' +
-                        '<label class="form-label" for="name">Range of Impact (%)</label> ' +
+                        '<label class="form-label" for="name">Range of Consequences (%) Factor for ELV Calculation</label> ' +
                         '<input type="text" class="js-range-slider" name="percentageoccur" value="" /> ' +
 
                         '</div> ' +
@@ -1933,7 +1933,7 @@
 
                         '</div> ' +
                         '<div class="form-group"> ' +
-                        '<label class="form-label" for="name">Range of Impact (%)</label> ' +
+                        '<label class="form-label" for="name">Range of Consequences (%) Factor for ELV Calculation</label> ' +
                         '<input type="text" class="js-range-slider" name="percentageoccur" value="" /> ' +
 
                         '</div> ' +
@@ -2010,7 +2010,7 @@
 
                         '</div> ' +
                         '<div class="form-group"> ' +
-                        '<label class="form-label" for="name">Percentage of Likelihood (%)</label> ' +
+                        '<label class="form-label" for="name">Likelihood (%) Factor for ELV Calculation </label> ' +
                         '<input type="text" class="js-range-slider" name="percentageoccur" value="" /> ' +
 
                         '</div> ' +
@@ -2072,7 +2072,7 @@
 
                         '</div> ' +
                         '<div class="form-group"> ' +
-                        '<label class="form-label" for="name">Percentage of Likelihood (%)</label> ' +
+                        '<label class="form-label" for="name">Likelihood (%) Factor for ELV Calculation</label> ' +
                         '<input type="text" class="js-range-slider" name="percentageoccur" value="" /> ' +
 
                         '</div> ' +

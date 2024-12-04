@@ -17,6 +17,7 @@ namespace GRC.Web.Areas.App.Models.Incidents
         public List<IncidentFileDto> MyFiles { get; set; } = new List<IncidentFileDto>();
         public List<UserEditDto> Involved { get; set; }
         public List<DocumentManagementUserLookupTableDto> Approver { get; set; }
+        public List<PeopleEvidence> PeopleEvidence { get; set; }
 
         public string UserName { get; set;}
 

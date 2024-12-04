@@ -7510,6 +7510,9 @@ namespace GRC.Migrations
                     b.Property<string>("PartEvidence")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("PeopleEvidence")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("PersonalId")
                         .HasColumnType("nvarchar(max)");
 
@@ -12309,6 +12312,9 @@ namespace GRC.Migrations
                     b.Property<long?>("CreatorUserId")
                         .HasColumnType("bigint");
 
+                    b.Property<int?>("Currency")
+                        .HasColumnType("int");
+
                     b.Property<Guid?>("CustomCssId")
                         .HasColumnType("uniqueidentifier");
 
@@ -14405,6 +14411,54 @@ namespace GRC.Migrations
                     b.ToTable("Consequences");
                 });
 
+            modelBuilder.Entity("GRC.RiskManagement.EstimatedLossValue", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
+
+                    b.Property<decimal>("Amount")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<DateTime>("CreationTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<long?>("CreatorUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long?>("DeleterUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime?>("DeletionTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Description")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime?>("LastModificationTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<long?>("LastModifierUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<int?>("TenantId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TenantId");
+
+                    b.ToTable("EstimatedLossValues");
+                });
+
             modelBuilder.Entity("GRC.RiskManagement.HazardResponsibility", b =>
                 {
                     b.Property<int>("Id")
@@ -15031,6 +15085,27 @@ namespace GRC.Migrations
                     b.Property<int?>("BaseRiskChangeReasonId")
                         .HasColumnType("int");
 
+                    b.Property<decimal?>("BaseRiskConsequenceMaxCalculated")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal?>("BaseRiskConsequenceMaxPercentage")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal?>("BaseRiskConsequenceMinCalculated")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal?>("BaseRiskConsequenceMinPercentage")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal?>("BaseRiskELV")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal?>("BaseRiskLikelihoodCalculated")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal?>("BaseRiskLikelihoodPercentage")
+                        .HasColumnType("decimal(18,2)");
+
                     b.Property<int?>("BaseRiskMatrixToolId")
                         .HasColumnType("int");
 
@@ -15039,6 +15114,9 @@ namespace GRC.Migrations
 
                     b.Property<string>("BaseRiskRatingName")
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<decimal?>("CELVFormulaValue")
+                        .HasColumnType("decimal(18,2)");
 
                     b.Property<decimal?>("Capital")
                         .HasColumnType("decimal(18,2)");
@@ -15076,6 +15154,27 @@ namespace GRC.Migrations
                     b.Property<int?>("CurrentMatrixScore")
                         .HasColumnType("int");
 
+                    b.Property<decimal?>("CurrentRiskConsequenceMaxCalculated")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal?>("CurrentRiskConsequenceMaxPercentage")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal?>("CurrentRiskConsequenceMinCalculated")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal?>("CurrentRiskConsequenceMinPercentage")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal?>("CurrentRiskELV")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal?>("CurrentRiskLikelihoodCalculated")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal?>("CurrentRiskLikelihoodPercentage")
+                        .HasColumnType("decimal(18,2)");
+
                     b.Property<int?>("CurrentRiskMatrixToolId")
                         .HasColumnType("int");
 
@@ -15097,6 +15196,9 @@ namespace GRC.Migrations
                     b.Property<DateTime?>("DueDate")
                         .HasColumnType("datetime2");
 
+                    b.Property<string>("ELVData")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("ExistingControls")
                         .HasColumnType("nvarchar(max)");
 
@@ -15112,6 +15214,9 @@ namespace GRC.Migrations
                     b.Property<int?>("FileSize")
                         .HasColumnType("int");
 
+                    b.Property<decimal?>("IELVFormulaValue")
+                        .HasColumnType("decimal(18,2)");
+
                     b.Property<decimal?>("Impact")
                         .HasColumnType("decimal(18,2)");
 
@@ -15126,6 +15231,9 @@ namespace GRC.Migrations
 
                     b.Property<int?>("IsLegelConcern")
                         .HasColumnType("int");
+
+                    b.Property<bool>("IsPublish")
+                        .HasColumnType("bit");
 
                     b.Property<int?>("IsResidualRiskAcceptable")
                         .HasColumnType("int");
@@ -15151,6 +15259,9 @@ namespace GRC.Migrations
                     b.Property<int?>("Progress")
                         .HasColumnType("int");
 
+                    b.Property<decimal?>("RELVFormulaValue")
+                        .HasColumnType("decimal(18,2)");
+
                     b.Property<string>("ReasonForChange")
                         .HasColumnType("nvarchar(max)");
 
@@ -15165,6 +15276,27 @@ namespace GRC.Migrations
 
                     b.Property<int?>("ResidualRiskChangeReasonId")
                         .HasColumnType("int");
+
+                    b.Property<decimal?>("ResidualRiskConsequenceMaxCalculated")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal?>("ResidualRiskConsequenceMaxPercentage")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal?>("ResidualRiskConsequenceMinCalculated")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal?>("ResidualRiskConsequenceMinPercentage")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal?>("ResidualRiskELV")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal?>("ResidualRiskLikelihoodCalculated")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal?>("ResidualRiskLikelihoodPercentage")
+                        .HasColumnType("decimal(18,2)");
 
                     b.Property<int?>("ResidualRiskMatrixToolId")
                         .HasColumnType("int");

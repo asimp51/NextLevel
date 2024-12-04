@@ -22,6 +22,12 @@ namespace GRC.RiskManagement
         public virtual string AutoCode { get; set; }
         public virtual string Description { get; set; }
         public virtual string ReasonForChange { get; set; }
+        public virtual string ELVData { get; set; }
+        public virtual decimal? CELVFormulaValue { get; set; }
+        public virtual decimal? IELVFormulaValue { get; set; }
+        public virtual decimal? RELVFormulaValue { get; set; }
+        public bool IsPublish { get; set; }
+
 
         public virtual int? IsLegelConcern { get; set; }
 		
@@ -32,13 +38,29 @@ namespace GRC.RiskManagement
 		public virtual string BaseRiskRatingColor { get; set; }
 		
 		public virtual int? BaseRiskMatrixToolId { get; set; }
+        public virtual decimal? BaseRiskLikelihoodPercentage { get; set; }
+        public virtual decimal? BaseRiskLikelihoodCalculated { get; set; }
 
+        public virtual decimal? BaseRiskConsequenceMinPercentage { get; set; }
+        public virtual decimal? BaseRiskConsequenceMaxPercentage { get; set; }
+        public virtual decimal? BaseRiskConsequenceMinCalculated { get; set; }
+        public virtual decimal? BaseRiskConsequenceMaxCalculated { get; set; }
+        public virtual decimal? BaseRiskELV { get; set; }
 
         public virtual string CurrentRiskRatingName { get; set; }
 
         public virtual string CurrentRiskRatingColor { get; set; }
 
         public virtual int? CurrentRiskMatrixToolId	{get; set;}
+
+        public virtual decimal? CurrentRiskLikelihoodPercentage { get; set; }
+        public virtual decimal? CurrentRiskLikelihoodCalculated { get; set; }
+
+        public virtual decimal? CurrentRiskConsequenceMinPercentage { get; set; }
+        public virtual decimal? CurrentRiskConsequenceMaxPercentage { get; set; }
+        public virtual decimal? CurrentRiskConsequenceMinCalculated { get; set; }
+        public virtual decimal? CurrentRiskConsequenceMaxCalculated { get; set; }
+        public virtual decimal? CurrentRiskELV { get; set; }
         public virtual int? Progress { get; set; }
 
         public virtual int? IsBaseRiskAcceptable { get; set; }
@@ -83,8 +105,17 @@ namespace GRC.RiskManagement
 		public virtual string ResidualRiskRatingColor { get; set; }
 		
 		public virtual int? ResidualRiskMatrixToolId { get; set; }
-		
-		public virtual int? IsResidualRiskAcceptable { get; set; }
+
+        public virtual decimal? ResidualRiskLikelihoodPercentage { get; set; }
+        public virtual decimal? ResidualRiskLikelihoodCalculated { get; set; }
+
+        public virtual decimal? ResidualRiskConsequenceMinPercentage { get; set; }
+        public virtual decimal? ResidualRiskConsequenceMaxPercentage { get; set; }
+        public virtual decimal? ResidualRiskConsequenceMinCalculated { get; set; }
+        public virtual decimal? ResidualRiskConsequenceMaxCalculated { get; set; }
+        public virtual decimal? ResidualRiskELV { get; set; }
+
+        public virtual int? IsResidualRiskAcceptable { get; set; }
 		
 
 		public virtual int? RiskImpactId { get; set; }

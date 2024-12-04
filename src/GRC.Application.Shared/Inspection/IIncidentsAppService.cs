@@ -10,6 +10,7 @@ using GRC.MRM.Dtos;
 using Microsoft.AspNetCore.Http;
 using GRC.DocumentControl.Dtos;
 using GRC.Authorization.Users.Dto;
+using GRC.InternalAudit.Dtos;
 
 namespace GRC.Inspection
 {
@@ -18,6 +19,7 @@ namespace GRC.Inspection
         Task<PagedResultDto<GetIncidentForViewDto>> GetAll(GetAllIncidentsInput input);
         Task<string> UploadDocument(IFormFile files, string documentFolder);
         Task<List<DocumentManagementUserLookupTableDto>> GetSelectedUserForDM(int Id);
+        Task<List<IncidentReportViewModel>> GetIncidentReport(int id);
         Task<List<UserEditDto>> GetIncidentUsers(int? id);
         Task<GetIncidentForViewDto> GetIncidentForView(int id);
         Task UpdateFive(CreateOrEditIncidentDto input);

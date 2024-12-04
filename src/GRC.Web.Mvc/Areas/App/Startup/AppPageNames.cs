@@ -4,6 +4,8 @@
     {
         public static class Common
         {
+            public const string EstimatesLossValues = "RiskManagement.EstimatesLossValues";
+            public const string EstimatedLossValues = "RiskManagement.EstimatedLossValues";
             public const string RiskPostMitigations = "RiskManagement.RiskPostMitigations";
             public const string RiskConsequences = "RiskManagement.RiskConsequences";
             public const string RiskCauses = "RiskManagement.RiskCauses";

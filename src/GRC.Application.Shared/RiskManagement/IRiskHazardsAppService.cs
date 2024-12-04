@@ -32,8 +32,9 @@ namespace GRC.RiskManagement
 		Task<FileDto> GetRiskHazardsToExcel(GetAllRiskHazardsForExcelInput input);
 
 		Task<IEnumerable<Employee>> UserListWithDepartment();
+        Task<List<RiskHazardRiskImpactLookupTableDto>> GetAllEstimatedLossValueForTableDropdown();
 
-		Task<List<RiskHazardRiskImpactLookupTableDto>> GetAllRiskImpactForTableDropdown();
+        Task<List<RiskHazardRiskImpactLookupTableDto>> GetAllRiskImpactForTableDropdown();
         Task<List<RiskHazardRiskImpactLookupTableDto>> GetAllChangeReason();
 
         Task<List<RiskHazardRiskTypeLookupTableDto>> GetAllRiskTypeForTableDropdown(int? Id);

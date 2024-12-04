@@ -15,8 +15,9 @@ namespace GRC.Inspection.Dtos
         public DateTime? DueDate { get; set; }
 
 		public string IncidentName { get; set; }
+        public string Category { get; set; }
 
-		public string IncidentDescription { get; set; }
+        public string IncidentDescription { get; set; }
 
 		public string NameReportedby { get; set; }
 
@@ -109,8 +110,14 @@ namespace GRC.Inspection.Dtos
 		 		 public int? IncidentUnsafeConditionId { get; set; }
 
 		 		 public int? IncidentUnsafePeopleId { get; set; }
+        public virtual string PositionEvidence { get; set; }
 
-		 		 public int? IncidentPreventionId { get; set; }
+        public virtual string PartEvidence { get; set; }
+
+        public virtual string PaperEvidence { get; set; }
+        public virtual string PeopleEvidence { get; set; }
+
+        public int? IncidentPreventionId { get; set; }
 
 		public int? Reportable { get; set; }
 

@@ -23,7 +23,7 @@
         @foreach (var itm in RiskCount)
         {
             <div class="col-sm-2 col-xl-3" title="@(itm.Appetite==1 ? @L("LowAppetite") : itm.Appetite==2 ? @L("LowMediumAppetite") :itm.Appetite==3 ? @L("MediumAppetite") : itm.Appetite==4 ? @L("MediumHighAppetite")  :@L("HighAppetite") )">
-                <div class="p-3 bg-primary-300 rounded overflow-hidden position-relative text-white mb-g top-box">
+                <div class="p-3  rounded overflow-hidden position-relative text-white mb-g top-box" @(itm.Appetite == 1 ? "style=background-color:#f10909" : itm.Appetite == 2 ? "style=background-color:#f6b709" : itm.Appetite == 3 ? "style=background-color:#f7ef08" : itm.Appetite == 4 ? "style=background-color:#90EE90" : "style=background-color:#008000")>
                     <div class="">
                         <h3 class="display-4 d-block l-h-n m-0 fw-500">
                             @itm.Count
@@ -36,12 +36,12 @@
             </div>
         }
 
-        <div class="col-sm-2 col-xl-3" title="@L("TotalAppetite")">
-            <div class="p-3 bg-primary-300 rounded overflow-hidden position-relative text-white mb-g top-box">
+            <div class="col-sm-2 col-xl-3" title="@L("TotalCategories")">
+                <div class="p-3 bg-secondary  rounded overflow-hidden position-relative text-white mb-g top-box">
                 <div class="">
                     <h3 class="display-4 d-block l-h-n m-0 fw-500">
                         @Total
-                        <small class="m-0 l-h-n">@L("TotalAppetite")</small>
+                            <small class="m-0 l-h-n">@L("TotalCategories")</small>
                     </h3>
                 </div>
                 @*<i class="@(itm.Icon) position-absolute pos-right pos-bottom opacity-15 mb-n1 mr-n1" style="font-size:6rem"></i>*@
@@ -96,7 +96,7 @@
                     needleUpdateSpeed: 2000,
                     // arcPadding: 6,
                     // arcPaddingColor: '#f7f9fa',
-                        arcColors: ['#f10909', '#f6b709', '#f7ef08', '#07deed', '#51e203'],
+                        arcColors: ['#f10909', '#f6b709', '#f7ef08', '#90EE90', '#008000'],
                     arcDelimiters: [20,40,60,80],
                     rangeLabel: ['Low','High'],
                     //centralLabel: 'Risk',
@@ -160,12 +160,12 @@ else
                     needleUpdateSpeed: 2000,
                     // arcPadding: 6,
                     // arcPaddingColor: '#f7f9fa',
-                    arcColors: ['#07deed','#51e203','#f7ef08','#f6b709','#f10909'],
+                    arcColors: ['#f10909', '#f6b709', '#f7ef08', '#90EE90', '#008000'],
                     arcDelimiters: [20,40,60,80],
-                    rangeLabel: ['High','Low'],
+                    rangeLabel: ['Low','High'],
                     //centralLabel: 'Risk',
                     arcOverEffect:true,
-                    arcLabels:['High','Medium-High','Medium','Low-Medium','Low']
+                        arcLabels: ['Low', 'Low-Medium', 'Medium', 'Medium-High', 'High']
                     }
 
                     // Drawing and updating the chart

@@ -125,6 +125,10 @@ namespace GRC
     {
         public static void CreateMappings(IMapperConfigurationExpression configuration)
         {
+            configuration.CreateMap<CreateOrEditEstimatesLossValueDto, EstimatesLossValue>().ReverseMap();
+            configuration.CreateMap<EstimatesLossValueDto, EstimatesLossValue>().ReverseMap();
+            configuration.CreateMap<CreateOrEditEstimatedLossValueDto, EstimatedLossValue>().ReverseMap();
+            configuration.CreateMap<EstimatedLossValueDto, EstimatedLossValue>().ReverseMap();
             configuration.CreateMap<CreateOrEditRiskPostMitigationDto, RiskPostMitigation>().ReverseMap();
             configuration.CreateMap<RiskPostMitigationDto, RiskPostMitigation>().ReverseMap();
             configuration.CreateMap<CreateOrEditRiskConsequenceDto, RiskConsequence>().ReverseMap();

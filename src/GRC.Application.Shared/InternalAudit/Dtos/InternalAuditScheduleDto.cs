@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 using Abp.Application.Services.Dto;
 using GRC.Authorization.Users.Dto;
+using GRC.Inspection.Dtos;
 
 namespace GRC.InternalAudit.Dtos
 {
@@ -105,6 +106,40 @@ namespace GRC.InternalAudit.Dtos
 
     }
 
+    public class IncidentReportViewModel
+    {
+        public List<IncidentFileDto> MyFiles { get; set; } = new List<IncidentFileDto>();
+
+        public IncidentDto Incident { get; set; }
+
+        public string UserName { get; set; }
+
+        public bool IsReviewer { get; set; }
+        public string IncidentCategoryCategoryName { get; set; }
+
+        public string IncidentSubCategoryName { get; set; }
+
+        public string UserName2 { get; set; }
+
+        public string UserName3 { get; set; }
+
+        public string IncidentAnalysisName { get; set; }
+
+        public string IncidentTreatmentName { get; set; }
+
+        public string UserName4 { get; set; }
+        public int TaskCount { get; set; }
+
+
+        public string OrganizationUnitDisplayName { get; set; }
+
+        public string IncidentUnsafeConditionName { get; set; }
+
+        public string IncidentUnsafePeopleName { get; set; }
+
+        public string IncidentPreventionName { get; set; }
+
+    }
     public class PercentageDto
     {
         public int? Compliant { get; set; }

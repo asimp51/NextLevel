@@ -17,6 +17,7 @@ namespace GRC.Inspection.Dtos
         public virtual long? OrganizationUnitId { get; set; }
         public virtual string IncidentPreventionDescription { get; set; }
         public List<UserEditDto> Involved { get; set; }
+        public virtual string PeopleEvidence { get; set; }
 
         public string IncidentCode { get; set; }
 
@@ -177,6 +178,8 @@ namespace GRC.Inspection.Dtos
 		public List<IncidentInjuryDto> Repeated { get; set; }
         public List<IncidentAssaultDto> Repeated1 { get; set; }
         public List<IncidentVehicleDto> Repeated2 { get; set; }
+        public List<PeopleEvidence> Repeated4 { get; set; }
+
 
         public List<int> UnsafeWorkplaces { get; set; }
         public List<int> PossibleCauseList { get; set; }
@@ -228,6 +231,8 @@ namespace GRC.Inspection.Dtos
         public virtual decimal? LWD { get; set; }
 
         public virtual int? IncidentCostId { get; set; }
+        public virtual decimal? IncidentCost { get; set; }
+
 
         public virtual int? InvestigationRequired { get; set; }
 
@@ -244,6 +249,7 @@ namespace GRC.Inspection.Dtos
     public class CreateOrEditIncidentDto1 : EntityDto<int?>
     {
         public List<UserEditDto> Involved { get; set; }
+        public virtual string PeopleEvidence { get; set; }
 
         public int Priority { get; set; }
         public string AutoCode { get; set; }
@@ -262,7 +268,11 @@ namespace GRC.Inspection.Dtos
         public DateTime? InvestigationDate { get; set; }
         public DateTime DueDate { get; set; }
         public int? IsInternal { get; set; }
+        public virtual string PositionEvidence { get; set; }
 
+        public virtual string PartEvidence { get; set; }
+
+        public virtual string PaperEvidence { get; set; }
         public virtual bool IsSubmit { get; set; }
         public virtual bool IsRepeated { get; set; }
 
@@ -408,6 +418,7 @@ namespace GRC.Inspection.Dtos
         public List<IncidentInjuryDto> Repeated { get; set; }
         public List<IncidentAssaultDto> Repeated1 { get; set; }
         public List<IncidentVehicleDto> Repeated2 { get; set; }
+        public List<PeopleEvidence> Repeated4 { get; set; }
 
         public List<int> UnsafeWorkplaces { get; set; }
         public List<int> PossibleCauseList { get; set; }
@@ -464,6 +475,8 @@ namespace GRC.Inspection.Dtos
         public virtual decimal? LWD { get; set; }
 
         public virtual int? IncidentCostId { get; set; }
+        public virtual decimal? IncidentCost { get; set; }
+
 
         public virtual int? InvestigationRequired { get; set; }
 
@@ -484,4 +497,10 @@ namespace GRC.Inspection.Dtos
         public ICollection<TodoAssigneeDto> TodoAssignees { get; set; }
     }
 
-}
+    public class PeopleEvidence
+    {
+        public string Name { get; set; }
+        public string Statement { get; set; }
+
+    }
+    }

@@ -8,7 +8,12 @@ namespace GRC.RiskManagement.Dtos
 {
     public class CreateOrEditRiskHazardDto : AuditedEntityDto<int?>
     {
-		public List<CreateOrEditRiskHazardDto> Hazards { get; set; }
+        public virtual string ELVData { get; set; }
+        public virtual decimal? CELVFormulaValue { get; set; }
+        public virtual decimal? IELVFormulaValue { get; set; }
+        public virtual decimal? RELVFormulaValue { get; set; }
+        public bool IsPublish { get; set; }
+        public List<CreateOrEditRiskHazardDto> Hazards { get; set; }
 		public List<CreateOrEditRiskMitigationDto> Mitigation { get; set; }
 		public List<CreateOrEditRiskControlDto> Control { get; set; }
         public List<CreateOrEditRiskPostMitigationDto> Cause { get; set; }
@@ -28,9 +33,34 @@ namespace GRC.RiskManagement.Dtos
 
 
 		public int? IsLegelConcern { get; set; }
-		
-		
-		public string ExistingControls { get; set; }
+
+        public virtual decimal? BaseRiskLikelihoodPercentage { get; set; }
+        public virtual decimal? BaseRiskLikelihoodCalculated { get; set; }
+
+        public virtual decimal? BaseRiskConsequenceMinPercentage { get; set; }
+        public virtual decimal? BaseRiskConsequenceMaxPercentage { get; set; }
+        public virtual decimal? BaseRiskConsequenceMinCalculated { get; set; }
+        public virtual decimal? BaseRiskConsequenceMaxCalculated { get; set; }
+        public virtual decimal? BaseRiskELV { get; set; }
+
+        public virtual decimal? CurrentRiskLikelihoodPercentage { get; set; }
+        public virtual decimal? CurrentRiskLikelihoodCalculated { get; set; }
+
+        public virtual decimal? CurrentRiskConsequenceMinPercentage { get; set; }
+        public virtual decimal? CurrentRiskConsequenceMaxPercentage { get; set; }
+        public virtual decimal? CurrentRiskConsequenceMinCalculated { get; set; }
+        public virtual decimal? CurrentRiskConsequenceMaxCalculated { get; set; }
+        public virtual decimal? CurrentRiskELV { get; set; }
+
+        public virtual decimal? ResidualRiskLikelihoodPercentage { get; set; }
+        public virtual decimal? ResidualRiskLikelihoodCalculated { get; set; }
+
+        public virtual decimal? ResidualRiskConsequenceMinPercentage { get; set; }
+        public virtual decimal? ResidualRiskConsequenceMaxPercentage { get; set; }
+        public virtual decimal? ResidualRiskConsequenceMinCalculated { get; set; }
+        public virtual decimal? ResidualRiskConsequenceMaxCalculated { get; set; }
+        public virtual decimal? ResidualRiskELV { get; set; }
+        public string ExistingControls { get; set; }
         public  string BaseMatrixLikelihood { get; set; }
         public  string ResidualMatrixLikelihood { get; set; }
 
@@ -96,15 +126,49 @@ namespace GRC.RiskManagement.Dtos
 
     public class EditRiskHazardDto : EntityDto<int?>
     {
+        public bool IsPublish { get; set; }
+
         public List<CreateOrEditRiskHazardDto> Hazards { get; set; }
 
         public List<CreateOrEditRiskMitigationDto> Mitigation { get; set; }
         public List<CreateOrEditRiskControlDto> Control { get; set; }
 
         public List<CreateOrEditRiskPostMitigationDto> Cause { get; set; }
-
         public List<CreateOrEditRiskPostMitigationDto> Consequence { get; set; }
+
+        public List<EstimatedLossValueDto> ELVList { get; set; }
         public List<CreateOrEditRiskPostMitigationDto> PostMitigation { get; set; }
+        public virtual string ELVData { get; set; }
+        public virtual decimal? CELVFormulaValue { get; set; }
+        public virtual decimal? IELVFormulaValue { get; set; }
+        public virtual decimal? RELVFormulaValue { get; set; }
+
+        public virtual decimal? BaseRiskLikelihoodPercentage { get; set; }
+        public virtual decimal? BaseRiskLikelihoodCalculated { get; set; }
+
+        public virtual decimal? BaseRiskConsequenceMinPercentage { get; set; }
+        public virtual decimal? BaseRiskConsequenceMaxPercentage { get; set; }
+        public virtual decimal? BaseRiskConsequenceMinCalculated { get; set; }
+        public virtual decimal? BaseRiskConsequenceMaxCalculated { get; set; }
+        public virtual decimal? BaseRiskELV { get; set; }
+
+        public virtual decimal? CurrentRiskLikelihoodPercentage { get; set; }
+        public virtual decimal? CurrentRiskLikelihoodCalculated { get; set; }
+
+        public virtual decimal? CurrentRiskConsequenceMinPercentage { get; set; }
+        public virtual decimal? CurrentRiskConsequenceMaxPercentage { get; set; }
+        public virtual decimal? CurrentRiskConsequenceMinCalculated { get; set; }
+        public virtual decimal? CurrentRiskConsequenceMaxCalculated { get; set; }
+        public virtual decimal? CurrentRiskELV { get; set; }
+
+        public virtual decimal? ResidualRiskLikelihoodPercentage { get; set; }
+        public virtual decimal? ResidualRiskLikelihoodCalculated { get; set; }
+
+        public virtual decimal? ResidualRiskConsequenceMinPercentage { get; set; }
+        public virtual decimal? ResidualRiskConsequenceMaxPercentage { get; set; }
+        public virtual decimal? ResidualRiskConsequenceMinCalculated { get; set; }
+        public virtual decimal? ResidualRiskConsequenceMaxCalculated { get; set; }
+        public virtual decimal? ResidualRiskELV { get; set; }
         //public DateTime? LastModificationTime { get; set; }
 
         ////

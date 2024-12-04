@@ -65,6 +65,9 @@ namespace GRC.EntityFrameworkCore
 {
     public class GRCDbContext : AbpZeroDbContext<Tenant, Role, User, GRCDbContext>, IAbpPersistedGrantDbContext
     {
+
+        public virtual DbSet<EstimatedLossValue> EstimatedLossValues { get; set; }
+
         public virtual DbSet<RiskPostMitigation> RiskPostMitigations { get; set; }
 
         public virtual DbSet<RecentPassword> RecentPasswords { get; set; }
@@ -155,7 +158,7 @@ namespace GRC.EntityFrameworkCore
 
         public IPrincipalAccessor PrincipalAccessor { get; set; }
 
-     //   protected virtual int? CurrentOUId => GetCurrentUsersOuIdOrNull();
+        //   protected virtual int? CurrentOUId => GetCurrentUsersOuIdOrNull();
         //protected virtual int? CurrentLocId => GetCurrentUsersLocIdOrNull();
         public string[] OrganizationUnit
         {
@@ -802,7 +805,6 @@ namespace GRC.EntityFrameworkCore
 
         //Core System Entities
 
-
         // Task Entities
 
         public virtual DbSet<BinaryObject> BinaryObjects { get; set; }
@@ -827,10 +829,16 @@ namespace GRC.EntityFrameworkCore
         {
             base.OnModelCreating(modelBuilder);
 
+         
+           
+            modelBuilder.Entity<EstimatedLossValue>(x =>
+                       {
+                           x.HasIndex(e => new { e.TenantId });
+                       });
             modelBuilder.Entity<RiskPostMitigation>(r =>
-            {
-                r.HasIndex(e => new { e.TenantId });
-            });
+                       {
+                           r.HasIndex(e => new { e.TenantId });
+                       });
             modelBuilder.Entity<RecentPassword>(r =>
             {
                 r.HasIndex(e => new { e.TenantId });

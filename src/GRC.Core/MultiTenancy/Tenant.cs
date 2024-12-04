@@ -33,6 +33,8 @@ namespace GRC.MultiTenancy
 
         public virtual int? FileStorageProvider { get; set; }
         public virtual decimal? FileStorageSpace { get; set; }
+        public virtual int? Currency { get; set; }
+
         public virtual int? SectorId { get; set; }
         public virtual int? ParentId { get; set; }
         public virtual bool IsCompany { get; set; }

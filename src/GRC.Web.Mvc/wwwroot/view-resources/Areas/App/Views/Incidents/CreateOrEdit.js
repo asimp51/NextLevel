@@ -474,70 +474,36 @@
             }
         });
 
-        //$('#kt_repeater_3').repeater({
-        //    initEmpty: false,
+        $('#kt_repeater_1').repeater({
+            initEmpty: false,
 
-        //    defaultValues: {
-        //        'text-input': 'foo'
-        //    },
+            defaultValues: {
+                'text-input': 'foo'
+            },
 
-        //    show: function () {
-        //        debugger;
-        //        var repeaterItems = $(this).length;
-        //        el = Math.random();
+            show: function () {
 
-        //        $(this).find("input*[id*='Project_AccessType1']").attr('id', "Project_AccessType1" + (el + repeaterItems));
-        //        $(this).find("label*[for*='Project_AccessType1']").attr('for', "Project_AccessType1" + (el + repeaterItems));
-        //        $(this).find("input*[id*='Project_AccessType2']").attr('id', "Project_AccessType2" + (el + repeaterItems));
-        //        $(this).find("label*[for*='Project_AccessType2']").attr('for', "Project_AccessType2" + (el + repeaterItems));
-        //        //var repeaterItems = $('span[id="increment"]').length;
-        //        //$(this).find("span[id='increment'").text(repeaterItems);
-        //        //var id = $(this).find("a")[1].id;
-        //        //$(this).find("a[id='" + id + "'").attr('id', "0");
+                $(this).slideDown();
 
-        //        //  $(this).find("a[class='addNote'").val(0);
 
-        //        $(this).slideDown();
+            },
 
-        //        initializeDropDownTree(document.getElementById($(this).find(".injuryN").attr("id")));
-        //        initializeDropDownTree1(document.getElementById($(this).find(".injuryT").attr("id")));
-        //        initializeDropDownTree2(document.getElementById($(this).find(".injuryC").attr("id")));
-        //      //$(this).find('.injury').each(function (index) {
-        //      //                         debugger;
+            hide: function (deleteElement) {
 
-        //      //          $(this).removeAttr('id');
-        //      //          if ($(this).attr("type") != "hidden") {
-        //      //              $(this).select2({
-        //      //                  placeholder: "select please",
-        //      //                  allowClear: true,
+                abp.message.confirm(
+                    '',
+                    app.localize('AreYouSure'),
+                    function (isConfirmed) {
+                        if (isConfirmed) {
+                            $(this).slideUp(deleteElement);
+                            abp.notify.success(app.localize('SuccessfullyDeleted'));
+                        }
+                    }
+                );
 
-        //      //              });
-        //      //          }
-        //      //          });
-        //    },
+            },
 
-        //    hide: function (deleteElement) {
-
-        //        abp.message.confirm(
-        //            '',
-        //            app.localize('AreYouSure'),
-        //            function (isConfirmed) {
-        //                if (isConfirmed) {
-        //                    $(this).slideUp(deleteElement);
-        //                    abp.notify.success(app.localize('SuccessfullyDeleted'));
-        //                }
-        //            }
-        //        );
-
-        //    },
-        //    ready: function () {
-        //        debugger
-        //        initializeDropDownTree("#injuryNatureId");
-        //        initializeDropDownTree1("#incidentTreatmentId");
-        //        initializeDropDownTree2("#injuryClassificationId");
-
-        //    }
-        //});
+        });
 
 
         //function initializeDropDownTree(element) {

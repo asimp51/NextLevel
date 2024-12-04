@@ -1011,6 +1011,8 @@
     <None Include="Areas\App\Views\Equipments\CreateOrEdit.cshtml" />
     <None Include="Areas\App\Views\Equipments\Index.cshtml" />
     <None Include="Areas\App\Views\Equipments\ViewEquipment.cshtml" />
+    <None Include="Areas\App\Views\EstimatedLossValues\_CreateOrEditModal.cshtml" />
+    <None Include="Areas\App\Views\EstimatedLossValues\_ViewEstimatedLossValueModal.cshtml" />
     <None Include="Areas\App\Views\EventSubCategories\Index.cshtml" />
     <None Include="Areas\App\Views\EventSubCategories\_CreateOrEditModal.cshtml" />
     <None Include="Areas\App\Views\EventSubCategories\_ViewEventSubCategoryModal.cshtml" />
@@ -1625,6 +1627,7 @@
     <None Include="Areas\App\Views\RiskHazards\_CreateOrEditModal.cshtml" />
     <None Include="Areas\App\Views\RiskHazards\_GetControlSuggestionsModal.cshtml" />
     <None Include="Areas\App\Views\RiskHazards\_GetSuggestions.cshtml" />
+    <None Include="Areas\App\Views\RiskHazards\_MakeChart.cshtml" />
     <None Include="Areas\App\Views\RiskHazards\_RiskChangeReason.cshtml" />
     <None Include="Areas\App\Views\RiskHazards\_RiskPartial.cshtml" />
     <None Include="Areas\App\Views\RiskHazards\_ViewRiskHazardModal.cshtml" />

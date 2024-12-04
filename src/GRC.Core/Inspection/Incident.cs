@@ -81,6 +81,8 @@ namespace GRC.Inspection
         public virtual string PartEvidence { get; set; }
 
         public virtual string PaperEvidence { get; set; }
+        public virtual string PeopleEvidence { get; set; }
+
 
         public virtual string Equipment { get; set; }
 		

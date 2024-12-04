@@ -651,6 +651,7 @@ namespace GRC.ObjectiveManagement
             //   if(input.Type== (int?)GRC.Status.ModuleStatusNames.ObjectiveType.Project || input.Type == (int?)GRC.Status.ModuleStatusNames.ObjectiveType.KeyResult)
             // {
             objective.Code = await GetNextChildCodeAsync(input.ParentId);
+            if(input.ToDate.HasValue && input.FromDate.HasValue)
             objective.Duration = (int?)(input.ToDate.Value - input.FromDate.Value).TotalDays;
 
             // }
