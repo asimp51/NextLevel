@@ -30,6 +30,8 @@ using Microsoft.AspNetCore.Mvc.Rendering;
 using GRC.Common;
 using Abp.Domain.Uow;
 using GRC.MRM.Dtos;
+using Newtonsoft.Json;
+using Microsoft.AspNetCore.Http;
 
 namespace GRC.KPIManagement
 {
@@ -46,9 +48,11 @@ namespace GRC.KPIManagement
         private readonly IKPIsExcelExporter _kpIsExcelExporter;
         private readonly IRepository<OrganizationUnit, long> _lookup_organizationUnitRepository;
         private readonly IUnitOfWorkManager _unitOfWorkManager;
+        private readonly IHttpContextAccessor _httpContextAccessor;
 
-        public KPIsAppService(IUnitOfWorkManager unitOfWorkManager, IRepository<KPIRisk> kpiRiskRepository,IRepository<KPICategory> kpiCategoryRepository,IRepository<User, long> lookup_userRepository,IStoreProcedureRepository storeProcedureRepository,IRepository<KPIEntry> kpiEntryRepository,IRepository<KPI> kpiRepository, IKPIsExcelExporter kpIsExcelExporter, IRepository<OrganizationUnit, long> lookup_organizationUnitRepository)
+        public KPIsAppService(IHttpContextAccessor httpContextAccessor,IUnitOfWorkManager unitOfWorkManager, IRepository<KPIRisk> kpiRiskRepository,IRepository<KPICategory> kpiCategoryRepository,IRepository<User, long> lookup_userRepository,IStoreProcedureRepository storeProcedureRepository,IRepository<KPIEntry> kpiEntryRepository,IRepository<KPI> kpiRepository, IKPIsExcelExporter kpIsExcelExporter, IRepository<OrganizationUnit, long> lookup_organizationUnitRepository)
         {
+            _httpContextAccessor = httpContextAccessor;
             _kpiRepository = kpiRepository;
             _kpIsExcelExporter = kpIsExcelExporter;
             _lookup_organizationUnitRepository = lookup_organizationUnitRepository;
@@ -161,9 +165,24 @@ namespace GRC.KPIManagement
             }
             else
             {
-                using (_unitOfWorkManager.Current.EnableFilter("MayHaveOrganizationUnit"))
-                {
-                    var filteredKPIs = _kpiRepository.GetAll()
+                //using (_unitOfWorkManager.Current.EnableFilter("MayHaveOrganizationUnit"))
+                //{
+                var claims = _httpContextAccessor.HttpContext.User.Claims;
+
+                // Extract claims for Application_OrganizationUnits (array of numbers)
+                var organizationUnitsClaims = claims
+                    .Where(c => c.Type == "Application_OrganizationUnits")
+                    .Select(c => JsonConvert.DeserializeObject<IEnumerable<long>>(c.Value))
+                    .SelectMany(c => c);
+
+                // Extract claim for Application_OrganizationUnit (single number)
+                var singleUnitClaims = claims
+                    .Where(c => c.Type == "Application_OrganizationUnit")
+                    .Select(c => Convert.ToInt64(c.Value));
+
+                // Combine both lists
+                var organizationUnitIds = organizationUnitsClaims.Concat(singleUnitClaims).ToList();
+                var filteredKPIs = _kpiRepository.GetAll()
                            .Include(e => e.OrganizationUnitFk)
                            .Include(e => e.AssignedToFk)
                            .Include(c => c.KPICategoryFk)
@@ -181,9 +200,11 @@ namespace GRC.KPIManagement
                            .WhereIf(input.MaxStartValueFilter != null, e => e.StartValue <= input.MaxStartValueFilter)
                            .WhereIf(input.MinTargetValueFilter != null, e => e.TargetValue >= input.MinTargetValueFilter)
                            .WhereIf(input.MaxTargetValueFilter != null, e => e.TargetValue <= input.MaxTargetValueFilter)
-                           .WhereIf(!string.IsNullOrWhiteSpace(input.OrganizationUnitDisplayNameFilter), e => e.OrganizationUnitFk != null && e.OrganizationUnitFk.DisplayName == input.OrganizationUnitDisplayNameFilter);
+                           .WhereIf(!string.IsNullOrWhiteSpace(input.OrganizationUnitDisplayNameFilter), e => e.OrganizationUnitFk != null && e.OrganizationUnitFk.DisplayName == input.OrganizationUnitDisplayNameFilter)
+                            .Where(c => organizationUnitIds.Contains((long)c.OrganizationUnitId));
 
-                    var pagedAndFilteredKPIs = filteredKPIs
+
+                var pagedAndFilteredKPIs = filteredKPIs
                         .OrderBy(input.Sorting ?? "id asc")
                         .PageBy(input);
 
@@ -258,7 +279,7 @@ namespace GRC.KPIManagement
                 }
 
 
-            }
+           // }
 
 
         }

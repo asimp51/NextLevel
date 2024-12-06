@@ -31,6 +31,7 @@ using NPOI.HPSF;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using GRC.StoreProcedure;
 using Microsoft.Data.SqlClient;
+using Newtonsoft.Json;
 
 namespace GRC.DocumentControl
 {
@@ -47,9 +48,11 @@ namespace GRC.DocumentControl
         private readonly IUnitOfWorkManager _unitOfWorkManager;
         private readonly IBlobMethods _blobMethods;
         private readonly IStoreProcedureRepository _storeProcedureRepository;
+        private readonly IHttpContextAccessor _httpContextAccessor;
 
-        public FormBuildersAppService(IStoreProcedureRepository storeProcedureRepository,IBlobMethods blobMethods,IUnitOfWorkManager unitOfWorkManager, IRepository<RecordPermission> recordPermissionRepository,IRepository<FormFile> formFileRepository,IRepository<FormEntry> formEntryRepository,IRepository<RecordGroupType> recordGroupTypeRepository,IRepository<FormBuilder> formBuilderRepository, IFormBuildersExcelExporter formBuildersExcelExporter, IRepository<OrganizationUnit, long> lookup_organizationUnitRepository)
+        public FormBuildersAppService(IHttpContextAccessor httpContextAccessor,IStoreProcedureRepository storeProcedureRepository,IBlobMethods blobMethods,IUnitOfWorkManager unitOfWorkManager, IRepository<RecordPermission> recordPermissionRepository,IRepository<FormFile> formFileRepository,IRepository<FormEntry> formEntryRepository,IRepository<RecordGroupType> recordGroupTypeRepository,IRepository<FormBuilder> formBuilderRepository, IFormBuildersExcelExporter formBuildersExcelExporter, IRepository<OrganizationUnit, long> lookup_organizationUnitRepository)
         {
+            _httpContextAccessor = httpContextAccessor;
             _blobMethods = blobMethods;
             _formBuilderRepository = formBuilderRepository;
             _formBuildersExcelExporter = formBuildersExcelExporter;
@@ -149,9 +152,24 @@ namespace GRC.DocumentControl
             }
             else
             {
-                using (_unitOfWorkManager.Current.EnableFilter("MayHaveOrganizationUnit"))
-                {
-                    var filteredFormBuilders = _formBuilderRepository.GetAll()
+                var claims = _httpContextAccessor.HttpContext.User.Claims;
+
+                // Extract claims for Application_OrganizationUnits (array of numbers)
+                var organizationUnitsClaims = claims
+                    .Where(c => c.Type == "Application_OrganizationUnits")
+                    .Select(c => JsonConvert.DeserializeObject<IEnumerable<long>>(c.Value))
+                    .SelectMany(c => c);
+
+                // Extract claim for Application_OrganizationUnit (single number)
+                var singleUnitClaims = claims
+                    .Where(c => c.Type == "Application_OrganizationUnit")
+                    .Select(c => Convert.ToInt64(c.Value));
+
+                // Combine both lists
+                var organizationUnitIds = organizationUnitsClaims.Concat(singleUnitClaims).ToList();
+                //using (_unitOfWorkManager.Current.EnableFilter("MayHaveOrganizationUnit"))
+                //{
+                var filteredFormBuilders = _formBuilderRepository.GetAll()
                                 .Include(e => e.OrganizationUnitFk)
                                 .Include(e => e.FormEntries)
                               .Include(e => e.FormEntries)
@@ -161,9 +179,11 @@ namespace GRC.DocumentControl
            .WhereIf(input.IsCreated == 1, e => e.CreatorUserId == input.NameFilter)
            .WhereIf(input.IsCreated == 2, e => e.FormEntries.Any(c => c.CreatorUserId == input.NameFilter))
            .WhereIf(input.IsCreated == 1, e => e.CreationTime >= input.From && e.CreationTime <= input.To)
-           .WhereIf(input.IsCreated == 2, e => e.FormEntries.Any(c => c.CreationTime >= input.From && c.CreationTime <= input.To));
+           .WhereIf(input.IsCreated == 2, e => e.FormEntries.Any(c => c.CreationTime >= input.From && c.CreationTime <= input.To))
+             .Where(c => organizationUnitIds.Contains((long)c.OrganizationUnitId));
 
-                    var pagedAndFilteredFormBuilders = filteredFormBuilders
+
+                var pagedAndFilteredFormBuilders = filteredFormBuilders
                         .OrderBy(input.Sorting ?? "id asc")
                         .PageBy(input);
 
@@ -222,7 +242,7 @@ namespace GRC.DocumentControl
                 }
 
 
-            }
+           // }
            
 
         }

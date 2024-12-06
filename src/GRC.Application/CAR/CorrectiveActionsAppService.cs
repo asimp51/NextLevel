@@ -450,9 +450,21 @@ namespace GRC.CAR
             }
             else
             {
-                var organizationUnitIds = _httpContextAccessor.HttpContext.User.Claims
-              .Where(c => c.Type == "Application_OrganizationUnits" && c.Type == "Application_OrganizationUnit").Select(c => JsonConvert.DeserializeObject<IEnumerable<long>>(c.Value)).FirstOrDefault().ToList();
+                var claims = _httpContextAccessor.HttpContext.User.Claims;
 
+                // Extract claims for Application_OrganizationUnits (array of numbers)
+                var organizationUnitsClaims = claims
+                    .Where(c => c.Type == "Application_OrganizationUnits")
+                    .Select(c => JsonConvert.DeserializeObject<IEnumerable<long>>(c.Value))
+                    .SelectMany(c => c);
+
+                // Extract claim for Application_OrganizationUnit (single number)
+                var singleUnitClaims = claims
+                    .Where(c => c.Type == "Application_OrganizationUnit")
+                    .Select(c => Convert.ToInt64(c.Value));
+
+                // Combine both lists
+                var organizationUnitIds = organizationUnitsClaims.Concat(singleUnitClaims).ToList();
                 //using (_unitOfWorkManager.Current.EnableFilter("MayHaveOrganizationUnit"))
                 //{
                 var filteredCorrectiveActions = _correctiveActionRepository.GetAll()

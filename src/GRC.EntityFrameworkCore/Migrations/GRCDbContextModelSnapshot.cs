@@ -15115,6 +15115,9 @@ namespace GRC.Migrations
                     b.Property<string>("BaseRiskRatingName")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<decimal?>("BaseRiskReductionFactor")
+                        .HasColumnType("decimal(18,2)");
+
                     b.Property<decimal?>("CELVFormulaValue")
                         .HasColumnType("decimal(18,2)");
 
@@ -15183,6 +15186,9 @@ namespace GRC.Migrations
 
                     b.Property<string>("CurrentRiskRatingName")
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<decimal?>("CurrentRiskReductionFactor")
+                        .HasColumnType("decimal(18,2)");
 
                     b.Property<long?>("DeleterUserId")
                         .HasColumnType("bigint");
@@ -15306,6 +15312,9 @@ namespace GRC.Migrations
 
                     b.Property<string>("ResidualRiskRatingName")
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<decimal?>("ResidualRiskReductionFactor")
+                        .HasColumnType("decimal(18,2)");
 
                     b.Property<int?>("RiskActivityId")
                         .HasColumnType("int");

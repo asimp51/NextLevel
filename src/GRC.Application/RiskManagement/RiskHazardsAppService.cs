@@ -229,12 +229,13 @@ namespace GRC.RiskManagement
 								  BaseRiskELV= rh.BaseRiskELV,
 								  BaseRiskLikelihoodCalculated= rh.BaseRiskLikelihoodCalculated,
 								  BaseRiskLikelihoodPercentage= rh.BaseRiskLikelihoodPercentage,
-
+								  BaseRiskReductionFactor=rh.BaseRiskReductionFactor,
                                   ResidualRiskConsequenceMaxCalculated = rh.ResidualRiskConsequenceMaxCalculated,
                                   ResidualRiskConsequenceMaxPercentage = rh.ResidualRiskConsequenceMaxPercentage,
                                   ResidualRiskConsequenceMinCalculated = rh.ResidualRiskConsequenceMinCalculated,
                                   ResidualRiskConsequenceMinPercentage = rh.ResidualRiskConsequenceMinPercentage,
                                   ResidualRiskELV = rh.ResidualRiskELV,
+								  ResidualRiskReductionFactor=rh.ResidualRiskReductionFactor,
                                   ResidualRiskLikelihoodCalculated = rh.ResidualRiskLikelihoodCalculated,
                                   ResidualRiskLikelihoodPercentage = rh.ResidualRiskLikelihoodPercentage,
 
@@ -243,6 +244,7 @@ namespace GRC.RiskManagement
 								  CurrentRiskConsequenceMinCalculated= rh.CurrentRiskConsequenceMinCalculated,
 								  CurrentRiskConsequenceMinPercentage= rh.CurrentRiskConsequenceMinPercentage,
 								  CurrentRiskELV= rh.CurrentRiskELV,
+								  CurrentRiskReductionFactor=rh.ResidualRiskReductionFactor,
 								  CurrentRiskLikelihoodCalculated= rh.CurrentRiskLikelihoodCalculated,
 								  CurrentRiskLikelihoodPercentage= rh.CurrentRiskLikelihoodPercentage,
                                   CurrentRiskRatingName = rh.CurrentRiskRatingName,
@@ -282,7 +284,9 @@ namespace GRC.RiskManagement
 								//  Cause = ObjectMapper.Map<List<CreateOrEditRiskPostMitigationDto>>(rh.RiskPostMitigations.Where(c => c.Type == 1)),
 								  //Consequence = ObjectMapper.Map<List<CreateOrEditRiskPostMitigationDto>>(rh.RiskPostMitigations.Where(c => c.Type == 2)),
 								 // PostMitigation = ObjectMapper.Map<List<CreateOrEditRiskPostMitigationDto>>(rh.RiskPostMitigations.Where(c => c.Type == 3)),
-								  MemberedParticipant = rh.RiskHazardResponsibilties.Select(c => c.UserId).ToList()
+								  MemberedParticipant = rh.RiskHazardResponsibilties.Select(c => c.UserId).ToList(),
+								  ELVData=rh.ELVData
+							 
 							  }).FirstOrDefault();
 
 

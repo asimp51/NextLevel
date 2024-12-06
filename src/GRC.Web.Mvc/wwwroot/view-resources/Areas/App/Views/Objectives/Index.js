@@ -63,7 +63,6 @@
             processing: false,
 
             bFilter: false,
-            'order': [[2, 'asc']],
             listAction: {
                 ajaxFunction: _objectivesService.getAllProjects,
                 inputFilter: function () {

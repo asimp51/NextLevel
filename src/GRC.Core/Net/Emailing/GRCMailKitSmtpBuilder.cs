@@ -16,6 +16,8 @@ namespace GRC.Net.Emailing
         protected override void ConfigureClient(SmtpClient client)
         {
             client.ServerCertificateValidationCallback = (sender, certificate, chain, errors) => true;
+            client.AuthenticationMechanisms.Remove("XOAUTH2");  //added this line
+
             base.ConfigureClient(client);
         }
     }

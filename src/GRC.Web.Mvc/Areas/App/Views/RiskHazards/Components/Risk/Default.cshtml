@@ -1887,6 +1887,8 @@ else
 
         <input type="hidden" id="tagText@(Model.RiskHazard.Id)" value="@Model.RiskHazard.Description" />
         <input type="hidden" id="Hdesc@(Model.RiskHazard.Id)" value="@Model.RiskHazard.Description" />
+      
+
     <div class="tab-pane fade active show" id="v-pills-H@(Model.RiskHazard.Id)" role="tabpanel" aria-labelledby="v-pills@(Model.RiskHazard.Id)">
             <div class="panel-content">
                 <div class="row mb-2">
@@ -1910,15 +1912,15 @@ else
                         <div id="MCR@(Model.RiskHazard.Id)" class="@(Model.RiskHazard.CurrentRiskRatingColor==null ? "" : "d-flex flex-wrap js-update-hdr-color")" @(Model.RiskHazard.CurrentRiskRatingColor == null ? "style=display:none" : "")>
                             <a href="javascript:void(0);" id="CCR@(Model.RiskHazard.Id)" style="background-color:@Model.RiskHazard.CurrentRiskRatingColor" class="btn d-inline-block  rounded-0  waves-effect waves-themed">
                                 <p class="mt-1">
-                                    <strong style="font-weight:500;font-size:1em">@Model.RiskHazard.CurrentRiskRatingName @*  (<large id="CurrentRisk">30000</large>) *@</strong>
+                                    <strong style="font-weight:500;font-size:1em">@Model.RiskHazard.CurrentRiskRatingName  <large id="CurrentRiskELV" @(Model.RiskHazard.IsPublish ? "" : "style=display:none")>@Model.RiskHazard.CurrentRiskELV</large> </strong>
                                    </p>
                             </a>
                             <a href="javascript:void(0);" id="BCR@(Model.RiskHazard.Id)" style="background-color:@Model.RiskHazard.BaseRiskRatingColor" class="btn d-inline-block  rounded-0  waves-effect waves-themed ml-1">
-                                <p class="mt-1"><strong style="font-weight:500;font-size:1em">@Model.RiskHazard.BaseRiskRatingName</strong></p>
+                                <p class="mt-1"><strong style="font-weight:500;font-size:1em">@Model.RiskHazard.BaseRiskRatingName <large id="BaseRiskELV" @(Model.RiskHazard.IsPublish ? "" : "style=display:none")>@Model.RiskHazard.BaseRiskELV</large></strong></p>
                             </a>
 
                             <a href="javascript:void(0);" id="RCR@(Model.RiskHazard.Id)" style="background-color:@Model.RiskHazard.ResidualRiskRatingColor" class="btn d-inline-block  rounded-0  waves-effect waves-themed ml-1">
-                                <p class="mt-1"><strong style="font-weight:500;font-size:1em" id="S@(Model.RiskHazard.Id)">@Model.RiskHazard.ResidualRiskRatingName</strong></p>
+                                <p class="mt-1"><strong style="font-weight:500;font-size:1em" id="S@(Model.RiskHazard.Id)">@Model.RiskHazard.ResidualRiskRatingName <large id="ResidualRiskELV" @(Model.RiskHazard.IsPublish ? "" : "style=display:none")>@Model.RiskHazard.ResidualRiskELV</large></strong></p>
 
                             </a>
                               <a href="javascript:void(0);"  class="border btn d-inline-block width-4 height-4 p-0 ml-1 RMV" title="Matrix">
@@ -2013,7 +2015,15 @@ else
                         <input type="hidden" name="id" value="@Model.RiskHazard.Id" />
                         <input type="hidden" name="riskActivityId" value="@Model.RiskHazard.RiskActivityId" />
                         <input id="RiskHazard_Description" value="@Model.RiskHazard.Description" type="hidden" name="description" />
+@*                         <input type="hidden" id="RiskHazard_BaseRiskELV" value="@Model.RiskHazard.BaseRiskELV" name="baseRiskELV" />
+                     <input type="hidden" id="RiskHazard_BaseRiskReductionFactor" value="@Model.RiskHazard.BaseRiskReductionFactor" name="baseRiskReductionFactor" />
 
+                        <input type="hidden" id="RiskHazard_CurrentRiskELV" value="@Model.RiskHazard.CurrentRiskELV" name="currentRiskELV" />
+                        <input type="hidden" id="RiskHazard_CurrentRiskReductionFactor" value="@Model.RiskHazard.CurrentRiskReductionFactor" name="currentRiskReductionFactor" />
+
+                        <input type="hidden" id="RiskHazard_ResidualRiskELV" value="@Model.RiskHazard.ResidualRiskELV" name="residualRiskELV" />
+                        <input type="hidden" id="RiskHazard_ResidualRiskReductionFactor" value="@Model.RiskHazard.ResidualRiskReductionFactor" name="residualRiskReductionFactor" />
+                        *@    
 
                         <div class="tab-content py-3">
                             <div class="tab-pane fade active show" id="js_pill_border_icon-1@(Model.RiskHazard.Id)" role="tabpanel">
@@ -2218,6 +2228,7 @@ else
                                             <input id="RiskHazard_BaseRiskConsequenceMinCalculated@(Model.RiskHazard.Id)" value="@Model.RiskHazard.BaseRiskConsequenceMinCalculated" type="hidden" name="baseRiskConsequenceMaxCalculated" />
                                             <input id="RiskHazard_BaseRiskConsequenceMaxCalculated@(Model.RiskHazard.Id)" value="@Model.RiskHazard.BaseRiskConsequenceMaxCalculated" type="hidden" name="baseMatrixConsequences" />
                                             <input id="RiskHazard_BaseRiskELV@(Model.RiskHazard.Id)" value="@Model.RiskHazard.BaseRiskELV" type="hidden" name="baseRiskELV" />
+                                             <input id="RiskHazard_BaseRiskReductionFactor@(Model.RiskHazard.Id)" value="@Model.RiskHazard.BaseRiskReductionFactor" type="hidden" name="baseRiskReductionFactor" />
 
                                             <input id="RiskHazard_CurrentRiskLikelihoodPercentage@(Model.RiskHazard.Id)" value="@Model.RiskHazard.CurrentRiskLikelihoodPercentage" type="hidden" name="currentRiskLikelihoodPercentage" />
                                             <input id="RiskHazard_CurrentRiskLikelihoodCalculated@(Model.RiskHazard.Id)" value="@Model.RiskHazard.CurrentRiskLikelihoodCalculated" type="hidden" name="currentRiskLikelihoodCalculated" />
@@ -2226,6 +2237,7 @@ else
                                             <input id="RiskHazard_CurrentRiskConsequenceMinCalculated@(Model.RiskHazard.Id)" value="@Model.RiskHazard.CurrentRiskConsequenceMinCalculated" type="hidden" name="currentRiskConsequenceMaxCalculated" />
                                             <input id="RiskHazard_CurrentRiskConsequenceMaxCalculated@(Model.RiskHazard.Id)" value="@Model.RiskHazard.CurrentRiskConsequenceMaxCalculated" type="hidden" name="currentMatrixConsequences" />
                                             <input id="RiskHazard_CurrentRiskELV@(Model.RiskHazard.Id)" value="@Model.RiskHazard.CurrentRiskELV" type="hidden" name="currentRiskELV" />
+                                                     <input id="RiskHazard_CurrentRiskReductionFactor@(Model.RiskHazard.Id)" value="@Model.RiskHazard.CurrentRiskReductionFactor" type="hidden" name="currentRiskReductionFactor" />
 
                                             <input id="RiskHazard_ResidualRiskLikelihoodPercentage@(Model.RiskHazard.Id)" value="@Model.RiskHazard.ResidualRiskLikelihoodPercentage" type="hidden" name="residualRiskLikelihoodPercentage" />
                                             <input id="RiskHazard_ResidualRiskLikelihoodCalculated@(Model.RiskHazard.Id)" value="@Model.RiskHazard.ResidualRiskLikelihoodCalculated" type="hidden" name="residualRiskLikelihoodCalculated" />
@@ -2234,6 +2246,7 @@ else
                                             <input id="RiskHazard_ResidualRiskConsequenceMinCalculated@(Model.RiskHazard.Id)" value="@Model.RiskHazard.ResidualRiskConsequenceMinCalculated" type="hidden" name="residualRiskConsequenceMaxCalculated" />
                                             <input id="RiskHazard_ResidualRiskConsequenceMaxCalculated@(Model.RiskHazard.Id)" value="@Model.RiskHazard.ResidualRiskConsequenceMaxCalculated" type="hidden" name="residualMatrixConsequences" />
                                             <input id="RiskHazard_ResidualRiskELV@(Model.RiskHazard.Id)" value="@Model.RiskHazard.ResidualRiskELV" type="hidden" name="residualRiskELV" />
+                                             <input id="RiskHazard_ResidualRiskReductionFactor@(Model.RiskHazard.Id)" value="@Model.RiskHazard.ResidualRiskReductionFactor" type="hidden" name="residualRiskReductionFactor" />
 
 
 
@@ -2551,7 +2564,7 @@ else
                                     @foreach (var itm in Model.ELVList)
                                     {
                                                    
-                                            <div  class="row mt-2">
+                                            <div  class="row mt-2 ELVV">
                                                                                                         
                                                             <div class="col-md-6">
                                                                
@@ -3775,10 +3788,13 @@ else
                                 var amount = row.find('.calc-field').val(); // Log the values or use them as needed console.log('Title: ' + title); console.log('Amount: ' + amount);
                            var bMinC=$("#RiskHazard_BaseRiskConsequenceMinPercentage@(Model.RiskHazard.Id)").val();
                     var bMaxC= $("#RiskHazard_BaseRiskConsequenceMaxPercentage@(Model.RiskHazard.Id)").val();
+
                      var cMinC=$("#RiskHazard_CurrentRiskConsequenceMinPercentage@(Model.RiskHazard.Id)").val();
                     var cMaxC= $("#RiskHazard_CurrentRiskConsequenceMaxPercentage@(Model.RiskHazard.Id)").val();
+
                    var rMinC=$("#RiskHazard_ResidualRiskConsequenceMinPercentage@(Model.RiskHazard.Id)").val();
                     var rMaxC= $("#RiskHazard_ResidualRiskConsequenceMaxPercentage@(Model.RiskHazard.Id)").val();
+
                                                  Chart(amount,bMinC,bMaxC,cMinC,cMaxC,rMinC,rMaxC,title)
                     });
     function calculateTotal() {
@@ -3796,10 +3812,32 @@ else
                     ));
                     var bMinC=$("#RiskHazard_BaseRiskConsequenceMinPercentage@(Model.RiskHazard.Id)").val();
                     var bMaxC= $("#RiskHazard_BaseRiskConsequenceMaxPercentage@(Model.RiskHazard.Id)").val();
+                            var bLikeP= $("#RiskHazard_BaseRiskLikelihoodPercentage@(Model.RiskHazard.Id)").val();
+
                      var cMinC=$("#RiskHazard_CurrentRiskConsequenceMinPercentage@(Model.RiskHazard.Id)").val();
                     var cMaxC= $("#RiskHazard_CurrentRiskConsequenceMaxPercentage@(Model.RiskHazard.Id)").val();
+                            var cLikeP= $("#RiskHazard_CurrentRiskLikelihoodPercentage@(Model.RiskHazard.Id)").val();
+
                    var rMinC=$("#RiskHazard_ResidualRiskConsequenceMinPercentage@(Model.RiskHazard.Id)").val();
                     var rMaxC= $("#RiskHazard_ResidualRiskConsequenceMaxPercentage@(Model.RiskHazard.Id)").val();
+                     var rLikeP= $("#RiskHazard_ResidualRiskLikelihoodPercentage@(Model.RiskHazard.Id)").val();
+
+                        var bImpact=parseInt(total) *((parseInt(bMinC)+parseInt(bMaxC))/2)/100;
+                        var blike=  (parseInt(bLikeP)/100);
+                        var bELV =bImpact*blike;
+                        $("#BaseRiskELV").text(bELV);
+                        $("#RiskHazard_BaseRiskELV@(Model.RiskHazard.Id)").val(bELV);
+
+                         var cImpact=parseInt(total) *((parseInt(cMinC)+parseInt(cMaxC))/2)/100;
+                        var clike=  (parseInt(cLikeP)/100);
+                        var cELV =cImpact*clike;
+                        $("#CurrentRiskELV").text(cELV);
+                                $("#RiskHazard_CurrentRiskELV@(Model.RiskHazard.Id)").val(cELV);
+                         var rImpact=parseInt(total) *((parseInt(rMinC)+parseInt(rMaxC))/2)/100;
+                        var rlike=  (parseInt(rLikeP)/100);
+                        var rELV =rImpact*rlike;
+                                    $("#ResidualRiskELV").text(rELV);
+                                                    $("#RiskHazard_ResidualRiskELV@(Model.RiskHazard.Id)").val(rELV);
                                  Chart(total,bMinC,bMaxC,cMinC,cMaxC,rMinC,rMaxC,"Total Factors")
             }
 
@@ -4120,9 +4158,10 @@ else
                     $("#MCV").val($(this).val()); // or, use `this.value`
                     var index = $(this).val();
 
-                    conDesc = $("#consequence-description-" + index).val();
-                    conMin = $("#consequence-min-" + index).val();
-                    conMax = $("#consequence-max-" + index).val();
+                   var conDesc = $("#consequence-description-" + index).val();
+                   var conMin = $("#consequence-min-" + index).val();
+                   var conMax = $("#consequence-max-" + index).val();
+                   var  likPerc = $("#likelihood-percentage-" + index).val();
 
                                 var editorInstance = CKEDITOR.instances.Tooldescription;
                     editorInstance.setData(conDesc);
@@ -4143,8 +4182,9 @@ else
                             $("#RiskHazard_BaseRiskRatingName" + riskId).val(name);
                             $("#RiskHazard_BaseMatrixScore" + riskId).val(value);
 
-                            $("#RiskHazard_BaseRiskConsequenceMinPercentage" + riskId).val(conMin);
-                            $("#RiskHazard_BaseRiskConsequenceMaxPercentage" + riskId).val(conMax);
+                                       $("#RiskHazard_BaseRiskConsequenceMinPercentage" + riskId).val(conMin);
+                                            $("#RiskHazard_BaseRiskConsequenceMaxPercentage" + riskId).val(conMax);
+                                                    $("#RiskHazard_BaseRiskLikelihoodPercentage" + riskId).val(likPerc);
 
                                     
                             $("#BCR" + riskId).find("strong").text(name);
@@ -4178,8 +4218,9 @@ else
                             $("#RiskHazard_ResidualRiskRatingName" + riskId).val(name);
                             $("#RiskHazard_ResidualMatrixScore" + riskId).val(value);
 
-                                            $("#RiskHazard_ResidualRiskConsequenceMinPercentage" + riskId).val(conMin);
-                                            $("#RiskHazard_ResidualRiskConsequenceMaxPercentage" + riskId).val(conMax);
+                                                    $("#RiskHazard_ResidualRiskConsequenceMinPercentage" + riskId).val(conMin);
+                                                            $("#RiskHazard_ResidualRiskConsequenceMaxPercentage" + riskId).val(conMax);
+                                                                    $("#RiskHazard_ResidualRiskLikelihoodPercentage" + riskId).val(likPerc);
 
                             $("#RiskHazard_ResidualMatrixLikelihood" + riskId).val($('input[type=radio][name="likelihood"]:checked').next().children(':nth-child(1)').text() );
                             $("#RiskHazard_ResidualMatrixConsequences" + riskId).val($('input[type=radio][name="consequences"]:checked').next().children(':nth-child(1)').text() );
@@ -4209,8 +4250,9 @@ else
                             $("#RiskHazard_CurrentRiskRatingName" + riskId).val(name);
                             $("#RiskHazard_CurrentMatrixScore" + riskId).val(value);
 
-                                     $("#RiskHazard_CurrentRiskConsequenceMinPercentage" + riskId).val(conMin);
-                                     $("#RiskHazard_CurrentRiskConsequenceMaxPercentage" + riskId).val(conMax);
+                                             $("#RiskHazard_CurrentRiskConsequenceMinPercentage" + riskId).val(conMin);
+                                                                               $("#RiskHazard_CurrentRiskConsequenceMaxPercentage" + riskId).val(conMax);
+                                                                                       $("#RiskHazard_CurrentRiskLikelihoodPercentage" + riskId).val(likPerc);
 
                             $("#RiskHazard_CurrentMatrixLikelihood" + riskId).val($('input[type=radio][name="likelihood"]:checked').next().children(':nth-child(1)').text() );
                             $("#RiskHazard_CurrentMatrixConsequences" + riskId).val($('input[type=radio][name="consequences"]:checked').next().children(':nth-child(1)').text() );
@@ -4339,9 +4381,10 @@ else
                     $("#MLV").val($(this).val()); // or, use `this.value`
                     var index = $(this).val();
 
-                     likDesc = $("#likelihood-description-" + index).val();
-                     likPerc = $("#likelihood-percentage-" + index).val();
-
+                    var likDesc = $("#likelihood-description-" + index).val();
+                   var  conMin = $("#consequence-min-" + index).val();
+                    var conMax = $("#consequence-max-" + index).val();
+                   var  likPerc = $("#likelihood-percentage-" + index).val();
                     var editorInstance = CKEDITOR.instances.Tooldescription;
                     editorInstance.setData(likDesc);
                     if ($("#MLV").val() != "" && $("#MCV").val() != "") {
@@ -4365,7 +4408,9 @@ else
                             $("#RiskHazard_BaseRiskRatingName" + riskId).val(name);
                             $("#RiskHazard_BaseMatrixScore" + riskId).val(value);
 
-                                            $("#RiskHazard_CurrentRiskLikelihoodPercentage" + riskId).val(likPerc);
+                                     $("#RiskHazard_BaseRiskConsequenceMinPercentage" + riskId).val(conMin);
+                                    $("#RiskHazard_BaseRiskConsequenceMaxPercentage" + riskId).val(conMax);
+                                            $("#RiskHazard_BaseRiskLikelihoodPercentage" + riskId).val(likPerc);
 
 
                             $("#RiskHazard_BaseMatrixLikelihood" + riskId).val($('input[type=radio][name="likelihood"]:checked').next().children(':nth-child(1)').text() + "(" + likDesc + ")");
@@ -4394,8 +4439,10 @@ else
                             // $("#ResidualRiskResult" + riskId).text(name + "(" + value + "-" + fl + ")");
                             $("#RiskHazard_ResidualRiskRatingName" + riskId).val(name);
                             $("#RiskHazard_ResidualMatrixScore" + riskId).val(value);
-                                                                                $("#RiskHazard_ResidualRiskLikelihoodPercentage" + riskId).val(likPerc);
 
+                                               $("#RiskHazard_ResidualRiskConsequenceMinPercentage" + riskId).val(conMin);
+                                                    $("#RiskHazard_ResidualRiskConsequenceMaxPercentage" + riskId).val(conMax);
+                                                            $("#RiskHazard_ResidualRiskLikelihoodPercentage" + riskId).val(likPerc);
 
                             $("#RiskHazard_ResidualMatrixLikelihood" + riskId).val($('input[type=radio][name="likelihood"]:checked').next().children(':nth-child(1)').text() + "(" + likDesc + ")");
                             $("#RiskHazard_ResidualMatrixConsequences" + riskId).val($('input[type=radio][name="consequences"]:checked').next().children(':nth-child(1)').text() + "(" + conDesc + ")");
@@ -4423,8 +4470,10 @@ else
                             // $("#ResidualRiskResult" + riskId).text(name + "(" + value + "-" + fl + ")");
                             $("#RiskHazard_CurrentRiskRatingName" + riskId).val(name);
                             $("#RiskHazard_CurrentMatrixScore" + riskId).val(value);
-                                             $("#RiskHazard_CurrentRiskLikelihoodPercentage" + riskId).val(likPerc);
 
+                    $("#RiskHazard_CurrentRiskConsequenceMinPercentage" + riskId).val(conMin);
+                                                                       $("#RiskHazard_CurrentRiskConsequenceMaxPercentage" + riskId).val(conMax);
+                                                                               $("#RiskHazard_CurrentRiskLikelihoodPercentage" + riskId).val(likPerc);
 
                             $("#RiskHazard_CurrentMatrixLikelihood" + riskId).val($('input[type=radio][name="likelihood"]:checked').next().children(':nth-child(1)').text() + "(" + likDesc+ ")");
                             $("#RiskHazard_CurrentMatrixConsequences" + riskId).val($('input[type=radio][name="consequences"]:checked').next().children(':nth-child(1)').text() + "(" + conDesc + ")");
@@ -4688,6 +4737,16 @@ else
                 });
                   riskHazard@(Model.RiskHazard.Id).PostMitigation = PostMitigation;
                 debugger;
+                var ELVList = []; 
+                // Traverse each row and collect the data 
+                 $('.ELVV').each(function() 
+                 { 
+                     var title = $(this).find('.title-field').val();
+                     var amount = $(this).find('.calc-field').val(); 
+                             ELVList.push({ title: title, amount: amount }); 
+                 });
+                                           riskHazard@(Model.RiskHazard.Id).ELVList = ELVList;
+
                  riskHazard@(Model.RiskHazard.Id).Progress = ($('#CT' + id).text().slice(0, -1).trim() =="" ? "0" : $('#CT' + id).text().slice(0, -1));
                 var name = "RiskHazard_ExistingControls" + id;
                            riskHazard@(Model.RiskHazard.Id).ExistingControls = CKEDITOR.instances[name].getData();

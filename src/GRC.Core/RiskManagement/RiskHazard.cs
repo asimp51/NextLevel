@@ -46,6 +46,7 @@ namespace GRC.RiskManagement
         public virtual decimal? BaseRiskConsequenceMinCalculated { get; set; }
         public virtual decimal? BaseRiskConsequenceMaxCalculated { get; set; }
         public virtual decimal? BaseRiskELV { get; set; }
+        public virtual decimal? BaseRiskReductionFactor { get; set; }
 
         public virtual string CurrentRiskRatingName { get; set; }
 
@@ -61,6 +62,8 @@ namespace GRC.RiskManagement
         public virtual decimal? CurrentRiskConsequenceMinCalculated { get; set; }
         public virtual decimal? CurrentRiskConsequenceMaxCalculated { get; set; }
         public virtual decimal? CurrentRiskELV { get; set; }
+        public virtual decimal? CurrentRiskReductionFactor { get; set; }
+
         public virtual int? Progress { get; set; }
 
         public virtual int? IsBaseRiskAcceptable { get; set; }
@@ -114,6 +117,7 @@ namespace GRC.RiskManagement
         public virtual decimal? ResidualRiskConsequenceMinCalculated { get; set; }
         public virtual decimal? ResidualRiskConsequenceMaxCalculated { get; set; }
         public virtual decimal? ResidualRiskELV { get; set; }
+        public virtual decimal? ResidualRiskReductionFactor { get; set; }
 
         public virtual int? IsResidualRiskAcceptable { get; set; }
 		

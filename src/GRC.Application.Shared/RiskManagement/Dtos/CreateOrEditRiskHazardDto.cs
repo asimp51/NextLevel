@@ -42,6 +42,8 @@ namespace GRC.RiskManagement.Dtos
         public virtual decimal? BaseRiskConsequenceMinCalculated { get; set; }
         public virtual decimal? BaseRiskConsequenceMaxCalculated { get; set; }
         public virtual decimal? BaseRiskELV { get; set; }
+        public virtual decimal? BaseRiskReductionFactor { get; set; }
+
 
         public virtual decimal? CurrentRiskLikelihoodPercentage { get; set; }
         public virtual decimal? CurrentRiskLikelihoodCalculated { get; set; }
@@ -51,6 +53,7 @@ namespace GRC.RiskManagement.Dtos
         public virtual decimal? CurrentRiskConsequenceMinCalculated { get; set; }
         public virtual decimal? CurrentRiskConsequenceMaxCalculated { get; set; }
         public virtual decimal? CurrentRiskELV { get; set; }
+        public virtual decimal? CurrentRiskReductionFactor { get; set; }
 
         public virtual decimal? ResidualRiskLikelihoodPercentage { get; set; }
         public virtual decimal? ResidualRiskLikelihoodCalculated { get; set; }
@@ -60,6 +63,8 @@ namespace GRC.RiskManagement.Dtos
         public virtual decimal? ResidualRiskConsequenceMinCalculated { get; set; }
         public virtual decimal? ResidualRiskConsequenceMaxCalculated { get; set; }
         public virtual decimal? ResidualRiskELV { get; set; }
+        public virtual decimal? ResidualRiskReductionFactor { get; set; }
+
         public string ExistingControls { get; set; }
         public  string BaseMatrixLikelihood { get; set; }
         public  string ResidualMatrixLikelihood { get; set; }
@@ -151,6 +156,7 @@ namespace GRC.RiskManagement.Dtos
         public virtual decimal? BaseRiskConsequenceMinCalculated { get; set; }
         public virtual decimal? BaseRiskConsequenceMaxCalculated { get; set; }
         public virtual decimal? BaseRiskELV { get; set; }
+        public virtual decimal? BaseRiskReductionFactor { get; set; }
 
         public virtual decimal? CurrentRiskLikelihoodPercentage { get; set; }
         public virtual decimal? CurrentRiskLikelihoodCalculated { get; set; }
@@ -160,6 +166,7 @@ namespace GRC.RiskManagement.Dtos
         public virtual decimal? CurrentRiskConsequenceMinCalculated { get; set; }
         public virtual decimal? CurrentRiskConsequenceMaxCalculated { get; set; }
         public virtual decimal? CurrentRiskELV { get; set; }
+        public virtual decimal? CurrentRiskReductionFactor { get; set; }
 
         public virtual decimal? ResidualRiskLikelihoodPercentage { get; set; }
         public virtual decimal? ResidualRiskLikelihoodCalculated { get; set; }
@@ -169,6 +176,8 @@ namespace GRC.RiskManagement.Dtos
         public virtual decimal? ResidualRiskConsequenceMinCalculated { get; set; }
         public virtual decimal? ResidualRiskConsequenceMaxCalculated { get; set; }
         public virtual decimal? ResidualRiskELV { get; set; }
+        public virtual decimal? ResidualRiskReductionFactor { get; set; }
+
         //public DateTime? LastModificationTime { get; set; }
 
         ////
