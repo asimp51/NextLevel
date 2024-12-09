@@ -66,7 +66,6 @@ namespace GRC.RiskManagement
 
                         Title = o.Title,
                         Description = o.Description,
-                        Amount = o.Amount,
                         Id = o.Id,
                     }
                 };

@@ -34,36 +34,36 @@ namespace GRC.RiskManagement.Dtos
 
 		public int? IsLegelConcern { get; set; }
 
-        public virtual decimal? BaseRiskLikelihoodPercentage { get; set; }
-        public virtual decimal? BaseRiskLikelihoodCalculated { get; set; }
+        public virtual int? BaseRiskLikelihoodPercentage { get; set; }
+        public virtual int? BaseRiskLikelihoodCalculated { get; set; }
 
-        public virtual decimal? BaseRiskConsequenceMinPercentage { get; set; }
-        public virtual decimal? BaseRiskConsequenceMaxPercentage { get; set; }
-        public virtual decimal? BaseRiskConsequenceMinCalculated { get; set; }
-        public virtual decimal? BaseRiskConsequenceMaxCalculated { get; set; }
-        public virtual decimal? BaseRiskELV { get; set; }
-        public virtual decimal? BaseRiskReductionFactor { get; set; }
+        public virtual int? BaseRiskConsequenceMinPercentage { get; set; }
+        public virtual int? BaseRiskConsequenceMaxPercentage { get; set; }
+        public virtual int? BaseRiskConsequenceMinCalculated { get; set; }
+        public virtual int? BaseRiskConsequenceMaxCalculated { get; set; }
+        public virtual int? BaseRiskELV { get; set; }
+        public virtual int? BaseRiskReductionFactor { get; set; }
 
 
-        public virtual decimal? CurrentRiskLikelihoodPercentage { get; set; }
-        public virtual decimal? CurrentRiskLikelihoodCalculated { get; set; }
+        public virtual int? CurrentRiskLikelihoodPercentage { get; set; }
+        public virtual int? CurrentRiskLikelihoodCalculated { get; set; }
 
-        public virtual decimal? CurrentRiskConsequenceMinPercentage { get; set; }
-        public virtual decimal? CurrentRiskConsequenceMaxPercentage { get; set; }
-        public virtual decimal? CurrentRiskConsequenceMinCalculated { get; set; }
-        public virtual decimal? CurrentRiskConsequenceMaxCalculated { get; set; }
-        public virtual decimal? CurrentRiskELV { get; set; }
-        public virtual decimal? CurrentRiskReductionFactor { get; set; }
+        public virtual int? CurrentRiskConsequenceMinPercentage { get; set; }
+        public virtual int? CurrentRiskConsequenceMaxPercentage { get; set; }
+        public virtual int? CurrentRiskConsequenceMinCalculated { get; set; }
+        public virtual int? CurrentRiskConsequenceMaxCalculated { get; set; }
+        public virtual int? CurrentRiskELV { get; set; }
+        public virtual int? CurrentRiskReductionFactor { get; set; }
 
-        public virtual decimal? ResidualRiskLikelihoodPercentage { get; set; }
-        public virtual decimal? ResidualRiskLikelihoodCalculated { get; set; }
+        public virtual int? ResidualRiskLikelihoodPercentage { get; set; }
+        public virtual int? ResidualRiskLikelihoodCalculated { get; set; }
 
-        public virtual decimal? ResidualRiskConsequenceMinPercentage { get; set; }
-        public virtual decimal? ResidualRiskConsequenceMaxPercentage { get; set; }
-        public virtual decimal? ResidualRiskConsequenceMinCalculated { get; set; }
-        public virtual decimal? ResidualRiskConsequenceMaxCalculated { get; set; }
-        public virtual decimal? ResidualRiskELV { get; set; }
-        public virtual decimal? ResidualRiskReductionFactor { get; set; }
+        public virtual int? ResidualRiskConsequenceMinPercentage { get; set; }
+        public virtual int? ResidualRiskConsequenceMaxPercentage { get; set; }
+        public virtual int? ResidualRiskConsequenceMinCalculated { get; set; }
+        public virtual int? ResidualRiskConsequenceMaxCalculated { get; set; }
+        public virtual int? ResidualRiskELV { get; set; }
+        public virtual int? ResidualRiskReductionFactor { get; set; }
 
         public string ExistingControls { get; set; }
         public  string BaseMatrixLikelihood { get; set; }
@@ -144,39 +144,39 @@ namespace GRC.RiskManagement.Dtos
         public List<EstimatedLossValueDto> ELVList { get; set; }
         public List<CreateOrEditRiskPostMitigationDto> PostMitigation { get; set; }
         public virtual string ELVData { get; set; }
-        public virtual decimal? CELVFormulaValue { get; set; }
-        public virtual decimal? IELVFormulaValue { get; set; }
-        public virtual decimal? RELVFormulaValue { get; set; }
+        public virtual int? CELVFormulaValue { get; set; }
+        public virtual int? IELVFormulaValue { get; set; }
+        public virtual int? RELVFormulaValue { get; set; }
 
-        public virtual decimal? BaseRiskLikelihoodPercentage { get; set; }
-        public virtual decimal? BaseRiskLikelihoodCalculated { get; set; }
+        public virtual int? BaseRiskLikelihoodPercentage { get; set; }
+        public virtual int? BaseRiskLikelihoodCalculated { get; set; }
 
-        public virtual decimal? BaseRiskConsequenceMinPercentage { get; set; }
-        public virtual decimal? BaseRiskConsequenceMaxPercentage { get; set; }
-        public virtual decimal? BaseRiskConsequenceMinCalculated { get; set; }
-        public virtual decimal? BaseRiskConsequenceMaxCalculated { get; set; }
-        public virtual decimal? BaseRiskELV { get; set; }
-        public virtual decimal? BaseRiskReductionFactor { get; set; }
+        public virtual int? BaseRiskConsequenceMinPercentage { get; set; }
+        public virtual int? BaseRiskConsequenceMaxPercentage { get; set; }
+        public virtual int? BaseRiskConsequenceMinCalculated { get; set; }
+        public virtual int? BaseRiskConsequenceMaxCalculated { get; set; }
+        public virtual int? BaseRiskELV { get; set; }
+        public virtual int? BaseRiskReductionFactor { get; set; }
 
-        public virtual decimal? CurrentRiskLikelihoodPercentage { get; set; }
-        public virtual decimal? CurrentRiskLikelihoodCalculated { get; set; }
+        public virtual int? CurrentRiskLikelihoodPercentage { get; set; }
+        public virtual int? CurrentRiskLikelihoodCalculated { get; set; }
 
-        public virtual decimal? CurrentRiskConsequenceMinPercentage { get; set; }
-        public virtual decimal? CurrentRiskConsequenceMaxPercentage { get; set; }
-        public virtual decimal? CurrentRiskConsequenceMinCalculated { get; set; }
-        public virtual decimal? CurrentRiskConsequenceMaxCalculated { get; set; }
-        public virtual decimal? CurrentRiskELV { get; set; }
-        public virtual decimal? CurrentRiskReductionFactor { get; set; }
+        public virtual int? CurrentRiskConsequenceMinPercentage { get; set; }
+        public virtual int? CurrentRiskConsequenceMaxPercentage { get; set; }
+        public virtual int? CurrentRiskConsequenceMinCalculated { get; set; }
+        public virtual int? CurrentRiskConsequenceMaxCalculated { get; set; }
+        public virtual int? CurrentRiskELV { get; set; }
+        public virtual int? CurrentRiskReductionFactor { get; set; }
 
-        public virtual decimal? ResidualRiskLikelihoodPercentage { get; set; }
-        public virtual decimal? ResidualRiskLikelihoodCalculated { get; set; }
+        public virtual int? ResidualRiskLikelihoodPercentage { get; set; }
+        public virtual int? ResidualRiskLikelihoodCalculated { get; set; }
 
-        public virtual decimal? ResidualRiskConsequenceMinPercentage { get; set; }
-        public virtual decimal? ResidualRiskConsequenceMaxPercentage { get; set; }
-        public virtual decimal? ResidualRiskConsequenceMinCalculated { get; set; }
-        public virtual decimal? ResidualRiskConsequenceMaxCalculated { get; set; }
-        public virtual decimal? ResidualRiskELV { get; set; }
-        public virtual decimal? ResidualRiskReductionFactor { get; set; }
+        public virtual int? ResidualRiskConsequenceMinPercentage { get; set; }
+        public virtual int? ResidualRiskConsequenceMaxPercentage { get; set; }
+        public virtual int? ResidualRiskConsequenceMinCalculated { get; set; }
+        public virtual int? ResidualRiskConsequenceMaxCalculated { get; set; }
+        public virtual int? ResidualRiskELV { get; set; }
+        public virtual int? ResidualRiskReductionFactor { get; set; }
 
         //public DateTime? LastModificationTime { get; set; }
 

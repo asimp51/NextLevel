@@ -32,6 +32,7 @@ using static DevExpress.CodeParser.CodeStyle.Formatting.Rules.Spacing.Parenthese
 using OpenAI.Chat;
 using System.ClientModel;
 using Newtonsoft.Json;
+using DevExpress.Data.Linq.Helpers;
 
 namespace GRC.Web.Areas.App.Controllers
 {
@@ -66,6 +67,40 @@ namespace GRC.Web.Areas.App.Controllers
             };
 
             return View(model);
+        }
+        public async Task<PartialViewResult> RiskAppetiteImage()
+        {
+       
+            return PartialView("_RiskAppetiteImage");
+        }
+
+        public async Task<PartialViewResult> ELVModal(int id)
+        {
+            GetRiskHazardForEditOutput getRiskHazardForEditOutput;
+            getRiskHazardForEditOutput = await _riskHazardsAppService.GetRiskHazardForView(id);
+
+            var viewModel = new CreateOrEditRiskHazardModalViewModel()
+            {
+                RiskHazard = getRiskHazardForEditOutput.RiskHazard,
+                ELVList = getRiskHazardForEditOutput.ELVList,
+
+            };
+
+            //var data = new ChartData
+            //{
+            //    Labels = new List<string> { "Inherent Risk", "Current Risk", "Residual Risk" },
+            //    Series = new List<Series>
+            //    {
+            //    new Series { name = "Maximum Impact", data = new List<int> { (int)cMax, (int)bMax, (int)rMax } },
+            //    new Series { name = "Minimum Impact", data = new List<int> { (int)cMin, (int)bMin, (int)rMin } },
+            //    new Series { name = "Average Impact", data = new List<int> { (int)cAvg, (int)bAvg, (int)rAvg } }
+
+            //}
+            //};
+            //ViewBag.DepartmentData = JsonConvert.SerializeObject(data.Labels);
+            //ViewBag.DepartmentField = JsonConvert.SerializeObject(data.Series);
+            //ViewBag.Title = Title;
+            return PartialView("_ELVModal", viewModel);
         }
 
         public async Task<PartialViewResult> RiskChangeReason(int id)

@@ -74,6 +74,7 @@ namespace GRC.Inspection
 		private readonly IRepository<IncidentInjuryTreatment> _incidentInjuryTreatmentRepository;
         private readonly IRepository<Project> _projectRepository;
         private readonly IRepository<PossibleCause> _possibleCauseRepository;
+        private readonly IRepository<IncidentAssault> _incidentAssaultRepository;
 
         private readonly IUnitOfWorkManager _unitOfWorkManager;
 
@@ -93,14 +94,17 @@ namespace GRC.Inspection
         private readonly IRepository<Todolist> _todolistRepository;
         private readonly IRepository<TodoAssignee> _todoAssigneeRepository;
         private readonly IHttpContextAccessor _httpContextAccessor;
+        private readonly IRepository<IncidentVehicle> _incidentVehicleRepository;
 
         public IAsyncQueryableExecuter AsyncQueryableExecuter
         {
             get;
             set;
         }
-        public IncidentsAppService(IHttpContextAccessor httpContextAccessor,IUnitOfWorkManager unitOfWorkManager,IRepository<TodoAssignee> todoAssigneeRepository,IRepository<Todolist> todolistRepository,IRepository<PossibleCause> possibleCauseRepository,IBlobMethods blobMethods,IRepository<Project> projectRepository,IRepository<EventSubCategory> eventSubCategoryRepository,IRepository<IncidentResponce> incidentResponceRepository,IRepository<IncidentInjuryTreatment> incidentInjuryTreatmentRepository,IRepository<IncidentinjuryNature> incidentinjuryNatureRepository,IAppNotifier appNotifier,IUserEmailer userEmailer,IEmailSender emailSender,IRepository<IncidentCollaboration> incidentCollaborationRepository,IRepository<IncidentUnsafePractice> incidentUnsafePracticeRepository,IRepository<SuggestedChange> suggestedChangeRepository,IRepository<IncidentUnsafeWorkplace> incidentUnsafeWorkplaceRepository,IRepository<IncidentInjusryBodyPart> incidentInjusryBodyPartRepository,IRepository<IncidentTreatment> incidentTreatmentRepository,IRepository<InjuryNature> injuryNatureRepository,IRepository<IncidentInjury> incidentInjuryRepository,IRepository<IncidentHarm> incidentHarmRepository,IStoreProcedureRepository storeProcedureRepository,IRepository<EnvironmentCondition, int> lookup_incidentEnvironmentConditionRepository,IRepository<IncidentClassification, int> lookup_incidentClassificationRepository,IRepository<EventSubCategory, int> lookup_eventSubCategoryRepository,IRepository<Incident> incidentRepository, IIncidentsExcelExporter incidentsExcelExporter , IRepository<User, long> lookup_userRepository, IRepository<IncidentCategory, int> lookup_incidentCategoryRepository, IRepository<IncidentSubCategory, int> lookup_incidentSubCategoryRepository, IRepository<IncidentAnalysis, int> lookup_incidentAnalysisRepository, IRepository<IncidentTreatment, int> lookup_incidentTreatmentRepository, IRepository<OrganizationUnit, long> lookup_organizationUnitRepository, IRepository<IncidentUnsafeCondition, int> lookup_incidentUnsafeConditionRepository, IRepository<IncidentUnsafePeople, int> lookup_incidentUnsafePeopleRepository, IRepository<IncidentPrevention, int> lookup_incidentPreventionRepository) 
+        public IncidentsAppService(IRepository<IncidentVehicle> incidentVehicleRepository,IRepository<IncidentAssault> incidentAssaultRepository,IHttpContextAccessor httpContextAccessor,IUnitOfWorkManager unitOfWorkManager,IRepository<TodoAssignee> todoAssigneeRepository,IRepository<Todolist> todolistRepository,IRepository<PossibleCause> possibleCauseRepository,IBlobMethods blobMethods,IRepository<Project> projectRepository,IRepository<EventSubCategory> eventSubCategoryRepository,IRepository<IncidentResponce> incidentResponceRepository,IRepository<IncidentInjuryTreatment> incidentInjuryTreatmentRepository,IRepository<IncidentinjuryNature> incidentinjuryNatureRepository,IAppNotifier appNotifier,IUserEmailer userEmailer,IEmailSender emailSender,IRepository<IncidentCollaboration> incidentCollaborationRepository,IRepository<IncidentUnsafePractice> incidentUnsafePracticeRepository,IRepository<SuggestedChange> suggestedChangeRepository,IRepository<IncidentUnsafeWorkplace> incidentUnsafeWorkplaceRepository,IRepository<IncidentInjusryBodyPart> incidentInjusryBodyPartRepository,IRepository<IncidentTreatment> incidentTreatmentRepository,IRepository<InjuryNature> injuryNatureRepository,IRepository<IncidentInjury> incidentInjuryRepository,IRepository<IncidentHarm> incidentHarmRepository,IStoreProcedureRepository storeProcedureRepository,IRepository<EnvironmentCondition, int> lookup_incidentEnvironmentConditionRepository,IRepository<IncidentClassification, int> lookup_incidentClassificationRepository,IRepository<EventSubCategory, int> lookup_eventSubCategoryRepository,IRepository<Incident> incidentRepository, IIncidentsExcelExporter incidentsExcelExporter , IRepository<User, long> lookup_userRepository, IRepository<IncidentCategory, int> lookup_incidentCategoryRepository, IRepository<IncidentSubCategory, int> lookup_incidentSubCategoryRepository, IRepository<IncidentAnalysis, int> lookup_incidentAnalysisRepository, IRepository<IncidentTreatment, int> lookup_incidentTreatmentRepository, IRepository<OrganizationUnit, long> lookup_organizationUnitRepository, IRepository<IncidentUnsafeCondition, int> lookup_incidentUnsafeConditionRepository, IRepository<IncidentUnsafePeople, int> lookup_incidentUnsafePeopleRepository, IRepository<IncidentPrevention, int> lookup_incidentPreventionRepository) 
 		  {
+            _incidentVehicleRepository = incidentVehicleRepository;
+            _incidentAssaultRepository = incidentAssaultRepository;
             _httpContextAccessor = httpContextAccessor;
             _unitOfWorkManager = unitOfWorkManager;
             _todoAssigneeRepository = todoAssigneeRepository;
@@ -1145,41 +1149,39 @@ namespace GRC.Inspection
 
             if (input.Repeated1 != null)
             {
-                foreach (var itm in input.Repeated)
+                foreach (var itm in input.Repeated1)
                 {
-                    if (itm.IsInternal != null)
-                    {
-                        var incidentInjury = ObjectMapper.Map<IncidentInjury>(itm);
+                
+                        var incidentAssault = ObjectMapper.Map<IncidentAssault>(itm);
 
-                        incidentInjury.IncidentId = id;
+                        incidentAssault.IncidentId = id;
                         if (AbpSession.TenantId != null)
                         {
-                            incidentInjury.TenantId = (int?)AbpSession.TenantId;
+                            incidentAssault.TenantId = (int?)AbpSession.TenantId;
                         }
-                        var Id = await _incidentInjuryRepository.InsertAndGetIdAsync(incidentInjury);
+                        var Id = await _incidentAssaultRepository.InsertAndGetIdAsync(incidentAssault);
 
                     
-                    }
+                  
                 }
             }
 
             if (input.Repeated2 != null)
             {
-                foreach (var itm in input.Repeated)
+                foreach (var itm in input.Repeated2)
                 {
-                    if (itm.IsInternal != null)
-                    {
-                        var incidentInjury = ObjectMapper.Map<IncidentInjury>(itm);
+                  
+                        var incidentVehicle = ObjectMapper.Map<IncidentVehicle>(itm);
 
-                        incidentInjury.IncidentId = id;
+                    incidentVehicle.IncidentId = id;
                         if (AbpSession.TenantId != null)
                         {
-                            incidentInjury.TenantId = (int?)AbpSession.TenantId;
+                        incidentVehicle.TenantId = (int?)AbpSession.TenantId;
                         }
-                        var Id = await _incidentInjuryRepository.InsertAndGetIdAsync(incidentInjury);
+                        var Id = await _incidentVehicleRepository.InsertAndGetIdAsync(incidentVehicle);
 
 
-                    }
+                    
                 }
             }
 
@@ -1332,47 +1334,48 @@ namespace GRC.Inspection
                 }
             }
 
-            //if (input.Repeated1 != null)
-            //{
-            //    foreach (var itm in input.Repeated1)
-            //    {
-            //        if (itm.IsInternal != null)
-            //        {
-            //            var incidentInjury = ObjectMapper.Map<IncidentInjury>(itm);
+            if (input.Repeated1 != null)
+            {
+                await _incidentAssaultRepository.DeleteAsync(c => c.IncidentId == input.Id);
 
-            //            incidentInjury.IncidentId = input.Id;
-            //            if (AbpSession.TenantId != null)
-            //            {
-            //                incidentInjury.TenantId = (int?)AbpSession.TenantId;
-            //            }
-            //            var Id = await _incidentInjuryRepository.InsertAndGetIdAsync(incidentInjury);
+                foreach (var itm in input.Repeated1)
+                {
 
+                    var incidentAssault = ObjectMapper.Map<IncidentAssault>(itm);
 
-            //        }
-            //    }
-            //}
-
-            //if (input.Repeated2 != null)
-            //{
-            //    foreach (var itm in input.Repeated2)
-            //    {
-            //        if (itm.IsInternal != null)
-            //        {
-            //            var incidentInjury = ObjectMapper.Map<IncidentInjury>(itm);
-
-            //            incidentInjury.IncidentId = input.Id;
-            //            if (AbpSession.TenantId != null)
-            //            {
-            //                incidentInjury.TenantId = (int?)AbpSession.TenantId;
-            //            }
-            //            var Id = await _incidentInjuryRepository.InsertAndGetIdAsync(incidentInjury);
+                    incidentAssault.IncidentId = input.Id;
+                    if (AbpSession.TenantId != null)
+                    {
+                        incidentAssault.TenantId = (int?)AbpSession.TenantId;
+                    }
+                    var Id = await _incidentAssaultRepository.InsertAndGetIdAsync(incidentAssault);
 
 
-            //        }
-            //    }
-            //}
 
-           
+                }
+            }
+
+            if (input.Repeated2 != null)
+            {
+                await _incidentVehicleRepository.DeleteAsync(c => c.IncidentId == input.Id);
+
+                foreach (var itm in input.Repeated2)
+                {
+
+                    var incidentVehicle = ObjectMapper.Map<IncidentVehicle>(itm);
+
+                    incidentVehicle.IncidentId = input.Id;
+                    if (AbpSession.TenantId != null)
+                    {
+                        incidentVehicle.TenantId = (int?)AbpSession.TenantId;
+                    }
+                    var Id = await _incidentVehicleRepository.InsertAndGetIdAsync(incidentVehicle);
+
+
+
+                }
+            }
+
             return incident;
 
 		}

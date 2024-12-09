@@ -222,31 +222,31 @@ namespace GRC.RiskManagement
 								  BaseRiskRatingName = rh.BaseRiskRatingName,
 								  BaseRiskRatingColor = rh.BaseRiskRatingColor,
 								  BaseRiskMatrixToolId = rh.BaseRiskMatrixToolId,
-								  BaseRiskConsequenceMaxCalculated= rh.BaseRiskConsequenceMaxCalculated,
-								  BaseRiskConsequenceMaxPercentage= rh.BaseRiskConsequenceMaxPercentage,
-								  BaseRiskConsequenceMinCalculated= rh.BaseRiskConsequenceMinCalculated,
-								  BaseRiskConsequenceMinPercentage= rh.BaseRiskConsequenceMinPercentage,
-								  BaseRiskELV= rh.BaseRiskELV,
-								  BaseRiskLikelihoodCalculated= rh.BaseRiskLikelihoodCalculated,
-								  BaseRiskLikelihoodPercentage= rh.BaseRiskLikelihoodPercentage,
-								  BaseRiskReductionFactor=rh.BaseRiskReductionFactor,
-                                  ResidualRiskConsequenceMaxCalculated = rh.ResidualRiskConsequenceMaxCalculated,
-                                  ResidualRiskConsequenceMaxPercentage = rh.ResidualRiskConsequenceMaxPercentage,
-                                  ResidualRiskConsequenceMinCalculated = rh.ResidualRiskConsequenceMinCalculated,
-                                  ResidualRiskConsequenceMinPercentage = rh.ResidualRiskConsequenceMinPercentage,
-                                  ResidualRiskELV = rh.ResidualRiskELV,
-								  ResidualRiskReductionFactor=rh.ResidualRiskReductionFactor,
-                                  ResidualRiskLikelihoodCalculated = rh.ResidualRiskLikelihoodCalculated,
-                                  ResidualRiskLikelihoodPercentage = rh.ResidualRiskLikelihoodPercentage,
+								  BaseRiskConsequenceMaxCalculated= (int?)rh.BaseRiskConsequenceMaxCalculated,
+								  BaseRiskConsequenceMaxPercentage= (int?)rh.BaseRiskConsequenceMaxPercentage,
+								  BaseRiskConsequenceMinCalculated= (int?)rh.BaseRiskConsequenceMinCalculated,
+								  BaseRiskConsequenceMinPercentage= (int?)rh.BaseRiskConsequenceMinPercentage,
+								  BaseRiskELV= (int?)rh.BaseRiskELV,
+								  BaseRiskLikelihoodCalculated= (int?)rh.BaseRiskLikelihoodCalculated,
+								  BaseRiskLikelihoodPercentage= (int?)rh.BaseRiskLikelihoodPercentage,
+								  BaseRiskReductionFactor= (int?)rh.BaseRiskReductionFactor,
+                                  ResidualRiskConsequenceMaxCalculated = (int?)rh.ResidualRiskConsequenceMaxCalculated,
+                                  ResidualRiskConsequenceMaxPercentage = (int?)rh.ResidualRiskConsequenceMaxPercentage,
+                                  ResidualRiskConsequenceMinCalculated = (int?)rh.ResidualRiskConsequenceMinCalculated,
+                                  ResidualRiskConsequenceMinPercentage = (int?)rh.ResidualRiskConsequenceMinPercentage,
+                                  ResidualRiskELV = (int?)rh.ResidualRiskELV,
+								  ResidualRiskReductionFactor= (int?)rh.ResidualRiskReductionFactor,
+                                  ResidualRiskLikelihoodCalculated = (int?)rh.ResidualRiskLikelihoodCalculated,
+                                  ResidualRiskLikelihoodPercentage = (int?)rh.ResidualRiskLikelihoodPercentage,
 
-								  CurrentRiskConsequenceMaxCalculated= rh.CurrentRiskConsequenceMaxCalculated,
-								  CurrentRiskConsequenceMaxPercentage= rh.CurrentRiskConsequenceMaxPercentage,
-								  CurrentRiskConsequenceMinCalculated= rh.CurrentRiskConsequenceMinCalculated,
-								  CurrentRiskConsequenceMinPercentage= rh.CurrentRiskConsequenceMinPercentage,
-								  CurrentRiskELV= rh.CurrentRiskELV,
-								  CurrentRiskReductionFactor=rh.ResidualRiskReductionFactor,
-								  CurrentRiskLikelihoodCalculated= rh.CurrentRiskLikelihoodCalculated,
-								  CurrentRiskLikelihoodPercentage= rh.CurrentRiskLikelihoodPercentage,
+								  CurrentRiskConsequenceMaxCalculated= (int?)rh.CurrentRiskConsequenceMaxCalculated,
+								  CurrentRiskConsequenceMaxPercentage= (int?)rh.CurrentRiskConsequenceMaxPercentage,
+								  CurrentRiskConsequenceMinCalculated= (int?)rh.CurrentRiskConsequenceMinCalculated,
+								  CurrentRiskConsequenceMinPercentage= (int?)rh.CurrentRiskConsequenceMinPercentage,
+								  CurrentRiskELV= (int?)rh.CurrentRiskELV,
+								  CurrentRiskReductionFactor= (int?)rh.CurrentRiskReductionFactor,
+								  CurrentRiskLikelihoodCalculated= (int?)rh.CurrentRiskLikelihoodCalculated,
+								  CurrentRiskLikelihoodPercentage= (int?)rh.CurrentRiskLikelihoodPercentage,
                                   CurrentRiskRatingName = rh.CurrentRiskRatingName,
 								  CurrentRiskRatingColor = rh.CurrentRiskRatingColor,
 								  CurrentRiskMatrixToolId = rh.CurrentRiskMatrixToolId,
@@ -576,7 +576,23 @@ namespace GRC.RiskManagement
                 {
                     var Title = itm.Title;
                     var Amount = itm.Amount;
-                    ELV.Add(new EstimatedLossValueDto { Title = Title, Amount = Amount });
+					var InherentEL = itm.InherentEL;
+                    var CurrentEL = itm.CurrentEL;
+                    var ResidualEL = itm.ResidualEL;
+					var ICRiskFactor = itm.ICRiskFactor;
+					var CRRiskFactor = itm.CRRiskFactor;
+					var IRRiskFactor = itm.IRRiskFactor;
+					ELV.Add(new EstimatedLossValueDto
+					{
+						Title = Title,
+						Amount = Amount,
+						InherentEL = InherentEL,
+						CurrentEL = CurrentEL,
+						ResidualEL = ResidualEL,
+						ICRiskFactor = ICRiskFactor,
+						CRRiskFactor=CRRiskFactor,
+						IRRiskFactor=IRRiskFactor
+					});
 
                 }
                 input.ELVData = JsonConvert.SerializeObject(ELV, Formatting.Indented);

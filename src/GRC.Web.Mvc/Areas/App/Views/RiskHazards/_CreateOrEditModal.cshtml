@@ -310,6 +310,20 @@ var id=data.Id;
 
             });
 
+                          var _OpenELVModal = new app.FullScreenModalManager({
+                    viewUrl: abp.appPath + 'App/RiskHazards/ELVModal',
+               //  scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/Risks/_LinkedKPIRiskModel.js',
+                    modalClass: 'OpenELVModal'
+            });
+                       $(document).on("click", ".ELVModal", function (e) {
+                debugger
+                var Id=this.id
+                e.stopImmediatePropagation();
+
+                _OpenELVModal.open({ id: Id});
+
+                });
+
 
                var _OpenAIModal = new app.ModalManager({
                 viewUrl: abp.appPath + 'App/RiskHazards/GetControlSuggestionsModal',

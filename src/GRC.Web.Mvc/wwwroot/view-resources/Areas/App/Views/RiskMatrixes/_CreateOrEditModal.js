@@ -436,13 +436,39 @@
                 alert($('#LK2 tbody tr:eq(' + lh + ') td:eq(' + cn + ')').attr("data-value"));
             }
         })
-
+        var url = window.location.href;
+        var buttons = {
+            cancel:
+            {
+                label: "Close",
+                className: 'btn-secondary'
+            }
+        };
+       
         $(document).on("click", ".lknclass", function (e) {
             debugger;
             e.stopImmediatePropagation();
-
+            // Define buttons array 
+           
+          
             var id = this.id;
             var Name = $("#Name" + id).val();
+            if (url.includes("Setup")) {
+                buttons.success = {
+                    label: "Save",
+                    className: "btn-success",
+                    callback: function () {
+                        debugger;
+                        var name = $('#name').val();
+                        $("#Name" + id).val(name)
+                        $("#LB" + id).html(name)
+
+
+                        //  var answer = $("input[name='awesomeness']:checked").val()
+                        //  console.log("Hello " + name + ". You've chosen " + answer + "")
+                    }
+                }
+            }
             if (Name != "") {
                 bootbox.dialog({
                     title: "",
@@ -456,22 +482,7 @@
                         '</div> ' +
                         '</div>' +
                         '</form> </div>  </div>',
-                    buttons: {
-                        success: {
-                            label: "Save",
-                            className: "btn-success",
-                            callback: function () {
-                                debugger;
-                                var name = $('#name').val();
-                                $("#Name" + id).val(name)
-                                $("#LB" + id).html(name)
-
-
-                                //  var answer = $("input[name='awesomeness']:checked").val()
-                                //  console.log("Hello " + name + ". You've chosen " + answer + "")
-                            }
-                        }
-                    }
+                    buttons: buttons
                 });
             }
             else {
@@ -487,22 +498,7 @@
                         '</div> ' +
                         '</div>' +
                         '</form> </div>  </div>',
-                    buttons: {
-                        success: {
-                            label: "Save",
-                            className: "btn-success",
-                            callback: function () {
-                                debugger;
-                                var name = $('#name').val();
-                                $("#Name" + id).val(name)
-                                $("#LB" + id).html(name)
-
-
-                                //  var answer = $("input[name='awesomeness']:checked").val()
-                                //  console.log("Hello " + name + ". You've chosen " + answer + "")
-                            }
-                        }
-                    }
+                    buttons: buttons
                 });
 
             }
@@ -532,7 +528,7 @@
         //    <!-- For a production usage, you may want to add a label, and also put it inside a form -->
         //    <input type="text" class="js-range-slider" name="my_range" value="" />
 
-        // </div>  
+        // </div>
         //</div>`,
         //                //    buttons: {
         //                //        success: {
@@ -1846,16 +1842,47 @@
         //            }
         //        });
 
+        var url1 = window.location.href;
+        var buttons1 = {
+            cancel:
+            {
+                label: "Close",
+                className: 'btn-secondary'
+            }
+        };
+       
         $(document).on("click", ".rmcclass", function (e) {
             debugger;
             e.stopImmediatePropagation();
             debugger;
             var editor;
             var slider;
-
+         
             var id = this.id;
             var Name = $("#CTName" + id).val();
             var Desc = $("#CTDesc" + id).val();
+            debugger
+            if (url1.includes("Setup")) {
+                buttons1.success = {
+                    label: "Save",
+                    className: "btn-success",
+                    callback: function () {
+                        debugger;
+                        var name = $('#name').val();
+                        //  var description = $('#description').val();
+
+                        $("#CTName" + id).val(name)
+                        $("#CTDesc" + id).val(editor.getData())
+
+                        $("#C" + id).html(name)
+
+
+                        //  var answer = $("input[name='awesomeness']:checked").val()
+                        //  console.log("Hello " + name + ". You've chosen " + answer + "")
+                    }
+                }
+            }
+        
             if (Name == "") {
                 bootbox.dialog({
                     title: "",
@@ -1869,7 +1896,7 @@
                         '</div> ' +
                         '<div class="form-group"> ' +
                         '<label class="form-label" for="name">Description</label> ' +
-                        '<textarea id="description" name="description" type="search" placeholder="Description" value="" class="form-control input-md"> </textarea>' +
+                        '<textarea id="description1" name="description1" type="search" placeholder="Description" value="" class="form-control input-md"> </textarea>' +
 
                         '</div> ' +
                         '<div class="form-group"> ' +
@@ -1879,26 +1906,7 @@
                         '</div> ' +
                         '</div>' +
                         '</form> </div>  </div>',
-                    buttons: {
-                        success: {
-                            label: "Save",
-                            className: "btn-success",
-                            callback: function () {
-                                debugger;
-                                var name = $('#name').val();
-                                //  var description = $('#description').val();
-
-                                $("#CTName" + id).val(name)
-                                $("#CTDesc" + id).val(editor.getData())
-
-                                $("#C" + id).html(name)
-
-
-                                //  var answer = $("input[name='awesomeness']:checked").val()
-                                //  console.log("Hello " + name + ". You've chosen " + answer + "")
-                            }
-                        }
-                    }
+                    buttons: buttons1
                 });
                  $(".js-range-slider").ionRangeSlider({
                     type: "double",
@@ -1907,13 +1915,13 @@
                     from: 0,
                     to: 10,
                     grid: true,
-                    step: 0.1,
+                    step: 1,
                     onFinish: function (data) {
                         $("#CTMin" + id).val(data.from);
                         $("#CTMax" + id).val(data.to);
                     }
                 });
-                editor = CKEDITOR.replace("description", { toolbar: 'Basic', extraPlugins: 'ckwebspeech', height: 200 });
+                editor = CKEDITOR.replace("description1", { toolbar: 'Basic', extraPlugins: 'ckwebspeech', height: 200 });
 
             }
             else {
@@ -1929,7 +1937,7 @@
                         '</div> ' +
                         '<div class="form-group"> ' +
                         '<label class="form-label" for="name">Description</label> ' +
-                        '<textarea id="description" name="description" type="search" placeholder="Description" value="' + Desc + '" class="form-control input-md">' + Desc + ' </textarea>' +
+                        '<textarea id="description1" name="description1" type="search" placeholder="Description" value="' + Desc + '" class="form-control input-md">' + Desc + ' </textarea>' +
 
                         '</div> ' +
                         '<div class="form-group"> ' +
@@ -1939,26 +1947,7 @@
                         '</div> ' +
                         '</div>' +
                         '</form> </div>  </div>',
-                    buttons: {
-                        success: {
-                            label: "Save",
-                            className: "btn-success",
-                            callback: function () {
-                                debugger;
-                                var name = $('#name').val();
-                                var description = $('#description').val();
-
-                                $("#CTName" + id).val(name)
-                                $("#CTDesc" + id).val(editor.getData())
-
-                                $("#C" + id).html(name)
-
-
-                                //  var answer = $("input[name='awesomeness']:checked").val()
-                                //  console.log("Hello " + name + ". You've chosen " + answer + "")
-                            }
-                        }
-                    }
+                    buttons: buttons1
                 });
                 $(".js-range-slider").ionRangeSlider({
                     type: "double",
@@ -1967,13 +1956,13 @@
                     from: 0,
                     to: 10,
                     grid: true,
-                    step: 0.1,
+                    step: 1,
                     onFinish: function (data) {
                         $("#CTMin" + id).val(data.from);
                         $("#CTMax" + id).val(data.to);
                     }
                 });
-                editor = CKEDITOR.replace("description", { toolbar: 'Basic', extraPlugins: 'ckwebspeech', height: 200 });
+                editor = CKEDITOR.replace("description1", { toolbar: 'Basic', extraPlugins: 'ckwebspeech', height: 200 });
                 editor.setData($("#CTDesc" + id).val());
                 instance = $(".js-range-slider").data("ionRangeSlider");
                 instance.update({
@@ -1985,6 +1974,16 @@
 
         });
 
+        var url2 = window.location.href;
+        var buttons2 = {
+            cancel:
+            {
+                label: "Close",
+                className: 'btn-secondary'
+            }
+        };
+
+
         $(document).on("click", ".rmlclass", function (e) {
             debugger;
             e.stopImmediatePropagation();
@@ -1993,33 +1992,11 @@
             var id = this.id;
             var Name = $("#LHTName" + id).val();
             var Desc = $("#LHTDesc" + id).val();
-            if (Name != "") {
-                bootbox.dialog({
-                    title: "",
-                    message: '<div class="row">  ' +
-                        '<div class="col-md-12"> ' +
-                        '<form class="form-horizontal"> ' +
-                        '<div class="form-group"> ' +
-                        '<label class="form-label" for="name">Likelihood</label> ' +
-                        '<input id="name" name="name" type="search" placeholder="Likelihood" value="' + Name + '" class="form-control input-md"> ' +
-
-                        '</div> ' +
-                        '<div class="form-group"> ' +
-                        '<label class="form-label" for="name">Description</label> ' +
-                        '<textarea id="description" name="description" type="search" placeholder="Description" value="' + Desc + '" class="form-control input-md">' + Desc + '</textarea>' +
-
-                        '</div> ' +
-                        '<div class="form-group"> ' +
-                        '<label class="form-label" for="name">Likelihood (%) Factor for ELV Calculation </label> ' +
-                        '<input type="text" class="js-range-slider" name="percentageoccur" value="" /> ' +
-
-                        '</div> ' +
-                        '</div>' +
-                        '</form> </div>  </div>',
-                    buttons: {
-                        success: {
-                            label: "Save",
-                            className: "btn-success",
+            debugger
+            if (url2.includes("Setup")) {
+                buttons2.success= {
+                    label: "Save",
+                        className: "btn-success",
                             callback: function () {
                                 debugger;
                                 var name = $('#name').val();
@@ -2033,8 +2010,34 @@
                                 //  var answer = $("input[name='awesomeness']:checked").val()
                                 //  console.log("Hello " + name + ". You've chosen " + answer + "")
                             }
-                        }
-                    }
+                }
+                
+            }
+
+            if (Name != "") {
+                bootbox.dialog({
+                    title: "",
+                    message: '<div class="row">  ' +
+                        '<div class="col-md-12"> ' +
+                        '<form class="form-horizontal"> ' +
+                        '<div class="form-group"> ' +
+                        '<label class="form-label" for="name">Likelihood</label> ' +
+                        '<input id="name" name="name" type="search" placeholder="Likelihood" value="' + Name + '" class="form-control input-md"> ' +
+
+                        '</div> ' +
+                        '<div class="form-group"> ' +
+                        '<label class="form-label" for="name">Description</label> ' +
+                        '<textarea id="description1" name="description1" type="search" placeholder="Description" value="' + Desc + '" class="form-control input-md">' + Desc + '</textarea>' +
+
+                        '</div> ' +
+                        '<div class="form-group"> ' +
+                        '<label class="form-label" for="name">Likelihood (%) Factor for ELV Calculation </label> ' +
+                        '<input type="text" class="js-range-slider" name="percentageoccur" value="" /> ' +
+
+                        '</div> ' +
+                        '</div>' +
+                        '</form> </div>  </div>',
+                    buttons: buttons2
                 });
                  $(".js-range-slider").ionRangeSlider({
                     min: 0,
@@ -2042,7 +2045,7 @@
                     //from: 0,
                     //to: 10,
                     grid: true,
-                    step: 0.1,
+                    step: 1,
                     onFinish: function (data) {
                         $("#LHTPerc" + id).val(data.from);
                     }
@@ -2052,7 +2055,7 @@
                     from: $("#LHTPerc" + id).val(),
 
                 });
-                editor = CKEDITOR.replace("description", { toolbar: 'Basic', extraPlugins: 'ckwebspeech', height: 200 });
+                editor = CKEDITOR.replace("description1", { toolbar: 'Basic', extraPlugins: 'ckwebspeech', height: 200 });
                 editor.setData($("#LHTDesc" + id).val())
             }
             else {
@@ -2068,7 +2071,7 @@
                         '</div> ' +
                         '<div class="form-group"> ' +
                         '<label class="form-label" for="name">Description</label> ' +
-                        '<textarea id="description" name="description" type="search" placeholder="Description" value="" class="form-control input-md"></textarea>' +
+                        '<textarea id="description1" name="description1" type="search" placeholder="Description" value="" class="form-control input-md"></textarea>' +
 
                         '</div> ' +
                         '<div class="form-group"> ' +
@@ -2078,25 +2081,7 @@
                         '</div> ' +
                         '</div>' +
                         '</form> </div>  </div>',
-                    buttons: {
-                        success: {
-                            label: "Save",
-                            className: "btn-success",
-                            callback: function () {
-                                debugger;
-                                var name = $('#name').val();
-                                //   var description = $('#description').val();
-
-                                $("#LHTDesc" + id).val(editor.getData())
-                                $("#LHTName" + id).val(name)
-                                $("#L" + id).html(name)
-
-
-                                //  var answer = $("input[name='awesomeness']:checked").val()
-                                //  console.log("Hello " + name + ". You've chosen " + answer + "")
-                            }
-                        }
-                    }
+                    buttons: buttons2
                 });
                  $(".js-range-slider").ionRangeSlider({
                     min: 0,
@@ -2104,12 +2089,12 @@
                     //from: 0,
                     //to: 10,
                     grid: true,
-                    step: 0.1,
+                    step: 1,
                     onFinish: function (data) {
                         $("#LHTPerc" + id).val(data.from);
                     }
                 });
-            editor = CKEDITOR.replace("description", { toolbar: 'Basic', extraPlugins: 'ckwebspeech', height: 200 });
+            editor = CKEDITOR.replace("description1", { toolbar: 'Basic', extraPlugins: 'ckwebspeech', height: 200 });
 
 
             }

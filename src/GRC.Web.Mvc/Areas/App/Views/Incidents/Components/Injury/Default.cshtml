@@ -22,7 +22,8 @@
                 if(i==0)
                 {
                     <div data-repeater-item="" >
-                        <div class="row mb-4 ir">
+                        
+                  <div class="row mb-4 ir">
                             <div class="col-lg-6 col-md-12 col-sm-12">
                                 <div class="form-group">
                                     <label for="Project_AccessType">@L("Type")</label>
@@ -145,7 +146,7 @@
                                 </div>
 
                                 <div class="form-group">
-                                    <div class="input-group-append" data-repeater-delete="">
+                                    <div class="input-group-append del" id="@it.Id" data-repeater-delete="">
                                         <span class="input-group-text bg-transparent">
                                             <i class="fal fa-trash-alt"></i>
                                         </span>
@@ -469,7 +470,7 @@
                                 </div>
 
                                 <div class="form-group">
-                                    <div class="input-group-append" data-repeater-delete="">
+                                    <div class="input-group-append del" id="@it.Id" data-repeater-delete="">
                                         <span class="input-group-text bg-transparent">
                                             <i class="fal fa-trash-alt"></i>
                                         </span>
@@ -804,7 +805,7 @@
                         </div>
 
                     <div class="form-group">
-                        <div class="input-group-append" data-repeater-delete="">
+                            <div class="input-group-append del" id="" data-repeater-delete="">
                             <span class="input-group-text bg-transparent">
                                 <i class="fal fa-trash-alt"></i>
                             </span>
@@ -1018,7 +1019,11 @@
             fields: { text: 'text', value: 'value' ,groupBy: 'group.name'},
             placeholder: 'Select please',
         });
-
+        var dropdownInstance = $(element).data('ejDropDownList');
+        if(dropdownInstance) 
+        { 
+            dropdownInstance.destroy(); 
+        }
 
         dropdownList.appendTo(element);
         debugger
@@ -1045,7 +1050,11 @@
             placeholder: 'Select please',
 
         });
-
+         var dropdownInstance = $(element).data('ejMultiSelect');
+        if(dropdownInstance)
+        {
+            dropdownInstance.destroy();
+        }
 
         dropdownList.appendTo(element);
         if(value)
@@ -1071,6 +1080,11 @@
             fields: { text: 'displayName', value: 'id' },
             placeholder: 'Select please',
         });
+         var dropdownInstance = $(element).data('ejMultiSelect');
+        if(dropdownInstance)
+        {
+            dropdownInstance.destroy();
+        }
         multiSelect.appendTo(element);
          if(value)
         {
@@ -1096,6 +1110,11 @@
             fields: { text: 'displayName', value: 'id' },
             placeholder: 'Select please',
         });
+        var dropdownInstance = $(element).data('ejDropDownList');
+        if(dropdownInstance)
+        {
+            dropdownInstance.destroy();
+        }
         multiSelect.appendTo(element);
         debugger;
         if(value)
