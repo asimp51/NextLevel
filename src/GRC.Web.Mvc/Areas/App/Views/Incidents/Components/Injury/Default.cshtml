@@ -10,14 +10,18 @@
 <div id="kt_repeater_3">
 
     <div data-repeater-list="Repeated" class="repeat">
-      
+
         @if (Model.IncidentInjuries.Count() > 0)
         {
             var i = 0;
 
             @foreach (var it in Model.IncidentInjuries)
             {
-                var bodyPartArray = it.BodyPartData.Split(',');
+                
+                string[] bodyPartArray =null ;
+                
+                if (it.BodyPartData!=null)
+                    bodyPartArray = it.BodyPartData.Split(',');
 
                 if(i==0)
                 {
@@ -160,21 +164,21 @@
                                     <div class="checkbox-wrapper">
                                         <label class="check-box">
                                             <b>Two</b>
-                                            <input type="checkbox" value="1" name="injurypart" data-name="Head" @(bodyPartArray.Contains("1") ? "checked" : "")>
+                                            <input type="checkbox" value="1" name="injurypart" data-name="Head" @(bodyPartArray?.Contains("1") == true ? "checked" : "")>
                                             <span class="checkmark1"></span>
                                         </label>
                                     </div>
                                     <div class="checkbox-wrapper checkbox-wrapper1">
                                         <label class="check-box">
                                             <b>Two</b>
-                                            <input type="checkbox" value="2" name="injurypart" data-name="Neck" @(bodyPartArray.Contains("2") ? "checked" : "")>
+                                            <input type="checkbox" value="2" name="injurypart" data-name="Neck" @(bodyPartArray?.Contains("2") == true ? "checked" : "")>
                                             <span class="checkmark1"></span>
                                         </label>
                                     </div>
                                     <div class="checkbox-wrapper checkbox-wrapper2">
                                         <label class="check-box">
                                             <b>Two</b>
-                                            <input type="checkbox" value="3" name="injurypart" data-name="Face" @(bodyPartArray.Contains("3") ? "checked" : "")>
+                                            <input type="checkbox" value="3" name="injurypart" data-name="Face" @(bodyPartArray?.Contains("3") == true ? "checked" : "")>
                                             <span class="checkmark1"></span>
                                         </label>
                                     </div>
@@ -183,21 +187,21 @@
                                     <div class="checkbox-wrapper">
                                         <label class="check-box">
                                             <b>Two</b>
-                                            <input type="checkbox" value="4" name="injurypart" data-name="Left Shoulder" @(bodyPartArray.Contains("4") ? "checked" : "")>
+                                            <input type="checkbox" value="4" name="injurypart" data-name="Left Shoulder" @(bodyPartArray?.Contains("4") == true ? "checked" : "")>
                                             <span class="checkmark1"></span>
                                         </label>
                                     </div>
                                     <div class="checkbox-wrapper checkbox-wrapper1">
                                         <label class="check-box">
                                             <b>Two</b>
-                                            <input type="checkbox" value="5" name="injurypart" data-name="Chest" @(bodyPartArray.Contains("5") ? "checked" : "")>
+                                            <input type="checkbox" value="5" name="injurypart" data-name="Chest" @(bodyPartArray?.Contains("5") == true ? "checked" : "")>
                                             <span class="checkmark1"></span>
                                         </label>
                                     </div>
                                     <div class="checkbox-wrapper checkbox-wrapper2">
                                         <label class="check-box">
                                             <b>Two</b>
-                                            <input type="checkbox" value="6" name="injurypart" data-name="Right Shoulder" @(bodyPartArray.Contains("6") ? "checked" : "")>
+                                            <input type="checkbox" value="6" name="injurypart" data-name="Right Shoulder" @(bodyPartArray?.Contains("6") == true ? "checked" : "")>
                                             <span class="checkmark1"></span>
                                         </label>
                                     </div>
@@ -208,21 +212,21 @@
                                     <div class="checkbox-wrapper">
                                         <label class="check-box">
                                             <b>Two</b>
-                                            <input type="checkbox" value="7" name="injurypart" data-name="Left Arm" @(bodyPartArray.Contains("7") ? "checked" : "")>
+                                            <input type="checkbox" value="7" name="injurypart" data-name="Left Arm" @(bodyPartArray?.Contains("7") == true ? "checked" : "")>
                                             <span class="checkmark1"></span>
                                         </label>
                                     </div>
                                     <div class="checkbox-wrapper checkbox-wrapper1">
                                         <label class="check-box">
                                             <b>Two</b>
-                                            <input type="checkbox" value="8" name="injurypart" data-name="Back" @(bodyPartArray.Contains("8") ? "checked" : "")>
+                                            <input type="checkbox" value="8" name="injurypart" data-name="Back" @(bodyPartArray?.Contains("8") == true ? "checked" : "")>
                                             <span class="checkmark1"></span>
                                         </label>
                                     </div>
                                     <div class="checkbox-wrapper checkbox-wrapper2">
                                         <label class="check-box">
                                             <b>Two</b>
-                                            <input type="checkbox" value="9" name="injurypart" data-name="Right Arm" @(bodyPartArray.Contains("9") ? "checked" : "")>
+                                            <input type="checkbox" value="9" name="injurypart" data-name="Right Arm" @(bodyPartArray?.Contains("9") == true ? "checked" : "")>
                                             <span class="checkmark1"></span>
                                         </label>
                                     </div>
@@ -232,14 +236,14 @@
                                     <div class="checkbox-wrapper checkbox-wrapper-left">
                                         <label class="check-box">
                                             <b>Two</b>
-                                            <input type="checkbox" value="10" name="injurypart" data-name="Left Hand" @(bodyPartArray.Contains("10") ? "checked" : "")>
+                                            <input type="checkbox" value="10" name="injurypart" data-name="Left Hand" @(bodyPartArray?.Contains("10") == true ? "checked" : "")>
                                             <span class="checkmark1"></span>
                                         </label>
                                     </div>
                                     <div class="checkbox-wrapper checkbox-wrapper2 checkbox-wrapper-right">
                                         <label class="check-box">
                                             <b>Two</b>
-                                            <input type="checkbox" value="11" name="injurypart" data-name="Right Hand" @(bodyPartArray.Contains("11") ? "checked" : "")>
+                                            <input type="checkbox" value="11" name="injurypart" data-name="Right Hand" @(bodyPartArray?.Contains("11") == true ? "checked" : "")>
                                             <span class="checkmark1"></span>
                                         </label>
                                     </div>
@@ -249,14 +253,14 @@
                                     <div class="checkbox-wrapper checkbox-wrapper-left">
                                         <label class="check-box">
                                             <b>Two</b>
-                                            <input type="checkbox" value="12" name="injurypart" data-name="Left Thigh" @(bodyPartArray.Contains("12") ? "checked" : "")>
+                                            <input type="checkbox" value="12" name="injurypart" data-name="Left Thigh" @(bodyPartArray?.Contains("12") == true ? "checked" : "")>
                                             <span class="checkmark1"></span>
                                         </label>
                                     </div>
                                     <div class="checkbox-wrapper checkbox-wrapper2 checkbox-wrapper-right">
                                         <label class="check-box">
                                             <b>Two</b>
-                                            <input type="checkbox" value="13" name="injurypart" data-name="Right Thigh" @(bodyPartArray.Contains("13") ? "checked" : "")>
+                                            <input type="checkbox" value="13" name="injurypart" data-name="Right Thigh" @(bodyPartArray?.Contains("13") == true ? "checked" : "")>
                                             <span class="checkmark1"></span>
                                         </label>
                                     </div>
@@ -266,14 +270,14 @@
                                     <div class="checkbox-wrapper checkbox-wrapper-left">
                                         <label class="check-box">
                                             <b>Two</b>
-                                            <input type="checkbox" value="14" name="injurypart" data-name="Left Knee" @(bodyPartArray.Contains("14") ? "checked" : "")>
+                                            <input type="checkbox" value="14" name="injurypart" data-name="Left Knee" @(bodyPartArray?.Contains("14") == true ? "checked" : "")>
                                             <span class="checkmark1"></span>
                                         </label>
                                     </div>
                                     <div class="checkbox-wrapper checkbox-wrapper2 checkbox-wrapper-right">
                                         <label class="check-box">
                                             <b>Two</b>
-                                            <input type="checkbox" value="15" name="injurypart" data-name="Right Knee" @(bodyPartArray.Contains("15") ? "checked" : "")>
+                                            <input type="checkbox" value="15" name="injurypart" data-name="Right Knee" @(bodyPartArray?.Contains("15") == true ? "checked" : "")>
                                             <span class="checkmark1"></span>
                                         </label>
                                     </div>
@@ -283,14 +287,14 @@
                                     <div class="checkbox-wrapper checkbox-wrapper-left">
                                         <label class="check-box">
                                             <b>Two</b>
-                                            <input type="checkbox" value="16" name="injurypart" data-name="Left Leg" @(bodyPartArray.Contains("16") ? "checked" : "")>
+                                            <input type="checkbox" value="16" name="injurypart" data-name="Left Leg" @(bodyPartArray?.Contains("16") == true ? "checked" : "")>
                                             <span class="checkmark1"></span>
                                         </label>
                                     </div>
                                     <div class="checkbox-wrapper checkbox-wrapper2 checkbox-wrapper-right">
                                         <label class="check-box">
                                             <b>Two</b>
-                                            <input type="checkbox" value="17" name="injurypart" data-name="Right Leg" @(bodyPartArray.Contains("17") ? "checked" : "")>
+                                            <input type="checkbox" value="17" name="injurypart" data-name="Right Leg" @(bodyPartArray?.Contains("17") == true ? "checked" : "")>
                                             <span class="checkmark1"></span>
                                         </label>
                                     </div>
@@ -300,14 +304,14 @@
                                     <div class="checkbox-wrapper checkbox-wrapper-left">
                                         <label class="check-box">
                                             <b>Two</b>
-                                            <input type="checkbox" value="18" name="injurypart" data-name="Left Foot" @(bodyPartArray.Contains("18") ? "checked" : "")>
+                                            <input type="checkbox" value="18" name="injurypart" data-name="Left Foot" @(bodyPartArray?.Contains("18") == true ? "checked" : "")>
                                             <span class="checkmark1"></span>
                                         </label>
                                     </div>
                                     <div class="checkbox-wrapper checkbox-wrapper2 checkbox-wrapper-right">
                                         <label class="check-box">
                                             <b>Two</b>
-                                            <input type="checkbox" value="19" name="injurypart" data-name="Right Foot" @(bodyPartArray.Contains("19") ? "checked" : "")>
+                                            <input type="checkbox" value="19" name="injurypart" data-name="Right Foot" @(bodyPartArray?.Contains("19") == true ? "checked" : "")>
                                             <span class="checkmark1"></span>
                                         </label>
                                     </div>
@@ -484,21 +488,21 @@
                                     <div class="checkbox-wrapper">
                                         <label class="check-box">
                                             <b>Two</b>
-                                            <input type="checkbox" value="1" name="injurypart" data-name="Head" @(bodyPartArray.Contains("1") ? "checked" : "")>
+                                            <input type="checkbox" value="1" name="injurypart" data-name="Head" @(bodyPartArray?.Contains("1") == true ? "checked" : "")>
                                             <span class="checkmark1"></span>
                                         </label>
                                     </div>
                                     <div class="checkbox-wrapper checkbox-wrapper1">
                                         <label class="check-box">
                                             <b>Two</b>
-                                            <input type="checkbox" value="2" name="injurypart" data-name="Neck" @(bodyPartArray.Contains("2") ? "checked" : "")>
+                                            <input type="checkbox" value="2" name="injurypart" data-name="Neck" @(bodyPartArray?.Contains("2") == true ? "checked" : "")>
                                             <span class="checkmark1"></span>
                                         </label>
                                     </div>
                                     <div class="checkbox-wrapper checkbox-wrapper2">
                                         <label class="check-box">
                                             <b>Two</b>
-                                            <input type="checkbox" value="3" name="injurypart" data-name="Face" @(bodyPartArray.Contains("3") ? "checked" : "")>
+                                            <input type="checkbox" value="3" name="injurypart" data-name="Face" @(bodyPartArray?.Contains("3") == true ? "checked" : "")>
                                             <span class="checkmark1"></span>
                                         </label>
                                     </div>
@@ -507,21 +511,21 @@
                                     <div class="checkbox-wrapper">
                                         <label class="check-box">
                                             <b>Two</b>
-                                            <input type="checkbox" value="4" name="injurypart" data-name="Left Shoulder" @(bodyPartArray.Contains("4") ? "checked" : "")>
+                                            <input type="checkbox" value="4" name="injurypart" data-name="Left Shoulder" @(bodyPartArray?.Contains("4") == true ? "checked" : "")>
                                             <span class="checkmark1"></span>
                                         </label>
                                     </div>
                                     <div class="checkbox-wrapper checkbox-wrapper1">
                                         <label class="check-box">
                                             <b>Two</b>
-                                            <input type="checkbox" value="5" name="injurypart" data-name="Chest" @(bodyPartArray.Contains("5") ? "checked" : "")>
+                                            <input type="checkbox" value="5" name="injurypart" data-name="Chest" @(bodyPartArray?.Contains("5") == true ? "checked" : "")>
                                             <span class="checkmark1"></span>
                                         </label>
                                     </div>
                                     <div class="checkbox-wrapper checkbox-wrapper2">
                                         <label class="check-box">
                                             <b>Two</b>
-                                            <input type="checkbox" value="6" name="injurypart" data-name="Right Shoulder" @(bodyPartArray.Contains("6") ? "checked" : "")>
+                                            <input type="checkbox" value="6" name="injurypart" data-name="Right Shoulder" @(bodyPartArray?.Contains("6") == true ? "checked" : "")>
                                             <span class="checkmark1"></span>
                                         </label>
                                     </div>
@@ -532,21 +536,21 @@
                                     <div class="checkbox-wrapper">
                                         <label class="check-box">
                                             <b>Two</b>
-                                            <input type="checkbox" value="7" name="injurypart" data-name="Left Arm" @(bodyPartArray.Contains("7") ? "checked" : "")>
+                                            <input type="checkbox" value="7" name="injurypart" data-name="Left Arm" @(bodyPartArray?.Contains("7") == true ? "checked" : "")>
                                             <span class="checkmark1"></span>
                                         </label>
                                     </div>
                                     <div class="checkbox-wrapper checkbox-wrapper1">
                                         <label class="check-box">
                                             <b>Two</b>
-                                            <input type="checkbox" value="8" name="injurypart" data-name="Back" @(bodyPartArray.Contains("8") ? "checked" : "")>
+                                            <input type="checkbox" value="8" name="injurypart" data-name="Back" @(bodyPartArray?.Contains("8") == true ? "checked" : "")>
                                             <span class="checkmark1"></span>
                                         </label>
                                     </div>
                                     <div class="checkbox-wrapper checkbox-wrapper2">
                                         <label class="check-box">
                                             <b>Two</b>
-                                            <input type="checkbox" value="9" name="injurypart" data-name="Right Arm" @(bodyPartArray.Contains("9") ? "checked" : "")>
+                                            <input type="checkbox" value="9" name="injurypart" data-name="Right Arm" @(bodyPartArray?.Contains("9") == true ? "checked" : "")>
                                             <span class="checkmark1"></span>
                                         </label>
                                     </div>
@@ -556,14 +560,14 @@
                                     <div class="checkbox-wrapper checkbox-wrapper-left">
                                         <label class="check-box">
                                             <b>Two</b>
-                                            <input type="checkbox" value="10" name="injurypart" data-name="Left Hand" @(bodyPartArray.Contains("10") ? "checked" : "")>
+                                            <input type="checkbox" value="10" name="injurypart" data-name="Left Hand" @(bodyPartArray?.Contains("10") == true ? "checked" : "")>
                                             <span class="checkmark1"></span>
                                         </label>
                                     </div>
                                     <div class="checkbox-wrapper checkbox-wrapper2 checkbox-wrapper-right">
                                         <label class="check-box">
                                             <b>Two</b>
-                                            <input type="checkbox" value="11" name="injurypart" data-name="Right Hand" @(bodyPartArray.Contains("11") ? "checked" : "")>
+                                            <input type="checkbox" value="11" name="injurypart" data-name="Right Hand" @(bodyPartArray?.Contains("11") == true ? "checked" : "")>
                                             <span class="checkmark1"></span>
                                         </label>
                                     </div>
@@ -573,14 +577,14 @@
                                     <div class="checkbox-wrapper checkbox-wrapper-left">
                                         <label class="check-box">
                                             <b>Two</b>
-                                            <input type="checkbox" value="12" name="injurypart" data-name="Left Thigh" @(bodyPartArray.Contains("12") ? "checked" : "")>
+                                            <input type="checkbox" value="12" name="injurypart" data-name="Left Thigh" @(bodyPartArray?.Contains("12") == true ? "checked" : "")>
                                             <span class="checkmark1"></span>
                                         </label>
                                     </div>
                                     <div class="checkbox-wrapper checkbox-wrapper2 checkbox-wrapper-right">
                                         <label class="check-box">
                                             <b>Two</b>
-                                            <input type="checkbox" value="13" name="injurypart" data-name="Right Thigh" @(bodyPartArray.Contains("13") ? "checked" : "")>
+                                            <input type="checkbox" value="13" name="injurypart" data-name="Right Thigh" @(bodyPartArray?.Contains("13") == true ? "checked" : "")>
                                             <span class="checkmark1"></span>
                                         </label>
                                     </div>
@@ -590,14 +594,14 @@
                                     <div class="checkbox-wrapper checkbox-wrapper-left">
                                         <label class="check-box">
                                             <b>Two</b>
-                                            <input type="checkbox" value="14" name="injurypart" data-name="Left Knee" @(bodyPartArray.Contains("14") ? "checked" : "")>
+                                            <input type="checkbox" value="14" name="injurypart" data-name="Left Knee" @(bodyPartArray?.Contains("14") == true ? "checked" : "")>
                                             <span class="checkmark1"></span>
                                         </label>
                                     </div>
                                     <div class="checkbox-wrapper checkbox-wrapper2 checkbox-wrapper-right">
                                         <label class="check-box">
                                             <b>Two</b>
-                                            <input type="checkbox" value="15" name="injurypart" data-name="Right Knee" @(bodyPartArray.Contains("15") ? "checked" : "")>
+                                            <input type="checkbox" value="15" name="injurypart" data-name="Right Knee" @(bodyPartArray?.Contains("15") == true ? "checked" : "")>
                                             <span class="checkmark1"></span>
                                         </label>
                                     </div>
@@ -607,14 +611,14 @@
                                     <div class="checkbox-wrapper checkbox-wrapper-left">
                                         <label class="check-box">
                                             <b>Two</b>
-                                            <input type="checkbox" value="16" name="injurypart" data-name="Left Leg" @(bodyPartArray.Contains("16") ? "checked" : "")>
+                                            <input type="checkbox" value="16" name="injurypart" data-name="Left Leg" @(bodyPartArray?.Contains("16") == true ? "checked" : "")>
                                             <span class="checkmark1"></span>
                                         </label>
                                     </div>
                                     <div class="checkbox-wrapper checkbox-wrapper2 checkbox-wrapper-right">
                                         <label class="check-box">
                                             <b>Two</b>
-                                            <input type="checkbox" value="17" name="injurypart" data-name="Right Leg" @(bodyPartArray.Contains("17") ? "checked" : "")>
+                                            <input type="checkbox" value="17" name="injurypart" data-name="Right Leg" @(bodyPartArray?.Contains("17") == true ? "checked" : "")>
                                             <span class="checkmark1"></span>
                                         </label>
                                     </div>
@@ -624,14 +628,14 @@
                                     <div class="checkbox-wrapper checkbox-wrapper-left">
                                         <label class="check-box">
                                             <b>Two</b>
-                                            <input type="checkbox" value="18" name="injurypart" data-name="Left Foot" @(bodyPartArray.Contains("18") ? "checked" : "")>
+                                            <input type="checkbox" value="18" name="injurypart" data-name="Left Foot" @(bodyPartArray?.Contains("18") == true ? "checked" : "")>
                                             <span class="checkmark1"></span>
                                         </label>
                                     </div>
                                     <div class="checkbox-wrapper checkbox-wrapper2 checkbox-wrapper-right">
                                         <label class="check-box">
                                             <b>Two</b>
-                                            <input type="checkbox" value="19" name="injurypart" data-name="Right Foot" @(bodyPartArray.Contains("19") ? "checked" : "")>
+                                            <input type="checkbox" value="19" name="injurypart" data-name="Right Foot" @(bodyPartArray?.Contains("19") == true ? "checked" : "")>
                                             <span class="checkmark1"></span>
                                         </label>
                                     </div>

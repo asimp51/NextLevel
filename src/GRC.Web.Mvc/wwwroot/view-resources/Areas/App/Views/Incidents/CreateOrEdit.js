@@ -4,6 +4,7 @@
     $(function () {
         var _incidentsService = abp.services.app.incidents;
         var _todolistsService = abp.services.app.todolists;
+        var _incidentInjuriesService = abp.services.app.incidentInjuries;
 
         var _$incidentInformationForm = $('form[name=IncidentInformationsForm]');
         _$incidentInformationForm.validate();
@@ -50,6 +51,159 @@
             locale: abp.localization.currentLanguage.name,
             format: 'L LT'
         });
+        $('#kt_repeater_3').repeater({
+            initEmpty: false,
+
+            defaultValues: {
+                'text-input': 'foo'
+            },
+
+            show: function () {
+                debugger;
+                var url = window.location.href;
+                var id = $(this).find(".del").attr("id", "");
+
+                if (!isLastSegmentDigit(url)) {
+                    var repeaterItems = $("div[data-repeater-item] > div.ir").length;
+                    el = Math.random();
+
+                    $(this).find("input*[id*='Project_AccessType1']").attr('id', "Project_AccessType1" + (el + repeaterItems));
+                    $(this).find("label*[for*='Project_AccessType1']").attr('for', "Project_AccessType1" + (el + repeaterItems));
+                    $(this).find("input*[id*='Project_AccessType2']").attr('id', "Project_AccessType2" + (el + repeaterItems));
+                    $(this).find("label*[for*='Project_AccessType2']").attr('for', "Project_AccessType2" + (el + repeaterItems));
+                    //var repeaterItems = $('span[id="increment"]').length;
+                    //$(this).find("span[id='increment'").text(repeaterItems);
+                    //var id = $(this).find("a")[1].id;
+                    //$(this).find("a[id='" + id + "'").attr('id', "0");
+
+                    //  $(this).find("a[class='addNote'").val(0);
+
+                    $(this).slideDown();
+
+                    $(this).find(".deprt").attr("id", "OrganizationUnitId" + repeaterItems)
+
+                    $(this).find(".injuryN").attr("id", "injuryNatureId" + repeaterItems)
+                    $(this).find(".injuryT").attr("id", "incidentTreatmentId" + repeaterItems)
+                    $(this).find(".injuryC").attr("id", "injuryClassificationId" + repeaterItems)
+
+                    initializeDropDownTree0(document.getElementById($(this).find(".deprt").attr("id")));
+
+                    initializeDropDownTree(document.getElementById($(this).find(".injuryN").attr("id")));
+                    initializeDropDownTree1(document.getElementById($(this).find(".injuryT").attr("id")));
+                    initializeDropDownTree2(document.getElementById($(this).find(".injuryC").attr("id")));
+
+                }
+                else {
+                    var repeaterItems = $("div[data-repeater-item] > div.ir").length - 1;
+                    el = Math.random();
+
+                    $(this).find("input*[id*='Project_AccessType1']").attr('id', "Project_AccessType1" + (el + repeaterItems));
+                    $(this).find("label*[for*='Project_AccessType1']").attr('for', "Project_AccessType1" + (el + repeaterItems));
+                    $(this).find("input*[id*='Project_AccessType2']").attr('id', "Project_AccessType2" + (el + repeaterItems));
+                    $(this).find("label*[for*='Project_AccessType2']").attr('for', "Project_AccessType2" + (el + repeaterItems));
+                    //var repeaterItems = $('span[id="increment"]').length;
+                    //$(this).find("span[id='increment'").text(repeaterItems);
+                    //var id = $(this).find("a")[1].id;
+                    //$(this).find("a[id='" + id + "'").attr('id', "0");
+
+                    //  $(this).find("a[class='addNote'").val(0);
+
+                    $(this).slideDown();
+
+                    $(this).find(".deprt").attr("id", "OrganizationUnitId" + (el + repeaterItems))
+
+                    $(this).find(".injuryN").attr("id", "injuryNatureId" + (el + repeaterItems))
+                    $(this).find(".injuryT").attr("id", "incidentTreatmentId" + (el + repeaterItems))
+                    $(this).find(".injuryC").attr("id", "injuryClassificationId" + (el + repeaterItems))
+
+
+
+                    initializeDropDownTree0(document.getElementById($(this).find(".deprt").attr("id")));
+
+                    initializeDropDownTree(document.getElementById($(this).find(".injuryN").attr("id")));
+                    initializeDropDownTree1(document.getElementById($(this).find(".injuryT").attr("id")));
+                    initializeDropDownTree2(document.getElementById($(this).find(".injuryC").attr("id")));
+                }
+            },
+
+            hide: function (deleteElement) {
+                debugger
+                var id = $(this).find(".del")[0].id;
+                if (id != "") {
+                    abp.message.confirm(
+                        '',
+                        app.localize('AreYouSure'),
+                        function (isConfirmed) {
+                            if (isConfirmed) {
+                                _incidentInjuriesService.delete({
+                                    id: id
+                                }).done(function () {
+                                    abp.notify.success(app.localize('SuccessfullyDeleted'));
+                                    $(this).slideUp(deleteElement);
+
+                                });
+                            }
+                        }
+
+                    );
+                }
+                else {
+                    $(this).slideUp(deleteElement);
+
+                }
+
+            },
+            ready: function () {
+                debugger
+
+                var url = window.location.href;
+                if (!isLastSegmentDigit(url)) {
+                    initializeDropDownTree0("#OrganizationUnitId");
+                    initializeDropDownTree("#injuryNatureId");
+
+                    initializeDropDownTree1("#incidentTreatmentId");
+                    initializeDropDownTree2("#injuryClassificationId");
+                }
+
+            }
+        });
+        $("#organizationUnit,#UnsafePractices,#Prevention,#incidentUnsafeConditionId,#UnsafeWorkplaces,#incidentUnsafePeopleId,#assaultDepartmentId,#incidentPreventionId,#incidentSubCategoryId,#classification,#weatherCondition").select2();
+
+        $("#Incident_IncidentNotifiedName,#Incident_IncidentWitnessName,#IncidentResponce_WhoNoified,#Incident_ObservationInvolved,#Incident_ObservationWintnessName").select2({
+            tags: true,
+            tokenSeparators: [','],
+            createTag: function (params) {
+                var term = params.term;
+                debugger;
+                var $element = $(this.$element); // Get the current Select2 element 
+                var elementId = $element.attr('id'); // Get the ID of the Select2 element
+                // Check if the term contains an '@' symbol  
+                if (term.indexOf('@') !== -1) {
+                    // Remove the '@' symbol from the term  
+                    var cleanTerm = term.replace('@', '');
+
+                    // Get the select2 element's ID 
+                    // Check if the term already exists in the options of the current select2 element
+                    var exists = false;
+                    $("#" + elementId + " option").each(function () {
+                        if ($.trim($(this).text()) === cleanTerm) {
+                            exists = true; return false; // Exit the loop
+                        }
+                    }); // Return null if the term already exists to avoid duplication 
+                    if (exists) { return null; }
+                    // Return the cleaned term as the new tag  
+                    return {
+                        id: cleanTerm,
+                        text: cleanTerm
+                    };
+                }
+
+                // Return null to disable tag creation if '@' is not present  
+                return null;
+            }
+
+        });
+
         // apply condition if it is submited then dont get location
         debugger;
         if (isSubmitMap)
@@ -235,112 +389,14 @@
 
         }
 
-        $("#organizationUnit,#UnsafePractices,#Prevention,#incidentUnsafeConditionId,#UnsafeWorkplaces,#incidentUnsafePeopleId,#assaultDepartmentId,#incidentPreventionId,#incidentSubCategoryId,#classification,#weatherCondition").select2();
 
         //$('select').select2({
         //    width: '100%'
         //    //theme: "bootstrap"
         //});
         const dropzones = []
-        $('#kt_repeater_3').repeater({
-            initEmpty: false,
 
-            defaultValues: {
-                'text-input': 'foo'
-            },
 
-            show: function () {
-                debugger;
-                var url = window.location.href;
-                if (!isLastSegmentDigit(url)) {
-                    var repeaterItems = $("div[data-repeater-item] > div.ir").length;
-                    el = Math.random();
-
-                    $(this).find("input*[id*='Project_AccessType1']").attr('id', "Project_AccessType1" + (el + repeaterItems));
-                    $(this).find("label*[for*='Project_AccessType1']").attr('for', "Project_AccessType1" + (el + repeaterItems));
-                    $(this).find("input*[id*='Project_AccessType2']").attr('id', "Project_AccessType2" + (el + repeaterItems));
-                    $(this).find("label*[for*='Project_AccessType2']").attr('for', "Project_AccessType2" + (el + repeaterItems));
-                    //var repeaterItems = $('span[id="increment"]').length;
-                    //$(this).find("span[id='increment'").text(repeaterItems);
-                    //var id = $(this).find("a")[1].id;
-                    //$(this).find("a[id='" + id + "'").attr('id', "0");
-
-                    //  $(this).find("a[class='addNote'").val(0);
-
-                    $(this).slideDown();
-
-                    $(this).find(".deprt").attr("id", "OrganizationUnitId" + repeaterItems)
-
-                    $(this).find(".injuryN").attr("id", "injuryNatureId" + repeaterItems)
-                    $(this).find(".injuryT").attr("id", "incidentTreatmentId" + repeaterItems)
-                    $(this).find(".injuryC").attr("id", "injuryClassificationId" + repeaterItems)
-
-                    initializeDropDownTree0(document.getElementById($(this).find(".deprt").attr("id")));
-
-                    initializeDropDownTree(document.getElementById($(this).find(".injuryN").attr("id")));
-                    initializeDropDownTree1(document.getElementById($(this).find(".injuryT").attr("id")));
-                    initializeDropDownTree2(document.getElementById($(this).find(".injuryC").attr("id")));
-
-                }
-                else {
-                    var repeaterItems = $("div[data-repeater-item] > div.ir").length - 1;
-                    el = Math.random();
-
-                    $(this).find("input*[id*='Project_AccessType1']").attr('id', "Project_AccessType1" + (el + repeaterItems));
-                    $(this).find("label*[for*='Project_AccessType1']").attr('for', "Project_AccessType1" + (el + repeaterItems));
-                    $(this).find("input*[id*='Project_AccessType2']").attr('id', "Project_AccessType2" + (el + repeaterItems));
-                    $(this).find("label*[for*='Project_AccessType2']").attr('for', "Project_AccessType2" + (el + repeaterItems));
-                    //var repeaterItems = $('span[id="increment"]').length;
-                    //$(this).find("span[id='increment'").text(repeaterItems);
-                    //var id = $(this).find("a")[1].id;
-                    //$(this).find("a[id='" + id + "'").attr('id', "0");
-
-                    //  $(this).find("a[class='addNote'").val(0);
-
-                    $(this).slideDown();
-
-                    $(this).find(".deprt").attr("id", "OrganizationUnitId" + repeaterItems)
-
-                    $(this).find(".injuryN").attr("id", "injuryNatureId" + repeaterItems)
-                    $(this).find(".injuryT").attr("id", "incidentTreatmentId" + repeaterItems)
-                    $(this).find(".injuryC").attr("id", "injuryClassificationId" + repeaterItems)
-
-                    initializeDropDownTree0(document.getElementById($(this).find(".deprt").attr("id")));
-
-                    initializeDropDownTree(document.getElementById($(this).find(".injuryN").attr("id")));
-                    initializeDropDownTree1(document.getElementById($(this).find(".injuryT").attr("id")));
-                    initializeDropDownTree2(document.getElementById($(this).find(".injuryC").attr("id")));
-                }
-            },
-
-            hide: function (deleteElement) {
-
-                abp.message.confirm(
-                    '',
-                    app.localize('AreYouSure'),
-                    function (isConfirmed) {
-                        if (isConfirmed) {
-                            $(this).slideUp(deleteElement);
-                            abp.notify.success(app.localize('SuccessfullyDeleted'));
-                        }
-                    }
-                );
-
-            },
-            ready: function () {
-                debugger
-
-                var url = window.location.href;
-                if (!isLastSegmentDigit(url)) {
-                    initializeDropDownTree0("#OrganizationUnitId");
-                    initializeDropDownTree("#injuryNatureId");
-
-                    initializeDropDownTree1("#incidentTreatmentId");
-                    initializeDropDownTree2("#injuryClassificationId");
-                }
-
-            }
-        });
         function isLastSegmentDigit(url) {
             var pattern = /\/(\d+)$/;
             // Regular expression to match a trailing digit after a slash 
@@ -743,40 +799,6 @@
         //var editor = CKEDITOR.replace("Incident_WhatHappend", { height: 150 });
 
 
-        $("#Incident_IncidentNotifiedName,#Incident_IncidentWitnessName,#IncidentResponce_WhoNoified,#Incident_ObservationInvolved,#Incident_ObservationWintnessName").select2({
-            tags: true,
-            tokenSeparators: [','],
-            createTag: function (params) {
-                var term = params.term;
-                debugger;
-                var $element = $(this.$element); // Get the current Select2 element 
-                var elementId = $element.attr('id'); // Get the ID of the Select2 element
-                // Check if the term contains an '@' symbol  
-                if (term.indexOf('@') !== -1) {
-                    // Remove the '@' symbol from the term  
-                    var cleanTerm = term.replace('@', '');
-
-                    // Get the select2 element's ID 
-                    // Check if the term already exists in the options of the current select2 element
-                    var exists = false;
-                    $("#" + elementId + " option").each(function () {
-                        if ($.trim($(this).text()) === cleanTerm) {
-                            exists = true; return false; // Exit the loop
-                        }
-                    }); // Return null if the term already exists to avoid duplication 
-                    if (exists) { return null; }
-                    // Return the cleaned term as the new tag  
-                    return {
-                        id: cleanTerm,
-                        text: cleanTerm
-                    };
-                }
-
-                // Return null to disable tag creation if '@' is not present  
-                return null;
-            }
-
-        });
 
         // Function to remove duplicates from select options 
         function removeDuplicates(selectElement) {
