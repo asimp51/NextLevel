@@ -40,6 +40,6 @@ namespace GRC.InternalAudit
 
 		Task<FileDto> GetInternalAuditSchedulesToExcel(GetAllInternalAuditSchedulesForExcelInput input);
 
-		
+        Task<GetReportForViewDto> GetTestReport();
     }
 }
