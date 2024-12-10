@@ -87,7 +87,7 @@ namespace GRC.Web.Areas.App.Services
 
             GetReportForViewDto getReportForEditOutput;
 
-            if (url == "RiskReport")
+            if (url == "1")
             {
                 
                 getReportForEditOutput = await _risksAppService.GetReport();
