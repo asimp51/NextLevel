@@ -63,7 +63,6 @@
             processing: false,
 
             bFilter: false,
-            'order': [[2, 'asc']],
             listAction: {
                 ajaxFunction: _objectivesService.getAllProjects,
                 inputFilter: function () {
@@ -89,7 +88,7 @@
                 }
             },
             "fnCreatedRow": function (nRow, aData, iDataIndex) {
-                
+
                 $(nRow).attr('id', "Ob" + aData.objective.id);
                 if (aData.objective.status == 2) {
                     //console.log(data.dispatcher);
@@ -210,7 +209,7 @@
                     var page = 0;
                     debugger
 
-                   //page Total
+                    //page Total
                     //rows.rows({
                     //    order: 'current',
                     //    page: 'current'
@@ -234,7 +233,7 @@
 
                         .attr('data-name', group)
                         .toggleClass('collapsed', collapsed);
-                       //   .toggleClass('shown', !collapsed);
+                    //   .toggleClass('shown', !collapsed);
 
                 }
             },
@@ -363,7 +362,7 @@
                     targets: 2,
                     data: "objectiveLevelLevelName",
                     name: "objectiveLevelFk.levelName",
-                      visible: false,
+                    visible: false,
 
                 },
                 {
@@ -469,7 +468,7 @@
                     data: "objective.creationTime",
                     render: function (creationTime) {
                         debugger;
-                      //  return moment.utc(creationTime).local().format('L');
+                        //  return moment.utc(creationTime).local().format('L');
 
                         return moment(creationTime).format('L');
                     }
@@ -772,7 +771,9 @@
                 {
                     targets: 3,
                     data: "organizationUnitDisplayName",
-                    name: "OrganizationUnitDisplayName"
+                    name: "OrganizationUnitDisplayName",
+                    "sortable": false,
+
 
 
                 },
@@ -780,6 +781,7 @@
                 {
                     targets: 4,
                     data: "",
+                    "sortable": false,
                     render: function (userName2, type, row, meta) {
                         var profilePicture = "/Profile/GetProfilePictureByUser?userId=" + row.objective.userId;
                         var html = '<a href="#" class="btn-m-s"><img src = "' + profilePicture + '"}" class="profile-image-sm rounded-circle">  </a >';
@@ -1029,7 +1031,7 @@
                 .addClass('loading')
                 .attr("id", "div" + id)
                 .text('Loading...');
-                            abp.ui.setBusy();
+            abp.ui.setBusy();
 
             $.ajax({
                 type: "POST",
@@ -1039,7 +1041,7 @@
                 async: false,
                 success: function (data) {
                     debugger
-                                        abp.ui.clearBusy();
+                    abp.ui.clearBusy();
 
                     div.html(data).removeClass('loading');
 

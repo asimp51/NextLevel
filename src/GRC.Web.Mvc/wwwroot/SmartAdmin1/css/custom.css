@@ -13440,11 +13440,11 @@ label.menu-open-button {
 	opacity: 0.10;
 }
 .top-box small{
-	font-size: 18px;
-	color: #341F97;
+	font-size: 14px;
+	/* color: #341F97; */
 }
 .top-box h3{
-	color: #341F97;
+	/* color: #341F97; */
 	font-weight: 500;
 	font-size: 45px;
 	padding-top: 15px;
@@ -13454,7 +13454,7 @@ label.menu-open-button {
 	display: block;
 	/* border: 1px solid rgb(46, 122, 197); */
 	/* border-radius: 62% !important; */
-	background-color: rgb(255, 255, 255);
+	/* background-color: rgb(255, 255, 255); */
 	box-shadow: 0px 0px 20px 0px rgba(0, 0, 0, 0.24);
 	/* width: 166px; */
 	text-align: center;
