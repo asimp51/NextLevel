@@ -910,7 +910,15 @@ namespace GRC.InternalAudit
 			return data;
 
 		}
-	}
+        public async Task<GetReportForViewDto> GetTestReport()
+        {
+            var report = await _reportRepository.FirstOrDefaultAsync(c => c.Title == "TestReport");
+
+            var output = new GetReportForViewDto { Report = ObjectMapper.Map<ReportDto>(report) };
+
+            return output;
+        }
+    }
 	 
 	
 }
