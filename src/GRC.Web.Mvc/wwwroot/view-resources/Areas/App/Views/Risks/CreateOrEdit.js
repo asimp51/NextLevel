@@ -257,9 +257,10 @@
             else if (target == "#tab_forms_widget_2") {
                 $("#riskType").val(this.id)
                 $(".RiskLoading").show()
+                if (abp.features.isEnabled("App.ModuleFeature.OrganizationalContext")) {
+                    _AddContextModal.open({ Title: app.localize("DepartmentalRisk") + " - " + app.localize("DepartmentalRiskDescription") });
 
-                _AddContextModal.open({ Title: app.localize("DepartmentalRisk") + " - " + app.localize("DepartmentalRiskDescription") });
-                abp.event.trigger('app.UpdateActivity', { id: 0 });
+                } abp.event.trigger('app.UpdateActivity', { id: 0 });
 
 
             }

@@ -12,6 +12,8 @@ using Abp.Domain.Repositories;
 using Abp.Organizations;
 using System.Collections.Generic;
 using System.Linq.Dynamic.Core;
+using System;
+using Abp.Domain.Entities;
 
 namespace GRC.Authorization.Users
 {
@@ -43,6 +45,7 @@ namespace GRC.Authorization.Users
             if (userWithOrgUnits.OrganizationUnitId !=null)
             {
                 Ou.Add((long)userWithOrgUnits.OrganizationUnitId);
+
             }
             string organizationUnitsJson = JsonSerializer.Serialize(Ou);
             string parentOrganizationUnitsJson = JsonSerializer.Serialize(pOU);
@@ -54,6 +57,11 @@ namespace GRC.Authorization.Users
             if (userWithOrgUnits.OrganizationUnitId != null )
             {
                 string organizationUnitJson = JsonSerializer.Serialize(userWithOrgUnits.OrganizationUnitId);
+                var rootParentId = GetUserRootParentId(user.OrganizationUnitId);
+                string UserParentorganizationUnitJson = JsonSerializer.Serialize(rootParentId);
+
+                claim.Identities.First().AddClaim(new Claim("Application_UserParentOrganizationUnit", UserParentorganizationUnitJson));
+
                 claim.Identities.First().AddClaim(new Claim("Application_OrganizationUnit", organizationUnitJson));
             }
                 claim.Identities.First().AddClaim(new Claim("Application_OrganizationUnits", organizationUnitsJson));
@@ -91,5 +99,23 @@ namespace GRC.Authorization.Users
             //    .Include(u => u.OrganizationUnits)
             //    .FirstOrDefaultAsync(u => u.Id == userId);
         }
+
+        public long? GetRootParentId(long? organizationUnitId)
+        {
+            var organizationUnit = _organizationUnitRepository.FirstOrDefault(c=>c.Id== organizationUnitId);
+            if (organizationUnit == null || organizationUnit.ParentId == null)
+            {
+                return organizationUnit?.Id;
+            }
+
+            return GetRootParentId(organizationUnit.ParentId.Value);
+        }
+        public long? GetUserRootParentId(long? OrganizationUnitId)
+        {
+          
+          return GetRootParentId(OrganizationUnitId);
+           
+        }
+
     }
 }

@@ -40,12 +40,18 @@ namespace GRC.RiskManagement
 
 		 public async Task<PagedResultDto<GetRiskTypeForViewDto>> GetAll(GetAllRiskTypesInput input)
          {
-			//using (_unitOfWorkManager.Current.DisableFilter(AbpDataFilters.MayHaveTenant))
-			//{
-				var filteredRiskTypes = _riskTypeRepository.GetAll()
+            var claims = _httpContextAccessor.HttpContext.User.Claims;
+
+            
+            // Extract claim for Application_OrganizationUnit (single number)
+            var ParentOrganizationUnitClaims = claims
+                .Where(c => c.Type == "Application_UserParentOrganizationUnit")
+                .Select(c => Convert.ToInt64(c.Value)).ToList();
+			var filteredRiskTypes = _riskTypeRepository.GetAll()
 						.WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false || e.Title.Contains(input.Filter) || e.Description.Contains(input.Filter))
 						.WhereIf(!string.IsNullOrWhiteSpace(input.TitleFilter), e => e.Title == input.TitleFilter)
-						.WhereIf(!string.IsNullOrWhiteSpace(input.DescriptionFilter), e => e.Description == input.DescriptionFilter);
+						.WhereIf(!string.IsNullOrWhiteSpace(input.DescriptionFilter), e => e.Description == input.DescriptionFilter)
+						.Where(c => ParentOrganizationUnitClaims.Contains((long)c.OrganizationUnitId));
 
 				var pagedAndFilteredRiskTypes = filteredRiskTypes
 					.OrderBy(input.Sorting ?? "id asc")

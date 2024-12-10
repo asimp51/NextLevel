@@ -4,6 +4,7 @@
 @using GRC.Web.Areas.App.Models.Risks
 @using GRC.Web.Areas.App.Startup
 @using GRC.Web.Areas.App.Views.Shared.Components.RiskActivity
+@using GRC.Features
 @model CreateOrEditRiskViewModel
 
 @{
@@ -90,6 +91,7 @@
 
                 <!--end::Item-->
                 <!--begin::Item-->
+                  
                 <li class="nav-item  col-sm flex-grow-1 flex-shrink-0 mr-3 mb-3 mb-lg-0">
                     <a class="nav-link border d-flex flex-grow-1 rounded flex-column align-items-center @(Model.IsEditMode ? Model.Risk.RiskType == 2 ? "active" : "" : "")" @(Model.IsEditMode ? Model.Risk.RiskType == 2 ? "" : "style=pointer-events:none" : "") id="2" data-toggle="pill" href="#tab_forms_widget_2">
                         <div class="pb-3 pt-2 border-top-0 border-left-0 border-right-0 text-muted">
@@ -114,6 +116,8 @@
 
                     </a>
                 </li>
+
+                
                 <!--end::Item-->
                 <!--begin::Item-->
                 <li class="nav-item col-sm flex-grow-1 flex-shrink-0 mr-3 mb-3 mb-lg-0">

@@ -3863,21 +3863,37 @@ else
             let row = $(this).closest('.row');
                      var bImpact=parseInt(amount) *((parseInt(bMinC)+parseInt(bMaxC))/2)/100;
                                         var blike=  (parseInt(bLikeP)/100);
-                                        var bELV =bImpact*blike;
+                                        var bELV =parseInt(bImpact*blike);
                                          row.find('#CurrentEL').val(bELV);
 
                                          var cImpact=parseInt(amount) *((parseInt(cMinC)+parseInt(cMaxC))/2)/100;
                                         var clike=  (parseInt(cLikeP)/100);
-                                        var cELV =cImpact*clike;
+                                                var cELV =parseInt(cImpact*clike);
                                         row.find('#InherentEL').val(cELV);
                                         var rImpact=parseInt(amount) *((parseInt(rMinC)+parseInt(rMaxC))/2)/100;
                                         var rlike=  (parseInt(rLikeP)/100);
-                                        var rELV =rImpact*rlike;
+                                        var rELV =parseInt(rImpact*rlike);
                                         row.find('#ResidualEL').val(rELV);
+                                        if (cELV === 0) { 
+                                         row.find('#ICRiskFactor').val(0);
+                                         row.find('#IRRiskFactor').val(0);
+                                            } 
+                                            else 
+                                            {
+                                                row.find('#ICRiskFactor').val(parseInt(((cELV-bELV)/cELV)*100));
+                                               row.find('#IRRiskFactor').val(parseInt(((cELV-rELV)/cELV)*100));
 
-                                        row.find('#ICRiskFactor').val(parseInt(((cELV-bELV)/cELV)*100));
-                                        row.find('#CRRiskFactor').val(parseInt(((bELV-rELV)/bELV)*100));
-                                        row.find('#IRRiskFactor').val(parseInt(((cELV-rELV)/cELV)*100));
+                                            }
+
+                                                             if (bELV === 0) {
+                                                         row.find('#CRRiskFactor').val(0);
+                                                    }
+                                                    else
+                                                    {
+                                                                                                        row.find('#CRRiskFactor').val(parseInt(((bELV-rELV)/bELV)*100));
+
+                                                    }
+
             if (!isNaN(amount) && amount.trim() !== '') {
                 total += parseFloat(amount);
             }
