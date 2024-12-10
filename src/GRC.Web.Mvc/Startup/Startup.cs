@@ -128,6 +128,10 @@ namespace GRC.Web.Startup
             services.AddScoped<StrategyDataSource>();
             services.AddScoped<AuditDataSource>();
 
+            services.AddResponseCompression(options =>
+            {
+                options.EnableForHttps = true;
+            });
             services.AddSingleton(typeof(IConverter), new SynchronizedConverter(new PdfTools()));
             services.AddDevExpressControls();
             ScriptPermissionManager.GlobalInstance = new ScriptPermissionManager(ExecutionMode.Unrestricted);

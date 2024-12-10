@@ -1,0 +1,13 @@
+﻿@using System.Globalization
+@using GRC.Web.Areas.App.Models.Common.Modals
+
+
+
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(""))
+
+<div class="modal-body">
+    <img src="~/Images/RiskAppetite.jpg" />
+
+</div>
+
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithSaveAndCancel.cshtml")

@@ -12,36 +12,45 @@ using GRC.Web.Areas.App.PredefinedReports;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Hosting;
 using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
+using static System.Windows.Forms.VisualStyles.VisualStyleElement.StartPanel;
 
 namespace GRC.Web.Areas.App.Services
 {
     [IgnoreAntiforgeryToken]
     public class CustomReportStorageWebExtension : ReportStorageWebExtension
     {
-        readonly string ReportDirectory;
+         string ReportDirectory;
         const string FileExtension = ".repx";
         private readonly IReportsAppService _reportsAppService;
         public IAbpSession AbpSession { get; set; }
+        private readonly IHostEnvironment _env;
 
         private readonly IRisksAppService _risksAppService;
         private readonly IInternalAuditSchedulesAppService _internalAuditSchedulesAppService;
 
-        public CustomReportStorageWebExtension(IInternalAuditSchedulesAppService internalAuditSchedulesAppService,IRisksAppService risksAppService,IReportsAppService reportsAppService,IWebHostEnvironment env)
+        public CustomReportStorageWebExtension(IHostEnvironment env,IInternalAuditSchedulesAppService internalAuditSchedulesAppService,IRisksAppService risksAppService,IReportsAppService reportsAppService)
         {
             //ReportDirectory = Path.Combine(env.ContentRootPath, "Reports");
             //if (!Directory.Exists(ReportDirectory))
             //{
             //    Directory.CreateDirectory(ReportDirectory);
             //}
+            _env = env;
             _internalAuditSchedulesAppService = internalAuditSchedulesAppService;
             _risksAppService = risksAppService;
             _reportsAppService = reportsAppService;
             AbpSession = NullAbpSession.Instance;
+            ReportDirectory = Path.Combine(env.ContentRootPath+"\\wwwroot","Reports");
+            if (!Directory.Exists(ReportDirectory))
+            {
+                Directory.CreateDirectory(ReportDirectory);
+            }
 
         }
 
@@ -126,9 +135,6 @@ namespace GRC.Web.Areas.App.Services
             throw new DevExpress.XtraReports.Web.ClientControls.FaultException(string.Format("Could not find report '{0}'.", url));
         }
 
-
-     
-
         public override async Task<Dictionary<string, string>> GetUrlsAsync()
         {
             var Tchk = AbpSession.TenantId;
@@ -182,12 +188,15 @@ namespace GRC.Web.Areas.App.Services
                 var Id = await _reportsAppService.CreateOrEdit(newReport);
                 return Id.ToString();
             }
-
-
         }
 
-        static byte[] ReportToByteArray(XtraReport report)
+        public byte[] ReportToByteArray(XtraReport report)
         {
+            using (var stream = new FileStream(ReportDirectory, FileMode.Create))
+            { 
+                report.SaveLayoutToXml(stream);
+            }
+
             using (var memoryStream = new MemoryStream())
             {
                 report.SaveLayoutToXml(memoryStream);

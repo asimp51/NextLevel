@@ -12,6 +12,7 @@ namespace GRC.Inspection.Dtos
     {
 		public CreateOrEditIncidentDto Incident { get; set; }
         public CreateOrEditIncidentDto1 Incident1 { get; set; }
+        public List<PeopleEvidence> PeopleEvidence { get; set; }
 
         public CreateOrEditIncidentResponceDto IncidentResponce { get; set; }
         public List<IncidentFileDto> MyFiles { get; set; } = new List<IncidentFileDto>();

@@ -8,7 +8,7 @@
 @{
     ViewBag.CurrentPageName = AppPageNames.Common.RiskReport;
    
-     // var report = ViewData["Report"] as DevExpress.XtraReports.UI.XtraReport;  
+     var report = ViewData["Report"] as DevExpress.XtraReports.UI.XtraReport;  
 
 }
 
@@ -36,8 +36,8 @@
                 @(Html.DevExpress().WebDocumentViewer("DocumentViewer")
                                .Height("1000px")
                   //   .MobileMode(true)
-                    .Bind("RiskReport")
-                   // .ClientSideEvents(configure => { configure.DocumentReady("documentReady"); })
+                    .Bind(report)
+                    // .ClientSideEvents(configure => { configure.DocumentReady("documentReady"); })
 
                     )
 

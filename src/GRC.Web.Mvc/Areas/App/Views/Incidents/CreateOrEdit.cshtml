@@ -12,21 +12,24 @@
 
     // HarmList is an array of strings
     var harmListString = Model.HarmList as string[]; // Ensure HarmList is an array of strings
+    var showInjuryDetail = false;
+    if (harmListString != null)
+    {
+        long[] longArray = Array.ConvertAll(harmListString, long.Parse);
+        // HarmList of IncidentUserLookupTableDto
 
-    // HarmList of IncidentUserLookupTableDto
+        // Define the target IDs to check for
+        var targetIds = new List<long> { 3, 2 };
 
-    // Define the target IDs to check for
-    var targetIds = new List<long> { 3, 2 };
+        // Check if harmListString contains the required IDs
+        var harmListStringContainsTargetIds = harmListString != null && targetIds.Any(id => longArray.Contains(id));
 
-    // Check if harmListString contains the required IDs
-    var harmListStringContainsTargetIds = harmListString != null && targetIds.All(id => harmListString.Contains(id.ToString()));
+        // Check if harmList contains items with the target IDs
+        var harmListContainsTargetIds = harmList != null && harmList.Count > 0 && targetIds.All(id => harmList.Any(h => h.Id == id));
 
-    // Check if harmList contains items with the target IDs
-    var harmListContainsTargetIds = harmList != null && harmList.Count > 0 && targetIds.All(id => harmList.Any(h => h.Id == id));
-
-    // Both conditions must be true
-    var showInjuryDetail = harmListStringContainsTargetIds && harmListContainsTargetIds;
-
+        // Both conditions must be true
+         showInjuryDetail = harmListStringContainsTargetIds && harmListContainsTargetIds;
+    }
     // Debugging output
     // <text>
     //     harmListString: @string.Join(",", harmListString ?? new string[0])<br />
@@ -1365,7 +1368,7 @@
                                     </div>
                                 </div>
 
-                                <div class="card afterEdit" @(Model.Incident.InvestigationRequired==1 ? "" : "style=display:none")>
+                                <div class="card afterEdit" @((Model.Incident.InvestigationRequired==1 && Model.Incident.IsSubmit) ? "" : "style=display:none")>
                                     <div class="card-header">
                                         <a href="javascript:void(0);" class="card-title collapsed" data-toggle="collapse" data-target="#js_demo_accordion-3i" aria-expanded="false">
                                             <i class="fas fa-book-open width-2 fs-xl"></i>
@@ -1438,34 +1441,72 @@
 
                                                         </div>
                                                         <div class="tab-pane fade" id="js_change_pill_justified-2" role="tabpanel">
-                                                            <div class="row">
-
-
-                                                                <div class="col-md-6">
+                                                          
                                                                     <div class="card border mb-g">
 
                                                                         <div class="card-body">
 
 
+                                                                                    <div id="kt_repeater_1">
+                                                                                        
+                                                                                            <div data-repeater-list="Repeated4" class="repeat">
+                                                                            @if (Model.PeopleEvidence!=null)
+                                                                            {
+                                                                            @foreach (var itm in Model.PeopleEvidence)
+                                                                            {
 
-                                                                            @*<label class="form-label">@L("PosEvidence")</label>*@
-
-                                                                            <div class="row">
-                                                                                <div class="col-md-12">
-                                                                                   
-
+                                                                                                <div data-repeater-item="">
+                                                                                                    <div class="row mb-4">
+                                                                                                     
+                                                                                                        <div class="col-md-8">
 
 
+                                                                                                            <div class="form-group">
+                                                                                                                <input class="form-control" id="EmployeeName" value="@itm.Name" type="text" name="name" />
+                                                                                                            </div>
 
-                                                                                </div>
+                                                                                                            <div class="form-group">
+                                                                                                                <input class="form-control" id="Statement" value="@itm.Statement" type="text" name="statement" />
+
+                                                                                                            </div>
+
+                                                                                                        </div>
+                                                                                                        <div class="col-lg-4 ">
+                                                                                                            
+                                                    <div class="dropzone needsclick" id="myDropzone10">
+                                                        <div class="dz-message needsclick">
+                                                            <i class="fal fa-cloud-upload text-muted mb-3"></i> <br>
+                                                            <span class="text-uppercase">Drop files here or click to upload.</span>
+                                                            <br>
+                                                        </div>
+                                                  
+                                                </div>
 
 
-                                                                            </div>
+
+                                                                                                        </div>
+                                                                                                    </div>
+
+
+                                                                                                </div>
+                                                                                         }
+                                                                                         }
+                                                                                            </div>
+                                                                                        
+                                                                                        <div class="form-row">
+                                                                                            <div class="col-md-4 mb-3">
+                                                                                                <div data-repeater-create="" class="deletebutton btn btn-primary">
+                                                                                                    <i class="la la-plus"></i>Add Another
+                                                                                                </div>
+                                                                                            </div>
+                                                                                        </div>
+                                                                                    </div>
+
+
+
                                                                         </div>
 
-                                                                    </div>
-                                                                </div>
-
+                                                                
                                                           
 
 

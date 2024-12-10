@@ -40,6 +40,8 @@ using Abp.EntityFrameworkCore.EFPlus;
 using System.Globalization;
 using PayPalCheckoutSdk.Orders;
 using Microsoft.Rest.Serialization;
+using Newtonsoft.Json;
+using Microsoft.AspNetCore.Http;
 
 namespace GRC.ObjectiveManagement
 {
@@ -66,14 +68,16 @@ namespace GRC.ObjectiveManagement
         private readonly IRepository<Weekday> _weekdayRepository;
         private readonly IRepository<MRM.TaskStatus> _taskStatusRepository;
         private readonly IRepository<ProjectAssignee> _projectAssigneeRepository;
+        private readonly IHttpContextAccessor _httpContextAccessor;
 
         public IAsyncQueryableExecuter AsyncQueryableExecuter
         {
             get;
             set;
         }
-        public ObjectivesAppService(IRepository<ProjectAssignee> projectAssigneeRepository, IRepository<MRM.TaskStatus> taskStatusRepository, IRepository<Weekday> weekdayRepository, IRepository<Project> projectRepository, IUnitOfWorkManager unitOfWorkManager, IStoreProcedureRepository storeProcedureRepository, IRepository<LinkedObjective> linkedObjectiveRepository, IRepository<LinkedCorporateObjective> linkedCorporateObjectiveRepository, IRepository<KeyResult> keyResultRepository, IRepository<CorporateObjective> corporateObjectiveRepository, IRepository<TblTeamMember> tblTeamMemberRepository, IRepository<AgendaTask> agendaTaskRepository, IRepository<UserOrganizationUnit, long> userOrganizationUnitRepository, IRepository<Objective> objectiveRepository, IObjectivesExcelExporter objectivesExcelExporter, IRepository<ObjectiveLevel, int> lookup_objectiveLevelRepository, IRepository<OrganizationUnit, long> lookup_organizationUnitRepository, IRepository<User, long> lookup_userRepository, IRepository<TblTeam, int> lookup_tblTeamRepository)
+        public ObjectivesAppService(IHttpContextAccessor httpContextAccessor,IRepository<ProjectAssignee> projectAssigneeRepository, IRepository<MRM.TaskStatus> taskStatusRepository, IRepository<Weekday> weekdayRepository, IRepository<Project> projectRepository, IUnitOfWorkManager unitOfWorkManager, IStoreProcedureRepository storeProcedureRepository, IRepository<LinkedObjective> linkedObjectiveRepository, IRepository<LinkedCorporateObjective> linkedCorporateObjectiveRepository, IRepository<KeyResult> keyResultRepository, IRepository<CorporateObjective> corporateObjectiveRepository, IRepository<TblTeamMember> tblTeamMemberRepository, IRepository<AgendaTask> agendaTaskRepository, IRepository<UserOrganizationUnit, long> userOrganizationUnitRepository, IRepository<Objective> objectiveRepository, IObjectivesExcelExporter objectivesExcelExporter, IRepository<ObjectiveLevel, int> lookup_objectiveLevelRepository, IRepository<OrganizationUnit, long> lookup_organizationUnitRepository, IRepository<User, long> lookup_userRepository, IRepository<TblTeam, int> lookup_tblTeamRepository)
         {
+            _httpContextAccessor = httpContextAccessor;
             _objectiveRepository = objectiveRepository;
             _objectivesExcelExporter = objectivesExcelExporter;
             _lookup_objectiveLevelRepository = lookup_objectiveLevelRepository;
@@ -230,9 +234,24 @@ namespace GRC.ObjectiveManagement
             }
             else
             {
-                using (_unitOfWorkManager.Current.EnableFilter("MayHaveOrganizationUnit"))
-                {
-                    var filteredObjectives = _objectiveRepository.GetAll()
+                var claims = _httpContextAccessor.HttpContext.User.Claims;
+
+                // Extract claims for Application_OrganizationUnits (array of numbers)
+                var organizationUnitsClaims = claims
+                    .Where(c => c.Type == "Application_OrganizationUnits")
+                    .Select(c => JsonConvert.DeserializeObject<IEnumerable<long>>(c.Value))
+                    .SelectMany(c => c);
+
+                // Extract claim for Application_OrganizationUnit (single number)
+                var singleUnitClaims = claims
+                    .Where(c => c.Type == "Application_OrganizationUnit")
+                    .Select(c => Convert.ToInt64(c.Value));
+
+                // Combine both lists
+                var organizationUnitIds = organizationUnitsClaims.Concat(singleUnitClaims).ToList();
+                //using (_unitOfWorkManager.Current.EnableFilter("MayHaveOrganizationUnit"))
+                //{
+                var filteredObjectives = _objectiveRepository.GetAll()
                                 .Include(e => e.ObjectiveLevelFk)
                                 .Include(e => e.OrganizationUnitFk)
                                 .Include(e => e.UserFk)
@@ -255,7 +274,7 @@ namespace GRC.ObjectiveManagement
                                 .WhereIf(!string.IsNullOrWhiteSpace(input.OrganizationUnitDisplayNameFilter), e => e.OrganizationUnitFk != null && e.OrganizationUnitFk.DisplayName == input.OrganizationUnitDisplayNameFilter)
                                 .WhereIf(!string.IsNullOrWhiteSpace(input.UserNameFilter), e => e.UserFk != null && e.UserFk.Name == input.UserNameFilter)
                                 .WhereIf(!string.IsNullOrWhiteSpace(input.TblTeamTeamNameFilter), e => e.TeamFk != null && e.TeamFk.TeamName == input.TblTeamTeamNameFilter)
-                                .Where(e => e.Type == (int?)GRC.Status.ModuleStatusNames.ObjectiveType.Project);
+                                .Where(e => e.Type == (int?)GRC.Status.ModuleStatusNames.ObjectiveType.Project && organizationUnitIds.Contains((long)e.OrganizationUnitId));
 
 
                     var pagedAndFilteredObjectives = filteredObjectives
@@ -316,7 +335,7 @@ namespace GRC.ObjectiveManagement
                 }
 
 
-            }
+         //   }
 
 
         }
@@ -410,9 +429,24 @@ namespace GRC.ObjectiveManagement
             }
             else
             {
-                using (_unitOfWorkManager.Current.EnableFilter("MayHaveOrganizationUnit"))
-                {
-                    var filteredObjectives = _objectiveRepository.GetAll()
+                var claims = _httpContextAccessor.HttpContext.User.Claims;
+
+                // Extract claims for Application_OrganizationUnits (array of numbers)
+                var organizationUnitsClaims = claims
+                    .Where(c => c.Type == "Application_OrganizationUnits")
+                    .Select(c => JsonConvert.DeserializeObject<IEnumerable<long>>(c.Value))
+                    .SelectMany(c => c);
+
+                // Extract claim for Application_OrganizationUnit (single number)
+                var singleUnitClaims = claims
+                    .Where(c => c.Type == "Application_OrganizationUnit")
+                    .Select(c => Convert.ToInt64(c.Value));
+
+                // Combine both lists
+                var organizationUnitIds = organizationUnitsClaims.Concat(singleUnitClaims).ToList();
+                //using (_unitOfWorkManager.Current.EnableFilter("MayHaveOrganizationUnit"))
+                //{
+                var filteredObjectives = _objectiveRepository.GetAll()
                                 .Include(e => e.ObjectiveLevelFk)
                                 .Include(e => e.OrganizationUnitFk)
                                 .Include(e => e.UserFk)
@@ -435,7 +469,7 @@ namespace GRC.ObjectiveManagement
                                 .WhereIf(!string.IsNullOrWhiteSpace(input.OrganizationUnitDisplayNameFilter), e => e.OrganizationUnitFk != null && e.OrganizationUnitFk.DisplayName == input.OrganizationUnitDisplayNameFilter)
                                 .WhereIf(!string.IsNullOrWhiteSpace(input.UserNameFilter), e => e.UserFk != null && e.UserFk.Name == input.UserNameFilter)
                                 .WhereIf(!string.IsNullOrWhiteSpace(input.TblTeamTeamNameFilter), e => e.TeamFk != null && e.TeamFk.TeamName == input.TblTeamTeamNameFilter)
-                                .Where(e => e.Type == (int?)GRC.Status.ModuleStatusNames.ObjectiveType.Objective);
+                                .Where(e => e.Type == (int?)GRC.Status.ModuleStatusNames.ObjectiveType.Objective && organizationUnitIds.Contains((long)e.OrganizationUnitId));
 
 
                     var pagedAndFilteredObjectives = filteredObjectives
@@ -498,7 +532,7 @@ namespace GRC.ObjectiveManagement
                 }
 
 
-            }
+          //  }
 
 
         }
@@ -651,6 +685,7 @@ namespace GRC.ObjectiveManagement
             //   if(input.Type== (int?)GRC.Status.ModuleStatusNames.ObjectiveType.Project || input.Type == (int?)GRC.Status.ModuleStatusNames.ObjectiveType.KeyResult)
             // {
             objective.Code = await GetNextChildCodeAsync(input.ParentId);
+            if(input.ToDate.HasValue && input.FromDate.HasValue)
             objective.Duration = (int?)(input.ToDate.Value - input.FromDate.Value).TotalDays;
 
             // }

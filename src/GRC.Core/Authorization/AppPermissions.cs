@@ -6,6 +6,16 @@
     /// </summary>
     public static class AppPermissions
     {
+        //public const string Pages_EstimatesLossValues = "Pages.EstimatesLossValues";
+        //public const string Pages_EstimatesLossValues_Create = "Pages.EstimatesLossValues.Create";
+        //public const string Pages_EstimatesLossValues_Edit = "Pages.EstimatesLossValues.Edit";
+        //public const string Pages_EstimatesLossValues_Delete = "Pages.EstimatesLossValues.Delete";
+
+        public const string Pages_EstimatedLossValues = "Pages.EstimatedLossValues";
+        public const string Pages_EstimatedLossValues_Create = "Pages.EstimatedLossValues.Create";
+        public const string Pages_EstimatedLossValues_Edit = "Pages.EstimatedLossValues.Edit";
+        public const string Pages_EstimatedLossValues_Delete = "Pages.EstimatedLossValues.Delete";
+
         //public const string Pages_RiskPostMitigations = "Pages.RiskPostMitigations";
         //public const string Pages_RiskPostMitigations_Create = "Pages.RiskPostMitigations.Create";
         //public const string Pages_RiskPostMitigations_Edit = "Pages.RiskPostMitigations.Edit";

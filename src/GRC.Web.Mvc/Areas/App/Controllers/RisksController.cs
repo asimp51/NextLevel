@@ -373,19 +373,19 @@ namespace GRC.Web.Areas.App.Controllers
 
         public async Task<ActionResult> Report(int? id)
         {
-            //var risk = await _risksAppService.GetNewRiskReport(id);
-            //var reportdata = await _risksAppService.GetReport();
-            //XtraReport report = new PredefinedReports.RiskReport();
-            //using (var ms = new MemoryStream(reportdata.Report.ReportLayout))
-            //{
-            //    report.LoadLayoutFromXml(ms);
-            //}
-            //// Set the parameter value  
-            ////    report.Parameters["ReportId"].Value = id;
-            //report.DataSource = risk;
+            var risk = await _risksAppService.GetNewRiskReport(id);
+            var reportdata = await _risksAppService.GetReport();
+            var report = new PredefinedReports.RiskReport();
+            using (var ms = new MemoryStream(reportdata.Report.ReportLayout))
+            {
+                report.LoadLayoutFromXml(ms);
+            }
+            // Set the parameter value  
+            //    report.Parameters["ReportId"].Value = id;
+            report.DataSource = risk;
 
-            //// Pass the report to the view  
-            //ViewData["Report"] = report;
+            // Pass the report to the view  
+            ViewData["Report"] = report;
             HttpContext.Session.SetString("RiskReportId", id.ToString());
 
             return View();

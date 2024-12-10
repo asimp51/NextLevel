@@ -181,6 +181,7 @@ namespace GRC.Web.Areas.App.Controllers
                 Approver = getIncidentForEditOutput.Approver,
                 Incident = getIncidentForEditOutput.Incident,
                 UserName = getIncidentForEditOutput.UserName,
+                PeopleEvidence = getIncidentForEditOutput.PeopleEvidence,
                 IncidentCategoryCategoryName = getIncidentForEditOutput.IncidentCategoryCategoryName,
                 IncidentSubCategoryName = getIncidentForEditOutput.IncidentSubCategoryName,
                 UserName2 = getIncidentForEditOutput.UserName2,

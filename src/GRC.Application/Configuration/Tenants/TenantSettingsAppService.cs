@@ -389,6 +389,7 @@ namespace GRC.Configuration.Tenants
 
             tenant.FinancialYearMonth = input.Billing.FinancialYearMonth;
             tenant.StartDayOfWeek = input.Billing.StartDayOfWeek;
+            tenant.Currency=input.Billing.Currency;
             await TenantManager.UpdateAsync(tenant);
 
             //Time Zone

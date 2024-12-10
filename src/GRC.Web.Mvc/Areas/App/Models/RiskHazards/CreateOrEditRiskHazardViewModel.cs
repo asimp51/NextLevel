@@ -15,15 +15,19 @@ namespace GRC.Web.Areas.App.Models.RiskHazards
         public List<CreateOrEditRiskHazardDto> RiskHazards { get; set; }
         public IEnumerable<Employee> Participant { get; set; }
         //public List<User> Participant { get; set; }
+        public List<EstimatedLossValueDto> ELVList { get; set; }
+        public string RiskImpactTitle { get; set; }
 
-        public string RiskImpactTitle { get; set;}
+        public string Currency { get; set; }
         public int? RiskActivityId { get; set; }
         public int? RiskTypeId { get; set; }
 
         public string RiskTypeTitle { get; set;}
 
 		public string RiskActivityActivity { get; set;}
+
         
+                    public List<RiskHazardRiskImpactLookupTableDto> EstimatedLossValueList { get; set; }
 
         public List<RiskHazardRiskImpactLookupTableDto> RiskHazardRiskImpactList { get; set;}
 

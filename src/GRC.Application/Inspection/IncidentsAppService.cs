@@ -43,6 +43,8 @@ using IdentityServer4.Test;
 using Abp.Domain.Uow;
 using GRC.QMS.App.InternalAudit.Importing;
 using Newtonsoft.Json;
+using PayPalCheckoutSdk.Orders;
+using GRC.InternalAudit.Dtos;
 
 namespace GRC.Inspection
 {
@@ -72,6 +74,7 @@ namespace GRC.Inspection
 		private readonly IRepository<IncidentInjuryTreatment> _incidentInjuryTreatmentRepository;
         private readonly IRepository<Project> _projectRepository;
         private readonly IRepository<PossibleCause> _possibleCauseRepository;
+        private readonly IRepository<IncidentAssault> _incidentAssaultRepository;
 
         private readonly IUnitOfWorkManager _unitOfWorkManager;
 
@@ -91,14 +94,17 @@ namespace GRC.Inspection
         private readonly IRepository<Todolist> _todolistRepository;
         private readonly IRepository<TodoAssignee> _todoAssigneeRepository;
         private readonly IHttpContextAccessor _httpContextAccessor;
+        private readonly IRepository<IncidentVehicle> _incidentVehicleRepository;
 
         public IAsyncQueryableExecuter AsyncQueryableExecuter
         {
             get;
             set;
         }
-        public IncidentsAppService(IHttpContextAccessor httpContextAccessor,IUnitOfWorkManager unitOfWorkManager,IRepository<TodoAssignee> todoAssigneeRepository,IRepository<Todolist> todolistRepository,IRepository<PossibleCause> possibleCauseRepository,IBlobMethods blobMethods,IRepository<Project> projectRepository,IRepository<EventSubCategory> eventSubCategoryRepository,IRepository<IncidentResponce> incidentResponceRepository,IRepository<IncidentInjuryTreatment> incidentInjuryTreatmentRepository,IRepository<IncidentinjuryNature> incidentinjuryNatureRepository,IAppNotifier appNotifier,IUserEmailer userEmailer,IEmailSender emailSender,IRepository<IncidentCollaboration> incidentCollaborationRepository,IRepository<IncidentUnsafePractice> incidentUnsafePracticeRepository,IRepository<SuggestedChange> suggestedChangeRepository,IRepository<IncidentUnsafeWorkplace> incidentUnsafeWorkplaceRepository,IRepository<IncidentInjusryBodyPart> incidentInjusryBodyPartRepository,IRepository<IncidentTreatment> incidentTreatmentRepository,IRepository<InjuryNature> injuryNatureRepository,IRepository<IncidentInjury> incidentInjuryRepository,IRepository<IncidentHarm> incidentHarmRepository,IStoreProcedureRepository storeProcedureRepository,IRepository<EnvironmentCondition, int> lookup_incidentEnvironmentConditionRepository,IRepository<IncidentClassification, int> lookup_incidentClassificationRepository,IRepository<EventSubCategory, int> lookup_eventSubCategoryRepository,IRepository<Incident> incidentRepository, IIncidentsExcelExporter incidentsExcelExporter , IRepository<User, long> lookup_userRepository, IRepository<IncidentCategory, int> lookup_incidentCategoryRepository, IRepository<IncidentSubCategory, int> lookup_incidentSubCategoryRepository, IRepository<IncidentAnalysis, int> lookup_incidentAnalysisRepository, IRepository<IncidentTreatment, int> lookup_incidentTreatmentRepository, IRepository<OrganizationUnit, long> lookup_organizationUnitRepository, IRepository<IncidentUnsafeCondition, int> lookup_incidentUnsafeConditionRepository, IRepository<IncidentUnsafePeople, int> lookup_incidentUnsafePeopleRepository, IRepository<IncidentPrevention, int> lookup_incidentPreventionRepository) 
+        public IncidentsAppService(IRepository<IncidentVehicle> incidentVehicleRepository,IRepository<IncidentAssault> incidentAssaultRepository,IHttpContextAccessor httpContextAccessor,IUnitOfWorkManager unitOfWorkManager,IRepository<TodoAssignee> todoAssigneeRepository,IRepository<Todolist> todolistRepository,IRepository<PossibleCause> possibleCauseRepository,IBlobMethods blobMethods,IRepository<Project> projectRepository,IRepository<EventSubCategory> eventSubCategoryRepository,IRepository<IncidentResponce> incidentResponceRepository,IRepository<IncidentInjuryTreatment> incidentInjuryTreatmentRepository,IRepository<IncidentinjuryNature> incidentinjuryNatureRepository,IAppNotifier appNotifier,IUserEmailer userEmailer,IEmailSender emailSender,IRepository<IncidentCollaboration> incidentCollaborationRepository,IRepository<IncidentUnsafePractice> incidentUnsafePracticeRepository,IRepository<SuggestedChange> suggestedChangeRepository,IRepository<IncidentUnsafeWorkplace> incidentUnsafeWorkplaceRepository,IRepository<IncidentInjusryBodyPart> incidentInjusryBodyPartRepository,IRepository<IncidentTreatment> incidentTreatmentRepository,IRepository<InjuryNature> injuryNatureRepository,IRepository<IncidentInjury> incidentInjuryRepository,IRepository<IncidentHarm> incidentHarmRepository,IStoreProcedureRepository storeProcedureRepository,IRepository<EnvironmentCondition, int> lookup_incidentEnvironmentConditionRepository,IRepository<IncidentClassification, int> lookup_incidentClassificationRepository,IRepository<EventSubCategory, int> lookup_eventSubCategoryRepository,IRepository<Incident> incidentRepository, IIncidentsExcelExporter incidentsExcelExporter , IRepository<User, long> lookup_userRepository, IRepository<IncidentCategory, int> lookup_incidentCategoryRepository, IRepository<IncidentSubCategory, int> lookup_incidentSubCategoryRepository, IRepository<IncidentAnalysis, int> lookup_incidentAnalysisRepository, IRepository<IncidentTreatment, int> lookup_incidentTreatmentRepository, IRepository<OrganizationUnit, long> lookup_organizationUnitRepository, IRepository<IncidentUnsafeCondition, int> lookup_incidentUnsafeConditionRepository, IRepository<IncidentUnsafePeople, int> lookup_incidentUnsafePeopleRepository, IRepository<IncidentPrevention, int> lookup_incidentPreventionRepository) 
 		  {
+            _incidentVehicleRepository = incidentVehicleRepository;
+            _incidentAssaultRepository = incidentAssaultRepository;
             _httpContextAccessor = httpContextAccessor;
             _unitOfWorkManager = unitOfWorkManager;
             _todoAssigneeRepository = todoAssigneeRepository;
@@ -263,9 +269,7 @@ namespace GRC.Inspection
                                 join o12 in _lookup_incidentPreventionRepository.GetAll() on o.IncidentPreventionId equals o12.Id into j12
                                 from s12 in j12.DefaultIfEmpty()
 
-                                join o13 in _incidentResponceRepository.GetAll() on o.Id equals o13.IncidentId into j13
-                                from s13 in j13.DefaultIfEmpty()
-
+                              
                                 join o14 in _lookup_organizationUnitRepository.GetAll() on o.OrganizationUnitId equals o14.Id into j14
                                 from s14 in j14.DefaultIfEmpty()
 
@@ -323,7 +327,7 @@ namespace GRC.Inspection
                                         PossibleCause = o.PossibleCause,
                                         PossibleAction = o.PossibleAction,
                                         Id = o.Id,
-                                        Reportable = s13.Reportable,
+                                        Reportable = o.Reportable,
                                         CreationTime = o.CreationTime,
                                         CreatorUserId = o.CreatorUserId
 
@@ -577,6 +581,178 @@ namespace GRC.Inspection
 
 
         }
+
+        public async Task<List<IncidentReportViewModel>> GetIncidentReport(int id)
+        {
+            var filteredIncidents = _incidentRepository.GetAll()
+                        .Include(e => e.AssigneeFk)
+
+                        .Include(e => e.ReportedByFk)
+                        .Include(e => e.EmployeeFk)
+                        .Include(e => e.IncidentAnalysisFk)
+                        .Include(e => e.IncidentTreatmentFk)
+                        .Include(e => e.AssaultUserFk)
+                        .Include(e => e.AssaultDepartmentFk)
+                        .Include(e => e.IncidentUnsafeConditionFk)
+                        .Include(e => e.IncidentUnsafePeopleFk)
+                        .Include(e => e.IncidentPreventionFk);
+                        //.WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false || e.IncidentName.Contains(input.Filter) || e.IncidentDescription.Contains(input.Filter) || e.NameReportedby.Contains(input.Filter) || e.Location.Contains(input.Filter) || e.Latitude.Contains(input.Filter) || e.Longitude.Contains(input.Filter) || e.Shift.Contains(input.Filter) || e.EmployeeName.Contains(input.Filter) || e.DetailInformation.Contains(input.Filter) || e.Site.Contains(input.Filter) || e.ObservationSituation.Contains(input.Filter) || e.ObservationInvolved.Contains(input.Filter) || e.ObservationLocation.Contains(input.Filter) || e.ObservationShift.Contains(input.Filter) || e.ObservationWintnessName.Contains(input.Filter) || e.Activities.Contains(input.Filter) || e.Equipment.Contains(input.Filter) || e.WhatHappend.Contains(input.Filter) || e.IncidentNotifiedName.Contains(input.Filter) || e.IncidentWitnessName.Contains(input.Filter) || e.PoliceDescription.Contains(input.Filter) || e.PossibleCause.Contains(input.Filter) || e.PossibleAction.Contains(input.Filter))
+                        //.WhereIf(input.MinPriorityFilter != null, e => e.Priority >= input.MinPriorityFilter)
+                        //.WhereIf(input.MaxPriorityFilter != null, e => e.Priority <= input.MaxPriorityFilter)
+                        //.WhereIf(input.MinStatusFilter != null, e => e.Status >= input.MinStatusFilter)
+                        //.WhereIf(input.MaxStatusFilter != null, e => e.Status <= input.MaxStatusFilter)
+                        //.WhereIf(input.MinDueDateFilter != null, e => e.DueDate >= input.MinDueDateFilter)
+                        //.WhereIf(input.MaxDueDateFilter != null, e => e.DueDate <= input.MaxDueDateFilter)
+                        //.WhereIf(!string.IsNullOrWhiteSpace(input.IncidentNameFilter), e => e.IncidentName == input.IncidentNameFilter)
+                        //.WhereIf(!string.IsNullOrWhiteSpace(input.IncidentDescriptionFilter), e => e.IncidentDescription == input.IncidentDescriptionFilter)
+                        //.WhereIf(!string.IsNullOrWhiteSpace(input.NameReportedbyFilter), e => e.NameReportedby == input.NameReportedbyFilter)
+                        //.WhereIf(!string.IsNullOrWhiteSpace(input.LocationFilter), e => e.Location == input.LocationFilter)
+                        //.WhereIf(!string.IsNullOrWhiteSpace(input.LatitudeFilter), e => e.Latitude == input.LatitudeFilter)
+                        //.WhereIf(!string.IsNullOrWhiteSpace(input.LongitudeFilter), e => e.Longitude == input.LongitudeFilter)
+                        //.WhereIf(input.MinIncidentDateFilter != null, e => e.IncidentDate >= input.MinIncidentDateFilter)
+                        //.WhereIf(input.MaxIncidentDateFilter != null, e => e.IncidentDate <= input.MaxIncidentDateFilter)
+                        //.WhereIf(!string.IsNullOrWhiteSpace(input.ShiftFilter), e => e.Shift == input.ShiftFilter)
+                        //.WhereIf(input.IsEmployeeFilter > -1, e => (input.IsEmployeeFilter == 1 && e.IsEmployee) || (input.IsEmployeeFilter == 0 && !e.IsEmployee))
+                        //.WhereIf(!string.IsNullOrWhiteSpace(input.EmployeeNameFilter), e => e.EmployeeName == input.EmployeeNameFilter)
+                        //.WhereIf(!string.IsNullOrWhiteSpace(input.DetailInformationFilter), e => e.DetailInformation == input.DetailInformationFilter)
+                        //.WhereIf(!string.IsNullOrWhiteSpace(input.SiteFilter), e => e.Site == input.SiteFilter)
+                        //.WhereIf(input.MinClassificationFilter != null, e => e.Classification >= input.MinClassificationFilter)
+                        //.WhereIf(input.MaxClassificationFilter != null, e => e.Classification <= input.MaxClassificationFilter)
+                        //.WhereIf(input.MinIsSafeFilter != null, e => e.IsSafe >= input.MinIsSafeFilter)
+                        //.WhereIf(input.MaxIsSafeFilter != null, e => e.IsSafe <= input.MaxIsSafeFilter)
+                        //.WhereIf(!string.IsNullOrWhiteSpace(input.ObservationSituationFilter), e => e.ObservationSituation == input.ObservationSituationFilter)
+                        //.WhereIf(!string.IsNullOrWhiteSpace(input.ObservationInvolvedFilter), e => e.ObservationInvolved == input.ObservationInvolvedFilter)
+                        //.WhereIf(!string.IsNullOrWhiteSpace(input.ObservationLocationFilter), e => e.ObservationLocation == input.ObservationLocationFilter)
+                        //.WhereIf(!string.IsNullOrWhiteSpace(input.ObservationShiftFilter), e => e.ObservationShift == input.ObservationShiftFilter)
+                        //.WhereIf(input.MinObservationWitnessFilter != null, e => e.ObservationWitness >= input.MinObservationWitnessFilter)
+                        //.WhereIf(input.MaxObservationWitnessFilter != null, e => e.ObservationWitness <= input.MaxObservationWitnessFilter)
+                        //.WhereIf(!string.IsNullOrWhiteSpace(input.ObservationWintnessNameFilter), e => e.ObservationWintnessName == input.ObservationWintnessNameFilter)
+                        //.WhereIf(input.MinObservationNotificationFilter != null, e => e.ObservationNotification >= input.MinObservationNotificationFilter)
+                        //.WhereIf(input.MaxObservationNotificationFilter != null, e => e.ObservationNotification <= input.MaxObservationNotificationFilter)
+                        //.WhereIf(!string.IsNullOrWhiteSpace(input.ActivitiesFilter), e => e.Activities == input.ActivitiesFilter)
+                        //.WhereIf(!string.IsNullOrWhiteSpace(input.EquipmentFilter), e => e.Equipment == input.EquipmentFilter)
+                        //.WhereIf(!string.IsNullOrWhiteSpace(input.WhatHappendFilter), e => e.WhatHappend == input.WhatHappendFilter)
+                        //.WhereIf(input.MinEquipSpecifiedFilter != null, e => e.EquipSpecified >= input.MinEquipSpecifiedFilter)
+                        //.WhereIf(input.MaxEquipSpecifiedFilter != null, e => e.EquipSpecified <= input.MaxEquipSpecifiedFilter)
+                        //.WhereIf(input.MinEquipAvailableFilter != null, e => e.EquipAvailable >= input.MinEquipAvailableFilter)
+                        //.WhereIf(input.MaxEquipAvailableFilter != null, e => e.EquipAvailable <= input.MaxEquipAvailableFilter)
+                        //.WhereIf(input.MinEquipUsedFilter != null, e => e.EquipUsed >= input.MinEquipUsedFilter)
+                        //.WhereIf(input.MaxEquipUsedFilter != null, e => e.EquipUsed <= input.MaxEquipUsedFilter)
+                        //.WhereIf(input.MinIncidentNotifiedFilter != null, e => e.IncidentNotified >= input.MinIncidentNotifiedFilter)
+                        //.WhereIf(input.MaxIncidentNotifiedFilter != null, e => e.IncidentNotified <= input.MaxIncidentNotifiedFilter)
+                        //.WhereIf(!string.IsNullOrWhiteSpace(input.IncidentNotifiedNameFilter), e => e.IncidentNotifiedName == input.IncidentNotifiedNameFilter)
+                        //.WhereIf(input.MinIncidentAnyWitnessFilter != null, e => e.IncidentAnyWitness >= input.MinIncidentAnyWitnessFilter)
+                        //.WhereIf(input.MaxIncidentAnyWitnessFilter != null, e => e.IncidentAnyWitness <= input.MaxIncidentAnyWitnessFilter)
+                        //.WhereIf(!string.IsNullOrWhiteSpace(input.IncidentWitnessNameFilter), e => e.IncidentWitnessName == input.IncidentWitnessNameFilter)
+                        //.WhereIf(input.MinWeatherConditionFilter != null, e => e.WeatherCondition >= input.MinWeatherConditionFilter)
+                        //.WhereIf(input.MaxWeatherConditionFilter != null, e => e.WeatherCondition <= input.MaxWeatherConditionFilter)
+                        //.WhereIf(input.MinPoliceCalledFilter != null, e => e.PoliceCalled >= input.MinPoliceCalledFilter)
+                        //.WhereIf(input.MaxPoliceCalledFilter != null, e => e.PoliceCalled <= input.MaxPoliceCalledFilter)
+                        //.WhereIf(!string.IsNullOrWhiteSpace(input.PoliceDescriptionFilter), e => e.PoliceDescription == input.PoliceDescriptionFilter)
+                        //.WhereIf(!string.IsNullOrWhiteSpace(input.PossibleCauseFilter), e => e.PossibleCause == input.PossibleCauseFilter)
+                        //.WhereIf(!string.IsNullOrWhiteSpace(input.PossibleActionFilter), e => e.PossibleAction == input.PossibleActionFilter)
+                        //.WhereIf(!string.IsNullOrWhiteSpace(input.UserNameFilter), e => e.AssigneeFk != null && e.AssigneeFk.Name == input.UserNameFilter)
+                        //.WhereIf(!string.IsNullOrWhiteSpace(input.UserName2Filter), e => e.ReportedByFk != null && e.ReportedByFk.Name == input.UserName2Filter)
+                        //.WhereIf(!string.IsNullOrWhiteSpace(input.UserName3Filter), e => e.EmployeeFk != null && e.EmployeeFk.Name == input.UserName3Filter)
+                        //.WhereIf(!string.IsNullOrWhiteSpace(input.IncidentAnalysisNameFilter), e => e.IncidentAnalysisFk != null && e.IncidentAnalysisFk.Name == input.IncidentAnalysisNameFilter)
+                        //.WhereIf(!string.IsNullOrWhiteSpace(input.IncidentTreatmentNameFilter), e => e.IncidentTreatmentFk != null && e.IncidentTreatmentFk.Name == input.IncidentTreatmentNameFilter)
+                        //.WhereIf(!string.IsNullOrWhiteSpace(input.UserName4Filter), e => e.AssaultUserFk != null && e.AssaultUserFk.Name == input.UserName4Filter)
+                        //.WhereIf(!string.IsNullOrWhiteSpace(input.OrganizationUnitDisplayNameFilter), e => e.AssaultDepartmentFk != null && e.AssaultDepartmentFk.DisplayName == input.OrganizationUnitDisplayNameFilter)
+                        //.WhereIf(!string.IsNullOrWhiteSpace(input.IncidentUnsafeConditionNameFilter), e => e.IncidentUnsafeConditionFk != null && e.IncidentUnsafeConditionFk.Name == input.IncidentUnsafeConditionNameFilter)
+                        //.WhereIf(!string.IsNullOrWhiteSpace(input.IncidentUnsafePeopleNameFilter), e => e.IncidentUnsafePeopleFk != null && e.IncidentUnsafePeopleFk.Name == input.IncidentUnsafePeopleNameFilter)
+                        //.WhereIf(!string.IsNullOrWhiteSpace(input.IncidentPreventionNameFilter), e => e.IncidentPreventionFk != null && e.IncidentPreventionFk.Name == input.IncidentPreventionNameFilter);
+
+          
+
+            var incidents = (from o in filteredIncidents
+                            join o1 in _lookup_userRepository.GetAll() on o.Assignee equals o1.Id into j1
+                            from s1 in j1.DefaultIfEmpty()
+
+                            join o2 in _lookup_incidentCategoryRepository.GetAll() on o.IncidentCategoryId equals o2.Id into j2
+                            from s2 in j2.DefaultIfEmpty()
+
+                            join o3 in _eventSubCategoryRepository.GetAll() on o.IncidentSubCategoryId equals o3.Id into j3
+                            from s3 in j3.DefaultIfEmpty()
+
+                            join o4 in _lookup_userRepository.GetAll() on o.ReportedById equals o4.Id into j4
+                            from s4 in j4.DefaultIfEmpty()
+
+                            join o5 in _lookup_userRepository.GetAll() on o.EmployeeId equals o5.Id into j5
+                            from s5 in j5.DefaultIfEmpty()
+
+                            join o6 in _lookup_incidentAnalysisRepository.GetAll() on o.IncidentAnalysisId equals o6.Id into j6
+                            from s6 in j6.DefaultIfEmpty()
+
+                            join o7 in _lookup_incidentTreatmentRepository.GetAll() on o.IncidentTreatmentId equals o7.Id into j7
+                            from s7 in j7.DefaultIfEmpty()
+
+                            join o8 in _lookup_userRepository.GetAll() on o.AssaultUserId equals o8.Id into j8
+                            from s8 in j8.DefaultIfEmpty()
+
+                            join o9 in _lookup_organizationUnitRepository.GetAll() on o.AssaultDepartmentId equals o9.Id into j9
+                            from s9 in j9.DefaultIfEmpty()
+
+                            join o10 in _lookup_incidentUnsafeConditionRepository.GetAll() on o.IncidentUnsafeConditionId equals o10.Id into j10
+                            from s10 in j10.DefaultIfEmpty()
+
+                            join o11 in _lookup_incidentUnsafePeopleRepository.GetAll() on o.IncidentUnsafePeopleId equals o11.Id into j11
+                            from s11 in j11.DefaultIfEmpty()
+
+                            join o12 in _lookup_incidentPreventionRepository.GetAll() on o.IncidentPreventionId equals o12.Id into j12
+                            from s12 in j12.DefaultIfEmpty()
+
+
+                            join o14 in _lookup_organizationUnitRepository.GetAll() on o.OrganizationUnitId equals o14.Id into j14
+                            from s14 in j14.DefaultIfEmpty()
+
+                            join o15 in _lookup_userRepository.GetAll() on o.CreatorUserId equals o15.Id into j15
+                            from s15 in j15.DefaultIfEmpty()
+                             select new
+                             {
+                                 o,
+                                 s1,
+                                 s2,
+                                 s3,
+                                 s4,
+                                 s5,
+                                 s6,
+                                 s7,
+                                 s8,
+                                 s9,
+                                 s10,
+                                 s11,
+                                 s12,
+                                 s14,
+                                 s15,
+                             }).ToList();
+
+            var incidentReportViewModels = new List<IncidentReportViewModel>(); 
+            foreach (var x in incidents)
+            {
+                var incidentReport = new IncidentReportViewModel
+                {
+                    Incident = new IncidentDto { AutoCode = x.o.AutoCode, IncidentCategoryId = x.o.IncidentCategoryId, Category = x.o.IncidentCategoryId == 1 ? "Accident" : x.o.IncidentCategoryId == 2 ? "Near Miss" : "Observation", IncidentSubCategoryId = x.o.IncidentSubCategoryId, Priority = x.o.Priority, Status = x.o.Status, OrganizationUnitId = x.o.OrganizationUnitId, DueDate = x.o.DueDate, IncidentName = x.o.IncidentName, IncidentDescription = x.o.IncidentDescription, NameReportedby = x.o.NameReportedby, Location = x.o.Location, IsSubmit = x.o.IsSubmit, Latitude = x.o.Latitude, Longitude = x.o.Longitude, IncidentDate = x.o.IncidentDate, Shift = x.o.Shift, IsEmployee = x.o.IsEmployee, EmployeeName = x.o.EmployeeName, DetailInformation = x.o.DetailInformation, Site = x.o.Site, Classification = x.o.Classification, IsSafe = x.o.IsSafe, ObservationSituation = x.o.ObservationSituation, ObservationInvolved = x.o.ObservationInvolved, ObservationLocation = x.o.ObservationLocation, ObservationShift = x.o.ObservationShift, ObservationWitness = x.o.ObservationWitness, ObservationWintnessName = x.o.ObservationWintnessName, ObservationNotification = x.o.ObservationNotification, Activities = x.o.Activities, Equipment = x.o.Equipment, WhatHappend = x.o.WhatHappend, EquipSpecified = x.o.EquipSpecified, EquipAvailable = x.o.EquipAvailable, EquipUsed = x.o.EquipUsed, IncidentNotified = x.o.IncidentNotified, IncidentNotifiedName = x.o.IncidentNotifiedName, IncidentAnyWitness = x.o.IncidentAnyWitness, IncidentWitnessName = x.o.IncidentWitnessName, WeatherCondition = x.o.WeatherCondition, PoliceCalled = x.o.PoliceCalled, PoliceDescription = x.o.PoliceDescription, PossibleCause = x.o.PossibleCause, PossibleAction = x.o.PossibleAction, Id = x.o.Id, Reportable = x.o.Reportable, CreationTime = x.o.CreationTime, CreatorUserId = x.o.CreatorUserId },
+                    UserName = x.s1?.Name ?? string.Empty,
+                    IncidentCategoryCategoryName = x.s2?.CategoryName ?? string.Empty,
+                    IncidentSubCategoryName = x.s3?.SubCategory ?? string.Empty,
+                    UserName2 = x.s4?.Name ?? string.Empty,
+                    UserName3 = x.s5?.Name ?? string.Empty,
+                    IncidentAnalysisName = x.s6?.Name ?? string.Empty,
+                    IncidentTreatmentName = x.s7?.Name ?? string.Empty,
+                    UserName4 = x.s15?.FullName ?? string.Empty,
+                    OrganizationUnitDisplayName = x.s14?.DisplayName ?? string.Empty,
+                    IncidentUnsafeConditionName = x.s10?.Name ?? string.Empty,
+                    IncidentUnsafePeopleName = x.s11?.Name ?? string.Empty,
+                    IncidentPreventionName = x.s12?.Name ?? string.Empty,
+                    TaskCount = _todolistRepository.GetAll().Count(c => !c.IsCompleted && c.Type == null && c.MasterRecordId == x.o.Id && c.ModuleId == (int)GRC.Status.ModuleStatusNames.ChatModuleName.Incident),
+                    MyFiles = await GetFilesInSubfolder("Incident/" + (x.o.IncidentCategoryId == 1 ? "Accident" : x.o.IncidentCategoryId == 2 ? "Near Miss" : "Observation") + "/" + x.o.AutoCode)
+
+                }; incidentReportViewModels.Add(incidentReport);
+            }
+            return incidentReportViewModels;
+
+
+        }
         public async Task<GetIncidentForViewDto> GetIncidentForView(int id)
          {
             var incident = await _incidentRepository.GetAsync(id);
@@ -717,11 +893,42 @@ namespace GRC.Inspection
                 var _lookupIncidentSubCategory = await _lookup_incidentSubCategoryRepository.FirstOrDefaultAsync((int)output.Incident.IncidentSubCategoryId);
                 output.IncidentSubCategoryName = _lookupIncidentSubCategory?.Name?.ToString();
             }
+            if (output.Incident.InvestigationRequired!=null && output.Incident.InvestigationRequired==1)
+            {
+                output.PeopleEvidence = new List<PeopleEvidence>();
+                if (incident.PeopleEvidence == null)
+                {
+                    var _incidentInjury = _incidentInjuryRepository.GetAll().Where(c => c.IncidentId == (int)output.Incident.Id);
+                    if (_incidentInjury != null && _incidentInjury.Count() > 0)
+                    {
+                        var injuredName = _incidentInjury.Select(c => c.EmployeeName).ToList();
+                        foreach (var name in injuredName)
+                        {
+                            output.PeopleEvidence.Add(new PeopleEvidence { Name = name, Statement = "" });
+                        }
+                    }
+                    if (incident.IncidentWitnessName != null)
+                    {
+                        var witness = incident.IncidentWitnessName.Split(",");
+                        foreach (var name in witness)
+                        {
+                            output.PeopleEvidence.Add(new PeopleEvidence { Name = name, Statement = "" });
+                        }
+                    }
+                }
+                else
+                {
+                    output.PeopleEvidence = JsonConvert.DeserializeObject<List<PeopleEvidence>>(incident.PeopleEvidence);
+                }
+            }
 
-		   
-			
+
+
             return output;
          }
+
+
+      
 
         public async Task<List<IncidentFileDto>> GetIncidentFiles(int? id)
         {
@@ -942,41 +1149,39 @@ namespace GRC.Inspection
 
             if (input.Repeated1 != null)
             {
-                foreach (var itm in input.Repeated)
+                foreach (var itm in input.Repeated1)
                 {
-                    if (itm.IsInternal != null)
-                    {
-                        var incidentInjury = ObjectMapper.Map<IncidentInjury>(itm);
+                
+                        var incidentAssault = ObjectMapper.Map<IncidentAssault>(itm);
 
-                        incidentInjury.IncidentId = id;
+                        incidentAssault.IncidentId = id;
                         if (AbpSession.TenantId != null)
                         {
-                            incidentInjury.TenantId = (int?)AbpSession.TenantId;
+                            incidentAssault.TenantId = (int?)AbpSession.TenantId;
                         }
-                        var Id = await _incidentInjuryRepository.InsertAndGetIdAsync(incidentInjury);
+                        var Id = await _incidentAssaultRepository.InsertAndGetIdAsync(incidentAssault);
 
                     
-                    }
+                  
                 }
             }
 
             if (input.Repeated2 != null)
             {
-                foreach (var itm in input.Repeated)
+                foreach (var itm in input.Repeated2)
                 {
-                    if (itm.IsInternal != null)
-                    {
-                        var incidentInjury = ObjectMapper.Map<IncidentInjury>(itm);
+                  
+                        var incidentVehicle = ObjectMapper.Map<IncidentVehicle>(itm);
 
-                        incidentInjury.IncidentId = id;
+                    incidentVehicle.IncidentId = id;
                         if (AbpSession.TenantId != null)
                         {
-                            incidentInjury.TenantId = (int?)AbpSession.TenantId;
+                        incidentVehicle.TenantId = (int?)AbpSession.TenantId;
                         }
-                        var Id = await _incidentInjuryRepository.InsertAndGetIdAsync(incidentInjury);
+                        var Id = await _incidentVehicleRepository.InsertAndGetIdAsync(incidentVehicle);
 
 
-                    }
+                    
                 }
             }
 
@@ -1037,6 +1242,18 @@ namespace GRC.Inspection
             {
                 input.IncidentCollaborationData = string.Join(",", input.IncidentCollaborations);
 
+            }
+            if (input.Repeated4 != null)
+            {
+                var repeaterValues = new List<PeopleEvidence>();
+                foreach (var itm in input.Repeated4)
+                {
+                    var name = itm.Name; 
+                    var statement = itm.Statement; 
+                    repeaterValues.Add(new PeopleEvidence { Name = name, Statement = statement });
+
+                }
+                     input.PeopleEvidence= JsonConvert.SerializeObject(repeaterValues, Formatting.Indented);
             }
             if (input.IsSubmit && input.Status < 2)
             {
@@ -1117,45 +1334,48 @@ namespace GRC.Inspection
                 }
             }
 
-            //if (input.Repeated1 != null)
-            //{
-            //    foreach (var itm in input.Repeated1)
-            //    {
-            //        if (itm.IsInternal != null)
-            //        {
-            //            var incidentInjury = ObjectMapper.Map<IncidentInjury>(itm);
+            if (input.Repeated1 != null)
+            {
+                await _incidentAssaultRepository.DeleteAsync(c => c.IncidentId == input.Id);
 
-            //            incidentInjury.IncidentId = input.Id;
-            //            if (AbpSession.TenantId != null)
-            //            {
-            //                incidentInjury.TenantId = (int?)AbpSession.TenantId;
-            //            }
-            //            var Id = await _incidentInjuryRepository.InsertAndGetIdAsync(incidentInjury);
+                foreach (var itm in input.Repeated1)
+                {
 
+                    var incidentAssault = ObjectMapper.Map<IncidentAssault>(itm);
 
-            //        }
-            //    }
-            //}
-
-            //if (input.Repeated2 != null)
-            //{
-            //    foreach (var itm in input.Repeated2)
-            //    {
-            //        if (itm.IsInternal != null)
-            //        {
-            //            var incidentInjury = ObjectMapper.Map<IncidentInjury>(itm);
-
-            //            incidentInjury.IncidentId = input.Id;
-            //            if (AbpSession.TenantId != null)
-            //            {
-            //                incidentInjury.TenantId = (int?)AbpSession.TenantId;
-            //            }
-            //            var Id = await _incidentInjuryRepository.InsertAndGetIdAsync(incidentInjury);
+                    incidentAssault.IncidentId = input.Id;
+                    if (AbpSession.TenantId != null)
+                    {
+                        incidentAssault.TenantId = (int?)AbpSession.TenantId;
+                    }
+                    var Id = await _incidentAssaultRepository.InsertAndGetIdAsync(incidentAssault);
 
 
-            //        }
-            //    }
-            //}
+
+                }
+            }
+
+            if (input.Repeated2 != null)
+            {
+                await _incidentVehicleRepository.DeleteAsync(c => c.IncidentId == input.Id);
+
+                foreach (var itm in input.Repeated2)
+                {
+
+                    var incidentVehicle = ObjectMapper.Map<IncidentVehicle>(itm);
+
+                    incidentVehicle.IncidentId = input.Id;
+                    if (AbpSession.TenantId != null)
+                    {
+                        incidentVehicle.TenantId = (int?)AbpSession.TenantId;
+                    }
+                    var Id = await _incidentVehicleRepository.InsertAndGetIdAsync(incidentVehicle);
+
+
+
+                }
+            }
+
             return incident;
 
 		}

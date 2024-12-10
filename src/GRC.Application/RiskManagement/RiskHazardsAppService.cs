@@ -27,6 +27,9 @@ using Microsoft.AspNetCore.Mvc.Rendering;
 using GRC.MRM.Dtos;
 using Abp.Organizations;
 using PayPalCheckoutSdk.Orders;
+using GRC.Inspection.Dtos;
+using Newtonsoft.Json;
+using GRC.Inspection;
 
 namespace GRC.RiskManagement
 {
@@ -54,10 +57,12 @@ namespace GRC.RiskManagement
         private readonly IRepository<Risk> _riskRepository;
         private readonly IRepository<RiskActivity> _riskActivityRepository;
         private readonly IRepository<OrganizationUnit, long> _organizationUnitRepository;
+        private readonly IRepository<EstimatedLossValue> _estimatedLossValueRepository;
 
-        public RiskHazardsAppService(IRepository<OrganizationUnit, long> organizationUnitRepository,IRepository<RiskActivity> riskActivityRepository,IRepository<Risk> riskRepository,IRepository<RiskPostMitigation> riskPostMitigationRepository,IRepository<RiskConsequence> riskConsequenceRepository,IRepository<RiskCause> riskCauseRepository,IUnitOfWorkManager unitOfWorkManager,IRepository<RiskChangeReason> riskChangeReasonRepository,IRepository<RiskControl> riskControlRepository,IRepository<RiskMatrix> riskMatrixRepository,IStoreProcedureRepository storeProcedureRepository,UserManager userManager, IAppNotifier appNotifier, IUserEmailer userEmailer, IRepository<RiskHazardResponsibilty> riskHazardResponsibiltyRepository, IRepository<RiskMitigation> riskMitigationRepository,IRepository<RiskHazard> riskHazardRepository, IRiskHazardsExcelExporter riskHazardsExcelExporter , IRepository<RiskImpact, int> lookup_riskImpactRepository, IRepository<RiskType, int> lookup_riskTypeRepository) 
+        public RiskHazardsAppService(IRepository<EstimatedLossValue> estimatedLossValueRepository,IRepository<OrganizationUnit, long> organizationUnitRepository,IRepository<RiskActivity> riskActivityRepository,IRepository<Risk> riskRepository,IRepository<RiskPostMitigation> riskPostMitigationRepository,IRepository<RiskConsequence> riskConsequenceRepository,IRepository<RiskCause> riskCauseRepository,IUnitOfWorkManager unitOfWorkManager,IRepository<RiskChangeReason> riskChangeReasonRepository,IRepository<RiskControl> riskControlRepository,IRepository<RiskMatrix> riskMatrixRepository,IStoreProcedureRepository storeProcedureRepository,UserManager userManager, IAppNotifier appNotifier, IUserEmailer userEmailer, IRepository<RiskHazardResponsibilty> riskHazardResponsibiltyRepository, IRepository<RiskMitigation> riskMitigationRepository,IRepository<RiskHazard> riskHazardRepository, IRiskHazardsExcelExporter riskHazardsExcelExporter , IRepository<RiskImpact, int> lookup_riskImpactRepository, IRepository<RiskType, int> lookup_riskTypeRepository) 
 		  {
-			_organizationUnitRepository = organizationUnitRepository;
+			_estimatedLossValueRepository = estimatedLossValueRepository;
+            _organizationUnitRepository = organizationUnitRepository;
             _riskActivityRepository = riskActivityRepository;
             _riskRepository = riskRepository;
             _riskCauseRepository = riskCauseRepository;
@@ -217,7 +222,32 @@ namespace GRC.RiskManagement
 								  BaseRiskRatingName = rh.BaseRiskRatingName,
 								  BaseRiskRatingColor = rh.BaseRiskRatingColor,
 								  BaseRiskMatrixToolId = rh.BaseRiskMatrixToolId,
-								  CurrentRiskRatingName = rh.CurrentRiskRatingName,
+								  BaseRiskConsequenceMaxCalculated= (int?)rh.BaseRiskConsequenceMaxCalculated,
+								  BaseRiskConsequenceMaxPercentage= (int?)rh.BaseRiskConsequenceMaxPercentage,
+								  BaseRiskConsequenceMinCalculated= (int?)rh.BaseRiskConsequenceMinCalculated,
+								  BaseRiskConsequenceMinPercentage= (int?)rh.BaseRiskConsequenceMinPercentage,
+								  BaseRiskELV= (int?)rh.BaseRiskELV,
+								  BaseRiskLikelihoodCalculated= (int?)rh.BaseRiskLikelihoodCalculated,
+								  BaseRiskLikelihoodPercentage= (int?)rh.BaseRiskLikelihoodPercentage,
+								  BaseRiskReductionFactor= (int?)rh.BaseRiskReductionFactor,
+                                  ResidualRiskConsequenceMaxCalculated = (int?)rh.ResidualRiskConsequenceMaxCalculated,
+                                  ResidualRiskConsequenceMaxPercentage = (int?)rh.ResidualRiskConsequenceMaxPercentage,
+                                  ResidualRiskConsequenceMinCalculated = (int?)rh.ResidualRiskConsequenceMinCalculated,
+                                  ResidualRiskConsequenceMinPercentage = (int?)rh.ResidualRiskConsequenceMinPercentage,
+                                  ResidualRiskELV = (int?)rh.ResidualRiskELV,
+								  ResidualRiskReductionFactor= (int?)rh.ResidualRiskReductionFactor,
+                                  ResidualRiskLikelihoodCalculated = (int?)rh.ResidualRiskLikelihoodCalculated,
+                                  ResidualRiskLikelihoodPercentage = (int?)rh.ResidualRiskLikelihoodPercentage,
+
+								  CurrentRiskConsequenceMaxCalculated= (int?)rh.CurrentRiskConsequenceMaxCalculated,
+								  CurrentRiskConsequenceMaxPercentage= (int?)rh.CurrentRiskConsequenceMaxPercentage,
+								  CurrentRiskConsequenceMinCalculated= (int?)rh.CurrentRiskConsequenceMinCalculated,
+								  CurrentRiskConsequenceMinPercentage= (int?)rh.CurrentRiskConsequenceMinPercentage,
+								  CurrentRiskELV= (int?)rh.CurrentRiskELV,
+								  CurrentRiskReductionFactor= (int?)rh.CurrentRiskReductionFactor,
+								  CurrentRiskLikelihoodCalculated= (int?)rh.CurrentRiskLikelihoodCalculated,
+								  CurrentRiskLikelihoodPercentage= (int?)rh.CurrentRiskLikelihoodPercentage,
+                                  CurrentRiskRatingName = rh.CurrentRiskRatingName,
 								  CurrentRiskRatingColor = rh.CurrentRiskRatingColor,
 								  CurrentRiskMatrixToolId = rh.CurrentRiskMatrixToolId,
 								  IsBaseRiskAcceptable = rh.IsBaseRiskAcceptable,
@@ -254,11 +284,34 @@ namespace GRC.RiskManagement
 								//  Cause = ObjectMapper.Map<List<CreateOrEditRiskPostMitigationDto>>(rh.RiskPostMitigations.Where(c => c.Type == 1)),
 								  //Consequence = ObjectMapper.Map<List<CreateOrEditRiskPostMitigationDto>>(rh.RiskPostMitigations.Where(c => c.Type == 2)),
 								 // PostMitigation = ObjectMapper.Map<List<CreateOrEditRiskPostMitigationDto>>(rh.RiskPostMitigations.Where(c => c.Type == 3)),
-								  MemberedParticipant = rh.RiskHazardResponsibilties.Select(c => c.UserId).ToList()
+								  MemberedParticipant = rh.RiskHazardResponsibilties.Select(c => c.UserId).ToList(),
+								  ELVData=rh.ELVData
+							 
 							  }).FirstOrDefault();
 
 
             var output = new GetRiskHazardForEditOutput { RiskHazard = ObjectMapper.Map<CreateOrEditRiskHazardDto>(riskHazard) };
+            var Tenant = await TenantManager.GetByIdAsync((int)AbpSession.TenantId);
+
+            output.Currency = output.Currencies.FirstOrDefault(c => c.Value == Tenant.Currency.ToString())?.Text;
+
+            output.ELVList = new List<EstimatedLossValueDto>();
+            if (riskHazard.ELVData == null)
+            {
+                var _estimatedLossValue = _estimatedLossValueRepository.GetAll();
+                if (_estimatedLossValue != null && _estimatedLossValue.Count() > 0)
+                {
+                    foreach (var obj in _estimatedLossValue)
+                    {
+                        output.ELVList.Add(new EstimatedLossValueDto { Title = obj.Title, Amount = 0 });
+                    }
+                }
+
+            }
+            else
+            {
+                output.ELVList = JsonConvert.DeserializeObject<List<EstimatedLossValueDto>>(riskHazard.ELVData);
+            }
             return output;
          }
 		 
@@ -279,7 +332,23 @@ namespace GRC.RiskManagement
                 var _lookupRiskType = await _lookup_riskTypeRepository.FirstOrDefaultAsync((int)output.RiskHazard.RiskTypeId);
                 output.RiskTypeTitle = _lookupRiskType?.Title?.ToString();
             }
-			
+            output.ELVList = new List<EstimatedLossValueDto>();
+            if (riskHazard.ELVData == null)
+            {
+                var _estimatedLossValue = _estimatedLossValueRepository.GetAll();
+                if (_estimatedLossValue != null && _estimatedLossValue.Count() > 0)
+                {
+                    foreach (var obj in _estimatedLossValue)
+                    {
+                        output.ELVList.Add(new EstimatedLossValueDto { Title = obj.Title, Amount = 0 });
+                    }
+                }
+              
+            }
+            else
+            {
+                output.ELVList = JsonConvert.DeserializeObject<List<EstimatedLossValueDto>>(riskHazard.ELVData);
+            }
             return output;
          }
 
@@ -500,8 +569,36 @@ namespace GRC.RiskManagement
          {
             var riskHazard = await _riskHazardRepository.FirstOrDefaultAsync((int)input.Id);
             Random rnd = new Random();
-          //  input.IsLegelConcern = rnd.Next();
-             ObjectMapper.Map(input, riskHazard);
+            if (input.ELVList != null)
+            {
+                var ELV = new List<EstimatedLossValueDto>();
+                foreach (var itm in input.ELVList)
+                {
+                    var Title = itm.Title;
+                    var Amount = itm.Amount;
+					var InherentEL = itm.InherentEL;
+                    var CurrentEL = itm.CurrentEL;
+                    var ResidualEL = itm.ResidualEL;
+					var ICRiskFactor = itm.ICRiskFactor;
+					var CRRiskFactor = itm.CRRiskFactor;
+					var IRRiskFactor = itm.IRRiskFactor;
+					ELV.Add(new EstimatedLossValueDto
+					{
+						Title = Title,
+						Amount = Amount,
+						InherentEL = InherentEL,
+						CurrentEL = CurrentEL,
+						ResidualEL = ResidualEL,
+						ICRiskFactor = ICRiskFactor,
+						CRRiskFactor=CRRiskFactor,
+						IRRiskFactor=IRRiskFactor
+					});
+
+                }
+                input.ELVData = JsonConvert.SerializeObject(ELV, Formatting.Indented);
+            }
+            //  input.IsLegelConcern = rnd.Next();
+            ObjectMapper.Map(input, riskHazard);
             await CurrentUnitOfWork.SaveChangesAsync();
 
             // await _riskHazardRepository.UpdateAsync(ObjectMapper.Map<RiskHazard>(input));
@@ -711,8 +808,17 @@ namespace GRC.RiskManagement
 						DisplayName = riskImpact == null || riskImpact.Title == null ? "" : riskImpact.Title.ToString()
 					}).ToListAsync();
 			}
+        public async Task<List<RiskHazardRiskImpactLookupTableDto>> GetAllEstimatedLossValueForTableDropdown()
+        {
+            return await _estimatedLossValueRepository.GetAll()
+                .Select(riskImpact => new RiskHazardRiskImpactLookupTableDto
+                {
+                    Id = riskImpact.Id,
+                    DisplayName = riskImpact == null || riskImpact.Title == null ? "" : riskImpact.Title.ToString()
+                }).ToListAsync();
+        }
 
-		public async Task<List<RiskHazardRiskTypeLookupTableDto>> GetAllMatrixDropdown()
+        public async Task<List<RiskHazardRiskTypeLookupTableDto>> GetAllMatrixDropdown()
 		{
 			return await _riskMatrixRepository.GetAll()
 				.Select(analyticReport => new RiskHazardRiskTypeLookupTableDto

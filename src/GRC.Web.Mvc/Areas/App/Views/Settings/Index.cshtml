@@ -539,6 +539,11 @@
                                         <label for="TaxVatNo">@L("Startdayofyourweek")</label>
                                         @Html.DropDownList("startDayOfWeek", new SelectList(Model.Settings.Billing.WeekDays,"Value", "Text", @ViewBag.StartDayOfWeek), new { @class = "form-control status-input" })
                                     </div>
+                                    <div class="form-group">
+                                        <label for="Currency">@L("Currency")</label>
+                                        @Html.DropDownList("currency", new SelectList(Model.Settings.Billing.Currencies, "Value", "Text", @ViewBag.Currency), new { @class = "form-control status-input" })
+
+                                    </div>
                                 </form>
                             </div>
 

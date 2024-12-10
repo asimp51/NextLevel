@@ -1,6 +1,21 @@
 ﻿<?xml version="1.0" encoding="utf-8" ?>
 <localizationDictionary culture="en">
   <texts>
+    <!--<text name="EstimatesLossValue">Estimates loss value</text>
+    <text name="GRC.RiskManagement.EstimatesLossValue">EstimatesLossValue</text>
+    <text name="EstimatesLossValuesHeaderInfo">Estimates loss values header info</text>
+    <text name="CreateNewEstimatesLossValue">Create new estimates loss value</text>
+    <text name="EditEstimatesLossValue">Edit estimates loss value</text>
+    <text name="DeleteEstimatesLossValue">Delete estimates loss value</text>
+    <text name="EstimatesLossValues">Estimates loss values</text>-->
+    <text name="EstimatedLossValue">ELV Basis</text>
+    <text name="GRC.RiskManagement.EstimatedLossValue">EstimatedLossValue</text>
+    <text name="EstimatedLossValuesHeaderInfo">Estimated loss values header info</text>
+    <text name="CreateNewEstimatedLossValue">Create new ELV basis</text>
+    <text name="EditEstimatedLossValue">Edit ELV basis</text>
+    <text name="DeleteEstimatedLossValue">Delete estimated loss value</text>
+    <text name="EstimatedLossValues">ELV</text>
+
     <text name="RiskPostMitigation">Risk post mitigation</text>
     <text name="GRC.RiskManagement.RiskPostMitigation">RiskPostMitigation</text>
     <text name="RiskPostMitigationsHeaderInfo">Risk post mitigations header info</text>
@@ -2143,7 +2158,7 @@
     <text name="MediumAppetite">Medium Appetite</text>
     <text name="MediumHighAppetite">Medium-High Appetite</text>
     <text name="HighAppetite">High Appetite</text>
-    <text name="TotalAppetite">Total Appetite</text>
+    <text name="TotalCategories">Total Categories</text>
 
 
     <text name="ClicktoSign">Click to Sign</text>

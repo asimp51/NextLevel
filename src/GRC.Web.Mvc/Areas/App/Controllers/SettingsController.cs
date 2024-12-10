@@ -69,6 +69,7 @@ namespace GRC.Web.Areas.App.Controllers
             ViewBag.FileStorageSpace = tenant.FileStorageSpace;
             ViewBag.ClientKeyId = tenant.TenancyName;
             ViewBag.ClientKeySecret = tenant.ClientKeySecret;
+            ViewBag.Currency = tenant.Currency;
 
             var model = new SettingsViewModel
             {
