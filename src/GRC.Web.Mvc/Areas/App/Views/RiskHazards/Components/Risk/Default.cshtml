@@ -4275,9 +4275,9 @@ else
                             $("#RiskHazard_BaseRiskRatingName" + riskId).val(name);
                             $("#RiskHazard_BaseMatrixScore" + riskId).val(value);
 
-                                       $("#RiskHazard_BaseRiskConsequenceMinPercentage" + riskId).val(conMin);
-                                            $("#RiskHazard_BaseRiskConsequenceMaxPercentage" + riskId).val(conMax);
-                                                    $("#RiskHazard_BaseRiskLikelihoodPercentage" + riskId).val(likPerc);
+                                       $("#RiskHazard_BaseRiskConsequenceMinPercentage" + riskId).val(parseInt(conMin));
+                                            $("#RiskHazard_BaseRiskConsequenceMaxPercentage" + riskId).val(parseInt(conMax));
+                                                    $("#RiskHazard_BaseRiskLikelihoodPercentage" + riskId).val(parseInt(likPerc));
 
                                     
                             $("#BCR" + riskId).find("strong").text(name);
@@ -4311,9 +4311,9 @@ else
                             $("#RiskHazard_ResidualRiskRatingName" + riskId).val(name);
                             $("#RiskHazard_ResidualMatrixScore" + riskId).val(value);
 
-                                                    $("#RiskHazard_ResidualRiskConsequenceMinPercentage" + riskId).val(conMin);
-                                                            $("#RiskHazard_ResidualRiskConsequenceMaxPercentage" + riskId).val(conMax);
-                                                                    $("#RiskHazard_ResidualRiskLikelihoodPercentage" + riskId).val(likPerc);
+                                                    $("#RiskHazard_ResidualRiskConsequenceMinPercentage" + riskId).val(parseInt(conMin));
+                                                            $("#RiskHazard_ResidualRiskConsequenceMaxPercentage" + riskId).val(parseInt(conMax));
+                                                                    $("#RiskHazard_ResidualRiskLikelihoodPercentage" + riskId).val(parseInt(likPerc));
 
                             $("#RiskHazard_ResidualMatrixLikelihood" + riskId).val($('input[type=radio][name="likelihood"]:checked').next().children(':nth-child(1)').text() );
                             $("#RiskHazard_ResidualMatrixConsequences" + riskId).val($('input[type=radio][name="consequences"]:checked').next().children(':nth-child(1)').text() );
@@ -4343,9 +4343,9 @@ else
                             $("#RiskHazard_CurrentRiskRatingName" + riskId).val(name);
                             $("#RiskHazard_CurrentMatrixScore" + riskId).val(value);
 
-                                             $("#RiskHazard_CurrentRiskConsequenceMinPercentage" + riskId).val(conMin);
-                                                                               $("#RiskHazard_CurrentRiskConsequenceMaxPercentage" + riskId).val(conMax);
-                                                                                       $("#RiskHazard_CurrentRiskLikelihoodPercentage" + riskId).val(likPerc);
+                                             $("#RiskHazard_CurrentRiskConsequenceMinPercentage" + riskId).val(parseInt(conMin));
+                                                                               $("#RiskHazard_CurrentRiskConsequenceMaxPercentage" + riskId).val(parseInt(conMax));
+                                                                                       $("#RiskHazard_CurrentRiskLikelihoodPercentage" + riskId).val(parseInt(likPerc));
 
                             $("#RiskHazard_CurrentMatrixLikelihood" + riskId).val($('input[type=radio][name="likelihood"]:checked').next().children(':nth-child(1)').text() );
                             $("#RiskHazard_CurrentMatrixConsequences" + riskId).val($('input[type=radio][name="consequences"]:checked').next().children(':nth-child(1)').text() );
@@ -4501,9 +4501,9 @@ else
                             $("#RiskHazard_BaseRiskRatingName" + riskId).val(name);
                             $("#RiskHazard_BaseMatrixScore" + riskId).val(value);
 
-                                     $("#RiskHazard_BaseRiskConsequenceMinPercentage" + riskId).val(conMin);
-                                    $("#RiskHazard_BaseRiskConsequenceMaxPercentage" + riskId).val(conMax);
-                                            $("#RiskHazard_BaseRiskLikelihoodPercentage" + riskId).val(likPerc);
+                                     $("#RiskHazard_BaseRiskConsequenceMinPercentage" + riskId).val(parseInt(conMin));
+                                    $("#RiskHazard_BaseRiskConsequenceMaxPercentage" + riskId).val(parseInt(conMax));
+                                            $("#RiskHazard_BaseRiskLikelihoodPercentage" + riskId).val(parseInt(likPerc));
 
 
                             $("#RiskHazard_BaseMatrixLikelihood" + riskId).val($('input[type=radio][name="likelihood"]:checked').next().children(':nth-child(1)').text() + "(" + likDesc + ")");
@@ -4533,9 +4533,9 @@ else
                             $("#RiskHazard_ResidualRiskRatingName" + riskId).val(name);
                             $("#RiskHazard_ResidualMatrixScore" + riskId).val(value);
 
-                                               $("#RiskHazard_ResidualRiskConsequenceMinPercentage" + riskId).val(conMin);
-                                                    $("#RiskHazard_ResidualRiskConsequenceMaxPercentage" + riskId).val(conMax);
-                                                            $("#RiskHazard_ResidualRiskLikelihoodPercentage" + riskId).val(likPerc);
+                                               $("#RiskHazard_ResidualRiskConsequenceMinPercentage" + riskId).val(parseInt(conMin));
+                                                    $("#RiskHazard_ResidualRiskConsequenceMaxPercentage" + riskId).val(parseInt(conMax));
+                                                            $("#RiskHazard_ResidualRiskLikelihoodPercentage" + riskId).val(parseInt(likPerc));
 
                             $("#RiskHazard_ResidualMatrixLikelihood" + riskId).val($('input[type=radio][name="likelihood"]:checked').next().children(':nth-child(1)').text() + "(" + likDesc + ")");
                             $("#RiskHazard_ResidualMatrixConsequences" + riskId).val($('input[type=radio][name="consequences"]:checked').next().children(':nth-child(1)').text() + "(" + conDesc + ")");
@@ -4564,9 +4564,9 @@ else
                             $("#RiskHazard_CurrentRiskRatingName" + riskId).val(name);
                             $("#RiskHazard_CurrentMatrixScore" + riskId).val(value);
 
-                    $("#RiskHazard_CurrentRiskConsequenceMinPercentage" + riskId).val(conMin);
-                                                                       $("#RiskHazard_CurrentRiskConsequenceMaxPercentage" + riskId).val(conMax);
-                                                                               $("#RiskHazard_CurrentRiskLikelihoodPercentage" + riskId).val(likPerc);
+                    $("#RiskHazard_CurrentRiskConsequenceMinPercentage" + riskId).val(parseInt(conMin));
+                                                                           $("#RiskHazard_CurrentRiskConsequenceMaxPercentage" + riskId).val(parseInt(conMax));
+                                                                               $("#RiskHazard_CurrentRiskLikelihoodPercentage" + riskId).val(parseInt(likPerc));
 
                             $("#RiskHazard_CurrentMatrixLikelihood" + riskId).val($('input[type=radio][name="likelihood"]:checked').next().children(':nth-child(1)').text() + "(" + likDesc+ ")");
                             $("#RiskHazard_CurrentMatrixConsequences" + riskId).val($('input[type=radio][name="consequences"]:checked').next().children(':nth-child(1)').text() + "(" + conDesc + ")");

@@ -192,7 +192,9 @@ namespace GRC.Web.Areas.App.Services
 
         public byte[] ReportToByteArray(XtraReport report)
         {
-            using (var stream = new FileStream(ReportDirectory, FileMode.Create))
+          var  filePath = Path.Combine(ReportDirectory, "Report");
+
+            using (var stream = new FileStream(filePath, FileMode.Create))
             {
                 report.SaveLayoutToXml(stream);
             }

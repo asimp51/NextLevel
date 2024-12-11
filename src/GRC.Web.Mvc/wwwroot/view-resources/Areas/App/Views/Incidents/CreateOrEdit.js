@@ -1009,7 +1009,7 @@
                     app.localize('AreYouSure'),
                     function (isConfirmed) {
                         if (isConfirmed) {
-                            $("#Status").val(4);
+                            $("#Incident_Status").val(4);
 
                             $("#IncidentInformationsForm").submit();
 

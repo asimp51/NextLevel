@@ -1283,7 +1283,7 @@ namespace GRC.Inspection
 
                 }
             }
-            if (input.InvestigationRequired != null && input.InvestigationRequired==1)
+            if (input.InvestigationRequired != null && input.InvestigationRequired==1 && input.Status!=4)
             {
                 input.Status = 3;
 
