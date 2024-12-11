@@ -1,4 +1,4 @@
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       using Abp.Application.Services.Dto;
+using Abp.Application.Services.Dto;
 using Abp.Runtime.Session;
 using DevExpress.ReportServer.ServiceModel.DataContracts;
 using DevExpress.XtraReports.UI;
@@ -25,10 +25,8 @@ namespace GRC.Web.Areas.App.Services
     [IgnoreAntiforgeryToken]
     public class CustomReportStorageWebExtension : ReportStorageWebExtension
     {
-         string ReportDirectory;
+        string ReportDirectory;
         const string FileExtension = ".repx";
-        //private string _url;
-        public static string _url { get; set; }
         private readonly IReportsAppService _reportsAppService;
         public IAbpSession AbpSession { get; set; }
         private readonly IHostEnvironment _env;
@@ -36,7 +34,7 @@ namespace GRC.Web.Areas.App.Services
         private readonly IRisksAppService _risksAppService;
         private readonly IInternalAuditSchedulesAppService _internalAuditSchedulesAppService;
 
-        public CustomReportStorageWebExtension(IHostEnvironment env,IInternalAuditSchedulesAppService internalAuditSchedulesAppService,IRisksAppService risksAppService,IReportsAppService reportsAppService)
+        public CustomReportStorageWebExtension(IHostEnvironment env, IInternalAuditSchedulesAppService internalAuditSchedulesAppService, IRisksAppService risksAppService, IReportsAppService reportsAppService)
         {
             //ReportDirectory = Path.Combine(env.ContentRootPath, "Reports");
             //if (!Directory.Exists(ReportDirectory))
@@ -48,7 +46,7 @@ namespace GRC.Web.Areas.App.Services
             _risksAppService = risksAppService;
             _reportsAppService = reportsAppService;
             AbpSession = NullAbpSession.Instance;
-            ReportDirectory = Path.Combine(env.ContentRootPath+"\\wwwroot","Reports");
+            ReportDirectory = Path.Combine(env.ContentRootPath + "\\wwwroot", "Reports");
             if (!Directory.Exists(ReportDirectory))
             {
                 Directory.CreateDirectory(ReportDirectory);
@@ -91,7 +89,7 @@ namespace GRC.Web.Areas.App.Services
 
             if (url == "1")
             {
-                
+
                 getReportForEditOutput = await _risksAppService.GetReport();
                 if (getReportForEditOutput != null)
                 {
@@ -122,7 +120,7 @@ namespace GRC.Web.Areas.App.Services
 
                 //}
             }
-            else if(url=="3")
+            else if (url == "3")
             {
 
                 getReportForEditOutput = await _internalAuditSchedulesAppService.GetReport();
@@ -151,12 +149,11 @@ namespace GRC.Web.Areas.App.Services
         {
             var Tchk = AbpSession.TenantId;
             var Uchk = AbpSession.UserId;
-            _url = url;
             int numericValue;
             bool isNumber = int.TryParse(url, out numericValue);
-            if(isNumber)
+            if (isNumber)
             {
-                var newReport = new CreateOrEditReportDto() { Id= Convert.ToInt16(url), ReportLayout = ReportToByteArray(report), UserId = Uchk };
+                var newReport = new CreateOrEditReportDto() { Id = Convert.ToInt16(url), ReportLayout = ReportToByteArray(report), UserId = Uchk };
 
                 await _reportsAppService.CreateOrEdit(newReport);
             }
@@ -167,17 +164,14 @@ namespace GRC.Web.Areas.App.Services
                 await _reportsAppService.CreateOrEdit(newReport);
 
             }
-           
+
         }
-     
+
 
         public override async Task<string> SetNewDataAsync(XtraReport report, string defaultUrl)
         {
-
-            
-             var Tchk = AbpSession.TenantId;
+            var Tchk = AbpSession.TenantId;
             var Uchk = AbpSession.UserId;
-            _url = defaultUrl;
             int numericValue;
             bool isNumber = int.TryParse(defaultUrl, out numericValue);
             if (isNumber)
@@ -198,17 +192,11 @@ namespace GRC.Web.Areas.App.Services
 
         public byte[] ReportToByteArray(XtraReport report)
         {
-            int numericValue;
-            bool isNumber = int.TryParse(_url, out numericValue);
-            if (!isNumber)
+            using (var stream = new FileStream(ReportDirectory, FileMode.Create))
             {
-                var filePath = Path.Combine(ReportDirectory, _url + FileExtension);
-                using (var stream = new FileStream(filePath, FileMode.Create))
-                {
-                    report.SaveLayoutToXml(stream);
-                }
+                report.SaveLayoutToXml(stream);
             }
-            
+
             using (var memoryStream = new MemoryStream())
             {
                 report.SaveLayoutToXml(memoryStream);
@@ -218,4 +206,3 @@ namespace GRC.Web.Areas.App.Services
     }
 
 }
-	                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             
