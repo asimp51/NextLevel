@@ -27,6 +27,7 @@ namespace GRC.Web.Areas.App.Services
     {
         string ReportDirectory;
         const string FileExtension = ".repx";
+        public static string _url { get; set; }
         private readonly IReportsAppService _reportsAppService;
         public IAbpSession AbpSession { get; set; }
         private readonly IHostEnvironment _env;
@@ -149,6 +150,7 @@ namespace GRC.Web.Areas.App.Services
         {
             var Tchk = AbpSession.TenantId;
             var Uchk = AbpSession.UserId;
+            _url = url;
             int numericValue;
             bool isNumber = int.TryParse(url, out numericValue);
             if (isNumber)
@@ -172,6 +174,7 @@ namespace GRC.Web.Areas.App.Services
         {
             var Tchk = AbpSession.TenantId;
             var Uchk = AbpSession.UserId;
+            _url = defaultUrl;
             int numericValue;
             bool isNumber = int.TryParse(defaultUrl, out numericValue);
             if (isNumber)
@@ -192,11 +195,15 @@ namespace GRC.Web.Areas.App.Services
 
         public byte[] ReportToByteArray(XtraReport report)
         {
-            using (var stream = new FileStream(ReportDirectory, FileMode.Create))
-            {
-                report.SaveLayoutToXml(stream);
-            }
-
+            //using (var stream = new FileStream(ReportDirectory, FileMode.Create))
+            //{
+            //    report.SaveLayoutToXml(stream);
+            //}
+            //var filePath = Path.Combine(ReportDirectory, _url + FileExtension);
+            //using (var stream = new FileStream(filePath, FileMode.Create))
+            //{
+            //    report.SaveLayoutToXml(stream);
+            //}
             using (var memoryStream = new MemoryStream())
             {
                 report.SaveLayoutToXml(memoryStream);
