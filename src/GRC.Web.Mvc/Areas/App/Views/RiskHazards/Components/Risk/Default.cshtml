@@ -41,9 +41,13 @@
                                                                 <div data-repeater-list="Repeated8@(Model.RiskHazard.Id)" class="repeat">
 
                                                                     <label class="form-label" for="RiskHazard_ExistingControls">@L("PossibleCauses")</label>
-                                                                    <div class="AIbutton8 btn btn-sm  btn-pills waves-effect waves-themed" id="@Model.RiskHazard.Id">
+                                                                      @if (IsFeatureEnabled(AppFeatures.AIFeature))
+                                                                      {
+                                                                          <div class="AIbutton8 btn btn-sm  btn-pills waves-effect waves-themed" id="@Model.RiskHazard.Id">
                                                                         <span><img height="50px" src="/Images/robot2.gif"></span> <b><u> Ask 'Zaki'</u></b>
-                                                                    </div>
+                                                                           </div>
+                                                                      }
+                                                                    
                                                                     @if (Model.RiskHazard.Cause.Count() > 0)
 
                                                                     {
@@ -322,9 +326,13 @@
                                                                 <div data-repeater-list="Repeated9@(Model.RiskHazard.Id)" class="repeat">
 
                                                                     <label class="form-label" for="RiskHazard_ExistingControls">@L("PossibleConsequences")</label>
-                                                                    <div class="AIbutton9 btn btn-sm  btn-pills waves-effect waves-themed" id="@Model.RiskHazard.Id">
-                                                                        <span><img height="50px" src="/Images/robot2.gif"></span> <b><u> Ask 'Zaki'</u></b>
-                                                                    </div>
+                                                                    @if (IsFeatureEnabled(AppFeatures.AIFeature))
+                                                                    {
+                    <div class="AIbutton9 btn btn-sm  btn-pills waves-effect waves-themed" id="@Model.RiskHazard.Id">
+                        <span><img height="50px" src="/Images/robot2.gif"></span> <b><u> Ask 'Zaki'</u></b>
+                    </div>
+                                                                    }
+                                                                    
                                                                     @if (Model.RiskHazard.Consequence.Count() > 0)
 
                                                                     {
@@ -602,9 +610,13 @@
                                                 <div data-repeater-list="Repeated7@(Model.RiskHazard.Id)" class="repeat">
 
                                                     <label class="form-label" for="RiskHazard_ExistingControls">@L("PostEventMitigations")</label>
-                                                    <div class="AIbutton7 btn btn-sm  btn-pills waves-effect waves-themed" id="@Model.RiskHazard.Id">
-                                                        <span><img height="50px" src="/Images/robot2.gif"></span> <b><u> Ask 'Zaki'</u></b>
-                                                    </div>
+                                                    @if (IsFeatureEnabled(AppFeatures.AIFeature))
+                                                    {
+                    <div class="AIbutton7 btn btn-sm  btn-pills waves-effect waves-themed" id="@Model.RiskHazard.Id">
+                        <span><img height="50px" src="/Images/robot2.gif"></span> <b><u> Ask 'Zaki'</u></b>
+                    </div>
+                                                    }
+                                                   
                                                     @if (Model.RiskHazard.PostMitigation.Count() > 0)
 
                                                     {
@@ -883,9 +895,13 @@
                                                 <div data-repeater-list="Repeated1" class="repeat">
 
                                                     <label class="form-label" for="RiskHazard_ExistingControls">@L("ExistingControls")</label>
-                                                    <div class="AIbutton2 btn btn-sm  btn-pills waves-effect waves-themed" id="@Model.RiskHazard.Id">
+                                                      @if (IsFeatureEnabled(AppFeatures.AIFeature))
+                                                      {
+                                                        <div class="AIbutton2 btn btn-sm  btn-pills waves-effect waves-themed" id="@Model.RiskHazard.Id">
                                                         <span><img height="50px" src="/Images/robot2.gif"></span> <b><u> Ask 'Zaki'</u></b>
-                                                    </div>
+                                                        </div>
+                                                      }
+                                                    
                                                     @if (Model.RiskHazard.Control.Count() > 0)
 
                                                     {
@@ -2047,9 +2063,13 @@ else
                                                             </span>
                                                         </span>
                                                         @L("AdditionalInformation")
-                                                        <div data-val="@Model.RiskHazard.Id" class="AIbutton10 btn btn-sm  btn-pills waves-effect waves-themed">
-                                                            <span><img height="50px" src="~/Images/robot2.gif" /></span> <b><u>@L("AskZaki")</u></b>
-                                                        </div>
+                                                        @if (IsFeatureEnabled(AppFeatures.AIFeature))
+                                                       {
+                                                            <div data-val="@Model.RiskHazard.Id" class="AIbutton10 btn btn-sm  btn-pills waves-effect waves-themed">
+                                                                <span><img height="50px" src="~/Images/robot2.gif" /></span> <b><u>@L("AskZaki")</u></b>
+                                                            </div>
+                                                        }
+                                                      
                                                     </a>
                                                 </div>
                                                 <div id="js_demo_accordion-1a@(Model.RiskHazard.Id)" class="collapse show" data-parent="#js_demo_accordion-1@(Model.RiskHazard.Id)" style="">
@@ -2432,9 +2452,13 @@ else
                                         <div class="form-group py-2">
 
                                             <label class="form-label" for="RiskHazard_ContigencyPlan">@L("ContingencyPlan")</label>
-                                            <div data-val="@Model.RiskHazard.Id" class="AIbutton1 btn btn-sm  btn-pills waves-effect waves-themed">
+                                             @if (IsFeatureEnabled(AppFeatures.AIFeature))
+                                             {
+                                              <div data-val="@Model.RiskHazard.Id" class="AIbutton1 btn btn-sm  btn-pills waves-effect waves-themed">
                                                 <span><img height="50px" src="~/Images/robot2.gif" /></span> <b><u>@L("AskZaki")</u></b>
                                             </div>
+                                             }
+                                         
                                             <textarea rows="9" class="form-control" id="RiskHazard_ContigencyPlan@(Model.RiskHazard.Id)" value="" type="text" name="contigencyPlan">@Model.RiskHazard.ContigencyPlan</textarea>
                                         </div>
                                         <div class="form-group">

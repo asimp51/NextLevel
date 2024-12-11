@@ -16,9 +16,12 @@
                                                                             <div data-repeater-list="Repeated1" class="repeat">
 
                                                                                 <label class="form-label" for="RiskHazard_ExistingControls">@L("ExistingControls")</label>
+                                                                                @if (IsFeatureEnabled(AppFeatures.AIFeature))
+                                                                                {
                                                                             <div class="AIbutton2 btn btn-sm  btn-pills waves-effect waves-themed" id="@Id">
                                                                                 <span><img height="50px" src="/Images/robot2.gif"></span> <b><u> Ask 'Zaki'</u></b>
                                                                             </div>
+                                                                            }
                                                                                 @if (Model.Count() > 0)
                                                                                 {
                                                                                  int k = 1;

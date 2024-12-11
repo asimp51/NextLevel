@@ -701,9 +701,12 @@
                                 <div class="col-md-12">
 
                                     <div class="form-group">
+                                         @if (IsFeatureEnabled(AppFeatures.AIFeature))
+                                         {
                                         <div class="AIbutton btn btn-sm  btn-pills waves-effect waves-themed">
                                             <span><img height="50px" src="~/Images/robot2.gif" /></span> <b><u>@L("AskZakiForBiteSize")</u></b>
                                         </div>
+                                         }
                                         <div class="custom-control custom-radio custom-control-inline">
                                             <input type="radio" class="custom-control-input" id="Objective_OrganizationUnitId" name="documentTemplateType1" value="1" >
                                             <label class="custom-control-label" for="Objective_OrganizationUnitId"><u>@L("SafetyInstructions")</u></label>

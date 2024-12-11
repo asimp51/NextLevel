@@ -173,7 +173,10 @@
                           <td>
                               @if (itm1.RiskControls.Count() > 0)
                             {
+                                 @if (IsFeatureEnabled(AppFeatures.AIFeature))
+                                 {
                             <a href="#" data-row="@j" id="@Model.RiskActivities[j].RiskHazards[i].Id" class="ml-3 badge1 border border-secondary text-secondary AIbutton"><i class="fas fa-book-reader"></i></a>
+                            }
                             }
                         </td>
                     </tr>

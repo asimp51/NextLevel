@@ -169,9 +169,12 @@
             <div data-repeater-create="" class="deletebutton btn btn-sm btn-secondary">
                 <i class="la la-plus"></i>@L("AddKeyResult")
             </div>
+             @if (IsFeatureEnabled(AppFeatures.AIFeature))
+             {
             <div class="AIbutton btn btn-sm   btn-pills waves-effect waves-themed">
                     <span><img height="50px" src="~/Images/robot2.gif" /></span> <b><u>@L("AskZaki")</u></b>
                 </div>
+                }
         </div>
         <div class="col-lg-6">
 

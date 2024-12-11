@@ -427,9 +427,13 @@
                                                     
                                                     <div class="form-group">
                                                         <label class="form-label" for="Incident_WhatHappend">@L("WhatHappend")</label>
-                                                        <button type="button" class="btn btn-xs btn-outline-secondary  AIbutton waves-effect waves-themed ml-6" style="">
-                                                            Fix Grammar
-                                                        </button>
+                                                        @if (IsFeatureEnabled(AppFeatures.AIFeature))
+                                                        {
+                                                            <button type="button" class="btn btn-xs btn-outline-secondary  AIbutton waves-effect waves-themed ml-6" style="">
+                                                                Fix Grammar
+                                                            </button>
+                                                        }
+                                                        
                                                         <textarea rows="12" class="form-control" id="Incident_WhatHappend" value="@Model.Incident.WhatHappend" type="text" name="whatHappend">@Model.Incident.WhatHappend</textarea>
                                                     </div>
 
@@ -718,9 +722,14 @@
 
                                                     <div class="form-group">
                                                         <label class="form-label" for="Incident_WhatHappend">@L("WhatHappend")</label>
+                                                        @if (IsFeatureEnabled(AppFeatures.AIFeature))
+                                                           {
+
+
                                                         <button type="button" class="btn btn-xs btn-outline-secondary  AIbutton waves-effect waves-themed ml-6" style="">
                                                             Fix Grammar
                                                         </button>
+                                                           }
                                                         <textarea rows="12" class="form-control" id="Incident_WhatHappend" value="@Model.Incident.WhatHappend" type="text" name="whatHappend">@Model.Incident.WhatHappend</textarea>
                                                     </div>
 

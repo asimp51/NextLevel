@@ -20,9 +20,13 @@
         }
         <input type="hidden" name="agendaId" value="@Model.AgendaMinute.AgendaId" />
         <div class="modal-footer">
-            <button type="button" class="btn btn-sm btn-primary AIbutton">@L("FixGrammar")</button>
-            <button type="button" class="btn btn-sm btn-primary AIbutton1"> @L("Paraphrase")</button>
+            @if (IsFeatureEnabled(AppFeatures.AIFeature))
+            {
+                <button type="button" class="btn btn-sm btn-primary AIbutton">@L("FixGrammar")</button>
+                <button type="button" class="btn btn-sm btn-primary AIbutton1"> @L("Paraphrase")</button>
 
+            }
+            
         </div>
         <div  id="AgendaMinuteInformationsTab" class="form-row">
 
