@@ -15,8 +15,9 @@
     <text name="EditEstimatedLossValue">Edit ELV basis</text>
     <text name="DeleteEstimatedLossValue">Delete estimated loss value</text>
     <text name="EstimatedLossValues">ELV</text>
+	  <text name="Publish">Publish</text>
 
-    <text name="RiskPostMitigation">Risk post mitigation</text>
+	  <text name="RiskPostMitigation">Risk post mitigation</text>
     <text name="GRC.RiskManagement.RiskPostMitigation">RiskPostMitigation</text>
     <text name="RiskPostMitigationsHeaderInfo">Risk post mitigations header info</text>
     <text name="CreateNewRiskPostMitigation">Create new risk post mitigation</text>
