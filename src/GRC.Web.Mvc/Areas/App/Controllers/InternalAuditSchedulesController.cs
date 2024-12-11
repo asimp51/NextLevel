@@ -26,6 +26,8 @@ using GRC.Web.Areas.App.Models.InternalAuditPlans;
 using static GRC.Web.Areas.App.Views.InternalAuditSchedules.Components.AuditStats.AuditStatsViewComponent;
 using DevExpress.DashboardWeb;
 using Microsoft.AspNetCore.Http;
+using GRC.RiskManagement;
+using System.IO;
 
 namespace GRC.Web.Areas.App.Controllers
 {
@@ -33,26 +35,26 @@ namespace GRC.Web.Areas.App.Controllers
     [AbpMvcAuthorize(AppPermissions.Pages_InternalAuditSchedules)]
     public class InternalAuditSchedulesController : GRCControllerBase
     {
-		//private readonly IInternalAuditSchedulesAppService _internalAuditSchedulesAppService;
-		//private readonly IOrganizationUnitAppService  _organizationUnitAppService;
-		//private readonly IInternalAuditScheduleDepartmentsesAppService _internalAuditScheduleDepartmentsesAppService;
-		//private readonly ILTAuditCriteriasAppService _ltAuditCriteriasAppService;
-		//private readonly ILTAuditTypesAppService _ltAuditTypesAppService;
-		//private readonly IInternalAuditScheduleAuditCriteriasesAppService _internalAuditScheduleAuditCriteriasesAppService;
+        //private readonly IInternalAuditSchedulesAppService _internalAuditSchedulesAppService;
+        //private readonly IOrganizationUnitAppService  _organizationUnitAppService;
+        //private readonly IInternalAuditScheduleDepartmentsesAppService _internalAuditScheduleDepartmentsesAppService;
+        //private readonly ILTAuditCriteriasAppService _ltAuditCriteriasAppService;
+        //private readonly ILTAuditTypesAppService _ltAuditTypesAppService;
+        //private readonly IInternalAuditScheduleAuditCriteriasesAppService _internalAuditScheduleAuditCriteriasesAppService;
 
 
-		//public InternalAuditSchedulesController(IInternalAuditScheduleAuditCriteriasesAppService internalAuditScheduleAuditCriteriasesAppService, IInternalAuditSchedulesAppService internalAuditSchedulesAppService, IOrganizationUnitAppService organizationUnitAppService, IInternalAuditScheduleDepartmentsesAppService internalAuditScheduleDepartmentsesAppService, ILTAuditTypesAppService ltAuditTypesAppService, ILTAuditCriteriasAppService ltAuditCriteriasAppService)
-		//{
-		//	_internalAuditSchedulesAppService = internalAuditSchedulesAppService;
-		//	_organizationUnitAppService = organizationUnitAppService;
-		//	_internalAuditScheduleDepartmentsesAppService = internalAuditScheduleDepartmentsesAppService;
-		//	_ltAuditCriteriasAppService = ltAuditCriteriasAppService;
-		//	_ltAuditTypesAppService = ltAuditTypesAppService;
-		//	_internalAuditScheduleAuditCriteriasesAppService = internalAuditScheduleAuditCriteriasesAppService;
+        //public InternalAuditSchedulesController(IInternalAuditScheduleAuditCriteriasesAppService internalAuditScheduleAuditCriteriasesAppService, IInternalAuditSchedulesAppService internalAuditSchedulesAppService, IOrganizationUnitAppService organizationUnitAppService, IInternalAuditScheduleDepartmentsesAppService internalAuditScheduleDepartmentsesAppService, ILTAuditTypesAppService ltAuditTypesAppService, ILTAuditCriteriasAppService ltAuditCriteriasAppService)
+        //{
+        //	_internalAuditSchedulesAppService = internalAuditSchedulesAppService;
+        //	_organizationUnitAppService = organizationUnitAppService;
+        //	_internalAuditScheduleDepartmentsesAppService = internalAuditScheduleDepartmentsesAppService;
+        //	_ltAuditCriteriasAppService = ltAuditCriteriasAppService;
+        //	_ltAuditTypesAppService = ltAuditTypesAppService;
+        //	_internalAuditScheduleAuditCriteriasesAppService = internalAuditScheduleAuditCriteriasesAppService;
 
-		//}
-
-		private readonly IInternalAuditSchedulesAppService _internalAuditSchedulesAppService;
+        //}
+        private readonly IRisksAppService _risksAppService;
+        private readonly IInternalAuditSchedulesAppService _internalAuditSchedulesAppService;
 		private readonly IRepository<OrganizationUnit, long> _organizationUnitRepository;
 		private readonly IRepository<InternalAuditScheduleDepartments> _internalAuditScheduleDepartmentsRepository;
 		private readonly IRepository<LTAuditCriteria> _ltAuditCriteriaRepository;
@@ -62,7 +64,7 @@ namespace GRC.Web.Areas.App.Controllers
 		private readonly IRepository<UserRole, long> _userRoleRepository;
 		private readonly IRepository<Role> _roleRepository;
 
-		public InternalAuditSchedulesController(IRepository<Role> roleRepository,IRepository<UserRole, long> userRoleRepository,IRepository<User, long> userRepository,IRepository<InternalAuditScheduleAuditCriterias> internalAuditScheduleAuditCriteriaRepository, IInternalAuditSchedulesAppService internalAuditSchedulesAppService, IRepository<OrganizationUnit, long> organizationUnitRepository, IRepository<InternalAuditScheduleDepartments> internalAuditScheduleDepartmentRepository, IRepository<LTAuditCriteria> ltAuditCriteriaRepository, IRepository<LTAuditType, int> lookup_ltAuditTypeRepository)
+		public InternalAuditSchedulesController(IRepository<Role> roleRepository,IRepository<UserRole, long> userRoleRepository,IRepository<User, long> userRepository,IRepository<InternalAuditScheduleAuditCriterias> internalAuditScheduleAuditCriteriaRepository, IInternalAuditSchedulesAppService internalAuditSchedulesAppService, IRepository<OrganizationUnit, long> organizationUnitRepository, IRepository<InternalAuditScheduleDepartments> internalAuditScheduleDepartmentRepository, IRepository<LTAuditCriteria> ltAuditCriteriaRepository, IRepository<LTAuditType, int> lookup_ltAuditTypeRepository, IRisksAppService risksAppService)
 		{
 			_internalAuditSchedulesAppService = internalAuditSchedulesAppService;
 			_organizationUnitRepository = organizationUnitRepository;
@@ -73,7 +75,8 @@ namespace GRC.Web.Areas.App.Controllers
 			_userRepository = userRepository;
 			_userRoleRepository = userRoleRepository;
 			_roleRepository = roleRepository;
-		}
+            _risksAppService = risksAppService;
+        }
 		public async Task<ActionResult> Index(GetAllInternalAuditSchedulesInput input)
         {
 
@@ -307,6 +310,19 @@ namespace GRC.Web.Areas.App.Controllers
 
         public async Task<ActionResult> Report(int? id,int Type)
         {
+            var risk = await _risksAppService.GetNewRiskReport(id);
+            var reportdata = await _risksAppService.GetTestTReport();
+            var report = new PredefinedReports.TestReport2();
+            using (var ms = new MemoryStream(reportdata.Report.ReportLayout))
+            {
+                report.LoadLayoutFromXml(ms);
+            }
+            // Set the parameter value  
+            //    report.Parameters["ReportId"].Value = id;
+            report.DataSource = risk;
+
+            // Pass the report to the view  
+            ViewData["Report"] = report;
            
             HttpContext.Session.SetString("AuditReportId", id.ToString());
             HttpContext.Session.SetString("Type", Type.ToString());

@@ -117,4 +117,7 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
+  <data name="label2.Text" xml:space="preserve">
+    <value>This document contains confidential information about the organization’s operations and controls. Neither this document, nor the information contained herein may be reproduced or disclosed to any unauthorized party without the consent of the management</value>
+  </data>
 </root>
