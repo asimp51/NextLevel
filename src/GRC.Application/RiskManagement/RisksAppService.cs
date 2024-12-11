@@ -1110,6 +1110,20 @@ namespace GRC.RiskManagement
 					DisplayName = issueCategory == null || issueCategory.IssueCategoryName == null ? "" : issueCategory.IssueCategoryName.ToString()
 				}).ToListAsync();
 		}
+        public async Task<GetReportForViewDto> GetTestTReport()
+        {
+            var report = await _reportRepository.FirstOrDefaultAsync(c => c.Title == "TestReport2");
 
-	}
+            var output = new GetReportForViewDto { Report = ObjectMapper.Map<ReportDto>(report) };
+
+            //if (output.Report.UserId != null)
+            //{
+            //    var _lookupUser = await _lookup_userRepository.FirstOrDefaultAsync((long)output.Report.UserId);
+            //    output.UserName = _lookupUser?.Name?.ToString();
+            //}
+
+            return output;
+        }
+
+    }
 }

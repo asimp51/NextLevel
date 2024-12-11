@@ -50,5 +50,7 @@ namespace GRC.RiskManagement
 		Task<List<ContextIssueIssueTypeLookupTableDto>> GetAllIssueTypeForTableDropdown();
 
 		Task<List<ContextIssueIssueCategoryLookupTableDto>> GetAllIssueCategoryForTableDropdown();
-	}
+        Task<GetReportForViewDto> GetTestTReport();
+
+    }
 }
