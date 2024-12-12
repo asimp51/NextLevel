@@ -210,149 +210,7 @@
             initMap();
         else
             getLocation();
-        function getLocation() {
-            if (navigator.geolocation) {
-                navigator.geolocation.getCurrentPosition(showPosition);
-            } else {
-                x.innerHTML = "Geolocation is not supported by this browser.";
-            }
-        }
-        var map, pin;
-        function showPosition(position) {
-            $("#Incident_Latitude").val(position.coords.latitude);
-            $("#Incident_Longitude").val(position.coords.longitude);
 
-            initMap();
-
-        }
-
-        function initMap() {
-            debugger
-            setMapHeight();
-            var longitude = parseFloat(document.getElementById('Incident_Longitude').value);
-            var latitude = parseFloat(document.getElementById('Incident_Latitude').value);
-            var position = [longitude, latitude];
-
-            getLocationName(position);
-            if (!map) {
-                map = new atlas.Map('map', {
-                    center: [longitude, latitude], // Longitude, Latitude  
-                    zoom: 10,
-                    view: 'Auto',
-                    language: 'en-US',
-                    authOptions: {
-                        authType: 'subscriptionKey',
-                        subscriptionKey: 'FjWU5dH8tg862xUMYOkiRpH7cceIy1XnV0lJFq0PC8AyTuy7R6l3JQQJ99AKAC5RqLJROXZFAAAgAZMP2FNA'
-                    },
-                    interactive: true
-
-                });
-                map.controls.add(new atlas.control.StyleControl(), {
-                    position: 'top-right'
-                });
-                //map.controls.add(new atlas.control.ZoomControl(), {
-                //    position: 'bottom-right'
-                //});
-                //map.controls.add(new atlas.control.StyleControl({
-                //    mapStyles: ['road', 'grayscale_dark', 'night', 'road_shaded_relief', 'satellite', 'satellite_road_labels'],
-                //    layout: 'list'
-                //}), {
-                //    position: 'top-right'
-                //});  
-                map.events.add('ready', function () {
-                    addPin(longitude, latitude);
-                    map.controls.add(new atlas.control.ZoomControl(), {
-                        position: 'top-right'
-                    });
-                    // Disable scroll zoom interaction  
-                    //  map.scrollZoom.disable();
-                });
-            } else {
-                map.setCamera({
-                    center: [longitude, latitude],
-                    zoom: 10
-                });
-                addPin(longitude, latitude);
-            }
-        }
-
-        function addPin(longitude, latitude) {
-            // Clear any existing pins  
-            if (pin) {
-                map.markers.remove(pin);
-            }
-
-            // Create a pin  
-            pin = new atlas.HtmlMarker({
-                draggable: true,
-                position: [longitude, latitude]
-            });
-
-            // Add the pin to the map  
-            map.markers.add(pin);
-
-            // Add event to get new coordinates when the pin is moved
-            // Event to handle pin drag end and get new coordinates
-            map.events.add('dragend', pin, function (event) {
-                var position = event.target.getOptions().position;
-                document.getElementById('Incident_Longitude').value = position[0];
-                document.getElementById('Incident_Latitude').value = position[1];
-                getLocationName(position);
-                console.log('New Coordinates:', newCoordinates); // Handle the new coordinates (e.g., update UI or send to server)
-            });
-            //pin.addEventListener('dragend', function (e) {
-            //    debugger;
-            //    var position = e.target.getOptions().position;
-            //    document.getElementById('Incident_Longitude').value = position[0];
-            //    document.getElementById('Incident_Latitude').value = position[1];
-            //});  
-        }
-
-        function getLocationName(coordinates) {
-            var subscriptionKey = 'FjWU5dH8tg862xUMYOkiRpH7cceIy1XnV0lJFq0PC8AyTuy7R6l3JQQJ99AKAC5RqLJROXZFAAAgAZMP2FNA';
-            var url = `https://atlas.microsoft.com/search/address/reverse/json?subscription-key=${subscriptionKey}&api-version=1.0&query=${coordinates[1]},${coordinates[0]}`;
-            $.ajax({
-                url: url, method: 'GET', success: function (response) {
-                    var address = response.addresses[0].address;
-                    var locationName = `${address.streetName == undefined ? "" : address.streetName} ${address.streetNumber == undefined ? "" : address.streetNumber}, ${address.municipality}, ${address.countrySubdivision}, ${address.countryCode}`;
-                    $('#Incident_Location').val(`${locationName}`);
-                }, error: function (error) { console.log('Error fetching location name:', error); }
-            });
-        }
-        function animateMap() {
-            map.setCamera({
-                zoom: Math.random() * 2 + 12,
-                duration: 1000,
-                type: 'fly'
-            });
-        }
-
-        function updateMap() {
-            var longitude = parseFloat(document.getElementById('Incident_Longitude').value);
-            var latitude = parseFloat(document.getElementById('Incident_Latitude').value);
-
-            if (map) {
-                map.setCamera({
-                    center: [longitude, latitude],
-                    zoom: 10
-                });
-                addPin(longitude, latitude);
-            } else {
-                initMap();
-            }
-        }
-
-        function setMapHeight() {
-            var mapContainer = $('#map');
-            mapContainer.height($(window).height() * 0.5); // Set height to 50% of the viewport height       
-        }
-
-        $(document).resize(function () {
-            setMapHeight();
-            if (map) {
-                map.resize();
-            }
-        });
 
 
         $('#OpenUserLookupTableButton').click(function () {
@@ -1647,7 +1505,7 @@
             scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/Todolists/_CreateOrEditModal.js',
             modalClass: 'CreateOrEditTaskModal'
         });
-        $(".addTask").click(function (e) {
+        $(document).on('click', ".addTask", function (e) {
             debugger;
             e.stopImmediatePropagation();
 
@@ -2066,6 +1924,152 @@
                     clearForm();
                 }
             });
+        });
+
+
+        function getLocation() {
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(showPosition);
+            } else {
+                x.innerHTML = "Geolocation is not supported by this browser.";
+            }
+        }
+        var map, pin;
+        function showPosition(position) {
+            $("#Incident_Latitude").val(position.coords.latitude);
+            $("#Incident_Longitude").val(position.coords.longitude);
+
+            initMap();
+
+        }
+
+        function initMap() {
+            debugger
+            setMapHeight();
+            var longitude = parseFloat(document.getElementById('Incident_Longitude').value);
+            var latitude = parseFloat(document.getElementById('Incident_Latitude').value);
+            var position = [longitude, latitude];
+            if (!isNaN(longitude) && !isNaN(latitude)) {
+                getLocationName(position);
+                if (!map) {
+                    map = new atlas.Map('map', {
+                        center: [longitude, latitude], // Longitude, Latitude  
+                        zoom: 10,
+                        view: 'Auto',
+                        language: 'en-US',
+                        authOptions: {
+                            authType: 'subscriptionKey',
+                            subscriptionKey: 'FjWU5dH8tg862xUMYOkiRpH7cceIy1XnV0lJFq0PC8AyTuy7R6l3JQQJ99AKAC5RqLJROXZFAAAgAZMP2FNA'
+                        },
+                        interactive: true
+
+                    });
+                    map.controls.add(new atlas.control.StyleControl(), {
+                        position: 'top-right'
+                    });
+                    //map.controls.add(new atlas.control.ZoomControl(), {
+                    //    position: 'bottom-right'
+                    //});
+                    //map.controls.add(new atlas.control.StyleControl({
+                    //    mapStyles: ['road', 'grayscale_dark', 'night', 'road_shaded_relief', 'satellite', 'satellite_road_labels'],
+                    //    layout: 'list'
+                    //}), {
+                    //    position: 'top-right'
+                    //});  
+                    map.events.add('ready', function () {
+                        addPin(longitude, latitude);
+                        map.controls.add(new atlas.control.ZoomControl(), {
+                            position: 'top-right'
+                        });
+                        // Disable scroll zoom interaction  
+                        //  map.scrollZoom.disable();
+                    });
+                } else {
+                    map.setCamera({
+                        center: [longitude, latitude],
+                        zoom: 10
+                    });
+                    addPin(longitude, latitude);
+                }
+            }
+        }
+
+        function addPin(longitude, latitude) {
+            // Clear any existing pins  
+            if (pin) {
+                map.markers.remove(pin);
+            }
+
+            // Create a pin  
+            pin = new atlas.HtmlMarker({
+                draggable: true,
+                position: [longitude, latitude]
+            });
+
+            // Add the pin to the map  
+            map.markers.add(pin);
+
+            // Add event to get new coordinates when the pin is moved
+            // Event to handle pin drag end and get new coordinates
+            map.events.add('dragend', pin, function (event) {
+                var position = event.target.getOptions().position;
+                document.getElementById('Incident_Longitude').value = position[0];
+                document.getElementById('Incident_Latitude').value = position[1];
+                getLocationName(position);
+                console.log('New Coordinates:', newCoordinates); // Handle the new coordinates (e.g., update UI or send to server)
+            });
+            //pin.addEventListener('dragend', function (e) {
+            //    debugger;
+            //    var position = e.target.getOptions().position;
+            //    document.getElementById('Incident_Longitude').value = position[0];
+            //    document.getElementById('Incident_Latitude').value = position[1];
+            //});  
+        }
+
+        function getLocationName(coordinates) {
+            var subscriptionKey = 'FjWU5dH8tg862xUMYOkiRpH7cceIy1XnV0lJFq0PC8AyTuy7R6l3JQQJ99AKAC5RqLJROXZFAAAgAZMP2FNA';
+            var url = `https://atlas.microsoft.com/search/address/reverse/json?subscription-key=${subscriptionKey}&api-version=1.0&query=${coordinates[1]},${coordinates[0]}`;
+            $.ajax({
+                url: url, method: 'GET', success: function (response) {
+                    var address = response.addresses[0].address;
+                    var locationName = `${address.streetName == undefined ? "" : address.streetName} ${address.streetNumber == undefined ? "" : address.streetNumber}, ${address.municipality}, ${address.countrySubdivision}, ${address.countryCode}`;
+                    $('#Incident_Location').val(`${locationName}`);
+                }, error: function (error) { console.log('Error fetching location name:', error); }
+            });
+        }
+        function animateMap() {
+            map.setCamera({
+                zoom: Math.random() * 2 + 12,
+                duration: 1000,
+                type: 'fly'
+            });
+        }
+
+        function updateMap() {
+            var longitude = parseFloat(document.getElementById('Incident_Longitude').value);
+            var latitude = parseFloat(document.getElementById('Incident_Latitude').value);
+
+            if (map) {
+                map.setCamera({
+                    center: [longitude, latitude],
+                    zoom: 10
+                });
+                addPin(longitude, latitude);
+            } else {
+                initMap();
+            }
+        }
+
+        function setMapHeight() {
+            var mapContainer = $('#map');
+            mapContainer.height($(window).height() * 0.5); // Set height to 50% of the viewport height       
+        }
+
+        $(document).resize(function () {
+            setMapHeight();
+            if (map) {
+                map.resize();
+            }
         });
     });
 })(jQuery);
