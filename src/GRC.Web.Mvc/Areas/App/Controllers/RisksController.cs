@@ -29,6 +29,7 @@ using DevExpress.ReportServer.ServiceModel.DataContracts;
 using System.IO;
 using DevExpress.XtraCharts;
 using System.Linq;
+using GRC.Web.Areas.App.PredefinedReports;
 
 namespace GRC.Web.Areas.App.Controllers
 {
@@ -374,21 +375,21 @@ namespace GRC.Web.Areas.App.Controllers
         public async Task<ActionResult> Report(int? id)
         {
             var risk = await _risksAppService.GetNewRiskReport(id);
-            var reportdata = await _risksAppService.GetReport();
-            var report = new PredefinedReports.RiskReport();
-            using (var ms = new MemoryStream(reportdata.Report.ReportLayout))
-            {
-                report.LoadLayoutFromXml(ms);
-            }
-            // Set the parameter value  
-            //    report.Parameters["ReportId"].Value = id;
+            //var reportdata = await _risksAppService.GetReport();
+            var report = new RiskReport();
+            //using (var ms = new MemoryStream(reportdata.Report.ReportLayout))
+            //{
+            //    report.LoadLayoutFromXml(ms);
+            //}
+            //// Set the parameter value  
+            ////    report.Parameters["ReportId"].Value = id;
             report.DataSource = risk;
 
-            // Pass the report to the view  
-            ViewData["Report"] = report;
-            HttpContext.Session.SetString("RiskReportId", id.ToString());
+            //// Pass the report to the view  
+            //ViewData["Report"] = report;
+        //    HttpContext.Session.SetString("RiskReportId", id.ToString());
 
-            return View();
+            return View(report);
         }
 
         public async Task<PartialViewResult> Dashbaord(int Id)

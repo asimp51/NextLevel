@@ -88,7 +88,7 @@ namespace GRC.Web.Areas.App.Services
 
             GetReportForViewDto getReportForEditOutput;
 
-            if (url == "1")
+            if (url == "RiskReport")
             {
 
                 getReportForEditOutput = await _risksAppService.GetReport();
@@ -97,31 +97,9 @@ namespace GRC.Web.Areas.App.Services
                     return getReportForEditOutput.Report.ReportLayout;
 
                 }
-                //else
-                //{
-                //    try
-                //    {
-                //        if (Directory.EnumerateFiles(ReportDirectory).Select(Path.GetFileNameWithoutExtension).Contains(url))
-                //        {
-                //            return File.ReadAllBytes(Path.Combine(ReportDirectory, url + FileExtension));
-                //        }
-                //        if (ReportsFactory.Reports.ContainsKey(url))
-                //        {
-                //            using (MemoryStream ms = new MemoryStream())
-                //            {
-                //                ReportsFactory.Reports[url]().SaveLayoutToXml(ms);
-                //                return ms.ToArray();
-                //            }
-                //        }
-                //    }
-                //    catch (Exception ex)
-                //    {
-                //        throw new DevExpress.XtraReports.Web.ClientControls.FaultException("Could not get report data.", ex);
-                //    }
-
-                //}
+                
             }
-            else if (url == "3")
+            else if (url == "AuditReport")
             {
 
                 getReportForEditOutput = await _internalAuditSchedulesAppService.GetReport();

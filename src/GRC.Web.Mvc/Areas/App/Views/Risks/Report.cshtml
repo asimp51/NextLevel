@@ -1,14 +1,14 @@
 ﻿@using DevExpress.AspNetCore
 @using GRC.Web.Areas.App.DataSources
-@using GRC.Web.Areas.App.PredefinedReports;
+@model GRC.Web.Areas.App.PredefinedReports.RiskReport;
 @using GRC.Web.Areas.App.Startup
 @using DevExpress.AspNetCore.Reporting
-@model DevExpress.XtraReports.Web.WebDocumentViewer.WebDocumentViewerModel
-
+@* @model DevExpress.XtraReports.Web.WebDocumentViewer.WebDocumentViewerModel
+ *@
 @{
     ViewBag.CurrentPageName = AppPageNames.Common.RiskReport;
    
-     var report = ViewData["Report"] as DevExpress.XtraReports.UI.XtraReport;  
+     // var report = ViewData["Report"] as DevExpress.XtraReports.UI.XtraReport;  
 
 }
 
@@ -33,13 +33,10 @@
               @*   @(Html.DevExpress().ReportDesigner("reportDesigner")
                     .Height("1000px")
                     .Bind(report)) *@
-                @(Html.DevExpress().WebDocumentViewer("DocumentViewer")
-                               .Height("1000px")
-                  //   .MobileMode(true)
-                    .Bind(report)
+                @Html.DevExpress().WebDocumentViewer("DocumentViewer").Height("1000px").Bind(Model)
                     // .ClientSideEvents(configure => { configure.DocumentReady("documentReady"); })
 
-                    )
+                    
 
                 @* @{
     var viewerRender = Html.DevExpress().WebDocumentViewer("DocumentViewer")
