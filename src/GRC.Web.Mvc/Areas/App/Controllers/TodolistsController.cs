@@ -36,6 +36,8 @@ using GRC.WorkManagement.Dtos;
 using DocumentFormat.OpenXml.Office2010.Excel;
 using DocumentFormat.OpenXml.Drawing.Diagrams;
 using GRC.Web.Areas.App.PredefinedReports;
+using GRC.Inspection.Dtos;
+using GRC.Web.Areas.App.DataSources;
 
 namespace GRC.Web.Areas.App.Controllers
 {
@@ -897,9 +899,11 @@ namespace GRC.Web.Areas.App.Controllers
         }
         public async Task<ActionResult> GetTaskWithAsign(int? Assignedby, int? Assignedto, int? Status, int? Priority, DateTime? From, DateTime? To, DateTime? DueTo, DateTime? DueFrom, string Title)
         {
-            var taskTodoList = await _todolistsAppService.GetTasks();
+            var ddd = await _todolistsAppService.GetAllTodoTasks();
+           // var taskTodoList = ObjectMapper.Map<TodoDataSource>(ddd);
+
             var report = new TaskTodoReport();
-            report.DataSource= taskTodoList;
+            report.DataSource= ddd;
 
             return View(report);
         }
