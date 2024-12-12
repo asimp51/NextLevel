@@ -8,6 +8,9 @@ using System.Threading.Tasks;
 using GRC.RiskManagement.Dtos;
 using GRC.RiskManagement;
 using Microsoft.AspNetCore.Http;
+using Abp.Application.Services.Dto;
+using GRC.Authorization.Users.Dto;
+using GRC.Dto;
 
 namespace GRC.Web.Areas.App.DataSources
 {
@@ -15,45 +18,39 @@ namespace GRC.Web.Areas.App.DataSources
     [HighlightedClass]
     public class RiskDataSource
     {
-        private readonly IRisksAppService _risksAppService;
+   
+            public string Title { get; set; }
+            public string AutoCode { get; set; }
+            public int? RiskMatrixToolId { get; set; }
 
-        //public IObjectMapper ObjectMapper { get; set; }
+            public string Description { get; set; }
+            public DateTime? NextRiskDate { get; set; }
 
-        private readonly IHttpContextAccessor _contextAccessor;
+            public long? TenantId { get; set; }
 
-        public RiskDataSource(IHttpContextAccessor contextAccessor,IRisksAppService risksAppService)
-        {
-            _contextAccessor = contextAccessor;
-            _risksAppService = risksAppService;
+            public int? RiskType { get; set; }
+            public string RiskTypeName { get; set; }
 
+            public int? RiskScope { get; set; }
 
-            //ObjectMapper = NullObjectMapper.Instance;
-            Items = GetRisks();
+            public DateTime? DueDate { get; set; }
+            public int? Progress { get; set; }
 
-        }
+            public long? ApprovalId { get; set; }
 
-        //public RiskDataSource()
-        //{
-        //    // We use this parameterless constructor in the Data Source Wizard only, and not for the actual instantiation of the repository object.
-        //  //  throw new NotSupportedException();
-        //     Items = GetRisks(1);
+            public long? OrganizationUnitId { get; set; }
+            public OrganizationUnitDto OrganizationUnitFk { get; set; }
+            public UserEditDto UserFk { get; set; }
 
-        //}
-        //public RiskDataSource(int? Id)
-        //{
-        //    Items = GetRisks(Id);
-
-        //}
-
-        public async Task<List<RiskDto>> GetRisks()
-        {
-            var Id = Convert.ToInt32(_contextAccessor.HttpContext.Session.GetString("RiskReportId"));
-
-            var output = await _risksAppService.GetNewRiskReport(Id);
-            return output;
-
-        }
-
-        public Task<List<RiskDto>> Items { get; set; }
+            public virtual List<RiskActivityDto> RiskActivities { get; set; }
+            public string OrganizationUnitDisplayName { get; set; }
+            public string UserName { get; set; }
+            public string ToolName { get; set; }
+            public virtual List<LegendKeyDto> LegendKeyList { get; set; }
+            public virtual List<LikelihoodDto> LikelihoodList { get; set; }
+            public virtual List<ConsequenceDto> ConsequencesList { get; set; }
+            public List<RiskCountDto> RiskCounts { get; set; }
+            public List<MatrixCellDto> MatrixCells { get; set; }
+        
     }
 }

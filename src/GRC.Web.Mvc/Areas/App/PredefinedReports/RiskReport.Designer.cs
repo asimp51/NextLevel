@@ -33,9 +33,10 @@
             DevExpress.XtraPrinting.Shape.ShapeArrow shapeArrow1 = new DevExpress.XtraPrinting.Shape.ShapeArrow();
             DevExpress.XtraPrinting.Shape.ShapeArrow shapeArrow2 = new DevExpress.XtraPrinting.Shape.ShapeArrow();
             DevExpress.XtraPrinting.Shape.ShapeArrow shapeArrow3 = new DevExpress.XtraPrinting.Shape.ShapeArrow();
-            DevExpress.DataAccess.ObjectBinding.ObjectConstructorInfo objectConstructorInfo1 = new DevExpress.DataAccess.ObjectBinding.ObjectConstructorInfo();
             DevExpress.XtraPrinting.Shape.ShapeRectangle shapeRectangle1 = new DevExpress.XtraPrinting.Shape.ShapeRectangle();
             DevExpress.XtraPrinting.Shape.ShapeRectangle shapeRectangle2 = new DevExpress.XtraPrinting.Shape.ShapeRectangle();
+            DevExpress.DataAccess.ObjectBinding.ObjectConstructorInfo objectConstructorInfo1 = new DevExpress.DataAccess.ObjectBinding.ObjectConstructorInfo();
+            DevExpress.DataAccess.ObjectBinding.ObjectConstructorInfo objectConstructorInfo2 = new DevExpress.DataAccess.ObjectBinding.ObjectConstructorInfo();
             this.TopMargin1 = new DevExpress.XtraReports.UI.TopMarginBand();
             this.ReportHeader1 = new DevExpress.XtraReports.UI.ReportHeaderBand();
             this.table5 = new DevExpress.XtraReports.UI.XRTable();
@@ -97,7 +98,7 @@
             this.label9 = new DevExpress.XtraReports.UI.XRLabel();
             this.GroupFooter3 = new DevExpress.XtraReports.UI.GroupFooterBand();
             this.label24 = new DevExpress.XtraReports.UI.XRLabel();
-            this.objectDataSource1 = new DevExpress.DataAccess.ObjectBinding.ObjectDataSource(this.components);
+            this.objectDataSource3 = new DevExpress.DataAccess.ObjectBinding.ObjectDataSource(this.components);
             this.DetailReport5 = new DevExpress.XtraReports.UI.DetailReportBand();
             this.GroupHeader2 = new DevExpress.XtraReports.UI.GroupHeaderBand();
             this.label10 = new DevExpress.XtraReports.UI.XRLabel();
@@ -141,6 +142,8 @@
             this.tableCell14 = new DevExpress.XtraReports.UI.XRTableCell();
             this.tableCell15 = new DevExpress.XtraReports.UI.XRTableCell();
             this.tableCell16 = new DevExpress.XtraReports.UI.XRTableCell();
+            this.objectDataSource2 = new DevExpress.DataAccess.ObjectBinding.ObjectDataSource(this.components);
+            this.objectDataSource1 = new DevExpress.DataAccess.ObjectBinding.ObjectDataSource(this.components);
             this.BottomMargin1 = new DevExpress.XtraReports.UI.BottomMarginBand();
             this.label21 = new DevExpress.XtraReports.UI.XRLabel();
             this.pageInfo2 = new DevExpress.XtraReports.UI.XRPageInfo();
@@ -152,9 +155,11 @@
             ((System.ComponentModel.ISupportInitialize)(this.table3)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.table7)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.table4)).BeginInit();
-            ((System.ComponentModel.ISupportInitialize)(this.objectDataSource1)).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)(this.objectDataSource3)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.table6)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.table8)).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)(this.objectDataSource2)).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)(this.objectDataSource1)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this)).BeginInit();
             // 
             // TopMargin1
@@ -193,7 +198,7 @@
             // tableCell8
             // 
             this.tableCell8.ExpressionBindings.AddRange(new DevExpress.XtraReports.UI.ExpressionBinding[] {
-            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Text", "\'Department: \'+ [Items.Result.OrganizationUnitDisplayName]")});
+            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Text", "\'Department: \'+ [OrganizationUnitDisplayName]")});
             this.tableCell8.Font = new System.Drawing.Font("Calibri", 18F, System.Drawing.FontStyle.Bold);
             this.tableCell8.Multiline = true;
             this.tableCell8.Name = "tableCell8";
@@ -235,7 +240,7 @@
             // tableCell4
             // 
             this.tableCell4.ExpressionBindings.AddRange(new DevExpress.XtraReports.UI.ExpressionBinding[] {
-            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Text", "\'Title: \'+ [Items].[Result].[Title]")});
+            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Text", "\'Title: \'+ [Title]")});
             this.tableCell4.Font = new System.Drawing.Font("Calibri", 18F, System.Drawing.FontStyle.Bold);
             this.tableCell4.Multiline = true;
             this.tableCell4.Name = "tableCell4";
@@ -264,8 +269,8 @@
             // tableCell3
             // 
             this.tableCell3.ExpressionBindings.AddRange(new DevExpress.XtraReports.UI.ExpressionBinding[] {
-            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Text", "Iif([Items.Result.RiskType]==1,\'Project Risk\' , \nIif([Items.Result.RiskType]==2, " +
-                    "\'Departmental Risk\',\'Enterprise Risk\' )) +\': \'+[Items.Result.AutoCode]")});
+            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Text", "Iif([RiskType]==1,\'Project Risk\' , \nIif([RiskType]==2, \'Departmental Risk\',\'Enter" +
+                    "prise Risk\' )) +\': \'+[AutoCode]")});
             this.tableCell3.Font = new System.Drawing.Font("Calibri", 18F, System.Drawing.FontStyle.Bold);
             this.tableCell3.Multiline = true;
             this.tableCell3.Name = "tableCell3";
@@ -335,8 +340,8 @@
             // tableCell1
             // 
             this.tableCell1.ExpressionBindings.AddRange(new DevExpress.XtraReports.UI.ExpressionBinding[] {
-            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Text", "Iif([Items.Result.RiskType]==1,\'Project Risk\' , \nIif([Items.Result.RiskType]==2, " +
-                    "\'Departmental Risk\',\'Enterprise Risk\' )) +\': \'+[Items.Result.AutoCode]")});
+            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Text", "Iif([RiskType]==1,\'Project Risk\' , \nIif([RiskType]==2, \'Departmental Risk\',\'Enter" +
+                    "prise Risk\' )) +\': \'+[AutoCode]")});
             this.tableCell1.Font = new System.Drawing.Font("Calibri Light", 8F);
             this.tableCell1.Multiline = true;
             this.tableCell1.Name = "tableCell1";
@@ -364,8 +369,7 @@
             // pictureBox3
             // 
             this.pictureBox3.ExpressionBindings.AddRange(new DevExpress.XtraReports.UI.ExpressionBinding[] {
-            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "ImageUrl", "\'https://mynextlevel.online/TenantCustomization/GetLogo?tenantId=\'+[Items.Result." +
-                    "TenantId]")});
+            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "ImageUrl", "\'https://mynextlevel.online/TenantCustomization/GetLogo?tenantId=\'+[TenantId]")});
             this.pictureBox3.LocationFloat = new DevExpress.Utils.PointFloat(483.333F, 0F);
             this.pictureBox3.Name = "pictureBox3";
             this.pictureBox3.SizeF = new System.Drawing.SizeF(166.667F, 64.583F);
@@ -381,8 +385,8 @@
             this.DetailReport1.Bands.AddRange(new DevExpress.XtraReports.UI.Band[] {
             this.Detail2,
             this.DetailReport2});
-            this.DetailReport1.DataMember = "Items.Result.RiskActivities";
-            this.DetailReport1.DataSource = this.objectDataSource1;
+            this.DetailReport1.DataMember = "RiskActivities";
+            this.DetailReport1.DataSource = this.objectDataSource3;
             this.DetailReport1.Level = 0;
             this.DetailReport1.Name = "DetailReport1";
             // 
@@ -397,7 +401,7 @@
             // 
             this.label3.BackColor = System.Drawing.Color.Black;
             this.label3.ExpressionBindings.AddRange(new DevExpress.XtraReports.UI.ExpressionBinding[] {
-            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Text", "\'Activity: \'+[Activity]")});
+            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Text", "\'Activity: \'+[RiskActivities].[Activity]")});
             this.label3.Font = new System.Drawing.Font("Calibri", 18F, System.Drawing.FontStyle.Bold);
             this.label3.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(252)))), ((int)(((byte)(252)))));
             this.label3.LocationFloat = new DevExpress.Utils.PointFloat(0F, 0F);
@@ -421,8 +425,8 @@
             this.DetailReport6,
             this.DetailReport7,
             this.DetailReport3});
-            this.DetailReport2.DataMember = "Items.Result.RiskActivities.RiskHazards";
-            this.DetailReport2.DataSource = this.objectDataSource1;
+            this.DetailReport2.DataMember = "RiskActivities.RiskHazards";
+            this.DetailReport2.DataSource = this.objectDataSource3;
             this.DetailReport2.Level = 0;
             this.DetailReport2.Name = "DetailReport2";
             // 
@@ -796,7 +800,7 @@
             // label4
             // 
             this.label4.ExpressionBindings.AddRange(new DevExpress.XtraReports.UI.ExpressionBinding[] {
-            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Text", "\'Risk: \'+[Description]")});
+            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Text", "\'Risk: \'+[RiskActivities].[RiskHazards].[Description]")});
             this.label4.Font = new System.Drawing.Font("Calibri", 16F, System.Drawing.FontStyle.Bold);
             this.label4.LocationFloat = new DevExpress.Utils.PointFloat(0F, 5.208F);
             this.label4.Multiline = true;
@@ -814,8 +818,8 @@
             this.GroupHeader1,
             this.Detail4,
             this.GroupFooter3});
-            this.DetailReport4.DataMember = "Items.Result.RiskActivities.RiskHazards.RiskPostMitigations";
-            this.DetailReport4.DataSource = this.objectDataSource1;
+            this.DetailReport4.DataMember = "RiskActivities.RiskHazards.RiskPostMitigations";
+            this.DetailReport4.DataSource = this.objectDataSource3;
             this.DetailReport4.ExpressionBindings.AddRange(new DevExpress.XtraReports.UI.ExpressionBinding[] {
             new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Visible", "Iif([RiskPostMitigations].Count()==0,false ,\nIif([RiskPostMitigations.Type]==2,fa" +
                     "lse,\nIif([RiskPostMitigations.Type]==3,false,true)))")});
@@ -884,8 +888,8 @@
             this.label9.Borders = ((DevExpress.XtraPrinting.BorderSide)(((DevExpress.XtraPrinting.BorderSide.Left | DevExpress.XtraPrinting.BorderSide.Top) 
             | DevExpress.XtraPrinting.BorderSide.Bottom)));
             this.label9.ExpressionBindings.AddRange(new DevExpress.XtraReports.UI.ExpressionBinding[] {
-            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Text", "Iif([Type]==1,\'•  \'+[Description],\'\')"),
-            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Visible", "Iif([Type]==1,true,false)")});
+            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Visible", "Iif([Type]==1,true,false)"),
+            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Text", "Iif([Type]==1,\'•  \'+[Description],\'\')")});
             this.label9.Font = new System.Drawing.Font("Calibri Light", 10F);
             this.label9.LocationFloat = new DevExpress.Utils.PointFloat(141.667F, 0F);
             this.label9.Multiline = true;
@@ -914,19 +918,18 @@
             this.label24.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
             this.label24.SizeF = new System.Drawing.SizeF(100F, 14.665F);
             // 
-            // objectDataSource1
+            // objectDataSource3
             // 
-            this.objectDataSource1.Constructor = objectConstructorInfo1;
-            this.objectDataSource1.DataSource = typeof(GRC.Web.Areas.App.DataSources.RiskDataSource);
-            this.objectDataSource1.Name = "objectDataSource1";
+            this.objectDataSource3.DataSource = typeof(GRC.Web.Areas.App.DataSources.RiskDataSource);
+            this.objectDataSource3.Name = "objectDataSource3";
             // 
             // DetailReport5
             // 
             this.DetailReport5.Bands.AddRange(new DevExpress.XtraReports.UI.Band[] {
             this.GroupHeader2,
             this.Detail6});
-            this.DetailReport5.DataMember = "Items.Result.RiskActivities.RiskHazards.RiskPostMitigations";
-            this.DetailReport5.DataSource = this.objectDataSource1;
+            this.DetailReport5.DataMember = "RiskActivities.RiskHazards.RiskPostMitigations";
+            this.DetailReport5.DataSource = this.objectDataSource3;
             this.DetailReport5.ExpressionBindings.AddRange(new DevExpress.XtraReports.UI.ExpressionBinding[] {
             new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Visible", "Iif([RiskPostMitigations].Count()==0,false ,\nIif([RiskPostMitigations.Type]==1,fa" +
                     "lse,\nIif([RiskPostMitigations.Type]==3,false,true)))")});
@@ -1009,8 +1012,8 @@
             this.GroupHeader5,
             this.GroupHeader3,
             this.Detail7});
-            this.DetailReport6.DataMember = "Items.Result.RiskActivities.RiskHazards.RiskControls";
-            this.DetailReport6.DataSource = this.objectDataSource1;
+            this.DetailReport6.DataMember = "RiskActivities.RiskHazards.RiskControls";
+            this.DetailReport6.DataSource = this.objectDataSource3;
             this.DetailReport6.ExpressionBindings.AddRange(new DevExpress.XtraReports.UI.ExpressionBinding[] {
             new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Visible", "Iif([RiskControls].Count()==0,false ,true )")});
             this.DetailReport6.Level = 2;
@@ -1121,8 +1124,8 @@
             this.GroupHeader4,
             this.Detail8,
             this.GroupFooter2});
-            this.DetailReport7.DataMember = "Items.Result.RiskActivities.RiskHazards.RiskMitigations";
-            this.DetailReport7.DataSource = this.objectDataSource1;
+            this.DetailReport7.DataMember = "RiskActivities.RiskHazards.RiskMitigations";
+            this.DetailReport7.DataSource = this.objectDataSource3;
             this.DetailReport7.ExpressionBindings.AddRange(new DevExpress.XtraReports.UI.ExpressionBinding[] {
             new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Visible", "Iif([RiskControls].Count()==0,false , true)")});
             this.DetailReport7.Level = 3;
@@ -1262,8 +1265,8 @@
             this.GroupHeader8,
             this.GroupHeader7,
             this.Detail5});
-            this.DetailReport3.DataMember = "Items.Result.RiskActivities.RiskHazards.Todolists";
-            this.DetailReport3.DataSource = this.objectDataSource1;
+            this.DetailReport3.DataMember = "RiskActivities.RiskHazards.Todolists";
+            this.DetailReport3.DataSource = this.objectDataSource3;
             this.DetailReport3.Level = 4;
             this.DetailReport3.Name = "DetailReport3";
             this.DetailReport3.PageBreak = DevExpress.XtraReports.UI.PageBreak.AfterBand;
@@ -1420,6 +1423,18 @@
             this.tableCell16.Text = "Status";
             this.tableCell16.Weight = 0.630850960583051D;
             // 
+            // objectDataSource2
+            // 
+            this.objectDataSource2.Constructor = objectConstructorInfo1;
+            this.objectDataSource2.DataSource = typeof(GRC.Web.Areas.App.DataSources.RiskDataSource);
+            this.objectDataSource2.Name = "objectDataSource2";
+            // 
+            // objectDataSource1
+            // 
+            this.objectDataSource1.Constructor = objectConstructorInfo2;
+            this.objectDataSource1.DataSource = typeof(GRC.Web.Areas.App.DataSources.RiskDataSource);
+            this.objectDataSource1.Name = "objectDataSource1";
+            // 
             // BottomMargin1
             // 
             this.BottomMargin1.Controls.AddRange(new DevExpress.XtraReports.UI.XRControl[] {
@@ -1482,8 +1497,10 @@
             this.CalculatedFields.AddRange(new DevExpress.XtraReports.UI.CalculatedField[] {
             this.calculatedField1});
             this.ComponentStorage.AddRange(new System.ComponentModel.IComponent[] {
-            this.objectDataSource1});
-            this.DataSource = this.objectDataSource1;
+            this.objectDataSource1,
+            this.objectDataSource2,
+            this.objectDataSource3});
+            this.DataSource = this.objectDataSource3;
             this.DisplayName = "RiskReport";
             this.Font = new System.Drawing.Font("Arial", 9F);
             this.Margins = new System.Drawing.Printing.Margins(100, 100, 28, 100);
@@ -1494,9 +1511,11 @@
             ((System.ComponentModel.ISupportInitialize)(this.table3)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.table7)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.table4)).EndInit();
-            ((System.ComponentModel.ISupportInitialize)(this.objectDataSource1)).EndInit();
+            ((System.ComponentModel.ISupportInitialize)(this.objectDataSource3)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.table6)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.table8)).EndInit();
+            ((System.ComponentModel.ISupportInitialize)(this.objectDataSource2)).EndInit();
+            ((System.ComponentModel.ISupportInitialize)(this.objectDataSource1)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this)).EndInit();
 
         }
@@ -1613,5 +1632,7 @@
         private DevExpress.XtraReports.UI.XRPageInfo pageInfo2;
         private DevExpress.XtraReports.UI.XRPageInfo pageInfo1;
         private DevExpress.XtraReports.UI.CalculatedField calculatedField1;
+        private DevExpress.DataAccess.ObjectBinding.ObjectDataSource objectDataSource2;
+        private DevExpress.DataAccess.ObjectBinding.ObjectDataSource objectDataSource3;
     }
 }

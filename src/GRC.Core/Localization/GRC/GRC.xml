@@ -3966,7 +3966,9 @@
     <text name="EditionProperties">Edition properties</text>
     <text name="EditionName">Edition name</text>
     <text name="Features">Features</text>
-    <text name="EditionDeleteWarningMessage">Are you sure to delete the edition {0}?</text>
+	  <text name="AIFeatures">AI Features</text>
+
+	  <text name="EditionDeleteWarningMessage">Are you sure to delete the edition {0}?</text>
     <text name="CreatingNewEdition">Creating new edition</text>
     <text name="EditingEdition">Editing edition</text>
     <text name="DeletingEdition">Deleting edition</text>

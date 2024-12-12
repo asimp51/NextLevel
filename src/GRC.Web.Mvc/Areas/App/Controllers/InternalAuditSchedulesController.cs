@@ -28,6 +28,7 @@ using DevExpress.DashboardWeb;
 using Microsoft.AspNetCore.Http;
 using GRC.RiskManagement;
 using System.IO;
+using DocumentFormat.OpenXml.Office2010.Excel;
 
 namespace GRC.Web.Areas.App.Controllers
 {
@@ -308,24 +309,24 @@ namespace GRC.Web.Areas.App.Controllers
 		}
 
 
-        public async Task<ActionResult> Report(int? id,int Type)
+        public async Task<ActionResult> Report(int id,int Type)
         {
-            var risk = await _risksAppService.GetNewRiskReport(id);
-            var reportdata = await _risksAppService.GetTestTReport();
-            var report = new PredefinedReports.TestReport2();
-            using (var ms = new MemoryStream(reportdata.Report.ReportLayout))
-            {
-                report.LoadLayoutFromXml(ms);
-            }
+            var output = await _internalAuditSchedulesAppService.GetAuditReport(id, Type);
+            //  var reportdata = await _risksAppService.GetTestTReport();
+            var report = new PredefinedReports.AuditReport();
+            //using (var ms = new MemoryStream(reportdata.Report.ReportLayout))
+            //{
+            //    report.LoadLayoutFromXml(ms);
+            //}
             // Set the parameter value  
             //    report.Parameters["ReportId"].Value = id;
-            report.DataSource = risk;
+            report.DataSource = output;
 
             // Pass the report to the view  
-            ViewData["Report"] = report;
+            //ViewData["Report"] = report;
            
-            HttpContext.Session.SetString("AuditReportId", id.ToString());
-            HttpContext.Session.SetString("Type", Type.ToString());
+            //HttpContext.Session.SetString("AuditReportId", id.ToString());
+            //HttpContext.Session.SetString("Type", Type.ToString());
 
             return View();
         }
