@@ -307,7 +307,7 @@ namespace GRC.MRM
 
             subTaskCounts = await _todolistRepository.GetAll().Where(c => c.ParentId != null && c.TodoAssignees.Any(d => d.UserId != c.CreatorUserId))
               .GroupBy(x => x.ParentId)
-              .Select(groupedRoles => new
+              .Select(groupedRoles => new 
               {
                   ParentId = groupedRoles.Key,
                   count = groupedRoles.Count()

@@ -1803,6 +1803,7 @@
     <None Include="Areas\App\Views\Shared\Components\TodoStats\Default.cshtml" />
     <None Include="Areas\App\Views\Todolists\CreateOrEdit.cshtml" />
     <None Include="Areas\App\Views\Todolists\Dashboard.cshtml" />
+    <None Include="Areas\App\Views\Todolists\GetTaskWithAsign.cshtml" />
     <None Include="Areas\App\Views\Todolists\Index.cshtml" />
     <None Include="Areas\App\Views\Todolists\TaskDashboard.cshtml" />
     <None Include="Areas\App\Views\Todolists\ViewTodolist.cshtml" />
