@@ -449,10 +449,12 @@ else if(Model.Type==3)
                 <div class="row" id="CauseAI">
 
                     <div class="col-lg-6">
-
+                        @if (IsFeatureEnabled(AppFeatures.AIFeature))
+                        {
                         <div class="AIbutton btn btn-sm   btn-pills waves-effect waves-themed">
                             <span><img height="50px" src="~/Images/robot2.gif" /></span> <b><u>@L("AskZaki")</u></b>
                         </div>
+                            }
                     </div>
                 </div>
 
