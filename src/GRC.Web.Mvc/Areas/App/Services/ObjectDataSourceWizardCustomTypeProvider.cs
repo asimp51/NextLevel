@@ -20,7 +20,8 @@ namespace GRC.Web.Areas.App.Services
                 typeof(RiskDataSource),
                 typeof(MeetingDataSource),
                 typeof(StrategyDataSource),
-                typeof(AuditDataSource)
+                typeof(AuditDataSource),
+                typeof(TodoDataSource)
 
 
             };

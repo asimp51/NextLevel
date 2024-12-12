@@ -53,6 +53,7 @@ namespace GRC.MRM
 
         Task<dynamic> TodoRiskUserStatus(int RiskId);
         Task<dynamic> RiskTaskCount(int RiskId);
+        Task<List<GetTodolistForViewDto>> GetAllTodoTasks();
 
     }
 }

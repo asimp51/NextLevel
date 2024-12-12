@@ -122,12 +122,12 @@ namespace GRC.Web.Startup
             Syncfusion.Licensing.SyncfusionLicenseProvider.RegisterLicense(licenseKey: _appConfiguration["Syncfusion:LicenseKey"].ToString());
             var context = new CustomAssemblyLoadContext();
             context.LoadUnmanagedLibrary(Path.Combine(Directory.GetCurrentDirectory(), "libwkhtmltox.dll"));
-            //services.AddScoped<MeetingDataSource>();
-            //services.AddScoped<EmployeeList>();
-            //services.AddScoped<RiskDataSource>();
-            //services.AddScoped<StrategyDataSource>();
-            //services.AddScoped<AuditDataSource>();
-
+            services.AddScoped<MeetingDataSource>();
+            services.AddScoped<EmployeeList>();
+            services.AddScoped<RiskDataSource>();
+            services.AddScoped<StrategyDataSource>();
+            services.AddScoped<AuditDataSource>();
+            services.AddScoped<TodoDataSource>();
             services.AddResponseCompression(options =>
             {
                 options.EnableForHttps = true;

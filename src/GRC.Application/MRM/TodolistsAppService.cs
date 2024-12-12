@@ -1316,7 +1316,59 @@ namespace GRC.MRM
             return data;
 
         }
-        
+        public async Task<List<GetTodolistForViewDto>> GetAllTodoTasks()
+        {
+            Dictionary<int?, int> subTaskCounts = new Dictionary<int?, int>();
+
+
+            subTaskCounts = await _todolistRepository.GetAll().Where(c => c.ParentId != null && c.TodoAssignees.Any(d => d.UserId != c.CreatorUserId))
+              .GroupBy(x => x.ParentId)
+              .Select(groupedRoles => new
+              {
+                  ParentId = groupedRoles.Key,
+                  count = groupedRoles.Count()
+              }).ToDictionaryAsync(x => x.ParentId, y => y.count);
+
+            var todolists = from o in _todolistRepository.GetAll()
+                            join o1 in _lookup_userRepository.GetAll() on o.CreatorUserId equals o1.Id into j1
+                            from s1 in j1.DefaultIfEmpty()
+                            where ((o.ParentId == null && o.TodoAssignees.All(c => c.UserId != null)) || (o.DueDate != null && o.TodoAssignees.Any(d => d.UserId != o.CreatorUserId))) /*|| (o.ParentId != null && o.TodoAssignees.Any(d => d.UserId != o.CreatorUserId)*/
+
+                            let Assignees = (from o7 in _todoAssigneeRepository.GetAll()
+                                             join o51 in _lookup_userRepository.GetAll() on o7.UserId equals o51.Id
+                                             where o.Id == o7.TodolistId
+                                             select o51).ToList()
+
+                            select new GetTodolistForViewDto()
+                            {
+                                Todolist = new TodolistDto
+                                {
+                                    Status = o.Status,
+                                    Priority = o.Priority,
+                                    Description = o.Description,
+                                    Title = o.Title,
+                                    Favorite = o.Favorite,
+                                    ModuleId = o.ModuleId,
+                                    Progress = o.Progress.Value,
+                                    MasterRecordId = o.MasterRecordId,
+                                    Id = o.Id,
+                                    CreationTime = o.CreationTime,
+                                    CreatorUserId = o.CreatorUserId,
+                                    AssignedTo = o.AssignedTo,
+                                    DueDate = o.DueDate,
+                                    AutoCode = o.AutoCode,
+                                    ParentId = o.ParentId
+                                },
+                                UserName = s1 == null || s1.FullName == null ? "" : s1.FullName.ToString(),
+                                Assignees = ObjectMapper.Map<List<UserListDto>>(Assignees),
+                                FileAttachedCount = _applicationCommentsRepository.GetAll().Where(c => (c.MasterRecordId == o.Id || c.MasterRecordId == o.MasterRecordId) && c.ModuleId == o.ModuleId && (c.Comment.Contains("[file]") || c.Comment.Contains("[image]"))).Count(),
+                                CommentCount = _applicationCommentsRepository.GetAll().Where(c => (c.MasterRecordId == o.Id || c.MasterRecordId == o.MasterRecordId) && c.ModuleId == o.ModuleId).Count(),
+                                SubTaskCount = o == null ? 0 : subTaskCounts.ContainsKey(o.Id) ? subTaskCounts[o.Id] : 0
+                            };
+
+            return await todolists.ToListAsync(); ;
+        }
+
 
     }
 }
