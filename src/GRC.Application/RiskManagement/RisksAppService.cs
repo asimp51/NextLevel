@@ -839,34 +839,34 @@ namespace GRC.RiskManagement
                                           }).ToList()
                                   }).ToList()
                               }).ToList()
-                                  let LegendKeys = _legendKeyRepository.GetAll()
-      .Where(lk => lk.RiskMatrixId == o.RiskMatrixToolId)
-      .Select(lk => new LegendKeyDto
-      {
-          Id = lk.Id,
-          Description = lk.Description,
-          Color = lk.Color,
-          Name = lk.Name,
-          Max = lk.Max,
-          Min = lk.Min,
-      }).ToList()
-                                  let Likelihoods = _likelihoodRepository.GetAll()
-                                      .Where(lh => lh.RiskMatrixId == o.RiskMatrixToolId)
-                                      .Select(lh => new LikelihoodDto
-                                      {
-                                          Id = lh.Id,
-                                          Description = lh.Description,
-                                          Name = lh.Name,
+      //                            let LegendKeys = _legendKeyRepository.GetAll()
+      //.Where(lk => lk.RiskMatrixId == o.RiskMatrixToolId)
+      //.Select(lk => new LegendKeyDto
+      //{
+      //    Id = lk.Id,
+      //    Description = lk.Description,
+      //    Color = lk.Color,
+      //    Name = lk.Name,
+      //    Max = lk.Max,
+      //    Min = lk.Min,
+      //}).ToList()
+                                  //let Likelihoods = _likelihoodRepository.GetAll()
+                                  //    .Where(lh => lh.RiskMatrixId == o.RiskMatrixToolId)
+                                  //    .Select(lh => new LikelihoodDto
+                                  //    {
+                                  //        Id = lh.Id,
+                                  //        Description = lh.Description,
+                                  //        Name = lh.Name,
 
-                                      }).ToList()
-                                  let Consequences = _consequenceRepository.GetAll()
-                                      .Where(c => c.RiskMatrixId == o.RiskMatrixToolId)
-                                      .Select(c => new ConsequenceDto
-                                      {
-                                          Id = c.Id,
-                                          Description = c.Description,
-                                          Name = c.Name,
-                                      }).ToList()
+                                  //    }).ToList()
+                                  //let Consequences = _consequenceRepository.GetAll()
+                                  //    .Where(c => c.RiskMatrixId == o.RiskMatrixToolId)
+                                  //    .Select(c => new ConsequenceDto
+                                  //    {
+                                  //        Id = c.Id,
+                                  //        Description = c.Description,
+                                  //        Name = c.Name,
+                                  //    }).ToList()
                                   //                 let RiskCounts = (from rh in _riskHazardRepository.GetAll()
                                   //                                   join ra in _riskActivityRepository.GetAll() on rh.RiskActivityId equals ra.Id
                                   //                                   where ra.RiskId == o.Id
@@ -934,9 +934,9 @@ namespace GRC.RiskManagement
                                       },
                                       OrganizationUnitDisplayName = s1.DisplayName,
                                       RiskActivities = Activities,
-                                      LikelihoodList = Likelihoods,
-                                      LegendKeyList = LegendKeys,
-                                      ConsequencesList = Consequences,
+                                //      LikelihoodList = Likelihoods,
+                                 //     LegendKeyList = LegendKeys,
+                                 //     ConsequencesList = Consequences,
                                       //  RiskCounts = RiskCounts,
                                   }).ToList();
 
