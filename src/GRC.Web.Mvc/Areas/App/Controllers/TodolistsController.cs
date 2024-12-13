@@ -899,8 +899,10 @@ namespace GRC.Web.Areas.App.Controllers
         }
         public async Task<ActionResult> GetTaskWithAsign(int? Assignedby, int? Assignedto, int? Status, int? Priority, DateTime? From, DateTime? To, DateTime? DueTo, DateTime? DueFrom, string Title)
         {
+            //var assingedUser = await _userManager.Users.ToList();
             var ddd = await _todolistsAppService.GetAllTodoTasks();
-           // var taskTodoList = ObjectMapper.Map<TodoDataSource>(ddd);
+           // var assingedUser = ddd.Select()
+            // var taskTodoList = ObjectMapper.Map<TodoDataSource>(ddd);
 
             var report = new TaskTodoReport();
             report.DataSource= ddd;
