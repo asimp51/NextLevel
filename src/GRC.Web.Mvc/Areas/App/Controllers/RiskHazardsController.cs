@@ -401,7 +401,14 @@ namespace GRC.Web.Areas.App.Controllers
         public async Task<PartialViewResult> GetExistingControl(int Id, List<string> ids)
         {
             ViewBag.Id = Id;
-            return PartialView("GetExistingControl", ids);
+            List<CreateOrEditRiskControlDto> getRiskHazardForEditOutput;
+            getRiskHazardForEditOutput = await _riskHazardsAppService.GetRiskControl(Id);
+            foreach (var item in ids)
+            {
+                getRiskHazardForEditOutput.Add(new CreateOrEditRiskControlDto{ Id = 0, Description = item,RiskHazardId= Id });
+            }
+
+            return PartialView("GetExistingControl", getRiskHazardForEditOutput);
         }
 
         [HttpPost]
@@ -462,7 +469,13 @@ namespace GRC.Web.Areas.App.Controllers
         public async Task<PartialViewResult> GetMitigationControl(int Id, List<string> ids)
         {
             ViewBag.Id = Id;
+            List<CreateOrEditRiskMitigationDto> getRiskHazardForEditOutput;
+            getRiskHazardForEditOutput = await _riskHazardsAppService.GetRiskMitigation(Id);
 
+            foreach (var item in ids)
+            {
+                getRiskHazardForEditOutput.Add(new CreateOrEditRiskMitigationDto { Id = 0, Description = item, RiskHazardId = Id });
+            }
             ViewBag.MitigationControl = new List<SelectListItem>
     {
         new SelectListItem { Value = "1", Text = "Elimination" },
@@ -473,7 +486,7 @@ namespace GRC.Web.Areas.App.Controllers
                   new SelectListItem { Value = "6", Text = "Risk Sharing" }
 
     };
-            return PartialView("GetMitigationControl", ids);
+            return PartialView("GetMitigationControl", getRiskHazardForEditOutput);
         }
 
         

@@ -16,6 +16,7 @@
       var ctrlScore = 0;
     var TotalctrlScore = 0;
     var ctrlCount = 0;
+
 }
 <style>
     .cke_bottom {
@@ -1894,11 +1895,11 @@ else
 <div class="tab-content" id="v-pills-tabContent">
   
     
-@*        @{
-    var ctrlScore = 0;
-    var TotalctrlScore = 0;
-    var ctrlCount = 0;
-} *@
+       @{
+
+            var parts = Model.Currency.Split("-");
+            string currencyCode = parts[0];
+}
 
 
         <input type="hidden" id="tagText@(Model.RiskHazard.Id)" value="@Model.RiskHazard.Description" />
@@ -1928,15 +1929,15 @@ else
                         <div id="MCR@(Model.RiskHazard.Id)" class="@(Model.RiskHazard.CurrentRiskRatingColor==null ? "" : "d-flex flex-wrap js-update-hdr-color")" @(Model.RiskHazard.CurrentRiskRatingColor == null ? "style=display:none" : "")>
                             <a href="javascript:void(0);" id="CCR@(Model.RiskHazard.Id)" style="background-color:@Model.RiskHazard.CurrentRiskRatingColor" class="btn d-inline-block  rounded-0  waves-effect waves-themed">
                                 <p class="mt-1">
-                                    <strong style="font-weight:500;font-size:1em">@Model.RiskHazard.CurrentRiskRatingName  <large id="CurrentRiskELV" @(Model.RiskHazard.IsPublish ? "" : "style=display:none")>@Model.RiskHazard.CurrentRiskELV</large> </strong>
+                                    <strong style="font-weight:500;font-size:1em">@Model.RiskHazard.CurrentRiskRatingName  <large id="CurrentRiskELV" @(Model.RiskHazard.IsPublish ? "" : "style=display:none")>(@currencyCode @Model.RiskHazard.CurrentRiskELV)</large> </strong>
                                    </p>
                             </a>
                             <a href="javascript:void(0);" id="BCR@(Model.RiskHazard.Id)" style="background-color:@Model.RiskHazard.BaseRiskRatingColor" class="btn d-inline-block  rounded-0  waves-effect waves-themed ml-1">
-                                <p class="mt-1"><strong style="font-weight:500;font-size:1em">@Model.RiskHazard.BaseRiskRatingName <large id="BaseRiskELV" @(Model.RiskHazard.IsPublish ? "" : "style=display:none")>@Model.RiskHazard.BaseRiskELV</large></strong></p>
+                                <p class="mt-1"><strong style="font-weight:500;font-size:1em">@Model.RiskHazard.BaseRiskRatingName <large id="BaseRiskELV" @(Model.RiskHazard.IsPublish ? "" : "style=display:none")>( @currencyCode @Model.RiskHazard.BaseRiskELV)</large></strong></p>
                             </a>
 
                             <a href="javascript:void(0);" id="RCR@(Model.RiskHazard.Id)" style="background-color:@Model.RiskHazard.ResidualRiskRatingColor" class="btn d-inline-block  rounded-0  waves-effect waves-themed ml-1">
-                                <p class="mt-1"><strong style="font-weight:500;font-size:1em" id="S@(Model.RiskHazard.Id)">@Model.RiskHazard.ResidualRiskRatingName <large id="ResidualRiskELV" @(Model.RiskHazard.IsPublish ? "" : "style=display:none")>@Model.RiskHazard.ResidualRiskELV</large></strong></p>
+                                <p class="mt-1"><strong style="font-weight:500;font-size:1em" id="S@(Model.RiskHazard.Id)">@Model.RiskHazard.ResidualRiskRatingName <large id="ResidualRiskELV" @(Model.RiskHazard.IsPublish ? "" : "style=display:none")>(@currencyCode @Model.RiskHazard.ResidualRiskELV)</large></strong></p>
 
                             </a>
                               <a href="javascript:void(0);"  class="border btn d-inline-block width-4 height-4 p-0 ml-1 RMV" title="Matrix">
@@ -2050,6 +2051,12 @@ else
 
                                 <div class="row">
                                     <div class="col-md-9">
+                                        <div class="panel-content" style="position: relative;">
+
+
+                                            <div id="panel-11" class="panel">
+
+                                                <div class="panel-container show">
                                         <div class="accordion accordion-clean" id="js_demo_accordion-1@(Model.RiskHazard.Id)">
                                             <div class="card">
                                                 <div class="card-header">
@@ -2090,7 +2097,84 @@ else
                                         </div>
 
                                     </div>
-                                    <div class="col-md-3 mt-4">
+                                    </div>
+                                    </div>
+
+                                     <div class="panel-content" style="position: relative;">
+
+
+                                            <div id="panel-13" class="panel">
+
+                                                <div class="panel-container show">
+                                                    <div class="accordion accordion-clean" id="js_demo_accordion-2@(Model.RiskHazard.Id)">
+                                                        <div class="card">
+                                                            <div class="card-header">
+                                                                <a href="javascript:void(0);" class="card-title collapsed" data-toggle="collapse" data-target="#js_demo_accordion-2a@(Model.RiskHazard.Id)" aria-expanded="false">
+                                                                    <span class="mr-2">
+                                                                        <span class="collapsed-reveal">
+                                                                            <i class="fal fa-minus fs-xl"></i>
+                                                                        </span>
+                                                                        <span class="collapsed-hidden">
+                                                                            <i class="fal fa-plus fs-xl"></i>
+                                                                        </span>
+                                                                    </span>
+                                                                    @L("PossibleCausesandConsequences")
+                                                                </a>
+                                                            </div>
+                                                            <div id="js_demo_accordion-2a@(Model.RiskHazard.Id)" class="collapse" data-parent="#js_demo_accordion-2@(Model.RiskHazard.Id)" style="">
+                                                                <div class="card-body">
+
+                                                                    <ul class="nav nav-tabs" role="tablist">
+                                                                        <li class="nav-item">
+                                                                            <a class="nav-link active" data-toggle="tab" href="#tab_direction-001@(Model.RiskHazard.Id)" role="tab" aria-selected="false">
+                                                                                <i class="fal fa-home text-success"></i>
+                                                                                <span class="hidden-sm-down ml-1">@L("PossibleCauses")</span>
+                                                                            </a>
+                                                                        </li>
+                                                                        <li class="nav-item">
+                                                                            <a class="nav-link" data-toggle="tab" href="#tab_direction-002@(Model.RiskHazard.Id)" role="tab" aria-selected="false">
+                                                                                <i class="fal fa-user text-primary"></i>
+                                                                                <span class="hidden-sm-down ml-1">@L("PossibleConsequences")</span>
+                                                                            </a>
+                                                                        </li>
+
+                                                                    </ul>
+                                                                    <div class="tab-content p-3">
+                                                                        <div class="tab-pane fade active show" id="tab_direction-001@(Model.RiskHazard.Id)" role="tabpanel">
+                                                                            <div class="form-group" id="Cause@(Model.RiskHazard.Id)">
+
+                                                                                @await Component.InvokeAsync(typeof(RiskViewComponent), new { Id = Model.RiskHazard.Id, Type = 1, IsRisk = true })
+
+                                                                            </div>
+                                                                        </div>
+                                                                        <div class="tab-pane fade" id="tab_direction-002@(Model.RiskHazard.Id)" role="tabpanel">
+                                                                            <div class="form-group" id="Consequence@(Model.RiskHazard.Id)">
+
+                                                                                @await Component.InvokeAsync(typeof(RiskViewComponent), new { Id = Model.RiskHazard.Id, Type = 2, IsRisk = true })
+
+                                                                            </div>
+                                                                        </div>
+
+                                                                    </div>
+
+
+                                                                </div>
+                                                            </div>
+                                                        </div>
+
+
+                                                    </div>
+                                    </div>
+                                     </div>
+                                      </div>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <div class="panel-content" style="position: relative;">
+
+
+                                            <div id="panel-12" class="panel">
+
+                                                <div class="panel-container show">
                                         <div class="form-group">
                                             <label class="form-label" for="RiskHazard_BaseRiskRatingName">@L("InherentRiskRatingName")</label>
                                             <input id="RiskHazard_CurrentRiskRatingName@(Model.RiskHazard.Id)" value="@Model.RiskHazard.CurrentRiskRatingName" type="hidden" name="currentRiskRatingName" />
@@ -2114,114 +2198,43 @@ else
                                         <a href="javascript:void(0);" id="@(Model.RiskHazard.Id)" class="btn  btn-lg btn-icon waves-effect waves-themed CurrentRisk">
                                             <img src="~/Images/calculator.gif" height="40" />
                                         </a>
-                                    </div>
-                                </div>
-
-                                <div class="row py-2">
-                                    <div class="col-md-3">
+                                                    <div>
+                                                         <label class="form-label">Likelihood:</label>
+                                        <span id="Clik@(Model.RiskHazard.Id)"> @Html.Raw(Model.RiskHazard.CurrentMatrixLikelihood)</span>
+                                           </div>
+                                                    <div>
+                                                         <label class="form-label">Consequences:</label>
+                                        <span id="Ccon@(Model.RiskHazard.Id)"> @Html.Raw(Model.RiskHazard.CurrentMatrixConsequences)</span>
+                                                    </div>
+                                        
                                         <div class="form-group">
-                                            <label class="form-label" for="riskTypeId">@L("RiskType")*</label>
-                                            @Html.DropDownList("riskTypeId", new SelectList(Model.RiskHazardRiskTypeList, "Id", "DisplayName", (Model.RiskHazard.RiskTypeId.ToString())), @L("SelectPlease"), new { @class = "form-control", @required = "required" })
-                                        </div>
-                                    </div>
-                                    <div class="col-md-3">
-                                        <div class="form-group">
-                                            <label class="form-label" for="riskImpactId">@L("RiskImpact")*</label>
-                                            @Html.DropDownList("riskImpactId", new SelectList(Model.RiskHazardRiskImpactList, "Id", "DisplayName", (Model.RiskHazard.RiskImpactId.ToString())), @L("SelectPlease"), new { @class = "form-control", @required = "required" })
-                                        </div>
-                                    </div>
-                                    <div class="col-md-3">
-                                        <div class="form-group">
-                                            <label class="form-label" for="riskImpactId">@L("RiskOwner")*</label>
-                                            @*                                                                         @Html.DropDownList("riskOwner", new SelectList(Model.RiskHazard.Participant, "Value", "Text", (Model.RiskHazard.RiskOwner.ToString()),"Group.Name"), @L("SelectPlease"), new { @class = "form-control", @required = "required", @id = "riskOwner" + @Model.RiskHazard.Id })
+                                                        <label class="form-label" for="riskTypeId">@L("RiskType")*</label>
+                                                        @Html.DropDownList("riskTypeId", new SelectList(Model.RiskHazardRiskTypeList, "Id", "DisplayName", (Model.RiskHazard.RiskTypeId.ToString())), @L("SelectPlease"), new { @class = "form-control", @required = "required" })
+                                                    </div>
+                                                    <div class="form-group">
+                                                        <label class="form-label" for="riskImpactId">@L("RiskImpact")*</label>
+                                                        @Html.DropDownList("riskImpactId", new SelectList(Model.RiskHazardRiskImpactList, "Id", "DisplayName", (Model.RiskHazard.RiskImpactId.ToString())), @L("SelectPlease"), new { @class = "form-control", @required = "required" })
+                                                    </div>
+                                                    <div class="form-group">
+                                                        <label class="form-label" for="riskImpactId">@L("RiskOwner")*</label>
+                                                        @*                                                                         @Html.DropDownList("riskOwner", new SelectList(Model.RiskHazard.Participant, "Value", "Text", (Model.RiskHazard.RiskOwner.ToString()),"Group.Name"), @L("SelectPlease"), new { @class = "form-control", @required = "required", @id = "riskOwner" + @Model.RiskHazard.Id })
                                         @Html.DropDownListFor(c=>c.RiskHazards[z].RiskOwner,(IEnumerable<SelectListItem>)Model.RiskHazard.Participant , @L("SelectAUser") , new { @class = "form-control select2-employee", @required = "required" ,@id = "riskOwner"+ @Model.RiskHazard.Id })
                                         *@
 
-                                            <ejs-dropdowntree name="riskOwner" id="riskOwner@(Model.RiskHazard.Id)" width="100%" popupHeight="350px" AllowFiltering="true" cssClass="ddt-template" placeholder="Select an employee" headerTemplate="@Html.Raw("<div class=\"head\">Employee List</div>")"
-                                                              itemTemplate="${conditionalTemplate(data)}"
-                                                              valueTemplate="${valueTemplate(data)}">
-                                                <e-dropdowntree-fields imageURL="/Profile/GetProfilePictureByUser?userId=${UserId}" dataSource="@Model.Participant" value="Id" parentValue="ParentId" text="Fullname" hasChildren="HasTeam" expanded="Expanded" selectable="selectable"></e-dropdowntree-fields>
-                                            </ejs-dropdowntree>
-                                        </div>
-                                    </div>
-
-                                
-                                </div>
-
-
-                                <div class="accordion accordion-clean" id="js_demo_accordion-2@(Model.RiskHazard.Id)">
-                                    <div class="card">
-                                        <div class="card-header">
-                                            <a href="javascript:void(0);" class="card-title collapsed" data-toggle="collapse" data-target="#js_demo_accordion-2a@(Model.RiskHazard.Id)" aria-expanded="false">
-                                                <span class="mr-2">
-                                                    <span class="collapsed-reveal">
-                                                        <i class="fal fa-minus fs-xl"></i>
-                                                    </span>
-                                                    <span class="collapsed-hidden">
-                                                        <i class="fal fa-plus fs-xl"></i>
-                                                    </span>
-                                                </span>
-                                                @L("PossibleCausesandConsequences")
-                                            </a>
-                                        </div>
-                                        <div id="js_demo_accordion-2a@(Model.RiskHazard.Id)" class="collapse" data-parent="#js_demo_accordion-2@(Model.RiskHazard.Id)" style="">
-                                            <div class="card-body">
-
-                                                <ul class="nav nav-tabs" role="tablist">
-                                                    <li class="nav-item">
-                                                        <a class="nav-link active" data-toggle="tab" href="#tab_direction-001@(Model.RiskHazard.Id)" role="tab" aria-selected="false">
-                                                            <i class="fal fa-home text-success"></i>
-                                                            <span class="hidden-sm-down ml-1">@L("PossibleCauses")</span>
-                                                        </a>
-                                                    </li>
-                                                    <li class="nav-item">
-                                                        <a class="nav-link" data-toggle="tab" href="#tab_direction-002@(Model.RiskHazard.Id)" role="tab" aria-selected="false">
-                                                            <i class="fal fa-user text-primary"></i>
-                                                            <span class="hidden-sm-down ml-1">@L("PossibleConsequences")</span>
-                                                        </a>
-                                                    </li>
-
-                                                </ul>
-                                                <div class="tab-content p-3">
-                                                    <div class="tab-pane fade active show" id="tab_direction-001@(Model.RiskHazard.Id)" role="tabpanel">
-                                                        <div class="form-group" id="Cause@(Model.RiskHazard.Id)">
-                                                            
-                                                  @await Component.InvokeAsync(typeof(RiskViewComponent), new { Id = Model.RiskHazard.Id, Type =1, IsRisk=true })
-
-                                                        </div>
+                                                        <ejs-dropdowntree name="riskOwner" id="riskOwner@(Model.RiskHazard.Id)" width="100%" popupHeight="350px" AllowFiltering="true" cssClass="ddt-template" placeholder="Select an employee" headerTemplate="@Html.Raw("<div class=\"head\">Employee List</div>")"
+                                                                          itemTemplate="${conditionalTemplate(data)}"
+                                                                          valueTemplate="${valueTemplate(data)}">
+                                                            <e-dropdowntree-fields imageURL="/Profile/GetProfilePictureByUser?userId=${UserId}" dataSource="@Model.Participant" value="Id" parentValue="ParentId" text="Fullname" hasChildren="HasTeam" expanded="Expanded" selectable="selectable"></e-dropdowntree-fields>
+                                                        </ejs-dropdowntree>
                                                     </div>
-                                                    <div class="tab-pane fade" id="tab_direction-002@(Model.RiskHazard.Id)" role="tabpanel">
-                                                        <div class="form-group" id="Consequence@(Model.RiskHazard.Id)">
-                                                            
-                                                        @await Component.InvokeAsync(typeof(RiskViewComponent), new { Id = Model.RiskHazard.Id, Type = 2, IsRisk = true })
-
-                                                        </div>
-                                                    </div>
-
-                                                </div>
-
-
-                                            </div>
-                                        </div>
                                     </div>
-
-
-                                </div>
-
-
-                                <div class="row mt-3">
-                                    <div class="col-md-6">
-                                        <label class="form-label">Likelihood</label>
-                                        <span id="Clik@(Model.RiskHazard.Id)"> @Html.Raw(Model.RiskHazard.CurrentMatrixLikelihood)</span>
                                     </div>
-                                    <div class="col-md-6">
-                                        <label class="form-label">Consequences</label>
-                                        <span id="Ccon@(Model.RiskHazard.Id)"> @Html.Raw(Model.RiskHazard.CurrentMatrixConsequences)</span>
                                     </div>
 
                                 </div>
 
-
+                                </div>
+                             
                             </div>
                             <div class="tab-pane fade" id="js_pill_border_icon-2@(Model.RiskHazard.Id)" role="tabpanel">
                                 <div class="row py-2 mb-2">
@@ -2325,11 +2338,11 @@ else
 
                                 <div class="row mt-3">
                                     <div class="col-md-6">
-                                        <label class="form-label">Likelihood</label>
+                                        <label class="form-label">Likelihood:</label>
                                         <span id="Blik@(Model.RiskHazard.Id)"> @Html.Raw(Model.RiskHazard.BaseMatrixLikelihood)</span>
                                     </div>
                                     <div class="col-md-6">
-                                        <label class="form-label">Consequences</label>
+                                        <label class="form-label">Consequences:</label>
                                         <span id="Bcon@(Model.RiskHazard.Id)"> @Html.Raw(Model.RiskHazard.BaseMatrixConsequences)</span>
                                     </div>
 
@@ -2413,11 +2426,11 @@ else
 
                                 <div class="row mt-3">
                                     <div class="col-md-6">
-                                        <label class="form-label">Likelihood</label>
+                                        <label class="form-label">Likelihood:</label>
                                         <span id="Rlik@(Model.RiskHazard.Id)"> @Html.Raw(Model.RiskHazard.ResidualMatrixLikelihood)</span>
                                     </div>
                                     <div class="col-md-6">
-                                        <label class="form-label">Consequences</label>
+                                        <label class="form-label">Consequences:</label>
                                         <span id="Rcon@(Model.RiskHazard.Id)"> @Html.Raw(Model.RiskHazard.ResidualMatrixConsequences)</span>
                                     </div>
 
@@ -2582,7 +2595,7 @@ else
                                           var i=1;
                                      <div  class="row mt-1">
                                                                                                         
-                                                            <div class="col-md-6">
+                                          <div class="col-md-6">
                                             <div class="panel-content" style="position: relative;">
                                        
                                       

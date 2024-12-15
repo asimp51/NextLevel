@@ -31,7 +31,7 @@
         padding: 10px;
         border: 1px solid #ccc;
         border-radius: 5px;
-        width: 195px;
+        width: 390px;
     }
 
   
@@ -48,7 +48,7 @@
 </style>
 <div class="modal-header">
     <h3 class="modal-title">
-        <span><b>ELV</b></span>
+        <span><b>Estimated Loss Value</b></span>
     </h3>
     <div class="panel-toolbar">
 
@@ -59,12 +59,12 @@
     </div>
 </div>
 
-<div class="modal-body" style="padding: 0rem;" id="AuditReportScroll1">
-
- 
-        <div class="container2">
+<div class="modal-body" id="AuditReportScroll1">
+@*     <h4>aoshd oaishdoia hsd (<h5>jashsd ashdoahsdoiahs doaisd</h5>)</h4>
+ *@
+    <div class="container2">
         <div class="section2" style="background-color:@Model.RiskHazard.CurrentRiskRatingColor">
-                <h2>Inherent to Current</h2>
+                <h3>Inherent to Current</h3>
             <table style="background-color:white">
                 <tr><td>Inherent ELV</td><td>@Model.RiskHazard.CurrentRiskELV</td></tr>
                 <tr><td>Current ELV</td><td>@Model.RiskHazard.BaseRiskELV</td></tr>
@@ -72,7 +72,7 @@
                 </table>
             </div>
         <div class="section2" style="background-color:@Model.RiskHazard.BaseRiskRatingColor">
-                <h2>Current to Residual</h2>
+                <h3>Current to Residual</h3>
             <table style="background-color:white">
                 <tr><td>Current ELV</td><td>@Model.RiskHazard.BaseRiskELV</td></tr>
                 <tr><td>Residual ELV</td><td>@Model.RiskHazard.ResidualRiskELV</td></tr>
@@ -80,7 +80,7 @@
                 </table>
             </div>
         <div class="section2" style="background-color:@Model.RiskHazard.ResidualRiskRatingColor">
-            <h2>Inherent to Residual</h2>
+            <h3>Inherent to Residual</h3>
             <table style="background-color:white">
                 <tr><td>Inherent ELV</td><td>@Model.RiskHazard.CurrentRiskELV</td></tr>
                 <tr><td>Residual ELV</td><td>@Model.RiskHazard.ResidualRiskELV</td></tr>
@@ -90,75 +90,80 @@
         </div>
      
 
-<div class="row">
+<div class="row mt-5 mb-5">
     <div class="col-md-4">
       
 
-<table class="table table-bordered">
+<table class="table m-0 table-light table-hover table-striped table-sm table-bordered">
     <thead>
         <tr>
             <th>Title</th>
             <th>Inherent EL</th>
             <th>Current EL</th>
-            <th>Risk Reduction Factor</th>
+           
         </tr>
     </thead>
     <tbody>
                     @foreach (var item in Model.ELVList)
+
         {
+                        if (@item.InherentEL != 0)
+                        {
             <tr>
                 <td>@item.Title</td>
                 <td>@item.InherentEL</td>
                 <td>@item.CurrentEL</td>
-                <td>@item.ICRiskFactor</td>
             </tr>
+        }
         }
     </tbody>
 </table>
 
     </div>
     <div class="col-md-4">
-            <table class="table table-bordered">
+            <table class="table m-0 table-light table-hover table-striped table-sm table-bordered">
                 <thead>
                     <tr>
                         <th>Title</th>
                         <th>Inherent EL</th>
                         <th>Current EL</th>
-                        <th>Risk Reduction Factor</th>
                     </tr>
                 </thead>
                 <tbody>
                     @foreach (var item in Model.ELVList)
                     {
+                        if (@item.CurrentEL!=0)
+                        {
                         <tr>
                             <td>@item.Title</td>
                             <td>@item.CurrentEL</td>
                             <td>@item.ResidualEL</td>
-                            <td>@item.CRRiskFactor</td>
                         </tr>
+                        }
                     }
                 </tbody>
             </table>
     </div>
     <div class="col-md-4">
-            <table class="table table-bordered">
+            <table class="table m-0 table-light table-hover table-striped table-sm table-bordered">
                 <thead>
                     <tr>
                         <th>Title</th>
                         <th>Inherent EL</th>
                         <th>Residual EL</th>
-                        <th>Risk Reduction Factor</th>
                     </tr>
                 </thead>
                 <tbody>
                     @foreach (var item in Model.ELVList)
                     {
+                        if (@item.InherentEL != 0)
+                        {
                         <tr>
                             <td>@item.Title</td>
                             <td>@item.InherentEL</td>
                             <td>@item.ResidualEL</td>
-                            <td>@item.IRRiskFactor</td>
                         </tr>
+                        }
                     }
                 </tbody>
             </table>
@@ -187,8 +192,9 @@
                 alwaysVisible: false,
                 //    start:'bottom'
             });
-
-
+            
+            var Activity =$("#PId").val();
+            var Risk =$("#Htitle").text();
 
             debugger
     var chartData = @Html.Raw(JsonConvert.SerializeObject(elvList.Select(e => new { name = e.Title, y = e.InherentEL })));

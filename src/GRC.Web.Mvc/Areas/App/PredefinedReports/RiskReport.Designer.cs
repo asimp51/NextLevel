@@ -304,8 +304,7 @@
             // pictureBox1
             // 
             this.pictureBox1.ExpressionBindings.AddRange(new DevExpress.XtraReports.UI.ExpressionBinding[] {
-            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "ImageUrl", "\'https://mynextlevel.online/TenantCustomization/GetLogo?tenantId=\'+[Items.Result." +
-                    "TenantId]")});
+            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "ImageUrl", "\'https://mynextlevel.online/TenantCustomization/GetLogo?tenantId=\'+[TenantId]")});
             this.pictureBox1.LocationFloat = new DevExpress.Utils.PointFloat(166.667F, 39.583F);
             this.pictureBox1.Name = "pictureBox1";
             this.pictureBox1.SizeF = new System.Drawing.SizeF(316.667F, 78.125F);
@@ -1267,6 +1266,8 @@
             this.Detail5});
             this.DetailReport3.DataMember = "RiskActivities.RiskHazards.Todolists";
             this.DetailReport3.DataSource = this.objectDataSource3;
+            this.DetailReport3.ExpressionBindings.AddRange(new DevExpress.XtraReports.UI.ExpressionBinding[] {
+            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Visible", "Iif([Todolists].Count()==0,false ,true )\n")});
             this.DetailReport3.Level = 4;
             this.DetailReport3.Name = "DetailReport3";
             this.DetailReport3.PageBreak = DevExpress.XtraReports.UI.PageBreak.AfterBand;

@@ -35,12 +35,9 @@
                    @Html.DevExpress().ReportDesigner("reportDesigner")
                     .Height("1000px")
                     .Bind(Model) *@
-                  @Html.DevExpress().WebDocumentViewer("DocumentViewer")
-                    .Height("1000px")
-                    //   .MobileMode(true)
-                    .Bind("AuditReport")
-                    // .ClientSideEvents(configure => { configure.DocumentReady("documentReady"); })
-
+                  @Html.DevExpress().WebDocumentViewer("DocumentViewer").Height("1000px").Bind(Model)
+@*                     // .ClientSideEvents(configure => { configure.DocumentReady("documentReady"); })
+ *@
                     
 
                 @* @{

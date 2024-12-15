@@ -285,7 +285,8 @@ namespace GRC.RiskManagement
 								  //Consequence = ObjectMapper.Map<List<CreateOrEditRiskPostMitigationDto>>(rh.RiskPostMitigations.Where(c => c.Type == 2)),
 								 // PostMitigation = ObjectMapper.Map<List<CreateOrEditRiskPostMitigationDto>>(rh.RiskPostMitigations.Where(c => c.Type == 3)),
 								  MemberedParticipant = rh.RiskHazardResponsibilties.Select(c => c.UserId).ToList(),
-								  ELVData=rh.ELVData
+								  ELVData=rh.ELVData,
+								  IsPublish=rh.IsPublish
 							 
 							  }).FirstOrDefault();
 

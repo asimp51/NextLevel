@@ -1,10 +1,12 @@
 ﻿@using System.Globalization
 @using GRC.Authorization
+@using GRC.RiskManagement.Dtos
 @using GRC.Web.Areas.App.Models.Common.Modals
 
 @using GRC.Web.Areas.App.Models.RiskHazards
 @using GRC.Web.Areas.App.Startup
-@model List<string>
+
+@model List<CreateOrEditRiskMitigationDto>
 @{
     var Id = ViewBag.Id;
 }
@@ -24,12 +26,12 @@
                                                                         {
                                                                            
                                                                             <div data-repeater-item="">
-                                                                                <input type="hidden" id="MitigationId" name="MitigationId" value="" />
+                    <input type="hidden" id="MitigationId" name="MitigationId" value="@it.Id" />
                                                                                 <div class="form-row">
                                                                                     <div class="col-md-2 mb-3">
                                                                                         <div class="form-group">
 
-                                                                                            @Html.DropDownList("controlId", new SelectList(ViewBag.MitigationControl, "Value", "Text",""), @L("SelectPlease"), new { @class = "form-control" })
+                                @Html.DropDownList("controlId", new SelectList(ViewBag.MitigationControl, "Value", "Text", it.ControlId.ToString()), @L("SelectPlease"), new { @class = "form-control" })
 
                                                                                         </div>
                                                                                     </div>
@@ -38,7 +40,7 @@
                                                                                             <div class="input-group">
 
                                                                                                 @*<label for="RiskActivity_ActiviyType">@L("ActiviyType")</label>*@
-                                                                                                <textarea rows="1" class="form-control" placeholder="" id="description" type="text" name="description">@it</textarea>
+                                                                                                <textarea rows="1" class="form-control" placeholder="" id="description" type="text" name="description">@it.Description</textarea>
                                                                                                 <div class="input-group-append">
                                                                                                     <div data-repeater-delete="" id="" class="input-group-text bg-transparent border-left-0">
                                                                                                         <i class="fal fa-trash"></i>
@@ -56,19 +58,19 @@
                                                                                            <div class="col-md-2">
                                                                                                     <div class="d-flex flex-wrap js-update-hdr-color radiobx">
 
-                                                                                                        <div class="col-md-2 custom-control custom-radio radio radiobtn cl1" data-toggle="tooltip" data-placement="auto" title="" data-original-title="Partially Effective : A control is partially effective if it is able to reduce the risk associated with the control, but not to the extent that it was intended">
-                                                                                                            <input type="radio" id="customRadio4@(Id)@(k)" name="controlLimit" value="3" data-Id="@Id" class="custom-control-input ctrl" >
+                                <div class="col-md-2 custom-control custom-radio radio radiobtn cl1" data-toggle="tooltip" data-placement="auto" title="" data-original-title="Weak (33%) : A control is partially effective if it is able to reduce the risk associated with the control, but not to the extent that it was intended">
+                                    <input type="radio" id="customRadio4@(Id)@(k)" name="controlLimit" value="3" data-Id="@Id" class="custom-control-input ctrl" @Html.Raw(it.ControlLimit == 3 ? "checked=\"checked\"" : "")>
                                                                                                             <label class="custom-control-label" for="customRadio4@(Id)@(k)"></label>
                                                                                                         </div>
 
-                                                                                                        <div class="col-md-2 custom-control custom-radio radio radiobtn cl2"  data-toggle="tooltip" data-placement="auto" title="" data-original-title="Effective : A control is effective if it is able to reduce the likelihood, frequency, or severity of the risks associated with the control">
-                                                                                                            <input type="radio" id="customRadio5@(Id)@(k)" name="controlLimit" value="2" data-Id="@Id" class="custom-control-input ctrl" >
+                                <div class="col-md-2 custom-control custom-radio radio radiobtn cl2" data-toggle="tooltip" data-placement="auto" title="" data-original-title="Satisfactory (66%)  : A control is effective if it is able to reduce the likelihood, frequency, or severity of the risks associated with the control">
+                                    <input type="radio" id="customRadio5@(Id)@(k)" name="controlLimit" value="2" data-Id="@Id" class="custom-control-input ctrl" @Html.Raw(it.ControlLimit == 2 ? "checked=\"checked\"" : "")>
                                                                                                             <label class="custom-control-label" for="customRadio5@(Id)@(k)"></label>
                                                                                                         </div>
 
 
-                                                                                                        <div class="col-md-2 custom-control custom-radio radio radiobtn cl3" data-toggle="tooltip" data-placement="auto" title="" data-original-title="Highly Effective : A control is highly effective if it is able to prevent, reduce, avoid, or mitigate the risks associated with the control">
-                                                                                                            <input type="radio" id="customRadio6@(Id)@(k)" name="controlLimit" value="1" data-Id="@Id" class="custom-control-input ctrl" >
+                                <div class="col-md-2 custom-control custom-radio radio radiobtn cl3" data-toggle="tooltip" data-placement="auto" title="" data-original-title="Strong (100%) : A control is highly effective if it is able to prevent, reduce, avoid, or mitigate the risks associated with the control">
+                                    <input type="radio" id="customRadio6@(Id)@(k)" name="controlLimit" value="1" data-Id="@Id" class="custom-control-input ctrl" @Html.Raw(it.ControlLimit == 1 ? "checked=\"checked\"" : "")>
                                                                                                             <label class="custom-control-label" for="customRadio6@(Id)@(k)"></label>
                                                                                                         </div>
                                                                                                     </div>

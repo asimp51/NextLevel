@@ -418,121 +418,27 @@ namespace GRC.InternalAudit
         {
             var model = new AuditReportTypeDataViewModel();
 
-            //var parameters = new SqlParameter[] { new SqlParameter("@PlanId", auditPlanId) };
-            //var data2 = type == 1
-            //    ? await _storeProcedureRepository.GetStoreProcedureService("AuditReportByClause", parameters)
-            //    : await _storeProcedureRepository.GetStoreProcedureService("AuditReportByProcess", parameters);
+        
 
-            //var data26 = data2.GroupBy(c => new { c.Name, c.Id }).ToList();
-            //var data21 = new List<double?>();
-            //var data31 = new List<string>();
+            //var queryResult = (from o in _auditFindingRepository.GetAll()
+            //                   join o1 in _lookup_checklistQuestionRepository.GetAll() on o.ChecklistQuestionId equals o1.Id into j1
+            //                   from s1 in j1.DefaultIfEmpty()
+            //                   join o2 in _lookup_organizationProcessRepository.GetAll() on o.OrganizationProcessId equals o2.Id into j2
+            //                   from s2 in j2.DefaultIfEmpty()
+            //                   join o3 in _organizationUnitRepository.GetAll() on o.OrganizationUnitId equals o3.Id into j3
+            //                   from s3 in j3.DefaultIfEmpty()
+            //                   join o4 in _ltAuditCriteriaRepository.GetAll() on o.Standard equals o4.Id into j4
+            //                   from s4 in j4.DefaultIfEmpty()
+            //                   where o.InternalAuditPlanId == auditPlanId
 
-            //foreach (var itm in data26)
-            //{
-            //    int count = 0;
-            //    int fcount = 0;
-            //    data31.Add(itm.Key.Name);
-            //    foreach (var itm1 in itm)
-            //    {
-            //        if (itm1.finding == 1 || itm1.finding == 2)
-            //        {
-            //            count += itm1.Count;
-            //        }
-            //        if (itm1.finding == 1)
-            //        {
-            //            fcount += itm1.Count;
-            //        }
-            //    }
-            //    data21.Add((fcount * 100) / count);
-            //}
-
-            //model.MainClause = data31;
-            //model.MainClausePer = data21;
-            //var total = data2.Where(c => c.finding == 1 || c.finding == 2).Count();
-            //var f3 = data2.Where(c => c.finding == 1).Count();
-            //var f3count = (f3 * 100) / total;
-            //model.TotalFindings = f3count;
-
-            //foreach (var itm2 in data26)
-            //{
-            //    var ars = new AuditReportDto
-            //    {
-            //        MasterTitle = itm2.Key.Name,
-            //        Id = itm2.Key.Id,
-            //        SubClasue = new List<SubClasueDto>()
-            //    };
-
-            //    var subdata = itm2.GroupBy(c => new { c.SubName, c.SubId }).ToList();
-            //    foreach (var itm in subdata)
-            //    {
-            //        int count = 0;
-            //        int f1count = 0;
-            //        int f2count = 0;
-            //        var qList = new List<PercentageDto>();
-            //        var s1 = new SubClasueDto
-            //        {
-            //            Description = itm.Key.SubName,
-            //            SId = itm.Key.SubId
-            //        };
-
-            //        foreach (var itm1 in itm)
-            //        {
-            //            var q1 = new PercentageDto
-            //            {
-            //                Question = itm1.Question,
-            //                Description = itm1.Description,
-            //                QuestionId = itm1.QuestionId,
-            //                CreatorUserId = itm1.QCreator,
-            //                AuditfindingId = itm1.auditfindingId,
-            //                Compliant = itm1.finding ?? 0
-            //            };
-
-            //            if (itm1.finding == 1 || itm1.finding == 2)
-            //            {
-            //                count += itm1.Count;
-            //            }
-            //            if (itm1.finding == 1)
-            //            {
-            //                f1count += itm1.Count;
-            //            }
-            //            qList.Add(q1);
-
-            //            if (itm1.finding == 2)
-            //            {
-            //                f2count += itm1.Count;
-            //            }
-            //        }
-
-            //        s1.Question = new List<PercentageDto>(qList);
-            //        if (count != 0)
-            //        {
-            //            s1.CPercentage = (f1count * 100) / count;
-            //            s1.NPercentage = (f2count * 100) / count;
-            //            ars.SubClasue.Add(s1);
-            //        }
-            //    }
-            //    model.AuditReports.Add(ars);
-            //}
-
-            var queryResult = (from o in _auditFindingRepository.GetAll()
-                               join o1 in _lookup_checklistQuestionRepository.GetAll() on o.ChecklistQuestionId equals o1.Id into j1
-                               from s1 in j1.DefaultIfEmpty()
-                               join o2 in _lookup_organizationProcessRepository.GetAll() on o.OrganizationProcessId equals o2.Id into j2
-                               from s2 in j2.DefaultIfEmpty()
-                               join o3 in _organizationUnitRepository.GetAll() on o.OrganizationUnitId equals o3.Id into j3
-                               from s3 in j3.DefaultIfEmpty()
-                               join o4 in _ltAuditCriteriaRepository.GetAll() on o.Standard equals o4.Id into j4
-                               from s4 in j4.DefaultIfEmpty()
-                               where o.InternalAuditPlanId == auditPlanId
-
-                               select new
-                               {
-                                   o,
-                                   s1,
-                                   s2,
-                                   s3,
-                                   s4
-                               }).ToList();
+            //                   select new
+            //                   {
+            //                       o,
+            //                       s1,
+            //                       s2,
+            //                       s3,
+            //                       s4
+            //                   }).ToList();
             // Fetch internal audit schedules and related data  
             var internalAuditSchedules = (from o in _internalAuditScheduleRepository.GetAll()
                                           join ia in _internalAuditPlanRepository.GetAll() on o.Id equals ia.InternalAuditScheduleId into ps1
@@ -630,10 +536,104 @@ namespace GRC.InternalAudit
             }).ToList();
 
 
+           // model.
+            // Fetch and process data based on type  
 
-					// Fetch and process data based on type  
-		
-         
+            var parameters = new SqlParameter[] { new SqlParameter("@PlanId", auditPlanId) };
+            var data2 = type == 1
+                ? await _storeProcedureRepository.GetStoreProcedureService("AuditReportByClause", parameters)
+                : await _storeProcedureRepository.GetStoreProcedureService("AuditReportByProcess", parameters);
+
+            var data26 = data2.GroupBy(c => new { c.Name, c.Id }).ToList();
+            var data21 = new List<double?>();
+            var data31 = new List<string>();
+
+            foreach (var itm in data26)
+            {
+                int count = 0;
+                int fcount = 0;
+                data31.Add(itm.Key.Name);
+                foreach (var itm1 in itm)
+                {
+                    if (itm1.finding == 1 || itm1.finding == 2)
+                    {
+                        count += itm1.Count;
+                    }
+                    if (itm1.finding == 1)
+                    {
+                        fcount += itm1.Count;
+                    }
+                }
+                data21.Add((fcount * 100) / count);
+            }
+
+            model.MainClause = data31;
+            model.MainClausePer = data21;
+            var total = data2.Where(c => c.finding == 1 || c.finding == 2).Count();
+            var f3 = data2.Where(c => c.finding == 1).Count();
+            var f3count = (f3 * 100) / total;
+            model.TotalFindings = f3count;
+
+            foreach (var itm2 in data26)
+            {
+                var ars = new AuditReportDto
+                {
+                    MasterTitle = itm2.Key.Name,
+                    Id = itm2.Key.Id,
+                    SubClasue = new List<SubClasueDto>()
+                };
+
+                var subdata = itm2.GroupBy(c => new { c.SubName, c.SubId }).ToList();
+                foreach (var itm in subdata)
+                {
+                    int count = 0;
+                    int f1count = 0;
+                    int f2count = 0;
+                    var qList = new List<PercentageDto>();
+                    var s1 = new SubClasueDto
+                    {
+                        Description = itm.Key.SubName,
+                        SId = itm.Key.SubId
+                    };
+
+                    foreach (var itm1 in itm)
+                    {
+                        var q1 = new PercentageDto
+                        {
+                            Question = itm1.Question,
+                            Description = itm1.Description,
+                            QuestionId = itm1.QuestionId,
+                            CreatorUserId = itm1.QCreator,
+                            AuditfindingId = itm1.auditfindingId,
+                            Compliant = itm1.finding ?? 0
+                        };
+
+                        if (itm1.finding == 1 || itm1.finding == 2)
+                        {
+                            count += itm1.Count;
+                        }
+                        if (itm1.finding == 1)
+                        {
+                            f1count += itm1.Count;
+                        }
+                        qList.Add(q1);
+
+                        if (itm1.finding == 2)
+                        {
+                            f2count += itm1.Count;
+                        }
+                    }
+
+                    s1.Question = new List<PercentageDto>(qList);
+                    if (count != 0)
+                    {
+                        s1.CPercentage = (f1count * 100) / count;
+                        s1.NPercentage = (f2count * 100) / count;
+                        ars.SubClasue.Add(s1);
+                    }
+                }
+                model.AuditReports.Add(ars);
+            }
 
             return internalAuditSchedules;
         }
