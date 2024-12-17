@@ -19,7 +19,8 @@
 
             _$fiveWhyInformationForm = _modalManager.getModal().find('form[name=FiveWhyInformationsForm]');
             _$fiveWhyInformationForm.validate();
-            $('#kt_repeater_1').repeater({
+            debugger
+            $('#kt_repeater_18').repeater({
                 initEmpty: false,
 
                 defaultValues: {
@@ -45,16 +46,17 @@
 
                     var repeaterItems = $(".repeat").find('span[id="increment"]').length;
                     var innettext = this.innerText;
-                    abp.message.confirm(
-                        '',
-                        app.localize('AreYouSure'),
-                        function (isConfirmed) {
-                            if (isConfirmed) {
-                                if (id[0] != "0") {
+                    if (id[0] != "") {
+                        abp.message.confirm(
+                            '',
+                            app.localize('AreYouSure'),
+                            function (isConfirmed) {
+                                if (isConfirmed) {
+
                                     _fiveWhiesService.delete({
                                         id: id[0]
                                     }).done(function () {
-                                       // getFiveWhies(true);
+                                        // getFiveWhies(true);
                                         $(this).slideUp(deleteElement);
                                         abp.notify.success(app.localize('SuccessfullyDeleted'));
                                         for (let i = 0; i < repeaterItems; i++) {
@@ -99,11 +101,14 @@
 
                                 }
                             }
-                        }
-                    );
+
+                        );
 
 
-
+                    }
+                    else {
+                        $(this).slideUp(deleteElement);
+                    }
                 }
             });
 

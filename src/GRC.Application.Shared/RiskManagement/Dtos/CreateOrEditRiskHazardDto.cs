@@ -41,6 +41,7 @@ namespace GRC.RiskManagement.Dtos
         public virtual int? BaseRiskConsequenceMaxPercentage { get; set; }
         public virtual int? BaseRiskConsequenceMinCalculated { get; set; }
         public virtual int? BaseRiskConsequenceMaxCalculated { get; set; }
+        [DisplayFormat(DataFormatString = "{0:C}", ApplyFormatInEditMode = true)]
         public virtual int? BaseRiskELV { get; set; }
         public virtual int? BaseRiskReductionFactor { get; set; }
 
@@ -52,6 +53,7 @@ namespace GRC.RiskManagement.Dtos
         public virtual int? CurrentRiskConsequenceMaxPercentage { get; set; }
         public virtual int? CurrentRiskConsequenceMinCalculated { get; set; }
         public virtual int? CurrentRiskConsequenceMaxCalculated { get; set; }
+        [DisplayFormat(DataFormatString = "{0:C}", ApplyFormatInEditMode = true)]
         public virtual int? CurrentRiskELV { get; set; }
         public virtual int? CurrentRiskReductionFactor { get; set; }
 
@@ -62,6 +64,7 @@ namespace GRC.RiskManagement.Dtos
         public virtual int? ResidualRiskConsequenceMaxPercentage { get; set; }
         public virtual int? ResidualRiskConsequenceMinCalculated { get; set; }
         public virtual int? ResidualRiskConsequenceMaxCalculated { get; set; }
+        [DisplayFormat(DataFormatString = "{0:C}", ApplyFormatInEditMode = true)]
         public virtual int? ResidualRiskELV { get; set; }
         public virtual int? ResidualRiskReductionFactor { get; set; }
 

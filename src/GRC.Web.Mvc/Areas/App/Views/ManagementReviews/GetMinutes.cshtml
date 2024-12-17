@@ -23,7 +23,7 @@
                         <div class="col-sm-12">
                             <div class="d-flex align-items-center mb-5">
                                 <h2 class="keep-print-font fw-500 mb-0 text-primary flex-1 position-relative">
-                                    <img src="@(itm.GetLogoUrl(ApplicationPath, ""))" width="150" height="55" alt="Next Level">
+                                    <img src="https://mynextlevel.online/TenantCustomization/GetLogo?tenantId=@(itm.ManagementReview.TenantId)" width="150" height="55" alt="Next Level">
                                     <small class="text-muted mb-0 fs-xs">
                                     </small>
                                     <!-- barcode demo only -->
@@ -222,7 +222,7 @@
                                                 <td class="">@itms.DueDate.Value.ToString("dd/MM/yyyy")</td>
                                                 <td class="">@(itms.Status == 1 ? "New" : itms.Status == 2 ? "In Progress" : itms.Status == 3 ? "On Hold" : "Completed")</td>
                                                 <td class="">@(itms.Priority == 1 ? "Low" : itms.Priority == 2 ? "Medium" : itms.Priority == 3 ? "High" : "Urgent")</td>
-                                                <td class="">@itms.AssignedToFk.FullName</td>
+                                               @*  <td class="">@itms.AssignedToFk.FullName</td> *@
 
                                             </tr>
                                         }
@@ -333,7 +333,7 @@
                         <div class="col-sm-12">
                             <div class="d-flex align-items-center mb-5">
                                 <h2 class="keep-print-font fw-500 mb-0 text-primary flex-1 position-relative">
-                                    <img src="@(itm.GetLogoUrl(ApplicationPath, ""))" width="150" height="55" alt="Next Level">
+                                    <img src="https://mynextlevel.online/TenantCustomization/GetLogo?tenantId=@(itm.ManagementReview.TenantId)" width="150" height="55" alt="Next Level">
                                     <small class="text-muted mb-0 fs-xs">
                                     </small>
                                     <!-- barcode demo only -->

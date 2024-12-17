@@ -41,7 +41,7 @@
             $("input[name='assignTask']").on('change', function (event, state) {
                 debugger;
                 if (event.target.checked) {
-                    minuteId
+                    
                     if ($("#minuteId").val() == "" || $("#minuteId").val() == "0") {
                         abp.notify.warn(app.localize('PleaseSaveTheMinutes'));
                         $("input[name='assignTask']").prop("checked", false)

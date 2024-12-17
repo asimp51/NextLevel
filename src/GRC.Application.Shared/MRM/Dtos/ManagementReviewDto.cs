@@ -11,8 +11,8 @@ namespace GRC.MRM.Dtos
 		public DateTime StartTime { get; set; }
 		public  string Objective { get; set; }
 		public  string AutoCode { get; set; }
-
-		public string MeetingLocation { get; set; }
+        public long? TenantId { get; set; }
+        public string MeetingLocation { get; set; }
 
 		public DateTime EndTime { get; set; }
 
