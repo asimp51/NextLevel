@@ -868,23 +868,35 @@ return PartialView("_FileExplorer");
         [HttpPost]
         public async Task<ActionResult> OnFolderCreate(int Pid,string Name)
         {
-            var project1 = new Project();
-            project1.Name = Name;
-            project1.Icon = "fas fa-folder text-warning";
-            project1.ParentId = Pid;
-            if (AbpSession.TenantId != null)
+            if (Pid != 0)
             {
-                project1.TenantId = (int?)AbpSession.TenantId;
+                var project1 = new Project();
+                project1.Name = Name;
+                project1.Icon = "fas fa-folder text-warning";
+                //   if (Pid != 0)
+                project1.ParentId = Pid;
+                //   else
+                //       project1.ParentId = null;
+                if (AbpSession.TenantId != null)
+                {
+                    project1.TenantId = (int?)AbpSession.TenantId;
+                }
+
+                project1.Code = await GetNextChildCodeAsync(project1.ParentId);
+                project1.AccessType = 2;
+                project1.Type = 3;
+                await _projectRepository.InsertAsync(project1);
+                await CurrentUnitOfWork.SaveChangesAsync();
+                // Implement logic to handle post-folder-creation actions  
+                return Json(true);
+
             }
+            else
+            {
 
-            project1.Code = await GetNextChildCodeAsync(project1.ParentId);
-            project1.AccessType = 2;
-            project1.Type = 3;
-            await _projectRepository.InsertAsync(project1);
-            await CurrentUnitOfWork.SaveChangesAsync();
-            // Implement logic to handle post-folder-creation actions  
+                return Json(false);
 
-            return Json(true);
+            }
         }
 
         private void OnSearch(FileManagerDirectoryContent args)

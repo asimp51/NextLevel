@@ -7,7 +7,7 @@
     var Fivey = ViewBag.FiveY;
     var BackFivey = ViewBag.BackFiveY;
     var Type = ViewBag.Type;
-   var Id= ViewBag.Id ;
+    var Id = ViewBag.Id == null ? 0 : ViewBag.Id;
 
 }
 <input type="hidden" id="backParentid" value="@BackFivey.ParentId" />
@@ -16,7 +16,7 @@
 {
     @if (isEdit)
     {
-        <div id="kt_repeater_1">
+        <div id="kt_repeater_18">
 
             <div data-repeater-list="Repeated" class="repeat">
 
@@ -117,7 +117,7 @@
     }
     else
     {
-        <div id="kt_repeater_1">
+        <div id="kt_repeater_18">
 
             <div data-repeater-list="Repeated" class="repeat">
 
@@ -174,7 +174,7 @@ else
 {
     @if (isEdit)
     {
-        <div id="kt_repeater_1">
+        <div id="kt_repeater_18">
 
             <div data-repeater-list="Repeated" class="repeat">
 
@@ -275,7 +275,7 @@ else
     }
     else
     {
-        <div id="kt_repeater_1">
+        <div id="kt_repeater_18">
 
             <div data-repeater-list="Repeated" class="repeat">
 

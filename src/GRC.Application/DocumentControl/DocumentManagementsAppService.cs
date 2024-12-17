@@ -676,8 +676,21 @@ namespace GRC.DocumentControl
 
         public async Task<List<FileData>> GetOrganizationFolders()
         {
-            var organizationUnitIds = _httpContextAccessor.HttpContext.User.Claims
-             .Where(c => c.Type == "Application_OrganizationUnits").Select(c => JsonConvert.DeserializeObject<IEnumerable<long>>(c.Value)).FirstOrDefault().ToList();
+            var claims = _httpContextAccessor.HttpContext.User.Claims;
+
+            // Extract claims for Application_OrganizationUnits (array of numbers)
+            var organizationUnitsClaims = claims
+                .Where(c => c.Type == "Application_OrganizationUnits")
+                .Select(c => JsonConvert.DeserializeObject<IEnumerable<long>>(c.Value))
+                .SelectMany(c => c);
+
+            // Extract claim for Application_OrganizationUnit (single number)
+            var singleUnitClaims = claims
+                .Where(c => c.Type == "Application_OrganizationUnit")
+                .Select(c => Convert.ToInt64(c.Value));
+
+            // Combine both lists
+            var organizationUnitIds = organizationUnitsClaims.Concat(singleUnitClaims).ToList();
             string Ids = string.Join(",", organizationUnitIds.Select(i => i.ToString()));
             var parameters = new SqlParameter[] {
                                 new  SqlParameter("@Id",Ids),

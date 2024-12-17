@@ -155,6 +155,7 @@
              //   async: true,
                 data: { Pid: args.parentFolder[0].id, Name :args.folderName },
                 success: function (response) {
+                    debugger
                     abp.ui.clearBusy();
                   abp.event.trigger("app.UpdateFileExplorer");
                     // var fileManagerObj = document.getElementById('filemanager').ej2_instances[0];  
