@@ -38,6 +38,8 @@ using DocumentFormat.OpenXml.Drawing.Diagrams;
 using GRC.Web.Areas.App.PredefinedReports;
 using GRC.Inspection.Dtos;
 using GRC.Web.Areas.App.DataSources;
+using NPOI.SS.Formula.Functions;
+using System.Windows.Forms;
 
 namespace GRC.Web.Areas.App.Controllers
 {
@@ -897,18 +899,140 @@ namespace GRC.Web.Areas.App.Controllers
           
 
         }
-        public async Task<ActionResult> GetTaskWithAsign(int? Assignedby, int? Assignedto, int? Status, int? Priority, DateTime? From, DateTime? To, DateTime? DueTo, DateTime? DueFrom, string Title)
+       
+        public async Task<ActionResult> Report(int? Assignedby, int? assignedTo1, int? Status, int? Priority, DateTime? From, DateTime? To, DateTime? DueTo, DateTime? DueFrom, string Title)
         {
-            //var assingedUser = await _userManager.Users.ToList();
-            var ddd = await _todolistsAppService.GetAllTodoTasks();
-           // var assingedUser = ddd.Select()
-            // var taskTodoList = ObjectMapper.Map<TodoDataSource>(ddd);
+            var users = await _todolistsAppService.GetAllUserForTableDropdown(); 
+            var userSelectList = users.Select(u => new SelectListItem { Value = u.Id.ToString(), Text = u.DisplayName }).ToList();
+            var statuses = new List<SelectListItem> 
+            {
+              new SelectListItem { Value = "1",  Text= "New" },
+              new SelectListItem { Value = "2", Text = "In Progress" },
+              new SelectListItem { Value = "3", Text = "On Hold" },
+              new SelectListItem { Value = "5", Text = "Overdue" },
+              new SelectListItem { Value = "4", Text = "Completed" },
+            };
+            var priority = new List<SelectListItem>
+            {
+              new SelectListItem { Value = "1", Text = "Low" },
+              new SelectListItem { Value = "2", Text = "Medium" },
+              new SelectListItem { Value = "3", Text = "High" },
+              new SelectListItem { Value = "4", Text = "Urgent" }
+            };
+            ViewData["TodolistUserList"] = userSelectList;
+            ViewData["TaskStatus"] = statuses;
+            ViewData["TaskPriority"] = priority;
+            var TaskStatusList = new List<TaskStatuses>
+    {
+        new TaskStatuses { Id = 1,  StatusName= "New" },
+        new TaskStatuses { Id = 2, StatusName = "In Progress" },
+        new TaskStatuses { Id = 3, StatusName = "On Hold" },
+        new TaskStatuses { Id = 5, StatusName = "Overdue" },
+        new TaskStatuses { Id = 4, StatusName = "Completed" },
 
-            var report = new TaskTodoReport();
-            report.DataSource= ddd;
 
-            return View(report);
+    };
+
+            var viewModel = (from at in TaskStatusList
+                             join tl in await _todolistsAppService.GetTasks() on at.Id equals tl.Todolist.Status
+                             where tl.Assignees.Count != 0
+                             select new TodolistDto
+                             {
+                                 Title = tl == null ? string.Empty : tl.Todolist.Title,
+                                 Description = tl == null ? string.Empty : tl.Todolist.Description,
+                                 AutoCode = tl == null ? string.Empty : tl.Todolist.AutoCode,
+                                 DueDate = tl == null ? null : tl.Todolist.DueDate,
+                                 CreationTime = tl == null ? DateTime.Now : tl.Todolist.CreationTime,
+                                 Id = tl == null ? 0 : tl.Todolist.Id,
+                                 ParentId = tl == null ? 0 : tl.Todolist.ParentId,
+                                 CreatorUserId = tl == null ? null : tl.Todolist.CreatorUserId == null ? null : tl.Todolist.CreatorUserId,
+                                 Assignees = tl == null ? null : tl.Assignees,
+                                 Status = tl == null ? null : tl.Todolist.Status == null ? null : tl.Todolist.Status,
+                                 StatusName = at?.StatusName ?? string.Empty,
+                                 RId = at?.Id ?? null,
+                                 Favorite = tl == null ? false : tl.Todolist.Favorite,
+                                 FileAttachedCount = tl == null ? 0 : tl.FileAttachedCount,
+                                 CommentCount = tl == null ? 0 : tl.CommentCount,
+                                 SubTaskCount = tl == null ? 0 : tl.SubTaskCount,
+                                 Priority = tl == null ? null : tl.Todolist.Priority == null ? null : tl.Todolist.Priority,
+                                 Progress = tl == null ? null : tl.Todolist.Progress == null ? null : tl.Todolist.Progress,
+                                 CreatedOn = tl == null ? null : tl.Todolist.CreationTime.ToString("dd/MM/yyyy") == null ? null : tl.Todolist.CreationTime.ToString("dd/MM/yyyy"),
+
+                             }).OrderByDescending(c => c.Id).AsQueryable();
+            if (assignedTo1 != null)
+            {
+                viewModel = viewModel.Where(c => c.Assignees.Any(d => d.Id == assignedTo1)).AsQueryable();
+                var report = new TaskTodoReport();
+                report.DataSource = viewModel;
+
+                return View(report);
+            }
+            if (Title != null)
+            {
+                viewModel = viewModel.Where(c => c.Title.Contains(Title)).AsQueryable();
+                var report = new TaskTodoReport();
+                report.DataSource = viewModel;
+
+                return View(report);
+            }
+            if (Assignedby != null)
+            {
+                viewModel = viewModel.Where(c => c.CreatorUserId == Assignedby).AsQueryable();
+            }
+            if (Status != null)
+            {
+                viewModel = viewModel.Where(c => c.Status == Status).AsQueryable();
+                var report = new TaskTodoReport();
+                report.DataSource = viewModel;
+
+                return View(report);
+
+            }
+            if (Priority != null)
+            {
+                viewModel = viewModel.Where(c => c.Priority == Priority).AsQueryable();
+                var report = new TaskTodoReport();
+                report.DataSource = viewModel;
+
+                return View(report);
+
+            }
+            //if (From != null)
+            //{
+            //    viewModel = viewModel.Where(c => c.CreationTime >= From).AsQueryable();
+
+            //}
+            //if (To != null)
+            //{
+            //    viewModel = viewModel.Where(c => c.CreationTime <= To).AsQueryable();
+            //    var report = new TaskTodoReport();
+            //    report.DataSource = viewModel;
+
+            //    return View(report);
+
+            //}
+            if (From != null && To != null)
+            {
+                viewModel = viewModel.Where(c => c.CreationTime >= From && c.CreationTime <= To).AsQueryable();
+                var report = new TaskTodoReport();
+                report.DataSource = viewModel;
+
+                return View(report);
+
+            }
+            if (DueFrom != null && DueTo != null)
+            {
+                viewModel = viewModel.Where(c => c.DueDate >= DueFrom && c.DueDate <= DueTo).AsQueryable();
+                var report = new TaskTodoReport();
+                report.DataSource = viewModel;
+
+                return View(report);
+
+            }
+
+            return View();
         }
+       
     }
 }
 //"<div class='panel-toolbar' style='float: right;'>" +

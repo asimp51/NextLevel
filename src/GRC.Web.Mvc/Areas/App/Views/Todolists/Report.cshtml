@@ -1,0 +1,156 @@
+﻿@using GRC.Authorization
+@using GRC.Web.Areas.App.Models.Todolists
+@using GRC.Web.Areas.App.Startup
+@using GRC.Web.Areas.App.Views.Shared.Components.TodoStats
+@using DevExpress.AspNetCore
+@using GRC.Web.Areas.App.DataSources
+@model GRC.Web.Areas.App.PredefinedReports.TaskTodoReport;
+@using DevExpress.AspNetCore.Reporting
+
+@{
+    ViewBag.CurrentPageName = AppPageNames.Common.Todolists;
+}
+
+@section Scripts
+{
+    <script src="/lib/kanban/kanban.js" asp-append-version="true"></script>
+
+    <script abp-src="/view-resources/Areas/App/Views/Todolists/Index.js" asp-append-version="true"></script>
+    <script src="/lib/ion.rangeSlider/js/ion.rangeSlider.js" asp-append-version="true"></script>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/3.1.2/rollups/aes.js"></script>
+
+
+}
+@section Styles
+{
+    <link href="~/SmartAdmin1/css/dx-reporting-skeleton-screen.css" rel="stylesheet" />
+    <link rel="stylesheet" abp-href="/view-resources/Areas/App/Views/_Bundles/sample-report.css" asp-append-version="true" />
+
+
+    <link rel="stylesheet" href="/lib/kanban/kanban.css" asp-append-version="true" />
+    <link rel="stylesheet" href="/lib/kanban/kanban-dashlite.css" asp-append-version="true" />
+
+    <link rel="stylesheet" href="/lib/ion.rangeSlider/css/ion.rangeSlider.css" asp-append-version="true" />
+    <link rel="stylesheet" href="https://cdn.syncfusion.com/ej2/19.4.38/bootstrap.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@@syncfusion/ej2-icons@@19.4.38/styles/bootstrap4.css" />
+
+    @*     <link rel="stylesheet" href="/lib/stopwatch-countdown-app/css/style.css" asp-append-version="true" />
+ *@
+    <link rel="stylesheet" href="https://code.jquery.com/ui/1.13.1/themes/base/jquery-ui.css">
+    <link rel="stylesheet" href="/lib/stopwatch-countdown-app/css/style.css" asp-append-version="true" />
+
+
+    <style>
+        .weekDays-selector input {
+            display: none !important;
+        }
+
+        .kanban-item {
+            padding: .5rem .5rem
+        }
+
+        .kanban-board {
+            padding: 0px !important
+        }
+
+        .kanban-board-header {
+            border: none;
+            border-top: none
+        }
+
+        .weekDays-selector input[type=radio] + label {
+            display: inline-block;
+            border-radius: 6px;
+            background: #dddddd;
+            padding-right: 10px;
+            padding-left: 10px;
+            margin-right: 3px;
+            line-height: 40px;
+            text-align: center;
+            cursor: pointer;
+        }
+
+        .weekDays-selector input[type=radio]:checked + label {
+            background: #341F97;
+            color: #ffffff;
+        }
+
+        .full-height {
+            min-height: 100%;
+            height: 100%;
+            max-height: 100%;
+        }
+
+        .board-full-height {
+            min-height: 100%;
+            /*             height: 100%;
+         */ max-height: 100%;
+            overflow-y: hidden;
+        }
+
+        .drag-full-height {
+            min-height: 100%;
+            height: 100%;
+            max-height: 100%;
+            overflow-y: auto;
+        }
+    </style>
+}
+@section HeaderScripts
+{
+    <script src="~/SmartAdmin1/js/vendors.bundle.js" asp-append-version="true"></script>
+    <script abp-src="/view-resources/Areas/App/Views/_Bundles/sample-report.js" asp-append-version="true"></script>
+}
+<div  class="mb-4">
+    <form asp-action="Report" method="get">
+    <div class="row ">
+        <div class="col-md-3 mb-3">
+            <label class="form-label" for="ManagementReview_StartTime">@L("AssignedTo")</label>
+            @Html.DropDownList("assignedTo1", new SelectList(ViewData["TodolistUserList"] as List<SelectListItem>, "Value", "Text"), @L("SelectAUser"), new { @class = "form-control select2-employee1" })
+        </div>
+        <div class="col-md-3 mb-3">
+            <label class="form-label" for="ManagementReview_StartTime">@L("TaskStatus")</label>
+            @Html.DropDownList("status", new SelectList(ViewData["TaskStatus"] as List<SelectListItem>, "Value", "Text"), @L("SelectPlease"), new { @class = "form-control status-input",  })
+        </div>
+        <div class="col-md-3 mb-3">
+            <label class="form-label" for="ManagementReview_MeetingLocation">@L("TaskPriority")</label>
+            @Html.DropDownList("priority", new SelectList(ViewData["TaskPriority"] as List<SelectListItem>, "Value", "Text"), @L("SelectPlease"), new { @class = "form-control priority-input",  })
+
+        </div>
+    </div>
+    <div class="row ">
+        <div class="col-md-3 mb-3">
+            <label class="form-label" for="ManagementReview_StartTime">@L("From")</label>
+            <input type="text" class="form-control date-picker" name="from" id="From">
+        </div>
+        <div class="col-md-3 mb-3">
+            <label class="form-label" for="ManagementReview_StartTime">@L("To")</label>
+            <input type="text" class="form-control date-picker" name="to" id="To">
+
+        </div>
+        <div class="col-md-3 mb-3">
+            <label class="form-label" for="ManagementReview_StartTime">@L("Title")</label>
+            <input type="text" class="form-control" name="Title" id="Title">
+
+
+        </div>
+    </div>
+    <div class="form-group align-items-center mt-4">
+        <div class="input-group">
+            <button  type="submit" class="btn btn-sm btn-primary waves-effect waves-themed">
+                <span class="fal fa-search mr-1"></span>
+                Search
+            </button>
+
+        </div>
+    </div>
+
+    </form>
+</div>
+<br />
+<br />
+@Html.DevExpress().WebDocumentViewer("DocumentViewer").Height("1000px").Bind(Model)
+
+
+
