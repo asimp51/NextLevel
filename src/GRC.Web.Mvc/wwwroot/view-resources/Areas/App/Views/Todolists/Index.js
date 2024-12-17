@@ -2411,6 +2411,7 @@
             $('#AdvacedAuditFiltersArea').slideUp();
         });
         $('#Search').click(function () {
+            debugger
             dataTable.ajax.reload();
             abp.event.trigger('app.UpdateKanbanBoard');
         });
