@@ -13,6 +13,7 @@ namespace GRC.MRM.Dtos
 		public DateTime StartTime { get; set; }
 		public  string MRMCode { get; set; }
         public string Notification { get; set; }
+        public long? TenantId { get; set; }
 
         public virtual string AutoCode { get; set; }
 
