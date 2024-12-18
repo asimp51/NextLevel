@@ -1316,7 +1316,24 @@ namespace GRC.MRM
             return data;
 
         }
-        
+       
+        public  async Task<TodoUserTaskStatusDto> TodoSpecificeUserStatus()
+        {
+            var taskStatusNewCount =  _todolistRepository.GetAll().Where(x => x.Status == 1 && x.TenantId == AbpSession.TenantId).Count();
+            var inProgressCount = _todolistRepository.GetAll().Where(x => x.Status == 2 && x.TenantId == AbpSession.TenantId).Count();
+            var onHoldCount = _todolistRepository.GetAll().Where(x => x.Status == 3 && x.TenantId == AbpSession.TenantId).Count();
+            var completedCount = _todolistRepository.GetAll().Where(x => x.Status == 4 && x.TenantId == AbpSession.TenantId).Count();
+            var overDueCount = _todolistRepository.GetAll().Where(x => x.Status == 5 && x.TenantId == AbpSession.TenantId).Count();
 
+
+            return new TodoUserTaskStatusDto 
+            { 
+                New = taskStatusNewCount, 
+                InProgress = inProgressCount,
+                OnHold = onHoldCount, 
+                Completed = completedCount,
+                OverDue = overDueCount
+            };
+        }
     }
 }
