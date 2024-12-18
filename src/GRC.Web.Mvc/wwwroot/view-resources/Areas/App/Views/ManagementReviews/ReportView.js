@@ -173,25 +173,38 @@
             //    displayOnly: true
        //     }).regenerate(sig);
 
-            //  $('#templateMRM').text($("div.templateMRM").html());
+            $('#templateMRM').val($('.templateMRM').html())
 
             var managementReview = _$managementReviewInformationForm.serializeFormToObject();
             //   var Participant = [];// $('#MemberedAuditCriteria').find('option').map(function () { return this.value }).get().join(", ");
-            managementReview.TemplateMRM = $('#tempMRM').html();
+            managementReview.TemplateMRM = $('.templateMRM').html();
 
             //$("#Participant :selected").each(function () {
             //    Participant.push(this.value);
             //});
             //debugger;
          //   managementReview.Participant = $("#Participant").val();
-          if($("#IsMeeting").val() == "true") {
-                managementReview.Invitess = $('#Invitess').val();
-                }
-                else
-                {
-                                    managementReview.Participant = $('#Participant').val();
+            if ($("#IsMeeting").val() == "true") {
+                var dropDownTreeInstance = ej.base.getComponent(document.getElementById('Invitess'), 'dropdowntree');
 
-                }
+                var selectedIds = dropDownTreeInstance.value;
+                var transformedValues = selectedIds.map(function (val) {
+                    var parts = val.split('-');
+                    return parts.length > 1 ? parts[1] : val;
+                });
+                managementReview.Invitess = transformedValues;
+            }
+            else {
+                var dropDownTreeInstance = ej.base.getComponent(document.getElementById('Participant'), 'dropdowntree');
+
+                var selectedIds = dropDownTreeInstance.value;
+                var transformedValues = selectedIds.map(function (val) {
+                    var parts = val.split('-');
+                    return parts.length > 1 ? parts[1] : val;
+                });
+                managementReview.Participant = transformedValues;
+
+            }
             Agenda = [];
             for (i in managementReview.Repeated) {
                 var json = {};
@@ -202,7 +215,8 @@
                 Agenda.push(json);
             }
 
-            managementReview.Agenda = Agenda,
+            managementReview.Agenda = Agenda
+            managementReview.OrganizationUnitId = $("#organizationUnitId").val();
                 //managementReview.Department = $("#Department").val(),
                 //managementReview.MeetingType = $("#MeetingType").val(),
 

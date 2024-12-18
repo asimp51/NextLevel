@@ -214,7 +214,7 @@ namespace GRC.Authorization.Users.Importing
 
                         var mailMessage = new StringBuilder();
 
-                        mailMessage = await _userEmailer.RepalceBody(args.Template, args.TenantId);
+                        mailMessage = await _userEmailer.RepalceBody(args.Template ?? args.ManagementReview.TemplateMRM, args.TenantId);
                         MemoryStream ms = new MemoryStream(bytesCalendar);
                         using (ms)
                         {

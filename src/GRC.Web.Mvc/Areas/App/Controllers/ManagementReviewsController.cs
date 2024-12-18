@@ -207,8 +207,9 @@ namespace GRC.Web.Areas.App.Controllers
 
         public async Task<PartialViewResult> GetReport(CreateOrEditManagementReviewDto obj)
         {
-          //  obj.StartTime = DateTime.ParseExact(obj.StartTimeS, "dd/MM/yyyy HH:mm", CultureInfo.InvariantCulture);
-          //  obj.EndTime = DateTime.ParseExact(obj.EndTimeS, "dd/MM/yyyy HH:mm", CultureInfo.InvariantCulture);
+            //  obj.StartTime = DateTime.ParseExact(obj.StartTimeS, "dd/MM/yyyy HH:mm", CultureInfo.InvariantCulture);
+            //  obj.EndTime = DateTime.ParseExact(obj.EndTimeS, "dd/MM/yyyy HH:mm", CultureInfo.InvariantCulture);
+            obj.TenantId = AbpSession.TenantId.Value;
             obj.StartTime = DateTime.ParseExact(obj.StartTimeS, "dd/MM/yyyy hh:mm tt", CultureInfo.InvariantCulture);
             obj.EndTime = DateTime.ParseExact(obj.EndTimeS, "dd/MM/yyyy hh:mm tt", CultureInfo.InvariantCulture);
             ViewBag.NoFooter = false;
