@@ -40,6 +40,7 @@ using GRC.Inspection.Dtos;
 using GRC.Web.Areas.App.DataSources;
 using NPOI.SS.Formula.Functions;
 using System.Windows.Forms;
+using GRC.Authorization.Users.Dto;
 
 namespace GRC.Web.Areas.App.Controllers
 {
@@ -961,10 +962,10 @@ namespace GRC.Web.Areas.App.Controllers
                              }).OrderByDescending(c => c.Id).AsQueryable();
             if (assignedTo1 != null)
             {
-                viewModel = viewModel.Where(c => c.Assignees.Any(d => d.Id == assignedTo1)).AsQueryable();
+                
+                viewModel = viewModel.Where(c => c.Assignees.Any(d => d.Id == assignedTo1)).AsQueryable();              
                 var report = new TaskTodoReport();
                 report.DataSource = viewModel;
-
                 return View(report);
             }
             if (Title != null)
@@ -981,7 +982,37 @@ namespace GRC.Web.Areas.App.Controllers
             }
             if (Status != null)
             {
-                viewModel = viewModel.Where(c => c.Status == Status).AsQueryable();
+                var taskchart = await _todolistsAppService.TodoSpecificeUserStatus();
+                //viewModel = viewModel.Where(c => c.Status == Status).AsQueryable();
+                viewModel = viewModel.Where(c => c.Status == Status).AsQueryable()
+                .Select(item => new TodolistDto
+                {
+                  Title = item.Title,
+                  Description = item.Description,
+                  AutoCode = item.AutoCode,
+                  DueDate = item.DueDate,
+                  CreationTime = item.CreationTime,
+                  Id = item.Id,
+                  ParentId = item.ParentId,
+                 CreatorUserId = item.CreatorUserId,
+                 Assignees = item.Assignees,
+                 Status = item.Status,
+                 StatusName = item.StatusName,
+                 RId = item.RId,
+                 Favorite = item.Favorite,
+                 FileAttachedCount = item.FileAttachedCount,
+                 CommentCount = item.CommentCount,
+                 SubTaskCount = item.SubTaskCount,
+                 Priority = item.Priority,
+                 Progress = item.Progress,
+                 CreatedOn = item.CreatedOn,
+            
+                 New = taskchart.New,
+                 InProgress = taskchart.InProgress,
+                 OnHold = taskchart.OnHold,
+                 Completed = taskchart.Completed,
+                 OverDue = taskchart.OverDue
+        });
                 var report = new TaskTodoReport();
                 report.DataSource = viewModel;
 
