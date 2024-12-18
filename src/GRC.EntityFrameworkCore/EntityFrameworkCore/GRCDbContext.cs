@@ -1,4 +1,5 @@
-﻿using GRC.TrainingManagement;
+﻿using GRC.BCM;
+using GRC.TrainingManagement;
 using GRC.KPIManagement;
 using GRC.WorkManagement;
 using GRC.Analytics;
@@ -65,6 +66,7 @@ namespace GRC.EntityFrameworkCore
 {
     public class GRCDbContext : AbpZeroDbContext<Tenant, Role, User, GRCDbContext>, IAbpPersistedGrantDbContext
     {
+        public virtual DbSet<Vendor> Vendors { get; set; }
 
         public virtual DbSet<EstimatedLossValue> EstimatedLossValues { get; set; }
 
@@ -829,12 +831,14 @@ namespace GRC.EntityFrameworkCore
         {
             base.OnModelCreating(modelBuilder);
 
-         
-           
+            modelBuilder.Entity<Vendor>(v =>
+            {
+                v.HasIndex(e => new { e.TenantId });
+            });
             modelBuilder.Entity<EstimatedLossValue>(x =>
-                       {
-                           x.HasIndex(e => new { e.TenantId });
-                       });
+                                  {
+                                      x.HasIndex(e => new { e.TenantId });
+                                  });
             modelBuilder.Entity<RiskPostMitigation>(r =>
                        {
                            r.HasIndex(e => new { e.TenantId });

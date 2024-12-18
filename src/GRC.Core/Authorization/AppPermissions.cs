@@ -6,6 +6,11 @@
     /// </summary>
     public static class AppPermissions
     {
+        public const string Pages_Vendors = "Pages.Vendors";
+        public const string Pages_Vendors_Create = "Pages.Vendors.Create";
+        public const string Pages_Vendors_Edit = "Pages.Vendors.Edit";
+        public const string Pages_Vendors_Delete = "Pages.Vendors.Delete";
+
         //public const string Pages_EstimatesLossValues = "Pages.EstimatesLossValues";
         //public const string Pages_EstimatesLossValues_Create = "Pages.EstimatesLossValues.Create";
         //public const string Pages_EstimatesLossValues_Edit = "Pages.EstimatesLossValues.Edit";

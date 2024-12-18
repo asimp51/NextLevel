@@ -34,6 +34,9 @@ using Abp;
 using PayPalCheckoutSdk.Orders;
 using System.Net.Sockets;
 using System.Globalization;
+using Abp.Timing;
+using NodaTime.Extensions;
+using Abp.Configuration;
 
 namespace GRC.Authorization.Users.Importing
 {
@@ -51,6 +54,8 @@ namespace GRC.Authorization.Users.Importing
         private readonly IUnitOfWorkManager _unitOfWorkManager;
         private readonly IUserEmailer _userEmailer;
         private readonly IEmailSender _emailSender;
+        private readonly ISettingManager _settingManager;
+
         public UserManager UserManager { get; set; }
 
         public EmailNotificationJob(
@@ -65,8 +70,10 @@ namespace GRC.Authorization.Users.Importing
             IAppNotifier appNotifier,
             IBinaryObjectManager binaryObjectManager,
             IObjectMapper objectMapper,
-            IUnitOfWorkManager unitOfWorkManager)
+            IUnitOfWorkManager unitOfWorkManager,
+            ISettingManager settingManager)
         {
+            _settingManager = settingManager;
             _roleManager = roleManager;
             _userListExcelDataReader = userListExcelDataReader;
             _invalidUserExporter = invalidUserExporter;
@@ -152,6 +159,7 @@ namespace GRC.Authorization.Users.Importing
             //   var tenantId = CurrentUnitOfWork.GetTenantId();
 
             //   await UserManager.InitializeOptionsAsync(tenantId);
+
             if (args.ManagementReview != null)
             {
                 List<Attendee> Attendees = new List<Attendee>();
@@ -170,6 +178,14 @@ namespace GRC.Authorization.Users.Importing
                             Attendees.Add(attendee);
                         }
                         var usermain = await UserManager.GetUserByIdAsync(args.UserId.Value);
+                        // Retrieve user's time zone  
+                        var userTimeZoneId = await _settingManager.GetSettingValueForUserAsync(TimingSettingNames.TimeZone, usermain.TenantId, usermain.Id);
+                       var userTimeZoneInfo = TimeZoneInfo.FindSystemTimeZoneById(userTimeZoneId);
+
+                        // Convert meeting times to user's time zone  
+                        var startTime = TimeZoneInfo.ConvertTime(args.ManagementReview.StartTime, userTimeZoneInfo);
+                        var endTime = TimeZoneInfo.ConvertTime(args.ManagementReview.EndTime, userTimeZoneInfo);
+
                         Attendee attendeemain = new Attendee();
                         attendeemain.AttendeeEmail = usermain.EmailAddress;
                         attendeemain.AttendeeName = usermain.FullName;
@@ -188,9 +204,9 @@ namespace GRC.Authorization.Users.Importing
                             Description = args.ManagementReview.Objective,
                             Location = args.ManagementReview.MeetingLocation,
                             // 15th of march 2021 12 o'clock.
-                            Start = new CalDateTime(args.ManagementReview.StartTime.ToUniversalTime()),
+                            Start = new CalDateTime(startTime),
                             // Ends 3 hours later.
-                            End = new CalDateTime(args.ManagementReview.EndTime.ToUniversalTime()),
+                            End = new CalDateTime(endTime),
                             Organizer = new Organizer()
                             {
                                 CommonName = "Nexel Level Meeting",

@@ -866,6 +866,7 @@ namespace GRC.MRM
                                          Objective = o.Objective,
                                          StartTime = o.StartTime,
                                          EndTime = o.EndTime,
+                                         TenantId=o.TenantId,
                                          MeetingLocation = o.MeetingLocation,
                                          MeetingType = (from o1 in _lookup_ltMeetingTypeRepository.GetAll() where o1.Id == o.MeetingTypeId select o1.MeetingTypeName).FirstOrDefault(),
                                          OrganizationUnit = (from o1 in _organizationUnitRepository.GetAll() where o1.Id == o.OrganizationUnitId select o1.DisplayName).FirstOrDefault(),
@@ -888,7 +889,7 @@ namespace GRC.MRM
                         htmlBuilder.AppendLine(@"        <div class=""col-sm-12"">");
                         htmlBuilder.AppendLine(@"            <div class=""d-flex align-items-center mb-5"">");
                         htmlBuilder.AppendLine(@"                <h2 class=""keep-print-font fw-500 mb-0 text-primary flex-1 position-relative"">");
-                        htmlBuilder.AppendLine(@"                    <img src=""https://mynextlevel.online/" + itm.GetLogoUrl("/", "") + @""" width=""150"" height=""55"" alt=""Next Level"">");
+                        htmlBuilder.AppendLine(@"                    <img src=""https://mynextlevel.online/TenantCustomization/GetLogo?tenantId=" + itm.ManagementReview.TenantId + @""" width=""150"" height=""55"" alt=""Next Level"">");
                         htmlBuilder.AppendLine(@"                    <small class=""text-muted mb-0 fs-xs""></small>");
                         htmlBuilder.AppendLine(@"                </h2>");
                         htmlBuilder.AppendLine(@"            </div>");
@@ -1070,6 +1071,7 @@ namespace GRC.MRM
                                          Objective = o.Objective,
                                          StartTime = o.StartTime,
                                          EndTime = o.EndTime,
+                                         TenantId = o.TenantId,
                                          MeetingLocation = o.MeetingLocation,
                                          MeetingType = (from o1 in _lookup_ltMeetingTypeRepository.GetAll() where o1.Id == o.MeetingTypeId select o1.MeetingTypeName).FirstOrDefault(),
                                          OrganizationUnit = (from o1 in _organizationUnitRepository.GetAll() where o1.Id == o.OrganizationUnitId select o1.DisplayName).FirstOrDefault(),
@@ -1092,7 +1094,7 @@ namespace GRC.MRM
                         htmlBuilder.AppendLine(@"        <div class=""col-sm-12"">");
                         htmlBuilder.AppendLine(@"            <div class=""d-flex align-items-center mb-5"">");
                         htmlBuilder.AppendLine(@"                <h2 class=""keep-print-font fw-500 mb-0 text-primary flex-1 position-relative"">");
-                        htmlBuilder.AppendLine(@"                    <img src=""https://mynextlevel.online/" + itm.GetLogoUrl("/", "") + @""" width=""150"" height=""55"" alt=""Next Level"">");
+                        htmlBuilder.AppendLine(@"                    <img src=""https://mynextlevel.online/TenantCustomization/GetLogo?tenantId=" + itm.ManagementReview.TenantId + @""" width=""150"" height=""55"" alt=""Next Level"">");
                         htmlBuilder.AppendLine(@"                    <small class=""text-muted mb-0 fs-xs""></small>");
                         htmlBuilder.AppendLine(@"                </h2>");
                         htmlBuilder.AppendLine(@"            </div>");

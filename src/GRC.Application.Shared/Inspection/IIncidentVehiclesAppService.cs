@@ -17,7 +17,10 @@ namespace GRC.Inspection
 
 		Task<GetIncidentVehicleForEditOutput> GetIncidentVehicleForEdit(EntityDto input);
 
-		Task CreateOrEdit(CreateOrEditIncidentVehicleDto input);
+        Task<List<CreateOrEditIncidentVehicleDto>> GetVehicles(int incidentId);
+
+
+        Task CreateOrEdit(CreateOrEditIncidentVehicleDto input);
 
 		Task Delete(EntityDto input);
 

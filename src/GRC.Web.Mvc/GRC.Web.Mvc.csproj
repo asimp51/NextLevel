@@ -1862,6 +1862,8 @@
     <None Include="Areas\App\Views\Users\_CreateOrEditModal.cshtml" />
     <None Include="Areas\App\Views\Users\_LoginAttemptsModal.cshtml" />
     <None Include="Areas\App\Views\Users\_PermissionsModal.cshtml" />
+    <None Include="Areas\App\Views\Vendors\Index.cshtml" />
+    <None Include="Areas\App\Views\Vendors\_CreateOrEditModal.cshtml" />
     <None Include="Areas\App\Views\WebhookSubscription\Detail.cshtml" />
     <None Include="Areas\App\Views\WebhookSubscription\Index.cshtml" />
     <None Include="Areas\App\Views\WebhookSubscription\WebHookEventDetail.cshtml" />

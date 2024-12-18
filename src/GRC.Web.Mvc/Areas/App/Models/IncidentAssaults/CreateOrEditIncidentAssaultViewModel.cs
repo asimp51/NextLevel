@@ -11,8 +11,9 @@ namespace GRC.Web.Areas.App.Models.IncidentAssaults
     public class CreateOrEditIncidentAssaultViewModel
     {
        public CreateOrEditIncidentAssaultDto IncidentAssault { get; set; }
+        public List<CreateOrEditIncidentAssaultDto> IncidentAssaults { get; set; }
 
-	   		public string UserName { get; set;}
+        public string UserName { get; set;}
 
 		public string OrganizationUnitDisplayName { get; set;}
 

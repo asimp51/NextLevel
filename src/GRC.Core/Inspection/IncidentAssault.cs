@@ -13,10 +13,11 @@ namespace GRC.Inspection
     public class IncidentAssault : FullAuditedEntity , IMayHaveTenant
     {
 			public int? TenantId { get; set; }
-			
 
 
-		public virtual long? UserId { get; set; }
+        public virtual string Person { get; set; }
+
+        public virtual long? UserId { get; set; }
 		
         [ForeignKey("UserId")]
 		public User UserFk { get; set; }

@@ -34,39 +34,39 @@ namespace GRC.RiskManagement.Dtos
 
 		public int? IsLegelConcern { get; set; }
 
-        public virtual int? BaseRiskLikelihoodPercentage { get; set; }
-        public virtual int? BaseRiskLikelihoodCalculated { get; set; }
+        public virtual int? BaseRiskLikelihoodPercentage { get; set; } = 0;
+        public virtual int? BaseRiskLikelihoodCalculated { get; set; } = 0;
 
-        public virtual int? BaseRiskConsequenceMinPercentage { get; set; }
-        public virtual int? BaseRiskConsequenceMaxPercentage { get; set; }
-        public virtual int? BaseRiskConsequenceMinCalculated { get; set; }
-        public virtual int? BaseRiskConsequenceMaxCalculated { get; set; }
+        public virtual int? BaseRiskConsequenceMinPercentage { get; set; } = 0;
+        public virtual int? BaseRiskConsequenceMaxPercentage { get; set; } = 0;
+        public virtual int? BaseRiskConsequenceMinCalculated { get; set; } = 0;
+        public virtual int? BaseRiskConsequenceMaxCalculated { get; set; } = 0;
         [DisplayFormat(DataFormatString = "{0:C}", ApplyFormatInEditMode = true)]
-        public virtual int? BaseRiskELV { get; set; }
-        public virtual int? BaseRiskReductionFactor { get; set; }
+        public virtual int? BaseRiskELV { get; set; } = 0;
+        public virtual int? BaseRiskReductionFactor { get; set; } = 0;
 
 
-        public virtual int? CurrentRiskLikelihoodPercentage { get; set; }
-        public virtual int? CurrentRiskLikelihoodCalculated { get; set; }
+        public virtual int? CurrentRiskLikelihoodPercentage { get; set; } = 0;
+        public virtual int? CurrentRiskLikelihoodCalculated { get; set; } = 0;
 
-        public virtual int? CurrentRiskConsequenceMinPercentage { get; set; }
-        public virtual int? CurrentRiskConsequenceMaxPercentage { get; set; }
-        public virtual int? CurrentRiskConsequenceMinCalculated { get; set; }
-        public virtual int? CurrentRiskConsequenceMaxCalculated { get; set; }
+        public virtual int? CurrentRiskConsequenceMinPercentage { get; set; } = 0;
+        public virtual int? CurrentRiskConsequenceMaxPercentage { get; set; } = 0;
+        public virtual int? CurrentRiskConsequenceMinCalculated { get; set; } = 0;
+        public virtual int? CurrentRiskConsequenceMaxCalculated { get; set; } = 0;
         [DisplayFormat(DataFormatString = "{0:C}", ApplyFormatInEditMode = true)]
-        public virtual int? CurrentRiskELV { get; set; }
-        public virtual int? CurrentRiskReductionFactor { get; set; }
+        public virtual int? CurrentRiskELV { get; set; } = 0;
+        public virtual int? CurrentRiskReductionFactor { get; set; } = 0;
 
-        public virtual int? ResidualRiskLikelihoodPercentage { get; set; }
-        public virtual int? ResidualRiskLikelihoodCalculated { get; set; }
+        public virtual int? ResidualRiskLikelihoodPercentage { get; set; } = 0;
+        public virtual int? ResidualRiskLikelihoodCalculated { get; set; } = 0;
 
-        public virtual int? ResidualRiskConsequenceMinPercentage { get; set; }
-        public virtual int? ResidualRiskConsequenceMaxPercentage { get; set; }
-        public virtual int? ResidualRiskConsequenceMinCalculated { get; set; }
-        public virtual int? ResidualRiskConsequenceMaxCalculated { get; set; }
+        public virtual int? ResidualRiskConsequenceMinPercentage { get; set; } = 0;
+        public virtual int? ResidualRiskConsequenceMaxPercentage { get; set; } = 0;
+        public virtual int? ResidualRiskConsequenceMinCalculated { get; set; } = 0;
+        public virtual int? ResidualRiskConsequenceMaxCalculated { get; set; } = 0;
         [DisplayFormat(DataFormatString = "{0:C}", ApplyFormatInEditMode = true)]
-        public virtual int? ResidualRiskELV { get; set; }
-        public virtual int? ResidualRiskReductionFactor { get; set; }
+        public virtual int? ResidualRiskELV { get; set; } = 0;
+        public virtual int? ResidualRiskReductionFactor { get; set; } = 0;
 
         public string ExistingControls { get; set; }
         public  string BaseMatrixLikelihood { get; set; }
@@ -147,39 +147,39 @@ namespace GRC.RiskManagement.Dtos
         public List<EstimatedLossValueDto> ELVList { get; set; }
         public List<CreateOrEditRiskPostMitigationDto> PostMitigation { get; set; }
         public virtual string ELVData { get; set; }
-        public virtual int? CELVFormulaValue { get; set; }
-        public virtual int? IELVFormulaValue { get; set; }
-        public virtual int? RELVFormulaValue { get; set; }
+        public virtual int? CELVFormulaValue { get; set; } = 0;
+        public virtual int? IELVFormulaValue { get; set; } = 0;
+        public virtual int? RELVFormulaValue { get; set; } = 0;
 
-        public virtual int? BaseRiskLikelihoodPercentage { get; set; }
-        public virtual int? BaseRiskLikelihoodCalculated { get; set; }
+        public virtual int? BaseRiskLikelihoodPercentage { get; set; } = 0;
+        public virtual int? BaseRiskLikelihoodCalculated { get; set; } = 0;
 
-        public virtual int? BaseRiskConsequenceMinPercentage { get; set; }
-        public virtual int? BaseRiskConsequenceMaxPercentage { get; set; }
-        public virtual int? BaseRiskConsequenceMinCalculated { get; set; }
-        public virtual int? BaseRiskConsequenceMaxCalculated { get; set; }
-        public virtual int? BaseRiskELV { get; set; }
-        public virtual int? BaseRiskReductionFactor { get; set; }
+        public virtual int? BaseRiskConsequenceMinPercentage { get; set; } = 0;
+        public virtual int? BaseRiskConsequenceMaxPercentage { get; set; } = 0;
+        public virtual int? BaseRiskConsequenceMinCalculated { get; set; } = 0;
+        public virtual int? BaseRiskConsequenceMaxCalculated { get; set; } = 0;
+        public virtual int? BaseRiskELV { get; set; } = 0;
+        public virtual int? BaseRiskReductionFactor { get; set; } = 0;
 
-        public virtual int? CurrentRiskLikelihoodPercentage { get; set; }
-        public virtual int? CurrentRiskLikelihoodCalculated { get; set; }
+        public virtual int? CurrentRiskLikelihoodPercentage { get; set; } = 0;
+        public virtual int? CurrentRiskLikelihoodCalculated { get; set; } = 0;
 
-        public virtual int? CurrentRiskConsequenceMinPercentage { get; set; }
-        public virtual int? CurrentRiskConsequenceMaxPercentage { get; set; }
-        public virtual int? CurrentRiskConsequenceMinCalculated { get; set; }
-        public virtual int? CurrentRiskConsequenceMaxCalculated { get; set; }
-        public virtual int? CurrentRiskELV { get; set; }
-        public virtual int? CurrentRiskReductionFactor { get; set; }
+        public virtual int? CurrentRiskConsequenceMinPercentage { get; set; } = 0;
+        public virtual int? CurrentRiskConsequenceMaxPercentage { get; set; } = 0;
+        public virtual int? CurrentRiskConsequenceMinCalculated { get; set; } = 0;
+        public virtual int? CurrentRiskConsequenceMaxCalculated { get; set; } = 0;
+        public virtual int? CurrentRiskELV { get; set; } = 0;
+        public virtual int? CurrentRiskReductionFactor { get; set; } = 0;
 
-        public virtual int? ResidualRiskLikelihoodPercentage { get; set; }
-        public virtual int? ResidualRiskLikelihoodCalculated { get; set; }
+        public virtual int? ResidualRiskLikelihoodPercentage { get; set; } = 0;
+        public virtual int? ResidualRiskLikelihoodCalculated { get; set; } = 0;
 
-        public virtual int? ResidualRiskConsequenceMinPercentage { get; set; }
-        public virtual int? ResidualRiskConsequenceMaxPercentage { get; set; }
-        public virtual int? ResidualRiskConsequenceMinCalculated { get; set; }
-        public virtual int? ResidualRiskConsequenceMaxCalculated { get; set; }
-        public virtual int? ResidualRiskELV { get; set; }
-        public virtual int? ResidualRiskReductionFactor { get; set; }
+        public virtual int? ResidualRiskConsequenceMinPercentage { get; set; } = 0;
+        public virtual int? ResidualRiskConsequenceMaxPercentage { get; set; } = 0;
+        public virtual int? ResidualRiskConsequenceMinCalculated { get; set; } = 0;
+        public virtual int? ResidualRiskConsequenceMaxCalculated { get; set; } = 0;
+        public virtual int? ResidualRiskELV { get; set; } = 0;
+        public virtual int? ResidualRiskReductionFactor { get; set; } = 0;
 
         //public DateTime? LastModificationTime { get; set; }
 

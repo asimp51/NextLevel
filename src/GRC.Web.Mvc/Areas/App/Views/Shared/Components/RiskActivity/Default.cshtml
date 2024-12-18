@@ -159,7 +159,7 @@
                             } *@
 @*                            <small class="mb-1 d-block">Effectiveness: @TotalctrlScore %</small>
 *@                            <div class="progress progress-md">
-                                <div class="progress-bar" role="progressbar" style="width:@Model.RiskActivities[j].RiskHazards[i].Progress%;" aria-valuenow="@Model.RiskActivities[j].RiskHazards[i].Progress" aria-valuemin="0" aria-valuemax="100">
+                                <div class="progress-bar @(Model.RiskActivities[j].RiskHazards[i].Progress <= 33 ? "bg-danger" : (Model.RiskActivities[j].RiskHazards[i].Progress <= 66 && Model.RiskActivities[j].RiskHazards[i].Progress > 33) ? "bg-warning" :"bg-success")" role="progressbar" style="width:@Model.RiskActivities[j].RiskHazards[i].Progress%;" aria-valuenow="@Model.RiskActivities[j].RiskHazards[i].Progress" aria-valuemin="0" aria-valuemax="100">
                                     @Model.RiskActivities[j].RiskHazards[i].Progress%
                                 </div>
                             </div>
