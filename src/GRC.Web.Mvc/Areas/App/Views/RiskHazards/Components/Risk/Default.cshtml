@@ -3958,10 +3958,29 @@ else
                         var rELV =parseInt(rImpact*rlike);
                         debugger;
                                     $("#ResidualRiskELV").text(rELV);
-                                                    $("#RiskHazard_ResidualRiskELV@(Model.RiskHazard.Id)").val(rELV);
-                                                            $("#RiskHazard_CurrentRiskReductionFactor@(Model.RiskHazard.Id)").val(parseInt(((cELV-bELV)/cELV)*100));
-                                                                  $("#RiskHazard_BaseRiskReductionFactor@(Model.RiskHazard.Id)").val(parseInt(((bELV-rELV)/bELV)*100));
-                                                                                $("#RiskHazard_ResidualRiskReductionFactor@(Model.RiskHazard.Id)").val(parseInt(((cELV-rELV)/cELV)*100));
+                                   $("#RiskHazard_ResidualRiskELV@(Model.RiskHazard.Id)").val(rELV);
+
+                                            if (cELV === 0) {
+                                                          $("#RiskHazard_CurrentRiskReductionFactor@(Model.RiskHazard.Id)").val(0);
+                                                          $("#RiskHazard_ResidualRiskReductionFactor@(Model.RiskHazard.Id)").val(0);
+
+                                                    }
+                                                    else
+                                                    {
+                                                                $("#RiskHazard_CurrentRiskReductionFactor@(Model.RiskHazard.Id)").val(parseInt(((cELV-bELV)/cELV)*100));
+                                                                                                      $("#RiskHazard_ResidualRiskReductionFactor@(Model.RiskHazard.Id)").val(parseInt(((cELV-rELV)/cELV)*100));
+
+                                                    }
+
+                                                                     if (bELV === 0) {
+                                            $("#RiskHazard_BaseRiskReductionFactor@(Model.RiskHazard.Id)").val(0);
+                                                            }
+                                                            else
+                                                            {
+                                                    $("#RiskHazard_BaseRiskReductionFactor@(Model.RiskHazard.Id)").val(parseInt(((bELV-rELV)/bELV)*100));
+
+                                                            }
+                                  
 
                                                     Chart(total,bMinC,bMaxC,cMinC,cMaxC,rMinC,rMaxC,"Total Factors")
             }
