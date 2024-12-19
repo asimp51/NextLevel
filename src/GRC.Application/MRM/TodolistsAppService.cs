@@ -1315,25 +1315,50 @@ namespace GRC.MRM
 
             return data;
 
-        }
-       
-        public  async Task<TodoUserTaskStatusDto> TodoSpecificeUserStatus()
+        }      
+        public  async Task<TodoUserTaskStatusDto> TodoSpecificeUserStatus(int? assignedTo1)
         {
-            var taskStatusNewCount =  _todolistRepository.GetAll().Where(x => x.Status == 1 && x.TenantId == AbpSession.TenantId).Count();
-            var inProgressCount = _todolistRepository.GetAll().Where(x => x.Status == 2 && x.TenantId == AbpSession.TenantId).Count();
-            var onHoldCount = _todolistRepository.GetAll().Where(x => x.Status == 3 && x.TenantId == AbpSession.TenantId).Count();
-            var completedCount = _todolistRepository.GetAll().Where(x => x.Status == 4 && x.TenantId == AbpSession.TenantId).Count();
-            var overDueCount = _todolistRepository.GetAll().Where(x => x.Status == 5 && x.TenantId == AbpSession.TenantId).Count();
-
-
-            return new TodoUserTaskStatusDto 
-            { 
-                New = taskStatusNewCount, 
-                InProgress = inProgressCount,
-                OnHold = onHoldCount, 
-                Completed = completedCount,
-                OverDue = overDueCount
-            };
+            try
+            {
+                if (assignedTo1 == null)
+                {
+                    var taskStatusNewCount = _todolistRepository.GetAll().Where(x => x.Status == 1 && x.TenantId == AbpSession.TenantId).Count();
+                    var inProgressCount = _todolistRepository.GetAll().Where(x => x.Status == 2 && x.TenantId == AbpSession.TenantId).Count();
+                    var onHoldCount = _todolistRepository.GetAll().Where(x => x.Status == 3 && x.TenantId == AbpSession.TenantId).Count();
+                    var completedCount = _todolistRepository.GetAll().Where(x => x.Status == 4 && x.TenantId == AbpSession.TenantId).Count();
+                    var overDueCount = _todolistRepository.GetAll().Where(x => x.Status == 5 && x.TenantId == AbpSession.TenantId).Count();
+                    return new TodoUserTaskStatusDto
+                    {
+                        New = taskStatusNewCount,
+                        InProgress = inProgressCount,
+                        OnHold = onHoldCount,
+                        Completed = completedCount,
+                        OverDue = overDueCount
+                    };
+                }
+                else
+                {
+                    var taskStatusNewCount = _todolistRepository.GetAll().Where(x => x.Status == 1 && x.TenantId == AbpSession.TenantId && x.AssignedTo == assignedTo1 && x.IsDeleted == false).Count();
+                    var inProgressCount = _todolistRepository.GetAll().Where(x => x.Status == 2 && x.TenantId == AbpSession.TenantId && x.AssignedTo == assignedTo1 && x.IsDeleted == false).Count();
+                    var onHoldCount = _todolistRepository.GetAll().Where(x => x.Status == 3 && x.TenantId == AbpSession.TenantId && x.AssignedTo == assignedTo1 && x.IsDeleted == false).Count();
+                    var completedCount = _todolistRepository.GetAll().Where(x => x.Status == 4 && x.TenantId == AbpSession.TenantId && x.AssignedTo == assignedTo1 && x.IsDeleted == false).Count();
+                    var overDueCount = _todolistRepository.GetAll().Where(x => x.Status == 5 && x.TenantId == AbpSession.TenantId && x.AssignedTo == assignedTo1 && x.IsDeleted == false).Count();
+                    return new TodoUserTaskStatusDto
+                    {
+                        New = taskStatusNewCount,
+                        InProgress = inProgressCount,
+                        OnHold = onHoldCount,
+                        Completed = completedCount,
+                        OverDue = overDueCount
+                    };
+                }
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine("An error occurred: " + ex.Message);
+                Console.WriteLine("Stack Trace: " + ex.StackTrace);
+                throw;
+            }
         }
     }
 }
