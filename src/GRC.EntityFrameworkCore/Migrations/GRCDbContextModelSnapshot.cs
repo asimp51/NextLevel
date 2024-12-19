@@ -7659,6 +7659,9 @@ namespace GRC.Migrations
                     b.Property<long?>("OrganizationUnitId")
                         .HasColumnType("bigint");
 
+                    b.Property<string>("Person")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<int?>("TenantId")
                         .HasColumnType("int");
 

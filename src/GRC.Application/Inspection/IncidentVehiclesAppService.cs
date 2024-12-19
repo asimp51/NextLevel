@@ -95,8 +95,12 @@ namespace GRC.Inspection
 			
             return output;
          }
-		 
-		 public async Task<GetIncidentVehicleForEditOutput> GetIncidentVehicleForEdit(EntityDto input)
+        public async Task<List<CreateOrEditIncidentVehicleDto>> GetVehicles(int incidentId)
+        {
+            return ObjectMapper.Map<List<CreateOrEditIncidentVehicleDto>>(await _incidentVehicleRepository.GetAll().Where(c => c.IncidentId == incidentId).ToListAsync());
+
+        }
+        public async Task<GetIncidentVehicleForEditOutput> GetIncidentVehicleForEdit(EntityDto input)
          {
             var incidentVehicle = await _incidentVehicleRepository.FirstOrDefaultAsync(input.Id);
            

@@ -5,6 +5,7 @@
         var _incidentsService = abp.services.app.incidents;
         var _todolistsService = abp.services.app.todolists;
         var _incidentInjuriesService = abp.services.app.incidentInjuries;
+        var _incidentVehiclesService = abp.services.app.incidentVehicles;
 
         var _$incidentInformationForm = $('form[name=IncidentInformationsForm]');
         _$incidentInformationForm.validate();
@@ -334,7 +335,7 @@
 
             show: function () {
                 debugger;
-                //  var id = $(this).find("a")[1].id;
+                var id = $(this).find(".del").attr("id", "");
 
 
 
@@ -350,40 +351,29 @@
 
             hide: function (deleteElement) {
                 var params = [this];
-                var id = $(this).find("a")[1].id;
-                var repeaterItems = $(".repeat").find('span[id="increment"]').length;
-                var innettext = this.innerText;
-                abp.message.confirm(
-                    '',
-                    app.localize('AreYouSure'),
-                    function (isConfirmed) {
-                        if (isConfirmed) {
-                            _managementReviewAgendasService.delete({
-                                id: id
-                            }).done(function () {
-                                $(this).slideUp(deleteElement);
-                                abp.notify.success(app.localize('SuccessfullyDeleted'));
-                                for (let i = 0; i < repeaterItems; i++) {
-                                    if ((parseInt(innettext) - 1) == i) {
-                                        //   $(".repeat").find("span[name='Repeated[" + i + "][increment]'").text(i);
+                var id = $(this).find(".del")[0].id;
+                if (id != "") {
+                    abp.message.confirm(
+                        '',
+                        app.localize('AreYouSure'),
+                        function (isConfirmed) {
+                            if (isConfirmed) {
+                                _incidentVehiclesService.delete({
+                                    id: id
+                                }).done(function () {
+                                    abp.notify.success(app.localize('SuccessfullyDeleted'));
+                                    $(this).slideUp(deleteElement);
 
-                                    }
-                                    else if ((parseInt(innettext) - 1) < i) {
-                                        $(".repeat").find("span[name='Repeated[" + i + "][increment]'").text("");
-                                        $(".repeat").find("span[name='Repeated[" + i + "][increment]'").text(i);
-
-                                    }
-                                    else {
-                                        $(".repeat").find("span[name='Repeated[" + i + "][increment]'").text("");
-                                        $(".repeat").find("span[name='Repeated[" + i + "][increment]'").text(i + 1);
-
-                                    }
-                                    // $(".repeat").find("span[name='Repeated[" + i + "][increment]'").text("");
-                                }
-                            });
+                                });
+                            }
                         }
-                    }
-                );
+
+                    );
+                }
+                else {
+                    $(this).slideUp(deleteElement);
+
+                }
 
             }
         });
@@ -744,6 +734,7 @@
         });
         $('input:radio[name="rca"]').on('change', function (e) {
             e.stopImmediatePropagation();
+            debugger;
             var id = this.value;
             if (id == 1) {
                 _createOrEditModal.open({ Type: id });

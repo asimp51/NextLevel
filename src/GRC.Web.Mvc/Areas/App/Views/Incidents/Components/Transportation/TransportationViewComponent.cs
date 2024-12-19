@@ -13,6 +13,7 @@ using GRC.Authorization;
 using GRC.Inspection;
 using GRC.Inspection.Dtos;
 using Abp.Application.Services.Dto;
+using System.Collections.Generic;
 
 namespace GRC.Web.Areas.App.Views.Incidents.Components.Transportation
 {
@@ -26,25 +27,25 @@ namespace GRC.Web.Areas.App.Views.Incidents.Components.Transportation
 		}
 		public async Task<IViewComponentResult> InvokeAsync(int? id)
 		{
-			GetIncidentVehicleForEditOutput getIncidentVehicleForEditOutput;
+            List<CreateOrEditIncidentVehicleDto> getIncidentVehicleForEditOutput;
 
-			//if (id.HasValue)
-			//{
-			//	getIncidentVehicleForEditOutput = await _incidentVehiclesAppService.GetIncidentVehicleForEdit(new EntityDto { Id = (int)id });
-			//}
-			//else
-			//{
-				getIncidentVehicleForEditOutput = new GetIncidentVehicleForEditOutput
-				{
-					IncidentVehicle = new CreateOrEditIncidentVehicleDto()
-				};
+            getIncidentVehicleForEditOutput = await _incidentVehiclesAppService.GetVehicles((int)id);
+            //if (id.HasValue)
+            //{
+            //	getIncidentVehicleForEditOutput = await _incidentVehiclesAppService.GetIncidentVehicleForEdit(new EntityDto { Id = (int)id });
+            //}
+            //else
+            //{
+    //        getIncidentVehicleForEditOutput = new GetIncidentVehicleForEditOutput
+				//{
+				//	IncidentVehicle = new CreateOrEditIncidentVehicleDto()
+				//};
 			//}
 
 			var viewModel = new CreateOrEditIncidentVehicleViewModel()
 			{
-				IncidentVehicle = getIncidentVehicleForEditOutput.IncidentVehicle,
-				IncidentIncidentName = getIncidentVehicleForEditOutput.IncidentIncidentName,
-				IncidentVehicleIncidentList = await _incidentVehiclesAppService.GetAllIncidentForTableDropdown(),
+				IncidentVehicles = getIncidentVehicleForEditOutput,
+				
 			};
 
 

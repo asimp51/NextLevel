@@ -1,6 +1,25 @@
 ﻿<?xml version="1.0" encoding="utf-8" ?>
 <localizationDictionary culture="en">
-  <texts>
+  <texts>    <text name="BCM">B c m</text>
+    <text name="Vendor">Vendor</text>
+    <text name="GRC.BCM.Vendor">Vendor</text>
+    <text name="Services">Services</text>
+    <text name="IsCritical">Is critical</text>
+    <text name="PrimaryAddress">Primary address</text>
+    <text name="SecondaryAddress">Secondary address</text>
+    <text name="PrimaryContactPerson">Primary contact person</text>
+    <text name="SecondaryContactPerson">Secondary contact person</text>
+    <text name="PrimaryPhone">Primary phone</text>
+    <text name="SecondaryPhone">Secondary phone</text>
+    <text name="PrimaryEmail">Primary email</text>
+    <text name="SecondaryEmail">Secondary email</text>
+    <text name="TaxId">Tax id</text>
+    <text name="VendorsHeaderInfo">Vendors header info</text>
+    <text name="CreateNewVendor">Create new vendor</text>
+    <text name="EditVendor">Edit vendor</text>
+    <text name="DeleteVendor">Delete vendor</text>
+    <text name="Vendors">Vendors</text>
+
     <!--<text name="EstimatesLossValue">Estimates loss value</text>
     <text name="GRC.RiskManagement.EstimatesLossValue">EstimatesLossValue</text>
     <text name="EstimatesLossValuesHeaderInfo">Estimates loss values header info</text>

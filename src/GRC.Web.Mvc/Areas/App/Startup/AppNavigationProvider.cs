@@ -18,21 +18,29 @@ namespace GRC.Web.Areas.App.Startup
             menu
                 .AddItem(new MenuItemDefinition(AppPageNames.Host.Dashboard, L("Dashboard"), url: "App/HostDashboard", icon: "fas fa-chart-line", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Administration_Host_Dashboard)))
                 //.AddItem(new MenuItemDefinition(
-                //        AppPageNames.Common.EstimatesLossValues,
-                //        L("EstimatesLossValues"),
-                //        url: "App/EstimatesLossValues",
+                //        AppPageNames.Common.Vendors,
+                //        L("Vendors"),
+                //        url: "App/Vendors",
                 //        icon: "flaticon-more",
-                //        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_EstimatesLossValues)
+                //        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Vendors)
                 //    )
                 //)
-                //.AddItem(new MenuItemDefinition(
-                //        AppPageNames.Common.EstimatedLossValues,
-                //        L("EstimatedLossValues"),
-                //        url: "App/EstimatedLossValues",
-                //        icon: "flaticon-more",
-                //        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_EstimatedLossValues)
-                //    )
-                //)
+                         //.AddItem(new MenuItemDefinition(
+                         //        AppPageNames.Common.EstimatesLossValues,
+                         //        L("EstimatesLossValues"),
+                         //        url: "App/EstimatesLossValues",
+                         //        icon: "flaticon-more",
+                         //        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_EstimatesLossValues)
+                         //    )
+                         //)
+                         //.AddItem(new MenuItemDefinition(
+                         //        AppPageNames.Common.EstimatedLossValues,
+                         //        L("EstimatedLossValues"),
+                         //        url: "App/EstimatedLossValues",
+                         //        icon: "flaticon-more",
+                         //        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_EstimatedLossValues)
+                         //    )
+                         //)
 
                          //.AddItem(new MenuItemDefinition(
                          //        AppPageNames.Common.Dashboards,

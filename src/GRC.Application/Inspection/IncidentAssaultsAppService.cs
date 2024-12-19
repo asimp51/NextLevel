@@ -119,8 +119,12 @@ namespace GRC.Inspection
 			
             return output;
          }
-		 
-		 public async Task<GetIncidentAssaultForEditOutput> GetIncidentAssaultForEdit(EntityDto input)
+        public async Task<List<CreateOrEditIncidentAssaultDto>> GetAssaults(int incidentId)
+        {
+            return ObjectMapper.Map<List<CreateOrEditIncidentAssaultDto>>(await _incidentAssaultRepository.GetAll().Where(c => c.IncidentId == incidentId).ToListAsync());
+
+        }
+        public async Task<GetIncidentAssaultForEditOutput> GetIncidentAssaultForEdit(EntityDto input)
          {
             var incidentAssault = await _incidentAssaultRepository.FirstOrDefaultAsync(input.Id);
            

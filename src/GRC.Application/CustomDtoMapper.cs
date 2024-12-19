@@ -1,4 +1,6 @@
-﻿using GRC.TrainingManagement.Dtos;
+﻿using GRC.BCM.Dtos;
+using GRC.BCM;
+using GRC.TrainingManagement.Dtos;
 using GRC.TrainingManagement;
 using GRC.KPIManagement.Dtos;
 using GRC.KPIManagement;
@@ -125,6 +127,8 @@ namespace GRC
     {
         public static void CreateMappings(IMapperConfigurationExpression configuration)
         {
+            configuration.CreateMap<CreateOrEditVendorDto, Vendor>().ReverseMap();
+            configuration.CreateMap<VendorDto, Vendor>().ReverseMap();
             configuration.CreateMap<CreateOrEditEstimatesLossValueDto, EstimatesLossValue>().ReverseMap();
             configuration.CreateMap<EstimatesLossValueDto, EstimatesLossValue>().ReverseMap();
             configuration.CreateMap<CreateOrEditEstimatedLossValueDto, EstimatedLossValue>().ReverseMap();

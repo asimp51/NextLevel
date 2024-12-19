@@ -11,7 +11,11 @@
         <label for="userId" class="form-label">@L("DirecrtlyInvolved")</label>
 
 
+        @if (Model.IncidentAssaults.Count() > 0)
+        {
 
+            @foreach (var it in Model.IncidentAssaults)
+            {
         <div data-repeater-item="">
             <div class="row">
                 <div class="col-md-3 mb-3">
@@ -34,12 +38,45 @@
                     </div>
                 </div>
                 <div class="col-md-3 mt-5">
-                    <div data-repeater-delete="" id="@Model.IncidentAssault.Id">
+                    <div data-repeater-delete="" id="@it.Id">
                         <i class="fal fa-trash-alt"></i>
                     </div>
                 </div>
             </div>
         </div>
+        }
+        }
+        else
+        {
+            <div data-repeater-item="">
+                <div class="row">
+                    <div class="col-md-3 mb-3">
+                        <div class="form-group">
+                            <label for="userId">@L("Name")</label>
+                            @*                         @Html.DropDownList("userId", new SelectList(Model.IncidentAssaultUserList, "Id", "FullName", (Model.IsEditMode ? Model.IncidentAssault.UserId.ToString() : "")), @L("SelectAUser"), new { @class = "form-control select2-employee" })
+ *@
+                            <ejs-dropdowntree id="userId" name="userId" width="100%" popupHeight="350px" AllowFiltering="true" cssClass="ddt-template" placeholder="Select an employee" headerTemplate="@Html.Raw("<div class=\"head\">Employee List</div>")"
+                                              itemTemplate="${conditionalTemplate(data)}"
+                                              valueTemplate="${valueTemplate(data)}">
+                                <e-dropdowntree-fields imageURL="/Profile/GetProfilePictureByUser?userId=${UserId}" dataSource="@Model.IncidentAssaultUserList" value="Id" parentValue="ParentId" text="Fullname" hasChildren="HasTeam" expanded="Expanded" selectable="selectable"></e-dropdowntree-fields>
+                            </ejs-dropdowntree>
+                        </div>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <div class="form-group">
+                            <label for="organizationUnitId">@L("Department")</label>
+                            @*                         @Html.DropDownList("organizationUnitId", new SelectList(Model.IncidentAssaultOrganizationUnitList, "Id", "DisplayName", (Model.IsEditMode ? Model.IncidentAssault.OrganizationUnitId.ToString() : "")), @L("SelectAOrganizationUnit"), new { @class = "form-control" })
+                        *@                         @Html.DropDownListFor(c => c.IncidentAssault.OrganizationUnitId, (IEnumerable<SelectListItem>)Model.IncidentAssaultOrganizationUnitList, @L("SelectAOrganizationUnit"), new { @class = "form-control", @id = "organizationUnitId" })
+                        </div>
+                    </div>
+                    <div class="col-md-3 mt-5">
+                        <div data-repeater-delete="" id="">
+                            <i class="fal fa-trash-alt"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
         
 
     </div>

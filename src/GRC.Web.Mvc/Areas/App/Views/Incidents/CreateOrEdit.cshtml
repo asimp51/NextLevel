@@ -385,7 +385,7 @@
                                     </div>
                                     <div id="js_demo_accordion-3b" class="collapse">
                                         <div class="card-body">
-                                            <div id="AllAccident">
+                                            <div id="AllAccident" @((Model.Incident.IncidentSubCategoryId == 3 || Model.Incident.IncidentSubCategoryId == 10) ? "style=display:none" : "")>
                                                 <div class="row">
                                                     <div class="col-md-4">
                                                         <div class="form-group">
@@ -415,11 +415,11 @@
                                                 </div>
                                                 
                                             </div>
-                                            <div id="Assaultdiv" style="display:none">
+                                           @*  <div id="Assaultdiv" @(Model.Incident.IncidentSubCategoryId == 10 ? "" : "style=display:none")>
                                                 @await Component.InvokeAsync("Assault", new { Id = Convert.ToInt32(Model.Incident.Id) })
 
-                                            </div>
-                                            <div id="Transportationdiv" style="display:none">
+                                            </div> *@
+                                            <div id="Transportationdiv" @(Model.Incident.IncidentSubCategoryId == 3 ? "" : "style=display:none")>
                                                 @await Component.InvokeAsync("Transportation", new { Id = Convert.ToInt32(Model.Incident.Id) })
 
                                             </div>
@@ -454,7 +454,7 @@
                                         </div> 
                                             </div>
                                             <div class="row">
-                                                <div class="col-md-6" id="AllAccidentdiv">
+                                                <div class="col-md-6" id="AllAccidentdiv" @(Model.Incident.IncidentSubCategoryId == 3 ? "style=display:none" : "")>
                                                     <label class="form-label" for="Incident_PossibleCause">@L("ProEquip")</label>
 
                                                     <div class="form-group">
@@ -1321,8 +1321,8 @@
                                         </div>
                                     </div>
                                 </div>
-                     
-                                <div class="card afterEdit" @(Model.Incident.IsSubmit ? "" : "style=display:none")>
+
+                            <div class="card afterEdit" @((Model.Incident.IsSubmit && Model.Incident.IncidentCategoryId!=3) ? "" : "style=display:none")>
                                     <div class="card-header">
                                         <a href="javascript:void(0);" class="card-title collapsed" data-toggle="collapse" data-target="#js_demo_accordion-3h" aria-expanded="false">
                                             <i class="fas fa-check-circle width-2 fs-xl"></i>

@@ -13,6 +13,7 @@ using GRC.Authorization;
 using GRC.Inspection;
 using GRC.Inspection.Dtos;
 using Abp.Application.Services.Dto;
+using System.Collections.Generic;
 
 namespace GRC.Web.Areas.App.Views.Incidents.Components.Assault
 {
@@ -28,29 +29,26 @@ namespace GRC.Web.Areas.App.Views.Incidents.Components.Assault
         }
         public async Task<IViewComponentResult> InvokeAsync(int? id)
         {
-			GetIncidentAssaultForEditOutput getIncidentAssaultForEditOutput;
+            List<CreateOrEditIncidentAssaultDto> getIncidentAssaultForEditOutput;
+            getIncidentAssaultForEditOutput = await _incidentAssaultsAppService.GetAssaults((int)id);
 
-			//if (id.HasValue)
-			//{
-			//	getIncidentAssaultForEditOutput = await _incidentAssaultsAppService.GetIncidentAssaultForEdit(new EntityDto { Id = (int)id });
-			//}
-			//else
-			//{
-				getIncidentAssaultForEditOutput = new GetIncidentAssaultForEditOutput
-				{
-					IncidentAssault = new CreateOrEditIncidentAssaultDto()
-				};
+            //if (id.HasValue)
+            //{
+            //	getIncidentAssaultForEditOutput = await _incidentAssaultsAppService.GetIncidentAssaultForEdit(new EntityDto { Id = (int)id });
+            //}
+            //else
+            //{
+    //        getIncidentAssaultForEditOutput = new GetIncidentAssaultForEditOutput
+				//{
+				//	IncidentAssault = new CreateOrEditIncidentAssaultDto()
+				//};
 			//}
 
 			var viewModel = new CreateOrEditIncidentAssaultViewModel()
 			{
-				IncidentAssault = getIncidentAssaultForEditOutput.IncidentAssault,
-				UserName = getIncidentAssaultForEditOutput.UserName,
-				OrganizationUnitDisplayName = getIncidentAssaultForEditOutput.OrganizationUnitDisplayName,
-				IncidentIncidentName = getIncidentAssaultForEditOutput.IncidentIncidentName,
+				IncidentAssaults = getIncidentAssaultForEditOutput,
 				IncidentAssaultUserList = await _incidentsAppService.UserListWithDepartment(),
 				IncidentAssaultOrganizationUnitList = await _incidentsAppService.GetAllOrganizationUnitForTableDropdown(),
-				IncidentAssaultIncidentList = await _incidentAssaultsAppService.GetAllIncidentForTableDropdown(),
 			};
 
 

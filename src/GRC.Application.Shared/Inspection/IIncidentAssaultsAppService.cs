@@ -16,8 +16,10 @@ namespace GRC.Inspection
         Task<GetIncidentAssaultForViewDto> GetIncidentAssaultForView(int id);
 
 		Task<GetIncidentAssaultForEditOutput> GetIncidentAssaultForEdit(EntityDto input);
+        Task<List<CreateOrEditIncidentAssaultDto>> GetAssaults(int incidentId);
 
-		Task CreateOrEdit(CreateOrEditIncidentAssaultDto input);
+
+        Task CreateOrEdit(CreateOrEditIncidentAssaultDto input);
 
 		Task Delete(EntityDto input);
 

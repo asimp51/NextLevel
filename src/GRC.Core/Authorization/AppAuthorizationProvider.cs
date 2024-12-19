@@ -32,6 +32,11 @@ namespace GRC.Authorization
 
             var pages = context.GetPermissionOrNull(AppPermissions.Pages) ?? context.CreatePermission(AppPermissions.Pages, L("Pages"));
 
+            var vendors = pages.CreateChildPermission(AppPermissions.Pages_Vendors, L("Vendors"));
+            vendors.CreateChildPermission(AppPermissions.Pages_Vendors_Create, L("CreateNewVendor"));
+            vendors.CreateChildPermission(AppPermissions.Pages_Vendors_Edit, L("EditVendor"));
+            vendors.CreateChildPermission(AppPermissions.Pages_Vendors_Delete, L("DeleteVendor"));
+
             //var estimatesLossValues = pages.CreateChildPermission(AppPermissions.Pages_EstimatesLossValues, L("EstimatesLossValues"));
             //estimatesLossValues.CreateChildPermission(AppPermissions.Pages_EstimatesLossValues_Create, L("CreateNewEstimatesLossValue"));
             //estimatesLossValues.CreateChildPermission(AppPermissions.Pages_EstimatesLossValues_Edit, L("EditEstimatesLossValue"));
