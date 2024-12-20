@@ -2012,6 +2012,109 @@ namespace GRC.Inspection
 						DisplayName = incidentPrevention == null || incidentPrevention.Name == null ? "" : incidentPrevention.Name.ToString()
 					}).ToListAsync();
 			}
-							
+        public async Task<List<IncidentReportViewModel>> GetIncidentByReport(int? id)
+        {
+            var filteredIncidents = _incidentRepository.GetAll()
+                        .Include(e => e.AssigneeFk)
+
+                        .Include(e => e.ReportedByFk)
+                        .Include(e => e.EmployeeFk)
+                        .Include(e => e.IncidentAnalysisFk)
+                        .Include(e => e.IncidentTreatmentFk)
+                        .Include(e => e.AssaultUserFk)
+                        .Include(e => e.AssaultDepartmentFk)
+                        .Include(e => e.IncidentUnsafeConditionFk)
+                        .Include(e => e.IncidentUnsafePeopleFk)
+                        .Include(e => e.IncidentPreventionFk);
+          
+            var incidents = (from o in filteredIncidents
+                             join o1 in _lookup_userRepository.GetAll() on o.Assignee equals o1.Id into j1
+                             from s1 in j1.DefaultIfEmpty()
+
+                             join o2 in _lookup_incidentCategoryRepository.GetAll() on o.IncidentCategoryId equals o2.Id into j2
+                             from s2 in j2.DefaultIfEmpty()
+
+                             join o3 in _eventSubCategoryRepository.GetAll() on o.IncidentSubCategoryId equals o3.Id into j3
+                             from s3 in j3.DefaultIfEmpty()
+
+                             join o4 in _lookup_userRepository.GetAll() on o.ReportedById equals o4.Id into j4
+                             from s4 in j4.DefaultIfEmpty()
+
+                             join o5 in _lookup_userRepository.GetAll() on o.EmployeeId equals o5.Id into j5
+                             from s5 in j5.DefaultIfEmpty()
+
+                             join o6 in _lookup_incidentAnalysisRepository.GetAll() on o.IncidentAnalysisId equals o6.Id into j6
+                             from s6 in j6.DefaultIfEmpty()
+
+                             join o7 in _lookup_incidentTreatmentRepository.GetAll() on o.IncidentTreatmentId equals o7.Id into j7
+                             from s7 in j7.DefaultIfEmpty()
+
+                             join o8 in _lookup_userRepository.GetAll() on o.AssaultUserId equals o8.Id into j8
+                             from s8 in j8.DefaultIfEmpty()
+
+                             join o9 in _lookup_organizationUnitRepository.GetAll() on o.AssaultDepartmentId equals o9.Id into j9
+                             from s9 in j9.DefaultIfEmpty()
+
+                             join o10 in _lookup_incidentUnsafeConditionRepository.GetAll() on o.IncidentUnsafeConditionId equals o10.Id into j10
+                             from s10 in j10.DefaultIfEmpty()
+
+                             join o11 in _lookup_incidentUnsafePeopleRepository.GetAll() on o.IncidentUnsafePeopleId equals o11.Id into j11
+                             from s11 in j11.DefaultIfEmpty()
+
+                             join o12 in _lookup_incidentPreventionRepository.GetAll() on o.IncidentPreventionId equals o12.Id into j12
+                             from s12 in j12.DefaultIfEmpty()
+
+
+                             join o14 in _lookup_organizationUnitRepository.GetAll() on o.OrganizationUnitId equals o14.Id into j14
+                             from s14 in j14.DefaultIfEmpty()
+
+                             join o15 in _lookup_userRepository.GetAll() on o.CreatorUserId equals o15.Id into j15
+                             from s15 in j15.DefaultIfEmpty()
+                             select new
+                             {
+                                 o,
+                                 s1,
+                                 s2,
+                                 s3,
+                                 s4,
+                                 s5,
+                                 s6,
+                                 s7,
+                                 s8,
+                                 s9,
+                                 s10,
+                                 s11,
+                                 s12,
+                                 s14,
+                                 s15,
+                             }).ToList();
+
+            var incidentReportViewModels = new List<IncidentReportViewModel>();
+            foreach (var x in incidents)
+            {
+                var incidentReport = new IncidentReportViewModel
+                {
+                    Incident = new IncidentDto { AutoCode = x.o.AutoCode, IncidentCategoryId = x.o.IncidentCategoryId, Category = x.o.IncidentCategoryId == 1 ? "Accident" : x.o.IncidentCategoryId == 2 ? "Near Miss" : "Observation", IncidentSubCategoryId = x.o.IncidentSubCategoryId, Priority = x.o.Priority, Status = x.o.Status, OrganizationUnitId = x.o.OrganizationUnitId, DueDate = x.o.DueDate, IncidentName = x.o.IncidentName, IncidentDescription = x.o.IncidentDescription, NameReportedby = x.o.NameReportedby, Location = x.o.Location, IsSubmit = x.o.IsSubmit, Latitude = x.o.Latitude, Longitude = x.o.Longitude, IncidentDate = x.o.IncidentDate, Shift = x.o.Shift, IsEmployee = x.o.IsEmployee, EmployeeName = x.o.EmployeeName, DetailInformation = x.o.DetailInformation, Site = x.o.Site, Classification = x.o.Classification, IsSafe = x.o.IsSafe, ObservationSituation = x.o.ObservationSituation, ObservationInvolved = x.o.ObservationInvolved, ObservationLocation = x.o.ObservationLocation, ObservationShift = x.o.ObservationShift, ObservationWitness = x.o.ObservationWitness, ObservationWintnessName = x.o.ObservationWintnessName, ObservationNotification = x.o.ObservationNotification, Activities = x.o.Activities, Equipment = x.o.Equipment, WhatHappend = x.o.WhatHappend, EquipSpecified = x.o.EquipSpecified, EquipAvailable = x.o.EquipAvailable, EquipUsed = x.o.EquipUsed, IncidentNotified = x.o.IncidentNotified, IncidentNotifiedName = x.o.IncidentNotifiedName, IncidentAnyWitness = x.o.IncidentAnyWitness, IncidentWitnessName = x.o.IncidentWitnessName, WeatherCondition = x.o.WeatherCondition, PoliceCalled = x.o.PoliceCalled, PoliceDescription = x.o.PoliceDescription, PossibleCause = x.o.PossibleCause, PossibleAction = x.o.PossibleAction, Id = x.o.Id, Reportable = x.o.Reportable, CreationTime = x.o.CreationTime, CreatorUserId = x.o.CreatorUserId },
+                    UserName = x.s1?.Name ?? string.Empty,
+                    IncidentCategoryCategoryName = x.s2?.CategoryName ?? string.Empty,
+                    IncidentSubCategoryName = x.s3?.SubCategory ?? string.Empty,
+                    UserName2 = x.s4?.Name ?? string.Empty,
+                    UserName3 = x.s5?.Name ?? string.Empty,
+                    IncidentAnalysisName = x.s6?.Name ?? string.Empty,
+                    IncidentTreatmentName = x.s7?.Name ?? string.Empty,
+                    UserName4 = x.s15?.FullName ?? string.Empty,
+                    OrganizationUnitDisplayName = x.s14?.DisplayName ?? string.Empty,
+                    IncidentUnsafeConditionName = x.s10?.Name ?? string.Empty,
+                    IncidentUnsafePeopleName = x.s11?.Name ?? string.Empty,
+                    IncidentPreventionName = x.s12?.Name ?? string.Empty,
+                    TaskCount = _todolistRepository.GetAll().Count(c => !c.IsCompleted && c.Type == null && c.MasterRecordId == x.o.Id && c.ModuleId == (int)GRC.Status.ModuleStatusNames.ChatModuleName.Incident),
+                    MyFiles = await GetFilesInSubfolder("Incident/" + (x.o.IncidentCategoryId == 1 ? "Accident" : x.o.IncidentCategoryId == 2 ? "Near Miss" : "Observation") + "/" + x.o.AutoCode)
+
+                }; incidentReportViewModels.Add(incidentReport);
+            }
+            return incidentReportViewModels;
+
+
+        }
     }
 }
