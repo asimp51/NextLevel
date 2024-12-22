@@ -66,6 +66,18 @@ namespace GRC.EntityFrameworkCore
 {
     public class GRCDbContext : AbpZeroDbContext<Tenant, Role, User, GRCDbContext>, IAbpPersistedGrantDbContext
     {
+        public virtual DbSet<BCCriticality> BCCriticalities { get; set; }
+
+        public virtual DbSet<BCRecoveryPointObjective> BCRecoveryPointObjectives { get; set; }
+
+        public virtual DbSet<BCResource> BCResources { get; set; }
+
+        public virtual DbSet<BCSoftware> BCSoftwares { get; set; }
+
+        public virtual DbSet<BCDependency> BCDependencies { get; set; }
+
+        public virtual DbSet<BCMSTerm> BCMSTerms { get; set; }
+
         public virtual DbSet<Vendor> Vendors { get; set; }
 
         public virtual DbSet<EstimatedLossValue> EstimatedLossValues { get; set; }
@@ -831,10 +843,34 @@ namespace GRC.EntityFrameworkCore
         {
             base.OnModelCreating(modelBuilder);
 
-            modelBuilder.Entity<Vendor>(v =>
+            modelBuilder.Entity<BCCriticality>(b =>
             {
-                v.HasIndex(e => new { e.TenantId });
+                b.HasIndex(e => new { e.TenantId });
             });
+            modelBuilder.Entity<BCRecoveryPointObjective>(b =>
+                       {
+                           b.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<BCResource>(b =>
+                       {
+                           b.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<BCSoftware>(b =>
+                       {
+                           b.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<BCDependency>(b =>
+                       {
+                           b.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<BCMSTerm>(b =>
+                       {
+                           b.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<Vendor>(v =>
+                       {
+                           v.HasIndex(e => new { e.TenantId });
+                       });
             modelBuilder.Entity<EstimatedLossValue>(x =>
                                   {
                                       x.HasIndex(e => new { e.TenantId });

@@ -359,7 +359,7 @@ namespace GRC.MRM
             var UserTodo = (from o in await _todolistRepository.GetAllListAsync()
                             join o1 in await _lookup_userRepository.GetAllListAsync() on o.CreatorUserId equals o1.Id into j1
                             from s1 in j1.DefaultIfEmpty()
-                            where o.MasterRecordId == TaskId && o.ModuleId == ModuleId && o.DueDate == null
+                            where o.ParentId == TaskId && o.ModuleId == ModuleId && o.DueDate == null
 
                             let Assignees = (from o7 in _todoAssigneeRepository.GetAll()
                                              join o51 in _lookup_userRepository.GetAll() on o7.UserId equals o51.Id

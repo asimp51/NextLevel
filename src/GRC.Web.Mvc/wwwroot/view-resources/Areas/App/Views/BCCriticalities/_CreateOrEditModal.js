@@ -1,0 +1,54 @@
+﻿(function ($) {
+    app.modals.CreateOrEditBCCriticalityModal = function () {
+
+        var _bcCriticalitiesService = abp.services.app.bcCriticalities;
+
+        var _modalManager;
+        var _$bcCriticalityInformationForm = null;
+
+		
+		
+		
+
+        this.init = function (modalManager) {
+            _modalManager = modalManager;
+
+			var modal = _modalManager.getModal();
+            modal.find('.date-picker').datetimepicker({
+                locale: abp.localization.currentLanguage.name,
+                format: 'L'
+            });
+
+            _$bcCriticalityInformationForm = _modalManager.getModal().find('form[name=BCCriticalityInformationsForm]');
+            _$bcCriticalityInformationForm.validate();
+        };
+
+		  
+
+        this.save = function () {
+            if (!_$bcCriticalityInformationForm.valid()) {
+                return;
+            }
+
+            
+
+            var bcCriticality = _$bcCriticalityInformationForm.serializeFormToObject();
+            
+            
+            
+			
+			 _modalManager.setBusy(true);
+			 _bcCriticalitiesService.createOrEdit(
+				bcCriticality
+			 ).done(function () {
+               abp.notify.info(app.localize('SavedSuccessfully'));
+               _modalManager.close();
+               abp.event.trigger('app.createOrEditBCCriticalityModalSaved');
+			 }).always(function () {
+               _modalManager.setBusy(false);
+			});
+        };
+        
+        
+    };
+})(jQuery);

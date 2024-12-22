@@ -1,0 +1,59 @@
+﻿
+@using System.Globalization
+@using GRC.Web.Areas.App.Models.Common.Modals
+@using GRC.Web.Areas.App.Models.BCSoftwares
+@model CreateOrEditBCSoftwareModalViewModel
+@using Abp.Extensions
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(Model.IsEditMode ? (L("EditBCSoftware")) : L("CreateNewBCSoftware")))
+
+<div class="modal-body">
+        <div id="BCSoftwareInformationsTab">
+            <form name="BCSoftwareInformationsForm" role="form" novalidate class="form-validation">
+
+                @if (Model.IsEditMode)
+                {
+                    <input type="hidden" name="id" value="@Model.BCSoftware.Id" />
+                }
+				<div class="row">
+				<div class="col-md-6">
+					<div class="form-group">
+						<label for="vendorId">@L("Vendor")</label>
+						@Html.DropDownList("vendorId", new SelectList(Model.BCSoftwareVendorList, "Id", "DisplayName", (Model.IsEditMode ? Model.BCSoftware.VendorId.ToString() : "")), @L("SelectAVendor"), new { @class = "form-control" })
+					</div>
+				</div>
+				<div class="col-md-6">
+					<div class="form-group">
+						<label for="BCSoftware_ApplicationName">@L("ApplicationName")</label>
+						<input class="form-control" id="BCSoftware_ApplicationName" value="@Model.BCSoftware.ApplicationName" type="text" name="applicationName" required />
+					</div>
+				</div>
+				</div>
+				            
+						
+
+                
+				
+								
+					
+								<div class="form-group">
+									<label for="BCSoftware_IsCritical">@L("IsCritical")</label>
+				<div class="frame-wrap">
+					<div class="custom-control custom-radio custom-control-inline">
+						<input type="radio" class="custom-control-input" id="BCSoftware_IsCritical1" value="1" name="isCritical" @Html.Raw(Model.BCSoftware.IsCritical == 1 ? "checked=\"checked\"" : "")>
+						<label class="custom-control-label" for="BCSoftware_IsCritical1">@L("Yes")</label>
+					</div>
+					<div class="custom-control custom-radio custom-control-inline">
+						<input type="radio" class="custom-control-input" id="BCSoftware_IsCritical2" value="2" name="isCritical" @Html.Raw(Model.BCSoftware.IsCritical == 2 ? "checked=\"checked\"" : "")>
+						<label class="custom-control-label" for="BCSoftware_IsCritical2">@L("No")</label>
+					</div>
+
+				</div>
+								</div>
+					
+                
+
+            </form>
+        </div>
+</div>
+
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithSaveAndCancel.cshtml")

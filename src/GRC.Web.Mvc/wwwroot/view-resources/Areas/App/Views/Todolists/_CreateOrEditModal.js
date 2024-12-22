@@ -134,7 +134,9 @@
                     var currentRow=$(this).closest("div"); 
                     var col3=currentRow.find("label").text(); // get current row 3rd TD
                      let task = {
-                        ParentId: $("#MasterId").val(),
+                         ParentId: $("#MasterId").val(),
+                      //   MasterRecordId: $("#MasterId").val(),
+
                         Title:col3, 
                         ModuleId: $('#ModuleId').val(),
                          AssignedTo: abp.session.userId,
@@ -146,7 +148,9 @@
                  var currentRow=$(this).closest("div"); 
                     var col3=currentRow.find("label").text(); // get current row 3rd TD
                      let task = {
-                        ParentId: $("#MasterId").val(),
+                         ParentId: $("#MasterId").val(),
+                       //  MasterRecordId: $("#MasterId").val(),
+
                         Title:col3, 
                          ModuleId: $('#ModuleId').val(),
                          AssignedTo: abp.session.userId,

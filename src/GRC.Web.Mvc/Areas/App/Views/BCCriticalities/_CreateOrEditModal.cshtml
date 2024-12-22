@@ -1,0 +1,37 @@
+﻿
+@using System.Globalization
+@using GRC.Web.Areas.App.Models.Common.Modals
+@using GRC.Web.Areas.App.Models.BCCriticalities
+@model CreateOrEditBCCriticalityModalViewModel
+@using Abp.Extensions
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(Model.IsEditMode ? (L("EditBCCriticality")) : L("CreateNewBCCriticality")))
+
+<div class="modal-body">
+        <div id="BCCriticalityInformationsTab">
+            <form name="BCCriticalityInformationsForm" role="form" novalidate class="form-validation">
+
+                @if (Model.IsEditMode)
+                {
+                    <input type="hidden" name="id" value="@Model.BCCriticality.Id" />
+                }
+
+				
+                
+				
+								<div class="form-group">
+									<label for="BCCriticality_Priority">@L("Priority")</label>
+									<input class="form-control m-input" id="BCCriticality_Priority" value="@Model.BCCriticality.Priority.ToString(CultureInfo.InvariantCulture)" type="number" name="priority"  />
+								</div>
+					
+								<div class="form-group">
+									<label for="BCCriticality_Description">@L("Description")</label>
+									<input class="form-control" id="BCCriticality_Description" value="@Model.BCCriticality.Description" type="text" name="description"  required    />
+								</div>
+					
+                
+
+            </form>
+        </div>
+</div>
+
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithSaveAndCancel.cshtml")

@@ -1,0 +1,157 @@
+﻿
+@using System.Globalization
+@using GRC.Web.Areas.App.Models.Common.Modals
+@using GRC.Web.Areas.App.Models.BCResources
+@model CreateOrEditBCResourceModalViewModel
+@using Abp.Extensions
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(Model.IsEditMode ? (L("EditBCResource")) : L("CreateNewBCResource")))
+
+<div class="modal-body">
+        <div id="BCResourceInformationsTab">
+            <form name="BCResourceInformationsForm" role="form" novalidate class="form-validation">
+
+                @if (Model.IsEditMode)
+                {
+                    <input type="hidden" name="id" value="@Model.BCResource.Id" />
+                }
+
+				
+                
+				
+								<div class="form-group">
+									<label for="BCResource_ResourceCategory">@L("ResourceCategory")</label>
+									<input class="form-control" id="BCResource_ResourceCategory" value="@Model.BCResource.ResourceCategory" type="text" name="resourceCategory"  required    />
+								</div>
+					
+								<div class="form-group">
+									<label for="BCResource_Description">@L("Description")</label>
+									<input class="form-control" id="BCResource_Description" value="@Model.BCResource.Description" type="text" name="description"     />
+								</div>
+					
+								<div class="form-group">
+									<label for="BCResource_Subcategory">@L("Subcategory")</label>
+									<input class="form-control" id="BCResource_Subcategory" value="@Model.BCResource.Subcategory" type="text" name="subcategory"     />
+								</div>
+
+            <div class="form-group mt-3">
+                @if (!Model.IsEditMode)
+                {
+                    <div class="panel-toolbar">
+
+                        <div class="col-4 col-sm-3 col-md-3 col-lg-2 col-xl-1 d-flex justify-content-center align-items-center">
+                            <a href="javascript:void(0);" data-toggle="dropdown" aria-expanded="false" class="btn d-inline-block  width-1 height-1 p-0 rounded-1 waves-effect waves-themed">
+                                <i class="fal fa-ellipsis-v btnfont"></i>
+
+                            </a>
+                            <div class="dropdown-menu " x-placement="bottom-end">
+                                <div class="dropdown-multilevel dropdown-multilevel-left">
+                                    <a href="javascript:void(0);" class="btn d-inline-block  width-1 height-1 p-0 rounded-1 waves-effect waves-themed" style="margin: 1px;background-color: #800000"></a>
+                                    <a href="javascript:void(0);" class="btn d-inline-block width-1 height-1 p-0 rounded-1 waves-effect waves-themed" style="margin: 1px; background-color: #e50000"></a>
+                                    <a href="javascript:void(0);" class="btn d-inline-block  width-1 height-1 p-0 rounded-1 waves-effect waves-themed" style="margin: 1px; background-color: #ff4081"></a>
+                                    <a href="javascript:void(0);" class="btn d-inline-block  width-1 height-1 p-0 rounded-1 waves-effect waves-themed" style="margin: 1px; background-color: #ff7fab"></a>
+                                    <a href="javascript:void(0);" class="btn d-inline-block  width-1 height-1 p-0 rounded-1 waves-effect waves-themed" style="margin: 1px; background-color: #f900ea"></a>
+                                    <a href="javascript:void(0);" class="btn d-inline-block  width-1 height-1 p-0 rounded-1 waves-effect waves-themed" style="margin: 1px; background-color: #ea80fc"></a>
+                                    <a href="javascript:void(0);" class="btn d-inline-block  width-1 height-1 p-0 rounded-1 waves-effect waves-themed" style="margin: 1px; background-color: #bf55ec"></a>
+                                    <a href="javascript:void(0);" class="btn d-inline-block  width-1 height-1 p-0 rounded-1 waves-effect waves-themed" style="margin: 1px; background-color: #9b59b6"></a>
+                                    <a href="javascript:void(0);" class="btn d-inline-block width-1 height-1 p-0 rounded-1 waves-effect waves-themed" style="margin: 1px; background-color: #7C4DFF"></a>
+                                    <a href="javascript:void(0);" class="btn d-inline-block  width-1 height-1 p-0 rounded-1 waves-effect waves-themed" style="margin: 1px; background-color: #0231E8"></a>
+                                    <a href="javascript:void(0);" class="btn d-inline-block  width-1 height-1 p-0 rounded-1 waves-effect waves-themed" style="margin: 1px; background-color: #81B1FF"></a>
+                                    <a href="javascript:void(0);" class="btn d-inline-block  width-1 height-1 p-0 rounded-1 waves-effect waves-themed" style="margin: 1px; background-color: #3397dd"></a>
+                                    <a href="javascript:void(0);" class="btn d-inline-block  width-1 height-1 p-0 rounded-1 waves-effect waves-themed" style="margin: 1px; background-color: #3082B7"></a>
+                                    <a href="javascript:void(0);" class="btn d-inline-block  width-1 height-1 p-0 rounded-1 waves-effect waves-themed" style="margin: 1px; background-color: #04A9F4"></a>
+                                    <a href="javascript:void(0);" class="btn d-inline-block  width-1 height-1 p-0 rounded-1 waves-effect waves-themed" style="margin: 1px; background-color: #02BCD4"></a>
+                                    <a href="javascript:void(0);" class="btn d-inline-block width-1 height-1 p-0 rounded-1 waves-effect waves-themed" style="margin: 1px; background-color: #1bbc9c"></a>
+                                    <a href="javascript:void(0);" class="btn d-inline-block  width-1 height-1 p-0 rounded-1 waves-effect waves-themed" style="margin: 1px; background-color: #2ecd6f"></a>
+                                    <a href="javascript:void(0);" class="btn d-inline-block  width-1 height-1 p-0 rounded-1 waves-effect waves-themed" style="margin: 1px; background-color: #f9d900"></a>
+                                    <a href="javascript:void(0);" class="btn d-inline-block  width-1 height-1 p-0 rounded-1 waves-effect waves-themed" style="margin: 1px; background-color: #AF7E2E"></a>
+                                    <a href="javascript:void(0);" class="btn d-inline-block  width-1 height-1 p-0 rounded-1 waves-effect waves-themed" style="margin: 1px; background-color: #ff7800"></a>
+                                    <a href="javascript:void(0);" class="btn d-inline-block  width-1 height-1 p-0 rounded-1 waves-effect waves-themed" style="margin: 1px; background-color: #E65100"></a>
+                                    <a href="javascript:void(0);" class="btn d-inline-block  width-1 height-1 p-0 rounded-1 waves-effect waves-themed" style="margin: 1px; background-color: #b5bcc2"></a>
+                                    <a href="javascript:void(0);" class="btn d-inline-block  width-1 height-1 p-0 rounded-1 waves-effect waves-themed" style="margin: 1px; background-color: #667684"></a>
+                                    <a href="javascript:void(0);" class="btn d-inline-block  width-1 height-1 p-0 rounded-1 waves-effect waves-themed" style="margin: 1px; background-color: #F64E60"></a>
+                                </div>
+                            </div>
+
+                            <input id="Project_Color" value="#b5bcc2" type="hidden" name="color" />
+                            <input id="Project_Icon" value="fas fa-flag-alt" type="hidden" name="icon" />
+
+                            <div class="col-4 col-sm-3 col-md-3 col-lg-2 col-xl-1 d-flex justify-content-center align-items-center geticon">
+                                <a href="#" class="rounded  p-0 m-0 d-flex flex-column w-100 h-100 js-showcase-icon shadow-hover-2" data-toggle="modal" data-target="#iconModal" data-filter-tags="abacus" style="color:#b5bcc2">
+                                    <div class="rounded-top color-fusion-300 w-100">
+                                        <div id="CIcon" class="rounded-top d-flex align-items-center justify-content-center w-100 pt-3 pb-3 pr-2 pl-2 fa-3x hover-bg">
+                                            <i class="fas fa-flag-alt"></i>
+                                        </div>
+                                    </div>
+
+                                </a>
+                            </div>
+                        </div>
+
+                    </div>
+                }
+                else
+                {
+                    <div class="panel-toolbar">
+
+                        <div class="col-4 col-sm-3 col-md-3 col-lg-2 col-xl-1 d-flex justify-content-center align-items-center">
+                            <a href="javascript:void(0);" data-toggle="dropdown" aria-expanded="false" class="btn d-inline-block  width-1 height-1 p-0 rounded-1 waves-effect waves-themed">
+                                <i class="fal fa-ellipsis-v btnfont"></i>
+
+                            </a>
+                            <div class="dropdown-menu " x-placement="bottom-end">
+                                <div class="dropdown-multilevel dropdown-multilevel-left">
+                                    <a href="javascript:void(0);" class="btn d-inline-block  width-1 height-1 p-0 rounded-1 waves-effect waves-themed" style="margin: 1px;background-color: #800000"></a>
+                                    <a href="javascript:void(0);" class="btn d-inline-block width-1 height-1 p-0 rounded-1 waves-effect waves-themed" style="margin: 1px; background-color: #e50000"></a>
+                                    <a href="javascript:void(0);" class="btn d-inline-block  width-1 height-1 p-0 rounded-1 waves-effect waves-themed" style="margin: 1px; background-color: #ff4081"></a>
+                                    <a href="javascript:void(0);" class="btn d-inline-block  width-1 height-1 p-0 rounded-1 waves-effect waves-themed" style="margin: 1px; background-color: #ff7fab"></a>
+                                    <a href="javascript:void(0);" class="btn d-inline-block  width-1 height-1 p-0 rounded-1 waves-effect waves-themed" style="margin: 1px; background-color: #f900ea"></a>
+                                    <a href="javascript:void(0);" class="btn d-inline-block  width-1 height-1 p-0 rounded-1 waves-effect waves-themed" style="margin: 1px; background-color: #ea80fc"></a>
+                                    <a href="javascript:void(0);" class="btn d-inline-block  width-1 height-1 p-0 rounded-1 waves-effect waves-themed" style="margin: 1px; background-color: #bf55ec"></a>
+                                    <a href="javascript:void(0);" class="btn d-inline-block  width-1 height-1 p-0 rounded-1 waves-effect waves-themed" style="margin: 1px; background-color: #9b59b6"></a>
+                                    <a href="javascript:void(0);" class="btn d-inline-block width-1 height-1 p-0 rounded-1 waves-effect waves-themed" style="margin: 1px; background-color: #7C4DFF"></a>
+                                    <a href="javascript:void(0);" class="btn d-inline-block  width-1 height-1 p-0 rounded-1 waves-effect waves-themed" style="margin: 1px; background-color: #0231E8"></a>
+                                    <a href="javascript:void(0);" class="btn d-inline-block  width-1 height-1 p-0 rounded-1 waves-effect waves-themed" style="margin: 1px; background-color: #81B1FF"></a>
+                                    <a href="javascript:void(0);" class="btn d-inline-block  width-1 height-1 p-0 rounded-1 waves-effect waves-themed" style="margin: 1px; background-color: #3397dd"></a>
+                                    <a href="javascript:void(0);" class="btn d-inline-block  width-1 height-1 p-0 rounded-1 waves-effect waves-themed" style="margin: 1px; background-color: #3082B7"></a>
+                                    <a href="javascript:void(0);" class="btn d-inline-block  width-1 height-1 p-0 rounded-1 waves-effect waves-themed" style="margin: 1px; background-color: #04A9F4"></a>
+                                    <a href="javascript:void(0);" class="btn d-inline-block  width-1 height-1 p-0 rounded-1 waves-effect waves-themed" style="margin: 1px; background-color: #02BCD4"></a>
+                                    <a href="javascript:void(0);" class="btn d-inline-block width-1 height-1 p-0 rounded-1 waves-effect waves-themed" style="margin: 1px; background-color: #1bbc9c"></a>
+                                    <a href="javascript:void(0);" class="btn d-inline-block  width-1 height-1 p-0 rounded-1 waves-effect waves-themed" style="margin: 1px; background-color: #2ecd6f"></a>
+                                    <a href="javascript:void(0);" class="btn d-inline-block  width-1 height-1 p-0 rounded-1 waves-effect waves-themed" style="margin: 1px; background-color: #f9d900"></a>
+                                    <a href="javascript:void(0);" class="btn d-inline-block  width-1 height-1 p-0 rounded-1 waves-effect waves-themed" style="margin: 1px; background-color: #AF7E2E"></a>
+                                    <a href="javascript:void(0);" class="btn d-inline-block  width-1 height-1 p-0 rounded-1 waves-effect waves-themed" style="margin: 1px; background-color: #ff7800"></a>
+                                    <a href="javascript:void(0);" class="btn d-inline-block  width-1 height-1 p-0 rounded-1 waves-effect waves-themed" style="margin: 1px; background-color: #E65100"></a>
+                                    <a href="javascript:void(0);" class="btn d-inline-block  width-1 height-1 p-0 rounded-1 waves-effect waves-themed" style="margin: 1px; background-color: #b5bcc2"></a>
+                                    <a href="javascript:void(0);" class="btn d-inline-block  width-1 height-1 p-0 rounded-1 waves-effect waves-themed" style="margin: 1px; background-color: #667684"></a>
+                                    <a href="javascript:void(0);" class="btn d-inline-block  width-1 height-1 p-0 rounded-1 waves-effect waves-themed" style="margin: 1px; background-color: #F64E60"></a>
+                                </div>
+                            </div>
+
+
+
+                            <div class="col-4 col-sm-3 col-md-3 col-lg-2 col-xl-1 d-flex justify-content-center align-items-center geticon">
+                                <a href="#" class="rounded  p-0 m-0 d-flex flex-column w-100 h-100 js-showcase-icon shadow-hover-2" data-toggle="modal" data-target="#iconModal" data-filter-tags="abacus">
+                                    <div class="rounded-top color-fusion-300 w-100">
+                                        <div id="CIcon" class="rounded-top d-flex align-items-center justify-content-center w-100 pt-3 pb-3 pr-2 pl-2 fa-3x hover-bg" style="color:@(Model.BCResource.Color)">
+                                            <i class="@Model.BCResource.Icon"></i>
+                                        </div>
+                                    </div>
+
+                                </a>
+                            </div>
+                        </div>
+
+                    </div>
+                    <input id="Project_Icon" value="@Model.BCResource.Icon" type="hidden" name="icon" />
+                    <input id="Project_Color" value="@Model.BCResource.Color" type="hidden" name="color" />
+                }
+
+            </div>
+					
+                
+
+            </form>
+        </div>
+</div>
+
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithSaveAndCancel.cshtml")
