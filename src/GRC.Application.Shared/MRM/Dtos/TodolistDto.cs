@@ -58,13 +58,15 @@ namespace GRC.MRM.Dtos
 
 
         public virtual bool Favorite { get; set; }
-        public int? New { get; set; }
-        public int? InProgress { get; set; }
-        public int? OnHold { get; set; }
-        public int? Completed { get; set; }
-        public int? OverDue { get; set; }
-    }
 
+        public List<ChartDataDev> StatusCounts { get; set; }
+
+    }
+    public class ChartDataDev 
+    {
+        public string StatusName { get; set; }
+        public int Count { get; set; }
+    }
     public class MyTodolistDto 
     {
         

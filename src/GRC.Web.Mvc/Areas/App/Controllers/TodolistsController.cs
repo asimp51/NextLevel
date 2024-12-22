@@ -962,15 +962,79 @@ namespace GRC.Web.Areas.App.Controllers
                              }).OrderByDescending(c => c.Id).AsQueryable();
             if (assignedTo1 != null)
             {
-                
-                viewModel = viewModel.Where(c => c.Assignees.Any(d => d.Id == assignedTo1)).AsQueryable();              
+                var taskchart = await _todolistsAppService.TodoSpecificeUserStatus(assignedTo1);
+
+                viewModel = viewModel.Where(c => c.Assignees.Any(d => d.Id == assignedTo1)).AsQueryable()
+                     .Select(item => new TodolistDto
+                     {
+                         Title = item.Title,
+                         Description = item.Description,
+                         AutoCode = item.AutoCode,
+                         DueDate = item.DueDate,
+                         CreationTime = item.CreationTime,
+                         Id = item.Id,
+                         ParentId = item.ParentId,
+                         CreatorUserId = item.CreatorUserId,
+                         Assignees = item.Assignees,
+                         Status = item.Status,
+                         StatusName = item.StatusName,
+                         RId = item.RId,
+                         Favorite = item.Favorite,
+                         FileAttachedCount = item.FileAttachedCount,
+                         CommentCount = item.CommentCount,
+                         SubTaskCount = item.SubTaskCount,
+                         Priority = item.Priority,
+                         Progress = item.Progress,
+                         CreatedOn = item.CreatedOn,
+                         StatusCounts = new List<ChartDataDev> 
+                         { 
+                          new ChartDataDev { StatusName = "New", Count = (int)taskchart.New },
+                          new ChartDataDev { StatusName = "In Progress", Count = (int)taskchart.InProgress },
+                          new ChartDataDev { StatusName = "On Hold", Count = (int)taskchart.OnHold },
+                          new ChartDataDev { StatusName = "Completed", Count = (int)taskchart.Completed },
+                          new ChartDataDev { StatusName = "Overdue", Count = (int)taskchart.OverDue } }
+                   
+                     });
                 var report = new TaskTodoReport();
                 report.DataSource = viewModel;
                 return View(report);
             }
             if (Title != null)
             {
-                viewModel = viewModel.Where(c => c.Title.Contains(Title)).AsQueryable();
+                var taskchart = await _todolistsAppService.TodoSpecificeUserStatus(assignedTo1);
+
+                viewModel = viewModel.Where(c => c.Title.Contains(Title)).AsQueryable()
+                    .Select(item => new TodolistDto
+                    {
+                        Title = item.Title,
+                        Description = item.Description,
+                        AutoCode = item.AutoCode,
+                        DueDate = item.DueDate,
+                        CreationTime = item.CreationTime,
+                        Id = item.Id,
+                        ParentId = item.ParentId,
+                        CreatorUserId = item.CreatorUserId,
+                        Assignees = item.Assignees,
+                        Status = item.Status,
+                        StatusName = item.StatusName,
+                        RId = item.RId,
+                        Favorite = item.Favorite,
+                        FileAttachedCount = item.FileAttachedCount,
+                        CommentCount = item.CommentCount,
+                        SubTaskCount = item.SubTaskCount,
+                        Priority = item.Priority,
+                        Progress = item.Progress,
+                        CreatedOn = item.CreatedOn,
+                        StatusCounts = new List<ChartDataDev>
+                         {
+                          new ChartDataDev { StatusName = "New", Count = (int)taskchart.New },
+                          new ChartDataDev { StatusName = "In Progress", Count = (int)taskchart.InProgress },
+                          new ChartDataDev { StatusName = "On Hold", Count = (int)taskchart.OnHold },
+                          new ChartDataDev { StatusName = "Completed", Count = (int)taskchart.Completed },
+                          new ChartDataDev { StatusName = "Overdue", Count = (int)taskchart.OverDue }
+                        }
+
+                    });
                 var report = new TaskTodoReport();
                 report.DataSource = viewModel;
 
@@ -982,7 +1046,7 @@ namespace GRC.Web.Areas.App.Controllers
             }
             if (Status != null)
             {
-                var taskchart = await _todolistsAppService.TodoSpecificeUserStatus();
+                var taskchart = await _todolistsAppService.TodoSpecificeUserStatus(assignedTo1);
                 //viewModel = viewModel.Where(c => c.Status == Status).AsQueryable();
                 viewModel = viewModel.Where(c => c.Status == Status).AsQueryable()
                 .Select(item => new TodolistDto
@@ -1006,13 +1070,15 @@ namespace GRC.Web.Areas.App.Controllers
                  Priority = item.Priority,
                  Progress = item.Progress,
                  CreatedOn = item.CreatedOn,
-            
-                 New = taskchart.New,
-                 InProgress = taskchart.InProgress,
-                 OnHold = taskchart.OnHold,
-                 Completed = taskchart.Completed,
-                 OverDue = taskchart.OverDue
-        });
+                    StatusCounts = new List<ChartDataDev>
+                         {
+                          new ChartDataDev { StatusName = "New", Count = (int)taskchart.New },
+                          new ChartDataDev { StatusName = "In Progress", Count = (int)taskchart.InProgress },
+                          new ChartDataDev { StatusName = "On Hold", Count = (int)taskchart.OnHold },
+                          new ChartDataDev { StatusName = "Completed", Count = (int)taskchart.Completed },
+                          new ChartDataDev { StatusName = "Overdue", Count = (int)taskchart.OverDue }
+                        }
+                });
                 var report = new TaskTodoReport();
                 report.DataSource = viewModel;
 
@@ -1021,7 +1087,39 @@ namespace GRC.Web.Areas.App.Controllers
             }
             if (Priority != null)
             {
-                viewModel = viewModel.Where(c => c.Priority == Priority).AsQueryable();
+                var taskchart = await _todolistsAppService.TodoSpecificeUserStatus(assignedTo1);
+
+                viewModel = viewModel.Where(c => c.Priority == Priority).AsQueryable()
+                    .Select(item => new TodolistDto
+                    {
+                        Title = item.Title,
+                        Description = item.Description,
+                        AutoCode = item.AutoCode,
+                        DueDate = item.DueDate,
+                        CreationTime = item.CreationTime,
+                        Id = item.Id,
+                        ParentId = item.ParentId,
+                        CreatorUserId = item.CreatorUserId,
+                        Assignees = item.Assignees,
+                        Status = item.Status,
+                        StatusName = item.StatusName,
+                        RId = item.RId,
+                        Favorite = item.Favorite,
+                        FileAttachedCount = item.FileAttachedCount,
+                        CommentCount = item.CommentCount,
+                        SubTaskCount = item.SubTaskCount,
+                        Priority = item.Priority,
+                        Progress = item.Progress,
+                        CreatedOn = item.CreatedOn,
+                        StatusCounts = new List<ChartDataDev>
+                         {
+                          new ChartDataDev { StatusName = "New", Count = (int)taskchart.New },
+                          new ChartDataDev { StatusName = "In Progress", Count = (int)taskchart.InProgress },
+                          new ChartDataDev { StatusName = "On Hold", Count = (int)taskchart.OnHold },
+                          new ChartDataDev { StatusName = "Completed", Count = (int)taskchart.Completed },
+                          new ChartDataDev { StatusName = "Overdue", Count = (int)taskchart.OverDue }
+                        }
+                    });
                 var report = new TaskTodoReport();
                 report.DataSource = viewModel;
 
@@ -1044,7 +1142,39 @@ namespace GRC.Web.Areas.App.Controllers
             //}
             if (From != null && To != null)
             {
-                viewModel = viewModel.Where(c => c.CreationTime >= From && c.CreationTime <= To).AsQueryable();
+                var taskchart = await _todolistsAppService.TodoSpecificeUserStatus(assignedTo1);
+
+                viewModel = viewModel.Where(c => c.CreationTime >= From && c.CreationTime <= To).AsQueryable()
+                    .Select(item => new TodolistDto
+                    {
+                        Title = item.Title,
+                        Description = item.Description,
+                        AutoCode = item.AutoCode,
+                        DueDate = item.DueDate,
+                        CreationTime = item.CreationTime,
+                        Id = item.Id,
+                        ParentId = item.ParentId,
+                        CreatorUserId = item.CreatorUserId,
+                        Assignees = item.Assignees,
+                        Status = item.Status,
+                        StatusName = item.StatusName,
+                        RId = item.RId,
+                        Favorite = item.Favorite,
+                        FileAttachedCount = item.FileAttachedCount,
+                        CommentCount = item.CommentCount,
+                        SubTaskCount = item.SubTaskCount,
+                        Priority = item.Priority,
+                        Progress = item.Progress,
+                        CreatedOn = item.CreatedOn,
+                        StatusCounts = new List<ChartDataDev>
+                         {
+                          new ChartDataDev { StatusName = "New", Count = (int)taskchart.New },
+                          new ChartDataDev { StatusName = "In Progress", Count = (int)taskchart.InProgress },
+                          new ChartDataDev { StatusName = "On Hold", Count = (int)taskchart.OnHold },
+                          new ChartDataDev { StatusName = "Completed", Count = (int)taskchart.Completed },
+                          new ChartDataDev { StatusName = "Overdue", Count = (int)taskchart.OverDue }
+                        }
+                    });
                 var report = new TaskTodoReport();
                 report.DataSource = viewModel;
 
@@ -1053,6 +1183,8 @@ namespace GRC.Web.Areas.App.Controllers
             }
             if (DueFrom != null && DueTo != null)
             {
+                var taskchart = await _todolistsAppService.TodoSpecificeUserStatus(assignedTo1);
+
                 viewModel = viewModel.Where(c => c.DueDate >= DueFrom && c.DueDate <= DueTo).AsQueryable();
                 var report = new TaskTodoReport();
                 report.DataSource = viewModel;

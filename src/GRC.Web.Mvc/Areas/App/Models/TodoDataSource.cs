@@ -61,7 +61,7 @@ namespace GRC.Web.Areas.App.Models
 
         public virtual bool IsArchieve { get; set; }
 
+        public List<ChartDataDev> StatusCounts { get; set; }
 
-        public virtual bool Favorite { get; set; }
     }
 }

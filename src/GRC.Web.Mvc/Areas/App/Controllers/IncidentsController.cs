@@ -36,6 +36,7 @@ using Abp.Organizations;
 using GRC.WorkManagement.Dtos;
 using Microsoft.AspNetCore.Http;
 using static Abp.Zero.Configuration.AbpZeroSettingNames;
+using GRC.Web.Areas.App.PredefinedReports;
 
 namespace GRC.Web.Areas.App.Controllers
 {
@@ -869,5 +870,12 @@ namespace GRC.Web.Areas.App.Controllers
             return PartialView("CreateModal", viewModel);
         }
 
-    }
+        public async Task<IActionResult> Report(int? id)
+        {
+            var incident = await _incidentsAppService.GetIncidentByReport(id);
+            var report = new IncidentReport();
+            report.DataSource = report;
+            return View(report);
+        }
+     }
 }
