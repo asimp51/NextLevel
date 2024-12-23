@@ -1409,6 +1409,7 @@
     <None Include="Areas\App\Views\ManagementReviews\MinutesOfMeeting.cshtml" />
     <None Include="Areas\App\Views\ManagementReviews\Setup.cshtml" />
     <None Include="Areas\App\Views\ManagementReviews\ViewManagementReview.cshtml" />
+    <None Include="Areas\App\Views\ManagementReviews\ViewMinutesReport.cshtml" />
     <None Include="Areas\App\Views\ManagementReviews\_GetAgenda.cshtml" />
     <None Include="Areas\App\Views\ManagementReviews\_MRMByDepartmentChart.cshtml" />
     <None Include="Areas\App\Views\ManagementReviews\_MRMByMeetingTypeChart.cshtml" />

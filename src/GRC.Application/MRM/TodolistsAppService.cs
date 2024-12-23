@@ -1320,13 +1320,16 @@ namespace GRC.MRM
         {
             try
             {
+                var todoStatus = _todolistRepository.GetAll();
+
                 if (assignedTo1 == null)
                 {
-                    var taskStatusNewCount = _todolistRepository.GetAll().Where(x => x.Status == 1 && x.TenantId == AbpSession.TenantId).Count();
-                    var inProgressCount = _todolistRepository.GetAll().Where(x => x.Status == 2 && x.TenantId == AbpSession.TenantId).Count();
-                    var onHoldCount = _todolistRepository.GetAll().Where(x => x.Status == 3 && x.TenantId == AbpSession.TenantId).Count();
-                    var completedCount = _todolistRepository.GetAll().Where(x => x.Status == 4 && x.TenantId == AbpSession.TenantId).Count();
-                    var overDueCount = _todolistRepository.GetAll().Where(x => x.Status == 5 && x.TenantId == AbpSession.TenantId).Count();
+
+                    var taskStatusNewCount = todoStatus.Where(x => x.Status == 1).Count();
+                    var inProgressCount = todoStatus.Where(x => x.Status == 2).Count();
+                    var onHoldCount = todoStatus.Where(x => x.Status == 3).Count();
+                    var completedCount = todoStatus.Where(x => x.Status == 4).Count();
+                    var overDueCount = todoStatus.Where(x => x.Status == 5).Count();
                     return new TodoUserTaskStatusDto
                     {
                         New = taskStatusNewCount,
@@ -1338,11 +1341,11 @@ namespace GRC.MRM
                 }
                 else
                 {
-                    var taskStatusNewCount = _todolistRepository.GetAll().Where(x => x.Status == 1 && x.TenantId == AbpSession.TenantId && x.AssignedTo == assignedTo1 && x.IsDeleted == false).Count();
-                    var inProgressCount = _todolistRepository.GetAll().Where(x => x.Status == 2 && x.TenantId == AbpSession.TenantId && x.AssignedTo == assignedTo1 && x.IsDeleted == false).Count();
-                    var onHoldCount = _todolistRepository.GetAll().Where(x => x.Status == 3 && x.TenantId == AbpSession.TenantId && x.AssignedTo == assignedTo1 && x.IsDeleted == false).Count();
-                    var completedCount = _todolistRepository.GetAll().Where(x => x.Status == 4 && x.TenantId == AbpSession.TenantId && x.AssignedTo == assignedTo1 && x.IsDeleted == false).Count();
-                    var overDueCount = _todolistRepository.GetAll().Where(x => x.Status == 5 && x.TenantId == AbpSession.TenantId && x.AssignedTo == assignedTo1 && x.IsDeleted == false).Count();
+                    var taskStatusNewCount = todoStatus.Where(x => x.Status == 1 && x.AssignedTo == assignedTo1 ).Count();
+                    var inProgressCount = todoStatus.Where(x => x.Status == 2 && x.AssignedTo == assignedTo1 ).Count();
+                    var onHoldCount = todoStatus.Where(x => x.Status == 3 && x.AssignedTo == assignedTo1 ).Count();
+                    var completedCount = todoStatus.Where(x => x.Status == 4 &&  x.AssignedTo == assignedTo1 ).Count();
+                    var overDueCount = todoStatus.Where(x => x.Status == 5 &&  x.AssignedTo == assignedTo1).Count();
                     return new TodoUserTaskStatusDto
                     {
                         New = taskStatusNewCount,
