@@ -1,0 +1,132 @@
+﻿using System;
+using System.Linq;
+using System.Linq.Dynamic.Core;
+using Abp.Linq.Extensions;
+using System.Collections.Generic;
+using System.Threading.Tasks;
+using Abp.Domain.Repositories;
+using GRC.BCM.Dtos;
+using GRC.Dto;
+using Abp.Application.Services.Dto;
+using GRC.Authorization;
+using Abp.Extensions;
+using Abp.Authorization;
+using Microsoft.EntityFrameworkCore;
+using Abp.UI;
+using GRC.Storage;
+
+namespace GRC.BCM
+{
+    [AbpAuthorize(AppPermissions.Pages_BCCriticalities)]
+    public class BCCriticalitiesAppService : GRCAppServiceBase, IBCCriticalitiesAppService
+    {
+        private readonly IRepository<BCCriticality> _bcCriticalityRepository;
+
+        public BCCriticalitiesAppService(IRepository<BCCriticality> bcCriticalityRepository)
+        {
+            _bcCriticalityRepository = bcCriticalityRepository;
+
+        }
+
+        public async Task<PagedResultDto<GetBCCriticalityForViewDto>> GetAll(GetAllBCCriticalitiesInput input)
+        {
+
+            var filteredBCCriticalities = _bcCriticalityRepository.GetAll()
+                        .WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false || e.Description.Contains(input.Filter))
+                        .WhereIf(input.MinPriorityFilter != null, e => e.Priority >= input.MinPriorityFilter)
+                        .WhereIf(input.MaxPriorityFilter != null, e => e.Priority <= input.MaxPriorityFilter)
+                        .WhereIf(!string.IsNullOrWhiteSpace(input.DescriptionFilter), e => e.Description == input.DescriptionFilter);
+
+            var pagedAndFilteredBCCriticalities = filteredBCCriticalities
+                .OrderBy(input.Sorting ?? "id asc")
+                .PageBy(input);
+
+            var bcCriticalities = from o in pagedAndFilteredBCCriticalities
+                                  select new
+                                  {
+
+                                      o.Priority,
+                                      o.Description,
+                                      Id = o.Id
+                                  };
+
+            var totalCount = await filteredBCCriticalities.CountAsync();
+
+            var dbList = await bcCriticalities.ToListAsync();
+            var results = new List<GetBCCriticalityForViewDto>();
+
+            foreach (var o in dbList)
+            {
+                var res = new GetBCCriticalityForViewDto()
+                {
+                    BCCriticality = new BCCriticalityDto
+                    {
+
+                        Priority = o.Priority,
+                        Description = o.Description,
+                        Id = o.Id,
+                    }
+                };
+
+                results.Add(res);
+            }
+
+            return new PagedResultDto<GetBCCriticalityForViewDto>(
+                totalCount,
+                results
+            );
+
+        }
+
+        [AbpAuthorize(AppPermissions.Pages_BCCriticalities_Edit)]
+        public async Task<GetBCCriticalityForEditOutput> GetBCCriticalityForEdit(EntityDto input)
+        {
+            var bcCriticality = await _bcCriticalityRepository.FirstOrDefaultAsync(input.Id);
+
+            var output = new GetBCCriticalityForEditOutput { BCCriticality = ObjectMapper.Map<CreateOrEditBCCriticalityDto>(bcCriticality) };
+
+            return output;
+        }
+
+        public async Task CreateOrEdit(CreateOrEditBCCriticalityDto input)
+        {
+            if (input.Id == null)
+            {
+                await Create(input);
+            }
+            else
+            {
+                await Update(input);
+            }
+        }
+
+        [AbpAuthorize(AppPermissions.Pages_BCCriticalities_Create)]
+        protected virtual async Task Create(CreateOrEditBCCriticalityDto input)
+        {
+            var bcCriticality = ObjectMapper.Map<BCCriticality>(input);
+
+            if (AbpSession.TenantId != null)
+            {
+                bcCriticality.TenantId = (int?)AbpSession.TenantId;
+            }
+
+            await _bcCriticalityRepository.InsertAsync(bcCriticality);
+
+        }
+
+        [AbpAuthorize(AppPermissions.Pages_BCCriticalities_Edit)]
+        protected virtual async Task Update(CreateOrEditBCCriticalityDto input)
+        {
+            var bcCriticality = await _bcCriticalityRepository.FirstOrDefaultAsync((int)input.Id);
+            ObjectMapper.Map(input, bcCriticality);
+
+        }
+
+        [AbpAuthorize(AppPermissions.Pages_BCCriticalities_Delete)]
+        public async Task Delete(EntityDto input)
+        {
+            await _bcCriticalityRepository.DeleteAsync(input.Id);
+        }
+
+    }
+}

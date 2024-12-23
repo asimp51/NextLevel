@@ -127,6 +127,18 @@ namespace GRC
     {
         public static void CreateMappings(IMapperConfigurationExpression configuration)
         {
+            configuration.CreateMap<CreateOrEditBCCriticalityDto, BCCriticality>().ReverseMap();
+            configuration.CreateMap<BCCriticalityDto, BCCriticality>().ReverseMap();
+            configuration.CreateMap<CreateOrEditBCRecoveryPointObjectiveDto, BCRecoveryPointObjective>().ReverseMap();
+            configuration.CreateMap<BCRecoveryPointObjectiveDto, BCRecoveryPointObjective>().ReverseMap();
+            configuration.CreateMap<CreateOrEditBCResourceDto, BCResource>().ReverseMap();
+            configuration.CreateMap<BCResourceDto, BCResource>().ReverseMap();
+            configuration.CreateMap<CreateOrEditBCSoftwareDto, BCSoftware>().ReverseMap();
+            configuration.CreateMap<BCSoftwareDto, BCSoftware>().ReverseMap();
+            configuration.CreateMap<CreateOrEditBCDependencyDto, BCDependency>().ReverseMap();
+            configuration.CreateMap<BCDependencyDto, BCDependency>().ReverseMap();
+            configuration.CreateMap<CreateOrEditBCMSTermDto, BCMSTerm>().ReverseMap();
+            configuration.CreateMap<BCMSTermDto, BCMSTerm>().ReverseMap();
             configuration.CreateMap<CreateOrEditVendorDto, Vendor>().ReverseMap();
             configuration.CreateMap<VendorDto, Vendor>().ReverseMap();
             configuration.CreateMap<CreateOrEditEstimatesLossValueDto, EstimatesLossValue>().ReverseMap();

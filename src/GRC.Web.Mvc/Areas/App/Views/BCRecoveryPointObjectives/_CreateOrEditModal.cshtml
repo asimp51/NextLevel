@@ -1,0 +1,52 @@
+﻿
+@using System.Globalization
+@using GRC.Web.Areas.App.Models.Common.Modals
+@using GRC.Web.Areas.App.Models.BCRecoveryPointObjectives
+@model CreateOrEditBCRecoveryPointObjectiveModalViewModel
+@using Abp.Extensions
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(Model.IsEditMode ? (L("EditBCRecoveryPointObjective")) : L("CreateNewBCRecoveryPointObjective")))
+
+<div class="modal-body">
+        <div id="BCRecoveryPointObjectiveInformationsTab">
+            <form name="BCRecoveryPointObjectiveInformationsForm" role="form" novalidate class="form-validation">
+
+                @if (Model.IsEditMode)
+                {
+                    <input type="hidden" name="id" value="@Model.BCRecoveryPointObjective.Id" />
+                }
+
+				
+                
+				
+								<div class="form-group">
+									<label for="BCRecoveryPointObjective_Title">@L("Title")</label>
+									<input class="form-control" id="BCRecoveryPointObjective_Title" value="@Model.BCRecoveryPointObjective.Title" type="text" name="title"     />
+								</div>
+					
+								<div class="form-group">
+									<label for="BCRecoveryPointObjective_Description">@L("Description")</label>
+									<input class="form-control" id="BCRecoveryPointObjective_Description" value="@Model.BCRecoveryPointObjective.Description" type="text" name="description"     />
+								</div>
+					
+								<div class="form-group">
+									<label for="BCRecoveryPointObjective_RPONumber">@L("RPONumber")</label>
+									<input class="form-control m-input" id="BCRecoveryPointObjective_RPONumber" value="@Model.BCRecoveryPointObjective.RPONumber?.ToString(CultureInfo.InvariantCulture)" type="number" name="rpoNumber"  />
+								</div>
+					
+								<div class="form-group">
+									<label for="BCRecoveryPointObjective_RPOSign">@L("RPOSign")</label>
+									<input class="form-control m-input" id="BCRecoveryPointObjective_RPOSign" value="@Model.BCRecoveryPointObjective.RPOSign?.ToString(CultureInfo.InvariantCulture)" type="number" name="rpoSign"  />
+								</div>
+					
+								<div class="form-group">
+									<label for="BCRecoveryPointObjective_RPORange">@L("RPORange")</label>
+									<input class="form-control m-input" id="BCRecoveryPointObjective_RPORange" value="@Model.BCRecoveryPointObjective.RPORange?.ToString(CultureInfo.InvariantCulture)" type="number" name="rpoRange"  />
+								</div>
+					
+                
+
+            </form>
+        </div>
+</div>
+
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithSaveAndCancel.cshtml")

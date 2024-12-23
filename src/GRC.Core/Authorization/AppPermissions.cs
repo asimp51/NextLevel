@@ -6,6 +6,36 @@
     /// </summary>
     public static class AppPermissions
     {
+        public const string Pages_BCCriticalities = "Pages.BCCriticalities";
+        public const string Pages_BCCriticalities_Create = "Pages.BCCriticalities.Create";
+        public const string Pages_BCCriticalities_Edit = "Pages.BCCriticalities.Edit";
+        public const string Pages_BCCriticalities_Delete = "Pages.BCCriticalities.Delete";
+
+        public const string Pages_BCRecoveryPointObjectives = "Pages.BCRecoveryPointObjectives";
+        public const string Pages_BCRecoveryPointObjectives_Create = "Pages.BCRecoveryPointObjectives.Create";
+        public const string Pages_BCRecoveryPointObjectives_Edit = "Pages.BCRecoveryPointObjectives.Edit";
+        public const string Pages_BCRecoveryPointObjectives_Delete = "Pages.BCRecoveryPointObjectives.Delete";
+
+        public const string Pages_BCResources = "Pages.BCResources";
+        public const string Pages_BCResources_Create = "Pages.BCResources.Create";
+        public const string Pages_BCResources_Edit = "Pages.BCResources.Edit";
+        public const string Pages_BCResources_Delete = "Pages.BCResources.Delete";
+
+        public const string Pages_BCSoftwares = "Pages.BCSoftwares";
+        public const string Pages_BCSoftwares_Create = "Pages.BCSoftwares.Create";
+        public const string Pages_BCSoftwares_Edit = "Pages.BCSoftwares.Edit";
+        public const string Pages_BCSoftwares_Delete = "Pages.BCSoftwares.Delete";
+
+        public const string Pages_BCDependencies = "Pages.BCDependencies";
+        public const string Pages_BCDependencies_Create = "Pages.BCDependencies.Create";
+        public const string Pages_BCDependencies_Edit = "Pages.BCDependencies.Edit";
+        public const string Pages_BCDependencies_Delete = "Pages.BCDependencies.Delete";
+
+        public const string Pages_BCMSTerms = "Pages.BCMSTerms";
+        public const string Pages_BCMSTerms_Create = "Pages.BCMSTerms.Create";
+        public const string Pages_BCMSTerms_Edit = "Pages.BCMSTerms.Edit";
+        public const string Pages_BCMSTerms_Delete = "Pages.BCMSTerms.Delete";
+
         public const string Pages_Vendors = "Pages.Vendors";
         public const string Pages_Vendors_Create = "Pages.Vendors.Create";
         public const string Pages_Vendors_Edit = "Pages.Vendors.Edit";
