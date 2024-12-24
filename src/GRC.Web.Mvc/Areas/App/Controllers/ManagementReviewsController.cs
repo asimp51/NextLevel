@@ -27,6 +27,7 @@ using Microsoft.EntityFrameworkCore;
 using DevExpress.DashboardWeb;
 using Microsoft.AspNetCore.Http;
 using GRC.Web.Areas.App.PredefinedReports;
+using GRC.Authorization.Users.Dto;
 
 namespace GRC.Web.Areas.App.Controllers
 {
@@ -563,62 +564,75 @@ namespace GRC.Web.Areas.App.Controllers
             //                 .Include(c => c.ManagementReviewAgendas)
             //                 .ThenInclude(e => e.AgendaMinutes).Where(c => c.Id == id).ToList();
            
-            var result = from mr in _managementReviewRepository.GetAll()
-                         join mra in _managementReviewAgendaRepository.GetAll() on mr.Id equals mra.ManagementReviewId
-                         join am in _agendaMinuteRepository.GetAll() on mra.Id equals am.AgendaId where mr.Id==id
-                         select new MeetingTestDto
-                         {
-                             ManagementReviewId = mr.Id, 
-                             Objective = mr.Objective, 
-                             StartTime = mr.StartTime,
-                             AgendaId = mra.Id, 
-                             MeetingAgenda = mra.MeetingAgenda, 
-                             MinuteId = am.Id, 
-                             Notes = am.Notes, 
-                             EndTime = mr.EndTime, 
-                             TenantId = mr.TenantId, 
-                         };
-            var dtoList = result.ToList();
-            //  join o1 in _managementReviewAgendaRepository.GetAll() on o.Id equals o1.ManagementReviewId
+            //var result = from mr in _managementReviewRepository.GetAll()
+            //             join mra in _managementReviewAgendaRepository.GetAll() on mr.Id equals mra.ManagementReviewId
+            //             join am in _agendaMinuteRepository.GetAll() on mra.Id equals am.AgendaId where mr.Id==id
+            //             select new MeetingTestDto
+            //             {
+            //                 ManagementReviewId = mr.Id, 
+            //                 Objective = mr.Objective, 
+            //                 StartTime = mr.StartTime,
+            //                 AgendaId = mra.Id, 
+            //                 MeetingAgenda = mra.MeetingAgenda, 
+            //                 MinuteId = am.Id, 
+            //                 Notes = am.Notes, 
+            //                 EndTime = mr.EndTime, 
+            //                 TenantId = mr.TenantId, 
+            //             };
+            //var dtoList = result.ToList();
+            var ViewModel = (from o in _managementReviewRepository.GetAll()
+                             join o1 in _managementReviewAgendaRepository.GetAll() on o.Id equals o1.ManagementReviewId
 
-            //let Agenda = from a in _managementReviewAgendaRepository.GetAll()
-            //             where a.ManagementReviewId == o.Id
-            //             select a
-            //let Participant = from o1 in _managementReviewParticipantRepository.GetAll()
-            //                  join o2 in _userRepository.GetAll() on o1.ParticipantId equals o2.Id
-            //                  where o1.ManagementReviewId == o.Id //o1.UserId == o2.Id &&
-            //                  select o2
+          let Agenda = from a in _managementReviewAgendaRepository.GetAll()
+                       where a.ManagementReviewId == o.Id
+                       select a
+            let Participant = from o1 in _managementReviewParticipantRepository.GetAll()
+                              join o2 in _userRepository.GetAll() on o1.ParticipantId equals o2.Id
+                              where o1.ManagementReviewId == o.Id //o1.UserId == o2.Id &&
+                              select o2
             //let Minutes = from a in _managementReviewAgendaRepository.GetAll()
             //              join m in _agendaMinuteRepository.GetAll() on a.Id equals m.AgendaId
             //              where a.ManagementReviewId == o.Id //&& a.Id==m.AgendaId
             //              select m
-            //let Task = from a in _agendaMinuteRepository.GetAll()
-            //           join m in _todolistRepository.GetAll() on a.Id equals m.MasterRecordId
-            //           where m.ModuleId == 1 && m.MasterRecordId == a.Id && o.ManagementReviewAgendas.Any(c => c.Id == a.AgendaId)
-            //           select m
+            let Task = (from a in _agendaMinuteRepository.GetAll()
+                        join m in _todolistRepository.GetAll().Include(t => t.TodoAssignees).ThenInclude(c => c.UserFk)
+                        on a.Id equals m.MasterRecordId
+                        where m.ModuleId == 1 && o.ManagementReviewAgendas.Any(c => c.Id == a.AgendaId)
+                        select new TodolistDto
+                        {
+                            Id = m.Id,
+                            Title = m.Title,
+                            Description = m.Description,
+                            Status = m.Status,
+                            Priority = m.Priority,
+                            CreationTime = m.CreationTime,
+                            CreatorUserId = m.CreatorUserId,
+                            Assignees = ObjectMapper.Map<List<UserListDto>>(m.TodoAssignees.Select(c => c.UserFk)),
+                            AssigneeName = string.Join(", ", m.TodoAssignees.Select(c => c.UserFk.FullName))
+                        }).ToList()
 
-            //where o.Id == id
-            //select new GetManagementReviewForViewDto()
-            //{
-            //    ManagementReview = new ManagementReviewDto
-            //    {
-            //        Objective = o.Objective,
-            //        StartTime = o.StartTime,
-            //        EndTime = o.EndTime,
-            //        MeetingLocation = o.MeetingLocation,
-            //        TenantId = o.TenantId,
-            //        MeetingType = (from o1 in _ltMeetingTypeRepository.GetAll() where o1.Id == o.MeetingTypeId select o1.MeetingTypeName).FirstOrDefault(),
-            //        OrganizationUnit = (from o1 in _organizationUnitRepository.GetAll() where o1.Id == o.OrganizationUnitId select o1.DisplayName).FirstOrDefault(),
-            //    },
-            //    Agenda = ObjectMapper.Map<List<ManagementReviewAgendaDto>>(Agenda),
-            //    Participant = ObjectMapper.Map<List<UserLoginInfoDto>>(Participant),
-            //    Minutes = ObjectMapper.Map<List<AgendaMinuteDto>>(Minutes),
-            //    Task = ObjectMapper.Map<List<TodolistDto>>(Task.Include(c => c.AssignedToFk))
+            where o.Id == id
+            select new GetManagementReviewForViewDto()
+            {
+                ManagementReview = new ManagementReviewDto
+                {
+                    Objective = o.Objective,
+                    StartTime = o.StartTime,
+                    EndTime = o.EndTime,
+                    MeetingLocation = o.MeetingLocation,
+                    TenantId = o.TenantId,
+                    MeetingType = (from o1 in _ltMeetingTypeRepository.GetAll() where o1.Id == o.MeetingTypeId select o1.MeetingTypeName).FirstOrDefault(),
+                    OrganizationUnit = (from o1 in _organizationUnitRepository.GetAll() where o1.Id == o.OrganizationUnitId select o1.DisplayName).FirstOrDefault(),
+                },
+                Agenda = ObjectMapper.Map<List<ManagementReviewAgendaDto>>(Agenda),
+                Participant = ObjectMapper.Map<List<UserLoginInfoDto>>(Participant),
+                Minutes = ObjectMapper.Map<List<AgendaMinuteDto>>(Minutes),
+                Task = ObjectMapper.Map<List<TodolistDto>>(Task)
 
-            //}).ToList();
+            }).ToList();
             var report = new ViewMinutesReport();
-            //report.DataSource = viewModel;
-            report.DataSource = dtoList;
+            report.DataSource = ViewModel;
+          //  report.DataSource = dtoList;
             return View(report);
         }
 
