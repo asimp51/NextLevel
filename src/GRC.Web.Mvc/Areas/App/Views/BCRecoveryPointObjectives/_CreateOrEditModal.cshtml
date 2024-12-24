@@ -28,19 +28,24 @@
 									<input class="form-control" id="BCRecoveryPointObjective_Description" value="@Model.BCRecoveryPointObjective.Description" type="text" name="description"     />
 								</div>
 					
-								<div class="form-group">
-									<label for="BCRecoveryPointObjective_RPONumber">@L("RPONumber")</label>
-									<input class="form-control m-input" id="BCRecoveryPointObjective_RPONumber" value="@Model.BCRecoveryPointObjective.RPONumber?.ToString(CultureInfo.InvariantCulture)" type="number" name="rpoNumber"  />
-								</div>
-					
-								<div class="form-group">
-									<label for="BCRecoveryPointObjective_RPOSign">@L("RPOSign")</label>
-									<input class="form-control m-input" id="BCRecoveryPointObjective_RPOSign" value="@Model.BCRecoveryPointObjective.RPOSign?.ToString(CultureInfo.InvariantCulture)" type="number" name="rpoSign"  />
-								</div>
 					
 								<div class="form-group">
 									<label for="BCRecoveryPointObjective_RPORange">@L("RPORange")</label>
-									<input class="form-control m-input" id="BCRecoveryPointObjective_RPORange" value="@Model.BCRecoveryPointObjective.RPORange?.ToString(CultureInfo.InvariantCulture)" type="number" name="rpoRange"  />
+                <div class="input-group-prepend">
+					<div class="input-group-prepend">
+						@Html.DropDownList("rpoSign", new SelectList(Model.BCRecoveryPointObjective.Sign, "Id", "DisplayName", (Model.IsEditMode ? Model.BCRecoveryPointObjective.RPOSign.ToString() : "")), @L("PleaseSelect"), new { @class = "form-control", @required = "required" })
+
+					</div>
+                    <div class="input-group-append input-group-prepend">
+						@Html.DropDownList("rpoNumber", new SelectList(Model.BCRecoveryPointObjective.Number, "Id", "DisplayName", (Model.IsEditMode ? Model.BCRecoveryPointObjective.RPONumber.ToString() : "")), @L("PleaseSelect"), new { @class = "form-control", @required = "required" })
+
+                    </div>
+
+                    <div class="input-group-append">
+						@Html.DropDownList("rpoRange", new SelectList(Model.BCRecoveryPointObjective.Range, "Id", "DisplayName", (Model.IsEditMode ? Model.BCRecoveryPointObjective.RPORange.ToString() : "")), @L("PleaseSelect"), new { @class = "form-control", @required = "required" })
+
+                    </div>
+                </div>
 								</div>
 					
                 

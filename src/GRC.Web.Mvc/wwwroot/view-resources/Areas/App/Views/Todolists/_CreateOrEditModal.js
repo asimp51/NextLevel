@@ -135,7 +135,7 @@
                     var col3=currentRow.find("label").text(); // get current row 3rd TD
                      let task = {
                          ParentId: $("#MasterId").val(),
-                      //   MasterRecordId: $("#MasterId").val(),
+                         MasterRecordId: $("#MasterId").val(),
 
                         Title:col3, 
                         ModuleId: $('#ModuleId').val(),
@@ -149,7 +149,7 @@
                     var col3=currentRow.find("label").text(); // get current row 3rd TD
                      let task = {
                          ParentId: $("#MasterId").val(),
-                       //  MasterRecordId: $("#MasterId").val(),
+                        MasterRecordId: $("#MasterId").val(),
 
                         Title:col3, 
                          ModuleId: $('#ModuleId').val(),
