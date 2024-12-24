@@ -15,7 +15,7 @@ namespace GRC.MRM
 		public virtual int ManagementReviewId { get; set; }
 		
 		public virtual int ParticipantId { get; set; }
-		
+       
 
     }
 }
