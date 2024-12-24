@@ -18,6 +18,16 @@ namespace GRC.MRM
 		public virtual string MeetingAgenda { get; set; }
 		
 		public virtual int? Progress { get; set; }
+        public virtual string Notes { get; set; }
+
+
+        public virtual string FilePath { get; set; }
+        public virtual string FileExtension { get; set; }
+
+        public virtual string FileName { get; set; }
+
+        public virtual int? FileSize { get; set; }
+        public virtual bool AssignTask { get; set; }
 
         public List<AgendaMinute> AgendaMinutes { get; set; }
 
