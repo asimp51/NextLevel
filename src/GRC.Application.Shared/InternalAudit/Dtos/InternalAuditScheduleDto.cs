@@ -140,6 +140,7 @@ namespace GRC.InternalAudit.Dtos
         public string IncidentPreventionName { get; set; }
 
     }
+
     public class PercentageDto
     {
         public int? Compliant { get; set; }
@@ -168,6 +169,26 @@ namespace GRC.InternalAudit.Dtos
         public string MasterTitle { get; set; }
         public int? Id { get; set; }
 
+
+    }
+    public class IncidentGeneralInfoReport
+    {
+        public List<IncidentFileDto> MyFiles { get; set; } = new List<IncidentFileDto>();
+
+        
+        public string IncidentCategoryCategoryName { get; set; }
+
+        public string IncidentSubCategoryName { get; set; }
+
+        public DateTime IncidentDate { get; set; }
+        public DateTime ReportedDate { get; set; }
+
+        public string SiteOrProject { get; set; }
+        public string Shift { get; set; }
+
+        public string Location { get; set; }
+
+        public string OrganizationUnitDisplayName { get; set; }
 
     }
 }

@@ -60,6 +60,7 @@ namespace GRC.Inspection
 		
 		Task<List<IncidentIncidentPreventionLookupTableDto>> GetAllIncidentPreventionForTableDropdown();
         Task<List<IncidentReportViewModel>> GetIncidentByReport(int? id);
+        Task<IncidentGeneralInfoReport> generaInformationIncident(int? id);
 
     }
 }

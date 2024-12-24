@@ -2016,7 +2016,7 @@ namespace GRC.Inspection
         {
             var filteredIncidents = _incidentRepository.GetAll()
                         .Include(e => e.AssigneeFk)
-
+                        .Include(e => e.AssaultDepartmentFk)
                         .Include(e => e.ReportedByFk)
                         .Include(e => e.EmployeeFk)
                         .Include(e => e.IncidentAnalysisFk)
@@ -2113,6 +2113,11 @@ namespace GRC.Inspection
             return incidentReportViewModels;
 
 
+        }
+
+        public Task<IncidentGeneralInfoReport> generaInformationIncident(int? id)
+        {
+            throw new NotImplementedException();
         }
     }
 }
