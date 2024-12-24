@@ -2021,8 +2021,6 @@ namespace GRC.Inspection
                         .Include(e => e.EmployeeFk)
                         .Include(e => e.IncidentAnalysisFk)
                         .Include(e => e.IncidentTreatmentFk)
-                        .Include(e => e.AssaultUserFk)
-                        .Include(e => e.AssaultDepartmentFk)
                         .Include(e => e.IncidentUnsafeConditionFk)
                         .Include(e => e.IncidentUnsafePeopleFk)
                         .Include(e => e.IncidentPreventionFk);
