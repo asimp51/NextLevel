@@ -3,6 +3,7 @@ using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 using Abp.Domain.Entities.Auditing;
 using Abp.Domain.Entities;
+using System.Collections.Generic;
 
 namespace GRC.MRM
 {
@@ -17,7 +18,8 @@ namespace GRC.MRM
 		public virtual string MeetingAgenda { get; set; }
 		
 		public virtual int? Progress { get; set; }
-		
+
+        public List<AgendaMinute> AgendaMinutes { get; set; }
 
     }
 }
