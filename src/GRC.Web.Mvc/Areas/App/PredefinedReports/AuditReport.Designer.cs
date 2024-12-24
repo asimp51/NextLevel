@@ -33,10 +33,6 @@
             DevExpress.XtraPrinting.Shape.ShapeRectangle shapeRectangle1 = new DevExpress.XtraPrinting.Shape.ShapeRectangle();
             this.TopMargin1 = new DevExpress.XtraReports.UI.TopMarginBand();
             this.ReportHeader1 = new DevExpress.XtraReports.UI.ReportHeaderBand();
-            this.PageHeader1 = new DevExpress.XtraReports.UI.PageHeaderBand();
-            this.Detail1 = new DevExpress.XtraReports.UI.DetailBand();
-            this.DetailReport1 = new DevExpress.XtraReports.UI.DetailReportBand();
-            this.BottomMargin1 = new DevExpress.XtraReports.UI.BottomMarginBand();
             this.pageBreak6 = new DevExpress.XtraReports.UI.XRPageBreak();
             this.richText3 = new DevExpress.XtraReports.UI.XRRichText();
             this.pageBreak5 = new DevExpress.XtraReports.UI.XRPageBreak();
@@ -45,6 +41,38 @@
             this.richText1 = new DevExpress.XtraReports.UI.XRRichText();
             this.pageBreak3 = new DevExpress.XtraReports.UI.XRPageBreak();
             this.panel1 = new DevExpress.XtraReports.UI.XRPanel();
+            this.table11 = new DevExpress.XtraReports.UI.XRTable();
+            this.tableRow11 = new DevExpress.XtraReports.UI.XRTableRow();
+            this.tableCell18 = new DevExpress.XtraReports.UI.XRTableCell();
+            this.tableCell19 = new DevExpress.XtraReports.UI.XRTableCell();
+            this.table10 = new DevExpress.XtraReports.UI.XRTable();
+            this.tableRow10 = new DevExpress.XtraReports.UI.XRTableRow();
+            this.tableCell16 = new DevExpress.XtraReports.UI.XRTableCell();
+            this.tableCell17 = new DevExpress.XtraReports.UI.XRTableCell();
+            this.table9 = new DevExpress.XtraReports.UI.XRTable();
+            this.tableRow9 = new DevExpress.XtraReports.UI.XRTableRow();
+            this.tableCell14 = new DevExpress.XtraReports.UI.XRTableCell();
+            this.tableCell15 = new DevExpress.XtraReports.UI.XRTableCell();
+            this.table8 = new DevExpress.XtraReports.UI.XRTable();
+            this.tableRow8 = new DevExpress.XtraReports.UI.XRTableRow();
+            this.tableCell12 = new DevExpress.XtraReports.UI.XRTableCell();
+            this.tableCell13 = new DevExpress.XtraReports.UI.XRTableCell();
+            this.table7 = new DevExpress.XtraReports.UI.XRTable();
+            this.tableRow7 = new DevExpress.XtraReports.UI.XRTableRow();
+            this.tableCell10 = new DevExpress.XtraReports.UI.XRTableCell();
+            this.tableCell11 = new DevExpress.XtraReports.UI.XRTableCell();
+            this.table6 = new DevExpress.XtraReports.UI.XRTable();
+            this.tableRow6 = new DevExpress.XtraReports.UI.XRTableRow();
+            this.tableCell8 = new DevExpress.XtraReports.UI.XRTableCell();
+            this.tableCell9 = new DevExpress.XtraReports.UI.XRTableCell();
+            this.table5 = new DevExpress.XtraReports.UI.XRTable();
+            this.tableRow5 = new DevExpress.XtraReports.UI.XRTableRow();
+            this.tableCell5 = new DevExpress.XtraReports.UI.XRTableCell();
+            this.tableCell7 = new DevExpress.XtraReports.UI.XRTableCell();
+            this.table4 = new DevExpress.XtraReports.UI.XRTable();
+            this.tableRow4 = new DevExpress.XtraReports.UI.XRTableRow();
+            this.tableCell2 = new DevExpress.XtraReports.UI.XRTableCell();
+            this.tableCell6 = new DevExpress.XtraReports.UI.XRTableCell();
             this.pageBreak2 = new DevExpress.XtraReports.UI.XRPageBreak();
             this.tableOfContents1 = new DevExpress.XtraReports.UI.XRTableOfContents();
             this.pageBreak1 = new DevExpress.XtraReports.UI.XRPageBreak();
@@ -52,63 +80,35 @@
             this.label3 = new DevExpress.XtraReports.UI.XRLabel();
             this.label2 = new DevExpress.XtraReports.UI.XRLabel();
             this.table2 = new DevExpress.XtraReports.UI.XRTable();
+            this.tableRow2 = new DevExpress.XtraReports.UI.XRTableRow();
+            this.tableCell4 = new DevExpress.XtraReports.UI.XRTableCell();
             this.table1 = new DevExpress.XtraReports.UI.XRTable();
+            this.tableRow1 = new DevExpress.XtraReports.UI.XRTableRow();
+            this.tableCell3 = new DevExpress.XtraReports.UI.XRTableCell();
             this.label1 = new DevExpress.XtraReports.UI.XRLabel();
             this.pictureBox2 = new DevExpress.XtraReports.UI.XRPictureBox();
             this.pictureBox1 = new DevExpress.XtraReports.UI.XRPictureBox();
-            this.table11 = new DevExpress.XtraReports.UI.XRTable();
-            this.table10 = new DevExpress.XtraReports.UI.XRTable();
-            this.table9 = new DevExpress.XtraReports.UI.XRTable();
-            this.table8 = new DevExpress.XtraReports.UI.XRTable();
-            this.table7 = new DevExpress.XtraReports.UI.XRTable();
-            this.table6 = new DevExpress.XtraReports.UI.XRTable();
-            this.table5 = new DevExpress.XtraReports.UI.XRTable();
-            this.table4 = new DevExpress.XtraReports.UI.XRTable();
-            this.tableRow11 = new DevExpress.XtraReports.UI.XRTableRow();
-            this.tableCell18 = new DevExpress.XtraReports.UI.XRTableCell();
-            this.tableCell19 = new DevExpress.XtraReports.UI.XRTableCell();
-            this.tableRow10 = new DevExpress.XtraReports.UI.XRTableRow();
-            this.tableCell16 = new DevExpress.XtraReports.UI.XRTableCell();
-            this.tableCell17 = new DevExpress.XtraReports.UI.XRTableCell();
-            this.tableRow9 = new DevExpress.XtraReports.UI.XRTableRow();
-            this.tableCell14 = new DevExpress.XtraReports.UI.XRTableCell();
-            this.tableCell15 = new DevExpress.XtraReports.UI.XRTableCell();
-            this.tableRow8 = new DevExpress.XtraReports.UI.XRTableRow();
-            this.tableCell12 = new DevExpress.XtraReports.UI.XRTableCell();
-            this.tableCell13 = new DevExpress.XtraReports.UI.XRTableCell();
-            this.tableRow7 = new DevExpress.XtraReports.UI.XRTableRow();
-            this.tableCell10 = new DevExpress.XtraReports.UI.XRTableCell();
-            this.tableCell11 = new DevExpress.XtraReports.UI.XRTableCell();
-            this.tableRow6 = new DevExpress.XtraReports.UI.XRTableRow();
-            this.tableCell8 = new DevExpress.XtraReports.UI.XRTableCell();
-            this.tableCell9 = new DevExpress.XtraReports.UI.XRTableCell();
-            this.tableRow5 = new DevExpress.XtraReports.UI.XRTableRow();
-            this.tableCell5 = new DevExpress.XtraReports.UI.XRTableCell();
-            this.tableCell7 = new DevExpress.XtraReports.UI.XRTableCell();
-            this.tableRow4 = new DevExpress.XtraReports.UI.XRTableRow();
-            this.tableCell2 = new DevExpress.XtraReports.UI.XRTableCell();
-            this.tableCell6 = new DevExpress.XtraReports.UI.XRTableCell();
-            this.tableRow2 = new DevExpress.XtraReports.UI.XRTableRow();
-            this.tableCell4 = new DevExpress.XtraReports.UI.XRTableCell();
-            this.tableRow1 = new DevExpress.XtraReports.UI.XRTableRow();
-            this.tableCell3 = new DevExpress.XtraReports.UI.XRTableCell();
+            this.PageHeader1 = new DevExpress.XtraReports.UI.PageHeaderBand();
             this.table3 = new DevExpress.XtraReports.UI.XRTable();
-            this.label7 = new DevExpress.XtraReports.UI.XRLabel();
-            this.pictureBox3 = new DevExpress.XtraReports.UI.XRPictureBox();
             this.tableRow3 = new DevExpress.XtraReports.UI.XRTableRow();
             this.tableCell1 = new DevExpress.XtraReports.UI.XRTableCell();
+            this.label7 = new DevExpress.XtraReports.UI.XRLabel();
+            this.pictureBox3 = new DevExpress.XtraReports.UI.XRPictureBox();
+            this.Detail1 = new DevExpress.XtraReports.UI.DetailBand();
+            this.DetailReport1 = new DevExpress.XtraReports.UI.DetailReportBand();
             this.Detail2 = new DevExpress.XtraReports.UI.DetailBand();
-            this.DetailReport2 = new DevExpress.XtraReports.UI.DetailReportBand();
             this.label5 = new DevExpress.XtraReports.UI.XRLabel();
+            this.DetailReport2 = new DevExpress.XtraReports.UI.DetailReportBand();
             this.Detail3 = new DevExpress.XtraReports.UI.DetailBand();
-            this.DetailReport3 = new DevExpress.XtraReports.UI.DetailReportBand();
             this.gauge1 = new DevExpress.XtraReports.UI.XRGauge();
             this.label6 = new DevExpress.XtraReports.UI.XRLabel();
+            this.DetailReport3 = new DevExpress.XtraReports.UI.DetailReportBand();
             this.Detail4 = new DevExpress.XtraReports.UI.DetailBand();
             this.shape1 = new DevExpress.XtraReports.UI.XRShape();
             this.richText4 = new DevExpress.XtraReports.UI.XRRichText();
             this.label8 = new DevExpress.XtraReports.UI.XRLabel();
             this.objectDataSource1 = new DevExpress.DataAccess.ObjectBinding.ObjectDataSource(this.components);
+            this.BottomMargin1 = new DevExpress.XtraReports.UI.BottomMarginBand();
             this.label21 = new DevExpress.XtraReports.UI.XRLabel();
             this.pageInfo2 = new DevExpress.XtraReports.UI.XRPageInfo();
             this.pageInfo1 = new DevExpress.XtraReports.UI.XRPageInfo();
@@ -116,8 +116,6 @@
             ((System.ComponentModel.ISupportInitialize)(this.richText3)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.richText2)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.richText1)).BeginInit();
-            ((System.ComponentModel.ISupportInitialize)(this.table2)).BeginInit();
-            ((System.ComponentModel.ISupportInitialize)(this.table1)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.table11)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.table10)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.table9)).BeginInit();
@@ -126,6 +124,8 @@
             ((System.ComponentModel.ISupportInitialize)(this.table6)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.table5)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.table4)).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)(this.table2)).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)(this.table1)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.table3)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.richText4)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.objectDataSource1)).BeginInit();
@@ -158,42 +158,8 @@
             this.label1,
             this.pictureBox2,
             this.pictureBox1});
-            this.ReportHeader1.Expanded = false;
             this.ReportHeader1.HeightF = 1743.193F;
             this.ReportHeader1.Name = "ReportHeader1";
-            // 
-            // PageHeader1
-            // 
-            this.PageHeader1.Controls.AddRange(new DevExpress.XtraReports.UI.XRControl[] {
-            this.table3,
-            this.label7,
-            this.pictureBox3});
-            this.PageHeader1.Expanded = false;
-            this.PageHeader1.HeightF = 64.598F;
-            this.PageHeader1.Name = "PageHeader1";
-            // 
-            // Detail1
-            // 
-            this.Detail1.HeightF = 1.042F;
-            this.Detail1.Name = "Detail1";
-            // 
-            // DetailReport1
-            // 
-            this.DetailReport1.Bands.AddRange(new DevExpress.XtraReports.UI.Band[] {
-            this.Detail2,
-            this.DetailReport2});
-            this.DetailReport1.DataMember = "Items.Result.AuditReports";
-            this.DetailReport1.DataSource = this.objectDataSource1;
-            this.DetailReport1.Level = 0;
-            this.DetailReport1.Name = "DetailReport1";
-            // 
-            // BottomMargin1
-            // 
-            this.BottomMargin1.Controls.AddRange(new DevExpress.XtraReports.UI.XRControl[] {
-            this.label21,
-            this.pageInfo2,
-            this.pageInfo1});
-            this.BottomMargin1.Name = "BottomMargin1";
             // 
             // pageBreak6
             // 
@@ -262,6 +228,298 @@
             this.panel1.SizeF = new System.Drawing.SizeF(650F, 232.639F);
             this.panel1.StylePriority.UsePadding = false;
             // 
+            // table11
+            // 
+            this.table11.LocationFloat = new DevExpress.Utils.PointFloat(0F, 190.846F);
+            this.table11.Name = "table11";
+            this.table11.Rows.AddRange(new DevExpress.XtraReports.UI.XRTableRow[] {
+            this.tableRow11});
+            this.table11.SizeF = new System.Drawing.SizeF(563.542F, 25F);
+            // 
+            // tableRow11
+            // 
+            this.tableRow11.Cells.AddRange(new DevExpress.XtraReports.UI.XRTableCell[] {
+            this.tableCell18,
+            this.tableCell19});
+            this.tableRow11.Name = "tableRow11";
+            this.tableRow11.Weight = 1D;
+            // 
+            // tableCell18
+            // 
+            this.tableCell18.Multiline = true;
+            this.tableCell18.Name = "tableCell18";
+            this.tableCell18.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 6, 0, 100F);
+            this.tableCell18.StylePriority.UsePadding = false;
+            this.tableCell18.Text = "Additional Team Member(s):\t\n";
+            this.tableCell18.Weight = 3.5822853333333327D;
+            // 
+            // tableCell19
+            // 
+            this.tableCell19.ExpressionBindings.AddRange(new DevExpress.XtraReports.UI.ExpressionBinding[] {
+            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Tag", "[Items.Result.InternalAuditSchedule.AuditTeam]")});
+            this.tableCell19.Multiline = true;
+            this.tableCell19.Name = "tableCell19";
+            this.tableCell19.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 6, 0, 100F);
+            this.tableCell19.Scripts.OnBeforePrint = "tableCell19_BeforePrint";
+            this.tableCell19.StylePriority.UsePadding = false;
+            this.tableCell19.Text = "tableCell6";
+            this.tableCell19.Weight = 3.5822853333333327D;
+            // 
+            // table10
+            // 
+            this.table10.LocationFloat = new DevExpress.Utils.PointFloat(0F, 162.721F);
+            this.table10.Name = "table10";
+            this.table10.Rows.AddRange(new DevExpress.XtraReports.UI.XRTableRow[] {
+            this.tableRow10});
+            this.table10.SizeF = new System.Drawing.SizeF(563.542F, 25F);
+            // 
+            // tableRow10
+            // 
+            this.tableRow10.Cells.AddRange(new DevExpress.XtraReports.UI.XRTableCell[] {
+            this.tableCell16,
+            this.tableCell17});
+            this.tableRow10.Name = "tableRow10";
+            this.tableRow10.Weight = 1D;
+            // 
+            // tableCell16
+            // 
+            this.tableCell16.Multiline = true;
+            this.tableCell16.Name = "tableCell16";
+            this.tableCell16.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 6, 0, 100F);
+            this.tableCell16.StylePriority.UsePadding = false;
+            this.tableCell16.Text = "Lead Auditor";
+            this.tableCell16.Weight = 3.5822853333333327D;
+            // 
+            // tableCell17
+            // 
+            this.tableCell17.ExpressionBindings.AddRange(new DevExpress.XtraReports.UI.ExpressionBinding[] {
+            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Tag", "[Items.Result.InternalAuditSchedule.Auditor]")});
+            this.tableCell17.Multiline = true;
+            this.tableCell17.Name = "tableCell17";
+            this.tableCell17.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 6, 0, 100F);
+            this.tableCell17.Scripts.OnBeforePrint = "tableCell17_BeforePrint";
+            this.tableCell17.StylePriority.UsePadding = false;
+            this.tableCell17.Text = "tableCell6";
+            this.tableCell17.Weight = 3.5822853333333327D;
+            // 
+            // table9
+            // 
+            this.table9.LocationFloat = new DevExpress.Utils.PointFloat(0F, 134.596F);
+            this.table9.Name = "table9";
+            this.table9.Rows.AddRange(new DevExpress.XtraReports.UI.XRTableRow[] {
+            this.tableRow9});
+            this.table9.SizeF = new System.Drawing.SizeF(563.542F, 25F);
+            // 
+            // tableRow9
+            // 
+            this.tableRow9.Cells.AddRange(new DevExpress.XtraReports.UI.XRTableCell[] {
+            this.tableCell14,
+            this.tableCell15});
+            this.tableRow9.Name = "tableRow9";
+            this.tableRow9.Weight = 1D;
+            // 
+            // tableCell14
+            // 
+            this.tableCell14.Multiline = true;
+            this.tableCell14.Name = "tableCell14";
+            this.tableCell14.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 6, 0, 100F);
+            this.tableCell14.StylePriority.UsePadding = false;
+            this.tableCell14.Text = "Audit End Date\n";
+            this.tableCell14.Weight = 3.5822853333333327D;
+            // 
+            // tableCell15
+            // 
+            this.tableCell15.ExpressionBindings.AddRange(new DevExpress.XtraReports.UI.ExpressionBinding[] {
+            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Text", "[Items.Result.InternalAuditSchedule.InternalAuditPlan.EndDate]")});
+            this.tableCell15.Multiline = true;
+            this.tableCell15.Name = "tableCell15";
+            this.tableCell15.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 6, 0, 100F);
+            this.tableCell15.StylePriority.UsePadding = false;
+            this.tableCell15.Text = "tableCell6";
+            this.tableCell15.TextFormatString = "{0:dddd, dd MMMM yyyy}";
+            this.tableCell15.Weight = 3.5822853333333327D;
+            // 
+            // table8
+            // 
+            this.table8.LocationFloat = new DevExpress.Utils.PointFloat(0F, 105.429F);
+            this.table8.Name = "table8";
+            this.table8.Rows.AddRange(new DevExpress.XtraReports.UI.XRTableRow[] {
+            this.tableRow8});
+            this.table8.SizeF = new System.Drawing.SizeF(563.542F, 25F);
+            // 
+            // tableRow8
+            // 
+            this.tableRow8.Cells.AddRange(new DevExpress.XtraReports.UI.XRTableCell[] {
+            this.tableCell12,
+            this.tableCell13});
+            this.tableRow8.Name = "tableRow8";
+            this.tableRow8.Weight = 1D;
+            // 
+            // tableCell12
+            // 
+            this.tableCell12.Multiline = true;
+            this.tableCell12.Name = "tableCell12";
+            this.tableCell12.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 6, 0, 100F);
+            this.tableCell12.StylePriority.UsePadding = false;
+            this.tableCell12.Text = "Audit Start Date";
+            this.tableCell12.Weight = 3.5822853333333327D;
+            // 
+            // tableCell13
+            // 
+            this.tableCell13.ExpressionBindings.AddRange(new DevExpress.XtraReports.UI.ExpressionBinding[] {
+            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Text", "[Items.Result.InternalAuditSchedule.InternalAuditPlan.StartDate]")});
+            this.tableCell13.Multiline = true;
+            this.tableCell13.Name = "tableCell13";
+            this.tableCell13.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 6, 0, 100F);
+            this.tableCell13.StylePriority.UsePadding = false;
+            this.tableCell13.Text = "tableCell6";
+            this.tableCell13.TextFormatString = "{0:dddd, dd MMMM yyyy}";
+            this.tableCell13.Weight = 3.5822853333333327D;
+            // 
+            // table7
+            // 
+            this.table7.LocationFloat = new DevExpress.Utils.PointFloat(0F, 50.473F);
+            this.table7.Name = "table7";
+            this.table7.Rows.AddRange(new DevExpress.XtraReports.UI.XRTableRow[] {
+            this.tableRow7});
+            this.table7.SizeF = new System.Drawing.SizeF(563.542F, 25F);
+            // 
+            // tableRow7
+            // 
+            this.tableRow7.Cells.AddRange(new DevExpress.XtraReports.UI.XRTableCell[] {
+            this.tableCell10,
+            this.tableCell11});
+            this.tableRow7.Name = "tableRow7";
+            this.tableRow7.Weight = 1D;
+            // 
+            // tableCell10
+            // 
+            this.tableCell10.Multiline = true;
+            this.tableCell10.Name = "tableCell10";
+            this.tableCell10.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 6, 0, 100F);
+            this.tableCell10.StylePriority.UsePadding = false;
+            this.tableCell10.Text = "Audit Standard(s)/ Criteria:\t\n";
+            this.tableCell10.Weight = 3.5822853333333327D;
+            // 
+            // tableCell11
+            // 
+            this.tableCell11.ExpressionBindings.AddRange(new DevExpress.XtraReports.UI.ExpressionBinding[] {
+            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Text", "[Items.Result.InternalAuditSchedule.AuditCriteria]")});
+            this.tableCell11.Multiline = true;
+            this.tableCell11.Name = "tableCell11";
+            this.tableCell11.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 6, 0, 100F);
+            this.tableCell11.StylePriority.UsePadding = false;
+            this.tableCell11.Text = "tableCell6";
+            this.tableCell11.Weight = 3.5822853333333327D;
+            // 
+            // table6
+            // 
+            this.table6.LocationFloat = new DevExpress.Utils.PointFloat(0F, 76.28F);
+            this.table6.Name = "table6";
+            this.table6.Rows.AddRange(new DevExpress.XtraReports.UI.XRTableRow[] {
+            this.tableRow6});
+            this.table6.SizeF = new System.Drawing.SizeF(563.542F, 25F);
+            // 
+            // tableRow6
+            // 
+            this.tableRow6.Cells.AddRange(new DevExpress.XtraReports.UI.XRTableCell[] {
+            this.tableCell8,
+            this.tableCell9});
+            this.tableRow6.Name = "tableRow6";
+            this.tableRow6.Weight = 1D;
+            // 
+            // tableCell8
+            // 
+            this.tableCell8.Multiline = true;
+            this.tableCell8.Name = "tableCell8";
+            this.tableCell8.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 6, 0, 100F);
+            this.tableCell8.StylePriority.UsePadding = false;
+            this.tableCell8.Text = "Auditee Representatives:\t\n";
+            this.tableCell8.Weight = 3.5822853333333327D;
+            // 
+            // tableCell9
+            // 
+            this.tableCell9.ExpressionBindings.AddRange(new DevExpress.XtraReports.UI.ExpressionBinding[] {
+            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Text", "[Items.Result.InternalAuditSchedule.OrganizationUnit]")});
+            this.tableCell9.Multiline = true;
+            this.tableCell9.Name = "tableCell9";
+            this.tableCell9.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 6, 0, 100F);
+            this.tableCell9.StylePriority.UsePadding = false;
+            this.tableCell9.Text = "tableCell6";
+            this.tableCell9.Weight = 3.5822853333333327D;
+            // 
+            // table5
+            // 
+            this.table5.LocationFloat = new DevExpress.Utils.PointFloat(0F, 25F);
+            this.table5.Name = "table5";
+            this.table5.Rows.AddRange(new DevExpress.XtraReports.UI.XRTableRow[] {
+            this.tableRow5});
+            this.table5.SizeF = new System.Drawing.SizeF(563.542F, 25F);
+            // 
+            // tableRow5
+            // 
+            this.tableRow5.Cells.AddRange(new DevExpress.XtraReports.UI.XRTableCell[] {
+            this.tableCell5,
+            this.tableCell7});
+            this.tableRow5.Name = "tableRow5";
+            this.tableRow5.Weight = 1D;
+            // 
+            // tableCell5
+            // 
+            this.tableCell5.Multiline = true;
+            this.tableCell5.Name = "tableCell5";
+            this.tableCell5.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 6, 0, 100F);
+            this.tableCell5.StylePriority.UsePadding = false;
+            this.tableCell5.Text = "Audit Type";
+            this.tableCell5.Weight = 3.5822853333333327D;
+            // 
+            // tableCell7
+            // 
+            this.tableCell7.ExpressionBindings.AddRange(new DevExpress.XtraReports.UI.ExpressionBinding[] {
+            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Text", "[Items.Result.InternalAuditSchedule.InternalAuditSchedule.AuditType]")});
+            this.tableCell7.Multiline = true;
+            this.tableCell7.Name = "tableCell7";
+            this.tableCell7.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 6, 0, 100F);
+            this.tableCell7.StylePriority.UsePadding = false;
+            this.tableCell7.Text = "tableCell6";
+            this.tableCell7.Weight = 3.5822853333333327D;
+            // 
+            // table4
+            // 
+            this.table4.LocationFloat = new DevExpress.Utils.PointFloat(0F, 0F);
+            this.table4.Name = "table4";
+            this.table4.Rows.AddRange(new DevExpress.XtraReports.UI.XRTableRow[] {
+            this.tableRow4});
+            this.table4.SizeF = new System.Drawing.SizeF(563.542F, 25F);
+            // 
+            // tableRow4
+            // 
+            this.tableRow4.Cells.AddRange(new DevExpress.XtraReports.UI.XRTableCell[] {
+            this.tableCell2,
+            this.tableCell6});
+            this.tableRow4.Name = "tableRow4";
+            this.tableRow4.Weight = 1D;
+            // 
+            // tableCell2
+            // 
+            this.tableCell2.Multiline = true;
+            this.tableCell2.Name = "tableCell2";
+            this.tableCell2.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 6, 0, 100F);
+            this.tableCell2.StylePriority.UsePadding = false;
+            this.tableCell2.Text = "Company Name";
+            this.tableCell2.Weight = 3.5822853333333327D;
+            // 
+            // tableCell6
+            // 
+            this.tableCell6.ExpressionBindings.AddRange(new DevExpress.XtraReports.UI.ExpressionBinding[] {
+            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Text", "[Items.Result.InternalAuditSchedule.TenantName]")});
+            this.tableCell6.Multiline = true;
+            this.tableCell6.Name = "tableCell6";
+            this.tableCell6.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 6, 0, 100F);
+            this.tableCell6.StylePriority.UsePadding = false;
+            this.tableCell6.Text = "tableCell6";
+            this.tableCell6.Weight = 3.5822853333333327D;
+            // 
             // pageBreak2
             // 
             this.pageBreak2.LocationFloat = new DevExpress.Utils.PointFloat(0F, 1076.166F);
@@ -327,6 +585,28 @@
             this.tableRow2});
             this.table2.SizeF = new System.Drawing.SizeF(355.208F, 25F);
             // 
+            // tableRow2
+            // 
+            this.tableRow2.Cells.AddRange(new DevExpress.XtraReports.UI.XRTableCell[] {
+            this.tableCell4});
+            this.tableRow2.Name = "tableRow2";
+            this.tableRow2.Weight = 1D;
+            // 
+            // tableCell4
+            // 
+            this.tableCell4.ExpressionBindings.AddRange(new DevExpress.XtraReports.UI.ExpressionBinding[] {
+            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Text", "[Items.Result.InternalAuditSchedule.InternalAuditPlan.StartDate]")});
+            this.tableCell4.Font = new System.Drawing.Font("Calibri", 18F, System.Drawing.FontStyle.Bold);
+            this.tableCell4.Multiline = true;
+            this.tableCell4.Name = "tableCell4";
+            this.tableCell4.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
+            this.tableCell4.StylePriority.UseFont = false;
+            this.tableCell4.StylePriority.UseTextAlignment = false;
+            this.tableCell4.Text = "tableCell1";
+            this.tableCell4.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleLeft;
+            this.tableCell4.TextFormatString = "{0:dddd, dd MMMM yyyy}";
+            this.tableCell4.Weight = 1.6394215384615392D;
+            // 
             // table1
             // 
             this.table1.LocationFloat = new DevExpress.Utils.PointFloat(294.792F, 213.541F);
@@ -334,6 +614,28 @@
             this.table1.Rows.AddRange(new DevExpress.XtraReports.UI.XRTableRow[] {
             this.tableRow1});
             this.table1.SizeF = new System.Drawing.SizeF(355.208F, 25F);
+            // 
+            // tableRow1
+            // 
+            this.tableRow1.Cells.AddRange(new DevExpress.XtraReports.UI.XRTableCell[] {
+            this.tableCell3});
+            this.tableRow1.Name = "tableRow1";
+            this.tableRow1.Weight = 1D;
+            // 
+            // tableCell3
+            // 
+            this.tableCell3.ExpressionBindings.AddRange(new DevExpress.XtraReports.UI.ExpressionBinding[] {
+            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Text", "[Items.Result.InternalAuditSchedule.InternalAuditPlan.EndDate]")});
+            this.tableCell3.Font = new System.Drawing.Font("Calibri", 18F, System.Drawing.FontStyle.Bold);
+            this.tableCell3.Multiline = true;
+            this.tableCell3.Name = "tableCell3";
+            this.tableCell3.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
+            this.tableCell3.StylePriority.UseFont = false;
+            this.tableCell3.StylePriority.UseTextAlignment = false;
+            this.tableCell3.Text = "tableCell3";
+            this.tableCell3.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleLeft;
+            this.tableCell3.TextFormatString = "{0:dddd, dd MMMM yyyy}";
+            this.tableCell3.Weight = 1.6394215384615392D;
             // 
             // label1
             // 
@@ -366,341 +668,15 @@
             this.pictureBox1.SizeF = new System.Drawing.SizeF(316.667F, 78.125F);
             this.pictureBox1.Sizing = DevExpress.XtraPrinting.ImageSizeMode.StretchImage;
             // 
-            // table11
-            // 
-            this.table11.LocationFloat = new DevExpress.Utils.PointFloat(0F, 190.846F);
-            this.table11.Name = "table11";
-            this.table11.Rows.AddRange(new DevExpress.XtraReports.UI.XRTableRow[] {
-            this.tableRow11});
-            this.table11.SizeF = new System.Drawing.SizeF(563.542F, 25F);
-            // 
-            // table10
-            // 
-            this.table10.LocationFloat = new DevExpress.Utils.PointFloat(0F, 162.721F);
-            this.table10.Name = "table10";
-            this.table10.Rows.AddRange(new DevExpress.XtraReports.UI.XRTableRow[] {
-            this.tableRow10});
-            this.table10.SizeF = new System.Drawing.SizeF(563.542F, 25F);
-            // 
-            // table9
-            // 
-            this.table9.LocationFloat = new DevExpress.Utils.PointFloat(0F, 134.596F);
-            this.table9.Name = "table9";
-            this.table9.Rows.AddRange(new DevExpress.XtraReports.UI.XRTableRow[] {
-            this.tableRow9});
-            this.table9.SizeF = new System.Drawing.SizeF(563.542F, 25F);
-            // 
-            // table8
-            // 
-            this.table8.LocationFloat = new DevExpress.Utils.PointFloat(0F, 105.429F);
-            this.table8.Name = "table8";
-            this.table8.Rows.AddRange(new DevExpress.XtraReports.UI.XRTableRow[] {
-            this.tableRow8});
-            this.table8.SizeF = new System.Drawing.SizeF(563.542F, 25F);
-            // 
-            // table7
-            // 
-            this.table7.LocationFloat = new DevExpress.Utils.PointFloat(0F, 50.473F);
-            this.table7.Name = "table7";
-            this.table7.Rows.AddRange(new DevExpress.XtraReports.UI.XRTableRow[] {
-            this.tableRow7});
-            this.table7.SizeF = new System.Drawing.SizeF(563.542F, 25F);
-            // 
-            // table6
-            // 
-            this.table6.LocationFloat = new DevExpress.Utils.PointFloat(0F, 76.28F);
-            this.table6.Name = "table6";
-            this.table6.Rows.AddRange(new DevExpress.XtraReports.UI.XRTableRow[] {
-            this.tableRow6});
-            this.table6.SizeF = new System.Drawing.SizeF(563.542F, 25F);
-            // 
-            // table5
-            // 
-            this.table5.LocationFloat = new DevExpress.Utils.PointFloat(0F, 25F);
-            this.table5.Name = "table5";
-            this.table5.Rows.AddRange(new DevExpress.XtraReports.UI.XRTableRow[] {
-            this.tableRow5});
-            this.table5.SizeF = new System.Drawing.SizeF(563.542F, 25F);
-            // 
-            // table4
-            // 
-            this.table4.LocationFloat = new DevExpress.Utils.PointFloat(0F, 0F);
-            this.table4.Name = "table4";
-            this.table4.Rows.AddRange(new DevExpress.XtraReports.UI.XRTableRow[] {
-            this.tableRow4});
-            this.table4.SizeF = new System.Drawing.SizeF(563.542F, 25F);
-            // 
-            // tableRow11
-            // 
-            this.tableRow11.Cells.AddRange(new DevExpress.XtraReports.UI.XRTableCell[] {
-            this.tableCell18,
-            this.tableCell19});
-            this.tableRow11.Name = "tableRow11";
-            this.tableRow11.Weight = 1D;
-            // 
-            // tableCell18
-            // 
-            this.tableCell18.Multiline = true;
-            this.tableCell18.Name = "tableCell18";
-            this.tableCell18.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 6, 0, 100F);
-            this.tableCell18.StylePriority.UsePadding = false;
-            this.tableCell18.Text = "Additional Team Member(s):\t\n";
-            this.tableCell18.Weight = 3.5822853333333327D;
-            // 
-            // tableCell19
-            // 
-            this.tableCell19.ExpressionBindings.AddRange(new DevExpress.XtraReports.UI.ExpressionBinding[] {
-            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Tag", "[Items.Result.InternalAuditSchedule.AuditTeam]")});
-            this.tableCell19.Multiline = true;
-            this.tableCell19.Name = "tableCell19";
-            this.tableCell19.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 6, 0, 100F);
-            this.tableCell19.Scripts.OnBeforePrint = "tableCell19_BeforePrint";
-            this.tableCell19.StylePriority.UsePadding = false;
-            this.tableCell19.Text = "tableCell6";
-            this.tableCell19.Weight = 3.5822853333333327D;
-            // 
-            // tableRow10
-            // 
-            this.tableRow10.Cells.AddRange(new DevExpress.XtraReports.UI.XRTableCell[] {
-            this.tableCell16,
-            this.tableCell17});
-            this.tableRow10.Name = "tableRow10";
-            this.tableRow10.Weight = 1D;
-            // 
-            // tableCell16
-            // 
-            this.tableCell16.Multiline = true;
-            this.tableCell16.Name = "tableCell16";
-            this.tableCell16.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 6, 0, 100F);
-            this.tableCell16.StylePriority.UsePadding = false;
-            this.tableCell16.Text = "Lead Auditor";
-            this.tableCell16.Weight = 3.5822853333333327D;
-            // 
-            // tableCell17
-            // 
-            this.tableCell17.ExpressionBindings.AddRange(new DevExpress.XtraReports.UI.ExpressionBinding[] {
-            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Tag", "[Items.Result.InternalAuditSchedule.Auditor]")});
-            this.tableCell17.Multiline = true;
-            this.tableCell17.Name = "tableCell17";
-            this.tableCell17.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 6, 0, 100F);
-            this.tableCell17.Scripts.OnBeforePrint = "tableCell17_BeforePrint";
-            this.tableCell17.StylePriority.UsePadding = false;
-            this.tableCell17.Text = "tableCell6";
-            this.tableCell17.Weight = 3.5822853333333327D;
-            // 
-            // tableRow9
-            // 
-            this.tableRow9.Cells.AddRange(new DevExpress.XtraReports.UI.XRTableCell[] {
-            this.tableCell14,
-            this.tableCell15});
-            this.tableRow9.Name = "tableRow9";
-            this.tableRow9.Weight = 1D;
-            // 
-            // tableCell14
-            // 
-            this.tableCell14.Multiline = true;
-            this.tableCell14.Name = "tableCell14";
-            this.tableCell14.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 6, 0, 100F);
-            this.tableCell14.StylePriority.UsePadding = false;
-            this.tableCell14.Text = "Audit End Date\n";
-            this.tableCell14.Weight = 3.5822853333333327D;
-            // 
-            // tableCell15
-            // 
-            this.tableCell15.ExpressionBindings.AddRange(new DevExpress.XtraReports.UI.ExpressionBinding[] {
-            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Text", "[Items.Result.InternalAuditSchedule.InternalAuditPlan.EndDate]")});
-            this.tableCell15.Multiline = true;
-            this.tableCell15.Name = "tableCell15";
-            this.tableCell15.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 6, 0, 100F);
-            this.tableCell15.StylePriority.UsePadding = false;
-            this.tableCell15.Text = "tableCell6";
-            this.tableCell15.TextFormatString = "{0:dddd, dd MMMM yyyy}";
-            this.tableCell15.Weight = 3.5822853333333327D;
-            // 
-            // tableRow8
-            // 
-            this.tableRow8.Cells.AddRange(new DevExpress.XtraReports.UI.XRTableCell[] {
-            this.tableCell12,
-            this.tableCell13});
-            this.tableRow8.Name = "tableRow8";
-            this.tableRow8.Weight = 1D;
-            // 
-            // tableCell12
-            // 
-            this.tableCell12.Multiline = true;
-            this.tableCell12.Name = "tableCell12";
-            this.tableCell12.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 6, 0, 100F);
-            this.tableCell12.StylePriority.UsePadding = false;
-            this.tableCell12.Text = "Audit Start Date";
-            this.tableCell12.Weight = 3.5822853333333327D;
-            // 
-            // tableCell13
-            // 
-            this.tableCell13.ExpressionBindings.AddRange(new DevExpress.XtraReports.UI.ExpressionBinding[] {
-            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Text", "[Items.Result.InternalAuditSchedule.InternalAuditPlan.StartDate]")});
-            this.tableCell13.Multiline = true;
-            this.tableCell13.Name = "tableCell13";
-            this.tableCell13.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 6, 0, 100F);
-            this.tableCell13.StylePriority.UsePadding = false;
-            this.tableCell13.Text = "tableCell6";
-            this.tableCell13.TextFormatString = "{0:dddd, dd MMMM yyyy}";
-            this.tableCell13.Weight = 3.5822853333333327D;
-            // 
-            // tableRow7
-            // 
-            this.tableRow7.Cells.AddRange(new DevExpress.XtraReports.UI.XRTableCell[] {
-            this.tableCell10,
-            this.tableCell11});
-            this.tableRow7.Name = "tableRow7";
-            this.tableRow7.Weight = 1D;
-            // 
-            // tableCell10
-            // 
-            this.tableCell10.Multiline = true;
-            this.tableCell10.Name = "tableCell10";
-            this.tableCell10.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 6, 0, 100F);
-            this.tableCell10.StylePriority.UsePadding = false;
-            this.tableCell10.Text = "Audit Standard(s)/ Criteria:\t\n";
-            this.tableCell10.Weight = 3.5822853333333327D;
-            // 
-            // tableCell11
-            // 
-            this.tableCell11.ExpressionBindings.AddRange(new DevExpress.XtraReports.UI.ExpressionBinding[] {
-            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Text", "[Items.Result.InternalAuditSchedule.AuditCriteria]")});
-            this.tableCell11.Multiline = true;
-            this.tableCell11.Name = "tableCell11";
-            this.tableCell11.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 6, 0, 100F);
-            this.tableCell11.StylePriority.UsePadding = false;
-            this.tableCell11.Text = "tableCell6";
-            this.tableCell11.Weight = 3.5822853333333327D;
-            // 
-            // tableRow6
-            // 
-            this.tableRow6.Cells.AddRange(new DevExpress.XtraReports.UI.XRTableCell[] {
-            this.tableCell8,
-            this.tableCell9});
-            this.tableRow6.Name = "tableRow6";
-            this.tableRow6.Weight = 1D;
-            // 
-            // tableCell8
-            // 
-            this.tableCell8.Multiline = true;
-            this.tableCell8.Name = "tableCell8";
-            this.tableCell8.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 6, 0, 100F);
-            this.tableCell8.StylePriority.UsePadding = false;
-            this.tableCell8.Text = "Auditee Representatives:\t\n";
-            this.tableCell8.Weight = 3.5822853333333327D;
-            // 
-            // tableCell9
-            // 
-            this.tableCell9.ExpressionBindings.AddRange(new DevExpress.XtraReports.UI.ExpressionBinding[] {
-            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Text", "[Items.Result.InternalAuditSchedule.OrganizationUnit]")});
-            this.tableCell9.Multiline = true;
-            this.tableCell9.Name = "tableCell9";
-            this.tableCell9.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 6, 0, 100F);
-            this.tableCell9.StylePriority.UsePadding = false;
-            this.tableCell9.Text = "tableCell6";
-            this.tableCell9.Weight = 3.5822853333333327D;
-            // 
-            // tableRow5
-            // 
-            this.tableRow5.Cells.AddRange(new DevExpress.XtraReports.UI.XRTableCell[] {
-            this.tableCell5,
-            this.tableCell7});
-            this.tableRow5.Name = "tableRow5";
-            this.tableRow5.Weight = 1D;
-            // 
-            // tableCell5
-            // 
-            this.tableCell5.Multiline = true;
-            this.tableCell5.Name = "tableCell5";
-            this.tableCell5.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 6, 0, 100F);
-            this.tableCell5.StylePriority.UsePadding = false;
-            this.tableCell5.Text = "Audit Type";
-            this.tableCell5.Weight = 3.5822853333333327D;
-            // 
-            // tableCell7
-            // 
-            this.tableCell7.ExpressionBindings.AddRange(new DevExpress.XtraReports.UI.ExpressionBinding[] {
-            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Text", "[Items.Result.InternalAuditSchedule.InternalAuditSchedule.AuditType]")});
-            this.tableCell7.Multiline = true;
-            this.tableCell7.Name = "tableCell7";
-            this.tableCell7.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 6, 0, 100F);
-            this.tableCell7.StylePriority.UsePadding = false;
-            this.tableCell7.Text = "tableCell6";
-            this.tableCell7.Weight = 3.5822853333333327D;
-            // 
-            // tableRow4
-            // 
-            this.tableRow4.Cells.AddRange(new DevExpress.XtraReports.UI.XRTableCell[] {
-            this.tableCell2,
-            this.tableCell6});
-            this.tableRow4.Name = "tableRow4";
-            this.tableRow4.Weight = 1D;
-            // 
-            // tableCell2
-            // 
-            this.tableCell2.Multiline = true;
-            this.tableCell2.Name = "tableCell2";
-            this.tableCell2.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 6, 0, 100F);
-            this.tableCell2.StylePriority.UsePadding = false;
-            this.tableCell2.Text = "Company Name";
-            this.tableCell2.Weight = 3.5822853333333327D;
-            // 
-            // tableCell6
-            // 
-            this.tableCell6.ExpressionBindings.AddRange(new DevExpress.XtraReports.UI.ExpressionBinding[] {
-            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Text", "[Items.Result.InternalAuditSchedule.TenantName]")});
-            this.tableCell6.Multiline = true;
-            this.tableCell6.Name = "tableCell6";
-            this.tableCell6.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 6, 0, 100F);
-            this.tableCell6.StylePriority.UsePadding = false;
-            this.tableCell6.Text = "tableCell6";
-            this.tableCell6.Weight = 3.5822853333333327D;
-            // 
-            // tableRow2
-            // 
-            this.tableRow2.Cells.AddRange(new DevExpress.XtraReports.UI.XRTableCell[] {
-            this.tableCell4});
-            this.tableRow2.Name = "tableRow2";
-            this.tableRow2.Weight = 1D;
-            // 
-            // tableCell4
-            // 
-            this.tableCell4.ExpressionBindings.AddRange(new DevExpress.XtraReports.UI.ExpressionBinding[] {
-            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Text", "[Items.Result.InternalAuditSchedule.InternalAuditPlan.StartDate]")});
-            this.tableCell4.Font = new System.Drawing.Font("Calibri", 18F, System.Drawing.FontStyle.Bold);
-            this.tableCell4.Multiline = true;
-            this.tableCell4.Name = "tableCell4";
-            this.tableCell4.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.tableCell4.StylePriority.UseFont = false;
-            this.tableCell4.StylePriority.UseTextAlignment = false;
-            this.tableCell4.Text = "tableCell1";
-            this.tableCell4.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleLeft;
-            this.tableCell4.TextFormatString = "{0:dddd, dd MMMM yyyy}";
-            this.tableCell4.Weight = 1.6394215384615392D;
-            // 
-            // tableRow1
-            // 
-            this.tableRow1.Cells.AddRange(new DevExpress.XtraReports.UI.XRTableCell[] {
-            this.tableCell3});
-            this.tableRow1.Name = "tableRow1";
-            this.tableRow1.Weight = 1D;
-            // 
-            // tableCell3
-            // 
-            this.tableCell3.ExpressionBindings.AddRange(new DevExpress.XtraReports.UI.ExpressionBinding[] {
-            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Text", "[Items.Result.InternalAuditSchedule.InternalAuditPlan.EndDate]")});
-            this.tableCell3.Font = new System.Drawing.Font("Calibri", 18F, System.Drawing.FontStyle.Bold);
-            this.tableCell3.Multiline = true;
-            this.tableCell3.Name = "tableCell3";
-            this.tableCell3.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.tableCell3.StylePriority.UseFont = false;
-            this.tableCell3.StylePriority.UseTextAlignment = false;
-            this.tableCell3.Text = "tableCell3";
-            this.tableCell3.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleLeft;
-            this.tableCell3.TextFormatString = "{0:dddd, dd MMMM yyyy}";
-            this.tableCell3.Weight = 1.6394215384615392D;
+            // PageHeader1
+            // 
+            this.PageHeader1.Controls.AddRange(new DevExpress.XtraReports.UI.XRControl[] {
+            this.table3,
+            this.label7,
+            this.pictureBox3});
+            this.PageHeader1.Expanded = false;
+            this.PageHeader1.HeightF = 64.598F;
+            this.PageHeader1.Name = "PageHeader1";
             // 
             // table3
             // 
@@ -711,6 +687,28 @@
             this.tableRow3});
             this.table3.SizeF = new System.Drawing.SizeF(402.083F, 19.727F);
             this.table3.StylePriority.UseFont = false;
+            // 
+            // tableRow3
+            // 
+            this.tableRow3.Cells.AddRange(new DevExpress.XtraReports.UI.XRTableCell[] {
+            this.tableCell1});
+            this.tableRow3.Name = "tableRow3";
+            this.tableRow3.Weight = 1D;
+            // 
+            // tableCell1
+            // 
+            this.tableCell1.ExpressionBindings.AddRange(new DevExpress.XtraReports.UI.ExpressionBinding[] {
+            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Text", "\'Audit ID: \'+[Items.Result.InternalAuditSchedule.InternalAuditSchedule.AutoCode]")});
+            this.tableCell1.Font = new System.Drawing.Font("Calibri Light", 8F);
+            this.tableCell1.Multiline = true;
+            this.tableCell1.Name = "tableCell1";
+            this.tableCell1.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
+            this.tableCell1.StylePriority.UseFont = false;
+            this.tableCell1.StylePriority.UsePadding = false;
+            this.tableCell1.StylePriority.UseTextAlignment = false;
+            this.tableCell1.Text = "tableCell3";
+            this.tableCell1.TextAlignment = DevExpress.XtraPrinting.TextAlignment.TopLeft;
+            this.tableCell1.Weight = 3D;
             // 
             // label7
             // 
@@ -735,27 +733,20 @@
             this.pictureBox3.SizeF = new System.Drawing.SizeF(166.667F, 64.583F);
             this.pictureBox3.Sizing = DevExpress.XtraPrinting.ImageSizeMode.StretchImage;
             // 
-            // tableRow3
+            // Detail1
             // 
-            this.tableRow3.Cells.AddRange(new DevExpress.XtraReports.UI.XRTableCell[] {
-            this.tableCell1});
-            this.tableRow3.Name = "tableRow3";
-            this.tableRow3.Weight = 1D;
+            this.Detail1.HeightF = 1.042F;
+            this.Detail1.Name = "Detail1";
             // 
-            // tableCell1
+            // DetailReport1
             // 
-            this.tableCell1.ExpressionBindings.AddRange(new DevExpress.XtraReports.UI.ExpressionBinding[] {
-            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Text", "\'Audit ID: \'+[Items.Result.InternalAuditSchedule.InternalAuditSchedule.AutoCode]")});
-            this.tableCell1.Font = new System.Drawing.Font("Calibri Light", 8F);
-            this.tableCell1.Multiline = true;
-            this.tableCell1.Name = "tableCell1";
-            this.tableCell1.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.tableCell1.StylePriority.UseFont = false;
-            this.tableCell1.StylePriority.UsePadding = false;
-            this.tableCell1.StylePriority.UseTextAlignment = false;
-            this.tableCell1.Text = "tableCell3";
-            this.tableCell1.TextAlignment = DevExpress.XtraPrinting.TextAlignment.TopLeft;
-            this.tableCell1.Weight = 3D;
+            this.DetailReport1.Bands.AddRange(new DevExpress.XtraReports.UI.Band[] {
+            this.Detail2,
+            this.DetailReport2});
+            this.DetailReport1.DataMember = "Items.Result.AuditReports";
+            this.DetailReport1.DataSource = this.objectDataSource1;
+            this.DetailReport1.Level = 0;
+            this.DetailReport1.Name = "DetailReport1";
             // 
             // Detail2
             // 
@@ -763,16 +754,6 @@
             this.label5});
             this.Detail2.HeightF = 45F;
             this.Detail2.Name = "Detail2";
-            // 
-            // DetailReport2
-            // 
-            this.DetailReport2.Bands.AddRange(new DevExpress.XtraReports.UI.Band[] {
-            this.Detail3,
-            this.DetailReport3});
-            this.DetailReport2.DataMember = "Items.Result.AuditReports.SubClasue";
-            this.DetailReport2.DataSource = this.objectDataSource1;
-            this.DetailReport2.Level = 0;
-            this.DetailReport2.Name = "DetailReport2";
             // 
             // label5
             // 
@@ -789,6 +770,16 @@
             this.label5.StylePriority.UseForeColor = false;
             this.label5.Text = "label5";
             // 
+            // DetailReport2
+            // 
+            this.DetailReport2.Bands.AddRange(new DevExpress.XtraReports.UI.Band[] {
+            this.Detail3,
+            this.DetailReport3});
+            this.DetailReport2.DataMember = "Items.Result.AuditReports.SubClasue";
+            this.DetailReport2.DataSource = this.objectDataSource1;
+            this.DetailReport2.Level = 0;
+            this.DetailReport2.Name = "DetailReport2";
+            // 
             // Detail3
             // 
             this.Detail3.Controls.AddRange(new DevExpress.XtraReports.UI.XRControl[] {
@@ -796,15 +787,6 @@
             this.label6});
             this.Detail3.HeightF = 35.415F;
             this.Detail3.Name = "Detail3";
-            // 
-            // DetailReport3
-            // 
-            this.DetailReport3.Bands.AddRange(new DevExpress.XtraReports.UI.Band[] {
-            this.Detail4});
-            this.DetailReport3.DataMember = "Items.Result.AuditReports.SubClasue.Question";
-            this.DetailReport3.DataSource = this.objectDataSource1;
-            this.DetailReport3.Level = 0;
-            this.DetailReport3.Name = "DetailReport3";
             // 
             // gauge1
             // 
@@ -830,6 +812,15 @@
             this.label6.StylePriority.UseFont = false;
             this.label6.StylePriority.UseForeColor = false;
             this.label6.Text = "label6";
+            // 
+            // DetailReport3
+            // 
+            this.DetailReport3.Bands.AddRange(new DevExpress.XtraReports.UI.Band[] {
+            this.Detail4});
+            this.DetailReport3.DataMember = "Items.Result.AuditReports.SubClasue.Question";
+            this.DetailReport3.DataSource = this.objectDataSource1;
+            this.DetailReport3.Level = 0;
+            this.DetailReport3.Name = "DetailReport3";
             // 
             // Detail4
             // 
@@ -883,8 +874,16 @@
             // 
             // objectDataSource1
             // 
-            this.objectDataSource1.DataSource = typeof(GRC.Web.Areas.App.DataSources.AuditDataSource);
+            this.objectDataSource1.DataSourceType = null;
             this.objectDataSource1.Name = "objectDataSource1";
+            // 
+            // BottomMargin1
+            // 
+            this.BottomMargin1.Controls.AddRange(new DevExpress.XtraReports.UI.XRControl[] {
+            this.label21,
+            this.pageInfo2,
+            this.pageInfo1});
+            this.BottomMargin1.Name = "BottomMargin1";
             // 
             // label21
             // 
@@ -955,8 +954,6 @@
             ((System.ComponentModel.ISupportInitialize)(this.richText3)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.richText2)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.richText1)).EndInit();
-            ((System.ComponentModel.ISupportInitialize)(this.table2)).EndInit();
-            ((System.ComponentModel.ISupportInitialize)(this.table1)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.table11)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.table10)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.table9)).EndInit();
@@ -965,6 +962,8 @@
             ((System.ComponentModel.ISupportInitialize)(this.table6)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.table5)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.table4)).EndInit();
+            ((System.ComponentModel.ISupportInitialize)(this.table2)).EndInit();
+            ((System.ComponentModel.ISupportInitialize)(this.table1)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.table3)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.richText4)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.objectDataSource1)).EndInit();
