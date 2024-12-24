@@ -23,7 +23,9 @@ namespace GRC.MRM
 
 		public virtual int? FileSize { get; set; }
 		public virtual bool AssignTask { get; set; }
-		
+
+        [ForeignKey("AgendaId")]
+        public ManagementReviewAgenda ManagementReviewAgendaFk { get; set; }
 
     }
 }

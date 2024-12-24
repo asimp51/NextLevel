@@ -11699,6 +11699,8 @@ namespace GRC.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("AgendaId");
+
                     b.HasIndex("TenantId");
 
                     b.ToTable("AgendaMinutes");
@@ -18552,6 +18554,15 @@ namespace GRC.Migrations
                     b.HasOne("GRC.MOC.RiskCategory", "RiskCategoryFk")
                         .WithMany()
                         .HasForeignKey("RiskCategoryId");
+                });
+
+            modelBuilder.Entity("GRC.MRM.AgendaMinute", b =>
+                {
+                    b.HasOne("GRC.MRM.ManagementReviewAgenda", "ManagementReviewAgendaFk")
+                        .WithMany("AgendaMinutes")
+                        .HasForeignKey("AgendaId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("GRC.MRM.AgendaTask", b =>
