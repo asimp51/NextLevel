@@ -564,22 +564,7 @@ namespace GRC.Web.Areas.App.Controllers
             //                 .Include(c => c.ManagementReviewAgendas)
             //                 .ThenInclude(e => e.AgendaMinutes).Where(c => c.Id == id).ToList();
            
-            //var result = from mr in _managementReviewRepository.GetAll()
-            //             join mra in _managementReviewAgendaRepository.GetAll() on mr.Id equals mra.ManagementReviewId
-            //             join am in _agendaMinuteRepository.GetAll() on mra.Id equals am.AgendaId where mr.Id==id
-            //             select new MeetingTestDto
-            //             {
-            //                 ManagementReviewId = mr.Id, 
-            //                 Objective = mr.Objective, 
-            //                 StartTime = mr.StartTime,
-            //                 AgendaId = mra.Id, 
-            //                 MeetingAgenda = mra.MeetingAgenda, 
-            //                 MinuteId = am.Id, 
-            //                 Notes = am.Notes, 
-            //                 EndTime = mr.EndTime, 
-            //                 TenantId = mr.TenantId, 
-            //             };
-            //var dtoList = result.ToList();
+        
             var ViewModel = (from o in _managementReviewRepository.GetAll()
                              join o1 in _managementReviewAgendaRepository.GetAll() on o.Id equals o1.ManagementReviewId
 
@@ -626,13 +611,12 @@ namespace GRC.Web.Areas.App.Controllers
                 },
                 Agenda = ObjectMapper.Map<List<ManagementReviewAgendaDto>>(Agenda),
                 Participant = ObjectMapper.Map<List<UserLoginInfoDto>>(Participant),
-                Minutes = ObjectMapper.Map<List<AgendaMinuteDto>>(Minutes),
+              //  Minutes = ObjectMapper.Map<List<AgendaMinuteDto>>(Minutes),
                 Task = ObjectMapper.Map<List<TodolistDto>>(Task)
 
             }).ToList();
-            var report = new ViewMinutesReport();
-            report.DataSource = ViewModel;
-          //  report.DataSource = dtoList;
+            var report = new MeetingReport();
+            report.DataSource = ViewModel;         
             return View(report);
         }
 

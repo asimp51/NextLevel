@@ -1,4 +1,6 @@
-﻿namespace GRC.Web.Areas.App.PredefinedReports
+﻿using GRC.Web.Areas.App.DataSources;
+
+namespace GRC.Web.Areas.App.PredefinedReports
 {
     partial class ViewMinutesReport
     {
@@ -393,7 +395,7 @@
             // 
             // objectDataSource1
             // 
-            this.objectDataSource1.DataSource = typeof(GRC.Web.Areas.App.Models.ViewMinutesDataSource);
+            this.objectDataSource1.DataSource = typeof(ViewMinutesDataSource);
             this.objectDataSource1.Name = "objectDataSource1";
             // 
             // DetailReport
