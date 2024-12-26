@@ -4,6 +4,10 @@
     {
         public static class Common
         {
+            public const string BIProcesses = "BCM.BIProcesses";
+            public const string BIDepartments = "BCM.BIDepartments";
+            public const string BusinessImpacts = "BCM.BusinessImpacts";
+            public const string BCMatrixes = "BCM.BCMatrixes";
             public const string BCCriticalities = "BCM.BCCriticalities";
             public const string BCRecoveryPointObjectives = "BCM.BCRecoveryPointObjectives";
             public const string BCResources = "BCM.BCResources";
@@ -12,6 +16,8 @@
             public const string BCMSTerms = "BCM.BCMSTerms";
             public const string Vendors = "BCM.Vendors";
             public const string BCMSetup = "BCMSetup";
+            public const string BusinessImpactDashboard = "BusinessImpactDashboard";
+            public const string BusinessImpactSetup = "BusinessImpactSetup";
 
             public const string EstimatesLossValues = "RiskManagement.EstimatesLossValues";
             public const string EstimatedLossValues = "RiskManagement.EstimatedLossValues";

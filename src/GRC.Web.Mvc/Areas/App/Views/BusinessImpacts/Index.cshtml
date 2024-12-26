@@ -1,0 +1,132 @@
+﻿@using GRC.Authorization
+@using GRC.Web.Areas.App.Models.BusinessImpacts
+@using GRC.Web.Areas.App.Startup
+@model BusinessImpactsViewModel
+@{
+    ViewBag.CurrentPageName = AppPageNames.Common.BusinessImpacts;
+}
+@section Scripts
+{
+    <script abp-src="/view-resources/Areas/App/Views/BusinessImpacts/Index.js" asp-append-version="true"></script>
+}
+<div class="kt-content  kt-grid__item kt-grid__item--fluid kt-grid kt-grid--hor">
+
+
+                <div class="kt-subheader kt-grid__item">
+                  <div class="@(await GetContainerClass())">
+                    <div class="kt-subheader__main">
+                        <h3 class="kt-subheader__title">
+                            <span>@L("BusinessImpacts")</span>
+                        </h3>
+                        <span class="kt-subheader__separator kt-subheader__separator--v"></span>
+                        <span class="kt-subheader__desc">
+                            @L("BusinessImpactsHeaderInfo")
+                        </span>
+                    </div>
+                    <div class="kt-subheader__toolbar">
+                        <div class="kt-subheader__wrapper">
+                            @if (IsGranted(AppPermissions.Pages_BusinessImpacts_Create))
+                            {
+                                <a href="\App\BusinessImpacts\CreateOrEdit" class="btn btn-primary blue"><i class="fa fa-plus"></i> @L("CreateNewBusinessImpact")</a>                
+                            }
+                        </div>
+                    </div>
+                  </div>
+                </div>
+            
+<div class="@(await GetContainerClass()) kt-grid__item kt-grid__item--fluid">   
+    <div class="kt-portlet kt-portlet--mobile">
+        <div class="kt-portlet__body">
+            <div class="kt-form">
+                <div class="row align-items-center mb-4">
+                    <div class="col-xl-12">                        
+                        
+                <div class="form-group align-items-center">
+                    <div class="input-group">
+                        <input type="text" id="BusinessImpactsTableFilter" class="form-control m-input" placeholder='@L("SearchWithThreeDot")' value="@Model.FilterText">
+                        <span class="input-group-btn">
+                            <button id="GetBusinessImpactsButton" class="btn btn-primary" type="submit"><i class="flaticon-search-1"></i></button>
+                        </span>
+                    </div>
+                </div>
+            
+                        
+                    </div>
+                </div>
+			</div>
+                <div id="AdvacedAuditFiltersArea" style="display: none" class="row mb-4">
+                    <div class="col-md-12">
+						<div class="kt-separator kt-separator--border-dashed"></div>
+					</div>
+
+							<div class="col-md-3">
+								<div class="form-group">
+									<label for="TitleFilterId">@L("Title")</label>
+									<input type="text" class="form-control" name="titleFilter" id="TitleFilterId">
+								</div>
+                            </div>
+                            <div class="col-md-3">
+                                    <div class="form-group">
+										<label for="MinNextReviewDateFilterId">@L("NextReviewDateRange")</label>
+										<div class="input-group">
+											<input class="form-control m-input date-picker" type="text" placeholder="@L("MinValue")"  id="MinNextReviewDateFilterId">
+											<span style="line-height: 40px;padding: 0 15px 0 15px;"> &mdash; </span>
+											<input class="form-control m-input date-picker" type="text" placeholder="@L("MaxValue")"  id="MaxNextReviewDateFilterId">
+										</div>
+									</div>
+                            </div>
+							<div class="col-md-3">
+								<div class="form-group">
+									<label for="MethodologyFilterId">@L("Methodology")</label>
+									<input type="text" class="form-control" name="methodologyFilter" id="MethodologyFilterId">
+								</div>
+                            </div>
+							<div class="col-md-3">
+								<div class="form-group">
+									<label for="PurposeFilterId">@L("Purpose")</label>
+									<input type="text" class="form-control" name="purposeFilter" id="PurposeFilterId">
+								</div>
+                            </div>
+							<div class="col-md-3">
+								<div class="form-group">
+									<label for="StepsFilterId">@L("Steps")</label>
+									<input type="text" class="form-control" name="stepsFilter" id="StepsFilterId">
+								</div>
+                            </div>
+							<div class="col-md-3">
+								<div class="form-group">
+									<label for="OrganizationUnitsFilterId">@L("OrganizationUnits")</label>
+									<input type="text" class="form-control" name="organizationUnitsFilter" id="OrganizationUnitsFilterId">
+								</div>
+                            </div>
+
+
+
+                </div>
+                <div class="row my-4">
+                    <div class="col-xl-12">
+                        <span id="ShowAdvancedFiltersSpan" class="text-muted clickable-item"><i class="fa fa-angle-down"></i> @L("ShowAdvancedFilters")</span>
+                        <span id="HideAdvancedFiltersSpan" class="text-muted clickable-item" style="display: none"><i class="fa fa-angle-up"></i> @L("HideAdvancedFilters")</span>
+                    </div>
+                </div>
+            <div class="row align-items-center">
+                <table id="BusinessImpactsTable" class="display table table-striped table-bordered table-hover dt-responsive nowrap">
+                    <thead>
+                        <tr>
+                            <th></th>
+                            
+                            <th>@L("Actions")</th>
+								<th>@L("Title")</th>
+								<th>@L("NextReviewDate")</th>
+								<th>@L("Methodology")</th>
+								<th>@L("Purpose")</th>
+								<th>@L("Steps")</th>
+								<th>@L("OrganizationUnits")</th>                            
+                        </tr>
+                    </thead>
+                </table>
+            </div>
+        </div>
+    </div>
+  </div>
+</div>

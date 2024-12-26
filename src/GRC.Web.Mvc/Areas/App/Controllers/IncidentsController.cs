@@ -37,6 +37,9 @@ using GRC.WorkManagement.Dtos;
 using Microsoft.AspNetCore.Http;
 using static Abp.Zero.Configuration.AbpZeroSettingNames;
 using GRC.Web.Areas.App.PredefinedReports;
+using Azure.Maps.Rendering;
+using DocumentFormat.OpenXml.Drawing.Charts;
+using Azure.Core.GeoJson;
 
 namespace GRC.Web.Areas.App.Controllers
 {
@@ -44,6 +47,8 @@ namespace GRC.Web.Areas.App.Controllers
     [AbpMvcAuthorize(AppPermissions.Pages_Incidents)]
     public class IncidentsController : GRCControllerBase
     {
+        private static readonly string staticMapUrl = "https://atlas.microsoft.com/map/static/png";
+        private readonly MapsRenderingClient _mapsRenderingClient;
         private readonly IIncidentsAppService _incidentsAppService;
         private readonly UserManager _userManager;
         private readonly TenantManager _tenantManager;
@@ -73,6 +78,8 @@ namespace GRC.Web.Areas.App.Controllers
             _incidentResponceRepository = incidentResponceRepository;
             _appConfiguration = configurationAccessor.Configuration;
             _incidentCollaborationRepository = incidentCollaborationRepository;
+            var credential = new AzureKeyCredential("FjWU5dH8tg862xUMYOkiRpH7cceIy1XnV0lJFq0PC8AyTuy7R6l3JQQJ99AKAC5RqLJROXZFAAAgAZMP2FNA"); 
+            _mapsRenderingClient = new MapsRenderingClient(credential);
         }
 
         public ActionResult Index()
@@ -271,6 +278,8 @@ namespace GRC.Web.Areas.App.Controllers
                 projectId = project.Id;
             }
 
+           
+
             if (Request.Form.Files.Count > 0)
             {
                 foreach (var itm in Request.Form.Files)
@@ -336,6 +345,32 @@ namespace GRC.Web.Areas.App.Controllers
             }
 
             return Json(true);
+        }
+
+
+        public byte[] GetStaticMapImage(double longitude, double latitude)
+        {
+            var centerCoordinate = new GeoPosition(longitude, latitude); // Longitude, Latitude  
+
+            // Optionally, define image pushpins and paths (empty lists for this example)  
+            var imagePushpinStyles = new List<ImagePushpinStyle>();
+            var imagePathStyles = new List<ImagePathStyle>();
+
+            // Set up the options for the static image  
+            var options = new GetMapStaticImageOptions(centerCoordinate, 800, 600, imagePushpinStyles, imagePathStyles)
+            {
+                ZoomLevel = 10,
+                Language = RenderingLanguage.EnglishUsa,
+                LocalizedMapView = Azure.Maps.LocalizedMapView.Unified
+            };
+
+            // Get the static map image  
+            Response<Stream> response =  _mapsRenderingClient.GetMapStaticImage(options);
+            using (var memoryStream = new MemoryStream())
+            { 
+                response.Value.CopyTo(memoryStream);
+                return memoryStream.ToArray(); 
+            }
         }
         public async Task<IActionResult> ViewFile(string url, string ext)
         {

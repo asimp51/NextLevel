@@ -128,6 +128,8 @@ namespace GRC.Web.Startup
             services.AddScoped<StrategyDataSource>();
             services.AddScoped<AuditDataSource>();
             services.AddScoped<TodoDataSource>();
+            services.AddScoped<IncidentDataSource>();
+
             services.AddResponseCompression(options =>
             {
                 options.EnableForHttps = true;

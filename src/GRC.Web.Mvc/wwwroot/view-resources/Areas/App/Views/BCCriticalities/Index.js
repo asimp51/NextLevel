@@ -2,8 +2,8 @@
     $(function () {
 
         var _$bcCriticalitiesTable = $('#BCCriticalitiesTable');
-        var _bcCriticalitiesService = abp.services.app.bcCriticalities;
-		
+        var _bcCriticalitiesService = abp.services.app.bCCriticalities;
+
         $('.date-picker').datetimepicker({
             locale: abp.localization.currentLanguage.name,
             format: 'L'
@@ -15,58 +15,59 @@
             'delete': abp.auth.hasPermission('Pages.BCCriticalities.Delete')
         };
 
-         var _createOrEditModal = new app.ModalManager({
-                    viewUrl: abp.appPath + 'App/BCCriticalities/CreateOrEditModal',
-                    scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/BCCriticalities/_CreateOrEditModal.js',
-                    modalClass: 'CreateOrEditBCCriticalityModal'
-                });
-                   
+        var _createOrEditModal = new app.ModalManager({
+            viewUrl: abp.appPath + 'App/BCCriticalities/CreateOrEditModal',
+            scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/BCCriticalities/_CreateOrEditModal.js',
+            modalClass: 'CreateOrEditBCCriticalityModal'
+        });
 
 
-		
-		
+
+
+
 
         var getDateFilter = function (element) {
             if (element.data("DateTimePicker").date() == null) {
                 return null;
             }
-            return element.data("DateTimePicker").date().format("YYYY-MM-DDT00:00:00Z"); 
+            return element.data("DateTimePicker").date().format("YYYY-MM-DDT00:00:00Z");
         }
-        
+
         var getMaxDateFilter = function (element) {
             if (element.data("DateTimePicker").date() == null) {
                 return null;
             }
-            return element.data("DateTimePicker").date().format("YYYY-MM-DDT23:59:59Z"); 
+            return element.data("DateTimePicker").date().format("YYYY-MM-DDT23:59:59Z");
         }
 
         var dataTable = _$bcCriticalitiesTable.DataTable({
             paging: true,
             serverSide: true,
             processing: true,
+            bFilter: false,
             listAction: {
                 ajaxFunction: _bcCriticalitiesService.getAll,
                 inputFilter: function () {
                     return {
-					filter: $('#BCCriticalitiesTableFilter').val(),
-					minPriorityFilter: $('#MinPriorityFilterId').val(),
-					maxPriorityFilter: $('#MaxPriorityFilterId').val(),
-					descriptionFilter: $('#DescriptionFilterId').val()
+                        filter: $('#BCCriticalitiesTableFilter').val(),
+                        minPriorityFilter: $('#MinPriorityFilterId').val(),
+                        maxPriorityFilter: $('#MaxPriorityFilterId').val(),
+                        descriptionFilter: $('#DescriptionFilterId').val()
                     };
                 }
             },
             columnDefs: [
-                {
-                    className: 'control responsive',
-                    orderable: false,
-                    render: function () {
-                        return '';
-                    },
-                    targets: 0
-                },
+                //{
+                //    className: 'control responsive',
+                //    orderable: false,
+                //    render: function () {
+                //        return '';
+                //    },
+                //    targets: 0
+                //},
                 {
                     width: 120,
-                    targets: 1,
+                    targets: 2,
                     data: null,
                     orderable: false,
                     autoWidth: false,
@@ -75,38 +76,38 @@
                         cssClass: 'btn btn-brand dropdown-toggle',
                         text: '<i class="fa fa-cog"></i> ' + app.localize('Actions') + ' <span class="caret"></span>',
                         items: [
-						{
-                            text: app.localize('Edit'),
-                            iconStyle: 'far fa-edit mr-2',
-                            visible: function () {
-                                return _permissions.edit;
+                            {
+                                text: app.localize('Edit'),
+                                iconStyle: 'far fa-edit mr-2',
+                                visible: function () {
+                                    return _permissions.edit;
+                                },
+                                action: function (data) {
+                                    _createOrEditModal.open({ id: data.record.bcCriticality.id });
+                                }
                             },
-                            action: function (data) {
-                            _createOrEditModal.open({ id: data.record.bcCriticality.id });                                
-                            }
-                        }, 
-						{
-                            text: app.localize('Delete'),
-                            iconStyle: 'far fa-trash-alt mr-2',
-                            visible: function () {
-                                return _permissions.delete;
-                            },
-                            action: function (data) {
-                                deleteBCCriticality(data.record.bcCriticality);
-                            }
-                        }]
+                            {
+                                text: app.localize('Delete'),
+                                iconStyle: 'far fa-trash-alt mr-2',
+                                visible: function () {
+                                    return _permissions.delete;
+                                },
+                                action: function (data) {
+                                    deleteBCCriticality(data.record.bcCriticality);
+                                }
+                            }]
                     }
                 },
-					{
-						targets: 2,
-						 data: "bcCriticality.priority",
-						 name: "priority"   
-					},
-					{
-						targets: 3,
-						 data: "bcCriticality.description",
-						 name: "description"   
-					}
+                {
+                    targets: 0,
+                    data: "bcCriticality.priority",
+                    name: "priority"
+                },
+                {
+                    targets: 1,
+                    data: "bcCriticality.description",
+                    name: "description"
+                }
             ]
         });
 
@@ -131,7 +132,7 @@
             );
         }
 
-		$('#ShowAdvancedFiltersSpan').click(function () {
+        $('#ShowAdvancedFiltersSpan').click(function () {
             $('#ShowAdvancedFiltersSpan').hide();
             $('#HideAdvancedFiltersSpan').show();
             $('#AdvacedAuditFiltersArea').slideDown();
@@ -145,26 +146,26 @@
 
         $('#CreateNewBCCriticalityButton').click(function () {
             _createOrEditModal.open();
-        });        
+        });
 
-		
+
 
         abp.event.on('app.createOrEditBCCriticalityModalSaved', function () {
             getBCCriticalities();
         });
 
-		$('#GetBCCriticalitiesButton').click(function (e) {
+        $('#GetBCCriticalitiesButton').click(function (e) {
             e.preventDefault();
             getBCCriticalities();
         });
 
-		$(document).keypress(function(e) {
-		  if(e.which === 13) {
-			getBCCriticalities();
-		  }
-		});
-		
-		
-		
+        $(document).keypress(function (e) {
+            if (e.which === 13) {
+                getBCCriticalities();
+            }
+        });
+
+
+
     });
 })();

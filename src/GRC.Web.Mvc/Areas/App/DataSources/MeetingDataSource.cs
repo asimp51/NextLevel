@@ -25,43 +25,26 @@ namespace GRC.Web.Areas.App.DataSources
     [HighlightedClass]
     public class MeetingDataSource 
     {
-        private readonly IManagementReviewsAppService _managementReviewsAppService;
-      
-        //public IObjectMapper ObjectMapper { get; set; }
+        public ManagementReviewDto ManagementReview { get; set; }
+        public List<ManagementReviewDto> ManagementReviews { get; set; }
+
+        public string LTMeetingTypeMeetingTypeName { get; set; }
+
+        public string OrganizationUnitDisplayName { get; set; }
+        public string UserName { get; set; }
+
+        public string LTMonitoringFrequencyFrequencyName { get; set; }
+        public List<ManagementReviewAgendaDto> ManagementReviewAgendas { get; set; }
+        public List<ManagementReviewParticipantDto> ManagementReviewParticipants { get; set; }
 
 
-        public MeetingDataSource(IManagementReviewsAppService managementReviewsAppService)
-        {
+        public List<ManagementReviewAgendaDto> Agenda { get; set; }
+        public List<UserLoginInfoDto> Participant { get; set; }
+        public List<UserLoginInfoDto> Invitee { get; set; }
 
-            _managementReviewsAppService = managementReviewsAppService;
-           
-            //ObjectMapper = NullObjectMapper.Instance;
-            Items = GetMinutes();
+        public List<AgendaMinuteDto> Minutes { get; set; }
+        public List<TodolistDto> Task { get; set; }
 
-        }
-
-        public MeetingDataSource()
-        {
-            // We use this parameterless constructor in the Data Source Wizard only, and not for the actual instantiation of the repository object.
-             throw new NotSupportedException();
-           // Items = GetMinutes();
-
-        }
-        //public MeetingDataSource(int Id)
-        //{
-        //    Items = GetMinutes();
-
-        //}
-
-        public async Task<List<GetManagementReview>> GetMinutes()
-        {
-
-            var output = await _managementReviewsAppService.GetMinutes();
-            return output;
-
-        }
-
-        public Task<List<GetManagementReview>> Items { get; set; }
-
+       
     }
 }

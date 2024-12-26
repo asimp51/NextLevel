@@ -1,0 +1,57 @@
+﻿
+@using System.Globalization
+@using GRC.Web.Areas.App.Models.Common.Modals
+@using GRC.Web.Areas.App.Models.BusinessImpacts
+@model CreateOrEditBusinessImpactModalViewModel
+@using Abp.Extensions
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(Model.IsEditMode ? (L("EditBusinessImpact")) : L("CreateNewBusinessImpact")))
+
+<div class="modal-body">
+        <div id="BusinessImpactInformationsTab">
+            <form name="BusinessImpactInformationsForm" role="form" novalidate class="form-validation">
+
+                @if (Model.IsEditMode)
+                {
+                    <input type="hidden" name="id" value="@Model.BusinessImpact.Id" />
+                }
+
+				
+                
+				
+								<div class="form-group">
+									<label for="BusinessImpact_Title">@L("Title")</label>
+									<input class="form-control" id="BusinessImpact_Title" value="@Model.BusinessImpact.Title" type="text" name="title"  required    />
+								</div>
+					
+								<div class="form-group">
+									<label for="BusinessImpact_NextReviewDate">@L("NextReviewDate")</label>
+									<input class="form-control m-input date-picker" id="BusinessImpact_NextReviewDate" type="text" name="nextReviewDate" value="@Model.BusinessImpact.NextReviewDate"/>
+								</div>
+					
+								<div class="form-group">
+									<label for="BusinessImpact_Methodology">@L("Methodology")</label>
+									<input class="form-control" id="BusinessImpact_Methodology" value="@Model.BusinessImpact.Methodology" type="text" name="methodology"     />
+								</div>
+					
+								<div class="form-group">
+									<label for="BusinessImpact_Purpose">@L("Purpose")</label>
+									<input class="form-control" id="BusinessImpact_Purpose" value="@Model.BusinessImpact.Purpose" type="text" name="purpose"     />
+								</div>
+					
+								<div class="form-group">
+									<label for="BusinessImpact_Steps">@L("Steps")</label>
+									<input class="form-control" id="BusinessImpact_Steps" value="@Model.BusinessImpact.Steps" type="text" name="steps"     />
+								</div>
+					
+								<div class="form-group">
+									<label for="BusinessImpact_OrganizationUnits">@L("OrganizationUnits")</label>
+									<input class="form-control" id="BusinessImpact_OrganizationUnits" value="@Model.BusinessImpact.OrganizationUnits" type="text" name="organizationUnits"     />
+								</div>
+					
+                
+
+            </form>
+        </div>
+</div>
+
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithSaveAndCancel.cshtml")

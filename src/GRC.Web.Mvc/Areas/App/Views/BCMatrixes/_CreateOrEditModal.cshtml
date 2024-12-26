@@ -1,0 +1,37 @@
+﻿
+@using System.Globalization
+@using GRC.Web.Areas.App.Models.Common.Modals
+@using GRC.Web.Areas.App.Models.BCMatrixes
+@model CreateOrEditBCMatrixModalViewModel
+@using Abp.Extensions
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(Model.IsEditMode ? (L("EditBCMatrix")) : L("CreateNewBCMatrix")))
+
+<div class="modal-body">
+        <div id="BCMatrixInformationsTab">
+            <form name="BCMatrixInformationsForm" role="form" novalidate class="form-validation">
+
+                @if (Model.IsEditMode)
+                {
+                    <input type="hidden" name="id" value="@Model.BCMatrix.Id" />
+                }
+
+				
+                
+				
+								<div class="form-group">
+									<label for="BCMatrix_Title">@L("Title")</label>
+									<input class="form-control" id="BCMatrix_Title" value="@Model.BCMatrix.Title" type="text" name="title"  required    />
+								</div>
+					
+								<div class="form-group">
+									<label for="BCMatrix_JsonData">@L("JsonData")</label>
+									<input class="form-control" id="BCMatrix_JsonData" value="@Model.BCMatrix.JsonData" type="text" name="jsonData"     />
+								</div>
+					
+                
+
+            </form>
+        </div>
+</div>
+
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithSaveAndCancel.cshtml")

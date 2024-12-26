@@ -66,6 +66,14 @@ namespace GRC.EntityFrameworkCore
 {
     public class GRCDbContext : AbpZeroDbContext<Tenant, Role, User, GRCDbContext>, IAbpPersistedGrantDbContext
     {
+        public virtual DbSet<BIProcess> BIProcesses { get; set; }
+
+        public virtual DbSet<BIDepartment> BIDepartments { get; set; }
+
+        public virtual DbSet<BusinessImpact> BusinessImpacts { get; set; }
+
+        public virtual DbSet<BCMatrix> BCMatrixes { get; set; }
+
         public virtual DbSet<BCCriticality> BCCriticalities { get; set; }
 
         public virtual DbSet<BCRecoveryPointObjective> BCRecoveryPointObjectives { get; set; }
@@ -843,10 +851,30 @@ namespace GRC.EntityFrameworkCore
         {
             base.OnModelCreating(modelBuilder);
 
-            modelBuilder.Entity<BCCriticality>(b =>
+            modelBuilder.Entity<BusinessImpact>(b =>
             {
                 b.HasIndex(e => new { e.TenantId });
             });
+            modelBuilder.Entity<BIProcess>(b =>
+                       {
+                           b.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<BIDepartment>(b =>
+                       {
+                           b.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<BusinessImpact>(b =>
+                       {
+                           b.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<BCMatrix>(b =>
+                       {
+                           b.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<BCCriticality>(b =>
+                       {
+                           b.HasIndex(e => new { e.TenantId });
+                       });
             modelBuilder.Entity<BCRecoveryPointObjective>(b =>
                        {
                            b.HasIndex(e => new { e.TenantId });
