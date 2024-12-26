@@ -19,6 +19,8 @@
         public const string FormBuilder = "App.ModuleFeature.FormBuilder";
         public const string AuditManagement = "App.ModuleFeature.AuditManagement";
         public const string OKR = "App.ModuleFeature.OKR";
+        public const string BCM = "App.ModuleFeature.BCM";
+
         public const string Risk = "App.ModuleFeature.RiskManagement";
         public const string Training = "App.ModuleFeature.TrainingManagement";
 

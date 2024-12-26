@@ -7,6 +7,7 @@ using System;
 using System.ComponentModel;
 using System.Threading.Tasks;
 using GRC.Inspection;
+using GRC.Inspection.Dtos;
 
 namespace GRC.Web.Areas.App.DataSources
 {
@@ -14,45 +15,36 @@ namespace GRC.Web.Areas.App.DataSources
     [HighlightedClass]
     public class IncidentDataSource
     {
-        private readonly IIncidentsAppService _incidentsAppService;
+        public List<IncidentFileDto> MyFiles { get; set; } = new List<IncidentFileDto>();
 
-        //public IObjectMapper ObjectMapper { get; set; }
+        public IncidentDto Incident { get; set; }
 
-        private readonly IHttpContextAccessor _contextAccessor;
+        public string UserName { get; set; }
 
-        public IncidentDataSource(IHttpContextAccessor contextAccessor, IIncidentsAppService incidentsAppService)
-        {
-            _contextAccessor = contextAccessor;
-            _incidentsAppService = incidentsAppService;
+        public bool IsReviewer { get; set; }
+        public string IncidentCategoryCategoryName { get; set; }
+
+        public string IncidentSubCategoryName { get; set; }
+
+        public string UserName2 { get; set; }
+
+        public string UserName3 { get; set; }
+
+        public string IncidentAnalysisName { get; set; }
+
+        public string IncidentTreatmentName { get; set; }
+
+        public string UserName4 { get; set; }
+        public int TaskCount { get; set; }
 
 
-            //ObjectMapper = NullObjectMapper.Instance;
-            Items = GetIncidents();
+        public string OrganizationUnitDisplayName { get; set; }
 
-        }
+        public string IncidentUnsafeConditionName { get; set; }
 
-        //public RiskDataSource()
-        //{
-        //    // We use this parameterless constructor in the Data Source Wizard only, and not for the actual instantiation of the repository object.
-        //  //  throw new NotSupportedException();
-        //     Items = GetRisks(1);
+        public string IncidentUnsafePeopleName { get; set; }
 
-        //}
-        //public RiskDataSource(int? Id)
-        //{
-        //    Items = GetRisks(Id);
+        public string IncidentPreventionName { get; set; }
 
-        //}
-
-        public async Task<List<IncidentReportViewModel>> GetIncidents()
-        {
-            var Id = Convert.ToInt32(_contextAccessor.HttpContext.Session.GetString("IncidenttReportId"));
-
-            var output = await _incidentsAppService.GetIncidentReport(Id);
-            return output;
-
-        }
-
-        public Task<List<IncidentReportViewModel>> Items { get; set; }
     }
 }

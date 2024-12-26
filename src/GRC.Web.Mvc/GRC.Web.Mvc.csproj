@@ -841,9 +841,17 @@
     <None Include="Areas\App\Views\BCSoftwares\Index.cshtml" />
     <None Include="Areas\App\Views\BCSoftwares\_BCSoftwareVendorLookupTableModal.cshtml" />
     <None Include="Areas\App\Views\BCSoftwares\_CreateOrEditModal.cshtml" />
+    <None Include="Areas\App\Views\BIDepartments\Index.cshtml" />
+    <None Include="Areas\App\Views\BIDepartments\_CreateOrEditModal.cshtml" />
+    <None Include="Areas\App\Views\BIProcesses\Index.cshtml" />
+    <None Include="Areas\App\Views\BIProcesses\_CreateOrEditModal.cshtml" />
     <None Include="Areas\App\Views\BodyParts\Index.cshtml" />
     <None Include="Areas\App\Views\BodyParts\_CreateOrEditModal.cshtml" />
     <None Include="Areas\App\Views\BodyParts\_ViewBodyPartModal.cshtml" />
+    <None Include="Areas\App\Views\BusinessImpacts\CreateOrEdit.cshtml" />
+    <None Include="Areas\App\Views\BusinessImpacts\Index.cshtml" />
+    <None Include="Areas\App\Views\BusinessImpacts\Setup.cshtml" />
+    <None Include="Areas\App\Views\BusinessImpacts\_CreateOrEditModal.cshtml" />
     <None Include="Areas\App\Views\CalenderEvents\Index.cshtml" />
     <None Include="Areas\App\Views\CalenderEvents\_CreateOrEditModal.cshtml" />
     <None Include="Areas\App\Views\CalenderEvents\_ViewCalenderEventModal.cshtml" />
@@ -2053,6 +2061,7 @@
     <PackageReference Include="AWSSDK.Extensions.NETCore.Setup" Version="3.7.300" />
     <PackageReference Include="AWSSDK.S3" Version="3.7.304.1" />
     <PackageReference Include="Azure.AI.OpenAI" Version="2.0.0-beta.2" />
+    <PackageReference Include="Azure.Maps.Rendering" Version="2.0.0-beta.1" />
     <PackageReference Include="Azure.Storage.Blobs" Version="12.15.0" />
     <PackageReference Include="BuildBundlerMinifier" Version="3.2.449" />
     <PackageReference Include="ChartJSCore" Version="3.10.1" />

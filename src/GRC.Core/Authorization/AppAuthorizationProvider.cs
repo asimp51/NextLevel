@@ -32,6 +32,26 @@ namespace GRC.Authorization
 
             var pages = context.GetPermissionOrNull(AppPermissions.Pages) ?? context.CreatePermission(AppPermissions.Pages, L("Pages"));
 
+            var biProcesses = pages.CreateChildPermission(AppPermissions.Pages_BIProcesses, L("BIProcesses"));
+            biProcesses.CreateChildPermission(AppPermissions.Pages_BIProcesses_Create, L("CreateNewBIProcess"));
+            biProcesses.CreateChildPermission(AppPermissions.Pages_BIProcesses_Edit, L("EditBIProcess"));
+            biProcesses.CreateChildPermission(AppPermissions.Pages_BIProcesses_Delete, L("DeleteBIProcess"));
+
+            var biDepartments = pages.CreateChildPermission(AppPermissions.Pages_BIDepartments, L("BIDepartments"));
+            biDepartments.CreateChildPermission(AppPermissions.Pages_BIDepartments_Create, L("CreateNewBIDepartment"));
+            biDepartments.CreateChildPermission(AppPermissions.Pages_BIDepartments_Edit, L("EditBIDepartment"));
+            biDepartments.CreateChildPermission(AppPermissions.Pages_BIDepartments_Delete, L("DeleteBIDepartment"));
+
+            var businessImpacts = pages.CreateChildPermission(AppPermissions.Pages_BusinessImpacts, L("BusinessImpacts"));
+            businessImpacts.CreateChildPermission(AppPermissions.Pages_BusinessImpacts_Create, L("CreateNewBusinessImpact"));
+            businessImpacts.CreateChildPermission(AppPermissions.Pages_BusinessImpacts_Edit, L("EditBusinessImpact"));
+            businessImpacts.CreateChildPermission(AppPermissions.Pages_BusinessImpacts_Delete, L("DeleteBusinessImpact"));
+
+            var bcMatrixes = pages.CreateChildPermission(AppPermissions.Pages_BCMatrixes, L("BCMatrixes"));
+            bcMatrixes.CreateChildPermission(AppPermissions.Pages_BCMatrixes_Create, L("CreateNewBCMatrix"));
+            bcMatrixes.CreateChildPermission(AppPermissions.Pages_BCMatrixes_Edit, L("EditBCMatrix"));
+            bcMatrixes.CreateChildPermission(AppPermissions.Pages_BCMatrixes_Delete, L("DeleteBCMatrix"));
+
             var bcCriticalities = pages.CreateChildPermission(AppPermissions.Pages_BCCriticalities, L("BCCriticalities"));
             bcCriticalities.CreateChildPermission(AppPermissions.Pages_BCCriticalities_Create, L("CreateNewBCCriticality"));
             bcCriticalities.CreateChildPermission(AppPermissions.Pages_BCCriticalities_Edit, L("EditBCCriticality"));

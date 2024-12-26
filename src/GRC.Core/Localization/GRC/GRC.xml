@@ -1,6 +1,42 @@
 ﻿<?xml version="1.0" encoding="utf-8" ?>
 <localizationDictionary culture="en">
-  <texts>    <text name="BCCriticality">B c criticality</text>
+  <texts>
+    <text name="BIProcess">B i process</text>
+    <text name="GRC.BCM.BIProcess">BIProcess</text>
+    <text name="BIProcessesHeaderInfo">B i processes header info</text>
+    <text name="CreateNewBIProcess">Create new b i process</text>
+    <text name="EditBIProcess">Edit b i process</text>
+    <text name="DeleteBIProcess">Delete b i process</text>
+    <text name="BIProcesses">B i processes</text>
+    <text name="BIDepartment">B i department</text>
+    <text name="GRC.BCM.BIDepartment">BIDepartment</text>
+    <text name="BIDepartmentsHeaderInfo">B i departments header info</text>
+    <text name="CreateNewBIDepartment">Create new b i department</text>
+    <text name="EditBIDepartment">Edit b i department</text>
+    <text name="DeleteBIDepartment">Delete b i department</text>
+    <text name="BIDepartments">B i departments</text>
+    <text name="BusinessImpactTitle">Business impact title</text>
+    <text name="PickBusinessImpact">Pick business impact</text>
+    <text name="SelectABusinessImpact">Select a business impact</text>
+    <text name="BusinessImpact">Business impact</text>
+    <text name="GRC.BCM.BusinessImpact">BusinessImpact</text>
+    <text name="Methodology">Methodology</text>
+    <text name="Purpose">Purpose</text>
+    <text name="Steps">Steps</text>
+    <text name="BusinessImpactsHeaderInfo">Business impacts header info</text>
+    <text name="CreateNewBusinessImpact">Create new business impact</text>
+    <text name="EditBusinessImpact">Edit business impact</text>
+    <text name="DeleteBusinessImpact">Delete business impact</text>
+    <text name="BusinessImpacts">Business impacts</text>
+    <text name="NextReviewDateRange">Next review date range</text>
+    <text name="BCMatrix">B c matrix</text>
+    <text name="GRC.BCM.BCMatrix">BCMatrix</text>
+    <text name="BCMatrixesHeaderInfo">B c matrixes header info</text>
+    <text name="CreateNewBCMatrix">Create new b c matrix</text>
+    <text name="EditBCMatrix">Edit b c matrix</text>
+    <text name="DeleteBCMatrix">Delete b c matrix</text>
+    <text name="BCMatrixes">B c matrixes</text>
+    <text name="BCCriticality">B c criticality</text>
     <text name="GRC.BCM.BCCriticality">BCCriticality</text>
     <text name="BCCriticalitiesHeaderInfo">B c criticalities header info</text>
     <text name="CreateNewBCCriticality">Create new b c criticality</text>
@@ -74,8 +110,20 @@
     <text name="EditVendor">Edit vendor</text>
     <text name="DeleteVendor">Delete vendor</text>
     <text name="Vendors">Vendors</text>
+	  <text name="ImpactAnalysisScale">Impact Analysis Scale</text>
+	  <text name="PriorityCriticality">Priority/Criticality</text>
+	  <text name="RecoveryTimeObjective">Recovery Time Objective</text>
+	  <text name="MaximumAllowableOutage">Maximum Allowable Outage</text>
+	  <text name="RecoveryPointObjective">Recovery Point Objective</text>
+	  <text name="BCMSTerms">BCMS Terms</text>
+	  <text name="Resources">Resources</text>
+	  <text name="Dependencies">Dependencies</text>
+	  <text name="Applications">Applications</text>
 
-    <!--<text name="EstimatesLossValue">Estimates loss value</text>
+
+
+
+	  <!--<text name="EstimatesLossValue">Estimates loss value</text>
     <text name="GRC.RiskManagement.EstimatesLossValue">EstimatesLossValue</text>
     <text name="EstimatesLossValuesHeaderInfo">Estimates loss values header info</text>
     <text name="CreateNewEstimatesLossValue">Create new estimates loss value</text>

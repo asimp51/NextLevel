@@ -6,6 +6,26 @@
     /// </summary>
     public static class AppPermissions
     {
+        public const string Pages_BIProcesses = "Pages.BIProcesses";
+        public const string Pages_BIProcesses_Create = "Pages.BIProcesses.Create";
+        public const string Pages_BIProcesses_Edit = "Pages.BIProcesses.Edit";
+        public const string Pages_BIProcesses_Delete = "Pages.BIProcesses.Delete";
+
+        public const string Pages_BIDepartments = "Pages.BIDepartments";
+        public const string Pages_BIDepartments_Create = "Pages.BIDepartments.Create";
+        public const string Pages_BIDepartments_Edit = "Pages.BIDepartments.Edit";
+        public const string Pages_BIDepartments_Delete = "Pages.BIDepartments.Delete";
+
+        public const string Pages_BusinessImpacts = "Pages.BusinessImpacts";
+        public const string Pages_BusinessImpacts_Create = "Pages.BusinessImpacts.Create";
+        public const string Pages_BusinessImpacts_Edit = "Pages.BusinessImpacts.Edit";
+        public const string Pages_BusinessImpacts_Delete = "Pages.BusinessImpacts.Delete";
+
+        public const string Pages_BCMatrixes = "Pages.BCMatrixes";
+        public const string Pages_BCMatrixes_Create = "Pages.BCMatrixes.Create";
+        public const string Pages_BCMatrixes_Edit = "Pages.BCMatrixes.Edit";
+        public const string Pages_BCMatrixes_Delete = "Pages.BCMatrixes.Delete";
+
         public const string Pages_BCCriticalities = "Pages.BCCriticalities";
         public const string Pages_BCCriticalities_Create = "Pages.BCCriticalities.Create";
         public const string Pages_BCCriticalities_Edit = "Pages.BCCriticalities.Edit";

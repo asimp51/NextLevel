@@ -568,7 +568,7 @@ namespace GRC.Web.Areas.App.Controllers
             var ViewModel = (from o in _managementReviewRepository.GetAll()
                              join o1 in _managementReviewAgendaRepository.GetAll() on o.Id equals o1.ManagementReviewId
 
-          let Agenda = from a in _managementReviewAgendaRepository.GetAll()
+          let Agenda = from a in _managementReviewAgendaRepository.GetAll().Include(c=>c.AgendaMinutes)
                        where a.ManagementReviewId == o.Id
                        select a
             let Participant = from o1 in _managementReviewParticipantRepository.GetAll()
@@ -611,12 +611,12 @@ namespace GRC.Web.Areas.App.Controllers
                 },
                 Agenda = ObjectMapper.Map<List<ManagementReviewAgendaDto>>(Agenda),
                 Participant = ObjectMapper.Map<List<UserLoginInfoDto>>(Participant),
-              //  Minutes = ObjectMapper.Map<List<AgendaMinuteDto>>(Minutes),
                 Task = ObjectMapper.Map<List<TodolistDto>>(Task)
 
             }).ToList();
             var report = new MeetingReport();
-            report.DataSource = ViewModel;         
+            report.DataSource = ViewModel;
+          //  report.DataSource = dtoList;
             return View(report);
         }
 
