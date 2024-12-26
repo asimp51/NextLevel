@@ -566,7 +566,7 @@ namespace GRC.Web.Areas.App.Controllers
            
         
             var ViewModel = (from o in _managementReviewRepository.GetAll()
-                             join o1 in _managementReviewAgendaRepository.GetAll() on o.Id equals o1.ManagementReviewId
+                            // join o1 in _managementReviewAgendaRepository.GetAll() on o.Id equals o1.ManagementReviewId
 
           let Agenda = from a in _managementReviewAgendaRepository.GetAll().Include(c=>c.AgendaMinutes)
                        where a.ManagementReviewId == o.Id
