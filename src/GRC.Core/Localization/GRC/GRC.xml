@@ -90,7 +90,6 @@
     <text name="CreateNewBCMSTerm">Create new b c m s term</text>
     <text name="EditBCMSTerm">Edit b c m s term</text>
     <text name="DeleteBCMSTerm">Delete b c m s term</text>
-    <text name="BCMSTerms">B c m s terms</text>
     <text name="BCM">B c m</text>
     <text name="Vendor">Vendor</text>
     <text name="GRC.BCM.Vendor">Vendor</text>
