@@ -611,10 +611,11 @@ namespace GRC.Web.Areas.App.Controllers
                 },
                 Agenda = ObjectMapper.Map<List<ManagementReviewAgendaDto>>(Agenda),
                 Participant = ObjectMapper.Map<List<UserLoginInfoDto>>(Participant),
+                Minutes = ObjectMapper.Map<List<AgendaMinuteDto>>(Minutes),
                 Task = ObjectMapper.Map<List<TodolistDto>>(Task)
 
             }).ToList();
-            var report = new MeetingReport();
+            var report = new ViewMinutesReport();
             report.DataSource = ViewModel;
           //  report.DataSource = dtoList;
             return View(report);
