@@ -17,94 +17,94 @@ namespace GRC.Web.Areas.App.Startup
 
             menu
                 .AddItem(new MenuItemDefinition(AppPageNames.Host.Dashboard, L("Dashboard"), url: "App/HostDashboard", icon: "fas fa-chart-line", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Administration_Host_Dashboard)))
-                .AddItem(new MenuItemDefinition(
-                        AppPageNames.Common.BIProcesses,
-                        L("BIProcesses"),
-                        url: "App/BIProcesses",
-                        icon: "flaticon-more",
-                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_BIProcesses)
-                    )
-                )
-                .AddItem(new MenuItemDefinition(
-                        AppPageNames.Common.BIDepartments,
-                        L("BIDepartments"),
-                        url: "App/BIDepartments",
-                        icon: "flaticon-more",
-                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_BIDepartments)
-                    )
-                )
-                .AddItem(new MenuItemDefinition(
-                        AppPageNames.Common.BusinessImpacts,
-                        L("BusinessImpacts"),
-                        url: "App/BusinessImpacts",
-                        icon: "flaticon-more",
-                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_BusinessImpacts)
-                    )
-                )
-                .AddItem(new MenuItemDefinition(
-                        AppPageNames.Common.BCMatrixes,
-                        L("BCMatrixes"),
-                        url: "App/BCMatrixes",
-                        icon: "flaticon-more",
-                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_BCMatrixes)
-                    )
-                )
-                .AddItem(new MenuItemDefinition(
-                        AppPageNames.Common.BCCriticalities,
-                        L("BCCriticalities"),
-                        url: "App/BCCriticalities",
-                        icon: "flaticon-more",
-                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_BCCriticalities)
-                    )
-                )
-                .AddItem(new MenuItemDefinition(
-                        AppPageNames.Common.BCRecoveryPointObjectives,
-                        L("BCRecoveryPointObjectives"),
-                        url: "App/BCRecoveryPointObjectives",
-                        icon: "flaticon-more",
-                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_BCRecoveryPointObjectives)
-                    )
-                )
-                .AddItem(new MenuItemDefinition(
-                        AppPageNames.Common.BCResources,
-                        L("BCResources"),
-                        url: "App/BCResources",
-                        icon: "flaticon-more",
-                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_BCResources)
-                    )
-                )
-                .AddItem(new MenuItemDefinition(
-                        AppPageNames.Common.BCSoftwares,
-                        L("BCSoftwares"),
-                        url: "App/BCSoftwares",
-                        icon: "flaticon-more",
-                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_BCSoftwares)
-                    )
-                )
-                .AddItem(new MenuItemDefinition(
-                        AppPageNames.Common.BCDependencies,
-                        L("BCDependencies"),
-                        url: "App/BCDependencies",
-                        icon: "flaticon-more",
-                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_BCDependencies)
-                    )
-                )
-                .AddItem(new MenuItemDefinition(
-                        AppPageNames.Common.BCMSTerms,
-                        L("BCMSTerms"),
-                        url: "App/BCMSTerms",
-                        icon: "flaticon-more",
-                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_BCMSTerms)
-                    )
-                )
-                         .AddItem(new MenuItemDefinition(
-                                 AppPageNames.Common.Vendors,
-                                 L("Vendors"),
-                                 url: "App/Vendors",
-                                 icon: "flaticon-more",
-                                 permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Vendors)
-                             )
-                         )
+                //.AddItem(new MenuItemDefinition(
+                //        AppPageNames.Common.BIProcesses,
+                //        L("BIProcesses"),
+                //        url: "App/BIProcesses",
+                //        icon: "flaticon-more",
+                //        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_BIProcesses)
+                //    )
+                //)
+                //.AddItem(new MenuItemDefinition(
+                //        AppPageNames.Common.BIDepartments,
+                //        L("BIDepartments"),
+                //        url: "App/BIDepartments",
+                //        icon: "flaticon-more",
+                //        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_BIDepartments)
+                //    )
+                //)
+                //.AddItem(new MenuItemDefinition(
+                //        AppPageNames.Common.BusinessImpacts,
+                //        L("BusinessImpacts"),
+                //        url: "App/BusinessImpacts",
+                //        icon: "flaticon-more",
+                //        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_BusinessImpacts)
+                //    )
+                //)
+                //.AddItem(new MenuItemDefinition(
+                //        AppPageNames.Common.BCMatrixes,
+                //        L("BCMatrixes"),
+                //        url: "App/BCMatrixes",
+                //        icon: "flaticon-more",
+                //        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_BCMatrixes)
+                //    )
+                //)
+                //.AddItem(new MenuItemDefinition(
+                //        AppPageNames.Common.BCCriticalities,
+                //        L("BCCriticalities"),
+                //        url: "App/BCCriticalities",
+                //        icon: "flaticon-more",
+                //        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_BCCriticalities)
+                //    )
+                //)
+                //.AddItem(new MenuItemDefinition(
+                //        AppPageNames.Common.BCRecoveryPointObjectives,
+                //        L("BCRecoveryPointObjectives"),
+                //        url: "App/BCRecoveryPointObjectives",
+                //        icon: "flaticon-more",
+                //        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_BCRecoveryPointObjectives)
+                //    )
+                //)
+                //.AddItem(new MenuItemDefinition(
+                //        AppPageNames.Common.BCResources,
+                //        L("BCResources"),
+                //        url: "App/BCResources",
+                //        icon: "flaticon-more",
+                //        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_BCResources)
+                //    )
+                //)
+                //.AddItem(new MenuItemDefinition(
+                //        AppPageNames.Common.BCSoftwares,
+                //        L("BCSoftwares"),
+                //        url: "App/BCSoftwares",
+                //        icon: "flaticon-more",
+                //        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_BCSoftwares)
+                //    )
+                //)
+                //.AddItem(new MenuItemDefinition(
+                //        AppPageNames.Common.BCDependencies,
+                //        L("BCDependencies"),
+                //        url: "App/BCDependencies",
+                //        icon: "flaticon-more",
+                //        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_BCDependencies)
+                //    )
+                //)
+                //.AddItem(new MenuItemDefinition(
+                //        AppPageNames.Common.BCMSTerms,
+                //        L("BCMSTerms"),
+                //        url: "App/BCMSTerms",
+                //        icon: "flaticon-more",
+                //        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_BCMSTerms)
+                //    )
+                //)
+                //         .AddItem(new MenuItemDefinition(
+                //                 AppPageNames.Common.Vendors,
+                //                 L("Vendors"),
+                //                 url: "App/Vendors",
+                //                 icon: "flaticon-more",
+                //                 permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Vendors)
+                //             )
+                //         )
                          //.AddItem(new MenuItemDefinition(
                          //        AppPageNames.Common.EstimatesLossValues,
                          //        L("EstimatesLossValues"),
