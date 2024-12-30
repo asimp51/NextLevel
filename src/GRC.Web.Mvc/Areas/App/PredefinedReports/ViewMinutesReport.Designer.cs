@@ -32,6 +32,7 @@ namespace GRC.Web.Areas.App.PredefinedReports
         {
             this.components = new System.ComponentModel.Container();
             System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(ViewMinutesReport));
+            DevExpress.XtraReports.Parameters.DynamicListLookUpSettings dynamicListLookUpSettings1 = new DevExpress.XtraReports.Parameters.DynamicListLookUpSettings();
             this.Detail = new DevExpress.XtraReports.UI.DetailBand();
             this.xrLine1 = new DevExpress.XtraReports.UI.XRLine();
             this.xrLabel18 = new DevExpress.XtraReports.UI.XRLabel();
@@ -59,6 +60,7 @@ namespace GRC.Web.Areas.App.PredefinedReports
             this.objectDataSource1 = new DevExpress.DataAccess.ObjectBinding.ObjectDataSource(this.components);
             this.DetailReport = new DevExpress.XtraReports.UI.DetailReportBand();
             this.Detail1 = new DevExpress.XtraReports.UI.DetailBand();
+            this.TaskTitle = new DevExpress.XtraReports.Parameters.Parameter();
             ((System.ComponentModel.ISupportInitialize)(this.xrRichText1)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.objectDataSource1)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this)).BeginInit();
@@ -395,7 +397,7 @@ namespace GRC.Web.Areas.App.PredefinedReports
             // 
             // objectDataSource1
             // 
-            this.objectDataSource1.DataSource = typeof(ViewMinutesDataSource);
+            this.objectDataSource1.DataSource = typeof(GRC.Web.Areas.App.DataSources.ViewMinutesDataSource);
             this.objectDataSource1.Name = "objectDataSource1";
             // 
             // DetailReport
@@ -412,6 +414,21 @@ namespace GRC.Web.Areas.App.PredefinedReports
             this.Detail1.HeightF = 24F;
             this.Detail1.Name = "Detail1";
             // 
+            // TaskTitle
+            // 
+            this.TaskTitle.Description = "TaskTitle";
+            this.TaskTitle.MultiValue = true;
+            this.TaskTitle.Name = "TaskTitle";
+            this.TaskTitle.Type = typeof(int);
+            dynamicListLookUpSettings1.DataMember = "Task";
+            dynamicListLookUpSettings1.DataSource = this.objectDataSource1;
+            dynamicListLookUpSettings1.DisplayMember = "Title";
+            dynamicListLookUpSettings1.FilterString = null;
+            dynamicListLookUpSettings1.SortMember = "Title";
+            dynamicListLookUpSettings1.SortOrder = DevExpress.Data.ColumnSortOrder.Ascending;
+            dynamicListLookUpSettings1.ValueMember = "Id";
+            this.TaskTitle.ValueSourceSettings = dynamicListLookUpSettings1;
+            // 
             // ViewMinutesReport
             // 
             this.Bands.AddRange(new DevExpress.XtraReports.UI.Band[] {
@@ -424,6 +441,8 @@ namespace GRC.Web.Areas.App.PredefinedReports
             this.objectDataSource1});
             this.DataSource = this.objectDataSource1;
             this.Margins = new System.Drawing.Printing.Margins(100, 100, 49, 100);
+            this.Parameters.AddRange(new DevExpress.XtraReports.Parameters.Parameter[] {
+            this.TaskTitle});
             this.Version = "22.1";
             ((System.ComponentModel.ISupportInitialize)(this.xrRichText1)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.objectDataSource1)).EndInit();
@@ -460,5 +479,6 @@ namespace GRC.Web.Areas.App.PredefinedReports
         private DevExpress.XtraReports.UI.XRLine xrLine1;
         private DevExpress.XtraReports.UI.DetailReportBand DetailReport;
         private DevExpress.XtraReports.UI.DetailBand Detail1;
+        private DevExpress.XtraReports.Parameters.Parameter TaskTitle;
     }
 }
