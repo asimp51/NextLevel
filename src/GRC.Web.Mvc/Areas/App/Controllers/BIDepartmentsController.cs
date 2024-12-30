@@ -17,6 +17,8 @@ using Microsoft.AspNetCore.Http;
 using OpenAI.Chat;
 using System.ClientModel;
 using System.Collections.Generic;
+using Microsoft.Extensions.Configuration;
+using GRC.Configuration;
 
 namespace GRC.Web.Areas.App.Controllers
 {
@@ -25,10 +27,12 @@ namespace GRC.Web.Areas.App.Controllers
     public class BIDepartmentsController : GRCControllerBase
     {
         private readonly IBIDepartmentsAppService _biDepartmentsAppService;
+        private readonly IConfigurationRoot _appConfiguration;
 
-        public BIDepartmentsController(IBIDepartmentsAppService biDepartmentsAppService)
+        public BIDepartmentsController(IBIDepartmentsAppService biDepartmentsAppService, IAppConfigurationAccessor configurationAccessor)
         {
             _biDepartmentsAppService = biDepartmentsAppService;
+            _appConfiguration = configurationAccessor.Configuration;
 
         }
 

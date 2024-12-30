@@ -130,6 +130,7 @@ namespace GRC.Web.Startup
             services.AddScoped<TodoDataSource>();
             services.AddScoped<IncidentDataSource>();
 
+
             services.AddResponseCompression(options =>
             {
                 options.EnableForHttps = true;
