@@ -48,7 +48,7 @@ namespace GRC.Web.Areas.App.Views.BusinessImpacts.Components.BusinessImpactDepar
             if (!string.IsNullOrEmpty(Departments))
             { 
                 var departmentList = Departments.Split(',').Select(department => department.Trim()).ToList();
-                var biDepartments = departmentList.Select(department => new BIDepartmentDto { Department = department }).ToList();
+                var biDepartments = departmentList.Select(department => new CreateOrEditBIDepartmentDto { Department = department }).ToList();
                 getBIDepartmentForEditOutput.BIDepartments.AddRange(biDepartments);
             }
             var model = new BusinessImpactsViewModel()

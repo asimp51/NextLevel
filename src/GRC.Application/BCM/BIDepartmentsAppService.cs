@@ -154,7 +154,7 @@ namespace GRC.BCM
                  .Where(e => e.BusinessImpactId == Id).ToList();
 
 
-            var output = new GetBIDepartmentForEditOutput { BIDepartments = ObjectMapper.Map<List<BIDepartmentDto>>(filteredBIDepartments) };
+            var output = new GetBIDepartmentForEditOutput { BIDepartments = ObjectMapper.Map<List<CreateOrEditBIDepartmentDto>>(filteredBIDepartments) };
             return output;
         }
 
