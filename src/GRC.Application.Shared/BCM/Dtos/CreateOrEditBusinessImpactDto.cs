@@ -1,6 +1,8 @@
 ﻿using System;
 using Abp.Application.Services.Dto;
 using System.ComponentModel.DataAnnotations;
+using GRC.RiskManagement.Dtos;
+using System.Collections.Generic;
 
 namespace GRC.BCM.Dtos
 {
@@ -19,6 +21,8 @@ namespace GRC.BCM.Dtos
         public string Steps { get; set; }
 
         public string OrganizationUnits { get; set; }
+        public List<BIDepartmentDto> Departments { get; set; }
+
 
     }
 }

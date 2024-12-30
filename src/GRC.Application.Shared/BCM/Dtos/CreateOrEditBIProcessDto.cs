@@ -11,5 +11,7 @@ namespace GRC.BCM.Dtos
 
         public string Description { get; set; }
 
+        public int? BIDepartmentId { get; set; }
+
     }
 }

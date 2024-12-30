@@ -1,4 +1,6 @@
-﻿using System;
+﻿using GRC.BCM;
+
+using System;
 using System.Linq;
 using System.Linq.Dynamic.Core;
 using Abp.Linq.Extensions;
@@ -21,10 +23,12 @@ namespace GRC.BCM
     public class BIProcessesAppService : GRCAppServiceBase, IBIProcessesAppService
     {
         private readonly IRepository<BIProcess> _biProcessRepository;
+        private readonly IRepository<BIDepartment, int> _lookup_biDepartmentRepository;
 
-        public BIProcessesAppService(IRepository<BIProcess> biProcessRepository)
+        public BIProcessesAppService(IRepository<BIProcess> biProcessRepository, IRepository<BIDepartment, int> lookup_biDepartmentRepository)
         {
             _biProcessRepository = biProcessRepository;
+            _lookup_biDepartmentRepository = lookup_biDepartmentRepository;
 
         }
 
@@ -32,21 +36,27 @@ namespace GRC.BCM
         {
 
             var filteredBIProcesses = _biProcessRepository.GetAll()
+                        .Include(e => e.BIDepartmentFk)
                         .WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false || e.Title.Contains(input.Filter) || e.Description.Contains(input.Filter))
                         .WhereIf(!string.IsNullOrWhiteSpace(input.TitleFilter), e => e.Title == input.TitleFilter)
-                        .WhereIf(!string.IsNullOrWhiteSpace(input.DescriptionFilter), e => e.Description == input.DescriptionFilter);
+                        .WhereIf(!string.IsNullOrWhiteSpace(input.DescriptionFilter), e => e.Description == input.DescriptionFilter)
+                        .WhereIf(!string.IsNullOrWhiteSpace(input.BIDepartmentDepartmentFilter), e => e.BIDepartmentFk != null && e.BIDepartmentFk.Department == input.BIDepartmentDepartmentFilter);
 
             var pagedAndFilteredBIProcesses = filteredBIProcesses
                 .OrderBy(input.Sorting ?? "id asc")
                 .PageBy(input);
 
             var biProcesses = from o in pagedAndFilteredBIProcesses
+                              join o1 in _lookup_biDepartmentRepository.GetAll() on o.BIDepartmentId equals o1.Id into j1
+                              from s1 in j1.DefaultIfEmpty()
+
                               select new
                               {
 
                                   o.Title,
                                   o.Description,
-                                  Id = o.Id
+                                  Id = o.Id,
+                                  BIDepartmentDepartment = s1 == null || s1.Department == null ? "" : s1.Department.ToString()
                               };
 
             var totalCount = await filteredBIProcesses.CountAsync();
@@ -64,7 +74,8 @@ namespace GRC.BCM
                         Title = o.Title,
                         Description = o.Description,
                         Id = o.Id,
-                    }
+                    },
+                    BIDepartmentDepartment = o.BIDepartmentDepartment
                 };
 
                 results.Add(res);
@@ -83,6 +94,12 @@ namespace GRC.BCM
             var biProcess = await _biProcessRepository.FirstOrDefaultAsync(input.Id);
 
             var output = new GetBIProcessForEditOutput { BIProcess = ObjectMapper.Map<CreateOrEditBIProcessDto>(biProcess) };
+
+            if (output.BIProcess.BIDepartmentId != null)
+            {
+                var _lookupBIDepartment = await _lookup_biDepartmentRepository.FirstOrDefaultAsync((int)output.BIProcess.BIDepartmentId);
+                output.BIDepartmentDepartment = _lookupBIDepartment?.Department?.ToString();
+            }
 
             return output;
         }
@@ -125,6 +142,16 @@ namespace GRC.BCM
         public async Task Delete(EntityDto input)
         {
             await _biProcessRepository.DeleteAsync(input.Id);
+        }
+        [AbpAuthorize(AppPermissions.Pages_BIProcesses)]
+        public async Task<List<BIProcessBIDepartmentLookupTableDto>> GetAllBIDepartmentForTableDropdown()
+        {
+            return await _lookup_biDepartmentRepository.GetAll()
+                .Select(biDepartment => new BIProcessBIDepartmentLookupTableDto
+                {
+                    Id = biDepartment.Id,
+                    DisplayName = biDepartment == null || biDepartment.Department == null ? "" : biDepartment.Department.ToString()
+                }).ToListAsync();
         }
 
     }

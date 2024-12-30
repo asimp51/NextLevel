@@ -6,7 +6,11 @@
         var _modalManager;
         var _$biProcessInformationForm = null;
 
-		
+		        var _BIProcessbiDepartmentLookupTableModal = new app.ModalManager({
+            viewUrl: abp.appPath + 'App/BIProcesses/BIDepartmentLookupTableModal',
+            scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/BIProcesses/_BIProcessBIDepartmentLookupTableModal.js',
+            modalClass: 'BIDepartmentLookupTableModal'
+        });
 		
 		
 
@@ -23,10 +27,29 @@
             _$biProcessInformationForm.validate();
         };
 
-		  
+		          $('#OpenBIDepartmentLookupTableButton').click(function () {
+
+            var biProcess = _$biProcessInformationForm.serializeFormToObject();
+
+            _BIProcessbiDepartmentLookupTableModal.open({ id: biProcess.biDepartmentId, displayName: biProcess.biDepartmentDepartment }, function (data) {
+                _$biProcessInformationForm.find('input[name=biDepartmentDepartment]').val(data.displayName); 
+                _$biProcessInformationForm.find('input[name=biDepartmentId]').val(data.id); 
+            });
+        });
+		
+		$('#ClearBIDepartmentDepartmentButton').click(function () {
+                _$biProcessInformationForm.find('input[name=biDepartmentDepartment]').val(''); 
+                _$biProcessInformationForm.find('input[name=biDepartmentId]').val(''); 
+        });
+		
+
 
         this.save = function () {
             if (!_$biProcessInformationForm.valid()) {
+                return;
+            }
+            if ($('#BIProcess_BIDepartmentId').prop('required') && $('#BIProcess_BIDepartmentId').val() == '') {
+                abp.message.error(app.localize('{0}IsRequired', app.localize('BIDepartment')));
                 return;
             }
 

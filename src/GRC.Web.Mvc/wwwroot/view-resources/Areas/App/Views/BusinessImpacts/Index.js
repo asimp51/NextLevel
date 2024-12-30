@@ -3,7 +3,7 @@
 
         var _$businessImpactsTable = $('#BusinessImpactsTable');
         var _businessImpactsService = abp.services.app.businessImpacts;
-		
+
         $('.date-picker').datetimepicker({
             locale: abp.localization.currentLanguage.name,
             format: 'L'
@@ -15,57 +15,51 @@
             'delete': abp.auth.hasPermission('Pages.BusinessImpacts.Delete')
         };
 
-               
 
 
-		
-		
+
+
+
 
         var getDateFilter = function (element) {
             if (element.data("DateTimePicker").date() == null) {
                 return null;
             }
-            return element.data("DateTimePicker").date().format("YYYY-MM-DDT00:00:00Z"); 
+            return element.data("DateTimePicker").date().format("YYYY-MM-DDT00:00:00Z");
         }
-        
+
         var getMaxDateFilter = function (element) {
             if (element.data("DateTimePicker").date() == null) {
                 return null;
             }
-            return element.data("DateTimePicker").date().format("YYYY-MM-DDT23:59:59Z"); 
+            return element.data("DateTimePicker").date().format("YYYY-MM-DDT23:59:59Z");
         }
 
         var dataTable = _$businessImpactsTable.DataTable({
             paging: true,
             serverSide: true,
             processing: true,
+            bFilter: false,
             listAction: {
                 ajaxFunction: _businessImpactsService.getAll,
                 inputFilter: function () {
                     return {
-					filter: $('#BusinessImpactsTableFilter').val(),
-					titleFilter: $('#TitleFilterId').val(),
-					minNextReviewDateFilter:  getDateFilter($('#MinNextReviewDateFilterId')),
-					maxNextReviewDateFilter:  getMaxDateFilter($('#MaxNextReviewDateFilterId')),
-					methodologyFilter: $('#MethodologyFilterId').val(),
-					purposeFilter: $('#PurposeFilterId').val(),
-					stepsFilter: $('#StepsFilterId').val(),
-					organizationUnitsFilter: $('#OrganizationUnitsFilterId').val()
+                        filter: $('#BusinessImpactsTableFilter').val(),
+                        titleFilter: $('#TitleFilterId').val(),
+                        minNextReviewDateFilter: getDateFilter($('#MinNextReviewDateFilterId')),
+                        maxNextReviewDateFilter: getMaxDateFilter($('#MaxNextReviewDateFilterId')),
+                        methodologyFilter: $('#MethodologyFilterId').val(),
+                        purposeFilter: $('#PurposeFilterId').val(),
+                        stepsFilter: $('#StepsFilterId').val(),
+                        organizationUnitsFilter: $('#OrganizationUnitsFilterId').val()
                     };
                 }
             },
             columnDefs: [
-                {
-                    className: 'control responsive',
-                    orderable: false,
-                    render: function () {
-                        return '';
-                    },
-                    targets: 0
-                },
+
                 {
                     width: 120,
-                    targets: 1,
+                    targets: 6,
                     data: null,
                     orderable: false,
                     autoWidth: false,
@@ -74,65 +68,65 @@
                         cssClass: 'btn btn-brand dropdown-toggle',
                         text: '<i class="fa fa-cog"></i> ' + app.localize('Actions') + ' <span class="caret"></span>',
                         items: [
-						{
-                            text: app.localize('Edit'),
-                            iconStyle: 'far fa-edit mr-2',
-                            visible: function () {
-                                return _permissions.edit;
+                            {
+                                text: app.localize('Edit'),
+                                iconStyle: 'far fa-edit mr-2',
+                                visible: function () {
+                                    return _permissions.edit;
+                                },
+                                action: function (data) {
+                                    window.location = "/App/BusinessImpacts/CreateOrEdit/" + data.record.businessImpact.id;
+                                }
                             },
-                            action: function (data) {
-                            window.location="/App/BusinessImpacts/CreateOrEdit/" + data.record.businessImpact.id;                                
-                            }
-                        }, 
-						{
-                            text: app.localize('Delete'),
-                            iconStyle: 'far fa-trash-alt mr-2',
-                            visible: function () {
-                                return _permissions.delete;
-                            },
-                            action: function (data) {
-                                deleteBusinessImpact(data.record.businessImpact);
-                            }
-                        }]
+                            {
+                                text: app.localize('Delete'),
+                                iconStyle: 'far fa-trash-alt mr-2',
+                                visible: function () {
+                                    return _permissions.delete;
+                                },
+                                action: function (data) {
+                                    deleteBusinessImpact(data.record.businessImpact);
+                                }
+                            }]
                     }
                 },
-					{
-						targets: 2,
-						 data: "businessImpact.title",
-						 name: "title"   
-					},
-					{
-						targets: 3,
-						 data: "businessImpact.nextReviewDate",
-						 name: "nextReviewDate" ,
-					render: function (nextReviewDate) {
-						if (nextReviewDate) {
-							return moment(nextReviewDate).format('L');
-						}
-						return "";
-					}
-			  
-					},
-					{
-						targets: 4,
-						 data: "businessImpact.methodology",
-						 name: "methodology"   
-					},
-					{
-						targets: 5,
-						 data: "businessImpact.purpose",
-						 name: "purpose"   
-					},
-					{
-						targets: 6,
-						 data: "businessImpact.steps",
-						 name: "steps"   
-					},
-					{
-						targets: 7,
-						 data: "businessImpact.organizationUnits",
-						 name: "organizationUnits"   
-					}
+                {
+                    targets: 0,
+                    data: "businessImpact.title",
+                    name: "title"
+                },
+                {
+                    targets: 1,
+                    data: "businessImpact.nextReviewDate",
+                    name: "nextReviewDate",
+                    render: function (nextReviewDate) {
+                        if (nextReviewDate) {
+                            return moment(nextReviewDate).format('L');
+                        }
+                        return "";
+                    }
+
+                },
+                {
+                    targets: 2,
+                    data: "businessImpact.methodology",
+                    name: "methodology"
+                },
+                {
+                    targets: 3,
+                    data: "businessImpact.purpose",
+                    name: "purpose"
+                },
+                {
+                    targets: 4,
+                    data: "businessImpact.steps",
+                    name: "steps"
+                },
+                {
+                    targets: 5,
+                    data: "businessImpact.organizationUnits",
+                    name: "organizationUnits"
+                }
             ]
         });
 
@@ -157,7 +151,7 @@
             );
         }
 
-		$('#ShowAdvancedFiltersSpan').click(function () {
+        $('#ShowAdvancedFiltersSpan').click(function () {
             $('#ShowAdvancedFiltersSpan').hide();
             $('#HideAdvancedFiltersSpan').show();
             $('#AdvacedAuditFiltersArea').slideDown();
@@ -169,26 +163,26 @@
             $('#AdvacedAuditFiltersArea').slideUp();
         });
 
-                
 
-		
+
+
 
         abp.event.on('app.createOrEditBusinessImpactModalSaved', function () {
             getBusinessImpacts();
         });
 
-		$('#GetBusinessImpactsButton').click(function (e) {
+        $('#GetBusinessImpactsButton').click(function (e) {
             e.preventDefault();
             getBusinessImpacts();
         });
 
-		$(document).keypress(function(e) {
-		  if(e.which === 13) {
-			getBusinessImpacts();
-		  }
-		});
-		
-		
-		
+        $(document).keypress(function (e) {
+            if (e.which === 13) {
+                getBusinessImpacts();
+            }
+        });
+
+
+
     });
 })();

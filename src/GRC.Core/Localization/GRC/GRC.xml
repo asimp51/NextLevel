@@ -1,6 +1,9 @@
 ﻿<?xml version="1.0" encoding="utf-8" ?>
 <localizationDictionary culture="en">
-  <texts>
+  <texts>    <text name="BIDepartmentDepartment">B i department department</text>
+    <text name="PickBIDepartment">Pick b i department</text>
+    <text name="SelectABIDepartment">Select a b i department</text>
+
     <text name="BIProcess">B i process</text>
     <text name="GRC.BCM.BIProcess">BIProcess</text>
     <text name="BIProcessesHeaderInfo">B i processes header info</text>
@@ -118,6 +121,8 @@
 	  <text name="Resources">Resources</text>
 	  <text name="Dependencies">Dependencies</text>
 	  <text name="Applications">Applications</text>
+	  <text name="AddProcess">Add Process</text>
+	  <text name="EditProcess">Edit Process</text>
 
 
 

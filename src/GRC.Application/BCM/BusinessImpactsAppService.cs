@@ -14,6 +14,10 @@ using Abp.Authorization;
 using Microsoft.EntityFrameworkCore;
 using Abp.UI;
 using GRC.Storage;
+using Microsoft.AspNetCore.Mvc.Rendering;
+using Microsoft.Data.SqlClient;
+using GRC.StoreProcedure;
+using GRC.RiskManagement;
 
 namespace GRC.BCM
 {
@@ -21,11 +25,14 @@ namespace GRC.BCM
     public class BusinessImpactsAppService : GRCAppServiceBase, IBusinessImpactsAppService
     {
         private readonly IRepository<BusinessImpact> _businessImpactRepository;
+        private readonly IStoreProcedureRepository _storeProcedureRepository;
+        private readonly IRepository<BIDepartment> _biDepartmentRepository;
 
-        public BusinessImpactsAppService(IRepository<BusinessImpact> businessImpactRepository)
+        public BusinessImpactsAppService(IRepository<BIDepartment> biDepartmentRepository,IStoreProcedureRepository storeProcedureRepository,IRepository<BusinessImpact> businessImpactRepository)
         {
             _businessImpactRepository = businessImpactRepository;
-
+            _storeProcedureRepository = storeProcedureRepository;
+            _biDepartmentRepository = biDepartmentRepository;
         }
 
         public async Task<PagedResultDto<GetBusinessImpactForViewDto>> GetAll(GetAllBusinessImpactsInput input)
@@ -100,20 +107,65 @@ namespace GRC.BCM
             return output;
         }
 
-        public async Task CreateOrEdit(CreateOrEditBusinessImpactDto input)
+        public async Task<IEnumerable<SelectListItem>> GetAllOrganizationUnitForTableDropdown()
         {
+            var parameters = new SqlParameter[] {
+                new  SqlParameter("@TenantId", AbpSession.TenantId ?? 0)
+            };
+            var data = await _storeProcedureRepository.GetStoreProcedureService("GetAllDepartmentByCompany", parameters);
+
+
+            var selectListGroups = data
+            .Where(c => c.ParentId == null)
+            .Select(i => new
+            {
+                Code = i.Code,
+                Group = new SelectListGroup { Name = i.DisplayName }
+            })
+            .ToDictionary(x => x.Code, x => x.Group);
+
+            // Create the SelectListItems with appropriate groups  
+            var selectListItems = data
+            .Where(user => user.ParentId != null) // Exclude parent items from the dropdown  
+            .Select(user => new SelectListItem
+            {
+                Value = user.Id.ToString(),
+                Text = user.DisplayName,
+                Group = selectListGroups.FirstOrDefault(g => user.Code.StartsWith(g.Key)).Value
+            })
+            .ToList();
+            //var selectListItems = data
+            //    .Where(user => user.ParentId != null || data.Any(child => child.ParentId == user.Id))
+            //    .Select(user => new SelectListItem
+            //    {
+            //        Value = user.Id.ToString(),
+            //        Text = user.DisplayName,
+            //        Group = user.ParentId == null ? null : selectListGroups.FirstOrDefault(g => user.Code.StartsWith(g.Key)).Value
+            //    })
+            //    .ToList();
+
+            return selectListItems;
+        }
+
+        public async Task<object> CreateOrEdit(CreateOrEditBusinessImpactDto input)
+        {
+            int? id = 0;
             if (input.Id == null)
             {
-                await Create(input);
+                id = await Create(input);
             }
             else
             {
                 await Update(input);
+                id = input.Id;
             }
+
+
+            return id;
         }
 
         [AbpAuthorize(AppPermissions.Pages_BusinessImpacts_Create)]
-        protected virtual async Task Create(CreateOrEditBusinessImpactDto input)
+        protected virtual async Task<int> Create(CreateOrEditBusinessImpactDto input)
         {
             var businessImpact = ObjectMapper.Map<BusinessImpact>(input);
 
@@ -122,7 +174,21 @@ namespace GRC.BCM
                 businessImpact.TenantId = (int?)AbpSession.TenantId;
             }
 
-            await _businessImpactRepository.InsertAsync(businessImpact);
+            var id =await _businessImpactRepository.InsertOrUpdateAndGetIdAsync(businessImpact);
+
+            foreach (var itm in input.Departments)
+            {
+                var Departments = ObjectMapper.Map<BIDepartment>(itm);
+                if (AbpSession.TenantId != null)
+                {
+                    Departments.TenantId = (int?)AbpSession.TenantId;
+                }
+                Departments.BusinessImpactId = id;
+
+
+                await _biDepartmentRepository.InsertOrUpdateAsync(Departments);
+            }
+            return id;
 
         }
 
@@ -132,6 +198,18 @@ namespace GRC.BCM
             var businessImpact = await _businessImpactRepository.FirstOrDefaultAsync((int)input.Id);
             ObjectMapper.Map(input, businessImpact);
 
+            foreach (var itm in input.Departments)
+            {
+                var Departments = ObjectMapper.Map<BIDepartment>(itm);
+                if (AbpSession.TenantId != null)
+                {
+                    Departments.TenantId = (int?)AbpSession.TenantId;
+                }
+                Departments.BusinessImpactId = (int)input.Id;
+
+
+                await _biDepartmentRepository.InsertOrUpdateAsync(Departments);
+            }
         }
 
         [AbpAuthorize(AppPermissions.Pages_BusinessImpacts_Delete)]

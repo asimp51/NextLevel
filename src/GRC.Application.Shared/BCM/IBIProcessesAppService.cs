@@ -4,6 +4,7 @@ using Abp.Application.Services;
 using Abp.Application.Services.Dto;
 using GRC.BCM.Dtos;
 using GRC.Dto;
+using System.Collections.Generic;
 
 namespace GRC.BCM
 {
@@ -16,6 +17,8 @@ namespace GRC.BCM
         Task CreateOrEdit(CreateOrEditBIProcessDto input);
 
         Task Delete(EntityDto input);
+
+        Task<List<BIProcessBIDepartmentLookupTableDto>> GetAllBIDepartmentForTableDropdown();
 
     }
 }

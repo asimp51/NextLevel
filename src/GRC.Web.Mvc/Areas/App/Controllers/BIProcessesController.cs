@@ -54,6 +54,8 @@ namespace GRC.Web.Areas.App.Controllers
             var viewModel = new CreateOrEditBIProcessModalViewModel()
             {
                 BIProcess = getBIProcessForEditOutput.BIProcess,
+                BIDepartmentDepartment = getBIProcessForEditOutput.BIDepartmentDepartment,
+                BIProcessBIDepartmentList = await _biProcessesAppService.GetAllBIDepartmentForTableDropdown(),
 
             };
 

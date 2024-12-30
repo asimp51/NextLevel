@@ -1,9 +1,11 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 using Abp.Application.Services;
 using Abp.Application.Services.Dto;
 using GRC.BCM.Dtos;
 using GRC.Dto;
+using Microsoft.AspNetCore.Mvc.Rendering;
 
 namespace GRC.BCM
 {
@@ -12,8 +14,8 @@ namespace GRC.BCM
         Task<PagedResultDto<GetBusinessImpactForViewDto>> GetAll(GetAllBusinessImpactsInput input);
 
         Task<GetBusinessImpactForEditOutput> GetBusinessImpactForEdit(EntityDto input);
-
-        Task CreateOrEdit(CreateOrEditBusinessImpactDto input);
+        Task<IEnumerable<SelectListItem>> GetAllOrganizationUnitForTableDropdown();
+        Task<object> CreateOrEdit(CreateOrEditBusinessImpactDto input);
 
         Task Delete(EntityDto input);
 

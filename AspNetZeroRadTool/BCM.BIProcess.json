@@ -1,5 +1,5 @@
 {
-  "IsRegenerate": false,
+  "IsRegenerate": true,
   "MenuPosition": "main",
   "RelativeNamespace": "BCM",
   "EntityName": "BIProcess",
@@ -61,7 +61,19 @@
       "ViewType": null
     }
   ],
-  "NavigationProperties": [],
+  "NavigationProperties": [
+    {
+      "Namespace": "GRC.BCM",
+      "ForeignEntityName": "BIDepartment",
+      "IdType": "int",
+      "IsNullable": true,
+      "PropertyName": "BIDepartmentId",
+      "DisplayPropertyName": "Department",
+      "DuplicationNumber": 0,
+      "RelationType": "single",
+      "ViewType": "Dropdown"
+    }
+  ],
   "NavigationPropertyOneToManyTables": [],
   "EnumDefinitions": [],
   "DbContext": null

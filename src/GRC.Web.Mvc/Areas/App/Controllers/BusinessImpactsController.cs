@@ -10,6 +10,10 @@ using GRC.BCM.Dtos;
 using Abp.Application.Services.Dto;
 using Abp.Extensions;
 using GRC.Web.Areas.App.Models.Incidents;
+using static Abp.Zero.Configuration.AbpZeroSettingNames;
+using GRC.TrainingManagement.Dtos;
+using System.Linq;
+using GRC.Inspection.Dtos;
 
 namespace GRC.Web.Areas.App.Controllers
 {
@@ -65,10 +69,16 @@ namespace GRC.Web.Areas.App.Controllers
             var viewModel = new CreateOrEditBusinessImpactViewModel()
             {
                 BusinessImpact = getBusinessImpactForEditOutput.BusinessImpact,
-            };
+                BusinessImpactOrganizationUnitList = await _businessImpactsAppService.GetAllOrganizationUnitForTableDropdown(),
+                OrganizationUnits = getBusinessImpactForEditOutput.BusinessImpact.OrganizationUnits != null ? getBusinessImpactForEditOutput.BusinessImpact.OrganizationUnits.Split(',').Select(item => item.Trim().ToString()).ToArray() : null
 
+            };
             return View(viewModel);
         }
+        public async Task<ViewComponentResult> UpdateDepartmentsVC(int? BusinessImpactId, string Departments)
+        {
 
+            return ViewComponent("BusinessImpactDepartments", new { BusinessImpactId = BusinessImpactId, Departments = Departments });
+        }
     }
 }

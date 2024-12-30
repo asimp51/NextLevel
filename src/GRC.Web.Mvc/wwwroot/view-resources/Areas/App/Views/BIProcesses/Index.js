@@ -50,7 +50,8 @@
                     return {
 					filter: $('#BIProcessesTableFilter').val(),
 					titleFilter: $('#TitleFilterId').val(),
-					descriptionFilter: $('#DescriptionFilterId').val()
+					descriptionFilter: $('#DescriptionFilterId').val(),
+					biDepartmentDepartmentFilter: $('#BIDepartmentDepartmentFilterId').val()
                     };
                 }
             },
@@ -105,6 +106,11 @@
 						targets: 3,
 						 data: "biProcess.description",
 						 name: "description"   
+					},
+					{
+						targets: 4,
+						 data: "biDepartmentDepartment" ,
+						 name: "biDepartmentFk.department" 
 					}
             ]
         });

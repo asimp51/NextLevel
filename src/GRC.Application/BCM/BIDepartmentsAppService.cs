@@ -16,6 +16,7 @@ using Abp.Authorization;
 using Microsoft.EntityFrameworkCore;
 using Abp.UI;
 using GRC.Storage;
+using GRC.RiskManagement.Dtos;
 
 namespace GRC.BCM
 {
@@ -84,20 +85,76 @@ namespace GRC.BCM
             );
 
         }
-
-        [AbpAuthorize(AppPermissions.Pages_BIDepartments_Edit)]
-        public async Task<GetBIDepartmentForEditOutput> GetBIDepartmentForEdit(EntityDto input)
+        public async Task<GetBIDepartmentForEditOutput> GetAllBIDepartment(EntityDto input)
         {
-            var biDepartment = await _biDepartmentRepository.FirstOrDefaultAsync(input.Id);
+            var riskHazard = (from rh in _biDepartmentRepository.GetAll()//.Include(c => c.RiskMitigations)
+                                                                       //  .Include(c => c.RiskControls)
+                                                                       // .Include(c => c.RiskHazardResponsibilties)
+                                                                       // .Include(c=>c.RiskPostMitigations)
+                              where rh.BusinessImpactId == input.Id
+                              select new CreateOrEditBIDepartmentDto
+                              {
+                                  Id = rh.Id,
+                                  Department = rh.Department,
+                                  //  RiskOwner = rh.RiskOwner,
+                                  ////     IsLegelConcern = rh.IsLegelConcern,
+                                  //  ExistingControls = rh.ExistingControls,
+                                  //  BaseRiskRatingName = rh.BaseRiskRatingName,
+                                  //  BaseRiskRatingColor = rh.BaseRiskRatingColor,
+                                  //  BaseRiskMatrixToolId = rh.BaseRiskMatrixToolId,
+                                  //                          CurrentRiskRatingName = rh.CurrentRiskRatingName,
+                                  //                          CurrentRiskRatingColor = rh.CurrentRiskRatingColor,
+                                  //                          CurrentRiskMatrixToolId = rh.CurrentRiskMatrixToolId,
+                                  //                          IsBaseRiskAcceptable = rh.IsBaseRiskAcceptable,
+                                  //  IsContigencyPlan = rh.IsContigencyPlan,
+                                  //  FilePath = rh.FilePath,
+                                  //  NextRiskDate = rh.NextRiskDate ?? DateTime.Now,
+                                  //  ContigencyPlan = rh.ContigencyPlan,
+                                  //  ResidualRiskRatingName = rh.ResidualRiskRatingName,
+                                  //  ResidualRiskRatingColor = rh.ResidualRiskRatingColor,
+                                  //  ResidualRiskMatrixToolId = rh.ResidualRiskMatrixToolId,
+                                  //  IsResidualRiskAcceptable = rh.IsResidualRiskAcceptable,
+                                  //  RiskImpactId = rh.RiskImpactId,
+                                  //  RiskTypeId = rh.RiskTypeId,
+                                  //  BaseRiskChangeReasonId = rh.BaseRiskChangeReasonId,
+                                  //  ResidualRiskChangeReasonId= rh.ResidualRiskChangeReasonId,
+                                  //  RiskActivityId = rh.RiskActivityId,
+                                  //  NoOfControls = rh.NoOfControls,
+                                  //  BaseMatrixScore = rh.BaseMatrixScore,
+                                  //                          CurrentMatrixScore = rh.CurrentMatrixScore,
+                                  //                          LastModifierUserId = rh.LastModifierUserId,
+                                  //  LastModificationTime = rh.LastModificationTime,
+                                  //  CreationTime = rh.CreationTime,
+                                  //  CreatorUserId = rh.CreatorUserId,
+                                  //  ResidualMatrixScore = rh.ResidualMatrixScore,
+                                  //  BaseMatrixLikelihood=rh.BaseMatrixLikelihood,
+                                  //  BaseMatrixConsequences = rh.BaseMatrixConsequences,
+                                  //                          CurrentMatrixLikelihood = rh.CurrentMatrixLikelihood,
+                                  //                          CurrentMatrixConsequences = rh.CurrentMatrixConsequences,
+                                  //                          ResidualMatrixLikelihood =rh.ResidualMatrixLikelihood,
+                                  //  ResidualMatrixConsequences=rh.ResidualMatrixConsequences,
+                                  //  Control = ObjectMapper.Map<List<CreateOrEditRiskControlDto>>(rh.RiskControls),
+                                  //  Mitigation = ObjectMapper.Map<List<CreateOrEditRiskMitigationDto>>(rh.RiskMitigations),
+                                  //                          Cause = ObjectMapper.Map<List<CreateOrEditRiskPostMitigationDto>>(rh.RiskPostMitigations.Where(c=>c.Type==1)),
+                                  //                          Consequence = ObjectMapper.Map<List<CreateOrEditRiskPostMitigationDto>>(rh.RiskPostMitigations.Where(c => c.Type == 2)),
+                                  //                          PostMitigation = ObjectMapper.Map<List<CreateOrEditRiskPostMitigationDto>>(rh.RiskPostMitigations.Where(c => c.Type == 3)),
+                                  //                          MemberedParticipant = rh.RiskHazardResponsibilties.Select(c => c.UserId).ToList()
+                              }).ToList();
 
-            var output = new GetBIDepartmentForEditOutput { BIDepartment = ObjectMapper.Map<CreateOrEditBIDepartmentDto>(biDepartment) };
 
-            if (output.BIDepartment.BusinessImpactId != null)
-            {
-                var _lookupBusinessImpact = await _lookup_businessImpactRepository.FirstOrDefaultAsync((int)output.BIDepartment.BusinessImpactId);
-                output.BusinessImpactTitle = _lookupBusinessImpact?.Title?.ToString();
-            }
+            var output = new GetBIDepartmentForEditOutput { BIDepartments = ObjectMapper.Map<List<CreateOrEditBIDepartmentDto>>(riskHazard) };
 
+
+            return output;
+        }
+
+        public async Task<GetBIDepartmentForEditOutput> GetBIDepartmentForEdit(int? Id)
+        {
+            var filteredBIDepartments = _biDepartmentRepository.GetAll().Include(o => o.BIProcesses)
+                 .Where(e => e.BusinessImpactId == Id).ToList();
+
+
+            var output = new GetBIDepartmentForEditOutput { BIDepartments = ObjectMapper.Map<List<BIDepartmentDto>>(filteredBIDepartments) };
             return output;
         }
 

@@ -11,5 +11,7 @@ namespace GRC.BCM.Dtos
 
         public string DescriptionFilter { get; set; }
 
+        public string BIDepartmentDepartmentFilter { get; set; }
+
     }
 }

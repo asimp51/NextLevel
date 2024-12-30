@@ -4,6 +4,8 @@ using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 using Abp.Domain.Entities.Auditing;
 using Abp.Domain.Entities;
+using GRC.RiskManagement;
+using System.Collections.Generic;
 
 namespace GRC.BCM
 {
@@ -18,6 +20,9 @@ namespace GRC.BCM
 
         [ForeignKey("BusinessImpactId")]
         public BusinessImpact BusinessImpactFk { get; set; }
+
+        public virtual List<BIProcess> BIProcesses { get; set; }
+
 
     }
 }

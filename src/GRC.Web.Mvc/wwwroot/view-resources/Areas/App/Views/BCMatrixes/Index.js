@@ -2,7 +2,7 @@
     $(function () {
 
         var _$bcMatrixesTable = $('#BCMatrixesTable');
-        var _bcMatrixesService = abp.services.app.bcMatrixes;
+        var _bcMatrixesService = abp.services.app.bCMatrixes;
 		
         $('.date-picker').datetimepicker({
             locale: abp.localization.currentLanguage.name,
@@ -23,9 +23,6 @@
                    
 
 
-		
-		
-
         var getDateFilter = function (element) {
             if (element.data("DateTimePicker").date() == null) {
                 return null;
@@ -44,6 +41,7 @@
             paging: true,
             serverSide: true,
             processing: true,
+            bFilter:false,
             listAction: {
                 ajaxFunction: _bcMatrixesService.getAll,
                 inputFilter: function () {
@@ -55,14 +53,14 @@
                 }
             },
             columnDefs: [
-                {
-                    className: 'control responsive',
-                    orderable: false,
-                    render: function () {
-                        return '';
-                    },
-                    targets: 0
-                },
+                //{
+                //    className: 'control responsive',
+                //    orderable: false,
+                //    render: function () {
+                //        return '';
+                //    },
+                //    targets: 0
+                //},
                 {
                     width: 120,
                     targets: 1,
@@ -97,15 +95,15 @@
                     }
                 },
 					{
-						targets: 2,
+						targets: 0,
 						 data: "bcMatrix.title",
 						 name: "title"   
 					},
-					{
-						targets: 3,
-						 data: "bcMatrix.jsonData",
-						 name: "jsonData"   
-					}
+					//{
+					//	targets: 3,
+					//	 data: "bcMatrix.jsonData",
+					//	 name: "jsonData"   
+					//}
             ]
         });
 

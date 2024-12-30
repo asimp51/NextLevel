@@ -5,6 +5,7 @@ using Abp.Application.Services.Dto;
 using GRC.BCM.Dtos;
 using GRC.Dto;
 using System.Collections.Generic;
+using GRC.RiskManagement.Dtos;
 
 namespace GRC.BCM
 {
@@ -12,7 +13,9 @@ namespace GRC.BCM
     {
         Task<PagedResultDto<GetBIDepartmentForViewDto>> GetAll(GetAllBIDepartmentsInput input);
 
-        Task<GetBIDepartmentForEditOutput> GetBIDepartmentForEdit(EntityDto input);
+        Task<GetBIDepartmentForEditOutput> GetBIDepartmentForEdit(int? Id);
+
+        Task<GetBIDepartmentForEditOutput> GetAllBIDepartment(EntityDto input);
 
         Task CreateOrEdit(CreateOrEditBIDepartmentDto input);
 
