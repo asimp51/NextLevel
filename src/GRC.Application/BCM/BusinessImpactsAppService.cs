@@ -18,6 +18,7 @@ using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.Data.SqlClient;
 using GRC.StoreProcedure;
 using GRC.RiskManagement;
+using GRC.Inspection;
 
 namespace GRC.BCM
 {
@@ -168,7 +169,11 @@ namespace GRC.BCM
         protected virtual async Task<int> Create(CreateOrEditBusinessImpactDto input)
         {
             var businessImpact = ObjectMapper.Map<BusinessImpact>(input);
+            if (input.OrganizationUnits != null)
+            {
+                businessImpact.OrganizationUnits = string.Join(",", input.OrganizationUnits);
 
+            }
             if (AbpSession.TenantId != null)
             {
                 businessImpact.TenantId = (int?)AbpSession.TenantId;
@@ -196,6 +201,11 @@ namespace GRC.BCM
         protected virtual async Task Update(CreateOrEditBusinessImpactDto input)
         {
             var businessImpact = await _businessImpactRepository.FirstOrDefaultAsync((int)input.Id);
+            if (input.OrganizationUnits != null)
+            {
+                input.OrganizationUnits = string.Join(",", input.OrganizationUnits);
+
+            }
             ObjectMapper.Map(input, businessImpact);
 
             foreach (var itm in input.Departments)

@@ -25,6 +25,92 @@
 
             _$biProcessInformationForm = _modalManager.getModal().find('form[name=BIProcessInformationsForm]');
             _$biProcessInformationForm.validate();
+
+
+            modal.find('#kt_repeater_2').repeater({
+                initEmpty: false,
+
+                defaultValues: {
+                    'text-input': 'foo'
+                },
+
+                show: function () {
+                    debugger;
+                    $(this).find("div[id='ion'").hide();
+
+                    var repeaterItems = $('span[id="incrementH"]').length;
+                    $(this).find("span[id='incrementH'").text(repeaterItems);
+                    $(this).slideDown();
+                },
+
+                hide: function (deleteElement) {
+                    var params = [this];
+                    debugger
+                    var id = "";
+                    if ($(this).find("input").length != 0) {
+                        id = $(this).find("input").val();
+                    }
+                    if (id != "") {
+                        abp.message.confirm(
+                            '',
+                            app.localize('AreYouSure'),
+                            function (isConfirmed) {
+                                if (isConfirmed) {
+                                    _riskHazardsService.delete({
+                                        id: id
+                                    }).done(function () {
+                                        $(this).slideUp(deleteElement);
+                                        abp.notify.success(app.localize('SuccessfullyDeleted'));
+                                        abp.event.trigger('app.UpdateActivity', { id: $("#id").val() });
+
+                                        var repeaterItems = $(".repeat").find('span[id="incrementH"]').length;
+
+                                        for (let i = 0; i < repeaterItems; i++) {
+                                            if ((parseInt(this.innerText) - 1) == i) {
+                                                //   $(".repeat").find("span[name='Repeated[" + i + "][increment]'").text(i);
+
+                                            }
+                                            else if ((parseInt(this.innerText) - 1) < i) {
+                                                $(".repeat").find("span[name='Repeated[" + i + "][incrementH]'").text("");
+                                                $(".repeat").find("span[name='Repeated[" + i + "][incrementH]'").text(i);
+
+                                            }
+                                            else {
+                                                $(".repeat").find("span[name='Repeated[" + i + "][incrementH]'").text("");
+                                                $(".repeat").find("span[name='Repeated[" + i + "][incrementH]'").text(i + 1);
+
+                                            }
+                                            // $(".repeat").find("span[name='Repeated[" + i + "][increment]'").text("");
+                                        }
+                                    });
+                                }
+                            }
+                        );
+                    }
+                    else {
+                        $(this).slideUp(deleteElement);
+                        var repeaterItems = $(".repeat").find('span[id="incrementH"]').length;
+
+                        for (let i = 0; i < repeaterItems; i++) {
+                            if ((parseInt(this.innerText) - 1) == i) {
+                                //   $(".repeat").find("span[name='Repeated[" + i + "][increment]'").text(i);
+
+                            }
+                            else if ((parseInt(this.innerText) - 1) < i) {
+                                $(".repeat").find("span[name='Repeated[" + i + "][incrementH]'").text("");
+                                $(".repeat").find("span[name='Repeated[" + i + "][incrementH]'").text(i);
+
+                            }
+                            else {
+                                $(".repeat").find("span[name='Repeated[" + i + "][incrementH]'").text("");
+                                $(".repeat").find("span[name='Repeated[" + i + "][incrementH]'").text(i + 1);
+
+                            }
+                        }
+                    }
+                }
+            });
+
         };
 
 		          $('#OpenBIDepartmentLookupTableButton').click(function () {
@@ -42,7 +128,64 @@
                 _$biProcessInformationForm.find('input[name=biDepartmentId]').val(''); 
         });
 		
+        $(document).on("click", ".AIbutton", function (e) {
+            var activity = $("#riskActivity").val();
+            debugger
+            e.stopImmediatePropagation();
+            var source = new EventSource(abp.appPath + "App/RiskHazards/GetSuggestions?Activityname=" + activity);
+            abp.ui.setBusy("#" + modalId);
 
+            source.onmessage = function (event) {
+                if (event.data == "stopC" || event.data == 'stopC') {
+                    debugger;
+
+                    abp.ui.clearBusy("#" + modalId);
+
+                    source.close(); // stop retry
+
+                }
+
+                if ($.isNumeric(event.data))
+                    name = "Repeated[" + (parseInt(event.data) - 1) + "][description]";
+                if ($.isNumeric(event.data) && event.data != "1" && event.data != ' "') {
+                    $("#addHazard10").trigger("click");
+                    if ($.isNumeric(event.data) || event.data == ".") {
+
+                    }
+                    else {
+                        document.getElementsByName(name)[0].value += event.data;
+
+                    }
+
+
+
+                }
+                else {
+
+                    if (event.data == "1") {
+
+                        //    document.getElementsByName(name)[0].value =event.data;
+                    }
+                    else if (event.data == ".") {
+
+                        //    document.getElementsByName(name)[0].value =event.data;
+                    }
+                    else if (event.data == "stopC" || event.data == 'stopC') {
+
+                        //    document.getElementsByName(name)[0].value =event.data;
+                    }
+                    else {
+                        if (document.getElementsByName(name)[0].value != "")
+                            document.getElementsByName(name)[0].value += event.data;
+                        else
+                            document.getElementsByName(name)[0].value = $.trim(event.data);
+
+                    }
+
+                }
+
+            }
+        });
 
         this.save = function () {
             if (!_$biProcessInformationForm.valid()) {
@@ -57,7 +200,17 @@
 
             var biProcess = _$biProcessInformationForm.serializeFormToObject();
             
-            
+            Processes = [];
+            for (i in biProcess.Repeated) {
+                debugger;
+                var json = {};
+                json["Id"] = biProcess.Repeated[i].BIProcessId || '0';
+                json["Title"] = biProcess.Repeated[i].Title || '';
+
+                Processes.push(json);
+            }
+
+            biProcess.Processes = Processes;
             
 			
 			 _modalManager.setBusy(true);
@@ -66,7 +219,9 @@
 			 ).done(function () {
                abp.notify.info(app.localize('SavedSuccessfully'));
                _modalManager.close();
-               abp.event.trigger('app.createOrEditBIProcessModalSaved');
+               //  abp.event.trigger('app.createOrEditBIProcessModalSaved');
+                 abp.event.trigger('app.UpdateActivity', { id: $("#id").val() });
+
 			 }).always(function () {
                _modalManager.setBusy(false);
 			});

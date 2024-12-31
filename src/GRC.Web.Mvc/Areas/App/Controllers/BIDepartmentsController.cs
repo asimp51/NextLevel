@@ -17,6 +17,8 @@ using Microsoft.AspNetCore.Http;
 using OpenAI.Chat;
 using System.ClientModel;
 using System.Collections.Generic;
+using Microsoft.Extensions.Configuration;
+using GRC.Configuration;
 
 namespace GRC.Web.Areas.App.Controllers
 {
@@ -25,10 +27,12 @@ namespace GRC.Web.Areas.App.Controllers
     public class BIDepartmentsController : GRCControllerBase
     {
         private readonly IBIDepartmentsAppService _biDepartmentsAppService;
+        private readonly IConfigurationRoot _appConfiguration;
 
-        public BIDepartmentsController(IBIDepartmentsAppService biDepartmentsAppService)
+        public BIDepartmentsController(IAppConfigurationAccessor configurationAccessor, IBIDepartmentsAppService biDepartmentsAppService)
         {
             _biDepartmentsAppService = biDepartmentsAppService;
+            _appConfiguration = configurationAccessor.Configuration;
 
         }
 
@@ -122,23 +126,17 @@ namespace GRC.Web.Areas.App.Controllers
         {
             GetBIDepartmentForEditOutput getBIDepartmentForEditOutput;
 
-            if (id.HasValue)
-            {
+           
                 getBIDepartmentForEditOutput = await _biDepartmentsAppService.GetAllBIDepartment(new EntityDto { Id = (int)id });
-            }
-            else
-            {
-                getBIDepartmentForEditOutput = new GetBIDepartmentForEditOutput
-                {
-                    BIDepartment = new CreateOrEditBIDepartmentDto()
-                };
-            }
+           
 
             var viewModel = new CreateOrEditBIDepartmentModalViewModel()
             {
-                BIDepartment = getBIDepartmentForEditOutput.BIDepartment,
+                BIDepartments = getBIDepartmentForEditOutput.BIDepartments,
                 BusinessImpactTitle = getBIDepartmentForEditOutput.BusinessImpactTitle,
-                BIDepartmentBusinessImpactList = await _biDepartmentsAppService.GetAllBusinessImpactForTableDropdown(),
+                RiskActivityId = id,
+                RiskActivityActivity = Activityname,
+                //   BIDepartmentBusinessImpactList = await _biDepartmentsAppService.GetAllBusinessImpactForTableDropdown(),
 
             };
 

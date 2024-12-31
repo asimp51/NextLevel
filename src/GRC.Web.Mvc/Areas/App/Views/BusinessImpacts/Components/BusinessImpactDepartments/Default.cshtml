@@ -20,7 +20,7 @@
 
             @foreach (var itm in Model.BIDepartments)
             {
-                @if(itm.Id!=0)
+                @if(itm.Id!=null)
                 {
                     <div data-repeater-item="">
                         <input type="hidden" id="BusinessImpactId" name="BusinessImpactId" value="@itm.Id" />

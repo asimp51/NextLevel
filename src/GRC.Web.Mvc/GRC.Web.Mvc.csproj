@@ -844,8 +844,10 @@
     <None Include="Areas\App\Views\BCSoftwares\Index.cshtml" />
     <None Include="Areas\App\Views\BCSoftwares\_BCSoftwareVendorLookupTableModal.cshtml" />
     <None Include="Areas\App\Views\BCSoftwares\_CreateOrEditModal.cshtml" />
+    <None Include="Areas\App\Views\BIDepartments\AddOrEdit.cshtml" />
     <None Include="Areas\App\Views\BIDepartments\Index.cshtml" />
     <None Include="Areas\App\Views\BIDepartments\_CreateOrEditModal.cshtml" />
+    <None Include="Areas\App\Views\BIProcesses\AddOrEdit.cshtml" />
     <None Include="Areas\App\Views\BIProcesses\Index.cshtml" />
     <None Include="Areas\App\Views\BIProcesses\_CreateOrEditModal.cshtml" />
     <None Include="Areas\App\Views\BodyParts\Index.cshtml" />

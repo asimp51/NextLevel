@@ -16,6 +16,8 @@ using Abp.Authorization;
 using Microsoft.EntityFrameworkCore;
 using Abp.UI;
 using GRC.Storage;
+using GRC.RiskManagement.Dtos;
+using GRC.RiskManagement;
 
 namespace GRC.BCM
 {
@@ -88,6 +90,71 @@ namespace GRC.BCM
 
         }
 
+
+        public async Task<GetBIProcessForEditOutput> GetAllBIProcess(EntityDto input)
+        {
+            var riskHazard = (from rh in _biProcessRepository.GetAll()//.Include(c => c.RiskMitigations)
+                                                                         //  .Include(c => c.RiskControls)
+                                                                         // .Include(c => c.RiskHazardResponsibilties)
+                                                                         // .Include(c=>c.RiskPostMitigations)
+                              where rh.BIDepartmentId == input.Id
+                              select new CreateOrEditBIProcessDto
+                              {
+                                  Id = rh.Id,
+                                  Title = rh.Title,
+                                  //  RiskOwner = rh.RiskOwner,
+                                  ////     IsLegelConcern = rh.IsLegelConcern,
+                                  //  ExistingControls = rh.ExistingControls,
+                                  //  BaseRiskRatingName = rh.BaseRiskRatingName,
+                                  //  BaseRiskRatingColor = rh.BaseRiskRatingColor,
+                                  //  BaseRiskMatrixToolId = rh.BaseRiskMatrixToolId,
+                                  //                          CurrentRiskRatingName = rh.CurrentRiskRatingName,
+                                  //                          CurrentRiskRatingColor = rh.CurrentRiskRatingColor,
+                                  //                          CurrentRiskMatrixToolId = rh.CurrentRiskMatrixToolId,
+                                  //                          IsBaseRiskAcceptable = rh.IsBaseRiskAcceptable,
+                                  //  IsContigencyPlan = rh.IsContigencyPlan,
+                                  //  FilePath = rh.FilePath,
+                                  //  NextRiskDate = rh.NextRiskDate ?? DateTime.Now,
+                                  //  ContigencyPlan = rh.ContigencyPlan,
+                                  //  ResidualRiskRatingName = rh.ResidualRiskRatingName,
+                                  //  ResidualRiskRatingColor = rh.ResidualRiskRatingColor,
+                                  //  ResidualRiskMatrixToolId = rh.ResidualRiskMatrixToolId,
+                                  //  IsResidualRiskAcceptable = rh.IsResidualRiskAcceptable,
+                                  //  RiskImpactId = rh.RiskImpactId,
+                                  //  RiskTypeId = rh.RiskTypeId,
+                                  //  BaseRiskChangeReasonId = rh.BaseRiskChangeReasonId,
+                                  //  ResidualRiskChangeReasonId= rh.ResidualRiskChangeReasonId,
+                                  //  RiskActivityId = rh.RiskActivityId,
+                                  //  NoOfControls = rh.NoOfControls,
+                                  //  BaseMatrixScore = rh.BaseMatrixScore,
+                                  //                          CurrentMatrixScore = rh.CurrentMatrixScore,
+                                  //                          LastModifierUserId = rh.LastModifierUserId,
+                                  //  LastModificationTime = rh.LastModificationTime,
+                                  //  CreationTime = rh.CreationTime,
+                                  //  CreatorUserId = rh.CreatorUserId,
+                                  //  ResidualMatrixScore = rh.ResidualMatrixScore,
+                                  //  BaseMatrixLikelihood=rh.BaseMatrixLikelihood,
+                                  //  BaseMatrixConsequences = rh.BaseMatrixConsequences,
+                                  //                          CurrentMatrixLikelihood = rh.CurrentMatrixLikelihood,
+                                  //                          CurrentMatrixConsequences = rh.CurrentMatrixConsequences,
+                                  //                          ResidualMatrixLikelihood =rh.ResidualMatrixLikelihood,
+                                  //  ResidualMatrixConsequences=rh.ResidualMatrixConsequences,
+                                  //  Control = ObjectMapper.Map<List<CreateOrEditRiskControlDto>>(rh.RiskControls),
+                                  //  Mitigation = ObjectMapper.Map<List<CreateOrEditRiskMitigationDto>>(rh.RiskMitigations),
+                                  //                          Cause = ObjectMapper.Map<List<CreateOrEditRiskPostMitigationDto>>(rh.RiskPostMitigations.Where(c=>c.Type==1)),
+                                  //                          Consequence = ObjectMapper.Map<List<CreateOrEditRiskPostMitigationDto>>(rh.RiskPostMitigations.Where(c => c.Type == 2)),
+                                  //                          PostMitigation = ObjectMapper.Map<List<CreateOrEditRiskPostMitigationDto>>(rh.RiskPostMitigations.Where(c => c.Type == 3)),
+                                  //                          MemberedParticipant = rh.RiskHazardResponsibilties.Select(c => c.UserId).ToList()
+                              }).ToList();
+
+
+            var output = new GetBIProcessForEditOutput { BIProcesses = ObjectMapper.Map<List<CreateOrEditBIProcessDto>>(riskHazard) };
+
+
+            return output;
+        }
+
+
         [AbpAuthorize(AppPermissions.Pages_BIProcesses_Edit)]
         public async Task<GetBIProcessForEditOutput> GetBIProcessForEdit(EntityDto input)
         {
@@ -106,15 +173,47 @@ namespace GRC.BCM
 
         public async Task CreateOrEdit(CreateOrEditBIProcessDto input)
         {
-            if (input.Id == null)
-            {
-                await Create(input);
-            }
-            else
-            {
-                await Update(input);
-            }
+            //         if(input.Id == null){
+            //	await Create(input);
+            //}
+            //else{
+            //	await Update(input);
+            //}
+            
+                foreach (var itm in input.BIProcesses)
+                {
+                    if (itm.Id != 0)
+                    {
+                        var riskHazard = await _biProcessRepository.FirstOrDefaultAsync((int)itm.Id);
+                        riskHazard.Title = itm.Title;
+                        await _biProcessRepository.InsertOrUpdateAsync(riskHazard);
+                    }
+                    else
+                    {
+
+                        var riskHazard1 = ObjectMapper.Map<BIProcess>(itm);
+                        riskHazard1.BIDepartmentId = itm.BIDepartmentId;
+                        if (AbpSession.TenantId != null)
+                        {
+                            riskHazard1.TenantId = (int?)AbpSession.TenantId;
+                        }
+                        await _biProcessRepository.InsertOrUpdateAsync(riskHazard1);
+                    }
+                }
+           
         }
+
+        //public async Task CreateOrEdit(CreateOrEditBIProcessDto input)
+        //{
+        //    if (input.Id == null)
+        //    {
+        //        await Create(input);
+        //    }
+        //    else
+        //    {
+        //        await Update(input);
+        //    }
+        //}
 
         [AbpAuthorize(AppPermissions.Pages_BIProcesses_Create)]
         protected virtual async Task Create(CreateOrEditBIProcessDto input)
