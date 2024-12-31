@@ -41,6 +41,7 @@ using GRC.Web.Areas.App.DataSources;
 using NPOI.SS.Formula.Functions;
 using System.Windows.Forms;
 using GRC.Authorization.Users.Dto;
+using GRC.Sessions.Dto;
 
 namespace GRC.Web.Areas.App.Controllers
 {
@@ -1195,7 +1196,48 @@ namespace GRC.Web.Areas.App.Controllers
 
             return View();
         }
-       
+        public async Task<IActionResult> ViewMinutesParameterReport(int? id)
+        {
+            var TaskStatusList = new List<TaskStatuses>
+            {
+        new TaskStatuses { Id = 1,  StatusName= "New" },
+        new TaskStatuses { Id = 2, StatusName = "In Progress" },
+        new TaskStatuses { Id = 3, StatusName = "On Hold" },
+        new TaskStatuses { Id = 5, StatusName = "Overdue" },
+        new TaskStatuses { Id = 4, StatusName = "Completed" },
+
+
+    };
+            var viewModel = (from at in TaskStatusList
+                             join tl in await _todolistsAppService.GetTasks() on at.Id equals tl.Todolist.Status
+                             where tl.Assignees.Count != 0
+                             select new TodolistDto
+                             {
+                                 Title = tl == null ? string.Empty : tl.Todolist.Title,
+                                 Description = tl == null ? string.Empty : tl.Todolist.Description,
+                                 AutoCode = tl == null ? string.Empty : tl.Todolist.AutoCode,
+                                 DueDate = tl == null ? null : tl.Todolist.DueDate,
+                                 CreationTime = tl == null ? DateTime.Now : tl.Todolist.CreationTime,
+                                 Id = tl == null ? 0 : tl.Todolist.Id,
+                                 ParentId = tl == null ? 0 : tl.Todolist.ParentId,
+                                 CreatorUserId = tl == null ? null : tl.Todolist.CreatorUserId == null ? null : tl.Todolist.CreatorUserId,
+                                 Assignees = tl == null ? null : tl.Assignees,
+                                 Status = tl == null ? null : tl.Todolist.Status == null ? null : tl.Todolist.Status,
+                                 StatusName = at?.StatusName ?? string.Empty,
+                                 RId = at?.Id ?? null,
+                                 Favorite = tl == null ? false : tl.Todolist.Favorite,
+                                 FileAttachedCount = tl == null ? 0 : tl.FileAttachedCount,
+                                 CommentCount = tl == null ? 0 : tl.CommentCount,
+                                 SubTaskCount = tl == null ? 0 : tl.SubTaskCount,
+                                 Priority = tl == null ? null : tl.Todolist.Priority == null ? null : tl.Todolist.Priority,
+                                 Progress = tl == null ? null : tl.Todolist.Progress == null ? null : tl.Todolist.Progress,
+                                 CreatedOn = tl == null ? null : tl.Todolist.CreationTime.ToString("dd/MM/yyyy") == null ? null : tl.Todolist.CreationTime.ToString("dd/MM/yyyy"),
+
+                             }).OrderByDescending(c => c.Id).AsQueryable();
+            var report = new ViewMinutesReport();
+            report.DataSource = viewModel;
+            return View(report);
+        }
     }
 }
 //"<div class='panel-toolbar' style='float: right;'>" +

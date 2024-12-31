@@ -1,0 +1,24 @@
+﻿@using DevExpress.AspNetCore
+@using GRC.Web.Areas.App.DataSources
+@model GRC.Web.Areas.App.PredefinedReports.ViewMinutesReport;
+@using DevExpress.AspNetCore.Reporting
+
+@section Styles
+{
+    <link href="~/SmartAdmin1/css/dx-reporting-skeleton-screen.css" rel="stylesheet" />
+    <link rel="stylesheet" abp-href="/view-resources/Areas/App/Views/_Bundles/sample-report.css" asp-append-version="true" />
+}
+
+@section HeaderScripts
+{
+    <script src="~/SmartAdmin1/js/vendors.bundle.js" asp-append-version="true"></script>
+    <script abp-src="/view-resources/Areas/App/Views/_Bundles/sample-report.js" asp-append-version="true"></script>
+}
+
+
+
+
+<br />
+<br />
+@Html.DevExpress().WebDocumentViewer("DocumentViewer").Height("1000px").Bind(Model)
+

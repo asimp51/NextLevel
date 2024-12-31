@@ -29,7 +29,7 @@ namespace GRC.Web.Areas.App.Controllers
         private readonly IBIDepartmentsAppService _biDepartmentsAppService;
         private readonly IConfigurationRoot _appConfiguration;
 
-        public BIDepartmentsController(IAppConfigurationAccessor configurationAccessor, IBIDepartmentsAppService biDepartmentsAppService)
+        public BIDepartmentsController(IBIDepartmentsAppService biDepartmentsAppService, IAppConfigurationAccessor configurationAccessor)
         {
             _biDepartmentsAppService = biDepartmentsAppService;
             _appConfiguration = configurationAccessor.Configuration;

@@ -680,7 +680,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Compile Include="Areas\App\Views\BusinessImpacts\Components\BusinessImpactDepartments\BusinessImpactDepartmentsViewComponent.cs" />
     <Compile Include="Areas\App\Views\CorrectiveActions\Components\CARReport\CARReportViewComponent.cs" />
     <Compile Include="Areas\App\Views\CorrectiveActions\Components\CARStats\CARStatsViewComponent.cs" />
     <Compile Include="Areas\App\Views\DocumentManagements\Components\DocumentManagementStats\DocumentManagementStatsViewComponent.cs" />
@@ -832,8 +831,6 @@
     <None Include="Areas\App\Views\BCCriticalities\_CreateOrEditModal.cshtml" />
     <None Include="Areas\App\Views\BCDependencies\Index.cshtml" />
     <None Include="Areas\App\Views\BCDependencies\_CreateOrEditModal.cshtml" />
-    <None Include="Areas\App\Views\BCMatrixes\Index.cshtml" />
-    <None Include="Areas\App\Views\BCMatrixes\_CreateOrEditModal.cshtml" />
     <None Include="Areas\App\Views\BCMSTerms\Index.cshtml" />
     <None Include="Areas\App\Views\BCMSTerms\_CreateOrEditModal.cshtml" />
     <None Include="Areas\App\Views\BCRecoveryPointObjectives\Index.cshtml" />
@@ -853,8 +850,6 @@
     <None Include="Areas\App\Views\BodyParts\Index.cshtml" />
     <None Include="Areas\App\Views\BodyParts\_CreateOrEditModal.cshtml" />
     <None Include="Areas\App\Views\BodyParts\_ViewBodyPartModal.cshtml" />
-    <None Include="Areas\App\Views\BusinessImpacts\Components\BusinessImpactDepartments\Default.cshtml" />
-    <None Include="Areas\App\Views\BusinessImpacts\Components\BusinessImpactDepartments\zt0aubn0.5ws~" />
     <None Include="Areas\App\Views\BusinessImpacts\CreateOrEdit.cshtml" />
     <None Include="Areas\App\Views\BusinessImpacts\Index.cshtml" />
     <None Include="Areas\App\Views\BusinessImpacts\Setup.cshtml" />
@@ -1838,6 +1833,7 @@
     <None Include="Areas\App\Views\Todolists\Index.cshtml" />
     <None Include="Areas\App\Views\Todolists\Report.cshtml" />
     <None Include="Areas\App\Views\Todolists\TaskDashboard.cshtml" />
+    <None Include="Areas\App\Views\Todolists\ViewMinutesParameterReport.cshtml" />
     <None Include="Areas\App\Views\Todolists\ViewTodolist.cshtml" />
     <None Include="Areas\App\Views\Todolists\_CreateOrEdit.cshtml" />
     <None Include="Areas\App\Views\Todolists\_CreateOrEditModal.cshtml" />
@@ -2127,12 +2123,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <None Update="Areas\App\Views\BusinessImpacts\Components\BusinessImpactDepartments\Default.cshtml">
-      <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
-    </None>
-    <None Update="Areas\App\Views\BusinessImpacts\Components\BusinessImpactDepartments\zt0aubn0.5ws~">
-      <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
-    </None>
     <None Update="Areas\App\Views\DocumentManagements\_UploadFile.cshtml">
       <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
     </None>
