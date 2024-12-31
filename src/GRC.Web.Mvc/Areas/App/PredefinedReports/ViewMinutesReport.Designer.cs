@@ -31,7 +31,7 @@ namespace GRC.Web.Areas.App.PredefinedReports
         private void InitializeComponent()
         {
             this.components = new System.ComponentModel.Container();
-            DevExpress.XtraReports.Parameters.StaticListLookUpSettings staticListLookUpSettings1 = new DevExpress.XtraReports.Parameters.StaticListLookUpSettings();
+            DevExpress.XtraReports.Parameters.DynamicListLookUpSettings dynamicListLookUpSettings1 = new DevExpress.XtraReports.Parameters.DynamicListLookUpSettings();
             this.objectDataSource2 = new DevExpress.DataAccess.ObjectBinding.ObjectDataSource(this.components);
             this.Detail = new DevExpress.XtraReports.UI.DetailBand();
             this.xrTable2 = new DevExpress.XtraReports.UI.XRTable();
@@ -280,14 +280,14 @@ namespace GRC.Web.Areas.App.PredefinedReports
             // 
             // Status
             // 
-            this.Status.AllowNull = true;
             this.Status.Description = "Status:";
             this.Status.Name = "Status";
-            staticListLookUpSettings1.FilterString = "[Value] Like \'Status\'";
-            staticListLookUpSettings1.LookUpValues.Add(new DevExpress.XtraReports.Parameters.LookUpValue("New", "Name"));
-            staticListLookUpSettings1.LookUpValues.Add(new DevExpress.XtraReports.Parameters.LookUpValue("In Progress", "Name"));
-            staticListLookUpSettings1.LookUpValues.Add(new DevExpress.XtraReports.Parameters.LookUpValue("Complete", "Name"));
-            this.Status.ValueSourceSettings = staticListLookUpSettings1;
+            dynamicListLookUpSettings1.DataMember = "TodoAssignees";
+            dynamicListLookUpSettings1.DataSource = this.objectDataSource2;
+            dynamicListLookUpSettings1.DisplayMember = "FullName";
+            dynamicListLookUpSettings1.SortMember = "FullName";
+            dynamicListLookUpSettings1.ValueMember = "FullName";
+            this.Status.ValueSourceSettings = dynamicListLookUpSettings1;
             // 
             // ViewMinutesReport
             // 
@@ -299,7 +299,6 @@ namespace GRC.Web.Areas.App.PredefinedReports
             this.DetailReport});
             this.ComponentStorage.AddRange(new System.ComponentModel.IComponent[] {
             this.objectDataSource2});
-            this.DataMember = "Assignees";
             this.DataSource = this.objectDataSource2;
             this.Margins = new System.Drawing.Printing.Margins(100, 100, 49, 100);
             this.ParameterPanelLayoutItems.AddRange(new DevExpress.XtraReports.Parameters.ParameterPanelLayoutItem[] {
