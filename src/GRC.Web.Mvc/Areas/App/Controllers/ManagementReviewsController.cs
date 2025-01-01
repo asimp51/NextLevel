@@ -557,7 +557,7 @@ namespace GRC.Web.Areas.App.Controllers
 			}
 			return array;
 		}
-        public async Task<IActionResult> ViewMinutesReport(int? id)
+        public async Task<IActionResult> ViewMinutesReport(int? id=5)
         {
             //var viewModel = _managementReviewRepository.GetAll()
             //                 .Include(c => c.ManagementReviewParticipants)
@@ -601,6 +601,7 @@ namespace GRC.Web.Areas.App.Controllers
             {
                 ManagementReview = new ManagementReviewDto
                 {
+                    AutoCode= o.AutoCode,
                     Objective = o.Objective,
                     StartTime = o.StartTime,
                     EndTime = o.EndTime,
