@@ -164,7 +164,7 @@
                     $("#5Whys").html(data);
                    // abp.event.trigger('app.GetFiveWhy', { Type: $("#Type").val() });
 
-                    $('#kt_repeater_1').repeater({
+                    $('#kt_repeater_18').repeater({
                         initEmpty: false,
 
                         defaultValues: {
