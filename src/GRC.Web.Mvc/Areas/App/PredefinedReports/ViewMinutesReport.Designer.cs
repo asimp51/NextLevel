@@ -32,7 +32,7 @@ namespace GRC.Web.Areas.App.PredefinedReports
         {
             this.components = new System.ComponentModel.Container();
             DevExpress.XtraReports.Parameters.DynamicListLookUpSettings dynamicListLookUpSettings1 = new DevExpress.XtraReports.Parameters.DynamicListLookUpSettings();
-            this.objectDataSource2 = new DevExpress.DataAccess.ObjectBinding.ObjectDataSource(this.components);
+            this.objectDataSource3 = new DevExpress.DataAccess.ObjectBinding.ObjectDataSource(this.components);
             this.Detail = new DevExpress.XtraReports.UI.DetailBand();
             this.xrTable2 = new DevExpress.XtraReports.UI.XRTable();
             this.xrTableRow2 = new DevExpress.XtraReports.UI.XRTableRow();
@@ -55,16 +55,16 @@ namespace GRC.Web.Areas.App.PredefinedReports
             this.xrPictureBox1 = new DevExpress.XtraReports.UI.XRPictureBox();
             this.DetailReport = new DevExpress.XtraReports.UI.DetailReportBand();
             this.Detail1 = new DevExpress.XtraReports.UI.DetailBand();
-            this.Status = new DevExpress.XtraReports.Parameters.Parameter();
-            ((System.ComponentModel.ISupportInitialize)(this.objectDataSource2)).BeginInit();
+            this.StatusName = new DevExpress.XtraReports.Parameters.Parameter();
+            ((System.ComponentModel.ISupportInitialize)(this.objectDataSource3)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.xrTable2)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.xrTable1)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this)).BeginInit();
             // 
-            // objectDataSource2
+            // objectDataSource3
             // 
-            this.objectDataSource2.DataSource = typeof(GRC.Web.Areas.App.DataSources.TodoDataSource);
-            this.objectDataSource2.Name = "objectDataSource2";
+            this.objectDataSource3.DataSource = typeof(GRC.Web.Areas.App.DataSources.ViewMinutesDataSource);
+            this.objectDataSource3.Name = "objectDataSource3";
             // 
             // Detail
             // 
@@ -97,7 +97,7 @@ namespace GRC.Web.Areas.App.PredefinedReports
             // xrTableCell4
             // 
             this.xrTableCell4.ExpressionBindings.AddRange(new DevExpress.XtraReports.UI.ExpressionBinding[] {
-            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Text", "[Title]")});
+            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Text", "[Task].[Title]")});
             this.xrTableCell4.Multiline = true;
             this.xrTableCell4.Name = "xrTableCell4";
             this.xrTableCell4.Weight = 1D;
@@ -105,7 +105,7 @@ namespace GRC.Web.Areas.App.PredefinedReports
             // xrTableCell5
             // 
             this.xrTableCell5.ExpressionBindings.AddRange(new DevExpress.XtraReports.UI.ExpressionBinding[] {
-            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Text", "[StatusName]")});
+            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Text", "[Task].[StatusName]")});
             this.xrTableCell5.Multiline = true;
             this.xrTableCell5.Name = "xrTableCell5";
             this.xrTableCell5.Weight = 1D;
@@ -113,7 +113,7 @@ namespace GRC.Web.Areas.App.PredefinedReports
             // xrTableCell6
             // 
             this.xrTableCell6.ExpressionBindings.AddRange(new DevExpress.XtraReports.UI.ExpressionBinding[] {
-            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Text", "[Assignees].[FullName]")});
+            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Text", "[Task].[UserName]")});
             this.xrTableCell6.Multiline = true;
             this.xrTableCell6.Name = "xrTableCell6";
             this.xrTableCell6.Weight = 1D;
@@ -269,7 +269,7 @@ namespace GRC.Web.Areas.App.PredefinedReports
             // 
             this.DetailReport.Bands.AddRange(new DevExpress.XtraReports.UI.Band[] {
             this.Detail1});
-            this.DetailReport.DataSource = this.objectDataSource2;
+            this.DetailReport.DataSource = this.objectDataSource3;
             this.DetailReport.Level = 0;
             this.DetailReport.Name = "DetailReport";
             // 
@@ -278,16 +278,18 @@ namespace GRC.Web.Areas.App.PredefinedReports
             this.Detail1.HeightF = 24F;
             this.Detail1.Name = "Detail1";
             // 
-            // Status
+            // StatusName
             // 
-            this.Status.Description = "Status:";
-            this.Status.Name = "Status";
-            dynamicListLookUpSettings1.DataMember = "TodoAssignees";
-            dynamicListLookUpSettings1.DataSource = this.objectDataSource2;
-            dynamicListLookUpSettings1.DisplayMember = "FullName";
-            dynamicListLookUpSettings1.SortMember = "FullName";
-            dynamicListLookUpSettings1.ValueMember = "FullName";
-            this.Status.ValueSourceSettings = dynamicListLookUpSettings1;
+            this.StatusName.Description = "Status :";
+            this.StatusName.Name = "StatusName";
+            dynamicListLookUpSettings1.DataMember = "Task";
+            dynamicListLookUpSettings1.DataSource = this.objectDataSource3;
+            dynamicListLookUpSettings1.DisplayMember = "StatusName";
+            dynamicListLookUpSettings1.FilterString = null;
+            dynamicListLookUpSettings1.SortMember = "StatusName";
+            dynamicListLookUpSettings1.SortOrder = DevExpress.Data.ColumnSortOrder.Ascending;
+            dynamicListLookUpSettings1.ValueMember = "Status";
+            this.StatusName.ValueSourceSettings = dynamicListLookUpSettings1;
             // 
             // ViewMinutesReport
             // 
@@ -298,15 +300,13 @@ namespace GRC.Web.Areas.App.PredefinedReports
             this.ReportHeader,
             this.DetailReport});
             this.ComponentStorage.AddRange(new System.ComponentModel.IComponent[] {
-            this.objectDataSource2});
-            this.DataSource = this.objectDataSource2;
+            this.objectDataSource3});
+            this.DataSource = this.objectDataSource3;
             this.Margins = new System.Drawing.Printing.Margins(100, 100, 49, 100);
-            this.ParameterPanelLayoutItems.AddRange(new DevExpress.XtraReports.Parameters.ParameterPanelLayoutItem[] {
-            new DevExpress.XtraReports.Parameters.ParameterLayoutItem(this.Status, DevExpress.XtraReports.Parameters.Orientation.Horizontal)});
             this.Parameters.AddRange(new DevExpress.XtraReports.Parameters.Parameter[] {
-            this.Status});
+            this.StatusName});
             this.Version = "22.1";
-            ((System.ComponentModel.ISupportInitialize)(this.objectDataSource2)).EndInit();
+            ((System.ComponentModel.ISupportInitialize)(this.objectDataSource3)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.xrTable2)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.xrTable1)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this)).EndInit();
@@ -327,7 +327,6 @@ namespace GRC.Web.Areas.App.PredefinedReports
         private DevExpress.XtraReports.UI.XRLine xrLine1;
         private DevExpress.XtraReports.UI.DetailReportBand DetailReport;
         private DevExpress.XtraReports.UI.DetailBand Detail1;
-        private DevExpress.DataAccess.ObjectBinding.ObjectDataSource objectDataSource2;
         private DevExpress.XtraReports.UI.XRTable xrTable2;
         private DevExpress.XtraReports.UI.XRTableRow xrTableRow2;
         private DevExpress.XtraReports.UI.XRTableCell xrTableCell4;
@@ -338,6 +337,7 @@ namespace GRC.Web.Areas.App.PredefinedReports
         private DevExpress.XtraReports.UI.XRTableCell xrTableCell1;
         private DevExpress.XtraReports.UI.XRTableCell xrTableCell2;
         private DevExpress.XtraReports.UI.XRTableCell xrTableCell3;
-        private DevExpress.XtraReports.Parameters.Parameter Status;
+        private DevExpress.DataAccess.ObjectBinding.ObjectDataSource objectDataSource3;
+        private DevExpress.XtraReports.Parameters.Parameter StatusName;
     }
 }

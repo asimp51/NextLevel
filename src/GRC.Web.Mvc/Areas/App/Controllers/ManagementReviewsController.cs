@@ -557,7 +557,7 @@ namespace GRC.Web.Areas.App.Controllers
 			}
 			return array;
 		}
-        public async Task<IActionResult> ViewMinutesReport(int? id=5)
+        public async Task<IActionResult> ViewMinutesReport(int? id)
         {
             //var viewModel = _managementReviewRepository.GetAll()
             //                 .Include(c => c.ManagementReviewParticipants)
@@ -620,6 +620,57 @@ namespace GRC.Web.Areas.App.Controllers
           //  report.DataSource = dtoList;
             return View(report);
         }
-        
+        public async Task<IActionResult> MinutesParameterReport()
+        {
+
+            var ViewModel = (from o in _managementReviewRepository.GetAll()
+                                
+                             let Agenda = from a in _managementReviewAgendaRepository.GetAll().Include(c => c.AgendaMinutes)
+                                          where a.ManagementReviewId == o.Id
+                                          select a
+                             let Participant = from o1 in _managementReviewParticipantRepository.GetAll()
+                                               join o2 in _userRepository.GetAll() on o1.ParticipantId equals o2.Id
+                                               where o1.ManagementReviewId == o.Id //o1.UserId == o2.Id &&
+                                               select o2
+                                            
+                             let Task = (from a in _agendaMinuteRepository.GetAll()
+                                         join m in _todolistRepository.GetAll().Include(t => t.TodoAssignees).ThenInclude(c => c.UserFk)
+                                         on a.Id equals m.MasterRecordId
+                                         where m.ModuleId == 1 && o.ManagementReviewAgendas.Any(c => c.Id == a.AgendaId)
+                                         select new TodolistDto
+                                         {
+                                             Id = m.Id,
+                                             Title = m.Title,
+                                             Description = m.Description,
+                                             Status = m.Status,
+                                             Priority = m.Priority,
+                                             CreationTime = m.CreationTime,
+                                             CreatorUserId = m.CreatorUserId,
+                                             Assignees = ObjectMapper.Map<List<UserListDto>>(m.TodoAssignees.Select(c => c.UserFk)),
+                                             AssigneeName = string.Join(", ", m.TodoAssignees.Select(c => c.UserFk.FullName))
+                                         }).ToList()
+
+                             select new GetManagementReviewForViewDto()
+                             {
+                                 ManagementReview = new ManagementReviewDto
+                                 {
+                                     AutoCode = o.AutoCode,
+                                     Objective = o.Objective,
+                                     StartTime = o.StartTime,
+                                     EndTime = o.EndTime,
+                                     MeetingLocation = o.MeetingLocation,
+                                     TenantId = o.TenantId,
+                                     MeetingType = (from o1 in _ltMeetingTypeRepository.GetAll() where o1.Id == o.MeetingTypeId select o1.MeetingTypeName).FirstOrDefault(),
+                                     OrganizationUnit = (from o1 in _organizationUnitRepository.GetAll() where o1.Id == o.OrganizationUnitId select o1.DisplayName).FirstOrDefault(),
+                                 },
+                                 Agenda = ObjectMapper.Map<List<ManagementReviewAgendaDto>>(Agenda),
+                                 Participant = ObjectMapper.Map<List<UserLoginInfoDto>>(Participant),
+                                 Task = ObjectMapper.Map<List<TodolistDto>>(Task)
+
+                             }).ToList();
+            var report = new ViewMinutesReport();
+            report.DataSource = ViewModel;
+            return View(report);
+        }
     }
 }
