@@ -44,7 +44,8 @@ namespace GRC.Web.Areas.App.DataSources
 
         public List<AgendaMinuteDto> Minutes { get; set; }
         public List<TodolistDto> Task { get; set; }
+        public List<MeetingtableContentDto> MeetingContentTable { get; set; }
 
-       
+
     }
 }

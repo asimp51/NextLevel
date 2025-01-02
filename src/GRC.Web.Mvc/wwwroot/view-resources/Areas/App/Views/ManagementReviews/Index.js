@@ -15,6 +15,7 @@
             $(this).html('<input type="text" class="form-control form-control-sm" placeholder="Search ' + title + '" />');
 
             $('input', this).on('keyup change', function () {
+                debugger
                 if (table.column(i).search() !== this.value) {
                     table
                         .column(i)
@@ -213,16 +214,25 @@
                             {
                                 text: app.localize('ViewMinutes'),
                                 visible: function (data) {
+                                    debugger
+
                                     if (data.record.managementReview.isCompleted)
                                         return true;
+                                   
                                 },
                                 action: function (data) {
+                                    debugger
                                     var Id = data.record.managementReview.id;
                                     // var IsCompleted = data.record.managementReview.isCompleted;
                                     if (data.record.managementReview.isCompleted)
-                                        _reportModal.open({ id: Id });
+                                        /*_reportModal.open({ id: Id });*/
+                                        /*window.location = "/App/ManagementReviews/MeetingReport/" + Id;*/
+                                        window.open("/App/ManagementReviews/MeetingReport/" + Id, '_blank');
+                                         
                                     else
-                                        _reportModal.open({ id: Id });
+                                    /*_reportModal.open({ id: Id });*/
+                                    /* window.location = "/App/ManagementReviews/MeetingReport/" + Id;*/
+                                        window.open("/App/ManagementReviews/MeetingReport/" + Id, '_blank');
                                 }
                             },
                             {
@@ -610,14 +620,19 @@
         });
 
         $(document).on('click', '.viewMinutes', function (e) {
-            e.preventDefault()
             debugger;
+            e.preventDefault()
+           
             var Id = $(this).attr("data-id");
+            debugger
             var IsCompleted = $(this).attr("data-type");
             if (IsCompleted == "false")
                 _reportModal1.open({ id: Id });
+               
             else
-                _reportModal.open({ id: Id });
+                /*window.location = "/App/ManagementReviews/MeetingReport/" + Id;*/
+                window.open("/App/ManagementReviews/MeetingReport/" + Id, '_blank');
+                /*_reportModal.open({ id: Id });*/
         });
         $(document).on('click', '.renotify', function (e) {
             e.preventDefault()
