@@ -564,13 +564,7 @@ namespace GRC.Web.Areas.App.Controllers
             //                 .Include(c => c.ManagementReviewParticipants)
             //                 .Include(c => c.ManagementReviewAgendas)
             //                 .ThenInclude(e => e.AgendaMinutes).Where(c => c.Id == id).ToList();
-            var tableContent = new List<MeetingtableContentDto>
-            {
-              new MeetingtableContentDto { Id = 1, TableContentName = "This meeting was attended by the following personnel:" },
-              new MeetingtableContentDto { Id = 2, TableContentName = "The meeting covered  following key topics/ agenda:" },
-              new MeetingtableContentDto { Id = 3, TableContentName = "Tasks Hub" },
-
-            };
+           
 
             var ViewModel = (from o in _managementReviewRepository.GetAll()
                                  // join o1 in _managementReviewAgendaRepository.GetAll() on o.Id equals o1.ManagementReviewId
@@ -619,23 +613,15 @@ namespace GRC.Web.Areas.App.Controllers
                                  },
                                  Agenda = ObjectMapper.Map<List<ManagementReviewAgendaDto>>(Agenda),
                                  Participant = ObjectMapper.Map<List<UserLoginInfoDto>>(Participant),
-                                 Task = ObjectMapper.Map<List<TodolistDto>>(Task),
-                                 MeetingContentTable = tableContent
+                                 Task = ObjectMapper.Map<List<TodolistDto>>(Task)
                              }).ToList();
             var report = new MeetingReport();
             report.DataSource = ViewModel;
-            //  report.DataSource = dtoList;
             return View(report);
         }
         public async Task<IActionResult> MinutesParameterReport()
         {
-            var tableContent = new List<MeetingtableContentDto>
-            {
-              new MeetingtableContentDto { Id = 1, TableContentName = "This meeting was attended by the following personnel:" },
-              new MeetingtableContentDto { Id = 2, TableContentName = "The meeting covered  following key topics/ agenda:" },
-              new MeetingtableContentDto { Id = 3, TableContentName = "Tasks Hub" },
-
-            };
+           
             var ViewModel = (from o in _managementReviewRepository.GetAll()
                                 
                              let Agenda = from a in _managementReviewAgendaRepository.GetAll().Include(c => c.AgendaMinutes)
