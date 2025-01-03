@@ -26,8 +26,9 @@ namespace GRC.MRM.Dtos
         public List<AgendaMinuteDto> Minutes { get; set; }
         public List<TodolistDto> Task { get; set; }
 		public GetCurrentLoginInformationsOutput LoginInformations { get; set; }
+        
 
-		public string GetLogoUrl(string appPath, string logoSkin)
+        public string GetLogoUrl(string appPath, string logoSkin)
 		{
 			if (LoginInformations?.Tenant?.LogoId == null)
 			{

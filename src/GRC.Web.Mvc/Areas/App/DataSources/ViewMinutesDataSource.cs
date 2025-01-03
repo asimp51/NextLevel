@@ -22,7 +22,8 @@ using DocumentFormat.OpenXml.Office2010.Excel;
 
 namespace GRC.Web.Areas.App.DataSources
 {
-   
+    [DisplayName("ViewMinutes")]
+    [HighlightedClass]
     public class ViewMinutesDataSource
     {
         public ManagementReviewDto ManagementReview { get; set; }
@@ -44,28 +45,5 @@ namespace GRC.Web.Areas.App.DataSources
 
         public List<AgendaMinuteDto> Minutes { get; set; }
         public List<TodolistDto> Task { get; set; }
-        public GetCurrentLoginInformationsOutput LoginInformations { get; set; }
-
-        public string GetLogoUrl(string appPath, string logoSkin)
-        {
-            if (LoginInformations?.Tenant?.LogoId == null)
-            {
-                return appPath + $"Common/Images/thinkproxlogo.png";
-            }
-
-            //id parameter is used to prevent caching only.
-            return appPath + "TenantCustomization/GetLogo?tenantId=" + LoginInformations?.Tenant?.Id;
-        }
-
-        //public int ManagementReviewId { get; set; }
-        //public string Objective { get; set; }
-        //public DateTime StartTime { get; set; }
-        //public int AgendaId { get; set; }
-        //public string MeetingAgenda { get; set; }
-        //public int MinuteId { get; set; }
-        //public string Notes { get; set; }
-        //public DateTime EndTime { get; set; }
-        //public int? TenantId { get; set; }
-
     }
 }

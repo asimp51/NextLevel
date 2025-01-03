@@ -129,7 +129,9 @@ namespace GRC.Web.Startup
             services.AddScoped<AuditDataSource>();
             services.AddScoped<TodoDataSource>();
             services.AddScoped<IncidentDataSource>();
+            services.AddScoped<ViewMinutesDataSource>();
 
+            
 
             services.AddResponseCompression(options =>
             {
