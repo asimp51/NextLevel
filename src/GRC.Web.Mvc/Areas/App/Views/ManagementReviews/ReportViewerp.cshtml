@@ -1,0 +1,112 @@
+﻿@* @using DevExpress.AspNetCore
+@using GRC.Web.Areas.App.DataSources
+@model GRC.Web.Areas.App.PredefinedReports.ViewMinutesReport;
+@using DevExpress.AspNetCore.Reporting
+
+<script type="text/html" id="dropdown-custom-editor">
+    <div data-bind="dxSelectBox: {
+        dataSource: dropdownData,
+        displayExpr: 'objective',
+        valueExpr: 'id',
+        value: initialDropdownValue,
+        onValueChanged: onDropdownValueChanged
+    }"></div>
+</script>
+<script type="text/javascript">
+    // Specifies the endpoint for the tree list data.
+    var dropdownData = window.location.protocol + "//" + window.location.host + "/ManagementReviews/GetManagementReview";
+    // Specifies the columns to display in the tree list.
+    var columns = [{ dataField: "objective", caption: "Objective" }];
+
+    var m_ReviewsId_editor;
+
+    var parametersModel;
+
+    function customizeParameterEditors(s, e) {
+        debugger
+        // if (e.parameter.type === 'System.DateTime') {
+        //     e.info.editor = $.extend({}, e.info.editor);
+        //     e.info.editor.extendedOptions =
+        //         $.extend(e.info.editor.extendedOptions || {},
+        //             { type: 'date' }, { displayFormat: 'dd-MMM-yyyy' });
+        //     var validationRule = {
+        //         type: "range",
+        //         min: new Date(2000, 0, 1),
+        //         message: "We do not retain data prior to the year 2000."
+        //     };
+        //     e.info.validationRules = [validationRule];
+        // };
+        // if (e.parameter.name == "p_employeeID") {
+        //     debugger
+        //     e.info.editor = { header: 'employeeID-custom-editor' };
+        // };
+        if (e.parameter.name === "m_ReviewsId") {
+            e.info.editor = { header: 'dropdown-custom-editor' };
+        }
+    };
+    // function onTreeListInitialized(e) {
+    //     debugger
+    //     p_employeeID_editor = e.component;
+    // }
+    function initialDropdownValue(e) {
+        debugger
+        m_ReviewsId_editor = e.component;
+    }
+    function onDropdownValueChanged(e) {
+        debugger
+        var selectedReviewID = e.value;
+        parametersModel.m_ReviewsId = selectedReviewID;
+
+    }
+    // function onTreeListSelectionChanged(e) {
+    //     debugger
+    //     if (e.selectedRowsData.length > 0) {
+    //         var selectedEmployeeID = e.selectedRowsData[0].id;
+    //         parametersModel.p_employeeID = selectedEmployeeID;
+    //     }
+    // };
+
+    function onParametersReset(s, e) {
+        debugger
+        m_ReviewsId_editor.deselectAll();
+    };
+    function onBeforeRender(s, e) {
+        debugger
+        var previewModel = s.GetPreviewModel();
+        previewModel.tabPanel.width = 500;
+        parametersModel = previewModel.parametersModel;
+
+    };
+</script>
+@section Styles
+{
+    <link href="~/SmartAdmin1/css/dx-reporting-skeleton-screen.css" rel="stylesheet" />
+    <link rel="stylesheet" abp-href="/view-resources/Areas/App/Views/_Bundles/sample-report.css" asp-append-version="true" />
+}
+
+@section HeaderScripts
+{
+    <script src="~/SmartAdmin1/js/vendors.bundle.js" asp-append-version="true"></script>
+    <script abp-src="/view-resources/Areas/App/Views/_Bundles/sample-report.js" asp-append-version="true"></script>
+}
+
+
+<br />
+<br />
+@{
+    var viewerRender = @Html.DevExpress().WebDocumentViewer("DocumentViewer")
+           .Height("1000px")
+           .ClientSideEvents(configure =>
+           {
+               configure.CustomizeParameterEditors("customizeParameterEditors");
+               configure.ParametersReset("onParametersReset");
+               configure.BeforeRender("onBeforeRender");
+           })
+          .Bind("ViewMinutesReport");
+}
+@viewerRender.RenderHtml()
+
+
+
+
+ *@

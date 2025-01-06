@@ -1435,6 +1435,7 @@
     <None Include="Areas\App\Views\ManagementReviews\MeetingReport.cshtml" />
     <None Include="Areas\App\Views\ManagementReviews\MinutesOfMeeting.cshtml" />
     <None Include="Areas\App\Views\ManagementReviews\MinutesParameterReport.cshtml" />
+    <None Include="Areas\App\Views\ManagementReviews\ReportViewerp.cshtml" />
     <None Include="Areas\App\Views\ManagementReviews\Setup.cshtml" />
     <None Include="Areas\App\Views\ManagementReviews\ViewManagementReview.cshtml" />
     <None Include="Areas\App\Views\ManagementReviews\_GetAgenda.cshtml" />
