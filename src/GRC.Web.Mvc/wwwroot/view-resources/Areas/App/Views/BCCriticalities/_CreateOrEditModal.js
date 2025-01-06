@@ -1,7 +1,7 @@
 ﻿(function ($) {
     app.modals.CreateOrEditBCCriticalityModal = function () {
 
-        var _bcCriticalitiesService = abp.services.app.bcCriticalities;
+        var _bcCriticalitiesService = abp.services.app.bCCriticalities;
 
         var _modalManager;
         var _$bcCriticalityInformationForm = null;

@@ -205,7 +205,7 @@
             return element.data("DateTimePicker").date().format("YYYY-MM-DDT23:59:59Z");
         }
 
-        var dataTable = _$bcCriticalitiesTable.DataTable({
+        var dataTable1 = _$bcCriticalitiesTable.DataTable({
             paging: true,
             serverSide: true,
             processing: true,
@@ -277,7 +277,7 @@
         });
 
         function getBCCriticalities() {
-            dataTable.ajax.reload();
+            dataTable1.ajax.reload();
         }
 
         function deleteBCCriticality(bcCriticality) {
@@ -374,11 +374,12 @@
             return element.data("DateTimePicker").date().format("YYYY-MM-DDT23:59:59Z");
         }
 
-        var dataTable = _$bcRecoveryPointObjectivesTable.DataTable({
+        var dataTable2 = _$bcRecoveryPointObjectivesTable.DataTable({
             paging: true,
             serverSide: true,
             processing: true,
             bFilter: false,
+            order: [[3, 'asc']],
             listAction: {
                 ajaxFunction: _bcRecoveryPointObjectivesService.getAll,
                 inputFilter: function () {
@@ -406,7 +407,7 @@
                 //},
                 {
                     width: 120,
-                    targets: 1,
+                    targets: 3,
                     data: null,
                     orderable: false,
                     autoWidth: false,
@@ -450,14 +451,49 @@
                 {
                     targets: 2,
                     data: "bcRecoveryPointObjective.rpoNumber",
-                    name: "rpoNumber"
+                    name: "rpoNumber",
+                    render: function (userName2, type, row, meta) {
+                        var sign = "";
+                        var range = "";
+                        if (row.bcRecoveryPointObjective.rpoSign == 1) {
+                            sign = '<span> > </span>';
+                        }
+                        if (row.bcRecoveryPointObjective.rpoSign == 2) {
+                            sign = '<span> < </span>';
+                        }
+                        if (row.bcRecoveryPointObjective.rpoSign == 3) {
+                            sign = '<span> = </span>';
+                        }
+                        if (row.bcRecoveryPointObjective.rpoRange == 1) {
+                            range = '<span> Seconds </span>';
+                        }
+                        if (row.bcRecoveryPointObjective.rpoRange == 2) {
+                            range = '<span> Minutes </span>';
+                        }
+                        if (row.bcRecoveryPointObjective.rpoRange == 3) {
+                            range = '<span> Hours </span>';
+                        }
+                        if (row.bcRecoveryPointObjective.rpoRange == 4) {
+                            range = '<span> Days  </span>';
+                        }
+                        if (row.bcRecoveryPointObjective.rpoRange == 5) {
+                            range = '<span> Weeks </span>';
+                        }
+                        if (row.bcRecoveryPointObjective.rpoRange == 6) {
+                            range = '<span> Months </span>';
+                        }
+                        if (row.bcRecoveryPointObjective.rpoRange == 7) {
+                            range = '<span> Years </span>';
+                        }
+                        return sign + " " + row.bcRecoveryPointObjective.rpoNumber + " " + range;
+                    }
                 },
 
             ]
         });
 
         function getBCRecoveryPointObjectives() {
-            dataTable.ajax.reload();
+            dataTable2.ajax.reload();
         }
 
         function deleteBCRecoveryPointObjective(bcRecoveryPointObjective) {
@@ -554,7 +590,7 @@
             return element.data("DateTimePicker").date().format("YYYY-MM-DDT23:59:59Z");
         }
 
-        var dataTable = _$bcmsTermsTable.DataTable({
+        var dataTable3 = _$bcmsTermsTable.DataTable({
             paging: true,
             serverSide: true,
             processing: true,
@@ -631,7 +667,7 @@
         });
 
         function getBCMSTerms() {
-            dataTable.ajax.reload();
+            dataTable3.ajax.reload();
         }
 
         function deleteBCMSTerm(bcmsTerm) {
@@ -727,7 +763,7 @@
             return element.data("DateTimePicker").date().format("YYYY-MM-DDT23:59:59Z");
         }
 
-        var dataTable = _$bcResourcesTable.DataTable({
+        var dataTable4 = _$bcResourcesTable.DataTable({
             paging: true,
             serverSide: true,
             processing: true,
@@ -814,7 +850,7 @@
         });
 
         function getBCResources() {
-            dataTable.ajax.reload();
+            dataTable4.ajax.reload();
         }
 
         function deleteBCResource(bcResource) {
@@ -912,7 +948,7 @@
             return element.data("DateTimePicker").date().format("YYYY-MM-DDT23:59:59Z");
         }
 
-        var dataTable = _$bcDependenciesTable.DataTable({
+        var dataTable5 = _$bcDependenciesTable.DataTable({
             paging: true,
             serverSide: true,
             processing: true,
@@ -983,7 +1019,7 @@
         });
 
         function getBCDependencies() {
-            dataTable.ajax.reload();
+            dataTable5.ajax.reload();
         }
 
         function deleteBCDependency(bcDependency) {
@@ -1080,7 +1116,7 @@
             return element.data("DateTimePicker").date().format("YYYY-MM-DDT23:59:59Z");
         }
 
-        var dataTable = _$bcSoftwaresTable.DataTable({
+        var dataTable6 = _$bcSoftwaresTable.DataTable({
             paging: true,
             serverSide: true,
             processing: true,
@@ -1158,7 +1194,7 @@
         });
 
         function getBCSoftwares() {
-            dataTable.ajax.reload();
+            dataTable6.ajax.reload();
         }
 
         function deleteBCSoftware(bcSoftware) {
@@ -1255,7 +1291,7 @@
             return element.data("DateTimePicker").date().format("YYYY-MM-DDT23:59:59Z");
         }
 
-        var dataTable = _$vendorsTable.DataTable({
+        var dataTable7 = _$vendorsTable.DataTable({
             paging: true,
             serverSide: true,
             processing: true,
@@ -1395,7 +1431,7 @@
         });
 
         function getVendors() {
-            dataTable.ajax.reload();
+            dataTable7.ajax.reload();
         }
 
         function deleteVendor(vendor) {

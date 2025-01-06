@@ -9,6 +9,8 @@ using GRC.BCM;
 using GRC.BCM.Dtos;
 using Abp.Application.Services.Dto;
 using Abp.Extensions;
+using Newtonsoft.Json;
+using System.Collections.Generic;
 
 namespace GRC.Web.Areas.App.Controllers
 {
@@ -50,10 +52,10 @@ namespace GRC.Web.Areas.App.Controllers
                     BCMatrix = new CreateOrEditBCMatrixDto()
                 };
             }
-
             var viewModel = new CreateOrEditBCMatrixModalViewModel()
             {
                 BCMatrix = getBCMatrixForEditOutput.BCMatrix,
+                MatrixData  = getBCMatrixForEditOutput.BCMatrix.JsonData==null ? null : JsonConvert.DeserializeObject<List<MatrixData>>(getBCMatrixForEditOutput.BCMatrix.JsonData)
 
             };
 

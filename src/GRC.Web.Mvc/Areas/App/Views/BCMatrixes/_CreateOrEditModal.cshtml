@@ -5,32 +5,99 @@
 @model CreateOrEditBCMatrixModalViewModel
 @using Abp.Extensions
 @await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(Model.IsEditMode ? (L("EditBCMatrix")) : L("CreateNewBCMatrix")))
+<style>
+    .modal {
+    z-index: 1000; /* Make sure this is higher than the color picker */
+    }
 
+    .clr-picker {
+    z-index: 10000; /* Ensure this is lower than the modal */
+    }
+
+
+</style>
 <div class="modal-body">
-        <div id="BCMatrixInformationsTab">
-            <form name="BCMatrixInformationsForm" role="form" novalidate class="form-validation">
+    <div id="BCMatrixInformationsTab">
+        <form name="BCMatrixInformationsForm" role="form" novalidate class="form-validation">
 
-                @if (Model.IsEditMode)
-                {
-                    <input type="hidden" name="id" value="@Model.BCMatrix.Id" />
-                }
+            @if (Model.IsEditMode)
+            {
+                <input type="hidden" name="id" value="@Model.BCMatrix.Id" />
+                <input type="hidden" id="JsonData" value="@Model.BCMatrix.JsonData" />
 
-				
-                
-				
-								<div class="form-group">
-									<label for="BCMatrix_Title">@L("Title")</label>
-									<input class="form-control" id="BCMatrix_Title" value="@Model.BCMatrix.Title" type="text" name="title"  required    />
-								</div>
-					
-								<div class="form-group">
-									<label for="BCMatrix_JsonData">@L("JsonData")</label>
-									<input class="form-control" id="BCMatrix_JsonData" value="@Model.BCMatrix.JsonData" type="text" name="jsonData"     />
-								</div>
-					
-                
+            }
 
-            </form>
+
+
+
+            <div class="form-group">
+                <label for="BCMatrix_Title">@L("Title")</label>
+                <input class="form-control" id="BCMatrix_Title" value="@Model.BCMatrix.Title" type="text" name="title"  required    />
+            </div>
+
+            <div id="matrix-container">
+                <table id="matrix" class="table m-0 table-sm table-striped table-light table-bordered table-hover">
+                    <thead>
+                        <tr>
+                            <th>SCORE</th>
+                            <th>LEVEL</th>
+                            <th>CONSEQUENCE TYPE</th>
+                            <th>IMPACT</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    @if(Model.IsEditMode)
+                    {
+                            @for (int i = 0; i < Model.MatrixData.Count; i++)
+                            {
+                                var levelData = Model.MatrixData[i];
+                                for (int j = 0; j < levelData.Consequences.Count; j++)
+                                {
+                                    var consequence = levelData.Consequences[j];
+                                    <tr data-level-index="@i" data-consequence-index="@j">
+                                        @if (j == 0)
+                                        {
+                                            <td rowspan="@levelData.Consequences.Count" class="score-cell" style="background-color: @levelData.Color;">
+                                                @levelData.Score
+                                                <input type="hidden" name="MatrixData[@i].Score" value="@levelData.Score" />
+                                            </td>
+                                            <td rowspan="@levelData.Consequences.Count" class="level-cell" style="background-color: @levelData.Color;">
+                                                <div contenteditable="true" class="level-text" data-level-index="@i" style="border: none;">@levelData.Level</div>
+                                                <input type="hidden" name="MatrixData[@i].Level" value="@levelData.Level" />
+                                                <input type="text" class="color-input" name="MatrixData[@i].Color" value="@levelData.Color" data-level-index="@i" style="background-color: @levelData.Color; border: none; margin-top: 5px;" />
+                                            </td>
+                                        }
+                                        <td class="editable-cell">
+                                            <div contenteditable="true" class="consequence-type" data-level-index="@i" data-consequence-index="@j" style="border: none;">
+                                                @consequence.ConsequenceType
+                                            </div>
+                                            <input type="hidden" name="MatrixData[@i].Consequences[@j].ConsequenceType" value="@consequence.ConsequenceType" />
+                                        </td>
+                                        <td class="editable-cell">
+                                            <div contenteditable="true" data-level-index="@i" data-consequence-index="@j" data-field="impact" style="border: none;">
+                                                @consequence.Impact
+                                            </div>
+                                            <input type="hidden" name="MatrixData[@i].Consequences[@j].Impact" value="@consequence.Impact" />
+                                        </td>
+                                    </tr>
+                                }
+                            }
+                    }
+                     <!-- Rows will be dynamically generated here -->
+                    </tbody>
+                    
+                </table>
+            </div>
+            <div id="buttons-container">
+                <button id="add-level">Add Level</button>
+                <button id="add-consequence">Add Consequence</button>
+                <button id="remove-consequence">Remove Consequence</button>
+            </div>
+
+
+
+
+        </form>
         </div>
 </div>
 
