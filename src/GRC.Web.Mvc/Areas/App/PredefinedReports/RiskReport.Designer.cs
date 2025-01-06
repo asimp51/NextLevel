@@ -29,6 +29,7 @@
         private void InitializeComponent()
         {
             this.components = new System.ComponentModel.Container();
+            DevExpress.XtraReports.UI.XRTableOfContentsLevel xrTableOfContentsLevel1 = new DevExpress.XtraReports.UI.XRTableOfContentsLevel();
             System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(RiskReport));
             DevExpress.XtraPrinting.Shape.ShapeArrow shapeArrow1 = new DevExpress.XtraPrinting.Shape.ShapeArrow();
             DevExpress.XtraPrinting.Shape.ShapeArrow shapeArrow2 = new DevExpress.XtraPrinting.Shape.ShapeArrow();
@@ -39,6 +40,7 @@
             DevExpress.DataAccess.ObjectBinding.ObjectConstructorInfo objectConstructorInfo2 = new DevExpress.DataAccess.ObjectBinding.ObjectConstructorInfo();
             this.TopMargin1 = new DevExpress.XtraReports.UI.TopMarginBand();
             this.ReportHeader1 = new DevExpress.XtraReports.UI.ReportHeaderBand();
+            this.xrTableOfContents1 = new DevExpress.XtraReports.UI.XRTableOfContents();
             this.table5 = new DevExpress.XtraReports.UI.XRTable();
             this.tableRow5 = new DevExpress.XtraReports.UI.XRTableRow();
             this.tableCell8 = new DevExpress.XtraReports.UI.XRTableCell();
@@ -88,8 +90,8 @@
             this.shape1 = new DevExpress.XtraReports.UI.XRShape();
             this.label18 = new DevExpress.XtraReports.UI.XRLabel();
             this.label25 = new DevExpress.XtraReports.UI.XRLabel();
-            this.label6 = new DevExpress.XtraReports.UI.XRLabel();
             this.label4 = new DevExpress.XtraReports.UI.XRLabel();
+            this.label6 = new DevExpress.XtraReports.UI.XRLabel();
             this.DetailReport4 = new DevExpress.XtraReports.UI.DetailReportBand();
             this.GroupHeader1 = new DevExpress.XtraReports.UI.GroupHeaderBand();
             this.label8 = new DevExpress.XtraReports.UI.XRLabel();
@@ -170,6 +172,7 @@
             // ReportHeader1
             // 
             this.ReportHeader1.Controls.AddRange(new DevExpress.XtraReports.UI.XRControl[] {
+            this.xrTableOfContents1,
             this.table5,
             this.label2,
             this.table2,
@@ -177,8 +180,22 @@
             this.label1,
             this.pictureBox2,
             this.pictureBox1});
-            this.ReportHeader1.HeightF = 977.569F;
+            this.ReportHeader1.HeightF = 992.9023F;
             this.ReportHeader1.Name = "ReportHeader1";
+            // 
+            // xrTableOfContents1
+            // 
+            this.xrTableOfContents1.LevelDefault.Font = new System.Drawing.Font("Calibri", 14F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.xrTableOfContents1.LevelDefault.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            xrTableOfContentsLevel1.Font = new System.Drawing.Font("Calibri", 16F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            xrTableOfContentsLevel1.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.xrTableOfContents1.Levels.Add(xrTableOfContentsLevel1);
+            this.xrTableOfContents1.LevelTitle.Font = new System.Drawing.Font("Calibri", 18F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.xrTableOfContents1.LevelTitle.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.xrTableOfContents1.LevelTitle.Text = "Risk Assessment Report";
+            this.xrTableOfContents1.LevelTitle.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.xrTableOfContents1.LocationFloat = new DevExpress.Utils.PointFloat(0F, 923.6272F);
+            this.xrTableOfContents1.Name = "xrTableOfContents1";
             // 
             // table5
             // 
@@ -216,7 +233,7 @@
             this.label2.Multiline = true;
             this.label2.Name = "label2";
             this.label2.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.label2.SizeF = new System.Drawing.SizeF(650F, 106.266F);
+            this.label2.SizeF = new System.Drawing.SizeF(650F, 79.8772F);
             this.label2.StylePriority.UseFont = false;
             this.label2.StylePriority.UseTextAlignment = false;
             this.label2.Text = resources.GetString("label2.Text");
@@ -399,8 +416,11 @@
             // label3
             // 
             this.label3.BackColor = System.Drawing.Color.Black;
+            this.label3.Bookmark = "[RiskActivities].[Activity]";
+            this.label3.BookmarkParent = this.label1;
             this.label3.ExpressionBindings.AddRange(new DevExpress.XtraReports.UI.ExpressionBinding[] {
-            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Text", "\'Activity: \'+[RiskActivities].[Activity]")});
+            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Text", "\'Activity: \'+[RiskActivities].[Activity]"),
+            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Bookmark", "\'Activity: \'+[RiskActivities].[Activity]\n")});
             this.label3.Font = new System.Drawing.Font("Calibri", 18F, System.Drawing.FontStyle.Bold);
             this.label3.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(252)))), ((int)(((byte)(252)))));
             this.label3.LocationFloat = new DevExpress.Utils.PointFloat(0F, 0F);
@@ -764,8 +784,11 @@
             // label25
             // 
             this.label25.BackColor = System.Drawing.Color.Black;
+            this.label25.Bookmark = "[RiskTypeFk.Title]";
+            this.label25.BookmarkParent = this.label4;
             this.label25.ExpressionBindings.AddRange(new DevExpress.XtraReports.UI.ExpressionBinding[] {
-            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Text", "[RiskTypeFk.Title]")});
+            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Text", "[RiskTypeFk.Title]"),
+            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Bookmark", "[RiskTypeFk.Title]\n")});
             this.label25.Font = new System.Drawing.Font("Calibri", 14F, System.Drawing.FontStyle.Bold);
             this.label25.ForeColor = System.Drawing.Color.White;
             this.label25.LocationFloat = new DevExpress.Utils.PointFloat(0F, 39.648F);
@@ -781,6 +804,24 @@
             this.label25.Text = "label4";
             this.label25.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleLeft;
             // 
+            // label4
+            // 
+            this.label4.Bookmark = "[RiskActivities].[RiskHazards].[Description]";
+            this.label4.BookmarkParent = this.label3;
+            this.label4.ExpressionBindings.AddRange(new DevExpress.XtraReports.UI.ExpressionBinding[] {
+            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Text", "\'Risk: \'+[RiskActivities].[RiskHazards].[Description]"),
+            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Bookmark", "\'Risk: \'+[RiskActivities].[RiskHazards].[Description]\n")});
+            this.label4.Font = new System.Drawing.Font("Calibri", 16F, System.Drawing.FontStyle.Bold);
+            this.label4.LocationFloat = new DevExpress.Utils.PointFloat(0F, 5.208F);
+            this.label4.Multiline = true;
+            this.label4.Name = "label4";
+            this.label4.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
+            this.label4.SizeF = new System.Drawing.SizeF(603.125F, 34.44F);
+            this.label4.StylePriority.UseFont = false;
+            this.label4.StylePriority.UseTextAlignment = false;
+            this.label4.Text = "label4";
+            this.label4.TextAlignment = DevExpress.XtraPrinting.TextAlignment.TopLeft;
+            // 
             // label6
             // 
             this.label6.ExpressionBindings.AddRange(new DevExpress.XtraReports.UI.ExpressionBinding[] {
@@ -795,21 +836,6 @@
             this.label6.StylePriority.UseTextAlignment = false;
             this.label6.Text = "label4";
             this.label6.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleLeft;
-            // 
-            // label4
-            // 
-            this.label4.ExpressionBindings.AddRange(new DevExpress.XtraReports.UI.ExpressionBinding[] {
-            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Text", "\'Risk: \'+[RiskActivities].[RiskHazards].[Description]")});
-            this.label4.Font = new System.Drawing.Font("Calibri", 16F, System.Drawing.FontStyle.Bold);
-            this.label4.LocationFloat = new DevExpress.Utils.PointFloat(0F, 5.208F);
-            this.label4.Multiline = true;
-            this.label4.Name = "label4";
-            this.label4.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.label4.SizeF = new System.Drawing.SizeF(603.125F, 34.44F);
-            this.label4.StylePriority.UseFont = false;
-            this.label4.StylePriority.UseTextAlignment = false;
-            this.label4.Text = "label4";
-            this.label4.TextAlignment = DevExpress.XtraPrinting.TextAlignment.TopLeft;
             // 
             // DetailReport4
             // 
@@ -835,6 +861,8 @@
             // label8
             // 
             this.label8.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(222)))), ((int)(((byte)(219)))), ((int)(((byte)(211)))));
+            this.label8.Bookmark = "Possible Causes";
+            this.label8.BookmarkParent = this.label25;
             this.label8.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(222)))), ((int)(((byte)(219)))), ((int)(((byte)(211)))));
             this.label8.Font = new System.Drawing.Font("Calibri", 10F, System.Drawing.FontStyle.Bold);
             this.label8.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(0)))), ((int)(((byte)(8)))));
@@ -945,6 +973,8 @@
             // label10
             // 
             this.label10.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(222)))), ((int)(((byte)(219)))), ((int)(((byte)(211)))));
+            this.label10.Bookmark = "Possible Consequences";
+            this.label10.BookmarkParent = this.label25;
             this.label10.Font = new System.Drawing.Font("Calibri", 10F, System.Drawing.FontStyle.Bold);
             this.label10.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(0)))), ((int)(((byte)(8)))));
             this.label10.LocationFloat = new DevExpress.Utils.PointFloat(0F, 0F);
@@ -1044,6 +1074,8 @@
             // label12
             // 
             this.label12.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(222)))), ((int)(((byte)(219)))), ((int)(((byte)(211)))));
+            this.label12.Bookmark = "Existing Controls";
+            this.label12.BookmarkParent = this.label25;
             this.label12.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(0)))), ((int)(((byte)(0)))), ((int)(((byte)(0)))));
             this.label12.Font = new System.Drawing.Font("Calibri", 10F, System.Drawing.FontStyle.Bold);
             this.label12.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(0)))), ((int)(((byte)(8)))));
@@ -1156,6 +1188,8 @@
             // label14
             // 
             this.label14.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(222)))), ((int)(((byte)(219)))), ((int)(((byte)(211)))));
+            this.label14.Bookmark = "Mitigation Controls";
+            this.label14.BookmarkParent = this.label25;
             this.label14.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(0)))), ((int)(((byte)(0)))), ((int)(((byte)(0)))));
             this.label14.Font = new System.Drawing.Font("Calibri", 10F, System.Drawing.FontStyle.Bold);
             this.label14.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(7)))), ((int)(((byte)(7)))), ((int)(((byte)(8)))));
@@ -1283,6 +1317,8 @@
             // label30
             // 
             this.label30.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(222)))), ((int)(((byte)(219)))), ((int)(((byte)(211)))));
+            this.label30.Bookmark = "Tasks Summary";
+            this.label30.BookmarkParent = this.label25;
             this.label30.Font = new System.Drawing.Font("Calibri", 10F, System.Drawing.FontStyle.Bold);
             this.label30.LocationFloat = new DevExpress.Utils.PointFloat(0F, 0F);
             this.label30.Multiline = true;
@@ -1495,6 +1531,7 @@
             this.Detail1,
             this.DetailReport1,
             this.BottomMargin1});
+            this.Bookmark = "Risk Assessment Report";
             this.CalculatedFields.AddRange(new DevExpress.XtraReports.UI.CalculatedField[] {
             this.calculatedField1});
             this.ComponentStorage.AddRange(new System.ComponentModel.IComponent[] {
@@ -1635,5 +1672,6 @@
         private DevExpress.XtraReports.UI.CalculatedField calculatedField1;
         private DevExpress.DataAccess.ObjectBinding.ObjectDataSource objectDataSource2;
         private DevExpress.DataAccess.ObjectBinding.ObjectDataSource objectDataSource3;
+        private DevExpress.XtraReports.UI.XRTableOfContents xrTableOfContents1;
     }
 }
