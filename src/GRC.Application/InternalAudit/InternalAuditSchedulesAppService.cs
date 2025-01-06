@@ -418,7 +418,7 @@ namespace GRC.InternalAudit
         {
             var model = new AuditReportTypeDataViewModel();
 
-        
+
 
             //var queryResult = (from o in _auditFindingRepository.GetAll()
             //                   join o1 in _lookup_checklistQuestionRepository.GetAll() on o.ChecklistQuestionId equals o1.Id into j1
@@ -439,6 +439,36 @@ namespace GRC.InternalAudit
             //                       s3,
             //                       s4
             //                   }).ToList();
+
+            var findingsTasks = (from o in _auditFindingRepository.GetAll()
+                                 join o1 in _lookup_checklistQuestionRepository.GetAll() on o.ChecklistQuestionId equals o1.Id into j1
+                                 from s1 in j1.DefaultIfEmpty()
+                                 join o2 in _lookup_organizationProcessRepository.GetAll() on o.OrganizationProcessId equals o2.Id into j2
+                                 from s2 in j2.DefaultIfEmpty()
+                                 join o3 in _organizationUnitRepository.GetAll() on o.OrganizationUnitId equals o3.Id into j3
+                                 from s3 in j3.DefaultIfEmpty()
+                                 join o4 in _ltAuditCriteriaRepository.GetAll() on o.Standard equals o4.Id into j4
+                                 from s4 in j4.DefaultIfEmpty()
+                                 where o.InternalAuditPlanId == auditPlanId
+                                 select new GetAuditFindingForViewDto
+                                 {
+                                     AuditFinding = new AuditFindingDto
+                                     {
+                                         Standard = o.Standard,
+                                         Requirement = o.Requirement,
+                                         Finding = o.Finding,
+                                         Evidence = o.Evidence,
+                                         FilePath = o.FilePath,
+                                         Classification = o.Classification,
+                                         InternalAuditPlanId = o.InternalAuditPlanId,
+                                         Id = o.Id
+                                     },
+                                     ChecklistQuestionQuestion = s1.Question ?? "",
+                                     OrganizationProcessOrganizationProcessName = s2.OrganizationProcessName ?? "",
+                                     OrganizationUnitDisplayName = s3.DisplayName ?? "",
+                                     AuditCriteriaName = s4.AuditCriteriaName ?? "",
+                                    // MyFiles = await GetFilesInSubfolder("AuditPlan/" + o.InternalAuditPlanId + "/" + o.ChecklistQuestionId)
+                                 }).ToList();
             // Fetch internal audit schedules and related data  
             var internalAuditSchedules = (from o in _internalAuditScheduleRepository.GetAll()
                                           join ia in _internalAuditPlanRepository.GetAll() on o.Id equals ia.InternalAuditScheduleId into ps1
@@ -466,35 +496,7 @@ namespace GRC.InternalAudit
                                                                    where o1.InternalAuditScheduleId == o.Id
                                                                    select o2.AuditCriteriaName).ToList()
                                           // Create a list of tasks to fetch files asynchronously
-                                          let findingsTasks = (from o in _auditFindingRepository.GetAll()
-                                                              join o1 in _lookup_checklistQuestionRepository.GetAll() on o.ChecklistQuestionId equals o1.Id into j1
-                                                              from s1 in j1.DefaultIfEmpty()
-                                                              join o2 in _lookup_organizationProcessRepository.GetAll() on o.OrganizationProcessId equals o2.Id into j2
-                                                              from s2 in j2.DefaultIfEmpty()
-                                                              join o3 in _organizationUnitRepository.GetAll() on o.OrganizationUnitId equals o3.Id into j3
-                                                              from s3 in j3.DefaultIfEmpty()
-                                                              join o4 in _ltAuditCriteriaRepository.GetAll() on o.Standard equals o4.Id into j4
-                                                              from s4 in j4.DefaultIfEmpty()
-                                                              where o.InternalAuditPlanId == auditPlanId
-                                                              select new GetAuditFindingForViewDto
-                                          {
-                                              AuditFinding = new AuditFindingDto
-                                              {
-                                                  Standard = o.Standard,
-                                                  Requirement = o.Requirement,
-                                                  Finding = o.Finding,
-                                                  Evidence = o.Evidence,
-                                                  FilePath = o.FilePath,
-                                                  Classification = o.Classification,
-                                                  InternalAuditPlanId = o.InternalAuditPlanId,
-                                                  Id = o.Id
-                                              },
-                                              ChecklistQuestionQuestion = s1.Question ?? "",
-                                              OrganizationProcessOrganizationProcessName = s2.OrganizationProcessName ?? "",
-                                              OrganizationUnitDisplayName = s3.DisplayName ?? "",
-                                              AuditCriteriaName = s4.AuditCriteriaName ?? "",
-                                              //MyFiles = await GetFilesInSubfolder("AuditPlan/" + x.o.InternalAuditPlanId + "/" + x.o.ChecklistQuestionId)
-                                          }).ToList()
+                                         
 
 
             select new AuditReportViewModel

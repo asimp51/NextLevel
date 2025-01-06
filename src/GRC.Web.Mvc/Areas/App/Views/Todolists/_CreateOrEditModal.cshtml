@@ -604,6 +604,8 @@
                                 @if (Model.IsEditMode)
                                 {
                                     <input type="hidden" name="Id" id="Id" value="@Model.Todolist.Id" />
+                                    <input type="hidden" name="Type" id="Type" value="@Model.Todolist.Type" />
+
                                     <input type="hidden" name="Progress" id="Progress" value="@Model.Todolist.Progress" />
                                     <input type="hidden" name="Favorite" id="Favorite" value="@(Model.Todolist.Favorite ? "true" : "false")" />
 
@@ -748,7 +750,7 @@
 
                                             </div> *@
                                         }
-                                       @*  @if (Model.IsEditMode)
+                                        @if (Model.IsEditMode)
                                         {
                                             <div class="accordion accordion-clean" id="js_demo_accordion-2">
                                                 <div class="card">
@@ -894,7 +896,7 @@
                                             </div>
 
 
-                                        } *@
+                                        }
 
                                     </div>
 

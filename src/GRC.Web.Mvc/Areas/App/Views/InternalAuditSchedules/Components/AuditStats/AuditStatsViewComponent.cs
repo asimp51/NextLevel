@@ -155,8 +155,8 @@ namespace GRC.Web.Areas.App.Views.InternalAuditSchedules.Components.AuditStats
           
             if (AuditCountByStatus.Count() != 0)
             {
-                ViewBag.Active = AuditCountByStatus.Where(c => c.Status != 6).Sum(c=>c.auditCount);
-                ViewBag.Completed = AuditCountByStatus.Where(c => c.Status == 6).Sum(c => c.auditCount);
+                ViewBag.Active = AuditCountByStatus.Where(c => c.Status < 6).Sum(c=>c.auditCount);
+                ViewBag.Completed = AuditCountByStatus.Where(c => c.Status > 5).Sum(c => c.auditCount);
   
             }
             IEnumerable<dynamic> AuditCount = await _internalAuditSchedulesAppService.AuditCount();
