@@ -1432,6 +1432,7 @@
     <None Include="Areas\App\Views\ManagementReviews\Dashboard.cshtml" />
     <None Include="Areas\App\Views\ManagementReviews\GetMinutes.cshtml" />
     <None Include="Areas\App\Views\ManagementReviews\Index.cshtml" />
+    <None Include="Areas\App\Views\ManagementReviews\MeetingNotificationReport.cshtml" />
     <None Include="Areas\App\Views\ManagementReviews\MeetingReport.cshtml" />
     <None Include="Areas\App\Views\ManagementReviews\MinutesOfMeeting.cshtml" />
     <None Include="Areas\App\Views\ManagementReviews\MinutesParameterReport.cshtml" />

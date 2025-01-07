@@ -622,7 +622,39 @@ namespace GRC.Web.Areas.App.Controllers
             report.DataSource = ViewModel;
             return View(report);
         }
-        public async Task<IActionResult> MinutesParameterReport()
+        public async Task<IActionResult> MeetingNotificationReport(int? id)
+        {
+            var viewModel = (from o in _managementReviewRepository.GetAll()
+                             let Agenda = from a in _managementReviewAgendaRepository.GetAll()
+                                          where a.ManagementReviewId == o.Id
+                                          select a
+                             let Invitees = from o1 in _meetingAttendeeRepository.GetAll()
+                                            join o2 in _userRepository.GetAll() on o1.UserId equals o2.Id
+                                            where o1.ManagementReviewId == o.Id //o1.UserId == o2.Id &&
+                                            select o2
+                             where o.Id == id
+                             select new GetManagementReviewForViewDto()
+                             {
+                                 ManagementReview = new ManagementReviewDto
+                                 {
+                                     AutoCode = o.AutoCode,
+                                     Objective = o.Objective,
+                                     StartTime = o.StartTime,
+                                     EndTime = o.EndTime,
+                                     TenantId = o.TenantId,
+                                     MeetingLocation = o.MeetingLocation,
+                                     MeetingType = (from o1 in _ltMeetingTypeRepository.GetAll() where o1.Id == o.MeetingTypeId select o1.MeetingTypeName).FirstOrDefault(),
+                                     OrganizationUnit = (from o1 in _organizationUnitRepository.GetAll() where o1.Id == o.OrganizationUnitId select o1.DisplayName).FirstOrDefault(),
+                                 },
+                                 Agenda = ObjectMapper.Map<List<ManagementReviewAgendaDto>>(Agenda),
+                                 Invitee = ObjectMapper.Map<List<UserLoginInfoDto>>(Invitees),
+                                 
+                             }).ToList();
+            var report = new MeetingNotificationReport();
+            report.DataSource = viewModel;
+            return View(report);
+        }
+            public async Task<IActionResult> MinutesParameterReport()
         {
 
             var ViewModel = (from o in _managementReviewRepository.GetAll()
