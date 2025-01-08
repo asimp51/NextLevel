@@ -784,11 +784,8 @@
             // label25
             // 
             this.label25.BackColor = System.Drawing.Color.Black;
-            this.label25.Bookmark = "[RiskTypeFk.Title]";
-            this.label25.BookmarkParent = this.label4;
             this.label25.ExpressionBindings.AddRange(new DevExpress.XtraReports.UI.ExpressionBinding[] {
-            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Text", "[RiskTypeFk.Title]"),
-            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Bookmark", "[RiskTypeFk.Title]\n")});
+            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Text", "[RiskTypeFk.Title]")});
             this.label25.Font = new System.Drawing.Font("Calibri", 14F, System.Drawing.FontStyle.Bold);
             this.label25.ForeColor = System.Drawing.Color.White;
             this.label25.LocationFloat = new DevExpress.Utils.PointFloat(0F, 39.648F);
