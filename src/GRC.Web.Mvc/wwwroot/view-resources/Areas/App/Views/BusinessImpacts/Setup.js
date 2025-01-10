@@ -276,9 +276,85 @@
             ]
         });
 
+        getAllBCCriticalities();
         function getBCCriticalities() {
             dataTable1.ajax.reload();
         }
+
+        abp.event.on('app.UpdateROM', function () {
+            getAllBCCriticalities();
+        });
+
+        function getAllBCCriticalities() {
+            debugger;
+      //      abp.ui.setBusy();
+
+            $.ajax({
+                url: abp.appPath + "App/BCCriticalities/UpdateROM",
+                type: 'POST',
+                datatype: 'html',
+              //  data: { meetingtypeId: data.meetingtypeId, id: data.id, isEdit: true },
+                success: function (data) {
+                    debugger;
+               //     abp.ui.clearBusy();
+
+                    $("#RTO").html("");
+                    $("#MTPD").html("");
+
+                    $("#RTO").html(data);
+
+                    $("#MTPD").html(data);
+
+                    $('#RTO .ROM tr').each(function ()
+                    { $(this).find('td:eq(2), th:eq(2)').hide(); });
+                    // Hide the Description column in the second div 
+                    $('#MTPD .ROM tr').each(function () { $(this).find('td:eq(1), th:eq(1)').hide(); });
+                   
+                }
+
+            });
+        }
+
+
+        
+            // Function to get selected dropdown values
+            function getSelectedValues($div) {
+                var data = [];
+                $div.find('tr').each(function () {
+                    var row = {};
+                    row.id = $(this).find('.id').val();
+                    row.number = $(this).find('select.number').val();
+                    row.sign = $(this).find('select.sign').val();
+                    row.range = $(this).find('select.range').val();
+                    if (row.number || row.sign || row.range) { // Check if there's at least one selected value
+                        data.push(row);
+                    }
+                });
+                return data;
+            }
+
+        $(document).on('click', '.saveButton', function () {
+            var $div = $(this).closest('div');
+            // Find the closest parent div of the save button
+            debugger
+            var selectedValues = getSelectedValues($div);
+
+            // Get selected values from the div 
+            //_bcRecoveryPointObjectivesService.createOrEdit(
+            //    bcRecoveryPointObjective
+            //).done(function () {
+            //    abp.notify.info(app.localize('SavedSuccessfully'));
+            //    _modalManager.close();
+            //    abp.event.trigger('app.createOrEditBCRecoveryPointObjectiveModalSaved');
+            //}).always(function () {
+            //    _modalManager.setBusy(false);
+            //});
+        });
+            // Save button for div1
+          
+
+            
+      
 
         function deleteBCCriticality(bcCriticality) {
             abp.message.confirm(
@@ -456,7 +532,7 @@
                         var sign = "";
                         var range = "";
                         if (row.bcRecoveryPointObjective.rpoSign == 1) {
-                            sign = '<span> > </span>';
+                            sign= '<span> > </span>';
                         }
                         if (row.bcRecoveryPointObjective.rpoSign == 2) {
                             sign = '<span> < </span>';
@@ -763,91 +839,126 @@
             return element.data("DateTimePicker").date().format("YYYY-MM-DDT23:59:59Z");
         }
 
-        var dataTable4 = _$bcResourcesTable.DataTable({
-            paging: true,
-            serverSide: true,
-            processing: true,
-            bFilter: false,
-            listAction: {
-                ajaxFunction: _bcResourcesService.getAll,
-                inputFilter: function () {
-                    return {
-                        filter: $('#BCResourcesTableFilter').val(),
-                        resourceCategoryFilter: $('#ResourceCategoryFilterId').val(),
-                        descriptionFilter: $('#DescriptionFilterId').val(),
-                        subcategoryFilter: $('#SubcategoryFilterId').val(),
-                        iconFilter: $('#IconFilterId').val(),
-                        colorFilter: $('#ColorFilterId').val()
-                    };
-                }
-            },
-            columnDefs: [
-                //{
-                //    className: 'control responsive',
-                //    orderable: false,
-                //    render: function () {
-                //        return '';
-                //    },
-                //    targets: 0
-                //},
-                {
-                    width: 120,
-                    targets: 3,
-                    data: null,
-                    orderable: false,
-                    autoWidth: false,
-                    defaultContent: '',
-                    rowAction: {
-                        cssClass: 'btn btn-brand dropdown-toggle',
-                        text: '<i class="fa fa-cog"></i> ' + app.localize('Actions') + ' <span class="caret"></span>',
-                        items: [
-                            {
-                                text: app.localize('Edit'),
-                                iconStyle: 'far fa-edit mr-2',
-                                visible: function () {
-                                    return _permissions.edit;
-                                },
-                                action: function (data) {
-                                    _createOrEditModal4.open({ id: data.record.bcResource.id });
-                                }
-                            },
-                            {
-                                text: app.localize('Delete'),
-                                iconStyle: 'far fa-trash-alt mr-2',
-                                visible: function () {
-                                    return _permissions.delete;
-                                },
-                                action: function (data) {
-                                    deleteBCResource(data.record.bcResource);
-                                }
-                            }]
-                    }
-                },
-                {
-                    targets: 0,
-                    data: "bcResource.resourceCategory",
-                    name: "resourceCategory",
-                    render: (data, type, row, meta) => {
-                        return `<a href="#" class="rounded  p-0 m-0 d-flex flex-column w-100 h-100 js-showcase-icon" >
-                              
-<span class="ml-5"><i class="jstree-icon jstree-themeicon ${row.bcResource.icon}  jstree-themeicon-custom mr-2 mt-1" style="color:${row.bcResource.color}" role="presentation"></i>${data}</span>
-                            </a> `
-                    }
-                },
+        $('a[data-toggle="tab"]').on('shown.bs.tab', function (e) {
+            var target = $(e.target).attr("href");// activated tab
+            debugger;
 
-                {
-                    targets: 1,
-                    data: "bcResource.description",
-                    name: "description"
-                },
-                {
-                    targets: 2,
-                    data: "bcResource.subcategory",
-                    name: "subcategory"
-                },
+            if (target == "#tab_direction-7")
+            {
 
-            ]
+                abp.ui.setBusy();
+
+                $.ajax({
+                    type: "POST",
+                    url: abp.appPath + 'App/BCResources/GetResources',
+                    dataType: "html",
+                    data: { id: target },
+                    async: false,
+                    success: function (data) {
+                        //debugger
+                        abp.ui.clearBusy();
+
+                        $("#Resources").html("");
+                        $("#Resources").html(data);
+                        // record= data;
+                      
+
+                    },
+                    error: function (data) {
+
+                    },
+                });
+
+            }
+
+
         });
+
+//        var dataTable4 = _$bcResourcesTable.DataTable({
+//            paging: true,
+//            serverSide: true,
+//            processing: true,
+//            bFilter: false,
+//            listAction: {
+//                ajaxFunction: _bcResourcesService.getAll,
+//                inputFilter: function () {
+//                    return {
+//                        filter: $('#BCResourcesTableFilter').val(),
+//                        resourceCategoryFilter: $('#ResourceCategoryFilterId').val(),
+//                        descriptionFilter: $('#DescriptionFilterId').val(),
+//                        subcategoryFilter: $('#SubcategoryFilterId').val(),
+//                        iconFilter: $('#IconFilterId').val(),
+//                        colorFilter: $('#ColorFilterId').val()
+//                    };
+//                }
+//            },
+//            columnDefs: [
+//                //{
+//                //    className: 'control responsive',
+//                //    orderable: false,
+//                //    render: function () {
+//                //        return '';
+//                //    },
+//                //    targets: 0
+//                //},
+//                {
+//                    width: 120,
+//                    targets: 3,
+//                    data: null,
+//                    orderable: false,
+//                    autoWidth: false,
+//                    defaultContent: '',
+//                    rowAction: {
+//                        cssClass: 'btn btn-brand dropdown-toggle',
+//                        text: '<i class="fa fa-cog"></i> ' + app.localize('Actions') + ' <span class="caret"></span>',
+//                        items: [
+//                            {
+//                                text: app.localize('Edit'),
+//                                iconStyle: 'far fa-edit mr-2',
+//                                visible: function () {
+//                                    return _permissions.edit;
+//                                },
+//                                action: function (data) {
+//                                    _createOrEditModal4.open({ id: data.record.bcResource.id });
+//                                }
+//                            },
+//                            {
+//                                text: app.localize('Delete'),
+//                                iconStyle: 'far fa-trash-alt mr-2',
+//                                visible: function () {
+//                                    return _permissions.delete;
+//                                },
+//                                action: function (data) {
+//                                    deleteBCResource(data.record.bcResource);
+//                                }
+//                            }]
+//                    }
+//                },
+//                {
+//                    targets: 0,
+//                    data: "bcResource.resourceCategory",
+//                    name: "resourceCategory",
+//                    render: (data, type, row, meta) => {
+//                        return `<a href="#" class="rounded  p-0 m-0 d-flex flex-column w-100 h-100 js-showcase-icon" >
+                              
+//<span class="ml-5"><i class="jstree-icon jstree-themeicon ${row.bcResource.icon}  jstree-themeicon-custom mr-2 mt-1" style="color:${row.bcResource.color}" role="presentation"></i>${data}</span>
+//                            </a> `
+//                    }
+//                },
+
+//                {
+//                    targets: 1,
+//                    data: "bcResource.description",
+//                    name: "description"
+//                },
+//                {
+//                    targets: 2,
+//                    data: "bcResource.subcategory",
+//                    name: "subcategory"
+//                },
+
+//            ]
+//        });
 
         function getBCResources() {
             dataTable4.ajax.reload();

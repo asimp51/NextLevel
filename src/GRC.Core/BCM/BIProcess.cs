@@ -1,4 +1,5 @@
-﻿using GRC.BCM;
+﻿using Abp.Organizations;
+using GRC.BCM;
 using System;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
@@ -16,10 +17,15 @@ namespace GRC.BCM
 
         public virtual string Description { get; set; }
 
-        public virtual int? BIDepartmentId { get; set; }
+        public virtual long? OrganizationUnitId { get; set; }
 
-        [ForeignKey("BIDepartmentId")]
-        public BIDepartment BIDepartmentFk { get; set; }
+        [ForeignKey("OrganizationUnitId")]
+        public OrganizationUnit OrganizationUnitFk { get; set; }
+
+        public virtual int? BusinessImpactId { get; set; }
+
+        [ForeignKey("BusinessImpactId")]
+        public BusinessImpact BusinessImpactFk { get; set; }
 
     }
 }

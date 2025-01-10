@@ -19,6 +19,10 @@ using Abp.Authorization;
 using Microsoft.EntityFrameworkCore;
 using Abp.Organizations;
 using GRC.RiskManagement.Dtos;
+using GRC.DocumentControl.Dtos;
+using Newtonsoft.Json;
+using Microsoft.AspNetCore.Http;
+using GRC.BCM;
 
 namespace GRC.OrganizationContext
 {
@@ -29,11 +33,15 @@ namespace GRC.OrganizationContext
         private readonly IRepository<IssueType, int> _lookup_issueTypeRepository;
         private readonly IRepository<IssueCategory, int> _lookup_issueCategoryRepository;
         private readonly IRepository<OrganizationUnit, long> _lookup_organizationUnitRepository;
+        private readonly IHttpContextAccessor _httpContextAccessor;
+        private readonly IRepository<BIProcess> _biProcessRepository;
 
         private readonly IRepository<ContextImpact> _contextImpactRepository;
 
-        public ContextIssuesAppService(IRepository<OrganizationUnit, long> lookup_organizationUnitRepository,IRepository<ContextImpact> contextImpactRepository, IRepository<ContextIssue> contextIssueRepository, IContextIssuesExcelExporter contextIssuesExcelExporter, IRepository<IssueType, int> lookup_issueTypeRepository, IRepository<IssueCategory, int> lookup_issueCategoryRepository)
+        public ContextIssuesAppService(IRepository<BIProcess> biProcessRepository,IHttpContextAccessor httpContextAccessor,IRepository<OrganizationUnit, long> lookup_organizationUnitRepository,IRepository<ContextImpact> contextImpactRepository, IRepository<ContextIssue> contextIssueRepository, IContextIssuesExcelExporter contextIssuesExcelExporter, IRepository<IssueType, int> lookup_issueTypeRepository, IRepository<IssueCategory, int> lookup_issueCategoryRepository)
         {
+            _httpContextAccessor = httpContextAccessor;
+            _biProcessRepository = biProcessRepository;
             _contextIssueRepository = contextIssueRepository;
             _contextIssuesExcelExporter = contextIssuesExcelExporter;
             _lookup_issueTypeRepository = lookup_issueTypeRepository;
@@ -43,14 +51,55 @@ namespace GRC.OrganizationContext
 
         }
 
+        public async Task<List<RiskOrganizationUnitLookupTableDto>> GetAllOrganizationUnitDepartmentsForTableDropdown(long Id)
+        {
+            var organizationUnitProcessCounts = await _biProcessRepository.GetAll()
+           .GroupBy(x => x.OrganizationUnitId)
+           .Select(groupedUsers => new
+           {
+               organizationUnitId = groupedUsers.Key,
+               count = groupedUsers.Count()
+           }).ToDictionaryAsync(x => x.organizationUnitId, y => y.count);
+            if (await UserManager.IsInRoleAsync(await UserManager.FindByIdAsync(AbpSession.UserId.ToString()), "Admin"))
+            {
+                return await _lookup_organizationUnitRepository.GetAll()
+                    .Where(c => c.ParentId == Id)
+             .Select(organizationUnit => new RiskOrganizationUnitLookupTableDto
+             {
+                 Id = organizationUnit.Id,
+                 DisplayName = organizationUnit == null || organizationUnit.DisplayName == null ? "" : organizationUnit.DisplayName.ToString(),
+                 ProcessCount = organizationUnitProcessCounts.ContainsKey(organizationUnit.Id) ? organizationUnitProcessCounts[organizationUnit.Id] : 0
+
+             }).ToListAsync();
+
+            }
+            else
+            {
+                var organizationUnitIds = _httpContextAccessor.HttpContext.User.Claims
+             .Where(c => c.Type == "Application_ParentOrganizationUnits").Select(c => JsonConvert.DeserializeObject<IEnumerable<long>>(c.Value)).FirstOrDefault().ToList();
+
+                return await _lookup_organizationUnitRepository.GetAll().Where(c => organizationUnitIds.Contains(c.Id))
+           .Select(organizationUnit => new RiskOrganizationUnitLookupTableDto
+           {
+               Id = organizationUnit.Id,
+               DisplayName = organizationUnit == null || organizationUnit.DisplayName == null ? "" : organizationUnit.DisplayName.ToString(),
+               ProcessCount = organizationUnitProcessCounts.ContainsKey(organizationUnit.Id) ? organizationUnitProcessCounts[organizationUnit.Id] : 0
+
+           }).ToListAsync();
+
+
+            }
+        }
+
         public async Task<List<RiskOrganizationUnitLookupTableDto>> GetAllOrganizationUnitForTableDropdown()
         {
-            return await _lookup_organizationUnitRepository.GetAll()
+            return await _lookup_organizationUnitRepository.GetAll().Where(c => c.ParentId == null)
                 .Select(organizationUnit => new RiskOrganizationUnitLookupTableDto
                 {
                     Id = organizationUnit.Id,
                     DisplayName = organizationUnit == null || organizationUnit.DisplayName == null ? "" : organizationUnit.DisplayName.ToString()
                 }).ToListAsync();
+          
         }
         public async Task<PagedResultDto<GetContextIssueForViewDto>> GetAll(GetAllContextIssuesInput input)
         {

@@ -43,7 +43,10 @@
 			 ).done(function () {
                abp.notify.info(app.localize('SavedSuccessfully'));
                _modalManager.close();
-               abp.event.trigger('app.createOrEditBCCriticalityModalSaved');
+                 abp.event.trigger('app.createOrEditBCCriticalityModalSaved');
+                 abp.event.trigger('app.UpdateROM');
+
+
 			 }).always(function () {
                _modalManager.setBusy(false);
 			});

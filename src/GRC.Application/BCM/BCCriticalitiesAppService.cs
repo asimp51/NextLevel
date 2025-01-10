@@ -78,6 +78,15 @@ namespace GRC.BCM
 
         }
 
+        public async Task<GetBCCriticalityForEditOutput> GetAllBCCriticality()
+        {
+            var bcCriticality = await _bcCriticalityRepository.GetAllListAsync();
+
+            var output = new GetBCCriticalityForEditOutput { BCCriticalities = ObjectMapper.Map<List<CreateOrEditBCCriticalityDto>>(bcCriticality) };
+
+            return output;
+        }
+
         [AbpAuthorize(AppPermissions.Pages_BCCriticalities_Edit)]
         public async Task<GetBCCriticalityForEditOutput> GetBCCriticalityForEdit(EntityDto input)
         {
@@ -119,6 +128,33 @@ namespace GRC.BCM
         {
             var bcCriticality = await _bcCriticalityRepository.FirstOrDefaultAsync((int)input.Id);
             ObjectMapper.Map(input, bcCriticality);
+
+        }
+
+
+        public virtual async Task UpdateCriticality(List<UpdateBCCriticalityDto> input)
+        {
+            foreach(var itm in input)
+            {
+                if(itm.DivId=="RTO")
+                {
+                    var bcCriticality = await _bcCriticalityRepository.FirstOrDefaultAsync((int)itm.Id);
+                    bcCriticality.RTONumber = itm.Number;
+                    bcCriticality.RTOSign = itm.Sign;
+                    bcCriticality.RRORange = itm.Range;
+                   await _bcCriticalityRepository.UpdateAsync(bcCriticality);
+
+                }
+                else
+                {
+                    var bcCriticality = await _bcCriticalityRepository.FirstOrDefaultAsync((int)itm.Id);
+                    bcCriticality.MTPDNumber = itm.Number;
+                    bcCriticality.MTPDSign = itm.Sign;
+                    bcCriticality.MTPDRange = itm.Range;
+                    await _bcCriticalityRepository.UpdateAsync(bcCriticality);
+                }
+            }
+
 
         }
 

@@ -18,6 +18,13 @@ namespace GRC.Web.Areas.App.Models.BIProcesses
 
         public List<BIProcessBIDepartmentLookupTableDto> BIProcessBIDepartmentList { get; set; }
 
+        public string OrganizationUnitDisplayName { get; set; }
+
+        public string BusinessImpactTitle { get; set; }
+
+        public List<BIProcessOrganizationUnitLookupTableDto> BIProcessOrganizationUnitList { get; set; }
+
+        public List<BIProcessBusinessImpactLookupTableDto> BIProcessBusinessImpactList { get; set; }
         public bool IsEditMode => BIProcess.Id.HasValue;
     }
 }

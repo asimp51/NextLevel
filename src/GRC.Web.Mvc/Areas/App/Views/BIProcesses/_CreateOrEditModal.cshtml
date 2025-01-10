@@ -17,8 +17,13 @@
 
 				            
 						<div class="form-group">
-							<label for="biDepartmentId">@L("BIDepartment")</label>
-							@Html.DropDownList("biDepartmentId", new SelectList(Model.BIProcessBIDepartmentList,"Id","DisplayName", (Model.IsEditMode ? Model.BIProcess.BIDepartmentId.ToString() : "")),@L("SelectABIDepartment"), new { @class = "form-control"   })
+							<label for="organizationUnitId">@L("OrganizationUnit")</label>
+							@Html.DropDownList("organizationUnitId", new SelectList(Model.BIProcessOrganizationUnitList,"Id","DisplayName", (Model.IsEditMode ? Model.BIProcess.OrganizationUnitId.ToString() : "")),@L("SelectAOrganizationUnit"), new { @class = "form-control"   })
+						</div>
+            
+						<div class="form-group">
+							<label for="businessImpactId">@L("BusinessImpact")</label>
+							@Html.DropDownList("businessImpactId", new SelectList(Model.BIProcessBusinessImpactList,"Id","DisplayName", (Model.IsEditMode ? Model.BIProcess.BusinessImpactId.ToString() : "")),@L("SelectABusinessImpact"), new { @class = "form-control"   })
 						</div>
 
                 

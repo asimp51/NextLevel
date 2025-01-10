@@ -15,6 +15,18 @@ namespace GRC.BCM
 
         [Required]
         public virtual string Description { get; set; }
+        public virtual int? RTONumber { get; set; }
+
+        public virtual int? RTOSign { get; set; }
+
+        public virtual int? RRORange { get; set; }
+
+        public virtual int? MTPDNumber { get; set; }
+
+        public virtual int? MTPDSign { get; set; }
+
+        public virtual int? MTPDRange { get; set; }
+
 
     }
 }

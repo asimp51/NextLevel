@@ -14,6 +14,7 @@ using Abp.Authorization;
 using Microsoft.EntityFrameworkCore;
 using Abp.UI;
 using GRC.Storage;
+using Abp.Domain.Uow;
 
 namespace GRC.BCM
 {
@@ -21,11 +22,12 @@ namespace GRC.BCM
     public class BCResourcesAppService : GRCAppServiceBase, IBCResourcesAppService
     {
         private readonly IRepository<BCResource> _bcResourceRepository;
+        private readonly IUnitOfWorkManager _unitOfWorkManager;
 
-        public BCResourcesAppService(IRepository<BCResource> bcResourceRepository)
+        public BCResourcesAppService(IUnitOfWorkManager unitOfWorkManager,IRepository<BCResource> bcResourceRepository)
         {
             _bcResourceRepository = bcResourceRepository;
-
+            _unitOfWorkManager = unitOfWorkManager;
         }
 
         public async Task<PagedResultDto<GetBCResourceForViewDto>> GetAll(GetAllBCResourcesInput input)
@@ -84,6 +86,59 @@ namespace GRC.BCM
                 results
             );
 
+        }
+        
+       public async Task<GetBCResourceForEditOutput> GetBCAllResource()
+        {
+            var bcResources =  _bcResourceRepository.GetAll();
+
+           List<CreateOrEditBCResourceDto> BCResource  = new List<CreateOrEditBCResourceDto>();
+            BCResource.Add(new CreateOrEditBCResourceDto { ResourceCategory = "People" });
+            BCResource.Add(new CreateOrEditBCResourceDto { ResourceCategory = "Information and Data" });
+            BCResource.Add(new CreateOrEditBCResourceDto { ResourceCategory = "Physical Infrastructure" });
+            BCResource.Add(new CreateOrEditBCResourceDto { ResourceCategory = "Equipment and Consumables" });
+            BCResource.Add(new CreateOrEditBCResourceDto { ResourceCategory = "Information and Communication Technology" });
+            BCResource.Add(new CreateOrEditBCResourceDto { ResourceCategory = "Transportation and Logistics" });
+            BCResource.Add(new CreateOrEditBCResourceDto { ResourceCategory = "Finance" });
+            BCResource.Add(new CreateOrEditBCResourceDto { ResourceCategory = "Partners and Suppliers" });
+            BCResource.Add(new CreateOrEditBCResourceDto { ResourceCategory = "Raw Material " });
+            BCResource.Add(new CreateOrEditBCResourceDto { ResourceCategory = "Method" });
+
+        
+            if (bcResources.Count() == 0)
+            {
+               
+                    using (var unitOfWork = _unitOfWorkManager.Begin())
+                    {
+                    foreach (var itm in BCResource)
+                    {
+                        var bcResource = ObjectMapper.Map<BCResource>(itm);
+
+                        if (AbpSession.TenantId != null)
+                        {
+                            bcResource.TenantId = (int?)AbpSession.TenantId;
+                        }
+                        await _bcResourceRepository.InsertAsync(bcResource);
+
+                        await _unitOfWorkManager.Current.SaveChangesAsync();
+                        unitOfWork.Complete();
+
+                    }
+                    }
+                
+
+                var bcAllResource = _bcResourceRepository.GetAll();
+                var output = new GetBCResourceForEditOutput { BCResources = ObjectMapper.Map<List<CreateOrEditBCResourceDto>>(bcAllResource) };
+
+                return output;
+            }
+            else
+            {
+                var output = new GetBCResourceForEditOutput { BCResources = ObjectMapper.Map<List<CreateOrEditBCResourceDto>>(bcResources) };
+
+                return output;
+            }
+           
         }
 
         [AbpAuthorize(AppPermissions.Pages_BCResources_Edit)]

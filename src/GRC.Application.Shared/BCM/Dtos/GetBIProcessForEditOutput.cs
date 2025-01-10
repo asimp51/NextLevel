@@ -10,7 +10,7 @@ namespace GRC.BCM.Dtos
         public CreateOrEditBIProcessDto BIProcess { get; set; }
         public List<CreateOrEditBIProcessDto> BIProcesses { get; set; }
 
-        public string BIDepartmentDepartment { get; set; }
-
+        public string OrganizationUnitDisplayName { get; set; }
+        public string BusinessImpactTitle { get; set; }
     }
 }

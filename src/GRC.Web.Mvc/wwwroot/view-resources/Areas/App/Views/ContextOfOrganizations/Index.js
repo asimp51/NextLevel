@@ -1,6 +1,8 @@
 ﻿(function () {
     $(function () {
 
+        GetDepartments($('#organizationUnitId').val())
+
         var _$contextOfOrganizationsTable = $('#ContextOfOrganizationsTable');
         var _contextOfOrganizationsService = abp.services.app.contextOfOrganizations;
 
@@ -22,8 +24,79 @@
             modalClass: 'ViewContextOfOrganizationModal'
         });
 
+        var _createOrEditHModal = new app.RightModalManager({
+            viewUrl: abp.appPath + 'App/BIProcesses/AddOrEdit',
+            scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/BIProcesses/_CreateOrEditModal.js',
+            modalClass: 'CreateOrEditBIProcessModal'
+        });
+        $(document).on("click", ".addhazard", function () {
+            var id = $(this).data("id");
+            var activity = $(this).data("title");
+
+            _createOrEditHModal.open({ id: id, Activityname: activity });
+
+        });
+
+        $('#organizationUnitId').on('change', function (e) {
+            var id = this.value;
+
+            GetDepartments(id);
+
+        });
+        function GetDepartments(id) {
+            debugger;
+            abp.ui.setBusy();
+            $.ajax({
+                type: "POST",
+                url: abp.appPath + 'App/ContextOfOrganizations/GetDepartments',
+                dataType: "html",
+                data: { Id: id },
+                async: false,
+                success: function (data) {
+                    debugger
+                    abp.ui.clearBusy();
+                    $("#Departments").html("");
+                    $("#Departments").html(data);
+
+                    GetContext($('div#myTab  a.active').attr('id'), $('div#myTab  a.active').data('title'))
 
 
+                },
+                error: function (data) {
+
+                },
+            });
+        }
+
+        function GetContext(target, title) {
+            debugger;
+            $('#saveDiv1').data('id', target); //setter
+            $('#saveDiv1').data('title', title); //setter
+            $.ajax({
+                type: "POST",
+                url: abp.appPath + 'App/ContextOfOrganizations/ContextBook',
+                dataType: "html",
+                data: { id: target },
+                async: false,
+                success: function (data) {
+                    //debugger
+                    abp.ui.clearBusy();
+
+                    $("#v-pills-home" + target).html("");
+                    $("#v-pills-home" + target).html(data);
+                    // record= data;
+                    $("#flipbook").turn({
+                        width: 400,
+                        height: 300,
+                        autoCenter: true
+                    });
+
+                },
+                error: function (data) {
+
+                },
+            });
+        }
 
         var getDateFilter = function (element) {
             if (element.data("DateTimePicker").date() == null) {
@@ -177,25 +250,29 @@
             format: 'L'
         });
 
-        $('.repeater').repeater({
-            initEmpty: false,
+        //$('.repeater').repeater({
+        //    initEmpty: false,
 
 
 
-            show: function () {
+        //    show: function () {
 
-                $(this).slideDown();
-            },
+        //        $(this).slideDown();
+        //    },
 
-            hide: function (deleteElement) {
-                if (confirm('Are you sure you want to delete this element?')) {
-                    $(this).slideUp(deleteElement);
-                }
-            }
-        });
+        //    hide: function (deleteElement) {
+        //        if (confirm('Are you sure you want to delete this element?')) {
+        //            $(this).slideUp(deleteElement);
+        //        }
+        //    }
+        //});
 
         $('a[data-toggle="pill"]').on('shown.bs.tab', function (e) {
-            var target = $(e.target).attr("id") // activated tab
+            var target = $(e.target).attr("id");// activated tab
+            var title = $(e.target).data("title"); // activated tab
+            $('#saveDiv1').data('id', target); //setter
+            $('#saveDiv1').data('title', title); //setter
+
             debugger;
 
             abp.ui.setBusy();

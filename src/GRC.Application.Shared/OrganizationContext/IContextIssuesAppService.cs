@@ -13,9 +13,10 @@ namespace GRC.OrganizationContext
     public interface IContextIssuesAppService : IApplicationService 
     {
         Task<PagedResultDto<GetContextIssueForViewDto>> GetAll(GetAllContextIssuesInput input);
-		Task<List<RiskOrganizationUnitLookupTableDto>> GetAllOrganizationUnitForTableDropdown();
+		Task<List<RiskOrganizationUnitLookupTableDto>> GetAllOrganizationUnitDepartmentsForTableDropdown(long Id);
+        Task<List<RiskOrganizationUnitLookupTableDto>> GetAllOrganizationUnitForTableDropdown();
 
-		Task<GetContextIssueForViewDto> GetContextIssueForView(int id);
+        Task<GetContextIssueForViewDto> GetContextIssueForView(int id);
 
 		Task<GetContextIssueForEditOutput> GetContextIssueForEdit(EntityDto input);
 

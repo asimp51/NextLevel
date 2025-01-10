@@ -9,6 +9,9 @@ using GRC.BCM;
 using GRC.BCM.Dtos;
 using Abp.Application.Services.Dto;
 using Abp.Extensions;
+using DocumentFormat.OpenXml.Office2010.Excel;
+using GRC.Inspection.Dtos;
+using System.Linq;
 
 namespace GRC.Web.Areas.App.Controllers
 {
@@ -40,6 +43,24 @@ namespace GRC.Web.Areas.App.Controllers
 
             return PartialView("_SelectIcon");
         }
+        [HttpPost]
+        public async Task<PartialViewResult> GetResources()
+        {
+            GetBCResourceForEditOutput getBCResourceForEditOutput;
+
+           
+           getBCResourceForEditOutput = await _bcResourcesAppService.GetBCAllResource();
+           
+
+            var viewModel = new CreateOrEditBCResourceModalViewModel()
+            {
+                BCResources = getBCResourceForEditOutput.BCResources,
+
+            };
+
+            return PartialView("_GetResources", viewModel);
+        }
+        
 
         [AbpMvcAuthorize(AppPermissions.Pages_BCResources_Create, AppPermissions.Pages_BCResources_Edit)]
         public async Task<PartialViewResult> CreateOrEditModal(int? id)
@@ -61,9 +82,8 @@ namespace GRC.Web.Areas.App.Controllers
             var viewModel = new CreateOrEditBCResourceModalViewModel()
             {
                 BCResource = getBCResourceForEditOutput.BCResource,
-
+                BCSubResources = getBCResourceForEditOutput.BCResource.Subcategory != null ? getBCResourceForEditOutput.BCResource.Subcategory.Split(',').Select(item => item.Trim().ToString()).ToArray() : null,
             };
-
             return PartialView("_CreateOrEditModal", viewModel);
         }
 

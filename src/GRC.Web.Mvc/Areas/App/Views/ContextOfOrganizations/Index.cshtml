@@ -35,154 +35,30 @@
     </h1>
 
 </div>
+<div class="row">
+  
+        <div class="col-md-3 mb-3">
+            <label class="form-label" for="ManagementReview_StartTime">@L("Company")</label>
+            @Html.DropDownList("organizationUnitId", new SelectList(Model.ContextOrganizationUnitList, "Id", "DisplayName"), new { @class = "form-control" })
+
+        </div>
+        <div class="col-md-3 mb-3">
+        </div>
+    <div class="col-md-3 mb-3">
+    </div>
+    <div class="col-md-3 ">
+        <button id="saveDiv1" data-id="" data-title="" class="btn btn-success ml-auto waves-effect waves-themed mb-3 addhazard" style="float:right" type="button">Add Or Edit Processes</button>
+    </div>
+
+</div>
 <div class="row border">
     <div class="col-lg-12 mt-4 mb-4">
         <div id="panel-1" class="">
-
-            <div class="row">
-                <div class="col-auto">
-                    <div class="nav flex-column nav-pills" id="v-pills-tab" role="tablist" aria-orientation="vertical">
-
-                        @foreach (var itm in Model.ContextOrganizationUnitList)
-                        {
-                            if (i == 1)
-                            {
-                                <a class="nav-link active" id="@itm.Id" data-toggle="pill" href="#v-pills-home@(itm.Id)" role="tab" aria-controls="v-pills-home" aria-selected="true">
-                                    @*<i class="fal fa-home"></i>*@
-                                    <span class="hidden-sm-down ml-1"> @itm.DisplayName</span>
-                                </a>
-                            }
-                            else
-                            {
-                                <a class="nav-link" id="@itm.Id" data-toggle="pill" href="#v-pills-home@(itm.Id)" role="tab" aria-controls="v-pills-home" aria-selected="true">
-                                    @*<i class="fal fa-home"></i>*@
-                                    <span class="hidden-sm-down ml-1"> @itm.DisplayName</span>
-                                </a>
-                            }
-                            i++;
-                        }
-
-
-                    </div>
+            <div class="panel-container show">
+                <div class="panel-content" id="Departments">
                 </div>
-                <div class="col">
-                    <div class="tab-content" id="v-pills-tabContent">
-                        @foreach (var itm in Model.ContextOrganizationUnitList)
-                        {
-                            if (j == 1)
-                            {
-                                <div class="tab-pane fade show active" id="v-pills-home@(itm.Id)" role="tabpanel" aria-labelledby="v-pills-home-tab">
-
-                                </div>
-                            }
-                            else
-                            {
-                                <div class="tab-pane fade" id="v-pills-home@(itm.Id)" role="tabpanel" aria-labelledby="v-pills-home-tab">
-
-                                </div>
-
-                            }
-                            j++;
-                        }
-
-
-
-                    </div>
-                </div>
-                @*<form name="ContextOfOrganizationInformationsForm" role="form" novalidate class="form-validation">
-
-                                <div id="ContextOfOrganizationInformationsTab">
-                                    <div class="repeater">
-
-                                        @if (Model.ContextOfOrganization != null && Model.ContextOfOrganization.Count() > 0)
-                                        {
-                                            <div class="col-lg-12" data-repeater-list="Repeated">
-
-                                                @foreach (var itm in Model.ContextOfOrganization)
-                                                {
-
-                                                    <div data-repeater-item="" class="col-lg-12">
-                                                        <input type="hidden" id="ContextOfOrganization_Id" name="Id" value="@itm.Id" />
-
-                                                        <div class="form-group row">
-                                                            <div class="col-lg-5">
-
-                                                                <label class="form-label" for="ContextOfOrganization_Question">@L("Question")</label>
-                                                                <textarea class="form-control" id="ContextOfOrganization_Question" value="@itm.Question" type="text" name="question" required>@itm.Question</textarea>
-
-                                                            </div>
-                                                            <div class="col-lg-5">
-                                                                <div class="form-group">
-                                                                    <label class="form-label" for="ContextOfOrganization_Answer">@L("Answer")</label>
-                                                                    <textarea class="form-control" id="ContextOfOrganization_Answer" value="@itm.Answer" type="text" name="answer" required>@itm.Answer</textarea>
-                                                                </div>
-
-                                                            </div>
-                                                            <div class="col-lg-2 mt-3" >
-                                                                <a href="javascript:;" data-repeater-delete="" class="btn btn-danger txt-color-white">
-                                                                    <i class="la la-trash-o"></i>
-                                                                </a>
-                                                            </div>
-                                                        </div>
-                                                    </div>
-                                                }
-
-                                            </div>
-                                        }
-                                        else
-                                        {
-                                            <div class="col-lg-12" data-repeater-list="Repeated">
-
-
-                                                <div data-repeater-item="" class="col-lg-12">
-                                                    <div class="form-group row">
-                                                        <div class="col-lg-5">
-
-                                                            <label class="form-label" for="ContextOfOrganization_Question">@L("Question")</label>
-                                                            <textarea class="form-control" id="ContextOfOrganization_Question" type="text" name="question" required></textarea>
-
-                                                        </div>
-                                                        <div class="col-lg-5">
-                                                            <div class="form-group">
-                                                                <label class="form-label" for="ContextOfOrganization_Answer">@L("Answer")</label>
-                                                                <textarea class="form-control" id="ContextOfOrganization_Answer" type="text" name="answer" required></textarea>
-                                                            </div>
-
-                                                        </div>
-                                                        <div class="col-lg-2 mt-3" >
-                                                            <a href="javascript:;" data-repeater-delete="" class="btn btn-danger txt-color-white">
-                                                                <i class="la la-trash-o"></i>
-                                                            </a>
-                                                        </div>
-                                                    </div>
-                                                </div>
-
-
-                                            </div>
-                                        }
-                                        <div class="form-row mt-3 ml-3">
-                                            <div class="col-md-2">
-                                                <div data-repeater-create="" class="btn btn-labeled btn-primary">
-                                                    <span class="btn-label"><i class="la la-plus"></i></span>
-                                                    Add
-                                                </div>
-                                            </div>
-                                        </div>
-
-
-                                    </div>
-                                    <div class="panel-content float-right mt-3">
-                                        <button type="button" id="saveBtn" class="btn btn-success float-right"><i class="fa fa-save"></i> @L("Save")</button>
-
-                                    </div>
-
-                                </div>
-
-
-                    </form>*@
-
-
             </div>
+           
 
         </div>
     </div>

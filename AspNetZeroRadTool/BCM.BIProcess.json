@@ -63,12 +63,23 @@
   ],
   "NavigationProperties": [
     {
+      "Namespace": "Abp.Organizations",
+      "ForeignEntityName": "OrganizationUnit",
+      "IdType": "long",
+      "IsNullable": true,
+      "PropertyName": "OrganizationUnitId",
+      "DisplayPropertyName": "DisplayName",
+      "DuplicationNumber": 0,
+      "RelationType": "single",
+      "ViewType": "Dropdown"
+    },
+    {
       "Namespace": "GRC.BCM",
-      "ForeignEntityName": "BIDepartment",
+      "ForeignEntityName": "BusinessImpact",
       "IdType": "int",
       "IsNullable": true,
-      "PropertyName": "BIDepartmentId",
-      "DisplayPropertyName": "Department",
+      "PropertyName": "BusinessImpactId",
+      "DisplayPropertyName": "Title",
       "DuplicationNumber": 0,
       "RelationType": "single",
       "ViewType": "Dropdown"

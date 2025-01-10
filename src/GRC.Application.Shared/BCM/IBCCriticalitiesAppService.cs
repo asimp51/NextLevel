@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 using Abp.Application.Services;
 using Abp.Application.Services.Dto;
@@ -12,9 +13,9 @@ namespace GRC.BCM
         Task<PagedResultDto<GetBCCriticalityForViewDto>> GetAll(GetAllBCCriticalitiesInput input);
 
         Task<GetBCCriticalityForEditOutput> GetBCCriticalityForEdit(EntityDto input);
-
+        Task<GetBCCriticalityForEditOutput> GetAllBCCriticality();
         Task CreateOrEdit(CreateOrEditBCCriticalityDto input);
-
+        Task UpdateCriticality(List<UpdateBCCriticalityDto> input);
         Task Delete(EntityDto input);
 
     }

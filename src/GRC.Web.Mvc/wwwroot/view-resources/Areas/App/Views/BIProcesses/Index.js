@@ -51,7 +51,8 @@
 					filter: $('#BIProcessesTableFilter').val(),
 					titleFilter: $('#TitleFilterId').val(),
 					descriptionFilter: $('#DescriptionFilterId').val(),
-					biDepartmentDepartmentFilter: $('#BIDepartmentDepartmentFilterId').val()
+					organizationUnitDisplayNameFilter: $('#OrganizationUnitDisplayNameFilterId').val(),
+					businessImpactTitleFilter: $('#BusinessImpactTitleFilterId').val()
                     };
                 }
             },
@@ -109,8 +110,13 @@
 					},
 					{
 						targets: 4,
-						 data: "biDepartmentDepartment" ,
-						 name: "biDepartmentFk.department" 
+						 data: "organizationUnitDisplayName" ,
+						 name: "organizationUnitFk.displayName" 
+					},
+					{
+						targets: 5,
+						 data: "businessImpactTitle" ,
+						 name: "businessImpactFk.title" 
 					}
             ]
         });

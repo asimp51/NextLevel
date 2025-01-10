@@ -16,7 +16,7 @@
                 }
 
 				
-                
+               
 				
 								<div class="form-group">
 									<label for="Vendor_SupplierName">@L("SupplierName")</label>
@@ -25,63 +25,107 @@
 					
 								<div class="form-group">
 									<label for="Vendor_Services">@L("Services")</label>
-									<input class="form-control" id="Vendor_Services" value="@Model.Vendor.Services" type="text" name="services"     />
+									<textarea class="form-control" id="Vendor_Services" value="@Model.Vendor.Services" type="text" name="services"></textarea>
 								</div>
 					
 								<div class="form-group">
 									<label for="Vendor_Location">@L("Location")</label>
 									<input class="form-control m-input" id="Vendor_Location" value="@Model.Vendor.Location?.ToString(CultureInfo.InvariantCulture)" type="number" name="location"  />
 								</div>
+
+			<div class="form-group">
+				<label for="BCSoftware_IsCritical">@L("IsCritical")</label>
+				<div class="frame-wrap">
+					<div class="custom-control custom-radio custom-control-inline">
+						<input type="radio" class="custom-control-input" id="BCSoftware_IsCritical1" value="1" name="isCritical" @Html.Raw(Model.Vendor.IsCritical == 1 ? "checked=\"checked\"" : "")>
+						<label class="custom-control-label" for="BCSoftware_IsCritical1">@L("Yes")</label>
+					</div>
+					<div class="custom-control custom-radio custom-control-inline">
+						<input type="radio" class="custom-control-input" id="BCSoftware_IsCritical2" value="2" name="isCritical" @Html.Raw(Model.Vendor.IsCritical == 2 ? "checked=\"checked\"" : "")>
+						<label class="custom-control-label" for="BCSoftware_IsCritical2">@L("No")</label>
+					</div>
+
+				</div>
+			</div>
+								
+
+			<div class="row">
+				<div class="col-md-6">
+					<div class="form-group">
+						<label for="Vendor_PrimaryAddress">@L("PrimaryAddress")</label>
+						<input class="form-control" id="Vendor_PrimaryAddress" value="@Model.Vendor.PrimaryAddress" type="text" name="primaryAddress" />
+					</div>
+				</div>
+				<div class="col-md-6">
+					<div class="form-group">
+						<label for="Vendor_SecondaryAddress">@L("SecondaryAddress")</label>
+						<input class="form-control" id="Vendor_SecondaryAddress" value="@Model.Vendor.SecondaryAddress" type="text" name="secondaryAddress" />
+					</div>
+				</div>
+			</div>
+								
 					
-								<div class="form-group">
-									<label for="Vendor_IsCritical">@L("IsCritical")</label>
-									<input class="form-control m-input" id="Vendor_IsCritical" value="@Model.Vendor.IsCritical?.ToString(CultureInfo.InvariantCulture)" type="number" name="isCritical"  />
-								</div>
+								
+			<div class="row">
+				<div class="col-md-6">
+					<div class="form-group">
+						<label for="Vendor_PrimaryContactPerson">@L("PrimaryContactPerson")</label>
+						<input class="form-control" id="Vendor_PrimaryContactPerson" value="@Model.Vendor.PrimaryContactPerson" type="text" name="primaryContactPerson" />
+					</div>
+				</div>
+				<div class="col-md-6">
+					<div class="form-group">
+						<label for="Vendor_SecondaryContactPerson">@L("SecondaryContactPerson")</label>
+						<input class="form-control" id="Vendor_SecondaryContactPerson" value="@Model.Vendor.SecondaryContactPerson" type="text" name="secondaryContactPerson" />
+					</div>
+				</div>
+			</div>
+								
 					
-								<div class="form-group">
-									<label for="Vendor_PrimaryAddress">@L("PrimaryAddress")</label>
-									<input class="form-control" id="Vendor_PrimaryAddress" value="@Model.Vendor.PrimaryAddress" type="text" name="primaryAddress"     />
-								</div>
+								
+
+			<div class="row">
+				<div class="col-md-6">
+					<div class="form-group">
+						<label for="Vendor_PrimaryPhone">@L("PrimaryPhone")</label>
+						<input class="form-control" id="Vendor_PrimaryPhone" value="@Model.Vendor.PrimaryPhone" type="text" name="primaryPhone" />
+					</div>
+				</div>
+				<div class="col-md-6">
+					<div class="form-group">
+						<label for="Vendor_SecondaryPhone">@L("SecondaryPhone")</label>
+						<input class="form-control" id="Vendor_SecondaryPhone" value="@Model.Vendor.SecondaryPhone" type="text" name="secondaryPhone" />
+					</div>
+				</div>
+			</div>
 					
-								<div class="form-group">
-									<label for="Vendor_SecondaryAddress">@L("SecondaryAddress")</label>
-									<input class="form-control" id="Vendor_SecondaryAddress" value="@Model.Vendor.SecondaryAddress" type="text" name="secondaryAddress"     />
-								</div>
+							
 					
-								<div class="form-group">
-									<label for="Vendor_PrimaryContactPerson">@L("PrimaryContactPerson")</label>
-									<input class="form-control" id="Vendor_PrimaryContactPerson" value="@Model.Vendor.PrimaryContactPerson" type="text" name="primaryContactPerson"     />
-								</div>
+								
+
+			<div class="row">
+				<div class="col-md-6">
+					<div class="form-group">
+						<label for="Vendor_PrimaryEmail">@L("PrimaryEmail")</label>
+						<input class="form-control" id="Vendor_PrimaryEmail" value="@Model.Vendor.PrimaryEmail" type="text" name="primaryEmail" />
+					</div>
+				</div>
+				<div class="col-md-6">
+					<div class="form-group">
+						<label for="Vendor_SecondaryEmail">@L("SecondaryEmail")</label>
+						<input class="form-control" id="Vendor_SecondaryEmail" value="@Model.Vendor.SecondaryEmail" type="text" name="secondaryEmail" />
+					</div>
+				</div>
+			</div>
 					
-								<div class="form-group">
-									<label for="Vendor_SecondaryContactPerson">@L("SecondaryContactPerson")</label>
-									<input class="form-control" id="Vendor_SecondaryContactPerson" value="@Model.Vendor.SecondaryContactPerson" type="text" name="secondaryContactPerson"     />
-								</div>
+								
 					
-								<div class="form-group">
-									<label for="Vendor_PrimaryPhone">@L("PrimaryPhone")</label>
-									<input class="form-control" id="Vendor_PrimaryPhone" value="@Model.Vendor.PrimaryPhone" type="text" name="primaryPhone"     />
-								</div>
+								
 					
-								<div class="form-group">
-									<label for="Vendor_SecondaryPhone">@L("SecondaryPhone")</label>
-									<input class="form-control" id="Vendor_SecondaryPhone" value="@Model.Vendor.SecondaryPhone" type="text" name="secondaryPhone"     />
-								</div>
-					
-								<div class="form-group">
-									<label for="Vendor_PrimaryEmail">@L("PrimaryEmail")</label>
-									<input class="form-control" id="Vendor_PrimaryEmail" value="@Model.Vendor.PrimaryEmail" type="text" name="primaryEmail"     />
-								</div>
-					
-								<div class="form-group">
-									<label for="Vendor_SecondaryEmail">@L("SecondaryEmail")</label>
-									<input class="form-control" id="Vendor_SecondaryEmail" value="@Model.Vendor.SecondaryEmail" type="text" name="secondaryEmail"     />
-								</div>
-					
-								<div class="form-group">
+								@* <div class="form-group">
 									<label for="Vendor_TaxId">@L("TaxId")</label>
 									<input class="form-control" id="Vendor_TaxId" value="@Model.Vendor.TaxId" type="text" name="taxId"     />
-								</div>
+								</div> *@
 					
                 
 

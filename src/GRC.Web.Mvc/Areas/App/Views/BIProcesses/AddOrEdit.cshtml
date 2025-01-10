@@ -12,21 +12,13 @@
 <div class="modal-body">
     <div class="row mb-3">
 
-        <div class="col-lg-6">
-            @if (IsFeatureEnabled(AppFeatures.AIFeature))
-            {
-                <div class="AIbutton btn btn-sm  btn-pills waves-effect waves-themed">
-                    <span><img height="50px" src="~/Images/robot2.gif" /></span> <b><u>@L("AskZaki")</u></b>
-                </div>
-            }
-
-        </div>
+       
     </div>
     <div id="RiskHazardInformationsTab">
-        <form name="BIDepartmentInformationsForm" id="BIDepartmentInformationsForm" role="form" novalidate class="form-validation">
+        <form name="BIProcessInformationsForm" id="BIProcessInformationsForm" role="form" novalidate class="form-validation">
 
 
-            <input type="hidden" id="BIDepartmentId" name="BIDepartmentId" value="@Model.RiskActivityId" />
+            <input type="hidden" id="OrganizationUnitId" name="OrganizationUnitId" value="@Model.RiskActivityId" />
             <input type="hidden" id="riskActivity" name="riskActivity" value="@Model.RiskActivityActivity" />
 
             <div class="form-row">
@@ -58,7 +50,7 @@
                                                                 </span>
                                                             </span>
                                                         </div>
-                                                        <textarea rows="2" class="form-control border-right-0 bg-transparent pr-0" id="Title" type="text" name="Title">@itm.Title</textarea>
+                                                        <textarea rows="1" class="form-control border-right-0 bg-transparent pr-0" id="Title" type="text" name="Title">@itm.Title</textarea>
                                                         <div class="input-group-append" id="@itm.Id" data-repeater-delete="">
                                                             <span class="input-group-text bg-transparent border-left-0">
                                                                 <i class="fal fa-trash"></i>
@@ -100,7 +92,7 @@
                                                             </span>
                                                         </span>
                                                     </div>
-                                                    <textarea rows="2" class="form-control border-right-0 bg-transparent pr-0" id="RiskHazard_Description" type="text" name="Title"></textarea>
+                                                    <textarea rows="1" class="form-control border-right-0 bg-transparent pr-0" id="RiskHazard_Description" type="text" name="Title"></textarea>
                                                     <div class="input-group-append" id=" " data-repeater-delete="">
                                                         <span class="input-group-text bg-transparent border-left-0">
                                                             <i class="fal fa-trash"></i>
@@ -128,7 +120,7 @@
                         <div class="row">
                             <div class="col-lg-3">
                                 <div data-repeater-create="" id="addHazard10" class="deletebutton btn-sm btn-primary">
-                                    <i class="la la-plus"></i>@L("AddProcess")
+                                    <i class="la la-plus"></i>@L("Add")
                                 </div>
 
                             </div>

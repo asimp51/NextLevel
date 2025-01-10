@@ -12,6 +12,7 @@ namespace GRC.BCM
         Task<PagedResultDto<GetBCResourceForViewDto>> GetAll(GetAllBCResourcesInput input);
 
         Task<GetBCResourceForEditOutput> GetBCResourceForEdit(EntityDto input);
+        Task<GetBCResourceForEditOutput> GetBCAllResource();
 
         Task CreateOrEdit(CreateOrEditBCResourceDto input);
 

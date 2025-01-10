@@ -4,7 +4,9 @@
     {
         public BIProcessDto BIProcess { get; set; }
 
-        public string BIDepartmentDepartment { get; set; }
+        public string OrganizationUnitDisplayName { get; set; }
+
+        public string BusinessImpactTitle { get; set; }
 
     }
 }

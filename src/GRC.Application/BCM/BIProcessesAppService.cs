@@ -18,6 +18,7 @@ using Abp.UI;
 using GRC.Storage;
 using GRC.RiskManagement.Dtos;
 using GRC.RiskManagement;
+using Abp.Organizations;
 
 namespace GRC.BCM
 {
@@ -25,12 +26,14 @@ namespace GRC.BCM
     public class BIProcessesAppService : GRCAppServiceBase, IBIProcessesAppService
     {
         private readonly IRepository<BIProcess> _biProcessRepository;
-        private readonly IRepository<BIDepartment, int> _lookup_biDepartmentRepository;
+        private readonly IRepository<OrganizationUnit, long> _lookup_organizationUnitRepository;
+        private readonly IRepository<BusinessImpact, int> _lookup_businessImpactRepository;
 
-        public BIProcessesAppService(IRepository<BIProcess> biProcessRepository, IRepository<BIDepartment, int> lookup_biDepartmentRepository)
+        public BIProcessesAppService(IRepository<BIProcess> biProcessRepository, IRepository<OrganizationUnit, long> lookup_organizationUnitRepository, IRepository<BusinessImpact, int> lookup_businessImpactRepository)
         {
             _biProcessRepository = biProcessRepository;
-            _lookup_biDepartmentRepository = lookup_biDepartmentRepository;
+            _lookup_organizationUnitRepository = lookup_organizationUnitRepository;
+            _lookup_businessImpactRepository = lookup_businessImpactRepository;
 
         }
 
@@ -38,19 +41,21 @@ namespace GRC.BCM
         {
 
             var filteredBIProcesses = _biProcessRepository.GetAll()
-                        .Include(e => e.BIDepartmentFk)
+                        .Include(e => e.OrganizationUnitFk)
                         .WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false || e.Title.Contains(input.Filter) || e.Description.Contains(input.Filter))
                         .WhereIf(!string.IsNullOrWhiteSpace(input.TitleFilter), e => e.Title == input.TitleFilter)
-                        .WhereIf(!string.IsNullOrWhiteSpace(input.DescriptionFilter), e => e.Description == input.DescriptionFilter)
-                        .WhereIf(!string.IsNullOrWhiteSpace(input.BIDepartmentDepartmentFilter), e => e.BIDepartmentFk != null && e.BIDepartmentFk.Department == input.BIDepartmentDepartmentFilter);
+                        .WhereIf(!string.IsNullOrWhiteSpace(input.DescriptionFilter), e => e.Description == input.DescriptionFilter);
 
             var pagedAndFilteredBIProcesses = filteredBIProcesses
                 .OrderBy(input.Sorting ?? "id asc")
                 .PageBy(input);
 
             var biProcesses = from o in pagedAndFilteredBIProcesses
-                              join o1 in _lookup_biDepartmentRepository.GetAll() on o.BIDepartmentId equals o1.Id into j1
+                              join o1 in _lookup_organizationUnitRepository.GetAll() on o.OrganizationUnitId equals o1.Id into j1
                               from s1 in j1.DefaultIfEmpty()
+
+                              join o2 in _lookup_businessImpactRepository.GetAll() on o.BusinessImpactId equals o2.Id into j2
+                              from s2 in j2.DefaultIfEmpty()
 
                               select new
                               {
@@ -58,8 +63,10 @@ namespace GRC.BCM
                                   o.Title,
                                   o.Description,
                                   Id = o.Id,
-                                  BIDepartmentDepartment = s1 == null || s1.Department == null ? "" : s1.Department.ToString()
+                                  OrganizationUnitDisplayName = s1 == null || s1.DisplayName == null ? "" : s1.DisplayName.ToString(),
+                                  BusinessImpactTitle = s2 == null || s2.Title == null ? "" : s2.Title.ToString()
                               };
+
 
             var totalCount = await filteredBIProcesses.CountAsync();
 
@@ -77,11 +84,14 @@ namespace GRC.BCM
                         Description = o.Description,
                         Id = o.Id,
                     },
-                    BIDepartmentDepartment = o.BIDepartmentDepartment
+                    OrganizationUnitDisplayName = o.OrganizationUnitDisplayName,
+                    BusinessImpactTitle = o.BusinessImpactTitle
                 };
 
                 results.Add(res);
             }
+
+
 
             return new PagedResultDto<GetBIProcessForViewDto>(
                 totalCount,
@@ -93,11 +103,8 @@ namespace GRC.BCM
 
         public async Task<GetBIProcessForEditOutput> GetAllBIProcess(EntityDto input)
         {
-            var riskHazard = (from rh in _biProcessRepository.GetAll()//.Include(c => c.RiskMitigations)
-                                                                         //  .Include(c => c.RiskControls)
-                                                                         // .Include(c => c.RiskHazardResponsibilties)
-                                                                         // .Include(c=>c.RiskPostMitigations)
-                              where rh.BIDepartmentId == input.Id
+            var riskHazard = (from rh in _biProcessRepository.GetAll()
+                              where rh.OrganizationUnitId == input.Id
                               select new CreateOrEditBIProcessDto
                               {
                                   Id = rh.Id,
@@ -162,10 +169,16 @@ namespace GRC.BCM
 
             var output = new GetBIProcessForEditOutput { BIProcess = ObjectMapper.Map<CreateOrEditBIProcessDto>(biProcess) };
 
-            if (output.BIProcess.BIDepartmentId != null)
+            if (output.BIProcess.OrganizationUnitId != null)
             {
-                var _lookupBIDepartment = await _lookup_biDepartmentRepository.FirstOrDefaultAsync((int)output.BIProcess.BIDepartmentId);
-                output.BIDepartmentDepartment = _lookupBIDepartment?.Department?.ToString();
+                var _lookupOrganizationUnit = await _lookup_organizationUnitRepository.FirstOrDefaultAsync((long)output.BIProcess.OrganizationUnitId);
+                output.OrganizationUnitDisplayName = _lookupOrganizationUnit?.DisplayName?.ToString();
+            }
+
+            if (output.BIProcess.BusinessImpactId != null)
+            {
+                var _lookupBusinessImpact = await _lookup_businessImpactRepository.FirstOrDefaultAsync((int)output.BIProcess.BusinessImpactId);
+                output.BusinessImpactTitle = _lookupBusinessImpact?.Title?.ToString();
             }
 
             return output;
@@ -179,28 +192,28 @@ namespace GRC.BCM
             //else{
             //	await Update(input);
             //}
-            
-                foreach (var itm in input.BIProcesses)
-                {
-                    if (itm.Id != 0)
-                    {
-                        var riskHazard = await _biProcessRepository.FirstOrDefaultAsync((int)itm.Id);
-                        riskHazard.Title = itm.Title;
-                        await _biProcessRepository.InsertOrUpdateAsync(riskHazard);
-                    }
-                    else
-                    {
 
-                        var riskHazard1 = ObjectMapper.Map<BIProcess>(itm);
-                        riskHazard1.BIDepartmentId = itm.BIDepartmentId;
-                        if (AbpSession.TenantId != null)
-                        {
-                            riskHazard1.TenantId = (int?)AbpSession.TenantId;
-                        }
-                        await _biProcessRepository.InsertOrUpdateAsync(riskHazard1);
-                    }
+            foreach (var itm in input.BIProcesses)
+            {
+                if (itm.Id != 0)
+                {
+                    var riskHazard = await _biProcessRepository.FirstOrDefaultAsync((int)itm.Id);
+                    riskHazard.Title = itm.Title;
+                    await _biProcessRepository.InsertOrUpdateAsync(riskHazard);
                 }
-           
+                else
+                {
+
+                    var riskHazard1 = ObjectMapper.Map<BIProcess>(itm);
+                    riskHazard1.OrganizationUnitId = input.OrganizationUnitId;
+                    if (AbpSession.TenantId != null)
+                    {
+                        riskHazard1.TenantId = (int?)AbpSession.TenantId;
+                    }
+                    await _biProcessRepository.InsertOrUpdateAsync(riskHazard1);
+                }
+            }
+
         }
 
         //public async Task CreateOrEdit(CreateOrEditBIProcessDto input)
@@ -243,13 +256,24 @@ namespace GRC.BCM
             await _biProcessRepository.DeleteAsync(input.Id);
         }
         [AbpAuthorize(AppPermissions.Pages_BIProcesses)]
-        public async Task<List<BIProcessBIDepartmentLookupTableDto>> GetAllBIDepartmentForTableDropdown()
+        public async Task<List<BIProcessOrganizationUnitLookupTableDto>> GetAllOrganizationUnitForTableDropdown()
         {
-            return await _lookup_biDepartmentRepository.GetAll()
-                .Select(biDepartment => new BIProcessBIDepartmentLookupTableDto
+            return await _lookup_organizationUnitRepository.GetAll()
+                .Select(organizationUnit => new BIProcessOrganizationUnitLookupTableDto
                 {
-                    Id = biDepartment.Id,
-                    DisplayName = biDepartment == null || biDepartment.Department == null ? "" : biDepartment.Department.ToString()
+                    Id = organizationUnit.Id,
+                    DisplayName = organizationUnit == null || organizationUnit.DisplayName == null ? "" : organizationUnit.DisplayName.ToString()
+                }).ToListAsync();
+        }
+
+        [AbpAuthorize(AppPermissions.Pages_BIProcesses)]
+        public async Task<List<BIProcessBusinessImpactLookupTableDto>> GetAllBusinessImpactForTableDropdown()
+        {
+            return await _lookup_businessImpactRepository.GetAll()
+                .Select(businessImpact => new BIProcessBusinessImpactLookupTableDto
+                {
+                    Id = businessImpact.Id,
+                    DisplayName = businessImpact == null || businessImpact.Title == null ? "" : businessImpact.Title.ToString()
                 }).ToListAsync();
         }
 

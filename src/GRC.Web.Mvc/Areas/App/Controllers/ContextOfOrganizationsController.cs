@@ -13,6 +13,8 @@ using System.Collections.Generic;
 using Abp.Domain.Repositories;
 using Abp.Organizations;
 using System.Linq;
+using GRC.Web.Areas.App.Models.RiskAppetites;
+using DocumentFormat.OpenXml.Office2010.Excel;
 
 namespace GRC.Web.Areas.App.Controllers
 {
@@ -41,17 +43,26 @@ namespace GRC.Web.Areas.App.Controllers
         [AbpMvcAuthorize(AppPermissions.Pages_ContextOfOrganizations_Create, AppPermissions.Pages_ContextOfOrganizations_Edit)]
         public async Task<ActionResult> Index()
         {
-            
-            //         var ContextOfOrganization =ObjectMapper.Map<List<CreateOrEditContextOfOrganizationDto>>(_contextOfOrganizationRepository.GetAll());
-
             var viewModel = new CreateOrEditContextOfOrganizationViewModel()
             {
                 //ContextOfOrganization = ContextOfOrganization,
                 ContextOrganizationUnitList = await _contextIssuesAppService.GetAllOrganizationUnitForTableDropdown(),
             };
 
+
             return View(viewModel);
 		}
+
+        public async Task<PartialViewResult> GetDepartments(long Id)
+        {
+            var viewModel = new CreateOrEditContextOfOrganizationViewModel()
+            {
+                //ContextOfOrganization = ContextOfOrganization,
+                ContextOrganizationUnitList = await _contextIssuesAppService.GetAllOrganizationUnitDepartmentsForTableDropdown(Id),
+            };
+
+            return PartialView("_GetDepartments", viewModel);
+        }
         public async Task<PartialViewResult> ContextBook(int? id)
         {
             ViewBag.Issue = (from ci in  _contextIssueRepository.GetAll()

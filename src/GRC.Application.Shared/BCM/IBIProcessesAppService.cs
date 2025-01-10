@@ -18,7 +18,7 @@ namespace GRC.BCM
 
         Task Delete(EntityDto input);
 
-        Task<List<BIProcessBIDepartmentLookupTableDto>> GetAllBIDepartmentForTableDropdown();
-
+        Task<List<BIProcessOrganizationUnitLookupTableDto>> GetAllOrganizationUnitForTableDropdown();
+        Task<List<BIProcessBusinessImpactLookupTableDto>> GetAllBusinessImpactForTableDropdown();
     }
 }

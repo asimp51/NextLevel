@@ -60,5 +60,22 @@ namespace GRC.Web.Areas.App.Controllers
             return PartialView("_CreateOrEditModal", viewModel);
         }
 
+
+
+        public async Task<PartialViewResult> UpdateROM()
+        {
+            GetBCCriticalityForEditOutput getBCCriticalityForEditOutput;
+
+           
+                getBCCriticalityForEditOutput = await _bcCriticalitiesAppService.GetAllBCCriticality();
+            
+            var viewModel = new CreateOrEditBCCriticalityModalViewModel()
+            {
+                BCCriticalities = getBCCriticalityForEditOutput.BCCriticalities,
+
+            };
+
+            return PartialView("_UpdateROM", viewModel);
+        }
     }
 }

@@ -2027,7 +2027,25 @@ namespace GRC.Migrations
                     b.Property<long?>("LastModifierUserId")
                         .HasColumnType("bigint");
 
+                    b.Property<int?>("MTPDNumber")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("MTPDRange")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("MTPDSign")
+                        .HasColumnType("int");
+
                     b.Property<int>("Priority")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("RRORange")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("RTONumber")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("RTOSign")
                         .HasColumnType("int");
 
                     b.Property<int?>("TenantId")
@@ -2391,6 +2409,9 @@ namespace GRC.Migrations
                     b.Property<int?>("BIDepartmentId")
                         .HasColumnType("int");
 
+                    b.Property<int?>("BusinessImpactId")
+                        .HasColumnType("int");
+
                     b.Property<DateTime>("CreationTime")
                         .HasColumnType("datetime2");
 
@@ -2415,6 +2436,9 @@ namespace GRC.Migrations
                     b.Property<long?>("LastModifierUserId")
                         .HasColumnType("bigint");
 
+                    b.Property<long?>("OrganizationUnitId")
+                        .HasColumnType("bigint");
+
                     b.Property<int?>("TenantId")
                         .HasColumnType("int");
 
@@ -2424,6 +2448,10 @@ namespace GRC.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("BIDepartmentId");
+
+                    b.HasIndex("BusinessImpactId");
+
+                    b.HasIndex("OrganizationUnitId");
 
                     b.HasIndex("TenantId");
 
@@ -2436,6 +2464,10 @@ namespace GRC.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("int")
                         .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
+
+                    b.Property<string>("AutoCode")
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<DateTime>("CreationTime")
                         .HasColumnType("datetime2");
@@ -17846,9 +17878,17 @@ namespace GRC.Migrations
 
             modelBuilder.Entity("GRC.BCM.BIProcess", b =>
                 {
-                    b.HasOne("GRC.BCM.BIDepartment", "BIDepartmentFk")
+                    b.HasOne("GRC.BCM.BIDepartment", null)
                         .WithMany("BIProcesses")
                         .HasForeignKey("BIDepartmentId");
+
+                    b.HasOne("GRC.BCM.BusinessImpact", "BusinessImpactFk")
+                        .WithMany()
+                        .HasForeignKey("BusinessImpactId");
+
+                    b.HasOne("Abp.Organizations.OrganizationUnit", "OrganizationUnitFk")
+                        .WithMany()
+                        .HasForeignKey("OrganizationUnitId");
                 });
 
             modelBuilder.Entity("GRC.CAR.CorrectiveAction", b =>

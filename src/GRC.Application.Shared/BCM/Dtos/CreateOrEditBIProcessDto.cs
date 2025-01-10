@@ -13,7 +13,10 @@ namespace GRC.BCM.Dtos
 
         public string Description { get; set; }
 
-        public int? BIDepartmentId { get; set; }
+        public int? OrganizationUnitId { get; set; }
+        public int? BusinessImpactId { get; set; }
+       
+
 
     }
 }
