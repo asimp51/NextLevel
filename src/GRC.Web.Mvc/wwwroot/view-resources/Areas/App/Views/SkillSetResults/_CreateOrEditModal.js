@@ -3,7 +3,7 @@
 
         var _skillSetResultsService = abp.services.app.skillSetResults;
         var _trainingRequiredsService = abp.services.app.trainingRequireds;
-
+        debugger
         var _modalManager;
         var _$skillSetResultInformationForm = null;
 
@@ -65,6 +65,7 @@
             _modalManager = modalManager;
 
             var modal = _modalManager.getModal();
+            
             modalId = _modalManager.getModalId();
 
             modal.find('.date-picker').datetimepicker({
@@ -73,6 +74,7 @@
             });
 
             _$skillSetResultInformationForm = _modalManager.getModal().find('form[name=SkillSetResultInformationsForm]');
+            
             _$skillSetResultInformationForm.validate();
 
             $('#kt_repeater_1').repeater({
@@ -310,7 +312,12 @@
 
             var skillSetResult = _$skillSetResultInformationForm.serializeFormToObject();
             skillSetResult.TrainingRequired = getAllTasks(skillSetResult.Repeated);
-
+            var dropDownTreeInstance = ej.base.getComponent(document.getElementById('managerId'), 'dropdowntree');
+            if (dropDownTreeInstance.value != null) {
+                var selectedItem = data.find(item => item.id == dropDownTreeInstance.value).id.split("-");
+                skillSetResult.managerId = selectedItem[1];
+            }
+            
             MyUrl = [];
             ManagerUrl = [];
 
