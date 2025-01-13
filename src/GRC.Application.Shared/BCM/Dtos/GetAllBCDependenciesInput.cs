@@ -11,5 +11,13 @@ namespace GRC.BCM.Dtos
 
         public string DescriptionFilter { get; set; }
 
+        public string CommentsFilter { get; set; }
+
+        public string ProcessesFilter { get; set; }
+
+        public string ActivityFilter { get; set; }
+
+        public string BIProcessTitleFilter { get; set; }
+
     }
 }

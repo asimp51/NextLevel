@@ -1,16 +1,23 @@
 ﻿using System;
-using System.Collections.Generic;
 using Abp.Application.Services.Dto;
-using GRC.RiskManagement.Dtos;
 
 namespace GRC.BCM.Dtos
 {
     public class BIDepartmentDto : EntityDto
     {
-        public string Department { get; set; }
+        public string Description { get; set; }
+
+        public string Location { get; set; }
+
+        public int? StaffCount { get; set; }
 
         public int BusinessImpactId { get; set; }
-        public List<BIProcessDto> BIProcesses { get; set; }
+
+        public long? OrganizationUnitId { get; set; }
+
+        public long? PrimaryUserId { get; set; }
+
+        public long? SecondaryUserId { get; set; }
 
     }
 }

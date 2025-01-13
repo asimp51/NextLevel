@@ -10,7 +10,7 @@ namespace GRC.Web.Areas.App.Models.BusinessImpacts
     {
         public CreateOrEditBusinessImpactDto BusinessImpact { get; set; }
         public IEnumerable<SelectListItem> BusinessImpactOrganizationUnitList { get; set; }
-        public string[] OrganizationUnits { get; set; }
+        public long[] OrganizationUnits { get; set; }
 
         public bool IsEditMode => BusinessImpact.Id.HasValue;
     }

@@ -2065,6 +2065,12 @@ namespace GRC.Migrations
                         .HasColumnType("int")
                         .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
 
+                    b.Property<int?>("BIProcessId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Comments")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<DateTime>("CreationTime")
                         .HasColumnType("datetime2");
 
@@ -2093,10 +2099,15 @@ namespace GRC.Migrations
                     b.Property<long?>("LastModifierUserId")
                         .HasColumnType("bigint");
 
+                    b.Property<string>("Processes")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<int?>("TenantId")
                         .HasColumnType("int");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("BIProcessId");
 
                     b.HasIndex("TenantId");
 
@@ -2503,6 +2514,9 @@ namespace GRC.Migrations
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("Steps")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Teams")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<int?>("TenantId")
@@ -17858,6 +17872,13 @@ namespace GRC.Migrations
                     b.HasOne("Abp.Organizations.OrganizationUnit", "OrganizationUnitFK")
                         .WithMany()
                         .HasForeignKey("OrganizationUnitId");
+                });
+
+            modelBuilder.Entity("GRC.BCM.BCDependency", b =>
+                {
+                    b.HasOne("GRC.BCM.BIProcess", "BIProcessFk")
+                        .WithMany()
+                        .HasForeignKey("BIProcessId");
                 });
 
             modelBuilder.Entity("GRC.BCM.BCSoftware", b =>

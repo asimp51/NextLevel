@@ -181,18 +181,18 @@ namespace GRC.BCM
 
             var id =await _businessImpactRepository.InsertOrUpdateAndGetIdAsync(businessImpact);
 
-            foreach (var itm in input.Departments)
-            {
-                var Departments = ObjectMapper.Map<BIDepartment>(itm);
-                if (AbpSession.TenantId != null)
-                {
-                    Departments.TenantId = (int?)AbpSession.TenantId;
-                }
-                Departments.BusinessImpactId = id;
+            //foreach (var itm in input.Departments)
+            //{
+            //    var Departments = ObjectMapper.Map<BIDepartment>(itm);
+            //    if (AbpSession.TenantId != null)
+            //    {
+            //        Departments.TenantId = (int?)AbpSession.TenantId;
+            //    }
+            //    Departments.BusinessImpactId = id;
 
 
-                await _biDepartmentRepository.InsertOrUpdateAsync(Departments);
-            }
+            //    await _biDepartmentRepository.InsertOrUpdateAsync(Departments);
+            //}
             return id;
 
         }
@@ -208,18 +208,18 @@ namespace GRC.BCM
             }
             ObjectMapper.Map(input, businessImpact);
 
-            foreach (var itm in input.Departments)
-            {
-                var Departments = ObjectMapper.Map<BIDepartment>(itm);
-                if (AbpSession.TenantId != null)
-                {
-                    Departments.TenantId = (int?)AbpSession.TenantId;
-                }
-                Departments.BusinessImpactId = (int)input.Id;
+            //foreach (var itm in input.Departments)
+            //{
+            //    var Departments = ObjectMapper.Map<BIDepartment>(itm);
+            //    if (AbpSession.TenantId != null)
+            //    {
+            //        Departments.TenantId = (int?)AbpSession.TenantId;
+            //    }
+            //    Departments.BusinessImpactId = (int)input.Id;
 
 
-                await _biDepartmentRepository.InsertOrUpdateAsync(Departments);
-            }
+            //    await _biDepartmentRepository.InsertOrUpdateAsync(Departments);
+            //}
         }
 
         [AbpAuthorize(AppPermissions.Pages_BusinessImpacts_Delete)]

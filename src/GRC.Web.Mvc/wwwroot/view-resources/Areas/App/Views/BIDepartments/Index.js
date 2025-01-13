@@ -49,8 +49,14 @@
                 inputFilter: function () {
                     return {
 					filter: $('#BIDepartmentsTableFilter').val(),
-					departmentFilter: $('#DepartmentFilterId').val(),
-					businessImpactTitleFilter: $('#BusinessImpactTitleFilterId').val()
+					descriptionFilter: $('#DescriptionFilterId').val(),
+					locationFilter: $('#LocationFilterId').val(),
+					minStaffCountFilter: $('#MinStaffCountFilterId').val(),
+					maxStaffCountFilter: $('#MaxStaffCountFilterId').val(),
+					businessImpactTitleFilter: $('#BusinessImpactTitleFilterId').val(),
+					organizationUnitDisplayNameFilter: $('#OrganizationUnitDisplayNameFilterId').val(),
+					userNameFilter: $('#UserNameFilterId').val(),
+					userName2Filter: $('#UserName2FilterId').val()
                     };
                 }
             },
@@ -98,13 +104,38 @@
                 },
 					{
 						targets: 2,
-						 data: "biDepartment.department",
-						 name: "department"   
+						 data: "biDepartment.description",
+						 name: "description"   
 					},
 					{
 						targets: 3,
+						 data: "biDepartment.location",
+						 name: "location"   
+					},
+					{
+						targets: 4,
+						 data: "biDepartment.staffCount",
+						 name: "staffCount"   
+					},
+					{
+						targets: 5,
 						 data: "businessImpactTitle" ,
 						 name: "businessImpactFk.title" 
+					},
+					{
+						targets: 6,
+						 data: "organizationUnitDisplayName" ,
+						 name: "organizationUnitFk.displayName" 
+					},
+					{
+						targets: 7,
+						 data: "userName" ,
+						 name: "primaryUserFk.name" 
+					},
+					{
+						targets: 8,
+						 data: "userName2" ,
+						 name: "secondaryUserFk.name" 
 					}
             ]
         });

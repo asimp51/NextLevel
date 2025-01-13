@@ -61,9 +61,24 @@
 
 							<div class="col-md-3">
 								<div class="form-group">
-									<label for="DepartmentFilterId">@L("Department")</label>
-									<input type="text" class="form-control" name="departmentFilter" id="DepartmentFilterId">
+									<label for="DescriptionFilterId">@L("Description")</label>
+									<input type="text" class="form-control" name="descriptionFilter" id="DescriptionFilterId">
 								</div>
+                            </div>
+							<div class="col-md-3">
+								<div class="form-group">
+									<label for="LocationFilterId">@L("Location")</label>
+									<input type="text" class="form-control" name="locationFilter" id="LocationFilterId">
+								</div>
+                            </div>
+                            <div class="col-md-3">
+                                 <div class="form-group">
+									<label  for="MinStaffCountFilterId">@L("MinMax") @L("StaffCount")</label>
+									<div class="input-group">
+										<input type="number" class="form-control m-input" placeholder="@L("MinValue")" name="minStaffCountFilter" id="MinStaffCountFilterId"/>
+                                        <input type="number" class="form-control m-input" placeholder="@L("MaxValue")" name="maxStaffCountFilter"  id="MaxStaffCountFilterId"/>
+									</div>
+                                </div>
                             </div>
 
 
@@ -71,6 +86,24 @@
 								<div class="form-group">
 									<label for="BusinessImpactTitleFilterId">(@L("BusinessImpact")) @L("Title")</label>
 									<input type="text" class="form-control" name="businessImpactTitleFilter" id="BusinessImpactTitleFilterId">
+								</div>
+                            </div>
+							<div class="col-md-3">
+								<div class="form-group">
+									<label for="OrganizationUnitDisplayNameFilterId">(@L("OrganizationUnit")) @L("DisplayName")</label>
+									<input type="text" class="form-control" name="organizationUnitDisplayNameFilter" id="OrganizationUnitDisplayNameFilterId">
+								</div>
+                            </div>
+							<div class="col-md-3">
+								<div class="form-group">
+									<label for="UserNameFilterId">(@L("User")) @L("Name")</label>
+									<input type="text" class="form-control" name="userNameFilter" id="UserNameFilterId">
+								</div>
+                            </div>
+							<div class="col-md-3">
+								<div class="form-group">
+									<label for="UserName2FilterId">(@L("User")) @L("Name")</label>
+									<input type="text" class="form-control" name="userName2Filter" id="UserName2FilterId">
 								</div>
                             </div>
 
@@ -88,8 +121,13 @@
                             <th></th>
                             
                             <th>@L("Actions")</th>
-								<th>@L("Department")</th>
-								<th>@L("BusinessImpactTitle")</th>                            
+								<th>@L("Description")</th>
+								<th>@L("Location")</th>
+								<th>@L("StaffCount")</th>
+								<th>@L("BusinessImpactTitle")</th>
+								<th>@L("OrganizationUnitDisplayName")</th>
+								<th>@L("UserName")</th>
+								<th>@L("UserName")</th>                            
                         </tr>
                     </thead>
                 </table>

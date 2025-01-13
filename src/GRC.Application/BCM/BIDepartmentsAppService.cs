@@ -1,4 +1,6 @@
 ﻿using GRC.BCM;
+using Abp.Organizations;
+using GRC.Authorization.Users;
 
 using System;
 using System.Linq;
@@ -16,7 +18,6 @@ using Abp.Authorization;
 using Microsoft.EntityFrameworkCore;
 using Abp.UI;
 using GRC.Storage;
-using GRC.RiskManagement.Dtos;
 
 namespace GRC.BCM
 {
@@ -25,11 +26,15 @@ namespace GRC.BCM
     {
         private readonly IRepository<BIDepartment> _biDepartmentRepository;
         private readonly IRepository<BusinessImpact, int> _lookup_businessImpactRepository;
+        private readonly IRepository<OrganizationUnit, long> _lookup_organizationUnitRepository;
+        private readonly IRepository<User, long> _lookup_userRepository;
 
-        public BIDepartmentsAppService(IRepository<BIDepartment> biDepartmentRepository, IRepository<BusinessImpact, int> lookup_businessImpactRepository)
+        public BIDepartmentsAppService(IRepository<BIDepartment> biDepartmentRepository, IRepository<BusinessImpact, int> lookup_businessImpactRepository, IRepository<OrganizationUnit, long> lookup_organizationUnitRepository, IRepository<User, long> lookup_userRepository)
         {
             _biDepartmentRepository = biDepartmentRepository;
             _lookup_businessImpactRepository = lookup_businessImpactRepository;
+            _lookup_organizationUnitRepository = lookup_organizationUnitRepository;
+            _lookup_userRepository = lookup_userRepository;
 
         }
 
@@ -38,9 +43,18 @@ namespace GRC.BCM
 
             var filteredBIDepartments = _biDepartmentRepository.GetAll()
                         .Include(e => e.BusinessImpactFk)
-                        .WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false || e.Department.Contains(input.Filter))
-                        .WhereIf(!string.IsNullOrWhiteSpace(input.DepartmentFilter), e => e.Department == input.DepartmentFilter)
-                        .WhereIf(!string.IsNullOrWhiteSpace(input.BusinessImpactTitleFilter), e => e.BusinessImpactFk != null && e.BusinessImpactFk.Title == input.BusinessImpactTitleFilter);
+                        .Include(e => e.OrganizationUnitFk)
+                        .Include(e => e.PrimaryUserFk)
+                        .Include(e => e.SecondaryUserFk)
+                        .WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false || e.Description.Contains(input.Filter) || e.Location.Contains(input.Filter))
+                        .WhereIf(!string.IsNullOrWhiteSpace(input.DescriptionFilter), e => e.Description == input.DescriptionFilter)
+                        .WhereIf(!string.IsNullOrWhiteSpace(input.LocationFilter), e => e.Location == input.LocationFilter)
+                        .WhereIf(input.MinStaffCountFilter != null, e => e.StaffCount >= input.MinStaffCountFilter)
+                        .WhereIf(input.MaxStaffCountFilter != null, e => e.StaffCount <= input.MaxStaffCountFilter)
+                        .WhereIf(!string.IsNullOrWhiteSpace(input.BusinessImpactTitleFilter), e => e.BusinessImpactFk != null && e.BusinessImpactFk.Title == input.BusinessImpactTitleFilter)
+                        .WhereIf(!string.IsNullOrWhiteSpace(input.OrganizationUnitDisplayNameFilter), e => e.OrganizationUnitFk != null && e.OrganizationUnitFk.DisplayName == input.OrganizationUnitDisplayNameFilter)
+                        .WhereIf(!string.IsNullOrWhiteSpace(input.UserNameFilter), e => e.PrimaryUserFk != null && e.PrimaryUserFk.Name == input.UserNameFilter)
+                        .WhereIf(!string.IsNullOrWhiteSpace(input.UserName2Filter), e => e.SecondaryUserFk != null && e.SecondaryUserFk.Name == input.UserName2Filter);
 
             var pagedAndFilteredBIDepartments = filteredBIDepartments
                 .OrderBy(input.Sorting ?? "id asc")
@@ -50,12 +64,26 @@ namespace GRC.BCM
                                 join o1 in _lookup_businessImpactRepository.GetAll() on o.BusinessImpactId equals o1.Id into j1
                                 from s1 in j1.DefaultIfEmpty()
 
+                                join o2 in _lookup_organizationUnitRepository.GetAll() on o.OrganizationUnitId equals o2.Id into j2
+                                from s2 in j2.DefaultIfEmpty()
+
+                                join o3 in _lookup_userRepository.GetAll() on o.PrimaryUserId equals o3.Id into j3
+                                from s3 in j3.DefaultIfEmpty()
+
+                                join o4 in _lookup_userRepository.GetAll() on o.SecondaryUserId equals o4.Id into j4
+                                from s4 in j4.DefaultIfEmpty()
+
                                 select new
                                 {
 
-                                    o.Department,
+                                    o.Description,
+                                    o.Location,
+                                    o.StaffCount,
                                     Id = o.Id,
-                                    BusinessImpactTitle = s1 == null || s1.Title == null ? "" : s1.Title.ToString()
+                                    BusinessImpactTitle = s1 == null || s1.Title == null ? "" : s1.Title.ToString(),
+                                    OrganizationUnitDisplayName = s2 == null || s2.DisplayName == null ? "" : s2.DisplayName.ToString(),
+                                    UserName = s3 == null || s3.Name == null ? "" : s3.Name.ToString(),
+                                    UserName2 = s4 == null || s4.Name == null ? "" : s4.Name.ToString()
                                 };
 
             var totalCount = await filteredBIDepartments.CountAsync();
@@ -70,10 +98,15 @@ namespace GRC.BCM
                     BIDepartment = new BIDepartmentDto
                     {
 
-                        Department = o.Department,
+                        Description = o.Description,
+                        Location = o.Location,
+                        StaffCount = o.StaffCount,
                         Id = o.Id,
                     },
-                    BusinessImpactTitle = o.BusinessImpactTitle
+                    BusinessImpactTitle = o.BusinessImpactTitle,
+                    OrganizationUnitDisplayName = o.OrganizationUnitDisplayName,
+                    UserName = o.UserName,
+                    UserName2 = o.UserName2
                 };
 
                 results.Add(res);
@@ -85,76 +118,38 @@ namespace GRC.BCM
             );
 
         }
-        public async Task<GetBIDepartmentForEditOutput> GetAllBIDepartment(EntityDto input)
+
+        [AbpAuthorize(AppPermissions.Pages_BIDepartments_Edit)]
+        public async Task<GetBIDepartmentForEditOutput> GetBIDepartmentForEdit(EntityDto input)
         {
-            var riskHazard = (from rh in _biDepartmentRepository.GetAll()//.Include(c => c.RiskMitigations)
-                                                                       //  .Include(c => c.RiskControls)
-                                                                       // .Include(c => c.RiskHazardResponsibilties)
-                                                                       // .Include(c=>c.RiskPostMitigations)
-                              where rh.BusinessImpactId == input.Id
-                              select new CreateOrEditBIDepartmentDto
-                              {
-                                  Id = rh.Id,
-                                  Department = rh.Department,
-                                  //  RiskOwner = rh.RiskOwner,
-                                  ////     IsLegelConcern = rh.IsLegelConcern,
-                                  //  ExistingControls = rh.ExistingControls,
-                                  //  BaseRiskRatingName = rh.BaseRiskRatingName,
-                                  //  BaseRiskRatingColor = rh.BaseRiskRatingColor,
-                                  //  BaseRiskMatrixToolId = rh.BaseRiskMatrixToolId,
-                                  //                          CurrentRiskRatingName = rh.CurrentRiskRatingName,
-                                  //                          CurrentRiskRatingColor = rh.CurrentRiskRatingColor,
-                                  //                          CurrentRiskMatrixToolId = rh.CurrentRiskMatrixToolId,
-                                  //                          IsBaseRiskAcceptable = rh.IsBaseRiskAcceptable,
-                                  //  IsContigencyPlan = rh.IsContigencyPlan,
-                                  //  FilePath = rh.FilePath,
-                                  //  NextRiskDate = rh.NextRiskDate ?? DateTime.Now,
-                                  //  ContigencyPlan = rh.ContigencyPlan,
-                                  //  ResidualRiskRatingName = rh.ResidualRiskRatingName,
-                                  //  ResidualRiskRatingColor = rh.ResidualRiskRatingColor,
-                                  //  ResidualRiskMatrixToolId = rh.ResidualRiskMatrixToolId,
-                                  //  IsResidualRiskAcceptable = rh.IsResidualRiskAcceptable,
-                                  //  RiskImpactId = rh.RiskImpactId,
-                                  //  RiskTypeId = rh.RiskTypeId,
-                                  //  BaseRiskChangeReasonId = rh.BaseRiskChangeReasonId,
-                                  //  ResidualRiskChangeReasonId= rh.ResidualRiskChangeReasonId,
-                                  //  RiskActivityId = rh.RiskActivityId,
-                                  //  NoOfControls = rh.NoOfControls,
-                                  //  BaseMatrixScore = rh.BaseMatrixScore,
-                                  //                          CurrentMatrixScore = rh.CurrentMatrixScore,
-                                  //                          LastModifierUserId = rh.LastModifierUserId,
-                                  //  LastModificationTime = rh.LastModificationTime,
-                                  //  CreationTime = rh.CreationTime,
-                                  //  CreatorUserId = rh.CreatorUserId,
-                                  //  ResidualMatrixScore = rh.ResidualMatrixScore,
-                                  //  BaseMatrixLikelihood=rh.BaseMatrixLikelihood,
-                                  //  BaseMatrixConsequences = rh.BaseMatrixConsequences,
-                                  //                          CurrentMatrixLikelihood = rh.CurrentMatrixLikelihood,
-                                  //                          CurrentMatrixConsequences = rh.CurrentMatrixConsequences,
-                                  //                          ResidualMatrixLikelihood =rh.ResidualMatrixLikelihood,
-                                  //  ResidualMatrixConsequences=rh.ResidualMatrixConsequences,
-                                  //  Control = ObjectMapper.Map<List<CreateOrEditRiskControlDto>>(rh.RiskControls),
-                                  //  Mitigation = ObjectMapper.Map<List<CreateOrEditRiskMitigationDto>>(rh.RiskMitigations),
-                                  //                          Cause = ObjectMapper.Map<List<CreateOrEditRiskPostMitigationDto>>(rh.RiskPostMitigations.Where(c=>c.Type==1)),
-                                  //                          Consequence = ObjectMapper.Map<List<CreateOrEditRiskPostMitigationDto>>(rh.RiskPostMitigations.Where(c => c.Type == 2)),
-                                  //                          PostMitigation = ObjectMapper.Map<List<CreateOrEditRiskPostMitigationDto>>(rh.RiskPostMitigations.Where(c => c.Type == 3)),
-                                  //                          MemberedParticipant = rh.RiskHazardResponsibilties.Select(c => c.UserId).ToList()
-                              }).ToList();
+            var biDepartment = await _biDepartmentRepository.FirstOrDefaultAsync(input.Id);
 
+            var output = new GetBIDepartmentForEditOutput { BIDepartment = ObjectMapper.Map<CreateOrEditBIDepartmentDto>(biDepartment) };
 
-            var output = new GetBIDepartmentForEditOutput { BIDepartments = ObjectMapper.Map<List<CreateOrEditBIDepartmentDto>>(riskHazard) };
+            if (output.BIDepartment.BusinessImpactId != null)
+            {
+                var _lookupBusinessImpact = await _lookup_businessImpactRepository.FirstOrDefaultAsync((int)output.BIDepartment.BusinessImpactId);
+                output.BusinessImpactTitle = _lookupBusinessImpact?.Title?.ToString();
+            }
 
+            if (output.BIDepartment.OrganizationUnitId != null)
+            {
+                var _lookupOrganizationUnit = await _lookup_organizationUnitRepository.FirstOrDefaultAsync((long)output.BIDepartment.OrganizationUnitId);
+                output.OrganizationUnitDisplayName = _lookupOrganizationUnit?.DisplayName?.ToString();
+            }
 
-            return output;
-        }
+            if (output.BIDepartment.PrimaryUserId != null)
+            {
+                var _lookupUser = await _lookup_userRepository.FirstOrDefaultAsync((long)output.BIDepartment.PrimaryUserId);
+                output.UserName = _lookupUser?.Name?.ToString();
+            }
 
-        public async Task<GetBIDepartmentForEditOutput> GetBIDepartmentForEdit(int? Id)
-        {
-            var filteredBIDepartments = _biDepartmentRepository.GetAll().Include(o => o.BIProcesses)
-                 .Where(e => e.BusinessImpactId == Id).ToList();
+            if (output.BIDepartment.SecondaryUserId != null)
+            {
+                var _lookupUser = await _lookup_userRepository.FirstOrDefaultAsync((long)output.BIDepartment.SecondaryUserId);
+                output.UserName2 = _lookupUser?.Name?.ToString();
+            }
 
-
-            var output = new GetBIDepartmentForEditOutput { BIDepartments = ObjectMapper.Map<List<CreateOrEditBIDepartmentDto>>(filteredBIDepartments) };
             return output;
         }
 
@@ -205,6 +200,28 @@ namespace GRC.BCM
                 {
                     Id = businessImpact.Id,
                     DisplayName = businessImpact == null || businessImpact.Title == null ? "" : businessImpact.Title.ToString()
+                }).ToListAsync();
+        }
+
+        [AbpAuthorize(AppPermissions.Pages_BIDepartments)]
+        public async Task<List<BIDepartmentOrganizationUnitLookupTableDto>> GetAllOrganizationUnitForTableDropdown()
+        {
+            return await _lookup_organizationUnitRepository.GetAll()
+                .Select(organizationUnit => new BIDepartmentOrganizationUnitLookupTableDto
+                {
+                    Id = organizationUnit.Id,
+                    DisplayName = organizationUnit == null || organizationUnit.DisplayName == null ? "" : organizationUnit.DisplayName.ToString()
+                }).ToListAsync();
+        }
+
+        [AbpAuthorize(AppPermissions.Pages_BIDepartments)]
+        public async Task<List<BIDepartmentUserLookupTableDto>> GetAllUserForTableDropdown()
+        {
+            return await _lookup_userRepository.GetAll()
+                .Select(user => new BIDepartmentUserLookupTableDto
+                {
+                    Id = user.Id,
+                    DisplayName = user == null || user.Name == null ? "" : user.Name.ToString()
                 }).ToListAsync();
         }
 

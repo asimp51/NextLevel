@@ -1,4 +1,5 @@
 ﻿using GRC.BCM.Dtos;
+using GRC.Dto;
 using System.Collections.Generic;
 
 namespace GRC.Web.Areas.App.Models.BusinessImpacts
@@ -7,6 +8,7 @@ namespace GRC.Web.Areas.App.Models.BusinessImpacts
     {
         public string FilterText { get; set; }
         public List<CreateOrEditBIDepartmentDto> BIDepartments { get; set; }
+        public List<OrganizationUnitDto> OrganizationUnits  { get; set; }
 
     }
 }

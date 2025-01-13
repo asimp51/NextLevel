@@ -2,8 +2,8 @@
     $(function () {
 
         var _$bcDependenciesTable = $('#BCDependenciesTable');
-        var _bcDependenciesService = abp.services.app.bCDependencies;
-
+        var _bcDependenciesService = abp.services.app.bcDependencies;
+		
         $('.date-picker').datetimepicker({
             locale: abp.localization.currentLanguage.name,
             format: 'L'
@@ -15,58 +15,61 @@
             'delete': abp.auth.hasPermission('Pages.BCDependencies.Delete')
         };
 
-        var _createOrEditModal = new app.ModalManager({
-            viewUrl: abp.appPath + 'App/BCDependencies/CreateOrEditModal',
-            scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/BCDependencies/_CreateOrEditModal.js',
-            modalClass: 'CreateOrEditBCDependencyModal'
-        });
+         var _createOrEditModal = new app.ModalManager({
+                    viewUrl: abp.appPath + 'App/BCDependencies/CreateOrEditModal',
+                    scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/BCDependencies/_CreateOrEditModal.js',
+                    modalClass: 'CreateOrEditBCDependencyModal'
+                });
+                   
 
 
-
-
-
+		
+		
 
         var getDateFilter = function (element) {
             if (element.data("DateTimePicker").date() == null) {
                 return null;
             }
-            return element.data("DateTimePicker").date().format("YYYY-MM-DDT00:00:00Z");
+            return element.data("DateTimePicker").date().format("YYYY-MM-DDT00:00:00Z"); 
         }
-
+        
         var getMaxDateFilter = function (element) {
             if (element.data("DateTimePicker").date() == null) {
                 return null;
             }
-            return element.data("DateTimePicker").date().format("YYYY-MM-DDT23:59:59Z");
+            return element.data("DateTimePicker").date().format("YYYY-MM-DDT23:59:59Z"); 
         }
 
         var dataTable = _$bcDependenciesTable.DataTable({
             paging: true,
             serverSide: true,
             processing: true,
-            bFilter:false,
             listAction: {
                 ajaxFunction: _bcDependenciesService.getAll,
                 inputFilter: function () {
                     return {
-                        filter: $('#BCDependenciesTableFilter').val(),
-                        dependencyTypeFilter: $('#DependencyTypeFilterId').val(),
-                        descriptionFilter: $('#DescriptionFilterId').val()
+					filter: $('#BCDependenciesTableFilter').val(),
+					dependencyTypeFilter: $('#DependencyTypeFilterId').val(),
+					descriptionFilter: $('#DescriptionFilterId').val(),
+					commentsFilter: $('#CommentsFilterId').val(),
+					processesFilter: $('#ProcessesFilterId').val(),
+					activityFilter: $('#ActivityFilterId').val(),
+					biProcessTitleFilter: $('#BIProcessTitleFilterId').val()
                     };
                 }
             },
             columnDefs: [
-                //{
-                //    className: 'control responsive',
-                //    orderable: false,
-                //    render: function () {
-                //        return '';
-                //    },
-                //    targets: 0
-                //},
+                {
+                    className: 'control responsive',
+                    orderable: false,
+                    render: function () {
+                        return '';
+                    },
+                    targets: 0
+                },
                 {
                     width: 120,
-                    targets: 2,
+                    targets: 1,
                     data: null,
                     orderable: false,
                     autoWidth: false,
@@ -75,38 +78,58 @@
                         cssClass: 'btn btn-brand dropdown-toggle',
                         text: '<i class="fa fa-cog"></i> ' + app.localize('Actions') + ' <span class="caret"></span>',
                         items: [
-                            {
-                                text: app.localize('Edit'),
-                                iconStyle: 'far fa-edit mr-2',
-                                visible: function () {
-                                    return _permissions.edit;
-                                },
-                                action: function (data) {
-                                    _createOrEditModal.open({ id: data.record.bcDependency.id });
-                                }
+						{
+                            text: app.localize('Edit'),
+                            iconStyle: 'far fa-edit mr-2',
+                            visible: function () {
+                                return _permissions.edit;
                             },
-                            {
-                                text: app.localize('Delete'),
-                                iconStyle: 'far fa-trash-alt mr-2',
-                                visible: function () {
-                                    return _permissions.delete;
-                                },
-                                action: function (data) {
-                                    deleteBCDependency(data.record.bcDependency);
-                                }
-                            }]
+                            action: function (data) {
+                            _createOrEditModal.open({ id: data.record.bcDependency.id });                                
+                            }
+                        }, 
+						{
+                            text: app.localize('Delete'),
+                            iconStyle: 'far fa-trash-alt mr-2',
+                            visible: function () {
+                                return _permissions.delete;
+                            },
+                            action: function (data) {
+                                deleteBCDependency(data.record.bcDependency);
+                            }
+                        }]
                     }
                 },
-                {
-                    targets: 0,
-                    data: "bcDependency.dependencyType",
-                    name: "dependencyType"
-                },
-                {
-                    targets: 1,
-                    data: "bcDependency.description",
-                    name: "description"
-                }
+					{
+						targets: 2,
+						 data: "bcDependency.dependencyType",
+						 name: "dependencyType"   
+					},
+					{
+						targets: 3,
+						 data: "bcDependency.description",
+						 name: "description"   
+					},
+					{
+						targets: 4,
+						 data: "bcDependency.comments",
+						 name: "comments"   
+					},
+					{
+						targets: 5,
+						 data: "bcDependency.processes",
+						 name: "processes"   
+					},
+					{
+						targets: 6,
+						 data: "bcDependency.activity",
+						 name: "activity"   
+					},
+					{
+						targets: 7,
+						 data: "biProcessTitle" ,
+						 name: "biProcessFk.title" 
+					}
             ]
         });
 
@@ -131,7 +154,7 @@
             );
         }
 
-        $('#ShowAdvancedFiltersSpan').click(function () {
+		$('#ShowAdvancedFiltersSpan').click(function () {
             $('#ShowAdvancedFiltersSpan').hide();
             $('#HideAdvancedFiltersSpan').show();
             $('#AdvacedAuditFiltersArea').slideDown();
@@ -145,27 +168,26 @@
 
         $('#CreateNewBCDependencyButton').click(function () {
             _createOrEditModal.open();
-        });
+        });        
 
-
+		
 
         abp.event.on('app.createOrEditBCDependencyModalSaved', function () {
             getBCDependencies();
         });
 
-        $('#GetBCDependenciesButton').click(function (e) {
+		$('#GetBCDependenciesButton').click(function (e) {
             e.preventDefault();
             getBCDependencies();
         });
 
-        $(document).keypress(function (e) {
-            if (e.which === 13) {
-                getBCDependencies();
-            }
-        });
-
-
-
+		$(document).keypress(function(e) {
+		  if(e.which === 13) {
+			getBCDependencies();
+		  }
+		});
+		
+		
+		
     });
 })();
-

@@ -25,6 +25,8 @@ namespace GRC.BCM
         public virtual string Steps { get; set; }
 
         public virtual string OrganizationUnits { get; set; }
+        public virtual string Teams { get; set; }
+
 
     }
 }

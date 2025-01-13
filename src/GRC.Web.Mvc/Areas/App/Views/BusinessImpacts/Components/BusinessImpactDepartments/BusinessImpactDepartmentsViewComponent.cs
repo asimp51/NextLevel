@@ -29,31 +29,25 @@ namespace GRC.Web.Areas.App.Views.BusinessImpacts.Components.BusinessImpactDepar
 {
     public class BusinessImpactDepartmentsViewComponent : GRCViewComponent
     {
-        private readonly IBIDepartmentsAppService _biDepartmentsAppService;
+        private readonly IRepository<OrganizationUnit, long> _organizationUnitRepository;
 
-        public BusinessImpactDepartmentsViewComponent(IBIDepartmentsAppService biDepartmentsAppService)
+        public BusinessImpactDepartmentsViewComponent(IRepository<OrganizationUnit, long> organizationUnitRepository)
         {
-            _biDepartmentsAppService = biDepartmentsAppService;
+            _organizationUnitRepository = organizationUnitRepository;
 
          
 
         }
-        public async Task<IViewComponentResult> InvokeAsync(int? BusinessImpactId, string Departments)
+        public async Task<IViewComponentResult> InvokeAsync(long[] Departments)
         {
-            GetBIDepartmentForEditOutput getBIDepartmentForEditOutput;
 
 
-            getBIDepartmentForEditOutput = await _biDepartmentsAppService.GetBIDepartmentForEdit(BusinessImpactId);
+            var OrganizationUnits = ObjectMapper.Map<List<OrganizationUnitDto>>(await _organizationUnitRepository.GetAllListAsync(c => Departments.Contains(c.Id)));
 
-            if (!string.IsNullOrEmpty(Departments))
-            { 
-                var departmentList = Departments.Split(',').Select(department => department.Trim()).ToList();
-                var biDepartments = departmentList.Select(department => new CreateOrEditBIDepartmentDto { Department = department }).ToList();
-                getBIDepartmentForEditOutput.BIDepartments.AddRange(biDepartments);
-            }
+            
             var model = new BusinessImpactsViewModel()
         {
-            BIDepartments = getBIDepartmentForEditOutput.BIDepartments,
+                OrganizationUnits = OrganizationUnits,
 
         };
 

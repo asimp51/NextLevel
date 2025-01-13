@@ -1,6 +1,11 @@
 ﻿<?xml version="1.0" encoding="utf-8" ?>
 <localizationDictionary culture="en">
-  <texts>    <text name="BIDepartmentDepartment">B i department department</text>
+  <texts>    <text name="StaffCount">Staff count</text>
+    <text name="Processes">Processes</text>
+    <text name="BIProcessTitle">B i process title</text>
+    <text name="PickBIProcess">Pick b i process</text>
+    <text name="SelectABIProcess">Select a b i process</text>
+    <text name="BIDepartmentDepartment">B i department department</text>
     <text name="PickBIDepartment">Pick b i department</text>
     <text name="SelectABIDepartment">Select a b i department</text>
 
@@ -21,16 +26,16 @@
     <text name="BusinessImpactTitle">Business impact title</text>
     <text name="PickBusinessImpact">Pick business impact</text>
     <text name="SelectABusinessImpact">Select a business impact</text>
-    <text name="BusinessImpact">Business impact</text>
+    <text name="BusinessImpact">Business Impact Analysis</text>
     <text name="GRC.BCM.BusinessImpact">BusinessImpact</text>
     <text name="Methodology">Methodology</text>
     <text name="Purpose">Purpose</text>
     <text name="Steps">Steps</text>
     <text name="BusinessImpactsHeaderInfo">Business impacts header info</text>
-    <text name="CreateNewBusinessImpact">Create new business impact</text>
-    <text name="EditBusinessImpact">Edit business impact</text>
+    <text name="CreateNewBusinessImpact">Create new BIA</text>
+    <text name="EditBusinessImpact">Edit BIA</text>
     <text name="DeleteBusinessImpact">Delete business impact</text>
-    <text name="BusinessImpacts">Business impacts</text>
+    <text name="BusinessImpacts">Business Impact Analysis</text>
     <text name="NextReviewDateRange">Next review date range</text>
     <text name="BCMatrix">B c matrix</text>
     <text name="GRC.BCM.BCMatrix">BCMatrix</text>

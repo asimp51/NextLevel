@@ -13,12 +13,12 @@
 
         <label class="form-label" for="MeetingAgenda_MeetingAgenda">@L("Departments")</label>
 
-        @if(Model.BIDepartments.Count() > 0)
+        @if (Model.OrganizationUnits.Count() > 0)
         {
             int i = 1;
             int j = 0;
 
-            @foreach (var itm in Model.BIDepartments)
+            @foreach (var itm in Model.OrganizationUnits)
             {
                 @if(itm.Id!=null)
                 {
@@ -37,13 +37,13 @@
                                             </span>
                                         </span>
                                     </div>
-                                    <input class="form-control border-right-0 bg-transparent pr-0" placeholder="Enter the department" id="Department" type="text" name="Department" value="@itm.Department" />
+                                    <input class="form-control border-right-0 bg-transparent pr-0" placeholder="Enter the department" id="Department" type="text" name="Department" value="@itm.DisplayName" />
 
-                                    <div class="input-group-append" id="@itm.Id" data-repeater-delete="">
+                                  @*   <div class="input-group-append" id="@itm.Id" data-repeater-delete="">
                                         <span class="input-group-text bg-transparent border-left-0">
                                             <i class="fal fa-trash"></i>
                                         </span>
-                                    </div>
+                                    </div> *@
 
 
                                 </div>
@@ -51,11 +51,11 @@
                         </div>
                       
                         <div class="col-md-4">
-                            <a class="btn btn-outline-warning1 waves-effect waves-themed addhazard" href="javascript:void(0);" id="@itm.Id" rel="tooltip" data-title="@itm.Department" title="" data-placement="bottom" data-original-title="Add Process">
-                                <i class="fal fa-exclamation-triangle mr-1"></i> @(Model.BIDepartments[j].BIProcesses.Count > 0 ? L("EditProcess") : L("AddProcess"))
+                            <a class="btn btn-outline-warning1 waves-effect waves-themed addhazard" href="javascript:void(0);" id="@itm.Id" rel="tooltip" data-title="@itm.DisplayName" title="" data-placement="bottom" data-original-title="Add Process">
+                                <i class="fal fa-exclamation-triangle mr-1"></i>Start Assessment@*  @(Model.BIDepartments[j].BIProcesses.Count > 0 ? L("EditProcess") : L("AddProcess")) *@
                                 <span class="badge1 badge-pill badge-warning fw-400 l-h-n">
-                                    @Model.BIDepartments[j].BIProcesses.Count
-                                </span>
+@*                                     @Model.BIDepartments[j].BIProcesses.Count
+ *@                                </span>
                             </a>
                            @*  @if (Model.RiskActivities[j].BIProcesses.Count > 0)
                             {
@@ -88,7 +88,7 @@
                                                 </span>
                                             </span>
                                         </div>
-                                        <input class="form-control border-right-0 bg-transparent pr-0" placeholder="Enter the department" id="Department" type="text" name="Department" value="@itm.Department" />
+                                        <input class="form-control border-right-0 bg-transparent pr-0" placeholder="Enter the department" id="Department" type="text" name="Department" value="@itm.DisplayName" />
 
                                         <div class="input-group-append" id=" " data-repeater-delete="">
                                             <span class="input-group-text bg-transparent border-left-0">

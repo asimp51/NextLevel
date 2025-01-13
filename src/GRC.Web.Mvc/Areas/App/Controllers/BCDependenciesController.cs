@@ -54,6 +54,8 @@ namespace GRC.Web.Areas.App.Controllers
             var viewModel = new CreateOrEditBCDependencyModalViewModel()
             {
                 BCDependency = getBCDependencyForEditOutput.BCDependency,
+                BIProcessTitle = getBCDependencyForEditOutput.BIProcessTitle,
+                BCDependencyBIProcessList = await _bcDependenciesAppService.GetAllBIProcessForTableDropdown(),
 
             };
 

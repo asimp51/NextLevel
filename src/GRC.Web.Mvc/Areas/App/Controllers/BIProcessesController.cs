@@ -9,6 +9,8 @@ using GRC.BCM;
 using GRC.BCM.Dtos;
 using Abp.Application.Services.Dto;
 using Abp.Extensions;
+using GRC.RiskManagement.Dtos;
+using GRC.Web.Areas.App.Models.RiskHazards;
 
 namespace GRC.Web.Areas.App.Controllers
 {
@@ -63,6 +65,66 @@ namespace GRC.Web.Areas.App.Controllers
 
             return PartialView("_CreateOrEditModal", viewModel);
         }
+
+        public async Task<PartialViewResult> CreateOrEditModal(int? id, string Activityname)
+        {
+            GetBIProcessForEditOutput getBIProcessForEditOutput;
+
+            getBIProcessForEditOutput = await _biProcessesAppService.GetAllBIProcess(new EntityDto { Id = (int)id });
+
+            var viewModel = new CreateOrEditBIProcessModalViewModel()
+            {
+                BIProcesses = getBIProcessForEditOutput.BIProcesses,
+                RiskActivityId = id,
+                RiskActivityActivity = Activityname,
+            };
+            return PartialView("_CreateOrEditModal", viewModel);
+        }
+
+        //public async Task<PartialViewResult> RiskPartial(int id)
+        //{
+        //    GetRiskHazardForEditOutput getRiskHazardForEditOutput;
+        //    getRiskHazardForEditOutput = await _riskHazardsAppService.GetRiskHazardForView(id);
+
+        //    var viewModel = new CreateOrEditRiskHazardModalViewModel()
+        //    {
+        //        RiskHazard = getRiskHazardForEditOutput.RiskHazard,
+        //        RiskImpactTitle = getRiskHazardForEditOutput.RiskImpactTitle,
+        //        RiskTypeTitle = getRiskHazardForEditOutput.RiskTypeTitle,
+        //        //RiskActivityActivity = getRiskHazardForEditOutput.RiskActivityActivity,
+        //        EstimatedLossValueList = await _riskHazardsAppService.GetAllEstimatedLossValueForTableDropdown(),
+        //        RiskHazardRiskImpactList = await _riskHazardsAppService.GetAllRiskImpactForTableDropdown(),
+        //        RiskHazardRiskTypeList = await _riskHazardsAppService.GetAllRiskTypeForTableDropdown(getRiskHazardForEditOutput.RiskHazard.RiskActivityId),
+        //        Participant = await _riskHazardsAppService.UserListWithDepartment(),
+
+        //    };
+        //    //ViewBag.Users = new MultiSelectList(await _riskHazardsAppService.UserListWithDepartment(), "Id", "FullName", getRiskHazardForEditOutput.RiskHazard.MemberedParticipant.ToArray(), "Department");
+
+        //    return PartialView("_RiskPartial", viewModel);
+        //}
+
+        //public async Task<PartialViewResult> UpdateModal(int id)
+        //{
+        //    GetRiskHazardForEditOutput getRiskHazardForEditOutput;
+        //    getRiskHazardForEditOutput = await _riskHazardsAppService.GetRiskHazardForView(id);
+
+        //    var viewModel = new CreateOrEditRiskHazardModalViewModel()
+        //    {
+        //        RiskHazard = getRiskHazardForEditOutput.RiskHazard,
+        //        RiskImpactTitle = getRiskHazardForEditOutput.RiskImpactTitle,
+        //        RiskTypeTitle = getRiskHazardForEditOutput.RiskTypeTitle,
+        //        //RiskActivityActivity = getRiskHazardForEditOutput.RiskActivityActivity,
+        //        //  EstimatedLossValueList = await _riskHazardsAppService.GetAllEstimatedLossValueForTableDropdown(),
+
+        //        RiskHazardRiskImpactList = await _riskHazardsAppService.GetAllRiskImpactForTableDropdown(),
+        //        RiskHazardRiskTypeList = await _riskHazardsAppService.GetAllRiskTypeForTableDropdown(getRiskHazardForEditOutput.RiskHazard.RiskActivityId),
+        //        Participant = await _riskHazardsAppService.UserListWithDepartment(),
+
+        //    };
+        //    //ViewBag.Users = new MultiSelectList(await _riskHazardsAppService.UserListWithDepartment(), "Id", "FullName", getRiskHazardForEditOutput.RiskHazard.MemberedParticipant.ToArray(), "Department");
+
+        //    return PartialView("UpdateModal", viewModel);
+        //}
 
         public async Task<PartialViewResult> AddOrEdit(int? id, string Activityname)
         {

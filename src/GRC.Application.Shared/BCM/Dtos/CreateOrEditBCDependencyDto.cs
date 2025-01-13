@@ -12,5 +12,13 @@ namespace GRC.BCM.Dtos
 
         public string Description { get; set; }
 
+        public string Comments { get; set; }
+
+        public string Processes { get; set; }
+
+        public string Activity { get; set; }
+
+        public int? BIProcessId { get; set; }
+
     }
 }

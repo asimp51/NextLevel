@@ -4,5 +4,7 @@
     {
         public BCDependencyDto BCDependency { get; set; }
 
+        public string BIProcessTitle { get; set; }
+
     }
 }

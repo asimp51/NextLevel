@@ -1,4 +1,6 @@
-﻿using System;
+﻿using GRC.BCM;
+
+using System;
 using System.Linq;
 using System.Linq.Dynamic.Core;
 using Abp.Linq.Extensions;
@@ -21,10 +23,12 @@ namespace GRC.BCM
     public class BCDependenciesAppService : GRCAppServiceBase, IBCDependenciesAppService
     {
         private readonly IRepository<BCDependency> _bcDependencyRepository;
+        private readonly IRepository<BIProcess, int> _lookup_biProcessRepository;
 
-        public BCDependenciesAppService(IRepository<BCDependency> bcDependencyRepository)
+        public BCDependenciesAppService(IRepository<BCDependency> bcDependencyRepository, IRepository<BIProcess, int> lookup_biProcessRepository)
         {
             _bcDependencyRepository = bcDependencyRepository;
+            _lookup_biProcessRepository = lookup_biProcessRepository;
 
         }
 
@@ -32,21 +36,33 @@ namespace GRC.BCM
         {
 
             var filteredBCDependencies = _bcDependencyRepository.GetAll()
-                        .WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false || e.DependencyType.Contains(input.Filter) || e.Description.Contains(input.Filter))
+                        .Include(e => e.BIProcessFk)
+                        .WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false || e.DependencyType.Contains(input.Filter) || e.Description.Contains(input.Filter) || e.Comments.Contains(input.Filter) || e.Processes.Contains(input.Filter) || e.Activity.Contains(input.Filter))
                         .WhereIf(!string.IsNullOrWhiteSpace(input.DependencyTypeFilter), e => e.DependencyType == input.DependencyTypeFilter)
-                        .WhereIf(!string.IsNullOrWhiteSpace(input.DescriptionFilter), e => e.Description == input.DescriptionFilter);
+                        .WhereIf(!string.IsNullOrWhiteSpace(input.DescriptionFilter), e => e.Description == input.DescriptionFilter)
+                        .WhereIf(!string.IsNullOrWhiteSpace(input.CommentsFilter), e => e.Comments == input.CommentsFilter)
+                        .WhereIf(!string.IsNullOrWhiteSpace(input.ProcessesFilter), e => e.Processes == input.ProcessesFilter)
+                        .WhereIf(!string.IsNullOrWhiteSpace(input.ActivityFilter), e => e.Activity == input.ActivityFilter)
+                        .WhereIf(!string.IsNullOrWhiteSpace(input.BIProcessTitleFilter), e => e.BIProcessFk != null && e.BIProcessFk.Title == input.BIProcessTitleFilter);
 
             var pagedAndFilteredBCDependencies = filteredBCDependencies
                 .OrderBy(input.Sorting ?? "id asc")
                 .PageBy(input);
 
             var bcDependencies = from o in pagedAndFilteredBCDependencies
+                                 join o1 in _lookup_biProcessRepository.GetAll() on o.BIProcessId equals o1.Id into j1
+                                 from s1 in j1.DefaultIfEmpty()
+
                                  select new
                                  {
 
                                      o.DependencyType,
                                      o.Description,
-                                     Id = o.Id
+                                     o.Comments,
+                                     o.Processes,
+                                     o.Activity,
+                                     Id = o.Id,
+                                     BIProcessTitle = s1 == null || s1.Title == null ? "" : s1.Title.ToString()
                                  };
 
             var totalCount = await filteredBCDependencies.CountAsync();
@@ -63,8 +79,12 @@ namespace GRC.BCM
 
                         DependencyType = o.DependencyType,
                         Description = o.Description,
+                        Comments = o.Comments,
+                        Processes = o.Processes,
+                        Activity = o.Activity,
                         Id = o.Id,
-                    }
+                    },
+                    BIProcessTitle = o.BIProcessTitle
                 };
 
                 results.Add(res);
@@ -83,6 +103,12 @@ namespace GRC.BCM
             var bcDependency = await _bcDependencyRepository.FirstOrDefaultAsync(input.Id);
 
             var output = new GetBCDependencyForEditOutput { BCDependency = ObjectMapper.Map<CreateOrEditBCDependencyDto>(bcDependency) };
+
+            if (output.BCDependency.BIProcessId != null)
+            {
+                var _lookupBIProcess = await _lookup_biProcessRepository.FirstOrDefaultAsync((int)output.BCDependency.BIProcessId);
+                output.BIProcessTitle = _lookupBIProcess?.Title?.ToString();
+            }
 
             return output;
         }
@@ -125,6 +151,16 @@ namespace GRC.BCM
         public async Task Delete(EntityDto input)
         {
             await _bcDependencyRepository.DeleteAsync(input.Id);
+        }
+        [AbpAuthorize(AppPermissions.Pages_BCDependencies)]
+        public async Task<List<BCDependencyBIProcessLookupTableDto>> GetAllBIProcessForTableDropdown()
+        {
+            return await _lookup_biProcessRepository.GetAll()
+                .Select(biProcess => new BCDependencyBIProcessLookupTableDto
+                {
+                    Id = biProcess.Id,
+                    DisplayName = biProcess == null || biProcess.Title == null ? "" : biProcess.Title.ToString()
+                }).ToListAsync();
         }
 
     }

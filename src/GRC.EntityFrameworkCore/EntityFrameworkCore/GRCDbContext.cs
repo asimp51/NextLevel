@@ -851,10 +851,18 @@ namespace GRC.EntityFrameworkCore
         {
             base.OnModelCreating(modelBuilder);
 
-            modelBuilder.Entity<BIProcess>(b =>
+            modelBuilder.Entity<BIDepartment>(b =>
             {
                 b.HasIndex(e => new { e.TenantId });
             });
+            modelBuilder.Entity<BCDependency>(b =>
+                       {
+                           b.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<BIProcess>(b =>
+                       {
+                           b.HasIndex(e => new { e.TenantId });
+                       });
             modelBuilder.Entity<BusinessImpact>(b =>
                        {
                            b.HasIndex(e => new { e.TenantId });

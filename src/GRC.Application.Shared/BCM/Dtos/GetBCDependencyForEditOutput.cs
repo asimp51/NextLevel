@@ -8,5 +8,7 @@ namespace GRC.BCM.Dtos
     {
         public CreateOrEditBCDependencyDto BCDependency { get; set; }
 
+        public string BIProcessTitle { get; set; }
+
     }
 }

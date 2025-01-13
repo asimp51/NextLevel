@@ -8,6 +8,7 @@ using GRC.InternalAudit;
 using DevExpress.DataAccess.ObjectBinding;
 using System.ComponentModel;
 using GRC.InternalAudit.Dtos;
+using GRC.Authorization.Users.Dto;
 
 namespace GRC.Web.Areas.App.DataSources
 {
@@ -15,46 +16,51 @@ namespace GRC.Web.Areas.App.DataSources
     [HighlightedClass]
     public class AuditDataSource
     {
-        private readonly IInternalAuditSchedulesAppService _internalAuditSchedulesAppService;
-
-        //public IObjectMapper ObjectMapper { get; set; }
-
-        private readonly IHttpContextAccessor _contextAccessor;
-
-        public AuditDataSource(IHttpContextAccessor contextAccessor, IInternalAuditSchedulesAppService internalAuditSchedulesAppService)
-        {
-            _contextAccessor = contextAccessor;
-            _internalAuditSchedulesAppService = internalAuditSchedulesAppService;
+    
+            public AuditReportTypeDataViewModel AuditReportTypeData { get; set; }
 
 
-            //ObjectMapper = NullObjectMapper.Instance;
-            Items = GetAudits();
 
-        }
+            public int Type { get; set; }
+            public bool IsReport { get; set; }
+            public InternalAuditScheduleDto InternalAuditSchedule { get; set; }
 
-        //public RiskDataSource()
-        //{
-        //    // We use this parameterless constructor in the Data Source Wizard only, and not for the actual instantiation of the repository object.
-        //  //  throw new NotSupportedException();
-        //     Items = GetRisks(1);
+            public string AuditCriteria { get; set; }
+            public string TenantName { get; set; }
+            public string MR { get; set; }
 
-        //}
-        //public RiskDataSource(int? Id)
-        //{
-        //    Items = GetRisks(Id);
 
-        //}
+            public string OrganizationUnit { get; set; }
+            public Task<List<string>> AuditCriterias { get; set; }
 
-        public async Task<List<AuditReportViewModel>> GetAudits()
-        {
-            var Id = Convert.ToInt32(_contextAccessor.HttpContext.Session.GetString("AuditReportId"));
-            var Type = Convert.ToInt32(_contextAccessor.HttpContext.Session.GetString("Type"));
+            public Task<List<string>> OrganizationUnits { get; set; }
 
-            var output = await _internalAuditSchedulesAppService.GetAuditReport(Id, Type);
-            return output;
+            public InternalAuditPlanDto InternalAuditPlan { get; set; }
+            public List<UserListDto> Auditor { get; set; }
+            public List<UserListDto> AuditTeam { get; set; }
+            public Task<dynamic> ComplianceMeter { get; set; }
 
-        }
+            public InternalAuditPlanAuditorDto InternalAuditPlanAuditor { get; set; }
+            public InternalAuditPlanAuditTeamDto InternalAuditPlanAuditTeam { get; set; }
+            public int FindingCount1 { get; set; }
+            public int FindingCount2 { get; set; }
+            public int FindingCount3 { get; set; }
+            public int FindingCount4 { get; set; }
+            public IEnumerable<dynamic> Findings { get; set; }
 
-        public Task<List<AuditReportViewModel>> Items { get; set; }
+
+
+
+
+        
+    }
+
+    public class AuditReportDto
+    {
+        public List<SubClasueDto> SubClasue { get; set; }
+        public string MasterTitle { get; set; }
+        public int? Id { get; set; }
+
+
     }
 }

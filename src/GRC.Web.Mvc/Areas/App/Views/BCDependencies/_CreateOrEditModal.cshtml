@@ -15,7 +15,12 @@
                     <input type="hidden" name="id" value="@Model.BCDependency.Id" />
                 }
 
-				
+				            
+						<div class="form-group">
+							<label for="biProcessId">@L("BIProcess")</label>
+							@Html.DropDownList("biProcessId", new SelectList(Model.BCDependencyBIProcessList,"Id","DisplayName", (Model.IsEditMode ? Model.BCDependency.BIProcessId.ToString() : "")),@L("SelectABIProcess"), new { @class = "form-control"   })
+						</div>
+
                 
 				
 								<div class="form-group">
@@ -26,6 +31,21 @@
 								<div class="form-group">
 									<label for="BCDependency_Description">@L("Description")</label>
 									<input class="form-control" id="BCDependency_Description" value="@Model.BCDependency.Description" type="text" name="description"     />
+								</div>
+					
+								<div class="form-group">
+									<label for="BCDependency_Comments">@L("Comments")</label>
+									<input class="form-control" id="BCDependency_Comments" value="@Model.BCDependency.Comments" type="text" name="comments"     />
+								</div>
+					
+								<div class="form-group">
+									<label for="BCDependency_Processes">@L("Processes")</label>
+									<input class="form-control" id="BCDependency_Processes" value="@Model.BCDependency.Processes" type="text" name="processes"     />
+								</div>
+					
+								<div class="form-group">
+									<label for="BCDependency_Activity">@L("Activity")</label>
+									<input class="form-control" id="BCDependency_Activity" value="@Model.BCDependency.Activity" type="text" name="activity"     />
 								</div>
 					
                 

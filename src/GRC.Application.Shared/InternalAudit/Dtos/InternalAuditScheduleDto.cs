@@ -64,6 +64,7 @@ namespace GRC.InternalAudit.Dtos
         public List<string> MainClause { get; set; }
         public List<double?> MainClausePer { get; set; }
         public double TotalFindings { get; set; }
+        public List<AuditReportViewModel> InternalAuditSchedules { get; set; } // Add this property  
 
     }
 

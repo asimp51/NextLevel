@@ -10,6 +10,14 @@
             viewUrl: abp.appPath + 'App/BIDepartments/BusinessImpactLookupTableModal',
             scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/BIDepartments/_BIDepartmentBusinessImpactLookupTableModal.js',
             modalClass: 'BusinessImpactLookupTableModal'
+        });        var _BIDepartmentorganizationUnitLookupTableModal = new app.ModalManager({
+            viewUrl: abp.appPath + 'App/BIDepartments/OrganizationUnitLookupTableModal',
+            scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/BIDepartments/_BIDepartmentOrganizationUnitLookupTableModal.js',
+            modalClass: 'OrganizationUnitLookupTableModal'
+        });        var _BIDepartmentuserLookupTableModal = new app.ModalManager({
+            viewUrl: abp.appPath + 'App/BIDepartments/UserLookupTableModal',
+            scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/BIDepartments/_BIDepartmentUserLookupTableModal.js',
+            modalClass: 'UserLookupTableModal'
         });
 		
 		
@@ -42,6 +50,51 @@
                 _$biDepartmentInformationForm.find('input[name=businessImpactId]').val(''); 
         });
 		
+        $('#OpenOrganizationUnitLookupTableButton').click(function () {
+
+            var biDepartment = _$biDepartmentInformationForm.serializeFormToObject();
+
+            _BIDepartmentorganizationUnitLookupTableModal.open({ id: biDepartment.organizationUnitId, displayName: biDepartment.organizationUnitDisplayName }, function (data) {
+                _$biDepartmentInformationForm.find('input[name=organizationUnitDisplayName]').val(data.displayName); 
+                _$biDepartmentInformationForm.find('input[name=organizationUnitId]').val(data.id); 
+            });
+        });
+		
+		$('#ClearOrganizationUnitDisplayNameButton').click(function () {
+                _$biDepartmentInformationForm.find('input[name=organizationUnitDisplayName]').val(''); 
+                _$biDepartmentInformationForm.find('input[name=organizationUnitId]').val(''); 
+        });
+		
+        $('#OpenUserLookupTableButton').click(function () {
+
+            var biDepartment = _$biDepartmentInformationForm.serializeFormToObject();
+
+            _BIDepartmentuserLookupTableModal.open({ id: biDepartment.primaryUserId, displayName: biDepartment.userName }, function (data) {
+                _$biDepartmentInformationForm.find('input[name=userName]').val(data.displayName); 
+                _$biDepartmentInformationForm.find('input[name=primaryUserId]').val(data.id); 
+            });
+        });
+		
+		$('#ClearUserNameButton').click(function () {
+                _$biDepartmentInformationForm.find('input[name=userName]').val(''); 
+                _$biDepartmentInformationForm.find('input[name=primaryUserId]').val(''); 
+        });
+		
+        $('#OpenUser2LookupTableButton').click(function () {
+
+            var biDepartment = _$biDepartmentInformationForm.serializeFormToObject();
+
+            _BIDepartmentuserLookupTableModal.open({ id: biDepartment.secondaryUserId, displayName: biDepartment.userName2 }, function (data) {
+                _$biDepartmentInformationForm.find('input[name=userName2]').val(data.displayName); 
+                _$biDepartmentInformationForm.find('input[name=secondaryUserId]').val(data.id); 
+            });
+        });
+		
+		$('#ClearUserName2Button').click(function () {
+                _$biDepartmentInformationForm.find('input[name=userName2]').val(''); 
+                _$biDepartmentInformationForm.find('input[name=secondaryUserId]').val(''); 
+        });
+		
 
 
         this.save = function () {
@@ -50,6 +103,18 @@
             }
             if ($('#BIDepartment_BusinessImpactId').prop('required') && $('#BIDepartment_BusinessImpactId').val() == '') {
                 abp.message.error(app.localize('{0}IsRequired', app.localize('BusinessImpact')));
+                return;
+            }
+            if ($('#BIDepartment_OrganizationUnitId').prop('required') && $('#BIDepartment_OrganizationUnitId').val() == '') {
+                abp.message.error(app.localize('{0}IsRequired', app.localize('OrganizationUnit')));
+                return;
+            }
+            if ($('#BIDepartment_PrimaryUserId').prop('required') && $('#BIDepartment_PrimaryUserId').val() == '') {
+                abp.message.error(app.localize('{0}IsRequired', app.localize('User')));
+                return;
+            }
+            if ($('#BIDepartment_SecondaryUserId').prop('required') && $('#BIDepartment_SecondaryUserId').val() == '') {
+                abp.message.error(app.localize('{0}IsRequired', app.localize('User')));
                 return;
             }
 

@@ -114,9 +114,9 @@
                 <div class="form-row mt-3">
                     <div class="col-md-12 mb-3 RiskActivity">
                         @{
-                        int? BusinessImpactId = (Model.IsEditMode ? Model.BusinessImpact.Id : 0);
+                            long[] Departments = Model.OrganizationUnits;
                         }
-                    @await Component.InvokeAsync(typeof(BusinessImpactDepartmentsViewComponent), new { BusinessImpactId = BusinessImpactId })
+                        @await Component.InvokeAsync(typeof(BusinessImpactDepartmentsViewComponent), new { Departments = Departments })
 
 
                     </div>
