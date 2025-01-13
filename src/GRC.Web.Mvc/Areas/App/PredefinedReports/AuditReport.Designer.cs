@@ -169,7 +169,7 @@
             // richText3
             // 
             this.richText3.ExpressionBindings.AddRange(new DevExpress.XtraReports.UI.ExpressionBinding[] {
-            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Html", "[Items.Result.InternalAuditSchedule.InternalAuditSchedule.AuditSummary]")});
+            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Html", "[InternalAuditSchedule].[AuditSummary]")});
             this.richText3.LocationFloat = new DevExpress.Utils.PointFloat(0F, 1604.917F);
             this.richText3.Name = "richText3";
             this.richText3.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
@@ -184,7 +184,7 @@
             // richText2
             // 
             this.richText2.ExpressionBindings.AddRange(new DevExpress.XtraReports.UI.ExpressionBinding[] {
-            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Html", "[Items.Result.InternalAuditSchedule.InternalAuditSchedule.Objective]")});
+            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Html", "[InternalAuditSchedule].[Objective]")});
             this.richText2.LocationFloat = new DevExpress.Utils.PointFloat(0F, 1532.208F);
             this.richText2.Name = "richText2";
             this.richText2.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
@@ -199,7 +199,7 @@
             // richText1
             // 
             this.richText1.ExpressionBindings.AddRange(new DevExpress.XtraReports.UI.ExpressionBinding[] {
-            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Html", "[Items.Result.InternalAuditSchedule.InternalAuditSchedule.Confidentiality]")});
+            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Html", "[InternalAuditSchedule].[Confidentiality]")});
             this.richText1.LocationFloat = new DevExpress.Utils.PointFloat(0F, 1457.32F);
             this.richText1.Name = "richText1";
             this.richText1.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
@@ -330,7 +330,7 @@
             // tableCell15
             // 
             this.tableCell15.ExpressionBindings.AddRange(new DevExpress.XtraReports.UI.ExpressionBinding[] {
-            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Text", "[Items.Result.InternalAuditSchedule.InternalAuditPlan.EndDate]")});
+            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Text", "[InternalAuditPlan].[EndDate]")});
             this.tableCell15.Multiline = true;
             this.tableCell15.Name = "tableCell15";
             this.tableCell15.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 6, 0, 100F);
@@ -367,7 +367,7 @@
             // tableCell13
             // 
             this.tableCell13.ExpressionBindings.AddRange(new DevExpress.XtraReports.UI.ExpressionBinding[] {
-            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Text", "[Items.Result.InternalAuditSchedule.InternalAuditPlan.StartDate]")});
+            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Text", "[InternalAuditPlan].[StartDate]")});
             this.tableCell13.Multiline = true;
             this.tableCell13.Name = "tableCell13";
             this.tableCell13.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 6, 0, 100F);
@@ -404,7 +404,7 @@
             // tableCell11
             // 
             this.tableCell11.ExpressionBindings.AddRange(new DevExpress.XtraReports.UI.ExpressionBinding[] {
-            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Text", "[Items.Result.InternalAuditSchedule.AuditCriteria]")});
+            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Text", "[InternalAuditSchedule].[AuditCriteria]")});
             this.tableCell11.Multiline = true;
             this.tableCell11.Name = "tableCell11";
             this.tableCell11.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 6, 0, 100F);
@@ -440,7 +440,7 @@
             // tableCell9
             // 
             this.tableCell9.ExpressionBindings.AddRange(new DevExpress.XtraReports.UI.ExpressionBinding[] {
-            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Text", "[Items.Result.InternalAuditSchedule.OrganizationUnit]")});
+            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Text", "[InternalAuditSchedule].[OrganizationUnit]")});
             this.tableCell9.Multiline = true;
             this.tableCell9.Name = "tableCell9";
             this.tableCell9.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 6, 0, 100F);
@@ -476,7 +476,7 @@
             // tableCell7
             // 
             this.tableCell7.ExpressionBindings.AddRange(new DevExpress.XtraReports.UI.ExpressionBinding[] {
-            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Text", "[Items.Result.InternalAuditSchedule.InternalAuditSchedule.AuditType]")});
+            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Text", "[InternalAuditSchedule].[AuditType]")});
             this.tableCell7.Multiline = true;
             this.tableCell7.Name = "tableCell7";
             this.tableCell7.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 6, 0, 100F);
@@ -512,7 +512,7 @@
             // tableCell6
             // 
             this.tableCell6.ExpressionBindings.AddRange(new DevExpress.XtraReports.UI.ExpressionBinding[] {
-            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Text", "[Items.Result.InternalAuditSchedule.TenantName]")});
+            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Text", "[TenantName]")});
             this.tableCell6.Multiline = true;
             this.tableCell6.Name = "tableCell6";
             this.tableCell6.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 6, 0, 100F);
@@ -595,7 +595,7 @@
             // tableCell4
             // 
             this.tableCell4.ExpressionBindings.AddRange(new DevExpress.XtraReports.UI.ExpressionBinding[] {
-            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Text", "[Items.Result.InternalAuditSchedule.InternalAuditPlan.StartDate]")});
+            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Text", "[InternalAuditPlan].[StartDate]")});
             this.tableCell4.Font = new System.Drawing.Font("Calibri", 18F, System.Drawing.FontStyle.Bold);
             this.tableCell4.Multiline = true;
             this.tableCell4.Name = "tableCell4";
@@ -625,7 +625,7 @@
             // tableCell3
             // 
             this.tableCell3.ExpressionBindings.AddRange(new DevExpress.XtraReports.UI.ExpressionBinding[] {
-            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Text", "[Items.Result.InternalAuditSchedule.InternalAuditPlan.EndDate]")});
+            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Text", "[InternalAuditPlan].[EndDate]")});
             this.tableCell3.Font = new System.Drawing.Font("Calibri", 18F, System.Drawing.FontStyle.Bold);
             this.tableCell3.Multiline = true;
             this.tableCell3.Name = "tableCell3";
@@ -661,8 +661,8 @@
             // pictureBox1
             // 
             this.pictureBox1.ExpressionBindings.AddRange(new DevExpress.XtraReports.UI.ExpressionBinding[] {
-            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "ImageUrl", "\'https://mynextlevel.online/TenantCustomization/GetLogo?tenantId=\'+[Items.Result." +
-                    "TenantId]")});
+            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "ImageUrl", "\'https://mynextlevel.online/TenantCustomization/GetLogo?tenantId=\'+[InternalAudit" +
+                    "Schedules].[InternalAuditSchedule].[TenantId]\n\n")});
             this.pictureBox1.LocationFloat = new DevExpress.Utils.PointFloat(166.667F, 39.583F);
             this.pictureBox1.Name = "pictureBox1";
             this.pictureBox1.SizeF = new System.Drawing.SizeF(316.667F, 78.125F);
@@ -743,7 +743,7 @@
             this.DetailReport1.Bands.AddRange(new DevExpress.XtraReports.UI.Band[] {
             this.Detail2,
             this.DetailReport2});
-            this.DetailReport1.DataMember = "Items.Result.AuditReports";
+            this.DetailReport1.DataMember = "AuditReports";
             this.DetailReport1.DataSource = this.objectDataSource1;
             this.DetailReport1.Level = 0;
             this.DetailReport1.Name = "DetailReport1";
@@ -775,7 +775,7 @@
             this.DetailReport2.Bands.AddRange(new DevExpress.XtraReports.UI.Band[] {
             this.Detail3,
             this.DetailReport3});
-            this.DetailReport2.DataMember = "Items.Result.AuditReports.SubClasue";
+            this.DetailReport2.DataMember = "AuditReports.SubClasue";
             this.DetailReport2.DataSource = this.objectDataSource1;
             this.DetailReport2.Level = 0;
             this.DetailReport2.Name = "DetailReport2";
@@ -791,7 +791,7 @@
             // gauge1
             // 
             this.gauge1.ExpressionBindings.AddRange(new DevExpress.XtraReports.UI.ExpressionBinding[] {
-            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "ActualValue", "[Items.Result.AuditReports.SubClasue.CPercentage]")});
+            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "ActualValue", "[CPercentage]")});
             this.gauge1.LocationFloat = new DevExpress.Utils.PointFloat(609.375F, 0F);
             this.gauge1.Name = "gauge1";
             this.gauge1.SizeF = new System.Drawing.SizeF(41.526F, 30.1F);
@@ -817,7 +817,7 @@
             // 
             this.DetailReport3.Bands.AddRange(new DevExpress.XtraReports.UI.Band[] {
             this.Detail4});
-            this.DetailReport3.DataMember = "Items.Result.AuditReports.SubClasue.Question";
+            this.DetailReport3.DataMember = "AuditReports.SubClasue.Question";
             this.DetailReport3.DataSource = this.objectDataSource1;
             this.DetailReport3.Level = 0;
             this.DetailReport3.Name = "DetailReport3";
@@ -874,7 +874,7 @@
             // 
             // objectDataSource1
             // 
-            this.objectDataSource1.DataSourceType = null;
+            this.objectDataSource1.DataSource = typeof(GRC.Web.Areas.App.DataSources.AuditDataSource);
             this.objectDataSource1.Name = "objectDataSource1";
             // 
             // BottomMargin1
@@ -942,6 +942,7 @@
             this.calculatedField1});
             this.ComponentStorage.AddRange(new System.ComponentModel.IComponent[] {
             this.objectDataSource1});
+            this.DataMember = "InternalAuditSchedules";
             this.DataSource = this.objectDataSource1;
             this.DisplayName = "AuditReport";
             this.Font = new System.Drawing.Font("Calibri", 11F);
@@ -1049,11 +1050,11 @@
         private DevExpress.XtraReports.UI.XRShape shape1;
         private DevExpress.XtraReports.UI.XRRichText richText4;
         private DevExpress.XtraReports.UI.XRLabel label8;
-        private DevExpress.DataAccess.ObjectBinding.ObjectDataSource objectDataSource1;
         private DevExpress.XtraReports.UI.BottomMarginBand BottomMargin1;
         private DevExpress.XtraReports.UI.XRLabel label21;
         private DevExpress.XtraReports.UI.XRPageInfo pageInfo2;
         private DevExpress.XtraReports.UI.XRPageInfo pageInfo1;
         private DevExpress.XtraReports.UI.CalculatedField calculatedField1;
+        private DevExpress.DataAccess.ObjectBinding.ObjectDataSource objectDataSource1;
     }
 }

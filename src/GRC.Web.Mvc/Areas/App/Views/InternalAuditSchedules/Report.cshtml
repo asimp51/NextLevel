@@ -1,16 +1,14 @@
 ﻿@using DevExpress.AspNetCore
 @using GRC.Web.Areas.App.DataSources
 @model GRC.Web.Areas.App.PredefinedReports.AuditReport;
-@using GRC.Web.Areas.App.Startup
 @using DevExpress.AspNetCore.Reporting
-@* @model DevExpress.XtraReports.Web.WebDocumentViewer.WebDocumentViewerModel
- *@
-@{
-    ViewBag.CurrentPageName = AppPageNames.Common.AuditReport;
+@* @model DevExpress.XtraReports.Web.WebDocumentViewer.WebDocumentViewerModel*@
+ @*   @{
+     ViewBag.CurrentPageName = AppPageNames.Common.AuditReport;
 
     // var report = ViewData["Report"] as DevExpress.XtraReports.UI.XtraReport;
 
-}
+} *@
 
 @section Styles
 {
@@ -37,7 +35,7 @@
         <div class="card card-custom gutter-b">
             <div class="card-body">
 
-              
+                    
                     @Html.DevExpress().WebDocumentViewer("DocumentViewer").Height("1000px").Bind(Model)
                 @*    // .ClientSideEvents(configure => { configure.DocumentReady("documentReady"); })
  *@
