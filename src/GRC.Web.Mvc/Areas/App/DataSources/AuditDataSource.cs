@@ -23,6 +23,6 @@ namespace GRC.Web.Areas.App.DataSources
             public double TotalFindings { get; set; }
             public List<AuditReportViewModel> InternalAuditSchedules { get; set; } // Add this property  
 
-       
-    }
+
+	}
 }
