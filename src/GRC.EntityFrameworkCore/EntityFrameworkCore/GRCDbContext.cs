@@ -66,6 +66,10 @@ namespace GRC.EntityFrameworkCore
 {
     public class GRCDbContext : AbpZeroDbContext<Tenant, Role, User, GRCDbContext>, IAbpPersistedGrantDbContext
     {
+        public virtual DbSet<BIVendor> BIVendors { get; set; }
+
+        public virtual DbSet<BIGeneral> BIGenerals { get; set; }
+
         public virtual DbSet<BIProcess> BIProcesses { get; set; }
 
         public virtual DbSet<BIDepartment> BIDepartments { get; set; }
@@ -851,10 +855,22 @@ namespace GRC.EntityFrameworkCore
         {
             base.OnModelCreating(modelBuilder);
 
-            modelBuilder.Entity<BIDepartment>(b =>
+            modelBuilder.Entity<BCDependency>(b =>
             {
                 b.HasIndex(e => new { e.TenantId });
             });
+            modelBuilder.Entity<BIVendor>(b =>
+                       {
+                           b.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<BIGeneral>(b =>
+                       {
+                           b.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<BIDepartment>(b =>
+                       {
+                           b.HasIndex(e => new { e.TenantId });
+                       });
             modelBuilder.Entity<BCDependency>(b =>
                        {
                            b.HasIndex(e => new { e.TenantId });

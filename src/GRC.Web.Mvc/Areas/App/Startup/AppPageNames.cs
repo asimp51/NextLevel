@@ -4,6 +4,8 @@
     {
         public static class Common
         {
+            public const string BIVendors = "BCM.BIVendors";
+            public const string BIGenerals = "BCM.BIGenerals";
             public const string BIProcesses = "BCM.BIProcesses";
             public const string BIDepartments = "BCM.BIDepartments";
             public const string BusinessImpacts = "BCM.BusinessImpacts";

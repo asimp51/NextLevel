@@ -17,6 +17,10 @@ namespace GRC.BCM.Dtos
 
         public string ActivityFilter { get; set; }
 
+        public string VendorsFilter { get; set; }
+
+        public string DepartmentsFilter { get; set; }
+
         public string BIProcessTitleFilter { get; set; }
 
     }

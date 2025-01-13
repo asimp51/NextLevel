@@ -9,7 +9,7 @@ namespace GRC.BCM.Dtos
 
         public string Services { get; set; }
 
-        public int? Location { get; set; }
+        public string Location { get; set; }
 
         public int? IsCritical { get; set; }
 

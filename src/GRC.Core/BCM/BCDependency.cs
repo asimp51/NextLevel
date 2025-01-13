@@ -23,6 +23,10 @@ namespace GRC.BCM
 
         public virtual string Activity { get; set; }
 
+        public virtual string Vendors { get; set; }
+
+        public virtual string Departments { get; set; }
+
         public virtual int? BIProcessId { get; set; }
 
         [ForeignKey("BIProcessId")]

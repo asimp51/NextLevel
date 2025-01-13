@@ -37,12 +37,14 @@ namespace GRC.BCM
 
             var filteredBCDependencies = _bcDependencyRepository.GetAll()
                         .Include(e => e.BIProcessFk)
-                        .WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false || e.DependencyType.Contains(input.Filter) || e.Description.Contains(input.Filter) || e.Comments.Contains(input.Filter) || e.Processes.Contains(input.Filter) || e.Activity.Contains(input.Filter))
+                        .WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false || e.DependencyType.Contains(input.Filter) || e.Description.Contains(input.Filter) || e.Comments.Contains(input.Filter) || e.Processes.Contains(input.Filter) || e.Activity.Contains(input.Filter) || e.Vendors.Contains(input.Filter) || e.Departments.Contains(input.Filter))
                         .WhereIf(!string.IsNullOrWhiteSpace(input.DependencyTypeFilter), e => e.DependencyType == input.DependencyTypeFilter)
                         .WhereIf(!string.IsNullOrWhiteSpace(input.DescriptionFilter), e => e.Description == input.DescriptionFilter)
                         .WhereIf(!string.IsNullOrWhiteSpace(input.CommentsFilter), e => e.Comments == input.CommentsFilter)
                         .WhereIf(!string.IsNullOrWhiteSpace(input.ProcessesFilter), e => e.Processes == input.ProcessesFilter)
                         .WhereIf(!string.IsNullOrWhiteSpace(input.ActivityFilter), e => e.Activity == input.ActivityFilter)
+                        .WhereIf(!string.IsNullOrWhiteSpace(input.VendorsFilter), e => e.Vendors == input.VendorsFilter)
+                        .WhereIf(!string.IsNullOrWhiteSpace(input.DepartmentsFilter), e => e.Departments == input.DepartmentsFilter)
                         .WhereIf(!string.IsNullOrWhiteSpace(input.BIProcessTitleFilter), e => e.BIProcessFk != null && e.BIProcessFk.Title == input.BIProcessTitleFilter);
 
             var pagedAndFilteredBCDependencies = filteredBCDependencies
@@ -61,6 +63,8 @@ namespace GRC.BCM
                                      o.Comments,
                                      o.Processes,
                                      o.Activity,
+                                     o.Vendors,
+                                     o.Departments,
                                      Id = o.Id,
                                      BIProcessTitle = s1 == null || s1.Title == null ? "" : s1.Title.ToString()
                                  };
@@ -82,6 +86,8 @@ namespace GRC.BCM
                         Comments = o.Comments,
                         Processes = o.Processes,
                         Activity = o.Activity,
+                        Vendors = o.Vendors,
+                        Departments = o.Departments,
                         Id = o.Id,
                     },
                     BIProcessTitle = o.BIProcessTitle

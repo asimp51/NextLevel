@@ -2065,6 +2065,9 @@ namespace GRC.Migrations
                         .HasColumnType("int")
                         .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
 
+                    b.Property<string>("Activity")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<int?>("BIProcessId")
                         .HasColumnType("int");
 
@@ -2082,6 +2085,9 @@ namespace GRC.Migrations
 
                     b.Property<DateTime?>("DeletionTime")
                         .HasColumnType("datetime2");
+
+                    b.Property<string>("Departments")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("DependencyType")
                         .IsRequired()
@@ -2104,6 +2110,9 @@ namespace GRC.Migrations
 
                     b.Property<int?>("TenantId")
                         .HasColumnType("int");
+
+                    b.Property<string>("Vendors")
+                        .HasColumnType("nvarchar(max)");
 
                     b.HasKey("Id");
 
@@ -2386,7 +2395,7 @@ namespace GRC.Migrations
                     b.Property<DateTime?>("DeletionTime")
                         .HasColumnType("datetime2");
 
-                    b.Property<string>("Department")
+                    b.Property<string>("Description")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<bool>("IsDeleted")
@@ -2398,6 +2407,21 @@ namespace GRC.Migrations
                     b.Property<long?>("LastModifierUserId")
                         .HasColumnType("bigint");
 
+                    b.Property<string>("Location")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<long?>("OrganizationUnitId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long?>("PrimaryUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long?>("SecondaryUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<int?>("StaffCount")
+                        .HasColumnType("int");
+
                     b.Property<int?>("TenantId")
                         .HasColumnType("int");
 
@@ -2405,9 +2429,87 @@ namespace GRC.Migrations
 
                     b.HasIndex("BusinessImpactId");
 
+                    b.HasIndex("OrganizationUnitId");
+
+                    b.HasIndex("PrimaryUserId");
+
+                    b.HasIndex("SecondaryUserId");
+
                     b.HasIndex("TenantId");
 
                     b.ToTable("BIDepartments");
+                });
+
+            modelBuilder.Entity("GRC.BCM.BIGeneral", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
+
+                    b.Property<int?>("BIProcessId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CreationTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<long?>("CreatorUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long?>("DeleterUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime?>("DeletionTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Description")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("FTEMax")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("FTEMin")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<int?>("IsRemoteWorkPosibble")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("LastModificationTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<long?>("LastModifierUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("MinimumLevel")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("PeakPeriod")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("PrimaryLocation")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<long?>("ProcessOwner")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("Teams")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("TenantId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("BIProcessId");
+
+                    b.HasIndex("ProcessOwner");
+
+                    b.HasIndex("TenantId");
+
+                    b.ToTable("BIGenerals");
                 });
 
             modelBuilder.Entity("GRC.BCM.BIProcess", b =>
@@ -2416,9 +2518,6 @@ namespace GRC.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("int")
                         .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
-
-                    b.Property<int?>("BIDepartmentId")
-                        .HasColumnType("int");
 
                     b.Property<int?>("BusinessImpactId")
                         .HasColumnType("int");
@@ -2458,8 +2557,6 @@ namespace GRC.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("BIDepartmentId");
-
                     b.HasIndex("BusinessImpactId");
 
                     b.HasIndex("OrganizationUnitId");
@@ -2467,6 +2564,65 @@ namespace GRC.Migrations
                     b.HasIndex("TenantId");
 
                     b.ToTable("BIProcesses");
+                });
+
+            modelBuilder.Entity("GRC.BCM.BIVendor", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
+
+                    b.Property<int?>("BIProcessId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("BackUpVendorId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CreationTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<long?>("CreatorUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long?>("DeleterUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime?>("DeletionTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime?>("LastModificationTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<long?>("LastModifierUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("NondeliveryConsequences")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("SLA")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("TenantId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("VendorId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("BIProcessId");
+
+                    b.HasIndex("BackUpVendorId");
+
+                    b.HasIndex("TenantId");
+
+                    b.HasIndex("VendorId");
+
+                    b.ToTable("BIVendors");
                 });
 
             modelBuilder.Entity("GRC.BCM.BusinessImpact", b =>
@@ -2564,8 +2720,8 @@ namespace GRC.Migrations
                     b.Property<long?>("LastModifierUserId")
                         .HasColumnType("bigint");
 
-                    b.Property<int?>("Location")
-                        .HasColumnType("int");
+                    b.Property<string>("Location")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("PrimaryAddress")
                         .HasColumnType("nvarchar(max)");
@@ -17895,14 +18051,33 @@ namespace GRC.Migrations
                         .HasForeignKey("BusinessImpactId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+
+                    b.HasOne("Abp.Organizations.OrganizationUnit", "OrganizationUnitFk")
+                        .WithMany()
+                        .HasForeignKey("OrganizationUnitId");
+
+                    b.HasOne("GRC.Authorization.Users.User", "PrimaryUserFk")
+                        .WithMany()
+                        .HasForeignKey("PrimaryUserId");
+
+                    b.HasOne("GRC.Authorization.Users.User", "SecondaryUserFk")
+                        .WithMany()
+                        .HasForeignKey("SecondaryUserId");
+                });
+
+            modelBuilder.Entity("GRC.BCM.BIGeneral", b =>
+                {
+                    b.HasOne("GRC.BCM.BIProcess", "BIProcessFk")
+                        .WithMany()
+                        .HasForeignKey("BIProcessId");
+
+                    b.HasOne("GRC.Authorization.Users.User", "ProcessOwnerFk")
+                        .WithMany()
+                        .HasForeignKey("ProcessOwner");
                 });
 
             modelBuilder.Entity("GRC.BCM.BIProcess", b =>
                 {
-                    b.HasOne("GRC.BCM.BIDepartment", null)
-                        .WithMany("BIProcesses")
-                        .HasForeignKey("BIDepartmentId");
-
                     b.HasOne("GRC.BCM.BusinessImpact", "BusinessImpactFk")
                         .WithMany()
                         .HasForeignKey("BusinessImpactId");
@@ -17910,6 +18085,21 @@ namespace GRC.Migrations
                     b.HasOne("Abp.Organizations.OrganizationUnit", "OrganizationUnitFk")
                         .WithMany()
                         .HasForeignKey("OrganizationUnitId");
+                });
+
+            modelBuilder.Entity("GRC.BCM.BIVendor", b =>
+                {
+                    b.HasOne("GRC.BCM.BIProcess", "BIProcessFk")
+                        .WithMany()
+                        .HasForeignKey("BIProcessId");
+
+                    b.HasOne("GRC.BCM.Vendor", "BackUpVendorFk")
+                        .WithMany()
+                        .HasForeignKey("BackUpVendorId");
+
+                    b.HasOne("GRC.BCM.Vendor", "VendorFk")
+                        .WithMany()
+                        .HasForeignKey("VendorId");
                 });
 
             modelBuilder.Entity("GRC.CAR.CorrectiveAction", b =>

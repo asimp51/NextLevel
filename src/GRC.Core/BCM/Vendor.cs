@@ -15,7 +15,7 @@ namespace GRC.BCM
 
         public virtual string Services { get; set; }
 
-        public virtual int? Location { get; set; }
+        public virtual string Location { get; set; }
 
         public virtual int? IsCritical { get; set; }
 

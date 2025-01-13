@@ -17,6 +17,22 @@ namespace GRC.Web.Areas.App.Startup
 
             menu
                 .AddItem(new MenuItemDefinition(AppPageNames.Host.Dashboard, L("Dashboard"), url: "App/HostDashboard", icon: "fas fa-chart-line", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Administration_Host_Dashboard)))
+                .AddItem(new MenuItemDefinition(
+                        AppPageNames.Common.BIVendors,
+                        L("BIVendors"),
+                        url: "App/BIVendors",
+                        icon: "flaticon-more",
+                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_BIVendors)
+                    )
+                )
+                .AddItem(new MenuItemDefinition(
+                        AppPageNames.Common.BIGenerals,
+                        L("BIGenerals"),
+                        url: "App/BIGenerals",
+                        icon: "flaticon-more",
+                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_BIGenerals)
+                    )
+                )
                          //.AddItem(new MenuItemDefinition(
                          //        AppPageNames.Common.BIProcesses,
                          //        L("BIProcesses"),

@@ -6,6 +6,16 @@
     /// </summary>
     public static class AppPermissions
     {
+        public const string Pages_BIVendors = "Pages.BIVendors";
+        public const string Pages_BIVendors_Create = "Pages.BIVendors.Create";
+        public const string Pages_BIVendors_Edit = "Pages.BIVendors.Edit";
+        public const string Pages_BIVendors_Delete = "Pages.BIVendors.Delete";
+
+        public const string Pages_BIGenerals = "Pages.BIGenerals";
+        public const string Pages_BIGenerals_Create = "Pages.BIGenerals.Create";
+        public const string Pages_BIGenerals_Edit = "Pages.BIGenerals.Edit";
+        public const string Pages_BIGenerals_Delete = "Pages.BIGenerals.Delete";
+
         public const string Pages_BIProcesses = "Pages.BIProcesses";
         public const string Pages_BIProcesses_Create = "Pages.BIProcesses.Create";
         public const string Pages_BIProcesses_Edit = "Pages.BIProcesses.Edit";
