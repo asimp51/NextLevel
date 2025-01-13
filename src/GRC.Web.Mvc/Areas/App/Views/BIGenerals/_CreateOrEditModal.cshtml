@@ -1,0 +1,77 @@
+﻿
+@using System.Globalization
+@using GRC.Web.Areas.App.Models.Common.Modals
+@using GRC.Web.Areas.App.Models.BIGenerals
+@model CreateOrEditBIGeneralModalViewModel
+@using Abp.Extensions
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(Model.IsEditMode ? (L("EditBIGeneral")) : L("CreateNewBIGeneral")))
+
+<div class="modal-body">
+        <div id="BIGeneralInformationsTab">
+            <form name="BIGeneralInformationsForm" role="form" novalidate class="form-validation">
+
+                @if (Model.IsEditMode)
+                {
+                    <input type="hidden" name="id" value="@Model.BIGeneral.Id" />
+                }
+
+				            
+						<div class="form-group">
+							<label for="processOwner">@L("User")</label>
+							@Html.DropDownList("processOwner", new SelectList(Model.BIGeneralUserList,"Id","DisplayName", (Model.IsEditMode ? Model.BIGeneral.ProcessOwner.ToString() : "")),@L("SelectAUser"), new { @class = "form-control"   })
+						</div>
+            
+						<div class="form-group">
+							<label for="biProcessId">@L("BIProcess")</label>
+							@Html.DropDownList("biProcessId", new SelectList(Model.BIGeneralBIProcessList,"Id","DisplayName", (Model.IsEditMode ? Model.BIGeneral.BIProcessId.ToString() : "")),@L("SelectABIProcess"), new { @class = "form-control"   })
+						</div>
+
+                
+				
+								<div class="form-group">
+									<label for="BIGeneral_Description">@L("Description")</label>
+									<input class="form-control" id="BIGeneral_Description" value="@Model.BIGeneral.Description" type="text" name="description"     />
+								</div>
+					
+								<div class="form-group">
+									<label for="BIGeneral_PeakPeriod">@L("PeakPeriod")</label>
+									<input class="form-control" id="BIGeneral_PeakPeriod" value="@Model.BIGeneral.PeakPeriod" type="text" name="peakPeriod"     />
+								</div>
+					
+								<div class="form-group">
+									<label for="BIGeneral_MinimumLevel">@L("MinimumLevel")</label>
+									<input class="form-control" id="BIGeneral_MinimumLevel" value="@Model.BIGeneral.MinimumLevel" type="text" name="minimumLevel"     />
+								</div>
+					
+								<div class="form-group">
+									<label for="BIGeneral_PrimaryLocation">@L("PrimaryLocation")</label>
+									<input class="form-control" id="BIGeneral_PrimaryLocation" value="@Model.BIGeneral.PrimaryLocation" type="text" name="primaryLocation"     />
+								</div>
+					
+								<div class="form-group">
+									<label for="BIGeneral_IsRemoteWorkPosibble">@L("IsRemoteWorkPosibble")</label>
+									<input class="form-control m-input" id="BIGeneral_IsRemoteWorkPosibble" value="@Model.BIGeneral.IsRemoteWorkPosibble?.ToString(CultureInfo.InvariantCulture)" type="number" name="isRemoteWorkPosibble"  />
+								</div>
+					
+								<div class="form-group">
+									<label for="BIGeneral_Teams">@L("Teams")</label>
+									<input class="form-control" id="BIGeneral_Teams" value="@Model.BIGeneral.Teams" type="text" name="teams"     />
+								</div>
+					
+								<div class="form-group">
+									<label for="BIGeneral_FTEMax">@L("FTEMax")</label>
+									<input class="form-control m-input" id="BIGeneral_FTEMax" value="@Model.BIGeneral.FTEMax?.ToString(CultureInfo.InvariantCulture)" type="number" name="fteMax"  />
+								</div>
+					
+								<div class="form-group">
+									<label for="BIGeneral_FTEMin">@L("FTEMin")</label>
+									<input class="form-control m-input" id="BIGeneral_FTEMin" value="@Model.BIGeneral.FTEMin?.ToString(CultureInfo.InvariantCulture)" type="number" name="fteMin"  />
+								</div>
+					
+                
+
+            </form>
+        </div>
+</div>
+
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithSaveAndCancel.cshtml")

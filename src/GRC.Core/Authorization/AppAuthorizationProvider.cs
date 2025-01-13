@@ -32,6 +32,16 @@ namespace GRC.Authorization
 
             var pages = context.GetPermissionOrNull(AppPermissions.Pages) ?? context.CreatePermission(AppPermissions.Pages, L("Pages"));
 
+            var biVendors = pages.CreateChildPermission(AppPermissions.Pages_BIVendors, L("BIVendors"));
+            biVendors.CreateChildPermission(AppPermissions.Pages_BIVendors_Create, L("CreateNewBIVendor"));
+            biVendors.CreateChildPermission(AppPermissions.Pages_BIVendors_Edit, L("EditBIVendor"));
+            biVendors.CreateChildPermission(AppPermissions.Pages_BIVendors_Delete, L("DeleteBIVendor"));
+
+            var biGenerals = pages.CreateChildPermission(AppPermissions.Pages_BIGenerals, L("BIGenerals"));
+            biGenerals.CreateChildPermission(AppPermissions.Pages_BIGenerals_Create, L("CreateNewBIGeneral"));
+            biGenerals.CreateChildPermission(AppPermissions.Pages_BIGenerals_Edit, L("EditBIGeneral"));
+            biGenerals.CreateChildPermission(AppPermissions.Pages_BIGenerals_Delete, L("DeleteBIGeneral"));
+
             var biProcesses = pages.CreateChildPermission(AppPermissions.Pages_BIProcesses, L("BIProcesses"));
             biProcesses.CreateChildPermission(AppPermissions.Pages_BIProcesses_Create, L("CreateNewBIProcess"));
             biProcesses.CreateChildPermission(AppPermissions.Pages_BIProcesses_Edit, L("EditBIProcess"));

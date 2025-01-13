@@ -54,6 +54,8 @@
 					commentsFilter: $('#CommentsFilterId').val(),
 					processesFilter: $('#ProcessesFilterId').val(),
 					activityFilter: $('#ActivityFilterId').val(),
+					vendorsFilter: $('#VendorsFilterId').val(),
+					departmentsFilter: $('#DepartmentsFilterId').val(),
 					biProcessTitleFilter: $('#BIProcessTitleFilterId').val()
                     };
                 }
@@ -127,6 +129,16 @@
 					},
 					{
 						targets: 7,
+						 data: "bcDependency.vendors",
+						 name: "vendors"   
+					},
+					{
+						targets: 8,
+						 data: "bcDependency.departments",
+						 name: "departments"   
+					},
+					{
+						targets: 9,
 						 data: "biProcessTitle" ,
 						 name: "biProcessFk.title" 
 					}

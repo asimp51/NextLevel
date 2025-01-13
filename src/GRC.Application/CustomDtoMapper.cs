@@ -127,6 +127,10 @@ namespace GRC
     {
         public static void CreateMappings(IMapperConfigurationExpression configuration)
         {
+            configuration.CreateMap<CreateOrEditBIVendorDto, BIVendor>().ReverseMap();
+            configuration.CreateMap<BIVendorDto, BIVendor>().ReverseMap();
+            configuration.CreateMap<CreateOrEditBIGeneralDto, BIGeneral>().ReverseMap();
+            configuration.CreateMap<BIGeneralDto, BIGeneral>().ReverseMap();
             configuration.CreateMap<CreateOrEditBIProcessDto, BIProcess>().ReverseMap();
             configuration.CreateMap<BIProcessDto, BIProcess>().ReverseMap();
             configuration.CreateMap<CreateOrEditBIDepartmentDto, BIDepartment>().ReverseMap();

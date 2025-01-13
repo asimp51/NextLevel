@@ -1,6 +1,29 @@
 ﻿<?xml version="1.0" encoding="utf-8" ?>
 <localizationDictionary culture="en">
-  <texts>    <text name="StaffCount">Staff count</text>
+  <texts>    <text name="BIVendor">B i vendor</text>
+    <text name="GRC.BCM.BIVendor">BIVendor</text>
+    <text name="NondeliveryConsequences">Nondelivery consequences</text>
+    <text name="SLA">S l a</text>
+    <text name="BIVendorsHeaderInfo">B i vendors header info</text>
+    <text name="CreateNewBIVendor">Create new b i vendor</text>
+    <text name="EditBIVendor">Edit b i vendor</text>
+    <text name="DeleteBIVendor">Delete b i vendor</text>
+    <text name="BIVendors">B i vendors</text>
+    <text name="BIGeneral">B i general</text>
+    <text name="GRC.BCM.BIGeneral">BIGeneral</text>
+    <text name="PeakPeriod">Peak period</text>
+    <text name="MinimumLevel">Minimum level</text>
+    <text name="PrimaryLocation">Primary location</text>
+    <text name="IsRemoteWorkPosibble">Is remote work posibble</text>
+    <text name="Teams">Teams</text>
+    <text name="FTEMax">F t e max</text>
+    <text name="FTEMin">F t e min</text>
+    <text name="BIGeneralsHeaderInfo">B i generals header info</text>
+    <text name="CreateNewBIGeneral">Create new b i general</text>
+    <text name="EditBIGeneral">Edit b i general</text>
+    <text name="DeleteBIGeneral">Delete b i general</text>
+    <text name="BIGenerals">B i generals</text>
+    <text name="StaffCount">Staff count</text>
     <text name="Processes">Processes</text>
     <text name="BIProcessTitle">B i process title</text>
     <text name="PickBIProcess">Pick b i process</text>

@@ -18,6 +18,10 @@ namespace GRC.BCM.Dtos
 
         public string Activity { get; set; }
 
+        public string Vendors { get; set; }
+
+        public string Departments { get; set; }
+
         public int? BIProcessId { get; set; }
 
     }
