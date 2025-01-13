@@ -55,7 +55,14 @@
 					processesFilter: $('#ProcessesFilterId').val(),
 					activityFilter: $('#ActivityFilterId').val(),
 					vendorsFilter: $('#VendorsFilterId').val(),
-					departmentsFilter: $('#DepartmentsFilterId').val(),
+					upDepartmentsFilter: $('#UpDepartmentsFilterId').val(),
+					dNDepartmentsFilter: $('#DNDepartmentsFilterId').val(),
+					eActivityFilter: $('#EActivityFilterId').val(),
+					uActivityFilter: $('#UActivityFilterId').val(),
+					dActivityFilter: $('#DActivityFilterId').val(),
+					eCommentsFilter: $('#ECommentsFilterId').val(),
+					dCommentsFilter: $('#DCommentsFilterId').val(),
+					uCommentsFilter: $('#UCommentsFilterId').val(),
 					biProcessTitleFilter: $('#BIProcessTitleFilterId').val()
                     };
                 }
@@ -134,11 +141,46 @@
 					},
 					{
 						targets: 8,
-						 data: "bcDependency.departments",
-						 name: "departments"   
+						 data: "bcDependency.upDepartments",
+						 name: "upDepartments"   
 					},
 					{
 						targets: 9,
+						 data: "bcDependency.dnDepartments",
+						 name: "dnDepartments"   
+					},
+					{
+						targets: 10,
+						 data: "bcDependency.eActivity",
+						 name: "eActivity"   
+					},
+					{
+						targets: 11,
+						 data: "bcDependency.uActivity",
+						 name: "uActivity"   
+					},
+					{
+						targets: 12,
+						 data: "bcDependency.dActivity",
+						 name: "dActivity"   
+					},
+					{
+						targets: 13,
+						 data: "bcDependency.eComments",
+						 name: "eComments"   
+					},
+					{
+						targets: 14,
+						 data: "bcDependency.dComments",
+						 name: "dComments"   
+					},
+					{
+						targets: 15,
+						 data: "bcDependency.uComments",
+						 name: "uComments"   
+					},
+					{
+						targets: 16,
 						 data: "biProcessTitle" ,
 						 name: "biProcessFk.title" 
 					}

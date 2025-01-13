@@ -256,7 +256,7 @@
             // tableCell19
             // 
             this.tableCell19.ExpressionBindings.AddRange(new DevExpress.XtraReports.UI.ExpressionBinding[] {
-            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Tag", "[Items.Result.InternalAuditSchedule.AuditTeam]")});
+            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Tag", "[AuditTeam]")});
             this.tableCell19.Multiline = true;
             this.tableCell19.Name = "tableCell19";
             this.tableCell19.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 6, 0, 100F);
@@ -293,7 +293,7 @@
             // tableCell17
             // 
             this.tableCell17.ExpressionBindings.AddRange(new DevExpress.XtraReports.UI.ExpressionBinding[] {
-            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Tag", "[Items.Result.InternalAuditSchedule.Auditor]")});
+            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Tag", "[Auditor]")});
             this.tableCell17.Multiline = true;
             this.tableCell17.Name = "tableCell17";
             this.tableCell17.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 6, 0, 100F);
@@ -662,7 +662,7 @@
             // 
             this.pictureBox1.ExpressionBindings.AddRange(new DevExpress.XtraReports.UI.ExpressionBinding[] {
             new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "ImageUrl", "\'https://mynextlevel.online/TenantCustomization/GetLogo?tenantId=\'+[InternalAudit" +
-                    "Schedules].[InternalAuditSchedule].[TenantId]\n\n")});
+                    "Schedule].[TenantId]")});
             this.pictureBox1.LocationFloat = new DevExpress.Utils.PointFloat(166.667F, 39.583F);
             this.pictureBox1.Name = "pictureBox1";
             this.pictureBox1.SizeF = new System.Drawing.SizeF(316.667F, 78.125F);

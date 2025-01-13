@@ -1,6 +1,14 @@
 ﻿<?xml version="1.0" encoding="utf-8" ?>
 <localizationDictionary culture="en">
-  <texts>    <text name="BIVendor">B i vendor</text>
+  <texts>    <text name="UpDepartments">Up departments</text>
+    <text name="DNDepartments">D n departments</text>
+    <text name="EActivity">E activity</text>
+    <text name="UActivity">U activity</text>
+    <text name="DActivity">D activity</text>
+    <text name="EComments">E comments</text>
+    <text name="DComments">D comments</text>
+    <text name="UComments">U comments</text>
+    <text name="BIVendor">B i vendor</text>
     <text name="GRC.BCM.BIVendor">BIVendor</text>
     <text name="NondeliveryConsequences">Nondelivery consequences</text>
     <text name="SLA">S l a</text>

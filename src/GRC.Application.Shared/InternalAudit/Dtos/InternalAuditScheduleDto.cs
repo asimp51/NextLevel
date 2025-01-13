@@ -70,7 +70,6 @@ namespace GRC.InternalAudit.Dtos
 
     public class AuditReportViewModel
     {
-        public AuditReportTypeDataViewModel AuditReportTypeData { get; set; }
 
 
         
