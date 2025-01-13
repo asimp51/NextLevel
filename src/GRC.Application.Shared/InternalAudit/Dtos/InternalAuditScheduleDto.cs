@@ -56,7 +56,6 @@ namespace GRC.InternalAudit.Dtos
 		public virtual string AutoCode { get; set; }
         public InternalAuditPlanDto InternalAuditPlan { get; set; }
 
-
     }
     public class AuditReportTypeDataViewModel
     {
@@ -64,11 +63,10 @@ namespace GRC.InternalAudit.Dtos
         public List<string> MainClause { get; set; }
         public List<double?> MainClausePer { get; set; }
         public double TotalFindings { get; set; }
-        public List<AuditReportViewModel> InternalAuditSchedules { get; set; } // Add this property  
+		public List<AuditReportViewModel> InternalAuditSchedules { get; set; } // Add this property  
+	}
 
-    }
-
-    public class AuditReportViewModel
+	public class AuditReportViewModel
     {
 
 
