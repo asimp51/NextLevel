@@ -62,7 +62,11 @@
     <text name="Methodology">Methodology</text>
     <text name="Purpose">Purpose</text>
     <text name="Steps">Steps</text>
-    <text name="BusinessImpactsHeaderInfo">Business impacts header info</text>
+	  <text name="PrimaryChampionName">Primary Champion Name</text>
+	  <text name="SecondaryChampionName">Secondary Champion Name</text>
+
+
+	  <text name="BusinessImpactsHeaderInfo">Business impacts header info</text>
     <text name="CreateNewBusinessImpact">Create new BIA</text>
     <text name="EditBusinessImpact">Edit BIA</text>
     <text name="DeleteBusinessImpact">Delete business impact</text>
@@ -94,8 +98,8 @@
     <text name="BCRecoveryPointObjectives">B c recovery point objectives</text>
     <text name="BCResource">B c resource</text>
     <text name="GRC.BCM.BCResource">BCResource</text>
-    <text name="ResourceCategory">Resource category</text>
-    <text name="Subcategory">Subcategory</text>
+    <text name="ResourceCategory">Resource Name</text>
+    <text name="AddSubcategory">Add another subcategory (Optional)</text>
     <text name="BCResourcesHeaderInfo">B c resources header info</text>
     <text name="CreateNewBCResource">Create new b c resource</text>
     <text name="EditBCResource">Edit b c resource</text>
@@ -159,6 +163,10 @@
 	  <text name="Applications">Applications</text>
 	  <text name="AddProcess">Add Process</text>
 	  <text name="EditProcess">Edit Process</text>
+	  <text name="Process">Process</text>
+	  <text name="StaffDetail">Staff Detail</text>
+	  <text name="DepartmentDetails">Department Detail</text>
+	  <text name="ImpactAnalysis">Impact Analysis</text>
 
 
 

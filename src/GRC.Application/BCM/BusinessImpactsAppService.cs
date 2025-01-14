@@ -19,6 +19,8 @@ using Microsoft.Data.SqlClient;
 using GRC.StoreProcedure;
 using GRC.RiskManagement;
 using GRC.Inspection;
+using GRC.ObjectiveManagement.Dtos;
+using GRC.LookUps;
 
 namespace GRC.BCM
 {
@@ -28,12 +30,14 @@ namespace GRC.BCM
         private readonly IRepository<BusinessImpact> _businessImpactRepository;
         private readonly IStoreProcedureRepository _storeProcedureRepository;
         private readonly IRepository<BIDepartment> _biDepartmentRepository;
+        private readonly IRepository<TblTeam, int> _lookup_tblTeamRepository;
 
-        public BusinessImpactsAppService(IRepository<BIDepartment> biDepartmentRepository,IStoreProcedureRepository storeProcedureRepository,IRepository<BusinessImpact> businessImpactRepository)
+        public BusinessImpactsAppService(IRepository<TblTeam, int> lookup_tblTeamRepository,IRepository<BIDepartment> biDepartmentRepository,IStoreProcedureRepository storeProcedureRepository,IRepository<BusinessImpact> businessImpactRepository)
         {
             _businessImpactRepository = businessImpactRepository;
             _storeProcedureRepository = storeProcedureRepository;
             _biDepartmentRepository = biDepartmentRepository;
+            _lookup_tblTeamRepository = lookup_tblTeamRepository;
         }
 
         public async Task<PagedResultDto<GetBusinessImpactForViewDto>> GetAll(GetAllBusinessImpactsInput input)
@@ -174,6 +178,11 @@ namespace GRC.BCM
                 businessImpact.OrganizationUnits = string.Join(",", input.OrganizationUnits);
 
             }
+            if (input.Teams != null)
+            {
+                businessImpact.Teams = string.Join(",", input.Teams);
+
+            }
             if (AbpSession.TenantId != null)
             {
                 businessImpact.TenantId = (int?)AbpSession.TenantId;
@@ -197,6 +206,17 @@ namespace GRC.BCM
 
         }
 
+        public async Task<List<ObjectiveTblTeamLookupTableDto>> GetAllTblTeamForTableDropdown()
+        {
+            return await _lookup_tblTeamRepository.GetAll()
+                .Select(tblTeam => new ObjectiveTblTeamLookupTableDto
+                {
+                    Id = tblTeam.Id,
+                    DisplayName = tblTeam == null || tblTeam.TeamName == null ? "" : tblTeam.TeamName.ToString()
+                }).ToListAsync();
+        }
+
+
         [AbpAuthorize(AppPermissions.Pages_BusinessImpacts_Edit)]
         protected virtual async Task Update(CreateOrEditBusinessImpactDto input)
         {
@@ -204,6 +224,11 @@ namespace GRC.BCM
             if (input.OrganizationUnits != null)
             {
                 input.OrganizationUnits = string.Join(",", input.OrganizationUnits);
+
+            }
+            if (input.Teams != null)
+            {
+                businessImpact.Teams = string.Join(",", input.Teams);
 
             }
             ObjectMapper.Map(input, businessImpact);

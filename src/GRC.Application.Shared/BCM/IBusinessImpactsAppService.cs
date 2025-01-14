@@ -5,6 +5,7 @@ using Abp.Application.Services;
 using Abp.Application.Services.Dto;
 using GRC.BCM.Dtos;
 using GRC.Dto;
+using GRC.ObjectiveManagement.Dtos;
 using Microsoft.AspNetCore.Mvc.Rendering;
 
 namespace GRC.BCM
@@ -12,6 +13,7 @@ namespace GRC.BCM
     public interface IBusinessImpactsAppService : IApplicationService
     {
         Task<PagedResultDto<GetBusinessImpactForViewDto>> GetAll(GetAllBusinessImpactsInput input);
+        Task<List<ObjectiveTblTeamLookupTableDto>> GetAllTblTeamForTableDropdown();
 
         Task<GetBusinessImpactForEditOutput> GetBusinessImpactForEdit(EntityDto input);
         Task<IEnumerable<SelectListItem>> GetAllOrganizationUnitForTableDropdown();

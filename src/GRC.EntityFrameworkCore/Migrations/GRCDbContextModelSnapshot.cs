@@ -2080,20 +2080,32 @@ namespace GRC.Migrations
                     b.Property<long?>("CreatorUserId")
                         .HasColumnType("bigint");
 
+                    b.Property<string>("DActivity")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("DComments")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("DNDepartments")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<long?>("DeleterUserId")
                         .HasColumnType("bigint");
 
                     b.Property<DateTime?>("DeletionTime")
                         .HasColumnType("datetime2");
 
-                    b.Property<string>("Departments")
-                        .HasColumnType("nvarchar(max)");
-
                     b.Property<string>("DependencyType")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("Description")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("EActivity")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("EComments")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<bool>("IsDeleted")
@@ -2110,6 +2122,15 @@ namespace GRC.Migrations
 
                     b.Property<int?>("TenantId")
                         .HasColumnType("int");
+
+                    b.Property<string>("UActivity")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("UComments")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("UpDepartments")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("Vendors")
                         .HasColumnType("nvarchar(max)");
@@ -2447,8 +2468,14 @@ namespace GRC.Migrations
                         .HasColumnType("int")
                         .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
 
+                    b.Property<string>("Activity")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<int?>("BIProcessId")
                         .HasColumnType("int");
+
+                    b.Property<string>("Comments")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<DateTime>("CreationTime")
                         .HasColumnType("datetime2");
@@ -2456,13 +2483,34 @@ namespace GRC.Migrations
                     b.Property<long?>("CreatorUserId")
                         .HasColumnType("bigint");
 
+                    b.Property<string>("DActivity")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("DComments")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("DNDepartments")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<long?>("DeleterUserId")
                         .HasColumnType("bigint");
 
                     b.Property<DateTime?>("DeletionTime")
                         .HasColumnType("datetime2");
 
+                    b.Property<string>("DependencyDescription")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("DependencyType")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("Description")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("EActivity")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("EComments")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<int?>("FTEMax")
@@ -2495,11 +2543,26 @@ namespace GRC.Migrations
                     b.Property<long?>("ProcessOwner")
                         .HasColumnType("bigint");
 
+                    b.Property<string>("Processes")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("Teams")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<int?>("TenantId")
                         .HasColumnType("int");
+
+                    b.Property<string>("UActivity")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("UComments")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("UpDepartments")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Vendors")
+                        .HasColumnType("nvarchar(max)");
 
                     b.HasKey("Id");
 

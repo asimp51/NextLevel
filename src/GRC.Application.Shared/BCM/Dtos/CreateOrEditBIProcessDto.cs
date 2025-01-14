@@ -15,8 +15,10 @@ namespace GRC.BCM.Dtos
 
         public int? OrganizationUnitId { get; set; }
         public int? BusinessImpactId { get; set; }
-       
 
+        public virtual List<BIGeneralDto> BIGenerals { get; set; }
+
+        public virtual List<BIVendorDto> BIVendors { get; set; }
 
     }
 }

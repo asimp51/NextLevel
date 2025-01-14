@@ -35,21 +35,23 @@ namespace GRC.Web.Areas.App.Controllers
         }
 
         [AbpMvcAuthorize(AppPermissions.Pages_BIDepartments_Create, AppPermissions.Pages_BIDepartments_Edit)]
-        public async Task<PartialViewResult> CreateOrEditModal(int? id)
+        public async Task<PartialViewResult> CreateOrEditModal(int id, string Activityname, int ImpactId)
         {
             GetBIDepartmentForEditOutput getBIDepartmentForEditOutput;
 
-            if (id.HasValue)
-            {
-                getBIDepartmentForEditOutput = await _biDepartmentsAppService.GetBIDepartmentForEdit(new EntityDto { Id = (int)id });
-            }
-            else
-            {
+            getBIDepartmentForEditOutput = await _biDepartmentsAppService.GetBIDepartmentForEdit(id, ImpactId);
+
+            if (getBIDepartmentForEditOutput.BIDepartment == null)
+            { 
                 getBIDepartmentForEditOutput = new GetBIDepartmentForEditOutput
                 {
-                    BIDepartment = new CreateOrEditBIDepartmentDto()
+                    BIDepartment = new CreateOrEditBIDepartmentDto
+                    {
+                        BusinessImpactId = ImpactId,
+                        OrganizationUnitId=id
+                    }
                 };
-            }
+        }
 
             var viewModel = new CreateOrEditBIDepartmentModalViewModel()
             {
@@ -58,9 +60,10 @@ namespace GRC.Web.Areas.App.Controllers
                 OrganizationUnitDisplayName = getBIDepartmentForEditOutput.OrganizationUnitDisplayName,
                 UserName = getBIDepartmentForEditOutput.UserName,
                 UserName2 = getBIDepartmentForEditOutput.UserName2,
-                BIDepartmentBusinessImpactList = await _biDepartmentsAppService.GetAllBusinessImpactForTableDropdown(),
-                BIDepartmentOrganizationUnitList = await _biDepartmentsAppService.GetAllOrganizationUnitForTableDropdown(),
+           //     BIDepartmentBusinessImpactList = await _biDepartmentsAppService.GetAllBusinessImpactForTableDropdown(),
+             //   BIDepartmentOrganizationUnitList = await _biDepartmentsAppService.GetAllOrganizationUnitForTableDropdown(),
                 BIDepartmentUserList = await _biDepartmentsAppService.GetAllUserForTableDropdown(),
+                RiskActivityActivity = Activityname
 
             };
 

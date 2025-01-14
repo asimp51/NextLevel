@@ -38,7 +38,7 @@ namespace GRC.Web.Areas.App.Views.BusinessImpacts.Components.BusinessImpactDepar
          
 
         }
-        public async Task<IViewComponentResult> InvokeAsync(long[] Departments)
+        public async Task<IViewComponentResult> InvokeAsync(long[] Departments,int? businessImpactId)
         {
 
 
@@ -48,6 +48,7 @@ namespace GRC.Web.Areas.App.Views.BusinessImpacts.Components.BusinessImpactDepar
             var model = new BusinessImpactsViewModel()
         {
                 OrganizationUnits = OrganizationUnits,
+                BusinessImpactId = businessImpactId
 
         };
 

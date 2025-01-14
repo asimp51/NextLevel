@@ -19,6 +19,7 @@ using GRC.Storage;
 using GRC.RiskManagement.Dtos;
 using GRC.RiskManagement;
 using Abp.Organizations;
+using Newtonsoft.Json;
 
 namespace GRC.BCM
 {
@@ -140,6 +141,21 @@ namespace GRC.BCM
 
             return output;
         }
+
+        public async Task<GetBIProcessForEditOutput> GetProcessForView(int id)
+        {
+            var riskHazard = (from rh in _biProcessRepository.GetAll().Include(c => c.BIGenerals)
+                              .Include(c => c.BIVendors)
+                            //  .Include(c => c.RiskHazardResponsibilties)
+                              where rh.Id == id
+                              select rh).FirstOrDefault();
+
+
+            var output = new GetBIProcessForEditOutput { BIProcess = ObjectMapper.Map<CreateOrEditBIProcessDto>(riskHazard) };
+        
+            return output;
+        }
+
 
         public async Task CreateOrEdit(CreateOrEditBIProcessDto input)
         {

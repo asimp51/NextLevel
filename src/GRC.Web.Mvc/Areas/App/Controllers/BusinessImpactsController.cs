@@ -70,16 +70,18 @@ namespace GRC.Web.Areas.App.Controllers
             {
                 BusinessImpact = getBusinessImpactForEditOutput.BusinessImpact,
                 BusinessImpactOrganizationUnitList = await _businessImpactsAppService.GetAllOrganizationUnitForTableDropdown(),
-                OrganizationUnits = getBusinessImpactForEditOutput.BusinessImpact.OrganizationUnits != null ? getBusinessImpactForEditOutput.BusinessImpact.OrganizationUnits.Split(',').Select(item => { long.TryParse(item, out long id); return id; }).ToArray() : null
+                OrganizationUnits = getBusinessImpactForEditOutput.BusinessImpact.OrganizationUnits != null ? getBusinessImpactForEditOutput.BusinessImpact.OrganizationUnits.Split(',').Select(item => { long.TryParse(item, out long id); return id; }).ToArray() : null,
+                BusinessImpactTblTeamList = await _businessImpactsAppService.GetAllTblTeamForTableDropdown(),
+                Teams = getBusinessImpactForEditOutput.BusinessImpact.Teams != null ? getBusinessImpactForEditOutput.BusinessImpact.Teams.Split(',').Select(item => { int.TryParse(item, out int id); return id; }).ToArray() : null
 
             };
             return View(viewModel);
         }
         [HttpGet]
-        public async Task<ViewComponentResult> UpdateDepartmentsVC(string Departments)
+        public async Task<ViewComponentResult> UpdateDepartmentsVC(string Departments, int? businessImpactId)
         {
             long[] longOrganizationUnits = Departments.Split(',').Select(item => long.TryParse(item.Trim(), out long id) ? id : 0).ToArray();
-            return ViewComponent("BusinessImpactDepartments", new { Departments = longOrganizationUnits });
+            return ViewComponent("BusinessImpactDepartments", new { Departments = longOrganizationUnits , businessImpactId= businessImpactId });
         }
     }
 }

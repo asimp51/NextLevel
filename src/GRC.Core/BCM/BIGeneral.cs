@@ -39,5 +39,33 @@ namespace GRC.BCM
         [ForeignKey("BIProcessId")]
         public BIProcess BIProcessFk { get; set; }
 
+        public virtual string DependencyType { get; set; }
+
+        public virtual string DependencyDescription { get; set; }
+
+        public virtual string Comments { get; set; }
+
+        public virtual string Processes { get; set; }
+
+        public virtual string Activity { get; set; }
+
+        public virtual string Vendors { get; set; }
+
+        public virtual string UpDepartments { get; set; }
+
+        public virtual string DNDepartments { get; set; }
+
+        public virtual string EActivity { get; set; }
+
+        public virtual string UActivity { get; set; }
+
+        public virtual string DActivity { get; set; }
+
+        public virtual string EComments { get; set; }
+
+        public virtual string DComments { get; set; }
+
+        public virtual string UComments { get; set; }
+
     }
 }

@@ -50,20 +50,24 @@
                         <label class="form-label" for="InternalAuditSchedule_AuditCode">@L("RiskCode")*</label>
                         <input class="form-control form-control-sm" id="Risk_AuditCode" placeholder="Auto Generated" readonly value="@Model.BusinessImpact.AutoCode" type="text" name="riskCode" />
                     </div> *@
-                    <div class="col-md-6 mb-3">
+                    <div class="col-md-4 mb-3">
                         <label class="form-label" for="ManagementReview_MeetingType">@L("Title")<span class="text-danger">*</span></label>
                         <input class="form-control" id="BusinessImpact_Title" value="@Model.BusinessImpact.Title" type="text" name="title" required />
 
 
                     </div>
-                    <div class="col-md-6 mb-3">
+                    <div class="col-md-3 mb-3">
                         <label class="form-label" for="validationCustom01">@L("NextReviewDate")* </label>
                         <input class="form-control m-input date-picker" id="BusinessImpact_NextReviewDate" type="text" name="nextReviewDate" value="@Model.BusinessImpact.NextReviewDate" />
 
                    
 @*                         @Html.DropDownList("organizationUnits", (IEnumerable<SelectListItem>)Model.BusinessImpactOrganizationUnitList, @L("SelectAOrganizationUnit"), new { @class = "form-control", @id = "organizationUnitId", @required = "required" })
  *@                    </div>
+  <div class="col-md-5 mb-3">
+                        <label class="form-label" for="validationCustom01">@L("Teams") <span class="text-danger">*</span> </label>
+                        @Html.ListBoxFor(model => model.Teams, new SelectList(Model.BusinessImpactTblTeamList, "Id", "DisplayName"), new { @class = "form-control select2-employee", @multiple = "multiple", @id = "teams" })
 
+                    </div>
 
 
                 </div>
@@ -116,9 +120,11 @@
                         @{
                             long[] Departments = Model.OrganizationUnits;
                         }
-                        @await Component.InvokeAsync(typeof(BusinessImpactDepartmentsViewComponent), new { Departments = Departments })
+                        @if(Departments!=null)
+                        {
+                            @await Component.InvokeAsync(typeof(BusinessImpactDepartmentsViewComponent), new { Departments = Departments, businessImpactId = @Model.BusinessImpact.Id })
 
-
+                        }
                     </div>
                 </div>
 

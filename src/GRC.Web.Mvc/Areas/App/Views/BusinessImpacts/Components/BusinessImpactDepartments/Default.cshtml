@@ -23,7 +23,7 @@
                 @if(itm.Id!=null)
                 {
                     <div data-repeater-item="">
-                        <input type="hidden" id="BusinessImpactId" name="BusinessImpactId" value="@itm.Id" />
+                        <input type="hidden" id="BusinessImpactId" name="BusinessImpactId" value="@Model.BusinessImpactId" />
 
                     <div class="row">
                         <div class="col-md-8 mb-3">
@@ -49,13 +49,17 @@
                                 </div>
                             </div>
                         </div>
-                      
+                            @if (@Model.BusinessImpactId!=null)
+                       {
                         <div class="col-md-4">
-                            <a class="btn btn-outline-warning1 waves-effect waves-themed addhazard" href="javascript:void(0);" id="@itm.Id" rel="tooltip" data-title="@itm.DisplayName" title="" data-placement="bottom" data-original-title="Add Process">
-                                <i class="fal fa-exclamation-triangle mr-1"></i>Start Assessment@*  @(Model.BIDepartments[j].BIProcesses.Count > 0 ? L("EditProcess") : L("AddProcess")) *@
-                                <span class="badge1 badge-pill badge-warning fw-400 l-h-n">
-@*                                     @Model.BIDepartments[j].BIProcesses.Count
- *@                                </span>
+                                    <a class="btn btn-outline-danger waves-effect waves-themed addrisk" href="javascript:void(0);" id="@itm.Id" data-ImpactId="@Model.BusinessImpactId" rel="tooltip" data-title="@itm.DisplayName" title="" data-placement="bottom" data-original-title="Department Info">
+                                   @*  <i class="fal fa-bomb mr-1"></i> *@ Department Information
+                                </a>
+                                    <a class="btn btn-outline-warning1 waves-effect waves-themed addhazard" href="javascript:void(0);" id="@itm.Id" data-ImpactId="@Model.BusinessImpactId" rel="tooltip" data-title="@itm.DisplayName" title="" data-placement="bottom" data-original-title="Add Process">
+                               @*  <i class="fal fa-exclamation-triangle mr-1"></i> *@Start Assessment@*  @(Model.BIDepartments[j].BIProcesses.Count > 0 ? L("EditProcess") : L("AddProcess")) *@
+                                    @*    <span class="badge1 badge-pill badge-warning fw-400 l-h-n">
+                                   @Model.BIDepartments[j].BIProcesses.Count
+                                </span>*@ 
                             </a>
                            @*  @if (Model.RiskActivities[j].BIProcesses.Count > 0)
                             {
@@ -65,7 +69,7 @@
                         
                             } *@
                         </div>
-
+                        }
 
 
                     </div>

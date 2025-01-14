@@ -18,6 +18,9 @@ using Abp.Authorization;
 using Microsoft.EntityFrameworkCore;
 using Abp.UI;
 using GRC.Storage;
+using GRC.MRM.Dtos;
+using Microsoft.Data.SqlClient;
+using GRC.StoreProcedure;
 
 namespace GRC.BCM
 {
@@ -28,14 +31,15 @@ namespace GRC.BCM
         private readonly IRepository<BusinessImpact, int> _lookup_businessImpactRepository;
         private readonly IRepository<OrganizationUnit, long> _lookup_organizationUnitRepository;
         private readonly IRepository<User, long> _lookup_userRepository;
+        private readonly IStoreProcedureRepository _storeProcedureRepository;
 
-        public BIDepartmentsAppService(IRepository<BIDepartment> biDepartmentRepository, IRepository<BusinessImpact, int> lookup_businessImpactRepository, IRepository<OrganizationUnit, long> lookup_organizationUnitRepository, IRepository<User, long> lookup_userRepository)
+        public BIDepartmentsAppService(IStoreProcedureRepository storeProcedureRepository,IRepository<BIDepartment> biDepartmentRepository, IRepository<BusinessImpact, int> lookup_businessImpactRepository, IRepository<OrganizationUnit, long> lookup_organizationUnitRepository, IRepository<User, long> lookup_userRepository)
         {
             _biDepartmentRepository = biDepartmentRepository;
             _lookup_businessImpactRepository = lookup_businessImpactRepository;
             _lookup_organizationUnitRepository = lookup_organizationUnitRepository;
             _lookup_userRepository = lookup_userRepository;
-
+            _storeProcedureRepository = storeProcedureRepository;
         }
 
         public async Task<PagedResultDto<GetBIDepartmentForViewDto>> GetAll(GetAllBIDepartmentsInput input)
@@ -120,12 +124,13 @@ namespace GRC.BCM
         }
 
         [AbpAuthorize(AppPermissions.Pages_BIDepartments_Edit)]
-        public async Task<GetBIDepartmentForEditOutput> GetBIDepartmentForEdit(EntityDto input)
+        public async Task<GetBIDepartmentForEditOutput> GetBIDepartmentForEdit(int id,int ImpactId)
         {
-            var biDepartment = await _biDepartmentRepository.FirstOrDefaultAsync(input.Id);
+            var biDepartment = await _biDepartmentRepository.FirstOrDefaultAsync(c=>c.OrganizationUnitId==id && c.BusinessImpactId==ImpactId);
 
             var output = new GetBIDepartmentForEditOutput { BIDepartment = ObjectMapper.Map<CreateOrEditBIDepartmentDto>(biDepartment) };
-
+            if(output.BIDepartment!=null)
+            { 
             if (output.BIDepartment.BusinessImpactId != null)
             {
                 var _lookupBusinessImpact = await _lookup_businessImpactRepository.FirstOrDefaultAsync((int)output.BIDepartment.BusinessImpactId);
@@ -149,7 +154,7 @@ namespace GRC.BCM
                 var _lookupUser = await _lookup_userRepository.FirstOrDefaultAsync((long)output.BIDepartment.SecondaryUserId);
                 output.UserName2 = _lookupUser?.Name?.ToString();
             }
-
+            }
             return output;
         }
 
@@ -215,14 +220,51 @@ namespace GRC.BCM
         }
 
         [AbpAuthorize(AppPermissions.Pages_BIDepartments)]
-        public async Task<List<BIDepartmentUserLookupTableDto>> GetAllUserForTableDropdown()
+        public async Task<IEnumerable<Employee>> GetAllUserForTableDropdown()
         {
-            return await _lookup_userRepository.GetAll()
-                .Select(user => new BIDepartmentUserLookupTableDto
+            var parameters = new SqlParameter[] {
+                new  SqlParameter("@TenantId", AbpSession.TenantId ?? 0)
+            };
+            var data = ObjectMapper.Map<List<Employee>>(await _storeProcedureRepository.GetStoreProcedureService("GetAllUserWithDepartment", parameters));
+            var groupedData = data.GroupBy(c => new { c.DisplayName, c.Id, c.ParentId }).ToList();
+            List<Employee> result = new List<Employee>();
+
+            foreach (var group in groupedData)
+            {
+                var parentNode = new Employee
                 {
-                    Id = user.Id,
-                    DisplayName = user == null || user.Name == null ? "" : user.Name.ToString()
-                }).ToListAsync();
+                    Id = group.Key.Id,
+                    ParentId = group.Key.ParentId,
+                    Fullname = group.Key.DisplayName,
+                    Icon = "home",
+                    Expanded = true,
+                    HasTeam = true,
+                    selectable = false,
+                };
+                result.Add(parentNode);
+                if (group.Key.ParentId != null)
+                {
+                    foreach (var itm in group)
+                    {
+                        var childNode = new Employee
+                        {
+                            Id = (itm.Id + "-" + itm.UserId),
+                            ParentId = group.Key.Id,
+                            UserId = itm.UserId,
+                            Fullname = itm.Fullname,
+                            DesignationTitle = itm.DesignationTitle,
+                            Expanded = true,
+                            HasTeam = true,
+                            selectable = true,
+                        };
+                        result.Add(childNode);
+                    }
+                }
+
+
+            }
+            return result;
+
         }
 
     }

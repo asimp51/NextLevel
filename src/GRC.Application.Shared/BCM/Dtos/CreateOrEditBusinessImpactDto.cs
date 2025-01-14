@@ -23,6 +23,7 @@ namespace GRC.BCM.Dtos
         public string OrganizationUnits { get; set; }
         public List<BIDepartmentDto> Departments { get; set; }
 
+        public virtual string Teams { get; set; }
 
     }
 }

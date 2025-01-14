@@ -8,6 +8,7 @@ using System.Collections.Generic;
 using System.Collections.Generic;
 using System.Collections.Generic;
 using System.Collections.Generic;
+using GRC.MRM.Dtos;
 
 namespace GRC.BCM
 {
@@ -15,7 +16,7 @@ namespace GRC.BCM
     {
         Task<PagedResultDto<GetBIDepartmentForViewDto>> GetAll(GetAllBIDepartmentsInput input);
 
-        Task<GetBIDepartmentForEditOutput> GetBIDepartmentForEdit(EntityDto input);
+        Task<GetBIDepartmentForEditOutput> GetBIDepartmentForEdit(int id,int ImpactId);
 
         Task CreateOrEdit(CreateOrEditBIDepartmentDto input);
 
@@ -25,7 +26,7 @@ namespace GRC.BCM
 
         Task<List<BIDepartmentOrganizationUnitLookupTableDto>> GetAllOrganizationUnitForTableDropdown();
 
-        Task<List<BIDepartmentUserLookupTableDto>> GetAllUserForTableDropdown();
+        Task<IEnumerable<Employee>> GetAllUserForTableDropdown();
 
     }
 }

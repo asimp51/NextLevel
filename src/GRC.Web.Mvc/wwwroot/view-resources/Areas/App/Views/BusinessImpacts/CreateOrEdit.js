@@ -5,16 +5,16 @@
         var _$businessImpactInformationForm = $('form[name=BusinessImpactInformationsForm]');
         _$businessImpactInformationForm.validate();
 
-        var _createOrEditHModal = new app.RightModalManager({
-            viewUrl: abp.appPath + 'App/BIProcesses/AddOrEdit',
+        var _createOrEditHModal = new app.XL1ModalManager({
+            viewUrl: abp.appPath + 'App/BIProcesses/CreateOrEditModal',
             scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/BIProcesses/_CreateOrEditModal.js',
             modalClass: 'CreateOrEditBIProcessModal'
         });
 
-        var _createOrEditRModal = new app.XL1ModalManager({
-            viewUrl: abp.appPath + 'App/BIProcesses/CreateOrEditModal',
-            //  scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/RiskHazards/_CreateOrEditModal.js',
-            modalClass: 'CreateOrEditBIProcessModal'
+        var _createOrEditRModal = new app.ModalManager({
+            viewUrl: abp.appPath + 'App/BIDepartments/CreateOrEditModal',
+            scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/BIDepartments/_CreateOrEditModal.js',
+            modalClass: 'CreateOrEditBIDepartmentModal'
         });
         function formatState(state) {
             debugger;
@@ -35,18 +35,20 @@
         $(".select2-employee").select2();
 
         $(document).on("click", ".addhazard", function () {
+            debugger
             var id = this.id;
             var activity = $(this).data("title");
-            var type = $(this).data("type");
+            var ImpactId = $(this).data("impactid");
 
-            _createOrEditHModal.open({ id: id, Activityname: activity });
+            _createOrEditHModal.open({ id: id, Activityname: activity, ImpactId: ImpactId });
 
         });
 
         $(document).on("click", ".addrisk", function () {
             var id = this.id;
             var activity = $(this).data("title");
-            _createOrEditRModal.open({ id: id, Activityname: activity });
+            var ImpactId = $(this).data("impactid");
+            _createOrEditRModal.open({ id: id, Activityname: activity, ImpactId: ImpactId });
 
         });
 
@@ -62,7 +64,7 @@
             //   e.preventDefault()
 
             $.get(abp.appPath + "App/BusinessImpacts/UpdateDepartmentsVC",
-                { Departments: input.departments },
+                { Departments: input.departments, businessImpactId: input.id },
                 function (data) {
                     $(".RiskActivity").html(" ");
                     debugger
@@ -289,7 +291,7 @@
                 return $(this).val();
             }).get().join(', ');
             console.log('Selected options:', selectedOptions);
-            abp.event.trigger('app.UpdateActivity', { departments: selectedOptions })
+            abp.event.trigger('app.UpdateActivity', { departments: selectedOptions, businessImpactId: $("#id").val() })
         });
         function save(successCallback) {
             if (!_$businessImpactInformationForm.valid()) {
@@ -315,8 +317,12 @@
             var selectedOptions = $("#organizationUnits").find(':selected').map(function () {
                 return $(this).val();
             }).get().join(', ');
+            var selectedOptions1 = $("#teams").find(':selected').map(function () {
+                return $(this).val();
+            }).get().join(', ');
             // businessImpact.Departments = Departments,
             businessImpact.OrganizationUnits = selectedOptions;
+            businessImpact.Teams = selectedOptions1;
 
 
             abp.ui.setBusy();
@@ -327,7 +333,7 @@
 
                 abp.notify.info(app.localize('SavedSuccessfully'));
                 abp.event.trigger('app.createOrEditBusinessImpactModalSaved');
-                abp.event.trigger('app.UpdateActivity', { id: data });
+                abp.event.trigger('app.UpdateActivity', { departments: selectedOptions, id: data });
 
                 //if(typeof(successCallback)==='function'){
                 //     successCallback();

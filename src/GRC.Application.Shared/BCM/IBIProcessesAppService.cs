@@ -13,7 +13,7 @@ namespace GRC.BCM
         Task<PagedResultDto<GetBIProcessForViewDto>> GetAll(GetAllBIProcessesInput input);
         Task<GetBIProcessForEditOutput> GetAllBIProcess(EntityDto input);
         Task<GetBIProcessForEditOutput> GetBIProcessForEdit(EntityDto input);
-
+        Task<GetBIProcessForEditOutput> GetProcessForView(int id);
         Task CreateOrEdit(CreateOrEditBIProcessDto input);
 
         Task Delete(EntityDto input);

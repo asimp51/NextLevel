@@ -680,6 +680,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Compile Include="Areas\App\Views\BIProcesses\Components\Process\ProcessViewComponent.cs" />
     <Compile Include="Areas\App\Views\BusinessImpacts\Components\BusinessImpactDepartments\BusinessImpactDepartmentsViewComponent.cs" />
     <Compile Include="Areas\App\Views\CorrectiveActions\Components\CARReport\CARReportViewComponent.cs" />
     <Compile Include="Areas\App\Views\CorrectiveActions\Components\CARStats\CARStatsViewComponent.cs" />
@@ -850,6 +851,8 @@
     <None Include="Areas\App\Views\BIDepartments\Index.cshtml" />
     <None Include="Areas\App\Views\BIDepartments\_CreateOrEditModal.cshtml" />
     <None Include="Areas\App\Views\BIProcesses\AddOrEdit.cshtml" />
+    <None Include="Areas\App\Views\BIProcesses\Components\Process\Default.cshtml" />
+    <None Include="Areas\App\Views\BIProcesses\Components\Process\zt0aubn0.5ws~" />
     <None Include="Areas\App\Views\BIProcesses\Index.cshtml" />
     <None Include="Areas\App\Views\BIProcesses\_CreateOrEditModal.cshtml" />
     <None Include="Areas\App\Views\BodyParts\Index.cshtml" />
@@ -2134,6 +2137,12 @@
   </ItemGroup>
 
   <ItemGroup>
+    <None Update="Areas\App\Views\BIProcesses\Components\Process\Default.cshtml">
+      <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+    </None>
+    <None Update="Areas\App\Views\BIProcesses\Components\Process\zt0aubn0.5ws~">
+      <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+    </None>
     <None Update="Areas\App\Views\DocumentManagements\_UploadFile.cshtml">
       <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
     </None>

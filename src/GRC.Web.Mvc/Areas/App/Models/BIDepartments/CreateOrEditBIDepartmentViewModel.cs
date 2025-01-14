@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.Collections.Generic;
 
 using Abp.Extensions;
+using GRC.MRM.Dtos;
 
 namespace GRC.Web.Areas.App.Models.BIDepartments
 {
@@ -15,6 +16,7 @@ namespace GRC.Web.Areas.App.Models.BIDepartments
         public string BusinessImpactTitle { get; set; }
 
         public string OrganizationUnitDisplayName { get; set; }
+        public string RiskActivityActivity { get; set; }
 
         public string UserName { get; set; }
 
@@ -24,7 +26,7 @@ namespace GRC.Web.Areas.App.Models.BIDepartments
 
         public List<BIDepartmentOrganizationUnitLookupTableDto> BIDepartmentOrganizationUnitList { get; set; }
 
-        public List<BIDepartmentUserLookupTableDto> BIDepartmentUserList { get; set; }
+        public IEnumerable<Employee> BIDepartmentUserList { get; set; }
 
         public bool IsEditMode => BIDepartment.Id.HasValue;
     }

@@ -24,8 +24,9 @@
 
         this.init = function (modalManager) {
             _modalManager = modalManager;
+            modalId = _modalManager.getModalId();
+            var modal = _modalManager.getModal();
 
-			var modal = _modalManager.getModal();
             modal.find('.date-picker').datetimepicker({
                 locale: abp.localization.currentLanguage.name,
                 format: 'L'
@@ -33,6 +34,11 @@
 
             _$biDepartmentInformationForm = _modalManager.getModal().find('form[name=BIDepartmentInformationsForm]');
             _$biDepartmentInformationForm.validate();
+
+
+            $('#' + modalId).on('shown.bs.modal', function () {
+                $(document).off('focusin.modal');
+            });
         };
 
 		          $('#OpenBusinessImpactLookupTableButton').click(function () {
@@ -122,8 +128,16 @@
 
             var biDepartment = _$biDepartmentInformationForm.serializeFormToObject();
             
-            
-            
+            var dropDownTreeInstance = ej.base.getComponent(document.getElementById('primaryUserId'), 'dropdowntree');
+            if (dropDownTreeInstance.value != null) {
+                var selectedItem = dropDownTreeInstance.value[0].split("-");
+                biDepartment.primaryUserId = selectedItem[1];//$("#riskOwner"+id).val();
+            }
+            var dropDownTreeInstance1 = ej.base.getComponent(document.getElementById('secondaryUserId'), 'dropdowntree');
+            if (dropDownTreeInstance1.value != null) {
+                var selectedItem = dropDownTreeInstance1.value[0].split("-");
+                biDepartment.secondaryUserId = selectedItem[1];//$("#riskOwner"+id).val();
+            }
 			
 			 _modalManager.setBusy(true);
 			 _biDepartmentsService.createOrEdit(

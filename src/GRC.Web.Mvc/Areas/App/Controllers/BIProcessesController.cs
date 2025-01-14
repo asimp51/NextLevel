@@ -36,39 +36,40 @@ namespace GRC.Web.Areas.App.Controllers
             return View(model);
         }
 
-        [AbpMvcAuthorize(AppPermissions.Pages_BIProcesses_Create, AppPermissions.Pages_BIProcesses_Edit)]
-        public async Task<PartialViewResult> CreateOrEditModal(int? id)
+        //[AbpMvcAuthorize(AppPermissions.Pages_BIProcesses_Create, AppPermissions.Pages_BIProcesses_Edit)]
+        //public async Task<PartialViewResult> CreateOrEditModal(int? id)
+        //{
+        //    GetBIProcessForEditOutput getBIProcessForEditOutput;
+
+        //    if (id.HasValue)
+        //    {
+        //        getBIProcessForEditOutput = await _biProcessesAppService.GetBIProcessForEdit(new EntityDto { Id = (int)id });
+        //    }
+        //    else
+        //    {
+        //        getBIProcessForEditOutput = new GetBIProcessForEditOutput
+        //        {
+        //            BIProcess = new CreateOrEditBIProcessDto()
+        //        };
+        //    }
+
+        //    var viewModel = new CreateOrEditBIProcessModalViewModel()
+        //    {
+        //        BIProcess = getBIProcessForEditOutput.BIProcess,
+        //        OrganizationUnitDisplayName = getBIProcessForEditOutput.OrganizationUnitDisplayName,
+        //        BusinessImpactTitle = getBIProcessForEditOutput.BusinessImpactTitle,
+        //        BIProcessOrganizationUnitList = await _biProcessesAppService.GetAllOrganizationUnitForTableDropdown(),
+        //        BIProcessBusinessImpactList = await _biProcessesAppService.GetAllBusinessImpactForTableDropdown(),
+
+        //    };
+
+        //    return PartialView("_CreateOrEditModal", viewModel);
+        //}
+
+        public async Task<PartialViewResult> CreateOrEditModal(int id, string Activityname, int ImpactId)
         {
             GetBIProcessForEditOutput getBIProcessForEditOutput;
-
-            if (id.HasValue)
-            {
-                getBIProcessForEditOutput = await _biProcessesAppService.GetBIProcessForEdit(new EntityDto { Id = (int)id });
-            }
-            else
-            {
-                getBIProcessForEditOutput = new GetBIProcessForEditOutput
-                {
-                    BIProcess = new CreateOrEditBIProcessDto()
-                };
-            }
-
-            var viewModel = new CreateOrEditBIProcessModalViewModel()
-            {
-                BIProcess = getBIProcessForEditOutput.BIProcess,
-                OrganizationUnitDisplayName = getBIProcessForEditOutput.OrganizationUnitDisplayName,
-                BusinessImpactTitle = getBIProcessForEditOutput.BusinessImpactTitle,
-                BIProcessOrganizationUnitList = await _biProcessesAppService.GetAllOrganizationUnitForTableDropdown(),
-                BIProcessBusinessImpactList = await _biProcessesAppService.GetAllBusinessImpactForTableDropdown(),
-
-            };
-
-            return PartialView("_CreateOrEditModal", viewModel);
-        }
-
-        public async Task<PartialViewResult> CreateOrEditModal(int? id, string Activityname)
-        {
-            GetBIProcessForEditOutput getBIProcessForEditOutput;
+            ViewBag.rId = ImpactId;
 
             getBIProcessForEditOutput = await _biProcessesAppService.GetAllBIProcess(new EntityDto { Id = (int)id });
 
@@ -79,6 +80,13 @@ namespace GRC.Web.Areas.App.Controllers
                 RiskActivityActivity = Activityname,
             };
             return PartialView("_CreateOrEditModal", viewModel);
+        }
+
+        [HttpPost]
+        public async Task<ViewComponentResult> UpdateProcessVC(int Id, int ImpactId)
+        {
+
+            return ViewComponent("Process", new { Id = Id, ImpactId = ImpactId });
         }
 
         //public async Task<PartialViewResult> RiskPartial(int id)

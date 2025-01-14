@@ -11,6 +11,7 @@
 @using System.Globalization
 @using GRC.Web.Areas.App.Models.Common.Modals
 @using GRC.Web.Areas.App.Models.BIProcesses
+@using GRC.Web.Areas.App.Views.BIProcesses.Components.Process
 @model CreateOrEditBIProcessModalViewModel
 @using Abp.Extensions
 
@@ -91,7 +92,7 @@
         <div id="panel-15" class="panel" data-panel-collapsed="" data-panel-close="" data-panel-locked="" data-panel-refresh="" data-panel-reset="" data-panel-custombutton="" data-panel-color="">
             <div class="panel-hdr text-primary">
                 <h2>
-                    <span><img src="/Images/alarm.gif" height="30"><b id="Htitle">@Model.Processes.FirstOrDefault().Description </b></span>
+                    <span><img src="/Images/alarm.gif" height="30"><b id="Htitle">@Model.BIProcesses.FirstOrDefault().Title </b></span>
                    
                 </h2>
                 @* <div class="panel-toolbar">
@@ -108,11 +109,11 @@
                             @{
                                 int i = 1;
                             }
-                                @foreach (var itm in Model.Processes)
+                                @foreach (var itm in Model.BIProcesses)
                             {
 
-                                    <a data-val="@itm.Description" class="nav-link active" id="v-pills-@(itm.Id)" data-Id="@itm.Id" data-toggle="pill" href="#v-pills-H@(itm.Id)" role="tab" aria-controls="v-pills-@(itm.Id)" aria-selected="true">
-                                        <i class="fal fa-exclamation-triangle"></i>
+                                    <a data-val="@itm.Title" class="nav-link @(i==1  ? "active" :"") id="v-pills-@(itm.Id)" data-Id="@itm.Id" data-toggle="pill" href="#v-pills-H@(itm.Id)" role="tab" aria-controls="v-pills-@(itm.Id)" aria-selected="true">
+                                        <i class="fal fa-cog"></i>
                                         <span class="hidden-sm-down ml-1"> @L("Process") @i</span>
                                 </a>
 
@@ -128,7 +129,7 @@
                         </div>
                     </div>
                     <div class="col" id="HazardTabContent">
-                            @await Component.InvokeAsync(typeof(ProcessViewComponent), new { Id =  Model.Processes.FirstOrDefault().Id })
+                            @await Component.InvokeAsync(typeof(ProcessViewComponent), new { Id = Model.BIProcesses.FirstOrDefault().Id })
 
                     </div>
                 </div>
@@ -190,7 +191,7 @@
 
             $.ajax({
                 type: "POST",
-                url: abp.appPath + 'App/RiskHazards/UpdateRiskVC',
+                url: abp.appPath + 'App/BIProcess/UpdateProcessVC',
                 dataType: "html",
                      cache: true,
                // contentType: "application/json; charset=utf-8",
@@ -210,16 +211,16 @@
 
             });
 
-              abp.event.on('app.UpdateRiskVC', UpdateRisk)
+              abp.event.on('app.UpdateProcessVC', UpdateRisk)
 
-         function UpdateRisk(data) {
+         function UpdateProcess(data) {
                                        debugger;
                                                          abp.ui.setBusy('#HazardTabContent');
 var id=data.Id;
       $.ajax({
                     type: "POST",
-                    url: abp.appPath + 'App/RiskHazards/UpdateRiskVC',
-                    dataType: "html",
+                    url: abp.appPath + 'App/BIProcess/UpdateProcessVC',
+                        dataType: "html",
                          async: true,
                    // contentType: "application/json; charset=utf-8",
                         data: { Id: data.Id },
@@ -245,150 +246,6 @@ var id=data.Id;
 
                                     }
 
-
-
-
-
-            
-               var _OpenCorrectiveActionModal = new app.ModalManager({
-            viewUrl: abp.appPath + 'App/CorrectiveActions/CreateOrEditModal',
-             scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/CorrectiveActions/_CreateOrEditModal.js',
-            modalClass: 'OpenCorrectiveActionModal'
-        });
-        $(document).on("click", ".report-incident", function (e) {
-              abp.ui.setBusy('#HazardTabContent');
-            debugger
-            var Id=this.id
-            e.stopImmediatePropagation();
-
-        _OpenCorrectiveActionModal.open({ id: Id, subject: $("#Hdesc" + Id).val() });
-                        @*if (localStorage.getItem("ControlsData") === null) {
-                        }*@
-            });
-
-    var _OpenKRIModal = new app.XLModalManager({
-            viewUrl: abp.appPath + 'App/KPIs/LinkedKPIRiskModel',
-             scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/KPIs/_LinkedKPIRiskModel.js',
-            modalClass: 'OpenKRIModal'
-        });
-
-
-             $(document).on("click", ".KRI", function (e) {
-            debugger
-            var Id=this.id
-            e.stopImmediatePropagation();
-
-        _OpenKRIModal.open({ RiskId: Id, subject: $("#Hdesc" + Id).val() });
-                        @*if (localStorage.getItem("ControlsData") === null) {
-                        }*@
-
-            });
-
-             var _OpenBowTieModal = new app.XLModalManager({
-            viewUrl: abp.appPath + 'App/RiskHazards/BowTieModel',
-           //  scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/Risks/_LinkedKPIRiskModel.js',
-            modalClass: 'OpenKRIModal'
-        });
-
-
-             $(document).on("click", ".open-bowtie", function (e) {
-            debugger
-            var Id=this.id
-            e.stopImmediatePropagation();
-
-        _OpenBowTieModal.open({ RiskId: Id});
-
-            });
-
-                              var _OpenELVModal = new app.XL1ModalManager({
-                    viewUrl: abp.appPath + 'App/RiskHazards/ELVModal',
-               //  scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/Risks/_LinkedKPIRiskModel.js',
-                    modalClass: 'OpenELVModal'
-            });
-                       $(document).on("click", ".ELVModal", function (e) {
-                debugger
-                var Id=this.id
-                e.stopImmediatePropagation();
-
-                _OpenELVModal.open({ id: Id});
-
-                });
-
-
-               var _OpenAIModal = new app.ModalManager({
-                viewUrl: abp.appPath + 'App/RiskHazards/GetControlSuggestionsModal',
-            modalClass: 'OpenAIModal'
-        });
-
-        $(document).on("click", ".AIbutton2", function (e) {
-            debugger
-            var Id=this.id;
-             data=[];
-              data1=[];
-              var risk=$("#PId").val();
-              var description =$("#Hdesc" + Id).val().trim();
-            $("#controlhazardId").val(Id);
-            e.stopImmediatePropagation();
-
-            _OpenAIModal.open();
-               var source = new EventSource(abp.appPath + "App/RiskHazards/GetControlSuggestions?id="+Id+"&riskName="+risk+"&riskDescription="+description);
-       
-       source.onmessage = function (event) {
-            debugger;
-                        if (event.data == "stop" || event.data == 'stop') {
-                    source.close(); // stop retry
-
-    }
-                                debugger;
-                              
-                                              var eventList = document.getElementById("actionplan");
-                                             
-                                if($.isNumeric(event.data))
-                        {
-                              let   linebreak = document.createElement("br");
-                                                       eventList.appendChild(linebreak);
-                            
-                                 div = document.createElement('div');
-                           
-                                               div.classList.add('custom-control','custom-checkbox');
-                                           eventList.appendChild(div);
-                             let checkbox = document.createElement('input');
-                                  checkbox.classList.add('custom-control-input','form-check-input');
-
-            // Assigning the attributes to created checkbox
-            checkbox.type = "checkbox";
-            checkbox.name = "name";
-            checkbox.value = event.data;
-            checkbox.id = "default"+event.data;
-                  div.appendChild(checkbox);
-
-                                 newElement = document.createElement("label");
-                                                  newElement.setAttribute("for", "default"+event.data);
-                                               //   label.htmlFor = 'some-input-id';
-
-                                             newElement.classList.add('custom-control-label');
-               if(!$.isNumeric(event.data) && event.data != "." && event.data != ' "' )
-{
-  newElement.textContent = `${event.data}`;
-  div.appendChild(newElement);
-}
-
-            // document.getElementById('actionplan').innerHTML += event.data;
-                        }
-                        else{
-               if(!$.isNumeric(event.data) && event.data != "." && event.data != ' "' )
-                newElement.textContent += `${event.data}`;
-                else
-                  div.appendChild(newElement);
-
-                        }
-
-                        }
-
-  
-     
-         
-            });
 
         $(document).on('change', ".form-check-input", function (e) {
        debugger
@@ -434,79 +291,7 @@ var id=data.Id;
             }
           
         });
-           $(document).on('click', ".save-control", function (e) {
-        debugger
-              abp.ui.setBusy('#HazardTabContent');
-                              e.stopImmediatePropagation();
-
-              var Id=$("#controlhazardId").val();
-              var radioValue = $("input[name='clType']:checked").val();
-            //  if(radioValue=="1")
-          //    {
-                debugger
-                $.ajax({
-                    method: 'POST',
-                    url: abp.appPath + "App/RiskHazards/GetExistingControl",
-                    datatype: 'html',
-                    async: true,
-                    data: {Id:Id, ids: data},
-                    success: function (response) {
-                        abp.ui.clearBusy('#HazardTabContent');
-
-                        $("#ExistingControl"+Id).html("")
-                        $("#ExistingControl"+Id).html(response)
-                                         abp.notify.info(app.localize('ControlsAreAdded'));
-
-                }
-                });
-           //     }
-           //     else
-           //     {
-                $.ajax({
-                    method: 'POST',
-                    url: abp.appPath + "App/RiskHazards/GetMitigationControl",
-                    datatype: 'html',
-                    async: true,
-                    data: {Id:Id, ids: data1},
-                    success: function (response) {
-                        abp.ui.clearBusy('#HazardTabContent');
-
-                        $("#Mitigation"+Id).html("")
-                        $("#Mitigation"+Id).html(response)
-                    abp.notify.info(app.localize('ControlsAreAdded'));
-
-                }
-                });
-           //     }
-        });
-
-                              abp.event.on('app.AddTask', AddTask)
-
-         function AddTask(data) {
-                                       debugger;
-
-                                       _todolistsService.createOrEdit({
-                                                MasterRecordId: data.MasterRecordId,
-                                                ModuleId: data.ModuleId,
-                                                title: data.title,
-                                                    description: data.description,
-                                                status:data.status
-                                            }).done(function () {
-                                                abp.event.off('app.AddTask', AddTask)
-
-                                                abp.notify.info(app.localize('SavedSuccessfully'));
-                                                debugger;
-
-                                                abp.event.trigger('app.createOrEditTodolist' + $('#hazardId').val());
-
-
-                                            }).always(function () {
-                                                                              abp.event.on('app.AddTask', AddTask)
-
-                                            });
-
-                                    }
-
+        
 
                               
 </script>
