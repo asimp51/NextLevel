@@ -39,6 +39,13 @@
             <div class="row mt-3">
                 <div class="col-md-4 ">
                     <div class="form-group">
+                        <label for="Company_Target" class="form-label">@L("Company")*</label>
+                        @Html.DropDownList("organizationUnitId", new SelectList(Model.OrganizationUnitList, "Id", "DisplayName", (Model.IsEditMode ? Model.SkillSet.SkillSetOrganizationUnitId.ToString() : "")), new { @class = "form-control", @required = "required" })
+                        
+                    </div>
+                </div>
+                <div class="col-md-4 ">
+                    <div class="form-group">
                         <label for="SkillSet_Target" class="form-label">@L("SkillsetLevel")*</label>
                         @Html.DropDownList("competencyMatrixId", new SelectList(Model.SkillLevel, "Value", "Text", (Model.IsEditMode ? Model.SkillSet.CompetencyMatrixId.ToString() : "")), new { @class = "form-control" ,@required="required"})
 
@@ -50,6 +57,8 @@
                         <input @((Model.SkillSet.CompetencyMatrixId == 1 || Model.SkillSet.CompetencyMatrixId == 0) ? "style=background:rgb(167,166,167);color:white" : Model.SkillSet.CompetencyMatrixId == 2 ? "style=background:rgb(181,7,7);color:white" : Model.SkillSet.CompetencyMatrixId == 3 ? "style=background:rgb(233,144,19);color:white" : Model.SkillSet.CompetencyMatrixId == 4 ? "style=background:rgb(98,195,46);color:white" : "style=background:rgb(106,50,156);color:white") class="form-control m-input" id="SkillSet_Target" readonly value="@Model.SkillSet.Target.ToString(CultureInfo.InvariantCulture)" type="number" name="target" />
                     </div>
                 </div>
+                </div>
+            <div class="row mt-3">
                 <div class="col-md-7">
                     <label for="SkillSet_Target" class="form-label">@L("RequiredBy")</label>
 

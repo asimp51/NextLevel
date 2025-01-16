@@ -9,6 +9,7 @@ using GRC.TrainingManagement;
 using GRC.TrainingManagement.Dtos;
 using Abp.Application.Services.Dto;
 using Abp.Extensions;
+using GRC.RiskManagement;
 
 namespace GRC.Web.Areas.App.Controllers
 {
@@ -17,10 +18,13 @@ namespace GRC.Web.Areas.App.Controllers
     public class SkillSetsController : GRCControllerBase
     {
         private readonly ISkillSetsAppService _skillSetsAppService;
+        private readonly IRiskAppetitesAppService _riskAppetitesAppService;
 
-        public SkillSetsController(ISkillSetsAppService skillSetsAppService)
+
+        public SkillSetsController(ISkillSetsAppService skillSetsAppService, IRiskAppetitesAppService riskAppetitesAppService)
         {
             _skillSetsAppService = skillSetsAppService;
+            _riskAppetitesAppService = riskAppetitesAppService;
 
         }
 
@@ -60,7 +64,8 @@ namespace GRC.Web.Areas.App.Controllers
                 SkillCategoryList = await _skillSetsAppService.GetAllCategoryForTableDropdown(),
                 SkillSetList = await _skillSetsAppService.GetAllSkillSetForTableDropdown(),
                 Users = (getSkillSetForEditOutput.SkillSet.Id!=null ? await _skillSetsAppService.GetAllUserForTableDropdown(getSkillSetForEditOutput.SkillSet.Id.Value) : null),
-               // Roles = (getSkillSetForEditOutput.SkillSet.Id != null ? await _skillSetsAppService.GetAllRoleForTableDropdown(getSkillSetForEditOutput.SkillSet.Id.Value) : null)
+                // Roles = (getSkillSetForEditOutput.SkillSet.Id != null ? await _skillSetsAppService.GetAllRoleForTableDropdown(getSkillSetForEditOutput.SkillSet.Id.Value) : null)
+                OrganizationUnitList = await _riskAppetitesAppService.GetAllOrganizationUnitForTableDropdown(),
 
             };
 

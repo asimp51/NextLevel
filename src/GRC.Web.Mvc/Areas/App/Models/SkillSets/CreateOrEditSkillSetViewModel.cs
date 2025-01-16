@@ -4,6 +4,7 @@ using Abp.Extensions;
 using System.Collections.Generic;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using GRC.Analytics.Dtos;
+using GRC.DocumentControl.Dtos;
 
 namespace GRC.Web.Areas.App.Models.SkillSets
 {
@@ -30,5 +31,7 @@ namespace GRC.Web.Areas.App.Models.SkillSets
 
     };
         public bool IsEditMode => SkillSet.Id.HasValue;
+        public List<DocumentManagementOrganizationUnitLookupTableDto> OrganizationUnitList { get; set; }
+
     }
 }

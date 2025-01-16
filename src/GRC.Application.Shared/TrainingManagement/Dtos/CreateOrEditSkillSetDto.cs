@@ -23,6 +23,8 @@ namespace GRC.TrainingManagement.Dtos
         public List<SkillSetTrainingDto> SkillsetTraining { get; set; }
         public List<string> Role { get; set; }
         public List<long?> User { get; set; }
+        public virtual long? SkillSetOrganizationUnitId { get; set; }
+
 
 
 
