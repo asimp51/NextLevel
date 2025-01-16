@@ -83,10 +83,10 @@ namespace GRC.Web.Areas.App.Controllers
         }
 
         [HttpPost]
-        public async Task<ViewComponentResult> UpdateProcessVC(int Id, int ImpactId)
+        public async Task<ViewComponentResult> UpdateProcessVC(int Id)
         {
 
-            return ViewComponent("Process", new { Id = Id, ImpactId = ImpactId });
+            return ViewComponent("Process", new { Id = Id });
         }
 
         //public async Task<PartialViewResult> RiskPartial(int id)

@@ -17,22 +17,44 @@ using Abp.Authorization;
 using Microsoft.EntityFrameworkCore;
 using Abp.UI;
 using GRC.Storage;
+using GRC.MRM.Dtos;
+using Microsoft.Data.SqlClient;
+using GRC.StoreProcedure;
+using GRC.ObjectiveManagement.Dtos;
+using GRC.LookUps;
+using GRC.RiskManagement.Dtos;
+using GRC.LookUps.Dtos;
+using Microsoft.AspNetCore.Mvc.Rendering;
+using NPOI.SS.Formula.Functions;
+using Abp.Domain.Uow;
 
 namespace GRC.BCM
 {
-    [AbpAuthorize(AppPermissions.Pages_BIGenerals)]
     public class BIGeneralsAppService : GRCAppServiceBase, IBIGeneralsAppService
     {
         private readonly IRepository<BIGeneral> _biGeneralRepository;
         private readonly IRepository<User, long> _lookup_userRepository;
         private readonly IRepository<BIProcess, int> _lookup_biProcessRepository;
+        private readonly IStoreProcedureRepository _storeProcedureRepository;
+        private readonly IRepository<TblTeam, int> _lookup_tblTeamRepository;
+        private readonly IRepository<BIVendor> _biVendorRepository;
+        private readonly IRepository<Vendor, int> _lookup_vendorRepository;
+        private readonly IRepository<BCMatrix> _bcMatrixRepository;
+        private readonly IRepository<BCCriticality> _bcCriticalityRepository;
+        private readonly IRepository<BCResource> _bcResourceRepository;
 
-        public BIGeneralsAppService(IRepository<BIGeneral> biGeneralRepository, IRepository<User, long> lookup_userRepository, IRepository<BIProcess, int> lookup_biProcessRepository)
+        public BIGeneralsAppService(IRepository<BCResource> bcResourceRepository,IRepository<BCCriticality> bcCriticalityRepository,IRepository<BCMatrix> bcMatrixRepository,IRepository<Vendor, int> lookup_vendorRepository,IRepository<BIVendor> biVendorRepository,IRepository<TblTeam, int> lookup_tblTeamRepository,IStoreProcedureRepository storeProcedureRepository,IRepository<BIGeneral> biGeneralRepository, IRepository<User, long> lookup_userRepository, IRepository<BIProcess, int> lookup_biProcessRepository)
         {
+            _bcCriticalityRepository = bcCriticalityRepository;
+            _bcMatrixRepository = bcMatrixRepository;
+            _biVendorRepository = biVendorRepository;
             _biGeneralRepository = biGeneralRepository;
             _lookup_userRepository = lookup_userRepository;
             _lookup_biProcessRepository = lookup_biProcessRepository;
-
+            _storeProcedureRepository = storeProcedureRepository;
+            _lookup_tblTeamRepository = lookup_tblTeamRepository;
+            _lookup_vendorRepository = lookup_vendorRepository;
+            _bcResourceRepository = bcResourceRepository;
         }
 
         public async Task<PagedResultDto<GetBIGeneralForViewDto>> GetAll(GetAllBIGeneralsInput input)
@@ -119,26 +141,69 @@ namespace GRC.BCM
 
         }
 
-        [AbpAuthorize(AppPermissions.Pages_BIGenerals_Edit)]
-        public async Task<GetBIGeneralForEditOutput> GetBIGeneralForEdit(EntityDto input)
+        public async Task<IEnumerable<SelectListItem>> GetAllOrganizationUnitForTableDropdown()
         {
-            var biGeneral = await _biGeneralRepository.FirstOrDefaultAsync(input.Id);
+            var parameters = new SqlParameter[] {
+                new  SqlParameter("@TenantId", AbpSession.TenantId ?? 0)
+            };
+            var data = await _storeProcedureRepository.GetStoreProcedureService("GetAllDepartmentByCompany", parameters);
 
-            var output = new GetBIGeneralForEditOutput { BIGeneral = ObjectMapper.Map<CreateOrEditBIGeneralDto>(biGeneral) };
 
-            if (output.BIGeneral.ProcessOwner != null)
+            var selectListGroups = data
+            .Where(c => c.ParentId == null)
+            .Select(i => new
             {
-                var _lookupUser = await _lookup_userRepository.FirstOrDefaultAsync((long)output.BIGeneral.ProcessOwner);
-                output.UserName = _lookupUser?.Name?.ToString();
-            }
+                Code = i.Code,
+                Group = new SelectListGroup { Name = i.DisplayName }
+            })
+            .ToDictionary(x => x.Code, x => x.Group);
 
-            if (output.BIGeneral.BIProcessId != null)
+            // Create the SelectListItems with appropriate groups  
+            var selectListItems = data
+            .Where(user => user.ParentId != null) // Exclude parent items from the dropdown  
+            .Select(user => new SelectListItem
             {
-                var _lookupBIProcess = await _lookup_biProcessRepository.FirstOrDefaultAsync((int)output.BIGeneral.BIProcessId);
-                output.BIProcessTitle = _lookupBIProcess?.Title?.ToString();
-            }
+                Value = user.Id.ToString(),
+                Text = user.DisplayName,
+                Group = selectListGroups.FirstOrDefault(g => user.Code.StartsWith(g.Key)).Value
+            })
+            .ToList();
+            //var selectListItems = data
+            //    .Where(user => user.ParentId != null || data.Any(child => child.ParentId == user.Id))
+            //    .Select(user => new SelectListItem
+            //    {
+            //        Value = user.Id.ToString(),
+            //        Text = user.DisplayName,
+            //        Group = user.ParentId == null ? null : selectListGroups.FirstOrDefault(g => user.Code.StartsWith(g.Key)).Value
+            //    })
+            //    .ToList();
 
-            return output;
+            return selectListItems;
+        }
+
+        public async Task<CreateOrEditBIGeneralDto> GetBIGeneralForEdit(int Id)
+        {
+            var biGeneral = await _biGeneralRepository.FirstOrDefaultAsync(c=>c.BIProcessId==Id);
+
+            var  BIGeneral = ObjectMapper.Map<CreateOrEditBIGeneralDto>(biGeneral) ?? new CreateOrEditBIGeneralDto();
+            BIGeneral.VendorsList = BIGeneral.Vendors != null ? BIGeneral.Vendors.Split(',').Select(item => { int.TryParse(item, out int id); return id; }).ToArray() : null;
+            BIGeneral.DepartmentList = BIGeneral.UpDepartments != null ? BIGeneral.UpDepartments.Split(',').Select(item => { long.TryParse(item, out long id); return id; }).ToArray() : null; 
+            BIGeneral.DepartmentList1 = BIGeneral.DNDepartments != null ? BIGeneral.DNDepartments.Split(',').Select(item => { long.TryParse(item, out long id); return id; }).ToArray() : null; 
+
+
+
+
+            return BIGeneral;
+        }
+
+        public async Task<List<ObjectiveTblTeamLookupTableDto>> GetAllTblTeamForTableDropdown()
+        {
+            return await _lookup_tblTeamRepository.GetAll()
+                .Select(tblTeam => new ObjectiveTblTeamLookupTableDto
+                {
+                    Id = tblTeam.Id,
+                    DisplayName = tblTeam == null || tblTeam.TeamName == null ? "" : tblTeam.TeamName.ToString()
+                }).ToListAsync();
         }
 
         public async Task CreateOrEdit(CreateOrEditBIGeneralDto input)
@@ -175,22 +240,134 @@ namespace GRC.BCM
 
         }
 
+        public async Task<List<CreateOrEditBIVendorDto>> GetVendors(int ProcessId)
+        {
+            return ObjectMapper.Map<List<CreateOrEditBIVendorDto>>(await _biVendorRepository.GetAll().Where(c => c.BIProcessId == ProcessId).ToListAsync());
+
+        }
+
+        public async Task<List<BIVendorVendorLookupTableDto>> GetAllVendorForTableDropdown()
+        {
+            return await _lookup_vendorRepository.GetAll()
+                .Select(vendor => new BIVendorVendorLookupTableDto
+                {
+                    Id = vendor.Id,
+                    DisplayName = vendor == null || vendor.SupplierName == null ? "" : vendor.SupplierName.ToString()
+                }).ToListAsync();
+        }
+
         [AbpAuthorize(AppPermissions.Pages_BIGenerals_Delete)]
         public async Task Delete(EntityDto input)
         {
             await _biGeneralRepository.DeleteAsync(input.Id);
         }
         [AbpAuthorize(AppPermissions.Pages_BIGenerals)]
-        public async Task<List<BIGeneralUserLookupTableDto>> GetAllUserForTableDropdown()
+        public async Task<IEnumerable<Employee>> GetAllUserForTableDropdown()
         {
-            return await _lookup_userRepository.GetAll()
-                .Select(user => new BIGeneralUserLookupTableDto
+            var parameters = new SqlParameter[] {
+                new  SqlParameter("@TenantId", AbpSession.TenantId ?? 0)
+            };
+            var data = ObjectMapper.Map<List<Employee>>(await _storeProcedureRepository.GetStoreProcedureService("GetAllUserWithDepartment", parameters));
+            var groupedData = data.GroupBy(c => new { c.DisplayName, c.Id, c.ParentId }).ToList();
+            List<Employee> result = new List<Employee>();
+
+            foreach (var group in groupedData)
+            {
+                var parentNode = new Employee
                 {
-                    Id = user.Id,
-                    DisplayName = user == null || user.Name == null ? "" : user.Name.ToString()
-                }).ToListAsync();
+                    Id = group.Key.Id,
+                    ParentId = group.Key.ParentId,
+                    Fullname = group.Key.DisplayName,
+                    Icon = "home",
+                    Expanded = true,
+                    HasTeam = true,
+                    selectable = false,
+                };
+                result.Add(parentNode);
+                if (group.Key.ParentId != null)
+                {
+                    foreach (var itm in group)
+                    {
+                        var childNode = new Employee
+                        {
+                            Id = (itm.Id + "-" + itm.UserId),
+                            ParentId = group.Key.Id,
+                            UserId = itm.UserId,
+                            Fullname = itm.Fullname,
+                            DesignationTitle = itm.DesignationTitle,
+                            Expanded = true,
+                            HasTeam = true,
+                            selectable = true,
+                        };
+                        result.Add(childNode);
+                    }
+                }
+
+
+            }
+            return result;
+
+        }
+        public async Task<string> GetBCMatrix()
+        {
+            var bcMatrix = await _bcMatrixRepository.GetAll().FirstOrDefaultAsync();
+
+
+            return bcMatrix.JsonData;
+        }
+        public async Task<List<string>> GetAllBCCriticality()
+        {
+            var bcCriticality = await _bcCriticalityRepository.GetAllListAsync();
+
+            var output = ObjectMapper.Map<List<CreateOrEditBCCriticalityDto>>(bcCriticality) ;
+            List<string> formattedResults = new List<string>();
+
+            foreach (var result in output)
+            {
+                string rangeDisplay = GetRangeDisplayName(result.RRORange);
+                string signDisplay = GetSignDisplayName(result.RTOSign);
+                string numberDisplay = GetNumberDisplayName(result.RTONumber);
+
+                string formattedResult = $"{signDisplay}{numberDisplay} {rangeDisplay}";
+                formattedResults.Add(formattedResult);
+            }
+
+            return formattedResults;
         }
 
+        public async Task<List<CreateOrEditBCResourceDto>> GetBCAllResource()
+        {
+            var bcResources = _bcResourceRepository.GetAll();
+            var data = new List<CreateOrEditBCResourceDto>();
+             var output = ObjectMapper.Map<List<CreateOrEditBCResourceDto>>(bcResources);
+            foreach (var result in output)
+            {
+                result.BCSubResources = result.Subcategory != null ? result.Subcategory.Split(',').Select(item => item.Trim().ToString()).ToArray() : null;
+                data.Add(result);
+            }
+            return data;
+           
+
+        }
+
+
+        public string GetRangeDisplayName(int? id)
+        {
+            CreateOrEditBCCriticalityDto data = new CreateOrEditBCCriticalityDto();
+            return data.Range.FirstOrDefault(r => r.Id == id)?.DisplayName ?? string.Empty;
+        }
+
+        public string GetSignDisplayName(int? id)
+        {
+            CreateOrEditBCCriticalityDto data = new CreateOrEditBCCriticalityDto();
+            return data.Sign.FirstOrDefault(s => s.Id == id)?.DisplayName ?? string.Empty;
+        }
+
+        public string GetNumberDisplayName(int? id)
+        {
+            CreateOrEditBCCriticalityDto data = new CreateOrEditBCCriticalityDto();
+            return data.Number.FirstOrDefault(n => n.Id == id)?.DisplayName ?? string.Empty;
+        }
         [AbpAuthorize(AppPermissions.Pages_BIGenerals)]
         public async Task<List<BIGeneralBIProcessLookupTableDto>> GetAllBIProcessForTableDropdown()
         {
@@ -203,4 +380,5 @@ namespace GRC.BCM
         }
 
     }
+
 }

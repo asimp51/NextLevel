@@ -19,7 +19,8 @@ namespace GRC.BCM.Dtos
 
         public string Color { get; set; }
 
-        
+        public string[] BCSubResources { get; set; }
+
 
     }
 }

@@ -66,6 +66,14 @@ namespace GRC.BCM
         public virtual string DComments { get; set; }
 
         public virtual string UComments { get; set; }
+        public virtual string Rationale { get; set; }
+
+        public virtual string RTO { get; set; }
+        public virtual string MTPD { get; set; }
+        public virtual string MBCO { get; set; }
+
+        public virtual string WorsePossibleTimeOfDisruption { get; set; }
+
 
     }
 }

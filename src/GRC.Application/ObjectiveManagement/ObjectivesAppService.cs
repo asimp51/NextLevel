@@ -1536,7 +1536,6 @@ namespace GRC.ObjectiveManagement
 			return result;
 		}
 
-		[AbpAuthorize(AppPermissions.Pages_Objectives)]
 			public async Task<List<ObjectiveTblTeamLookupTableDto>> GetAllTblTeamForTableDropdown()
 			{
 				return await _lookup_tblTeamRepository.GetAll()

@@ -6,6 +6,9 @@ using GRC.BCM.Dtos;
 using GRC.Dto;
 using System.Collections.Generic;
 using System.Collections.Generic;
+using GRC.MRM.Dtos;
+using GRC.ObjectiveManagement.Dtos;
+using Microsoft.AspNetCore.Mvc.Rendering;
 
 namespace GRC.BCM
 {
@@ -13,15 +16,20 @@ namespace GRC.BCM
     {
         Task<PagedResultDto<GetBIGeneralForViewDto>> GetAll(GetAllBIGeneralsInput input);
 
-        Task<GetBIGeneralForEditOutput> GetBIGeneralForEdit(EntityDto input);
+        Task<CreateOrEditBIGeneralDto> GetBIGeneralForEdit(int Id);
 
         Task CreateOrEdit(CreateOrEditBIGeneralDto input);
 
         Task Delete(EntityDto input);
-
-        Task<List<BIGeneralUserLookupTableDto>> GetAllUserForTableDropdown();
-
+        Task<List<BIVendorVendorLookupTableDto>> GetAllVendorForTableDropdown();
+        Task<IEnumerable<SelectListItem>> GetAllOrganizationUnitForTableDropdown();
+        Task<string> GetBCMatrix();
+        Task<List<string>> GetAllBCCriticality();
+        Task<List<CreateOrEditBCResourceDto>> GetBCAllResource();
+        Task<IEnumerable<Employee>> GetAllUserForTableDropdown();
+        Task<List<CreateOrEditBIVendorDto>> GetVendors(int ProcessId);
         Task<List<BIGeneralBIProcessLookupTableDto>> GetAllBIProcessForTableDropdown();
+        Task<List<ObjectiveTblTeamLookupTableDto>> GetAllTblTeamForTableDropdown();
 
     }
 }

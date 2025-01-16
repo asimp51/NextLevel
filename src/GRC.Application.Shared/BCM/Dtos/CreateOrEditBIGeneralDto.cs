@@ -55,5 +55,16 @@ namespace GRC.BCM.Dtos
 
         public virtual string UComments { get; set; }
 
+        public int[] VendorsList { get; set; }
+        public long[] DepartmentList { get; set; }
+        public long[] DepartmentList1 { get; set; }
+
+        public virtual string Rationale { get; set; }
+
+        public virtual string RTO { get; set; }
+        public virtual string MTPD { get; set; }
+        public virtual string MBCO { get; set; }
+
+        public virtual string WorsePossibleTimeOfDisruption { get; set; }
     }
 }

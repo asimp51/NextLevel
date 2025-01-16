@@ -1,7 +1,6 @@
 ﻿using GRC.BCM;
 using Abp.Organizations;
 using GRC.Authorization.Users;
-using GRC.Authorization.Users;
 using System;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;

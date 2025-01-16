@@ -2531,6 +2531,12 @@ namespace GRC.Migrations
                     b.Property<long?>("LastModifierUserId")
                         .HasColumnType("bigint");
 
+                    b.Property<string>("MBCO")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("MTPD")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("MinimumLevel")
                         .HasColumnType("nvarchar(max)");
 
@@ -2544,6 +2550,12 @@ namespace GRC.Migrations
                         .HasColumnType("bigint");
 
                     b.Property<string>("Processes")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("RTO")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Rationale")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("Teams")
@@ -2562,6 +2574,9 @@ namespace GRC.Migrations
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("Vendors")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("WorsePossibleTimeOfDisruption")
                         .HasColumnType("nvarchar(max)");
 
                     b.HasKey("Id");
@@ -18131,7 +18146,7 @@ namespace GRC.Migrations
             modelBuilder.Entity("GRC.BCM.BIGeneral", b =>
                 {
                     b.HasOne("GRC.BCM.BIProcess", "BIProcessFk")
-                        .WithMany()
+                        .WithMany("BIGenerals")
                         .HasForeignKey("BIProcessId");
 
                     b.HasOne("GRC.Authorization.Users.User", "ProcessOwnerFk")
@@ -18153,7 +18168,7 @@ namespace GRC.Migrations
             modelBuilder.Entity("GRC.BCM.BIVendor", b =>
                 {
                     b.HasOne("GRC.BCM.BIProcess", "BIProcessFk")
-                        .WithMany()
+                        .WithMany("BIVendors")
                         .HasForeignKey("BIProcessId");
 
                     b.HasOne("GRC.BCM.Vendor", "BackUpVendorFk")

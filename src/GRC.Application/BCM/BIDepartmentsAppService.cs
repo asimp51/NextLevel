@@ -24,7 +24,6 @@ using GRC.StoreProcedure;
 
 namespace GRC.BCM
 {
-    [AbpAuthorize(AppPermissions.Pages_BIDepartments)]
     public class BIDepartmentsAppService : GRCAppServiceBase, IBIDepartmentsAppService
     {
         private readonly IRepository<BIDepartment> _biDepartmentRepository;
@@ -219,7 +218,6 @@ namespace GRC.BCM
                 }).ToListAsync();
         }
 
-        [AbpAuthorize(AppPermissions.Pages_BIDepartments)]
         public async Task<IEnumerable<Employee>> GetAllUserForTableDropdown()
         {
             var parameters = new SqlParameter[] {

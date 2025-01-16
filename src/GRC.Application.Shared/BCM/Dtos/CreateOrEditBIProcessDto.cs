@@ -8,6 +8,7 @@ namespace GRC.BCM.Dtos
     public class CreateOrEditBIProcessDto : EntityDto<int?>
     {
         public List<CreateOrEditBIProcessDto> BIProcesses { get; set; }
+        public List<CreateOrEditBIVendorDto> Vendor { get; set; }
 
         public string Title { get; set; }
 

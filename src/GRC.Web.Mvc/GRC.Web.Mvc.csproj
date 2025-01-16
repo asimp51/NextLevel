@@ -850,11 +850,15 @@
     <None Include="Areas\App\Views\BIDepartments\AddOrEdit.cshtml" />
     <None Include="Areas\App\Views\BIDepartments\Index.cshtml" />
     <None Include="Areas\App\Views\BIDepartments\_CreateOrEditModal.cshtml" />
+    <None Include="Areas\App\Views\BIGenerals\Index.cshtml" />
+    <None Include="Areas\App\Views\BIGenerals\_CreateOrEditModal.cshtml" />
     <None Include="Areas\App\Views\BIProcesses\AddOrEdit.cshtml" />
     <None Include="Areas\App\Views\BIProcesses\Components\Process\Default.cshtml" />
     <None Include="Areas\App\Views\BIProcesses\Components\Process\zt0aubn0.5ws~" />
     <None Include="Areas\App\Views\BIProcesses\Index.cshtml" />
     <None Include="Areas\App\Views\BIProcesses\_CreateOrEditModal.cshtml" />
+    <None Include="Areas\App\Views\BIVendors\Index.cshtml" />
+    <None Include="Areas\App\Views\BIVendors\_CreateOrEditModal.cshtml" />
     <None Include="Areas\App\Views\BodyParts\Index.cshtml" />
     <None Include="Areas\App\Views\BodyParts\_CreateOrEditModal.cshtml" />
     <None Include="Areas\App\Views\BodyParts\_ViewBodyPartModal.cshtml" />
