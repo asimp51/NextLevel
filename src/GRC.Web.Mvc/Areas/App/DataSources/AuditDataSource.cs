@@ -18,8 +18,9 @@ namespace GRC.Web.Areas.App.DataSources
     {
      
             public List<AuditReportDto> AuditReports { get; set; }
-            public List<string> MainClause { get; set; }
-            public List<double?> MainClausePer { get; set; }
+            //public List<string> MainClause { get; set; }
+            //public List<double?> MainClausePer { get; set; }
+            public List<MainClauseData> MainClauseDataList { get; set; }
             public double TotalFindings { get; set; }
             public List<AuditReportViewModel> InternalAuditSchedules { get; set; } // Add this property  
 

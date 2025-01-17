@@ -561,8 +561,15 @@ namespace GRC.InternalAudit
                 data21.Add((fcount * 100) / (double)count);
             }
 
-            model.MainClause = data31;
-            model.MainClausePer = data21;
+            //model.MainClause = data31;
+            //model.MainClausePer = data21;
+            model.MainClauseDataList = data31
+           .Select((clause, index) => new MainClauseData
+           {
+              MainClause = clause, // Assuming data31 contains strings for MainClause
+              MainClausePer = data21.ElementAtOrDefault(index) // Assuming data21 contains doubles or nullable doubles
+            })
+    .ToList();
 
             var total = data2.Count(c => c.finding == 1 || c.finding == 2);
             var f3 = data2.Count(c => c.finding == 1);

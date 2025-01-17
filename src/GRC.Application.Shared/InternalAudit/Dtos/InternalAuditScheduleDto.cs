@@ -60,13 +60,20 @@ namespace GRC.InternalAudit.Dtos
     public class AuditReportTypeDataViewModel
     {
         public List<AuditReportDto> AuditReports { get; set; }
+      
+        public List<MainClauseData> MainClauseDataList { get; set; } // Consolidated data
         public List<string> MainClause { get; set; }
         public List<double?> MainClausePer { get; set; }
         public double TotalFindings { get; set; }
 		public List<AuditReportViewModel> InternalAuditSchedules { get; set; } // Add this property  
 	}
+    public class MainClauseData
+    {
+        public  string MainClause { get; set; }
+        public  double? MainClausePer { get; set; }
+    }
 
-	public class AuditReportViewModel
+    public class AuditReportViewModel
     {
 
 

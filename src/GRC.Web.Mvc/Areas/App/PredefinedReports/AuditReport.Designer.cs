@@ -33,6 +33,8 @@
             DevExpress.XtraPrinting.Shape.ShapeRectangle shapeRectangle1 = new DevExpress.XtraPrinting.Shape.ShapeRectangle();
             this.TopMargin1 = new DevExpress.XtraReports.UI.TopMarginBand();
             this.ReportHeader1 = new DevExpress.XtraReports.UI.ReportHeaderBand();
+            this.xrPageBreak5 = new DevExpress.XtraReports.UI.XRPageBreak();
+            this.xrPageBreak3 = new DevExpress.XtraReports.UI.XRPageBreak();
             this.xrLabel9 = new DevExpress.XtraReports.UI.XRLabel();
             this.xrGauge1 = new DevExpress.XtraReports.UI.XRGauge();
             this.xrLabel8 = new DevExpress.XtraReports.UI.XRLabel();
@@ -103,18 +105,13 @@
             this.xrTableCell2 = new DevExpress.XtraReports.UI.XRTableCell();
             this.DetailReport1 = new DevExpress.XtraReports.UI.DetailReportBand();
             this.Detail2 = new DevExpress.XtraReports.UI.DetailBand();
+            this.objectDataSource2 = new DevExpress.DataAccess.ObjectBinding.ObjectDataSource(this.components);
             this.label5 = new DevExpress.XtraReports.UI.XRLabel();
-            this.DetailReport2 = new DevExpress.XtraReports.UI.DetailReportBand();
-            this.Detail3 = new DevExpress.XtraReports.UI.DetailBand();
             this.gauge1 = new DevExpress.XtraReports.UI.XRGauge();
             this.label6 = new DevExpress.XtraReports.UI.XRLabel();
-            this.DetailReport3 = new DevExpress.XtraReports.UI.DetailReportBand();
-            this.Detail4 = new DevExpress.XtraReports.UI.DetailBand();
             this.shape1 = new DevExpress.XtraReports.UI.XRShape();
             this.richText4 = new DevExpress.XtraReports.UI.XRRichText();
             this.label8 = new DevExpress.XtraReports.UI.XRLabel();
-            this.objectDataSource2 = new DevExpress.DataAccess.ObjectBinding.ObjectDataSource(this.components);
-            this.ReportHeader = new DevExpress.XtraReports.UI.ReportHeaderBand();
             this.xrPageBreak1 = new DevExpress.XtraReports.UI.XRPageBreak();
             this.BottomMargin1 = new DevExpress.XtraReports.UI.BottomMarginBand();
             this.label21 = new DevExpress.XtraReports.UI.XRLabel();
@@ -170,6 +167,13 @@
             this.xrTableCell7 = new DevExpress.XtraReports.UI.XRTableCell();
             this.xrLabel2 = new DevExpress.XtraReports.UI.XRLabel();
             this.xrPageBreak2 = new DevExpress.XtraReports.UI.XRPageBreak();
+            this.DetailReport = new DevExpress.XtraReports.UI.DetailReportBand();
+            this.Detail = new DevExpress.XtraReports.UI.DetailBand();
+            this.ReportHeader2 = new DevExpress.XtraReports.UI.ReportHeaderBand();
+            this.DetailReport4 = new DevExpress.XtraReports.UI.DetailReportBand();
+            this.Detail5 = new DevExpress.XtraReports.UI.DetailBand();
+            this.DetailReport5 = new DevExpress.XtraReports.UI.DetailReportBand();
+            this.Detail6 = new DevExpress.XtraReports.UI.DetailBand();
             ((System.ComponentModel.ISupportInitialize)(this.richText3)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.richText2)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.richText1)).BeginInit();
@@ -185,8 +189,8 @@
             ((System.ComponentModel.ISupportInitialize)(this.table1)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.table3)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.xrTable1)).BeginInit();
-            ((System.ComponentModel.ISupportInitialize)(this.richText4)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.objectDataSource2)).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)(this.richText4)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.xrTable9)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.xrTable8)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.xrTable7)).BeginInit();
@@ -204,6 +208,8 @@
             // ReportHeader1
             // 
             this.ReportHeader1.Controls.AddRange(new DevExpress.XtraReports.UI.XRControl[] {
+            this.xrPageBreak5,
+            this.xrPageBreak3,
             this.xrLabel9,
             this.xrGauge1,
             this.xrLabel8,
@@ -226,8 +232,18 @@
             this.label1,
             this.pictureBox2,
             this.pictureBox1});
-            this.ReportHeader1.HeightF = 1651.833F;
+            this.ReportHeader1.HeightF = 1605.993F;
             this.ReportHeader1.Name = "ReportHeader1";
+            // 
+            // xrPageBreak5
+            // 
+            this.xrPageBreak5.LocationFloat = new DevExpress.Utils.PointFloat(0F, 998.3472F);
+            this.xrPageBreak5.Name = "xrPageBreak5";
+            // 
+            // xrPageBreak3
+            // 
+            this.xrPageBreak3.LocationFloat = new DevExpress.Utils.PointFloat(0F, 896.875F);
+            this.xrPageBreak3.Name = "xrPageBreak3";
             // 
             // xrLabel9
             // 
@@ -235,35 +251,40 @@
             new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Text", "[InternalAuditSchedules].[FindingCount2]")});
             this.xrLabel9.Font = new System.Drawing.Font("Calibri", 12F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.xrLabel9.ForeColor = System.Drawing.Color.Black;
-            this.xrLabel9.LocationFloat = new DevExpress.Utils.PointFloat(272.685F, 1465.944F);
+            this.xrLabel9.LocationFloat = new DevExpress.Utils.PointFloat(271.227F, 1507.454F);
             this.xrLabel9.Multiline = true;
             this.xrLabel9.Name = "xrLabel9";
             this.xrLabel9.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.xrLabel9.SizeF = new System.Drawing.SizeF(59.02777F, 51.47241F);
+            this.xrLabel9.SizeF = new System.Drawing.SizeF(59.02777F, 31.03979F);
             this.xrLabel9.StylePriority.UseFont = false;
             this.xrLabel9.StylePriority.UseForeColor = false;
             this.xrLabel9.StylePriority.UseTextAlignment = false;
-            this.xrLabel9.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleLeft;
+            this.xrLabel9.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
             // 
             // xrGauge1
             // 
             this.xrGauge1.ExpressionBindings.AddRange(new DevExpress.XtraReports.UI.ExpressionBinding[] {
-            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "ActualValue", "[InternalAuditSchedules].[ComplianceMeter]")});
-            this.xrGauge1.LocationFloat = new DevExpress.Utils.PointFloat(254.248F, 1539.639F);
+            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "ActualValue", "[InternalAuditSchedules].[ComplianceMeter]"),
+            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "TargetValue", "[InternalAuditSchedules].[ComplianceMeter]\n")});
+            this.xrGauge1.LocationFloat = new DevExpress.Utils.PointFloat(244.5146F, 1538.494F);
             this.xrGauge1.Name = "xrGauge1";
-            this.xrGauge1.SizeF = new System.Drawing.SizeF(124.166F, 87.36133F);
+            this.xrGauge1.SizeF = new System.Drawing.SizeF(106.5166F, 66.36121F);
+            this.xrGauge1.TargetValue = 100F;
+            this.xrGauge1.ViewStyle = DevExpress.XtraGauges.Core.Customization.DashboardGaugeStyle.Full;
             this.xrGauge1.XlsxFormatString = null;
             // 
             // xrLabel8
             // 
             this.xrLabel8.Font = new System.Drawing.Font("Calibri", 12F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.xrLabel8.LocationFloat = new DevExpress.Utils.PointFloat(0.9140015F, 1569.222F);
+            this.xrLabel8.LocationFloat = new DevExpress.Utils.PointFloat(0F, 1558.327F);
             this.xrLabel8.Multiline = true;
             this.xrLabel8.Name = "xrLabel8";
             this.xrLabel8.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.xrLabel8.SizeF = new System.Drawing.SizeF(217.9865F, 23F);
+            this.xrLabel8.SizeF = new System.Drawing.SizeF(220.3584F, 29.64429F);
             this.xrLabel8.StylePriority.UseFont = false;
+            this.xrLabel8.StylePriority.UseTextAlignment = false;
             this.xrLabel8.Text = "Overall QMS Compliance %";
+            this.xrLabel8.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleLeft;
             // 
             // xrLabel5
             // 
@@ -271,24 +292,24 @@
             new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Text", "[InternalAuditSchedules].[FindingCount1]")});
             this.xrLabel5.Font = new System.Drawing.Font("Calibri", 12F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.xrLabel5.ForeColor = System.Drawing.Color.Black;
-            this.xrLabel5.LocationFloat = new DevExpress.Utils.PointFloat(272.685F, 1403.555F);
+            this.xrLabel5.LocationFloat = new DevExpress.Utils.PointFloat(271.227F, 1477.219F);
             this.xrLabel5.Multiline = true;
             this.xrLabel5.Name = "xrLabel5";
             this.xrLabel5.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.xrLabel5.SizeF = new System.Drawing.SizeF(59.02777F, 50.77795F);
+            this.xrLabel5.SizeF = new System.Drawing.SizeF(59.02777F, 30.34546F);
             this.xrLabel5.StylePriority.UseFont = false;
             this.xrLabel5.StylePriority.UseForeColor = false;
             this.xrLabel5.StylePriority.UseTextAlignment = false;
-            this.xrLabel5.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleLeft;
+            this.xrLabel5.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
             // 
             // xrLabel4
             // 
             this.xrLabel4.Font = new System.Drawing.Font("Calibri", 12F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.xrLabel4.LocationFloat = new DevExpress.Utils.PointFloat(2.371979F, 1466.055F);
+            this.xrLabel4.LocationFloat = new DevExpress.Utils.PointFloat(0.9140015F, 1507.565F);
             this.xrLabel4.Multiline = true;
             this.xrLabel4.Name = "xrLabel4";
             this.xrLabel4.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.xrLabel4.SizeF = new System.Drawing.SizeF(217.9865F, 51.36108F);
+            this.xrLabel4.SizeF = new System.Drawing.SizeF(219.4444F, 30.92859F);
             this.xrLabel4.StylePriority.UseFont = false;
             this.xrLabel4.StylePriority.UseTextAlignment = false;
             this.xrLabel4.Text = "Minor Nonconformity(s)";
@@ -297,11 +318,11 @@
             // xrLabel3
             // 
             this.xrLabel3.Font = new System.Drawing.Font("Calibri", 12F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.xrLabel3.LocationFloat = new DevExpress.Utils.PointFloat(0.9140015F, 1403.555F);
+            this.xrLabel3.LocationFloat = new DevExpress.Utils.PointFloat(0.9139909F, 1477.219F);
             this.xrLabel3.Multiline = true;
             this.xrLabel3.Name = "xrLabel3";
             this.xrLabel3.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.xrLabel3.SizeF = new System.Drawing.SizeF(219.4444F, 50.77808F);
+            this.xrLabel3.SizeF = new System.Drawing.SizeF(219.4444F, 30.34558F);
             this.xrLabel3.StylePriority.UseFont = false;
             this.xrLabel3.StylePriority.UseTextAlignment = false;
             this.xrLabel3.Text = "Major Nonconformity(s)";
@@ -309,14 +330,14 @@
             // 
             // xrPageBreak4
             // 
-            this.xrPageBreak4.LocationFloat = new DevExpress.Utils.PointFloat(0F, 1251.153F);
+            this.xrPageBreak4.LocationFloat = new DevExpress.Utils.PointFloat(0F, 1271.986F);
             this.xrPageBreak4.Name = "xrPageBreak4";
             // 
             // richText3
             // 
             this.richText3.ExpressionBindings.AddRange(new DevExpress.XtraReports.UI.ExpressionBinding[] {
             new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Html", "[InternalAuditSchedules].[InternalAuditSchedule].[AuditSummary]")});
-            this.richText3.LocationFloat = new DevExpress.Utils.PointFloat(0F, 1354.43F);
+            this.richText3.LocationFloat = new DevExpress.Utils.PointFloat(0.01301236F, 1438.11F);
             this.richText3.Name = "richText3";
             this.richText3.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
             this.richText3.SerializableRtfString = resources.GetString("richText3.SerializableRtfString");
@@ -324,29 +345,29 @@
             // 
             // pageBreak5
             // 
-            this.pageBreak5.LocationFloat = new DevExpress.Utils.PointFloat(0F, 1352.43F);
+            this.pageBreak5.LocationFloat = new DevExpress.Utils.PointFloat(0F, 1398.322F);
             this.pageBreak5.Name = "pageBreak5";
             // 
             // richText2
             // 
             this.richText2.ExpressionBindings.AddRange(new DevExpress.XtraReports.UI.ExpressionBinding[] {
             new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Html", "[InternalAuditSchedules].[InternalAuditSchedule].[Objective]")});
-            this.richText2.LocationFloat = new DevExpress.Utils.PointFloat(0F, 1302.458F);
+            this.richText2.LocationFloat = new DevExpress.Utils.PointFloat(0F, 1375.321F);
             this.richText2.Name = "richText2";
             this.richText2.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
             this.richText2.SerializableRtfString = resources.GetString("richText2.SerializableRtfString");
-            this.richText2.SizeF = new System.Drawing.SizeF(650F, 23F);
+            this.richText2.SizeF = new System.Drawing.SizeF(652.3719F, 23F);
             // 
             // pageBreak4
             // 
-            this.pageBreak4.LocationFloat = new DevExpress.Utils.PointFloat(0F, 1300.458F);
+            this.pageBreak4.LocationFloat = new DevExpress.Utils.PointFloat(0F, 1335.195F);
             this.pageBreak4.Name = "pageBreak4";
             // 
             // richText1
             // 
             this.richText1.ExpressionBindings.AddRange(new DevExpress.XtraReports.UI.ExpressionBinding[] {
             new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Html", "[InternalAuditSchedules].[InternalAuditSchedule].[Confidentiality]")});
-            this.richText1.LocationFloat = new DevExpress.Utils.PointFloat(2.371979F, 1253.153F);
+            this.richText1.LocationFloat = new DevExpress.Utils.PointFloat(0F, 1312.195F);
             this.richText1.Name = "richText1";
             this.richText1.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
             this.richText1.SerializableRtfString = resources.GetString("richText1.SerializableRtfString");
@@ -363,7 +384,7 @@
             this.table6,
             this.table5,
             this.table4});
-            this.panel1.LocationFloat = new DevExpress.Utils.PointFloat(0F, 1003.236F);
+            this.panel1.LocationFloat = new DevExpress.Utils.PointFloat(0F, 1039.347F);
             this.panel1.Name = "panel1";
             this.panel1.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 3, 0, 100F);
             this.panel1.SizeF = new System.Drawing.SizeF(650F, 232.639F);
@@ -669,7 +690,7 @@
             this.tableOfContents1.LevelTitle.Padding = new DevExpress.XtraPrinting.PaddingInfo(8, 8, 0, 0, 100F);
             this.tableOfContents1.LevelTitle.Text = "Table of Contents";
             this.tableOfContents1.LevelTitle.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
-            this.tableOfContents1.LocationFloat = new DevExpress.Utils.PointFloat(0F, 923.875F);
+            this.tableOfContents1.LocationFloat = new DevExpress.Utils.PointFloat(0F, 939.8472F);
             this.tableOfContents1.Name = "tableOfContents1";
             // 
             // label4
@@ -805,7 +826,7 @@
             // table3
             // 
             this.table3.Font = new System.Drawing.Font("Calibri Light", 12F);
-            this.table3.LocationFloat = new DevExpress.Utils.PointFloat(0F, 54.88807F);
+            this.table3.LocationFloat = new DevExpress.Utils.PointFloat(0F, 56.97174F);
             this.table3.Name = "table3";
             this.table3.Rows.AddRange(new DevExpress.XtraReports.UI.XRTableRow[] {
             this.tableRow3});
@@ -837,7 +858,7 @@
             // label7
             // 
             this.label7.Font = new System.Drawing.Font("Calibri Light", 8F);
-            this.label7.LocationFloat = new DevExpress.Utils.PointFloat(0F, 34.05507F);
+            this.label7.LocationFloat = new DevExpress.Utils.PointFloat(0F, 36.13875F);
             this.label7.Multiline = true;
             this.label7.Name = "label7";
             this.label7.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
@@ -852,27 +873,25 @@
             this.pictureBox3.ExpressionBindings.AddRange(new DevExpress.XtraReports.UI.ExpressionBinding[] {
             new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "ImageUrl", "\'https://mynextlevel.online/TenantCustomization/GetLogo?tenantId=\'+[InternalAudit" +
                     "Schedules].[InternalAuditSchedule].[TenantId]")});
-            this.pictureBox3.LocationFloat = new DevExpress.Utils.PointFloat(480.867F, 32.63889F);
+            this.pictureBox3.LocationFloat = new DevExpress.Utils.PointFloat(480.867F, 34.72256F);
             this.pictureBox3.Name = "pictureBox3";
             this.pictureBox3.SizeF = new System.Drawing.SizeF(166.667F, 64.583F);
             this.pictureBox3.Sizing = DevExpress.XtraPrinting.ImageSizeMode.StretchImage;
             // 
             // Detail1
             // 
-            this.Detail1.Controls.AddRange(new DevExpress.XtraReports.UI.XRControl[] {
-            this.xrTable1});
-            this.Detail1.HeightF = 77.52881F;
+            this.Detail1.HeightF = 0F;
             this.Detail1.Name = "Detail1";
             // 
             // xrTable1
             // 
             this.xrTable1.Font = new System.Drawing.Font("Calibri", 12F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.xrTable1.LocationFloat = new DevExpress.Utils.PointFloat(0F, 10.00002F);
+            this.xrTable1.LocationFloat = new DevExpress.Utils.PointFloat(0.9139867F, 0F);
             this.xrTable1.Name = "xrTable1";
             this.xrTable1.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 96F);
             this.xrTable1.Rows.AddRange(new DevExpress.XtraReports.UI.XRTableRow[] {
             this.xrTableRow1});
-            this.xrTable1.SizeF = new System.Drawing.SizeF(331.7128F, 52.16632F);
+            this.xrTable1.SizeF = new System.Drawing.SizeF(331.7128F, 32.16629F);
             this.xrTable1.StylePriority.UseFont = false;
             // 
             // xrTableRow1
@@ -906,10 +925,8 @@
             // DetailReport1
             // 
             this.DetailReport1.Bands.AddRange(new DevExpress.XtraReports.UI.Band[] {
-            this.Detail2,
-            this.DetailReport2,
-            this.ReportHeader});
-            this.DetailReport1.DataMember = "AuditReports";
+            this.Detail2});
+            this.DetailReport1.DataMember = "MainClauseDataList";
             this.DetailReport1.DataSource = this.objectDataSource2;
             this.DetailReport1.Level = 0;
             this.DetailReport1.Name = "DetailReport1";
@@ -917,10 +934,14 @@
             // Detail2
             // 
             this.Detail2.Controls.AddRange(new DevExpress.XtraReports.UI.XRControl[] {
-            this.label5});
-            this.Detail2.Expanded = false;
-            this.Detail2.HeightF = 39.98697F;
+            this.xrTable1});
+            this.Detail2.HeightF = 32.16629F;
             this.Detail2.Name = "Detail2";
+            // 
+            // objectDataSource2
+            // 
+            this.objectDataSource2.DataSource = typeof(GRC.Web.Areas.App.DataSources.AuditDataSource);
+            this.objectDataSource2.Name = "objectDataSource2";
             // 
             // label5
             // 
@@ -939,31 +960,11 @@
             this.label5.StylePriority.UseForeColor = false;
             this.label5.Text = "label5";
             // 
-            // DetailReport2
-            // 
-            this.DetailReport2.Bands.AddRange(new DevExpress.XtraReports.UI.Band[] {
-            this.Detail3,
-            this.DetailReport3});
-            this.DetailReport2.DataMember = "AuditReports.SubClasue";
-            this.DetailReport2.DataSource = this.objectDataSource2;
-            this.DetailReport2.Expanded = false;
-            this.DetailReport2.Level = 0;
-            this.DetailReport2.Name = "DetailReport2";
-            // 
-            // Detail3
-            // 
-            this.Detail3.Controls.AddRange(new DevExpress.XtraReports.UI.XRControl[] {
-            this.gauge1,
-            this.label6});
-            this.Detail3.Expanded = false;
-            this.Detail3.HeightF = 35.415F;
-            this.Detail3.Name = "Detail3";
-            // 
             // gauge1
             // 
             this.gauge1.ExpressionBindings.AddRange(new DevExpress.XtraReports.UI.ExpressionBinding[] {
             new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "ActualValue", "[CPercentage]")});
-            this.gauge1.LocationFloat = new DevExpress.Utils.PointFloat(609.375F, 0F);
+            this.gauge1.LocationFloat = new DevExpress.Utils.PointFloat(607.917F, 0F);
             this.gauge1.Name = "gauge1";
             this.gauge1.SizeF = new System.Drawing.SizeF(41.526F, 30.1F);
             this.gauge1.TargetValue = 100F;
@@ -979,7 +980,7 @@
             new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Bookmark", "[Description]\n")});
             this.label6.Font = new System.Drawing.Font("Calibri", 12F);
             this.label6.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(52)))), ((int)(((byte)(31)))), ((int)(((byte)(151)))));
-            this.label6.LocationFloat = new DevExpress.Utils.PointFloat(11.458F, 0F);
+            this.label6.LocationFloat = new DevExpress.Utils.PointFloat(9.999996F, 0F);
             this.label6.Multiline = true;
             this.label6.Name = "label6";
             this.label6.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
@@ -988,25 +989,6 @@
             this.label6.StylePriority.UseForeColor = false;
             this.label6.Text = "label6";
             // 
-            // DetailReport3
-            // 
-            this.DetailReport3.Bands.AddRange(new DevExpress.XtraReports.UI.Band[] {
-            this.Detail4});
-            this.DetailReport3.DataMember = "AuditReports.SubClasue.Question";
-            this.DetailReport3.DataSource = this.objectDataSource2;
-            this.DetailReport3.Level = 0;
-            this.DetailReport3.Name = "DetailReport3";
-            // 
-            // Detail4
-            // 
-            this.Detail4.Controls.AddRange(new DevExpress.XtraReports.UI.XRControl[] {
-            this.shape1,
-            this.richText4,
-            this.label8});
-            this.Detail4.Expanded = false;
-            this.Detail4.HeightF = 111.277F;
-            this.Detail4.Name = "Detail4";
-            // 
             // shape1
             // 
             this.shape1.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(179)))), ((int)(((byte)(171)))), ((int)(((byte)(214)))));
@@ -1014,7 +996,7 @@
             this.shape1.BorderWidth = 0F;
             this.shape1.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(0)))), ((int)(((byte)(0)))), ((int)(((byte)(0)))));
             this.shape1.LineWidth = 0;
-            this.shape1.LocationFloat = new DevExpress.Utils.PointFloat(22.917F, 10.235F);
+            this.shape1.LocationFloat = new DevExpress.Utils.PointFloat(22.69695F, 19.17392F);
             this.shape1.Name = "shape1";
             this.shape1.Shape = shapeRectangle1;
             this.shape1.SizeF = new System.Drawing.SizeF(11.447F, 47.732F);
@@ -1028,7 +1010,7 @@
             this.richText4.ExpressionBindings.AddRange(new DevExpress.XtraReports.UI.ExpressionBinding[] {
             new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Html", "[Description]")});
             this.richText4.Font = new System.Drawing.Font("Calibri Light", 12F);
-            this.richText4.LocationFloat = new DevExpress.Utils.PointFloat(39.583F, 44.695F);
+            this.richText4.LocationFloat = new DevExpress.Utils.PointFloat(39.36295F, 53.63404F);
             this.richText4.Name = "richText4";
             this.richText4.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
             this.richText4.SerializableRtfString = resources.GetString("richText4.SerializableRtfString");
@@ -1040,7 +1022,7 @@
             this.label8.ExpressionBindings.AddRange(new DevExpress.XtraReports.UI.ExpressionBinding[] {
             new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Text", "[Question]")});
             this.label8.Font = new System.Drawing.Font("Calibri", 12F, System.Drawing.FontStyle.Bold);
-            this.label8.LocationFloat = new DevExpress.Utils.PointFloat(39.583F, 11.277F);
+            this.label8.LocationFloat = new DevExpress.Utils.PointFloat(39.36295F, 20.21592F);
             this.label8.Multiline = true;
             this.label8.Name = "label8";
             this.label8.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
@@ -1048,24 +1030,9 @@
             this.label8.StylePriority.UseFont = false;
             this.label8.Text = "label8";
             // 
-            // objectDataSource2
-            // 
-            this.objectDataSource2.DataSource = typeof(GRC.Web.Areas.App.DataSources.AuditDataSource);
-            this.objectDataSource2.Name = "objectDataSource2";
-            // 
-            // ReportHeader
-            // 
-            this.ReportHeader.Controls.AddRange(new DevExpress.XtraReports.UI.XRControl[] {
-            this.xrPageBreak1,
-            this.pictureBox3,
-            this.label7,
-            this.table3});
-            this.ReportHeader.HeightF = 97.22189F;
-            this.ReportHeader.Name = "ReportHeader";
-            // 
             // xrPageBreak1
             // 
-            this.xrPageBreak1.LocationFloat = new DevExpress.Utils.PointFloat(0F, 10.00002F);
+            this.xrPageBreak1.LocationFloat = new DevExpress.Utils.PointFloat(0F, 12.08377F);
             this.xrPageBreak1.Name = "xrPageBreak1";
             // 
             // BottomMargin1
@@ -1597,7 +1564,7 @@
             // xrLabel2
             // 
             this.xrLabel2.Font = new System.Drawing.Font("Calibri", 12F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.xrLabel2.LocationFloat = new DevExpress.Utils.PointFloat(0.01301236F, 20.41668F);
+            this.xrLabel2.LocationFloat = new DevExpress.Utils.PointFloat(2.479003F, 35.4407F);
             this.xrLabel2.Multiline = true;
             this.xrLabel2.Name = "xrLabel2";
             this.xrLabel2.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
@@ -1610,6 +1577,73 @@
             this.xrPageBreak2.LocationFloat = new DevExpress.Utils.PointFloat(0F, 0F);
             this.xrPageBreak2.Name = "xrPageBreak2";
             // 
+            // DetailReport
+            // 
+            this.DetailReport.Bands.AddRange(new DevExpress.XtraReports.UI.Band[] {
+            this.Detail,
+            this.ReportHeader2,
+            this.DetailReport4});
+            this.DetailReport.DataMember = "AuditReports";
+            this.DetailReport.DataSource = this.objectDataSource2;
+            this.DetailReport.Level = 1;
+            this.DetailReport.Name = "DetailReport";
+            // 
+            // Detail
+            // 
+            this.Detail.Controls.AddRange(new DevExpress.XtraReports.UI.XRControl[] {
+            this.label5});
+            this.Detail.Expanded = false;
+            this.Detail.HeightF = 36.523F;
+            this.Detail.Name = "Detail";
+            // 
+            // ReportHeader2
+            // 
+            this.ReportHeader2.Controls.AddRange(new DevExpress.XtraReports.UI.XRControl[] {
+            this.xrPageBreak1,
+            this.pictureBox3,
+            this.label7,
+            this.table3});
+            this.ReportHeader2.Expanded = false;
+            this.ReportHeader2.Name = "ReportHeader2";
+            // 
+            // DetailReport4
+            // 
+            this.DetailReport4.Bands.AddRange(new DevExpress.XtraReports.UI.Band[] {
+            this.Detail5,
+            this.DetailReport5});
+            this.DetailReport4.DataMember = "AuditReports.SubClasue";
+            this.DetailReport4.DataSource = this.objectDataSource2;
+            this.DetailReport4.Level = 0;
+            this.DetailReport4.Name = "DetailReport4";
+            // 
+            // Detail5
+            // 
+            this.Detail5.Controls.AddRange(new DevExpress.XtraReports.UI.XRControl[] {
+            this.gauge1,
+            this.label6});
+            this.Detail5.Expanded = false;
+            this.Detail5.HeightF = 36.00294F;
+            this.Detail5.Name = "Detail5";
+            // 
+            // DetailReport5
+            // 
+            this.DetailReport5.Bands.AddRange(new DevExpress.XtraReports.UI.Band[] {
+            this.Detail6});
+            this.DetailReport5.DataMember = "AuditReports.SubClasue.Question";
+            this.DetailReport5.DataSource = this.objectDataSource2;
+            this.DetailReport5.Level = 0;
+            this.DetailReport5.Name = "DetailReport5";
+            // 
+            // Detail6
+            // 
+            this.Detail6.Controls.AddRange(new DevExpress.XtraReports.UI.XRControl[] {
+            this.shape1,
+            this.richText4,
+            this.label8});
+            this.Detail6.Expanded = false;
+            this.Detail6.HeightF = 114.1517F;
+            this.Detail6.Name = "Detail6";
+            // 
             // AuditReport
             // 
             this.Bands.AddRange(new DevExpress.XtraReports.UI.Band[] {
@@ -1618,7 +1652,8 @@
             this.Detail1,
             this.DetailReport1,
             this.BottomMargin1,
-            this.GroupFooter2});
+            this.GroupFooter2,
+            this.DetailReport});
             this.Bookmark = "Table of Contents";
             this.CalculatedFields.AddRange(new DevExpress.XtraReports.UI.CalculatedField[] {
             this.calculatedField1});
@@ -1648,8 +1683,8 @@
             ((System.ComponentModel.ISupportInitialize)(this.table1)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.table3)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.xrTable1)).EndInit();
-            ((System.ComponentModel.ISupportInitialize)(this.richText4)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.objectDataSource2)).EndInit();
+            ((System.ComponentModel.ISupportInitialize)(this.richText4)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.xrTable9)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.xrTable8)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.xrTable7)).EndInit();
@@ -1725,12 +1760,8 @@
         private DevExpress.XtraReports.UI.DetailReportBand DetailReport1;
         private DevExpress.XtraReports.UI.DetailBand Detail2;
         private DevExpress.XtraReports.UI.XRLabel label5;
-        private DevExpress.XtraReports.UI.DetailReportBand DetailReport2;
-        private DevExpress.XtraReports.UI.DetailBand Detail3;
         private DevExpress.XtraReports.UI.XRGauge gauge1;
         private DevExpress.XtraReports.UI.XRLabel label6;
-        private DevExpress.XtraReports.UI.DetailReportBand DetailReport3;
-        private DevExpress.XtraReports.UI.DetailBand Detail4;
         private DevExpress.XtraReports.UI.XRShape shape1;
         private DevExpress.XtraReports.UI.XRRichText richText4;
         private DevExpress.XtraReports.UI.XRLabel label8;
@@ -1792,7 +1823,6 @@
 		private DevExpress.XtraReports.UI.XRLabel xrLabel3;
 		private DevExpress.XtraReports.UI.XRLabel xrLabel5;
 		private DevExpress.XtraReports.UI.XRLabel xrLabel4;
-		private DevExpress.XtraReports.UI.ReportHeaderBand ReportHeader;
 		private DevExpress.XtraReports.UI.XRLabel xrLabel8;
 		private DevExpress.XtraReports.UI.XRLabel xrLabel9;
 		private DevExpress.XtraReports.UI.XRGauge xrGauge1;
@@ -1802,5 +1832,14 @@
 		private DevExpress.XtraReports.UI.XRTableCell xrTableCell1;
 		private DevExpress.XtraReports.UI.XRTableCell xrTableCell2;
 		private DevExpress.XtraReports.UI.XRPageBreak xrPageBreak1;
-	}
+        private DevExpress.XtraReports.UI.DetailReportBand DetailReport;
+        private DevExpress.XtraReports.UI.DetailBand Detail;
+        private DevExpress.XtraReports.UI.ReportHeaderBand ReportHeader2;
+        private DevExpress.XtraReports.UI.DetailReportBand DetailReport4;
+        private DevExpress.XtraReports.UI.DetailBand Detail5;
+        private DevExpress.XtraReports.UI.DetailReportBand DetailReport5;
+        private DevExpress.XtraReports.UI.DetailBand Detail6;
+        private DevExpress.XtraReports.UI.XRPageBreak xrPageBreak5;
+        private DevExpress.XtraReports.UI.XRPageBreak xrPageBreak3;
+    }
 }

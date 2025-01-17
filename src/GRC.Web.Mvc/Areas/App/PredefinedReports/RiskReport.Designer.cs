@@ -90,8 +90,8 @@
             this.shape1 = new DevExpress.XtraReports.UI.XRShape();
             this.label18 = new DevExpress.XtraReports.UI.XRLabel();
             this.label25 = new DevExpress.XtraReports.UI.XRLabel();
-            this.label4 = new DevExpress.XtraReports.UI.XRLabel();
             this.label6 = new DevExpress.XtraReports.UI.XRLabel();
+            this.label4 = new DevExpress.XtraReports.UI.XRLabel();
             this.DetailReport4 = new DevExpress.XtraReports.UI.DetailReportBand();
             this.GroupHeader1 = new DevExpress.XtraReports.UI.GroupHeaderBand();
             this.label8 = new DevExpress.XtraReports.UI.XRLabel();
@@ -393,6 +393,7 @@
             // 
             // Detail1
             // 
+            this.Detail1.Expanded = false;
             this.Detail1.HeightF = 1.042F;
             this.Detail1.Name = "Detail1";
             // 
@@ -403,6 +404,7 @@
             this.DetailReport2});
             this.DetailReport1.DataMember = "RiskActivities";
             this.DetailReport1.DataSource = this.objectDataSource3;
+            this.DetailReport1.Expanded = false;
             this.DetailReport1.Level = 0;
             this.DetailReport1.Name = "DetailReport1";
             // 
@@ -801,6 +803,21 @@
             this.label25.Text = "label4";
             this.label25.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleLeft;
             // 
+            // label6
+            // 
+            this.label6.ExpressionBindings.AddRange(new DevExpress.XtraReports.UI.ExpressionBinding[] {
+            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Text", "\'Risk Owner: \'+[UserFk.FullName]")});
+            this.label6.Font = new System.Drawing.Font("Calibri Light", 10F);
+            this.label6.LocationFloat = new DevExpress.Utils.PointFloat(0F, 177.093F);
+            this.label6.Multiline = true;
+            this.label6.Name = "label6";
+            this.label6.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
+            this.label6.SizeF = new System.Drawing.SizeF(292.725F, 27.555F);
+            this.label6.StylePriority.UseFont = false;
+            this.label6.StylePriority.UseTextAlignment = false;
+            this.label6.Text = "label4";
+            this.label6.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleLeft;
+            // 
             // label4
             // 
             this.label4.Bookmark = "[RiskActivities].[RiskHazards].[Description]";
@@ -818,21 +835,6 @@
             this.label4.StylePriority.UseTextAlignment = false;
             this.label4.Text = "label4";
             this.label4.TextAlignment = DevExpress.XtraPrinting.TextAlignment.TopLeft;
-            // 
-            // label6
-            // 
-            this.label6.ExpressionBindings.AddRange(new DevExpress.XtraReports.UI.ExpressionBinding[] {
-            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Text", "\'Risk Owner: \'+[UserFk.FullName]")});
-            this.label6.Font = new System.Drawing.Font("Calibri Light", 10F);
-            this.label6.LocationFloat = new DevExpress.Utils.PointFloat(0F, 177.093F);
-            this.label6.Multiline = true;
-            this.label6.Name = "label6";
-            this.label6.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.label6.SizeF = new System.Drawing.SizeF(292.725F, 27.555F);
-            this.label6.StylePriority.UseFont = false;
-            this.label6.StylePriority.UseTextAlignment = false;
-            this.label6.Text = "label4";
-            this.label6.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleLeft;
             // 
             // DetailReport4
             // 
