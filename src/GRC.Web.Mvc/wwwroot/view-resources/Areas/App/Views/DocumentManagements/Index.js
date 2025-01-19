@@ -467,7 +467,7 @@
                 {
                     targets: 3,
                     data: "organizationUnitDisplayName",
-                    name: "departmentFk.displayName"
+                    name: "organizationUnitFk.displayName"
                 },
 
 
@@ -845,7 +845,7 @@
                 {
                     targets: 4,
                     data: "organizationUnitDisplayName",
-                    name: "departmentFk.displayName"
+                    name: "organizationUnitFk.displayName"
                 },
 
 

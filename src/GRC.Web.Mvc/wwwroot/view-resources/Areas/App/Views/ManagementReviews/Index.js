@@ -15,7 +15,6 @@
             $(this).html('<input type="text" class="form-control form-control-sm" placeholder="Search ' + title + '" />');
 
             $('input', this).on('keyup change', function () {
-                debugger
                 if (table.column(i).search() !== this.value) {
                     table
                         .column(i)
@@ -95,76 +94,76 @@
             fixedHeader: true,
             bFilter: false,
 
-            dom:
-                /*	--- Layout Structure 
-                    --- Options
-                    l	-	length changing input control
-                    f	-	filtering input
-                    t	-	The table!
-                    i	-	Table information summary
-                    p	-	pagination control
-                    r	-	processing display element
-                    B	-	buttons
-                    R	-	ColReorder
-                    S	-	Select
+            //dom:
+            //    /*	--- Layout Structure 
+            //        --- Options
+            //        l	-	length changing input control
+            //        f	-	filtering input
+            //        t	-	The table!
+            //        i	-	Table information summary
+            //        p	-	pagination control
+            //        r	-	processing display element
+            //        B	-	buttons
+            //        R	-	ColReorder
+            //        S	-	Select
 
-                    --- Markup
-                    < and >				- div element
-                    <"class" and >		- div with a class
-                    <"#id" and >		- div with an ID
-                    <"#id.class" and >	- div with an ID and a class
+            //        --- Markup
+            //        < and >				- div element
+            //        <"class" and >		- div with a class
+            //        <"#id" and >		- div with an ID
+            //        <"#id.class" and >	- div with an ID and a class
 
-                    --- Further reading
-                    https://datatables.net/reference/option/dom
-                    --------------------------------------
-                 */
-                "<'row mb-3'<'col-sm-12 col-md-6 d-flex align-items-center justify-content-start'f><'col-sm-12 col-md-6 d-flex align-items-center justify-content-end'B>>" +
-                "<'row'<'col-sm-12'tr>>" +
-                "<'row'<'col-sm-12 col-md-5'i><'col-sm-12 col-md-7'p>>",
-            buttons: [
-                //{
-                //    text: 'Create New Meeting',
-                //    titleAttr: 'Create New Meeting',
-                //    className: 'btn btn-success btn-sm mr-1 create'
-                //},
-                {
-                    extend: 'colvis',
-                    text: 'Column Visibility',
-                    titleAttr: 'Col visibility',
-                    className: 'btn-outline-default'
-                },
-                {
-                    extend: 'pdfHtml5',
-                    text: 'PDF',
-                    titleAttr: 'Generate PDF',
-                    className: 'btn-outline-danger btn-sm mr-1'
-                },
-                {
-                    extend: 'excelHtml5',
-                    text: 'Excel',
-                    titleAttr: 'Generate Excel',
-                    className: 'btn-outline-success btn-sm mr-1'
-                },
-                //{
-                //    extend: 'csvHtml5',
-                //    text: 'CSV',
-                //    titleAttr: 'Generate CSV',
-                //    className: 'btn-outline-primary btn-sm mr-1'
-                //},
-                //{
-                //    extend: 'copyHtml5',
-                //    text: 'Copy',
-                //    titleAttr: 'Copy to clipboard',
-                //    className: 'btn-outline-primary btn-sm mr-1'
-                //},
-                {
-                    extend: 'print',
-                    text: 'Print',
-                    titleAttr: 'Print Table',
-                    className: 'btn-outline-primary btn-sm'
-                }
+            //        --- Further reading
+            //        https://datatables.net/reference/option/dom
+            //        --------------------------------------
+            //     */
+            //    "<'row mb-3'<'col-sm-12 col-md-6 d-flex align-items-center justify-content-start'f><'col-sm-12 col-md-6 d-flex align-items-center justify-content-end'B>>" +
+            //    "<'row'<'col-sm-12'tr>>" +
+            //    "<'row'<'col-sm-12 col-md-5'i><'col-sm-12 col-md-7'p>>",
+            //buttons: [
+            //    //{
+            //    //    text: 'Create New Meeting',
+            //    //    titleAttr: 'Create New Meeting',
+            //    //    className: 'btn btn-success btn-sm mr-1 create'
+            //    //},
+            //    {
+            //        extend: 'colvis',
+            //        text: 'Column Visibility',
+            //        titleAttr: 'Col visibility',
+            //        className: 'btn-outline-default'
+            //    },
+            //    {
+            //        extend: 'pdfHtml5',
+            //        text: 'PDF',
+            //        titleAttr: 'Generate PDF',
+            //        className: 'btn-outline-danger btn-sm mr-1'
+            //    },
+            //    {
+            //        extend: 'excelHtml5',
+            //        text: 'Excel',
+            //        titleAttr: 'Generate Excel',
+            //        className: 'btn-outline-success btn-sm mr-1'
+            //    },
+            //    //{
+            //    //    extend: 'csvHtml5',
+            //    //    text: 'CSV',
+            //    //    titleAttr: 'Generate CSV',
+            //    //    className: 'btn-outline-primary btn-sm mr-1'
+            //    //},
+            //    //{
+            //    //    extend: 'copyHtml5',
+            //    //    text: 'Copy',
+            //    //    titleAttr: 'Copy to clipboard',
+            //    //    className: 'btn-outline-primary btn-sm mr-1'
+            //    //},
+            //    {
+            //        extend: 'print',
+            //        text: 'Print',
+            //        titleAttr: 'Print Table',
+            //        className: 'btn-outline-primary btn-sm'
+            //    }
 
-            ],
+            //],
 
             columnDefs: [
 
@@ -214,25 +213,16 @@
                             {
                                 text: app.localize('ViewMinutes'),
                                 visible: function (data) {
-                                    debugger
-
                                     if (data.record.managementReview.isCompleted)
                                         return true;
-                                   
                                 },
                                 action: function (data) {
-                                    debugger
                                     var Id = data.record.managementReview.id;
                                     // var IsCompleted = data.record.managementReview.isCompleted;
                                     if (data.record.managementReview.isCompleted)
-                                        /*_reportModal.open({ id: Id });*/
-                                        /*window.location = "/App/ManagementReviews/MeetingReport/" + Id;*/
-                                        window.open("/App/ManagementReviews/MeetingReport/" + Id, '_blank');
-                                         
+                                        _reportModal.open({ id: Id });
                                     else
-                                    /*_reportModal.open({ id: Id });*/
-                                    /* window.location = "/App/ManagementReviews/MeetingReport/" + Id;*/
-                                        window.open("/App/ManagementReviews/MeetingReport/" + Id, '_blank');
+                                        _reportModal.open({ id: Id });
                                 }
                             },
                             {
@@ -620,19 +610,14 @@
         });
 
         $(document).on('click', '.viewMinutes', function (e) {
-            debugger;
             e.preventDefault()
-           
+            debugger;
             var Id = $(this).attr("data-id");
-            debugger
             var IsCompleted = $(this).attr("data-type");
             if (IsCompleted == "false")
                 _reportModal1.open({ id: Id });
-               
             else
-                /*window.location = "/App/ManagementReviews/MeetingReport/" + Id;*/
-                window.open("/App/ManagementReviews/MeetingReport/" + Id, '_blank');
-                /*_reportModal.open({ id: Id });*/
+                _reportModal.open({ id: Id });
         });
         $(document).on('click', '.renotify', function (e) {
             e.preventDefault()

@@ -1322,61 +1322,6 @@
                                     </div>
                                 </div>
 
-                            <div class="card afterEdit" @((Model.Incident.IsSubmit && Model.Incident.IncidentCategoryId!=3) ? "" : "style=display:none")>
-                                    <div class="card-header">
-                                        <a href="javascript:void(0);" class="card-title collapsed" data-toggle="collapse" data-target="#js_demo_accordion-3h" aria-expanded="false">
-                                            <i class="fas fa-check-circle width-2 fs-xl"></i>
-                                            @L("CauseInvestigationRootCauseAnalysis")
-                                            <span class="ml-auto">
-                                                <span class="collapsed-reveal">
-                                                    <i class="fal fa-minus fs-xl"></i>
-                                                </span>
-                                                <span class="collapsed-hidden">
-                                                    <i class="fal fa-plus fs-xl"></i>
-                                                </span>
-                                            </span>
-                                        </a>
-                                    </div>
-                                    <div id="js_demo_accordion-3h" class="collapse">
-                                        <div class="card-body">
-                                            <div class="form-row">
-                                                <div class="col-md-3 viewDiv" @(Model.Incident.FiveId == null ? ("") : ("style=display:none"))>
-                                                    <div class="form-group">
-                                                        <button type="button" id="@Model.Incident.FiveId" class="btn btn-sm btn-outline-primary waves-effect waves-themed rcaMethod">
-                                                            <i class="fal fa-eye mr-1"></i>Create 5 Why Analysis
-                                                        </button>
-                                                    </div>
-                                                </div>
-                                                <div class="col-md-1  viewDiv" @(Model.Incident.FiveId != null ? ("") : ("style=display:none"))>
-                                                    <div class="form-group">
-                                                        <button type="button" id="@Model.Incident.FiveId" class="btn btn-sm btn-outline-primary waves-effect waves-themed viewRCA">
-                                                            <i class="fal fa-eye mr-1"></i>Open
-                                                        </button>
-                                                    </div>
-                                                </div>
-                                                <div class="col-md-2 viewDiv" @(Model.Incident.FiveId != null ? ("") : ("style=display:none"))>
-                                                    <div class="form-group">
-                                                        <button type="button" class="btn btn-sm btn-outline-primary waves-effect waves-themed mb-3 downloadRCA">
-                                                            <i class="fal fa-download mr-1"></i>Download
-                                                        </button>
-
-                                                    </div>
-                                                </div>
-                                            </div>
-
-                                            <div class="form-row">
-                                                <div class="col-md-12">
-                                                   
-                                                    <div id="WhysTables">
-                                                    </div>
-
-
-                                                </div>
-
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
 
                                 <div class="card afterEdit" @((Model.Incident.InvestigationRequired==1 && Model.Incident.IsSubmit) ? "" : "style=display:none")>
                                     <div class="card-header">
@@ -1632,7 +1577,66 @@
                                         </div>
                                     </div>
                                 </div>
-                                <div class="card afterEdit" @(Model.Incident.IsSubmit ? "" : "style=display:none")>
+
+                            <div class="card afterEdit" @((Model.Incident.IsSubmit && Model.Incident.IncidentCategoryId != 3) ? "" : "style=display:none")>
+                                <div class="card-header">
+                                    <a href="javascript:void(0);" class="card-title collapsed" data-toggle="collapse" data-target="#js_demo_accordion-3h" aria-expanded="false">
+                                        <i class="fas fa-check-circle width-2 fs-xl"></i>
+                                        @L("RootCauseAnalysisAndRecommendations")
+                                        <span class="ml-auto">
+                                            <span class="collapsed-reveal">
+                                                <i class="fal fa-minus fs-xl"></i>
+                                            </span>
+                                            <span class="collapsed-hidden">
+                                                <i class="fal fa-plus fs-xl"></i>
+                                            </span>
+                                        </span>
+                                    </a>
+                                </div>
+                                <div id="js_demo_accordion-3h" class="collapse">
+                                    <div class="card-body">
+                                        <div class="form-row">
+                                            <div class="col-md-3 viewDiv" @(Model.Incident.FiveId == null ? ("") : ("style=display:none"))>
+                                                <div class="form-group">
+                                                    <button type="button" id="@Model.Incident.FiveId" class="btn btn-sm btn-outline-primary waves-effect waves-themed rcaMethod">
+                                                        <i class="fal fa-eye mr-1"></i>Create 5 Why Analysis
+                                                    </button>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-1  viewDiv" @(Model.Incident.FiveId != null ? ("") : ("style=display:none"))>
+                                                <div class="form-group">
+                                                    <button type="button" id="@Model.Incident.FiveId" class="btn btn-sm btn-outline-primary waves-effect waves-themed viewRCA">
+                                                        <i class="fal fa-eye mr-1"></i>Open
+                                                    </button>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-2 viewDiv" @(Model.Incident.FiveId != null ? ("") : ("style=display:none"))>
+                                                <div class="form-group">
+                                                    <button type="button" class="btn btn-sm btn-outline-primary waves-effect waves-themed mb-3 downloadRCA">
+                                                        <i class="fal fa-download mr-1"></i>Download
+                                                    </button>
+
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div class="form-row">
+                                            <div class="col-md-12">
+
+                                                <div id="WhysTables">
+                                                </div>
+
+
+                                            </div>
+
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+
+
+                            <div class="card afterEdit" @(Model.Incident.IsSubmit ? "" : "style=display:none")>
                                     <div class="card-header">
                                         <a href="javascript:void(0);" class="card-title collapsed" data-toggle="collapse" data-target="#js_demo_accordion-3j" aria-expanded="false">
                                             <i class="fas fa-users width-2 fs-xl"></i>

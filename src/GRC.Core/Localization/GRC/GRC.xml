@@ -3361,12 +3361,13 @@
     <text name="NonConformityProblem">Non Conformity / Problem Description</text>
     <text name="WorkflowAndAssignement">Workflow And Assignement</text>
     <text name="ContainmentCorrection">Containment / Correction</text>
-    <text name="CauseInvestigationRootCauseAnalysis">Cause Investigation / Root Cause Analysis </text>
+    <text name="RootCauseAnalysisAndRecommendations">Root Cause Analysis And Recommendations </text>
     <text name="ProposedCorrectiveActions">Proposed Corrective Actions</text>
     <text name="ReviewandVerfication">Review and Verfication</text>
     <text name="ImplementationandVerfication">Implementation and Verfication</text>
+	  <text name="IncidentFinalReviewerAndApprover">Incident Final Reviewer & Approver</text>
 
-    <text name="SelectALTMeetingType">Select a Meeting Type</text>
+	  <text name="SelectALTMeetingType">Select a Meeting Type</text>
     <text name="SelectAOrganizationUnit">Select a Department</text>
     <text name="MeetingLocation / Link">Meeting Location / Link</text>
     <text name="ManagementSystem">Management System</text>
@@ -3532,7 +3533,7 @@
     <text name="DeleteDocumentCategory">Delete document category</text>
     <text name="DocumentCategories">Document Categories</text>
     <text name="DocumentControl">Document control</text>
-    <text name="DocumentType">Document type</text>
+    <text name="DocumentType">Document Type</text>
     <text name="GRC.DocumentControl.DocumentType">DocumentType</text>
     <text name="DocumentTypeName">Document type name</text>
     <text name="DocumentTypesHeaderInfo">Document types header info</text>

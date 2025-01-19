@@ -34,6 +34,7 @@ namespace GRC.DocumentControl.Dtos
 
 		 		 public string UserName2Filter { get; set; }
 
-		 
+        public string organizationUnitDisplayName { get; set; }
+
     }
 }

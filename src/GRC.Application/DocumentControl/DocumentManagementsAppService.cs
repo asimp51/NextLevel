@@ -135,11 +135,13 @@ namespace GRC.DocumentControl
         .Include(e => e.OrganizationUnitFk)
         .Include(e => e.ProjectFileWorkflows)
         // .Include(e=>e.DocumentManagementReviewers)
-        .WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false || e.DocumentName.Contains(input.Filter))
+        .WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false || e.DocumentName.Contains(input.Filter) ||  e.DocumentNo.Contains(input.Filter))
         .WhereIf(!string.IsNullOrWhiteSpace(input.DocumentNameFilter), e => e.DocumentName == input.DocumentNameFilter)
         .WhereIf(input.DocumentTypeDocumentTypeNameFilter != null, e => e.DocumentTypeId == input.DocumentTypeDocumentTypeNameFilter)
         .WhereIf(input.DocumentCategoryDocumentCategoryNameFilter != null, e => e.DocumentCategoryId == input.DocumentCategoryDocumentCategoryNameFilter)
-        .WhereIf(input.OrganizationUnitDisplayNameFilter != null, e => e.OrganizationUnitId == input.OrganizationUnitDisplayNameFilter)
+        .WhereIf(!string.IsNullOrWhiteSpace(input.organizationUnitDisplayName), e => e.OrganizationUnitFk.DisplayName.Contains(input.organizationUnitDisplayName))
+         .WhereIf(input.OrganizationUnitDisplayNameFilter != null, e => e.OrganizationUnitId == input.OrganizationUnitDisplayNameFilter)
+
         .Where(c => (c.IsApproved == false && c.ResolutionStatus != 2 && c.ActiveFile == true && c.ModuleId == (int)GRC.Status.ModuleStatusNames.ChatModuleName.Document) || (c.CreatorUserId == AbpSession.UserId && c.ResolutionStatus != 2 && c.ActiveFile == true && c.ModuleId == (int)GRC.Status.ModuleStatusNames.ChatModuleName.Document  || (c.ProjectFileWorkflows != null && c.ResolutionStatus != 2 && c.ActiveFile == true && c.ModuleId == (int)GRC.Status.ModuleStatusNames.ChatModuleName.Document  && c.ProjectFileWorkflows.Any(c => c.UserId == AbpSession.UserId))));
 
 
@@ -242,13 +244,15 @@ namespace GRC.DocumentControl
                          .Include(e => e.DocumentCategoryFk)
                          .Include(e => e.OrganizationUnitFk)
                          .Include(e => e.ProjectFileWorkflows)
-                         // .Include(e=>e.DocumentManagementReviewers)
-                         .WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false || e.DocumentName.Contains(input.Filter))
+        // .Include(e=>e.DocumentManagementReviewers)
+        .WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false || e.DocumentName.Contains(input.Filter) || e.DocumentNo.Contains(input.Filter))
                          .WhereIf(!string.IsNullOrWhiteSpace(input.DocumentNameFilter), e => e.DocumentName == input.DocumentNameFilter)
                          .WhereIf(input.DocumentTypeDocumentTypeNameFilter != null, e => e.DocumentTypeId == input.DocumentTypeDocumentTypeNameFilter)
                          .WhereIf(input.DocumentCategoryDocumentCategoryNameFilter != null, e => e.DocumentCategoryId == input.DocumentCategoryDocumentCategoryNameFilter)
                          .WhereIf(input.OrganizationUnitDisplayNameFilter != null, e => e.OrganizationUnitId == input.OrganizationUnitDisplayNameFilter)
-        .Where(c => (c.IsApproved == false && c.ResolutionStatus != 2 && c.ActiveFile == true && c.ModuleId == (int)GRC.Status.ModuleStatusNames.ChatModuleName.Document && organizationUnitIds.Contains((long)c.OrganizationUnitId)) || (c.CreatorUserId == AbpSession.UserId && c.ResolutionStatus != 2 && c.ActiveFile == true && c.ModuleId == (int)GRC.Status.ModuleStatusNames.ChatModuleName.Document && organizationUnitIds.Contains((long)c.OrganizationUnitId)) || (c.ProjectFileWorkflows != null && c.ResolutionStatus != 2 && c.ActiveFile == true && c.ModuleId == (int)GRC.Status.ModuleStatusNames.ChatModuleName.Document && organizationUnitIds.Contains((long)c.OrganizationUnitId)  && c.ProjectFileWorkflows.Any(c => c.UserId == AbpSession.UserId)));
+               .WhereIf(!string.IsNullOrWhiteSpace(input.organizationUnitDisplayName), e => e.OrganizationUnitFk.DisplayName.Contains(input.organizationUnitDisplayName))
+
+                         .Where(c => (c.IsApproved == false && c.ResolutionStatus != 2 && c.ActiveFile == true && c.ModuleId == (int)GRC.Status.ModuleStatusNames.ChatModuleName.Document && organizationUnitIds.Contains((long)c.OrganizationUnitId)) || (c.CreatorUserId == AbpSession.UserId && c.ResolutionStatus != 2 && c.ActiveFile == true && c.ModuleId == (int)GRC.Status.ModuleStatusNames.ChatModuleName.Document && organizationUnitIds.Contains((long)c.OrganizationUnitId)) || (c.ProjectFileWorkflows != null && c.ResolutionStatus != 2 && c.ActiveFile == true && c.ModuleId == (int)GRC.Status.ModuleStatusNames.ChatModuleName.Document && organizationUnitIds.Contains((long)c.OrganizationUnitId)  && c.ProjectFileWorkflows.Any(c => c.UserId == AbpSession.UserId)));
 
 
                     var pagedAndFilteredDocumentManagements = filteredDocumentManagements
@@ -343,12 +347,14 @@ namespace GRC.DocumentControl
            .Include(e => e.DocumentCategoryFk)
            .Include(e => e.OrganizationUnitFk)
            .Include(e => e.ProjectFileWorkflows)
-           // .Include(e=>e.DocumentManagementReviewers)
-           .WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false || e.DocumentName.Contains(input.Filter))
+        // .Include(e=>e.DocumentManagementReviewers)
+        .WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false || e.DocumentName.Contains(input.Filter) || e.DocumentNo.Contains(input.Filter))
            .WhereIf(!string.IsNullOrWhiteSpace(input.DocumentNameFilter), e => e.DocumentName == input.DocumentNameFilter)
            .WhereIf(input.DocumentTypeDocumentTypeNameFilter != null, e => e.DocumentTypeId == input.DocumentTypeDocumentTypeNameFilter)
            .WhereIf(input.DocumentCategoryDocumentCategoryNameFilter != null, e => e.DocumentCategoryId == input.DocumentCategoryDocumentCategoryNameFilter)
            .WhereIf(input.OrganizationUnitDisplayNameFilter != null, e => e.OrganizationUnitId == input.OrganizationUnitDisplayNameFilter)
+                  .WhereIf(!string.IsNullOrWhiteSpace(input.organizationUnitDisplayName), e => e.OrganizationUnitFk.DisplayName.Contains(input.organizationUnitDisplayName))
+
            .Where(c => c.IsApproved == true && c.ResolutionStatus==2 && c.CurrentFile == true && c.ModuleId == (int)GRC.Status.ModuleStatusNames.ChatModuleName.Document);
 
 
@@ -463,12 +469,14 @@ namespace GRC.DocumentControl
                         .Include(e => e.DocumentCategoryFk)
                         .Include(e => e.OrganizationUnitFk)
                         .Include(e => e.ProjectFileWorkflows)
-                        // .Include(e=>e.DocumentManagementReviewers)
-                        .WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false || e.DocumentName.Contains(input.Filter))
+        // .Include(e=>e.DocumentManagementReviewers)
+        .WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false || e.DocumentName.Contains(input.Filter) || e.DocumentNo.Contains(input.Filter))
                         .WhereIf(!string.IsNullOrWhiteSpace(input.DocumentNameFilter), e => e.DocumentName == input.DocumentNameFilter)
                         .WhereIf(input.DocumentTypeDocumentTypeNameFilter != null, e => e.DocumentTypeId == input.DocumentTypeDocumentTypeNameFilter)
                         .WhereIf(input.DocumentCategoryDocumentCategoryNameFilter != null, e => e.DocumentCategoryId == input.DocumentCategoryDocumentCategoryNameFilter)
                         .WhereIf(input.OrganizationUnitDisplayNameFilter != null, e => e.OrganizationUnitId == input.OrganizationUnitDisplayNameFilter)
+                            .WhereIf(!string.IsNullOrWhiteSpace(input.organizationUnitDisplayName), e => e.OrganizationUnitFk.DisplayName.Contains(input.organizationUnitDisplayName))
+
                         .Where(c => c.IsApproved == true  && c.ResolutionStatus == 2 && c.CurrentFile == true && c.ModuleId == (int)GRC.Status.ModuleStatusNames.ChatModuleName.Document && organizationUnitIds.Contains((long)c.OrganizationUnitId) || (c.CreatorUserId == AbpSession.UserId && c.ResolutionStatus == 2 && c.CurrentFile == true) || (c.ProjectFileWorkflows != null && c.ResolutionStatus == 2 && c.CurrentFile == true && c.ProjectFileWorkflows.All(c => c.UserId !=null)));
 
 
