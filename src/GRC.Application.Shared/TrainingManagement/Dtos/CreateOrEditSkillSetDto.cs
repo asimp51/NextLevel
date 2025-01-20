@@ -3,6 +3,7 @@ using Abp.Application.Services.Dto;
 using System.ComponentModel.DataAnnotations;
 using GRC.MRM.Dtos;
 using System.Collections.Generic;
+using System.Runtime.CompilerServices;
 
 namespace GRC.TrainingManagement.Dtos
 {
@@ -23,7 +24,7 @@ namespace GRC.TrainingManagement.Dtos
         public List<SkillSetTrainingDto> SkillsetTraining { get; set; }
         public List<string> Role { get; set; }
         public List<long?> User { get; set; }
-        public virtual long? SkillSetOrganizationUnitId { get; set; }
+        public virtual List<long?> SkillSetOrganizationUnitId { get; set; }
 
 
 

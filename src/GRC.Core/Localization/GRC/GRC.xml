@@ -3365,7 +3365,7 @@
     <text name="ProposedCorrectiveActions">Proposed Corrective Actions</text>
     <text name="ReviewandVerfication">Review and Verfication</text>
     <text name="ImplementationandVerfication">Implementation and Verfication</text>
-	  <text name="IncidentFinalReviewerAndApprover">Incident Final Reviewer & Approver</text>
+	<text name="IncidentFinalReviewerAndApprover">Incident Final Reviewer &amp; Approver</text>
 
 	  <text name="SelectALTMeetingType">Select a Meeting Type</text>
     <text name="SelectAOrganizationUnit">Select a Department</text>
