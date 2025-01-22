@@ -57,9 +57,9 @@
                     <div class="form-group">
                         <label for="Company_Target" class="form-label">@L("Company")*</label>
 
-                        @*                         @Html.ListBox("organizationUnitIds", new MultiSelectList(Model.OrganizationUnitList, "Id", "DisplayName", (Model.IsEditMode ? Model.SkillSet.SkillSetOrganizationUnitId.ToString() : "")), new { @class = "form-control select2-employee", @required = "required" })
-                        *@
-                        <div class="dropdown">
+                        @Html.ListBoxFor(Model.OrganizationUnitList, "Id", "DisplayName", (Model.IsEditMode ? Model.SkillSet.SkillSetOrganizationUnitId.ToString() : "")), new { @class = "form-control select2-employee", @multiple = "multiple" @required = "required" @id = "organizationUnitIds" })
+
+                       @*  <div class="dropdown">
                             <button style="color:#666e76;border:1px solid #e5e5e5;width: 100%;text-align: left;" class="btn  dropdown-toggle" type="button" id="dropdownMenuButton" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false"> Select Companies <i class="bi bi-gear"></i> </button>
                             <div class="dropdown-menu" style="min-width: 14.7rem;" aria-labelledby="dropdownMenuButton">
                                 <div class="px-3 py-2">
@@ -72,7 +72,7 @@
                                     }
                                 </div>
                             </div>
-                        </div>
+                        </div> *@
 
                     </div>
 

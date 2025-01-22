@@ -2,7 +2,7 @@
     app.modals.CreateOrEditSkillSetModal = function () {
 
         var _skillSetsService = abp.services.app.skillSets;
-
+        debugger
         var _modalManager;
         var _$skillSetInformationForm = null;
 
@@ -452,6 +452,49 @@
 			});
         };
         
-        
+        $(document).on('change', 'input:checkbox[name="organizationUnitIds"]', function (e) {
+            debugger
+            var id = this.value;
+            abp.ajax({
+                url: abp.appPath + 'App/SkillSets/GetDataCompany',
+                type: 'GET',
+                data: { id: id },
+                contentType: 'application/json',
+                success: function (response) {
+                    debugger
+                    var $listBox = $('#SkillSetDesignationUserID');
+                    $listBox.empty(); 
+                    var groupedUsers = response.skillSetUserListByDesignation;
+
+                    $.each(groupedUsers, function (index, item) {
+                        var option = new Option(item.text, item.value);
+                        if (item.Disabled) {
+                            option.disabled = true; 
+                        }
+                       
+                        if (item.group && item.group.name) {
+                            var $optgroup = $('#SkillSetDesignationUserID optgroup[label="' + item.group.name + '"]');
+                            if ($optgroup.length === 0) {
+                                $listBox.append('<optgroup label="' + item.group.name + '"></optgroup>');
+                                $optgroup = $('#SkillSetDesignationUserID optgroup[label="' + item.group.name + '"]');  // Re-select the new optgroup after appending
+                            }
+                            $optgroup.append(option); 
+                        } else {
+                            $listBox.append(option); 
+                        }
+                    });
+                    $listBox.select2();
+                    $listBox.trigger('change');
+                    abp.notify.success('Successfully fetched data');
+                },
+                error: function (xhr, status, error) {
+                    abp.notify.error("Error: " + error);
+                }
+            });
+        });
+
+       
+
     };
+
 })(jQuery);

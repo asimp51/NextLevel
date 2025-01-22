@@ -10,6 +10,8 @@ using GRC.TrainingManagement.Dtos;
 using Abp.Application.Services.Dto;
 using Abp.Extensions;
 using GRC.RiskManagement;
+using Microsoft.AspNetCore.Mvc.Rendering;
+using System.Collections.Generic;
 
 namespace GRC.Web.Areas.App.Controllers
 {
@@ -54,7 +56,7 @@ namespace GRC.Web.Areas.App.Controllers
                     SkillSet = new CreateOrEditSkillSetDto()
                 };
             }
-
+            
             var viewModel = new CreateOrEditSkillSetModalViewModel()
             {
                 SkillSet = getSkillSetForEditOutput.SkillSet,
@@ -89,6 +91,16 @@ namespace GRC.Web.Areas.App.Controllers
             var getSkillSetForViewDto = await _skillSetsAppService.GetAllSkillSetDropdown(search);
 
             return Json(getSkillSetForViewDto);
+        }
+        [HttpGet]
+        public async Task<JsonResult> GetDataCompany(long? id)
+        {
+            var viewModel = new SkillSetCompanyWiseDto()
+            {
+                SkillSetUserListByDesignation = await _skillSetsAppService.UserListWithDesignationByCompany(id),
+               
+            };
+            return Json(viewModel);
         }
 
     }
