@@ -1,7 +1,6 @@
 ﻿<?xml version="1.0" encoding="utf-8" ?>
 <localizationDictionary culture="en">
-  <texts>
-    <text name="UpDepartments">Up departments</text>
+  <texts>    <text name="UpDepartments">Up departments</text>
     <text name="DNDepartments">D n departments</text>
     <text name="EActivity">E activity</text>
     <text name="UActivity">U activity</text>
@@ -3353,20 +3352,22 @@
     <text name="MeetingType">Meeting Type</text>
     <text name="Problem">Problem</text>
     <text name="InvolvedPersons">Involved Persons</text>
-    <text name="DetailInvestigation">Detail Investigation</text>
+    <text name="InvestigationEvidences"> Investigation Evidences</text>
     <text name="WhyThisHappend">Why This Happend</text>
 
     <text name="SelectACategory">Select a Category</text>
     <text name="ProblemIdentification">Problem Identification - Please describe the problem / Incident and include the objective evidence</text>
-   
-    <text name="NonConformityProblem">Non Conformity / Problem Description</text>
+	  <text name="ConclusionAndRecommendations">Conclusion and Recommendations</text>
+
+	  <text name="NonConformityProblem">Non Conformity / Problem Description</text>
     <text name="WorkflowAndAssignement">Workflow And Assignement</text>
     <text name="ContainmentCorrection">Containment / Correction</text>
     <text name="RootCauseAnalysisAndRecommendations">Root Cause Analysis And Recommendations </text>
     <text name="ProposedCorrectiveActions">Proposed Corrective Actions</text>
     <text name="ReviewandVerfication">Review and Verfication</text>
     <text name="ImplementationandVerfication">Implementation and Verfication</text>
-	<text name="IncidentFinalReviewerAndApprover">Incident Final Reviewer &amp; Approver</text>
+	  <text name="IncidentFinalReviewerAndApprover">Incident Final Reviewer And Approver</text>
+	  <text name="CauseInvestigationRootCauseAnalysis">Cause Investigation / Root Cause Analysis </text>
 
 	  <text name="SelectALTMeetingType">Select a Meeting Type</text>
     <text name="SelectAOrganizationUnit">Select a Department</text>
@@ -3677,8 +3678,9 @@
     <text name="Completed">Completed</text>
     <text name="Day">Day</text>
     <text name="StandardItems">Standard Items</text>
+	  <text name="ProvideMoreDetail">Provide more detail</text>
 
-    <text name="ActivityStartTime">Start Time</text>
+	  <text name="ActivityStartTime">Start Time</text>
     <text name="ActivityEndTime">End Time</text>
     <text name="ActivityDescription">Activity Description</text>
     <text name="SaveAndAddAnotherActivity">Save and Add Another Activity</text>

@@ -1,6 +1,7 @@
 ﻿using GRC.MRM.Dtos;
 
 using Abp.Extensions;
+using System.Collections.Generic;
 
 namespace GRC.Web.Areas.App.Models.ManagementReviewAgendas
 {
@@ -8,8 +9,9 @@ namespace GRC.Web.Areas.App.Models.ManagementReviewAgendas
     {
        public CreateOrEditManagementReviewAgendaDto ManagementReviewAgenda { get; set; }
 
-	   
-       
-	   public bool IsEditMode => ManagementReviewAgenda.Id.HasValue;
+        public List<CreateOrEditAgendaTaskDto> AgendaTask { get; set; }
+
+
+        public bool IsEditMode => ManagementReviewAgenda.Id.HasValue;
     }
 }

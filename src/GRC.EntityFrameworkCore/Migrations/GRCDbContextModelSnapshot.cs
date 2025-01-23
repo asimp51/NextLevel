@@ -1922,6 +1922,9 @@ namespace GRC.Migrations
                     b.Property<long?>("OrganizationUnitId")
                         .HasColumnType("bigint");
 
+                    b.Property<long?>("ParentOrganizationUnitId")
+                        .HasColumnType("bigint");
+
                     b.Property<string>("Password")
                         .IsRequired()
                         .HasColumnType("nvarchar(128)")
@@ -8149,6 +8152,12 @@ namespace GRC.Migrations
                     b.Property<int?>("Classification")
                         .HasColumnType("int");
 
+                    b.Property<string>("Comment")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Conclusion")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<DateTime>("CreationTime")
                         .HasColumnType("datetime2");
 
@@ -8921,6 +8930,9 @@ namespace GRC.Migrations
 
                     b.Property<int?>("BodyPartId")
                         .HasColumnType("int");
+
+                    b.Property<string>("BodyPartName")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<DateTime>("CreationTime")
                         .HasColumnType("datetime2");

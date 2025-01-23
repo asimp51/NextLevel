@@ -998,13 +998,32 @@ namespace GRC.Inspection
         public async Task<bool> ShowHideClosure(int? id)
         {
             var incident = await _incidentRepository.FirstOrDefaultAsync((int)id);
-            incident.Status = 3;
+            if (incident.Status == 3)
+            {
+                incident.Status = 2;
+
+            }
+            else
+            {
+                incident.Status = 3;
+            }
             await _incidentRepository.UpdateAsync(incident);
             //    using (var unitOfWork = _unitOfWorkManager.Begin())
             //    {
             var incidenttask = await _todolistRepository.GetAll().Include(c => c.TodoAssignees)
                    .Where(c => c.Type == null && c.MasterRecordId == id && c.ModuleId == (int)GRC.Status.ModuleStatusNames.ChatModuleName.Incident).ToListAsync();
             var showHide = (incidenttask.All(c => c.IsCompleted) ? true : false);
+            if (showHide)
+            {
+                var data = await UserManager.GetUsersInRoleAsync(StaticRoleNames.Tenants.QHSEReviewer);
+                foreach (var itm in data)
+                {
+                    var user = await UserManager.GetUserByIdAsync(itm.Id);
+                    var usermain = await UserManager.GetUserByIdAsync(AbpSession.UserId.Value);
+                    await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), "Incident's invesgation and Root cause is completed with Id" + incident.AutoCode + "", NotificationSeverity.Info);
+
+                }
+            }
             //      unitOfWork.Complete();
             return showHide;
           //  }

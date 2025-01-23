@@ -41,7 +41,8 @@ using Azure.Maps.Rendering;
 using DocumentFormat.OpenXml.Drawing.Charts;
 using Azure.Core.GeoJson;
 using Microsoft.Extensions.Logging;
-
+using System.Text.Json;
+using System.Net.Http;
 namespace GRC.Web.Areas.App.Controllers
 {
     [Area("App")]
@@ -63,7 +64,7 @@ namespace GRC.Web.Areas.App.Controllers
         private readonly IConfigurationRoot _appConfiguration;
         private readonly IRepository<IncidentCollaboration> _incidentCollaborationRepository;
         private readonly IRepository<OrganizationUnit, long> _lookup_organizationUnitRepository;
-
+        private readonly HttpClient _httpClient;
         public IncidentsController(IRepository<OrganizationUnit, long> lookup_organizationUnitRepository, IRepository<IncidentCollaboration> incidentCollaborationRepository, IAppConfigurationAccessor configurationAccessor, IRepository<ProjectFile> projectFileRepository, IRepository<Project> projectRepository, IRepository<IncidentResponce> incidentResponceRepository, IRepository<IncidentInjury> incidentInjuryRepository, IRepository<IncidentFile> incidentFileRepository, IIncidentFilesAppService incidentFilesAppService, TenantManager tenantManager, UserManager userManager, IHostEnvironment env, IIncidentsAppService incidentsAppService)
         {
             _lookup_organizationUnitRepository = lookup_organizationUnitRepository;
@@ -81,6 +82,7 @@ namespace GRC.Web.Areas.App.Controllers
             _incidentCollaborationRepository = incidentCollaborationRepository;
             var credential = new AzureKeyCredential("FjWU5dH8tg862xUMYOkiRpH7cceIy1XnV0lJFq0PC8AyTuy7R6l3JQQJ99AKAC5RqLJROXZFAAAgAZMP2FNA"); 
             _mapsRenderingClient = new MapsRenderingClient(credential);
+            _httpClient = new HttpClient();
         }
 
         public ActionResult Index()
@@ -372,6 +374,26 @@ namespace GRC.Web.Areas.App.Controllers
                 response.Value.CopyTo(memoryStream);
                 return memoryStream.ToArray(); 
             }
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> Search(string query) 
+        { 
+            var url = $"https://atlas.microsoft.com/search/fuzzy/json?api-version=1.0&subscription-key={"FjWU5dH8tg862xUMYOkiRpH7cceIy1XnV0lJFq0PC8AyTuy7R6l3JQQJ99AKAC5RqLJROXZFAAAgAZMP2FNA"}&query={query}";
+            var response = await _httpClient.GetStringAsync(url); 
+            var jsonDoc = JsonDocument.Parse(response);
+            var results = new List<SearchResult>();
+            foreach (var result in jsonDoc.RootElement.GetProperty("results").EnumerateArray())
+            {
+                results.Add(new SearchResult
+                {
+                    Name = result.GetProperty("poi").GetProperty("name").GetString(),
+                    Address = result.GetProperty("address").GetProperty("freeformAddress").GetString(),
+                    Latitude = result.GetProperty("position").GetProperty("lat").GetDouble(), 
+                    Longitude = result.GetProperty("position").GetProperty("lon").GetDouble(), 
+                }); 
+            }
+            return Json(results);
         }
         public async Task<IActionResult> ViewFile(string url, string ext)
         {
@@ -1000,4 +1022,12 @@ namespace GRC.Web.Areas.App.Controllers
             return View(report);
         }
      }
+
+    public class SearchResult
+    { 
+        public string Name { get; set; } 
+        public string Address { get; set; }
+        public double Latitude { get; set; } 
+        public double Longitude { get; set; } 
+    }
 }

@@ -32,15 +32,16 @@ namespace GRC.Web.Areas.App.Controllers
         private readonly IRepository<AgendaTask> _agendaTaskRepository;
         private readonly IRepository<User, long> _userRepository;
         private readonly IConfigurationRoot _appConfiguration;
+        private readonly IRepository<ManagementReviewAgenda> _managementReviewAgendaRepository;
 
-        public AgendaMinutesController(IAppConfigurationAccessor configurationAccessor, IRepository<User, long> userRepository, IRepository<AgendaTask> agendaTaskRepository, IRepository<AgendaMinute> agendaMinuteRepository, IAgendaMinutesAppService agendaMinutesAppService)
+        public AgendaMinutesController(IRepository<ManagementReviewAgenda> managementReviewAgendaRepository,IAppConfigurationAccessor configurationAccessor, IRepository<User, long> userRepository, IRepository<AgendaTask> agendaTaskRepository, IRepository<AgendaMinute> agendaMinuteRepository, IAgendaMinutesAppService agendaMinutesAppService)
         {
             _agendaMinutesAppService = agendaMinutesAppService;
             _agendaMinuteRepository = agendaMinuteRepository;
             _agendaTaskRepository = agendaTaskRepository;
             _userRepository = userRepository;
             _appConfiguration = configurationAccessor.Configuration;
-
+            _managementReviewAgendaRepository = managementReviewAgendaRepository;
         }
 
         public ActionResult Index()
@@ -60,8 +61,8 @@ namespace GRC.Web.Areas.App.Controllers
             List<User> Responsibility = null;
 
             List<CreateOrEditAgendaTaskDto> task = new List<CreateOrEditAgendaTaskDto>();
-            var agendaminute = (from m in _agendaMinuteRepository.GetAll()
-                                where m.AgendaId == id
+            var agendaminute = (from m in _managementReviewAgendaRepository.GetAll()
+                                where m.Id == id
                                 select m).FirstOrDefault();
 
 

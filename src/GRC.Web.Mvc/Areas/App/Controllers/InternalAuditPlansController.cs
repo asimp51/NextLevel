@@ -1460,7 +1460,7 @@ namespace GRC.Web.Areas.App.Controllers
         public async Task<ViewComponentResult> AddEditQuestionProcessVC(int id, int ChecklistSubClauseId, int ChecklistMasterClauseId, int InternalAuditPlanChecklistId, string flow = "", int CLC = 1)
         {
 
-            return ViewComponent("AddEditQuestionClause", new { id = id, ChecklistSubClauseId, ChecklistMasterClauseId, InternalAuditPlanChecklistId });
+            return ViewComponent("AddEditQuestionProcess", new { id = id, ChecklistSubClauseId, ChecklistMasterClauseId, InternalAuditPlanChecklistId });
 
 
         }

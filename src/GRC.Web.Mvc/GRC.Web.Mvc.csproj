@@ -1435,6 +1435,7 @@
     <None Include="Areas\App\Views\ManagementReviewAgendas\CreateOrEdit.cshtml" />
     <None Include="Areas\App\Views\ManagementReviewAgendas\Index.cshtml" />
     <None Include="Areas\App\Views\ManagementReviewAgendas\ViewManagementReviewAgenda.cshtml" />
+    <None Include="Areas\App\Views\ManagementReviewAgendas\_CreateOrEditModal.cshtml" />
     <None Include="Areas\App\Views\ManagementReviewParticipants\Index.cshtml" />
     <None Include="Areas\App\Views\ManagementReviewParticipants\_CreateOrEditModal.cshtml" />
     <None Include="Areas\App\Views\ManagementReviewParticipants\_ViewManagementReviewParticipantModal.cshtml" />
@@ -1852,8 +1853,10 @@
     <None Include="Areas\App\Views\Todolists\Report.cshtml" />
     <None Include="Areas\App\Views\Todolists\TaskDashboard.cshtml" />
     <None Include="Areas\App\Views\Todolists\ViewTodolist.cshtml" />
+    <None Include="Areas\App\Views\Todolists\_CreateInvestigationIncidentModal.cshtml" />
     <None Include="Areas\App\Views\Todolists\_CreateOrEdit.cshtml" />
     <None Include="Areas\App\Views\Todolists\_CreateOrEditModal.cshtml" />
+    <None Include="Areas\App\Views\Todolists\_CreateRCAIncidentModal.cshtml" />
     <None Include="Areas\App\Views\Todolists\_EditModal.cshtml" />
     <None Include="Areas\App\Views\Todolists\_GetActionPlanModal.cshtml" />
     <None Include="Areas\App\Views\Todolists\_GetPrioritizeModal.cshtml" />
