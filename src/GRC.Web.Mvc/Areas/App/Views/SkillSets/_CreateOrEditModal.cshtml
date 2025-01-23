@@ -35,15 +35,9 @@
 
                     </div>
             </div>
-
+           
             <div class="row mt-3">
-                <div class="col-md-4 ">
-                    <div class="form-group">
-                        <label for="Company_Target" class="form-label">@L("Company")*</label>
-                        @Html.DropDownList("organizationUnitId", new SelectList(Model.OrganizationUnitList, "Id", "DisplayName", (Model.IsEditMode ? Model.SkillSet.SkillSetOrganizationUnitId.ToString() : "")), new { @class = "form-control", @required = "required" })
-                        
-                    </div>
-                </div>
+               
                 <div class="col-md-4 ">
                     <div class="form-group">
                         <label for="SkillSet_Target" class="form-label">@L("SkillsetLevel")*</label>
@@ -59,7 +53,31 @@
                 </div>
                 </div>
             <div class="row mt-3">
-                <div class="col-md-7">
+                <div class="col-md-4 ">
+                    <div class="form-group">
+                        <label for="Company_Target" class="form-label">@L("Company")*</label>
+
+                        @*                         @Html.ListBox("organizationUnitIds", new MultiSelectList(Model.OrganizationUnitList, "Id", "DisplayName", (Model.IsEditMode ? Model.SkillSet.SkillSetOrganizationUnitId.ToString() : "")), new { @class = "form-control select2-employee", @required = "required" })
+                        *@
+                        <div class="dropdown">
+                            <button style="color:#666e76;border:1px solid #e5e5e5;width: 100%;text-align: left;" class="btn  dropdown-toggle" type="button" id="dropdownMenuButton" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false"> Select Companies <i class="bi bi-gear"></i> </button>
+                            <div class="dropdown-menu" style="min-width: 14.7rem;" aria-labelledby="dropdownMenuButton">
+                                <div class="px-3 py-2">
+                                    @foreach (var item in Model.OrganizationUnitList)
+                                    {
+                                        <div class="form-check" style="padding-left: 2.25rem;">
+                                            <input class="form-check-input" style="margin-top: .2rem !important;" type="checkbox" name="organizationUnitIds" value="@item.Id" id="checkbox_@item.Id" @(Model.IsEditMode && Model.SkillSet.SkillSetOrganizationUnitId != null && Model.SkillSet.SkillSetOrganizationUnitId.Contains(item.Id) ? "checked" : "") />
+                                            <label class="form-check-label" for="checkbox_@item.Id"> @item.DisplayName </label>
+                                        </div>
+                                    }
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+
+                </div>
+                <div class="col-md-8">
                     <label for="SkillSet_Target" class="form-label">@L("RequiredBy")</label>
 
                     <div class="frame-wrap">
