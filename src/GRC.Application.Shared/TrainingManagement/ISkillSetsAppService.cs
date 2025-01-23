@@ -33,7 +33,8 @@ namespace GRC.TrainingManagement
         Task Delete(EntityDto input);
 
         Task<FileDto> GetSkillSetsToExcel(GetAllSkillSetsForExcelInput input);
-        Task<IEnumerable<SelectListItem>> UserListWithDesignationByCompany(long? id);
+        Task<IEnumerable<SelectListItem>> UserListWithDesignationByCompany(string companyId);
+        Task<IEnumerable<SelectListItem>> UserListWithDepartmentCompany(string companyId);
 
 
     }

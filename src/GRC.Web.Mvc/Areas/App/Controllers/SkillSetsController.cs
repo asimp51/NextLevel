@@ -93,15 +93,16 @@ namespace GRC.Web.Areas.App.Controllers
             return Json(getSkillSetForViewDto);
         }
         [HttpGet]
-        public async Task<JsonResult> GetDataCompany(long? id)
+        public async Task<JsonResult> GetDataCompany(string companyId)
         {
             var viewModel = new SkillSetCompanyWiseDto()
             {
-                SkillSetUserListByDesignation = await _skillSetsAppService.UserListWithDesignationByCompany(id),
-               
+                SkillSetUserListByDesignation = await _skillSetsAppService.UserListWithDesignationByCompany(companyId),
+                SkillSetUserList = await _skillSetsAppService.UserListWithDepartmentCompany(companyId),
+
             };
             return Json(viewModel);
         }
-
+        
     }
 }

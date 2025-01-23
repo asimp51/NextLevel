@@ -1,4 +1,5 @@
 ﻿(function ($) {
+    var imageGlobal;
     app.modals.CreateOrEditSkillSetModal = function () {
 
         var _skillSetsService = abp.services.app.skillSets;
@@ -92,7 +93,7 @@
             }
             var profileId = (item.element.title == "" ? null : item.element.title)
             var profilePicture = "/Profile/GetProfilePictureByUser?userId=" + item.id + "&profilePictureId=" + profileId;
-
+            debugger
             var $state = $(
                 '<span><img src="' + profilePicture + '" class="profile-image-sm rounded-circle" /> ' + item.text + '</span>'
             );
@@ -101,7 +102,7 @@
         }
         function formatState3(item) {
             if (typeof item.children != 'undefined') {
-
+                debugger
                 var s = $(item.element).find('option').length - $(item.element).find('option:selected').length;
                 // My optgroup element
                 var el = $('<span class="my_select2_optgroup' + (s ? '' : ' my_select2_optgroup_selected') + '">' + item.text + '</span>');
@@ -451,19 +452,35 @@
                _modalManager.setBusy(false);
 			});
         };
-        
-        $(document).on('change', 'input:checkbox[name="organizationUnitIds"]', function (e) {
+        $('#organizationUnitIds').select2({
+            placeholder: "Select Company",
+            allowClear: true,
+            width: 'resolve'
+        });
+        $(document).on('change', '#organizationUnitIds', function (e) {
             debugger
-            var id = this.value;
+            var selectedValues = $(this).val();
+            var selectedIds = $(this).find('option:selected').map(function () {
+                return this.id;
+            }).get();
+            var companyId = selectedValues.join(', ');
+
             abp.ajax({
                 url: abp.appPath + 'App/SkillSets/GetDataCompany',
                 type: 'GET',
-                data: { id: id },
+                data: {companyId: companyId },
                 contentType: 'application/json',
                 success: function (response) {
+
                     debugger
+                    var $listBoxUser = $('#SkillSetUserID');
+                    var $listBoxDepartment = $('#SkillSetDepartmentUserID');
                     var $listBox = $('#SkillSetDesignationUserID');
-                    $listBox.empty(); 
+                    $listBoxUser.empty();
+                    $listBox.empty();
+                    $listBoxDepartment.empty();
+                    var users = response.skillSetUserList;
+                    var groupedUsersDepartment = response.skillSetUserList;
                     var groupedUsers = response.skillSetUserListByDesignation;
 
                     $.each(groupedUsers, function (index, item) {
@@ -471,7 +488,7 @@
                         if (item.Disabled) {
                             option.disabled = true; 
                         }
-                       
+                        
                         if (item.group && item.group.name) {
                             var $optgroup = $('#SkillSetDesignationUserID optgroup[label="' + item.group.name + '"]');
                             if ($optgroup.length === 0) {
@@ -483,9 +500,74 @@
                             $listBox.append(option); 
                         }
                     });
-                    $listBox.select2();
-                    $listBox.trigger('change');
-                    abp.notify.success('Successfully fetched data');
+                    
+                    $.each(groupedUsersDepartment, function (index, dep) {
+                        var option = new Option(dep.text, dep.value);
+                        if (dep.Disabled) {
+                            option.disabled = true;
+                        }
+                        if (dep.group && dep.group.name) {
+                            var $optgroup = $('#SkillSetDepartmentUserID optgroup[label="' + dep.group.name + '"]');
+                            if ($optgroup.length === 0) {
+                                $listBoxDepartment.append('<optgroup label="' + dep.group.name + '"></optgroup>');
+                                $optgroup = $('#SkillSetDepartmentUserID optgroup[label="' + dep.group.name + '"]');  // Re-select the new optgroup after appending
+                            }
+                            $optgroup.append(option);
+                        } else {
+                            $listBoxDepartment.append(option);
+                        }
+                    });
+                    $.each(users, function (index, companyUser) {
+                        var option = new Option(companyUser.text, companyUser.value);
+                        if (companyUser.Disabled) {
+                            option.disabled = true;
+                        }
+                       $listBoxUser.append(option);
+                    });
+                    // Initialize Select2 with templates for images
+                    function formatOption(dep) {
+                        debugger
+                        if (!dep.id) {
+                            return dep.text;
+                        }
+                        var profilePicture = "/Profile/GetProfilePictureByUser?userId=" + dep.id;
+                        var $dep = $(
+                            '<span><img src="' + profilePicture + '" class="profile-image-sm rounded-circle" style="width: 20px; height: 20px; margin-right: 8px;" />' +
+                            dep.text + '</span>'
+                        );
+                        return $dep;
+                    }
+
+                    $listBox.select2({
+                        templateResult: formatOption,
+                        templateSelection: formatOption,
+                        escapeMarkup: function (markup) {
+                            return markup; // Allow HTML
+                        }
+                    });
+
+                    $listBoxDepartment.select2({
+                        templateResult: formatOption,
+                        templateSelection: formatOption,
+                        escapeMarkup: function (markup) {
+                            return markup;
+                        }
+                    });
+
+                    $listBoxUser.select2({
+                        templateResult: formatOption,
+                        templateSelection: formatOption,
+                        escapeMarkup: function (markup) {
+                            return markup;
+                        }
+                    });
+                    //$listBox.select2();
+                    //$listBoxDepartment.select2();
+                    //$listBoxUser.select2();
+                    //$listBox.trigger('change');
+                    //$listBoxDepartment.trigger('change');
+                    //$listBoxUser.trigger('change');
+                    //abp.notify.success('Successfully fetched data');
                 },
                 error: function (xhr, status, error) {
                     abp.notify.error("Error: " + error);

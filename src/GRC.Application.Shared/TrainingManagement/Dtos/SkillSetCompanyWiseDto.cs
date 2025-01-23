@@ -9,6 +9,8 @@ namespace GRC.TrainingManagement.Dtos
     public class SkillSetCompanyWiseDto:EntityDto
     {
         public IEnumerable<SelectListItem> SkillSetUserListByDesignation { get; set; }
+        public IEnumerable<SelectListItem> SkillSetUserList { get; set; }
+
 
     }
 }

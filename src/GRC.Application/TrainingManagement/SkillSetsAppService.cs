@@ -288,8 +288,15 @@ namespace GRC.TrainingManagement
         [AbpAuthorize(AppPermissions.Pages_SkillSets_Create)]
         protected virtual async Task Create(CreateOrEditSkillSetDto input)
         {
+
+
+
             var skillSet = ObjectMapper.Map<SkillSet>(input);
 
+            if (input.SkillSetOrganizationUnitId != null && input.SkillSetOrganizationUnitId.Any())
+            {
+                skillSet.SkillSetOrganizationUnitIds = string.Join(",", input.SkillSetOrganizationUnitId);
+            }
             if (AbpSession.TenantId != null)
             {
                 skillSet.TenantId = (int?)AbpSession.TenantId;
@@ -558,10 +565,10 @@ namespace GRC.TrainingManagement
         //    var result = query.ToListAsync();
         //    return (IEnumerable<SelectListItem>)result;
         //}
-        public async Task<IEnumerable<SelectListItem>> UserListWithDesignationByCompany(long? id)
+        public async Task<IEnumerable<SelectListItem>> UserListWithDesignationByCompany(string companyId)
         {
             var parameters = new SqlParameter[] {
-                new  SqlParameter("@OrganizationUnitId", id ?? 0)
+                new  SqlParameter("@ParentOrganizationUnitIds",  companyId)
             };
             var data = await _storeProcedureRepository.GetStoreProcedureService("GetAllUserWithDesignationCompany", parameters);
             if (data == null || !data.Any())
@@ -584,6 +591,30 @@ namespace GRC.TrainingManagement
                            Disabled = !user.ActivateLogin
                        });
 
+
+        }
+        public async Task<IEnumerable<SelectListItem>> UserListWithDepartmentCompany(string companyId)
+        {
+            var parameters = new SqlParameter[] {
+                new  SqlParameter("@ParentOrganizationUnitIds", companyId)
+            };
+            var data = await _storeProcedureRepository.GetStoreProcedureService("GetAllUserWithDepartmentCompany", parameters);
+            var selectListGroups = data
+                    .Select(i => i.Department)
+                    .Distinct()
+                    .ToDictionary(i => i,
+                        i => new SelectListGroup
+                        {
+                            Name = i
+                        });
+            return data
+                       .Select(user => new SelectListItem
+                       {
+                           Value = user.Id.ToString(),
+                           Text = user == null || user.FullName == null ? "" : user.FullName.ToString(),
+                           Group = selectListGroups[user.Department],
+                           Disabled = !user.ActivateLogin
+                       });
 
         }
 
