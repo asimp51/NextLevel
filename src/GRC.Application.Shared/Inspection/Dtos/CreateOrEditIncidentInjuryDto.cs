@@ -45,6 +45,7 @@ namespace GRC.Inspection.Dtos
         public virtual string IncidentTreatmentData { get; set; }
 
         public virtual string BodyPartData { get; set; }
+        public virtual string BodyPartName { get; set; }
 
         public List<CreateOrEditIncidentInjuryDto> IncidentInjuries { get; set; }
 

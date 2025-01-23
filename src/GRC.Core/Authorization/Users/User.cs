@@ -58,6 +58,8 @@ namespace GRC.Authorization.Users
         [ForeignKey("OrganizationUnitId")]
         public OrganizationUnit OrganizationUnitFK { get; set; }
 
+        public long? ParentOrganizationUnitId { get; set; }
+
         public User()
         {
             IsLockoutEnabled = true;

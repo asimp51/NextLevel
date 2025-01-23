@@ -125,7 +125,15 @@ namespace GRC.MRM
 
 		 }
 
-         public async Task Delete(EntityDto input)
+        public async Task<object> UpdateTask(CreateOrEditManagementReviewAgendaDto input)
+        {
+            var managementReviewAgenda = await _managementReviewAgendaRepository.FirstOrDefaultAsync((int)input.Id);
+            managementReviewAgenda.AssignTask = input.AssignTask;
+            var UpdateAssignTask= await _managementReviewAgendaRepository.UpdateAsync(managementReviewAgenda);
+            await CurrentUnitOfWork.SaveChangesAsync();
+			return UpdateAssignTask;
+        }
+        public async Task Delete(EntityDto input)
          {
             await _managementReviewAgendaRepository.DeleteAsync(input.Id);
          } 

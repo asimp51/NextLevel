@@ -28,7 +28,9 @@ namespace GRC.Inspection.Dtos
         public  DateTime? InvestigationDate { get; set; }
         public DateTime DueDate { get; set; }
         public  int? IsInternal { get; set; }
+        public virtual string Conclusion { get; set; }
 
+        public virtual string Comment { get; set; }
         public virtual bool IsSubmit { get; set; }
         public virtual bool IsTask { get; set; }
         public virtual bool TaskCount { get; set; }

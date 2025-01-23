@@ -97,8 +97,11 @@ namespace GRC.Inspection
 		public virtual int? IncidentNotified { get; set; }
 		
 		public virtual string IncidentNotifiedName { get; set; }
-		
-		public virtual int? IncidentAnyWitness { get; set; }
+        public virtual string Conclusion { get; set; }
+
+        public virtual string Comment { get; set; }
+
+        public virtual int? IncidentAnyWitness { get; set; }
 		
 		public virtual string IncidentWitnessName { get; set; }
 		

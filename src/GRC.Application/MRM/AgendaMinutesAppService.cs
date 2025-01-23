@@ -22,19 +22,21 @@ namespace GRC.MRM
     {
 		 private readonly IRepository<AgendaMinute> _agendaMinuteRepository;
 		private readonly IRepository<AgendaTask> _agendaTaskRepository;
+        private readonly IRepository<ManagementReviewAgenda> _managementReviewAgendaRepository;
 
-		private readonly IAgendaMinutesExcelExporter _agendaMinutesExcelExporter;
+        private readonly IAgendaMinutesExcelExporter _agendaMinutesExcelExporter;
 		 
 
-		  public AgendaMinutesAppService(IRepository<AgendaTask> agendaTaskRepository,IRepository<AgendaMinute> agendaMinuteRepository, IAgendaMinutesExcelExporter agendaMinutesExcelExporter ) 
+		  public AgendaMinutesAppService(IRepository<ManagementReviewAgenda> managementReviewAgendaRepository,IRepository<AgendaTask> agendaTaskRepository,IRepository<AgendaMinute> agendaMinuteRepository, IAgendaMinutesExcelExporter agendaMinutesExcelExporter ) 
 		  {
 			_agendaMinuteRepository = agendaMinuteRepository;
 			_agendaMinutesExcelExporter = agendaMinutesExcelExporter;
             _agendaTaskRepository = agendaTaskRepository;
 
+            _managementReviewAgendaRepository = managementReviewAgendaRepository;
 
 
-		  }
+          }
 
 		 public async Task<PagedResultDto<GetAgendaMinuteForViewDto>> GetAll(GetAllAgendaMinutesInput input)
          {
@@ -85,36 +87,19 @@ namespace GRC.MRM
             return output;
          }
 
-		 public async Task<object> CreateOrEdit(CreateOrEditAgendaMinuteDto input)
+		 public async Task<object> CreateOrEdit(CreateOrEditManagementReviewAgendaDto input)
          {
-			//         if(input.Id == null){
-			//	await Create(input);
-			//}
-			//else{
-			//	await Update(input);
-			//}
-			var agendaMinute = ObjectMapper.Map<AgendaMinute>(input);
-			if (AbpSession.TenantId != null)
+
+            var managementReviewAgenda = ObjectMapper.Map<ManagementReviewAgenda>(input);
+            if (AbpSession.TenantId != null)
 			{
-				agendaMinute.TenantId = (int?)AbpSession.TenantId;
-			}
-			var id = await _agendaMinuteRepository.InsertOrUpdateAndGetIdAsync(agendaMinute);
+                managementReviewAgenda.TenantId = (int?)AbpSession.TenantId;
+            }
 
-    //        foreach (var item in input.agendaTask)
-    //        {
-				//var agendaTask = ObjectMapper.Map<AgendaTask>(item);
+            var id = await _managementReviewAgendaRepository.InsertOrUpdateAndGetIdAsync(managementReviewAgenda);
 
-
-				//if (AbpSession.TenantId != null)
-				//{
-				//	agendaTask.TenantId = (int?)AbpSession.TenantId;
-				//}
-				//agendaTask.MasterRecordId = id;
-				//agendaTask.ModuleId= 1;
-
-				//await _agendaTaskRepository.InsertOrUpdateAsync(agendaTask);
-    //        }
-            return agendaMinute;
+         
+            return managementReviewAgenda;
 			
 		
 		}

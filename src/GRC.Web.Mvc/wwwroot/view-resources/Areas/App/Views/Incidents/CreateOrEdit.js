@@ -72,6 +72,10 @@
                     $(this).find("label*[for*='Project_AccessType1']").attr('for', "Project_AccessType1" + (el + repeaterItems));
                     $(this).find("input*[id*='Project_AccessType2']").attr('id', "Project_AccessType2" + (el + repeaterItems));
                     $(this).find("label*[for*='Project_AccessType2']").attr('for', "Project_AccessType2" + (el + repeaterItems));
+                    $(this).find("textarea*[name*='BodyPartName']").attr('id', "BodyPartName" + repeaterItems);
+                    $(this).find("input*[name*='injurypart']").attr('id', "InjuryCL" + repeaterItems);
+                    $(this).find("div*[class*='Id']").attr('id', "injurydiv" + repeaterItems);
+
                     //var repeaterItems = $('span[id="increment"]').length;
                     //$(this).find("span[id='increment'").text(repeaterItems);
                     //var id = $(this).find("a")[1].id;
@@ -102,6 +106,10 @@
                     $(this).find("label*[for*='Project_AccessType1']").attr('for', "Project_AccessType1" + (el + repeaterItems));
                     $(this).find("input*[id*='Project_AccessType2']").attr('id', "Project_AccessType2" + (el + repeaterItems));
                     $(this).find("label*[for*='Project_AccessType2']").attr('for', "Project_AccessType2" + (el + repeaterItems));
+                    $(this).find("textarea*[name*='BodyPartName']").attr('id', "BodyPartName" + repeaterItems);
+                    $(this).find("input*[name*='injurypart']").attr('id', "InjuryCL" + repeaterItems);
+                    $(this).find("div*[class*='Id']").attr('id', "injurydiv" + repeaterItems);
+
                     //var repeaterItems = $('span[id="increment"]').length;
                     //$(this).find("span[id='increment'").text(repeaterItems);
                     //var id = $(this).find("a")[1].id;
@@ -793,6 +801,8 @@
 
         $('#js_demo_accordion-3h').on('shown.bs.collapse', function () {
             if ($("#FiveId").val() != "") {
+                abp.ui.setBusy('#RCADiv');
+                debugger
                 $.ajax({
                     url: abp.appPath + "App/FiveWhies/ViewFiveWhy",
                     type: 'POST',
@@ -800,6 +810,8 @@
                     async: false,
                     data: { id: $("#FiveId").val(), Type: 1 },
                     success: function (data) {
+                        debugger
+                        abp.ui.clearBusy('#RCADiv');
 
                         $("#WhysTables").html("");
                         $("#WhysTables").html(data);
@@ -893,7 +905,7 @@
 
         });
 
-        $('input:radio[name="IncidentResponce.priorIncident"]').on('change', function (e) {
+        $('input:radio[name="priorIncident"]').on('change', function (e) {
             var id = this.value;
             if (id == 1) {
                 $("#priorIncidentName").show();
@@ -905,7 +917,7 @@
 
         });
 
-        $('input:radio[name="IncidentResponce.incidentCondition"]').on('change', function (e) {
+        $('input:radio[name="incidentCondition"]').on('change', function (e) {
             var id = this.value;
             if (id == 1) {
                 $("#incidentConditionName").show();
@@ -973,7 +985,7 @@
         //    if ($('#form').serialize() != $('#form').data('serialize')) return true;
         //    else e = null; // i.e; if form state change show warning box, else don't show it.
         //});
-        $('input:radio[name="IncidentResponce.investigationRequired"]').on('change', function (e) {
+        $('input:radio[name="investigationRequired"]').on('change', function (e) {
             debugger
             var id = this.value;
             if (id == 1) {
@@ -1163,7 +1175,44 @@
 
         });
 
+        $(document).on("click", ".InjuryCL", function (e) {
+            //$('input:radio[name="isInternal"]').on('change', function (e) {
+            debugger;
+            let checkedBodyParts = [];
+            let numebr;
+            let parentnumebr;
 
+            let id = $(this).attr('id');
+
+            // Use a regular expression to extract the number  
+            let match = id.match(/\d+$/);
+            if (match) {
+                number = match[0];
+                console.log('Extracted number:', number);
+            }
+            // Find the closest parent div with an ID that starts with 'injurydiv'  
+            let parentDiv = $(this).closest('div[class*="Id"]').attr('id');
+            let match1 = parentDiv.match(/\d+$/);
+            if (match1) {
+                parentnumebr = match[0];
+                console.log('Extracted number:', number);
+            }
+            if (parentnumebr == number) {
+                $('#' + id + ':checked').each(function () {
+
+                    checkedBodyParts.push($(this).data("name"));
+                    let commaSeparatedValues = checkedBodyParts.join(', ');
+
+                    $("#BodyPartName" + number).val(commaSeparatedValues)
+
+                });
+            }
+
+            checkedBodyParts.length = 0;
+
+
+
+        });
         function formatState(state) {
             if (!state.id) {
                 return state.text;
@@ -1897,6 +1946,40 @@
             ]
         });
 
+        $('#searchForm').on('click', function (e) {
+
+            var url = 'https://atlas.microsoft.com/search/fuzzy/json?api-version=1.0&subscription-key=FjWU5dH8tg862xUMYOkiRpH7cceIy1XnV0lJFq0PC8AyTuy7R6l3JQQJ99AKAC5RqLJROXZFAAAgAZMP2FNA&query=' + $("#Incident_Location").val();
+
+            $.ajax({
+                type: 'GET',
+                url: url,
+                dataType: 'json',
+                success: function (response) {
+                    debugger;
+                    var results = [];
+                    var jsonDoc = response;
+
+                    $.each(jsonDoc.results, function (index, result) {
+                        results.push({
+                            Name: result.poi.name,
+                            Address: result.address.freeformAddress,
+                            Latitude: result.position.lat,
+                            Longitude: result.position.lon
+                        });
+                    });
+
+                    // You can handle the results here
+                    console.log(results);
+                    alert(JSON.stringify(results));
+                },
+                error: function (xhr, status, error) {
+                    console.error('Error: ' + error);
+                    alert('An error occurred: ' + error);
+                }
+            });
+
+
+        });
 
         function clearForm() {
             _$incidentInformationForm[0].reset();

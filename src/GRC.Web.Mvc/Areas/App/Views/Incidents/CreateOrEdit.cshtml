@@ -118,6 +118,9 @@
                              <input type="hidden" id="autoCode"  value="@Model.Incident.AutoCode" />
 
                             }
+                        InvestigationRequired
+                        <input type="hidden" id="InvestigationRequired" value="@Model.Incident.InvestigationRequired" />
+
                         <input type="hidden" name="incidentCategoryId" id="IncidentCategoryId" value="@Model.Incident.IncidentCategoryId" />
 
                         <input type="hidden" id="Incident_Status" value="@Model.Incident.Status"  name="status" />
@@ -222,7 +225,12 @@
                                                         <div class="col-md-4">
                                                             <div class="form-group">
                                                                 <label class="form-label" for="Incident_Location">@L("Location")</label>
-                                                                <input class="form-control" id="Incident_Location" value="@Model.Incident.Location" type="text" name="location" />
+                                                                <div class="input-group">
+                                                                    <input class="form-control" id="Incident_Location" value="@Model.Incident.Location" type="text" name="location" />
+                                                                    <div class="input-group-append">
+                                                                        <button class="btn btn-primary waves-effect waves-themed" type="button" id="searchForm"><i class="fal fa-search"></i></button>
+                                                                    </div>
+                                                                </div>
                                                             </div>
                                                         </div>
                                                         <div class="col-md-4 mt-2">
@@ -1046,7 +1054,7 @@
                         </div>
 
                                                     <div class="form-group" @Html.Raw(Model.Incident.PriorIncident == 1 ? "" : "style=display:none") id="priorIncidentName">
-                                                        <label class="form-label" for="Incident_IncidentNotifiedName">@L("Description")</label>
+                                                    <label class="form-label" for="Incident_IncidentNotifiedName">@L("ProvideMoreDetail")</label>
                                                         <textarea class="form-control" id="Incident_priorIncidentDescription" value="@Model.Incident.PriorIncidentDescription" type="text" name="priorIncidentDescription">@Model.Incident.PriorIncidentDescription</textarea>
                                                     </div>
 
@@ -1070,7 +1078,7 @@
                         </div>
 
                                                     <div class="form-group" @Html.Raw(Model.Incident.IncidentCondition == 1 ? "" : "style=display:none") id="incidentConditionName">
-                                                        <label class="form-label" for="Incident_IncidentNotifiedName">@L("Description")</label>
+                                                        <label class="form-label" for="Incident_IncidentNotifiedName">@L("ProvideMoreDetail")</label>
                                                         <textarea class="form-control" id="Incident_IncidentDescription" value="@Model.Incident.ResponseDescription" type="text" name="responseDescription">@Model.Incident.ResponseDescription</textarea>
                                                     </div>
 
@@ -1170,7 +1178,7 @@
                 </div>
 
 
-                <div class="row mt-2" @Html.Raw(Model.Incident.IncidentCategoryId == 1 || Model.Incident.IncidentCategoryId == 2) ? "" : "style=display:none")>
+                <div class="row mt-2" @Html.Raw((Model.Incident.IncidentCategoryId == 1 || Model.Incident.IncidentCategoryId == 2) ? "" : "style=display:none")>
                     <div class="col-md-12">
                         <div class="form-group">
                             <label class="form-label" for="IncidentResponce_InvestigationRequired">@L("InvestigationRequired")</label>
@@ -1191,7 +1199,11 @@
                 </div>
 
                 <div class="row mt-3">
-                    <a href="#" style="float:left;" id="@Model.Incident.Id" class="btn btn-primary btn-sm mr-3 addTask"><i class="fa fa-plus"></i>Assign Task</a>
+                                            @if (IsGranted(AppPermissions.Pages_Todolists_Create))
+                                            {
+                                                <a href="#" style="float:left;" id="@Model.Incident.Id" class="btn btn-primary btn-sm mr-3 addTask"><i class="fa fa-plus"></i>Assign Task</a>
+
+                                            }
                    
                     @* <div class="col-md-6">
                         <label for="IncidentResponce_WhoNoified">@L("WhoNoified")</label>
@@ -1323,11 +1335,11 @@
                                 </div>
 
 
-                                <div class="card afterEdit" @((Model.Incident.InvestigationRequired==1 && Model.Incident.IsSubmit) ? "" : "style=display:none")>
+                            <div class="card InvestigationEdit" @((Model.Incident.InvestigationRequired == 1 && Model.Incident.IsSubmit) ? "" : "style=display:none")>
                                     <div class="card-header">
                                         <a href="javascript:void(0);" class="card-title collapsed" data-toggle="collapse" data-target="#js_demo_accordion-3i" aria-expanded="false">
                                             <i class="fas fa-book-open width-2 fs-xl"></i>
-                                            @L("DetailInvestigation")
+                                        @L("InvestigationEvidences")
                                             <span class="ml-auto">
                                                 <span class="collapsed-reveal">
                                                     <i class="fal fa-minus fs-xl"></i>
@@ -1574,11 +1586,25 @@
                                                     </div>
                                                 </div>
                                             </div>
+                                        <div class="row mt-3">
+                                            @if (IsGranted(AppPermissions.Pages_Todolists_Create))
+                                            {
+                                                <a href="#" style="float:left;" id="@Model.Incident.Id" class="btn btn-primary btn-sm mr-3 addInvestigationTask"><i class="fa fa-plus"></i>Assign Task</a>
+
+                                            }
+
+
+
+
                                         </div>
-                                    </div>
+                                        <p class="mt-2">Note: Assigned tasks can be viewed in the Task hub</p>
+
+                                        </div>
+                                   
+                                </div>
                                 </div>
 
-                            <div class="card afterEdit" @((Model.Incident.IsSubmit && Model.Incident.IncidentCategoryId != 3) ? "" : "style=display:none")>
+                            <div id="RCADiv" class="card afterEdit" @((Model.Incident.IsSubmit && Model.Incident.IncidentCategoryId != 3) ? "" : "style=display:none")>
                                 <div class="card-header">
                                     <a href="javascript:void(0);" class="card-title collapsed" data-toggle="collapse" data-target="#js_demo_accordion-3h" aria-expanded="false">
                                         <i class="fas fa-check-circle width-2 fs-xl"></i>
@@ -1630,7 +1656,39 @@
                                             </div>
 
                                         </div>
+
+                                        <div class="row">
+                                            <div class="col-md-12">
+                                                <div class="form-group" @* @Html.Raw(Model.Incident.PriorIncident == 1 ? "" : "style=display:none") id="priorIncidentName" *@>
+                                                    <label class="form-label" for="Incident_IncidentNotifiedName">@L("ConclusionAndRecommendations")</label>
+                                                    <textarea class="form-control" id="Incident_priorIncidentDescription" value="@Model.Incident.Conclusion" type="text" name="conclusion">@Model.Incident.Conclusion</textarea>
+                                                    </div>
+                                            </div>
+                                        </div>
+                                        <div class="row">
+                                            <div class="col-md-12">
+                                                <div class="form-group" @* @Html.Raw(Model.Incident.PriorIncident == 1 ? "" : "style=display:none") id="priorIncidentName" *@>
+                                                    <label class="form-label" for="Incident_IncidentNotifiedName">@L("Comments")</label>
+                                                    <textarea class="form-control" id="Incident_priorIncidentDescription" value="@Model.Incident.Comment" type="text" name="comments">@Model.Incident.Comment</textarea>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div class="row mt-3">
+                                            @if (IsGranted(AppPermissions.Pages_Todolists_Create))
+                                            {
+                                                <a href="#" style="float:left;" id="@Model.Incident.Id" class="btn btn-primary btn-sm mr-3 addInvestigationTask"><i class="fa fa-plus"></i>Assign Task</a>
+
+                                            }
+
+
+
+
+                                        </div>
+                                        <p class="mt-2">Note: Assigned tasks can be viewed in the Task hub</p>
+
                                     </div>
+
                                 </div>
                             </div>
 

@@ -224,7 +224,7 @@
                     });
                 }
             }
-        }  
+        }
         //$('#Invitess').on('select2:select', function (e) {
 
         //    var data = e.params.data;
@@ -293,7 +293,7 @@
                 }
                 //console.log('Node checked:', args.data);
             }
-        }  
+        }
         //$('#Participant').on('select2:unselect', function (e) {
         //    debugger
         //    var data = e.params.data;
@@ -652,9 +652,9 @@
 
 
         var _createOrEditModal = new app.RightModalManager({
-            viewUrl: abp.appPath + 'App/AgendaMinutes/CreateOrEditModal',
-            scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/AgendaMinutes/_CreateOrEditModal.js',
-            modalClass: 'CreateOrEditAgendaMinuteModal'
+            viewUrl: abp.appPath + 'App/ManagementReviewAgendas/CreateOrEditModal',
+            scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/ManagementReviewAgendas/_CreateOrEditModal.js',
+            modalClass: 'CreateOrEditManagementReviewAgendasModal'
         });
 
         var _reportModal = new app.RightModalManager({
@@ -772,7 +772,7 @@
                 var transformedValues = selectedIds.map(function (val) {
                     var parts = val.split('-');
                     return parts.length > 1 ? parts[1] : val;
-                });  
+                });
                 managementReview.Invitess = transformedValues;
             }
             else {
@@ -782,7 +782,7 @@
                 var transformedValues = selectedIds.map(function (val) {
                     var parts = val.split('-');
                     return parts.length > 1 ? parts[1] : val;
-                });  
+                });
                 managementReview.Participant = transformedValues;
 
             }
@@ -937,59 +937,59 @@
             if ($("#IsMeeting").val() == "true") {
                 var dropDownTreeInstance = ej.base.getComponent(document.getElementById('Invitess'), 'dropdowntree');
 
-            var selectedIds = dropDownTreeInstance.selectedData;
-        var uniqueIds = new Set();  
-  
-    // Transform the data array  
-    var transformedValues = selectedIds.map(function(item) {  
-        // Extract the id after the hyphen  
-        var newId = item.id.split('-')[1];  
-        // Check if the ID is already in the set  
-        if (!uniqueIds.has(newId)) {  
-            // Add the ID to the set  
-            uniqueIds.add(newId);  
-            // Create a new object with the extracted id  
-            var newItem = {  
-                Id: newId,  
-                Name: item.text  
-            };  
-            // Add the new item to the Invitess array  
-            Invitess.push(newItem);  
-        }  
-    });  
-           //     $("#Invitess :selected").each(function () {
-             //       var json = {};
-               //     json["Id"] = this.value;
-                 //   json["Name"] = this.text || '';
+                var selectedIds = dropDownTreeInstance.selectedData;
+                var uniqueIds = new Set();
 
-          //          Invitess.push(json);
-            //    });
+                // Transform the data array  
+                var transformedValues = selectedIds.map(function (item) {
+                    // Extract the id after the hyphen  
+                    var newId = item.id.split('-')[1];
+                    // Check if the ID is already in the set  
+                    if (!uniqueIds.has(newId)) {
+                        // Add the ID to the set  
+                        uniqueIds.add(newId);
+                        // Create a new object with the extracted id  
+                        var newItem = {
+                            Id: newId,
+                            Name: item.text
+                        };
+                        // Add the new item to the Invitess array  
+                        Invitess.push(newItem);
+                    }
+                });
+                //     $("#Invitess :selected").each(function () {
+                //       var json = {};
+                //     json["Id"] = this.value;
+                //   json["Name"] = this.text || '';
+
+                //          Invitess.push(json);
+                //    });
                 MR.Inviteess = Invitess;
             }
             else {
-                 var dropDownTreeInstance = ej.base.getComponent(document.getElementById('Participant'), 'dropdowntree');
+                var dropDownTreeInstance = ej.base.getComponent(document.getElementById('Participant'), 'dropdowntree');
 
-            var selectedIds = dropDownTreeInstance.selectedData;
-        var uniqueIds = new Set();  
-  
-    // Transform the data array  
-    var transformedValues = selectedIds.map(function(item) {  
-        // Extract the id after the hyphen  
-        var newId = item.id.split('-')[1];  
-        // Check if the ID is already in the set  
-        if (!uniqueIds.has(newId)) {  
-            // Add the ID to the set  
-            uniqueIds.add(newId);  
-            // Create a new object with the extracted id  
-            var newItem = {  
-                Id: newId,  
-                Name: item.text  
-            };  
-            // Add the new item to the Invitess array  
-            Invitess.push(newItem);  
-        }  
-    });  
-              
+                var selectedIds = dropDownTreeInstance.selectedData;
+                var uniqueIds = new Set();
+
+                // Transform the data array  
+                var transformedValues = selectedIds.map(function (item) {
+                    // Extract the id after the hyphen  
+                    var newId = item.id.split('-')[1];
+                    // Check if the ID is already in the set  
+                    if (!uniqueIds.has(newId)) {
+                        // Add the ID to the set  
+                        uniqueIds.add(newId);
+                        // Create a new object with the extracted id  
+                        var newItem = {
+                            Id: newId,
+                            Name: item.text
+                        };
+                        // Add the new item to the Invitess array  
+                        Invitess.push(newItem);
+                    }
+                });
+
                 MR.Participants = Participant;
 
             }

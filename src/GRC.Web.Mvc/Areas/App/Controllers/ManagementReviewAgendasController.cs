@@ -9,17 +9,22 @@ using GRC.MRM;
 using GRC.MRM.Dtos;
 using Abp.Application.Services.Dto;
 using Abp.Extensions;
-
+using System.Collections.Generic;
+using Abp.Domain.Repositories;
+using System.Linq;
+using System.Linq.Dynamic.Core;
 namespace GRC.Web.Areas.App.Controllers
 {
     [Area("App")]
     public class ManagementReviewAgendasController : GRCControllerBase
     {
         private readonly IManagementReviewAgendasAppService _managementReviewAgendasAppService;
+        private readonly IRepository<AgendaTask> _agendaTaskRepository;
 
-        public ManagementReviewAgendasController(IManagementReviewAgendasAppService managementReviewAgendasAppService)
+        public ManagementReviewAgendasController(IRepository<AgendaTask> agendaTaskRepository,IManagementReviewAgendasAppService managementReviewAgendasAppService)
         {
             _managementReviewAgendasAppService = managementReviewAgendasAppService;
+            _agendaTaskRepository = agendaTaskRepository;
         }
 
         public ActionResult Index()
@@ -52,7 +57,36 @@ namespace GRC.Web.Areas.App.Controllers
 
 				return View(viewModel);
 			}
-			
+
+        public async Task<PartialViewResult> CreateOrEditModal(int? id)
+        {
+            GetManagementReviewAgendaForEditOutput getManagementReviewAgendaForEditOutput;
+            List<CreateOrEditAgendaTaskDto> task = new List<CreateOrEditAgendaTaskDto>();
+
+            if (id.HasValue)
+            {
+                getManagementReviewAgendaForEditOutput = await _managementReviewAgendasAppService.GetManagementReviewAgendaForEdit(new EntityDto { Id = (int)id });
+                task = ObjectMapper.Map<List<CreateOrEditAgendaTaskDto>>(from m in _agendaTaskRepository.GetAll()
+                                                                         where m.MasterRecordId == id
+                                                                         select m).ToList();
+            }
+            else
+            {
+                getManagementReviewAgendaForEditOutput = new GetManagementReviewAgendaForEditOutput
+                {
+                    ManagementReviewAgenda = new CreateOrEditManagementReviewAgendaDto()
+                };
+            }
+
+            var viewModel = new CreateOrEditManagementReviewAgendaViewModel()
+            {
+                ManagementReviewAgenda = getManagementReviewAgendaForEditOutput.ManagementReviewAgenda,
+                AgendaTask = task,
+
+            };
+
+            return PartialView("_CreateOrEditModal", viewModel);
+        }
 
         public async Task<ActionResult> ViewManagementReviewAgenda(int id)
         {
