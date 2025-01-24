@@ -452,12 +452,12 @@
                _modalManager.setBusy(false);
 			});
         };
-        $('#organizationUnitIds').select2({
+        $('#organization_UnitIds').select2({
             placeholder: "Select Company",
             allowClear: true,
             width: 'resolve'
         });
-        $(document).on('change', '#organizationUnitIds', function (e) {
+        $(document).on('change', '#organization_UnitIds', function (e) {
             debugger
             var selectedValues = $(this).val();
             var selectedIds = $(this).find('option:selected').map(function () {
@@ -574,8 +574,61 @@
                 }
             });
         });
+        $("#organization_UnitIds").select2({
+            tags: true,
+            tokenSeparators: [','],
+            createTag: function (params) {
+                var term = params.term;
+                debugger;
+                var $element = $(this.$element); // Get the current Select2 element 
+                var elementId = $element.attr('id'); // Get the ID of the Select2 element
+                // Check if the term contains an '@' symbol  
+                if (term.indexOf('@') !== -1) {
+                    // Remove the '@' symbol from the term  
+                    var cleanTerm = term.replace('@', '');
 
-       
+                    // Get the select2 element's ID 
+                    // Check if the term already exists in the options of the current select2 element
+                    var exists = false;
+                    $("#" + elementId + " option").each(function () {
+                        if ($.trim($(this).text()) === cleanTerm) {
+                            exists = true; return false; // Exit the loop
+                        }
+                    }); // Return null if the term already exists to avoid duplication 
+                    if (exists) { return null; }
+                    // Return the cleaned term as the new tag  
+                    return {
+                        id: cleanTerm,
+                        text: cleanTerm
+                    };
+                }
+
+                // Return null to disable tag creation if '@' is not present  
+                return null;
+            }
+
+        });
+        // Function to remove duplicates from select options 
+        function removeDuplicates(selectElement) {
+            debugger;
+            var selectedOptions = []; $(selectElement).find('option').each(function () {
+                var optionText = $.trim($(this).text()).toLowerCase(); if (selectedOptions.indexOf(optionText) > -1) {
+                    $(this).remove(); // Remove the duplicate option 
+                } else {
+                    selectedOptions.push(optionText); // Add to the list of selected options 
+                }
+            });
+        } // Initial removal of duplicates in all select2 elements 
+        $("#organization_UnitIds").on("select2:select", function (e) {
+            debugger
+            removeDuplicates(this);
+        });
+        if (preselectedWNTags != null) {
+            preselectedWNTags.forEach(function (tag) {
+                var option = new Option(tag, tag, true, true);
+                $('#organization_UnitIds').append(option).trigger('change');
+            });
+        }
 
     };
 

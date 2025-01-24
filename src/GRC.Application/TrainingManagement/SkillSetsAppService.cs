@@ -28,6 +28,11 @@ using System.Runtime.Intrinsics.X86;
 using Abp.Domain.Uow;
 using GRC.ObjectiveManagement;
 using GRC.LookUps;
+using GRC.Inspection;
+using Abp.Organizations;
+using Microsoft.AspNetCore.Http;
+using GRC.DocumentControl.Dtos;
+using Newtonsoft.Json;
 
 namespace GRC.TrainingManagement
 {
@@ -45,8 +50,9 @@ namespace GRC.TrainingManagement
         private readonly IUnitOfWorkManager _unitOfWorkManager;
         private readonly IRepository<LTDesignation> _ltdesignationRepository;
         private readonly IRepository<User, long> _userRepository;
-
-        public SkillSetsAppService(IUnitOfWorkManager unitOfWorkManager,IRepository<SkillSetResult> skillSetResultRepository,IRepository<User, long> lookup_userRepository,IRepository<SkillsetCategory> skillsetCategoryRepository,IRepository<SkillSetTraining> skillSetTrainingRepository,IRepository<SkillSetRole> skillSetRoleRepository,IStoreProcedureRepository storeProcedureRepository, IRepository<SkillSet> skillSetRepository, ISkillSetsExcelExporter skillSetsExcelExporter, IRepository<LTDesignation> ltdesignationRepository, IRepository<User, long> userRepository)
+        private readonly IRepository<OrganizationUnit, long> _lookup_organizationUnitRepository;
+        private readonly IHttpContextAccessor _httpContextAccessor;
+        public SkillSetsAppService(IUnitOfWorkManager unitOfWorkManager,IRepository<SkillSetResult> skillSetResultRepository,IRepository<User, long> lookup_userRepository,IRepository<SkillsetCategory> skillsetCategoryRepository,IRepository<SkillSetTraining> skillSetTrainingRepository,IRepository<SkillSetRole> skillSetRoleRepository,IStoreProcedureRepository storeProcedureRepository, IRepository<SkillSet> skillSetRepository, ISkillSetsExcelExporter skillSetsExcelExporter, IRepository<LTDesignation> ltdesignationRepository, IRepository<User, long> userRepository, IHttpContextAccessor httpContextAccessor, IRepository<OrganizationUnit, long> lookup_organizationUnitRepository)
         {
             _skillSetRepository = skillSetRepository;
             _skillSetsExcelExporter = skillSetsExcelExporter;
@@ -59,6 +65,8 @@ namespace GRC.TrainingManagement
             _unitOfWorkManager = unitOfWorkManager;
             _ltdesignationRepository = ltdesignationRepository;
             _userRepository = userRepository;
+            _httpContextAccessor = httpContextAccessor;
+            _lookup_organizationUnitRepository = lookup_organizationUnitRepository;
 
         }
 
@@ -293,9 +301,11 @@ namespace GRC.TrainingManagement
 
             var skillSet = ObjectMapper.Map<SkillSet>(input);
 
-            if (input.SkillSetOrganizationUnitId != null && input.SkillSetOrganizationUnitId.Any())
+            
+            if (input.WhoNoifiedList != null)
             {
-                skillSet.SkillSetOrganizationUnitIds = string.Join(",", input.SkillSetOrganizationUnitId);
+                skillSet.SkillSetOrganizationUnitIds = string.Join(",", input.WhoNoifiedList);
+
             }
             if (AbpSession.TenantId != null)
             {
@@ -617,6 +627,33 @@ namespace GRC.TrainingManagement
                        });
 
         }
+        public async Task<List<DocumentManagementOrganizationUnitLookupTableDto>> GetAllOrganizationUnitForTableDropdown()
+        {
+            if (await UserManager.IsInRoleAsync(await UserManager.FindByIdAsync(AbpSession.UserId.ToString()), "Admin"))
+            {
+                return await _lookup_organizationUnitRepository.GetAll().Where(c => c.ParentId == null)
+                .Select(organizationUnit => new DocumentManagementOrganizationUnitLookupTableDto
+                {
+                    Id = organizationUnit.Id,
+                    DisplayName = organizationUnit == null || organizationUnit.DisplayName == null ? "" : organizationUnit.DisplayName.ToString()
+                }).ToListAsync();
+            }
+            else
+            {
+                var organizationUnitIds = _httpContextAccessor.HttpContext.User.Claims
+             .Where(c => c.Type == "Application_ParentOrganizationUnits").Select(c => JsonConvert.DeserializeObject<IEnumerable<long>>(c.Value)).FirstOrDefault().ToList();
+
+
+                return await _lookup_organizationUnitRepository.GetAll().Where(c => organizationUnitIds.Contains(c.Id))
+               .Select(organizationUnit => new DocumentManagementOrganizationUnitLookupTableDto
+               {
+                   Id = organizationUnit.Id,
+                   DisplayName = organizationUnit == null || organizationUnit.DisplayName == null ? "" : organizationUnit.DisplayName.ToString()
+               }).ToListAsync();
+
+            }
+        }
+
 
 
     }

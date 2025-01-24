@@ -55,13 +55,11 @@
             <div class="row mt-3">
                 <div class="col-md-4 ">
                     <div class="form-group">
-                        <label for="Company_Target" class="form-label">@L("Company")*</label>
+                        <label for="organization_UnitIds" class="form-label">@L("Company")*</label>
 
-                        @Html.ListBoxFor(
-                            model => model.SkillSet.SkillSetOrganizationUnitId,
-                            new MultiSelectList(Model.OrganizationUnitList, "Id", "DisplayName", (Model.IsEditMode ? Model.SkillSet.SkillSetOrganizationUnitId.ToString() : "")),
-                            new { @class = "form-control select2-employee", @multiple = "multiple", @required = "required", @id = "organizationUnitIds" })
-                      
+@*                         @Html.ListBoxFor(c => c.WhoNoifiedList, new SelectList(Model.OrganizationUnitList, "Id", "DisplayName", null), new { @class = "form-control", @multiple = "multiple", id = "organization_UnitIds" })
+                        *@ 
+                        @Html.DropDownList("UnsafeWorkplaces[]", new MultiSelectList(Model.IncidentIncidentUnsafeConditionList, "Id", "DisplayName", (Model.IsEditMode ? Model.UnsafeConditionList : null)), new { @class = "form-control", @multiple = "multiple", id = "UnsafeWorkplaces" })
                     </div>
 
                 </div>
@@ -135,3 +133,12 @@
 </div>
 
 @await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithSaveAndCancel.cshtml")
+
+<script>
+    debugger
+   
+    // Pre-selected tags from the model
+    var preselectedWNTags = @Html.Raw(Json.Serialize(Model.WhoNoifiedList));
+    // Add pre-selected tags to Select2
+
+</script>
