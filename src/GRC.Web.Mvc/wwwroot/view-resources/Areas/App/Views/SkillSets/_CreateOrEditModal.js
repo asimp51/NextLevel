@@ -1,8 +1,9 @@
 ﻿(function ($) {
+    var imageGlobal;
     app.modals.CreateOrEditSkillSetModal = function () {
 
         var _skillSetsService = abp.services.app.skillSets;
-
+        debugger
         var _modalManager;
         var _$skillSetInformationForm = null;
 
@@ -92,7 +93,7 @@
             }
             var profileId = (item.element.title == "" ? null : item.element.title)
             var profilePicture = "/Profile/GetProfilePictureByUser?userId=" + item.id + "&profilePictureId=" + profileId;
-
+            debugger
             var $state = $(
                 '<span><img src="' + profilePicture + '" class="profile-image-sm rounded-circle" /> ' + item.text + '</span>'
             );
@@ -101,7 +102,7 @@
         }
         function formatState3(item) {
             if (typeof item.children != 'undefined') {
-
+                debugger
                 var s = $(item.element).find('option').length - $(item.element).find('option:selected').length;
                 // My optgroup element
                 var el = $('<span class="my_select2_optgroup' + (s ? '' : ' my_select2_optgroup_selected') + '">' + item.text + '</span>');
@@ -451,7 +452,184 @@
                _modalManager.setBusy(false);
 			});
         };
-        
-        
+        $('#organization_UnitIds').select2({
+            placeholder: "Select Company",
+            allowClear: true,
+            width: 'resolve'
+        });
+        $(document).on('change', '#organization_UnitIds', function (e) {
+            debugger
+            var selectedValues = $(this).val();
+            var selectedIds = $(this).find('option:selected').map(function () {
+                return this.id;
+            }).get();
+            var companyId = selectedValues.join(', ');
+
+            abp.ajax({
+                url: abp.appPath + 'App/SkillSets/GetDataCompany',
+                type: 'GET',
+                data: {companyId: companyId },
+                contentType: 'application/json',
+                success: function (response) {
+
+                    debugger
+                    var $listBoxUser = $('#SkillSetUserID');
+                    var $listBoxDepartment = $('#SkillSetDepartmentUserID');
+                    var $listBox = $('#SkillSetDesignationUserID');
+                    $listBoxUser.empty();
+                    $listBox.empty();
+                    $listBoxDepartment.empty();
+                    var users = response.skillSetUserList;
+                    var groupedUsersDepartment = response.skillSetUserList;
+                    var groupedUsers = response.skillSetUserListByDesignation;
+
+                    $.each(groupedUsers, function (index, item) {
+                        var option = new Option(item.text, item.value);
+                        if (item.Disabled) {
+                            option.disabled = true; 
+                        }
+                        
+                        if (item.group && item.group.name) {
+                            var $optgroup = $('#SkillSetDesignationUserID optgroup[label="' + item.group.name + '"]');
+                            if ($optgroup.length === 0) {
+                                $listBox.append('<optgroup label="' + item.group.name + '"></optgroup>');
+                                $optgroup = $('#SkillSetDesignationUserID optgroup[label="' + item.group.name + '"]');  // Re-select the new optgroup after appending
+                            }
+                            $optgroup.append(option); 
+                        } else {
+                            $listBox.append(option); 
+                        }
+                    });
+                    
+                    $.each(groupedUsersDepartment, function (index, dep) {
+                        var option = new Option(dep.text, dep.value);
+                        if (dep.Disabled) {
+                            option.disabled = true;
+                        }
+                        if (dep.group && dep.group.name) {
+                            var $optgroup = $('#SkillSetDepartmentUserID optgroup[label="' + dep.group.name + '"]');
+                            if ($optgroup.length === 0) {
+                                $listBoxDepartment.append('<optgroup label="' + dep.group.name + '"></optgroup>');
+                                $optgroup = $('#SkillSetDepartmentUserID optgroup[label="' + dep.group.name + '"]');  // Re-select the new optgroup after appending
+                            }
+                            $optgroup.append(option);
+                        } else {
+                            $listBoxDepartment.append(option);
+                        }
+                    });
+                    $.each(users, function (index, companyUser) {
+                        var option = new Option(companyUser.text, companyUser.value);
+                        if (companyUser.Disabled) {
+                            option.disabled = true;
+                        }
+                       $listBoxUser.append(option);
+                    });
+                    // Initialize Select2 with templates for images
+                    function formatOption(dep) {
+                        debugger
+                        if (!dep.id) {
+                            return dep.text;
+                        }
+                        var profilePicture = "/Profile/GetProfilePictureByUser?userId=" + dep.id;
+                        var $dep = $(
+                            '<span><img src="' + profilePicture + '" class="profile-image-sm rounded-circle" style="width: 20px; height: 20px; margin-right: 8px;" />' +
+                            dep.text + '</span>'
+                        );
+                        return $dep;
+                    }
+
+                    $listBox.select2({
+                        templateResult: formatOption,
+                        templateSelection: formatOption,
+                        escapeMarkup: function (markup) {
+                            return markup; // Allow HTML
+                        }
+                    });
+
+                    $listBoxDepartment.select2({
+                        templateResult: formatOption,
+                        templateSelection: formatOption,
+                        escapeMarkup: function (markup) {
+                            return markup;
+                        }
+                    });
+
+                    $listBoxUser.select2({
+                        templateResult: formatOption,
+                        templateSelection: formatOption,
+                        escapeMarkup: function (markup) {
+                            return markup;
+                        }
+                    });
+                    //$listBox.select2();
+                    //$listBoxDepartment.select2();
+                    //$listBoxUser.select2();
+                    //$listBox.trigger('change');
+                    //$listBoxDepartment.trigger('change');
+                    //$listBoxUser.trigger('change');
+                    //abp.notify.success('Successfully fetched data');
+                },
+                error: function (xhr, status, error) {
+                    abp.notify.error("Error: " + error);
+                }
+            });
+        });
+        $("#organization_UnitIds").select2({
+            tags: true,
+            tokenSeparators: [','],
+            createTag: function (params) {
+                var term = params.term;
+                debugger;
+                var $element = $(this.$element); // Get the current Select2 element 
+                var elementId = $element.attr('id'); // Get the ID of the Select2 element
+                // Check if the term contains an '@' symbol  
+                if (term.indexOf('@') !== -1) {
+                    // Remove the '@' symbol from the term  
+                    var cleanTerm = term.replace('@', '');
+
+                    // Get the select2 element's ID 
+                    // Check if the term already exists in the options of the current select2 element
+                    var exists = false;
+                    $("#" + elementId + " option").each(function () {
+                        if ($.trim($(this).text()) === cleanTerm) {
+                            exists = true; return false; // Exit the loop
+                        }
+                    }); // Return null if the term already exists to avoid duplication 
+                    if (exists) { return null; }
+                    // Return the cleaned term as the new tag  
+                    return {
+                        id: cleanTerm,
+                        text: cleanTerm
+                    };
+                }
+
+                // Return null to disable tag creation if '@' is not present  
+                return null;
+            }
+
+        });
+        // Function to remove duplicates from select options 
+        function removeDuplicates(selectElement) {
+            debugger;
+            var selectedOptions = []; $(selectElement).find('option').each(function () {
+                var optionText = $.trim($(this).text()).toLowerCase(); if (selectedOptions.indexOf(optionText) > -1) {
+                    $(this).remove(); // Remove the duplicate option 
+                } else {
+                    selectedOptions.push(optionText); // Add to the list of selected options 
+                }
+            });
+        } // Initial removal of duplicates in all select2 elements 
+        $("#organization_UnitIds").on("select2:select", function (e) {
+            debugger
+            removeDuplicates(this);
+        });
+        if (preselectedWNTags != null) {
+            preselectedWNTags.forEach(function (tag) {
+                var option = new Option(tag, tag, true, true);
+                $('#organization_UnitIds').append(option).trigger('change');
+            });
+        }
+
     };
+
 })(jQuery);

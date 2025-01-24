@@ -16720,6 +16720,9 @@ namespace GRC.Migrations
                     b.Property<long?>("LastModifierUserId")
                         .HasColumnType("bigint");
 
+                    b.Property<string>("SkillSetOrganizationUnitIds")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<int?>("SkillsetCategoryId")
                         .HasColumnType("int");
 

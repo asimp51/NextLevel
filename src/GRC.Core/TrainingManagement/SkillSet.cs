@@ -5,6 +5,7 @@ using Abp.Domain.Entities.Auditing;
 using Abp.Domain.Entities;
 using GRC.KPIManagement;
 using System.Collections.Generic;
+using Abp.Organizations;
 
 namespace GRC.TrainingManagement
 {
@@ -26,7 +27,7 @@ namespace GRC.TrainingManagement
 
         [ForeignKey("SkillsetCategoryId")]
         public SkillsetCategory SkillsetCategoryFk { get; set; }
-
+        public virtual string SkillSetOrganizationUnitIds { get; set; }
         public virtual List<SkillSetTraining> SkillSetTrainings { get; set; }
         public virtual List<SkillSetRole> SkillSetRoles { get; set; }
         public virtual List<SkillSetResult> SkillSetResults { get; set; }

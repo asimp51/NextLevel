@@ -27,6 +27,12 @@ using PayPalCheckoutSdk.Orders;
 using System.Runtime.Intrinsics.X86;
 using Abp.Domain.Uow;
 using GRC.ObjectiveManagement;
+using GRC.LookUps;
+using GRC.Inspection;
+using Abp.Organizations;
+using Microsoft.AspNetCore.Http;
+using GRC.DocumentControl.Dtos;
+using Newtonsoft.Json;
 
 namespace GRC.TrainingManagement
 {
@@ -42,8 +48,11 @@ namespace GRC.TrainingManagement
         private readonly IRepository<User, long> _lookup_userRepository;
         private readonly IRepository<SkillSetResult> _skillSetResultRepository;
         private readonly IUnitOfWorkManager _unitOfWorkManager;
-
-        public SkillSetsAppService(IUnitOfWorkManager unitOfWorkManager,IRepository<SkillSetResult> skillSetResultRepository,IRepository<User, long> lookup_userRepository,IRepository<SkillsetCategory> skillsetCategoryRepository,IRepository<SkillSetTraining> skillSetTrainingRepository,IRepository<SkillSetRole> skillSetRoleRepository,IStoreProcedureRepository storeProcedureRepository, IRepository<SkillSet> skillSetRepository, ISkillSetsExcelExporter skillSetsExcelExporter)
+        private readonly IRepository<LTDesignation> _ltdesignationRepository;
+        private readonly IRepository<User, long> _userRepository;
+        private readonly IRepository<OrganizationUnit, long> _lookup_organizationUnitRepository;
+        private readonly IHttpContextAccessor _httpContextAccessor;
+        public SkillSetsAppService(IUnitOfWorkManager unitOfWorkManager,IRepository<SkillSetResult> skillSetResultRepository,IRepository<User, long> lookup_userRepository,IRepository<SkillsetCategory> skillsetCategoryRepository,IRepository<SkillSetTraining> skillSetTrainingRepository,IRepository<SkillSetRole> skillSetRoleRepository,IStoreProcedureRepository storeProcedureRepository, IRepository<SkillSet> skillSetRepository, ISkillSetsExcelExporter skillSetsExcelExporter, IRepository<LTDesignation> ltdesignationRepository, IRepository<User, long> userRepository, IHttpContextAccessor httpContextAccessor, IRepository<OrganizationUnit, long> lookup_organizationUnitRepository)
         {
             _skillSetRepository = skillSetRepository;
             _skillSetsExcelExporter = skillSetsExcelExporter;
@@ -54,6 +63,11 @@ namespace GRC.TrainingManagement
             _lookup_userRepository = lookup_userRepository;
             _skillSetResultRepository = skillSetResultRepository;
             _unitOfWorkManager = unitOfWorkManager;
+            _ltdesignationRepository = ltdesignationRepository;
+            _userRepository = userRepository;
+            _httpContextAccessor = httpContextAccessor;
+            _lookup_organizationUnitRepository = lookup_organizationUnitRepository;
+
         }
 
         public async Task<PagedResultDto<GetSkillSetForViewDto>> GetAll(GetAllSkillSetsInput input)
@@ -282,8 +296,17 @@ namespace GRC.TrainingManagement
         [AbpAuthorize(AppPermissions.Pages_SkillSets_Create)]
         protected virtual async Task Create(CreateOrEditSkillSetDto input)
         {
+
+
+
             var skillSet = ObjectMapper.Map<SkillSet>(input);
 
+            
+            if (input.WhoNoifiedList != null)
+            {
+                skillSet.SkillSetOrganizationUnitIds = string.Join(",", input.WhoNoifiedList);
+
+            }
             if (AbpSession.TenantId != null)
             {
                 skillSet.TenantId = (int?)AbpSession.TenantId;
@@ -402,7 +425,7 @@ namespace GRC.TrainingManagement
         {
             await _skillSetRepository.DeleteAsync(input.Id);
         }
-
+       
         public async Task<IEnumerable<SelectListItem>> UserListWithDesignation()
         {
             var parameters = new SqlParameter[] {
@@ -538,6 +561,100 @@ namespace GRC.TrainingManagement
         {
             return await _skillSetRepository.GetAll().Where(c=>c.Title.Contains(search)).Select(c=>c.Title).ToListAsync();
         }
+        //public async Task<IEnumerable<SelectListItem>> UserListWithDesignationByCompany(long? id)
+        //{
+        //    var query = from o1 in _userRepository.GetAll()
+        //                join o2 in _ltdesignationRepository.GetAll() on o1.DesignationId equals o2.Id 
+        //                where o1.OrganizationUnitId == id
+        //                group o1 by new { o1.Id, o1.Name, o1.UserName, o2.DesignationTitle, o1.ProfilePictureId, o1.ActivateLogin } into g
+        //                select new SelectListItem
+        //                {
+        //                    Value = g.Key.Id.ToString(),
+        //                    Text = g.Key.DesignationTitle
+        //                };
+        //    var result = query.ToListAsync();
+        //    return (IEnumerable<SelectListItem>)result;
+        //}
+        public async Task<IEnumerable<SelectListItem>> UserListWithDesignationByCompany(string companyId)
+        {
+            var parameters = new SqlParameter[] {
+                new  SqlParameter("@ParentOrganizationUnitIds",  companyId)
+            };
+            var data = await _storeProcedureRepository.GetStoreProcedureService("GetAllUserWithDesignationCompany", parameters);
+            if (data == null || !data.Any())
+            {
+                return Enumerable.Empty<SelectListItem>();  // Return an empty list if no data is found
+            }
+            var selectListGroups = data
+                  .Select(i => i.Designation)
+                  .Distinct()
+                  .ToDictionary(i => i,
+                      i => new SelectListGroup
+                      {
+                          Name = i
+                      });
+            return data.Select(user => new SelectListItem
+                       {
+                           Value = user.Id.ToString(),
+                           Text = user == null || user.FullName == null ? "" : user.FullName.ToString(),
+                           Group = selectListGroups[user.Designation],
+                           Disabled = !user.ActivateLogin
+                       });
+
+
+        }
+        public async Task<IEnumerable<SelectListItem>> UserListWithDepartmentCompany(string companyId)
+        {
+            var parameters = new SqlParameter[] {
+                new  SqlParameter("@ParentOrganizationUnitIds", companyId)
+            };
+            var data = await _storeProcedureRepository.GetStoreProcedureService("GetAllUserWithDepartmentCompany", parameters);
+            var selectListGroups = data
+                    .Select(i => i.Department)
+                    .Distinct()
+                    .ToDictionary(i => i,
+                        i => new SelectListGroup
+                        {
+                            Name = i
+                        });
+            return data
+                       .Select(user => new SelectListItem
+                       {
+                           Value = user.Id.ToString(),
+                           Text = user == null || user.FullName == null ? "" : user.FullName.ToString(),
+                           Group = selectListGroups[user.Department],
+                           Disabled = !user.ActivateLogin
+                       });
+
+        }
+        public async Task<List<DocumentManagementOrganizationUnitLookupTableDto>> GetAllOrganizationUnitForTableDropdown()
+        {
+            if (await UserManager.IsInRoleAsync(await UserManager.FindByIdAsync(AbpSession.UserId.ToString()), "Admin"))
+            {
+                return await _lookup_organizationUnitRepository.GetAll().Where(c => c.ParentId == null)
+                .Select(organizationUnit => new DocumentManagementOrganizationUnitLookupTableDto
+                {
+                    Id = organizationUnit.Id,
+                    DisplayName = organizationUnit == null || organizationUnit.DisplayName == null ? "" : organizationUnit.DisplayName.ToString()
+                }).ToListAsync();
+            }
+            else
+            {
+                var organizationUnitIds = _httpContextAccessor.HttpContext.User.Claims
+             .Where(c => c.Type == "Application_ParentOrganizationUnits").Select(c => JsonConvert.DeserializeObject<IEnumerable<long>>(c.Value)).FirstOrDefault().ToList();
+
+
+                return await _lookup_organizationUnitRepository.GetAll().Where(c => organizationUnitIds.Contains(c.Id))
+               .Select(organizationUnit => new DocumentManagementOrganizationUnitLookupTableDto
+               {
+                   Id = organizationUnit.Id,
+                   DisplayName = organizationUnit == null || organizationUnit.DisplayName == null ? "" : organizationUnit.DisplayName.ToString()
+               }).ToListAsync();
+
+            }
+        }
+
+
 
     }
 }

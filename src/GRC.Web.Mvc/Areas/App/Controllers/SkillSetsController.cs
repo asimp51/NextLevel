@@ -10,6 +10,10 @@ using GRC.TrainingManagement.Dtos;
 using Abp.Application.Services.Dto;
 using Abp.Extensions;
 using GRC.RiskManagement;
+using Microsoft.AspNetCore.Mvc.Rendering;
+using System.Collections.Generic;
+using GRC.Inspection.Dtos;
+using System.Linq;
 
 namespace GRC.Web.Areas.App.Controllers
 {
@@ -42,10 +46,12 @@ namespace GRC.Web.Areas.App.Controllers
         public async Task<PartialViewResult> CreateOrEditModal(int? id)
         {
             GetSkillSetForEditOutput getSkillSetForEditOutput;
+           
 
             if (id.HasValue)
             {
                 getSkillSetForEditOutput = await _skillSetsAppService.GetSkillSetForEdit(new EntityDto { Id = (int)id });
+
             }
             else
             {
@@ -54,7 +60,7 @@ namespace GRC.Web.Areas.App.Controllers
                     SkillSet = new CreateOrEditSkillSetDto()
                 };
             }
-
+            
             var viewModel = new CreateOrEditSkillSetModalViewModel()
             {
                 SkillSet = getSkillSetForEditOutput.SkillSet,
@@ -65,10 +71,15 @@ namespace GRC.Web.Areas.App.Controllers
                 SkillSetList = await _skillSetsAppService.GetAllSkillSetForTableDropdown(),
                 Users = (getSkillSetForEditOutput.SkillSet.Id!=null ? await _skillSetsAppService.GetAllUserForTableDropdown(getSkillSetForEditOutput.SkillSet.Id.Value) : null),
                 // Roles = (getSkillSetForEditOutput.SkillSet.Id != null ? await _skillSetsAppService.GetAllRoleForTableDropdown(getSkillSetForEditOutput.SkillSet.Id.Value) : null)
-                OrganizationUnitList = await _riskAppetitesAppService.GetAllOrganizationUnitForTableDropdown(),
-
+                OrganizationUnitList = await _skillSetsAppService.GetAllOrganizationUnitForTableDropdown(),
+                // WhoNoifiedList = (long)getSkillSetForEditOutput.SkillSet.SkillSetOrganizationUnitIds != null ? getSkillSetForEditOutput.SkillSet.SkillSetOrganizationUnitIds.Split(',').Select(item => item.Trim().ToString()).ToArray() : null,
+                WhoNoifiedList = !string.IsNullOrEmpty(getSkillSetForEditOutput.SkillSet.SkillSetOrganizationUnitIds)
+                                 ? getSkillSetForEditOutput.SkillSet.SkillSetOrganizationUnitIds.Split(',')
+                           .Select(item => long.TryParse(item.Trim(), out long result) ? result : (long?)null) // Parse to long
+                           .Where(id => id.HasValue) // Ensure only valid long values are included
+                           .Select(id => id.Value) // Extract the value from Nullable<long>
+                          .ToArray(): null,
             };
-
             return PartialView("_CreateOrEditModal", viewModel);
         }
 
@@ -90,6 +101,17 @@ namespace GRC.Web.Areas.App.Controllers
 
             return Json(getSkillSetForViewDto);
         }
+        [HttpGet]
+        public async Task<JsonResult> GetDataCompany(string companyId)
+        {
+            var viewModel = new SkillSetCompanyWiseDto()
+            {
+                SkillSetUserListByDesignation = await _skillSetsAppService.UserListWithDesignationByCompany(companyId),
+                SkillSetUserList = await _skillSetsAppService.UserListWithDepartmentCompany(companyId),
 
+            };
+            return Json(viewModel);
+        }
+        
     }
 }

@@ -7,6 +7,7 @@ using GRC.Dto;
 using System.Collections.Generic;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using GRC.Analytics.Dtos;
+using GRC.DocumentControl.Dtos;
 
 namespace GRC.TrainingManagement
 {
@@ -33,6 +34,10 @@ namespace GRC.TrainingManagement
         Task Delete(EntityDto input);
 
         Task<FileDto> GetSkillSetsToExcel(GetAllSkillSetsForExcelInput input);
+        Task<IEnumerable<SelectListItem>> UserListWithDesignationByCompany(string companyId);
+        Task<IEnumerable<SelectListItem>> UserListWithDepartmentCompany(string companyId);
+
+        Task<List<DocumentManagementOrganizationUnitLookupTableDto>> GetAllOrganizationUnitForTableDropdown();
 
     }
 }

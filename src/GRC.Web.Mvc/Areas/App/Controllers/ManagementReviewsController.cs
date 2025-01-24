@@ -28,6 +28,9 @@ using DevExpress.DashboardWeb;
 using Microsoft.AspNetCore.Http;
 using GRC.Web.Areas.App.PredefinedReports;
 using GRC.Authorization.Users.Dto;
+using static Abp.Zero.Configuration.AbpZeroSettingNames;
+using static System.Windows.Forms.VisualStyles.VisualStyleElement.StartPanel;
+using System.Net.Mail;
 
 namespace GRC.Web.Areas.App.Controllers
 {
@@ -48,10 +51,12 @@ namespace GRC.Web.Areas.App.Controllers
         private readonly IRepository<OrganizationUnit, long> _organizationUnitRepository;
         private readonly IRepository<LTMeetingType> _ltMeetingTypeRepository;
         private readonly IRepository<Todolist> _todolistRepository;
+        private readonly IRepository<LTDesignation> _ltdesignationRepository;
 
 
 
-        public ManagementReviewsController(IRepository<Todolist> todolistRepository, IRepository<LTMeetingType> ltMeetingTypeRepository, IRepository<OrganizationUnit, long> organizationUnitRepository, IRepository<AgendaTask> agendaTaskRepository, IRepository<ManagementReview> managementReviewRepository, IRepository<AgendaMinute> agendaMinuteRepository, IRepository<MeetingAttendee> meetingAttendeeRepository, IRepository<ManagementReviewAgenda> managementReviewAgendaRepository, IRepository<MeetingAgendas> meetingAgendaRepository, IRepository<ManagementReviewParticipant> managementReviewParticipantRepository, IRepository<User, long> userRepository, IManagementReviewsAppService managementReviewsAppService)
+
+        public ManagementReviewsController(IRepository<Todolist> todolistRepository, IRepository<LTMeetingType> ltMeetingTypeRepository, IRepository<OrganizationUnit, long> organizationUnitRepository, IRepository<AgendaTask> agendaTaskRepository, IRepository<ManagementReview> managementReviewRepository, IRepository<AgendaMinute> agendaMinuteRepository, IRepository<MeetingAttendee> meetingAttendeeRepository, IRepository<ManagementReviewAgenda> managementReviewAgendaRepository, IRepository<MeetingAgendas> meetingAgendaRepository, IRepository<ManagementReviewParticipant> managementReviewParticipantRepository, IRepository<User, long> userRepository, IManagementReviewsAppService managementReviewsAppService, IRepository<LTDesignation> ltdesignationRepository)
         {
             _managementReviewsAppService = managementReviewsAppService;
             _todolistRepository = todolistRepository;
@@ -65,6 +70,7 @@ namespace GRC.Web.Areas.App.Controllers
             _agendaTaskRepository = agendaTaskRepository;
             _organizationUnitRepository = organizationUnitRepository;
             _ltMeetingTypeRepository = ltMeetingTypeRepository;
+            _ltdesignationRepository = ltdesignationRepository;
         }
 
 
@@ -575,15 +581,31 @@ namespace GRC.Web.Areas.App.Controllers
                              let Agenda = from a in _managementReviewAgendaRepository.GetAll().Include(c => c.AgendaMinutes)
                                           where a.ManagementReviewId == o.Id
                                           select a
+                                          //let Participant = from o1 in _managementReviewParticipantRepository.GetAll()
+                                          //                  join o2 in _userRepository.GetAll() on o1.ParticipantId equals o2.Id
+                                          //                  where o1.ManagementReviewId == o.Id //o1.UserId == o2.Id &&
+                                          //                  select o2
                              let Participant = from o1 in _managementReviewParticipantRepository.GetAll()
-                                               join o2 in _userRepository.GetAll() on o1.ParticipantId equals o2.Id
-                                               where o1.ManagementReviewId == o.Id //o1.UserId == o2.Id &&
-                                               select o2
-                                               //let Minutes = from a in _managementReviewAgendaRepository.GetAll()
-                                               //              join m in _agendaMinuteRepository.GetAll() on a.Id equals m.AgendaId
-                                               //              where a.ManagementReviewId == o.Id //&& a.Id==m.AgendaId
-                                               //              select m
-                             let Task = (from a in _agendaMinuteRepository.GetAll()
+                                               join o2 in _userRepository.GetAll() on o1.ParticipantId equals o2.Id 
+                                               join o3 in _ltdesignationRepository.GetAll() on o2.DesignationId equals o3.Id 
+                                               join o4 in _organizationUnitRepository.GetAll() on o2.OrganizationUnitId equals o4.Id
+                                               where o1.ManagementReviewId == o.Id
+                                               select new UserLoginInfoDto
+                                               {
+                                                 Name = o2.Name,
+                                                 Surname = o2.Surname,
+                                                 UserName = o2.UserName, 
+                                                 EmailAddress = o2.EmailAddress,
+                                                 ActivateLogin = o2.ActivateLogin, 
+                                                 DesignationTitle = o3.DesignationTitle, // Assuming 'Title' is the property name for DesignationTitle in LtDesignation
+                                                 DisplayName = o4.DisplayName
+                                                }           
+
+            //let Minutes = from a in _managementReviewAgendaRepository.GetAll()
+            //              join m in _agendaMinuteRepository.GetAll() on a.Id equals m.AgendaId
+            //              where a.ManagementReviewId == o.Id //&& a.Id==m.AgendaId
+            //              select m
+            let Task = (from a in _agendaMinuteRepository.GetAll()
                                          join m in _todolistRepository.GetAll().Include(t => t.TodoAssignees).ThenInclude(c => c.UserFk)
                                          on a.Id equals m.MasterRecordId
                                          where m.ModuleId == 1 && o.ManagementReviewAgendas.Any(c => c.Id == a.AgendaId)
