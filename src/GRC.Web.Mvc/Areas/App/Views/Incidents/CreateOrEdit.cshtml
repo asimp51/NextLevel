@@ -164,7 +164,9 @@
                                                         </div>
                                                         <div class="col-md-4">
                                                             <div class="form-group position-relative">
-                                                        <label class="form-label" for="Incident_IncidentDate">@L("IncidentDate")</label>
+                                                                <label class="form-label" for="Incident_IncidentDate">
+                                                                    @((Model.Incident.IncidentCategoryId == 1 || Model.Incident.IncidentCategoryId == 2) ? @L("IncidentDate") : @L("ObservationDate"))
+                                                                </label>
                                                         <input class="form-control m-input date-picker" id="Incident_IncidentDate" type="text" name="incidentDate" value="@Model.Incident.IncidentDate" />
                                                     </div>
                                                         </div>

@@ -1238,7 +1238,9 @@
     <text name="IncidentAnalysises">Incident analysises</text>
     <text name="NameReportedby">Name reportedby</text>
     <text name="IncidentDate">Incident date</text>
-    <text name="shift">shift</text>
+	  <text name="ObservationDate">Observation date</text>
+
+	  <text name="shift">shift</text>
     <text name="IsEmployee">Is employee</text>
     <text name="NotIsEmployee">Not is employee</text>
     <text name="EmployeeName">Employee name</text>

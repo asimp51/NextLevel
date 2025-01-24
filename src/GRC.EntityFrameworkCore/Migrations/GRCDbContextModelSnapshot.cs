@@ -12282,8 +12282,14 @@ namespace GRC.Migrations
                         .ValueGeneratedOnAddOrUpdate()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<long?>("ChairedBy")
+                        .HasColumnType("bigint");
+
                     b.Property<DateTime?>("CompletedDate")
                         .HasColumnType("datetime2");
+
+                    b.Property<long?>("ConductedBy")
+                        .HasColumnType("bigint");
 
                     b.Property<DateTime>("CreationTime")
                         .HasColumnType("datetime2");
@@ -12330,6 +12336,9 @@ namespace GRC.Migrations
                     b.Property<int>("MeetingTypeId")
                         .HasColumnType("int");
 
+                    b.Property<int?>("NoOfDays")
+                        .HasColumnType("int");
+
                     b.Property<DateTime?>("NotificationDate")
                         .HasColumnType("datetime2");
 
@@ -12341,6 +12350,21 @@ namespace GRC.Migrations
 
                     b.Property<int>("Progress")
                         .HasColumnType("int");
+
+                    b.Property<int?>("Range")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("Recurring")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("RecurringDays")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("RecurringEndTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("RecurringStartTime")
+                        .HasColumnType("datetime2");
 
                     b.Property<int>("ReminderTime")
                         .HasColumnType("int");

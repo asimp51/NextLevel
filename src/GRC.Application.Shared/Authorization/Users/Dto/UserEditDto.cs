@@ -16,7 +16,9 @@ namespace GRC.Authorization.Users.Dto
 
         public int? DesignationId { get; set; }
         public long? OrganizationUnitId { get; set; }
-		public long? ManagerId { get; set; }
+        public long? ParentOrganizationUnitId { get; set; }
+
+        public long? ManagerId { get; set; }
 
         public string DesignationName { get; set; }
         public string OrganizationUnitName{ get; set; }

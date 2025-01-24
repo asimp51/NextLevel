@@ -2278,8 +2278,26 @@ else
 
               $("#dnDepartments,#UpDepartments,#Vendors").select2();
 
-          
-                   
+
+                       $('#UpDepartments').on('change', function () {
+                debugger;
+                var selectedOptions = $(this).find(':selected').map(function ()
+                {
+                    return $(this).val();
+                }).get().join(', ');
+                console.log('Selected options:', selectedOptions);
+                abp.event.trigger('app.UpdateUpstreamProcess', { departments: selectedOptions })
+            });
+
+              $('#dnDepartments').on('change', function () {
+                debugger;
+                var selectedOptions = $(this).find(':selected').map(function ()
+                {
+                    return $(this).val();
+                }).get().join(', ');
+                console.log('Selected options:', selectedOptions);
+                abp.event.trigger('app.UpdateDownstreamProcess', { departments: selectedOptions })
+            });
 
             // function save(id, taskObj) {
             //     debugger;

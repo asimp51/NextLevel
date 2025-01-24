@@ -349,6 +349,22 @@ namespace GRC.Authorization.Users
                 );
             }
         }
+        public long? GetRootParentId(long? organizationUnitId)
+        {
+            var organizationUnit = _organizationUnitRepository.FirstOrDefault(c => c.Id == organizationUnitId);
+            if (organizationUnit == null || organizationUnit.ParentId == null)
+            {
+                return organizationUnit?.Id;
+            }
+
+            return GetRootParentId(organizationUnit.ParentId.Value);
+        }
+        public long? GetUserRootParentId(long? OrganizationUnitId)
+        {
+
+            return GetRootParentId(OrganizationUnitId);
+
+        }
 
         [AbpAuthorize(AppPermissions.Pages_Administration_Users_Create)]
         protected virtual async Task CreateUserAsync(CreateOrUpdateUserInput input)
@@ -363,7 +379,7 @@ namespace GRC.Authorization.Users
                 await _userPolicy.CheckMaxNonUserCountAsync(AbpSession.GetTenantId());
 
             }
-           // input.OrganizationUnits.Add((long)input.User.OrganizationUnitId);
+            input.User.ParentOrganizationUnitId= GetUserRootParentId(input.User.OrganizationUnitId);
             var user = ObjectMapper.Map<User>(input.User); //Passwords is not mapped (see mapping configuration)
             user.TenantId = AbpSession.TenantId;
 

@@ -69,6 +69,19 @@ namespace GRC.MRM
         public List<MeetingAttendee> MeetingAttendees { get; set; }
         public List<ManagementReviewParticipant> ManagementReviewParticipants { get; set; }
 
+        public virtual long? ConductedBy { get; set; }
+        public virtual long? ChairedBy { get; set; }
+        public virtual bool Recurring { get; set; }
+        public virtual string RecurringDays { get; set; }
+
+        public virtual DateTime? RecurringStartTime { get; set; }
+
+        public virtual int? NoOfDays { get; set; }
+
+        public virtual int? Range { get; set; }
+
+        public virtual DateTime? RecurringEndTime { get; set; }
+
 
     }
 }

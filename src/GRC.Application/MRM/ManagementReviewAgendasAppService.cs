@@ -125,6 +125,16 @@ namespace GRC.MRM
 
 		 }
 
+        public async Task<object> UpdateNotes(UpdateManagementReviewAgendaDto input)
+        {
+            var managementReviewAgenda = await _managementReviewAgendaRepository.FirstOrDefaultAsync((int)input.Id);
+            managementReviewAgenda.Notes = input.Notes;
+            await _managementReviewAgendaRepository.UpdateAsync(managementReviewAgenda);
+
+            return managementReviewAgenda;
+
+        }
+
         public async Task<object> UpdateTask(CreateOrEditManagementReviewAgendaDto input)
         {
             var managementReviewAgenda = await _managementReviewAgendaRepository.FirstOrDefaultAsync((int)input.Id);

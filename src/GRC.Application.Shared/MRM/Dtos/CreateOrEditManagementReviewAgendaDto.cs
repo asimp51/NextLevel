@@ -31,4 +31,13 @@ namespace GRC.MRM.Dtos
 
 
     }
+
+
+    public class UpdateManagementReviewAgendaDto : EntityDto<int?>
+    {
+
+      public string Notes { get; set; }
+
+    }
+
 }

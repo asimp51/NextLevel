@@ -75,7 +75,7 @@
             //});
             //  $(".selectpicker").selectpicker();
             CKEDITOR.replace('notes', {
-       
+                fullPage: true
             });
           
         
@@ -959,12 +959,12 @@
 
 
         this.save = function () {
-            if (!_$agendaMinuteInformationForm.valid()) {
+            if (!_$managementReviewAgendaInformationForm.valid()) {
                 return;
             }
             debugger;
             $("#Notes").val(CKEDITOR.instances.Notes.getData())
-            var managementReviewAgenda = _managementReviewAgendasService.serializeFormToObject();
+            var managementReviewAgenda = _$managementReviewAgendaInformationForm.serializeFormToObject();
           //  agendaMinute.agendaTask = getAllTask();
             //debugger;
             //for (i in agendaMinute.Repeated) {
