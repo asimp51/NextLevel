@@ -51,6 +51,9 @@ namespace GRC.BCM.Dtos
         public string DComments { get; set; }
 
         public string UComments { get; set; }
+        public virtual string RTO { get; set; }
+        public virtual string MTPD { get; set; }
+        public virtual string MBCO { get; set; }
 
     }
 }

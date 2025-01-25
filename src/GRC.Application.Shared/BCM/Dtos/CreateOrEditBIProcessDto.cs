@@ -20,6 +20,8 @@ namespace GRC.BCM.Dtos
         public virtual List<BIGeneralDto> BIGenerals { get; set; }
 
         public virtual List<BIVendorDto> BIVendors { get; set; }
-
+        public virtual string RTO { get; set; }
+        public virtual string MTPD { get; set; }
+        public virtual string MBCO { get; set; }
     }
 }

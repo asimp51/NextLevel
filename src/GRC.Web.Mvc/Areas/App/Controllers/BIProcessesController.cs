@@ -11,6 +11,15 @@ using Abp.Application.Services.Dto;
 using Abp.Extensions;
 using GRC.RiskManagement.Dtos;
 using GRC.Web.Areas.App.Models.RiskHazards;
+using System.Collections.Generic;
+using GRC.Dto;
+using Abp.Domain.Repositories;
+using Abp.Organizations;
+using DocumentFormat.OpenXml.Office2010.Excel;
+using GRC.LookUps.Dtos;
+using DocumentFormat.OpenXml.Bibliography;
+using System.Linq;
+using GraphQL;
 
 namespace GRC.Web.Areas.App.Controllers
 {
@@ -19,11 +28,15 @@ namespace GRC.Web.Areas.App.Controllers
     public class BIProcessesController : GRCControllerBase
     {
         private readonly IBIProcessesAppService _biProcessesAppService;
+        private readonly IRepository<OrganizationUnit, long> _organizationUnitRepository;
+        private readonly IRepository<BIProcess> _biProcessRepository;
 
-        public BIProcessesController(IBIProcessesAppService biProcessesAppService)
+
+        public BIProcessesController(IRepository<BIProcess> biProcessRepository,IRepository<OrganizationUnit, long> organizationUnitRepository,IBIProcessesAppService biProcessesAppService)
         {
             _biProcessesAppService = biProcessesAppService;
-
+            _organizationUnitRepository = organizationUnitRepository;
+            _biProcessRepository = biProcessRepository;
         }
 
         public ActionResult Index()
@@ -66,17 +79,17 @@ namespace GRC.Web.Areas.App.Controllers
         //    return PartialView("_CreateOrEditModal", viewModel);
         //}
 
-        public async Task<PartialViewResult> CreateOrEditModal(int id, string Activityname, int ImpactId)
+        public async Task<PartialViewResult> CreateOrEditModal(long[] id, string Activityname, int ImpactId)
         {
             GetBIProcessForEditOutput getBIProcessForEditOutput;
             ViewBag.rId = ImpactId;
 
-            getBIProcessForEditOutput = await _biProcessesAppService.GetAllBIProcess(new EntityDto { Id = (int)id });
+            getBIProcessForEditOutput = await _biProcessesAppService.GetAllBIProcess(id,null);
 
             var viewModel = new CreateOrEditBIProcessModalViewModel()
             {
                 BIProcesses = getBIProcessForEditOutput.BIProcesses,
-                RiskActivityId = id,
+                RiskActivityId = (int)id[0],
                 RiskActivityActivity = Activityname,
             };
             return PartialView("_CreateOrEditModal", viewModel);
@@ -134,16 +147,33 @@ namespace GRC.Web.Areas.App.Controllers
         //    return PartialView("UpdateModal", viewModel);
         //}
 
-        public async Task<PartialViewResult> AddOrEdit(int? id, string Activityname)
+
+        public async Task<PartialViewResult> UpdateDependency(long[] Departments, int? type)
         {
             GetBIProcessForEditOutput getBIProcessForEditOutput;
 
-            getBIProcessForEditOutput = await _biProcessesAppService.GetAllBIProcess(new EntityDto { Id = (int)id });
+            getBIProcessForEditOutput = await _biProcessesAppService.GetAllBIProcess(Departments, type);
 
             var viewModel = new CreateOrEditBIProcessModalViewModel()
             {
                 BIProcesses = getBIProcessForEditOutput.BIProcesses,
-                RiskActivityId = id,
+            };
+
+
+            return PartialView("_UpdateDependency", viewModel);
+        }
+
+
+        public async Task<PartialViewResult> AddOrEdit(long[] id, string Activityname)
+        {
+            GetBIProcessForEditOutput getBIProcessForEditOutput;
+
+            getBIProcessForEditOutput = await _biProcessesAppService.GetAllBIProcess(id, null);
+
+            var viewModel = new CreateOrEditBIProcessModalViewModel()
+            {
+                BIProcesses = getBIProcessForEditOutput.BIProcesses,
+                RiskActivityId = (int)id[0],
                 RiskActivityActivity = Activityname,
             };
 

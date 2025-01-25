@@ -2053,25 +2053,25 @@ else
                                                    
                                                     <div class="tab-pane fade" id="tab_justified-2" role="tabpanel">
                                             <div class=row>
-                                                <div class="col-md-6">
+                                                <div class="col-md-12">
                                                     <label for="BCDependency_UpDepartments">@L("Departments")</label>
 
                                                     @Html.ListBoxFor(c => c.BIGeneral.DepartmentList, (IEnumerable<SelectListItem>)Model.BusinessImpactOrganizationUnitList, new { @class = "form-control select2-employee", @multiple = "multiple", @id = "UpDepartments" })
 
                                                 </div>
-                                                <div class="col-md-6">
+                                                @* <div class="col-md-6">
                                                     <div class="form-group">
                                                         <label for="BCDependency_UActivity">@L("Activity")</label>
                                                         <input class="form-control" id="BCDependency_UActivity" value="@Model.BIGeneral.UActivity" type="text" name="uActivity" />
                                                     </div>
-                                                </div>
+                                                </div> *@
                                             </div>
                                             <div class=row>
-                                                <div class="col-md-12">
-                                                    <div class="form-group">
+                                                <div class="col-md-12" id="upD">
+                                                   @*  <div class="form-group">
                                                         <label for="BCDependency_UComments">@L("Comments")</label>
                                                         <input class="form-control" id="BCDependency_UComments" value="@Model.BIGeneral.UComments" type="text" name="uComments" />
-                                                    </div>
+                                                    </div> *@
 
                                                 </div>
                                             </div>
@@ -2079,25 +2079,25 @@ else
                                                     
                                                     <div class="tab-pane fade" id="tab_justified-3" role="tabpanel">
                                             <div class=row>
-                                                <div class="col-md-6">
+                                                <div class="col-md-12">
                                                     <label for="BCDependency_UpDepartments">@L("Departments")</label>
 
                                                     @Html.ListBoxFor(c => c.BIGeneral.DepartmentList1, (IEnumerable<SelectListItem>)Model.BusinessImpactOrganizationUnitList, new { @class = "form-control select2-employee", @multiple = "multiple", @id = "dnDepartments" })
 
                                                 </div>
-                                                <div class="col-md-6">
+                                                @* <div class="col-md-6">
                                                     <div class="form-group">
                                                         <label for="BCDependency_UActivity">@L("Activity")</label>
                                                         <input class="form-control" id="BCDependency_UActivity" value="@Model.BIGeneral.DActivity" type="text" name="dActivity" />
                                                     </div>
-                                                </div>
+                                                </div> *@
                                             </div>
                                             <div class=row>
-                                                <div class="col-md-12">
-                                                    <div class="form-group">
+                                                <div class="col-md-12" id="dnD">
+                                                   @*  <div class="form-group">
                                                         <label for="BCDependency_UComments">@L("Comments")</label>
                                                         <input class="form-control" id="BCDependency_UComments" value="@Model.BIGeneral.DComments" type="text" name="dComments" />
-                                                    </div>
+                                                    </div> *@
 
                                                 </div>
                                             </div>
@@ -2286,7 +2286,7 @@ else
                     return $(this).val();
                 }).get().join(', ');
                 console.log('Selected options:', selectedOptions);
-                abp.event.trigger('app.UpdateUpstreamProcess', { departments: selectedOptions })
+                abp.event.trigger('app.UpdateDependencyProcess', { departments: selectedOptions,Type:1 })
             });
 
               $('#dnDepartments').on('change', function () {
@@ -2296,8 +2296,36 @@ else
                     return $(this).val();
                 }).get().join(', ');
                 console.log('Selected options:', selectedOptions);
-                abp.event.trigger('app.UpdateDownstreamProcess', { departments: selectedOptions })
+                abp.event.trigger('app.UpdateDependencyProcess', { departments: selectedOptions,Type:2 })
             });
+
+              abp.event.on('app.UpdateDependencyProcess', function (input) {
+
+                abp.ui.setBusy();
+                //   e.preventDefault()
+                var type=input.Type;
+                $.get(abp.appPath + "App/BIProcesses/UpdateDependency",
+                    { Departments: input.departments, Type:input.Type },
+                    function (data) {
+                        if(type==1)
+                        {
+                            $("#upD").html(" ");
+                        debugger
+                        $("#upD").html(data);
+                        }
+                        else{
+                            $("#dnD").html(" ");
+                        debugger
+                        $("#dnD").html(data);
+                        }
+                        
+
+                    }).always(function () {
+                        abp.ui.clearBusy();
+                    });
+
+            });
+
 
             // function save(id, taskObj) {
             //     debugger;

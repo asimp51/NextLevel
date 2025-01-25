@@ -40,7 +40,7 @@ namespace GRC.Authorization.Users
             var userWithOrgUnits = await GetUserWithOrganizationUnitsAsync(user.Id);
             //   var principal = await base.CreateAsync(userWithOrgUnits);
             var pOU = await GetOrganizationUnitsAsync(user.Id) ?? new List<long>();
-
+            
             var Ou = await _organizationUnitRepository.GetAll().Where(c => pOU.Contains((long)c.ParentId)).Select(c => c.Id).ToListAsync();
             if (userWithOrgUnits.OrganizationUnitId !=null)
             {
@@ -58,6 +58,11 @@ namespace GRC.Authorization.Users
             {
                 string organizationUnitJson = JsonSerializer.Serialize(userWithOrgUnits.OrganizationUnitId);
                 var rootParentId = GetUserRootParentId(user.OrganizationUnitId);
+                user.ParentOrganizationUnitId = rootParentId;
+                if (user.ParentOrganizationUnitId == null)
+                {
+                    await UserManager.UpdateAsync(user);
+                }
                 string UserParentorganizationUnitJson = JsonSerializer.Serialize(rootParentId);
 
                 claim.Identities.First().AddClaim(new Claim("Application_UserParentOrganizationUnit", UserParentorganizationUnitJson));

@@ -29,13 +29,14 @@ namespace GRC.BCM
         private readonly IRepository<BIProcess> _biProcessRepository;
         private readonly IRepository<OrganizationUnit, long> _lookup_organizationUnitRepository;
         private readonly IRepository<BusinessImpact, int> _lookup_businessImpactRepository;
+        private readonly IRepository<BIGeneral> _biGeneralRepository;
 
-        public BIProcessesAppService(IRepository<BIProcess> biProcessRepository, IRepository<OrganizationUnit, long> lookup_organizationUnitRepository, IRepository<BusinessImpact, int> lookup_businessImpactRepository)
+        public BIProcessesAppService(IRepository<BIGeneral> biGeneralRepository,IRepository<BIProcess> biProcessRepository, IRepository<OrganizationUnit, long> lookup_organizationUnitRepository, IRepository<BusinessImpact, int> lookup_businessImpactRepository)
         {
             _biProcessRepository = biProcessRepository;
             _lookup_organizationUnitRepository = lookup_organizationUnitRepository;
             _lookup_businessImpactRepository = lookup_businessImpactRepository;
-
+            _biGeneralRepository = biGeneralRepository;
         }
 
         public async Task<PagedResultDto<GetBIProcessForViewDto>> GetAll(GetAllBIProcessesInput input)
@@ -102,14 +103,17 @@ namespace GRC.BCM
         }
 
 
-        public async Task<GetBIProcessForEditOutput> GetAllBIProcess(EntityDto input)
+        public async Task<GetBIProcessForEditOutput> GetAllBIProcess(long[] Departments, int? type)
         {
             var riskHazard = (from rh in _biProcessRepository.GetAll()
-                              where rh.OrganizationUnitId == input.Id
+                              join Bg in _biGeneralRepository.GetAll() on rh.Id equals Bg.BIProcessId into j1
+                              from s1 in j1.DefaultIfEmpty()
+                              where Departments.Contains((long)rh.OrganizationUnitId)
                               select new CreateOrEditBIProcessDto
                               {
                                   Id = rh.Id,
                                   Title = rh.Title,
+                                  RTO=s1.RTO
                               }).ToList();
 
 
