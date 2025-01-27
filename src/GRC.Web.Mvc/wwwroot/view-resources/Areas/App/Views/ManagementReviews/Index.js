@@ -626,13 +626,13 @@
             e.preventDefault()
 
             var Id = $(this).attr("data-id");
-            debugger
-            var IsCompleted = $(this).attr("data-type");
-            if (IsCompleted == "false")
-                _reportModal1.open({ id: Id });
+            //debugger
+            //var IsCompleted = $(this).attr("data-type");
+            //if (IsCompleted == "false")
+            //    _reportModal1.open({ id: Id });
 
 
-            else
+            //else
                 /*window.location = "/App/ManagementReviews/MeetingReport/" + Id;*/
                 window.open("/App/ManagementReviews/MeetingReport/" + Id, '_blank');
             /*_reportModal.open({ id: Id });*/
