@@ -13,8 +13,16 @@ namespace GRC.MRM.Dtos
 
 		public int? Progress { get; set; }
 
-        public List<AgendaMinuteDto> AgendaMinutes { get; set; }
+        public string Notes { get; set; }
 
+
+        public int AgendaId { get; set; }
+
+
+        public string FilePath { get; set; }
+
+
+        public bool AssignTask { get; set; }
 
     }
 }

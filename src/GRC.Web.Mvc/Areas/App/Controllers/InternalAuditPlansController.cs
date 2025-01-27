@@ -670,6 +670,44 @@ namespace GRC.Web.Areas.App.Controllers
             return PartialView("_ViewAuditPlanChecklistModel");
         }
 
+        public async Task<PartialViewResult> GetProcecces(int? checklistId, int chklistType, string Title, string Description)
+        {
+
+
+            ViewBag.chklistType = chklistType;
+            ViewBag.Title = Title;
+            ViewBag.Description = Description;
+
+            var OP = (from op in _organizationProcessRepository.GetAll()
+                          join clqp in _checklistQuestionOrganizationProcessRepository.GetAll() on op.Id equals clqp.OrganizationProcessId into ps3
+                          from clqp in ps3.DefaultIfEmpty()
+                          join ql in _checklistQuestionRepository.GetAll() on clqp.ChecklistQuestionId equals ql.Id into ps4
+                          from ql in ps4.DefaultIfEmpty()
+                          join sl in _checklistSubClauseRepository.GetAll() on ql.ChecklistSubClauseId equals sl.Id into ps2
+                          from sl in ps2.DefaultIfEmpty()
+                          join cm in _checklistMastersRepository.GetAll() on sl.ChecklistMasterId equals cm.Id into ps1
+                          from cm in ps1.DefaultIfEmpty()
+
+                          where cm.ChecklistDetailId == checklistId.Value
+                          group new { op.OrganizationProcessName, op.Id } by new { op.OrganizationProcessName, op.Id } into grp
+                          orderby grp.Key.Id
+
+                          select new OrganizationProcessDto
+                          {
+                           
+                              Id = grp.Key.Id,
+                              OrganizationProcessName = grp.Key.OrganizationProcessName,
+                            
+                          }
+                                    ).ToList();
+
+
+          
+
+
+            return PartialView("_GetProcecces", OP);
+        }
+
         #region Checklist By Clause
         public async Task<ActionResult> InternalAuditPlanChecklist(int? auditPlanId,int? checklistId,int? auditscheduleId, bool isthere=false)
         {
@@ -990,26 +1028,31 @@ namespace GRC.Web.Areas.App.Controllers
 
 
         #region Checklist By Process
-        public async Task<ActionResult> InternalAuditPlanChecklistByProcess(int? auditPlanId, int? checklistId, int? auditscheduleId, bool isthere = false)
+        public async Task<ActionResult> InternalAuditPlanChecklistByProcess(int? auditPlanId, int? checklistId, int? auditscheduleId,string Processes, bool isthere = false)
         {
 
             List<ChecklistQuestionDto> ChecklistQuestion = new List<ChecklistQuestionDto>();
             List<ChecklistQuestionDto> ChecklistQuestions = new List<ChecklistQuestionDto>();
             CreateOrEditChecklistDetailDto ChecklistDetail = null;
             List<ChecklistSubClauseDto> ChecklistSubClauses = new List<ChecklistSubClauseDto>();
-
+            List<int> integers;
             int icId = 0;
             if (!isthere)
             {
+
                 var AuditCheck = (from ac in _internalAuditPlanChecklistRepository.GetAll()
                                   where ac.InternalAuditPlanId == auditPlanId
                                   select ac).FirstOrDefault();
+
                 if (AuditCheck == null)
                 {
+                    integers = Processes.Split(',').Select(int.Parse).ToList();
+
                     var IC = new InternalAuditPlanChecklist();
                     IC.ChecklistId = checklistId.Value;
                     IC.InternalAuditPlanId = auditPlanId.Value;
                     IC.Type = 2;
+                    IC.Processes = Processes;
                     if (AbpSession.TenantId != null)
                     {
                         IC.TenantId = (int?)AbpSession.TenantId;
@@ -1036,16 +1079,21 @@ namespace GRC.Web.Areas.App.Controllers
                 else
                 {
                     icId = AuditCheck.Id;
+                    integers = AuditCheck.Processes.Split(',').Select(int.Parse).ToList();
+
                 }
             }
             else
             {
-                icId = (from acId in _internalAuditPlanChecklistRepository.GetAll()
+               var Iucl  = (from acId in _internalAuditPlanChecklistRepository.GetAll()
                         where acId.InternalAuditPlanId == auditPlanId
-                        select acId.Id).FirstOrDefault();
+                        select acId).FirstOrDefault();
+                icId = Iucl.Id;
+                 integers = Iucl.Processes.Split(',').Select(int.Parse).ToList();
+
             }
 
-            
+
 
             //var data = _checklistDetailRepository.GetAll()
             //              .Include(c => c.ChecklistMasters)
@@ -1094,7 +1142,7 @@ namespace GRC.Web.Areas.App.Controllers
                       from cm in ps1.DefaultIfEmpty()
                       join cl in  _internalAuditPlanChecklistRepository.GetAll() on cm.ChecklistDetailId equals cl.ChecklistId into ps5
                       from cl in ps5.DefaultIfEmpty()
-                      where cl.InternalAuditPlanId == auditPlanId
+                      where cl.InternalAuditPlanId == auditPlanId && integers.Contains(op.Id)
                       group new { cm, sl, clqp,op } by new {planchecklistId= cl.Id,checklistid = cm.ChecklistDetailId,checkquesId=ql.Id,organizationP=op.OrganizationProcessName, organiId = op.Id, checklistsubId = sl.Id,question = ql.Question, checllistid = cm.Id, checklistclause = cm.MainClauseTitle, checklistsub = sl.SubClause } into grp
                       orderby grp.Key.organiId
 

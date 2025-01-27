@@ -39,14 +39,14 @@ namespace GRC.Web.Areas.App.Views.Objectives.Components.MeetingAgenda
                 Agenda = ObjectMapper.Map<List<ManagementReviewAgendaDto>>(from o in await _managementReviewAgendaRepository.GetAllListAsync()
                                                                            where o.ManagementReviewId == id
                                                                            select o).ToList();
-                foreach (var itm in Agenda)
-                {
-                    var miutes = (from o in await _agendaMinuteRepository.GetAllListAsync()
-                                  where o.AgendaId == itm.Id
-                                  select o.AgendaId).FirstOrDefault();
-                    Minute.Add(miutes);
-                }
-                ViewBag.Minute = Minute;
+                //foreach (var itm in Agenda)
+                //{
+                //    var miutes = (from o in await _agendaMinuteRepository.GetAllListAsync()
+                //                  where o.AgendaId == itm.Id
+                //                  select o.AgendaId).FirstOrDefault();
+                //    Minute.Add(miutes);
+                //}
+                //ViewBag.Minute = Minute;
                 ViewBag.Agenda = Agenda;
 
             }

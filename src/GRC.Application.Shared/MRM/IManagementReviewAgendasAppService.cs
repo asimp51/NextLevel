@@ -17,7 +17,7 @@ namespace GRC.MRM
 		Task<GetManagementReviewAgendaForEditOutput> GetManagementReviewAgendaForEdit(EntityDto input);
         Task<object> UpdateTask(CreateOrEditManagementReviewAgendaDto input);
         Task<object> UpdateNotes(UpdateManagementReviewAgendaDto input);
-        Task CreateOrEdit(CreateOrEditManagementReviewAgendaDto input);
+        Task<object> CreateOrEdit(CreateOrEditManagementReviewAgendaDto input);
         Task<object> Update(EntityDto input);
 
         Task Delete(EntityDto input);

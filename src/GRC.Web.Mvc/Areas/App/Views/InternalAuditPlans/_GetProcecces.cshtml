@@ -1,0 +1,14 @@
+﻿@using System.Globalization
+@using GRC.Authorization
+@using GRC.InternalAudit.Dtos
+@model List<OrganizationProcessDto>
+
+
+@foreach(var itm in Model)
+{
+
+        <div class="custom-control custom-checkbox custom-control-inline">
+        <input type="checkbox" class="custom-control-input" name="ProcessN" id="@itm.Id" value="@itm.Id">
+        <label class="custom-control-label" for="@itm.Id">@itm.OrganizationProcessName</label>
+    </div>
+}

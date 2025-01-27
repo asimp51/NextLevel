@@ -133,6 +133,8 @@
 
                 dataTable1.ajax.reload();
 
+                
+
             });
             modal.find(':button:contains("View")').click(function () {
                 auditPlanId = modal.find("#auditPlanId").val();
@@ -162,9 +164,37 @@
              //   $(this).attr("value", requestor);
                 $("#CheckT").val(id);
                 $("#CheckD").val(requestor);
+                var clType = $("#clType").val()
 
                 //alert(id)
                 //alert(requestor)
+                if (clType == "2") {
+                    auditPlanId = modal.find("#auditPlanId").val();
+                    auditscheduleId = modal.find("#InternalAuditScheduleCLId").val();
+                    checklistId = modal.find("input[type='radio'][name='chkName']:checked").val();
+                    if (checklistId != undefined) {
+
+                        $.ajax({
+                            type: "POST",
+                            url: abp.appPath + 'App/InternalAuditPlans/GetProcecces',
+                            dataType: "html",
+                            // contentType: "application/json; charset=utf-8",
+                            data: { checklistId: checklistId, chklistType: clType, Title: $("#CheckT").val(), Description: $("#CheckD").val() },
+                            success: function (data) {
+                                debugger;
+                                $("#clPList").html("");
+                                $("#clPList").html(data);
+                                abp.ui.clearBusy();
+
+                            },
+                            error: function (data) {
+                                abp.ui.clearBusy();
+
+                            },
+                        });
+                    }
+
+                }
             });
 
             modal.find(':button:contains("Save")').click(function () {
@@ -179,8 +209,11 @@
 
                  link = "/App/InternalAuditPlans/InternalAuditPlanChecklist/?auditPlanId=" + auditPlanId + "&checklistId=" + checklistId + "&auditscheduleId=" + auditscheduleId;
                    }
-                   else {
-                 link = "/App/InternalAuditPlans/InternalAuditPlanChecklistByProcess/?auditPlanId=" + auditPlanId + "&checklistId=" + checklistId + "&auditscheduleId=" + auditscheduleId;
+                  else {
+                      var Processes = $('input[type=checkbox][name=ProcessN]:checked').map(function () {
+                          return this.value;
+                      }).get().join(",");
+                      link = "/App/InternalAuditPlans/InternalAuditPlanChecklistByProcess/?auditPlanId=" + auditPlanId + "&checklistId=" + checklistId + "&auditscheduleId=" + auditscheduleId + "&Processes=" + Processes;
 
                    }
                   window.location = link;

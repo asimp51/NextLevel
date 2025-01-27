@@ -708,7 +708,10 @@ namespace GRC.MRM
 					input.CompletedDate = DateTime.Now;
 				}
             input.NotificationDate = DateTime.Now;
-
+            if (AbpSession.TenantId != null)
+            {
+                input.TenantId = (int?)AbpSession.TenantId;
+            }
             ObjectMapper.Map(input, managementReview);
 
 				var usermain = await UserManager.GetUserByIdAsync(AbpSession.UserId.Value);
@@ -810,7 +813,7 @@ namespace GRC.MRM
                 }
 			}
 
-				await _managementReviewAgendaRepository.HardDeleteAsync(x => x.ManagementReviewId == input.Id);
+				//await _managementReviewAgendaRepository.HardDeleteAsync(x => x.ManagementReviewId == input.Id);
 
 				foreach (var itm in input.Agenda)
 				{
@@ -849,10 +852,10 @@ namespace GRC.MRM
                                                    join o2 in _lookup_userRepository.GetAll() on o1.ParticipantId equals o2.Id
                                                    where o1.ManagementReviewId == o.Id //o1.UserId == o2.Id &&
                                                    select o2
-                                 let Minutes = from a in _managementReviewAgendaRepository.GetAll()
-                                               join m in _agendaMinuteRepository.GetAll() on a.Id equals m.AgendaId
-                                               where a.ManagementReviewId == o.Id //&& a.Id==m.AgendaId
-                                               select m
+                                 //let Minutes = from a in _managementReviewAgendaRepository.GetAll()
+                                 //              join m in _agendaMinuteRepository.GetAll() on a.Id equals m.AgendaId
+                                 //              where a.ManagementReviewId == o.Id //&& a.Id==m.AgendaId
+                                 //              select m
                                  let Task = from a in _agendaMinuteRepository.GetAll()
                                             join m in _todolistRepository.GetAll() on a.Id equals m.MasterRecordId
                                             where m.ModuleId == 1 && m.MasterRecordId == a.Id && o.ManagementReviewAgendas.Any(c => c.Id == a.AgendaId)
@@ -873,7 +876,7 @@ namespace GRC.MRM
                                      },
                                      Agenda = ObjectMapper.Map<List<ManagementReviewAgendaDto>>(Agenda),
                                      Participant = ObjectMapper.Map<List<UserLoginInfoDto>>(Participant),
-                                     Minutes = ObjectMapper.Map<List<AgendaMinuteDto>>(Minutes),
+                                    // Minutes = ObjectMapper.Map<List<AgendaMinuteDto>>(Minutes),
                                      Task = ObjectMapper.Map<List<TodolistDto>>(Task.Include(c => c.AssignedToFk))
 
                                  }).ToList();
@@ -961,15 +964,15 @@ namespace GRC.MRM
                         {
                             htmlBuilder.AppendLine(@"                        <tr>");
                             htmlBuilder.AppendLine(@"                            <td class=""""><strong>" + i + "- " + itma.MeetingAgenda + @"</strong></td>");
-                            foreach (var itmb in itm.Minutes)
-                            {
-                                if (itmb.AgendaId == itma.Id)
+                          //  foreach (var itmb in itm.Minutes)
+                          //  {
+                                if (itma.Notes !=null)
                                 {
                                     htmlBuilder.AppendLine(@"                        <tr>");
-                                    htmlBuilder.AppendLine(@"                            <td class="""">" + itmb.Notes + @"</td>");
+                                    htmlBuilder.AppendLine(@"                            <td class="""">" + itma.Notes + @"</td>");
                                     htmlBuilder.AppendLine(@"                        </tr>");
                                 }
-                            }
+                           // }
                             htmlBuilder.AppendLine(@"                        </tr>");
                             i++;
                         }
@@ -1258,16 +1261,16 @@ namespace GRC.MRM
 							  join a1 in _managementReviewAgendaRepository.GetAll() on a.Id equals a1.ManagementReviewId
 							  where a.Id == input.Id
 							  select a1).ToList();
-				int i = 0;
-				foreach (var itm in agenda)
-				{
-					var j = (from m in _agendaMinuteRepository.GetAll()
-							 where m.AgendaId == itm.Id
-							 select m).Count();
-					i = i + j;
-				}
+				//int i = 0;
+				//foreach (var itm in agenda)
+				//{
+				//	var j = (from m in _agendaMinuteRepository.GetAll()
+				//			 where m.AgendaId == itm.Id
+				//			 select m).Count();
+				//	i = i + j;
+				//}
 
-				managementReviewAgenda.Progress = i * 100 / agenda.Count;
+				managementReviewAgenda.Progress = agenda.Where(c=>c.Notes!=null).Count() * 100 / agenda.Count;
 				await _managementReviewRepository.UpdateAsync(managementReviewAgenda);
 
 				return managementReviewAgenda;

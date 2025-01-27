@@ -792,6 +792,8 @@
                 json["Id"] = managementReview.Repeated[i].AgendaId || '0';
                 json["MeetingAgenda"] = managementReview.Repeated[i].MeetingAgenda || '';
                 json["Progress"] = managementReview.Repeated[i].Progress || '0';
+                json["AssignTask"] = managementReview.Repeated[i].AssignTask || '';
+                json["Notes"] = managementReview.Repeated[i].Notes || '';
 
                 Agenda.push(json);
             }

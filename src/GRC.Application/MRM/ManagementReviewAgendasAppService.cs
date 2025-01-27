@@ -83,15 +83,19 @@ namespace GRC.MRM
             return output;
          }
 
-		 public async Task CreateOrEdit(CreateOrEditManagementReviewAgendaDto input)
+		 public async Task<object> CreateOrEdit(CreateOrEditManagementReviewAgendaDto input)
          {
-           if(input.Id == null || input.Id==0){
-				await Create(input);
-			}
-			else{
-				await Update(input);
-			}
-         }
+            var managementReviewAgenda = ObjectMapper.Map<ManagementReviewAgenda>(input);
+            if (AbpSession.TenantId != null)
+            {
+                managementReviewAgenda.TenantId = (int?)AbpSession.TenantId;
+            }
+
+            var id = await _managementReviewAgendaRepository.InsertOrUpdateAndGetIdAsync(managementReviewAgenda);
+
+
+            return managementReviewAgenda;
+        }
 
 		 protected virtual async Task Create(CreateOrEditManagementReviewAgendaDto input)
          {
@@ -138,7 +142,16 @@ namespace GRC.MRM
         public async Task<object> UpdateTask(CreateOrEditManagementReviewAgendaDto input)
         {
             var managementReviewAgenda = await _managementReviewAgendaRepository.FirstOrDefaultAsync((int)input.Id);
-            managementReviewAgenda.AssignTask = input.AssignTask;
+            if (input.AssignTask)
+            {
+                managementReviewAgenda.AssignTask = true;
+
+            }
+            else
+            {
+                managementReviewAgenda.AssignTask = false;
+
+            }
             var UpdateAssignTask= await _managementReviewAgendaRepository.UpdateAsync(managementReviewAgenda);
             await CurrentUnitOfWork.SaveChangesAsync();
 			return UpdateAssignTask;

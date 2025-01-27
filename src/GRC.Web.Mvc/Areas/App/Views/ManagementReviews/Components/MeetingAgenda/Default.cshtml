@@ -5,7 +5,7 @@
 @model List<MeetingAgendaDto>
 @{
     bool isEdit = ViewBag.isEdit;
-    List<int> Minutes = ViewBag.Minute;
+    // List<int> Minutes = ViewBag.Minute;
     List<ManagementReviewAgendaDto> Agenda = ViewBag.Agenda;
 
 }
@@ -26,6 +26,10 @@
                 {
             <div data-repeater-item="">
                 <input type="hidden" id="AgendaId" name="AgendaId" value="@itm.Id" />
+                        <input type="hidden" id="AgendaId" name="AgendaId" value="@itm.Id" />
+                        <input type="hidden" id="Progress" name="Progress" value="@itm.Progress" />
+                        <input type="hidden" id="AssignTask" name="AssignTask" value="@(itm.AssignTask ==true ? "true" : "false")" />
+                        <input type="hidden" id="Notes" name="Notes" value="@itm.Notes" />
                 <div class="form-row">
                     <div class="col-md-12 mb-3">
                         <div class="form-group">
@@ -39,13 +43,13 @@
                                     </span>
                                     @*<button class="btn btn-outline-default waves-effect waves-themed" type="button"></button>*@
                                 </div>
-                                <input class="form-control  @(Minutes.Contains(@itm.Id) ? "is-valid" : "") meetingAgenda" id="MeetingAgenda@(itm.Id)" value="@itm.MeetingAgenda" type="text" name="MeetingAgenda" />
+                                        <input class="form-control  @(itm.Notes!=null ? "is-valid" : "") meetingAgenda" id="MeetingAgenda@(itm.Id)" value="@itm.MeetingAgenda" type="text" name="MeetingAgenda" />
                                 <div class="input-group-append" id="addNote">
                                     <a class="btn btn-outline-default waves-effect waves-themed" href="javascript:void(0);" data-repeater-delete="" rel="tooltip" title="" data-placement="bottom" data-original-title="Delete">
                                         <strong><i class="fal fa-trash-alt"></i></strong>
                                     </a>
                                     <a class="addNote ml-2 mt-2" href="#" id="@itm.Id">
-                                        <i class="fal fa-sticky-note"></i> @(Minutes.Contains(@itm.Id) ? "Edit Notes" : "Add Notes")
+                                                <i class="fal fa-sticky-note"></i> @(itm.Notes != null ? "Edit Notes" : "Add Notes")
                                     </a>
 
 

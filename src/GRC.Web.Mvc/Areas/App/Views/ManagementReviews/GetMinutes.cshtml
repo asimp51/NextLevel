@@ -175,15 +175,14 @@
                                         {
                                             <tr>
                                                 <td class=""><strong>@(i)- @itma.MeetingAgenda</strong></td>
-                                                @foreach (var itmb in itm.Minutes)
-                                                {
-                                                    if (itmb.AgendaId == itma.Id)
+                                              
+                                                    @if(itma.Notes!=null)
                                                     {
                                                     <tr>
-                                                        <td class="">@Html.Raw(itmb.Notes)</td>
+                                                <td class="">@Html.Raw(itma.Notes)</td>
 
                                                     </tr>
-                                                }
+                                                
                                             }
                                                 </tr>
                                                 i++;

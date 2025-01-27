@@ -15,13 +15,18 @@
 
         @if (Model.IsEditMode)
         {
-            <input type="hidden" name="id" id="id" value="@Model.ManagementReviewAgenda.Id" />
+            <input type="hidden" name="id" id="agendaId" value="@Model.ManagementReviewAgenda.Id" />
         }
         else
         {
-            <input type="hidden" name="id" id="id" value="0" />
+            <input type="hidden" name="id" id="agendaId" value="0" />
 
         }
+        <input type="hidden" name="managementReviewId" value="@Model.ManagementReviewAgenda.ManagementReviewId" />
+        <input type="hidden" name="meetingAgenda" value="@Model.ManagementReviewAgenda.MeetingAgenda" />
+        <input type="hidden" name="progress" value="@Model.ManagementReviewAgenda.Progress" />
+
+        
         <div class="modal-footer">
             @if (IsFeatureEnabled(AppFeatures.AIFeature))
             {
@@ -41,7 +46,7 @@
         <div style="padding-top:10px" class="form-row" id="assignTask">
             <div class="col-md-3">
                 <div class="custom-control custom-switch">
-                    <input id="AgendaMinute_AssignTask" class="custom-control-input" value="false" type="checkbox" name="assignTask" @Html.Raw(Model.ManagementReviewAgenda.AssignTask ? "checked=\"checked\"" : "")>
+                    <input id="AgendaMinute_AssignTask" class="custom-control-input" value="@(Model.ManagementReviewAgenda.AssignTask==true ? "true" : "false")" type="checkbox" name="assignTask" @Html.Raw(Model.ManagementReviewAgenda.AssignTask ? "checked=\"checked\"" : "")>
 
                     <label class="custom-control-label" for="AgendaMinute_AssignTask">@L("AssignTask")</label>
                 </div>

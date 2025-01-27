@@ -1297,6 +1297,7 @@
     <None Include="Areas\App\Views\InternalAuditPlans\pe10uoqa.jyw~" />
     <None Include="Areas\App\Views\InternalAuditPlans\ViewInternalAuditPlan.cshtml" />
     <None Include="Areas\App\Views\InternalAuditPlans\_GetPlan.cshtml" />
+    <None Include="Areas\App\Views\InternalAuditPlans\_GetProcecces.cshtml" />
     <None Include="Areas\App\Views\InternalAuditPlans\_ViewAuditPlanChecklistModel.cshtml" />
     <None Include="Areas\App\Views\InternalAuditScheduleAuditCriteriases\CreateOrEdit.cshtml" />
     <None Include="Areas\App\Views\InternalAuditScheduleAuditCriteriases\Index.cshtml" />

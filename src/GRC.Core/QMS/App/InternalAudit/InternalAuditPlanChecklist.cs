@@ -18,6 +18,7 @@ namespace GRC.QMS.App.InternalAudit
         public virtual int ChecklistId { get; set; }
 		public virtual int? Type { get; set; }
 
+        public virtual string Processes { get; set; }
 
-	}
+    }
 }

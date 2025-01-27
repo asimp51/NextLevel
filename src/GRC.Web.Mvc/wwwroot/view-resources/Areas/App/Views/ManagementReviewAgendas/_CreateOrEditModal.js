@@ -41,8 +41,8 @@
             $("input[name='assignTask']").on('change', function (event, state) {
                 debugger;
                 if (event.target.checked) {
-                    
-                    if ($("#id").val() == "" || $("#id").val() == "0") {
+                    $("#assignTask").val(true)
+                    if ($("#agendaId").val() == "" || $("#agendaId").val() == "0") {
                         abp.notify.warn(app.localize('PleaseSaveTheMinutes'));
                         $("input[name='assignTask']").prop("checked", false)
                     }
@@ -51,7 +51,7 @@
                         $("#agendatask").show();
                         $("#taskDiv").show();
                         abp.event.trigger('app.UpdateAssign', {
-                            id: $("#id").val(),
+                            id: $("#agendaId").val(),
                             AssignTask:true
                         });
                     }
@@ -59,8 +59,10 @@
                 else {
                     $("#agendatask").hide();
                     $("#taskDiv").hide();
+                    $("#assignTask").val(false)
+
                     abp.event.trigger('app.UpdateAssign', {
-                        id: $("#id").val(),
+                        id: $("#agendaId").val(),
                         AssignTask: false,
                     });
                 }
@@ -148,7 +150,7 @@
                         filter: $('#TodolistsTableFilter').val(),
                         titleFilter: $('#TitleFilterId').val(),
                         descriptionFilter: $('#DescriptionFilterId').val(),
-                        maxMasterRecordIdFilter: $('#id').val(),
+                        maxMasterRecordIdFilter: $('#agendaId').val(),
                         maxModuleIdFilter:1
                     };
                 }
@@ -770,13 +772,13 @@
 
             var Id = $(this).attr("data-id");
 
-            var id = $("#id").val();
+            var id = $("#agendaId").val();
             _createOrEditKR.open({ id: Id, MasterRecordId: id, ModuleId: 1 });
         });
         $('#agendatask').click(function (e) {
             debugger;
             e.preventDefault()
-            var id = $("#id").val();
+            var id = $("#agendaId").val();
             _createOrEditKR.open({id:null, MasterRecordId: id , ModuleId:1 });
 
             //$.ajax({
@@ -988,13 +990,13 @@
                 var agid = $("#agendaNoteId").val();
                 $("a[id='"+ agid+"'").html("<i class='fal fa-sticky-note'></i> Edit Note");
 
-                $("#id").val(data.id);
+                $("#agendaId").val(data.id);
                
 
                 
                 abp.event.trigger('app.createOrEditTodoModalSaved');
                 abp.event.trigger('app.UpdateAgendaProgress', {
-                    id: data.agendaId,
+                    id: data.id,
                 });
                 abp.event.trigger('app.UpdateMRMProgress', {
                     id: $("#id").val(),
