@@ -302,9 +302,9 @@ namespace GRC.TrainingManagement
             var skillSet = ObjectMapper.Map<SkillSet>(input);
 
             
-            if (input.WhoNoifiedList != null)
+            if (input.Companies != null)
             {
-                skillSet.SkillSetOrganizationUnitIds = string.Join(",", input.WhoNoifiedList);
+                skillSet.SkillSetOrganizationUnitIds = string.Join(",", input.Companies);
 
             }
             if (AbpSession.TenantId != null)

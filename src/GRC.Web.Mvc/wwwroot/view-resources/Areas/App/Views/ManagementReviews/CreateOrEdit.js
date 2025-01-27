@@ -652,9 +652,9 @@
 
 
         var _createOrEditModal = new app.RightModalManager({
-            viewUrl: abp.appPath + 'App/ManagementReviewAgendas/CreateOrEditModal',
-            scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/ManagementReviewAgendas/_CreateOrEditModal.js',
-            modalClass: 'CreateOrEditManagementReviewAgendasModal'
+            viewUrl: abp.appPath + 'App/AgendaMinutes/CreateOrEditModal',
+            scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/AgendaMinutes/_CreateOrEditModal.js',
+            modalClass: 'CreateOrEditAgendaMinuteModal'
         });
 
         var _reportModal = new app.RightModalManager({
@@ -792,8 +792,6 @@
                 json["Id"] = managementReview.Repeated[i].AgendaId || '0';
                 json["MeetingAgenda"] = managementReview.Repeated[i].MeetingAgenda || '';
                 json["Progress"] = managementReview.Repeated[i].Progress || '0';
-                json["AssignTask"] = managementReview.Repeated[i].AssignTask || '';
-                json["Notes"] = managementReview.Repeated[i].Notes || '';
 
                 Agenda.push(json);
             }
@@ -832,7 +830,12 @@
         });
 
         $('#ViewMinutes').click(function () {
-            _ViewMinutesModal.open({ id: $("#id").val(), isCreate: false });
+            debugger
+            var Id = $("#id").val()
+
+            // _ViewMinutesModal.open({ id: $("#id").val(), isCreate: false });           
+            window.open("/App/ManagementReviews/MeetingReport/" + Id, '_blank');
+
 
         });
         //function UpdateMRMProgress(id) {
