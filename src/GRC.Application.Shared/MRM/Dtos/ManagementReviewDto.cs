@@ -39,7 +39,8 @@ namespace GRC.MRM.Dtos
 		public string OrganizationUnit { get; set; }
 
 		public int? LTMonitoringFrequencyId { get; set; }
-      
+
+        public string CompanyName { get; set; }
 
 
     }

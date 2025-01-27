@@ -393,7 +393,6 @@
             // 
             // Detail1
             // 
-            this.Detail1.Expanded = false;
             this.Detail1.HeightF = 1.042F;
             this.Detail1.Name = "Detail1";
             // 
@@ -404,7 +403,6 @@
             this.DetailReport2});
             this.DetailReport1.DataMember = "RiskActivities";
             this.DetailReport1.DataSource = this.objectDataSource3;
-            this.DetailReport1.Expanded = false;
             this.DetailReport1.Level = 0;
             this.DetailReport1.Name = "DetailReport1";
             // 

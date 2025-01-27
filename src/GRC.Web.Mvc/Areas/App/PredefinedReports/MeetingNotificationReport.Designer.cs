@@ -135,26 +135,30 @@
             this.xrLabel2,
             this.xrLabel1,
             this.xrPictureBox1});
-            this.ReportHeader.HeightF = 893.9167F;
+            this.ReportHeader.HeightF = 998.0834F;
             this.ReportHeader.Name = "ReportHeader";
             // 
             // xrTableOfContents1
             // 
-            this.xrTableOfContents1.LevelDefault.Font = new System.Drawing.Font("Calibri", 16F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.xrTableOfContents1.LevelDefault.Height = 45.22223F;
+            this.xrTableOfContents1.LevelDefault.Font = new System.Drawing.Font("Calibri", 12F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.xrTableOfContents1.LevelDefault.Height = 24.22223F;
             this.xrTableOfContents1.LevelDefault.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
-            xrTableOfContentsLevel1.Font = new System.Drawing.Font("Calibri", 18F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            xrTableOfContentsLevel1.Font = new System.Drawing.Font("Calibri", 12F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            xrTableOfContentsLevel1.Height = 24.38889F;
             xrTableOfContentsLevel1.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
             this.xrTableOfContents1.Levels.Add(xrTableOfContentsLevel1);
             this.xrTableOfContents1.LevelTitle.Font = new System.Drawing.Font("Calibri", 18F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.xrTableOfContents1.LevelTitle.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
-            this.xrTableOfContents1.LevelTitle.Text = "Meeting Notification ";
+            this.xrTableOfContents1.LevelTitle.Height = 103.5556F;
+            this.xrTableOfContents1.LevelTitle.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 45, 0, 100F);
+            this.xrTableOfContents1.LevelTitle.Text = "Table of Contents";
             this.xrTableOfContents1.LevelTitle.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
             this.xrTableOfContents1.LocationFloat = new DevExpress.Utils.PointFloat(0F, 799.9167F);
             this.xrTableOfContents1.Name = "xrTableOfContents1";
             // 
             // xrLabel18
             // 
+            this.xrLabel18.ExpressionBindings.AddRange(new DevExpress.XtraReports.UI.ExpressionBinding[] {
+            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Text", resources.GetString("xrLabel18.ExpressionBindings"))});
             this.xrLabel18.Font = new System.Drawing.Font("Calibri", 12F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.xrLabel18.ForeColor = System.Drawing.Color.Gray;
             this.xrLabel18.LocationFloat = new DevExpress.Utils.PointFloat(28.47227F, 766.5834F);
@@ -387,7 +391,7 @@
             this.xrLabel1.SizeF = new System.Drawing.SizeF(650F, 70.91667F);
             this.xrLabel1.StylePriority.UseFont = false;
             this.xrLabel1.StylePriority.UseTextAlignment = false;
-            this.xrLabel1.Text = "Notification Minutes";
+            this.xrLabel1.Text = "Meeting Notifications";
             this.xrLabel1.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
             // 
             // xrPictureBox1
