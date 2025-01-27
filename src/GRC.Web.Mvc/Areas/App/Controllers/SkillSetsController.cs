@@ -73,12 +73,7 @@ namespace GRC.Web.Areas.App.Controllers
                 // Roles = (getSkillSetForEditOutput.SkillSet.Id != null ? await _skillSetsAppService.GetAllRoleForTableDropdown(getSkillSetForEditOutput.SkillSet.Id.Value) : null)
                 OrganizationUnitList = await _skillSetsAppService.GetAllOrganizationUnitForTableDropdown(),
                 // WhoNoifiedList = (long)getSkillSetForEditOutput.SkillSet.SkillSetOrganizationUnitIds != null ? getSkillSetForEditOutput.SkillSet.SkillSetOrganizationUnitIds.Split(',').Select(item => item.Trim().ToString()).ToArray() : null,
-                WhoNoifiedList = !string.IsNullOrEmpty(getSkillSetForEditOutput.SkillSet.SkillSetOrganizationUnitIds)
-                                 ? getSkillSetForEditOutput.SkillSet.SkillSetOrganizationUnitIds.Split(',')
-                           .Select(item => long.TryParse(item.Trim(), out long result) ? result : (long?)null) // Parse to long
-                           .Where(id => id.HasValue) // Ensure only valid long values are included
-                           .Select(id => id.Value) // Extract the value from Nullable<long>
-                          .ToArray(): null,
+                CompaniesList = getSkillSetForEditOutput.SkillSet.SkillSetOrganizationUnitIds != null ? getSkillSetForEditOutput.SkillSet.SkillSetOrganizationUnitIds.Split(',').Select(item => item.Trim().ToString()).ToArray() : null,
             };
             return PartialView("_CreateOrEditModal", viewModel);
         }

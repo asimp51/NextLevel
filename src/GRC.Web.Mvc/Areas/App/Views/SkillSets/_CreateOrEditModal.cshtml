@@ -59,7 +59,7 @@
 
 @*                         @Html.ListBoxFor(c => c.WhoNoifiedList, new SelectList(Model.OrganizationUnitList, "Id", "DisplayName", null), new { @class = "form-control", @multiple = "multiple", id = "organization_UnitIds" })
                         *@ 
-                        @Html.DropDownList("UnsafeWorkplaces[]", new MultiSelectList(Model.IncidentIncidentUnsafeConditionList, "Id", "DisplayName", (Model.IsEditMode ? Model.UnsafeConditionList : null)), new { @class = "form-control", @multiple = "multiple", id = "UnsafeWorkplaces" })
+                        @Html.DropDownList("Companies[]", new MultiSelectList(Model.OrganizationUnitList, "Id", "DisplayName", (Model.IsEditMode ? Model.CompaniesList : null)), new { @class = "form-control", @multiple = "multiple", id = "organization_UnitIds" })
                     </div>
 
                 </div>
@@ -134,11 +134,11 @@
 
 @await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithSaveAndCancel.cshtml")
 
-<script>
+@* <script>
     debugger
    
     // Pre-selected tags from the model
     var preselectedWNTags = @Html.Raw(Json.Serialize(Model.WhoNoifiedList));
     // Add pre-selected tags to Select2
 
-</script>
+</script> *@

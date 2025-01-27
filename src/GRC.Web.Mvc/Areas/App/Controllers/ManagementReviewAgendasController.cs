@@ -66,9 +66,9 @@ namespace GRC.Web.Areas.App.Controllers
             if (id.HasValue)
             {
                 getManagementReviewAgendaForEditOutput = await _managementReviewAgendasAppService.GetManagementReviewAgendaForEdit(new EntityDto { Id = (int)id });
-                task = ObjectMapper.Map<List<CreateOrEditAgendaTaskDto>>(from m in _agendaTaskRepository.GetAll()
-                                                                         where m.MasterRecordId == id
-                                                                         select m).ToList();
+                //task = ObjectMapper.Map<List<CreateOrEditAgendaTaskDto>>(from m in _agendaTaskRepository.GetAll()
+                //                                                         where m.MasterRecordId == id && m.ModuleId== (int)GRC.Status.ModuleStatusNames.ChatModuleName.ManagementReview
+                //                                                         select m).ToList();
             }
             else
             {
@@ -81,7 +81,7 @@ namespace GRC.Web.Areas.App.Controllers
             var viewModel = new CreateOrEditManagementReviewAgendaViewModel()
             {
                 ManagementReviewAgenda = getManagementReviewAgendaForEditOutput.ManagementReviewAgenda,
-                AgendaTask = task,
+            //    AgendaTask = task,
 
             };
 

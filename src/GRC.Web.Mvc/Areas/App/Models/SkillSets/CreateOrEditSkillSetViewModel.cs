@@ -32,7 +32,7 @@ namespace GRC.Web.Areas.App.Models.SkillSets
     };
         public bool IsEditMode => SkillSet.Id.HasValue;
         public List<DocumentManagementOrganizationUnitLookupTableDto> OrganizationUnitList { get; set; }
-        public long[] WhoNoifiedList { get; set; }
+        public string[] CompaniesList { get; set; }
 
     }
 }
