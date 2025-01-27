@@ -364,6 +364,11 @@ namespace GRC.TrainingManagement
             var skillSet = await _skillSetRepository.FirstOrDefaultAsync((int)input.Id);
             ObjectMapper.Map(input, skillSet);
 
+            if (input.Companies != null)
+            {
+                skillSet.SkillSetOrganizationUnitIds = string.Join(",", input.Companies);
+
+            }
 
             using (var unitOfWork = _unitOfWorkManager.Begin())
             {
