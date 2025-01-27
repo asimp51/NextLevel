@@ -149,12 +149,14 @@
             // 
             // xrTable4
             // 
+            this.xrTable4.BackColor = System.Drawing.Color.Gainsboro;
             this.xrTable4.LocationFloat = new DevExpress.Utils.PointFloat(0F, 0F);
             this.xrTable4.Name = "xrTable4";
             this.xrTable4.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 96F);
             this.xrTable4.Rows.AddRange(new DevExpress.XtraReports.UI.XRTableRow[] {
             this.xrTableRow4});
             this.xrTable4.SizeF = new System.Drawing.SizeF(650F, 45.13889F);
+            this.xrTable4.StylePriority.UseBackColor = false;
             // 
             // xrTableRow4
             // 
