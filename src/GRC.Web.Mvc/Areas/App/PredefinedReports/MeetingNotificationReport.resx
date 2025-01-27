@@ -117,6 +117,11 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
+  <data name="xrLabel18.ExpressionBindings" xml:space="preserve">
+    <value>'The contents of this document are confidential and intended solely for the use of '+[ManagementReview].[CompanyName]+' and its authorized recipients. This document and any accompanying materials are privileged and may contain proprietary information. The information contained herein should not be shared with third parties without prior written consent from the document owner or the meeting organizer.
+' 
+</value>
+  </data>
   <data name="xrLabel18.Text" xml:space="preserve">
     <value>The contents of this document are confidential and intended solely for the use of [Company Name] and its authorized recipients. This document and any accompanying materials are privileged and may contain proprietary information. The information contained herein should not be shared with third parties without prior written consent from the document owner or the meeting organizer.</value>
   </data>
