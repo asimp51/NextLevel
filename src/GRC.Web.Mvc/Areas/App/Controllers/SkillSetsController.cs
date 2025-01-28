@@ -72,7 +72,6 @@ namespace GRC.Web.Areas.App.Controllers
                 Users = (getSkillSetForEditOutput.SkillSet.Id!=null ? await _skillSetsAppService.GetAllUserForTableDropdown(getSkillSetForEditOutput.SkillSet.Id.Value) : null),
                 // Roles = (getSkillSetForEditOutput.SkillSet.Id != null ? await _skillSetsAppService.GetAllRoleForTableDropdown(getSkillSetForEditOutput.SkillSet.Id.Value) : null)
                 OrganizationUnitList = await _skillSetsAppService.GetAllOrganizationUnitForTableDropdown(),
-                // WhoNoifiedList = (long)getSkillSetForEditOutput.SkillSet.SkillSetOrganizationUnitIds != null ? getSkillSetForEditOutput.SkillSet.SkillSetOrganizationUnitIds.Split(',').Select(item => item.Trim().ToString()).ToArray() : null,
                 CompaniesList = getSkillSetForEditOutput.SkillSet.SkillSetOrganizationUnitIds != null ? getSkillSetForEditOutput.SkillSet.SkillSetOrganizationUnitIds.Split(',').Select(item => item.Trim().ToString()).ToArray() : null,
             };
             return PartialView("_CreateOrEditModal", viewModel);

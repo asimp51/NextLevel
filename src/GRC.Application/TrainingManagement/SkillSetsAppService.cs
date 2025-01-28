@@ -634,32 +634,14 @@ namespace GRC.TrainingManagement
         }
         public async Task<List<DocumentManagementOrganizationUnitLookupTableDto>> GetAllOrganizationUnitForTableDropdown()
         {
-            if (await UserManager.IsInRoleAsync(await UserManager.FindByIdAsync(AbpSession.UserId.ToString()), "Admin"))
-            {
+           
                 return await _lookup_organizationUnitRepository.GetAll().Where(c => c.ParentId == null)
                 .Select(organizationUnit => new DocumentManagementOrganizationUnitLookupTableDto
                 {
                     Id = organizationUnit.Id,
                     DisplayName = organizationUnit == null || organizationUnit.DisplayName == null ? "" : organizationUnit.DisplayName.ToString()
-                }).ToListAsync();
-            }
-            else
-            {
-                var organizationUnitIds = _httpContextAccessor.HttpContext.User.Claims
-             .Where(c => c.Type == "Application_ParentOrganizationUnits").Select(c => JsonConvert.DeserializeObject<IEnumerable<long>>(c.Value)).FirstOrDefault().ToList();
-
-
-                return await _lookup_organizationUnitRepository.GetAll().Where(c => organizationUnitIds.Contains(c.Id))
-               .Select(organizationUnit => new DocumentManagementOrganizationUnitLookupTableDto
-               {
-                   Id = organizationUnit.Id,
-                   DisplayName = organizationUnit == null || organizationUnit.DisplayName == null ? "" : organizationUnit.DisplayName.ToString()
-               }).ToListAsync();
-
-            }
-        }
-
-
+                }).ToListAsync();              
+            }       
 
     }
 }
