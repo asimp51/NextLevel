@@ -221,7 +221,7 @@
                                                 <td class="">@itms.DueDate.Value.ToString("dd/MM/yyyy")</td>
                                                 <td class="">@(itms.Status == 1 ? "New" : itms.Status == 2 ? "In Progress" : itms.Status == 3 ? "On Hold" : "Completed")</td>
                                                 <td class="">@(itms.Priority == 1 ? "Low" : itms.Priority == 2 ? "Medium" : itms.Priority == 3 ? "High" : "Urgent")</td>
-                                               @*  <td class="">@itms.AssignedToFk.FullName</td> *@
+                                                <td class="">@itms.AssigneeName</td>
 
                                             </tr>
                                         }

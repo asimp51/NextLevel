@@ -302,7 +302,7 @@ namespace GRC.Web.Areas.App.Controllers
             }
             else
             {
-                var viewModel = (from o in _managementReviewRepository.GetAll().Include(c => c.ManagementReviewAgendas)
+                var viewModel = (from o in _managementReviewRepository.GetAll()
                                      //  join o1 in _managementReviewAgendaRepository.GetAll() on o.Id equals o1.ManagementReviewId
 
                                  let Agenda = from a in _managementReviewAgendaRepository.GetAll()
@@ -312,14 +312,27 @@ namespace GRC.Web.Areas.App.Controllers
                                                    join o2 in _userRepository.GetAll() on o1.ParticipantId equals o2.Id
                                                    where o1.ManagementReviewId == o.Id //o1.UserId == o2.Id &&
                                                    select o2
-                                 let Minutes = from a in _managementReviewAgendaRepository.GetAll()
-                                               join m in _agendaMinuteRepository.GetAll() on a.Id equals m.AgendaId
-                                               where a.ManagementReviewId == o.Id //&& a.Id==m.AgendaId
-                                               select m
-                                 let Task = from a in _agendaMinuteRepository.GetAll()
-                                            join m in _todolistRepository.GetAll() on a.Id equals m.MasterRecordId
-                                            where m.ModuleId == 1 && m.MasterRecordId == a.Id && o.ManagementReviewAgendas.Any(c => c.Id == a.AgendaId)
-                                            select m
+                                                   //let Minutes = from a in _managementReviewAgendaRepository.GetAll()
+                                                   //              join m in _agendaMinuteRepository.GetAll() on a.Id equals m.AgendaId
+                                                   //              where a.ManagementReviewId == o.Id //&& a.Id==m.AgendaId
+                                                   //              select m
+                                 let Task = (from a in _managementReviewAgendaRepository.GetAll()
+                                             join m in _todolistRepository.GetAll().Include(t => t.TodoAssignees).ThenInclude(c => c.UserFk)
+                                             on a.Id equals m.MasterRecordId
+                                             where m.ModuleId == 1 && m.MasterRecordId == a.Id
+                                             select new TodolistDto
+                                             {
+                                                 Id = m.Id,
+                                                 Title = m.Title,
+                                                 Description = m.Description,
+                                                 Status = m.Status,
+                                                 Priority = m.Priority,
+                                                 DueDate = m.DueDate,
+                                                 CreationTime = m.CreationTime,
+                                                 CreatorUserId = m.CreatorUserId,
+                                                 Assignees = ObjectMapper.Map<List<UserListDto>>(m.TodoAssignees.Select(c => c.UserFk)),
+                                                 AssigneeName = string.Join(", ", m.TodoAssignees.Select(c => c.UserFk.FullName))
+                                             }).ToList()
 
                                  where o.Id == id
                                  select new GetManagementReviewForViewDto()
@@ -336,8 +349,8 @@ namespace GRC.Web.Areas.App.Controllers
                                      },
                                      Agenda = ObjectMapper.Map<List<ManagementReviewAgendaDto>>(Agenda),
                                      Participant = ObjectMapper.Map<List<UserLoginInfoDto>>(Participant),
-                                     Minutes = ObjectMapper.Map<List<AgendaMinuteDto>>(Minutes),
-                                     Task = ObjectMapper.Map<List<TodolistDto>>(Task.Include(c => c.AssignedToFk))
+                                   //  Minutes = ObjectMapper.Map<List<AgendaMinuteDto>>(Minutes),
+                                     Task = ObjectMapper.Map<List<TodolistDto>>(Task)
 
                                  }).ToList();
 
@@ -616,6 +629,7 @@ namespace GRC.Web.Areas.App.Controllers
                                              Description = m.Description,
                                              Status = m.Status,
                                              Priority = m.Priority,
+                                             DueDate=m.DueDate,
                                              CreationTime = m.CreationTime,
                                              CreatorUserId = m.CreatorUserId,
                                              Assignees = ObjectMapper.Map<List<UserListDto>>(m.TodoAssignees.Select(c => c.UserFk)),
