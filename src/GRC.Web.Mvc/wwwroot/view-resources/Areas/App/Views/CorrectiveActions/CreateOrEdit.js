@@ -1321,6 +1321,21 @@
                 CorrectiveActionImplementedUserList.push(this.value);
             });
             debugger;
+            var dropDownTreeInstance = ej.base.getComponent(document.getElementById('investigationUserId'), 'dropdowntree');
+            if (dropDownTreeInstance.value != null) {
+                var selectedItem = data.find(item => item.id == dropDownTreeInstance.value).id.split("-");
+                correctiveAction.investigationUserId = selectedItem[1];
+            }
+            var dropDownTreeInstance = ej.base.getComponent(document.getElementById('correctionVerificationUserID'), 'dropdowntree');
+            if (dropDownTreeInstance.value != null) {
+                var selectedItem = data.find(item => item.id == dropDownTreeInstance.value).id.split("-");
+                correctiveAction.correctionVerificationUserID = selectedItem[1];
+            }
+            var dropDownTreeInstance = ej.base.getComponent(document.getElementById('reviewAndApproveUserId'), 'dropdowntree');
+            if (dropDownTreeInstance.value != null) {
+                var selectedItem = data.find(item => item.id == dropDownTreeInstance.value).id.split("-");
+                correctiveAction.reviewAndApproveUserId = selectedItem[1];
+            }
             var correctiveAction = _$correctiveActionInformationForm.serializeFormToObject();
             correctiveAction.CorrectionActionTakekBy = correctionActionTakekByList.join();
             correctiveAction.ReviewAndVerficationUsers = reviewAndVerficationUserList.join();
@@ -1458,7 +1473,7 @@
         //        $select.select2('close');
         //    }
         //});
-
+        
     });
 })(jQuery);
 $(document).ready(function () {
