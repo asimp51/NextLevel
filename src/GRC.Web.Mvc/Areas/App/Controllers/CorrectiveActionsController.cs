@@ -200,6 +200,7 @@ namespace GRC.Web.Areas.App.Controllers
                 CorrectiveActionDocumentManagementList = await _correctiveActionsAppService.GetAllDocumentManagementForTableDropdown(),
                 CorrectiveActionUserWithoutDepartmentList = await _correctiveActionsAppService.GetAllUserWithoutForTableDropdown(),
                 CorrectiveActionUserList = await _correctiveActionsAppService.UserListWithDepartment(),
+           
             };
 
 
@@ -259,7 +260,8 @@ namespace GRC.Web.Areas.App.Controllers
                 CorrectiveActionUserWithoutDepartmentList = await _correctiveActionsAppService.GetAllUserWithoutForTableDropdown(),
                 CorrectiveActionUserList = await _correctiveActionsAppService.UserListWithDepartment(),
                 MasterRecordId = id,
-                ModuleId = (int)GRC.Status.ModuleStatusNames.ChatModuleName.Risk
+                ModuleId = (int)GRC.Status.ModuleStatusNames.ChatModuleName.Risk,
+
             };
             return PartialView("_CreateOrEditModal", viewModel);
         }

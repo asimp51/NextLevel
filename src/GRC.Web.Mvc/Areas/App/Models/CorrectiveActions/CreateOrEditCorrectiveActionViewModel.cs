@@ -68,7 +68,8 @@ public IEnumerable<SelectListItem> CorrectiveActionOrganizationUnitList { get; s
 public List<CorrectiveActionDocumentManagementLookupTableDto> CorrectiveActionDocumentManagementList { get; set;}
 
 		public IEnumerable<Employee> CorrectiveActionUserList { get; set; }
-		public List<CorrectiveActionUserLookupTableDto> CorrectiveActionUserWithoutDepartmentList { get; set; }
+
+        public List<CorrectiveActionUserLookupTableDto> CorrectiveActionUserWithoutDepartmentList { get; set; }
 
 
 		public List<SelectListItem> CategoryType { get; private set; } = new List<SelectListItem>
@@ -136,5 +137,6 @@ public List<CorrectiveActionDocumentManagementLookupTableDto> CorrectiveActionDo
 
 	};
 		public bool IsEditMode => CorrectiveAction.Id.HasValue;
+
     }
 }
