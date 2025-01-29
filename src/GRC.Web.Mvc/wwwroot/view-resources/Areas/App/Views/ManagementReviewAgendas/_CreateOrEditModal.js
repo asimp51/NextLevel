@@ -41,7 +41,7 @@
             $("input[name='assignTask']").on('change', function (event, state) {
                 debugger;
                 if (event.target.checked) {
-                    $("#assignTask").val(true)
+                    $("#AgendaMinute_AssignTask").val(true)
                     if ($("#agendaId").val() == "" || $("#agendaId").val() == "0") {
                         abp.notify.warn(app.localize('PleaseSaveTheMinutes'));
                         $("input[name='assignTask']").prop("checked", false)
@@ -59,7 +59,7 @@
                 else {
                     $("#agendatask").hide();
                     $("#taskDiv").hide();
-                    $("#assignTask").val(false)
+                    $("#AgendaMinute_AssignTask").val(false)
 
                     abp.event.trigger('app.UpdateAssign', {
                         id: $("#agendaId").val(),
@@ -323,6 +323,7 @@
         }
 
         abp.event.on('app.createOrEditTodoModalSaved', function () {
+            debugger
             getTodolists();
         });
 

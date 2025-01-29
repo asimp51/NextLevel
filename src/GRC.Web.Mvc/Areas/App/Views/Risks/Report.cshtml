@@ -59,7 +59,8 @@
             e.Actions.push(sendViaEmailItem);
             }
         }
-        </script>
+
+    </script>
 }
 
 <div class="content d-flex flex-column flex-column-fluid">
@@ -88,24 +89,11 @@
     </div>
 </div>
 <script>
-            $(document).ready(function() {
-    function documentReady(s, e) {
-        // Your custom logic here
-        alert('Document is ready');
-    }
-
+       
+    debugger;
     $("#EmailReport").click(function(){
-        alert("Hello");
+                DocumentViewer.PerformCustomDocumentOperation("aaa@aaa.com");
 
-            var viewer = $("#DocumentViewer").dxWebDocumentViewer().dxWebDocumentViewer("instance");
-                if (viewer) {
-        // Perform operations on the viewer instance
-        alert("DevExpress Report Viewer instance accessed successfully!");
-        // You can now use the viewer instance to interact with the report
-        // Example: viewer.PerformCustomDocumentOperation(...)
-    } else {
-        alert("Failed to access the DevExpress Report Viewer instance.");
-    }
     })
 
    
