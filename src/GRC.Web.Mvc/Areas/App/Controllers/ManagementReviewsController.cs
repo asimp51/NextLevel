@@ -653,8 +653,19 @@ namespace GRC.Web.Areas.App.Controllers
                                           select a
                              let Invitees = from o1 in _meetingAttendeeRepository.GetAll()
                                             join o2 in _userRepository.GetAll() on o1.UserId equals o2.Id
+                                            join o3 in _ltdesignationRepository.GetAll() on o2.DesignationId equals o3.Id
+                                            join o4 in _organizationUnitRepository.GetAll() on o2.OrganizationUnitId equals o4.Id
                                             where o1.ManagementReviewId == o.Id //o1.UserId == o2.Id &&
-                                            select o2
+                                            select new UserLoginInfoDto
+                                            {
+                                                Name = o2.Name,
+                                                Surname = o2.Surname,
+                                                UserName = o2.UserName,
+                                                EmailAddress = o2.EmailAddress,
+                                                ActivateLogin = o2.ActivateLogin,
+                                                DesignationTitle = o3.DesignationTitle, // Assuming 'Title' is the property name for DesignationTitle in LtDesignation
+                                                DisplayName = o4.DisplayName
+                                            }
                              where o.Id == id
                              select new GetManagementReviewForViewDto()
                              {
