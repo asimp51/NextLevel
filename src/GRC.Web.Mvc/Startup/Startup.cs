@@ -160,6 +160,7 @@ namespace GRC.Web.Startup
             services.AddScoped<CustomDataSourceStorage>();
 
             services.AddScoped<DashboardConfigurator, MultiTenantDashboardConfigurator>();
+            services.AddScoped<DocumentOperationService, CustomDocumentOperationService>();
 
             //services.AddScoped<DashboardConfigurator>((System.IServiceProvider serviceProvider) =>
             //{

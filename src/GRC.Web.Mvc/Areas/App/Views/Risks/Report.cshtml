@@ -28,33 +28,59 @@
 {
     <script src="~/SmartAdmin1/js/vendors.bundle.js" asp-append-version="true"></script>
     <script abp-src="/view-resources/Areas/App/Views/_Bundles/sample-report.js" asp-append-version="true"></script>
+    <script>
+              function CustomizeMenuActions(s, e) {
+             var itemDisabled = ko.observable(true);
+                        // Access the report preview directly
+        var reportPreview = s.GetReportPreview();
+
+        // Subscribe to the exportDisabled observable
+        if(reportPreview)
+        {
+        reportPreview.exportDisabled.subscribe(function(newValue) {
+            itemDisabled(newValue);
+        });
+
+        // Initialize the itemDisabled observable
+        itemDisabled(reportPreview.exportDisabled());
+
+            var sendViaEmailItem = {
+                id: 'sendEmail',
+              //  imageClassName: 'custom-image-item',
+                text: 'Send via Email',
+                visible: true,
+                disabled: itemDisabled,
+                clickAction: function () {
+                    debugger
+                    s.PerformCustomDocumentOperation('someone@test.com')
+                        .done((arg) => alert('Document ' + arg.documentId + " : " + arg.message));
+                }
+            };
+            e.Actions.push(sendViaEmailItem);
+            }
+        }
+        </script>
 }
 
 <div class="content d-flex flex-column flex-column-fluid">
-   
-
+@*    <button type="button" id="EmailReport">Email</button>
+ *@
     <div class="@(await GetContainerClass())">
         <div class="card card-custom gutter-b">
             <div class="card-body">
               
-              
-              @*   @(Html.DevExpress().ReportDesigner("reportDesigner")
+           
+    
+                @{
+                    var documentViewer = Html.DevExpress().WebDocumentViewer("DocumentViewer")
                     .Height("1000px")
-                    .Bind(report)) *@
-                @Html.DevExpress().WebDocumentViewer("DocumentViewer").Height("1000px").Bind(Model)
+                    .Bind(Model)
+                    .ClientSideEvents(configure => { configure.CustomizeMenuActions("CustomizeMenuActions"); }); 
+                }
+                @documentViewer
 
-              
-@*                     // .ClientSideEvents(configure => { configure.DocumentReady("documentReady"); })
- *@
-                    
 
-                @* @{
-    var viewerRender = Html.DevExpress().WebDocumentViewer("DocumentViewer")
-        .Height("1000px")
-        .MobileMode(true)
-                    .Bind(report);
-    @viewerRender.RenderHtml()
-} *@
+
                
              
             </div>
@@ -62,28 +88,27 @@
     </div>
 </div>
 <script>
-
-     function CustomizeMenuActions(s, e) {
-         debugger
-        var itemDisabled = ko.observable(true);
-        s.Init.AddHandler(function (s) {
-            var exportDisabled = s.GetReportPreview().exportDisabled;
-            exportDisabled.subscribe(function (newValue) { itemDisabled(newValue); });
-            itemDisabled(exportDisabled());
-        });
-        var sendViaEmailItem = {
-            id: 'someCustomId',
-            imageClassName: 'custom-image-item',
-            text: 'Send via Email',
-            visible: true,
-            disabled: itemDisabled,
-            clickAction: function () {
-                s.PerformCustomDocumentOperation('someone@test.com')
-                    .done((arg) => alert('Document ' + arg.documentId + " : " + arg.message));
-            }
-        };
-        e.Actions.push(sendViaEmailItem);
+            $(document).ready(function() {
+    function documentReady(s, e) {
+        // Your custom logic here
+        alert('Document is ready');
     }
+
+    $("#EmailReport").click(function(){
+        alert("Hello");
+
+            var viewer = $("#DocumentViewer").dxWebDocumentViewer().dxWebDocumentViewer("instance");
+                if (viewer) {
+        // Perform operations on the viewer instance
+        alert("DevExpress Report Viewer instance accessed successfully!");
+        // You can now use the viewer instance to interact with the report
+        // Example: viewer.PerformCustomDocumentOperation(...)
+    } else {
+        alert("Failed to access the DevExpress Report Viewer instance.");
+    }
+    })
+
+   
     // function documentReady(e, s) {
     //     DevExpress.Reporting.Viewer.Settings.AIServicesEnabled(true);
     //     DevExpress.Reporting.Viewer.Settings.AILanguages([
@@ -94,4 +119,5 @@
 
     //     ]);
     // }
+     })
 </script>

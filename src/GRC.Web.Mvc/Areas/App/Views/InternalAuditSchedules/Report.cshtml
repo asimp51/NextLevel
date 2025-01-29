@@ -36,7 +36,11 @@
         <div class="card card-custom gutter-b">
             <div class="card-body">
 
-                    
+                @Html.DevExpress().WebDocumentViewer(settings =>
+                    {
+                        settings.Name = "WebDocumentViewer";
+                        settings.ClientSideEvents.CustomizeMenuActions = "CustomizeMenuActions";
+                    }).Bind("AuditReport").GetHtml()
                     @Html.DevExpress().WebDocumentViewer("DocumentViewer").Height("1000px").Bind(Model) 
                 @*    // .ClientSideEvents(configure => { configure.DocumentReady("documentReady"); })
  *@

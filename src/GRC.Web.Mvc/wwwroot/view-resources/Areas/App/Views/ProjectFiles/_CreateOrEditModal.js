@@ -35,7 +35,10 @@
                 locale: abp.localization.currentLanguage.name,
                 format: 'L'
             });
-             modalId = _modalManager.getModalId();
+            modalId = _modalManager.getModalId();
+            $('#' + modalId).on('shown.bs.modal', function () {
+                $(document).off('focusin.modal');
+            });
 
             modal.find("input[name='moveAfter']").on('change', function (event, state) {
                 debugger;
