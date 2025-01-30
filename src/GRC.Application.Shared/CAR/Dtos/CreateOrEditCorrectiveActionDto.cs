@@ -363,6 +363,7 @@ namespace GRC.CAR.Dtos
         public virtual string ChangesCommunicated { get; set; }
         public long[] ChangesCommunicatedList { get; set; }
         public virtual string ActionVerfiedDescription { get; set; }
+        public virtual string CorrectionActionTakenByIds { get; set; }
 
 
 
@@ -370,7 +371,7 @@ namespace GRC.CAR.Dtos
     }
 
 
-	public class PossibleCausesList 
+    public class PossibleCausesList 
 	{
 
 			

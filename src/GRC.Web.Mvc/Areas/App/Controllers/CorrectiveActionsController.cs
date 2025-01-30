@@ -200,7 +200,14 @@ namespace GRC.Web.Areas.App.Controllers
                 CorrectiveActionDocumentManagementList = await _correctiveActionsAppService.GetAllDocumentManagementForTableDropdown(),
                 CorrectiveActionUserWithoutDepartmentList = await _correctiveActionsAppService.GetAllUserWithoutForTableDropdown(),
                 CorrectiveActionUserList = await _correctiveActionsAppService.UserListWithDepartment(),
-           
+                CorrectionActionTakenByUsers = getCorrectiveActionForEditOutput.CorrectiveAction.CorrectionActionTakekBy != null ? getCorrectiveActionForEditOutput.CorrectiveAction.CorrectionActionTakekBy.Split(',').Select(item => item.Trim().ToString()).ToArray() : null,
+                ChangesCommunicatedList = getCorrectiveActionForEditOutput.CorrectiveAction.ChangesCommunicated!=null?getCorrectiveActionForEditOutput.CorrectiveAction.ChangesCommunicated.Split(',').Select(item => item.Trim().ToString()).ToArray() : null,
+                RCAUserList = getCorrectiveActionForEditOutput.CorrectiveAction.RCAUsers != null ? getCorrectiveActionForEditOutput.CorrectiveAction.RCAUsers.Split(',').Select(item => item.Trim().ToString()).ToArray() : null,
+                CorrectiveActionImplementedUserList = getCorrectiveActionForEditOutput.CorrectiveAction.CorrectiveActionImplementedUsers != null ? getCorrectiveActionForEditOutput.CorrectiveAction.CorrectiveActionImplementedUsers.Split(',').Select(item => item.Trim().ToString()).ToArray() : null,
+                ActionVerfiedUsersList = getCorrectiveActionForEditOutput.CorrectiveAction.ActionVerfiedUsers != null ? getCorrectiveActionForEditOutput.CorrectiveAction.ActionVerfiedUsers.Split(',').Select(item => item.Trim().ToString()).ToArray() : null,
+                CorrectionActionTakekByList = getCorrectiveActionForEditOutput.CorrectiveAction.CorrectionActionTakenByIds != null ? getCorrectiveActionForEditOutput.CorrectiveAction.CorrectionActionTakenByIds.Split(',').Select(item => item.Trim().ToString()).ToArray() : null,
+                ReviewAndVerficationUserList = getCorrectiveActionForEditOutput.CorrectiveAction.ReviewAndVerficationUsers != null ? getCorrectiveActionForEditOutput.CorrectiveAction.ReviewAndVerficationUsers.Split(',').Select(item => item.Trim().ToString()).ToArray() : null,
+          
             };
 
 

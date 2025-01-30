@@ -1321,6 +1321,11 @@
                 CorrectiveActionImplementedUserList.push(this.value);
             });
             debugger;
+            var dropDownTreeInstance = ej.base.getComponent(document.getElementById('correctionAssignedTo'), 'dropdowntree');
+            if (dropDownTreeInstance.value != null) {
+                var selectedItem = data.find(item => item.id == dropDownTreeInstance.value).id.split("-");
+                correctiveAction.correctionAssignedTo = selectedItem[1];
+            }
             var dropDownTreeInstance = ej.base.getComponent(document.getElementById('investigationUserId'), 'dropdowntree');
             if (dropDownTreeInstance.value != null) {
                 var selectedItem = data.find(item => item.id == dropDownTreeInstance.value).id.split("-");
@@ -1335,6 +1340,11 @@
             if (dropDownTreeInstance.value != null) {
                 var selectedItem = data.find(item => item.id == dropDownTreeInstance.value).id.split("-");
                 correctiveAction.reviewAndApproveUserId = selectedItem[1];
+            }
+            var dropDownTreeInstance = ej.base.getComponent(document.getElementById('correctiveUserId'), 'dropdowntree');
+            if (dropDownTreeInstance.value != null) {
+                var selectedItem = data.find(item => item.id == dropDownTreeInstance.value).id.split("-");
+                correctiveAction.correctiveUserId = selectedItem[1];
             }
             var correctiveAction = _$correctiveActionInformationForm.serializeFormToObject();
             correctiveAction.CorrectionActionTakekBy = correctionActionTakekByList.join();

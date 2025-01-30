@@ -335,6 +335,9 @@ namespace GRC.CAR
 		
         [ForeignKey("OrganizationUnitId")]
 		public OrganizationUnit OrganizationUnitFk { get; set; }
-		
+
+        public virtual string CorrectionActionTakenByIds { get; set; }
+
+
     }
 }
