@@ -2897,6 +2897,9 @@ namespace GRC.Migrations
                     b.Property<DateTime?>("CorrectionActionTakekByLastModifiedTime")
                         .HasColumnType("datetime2");
 
+                    b.Property<string>("CorrectionActionTakenByIds")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<long?>("CorrectionAssignedTo")
                         .HasColumnType("bigint");
 

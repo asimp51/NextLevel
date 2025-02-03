@@ -1092,7 +1092,7 @@
             });
 
         };
-
+      
         $("#CorrectiveActionInformationsForm").submit(function (e) {
             e.preventDefault();
             e.stopImmediatePropagation();
@@ -1139,7 +1139,77 @@
                 })
             })
             debugger;
-            Form.append('CorrectionActionTakekBy', $('#CorrectionActionTakekBy').val() == undefined ? "" : $('#CorrectionActionTakekBy').val()),
+            var dropDownTreeInstance = ej.base.getComponent(document.getElementById('correctionAssignedTo'), 'dropdowntree');
+            if (dropDownTreeInstance.value != null) {
+                var selectedItem = dropDownTreeInstance.value[0]; // Access the first element of the array
+                var ss = selectedItem.split('-');
+                var extractedValue = ss[1];
+            }
+            //var dropDownTreeInstance = ej.base.getComponent(document.getElementById('investigationUserId'), 'dropdowntree');
+            //if (dropDownTreeInstance.value != null) {
+            //    var selectedItem = data.find(item => item.id == dropDownTreeInstance.value).id.split("-");
+            //    correctiveAction.investigationUserId = selectedItem[1];
+            //}
+            //var dropDownTreeInstance = ej.base.getComponent(document.getElementById('correctionVerificationUserID'), 'dropdowntree');
+            //if (dropDownTreeInstance.value != null) {
+            //    var selectedItem = data.find(item => item.id == dropDownTreeInstance.value).id.split("-");
+            //    correctiveAction.correctionVerificationUserID = selectedItem[1];
+            //}
+            //var dropDownTreeInstance = ej.base.getComponent(document.getElementById('reviewAndApproveUserId'), 'dropdowntree');
+            //if (dropDownTreeInstance.value != null) {
+            //    var selectedItem = data.find(item => item.id == dropDownTreeInstance.value).id.split("-");
+            //    correctiveAction.reviewAndApproveUserId = selectedItem[1];
+            //}
+            //var dropDownTreeInstance = ej.base.getComponent(document.getElementById('correctiveUserId'), 'dropdowntree');
+            //if (dropDownTreeInstance.value != null) {
+            //    var selectedItem = data.find(item => item.id == dropDownTreeInstance.value).id.split("-");
+            //    correctiveAction.correctiveUserId = selectedItem[1];
+            //}
+                Form.append('CorrectiveAction_AutoCode', $('#CorrectiveAction_AutoCode').val() == undefined ? "" : $('#CorrectiveAction_AutoCode').val()),
+                Form.append('ncSourceId', $('#ncSourceId').val() == undefined ? "" : $('#ncSourceId').val()),
+                Form.append('ncOrganizationUnitId', $('#ncOrganizationUnitId').val() == undefined ? "" : $('#ncOrganizationUnitId').val()),
+                Form.append('ncCategoryId', $('#ncCategoryId').val() == undefined ? "" : $('#ncCategoryId').val()),
+                Form.append('internalAuditScheduleId', $('#internalAuditScheduleId').val() == undefined ? "" : $('#internalAuditScheduleId').val()),
+                Form.append('FindingId', $('#FindingId').val() == undefined ? "" : $('#FindingId').val()),
+                Form.append('CorrectiveAction_CustomerName', $('#CorrectiveAction_CustomerName').val() == undefined ? "" : $('#CorrectiveAction_CustomerName').val()),
+                Form.append('CorrectiveAction_CustomerRepresentative', $('#CorrectiveAction_CustomerRepresentative').val() == undefined ? "" : $('#CorrectiveAction_CustomerRepresentative').val()),
+                Form.append('CorrectiveAction_CustomerContact', $('#CorrectiveAction_CustomerContact').val() == undefined ? "" : $('#CorrectiveAction_CustomerContact').val()),
+                Form.append('CorrectiveAction_CustomerEmail', $('#CorrectiveAction_CustomerEmail').val() == undefined ? "" : $('#CorrectiveAction_CustomerEmail').val()),
+                Form.append('CorrectiveAction_ProcessDescription', $('#CorrectiveAction_ProcessDescription').val() == undefined ? "" : $('#CorrectiveAction_ProcessDescription').val()),
+                Form.append('CorrectiveAction_ProcessLocation', $('#CorrectiveAction_ProcessLocation').val() == undefined ? "" : $('#CorrectiveAction_ProcessLocation').val()),
+                Form.append('productionOrganizationUnitId', $('#productionOrganizationUnitId').val() == undefined ? "" : $('#productionOrganizationUnitId').val()),
+                Form.append('CorrectiveAction_ProductDescription', $('#CorrectiveAction_ProductDescription').val() == undefined ? "" : $('#CorrectiveAction_ProductDescription').val()),
+                Form.append('CorrectiveAction_BatchNo', $('#CorrectiveAction_BatchNo').val() == undefined ? "" : $('#CorrectiveAction_BatchNo').val()),
+                Form.append('CorrectiveAction_ProductionDate', $('#CorrectiveAction_ProductionDate').val() == undefined ? "" : $('#CorrectiveAction_ProductionDate').val()),
+                Form.append('CorrectiveAction_DesignDescription', $('#CorrectiveAction_DesignDescription').val() == undefined ? "" : $('#CorrectiveAction_DesignDescription').val()),
+                Form.append('CorrectiveAction_DesignFileNo', $('#CorrectiveAction_DesignFileNo').val() == undefined ? "" : $('#CorrectiveAction_DesignFileNo').val()),
+                Form.append('CorrectiveAction_CurrentVersion', $('#CorrectiveAction_CurrentVersion').val() == undefined ? "" : $('#CorrectiveAction_CurrentVersion').val()),
+                Form.append('CorrectiveAction_ServiceDescription', $('#CorrectiveAction_ServiceDescription').val() == undefined ? "" : $('#CorrectiveAction_ServiceDescription').val()),
+                Form.append('CorrectiveAction_ServiceLocation', $('#CorrectiveAction_ServiceLocation').val() == undefined ? "" : $('#CorrectiveAction_ServiceLocation').val()),
+                Form.append('CorrectiveAction_ServiceCustomer', $('#CorrectiveAction_ServiceCustomer').val() == undefined ? "" : $('#CorrectiveAction_ServiceCustomer').val()),
+                Form.append('CorrectiveAction_DateOfService', $('#CorrectiveAction_DateOfService').val() == undefined ? "" : $('#CorrectiveAction_DateOfService').val()),
+                Form.append('CorrectiveAction_FieldStaff', $('#CorrectiveAction_FieldStaff').val() == undefined ? "" : $('#CorrectiveAction_FieldStaff').val()),
+                Form.append('CorrectiveAction_LegalIssue', $('#CorrectiveAction_LegalIssue').val() == undefined ? "" : $('#CorrectiveAction_LegalIssue').val()),
+                Form.append('CorrectiveAction_ExternalAuthority', $('#CorrectiveAction_ExternalAuthority').val() == undefined ? "" : $('#CorrectiveAction_ExternalAuthority').val()),
+                Form.append('CorrectiveAction_Jurisdiction', $('#CorrectiveAction_Jurisdiction').val() == undefined ? "" : $('#CorrectiveAction_Jurisdiction').val()),
+                Form.append('CorrectiveAction_CaseId', $('#CorrectiveAction_CaseId').val() == undefined ? "" : $('#CorrectiveAction_CaseId').val()),
+                Form.append('CorrectiveAction_SupplierName', $('#CorrectiveAction_SupplierName').val() == undefined ? "" : $('#CorrectiveAction_SupplierName').val()),
+                Form.append('CorrectiveAction_SupplierId', $('#CorrectiveAction_SupplierId').val() == undefined ? "" : $('#CorrectiveAction_SupplierId').val()),
+                Form.append('CorrectiveAction_SupplierContact', $('#CorrectiveAction_SupplierContact').val() == undefined ? "" : $('#CorrectiveAction_SupplierContact').val()),
+                Form.append('CorrectiveAction_SupplierLocation', $('#CorrectiveAction_SupplierLocation').val() == undefined ? "" : $('#CorrectiveAction_SupplierLocation').val()),
+                Form.append('CorrectiveAction_POId', $('#CorrectiveAction_POId').val() == undefined ? "" : $('#CorrectiveAction_POId').val()),
+                Form.append('CorrectiveAction_DateofProduct', $('#CorrectiveAction_DateofProduct').val() == undefined ? "" : $('#CorrectiveAction_DateofProduct').val()),
+                Form.append('documentManagementId', $('#documentManagementId').val() == undefined ? "" : $('#documentManagementId').val()),
+                Form.append('CorrectiveAction_NCSubject', $('#CorrectiveAction_NCSubject').val() == undefined ? "" : $('#CorrectiveAction_NCSubject').val()),
+                Form.append('CorrectiveAction_NCDescription', $('#CorrectiveAction_NCDescription').val() == undefined ? "" : $('#CorrectiveAction_NCDescription').val()),
+                Form.append('customRadio1', $('#customRadio1').val() == undefined ? "" : $('#customRadio1').val()),
+                Form.append('customRadio2', $('#customRadio2').val() == undefined ? "" : $('#customRadio2').val()),
+                Form.append('customRadio3', $('#customRadio3').val() == undefined ? "" : $('#customRadio3').val()),
+               // Form.append('correctionAssignedTo', extractedValue == undefined ? "" : extractedValue),
+                    
+               
+
+                Form.append('CorrectionActionTakekBy', $('#CorrectionActionTakekBy').val() == undefined ? "" : $('#CorrectionActionTakekBy').val()),
                 Form.append('ReviewAndVerficationUsers', $('#ReviewAndVerficationUsers').val() == undefined ? "" : $('#ReviewAndVerficationUsers').val()),
                 Form.append('ChangesCommunicated', $('#ChangesCommunicated').val() == undefined ? "" : $('#ChangesCommunicated').val()),
                 Form.append('RCAUsers', $('#RCAUsers').val() == undefined ? "" : $('#RCAUsers').val()),
@@ -1458,7 +1528,7 @@
         //        $select.select2('close');
         //    }
         //});
-
+        
     });
 })(jQuery);
 $(document).ready(function () {

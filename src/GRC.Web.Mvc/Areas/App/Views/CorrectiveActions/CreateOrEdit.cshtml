@@ -4,6 +4,7 @@
 @using GRC.Web.Areas.App.Models.CorrectiveActions
 @using GRC.Web.Areas.App.Startup
 @using GRC.Startup
+@using GRC.Web.Areas.App.Models.Common.Modals
 @using GRC.Web.Areas.App.Views.Shared.Components.UserSignature
 @using GRC.Web.Areas.App.Views.FiveWhies.Components.FiveY
 @model CreateOrEditCorrectiveActionViewModel
@@ -27,7 +28,6 @@
     @*<script src="/lib/fullscreen.js" asp-append-version="true"></script>*@
 
     <script abp-src="/view-resources/Areas/App/Views/CorrectiveActions/CreateOrEdit.js" asp-append-version="true"></script>
-
 }
 @section Styles
 {
@@ -658,16 +658,23 @@
                                                         </div>
                                                     </div>
                                                     <div class="col-md-4">
-                                                        <label class="form-label"> @L("AssignedTo") </label>
+                                                        
                                                         <div class="form-group">
+                                                            <label class="form-label" for="correctionAssignedTo"> @L("AssignedTo") </label>
                   @* @Html.DropDownList("correctionAssignedTo", new SelectList(Model.CorrectiveActionUserList, "Value", "Text", (Model.IsEditMode ? Model.CorrectiveAction.CorrectionAssignedTo.ToString() : ""), "Group.Name"), @L("SelectAUser"), new { @class = "form-control select2-employee" }) *@
                                                            @*   @Html.DropDownListFor(c=>c.CorrectiveAction.CorrectionAssignedTo,(IEnumerable<SelectListItem>)Model.CorrectiveActionUserListWithOutSelect , @L("SelectAUser") , new { @class = "form-control select2-employee" ,@id = "correctionAssignedTo" })
                                                                *@  
-                                                             <ejs-dropdowntree id="correctionAssignedTo" name="correctionAssignedTo" width="100%" popupHeight="350px" AllowFiltering="true" cssClass="ddt-template" placeholder="Select an employee" headerTemplate="@Html.Raw("<div class=\"head\">Employee List</div>")"
+                                                            @*  <ejs-dropdowntree id="correctionAssignedTo"  width="100%" popupHeight="350px" AllowFiltering="true" cssClass="ddt-template" placeholder="Select an employee" headerTemplate="@Html.Raw("<div class=\"head\">Employee List</div>")"
                                                                               itemTemplate="${conditionalTemplate(data)}"
                                                                               valueTemplate="${valueTemplate(data)}">
                                                                 <e-dropdowntree-fields imageURL="/Profile/GetProfilePictureByUser?userId=${UserId}" dataSource="@Model.CorrectiveActionUserList" value="Id" parentValue="ParentId" text="Fullname" hasChildren="HasTeam" expanded="Expanded" selectable="selectable"></e-dropdowntree-fields>
-                                                            </ejs-dropdowntree> 
+                                                            </ejs-dropdowntree> *@
+
+                                                            <ejs-dropdowntree id="correctionAssignedTo" name="correctionAssignedTo" width="100%" popupHeight="350px" AllowFiltering="true" cssClass="ddt-template" placeholder="Select an employee" headerTemplate="@Html.Raw("<div class=\"head\">Employee List</div>")"
+                                                                    itemTemplate="${conditionalTemplate(data)}"
+                                                                    valueTemplate="${valueTemplate(data)}">
+                                                                <e-dropdowntree-fields imageURL="/Profile/GetProfilePictureByUser?userId=${UserId}" dataSource="@Model.CorrectiveActionUserList" value="Id" parentValue="ParentId" text="Fullname" hasChildren="HasTeam" expanded="Expanded" selectable="selectable"></e-dropdowntree-fields>
+                                                            </ejs-dropdowntree>
                                                         </div>
                                                     </div>
                                                     <div class="col-md-3">
@@ -689,7 +696,7 @@
                                                         <div class="form-group">
 @*                                                             @Html.DropDownList("correctionVerificationUserID", new SelectList(Model.CorrectiveActionUserList, "Value", "Text", (Model.IsEditMode ? Model.CorrectiveAction.CorrectionVerificationUserID.ToString() : ""), "Group.Name"), @L("SelectAUser"), new { @class = "form-control select2-employee" })
                                                       @Html.DropDownListFor(c=>c.CorrectiveAction.CorrectionVerificationUserID,(IEnumerable<SelectListItem>)Model.CorrectiveActionUserList , @L("SelectAUser") , new { @class = "form-control select2-employee" ,@id = "correctionVerificationUserID" })
-                                                            *@                                                           <ejs-dropdowntree id="correctionVerificationUserID" name="correctionVerificationUserID" width="100%" popupHeight="350px" AllowFiltering="true" cssClass="ddt-template" placeholder="Select an employee" headerTemplate="@Html.Raw("<div class=\"head\">Employee List</div>")"
+                                                            *@                                                           <ejs-dropdowntree id="correctionVerificationUserID" name="Check to re-assign the workflow master control of this CA to" width="100%" popupHeight="350px" AllowFiltering="true" cssClass="ddt-template" placeholder="Select an employee" headerTemplate="@Html.Raw("<div class=\"head\">Employee List</div>")"
                                                                               itemTemplate="${conditionalTemplate(data)}"
                                                                               valueTemplate="${valueTemplate(data)}">
                                                                 <e-dropdowntree-fields imageURL="/Profile/GetProfilePictureByUser?userId=${UserId}" dataSource="@Model.CorrectiveActionUserList" value="Id" parentValue="ParentId" text="Fullname" hasChildren="HasTeam" expanded="Expanded" selectable="selectable"></e-dropdowntree-fields>
@@ -943,12 +950,13 @@
                                                              @Html.DropDownList("correctionActionTakekBy", new MultiSelectList(Model.CorrectiveActionUserList, "Value", "Text",Model.CorrectiveAction.CorrectionActionTakekByList, "Group.Name"), @L("SelectAUser"), new { @class = "form-control select2-employee",@multiple="multiple" })
                                                                           @Html.ListBoxFor(c=>c.CorrectiveAction.CorrectionActionTakekByList,(IEnumerable<SelectListItem>)Model.CorrectiveActionUserList  , new { @class = "form-control select2-employee",@id = "correctionActionTakekBy" })
                                                             *@    
-                                                             <ejs-dropdowntree showCheckBox="true" id="correctionActionTakekBy" name="correctionActionTakekBy[]" width="100%" popupHeight="350px" AllowFiltering="true" cssClass="ddt-template" placeholder="Select an employee" headerTemplate="@Html.Raw("<div class=\"head\">Employee List</div>")"
+                                                              <ejs-dropdowntree showCheckBox="true" id="correctionActionTakekBy"  width="100%" popupHeight="350px" AllowFiltering="true" cssClass="ddt-template" placeholder="Select an employee" headerTemplate="@Html.Raw("<div class=\"head\">Employee List</div>")"
                                                                               itemTemplate="${conditionalTemplate(data)}"
                                                                               valueTemplate="${valueTemplate(data)}">
                                                                  <e-dropdowntree-treeSettings autoCheck="true"></e-dropdowntree-treeSettings> 
                                                                 <e-dropdowntree-fields imageURL="/Profile/GetProfilePictureByUser?userId=${UserId}" dataSource="@Model.CorrectiveActionUserList" value="Id" parentValue="ParentId" text="Fullname" hasChildren="HasTeam" expanded="Expanded" selected="selected" selectable="selectable"></e-dropdowntree-fields>
-                                                            </ejs-dropdowntree> 
+                                                            </ejs-dropdowntree>  
+                                                             
                                                             
                                                          
                                                         </div>
@@ -1080,7 +1088,7 @@
 @*                                                            @Html.DropDownList("reviewAndVerficationUserId", new SelectList(Model.CorrectiveActionUserList, "Id", "FullName", (Model.IsEditMode ? Model.CorrectiveAction.ReviewAndVerficationUserId.ToString() : ""), "Department"), @L("SelectAUser"), new { @class = "form-control select2-employee" })
                                                             @Html.DropDownList("reviewAndVerficationUsers", new MultiSelectList(Model.CorrectiveActionUserList, "Value", "Text",Model.CorrectiveAction.ReviewAndVerficationUserList, "Group.Name"), new { @class = "form-control select2-employee" })
                                                      @Html.ListBoxFor(c=>c.CorrectiveAction.ReviewAndVerficationUserList,(IEnumerable<SelectListItem>)Model.CorrectiveActionUserList  , new { @class = "form-control select2-employee" ,  @required = "required",@id = "reviewAndVerficationUsers" })
-                                                            *@ <ejs-dropdowntree showCheckBox="true" id="reviewAndVerficationUserId" name="reviewAndVerficationUserId[]" width="100%" popupHeight="350px" AllowFiltering="true" cssClass="ddt-template" placeholder="Select an employee" headerTemplate="@Html.Raw("<div class=\"head\">Employee List</div>")"
+                                                            *@ <ejs-dropdowntree showCheckBox="true" id="reviewAndVerficationUsers"  width="100%" popupHeight="350px" AllowFiltering="true" cssClass="ddt-template" placeholder="Select an employee" headerTemplate="@Html.Raw("<div class=\"head\">Employee List</div>")"
                                                                                  itemTemplate="${conditionalTemplate(data)}"
                                                                                  valueTemplate="${valueTemplate(data)}">
                                                                 <e-dropdowntree-treeSettings autoCheck="true"></e-dropdowntree-treeSettings>
@@ -1388,7 +1396,7 @@
 
 @*                                                             @Html.DropDownList("changesCommunicated", new SelectList(Model.CorrectiveActionUserList, "Value", "Text", Model.CorrectiveAction.ReviewAndVerficationUserList, "Group.Name"), @L("SelectAUser"), new { @class = "form-control select2-employee", @Multiple = "Multiple" })
                                                              @Html.ListBoxFor(c=>c.CorrectiveAction.ReviewAndVerficationUserList,(IEnumerable<SelectListItem>)Model.CorrectiveActionUserList  , new { @class = "form-control select2-employee" ,@id = "changesCommunicated" })
-                                                            *@ <ejs-dropdowntree showCheckBox="true" id="changesCommunicated" name="changesCommunicated[]" width="100%" popupHeight="350px" AllowFiltering="true" cssClass="ddt-template" placeholder="Select an employee" headerTemplate="@Html.Raw("<div class=\"head\">Employee List</div>")"
+                                                            *@ <ejs-dropdowntree showCheckBox="true" id="changesCommunicated"  width="100%" popupHeight="350px" AllowFiltering="true" cssClass="ddt-template" placeholder="Select an employee" headerTemplate="@Html.Raw("<div class=\"head\">Employee List</div>")"
                                                                                  itemTemplate="${conditionalTemplate(data)}"
                                                                                  valueTemplate="${valueTemplate(data)}">
                                                                 <e-dropdowntree-treeSettings autoCheck="true"></e-dropdowntree-treeSettings>
@@ -1406,7 +1414,7 @@
                                             <label for="CorrectiveAction_StaffSelection">@L("RCAProposedBy")</label>
 @*                                          @Html.DropDownList("RCAUsers", new MultiSelectList(Model.CorrectiveActionUserList, "Value", "Text",Model.CorrectiveAction.RCAUserList, "Group.Name"), @L("SelectAUser"), new { @class = "form-control select2-employee",@multiple="multiple" })
                                           @Html.ListBoxFor(c=>c.CorrectiveAction.RCAUserList,(IEnumerable<SelectListItem>)Model.CorrectiveActionUserList  , new { @class = "form-control select2-employee" ,@id = "RCAUsers" })
-                                                            *@ <ejs-dropdowntree showCheckBox="true" id="RCAUsers" name="RCAUsers[]" width="100%" popupHeight="350px" AllowFiltering="true" cssClass="ddt-template" placeholder="Select an employee" headerTemplate="@Html.Raw("<div class=\"head\">Employee List</div>")"
+                                                            *@ <ejs-dropdowntree showCheckBox="true" id="RCAUsers"  width="100%" popupHeight="350px" AllowFiltering="true" cssClass="ddt-template" placeholder="Select an employee" headerTemplate="@Html.Raw("<div class=\"head\">Employee List</div>")"
                                                                                  itemTemplate="${conditionalTemplate(data)}"
                                                                                  valueTemplate="${valueTemplate(data)}">
                                                                 <e-dropdowntree-treeSettings autoCheck="true"></e-dropdowntree-treeSettings>
@@ -1520,12 +1528,14 @@
                                                             <label class="form-label" for="correctionActionTakekById">@L("ActionTakenBy")</label>
 @*                                                            @Html.DropDownList("correctionActionTakekById", new SelectList(Model.CorrectiveActionUserList, "Id", "FullName", (Model.IsEditMode ? Model.CorrectiveAction.CorrectionActionTakekById.ToString() : ""), "Department"), @L("SelectAUser"), new { @class = "form-control select2-employee" })
                                                             @Html.ListBoxFor(c=>c.CorrectiveAction.ReviewAndApprovedByList, (IEnumerable<SelectListItem>)Model.CorrectiveActionUserList, new { @class = "form-control select2-employee" ,@id="reviewAndApprovedBy"})
-                                                            *@ <ejs-dropdowntree showCheckBox="true" id="correctionActionTakekById" name="correctionActionTakekById[]" width="100%" popupHeight="350px" AllowFiltering="true" cssClass="ddt-template" placeholder="Select an employee" headerTemplate="@Html.Raw("<div class=\"head\">Employee List</div>")"
-                                                                                 itemTemplate="${conditionalTemplate(data)}"
-                                                                                 valueTemplate="${valueTemplate(data)}">
-                                                                <e-dropdowntree-treeSettings autoCheck="true"></e-dropdowntree-treeSettings>
-                                                                <e-dropdowntree-fields imageURL="/Profile/GetProfilePictureByUser?userId=${UserId}" dataSource="@Model.CorrectiveActionUserList" value="Id" parentValue="ParentId" text="Fullname" hasChildren="HasTeam" expanded="Expanded" selected="selected" selectable="selectable"></e-dropdowntree-fields>
-                                                            </ejs-dropdowntree>
+                                                            *@
+                                                            <ejs-dropdowntree showCheckBox="true" id="correctionActionTakenByIds"  width="100%" popupHeight="350px" AllowFiltering="true" cssClass="ddt-template" placeholder="Select an employee" headerTemplate="@Html.Raw("<div class=\"head\">Employee List</div>")"
+                                                                                  itemTemplate="${conditionalTemplate(data)}"
+                                                                                  valueTemplate="${valueTemplate(data)}">
+                                                                 <e-dropdowntree-treeSettings autoCheck="true"></e-dropdowntree-treeSettings>
+                                                                 <e-dropdowntree-fields imageURL="/Profile/GetProfilePictureByUser?userId=${UserId}" dataSource="@Model.CorrectiveActionUserList" value="Id" parentValue="ParentId" text="Fullname" hasChildren="HasTeam" expanded="Expanded" selected="selected" selectable="selectable"></e-dropdowntree-fields>
+                                                             </ejs-dropdowntree> 
+                                                           
                                                         </div>
                                                     </div>
                                                     <div class="col-md-3">
@@ -1759,7 +1769,7 @@
                                                             <label class="form-label" for="actionVerfiedUserId">@L("ActionVerfied")</label>
 @*                                                             @Html.DropDownList("ActionVerfiedUsers", new MultiSelectList(Model.CorrectiveActionUserList, "Value", "Text",Model.CorrectiveAction.ActionVerfiedUsersList, "Group.Name"), @L("SelectAUser"), new { @class = "form-control select2-employee",@multiple="multiple" })
                                                             @Html.ListBoxFor(c=>c.CorrectiveAction.ActionVerfiedUsersList,(IEnumerable<SelectListItem>)Model.CorrectiveActionUserList  , new { @class = "form-control select2-employee" ,@id = "ActionVerfiedUsers" })
-                                                            *@ <ejs-dropdowntree showCheckBox="true" id="ActionVerfiedUsers" name="ActionVerfiedUsers[]" width="100%" popupHeight="350px" AllowFiltering="true" cssClass="ddt-template" placeholder="Select an employee" headerTemplate="@Html.Raw("<div class=\"head\">Employee List</div>")"
+                                                            *@ <ejs-dropdowntree showCheckBox="true" id="ActionVerfiedUsers"  width="100%" popupHeight="350px" AllowFiltering="true" cssClass="ddt-template" placeholder="Select an employee" headerTemplate="@Html.Raw("<div class=\"head\">Employee List</div>")"
                                                                                  itemTemplate="${conditionalTemplate(data)}"
                                                                                  valueTemplate="${valueTemplate(data)}">
                                                                 <e-dropdowntree-treeSettings autoCheck="true"></e-dropdowntree-treeSettings>
@@ -1964,6 +1974,8 @@
 
     </div>
 </div>
+
+
 @*<div class="kt-content  kt-grid__item kt-grid__item--fluid kt-grid kt-grid--hor">
 
 
@@ -2566,25 +2578,225 @@
 
 
 
-@* <script type="module">
-            import OpenAI from "openai";
-
-    const openai = new OpenAI();
+ <script type="module">
+   
 
     async function main() {
-      const completion = await openai.chat.completions.create({
-        model: "gpt-3.5-turbo",
-        messages: [
-          {"role": "system", "content": "You are a helpful assistant."},
-          {"role": "user", "content": "Hello!"}
-        ],
-        stream: true,
-      });
+        var data = @Html.Raw(Json.Serialize(Model.CorrectiveActionUserList));
 
-      for await (const chunk of completion) {
-        console.log(chunk.choices[0].delta.content);
-      }
+        debugger
+        $(document).ready(function () {
+            debugger;
+            var dropDownTreeInstance = ej.base.getComponent(document.getElementById('correctionAssignedTo'), 'dropdowntree');
+            var selectedItem = data.find(item => item.userId === '@Model.CorrectiveAction.CorrectionAssignedTo');
+           
+            if (selectedItem) {
+                // Set the selected value based on the id of the matched item
+                dropDownTreeInstance.value = [selectedItem.id];
+                dropDownTreeInstance.dataBind();
+            }
+            var dropDownTreeInstance = ej.base.getComponent(document.getElementById('investigationUserId'), 'dropdowntree');
+            var selectedItem = data.find(item => item.userId === '@Model.CorrectiveAction.InvestigationUserId');
+           
+            if (selectedItem) {
+                // Set the selected value based on the id of the matched item
+                dropDownTreeInstance.value = [selectedItem.id];
+                dropDownTreeInstance.dataBind();
+            }
+
+            var dropDownTreeInstance = ej.base.getComponent(document.getElementById('correctionVerificationUserID'), 'dropdowntree');
+            var selectedItem = data.find(item => item.userId === '@Model.CorrectiveAction.CorrectionVerificationUserID');
+           
+            if (selectedItem) {
+                // Set the selected value based on the id of the matched item
+                dropDownTreeInstance.value = [selectedItem.id];
+                dropDownTreeInstance.dataBind();
+            }
+            var dropDownTreeInstance = ej.base.getComponent(document.getElementById('reviewAndApproveUserId'), 'dropdowntree');
+            var selectedItem = data.find(item => item.userId === '@Model.CorrectiveAction.ReviewAndApproveUserId');
+           
+            if (selectedItem) {
+                // Set the selected value based on the id of the matched item
+                dropDownTreeInstance.value = [selectedItem.id];
+                dropDownTreeInstance.dataBind();
+            }
+            var dropDownTreeInstance = ej.base.getComponent(document.getElementById('correctiveUserId'), 'dropdowntree');
+            var selectedItem = data.find(item => item.userId === '@Model.CorrectiveAction.CorrectiveUserId');
+
+            if (selectedItem) {
+                // Set the selected value based on the id of the matched item
+                dropDownTreeInstance.value = [selectedItem.id];
+                dropDownTreeInstance.dataBind();
+            }
+            var dropDownTreeInstance = ej.base.getComponent(document.getElementById('reviewAndVerificationUserId'), 'dropdowntree');
+            var selectedItem = data.find(item => item.userId === '@Model.CorrectiveAction.ReviewAndVerificationUserId');
+
+            if (selectedItem) {
+                // Set the selected value based on the id of the matched item
+                dropDownTreeInstance.value = [selectedItem.id];
+                dropDownTreeInstance.dataBind();
+            }
+            var dropDownTreeInstance = ej.base.getComponent(document.getElementById('reassignUserId'), 'dropdowntree');
+            var selectedItem = data.find(item => item.userId === '@Model.CorrectiveAction.ReassignUserId');
+
+            if (selectedItem) {
+                // Set the selected value based on the id of the matched item
+                dropDownTreeInstance.value = [selectedItem.id];
+                dropDownTreeInstance.dataBind();
+            }
+            var dropDownTreeInstance = ej.base.getComponent(document.getElementById('sentbackUserId'), 'dropdowntree');
+            var selectedItem = data.find(item => item.userId === '@Model.CorrectiveAction.SentbackUserId');
+
+            if (selectedItem) {
+                // Set the selected value based on the id of the matched item
+                dropDownTreeInstance.value = [selectedItem.id];
+                dropDownTreeInstance.dataBind();
+            }
+            // var dropDownTreeInstance = ej.base.getComponent(document.getElementById('correctionActionTakekById'), 'dropdowntree');
+            // var selectedItem = data.find(item => item.userId === '@Model.CorrectiveAction.CorrectionActionTakekById');
+
+            // if (selectedItem) {
+            //     // Set the selected value based on the id of the matched item
+            //     dropDownTreeInstance.value = [selectedItem.id];
+            //     dropDownTreeInstance.dataBind();
+            // }
+            // var dropDownTreeInstance = ej.base.getComponent(document.getElementById('reviewAndVerficationUserId'), 'dropdowntree');
+            // var selectedItem = data.find(item => item.userId === '@Model.CorrectiveAction.ReviewAndVerficationUserId');
+
+            // if (selectedItem) {
+            //     Set the selected value based on the id of the matched item
+            //     dropDownTreeInstance.value = [selectedItem.id];
+            //     dropDownTreeInstance.dataBind();
+            // }
+            
+            // Multiple dropdown populate
+            var dropDownTreeInstance = ej.base.getComponent(document.getElementById('correctionActionTakekBy'), 'dropdowntree');
+            debugger
+            var dataSource = @Html.Raw(Json.Serialize(Model.CorrectionActionTakenByUsers));
+            if(dataSource){
+               var str_array = dataSource.map(String);
+
+                var selectedIds = data.filter(item => str_array.includes(item.userId))
+                .map(item => item.id);
+
+               if (selectedIds) {
+                // Set the selected value based on the id of the matched item
+                dropDownTreeInstance.value = selectedIds;
+                dropDownTreeInstance.dataBind();
+                }
+           }
+            
+            var dropDownTreeInstance = ej.base.getComponent(document.getElementById('changesCommunicated'), 'dropdowntree');
+            debugger
+            var dataSource = @Html.Raw(Json.Serialize(Model.ChangesCommunicatedList));
+            if (dataSource) {
+                var str_array = dataSource.map(String);
+
+                var selectedIds = data.filter(item => str_array.includes(item.userId))
+                    .map(item => item.id);
+
+                if (selectedIds) {
+                    // Set the selected value based on the id of the matched item
+                    dropDownTreeInstance.value = selectedIds;
+                    dropDownTreeInstance.dataBind();
+                }
+            }
+            var dropDownTreeInstance = ej.base.getComponent(document.getElementById('RCAUsers'), 'dropdowntree');
+            debugger
+            var dataSource = @Html.Raw(Json.Serialize(Model.RCAUserList));
+            if (dataSource) {
+                var str_array = dataSource.map(String);
+
+                var selectedIds = data.filter(item => str_array.includes(item.userId))
+                    .map(item => item.id);
+
+                if (selectedIds) {
+                    // Set the selected value based on the id of the matched item
+                    dropDownTreeInstance.value = selectedIds;
+                    dropDownTreeInstance.dataBind();
+                }
+            }
+            var dropDownTreeInstance = ej.base.getComponent(document.getElementById('correctiveActionImplementedUsers'), 'dropdowntree');
+            debugger
+            var dataSource = @Html.Raw(Json.Serialize(Model.CorrectiveActionImplementedUserList));
+            if (dataSource) {
+                var str_array = dataSource.map(String);
+
+                var selectedIds = data.filter(item => str_array.includes(item.userId))
+                    .map(item => item.id);
+
+                if (selectedIds) {
+                    // Set the selected value based on the id of the matched item
+                    dropDownTreeInstance.value = selectedIds;
+                    dropDownTreeInstance.dataBind();
+                }
+            }
+            var dropDownTreeInstance = ej.base.getComponent(document.getElementById('ActionVerfiedUsers'), 'dropdowntree');
+            debugger
+            var dataSource = @Html.Raw(Json.Serialize(Model.CorrectiveActionImplementedUserList));
+            if (dataSource) {
+                var str_array = dataSource.map(String);
+
+                var selectedIds = data.filter(item => str_array.includes(item.userId))
+                    .map(item => item.id);
+
+                if (selectedIds) {
+                    // Set the selected value based on the id of the matched item
+                    dropDownTreeInstance.value = selectedIds;
+                    dropDownTreeInstance.dataBind();
+                }
+            }
+            var dropDownTreeInstance = ej.base.getComponent(document.getElementById('correctionActionTakenByIds'), 'dropdowntree');
+            debugger
+            var dataSource = @Html.Raw(Json.Serialize(Model.CorrectionActionTakekByList));
+            if (dataSource) {
+                var str_array = dataSource.map(String);
+
+                var selectedIds = data.filter(item => str_array.includes(item.userId))
+                    .map(item => item.id);
+
+                if (selectedIds) {
+                    // Set the selected value based on the id of the matched item
+                    dropDownTreeInstance.value = selectedIds;
+                    dropDownTreeInstance.dataBind();
+                }
+            }
+            var dropDownTreeInstance = ej.base.getComponent(document.getElementById('reviewAndVerficationUsers'), 'dropdowntree');
+            debugger
+            var dataSource = @Html.Raw(Json.Serialize(Model.ReviewAndVerficationUserList));
+            if (dataSource) {
+                var str_array = dataSource.map(String);
+
+                var selectedIds = data.filter(item => str_array.includes(item.userId))
+                    .map(item => item.id);
+
+                if (selectedIds) {
+                    // Set the selected value based on the id of the matched item
+                    dropDownTreeInstance.value = selectedIds;
+                    dropDownTreeInstance.dataBind();
+                }
+            }
+            
+        });
+
+       //         import OpenAI from "openai";
+      // const openai = new OpenAI();
+      // const completion = await openai.chat.completions.create({
+      //   model: "gpt-3.5-turbo",
+      //   messages: [
+      //     {"role": "system", "content": "You are a helpful assistant."},
+      //     {"role": "user", "content": "Hello!"}
+      //   ],
+      //   stream: true,
+      // });
+
+      // for await (const chunk of completion) {
+      //   console.log(chunk.choices[0].delta.content);
+      // }
     }
     main();
 
-</script> *@
+</script> 
+<ejs-scripts></ejs-scripts>
+
+

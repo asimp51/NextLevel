@@ -835,7 +835,7 @@
             new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Text", "[Task].[Description]")});
             this.xrTableCell7.Multiline = true;
             this.xrTableCell7.Name = "xrTableCell7";
-            this.xrTableCell7.Weight = 1D;
+            this.xrTableCell7.Weight = 1.4431217143945534D;
             // 
             // xrTableCell8
             // 
@@ -844,7 +844,7 @@
             this.xrTableCell8.Multiline = true;
             this.xrTableCell8.Name = "xrTableCell8";
             this.xrTableCell8.TextFormatString = "{0:MM/dd/yyyy}";
-            this.xrTableCell8.Weight = 1D;
+            this.xrTableCell8.Weight = 0.99338771146990323D;
             // 
             // xrTableCell11
             // 
@@ -853,7 +853,7 @@
                     "[Task].[Status] = \'3\', \'On Hold\',\n    [Task].[Status] = \'4\', \'Complete\',\'\')\n\n")});
             this.xrTableCell11.Multiline = true;
             this.xrTableCell11.Name = "xrTableCell11";
-            this.xrTableCell11.Weight = 1D;
+            this.xrTableCell11.Weight = 0.874337526223324D;
             // 
             // xrTableCell12
             // 
@@ -862,7 +862,7 @@
                     "Priority]=\'3\',\'High\',\n    [Task].[Priority]=\'4\',\'Urgent\',\'\')")});
             this.xrTableCell12.Multiline = true;
             this.xrTableCell12.Name = "xrTableCell12";
-            this.xrTableCell12.Weight = 1D;
+            this.xrTableCell12.Weight = 0.85449906209291715D;
             // 
             // xrTableCell9
             // 
@@ -870,7 +870,7 @@
             new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Text", "[Task].[AssigneeName]")});
             this.xrTableCell9.Multiline = true;
             this.xrTableCell9.Name = "xrTableCell9";
-            this.xrTableCell9.Weight = 1D;
+            this.xrTableCell9.Weight = 0.83465398581930217D;
             // 
             // xrTable1
             // 
@@ -915,35 +915,35 @@
             this.xrTableCell1.Multiline = true;
             this.xrTableCell1.Name = "xrTableCell1";
             this.xrTableCell1.Text = "Description";
-            this.xrTableCell1.Weight = 1D;
+            this.xrTableCell1.Weight = 1.4431217143945534D;
             // 
             // xrTableCell2
             // 
             this.xrTableCell2.Multiline = true;
             this.xrTableCell2.Name = "xrTableCell2";
             this.xrTableCell2.Text = "Due Date";
-            this.xrTableCell2.Weight = 1D;
+            this.xrTableCell2.Weight = 0.9933868395389307D;
             // 
             // xrTableCell5
             // 
             this.xrTableCell5.Multiline = true;
             this.xrTableCell5.Name = "xrTableCell5";
             this.xrTableCell5.Text = "Status";
-            this.xrTableCell5.Weight = 1D;
+            this.xrTableCell5.Weight = 0.87433839815429648D;
             // 
             // xrTableCell6
             // 
             this.xrTableCell6.Multiline = true;
             this.xrTableCell6.Name = "xrTableCell6";
             this.xrTableCell6.Text = "Priority";
-            this.xrTableCell6.Weight = 1D;
+            this.xrTableCell6.Weight = 0.8544973182309723D;
             // 
             // xrTableCell3
             // 
             this.xrTableCell3.Multiline = true;
             this.xrTableCell3.Name = "xrTableCell3";
             this.xrTableCell3.Text = "Assinged To";
-            this.xrTableCell3.Weight = 1D;
+            this.xrTableCell3.Weight = 0.83465572968124724D;
             // 
             // xrLabel44
             // 

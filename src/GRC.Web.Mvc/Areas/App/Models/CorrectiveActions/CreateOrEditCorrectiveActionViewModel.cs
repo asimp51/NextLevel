@@ -137,6 +137,15 @@ public List<CorrectiveActionDocumentManagementLookupTableDto> CorrectiveActionDo
 
 	};
 		public bool IsEditMode => CorrectiveAction.Id.HasValue;
+        public string[] CorrectionActionTakenByUsers { get; set; }
+        public string[] ChangesCommunicatedList { get; set; }
+        public string[] RCAUserList { get; set; }
+        public string[] CorrectiveActionImplementedUserList { get; set; }
+        public string[] ActionVerfiedUsersList { get; set; }
+        public string[] CorrectionActionTakekByList { get; set; }
+
+        public string[] ReviewAndVerficationUserList { get; set; }
+
 
     }
 }

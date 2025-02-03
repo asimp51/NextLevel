@@ -26,6 +26,7 @@ namespace GRC.TrainingManagement.Dtos
         public List<long?> User { get; set; }
         public virtual string SkillSetOrganizationUnitIds { get; set; }
         public List<long> Companies { get; set; }
+
        
     }
 }
