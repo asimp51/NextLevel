@@ -67,11 +67,7 @@
             modalClass: 'TransferFileModal'
         });
 
-        var _createOrEditModal1 = new app.ModalManager({
-            viewUrl: abp.appPath + 'App/ProjectFiles/CreateOrEditModal',
-            scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/ProjectFiles/_CreateOrEditModal.js',
-            modalClass: 'CreateOrEditProjectFileModal'
-        });
+
 
         var _ProjectFileApprovalModal = new app.ModalManager({
             viewUrl: abp.appPath + 'App/ProjectFiles/ProjectFileApprovalModal',
@@ -79,13 +75,7 @@
         });
 
 
-        $(document).on("click", ".approval", function (event) {
-            event.stopImmediatePropagation()
-            _createOrEditModal1.open({ id: this.id });
 
-            //   _ProjectFileApprovalModal.open({ id: this.id, type: $(this).data("type")});
-
-        });
         $(document).on("click", ".move,.copy", function (event) {
             event.stopImmediatePropagation()
             _transferFileModal.open({ id: $("#Pid").val(), Type: $(this).data("type") });
@@ -136,13 +126,17 @@
                     //    tags: true,
                     //    tokenSeparators: [',', ' ']
                     //});
-                    $('.date-picker').datetimepicker({
-                        locale: abp.localization.currentLanguage.name,
-                        format: 'L'
-                    });
+                    //$('.date-picker').datetimepicker({
+                    //    locale: abp.localization.currentLanguage.name,
+                    //    format: 'L'
+                    //});
                 }
             });
         });
+
+
+
+
 
         $(document).on("click", ".download", function (event) {
             event.stopImmediatePropagation()
@@ -1038,10 +1032,7 @@
 
         });
 
-        abp.event.on('app.createOrEditProjectFileModal', function (data) {
-            _createOrEditModal1.open({ id: data.Id });
 
-        });
         abp.event.on('app.createOrEditDocumentManagementModalSaved', function () {
             getDocumentManagements();
             getDocumentManagements1();

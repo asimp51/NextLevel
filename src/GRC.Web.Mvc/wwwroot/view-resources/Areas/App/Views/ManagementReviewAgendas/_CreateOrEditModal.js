@@ -985,6 +985,8 @@
                 managementReviewAgenda
             ).done(function (data) {
                 debugger;
+                _modalManager.setBusy(false);
+
                 abp.notify.info(app.localize('SavedSuccessfully'));
                 debugger;
              //   _modalManager.close();
@@ -992,16 +994,17 @@
                 $("a[id='"+ agid+"'").html("<i class='fal fa-sticky-note'></i> Edit Note");
 
                 $("#agendaId").val(data.id);
-               
-
-                
-                abp.event.trigger('app.createOrEditTodoModalSaved');
                 abp.event.trigger('app.UpdateAgendaProgress', {
                     id: data.id,
                 });
                 abp.event.trigger('app.UpdateMRMProgress', {
                     id: $("#id").val(),
                 });
+                abp.event.trigger('app.UpdateAgenda', { IsEdit: true });
+
+                abp.event.trigger('app.createOrEditTodoModalSaved');
+               
+
 
             }).always(function () {
                 _modalManager.setBusy(false);

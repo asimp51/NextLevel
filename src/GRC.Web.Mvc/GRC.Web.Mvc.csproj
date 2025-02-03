@@ -1459,6 +1459,7 @@
     <None Include="Areas\App\Views\ManagementReviews\_MRMByDepartmentChart.cshtml" />
     <None Include="Areas\App\Views\ManagementReviews\_MRMByMeetingTypeChart.cshtml" />
     <None Include="Areas\App\Views\ManagementReviews\_Report.cshtml" />
+    <None Include="Areas\App\Views\ManagementReviews\_SendEmail.cshtml" />
     <None Include="Areas\App\Views\ManagementSystemTypes\Index.cshtml" />
     <None Include="Areas\App\Views\ManagementSystemTypes\_CreateOrEditModal.cshtml" />
     <None Include="Areas\App\Views\ManagementSystemTypes\_ViewManagementSystemTypeModal.cshtml" />
@@ -1573,6 +1574,7 @@
     <None Include="Areas\App\Views\ProjectFiles\_ProjectFileApprovalModal.cshtml" />
     <None Include="Areas\App\Views\ProjectFiles\_RestoreProjectFile.cshtml" />
     <None Include="Areas\App\Views\ProjectFiles\_RetentionFile.cshtml" />
+    <None Include="Areas\App\Views\ProjectFiles\_UpdateModal.cshtml" />
     <None Include="Areas\App\Views\ProjectFiles\_ViewProjectFileModal.cshtml" />
     <None Include="Areas\App\Views\ProjectGoals\CreateOrEdit.cshtml" />
     <None Include="Areas\App\Views\ProjectGoals\Index.cshtml" />
@@ -2143,6 +2145,17 @@
     <Folder Include="App_Data\" />
     <Folder Include="Areas\App\Views\Risks\Components\" />
     <Folder Include="Reports\" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Content Update="wwwroot\view-resources\Areas\App\Views\ProjectFiles\_CreateOrEditModal.js">
+      <ExcludeFromSingleFile>true</ExcludeFromSingleFile>
+      <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+    </Content>
+    <Content Update="wwwroot\view-resources\Areas\App\Views\ProjectFiles\_CreateOrEditModal.min.js">
+      <ExcludeFromSingleFile>true</ExcludeFromSingleFile>
+      <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+    </Content>
   </ItemGroup>
 
   <ItemGroup>

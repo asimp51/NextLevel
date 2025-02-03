@@ -140,11 +140,11 @@ namespace GRC.Web.Areas.App.Controllers
         }
 
         [HttpPost]
-        public async Task<ViewComponentResult> GetAgenda(int? meetingtypeId, int? id, bool isEdit = false)
+        public async Task<ViewComponentResult> GetAgenda(int? meetingtypeId, int? id, bool isEdit = false, bool IsDraft=false)
         {
 
 
-            return ViewComponent("MeetingAgenda", new { meetingtypeId = meetingtypeId, isEdit = isEdit, id = id });
+            return ViewComponent("MeetingAgenda", new { meetingtypeId = meetingtypeId, isEdit = isEdit, IsDraft= IsDraft, id = id });
         }
 
         public async Task<ActionResult> ViewManagementReview(int? id)
@@ -254,6 +254,15 @@ namespace GRC.Web.Areas.App.Controllers
 
             return PartialView("_Report", viewModel);
         }
+
+        public async Task<PartialViewResult> SendEmail()
+        {
+            ViewBag.UserList = await _managementReviewsAppService.UserListWithDepartment();
+          
+            return PartialView("_SendEmail");
+
+        }
+
         public async Task<PartialViewResult> GetMinutes(int id, bool isCreate = false, bool NoFooter = true)
         {
             ViewBag.isCreate = isCreate;
@@ -319,7 +328,7 @@ namespace GRC.Web.Areas.App.Controllers
                                  let Task = (from a in _managementReviewAgendaRepository.GetAll()
                                              join m in _todolistRepository.GetAll().Include(t => t.TodoAssignees).ThenInclude(c => c.UserFk)
                                              on a.Id equals m.MasterRecordId
-                                             where m.ModuleId == 1 && m.MasterRecordId == a.Id
+                                             where m.ModuleId == 1 && m.MasterRecordId == a.Id && a.ManagementReviewId==o.Id
                                              select new TodolistDto
                                              {
                                                  Id = m.Id,
@@ -621,8 +630,9 @@ namespace GRC.Web.Areas.App.Controllers
             let Task = (from a in _managementReviewAgendaRepository.GetAll()
                                          join m in _todolistRepository.GetAll().Include(t => t.TodoAssignees).ThenInclude(c => c.UserFk)
                                          on a.Id equals m.MasterRecordId
-                                         where m.ModuleId == 1 && m.MasterRecordId == a.Id
-                                         select new TodolistDto
+                        where m.ModuleId == 1 && m.MasterRecordId == a.Id && a.ManagementReviewId == o.Id
+
+                        select new TodolistDto
                                          {
                                              Id = m.Id,
                                              Title = m.Title,

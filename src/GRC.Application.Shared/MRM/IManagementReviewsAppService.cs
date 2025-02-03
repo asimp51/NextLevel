@@ -24,7 +24,7 @@ namespace GRC.MRM
 		
 
 		Task Delete(EntityDto input);
-        Task Renotify(EntityDto input);
+       // Task Renotify(EntityDto input);
 
         //Task<object> GetChartDataWithStatus(EntityDto input);
 

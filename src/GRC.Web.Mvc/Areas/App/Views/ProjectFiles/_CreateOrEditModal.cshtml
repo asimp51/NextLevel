@@ -10,7 +10,7 @@
 @await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(L("ApprovalWorkflowfor") + " " + Model.ProjectFile.DocumentName))
 
 <div class="modal-body" id="ProjectFileInformationsModal">
-    <div id="ProjectFileInformationsTab">
+    <div id="ProjectFileInformationsTab1">
         @if (Model.ProjectFile.ResolutionStatus == 1 || Model.ProjectFile.ResolutionStatus == null || Model.ProjectFile.ResolutionStatus == 4)
         {
         <form name="ProjectFileInformationsForm" role="form" novalidate class="form-validation">
@@ -138,7 +138,7 @@
                     </div>
 
                 </div>
-                <div class="col-md-12 mt-3">
+                <div class="col-md-12 mt-3" id="pWorkflow">
                         @if (Model.ProjectFile.ProjectFileWorkflows.Count > 0)
 
                         {
@@ -265,7 +265,7 @@
                                     @if(itm.Status == null)
                                     {
                                     <div class="col-md-1">
-                                        <a href="javascript:void(0);" id="@itm.Id"  class="btn btn-md btn-icon waves-effect waves-themed appId" style="color: #F64E60 ">
+                                            <a href="javascript:void(0);" id="@itm.Id" class="btn btn-md btn-icon waves-effect waves-themed appId" style="color: #F64E60 ">
                                             <i class="fas fa-trash-alt"></i>
                                         </a>
 
@@ -276,11 +276,12 @@
 
                             }
                         }
+
                     <div id="kt_repeater_1">
 
-                        <div data-repeater-list="Repeated">
+                            <div class="sortable" data-repeater-list="Repeated">
                         
-                                <div data-repeater-item="" class="row mb-2">
+                                <div data-repeater-item="" class="row mb-2 item">
                                     <input type="hidden" name="id" value="" />
                                     <div class="col-md-11">
                                         <div class="form-group">
@@ -297,7 +298,7 @@
                                         </div>
                                     </div>
                                     <div class="col-md-1">
-                                        <a href="javascript:void(0);"  data-repeater-delete="" class="btn btn-md btn-icon waves-effect waves-themed appId" style="color: #F64E60 ">
+                                        <a href="javascript:void(0);"  data-repeater-delete="" class="btn btn-md btn-icon waves-effect waves-themed appwId" style="color: #F64E60 ">
                                             <i class="fas fa-trash-alt"></i>
                                         </a>
 

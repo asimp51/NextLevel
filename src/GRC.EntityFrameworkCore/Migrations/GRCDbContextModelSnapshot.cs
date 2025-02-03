@@ -4595,7 +4595,13 @@ namespace GRC.Migrations
                     b.Property<string>("Scope")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("SignedBy")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("Statement")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Tags")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<int?>("TenantId")
@@ -12302,6 +12308,9 @@ namespace GRC.Migrations
 
                     b.Property<DateTime?>("DeletionTime")
                         .HasColumnType("datetime2");
+
+                    b.Property<string>("Duration")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<DateTime>("EndTime")
                         .HasColumnType("datetime2");

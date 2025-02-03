@@ -1448,7 +1448,8 @@
                 debugger;
 
                 abp.notify.info(app.localize('SavedSuccessfully'));
-                window.location = "/App/Incidents";
+                if ($("#Incident_Status").val() != 2 && $("#Incident_Status").val() != 3)
+                    window.location = "/App/Incidents";
             }).always(function () {
                 abp.ui.clearBusy();
             });
@@ -1545,11 +1546,41 @@
             scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/Todolists/_CreateOrEditModal.js',
             modalClass: 'CreateOrEditTaskModal'
         });
+
+        var _createOrEditModal2 = new app.ModalManager({
+            viewUrl: abp.appPath + 'App/Todolists/CreateInvestigationIncidentModal',
+            scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/Todolists/_CreateOrEditModal.js',
+            modalClass: 'CreateOrEditTaskModal'
+        });
+
+        var _createOrEditModal3 = new app.ModalManager({
+            viewUrl: abp.appPath + 'App/Todolists/CreateRCAIncidentModal',
+            scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/Todolists/_CreateOrEditModal.js',
+            modalClass: 'CreateOrEditTaskModal'
+        });
         $(document).on('click', ".addTask", function (e) {
             debugger;
             e.stopImmediatePropagation();
+            $("#IncidentInformationsForm").submit();
+            if ($("#InvestigationRequired").val() == 1) {
+                $(".InvestigationEdit").show();
+            }
 
             _createOrEditModal1.open({ Title: $("#autoCode").val(), Description: window.location.href, MasterRecordId: this.id, ModuleId: 7 });
+        });
+
+
+        $(document).on('click', ".addInvestigationTask", function (e) {
+            debugger;
+            e.stopImmediatePropagation();
+            _createOrEditModal2.open({ Title: $("#autoCode").val(), Description: window.location.href, MasterRecordId: this.id, ModuleId: 7 });
+        });
+
+
+        $(document).on('click', ".addRCATask", function (e) {
+            debugger;
+            e.stopImmediatePropagation();
+            _createOrEditModal3.open({ Title: $("#autoCode").val(), Description: window.location.href, MasterRecordId: this.id, ModuleId: 7 });
         });
 
         var _viewRiskModal = new app.ModalManager({
@@ -1726,6 +1757,8 @@
                             id: todolist
                         }).done(function () {
                             getTodolists();
+                            abp.event.trigger('app.ShowHideClosure');
+
                             abp.notify.success(app.localize('SuccessfullyDeleted'));
                         });
                     }
@@ -1959,18 +1992,21 @@
                     var results = [];
                     var jsonDoc = response;
 
-                    $.each(jsonDoc.results, function (index, result) {
-                        results.push({
-                            Name: result.poi.name,
-                            Address: result.address.freeformAddress,
-                            Latitude: result.position.lat,
-                            Longitude: result.position.lon
-                        });
-                    });
+                    //$.each(jsonDoc.results, function (index, result) {
+                    //    results.push({
+                    //        Name: result.poi.name,
+                    //        Address: result.address.freeformAddress,
+                    //        Latitude: result.position.lat,
+                    //        Longitude: result.position.lon
+                    //    });
+                    //});
+                    $("#Incident_Latitude").val(jsonDoc.results[0].position.lat);
+                    $("#Incident_Longitude").val(jsonDoc.results[0].position.lon);
 
+                    initMap();
                     // You can handle the results here
                     console.log(results);
-                    alert(JSON.stringify(results));
+                    // alert(JSON.stringify(results));
                 },
                 error: function (xhr, status, error) {
                     console.error('Error: ' + error);

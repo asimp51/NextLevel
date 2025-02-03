@@ -1,6 +1,9 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.IO;
+using System.Net.Mail;
 using Abp;
+using DevExpress.XtraPrinting;
 using GRC.InternalAudit.Dtos;
 using GRC.MRM.Dtos;
 using GRC.WorkManagement.Dtos;
@@ -19,16 +22,21 @@ namespace GRC.Authorization.Users.Dto
     public class EmailNotificationJobArgs
     {
         public int? TenantId { get; set; }
+        public int? Id { get; set; }
 
         public List<long> UserIds { get; set; }
-
+        public MailMessage mMessage { get; set; }
+        public Attachment Attachment { get; set; }
         public long? UserId { get; set; }
         public string Template { get; set; }
-
-
+        public string Type { get; set; }
+        public string Body { get; set; }
+        public PrintingSystemBase printingSystemWithEditingFields { get; set; }
         public CreateOrEditManagementReviewDto ManagementReview { get; set; }
         public GetInternalAuditScheduleForViewDto AuditPlan { get; set; }
-
+        public byte[] attachmentData { get; set; }
+        public string fileName { get; set; }
+        public string mimeType { get; set; }
     }
 
 

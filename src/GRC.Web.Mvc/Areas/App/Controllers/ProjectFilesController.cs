@@ -79,6 +79,43 @@ namespace GRC.Web.Areas.App.Controllers
 				return PartialView("_CreateOrEditModal", viewModel);
 			}
 
+
+        public async Task<PartialViewResult> UpdateModal(int? id)
+        {
+            GetProjectFileForEditOutput getProjectFileForEditOutput;
+
+            if (id.HasValue)
+            {
+                getProjectFileForEditOutput = await _projectFilesAppService.GetProjectFileForEdit(new EntityDto { Id = (int)id });
+            }
+            else
+            {
+                getProjectFileForEditOutput = new GetProjectFileForEditOutput
+                {
+                    ProjectFile = new CreateProjectFileDto()
+                };
+            }
+
+            var viewModel = new CreateOrEditProjectFileModalViewModel()
+            {
+                ProjectFile = getProjectFileForEditOutput.ProjectFile,
+                ProjectName = getProjectFileForEditOutput.ProjectName,
+                ProjectFileUserList = await _projectFilesAppService.UserListWithDepartment(),
+                SelectedApproversId = await _projectFilesAppService.GetSelectedUser(id),
+                DocumentTypeDocumentTypeName = getProjectFileForEditOutput.DocumentTypeDocumentTypeName,
+                DocumentCategoryDocumentCategoryName = getProjectFileForEditOutput.DocumentCategoryDocumentCategoryName,
+                OrganizationUnitDisplayName = getProjectFileForEditOutput.OrganizationUnitDisplayName,
+                DocumentManagementDocumentTypeList = await _documentManagementsAppService.GetAllDocumentTypeForTableDropdown(),
+                DocumentManagementDocumentCategoryList = await _documentManagementsAppService.GetAllDocumentCategoryForTableDropdown(),
+                DocumentManagementOrganizationUnitList = await _documentManagementsAppService.GetAllOrganizationUnitForTableDropdown(),
+
+                //	ProjectFileProjectList = await _projectFilesAppService.GetAllProjectForTableDropdown((int)getProjectFileForEditOutput.ProjectFile.RecordId),                
+            };
+
+            return PartialView("_UpdateModal", viewModel);
+        }
+
+
         public async Task<IActionResult> ViewFile(int id)
         {
             var getProjectFileForEditOutput = await _projectFilesAppService.GetProjectFileForEdit(new EntityDto { Id = (int)id });

@@ -501,7 +501,7 @@ new ApprovalDetails { Message = projectFile.FileName + " need your approval", Us
             
                 if (projectFile.FlowType==2)
                 { 
-                var userdata = projectFile.ProjectFileWorkflows.Where(c => c.Status == null).FirstOrDefault();
+                var userdata = projectFile.ProjectFileWorkflows.Where(c => c.Status == null && c.IsDeleted==false).FirstOrDefault();
                 if (userdata != null)
                 {
                     userdata.ActivateFlow = true;

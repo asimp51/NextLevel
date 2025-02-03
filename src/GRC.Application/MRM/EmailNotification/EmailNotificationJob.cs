@@ -413,10 +413,10 @@ namespace GRC.Authorization.Users.Importing
         }
     }
 
-    public class Attendee
-    {
-        public string AttendeeName { get; set; }
-        public string AttendeeEmail { get; set; }
-    }
+    //public class Attendee
+    //{
+    //    public string AttendeeName { get; set; }
+    //    public string AttendeeEmail { get; set; }
+    //}
 
 }

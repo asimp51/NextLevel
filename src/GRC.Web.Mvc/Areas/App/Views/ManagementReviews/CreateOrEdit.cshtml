@@ -18,13 +18,14 @@
 @section Styles
 {
 
- 
+
     <link rel="stylesheet" href="/lib/stopwatch-countdown-app/css/style.css" asp-append-version="true" />
-       
+
 
 
 
 }
+<script src="https://code.jquery.com/ui/1.13.1/jquery-ui.js"></script>
 
 <div class="subheader">
     <h1 class="subheader-title">
@@ -45,22 +46,6 @@
             @*<i>Table</i>*@
             <!--</span>
             </h2>-->
-            @if (Model.IsEditMode)
-            {
-                <div class="row fs-b fw-300">
-                    <div class="col text-left">
-                        Progress
-                    </div>
-                    <div class="col text-right">
-                    </div>
-                </div>
-                <div class="col-md-6">
-
-                    <div class="progress progress-md mr-3 mb-3 width-sm rounded bg-warning-200">
-                        <div id="MRMProgress" class="progress-bar progress-bar-striped bg-primary-500 progress-bar-animated" role="progressbar" style="width: @(Model.ManagementReview.Progress)%;" aria-valuenow="@Model.ManagementReview.Progress" aria-valuemin="0" aria-valuemax="100">@Model.ManagementReview.Progress%</div>
-                    </div>
-                </div>
-            }
 
             <div class="panel-container show">
 
@@ -71,6 +56,16 @@
                         {
                             <input type="hidden" id="id" name="id" value="@Model.ManagementReview.Id" />
                             <input type="hidden" id="IsEdit" value="true" />
+                            <input type="hidden" id="Status" name="Status" value="@Model.ManagementReview.Status" />
+                            <input type="hidden" id="NotificationDate" name="NotificationDate" value="@Model.ManagementReview.NotificationDate" />
+                            <input type="hidden" id="IsNotify" name="IsNotify" value="@(Model.ManagementReview.IsNotify ==true ? "true" : "false")" />
+
+                        }
+                        else
+                        {
+                            <input type="hidden" id="id" name="id"  />
+                            <input type="hidden" id="IsEdit" value="false" />
+
                         }
                         <input type="hidden" name="IsMeeting" id="IsMeeting" value="@(Model.ManagementReview.IsMeeting ==true ? "true" : "false")" />
 
@@ -81,196 +76,288 @@
                         <input type="hidden" id="agendaNoteId" />
                         <input type="hidden" id="Signature" name="signature" value="@Model.ManagementReview.Signature" />
                         <div class="row">
+                          
+                            <div class="col-md-12 col-xl-6">
+                                <!--Basic alerts-->
+                                <div id="panel-1" class="">
 
-                            <div class="col-md-3 mb-3">
-                                <label class="form-label">@L("MRMCode") <span class="text-danger">*</span> </label>
-                                <input type="text" class="form-control form-control-sm" name="mRMCode" id="mRMCode" placeholder="Auto Generated Id" readonly value="@Model.ManagementReview.AutoCode">
+                                    <div class="panel-container show">
+                                        <div class="panel-content">
+                                            <div class="row">
+                                                <div class="col-md-6 mb-3">
+                                                    <label class="form-label">@L("MRMCode") <span class="text-danger">*</span> </label>
+                                                    <input type="text" class="form-control form-control-sm" name="mRMCode" id="mRMCode" placeholder="Auto Generated Id" readonly value="@Model.ManagementReview.AutoCode">
 
-                            </div>
-                        </div>
-                        <div class="row">
+                                                </div>
+                                            </div>
+                                           
+                                            <div class="row">
 
-                            <div class="col-md-6 mb-3">
-                                <label class="form-label" for="validationCustom01">@L("MeetingObjective") <span class="text-danger">*</span> </label>
-                                <input type="text" class="form-control form-control-sm" name="objective" id="objective" value="@Model.ManagementReview.Objective" placeholder="@L("MeetingPurpose")" required="">
-                                <div class="valid-feedback">
-                                    Looks good!
-                                </div>
-                            </div>
-                        </div>
-                        <div class="row">
+                                                <div class="col-md-6 mb-3">
+                                                    <label class="form-label" for="ManagementReview_MeetingType">@L("MeetingType")<span class="text-danger">*</span></label>
+                                                    @Html.DropDownList("meetingTypeId", new SelectList(Model.ManagementReviewLTMeetingTypeList, "Id", "DisplayName", (Model.IsEditMode ? Model.ManagementReview.MeetingTypeId.ToString() : "")), @L("SelectALTMeetingType"), new { @class = "form-control form-control-sm", @required = "required" })
 
-                            <div class="col-md-3 mb-3">
-                                <label class="form-label" for="ManagementReview_MeetingType">@L("MeetingType")<span class="text-danger">*</span></label>
-                                @Html.DropDownList("meetingTypeId", new SelectList(Model.ManagementReviewLTMeetingTypeList, "Id", "DisplayName", (Model.IsEditMode ? Model.ManagementReview.MeetingTypeId.ToString() : "")), @L("SelectALTMeetingType"), new { @class = "form-control form-control-sm", @required = "required" })
-
-                                <div class="invalid-feedback">
-                                    Please provide a Meeting Type.
-                                </div>
-                            </div>
-                            <div class="col-md-3 mb-3">
-                                <label class="form-label" for="ManagementReview_Department">@L("Department")<span class="text-danger">*</span></label>
-@*                                 @Html.DropDownList("organizationUnitId", new SelectList(Model.ManagementReviewOrganizationUnitList, "Id", "DisplayName", (Model.IsEditMode ? Model.ManagementReview.OrganizationUnitId.ToString() : "")), @L("SelectAOrganizationUnit"), new { @class = "form-control form-control-sm", @required = "required" })
+                                                    <div class="invalid-feedback">
+                                                        Please provide a Meeting Type.
+                                                    </div>
+                                                </div>
+                                                <div class="col-md-6 mb-3">
+                                                    <label class="form-label" for="ManagementReview_Department">@L("Department")<span class="text-danger">*</span></label>
+                                                    @*                                 @Html.DropDownList("organizationUnitId", new SelectList(Model.ManagementReviewOrganizationUnitList, "Id", "DisplayName", (Model.IsEditMode ? Model.ManagementReview.OrganizationUnitId.ToString() : "")), @L("SelectAOrganizationUnit"), new { @class = "form-control form-control-sm", @required = "required" })
                                 *@                          @Html.DropDownListFor(c => c.ManagementReview.OrganizationUnitId, (IEnumerable<SelectListItem>)Model.ManagementReviewOrganizationUnitList, @L("SelectAOrganizationUnit"), new { @class = "form-control form-control-sm", @id = "organizationUnitId", @required = "required" })
 
-                                @*, @required = "required",@disabled = @Model.IsEditMode ? "disabled" : ""*@
-                                <div class="invalid-feedback">
-                                    Please provide a Department.
-                                </div>
-                            </div>
-                        </div>
-                        <div class="row">
-                            <div class="col-md-6 mb-3">
-                                <div class="form-group">
-                                    <label for="Project_Startdate">@L("Date")*</label>
-                                    <input class="form-control m-input date-picker" id="Project_Date" type="text" required name="date" value="@(Model.ManagementReview.StartTime.ToString("dd'/'MM'/'yyyy hh:mm tt")) - @(Model.ManagementReview.EndTime.ToString("dd'/'MM'/'yyyy hh:mm tt"))" />
-                                    <input id="ManagementReview_StartTime" type="hidden" name="startTimeS" value="@(Model.ManagementReview.StartTime.ToString("dd'/'MM'/'yyyy hh:mm tt"))">
-                                    <input id="ManagementReview_EndTime" type="hidden" name="endTimeS" value="@(Model.ManagementReview.EndTime.ToString("dd'/'MM'/'yyyy hh:mm tt"))">
+                                                    @*, @required = "required",@disabled = @Model.IsEditMode ? "disabled" : ""*@
+                                                    <div class="invalid-feedback">
+                                                        Please provide a Department.
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="row">
+
+                                                <div class="col-md-12 mb-3">
+                                                    <label class="form-label" for="validationCustom01">@L("MeetingObjective") <span class="text-danger">*</span> </label>
+                                                    <input type="text" class="form-control form-control-sm" name="objective" id="objective" value="@Model.ManagementReview.Objective" placeholder="@L("MeetingPurpose")" required="">
+                                                    <div class="valid-feedback">
+                                                        Looks good!
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="row">
+                                                <div class="col-md-12 mb-3">
+                                                    <div class="form-group">
+                                                        <label for="Project_Startdate">@L("Date")*</label>
+                                                        <input class="form-control m-input date-picker" id="Project_Date" type="text" required name="date" value="@(Model.ManagementReview.StartTime.ToString("dd'/'MM'/'yyyy hh:mm tt")) - @(Model.ManagementReview.EndTime.ToString("dd'/'MM'/'yyyy hh:mm tt"))" />
+                                                        <input id="ManagementReview_StartTime" type="hidden" name="startTimeS" value="@(Model.ManagementReview.StartTime.ToString("dd'/'MM'/'yyyy hh:mm tt"))">
+                                                        <input id="ManagementReview_EndTime" type="hidden" name="endTimeS" value="@(Model.ManagementReview.EndTime.ToString("dd'/'MM'/'yyyy hh:mm tt"))">
 
 
-                                </div>
-                                @*<input id="Project_Duration" class="form-control" type="hidden" name="duration" readonly value="@(Model.IsEditMode ?(int?)Model.ManagementReview.Duration : 1)" />*@
+                                                    </div>
+                                                    @*<input id="Project_Duration" class="form-control" type="hidden" name="duration" readonly value="@(Model.IsEditMode ?(int?)Model.ManagementReview.Duration : 1)" />*@
 
 
-                            </div>
-                        </div>
-                        <div class="row">
-                            <div class="col-md-6 mb-3">
-                                <label class="form-label" for="ManagementReview_MeetingLocation">@L("MeetingLocation / Link")</label>
-                                <div class="input-group">
-                                    <div class="input-group-prepend">
-                                        <span class="input-group-text">
-                                            <i class="fal fa-map-marker" aria-hidden="true"></i>
-                                        </span>
-                                    </div>
-                                    <textarea class="form-control form-control-sm" aria-label="With textarea" id="ManagementReview_MeetingLocation" required value="@Model.ManagementReview.MeetingLocation" type="text" name="meetingLocation">@Model.ManagementReview.MeetingLocation</textarea>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="row">
-                            <div class="col-md-6 mb-3">
+                                                </div>
+                                            </div>
+                                            <div class="row">
+                                                <div class="col-md-12 mb-3">
+                                                    <label class="form-label" for="ManagementReview_MeetingLocation">@L("MeetingLocation / Link")</label>
+                                                    <div class="input-group">
+                                                        <div class="input-group-prepend">
+                                                            <span class="input-group-text">
+                                                                <i class="fal fa-map-marker" aria-hidden="true"></i>
+                                                            </span>
+                                                        </div>
+                                                        <textarea class="form-control form-control-sm" aria-label="With textarea" id="ManagementReview_MeetingLocation" required value="@Model.ManagementReview.MeetingLocation" type="text" name="meetingLocation">@Model.ManagementReview.MeetingLocation</textarea>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="row">
+                                                <div class="col-md-12 mb-3">
 
 
-                                @if (!Model.IsEditMode || Model.ManagementReview.IsMeeting)
-                                {
-                                    <label class="form-label" for="ManagementReview_MeetingLocation">@L("Invitees")</label>
-@*                                     @Html.DropDownList("Participant[]", new MultiSelectList(Model.Participant, "Value", "Text", "", "Group.Name"), @L("SelectInvitees"), new { @class = "form-control", @multiple = "multiple", id = "Participant",  @required = "required" })
+                                                    @if (!Model.IsEditMode || Model.ManagementReview.IsMeeting)
+                                                    {
+                                                        <label class="form-label" for="ManagementReview_MeetingLocation">@L("Invitees")</label>
+                                                        @*                                     @Html.DropDownList("Participant[]", new MultiSelectList(Model.Participant, "Value", "Text", "", "Group.Name"), @L("SelectInvitees"), new { @class = "form-control", @multiple = "multiple", id = "Participant",  @required = "required" })
                                                                     @Html.ListBoxFor(c=>c.Attendees,(IEnumerable<SelectListItem>)Model.Participant  , new { @class = "form-control participant" ,  @required = "required",@id = "Invitess" })
 *@
-                                    <ejs-dropdowntree class="form-control" showCheckBox="true" id="Invitess" nodeChecked="InvitessonNodeChecked" name="Attendees" width="100%" popupHeight="350px" AllowFiltering="true" cssClass="ddt-template" placeholder="Select an employee" headerTemplate="@Html.Raw("<div class=\"head\">Employee List</div>")"
-                                                                 itemTemplate="${conditionalTemplate(data)}"
-                                                      valueTemplate="${valueTemplate(data)}">
-                                                                    <e-dropdowntree-fields  imageURL="/Profile/GetProfilePictureByUser?userId=${UserId}" dataSource="@Model.Participant" value="Id" parentValue="ParentId"  text="Fullname" hasChildren="HasTeam" expanded="Expanded" selectable="selectable"></e-dropdowntree-fields>
+                                                        <ejs-dropdowntree class="form-control" showCheckBox="true" id="Invitess" nodeChecked="InvitessonNodeChecked" name="Attendees" width="100%" popupHeight="350px" AllowFiltering="true" cssClass="ddt-template" placeholder="Select an employee" headerTemplate="@Html.Raw("<div class=\"head\">Employee List</div>")"
+                                                                          itemTemplate="${conditionalTemplate(data)}"
+                                                                          valueTemplate="${valueTemplate(data)}">
+                                                            <e-dropdowntree-fields imageURL="/Profile/GetProfilePictureByUser?userId=${UserId}" dataSource="@Model.Participant" value="Id" parentValue="ParentId" text="Fullname" hasChildren="HasTeam" expanded="Expanded" selectable="selectable"></e-dropdowntree-fields>
                                                         </ejs-dropdowntree>
 
-                                                         <script type="text/javascript">
+                                                        <script type="text/javascript">
 
-        var data = @Html.Raw(Json.Serialize(Model.Participant));
+                                                               var data = @Html.Raw(Json.Serialize(Model.Participant));
 
-      
-     window.onload = function () {
-        debugger;
-       
-                    var dataSource = @Html.Raw(Json.Serialize(Model.Attendees));
-        var str_array = dataSource.map(String);
 
-        var dropDownTreeInstance = ej.base.getComponent(document.getElementById('Invitess'), 'dropdowntree');
-        debugger
-            var selectedIds = data.filter(item => str_array.includes(item.userId))
-                                    .map(item => item.id);
+                                                            window.onload = function () {
+                                                               debugger;
 
-        if (selectedIds) {
-            // Set the selected value based on the id of the matched item
-            dropDownTreeInstance.value = selectedIds;
-        dropDownTreeInstance.dataBind();
-            }
-      
-       
-     }
-    </script>
-                                }
-                                else
-                                {
-                                    <label class="form-label" for="ManagementReview_MeetingLocation">@L("Participants")</label>
+                                                                           var dataSource = @Html.Raw(Json.Serialize(Model.Attendees));
+                                                               var str_array = dataSource.map(String);
 
-@*                                     @Html.DropDownList("Participant[]", new MultiSelectList(Model.Participant, "Value", "Text", Model.MemberedParticipant, "Group.Name"), @L("SelectInvitees"), new { @class = "form-control", @multiple = "multiple", id = "Participant",  @required = "required" })
-                                
+                                                               var dropDownTreeInstance = ej.base.getComponent(document.getElementById('Invitess'), 'dropdowntree');
+                                                               debugger
+                                                                   var selectedIds = data.filter(item => str_array.includes(item.userId))
+                                                                                           .map(item => item.id);
+
+                                                               if (selectedIds) {
+                                                                   // Set the selected value based on the id of the matched item
+                                                                   dropDownTreeInstance.value = selectedIds;
+                                                               dropDownTreeInstance.dataBind();
+                                                                   }
+
+
+                                                            }
+                                                        </script>
+                                                    }
+                                                    else
+                                                    {
+                                                        <label class="form-label" for="ManagementReview_MeetingLocation">@L("Participants")</label>
+
+                                                        @*                                     @Html.DropDownList("Participant[]", new MultiSelectList(Model.Participant, "Value", "Text", Model.MemberedParticipant, "Group.Name"), @L("SelectInvitees"), new { @class = "form-control", @multiple = "multiple", id = "Participant",  @required = "required" })
+
                                     @Html.ListBoxFor(c=>c.Attendees,(IEnumerable<SelectListItem>)Model.Participant  , new { @class = "form-control participant" ,  @required = "required",@id = "Participant" })
 *@
-                                    <ejs-dropdowntree class="form-control" id="Participant" showCheckBox="true" nodeChecked="ParticipantonNodeChecked" name="Attendees" width="100%" popupHeight="350px" AllowFiltering="true" cssClass="ddt-template" placeholder="Select an employee" headerTemplate="@Html.Raw("<div class=\"head\">Employee List</div>")"
-                                                                 itemTemplate="${conditionalTemplate(data)}"
-                                                      valueTemplate="${valueTemplate(data)}">
-                                                                    <e-dropdowntree-fields  imageURL="/Profile/GetProfilePictureByUser?userId=${UserId}" dataSource="@Model.Participant" value="Id" parentValue="ParentId"  text="Fullname" hasChildren="HasTeam" expanded="Expanded" selectable="selectable"></e-dropdowntree-fields>
+                                                        <ejs-dropdowntree class="form-control" id="Participant" showCheckBox="true" nodeChecked="ParticipantonNodeChecked" name="Attendees" width="100%" popupHeight="350px" AllowFiltering="true" cssClass="ddt-template" placeholder="Select an employee" headerTemplate="@Html.Raw("<div class=\"head\">Employee List</div>")"
+                                                                          itemTemplate="${conditionalTemplate(data)}"
+                                                                          valueTemplate="${valueTemplate(data)}">
+                                                            <e-dropdowntree-fields imageURL="/Profile/GetProfilePictureByUser?userId=${UserId}" dataSource="@Model.Participant" value="Id" parentValue="ParentId" text="Fullname" hasChildren="HasTeam" expanded="Expanded" selectable="selectable"></e-dropdowntree-fields>
                                                         </ejs-dropdowntree>
 
 
-                                                         <script type="text/javascript">
+                                                        <script type="text/javascript">
 
-        var data = @Html.Raw(Json.Serialize(Model.Participant));
-
-    
-     window.onload = function () {
-        debugger;
-      
-                    var dataSource = @Html.Raw(Json.Serialize(Model.Attendees));
-        var str_array = dataSource.map(String);
-
-        var dropDownTreeInstance = ej.base.getComponent(document.getElementById('Participant'), 'dropdowntree');
-        debugger
-            var selectedIds = data.filter(item => str_array.includes(item.userId))
-                                    .map(item => item.id);
-
-        if (selectedIds) {
-            // Set the selected value based on the id of the matched item
-            dropDownTreeInstance.value = selectedIds;
-        dropDownTreeInstance.dataBind();
-            }
-        
-     }
-    </script>
-                                }
+                                                               var data = @Html.Raw(Json.Serialize(Model.Participant));
 
 
-                            </div>
-                        </div>
-                        <div class="row">
-                            <div class="col-md-6 mb-3">
-                                <div id="ManagementAgenda">
+                                                            window.onload = function () {
+                                                               debugger;
+
+                                                                           var dataSource = @Html.Raw(Json.Serialize(Model.Attendees));
+                                                               var str_array = dataSource.map(String);
+
+                                                               var dropDownTreeInstance = ej.base.getComponent(document.getElementById('Participant'), 'dropdowntree');
+                                                               debugger
+                                                                   var selectedIds = data.filter(item => str_array.includes(item.userId))
+                                                                                           .map(item => item.id);
+
+                                                               if (selectedIds) {
+                                                                   // Set the selected value based on the id of the matched item
+                                                                   dropDownTreeInstance.value = selectedIds;
+                                                               dropDownTreeInstance.dataBind();
+                                                                   }
+
+                                                            }
+                                                        </script>
+                                                    }
 
 
-                                    @if (Model.IsEditMode)
-                                    {
-                                        @await Component.InvokeAsync("MeetingAgenda", new { meetingtypeId = Model.ManagementReview.MeetingTypeId, isEdit = true, id = Model.ManagementReview.Id })
+                                                </div>
+                                            </div>
+                                            <div class="row">
+                                                <div class="col-md-12 mb-3">
+                                                    <div id="ManagementAgenda">
 
 
-                                    }
+                                                        @if (Model.IsEditMode)
+                                                        {
+                                                            @await Component.InvokeAsync("MeetingAgenda", new { meetingtypeId = Model.ManagementReview.MeetingTypeId, isEdit = true, id = Model.ManagementReview.Id })
+
+
+                                                        }
+                                                    </div>
+
+                                                </div>
+                                            </div>
+
+                                        </div>
+                                    </div>
                                 </div>
 
                             </div>
+                            <div class="col-md-12 col-xl-6">
+                                <!--Basic alerts-->
+                                <div id="panel-1" class="">
+
+                                    <div class="panel-container show">
+                                        <div class="panel-content">
+                                            @if (Model.IsEditMode)
+                                            {
+                                                <div class="row">
+                                                <div class="col-md-3 fs-b fw-300">
+                                                    <div class="col text-left">
+                                                    </div>
+                                                    <div class="col text-right">
+                                                        Progress
+                                                    </div>
+                                                </div>
+                                                <div class="col-md-9">
+
+                                                    <div class="progress progress-lg mr-3 mb-3 width-sm rounded bg-warning-200">
+                                                        <div id="MRMProgress" class="progress-bar progress-bar-striped bg-primary-500 progress-bar-animated" role="progressbar" style="width: @(Model.ManagementReview.Progress)%;" aria-valuenow="@Model.ManagementReview.Progress" aria-valuemin="0" aria-valuemax="100">@Model.ManagementReview.Progress%</div>
+                                                    </div>
+                                                </div>
+                                                </div>
+
+                                                <div class="row">
+                                                    <div class="col-md-12">
+                                                        <section class="clock">
+                                                            <div class="container">
+                                                                <div class="row">
+                                                                    <div class="col-md-8 input-wrapper">
+                                                                        <div class="input">
+                                                                            <input type="number" id="num" class="form-control" min="0">
+                                                                            <select id="measure" class="form-control">
+                                                                                <option value="0">Select Unit</option>
+                                                                                <option value="s">Seconds</option>
+                                                                                <option value="m">Minutes</option>
+                                                                                <option value="h">Hours</option>
+                                                                            </select>
+                                                                        </div>
+                                                                        <div class="buttons-wrapper">
+                                                                            <button class="btn" id="start-cronometer">@L("StartTimer")</button>
+                                                                            <button class="btn" id="start-countdown">@L("StartCountdown")</button>
+                                                                        </div>
+                                                                    </div>
+                                                                    <div id="timer" class="col-12">
+                                                                        <div class="clock-wrapper">
+                                                                            <span class="hours">00</span>
+                                                                            <span class="dots">:</span>
+                                                                            <span class="minutes">00</span>
+                                                                            <span class="dots">:</span>
+                                                                            <span class="seconds">00</span>
+                                                                        </div>
+                                                                    </div>
+                                                                    <div class="buttons-wrapper">
+                                                                        <button class="btn" id="resume-timer">Resume Timer</button>
+                                                                        <button class="btn" id="stop-timer">Stop Timer</button>
+                                                                        <button class="btn" id="reset-timer">Reset Timer</button>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                        </section>
+                                                    </div>
+                                                </div>
+                                            }
+                                        </div>
+                                    </div>
+                                </div>
+
+                            </div>
+                       
+
                         </div>
-                      
+                       
                     </div>
-                    <div class="">
+                    <div>
                         @if (!Model.ManagementReview.IsCompleted && Model.IsEditMode && !Model.ManagementReview.IsMeeting)
                         {
-                            <input type="hidden" name="isCompleted" id="IsCompleted" />
-                            <p class="demo" style="float:right">
-                                <button type="button" id="ViewMinutes" class="btn btn-primary ml-auto waves-effect waves-themed"><i class="fa fa-eye"></i> @L("ViewMinutes")</button>
+                            <input type="hidden" name="isCompleted" id="IsCompleted" value="false" />
+                            <p class="demo" style="float:right" >
+                                <button type="button" id="ViewMinutes" class="btn btn-primary ml-auto waves-effect waves-themed"><i class="fa fa-eye"></i> @L("ViewDraft")</button>
                             </p>
-
+                            <p class="demo" style="float:right">
+                                <button type="button" id="Notification" class="btn btn-danger mr-auto waves-effect waves-themed"><i class="fa fa-lock"></i> @L("LockMinutes")</button>
+                            </p>
                         }
-                        else if (!Model.ManagementReview.IsCompleted)
+                        <div class="frame-wrap mb-0 w-100">
+                            <p class="demo" id="demo1" style="float:right; display:none">
+                                <button type="button" id="reportBtn" class="btn btn-primary mr-auto waves-effect waves-themed"><i class="fa fa-eye"></i> @L("ViewDraft")</button>
+                            </p>
+                        </div>
+                        @* else if (!Model.ManagementReview.IsCompleted)
                         {
-                            <div class="frame-wrap mb-0 w-100">
-                                <p class="demo" style="float:right">
-                                    <button type="button" id="reportBtn" class="btn btn-primary mr-auto waves-effect waves-themed"><i class="fa fa-eye"></i> @L("ViewAgendaReport")</button>
-                                    @*<button id="saveBtn" class="btn btn-primary mr-auto waves-effect waves-themed" type="submit">@L("SaveAndNotify")</button>*@
-                                </p>
-                            </div>
+                           
 
 
-                        }
+                        } *@
                     </div>
+                    @if(!Model.ManagementReview.IsCompleted)
+                    {
+                    <button class="btn btn-success waves-effect waves-themed mb-2" id="saveBtn" type="button">@L("Save")</button>
+                   }
                 </form>
 
             </div>

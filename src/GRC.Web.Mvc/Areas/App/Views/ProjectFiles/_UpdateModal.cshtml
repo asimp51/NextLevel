@@ -1,0 +1,249 @@
+﻿@using System.Globalization
+@using GRC.Authorization;
+@using GRC.Web.Areas.App.Models.Common.Modals
+@using GRC.Web.Areas.App.Models.ProjectFiles
+@using Syncfusion.EJ2.Base
+@using Syncfusion.EJ2.DropDowns
+@model CreateOrEditProjectFileModalViewModel
+
+
+@if (Model.ProjectFile.ProjectFileWorkflows.Count > 0)
+
+{
+    int hk = 0;
+
+    @foreach (var itm in Model.ProjectFile.ProjectFileWorkflows)
+    {
+        <div class="row mb-2">
+            <div class="col-md-11">
+
+                <ul class="resolution-invitees" style="padding:0">
+
+
+                    <li class="mt-2">
+
+                        @if (itm.Status == null && itm.ActivateFlow == true)
+                        {
+                            <div class="resolution-status-small"><span class="status-ball yellow" title="Pending"></span></div>
+                            <div class="resolution-invitee">
+                                <div class="resolution-invitee-name">
+                                    <a href="#" class="btn-m-s selectedUser" title="@itm.UserFk.FullName">
+                                        <img src="/Profile/GetProfilePictureByUser?userId=@itm.UserFk.Id" title="@itm.UserFk.FullName" class="profile-image-sm rounded-circle" alt="@itm.UserFk.FullName">
+                                    </a>
+                                    @itm.UserFk.EmailAddress     (@itm.UserFk.FullName)
+                                </div>
+                            </div>
+                        }
+                        else if (itm.Status == null && itm.ActivateFlow == false)
+                        {
+                            <div class="resolution-status-small"><span class="status-ball yellow-border" title="Pending"></span></div>
+                            <div class="resolution-invitee">
+                                <div class="resolution-invitee-name">
+                                    <a href="#" class="btn-m-s selectedUser" title="@itm.UserFk.FullName">
+                                        <img src="/Profile/GetProfilePictureByUser?userId=@itm.UserFk.Id" title="@itm.UserFk.FullName" class="profile-image-sm rounded-circle" alt="@itm.UserFk.FullName">
+                                    </a>
+                                    @itm.UserFk.EmailAddress     (@itm.UserFk.FullName)
+                                </div>
+                            </div>
+                        }
+                        else if (itm.Status == 1)
+                        {
+                            <div class="resolution-status-small"><span class="status-ball green" title="Approved"></span></div>
+                            <div class="resolution-invitee">
+                                <div class="resolution-invitee-name">
+                                    <a href="#" class="btn-m-s selectedUser" title="@itm.UserFk.FullName">
+                                        <img src="/Profile/GetProfilePictureByUser?userId=@itm.UserFk.Id" title="@itm.UserFk.FullName" class="profile-image-sm rounded-circle" alt="@itm.UserFk.FullName">
+                                    </a>
+                                    @itm.UserFk.EmailAddress     (@itm.UserFk.FullName)
+                                </div>
+                                @if (itm.LastModificationTime != null)
+                                {
+                                    <div class="resolution-response mt-2">
+                                        <div><img src="~/Images/resolution-invite-time.svg" alt="Resolution Time" class="logo"></div>
+                                        <div class="ml-2">
+                                            @itm.LastModificationTime.Value.ToLocalTime().ToString("f")
+
+                                        </div>
+                                    </div>
+                                }
+                                @if (itm.Comment != null)
+                                {
+                                    <div class="resolution-response mt-2">
+                                        <div><img src="~/Images/resolution-invite-comment.svg" alt="Resolution Time" class="logo"></div>
+                                        <div class="ml-2">@itm.Comment</div>
+                                    </div>
+                                }
+                                @if (itm.FileName != null)
+                                {
+                                    <div class="resolution-response mt-2">
+                                        <div><img src="~/Images/resolution-invite-attachment.svg" alt="Resolution Time" class="logo"></div>
+                                        <div class="ml-2"><a href="#">@itm.FileName</a></div>
+                                    </div>
+                                }
+                            </div>
+
+                        }
+                        else
+                        {
+                            <div class="resolution-status-small"><span class="status-ball red" title="Rejected"></span></div>
+                            <div class="resolution-invitee">
+                                <div class="resolution-invitee-name">
+                                    <a href="#" class="btn-m-s selectedUser" title="@itm.UserFk.FullName">
+                                        <img src="/Profile/GetProfilePictureByUser?userId=@itm.UserFk.Id" title="@itm.UserFk.FullName" class="profile-image-sm rounded-circle" alt="@itm.UserFk.FullName">
+                                    </a>
+                                    @itm.UserFk.EmailAddress     (@itm.UserFk.FullName)
+                                </div>
+                                @if (itm.LastModificationTime != null)
+                                {
+                                    <div class="resolution-response mt-2">
+                                        <div><img src="~/Images/resolution-invite-time.svg" alt="Resolution Time" class="logo"></div>
+                                        <div class="ml-2">
+                                            @itm.LastModificationTime.Value.ToLocalTime().ToString("f")
+
+                                        </div>
+                                    </div>
+                                }
+                                @if (itm.Comment != null)
+                                {
+                                    <div class="resolution-response mt-2">
+                                        <div><img src="~/Images/resolution-invite-comment.svg" alt="Resolution Time" class="logo"></div>
+                                        <div class="ml-2">@itm.Comment</div>
+                                    </div>
+                                }
+                                @if (itm.FileName != null)
+                                {
+                                    <div class="resolution-response mt-2">
+                                        <div><img src="~/Images/resolution-invite-attachment.svg" alt="Resolution Time" class="logo"></div>
+                                        <div class="ml-4"><a href="#">@itm.FileName</a></div>
+                                    </div>
+                                }
+                                <div class="resolution-response mt-2">
+                                    <div class="ml-2"><button type="button" id="@itm.Id" class="btn btn-sm btn-secondary Review-button">Ask for Review</button></div>
+                                </div>
+                            </div>
+                        }
+                    </li>
+
+
+
+                </ul>
+
+
+            </div>
+            @if (itm.Status == null)
+            {
+                <div class="col-md-1">
+                    <a href="javascript:void(0);" id="@itm.Id" class="btn btn-md btn-icon waves-effect waves-themed appId" style="color: #F64E60 ">
+                        <i class="fas fa-trash-alt"></i>
+                    </a>
+
+                </div>
+            }
+        </div>
+        hk = hk + 1;
+
+    }
+}
+
+<div id="kt_repeater_1">
+
+    <div class="sortable" data-repeater-list="Repeated">
+
+        <div data-repeater-item="" class="row mb-2 item">
+            <input type="hidden" name="id" value="" />
+            <div class="col-md-11">
+                <div class="form-group">
+                    @*                                                 @Html.DropDownList("Approvees", new SelectList(Model.ProjectFileUserList, "Value", "Text", "", "Group.Name"), @L("SelectAUser"), new { @class = "form-control aprrover", id = "ApproverId" })
+                                                                                               @Html.DropDownListFor(c=>c.ProjectFile.Approvers,(IEnumerable<SelectListItem>)Model.ProjectFileUserList,@L("SelectAUser")  , new { @class = "form-control aprrover" ,@id = "ApproverId" })*@
+                    @*  <ejs-dropdowntree class="aprrover" showCheckBox="true" id="ApproverId" width="100%" popupHeight="350px" AllowFiltering="true" cssClass="ddt-template" placeholder="Select an employee" headerTemplate="@Html.Raw("<div class=\"head\">Employee List</div>")"
+                                                              itemTemplate="${conditionalTemplate(data)}">
+
+                                                <e-dropdowntree-fields imageURL="/Profile/GetProfilePictureByUser?userId=${UserId}" dataSource="@Model.ProjectFileUserList" value="Id" parentValue="ParentId" text="Fullname" hasChildren="HasTeam" expanded="Expanded" selectable="Selectable"></e-dropdowntree-fields>
+                                            </ejs-dropdowntree> *@
+                    <input name="Approvees" class="aprrover" type="text" id='ApproverId' />
+
+
+                </div>
+            </div>
+            <div class="col-md-1">
+                <a href="javascript:void(0);" data-repeater-delete="" class="btn btn-md btn-icon waves-effect waves-themed appwId" style="color: #F64E60 ">
+                    <i class="fas fa-trash-alt"></i>
+                </a>
+
+            </div>
+
+        </div>
+
+
+    </div>
+    <div class="form-group row">
+        <div class="col-md-4">
+
+            <a data-repeater-create="" href="javascript:void(0);" class="btn btn-outline-primary btn-xs btn-icon rounded-circle waves-effect waves-themed">
+                <i class="fas fa-plus"></i>
+            </a>
+        </div>
+    </div>
+</div>
+
+                <script type="text/javascript">
+                    initializeDropDownTree(document.getElementById($(".aprrover").attr("id")));
+
+    //                 debugger;
+
+    // var dataSource = @Html.Raw(Json.Serialize(Model.ProjectFileUserList));
+
+    // function conditionalTemplate(data) {
+
+    //     if (data.userId != null) {
+    //         return `
+    //                                     <div>
+    //                                                 <img class='profile-image-sm profile-image-sm eimage ' src='/Profile/GetProfilePictureByUser?userId=${data.userId}' alt='${data.fullname}'/>
+    //                                         <div>
+    //                                                     <div class='ename'>${data.fullname} <span class='ejob'>(${data.designationTitle})</span></div>
+
+    //                                         </div>
+    //                                     </div>
+    //                                 `;
+    //     }
+    //     else if (data.parentId != null) {
+    //         return `
+    //                                             <div>
+    //                                                                 <img class='profile-image-sm eimage ' src='https://cdn-icons-png.flaticon.com/512/5838/5838911.png' alt='${data.fullname}'/>
+    //                                                     <div>
+    //                                                     <div class='ename'>${data.fullname}</div>
+    //                                                 </div>
+    //                                             </div>
+    //                                         `;
+    //     }
+    //     else {
+    //         return `
+    //                                         <div>
+    //                                                             <img class='profile-image-sm eimage ' src='https://cdn-icons-png.flaticon.com/512/1570/1570970.png' alt='${data.fullname}'/>
+    //                                                 <div>
+    //                                                 <div class='ename'>${data.fullname}</div>
+    //                                             </div>
+    //                                         </div>
+    //                                     `;
+    //     }
+
+
+    // }
+
+    // function valueTemplate(data) {
+    //     if (data.userId != null) {
+    //         return `<span class='ml-2'><img src='/Profile/GetProfilePictureByUser?userId=${data.userId}' class="profile-image-sm rounded-circle mr-1" alt='${data.fullname}'/>${data.fullname}</span>
+
+    //                                         `;
+    //     }
+
+
+
+    // }
+  
+
+
+
+   
+</script>
+<ejs-scripts></ejs-scripts>

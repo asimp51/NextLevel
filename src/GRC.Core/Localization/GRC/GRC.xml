@@ -750,6 +750,9 @@
     <text name="AssessRisk">Assess Risk</text>
     <text name="TodoList">Todo list</text>
     <text name="AssignedTasks">Assigned Tasks</text>
+    <text name="SendEmail">Send Email</text>
+    <text name="LockMinutes">Lock Minutes</text>
+    <text name="Doyouwanttolockthemeetingminutes">Do you want to lock the meeting minutes?</text>
 
     <text name="ControlAssessment">Control Assessment</text>
     <text name="ControlEffectiveness">Control Effectiveness</text>

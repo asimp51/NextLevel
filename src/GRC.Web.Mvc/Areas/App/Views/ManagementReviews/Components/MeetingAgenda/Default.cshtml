@@ -4,7 +4,9 @@
 
 @model List<MeetingAgendaDto>
 @{
+    bool IsDraft = ViewBag.IsDraft;
     bool isEdit = ViewBag.isEdit;
+
     // List<int> Minutes = ViewBag.Minute;
     List<ManagementReviewAgendaDto> Agenda = ViewBag.Agenda;
 
@@ -28,7 +30,9 @@
                 <input type="hidden" id="AgendaId" name="AgendaId" value="@itm.Id" />
                         <input type="hidden" id="Progress" name="Progress" value="@itm.Progress" />
                         <input type="hidden" id="AssignTask" name="AssignTask" value="@(itm.AssignTask ==true ? "true" : "false")" />
-                <div class="form-row">
+                        <input type="hidden"  name="Notes" value="@itm.Notes" />
+
+                        <div class="form-row">
                     <div class="col-md-12 mb-3">
                         <div class="form-group">
                             <div class="input-group">
@@ -74,7 +78,7 @@
             else
             {
             <div class="form-row" data-repeater-item="">
-                <input type="hidden" id="AgendaId" name="AgendaId" />
+                <input type="hidden" id="AgendaId" name="AgendaId" value="0"/>
                 <div class="col-md-12 mb-3">
                     <div class="form-group">
                         <div class="input-group">
@@ -113,6 +117,73 @@
 
     </div>
 }
+else if (IsDraft)
+{
+    <div id="kt_repeater_1">
+
+        <div data-repeater-list="Repeated" class="repeat">
+
+            <label class="form-label" for="MeetingAgenda_MeetingAgenda">@L("MeetingAgenda")</label>
+
+            @if (Agenda.Count > 0)
+
+            {
+                int i = 1;
+                @foreach (var itm in Agenda)
+                {
+                    <div data-repeater-item="">
+                        <input type="hidden" id="AgendaId" name="AgendaId" value="@itm.Id" />
+                        <input type="hidden" id="Progress" name="Progress" value="@itm.Progress" />
+                        <input type="hidden" id="AssignTask" name="AssignTask" value="@(itm.AssignTask ==true ? "true" : "false")" />
+                        <input type="hidden" name="Notes" value="@itm.Notes" />
+
+                        <div class="form-row">
+                            <div class="col-md-12 mb-3">
+                                <div class="form-group">
+                                    <div class="input-group">
+                                        <div class="input-group-prepend">
+                                            <span class="input-group-text bg-transparent border-right-0 py-1 px-3">
+                                                <span class="icon-stack fs-xxl">
+                                                    <i class="base-5 icon-stack-3x color-primary-500"></i>
+                                                    <span id="increment" name="increment" class="icon-stack-1x text-white">@i</span>
+                                                </span>
+                                            </span>
+                                            @*<button class="btn btn-outline-default waves-effect waves-themed" type="button"></button>*@
+                                        </div>
+                                        <input class="form-control  @(itm.Notes!=null ? "is-valid" : "") meetingAgenda" id="MeetingAgenda@(itm.Id)" value="@itm.MeetingAgenda" type="text" name="MeetingAgenda" />
+                                       
+
+                                    </div>
+                                </div>
+                            </div>
+                            @*<div class="col-md-4 mb-3" id="ion">
+                    <div class="form-group">
+
+                        <div class="js-easy-pie-chart color-primary-600 position-relative d-inline-flex align-items-center justify-content-center" id="P@(itm.Id)" data-percent="@itm.Progress" data-piesize="50" data-linewidth="5" data-linecap="round" data-scalelength="3">
+                            <span id="S@(itm.Id)" class="js-percent d-flex align-items-center justify-content-center position-absolute pos-left pos-right pos-top pos-bottom fw-300 fs-xs">@itm.Progress</span>
+                        </div>
+                    </div>
+
+                </div>*@
+                        </div>
+                    </div>
+
+                    i = i + 1;
+                }
+            }
+           
+        </div>
+
+        <div class="row">
+            <div class="col-lg-4">
+                <div data-repeater-create="" class="deletebutton btn btn-primary">
+                    <i class="la la-plus"></i>Add Agenda Item
+                </div>
+            </div>
+        </div>
+
+    </div>
+}
 else
 {
     <div id="kt_repeater_1">
@@ -127,6 +198,9 @@ else
                 int i = 1;
                 @foreach (var itm in Model)
                 {
+                    <input type="hidden" id="Progress" name="Progress" value="0" />
+                    <input type="hidden" id="AssignTask" name="AssignTask" value="false" />
+                    <input type="hidden" name="Notes"  />
                     <div class="row" data-repeater-item="">
                         <input type="hidden" id="AgendaId" name="AgendaId" value="0" />
                             <div class="col-md-12 mb-3">
@@ -163,7 +237,7 @@ else
             else
             {
                 <div class="row" data-repeater-item="">
-                    <input type="hidden" id="AgendaId" name="AgendaId" />
+                    <input type="hidden" id="AgendaId" name="AgendaId" value="0" />
                         <div class="col-md-12 mb-3">
                             <div class="form-group">
                                 <div class="input-group">

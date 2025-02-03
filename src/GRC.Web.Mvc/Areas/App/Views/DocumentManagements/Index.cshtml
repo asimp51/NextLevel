@@ -12,6 +12,7 @@
     <script abp-src="/view-resources/Areas/App/Views/DocumentManagements/Index.js" asp-append-version="true"></script>
     <script type="text/javascript" src="https://www.gstatic.com/charts/loader.js"></script>
     	<script src="https://unpkg.com/json-form-data@('@')^1.7.0/dist/jsonToFormData.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jquery-ui-sortable@1.0.0/jquery-ui.min.js"></script>
 
 }
 @section Styles
@@ -20,6 +21,14 @@
     <link rel="stylesheet" href="/lib/kanban/kanban-dashlite.css" asp-append-version="true" />
     <link rel="stylesheet" href="https://cdn.syncfusion.com/ej2/19.4.38/bootstrap.css" />
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@@syncfusion/ej2-icons@@19.4.38/styles/bootstrap4.css" />
+    <style>
+        .item {
+            padding: 10px;
+            background-color: #BDBDBD;
+            margin-bottom: 10px;
+            border-radius: 5px;
+        }
+    </style>
 }
 <div class="subheader">
     <h1 class="subheader-title">

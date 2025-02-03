@@ -27,7 +27,7 @@ namespace GRC.Web.Areas.App.Views.Objectives.Components.MeetingAgenda
         }
 
 
-        public async Task<IViewComponentResult> InvokeAsync(int meetingtypeId ,bool isEdit,int? id)
+        public async Task<IViewComponentResult> InvokeAsync(int meetingtypeId ,bool isEdit,int? id, bool IsDraft)
         {
             var viewModel = ObjectMapper.Map<List<MeetingAgendaDto>>(from o in await _meetingAgendaRepository.GetAllListAsync()
                                                                      where o.LTMeetingTypeId == meetingtypeId
@@ -50,7 +50,26 @@ namespace GRC.Web.Areas.App.Views.Objectives.Components.MeetingAgenda
                 ViewBag.Agenda = Agenda;
 
             }
+            else if (IsDraft)
+            {
+                List<int> Minute = new List<int>();
+                List<ManagementReviewAgendaDto> Agenda = null;
+                Agenda = ObjectMapper.Map<List<ManagementReviewAgendaDto>>(from o in await _managementReviewAgendaRepository.GetAllListAsync()
+                                                                           where o.ManagementReviewId == id
+                                                                           select o).ToList();
+                //foreach (var itm in Agenda)
+                //{
+                //    var miutes = (from o in await _agendaMinuteRepository.GetAllListAsync()
+                //                  where o.AgendaId == itm.Id
+                //                  select o.AgendaId).FirstOrDefault();
+                //    Minute.Add(miutes);
+                //}
+                //ViewBag.Minute = Minute;
+                ViewBag.Agenda = Agenda;
+
+            }
             ViewBag.isEdit = isEdit;
+            ViewBag.IsDraft = IsDraft;
 
 
             return View(viewModel);

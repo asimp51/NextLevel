@@ -20,8 +20,9 @@ namespace GRC.MRM
         public virtual string AutoCode { get; set; }
 
 		public virtual string Objective { get; set; }
+        public virtual string Duration { get; set; }
 
-		public virtual DateTime StartTime { get; set; }
+        public virtual DateTime StartTime { get; set; }
 		
 		public virtual string MeetingLocation { get; set; }
 

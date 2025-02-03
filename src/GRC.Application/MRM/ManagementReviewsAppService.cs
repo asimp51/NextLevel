@@ -168,6 +168,7 @@ namespace GRC.MRM
                                                 Status = o.Status.Value,
                                                 ReminderTime = o.ReminderTime,
                                                 Id = o.Id,
+                                                Duration = o.Duration,
                                                 CreationTime = o.CreationTime,
                                                 CreatorUserId = o.CreatorUserId,
 
@@ -264,6 +265,7 @@ namespace GRC.MRM
                                                     Status = o.Status.Value,
                                                     ReminderTime = o.ReminderTime,
                                                     Id = o.Id,
+                                                    Duration=o.Duration,
                                                     CreationTime = o.CreationTime,
                                                     CreatorUserId = o.CreatorUserId,
 
@@ -648,10 +650,10 @@ namespace GRC.MRM
 
 				input.StartTime = DateTime.ParseExact(input.StartTimeS, "dd/MM/yyyy hh:mm tt", CultureInfo.InvariantCulture);
 				input.EndTime = DateTime.ParseExact(input.EndTimeS, "dd/MM/yyyy hh:mm tt", CultureInfo.InvariantCulture);
-				input.IsNotify = true;
-				input.NotificationDate = DateTime.Now;
-			input.Notification = "Meeting Notification";
-
+            //input.IsNotify = true;
+            //input.NotificationDate = DateTime.Now;
+            //input.Notification = "Meeting Notification";
+                 input.Status = 1;
                 var managementReview = ObjectMapper.Map<ManagementReview>(input);
 
 
@@ -685,13 +687,13 @@ namespace GRC.MRM
 				MeetingAttendee.UserId = itm;
 				await _meetingAttendeeRepository.InsertAsync(MeetingAttendee);
 			}
-			await BackgroundJobManager.EnqueueAsync<EmailNotificationJob, EmailNotificationJobArgs>(new EmailNotificationJobArgs
-			{
-				TenantId = (int?)AbpSession.TenantId,
-				UserIds = input.Invitess,
-				ManagementReview = input,
-				UserId = AbpSession.UserId
-			});
+			//await BackgroundJobManager.EnqueueAsync<EmailNotificationJob, EmailNotificationJobArgs>(new EmailNotificationJobArgs
+			//{
+			//	TenantId = (int?)AbpSession.TenantId,
+			//	UserIds = input.Invitess,
+			//	ManagementReview = input,
+			//	UserId = AbpSession.UserId
+			//});
 			return id;
 			
 		}
@@ -706,20 +708,21 @@ namespace GRC.MRM
 				if (input.IsCompleted)
 				{
 					input.CompletedDate = DateTime.Now;
+				input.Status = 3;
 				}
-            input.NotificationDate = DateTime.Now;
+            //input.NotificationDate = DateTime.Now;
             if (AbpSession.TenantId != null)
             {
                 input.TenantId = (int?)AbpSession.TenantId;
             }
             ObjectMapper.Map(input, managementReview);
 
-				var usermain = await UserManager.GetUserByIdAsync(AbpSession.UserId.Value);
-				var mailMessage = new StringBuilder();
+				//var usermain = await UserManager.GetUserByIdAsync(AbpSession.UserId.Value);
+				//var mailMessage = new StringBuilder();
 
 			//	var Username = _userManager.FindByIdAsync(AbpSession.GetUserId().ToString()).Result.FullName;
 
-				mailMessage = await _userEmailer.RepalceBody(input.TemplateMRM, AbpSession.TenantId);
+			//	mailMessage = await _userEmailer.RepalceBody(input.TemplateMRM, AbpSession.TenantId);
 			if (input.IsMeeting)
 			{
                 input.Notification = "Meeting Notification";
@@ -757,19 +760,19 @@ namespace GRC.MRM
 
 
                     }
-                    await BackgroundJobManager.EnqueueAsync<EmailNotificationJob, EmailNotificationJobArgs>(new EmailNotificationJobArgs
-                    {
-                        TenantId = (int?)AbpSession.TenantId,
-                        UserIds = input.Invitess,
-                        ManagementReview = input,
-                        UserId = AbpSession.UserId
-                    });
+                    //await BackgroundJobManager.EnqueueAsync<EmailNotificationJob, EmailNotificationJobArgs>(new EmailNotificationJobArgs
+                    //{
+                    //    TenantId = (int?)AbpSession.TenantId,
+                    //    UserIds = input.Invitess,
+                    //    ManagementReview = input,
+                    //    UserId = AbpSession.UserId
+                    //});
                 }
 			}
 			else
 			{
                 	await _managementReviewParticipantRepository.HardDeleteAsync(x => x.ManagementReviewId == input.Id);
-                input.Notification = "Minutes Notification";
+              //  input.Notification = "Minutes Notification";
 
                 if (input.Participant != null)
 				{
@@ -803,13 +806,13 @@ namespace GRC.MRM
 
 
 					}
-                    await BackgroundJobManager.EnqueueAsync<EmailNotificationJob, EmailNotificationJobArgs>(new EmailNotificationJobArgs
-                    {
-                        TenantId = (int?)AbpSession.TenantId,
-                        UserIds = input.Participant,
-                        ManagementReview = input,
-                        UserId = AbpSession.UserId
-                    });
+                    //await BackgroundJobManager.EnqueueAsync<EmailNotificationJob, EmailNotificationJobArgs>(new EmailNotificationJobArgs
+                    //{
+                    //    TenantId = (int?)AbpSession.TenantId,
+                    //    UserIds = input.Participant,
+                    //    ManagementReview = input,
+                    //    UserId = AbpSession.UserId
+                    //});
                 }
 			}
 
@@ -830,427 +833,427 @@ namespace GRC.MRM
 			
 		}
 
-        public async Task Renotify(EntityDto input)
-        {
+   //     public async Task Renotify(EntityDto input)
+   //     {
 
-            string htmlContent=null;
+   //         string htmlContent=null;
 
-                var managementReview = await _managementReviewRepository.FirstOrDefaultAsync((int)input.Id);
-			if (managementReview.IsCompleted)
-			{
-                //var memberparticipent = (from mp in _managementReviewParticipantRepository.GetAll()
-                //                         where mp.ManagementReviewId == input.Id
-                //                         select (long)mp.ParticipantId).ToList();
+   //             var managementReview = await _managementReviewRepository.FirstOrDefaultAsync((int)input.Id);
+			//if (managementReview.IsCompleted)
+			//{
+   //             //var memberparticipent = (from mp in _managementReviewParticipantRepository.GetAll()
+   //             //                         where mp.ManagementReviewId == input.Id
+   //             //                         select (long)mp.ParticipantId).ToList();
 
-                var viewModel = (from o in _managementReviewRepository.GetAll().Include(c => c.ManagementReviewAgendas)
-                                     //  join o1 in _managementReviewAgendaRepository.GetAll() on o.Id equals o1.ManagementReviewId
+   //             var viewModel = (from o in _managementReviewRepository.GetAll().Include(c => c.ManagementReviewAgendas)
+   //                                  //  join o1 in _managementReviewAgendaRepository.GetAll() on o.Id equals o1.ManagementReviewId
 
-                                 let Agenda = from a in _managementReviewAgendaRepository.GetAll()
-                                              where a.ManagementReviewId == o.Id
-                                              select a
-                                 let Participant = from o1 in _managementReviewParticipantRepository.GetAll()
-                                                   join o2 in _lookup_userRepository.GetAll() on o1.ParticipantId equals o2.Id
-                                                   where o1.ManagementReviewId == o.Id //o1.UserId == o2.Id &&
-                                                   select o2
-                                 //let Minutes = from a in _managementReviewAgendaRepository.GetAll()
-                                 //              join m in _agendaMinuteRepository.GetAll() on a.Id equals m.AgendaId
-                                 //              where a.ManagementReviewId == o.Id //&& a.Id==m.AgendaId
-                                 //              select m
-                                 let Task = from a in _agendaMinuteRepository.GetAll()
-                                            join m in _todolistRepository.GetAll() on a.Id equals m.MasterRecordId
-                                            where m.ModuleId == 1 && m.MasterRecordId == a.Id && o.ManagementReviewAgendas.Any(c => c.Id == a.AgendaId)
-                                            select m
+   //                              let Agenda = from a in _managementReviewAgendaRepository.GetAll()
+   //                                           where a.ManagementReviewId == o.Id
+   //                                           select a
+   //                              let Participant = from o1 in _managementReviewParticipantRepository.GetAll()
+   //                                                join o2 in _lookup_userRepository.GetAll() on o1.ParticipantId equals o2.Id
+   //                                                where o1.ManagementReviewId == o.Id //o1.UserId == o2.Id &&
+   //                                                select o2
+   //                              //let Minutes = from a in _managementReviewAgendaRepository.GetAll()
+   //                              //              join m in _agendaMinuteRepository.GetAll() on a.Id equals m.AgendaId
+   //                              //              where a.ManagementReviewId == o.Id //&& a.Id==m.AgendaId
+   //                              //              select m
+   //                              let Task = from a in _agendaMinuteRepository.GetAll()
+   //                                         join m in _todolistRepository.GetAll() on a.Id equals m.MasterRecordId
+   //                                         where m.ModuleId == 1 && m.MasterRecordId == a.Id && o.ManagementReviewAgendas.Any(c => c.Id == a.AgendaId)
+   //                                         select m
 
-                                 where o.Id == input.Id
-                                 select new GetManagementReviewForViewDto()
-                                 {
-                                     ManagementReview = new ManagementReviewDto
-                                     {
-                                         Objective = o.Objective,
-                                         StartTime = o.StartTime,
-                                         EndTime = o.EndTime,
-                                         TenantId=o.TenantId,
-                                         MeetingLocation = o.MeetingLocation,
-                                         MeetingType = (from o1 in _lookup_ltMeetingTypeRepository.GetAll() where o1.Id == o.MeetingTypeId select o1.MeetingTypeName).FirstOrDefault(),
-                                         OrganizationUnit = (from o1 in _organizationUnitRepository.GetAll() where o1.Id == o.OrganizationUnitId select o1.DisplayName).FirstOrDefault(),
-                                     },
-                                     Agenda = ObjectMapper.Map<List<ManagementReviewAgendaDto>>(Agenda),
-                                     Participant = ObjectMapper.Map<List<UserLoginInfoDto>>(Participant),
-                                    // Minutes = ObjectMapper.Map<List<AgendaMinuteDto>>(Minutes),
-                                     Task = ObjectMapper.Map<List<TodolistDto>>(Task.Include(c => c.AssignedToFk))
+   //                              where o.Id == input.Id
+   //                              select new GetManagementReviewForViewDto()
+   //                              {
+   //                                  ManagementReview = new ManagementReviewDto
+   //                                  {
+   //                                      Objective = o.Objective,
+   //                                      StartTime = o.StartTime,
+   //                                      EndTime = o.EndTime,
+   //                                      TenantId=o.TenantId,
+   //                                      MeetingLocation = o.MeetingLocation,
+   //                                      MeetingType = (from o1 in _lookup_ltMeetingTypeRepository.GetAll() where o1.Id == o.MeetingTypeId select o1.MeetingTypeName).FirstOrDefault(),
+   //                                      OrganizationUnit = (from o1 in _organizationUnitRepository.GetAll() where o1.Id == o.OrganizationUnitId select o1.DisplayName).FirstOrDefault(),
+   //                                  },
+   //                                  Agenda = ObjectMapper.Map<List<ManagementReviewAgendaDto>>(Agenda),
+   //                                  Participant = ObjectMapper.Map<List<UserLoginInfoDto>>(Participant),
+   //                                 // Minutes = ObjectMapper.Map<List<AgendaMinuteDto>>(Minutes),
+   //                                  Task = ObjectMapper.Map<List<TodolistDto>>(Task.Include(c => c.AssignedToFk))
 
-                                 }).ToList();
+   //                              }).ToList();
 
-                if (viewModel.Count() > 0)
-                {
-                    foreach (var itm in viewModel)
-                    {
-                        var htmlBuilder = new StringBuilder();
+   //             if (viewModel.Count() > 0)
+   //             {
+   //                 foreach (var itm in viewModel)
+   //                 {
+   //                     var htmlBuilder = new StringBuilder();
 
-                        htmlBuilder.AppendLine(@"<div data-size=""A4"" class=""templateMRM"">");
-                        htmlBuilder.AppendLine(@"    <div class=""row"">");
-                        htmlBuilder.AppendLine(@"        <div class=""col-sm-12"">");
-                        htmlBuilder.AppendLine(@"            <div class=""d-flex align-items-center mb-5"">");
-                        htmlBuilder.AppendLine(@"                <h2 class=""keep-print-font fw-500 mb-0 text-primary flex-1 position-relative"">");
-                        htmlBuilder.AppendLine(@"                    <img src=""https://mynextlevel.online/TenantCustomization/GetLogo?tenantId=" + itm.ManagementReview.TenantId + @""" width=""150"" height=""55"" alt=""Next Level"">");
-                        htmlBuilder.AppendLine(@"                    <small class=""text-muted mb-0 fs-xs""></small>");
-                        htmlBuilder.AppendLine(@"                </h2>");
-                        htmlBuilder.AppendLine(@"            </div>");
-                        htmlBuilder.AppendLine(@"            <h3 class=""fw-300 display-4 fw-500 color-primary-600 keep-print-font pt-4 l-h-n m-0"">");
-                        htmlBuilder.AppendLine(@"                " + L("MeetingMinutes"));
-                        htmlBuilder.AppendLine(@"            </h3>");
-                        htmlBuilder.AppendLine(@"        </div>");
-                        htmlBuilder.AppendLine(@"    </div>");
-                        htmlBuilder.AppendLine(@"    <div class=""row"">");
-                        htmlBuilder.AppendLine(@"        <div class=""col-sm-12 d-flex"">");
-                        htmlBuilder.AppendLine(@"            <div class=""table-responsive"">");
-                        htmlBuilder.AppendLine(@"                <table class=""table table-clean table-sm align-self-end"">");
-                        htmlBuilder.AppendLine(@"                    <tbody>");
-                        htmlBuilder.AppendLine(@"                        <tr>");
-                        htmlBuilder.AppendLine(@"                            <td><strong>" + L("Objective") + @":</strong></td>");
-                        htmlBuilder.AppendLine(@"                            <td>" + itm.ManagementReview.Objective + @"</td>");
-                        htmlBuilder.AppendLine(@"                        </tr>");
-                        htmlBuilder.AppendLine(@"                        <tr>");
-                        htmlBuilder.AppendLine(@"                            <td><strong>" + L("MeetingType") + @":</strong></td>");
-                        htmlBuilder.AppendLine(@"                            <td>" + itm.ManagementReview.MeetingType + @"</td>");
-                        htmlBuilder.AppendLine(@"                        </tr>");
-                        htmlBuilder.AppendLine(@"                        <tr>");
-                        htmlBuilder.AppendLine(@"                            <td><strong>" + L("Department") + @":</strong></td>");
-                        htmlBuilder.AppendLine(@"                            <td>" + itm.ManagementReview.OrganizationUnit + @"</td>");
-                        htmlBuilder.AppendLine(@"                        </tr>");
-                        htmlBuilder.AppendLine(@"                        <tr>");
-                        htmlBuilder.AppendLine(@"                            <td><strong>" + L("MeetingDate") + @":</strong></td>");
-                        htmlBuilder.AppendLine(@"                            <td>" + itm.ManagementReview.StartTime.ToString("ddd, dd MMM yyy") + @"</td>");
-                        htmlBuilder.AppendLine(@"                        </tr>");
-                        htmlBuilder.AppendLine(@"                        <tr>");
-                        htmlBuilder.AppendLine(@"                            <td><strong>" + L("Starttime") + @":</strong></td>");
-                        htmlBuilder.AppendLine(@"                            <td>" + itm.ManagementReview.StartTime.ToString("hh:mm tt") + @"</td>");
-                        htmlBuilder.AppendLine(@"                        </tr>");
-                        htmlBuilder.AppendLine(@"                        <tr>");
-                        htmlBuilder.AppendLine(@"                            <td><strong>" + L("Endtime") + @":</strong></td>");
-                        htmlBuilder.AppendLine(@"                            <td>" + itm.ManagementReview.EndTime.ToString("hh:mm tt") + @"</td>");
-                        htmlBuilder.AppendLine(@"                        </tr>");
-                        htmlBuilder.AppendLine(@"                        <tr>");
-                        htmlBuilder.AppendLine(@"                            <td><strong>" + L("Duration") + @":</strong></td>");
-                        htmlBuilder.AppendLine(@"                            <td>" +
-                            (itm.ManagementReview.EndTime.Subtract(itm.ManagementReview.StartTime).Hours == 0
-                                ? itm.ManagementReview.EndTime.Subtract(itm.ManagementReview.StartTime).Minutes + " Minutes"
-                                : (itm.ManagementReview.EndTime.Subtract(itm.ManagementReview.StartTime).Minutes == 0
-                                    ? itm.ManagementReview.EndTime.Subtract(itm.ManagementReview.StartTime).Hours + " Hour"
-                                    : itm.ManagementReview.EndTime.Subtract(itm.ManagementReview.StartTime).Hours + ":" + itm.ManagementReview.EndTime.Subtract(itm.ManagementReview.StartTime).Minutes + " Hours")) +
-                            @"</td>");
-                        htmlBuilder.AppendLine(@"                        </tr>");
-                        htmlBuilder.AppendLine(@"                        <tr>");
-                        htmlBuilder.AppendLine(@"                            <td><strong>" + L("MeetinglocationOrMeetinglink") + @":</strong></td>");
-                        htmlBuilder.AppendLine(@"                            <td>" + itm.ManagementReview.MeetingLocation + @"</td>");
-                        htmlBuilder.AppendLine(@"                        </tr>");
-                        htmlBuilder.AppendLine(@"                    </tbody>");
-                        htmlBuilder.AppendLine(@"                </table>");
-                        htmlBuilder.AppendLine(@"            </div>");
-                        htmlBuilder.AppendLine(@"        </div>");
-                        htmlBuilder.AppendLine(@"    </div>");
-                        htmlBuilder.AppendLine(@"    <div class=""row"">");
-                        htmlBuilder.AppendLine(@"        <div class=""col-sm-12"">");
-                        htmlBuilder.AppendLine(@"            <div class=""table"">");
-                        htmlBuilder.AppendLine(@"                <table class=""table mt-5"">");
-                        htmlBuilder.AppendLine(@"                    <thead class=""bg-primary-500"">");
-                        htmlBuilder.AppendLine(@"                        <tr>");
-                        htmlBuilder.AppendLine(@"                            <th class=""""> " + L("Thismeetingcoveredthefollowingkeytopics") + " : " + L("MeetingAgenda") + @"</th>");
-                        htmlBuilder.AppendLine(@"                        </tr>");
-                        htmlBuilder.AppendLine(@"                    </thead>");
-                        htmlBuilder.AppendLine(@"                    <tbody>");
-                        int i = 1;
-                        foreach (var itma in itm.Agenda)
-                        {
-                            htmlBuilder.AppendLine(@"                        <tr>");
-                            htmlBuilder.AppendLine(@"                            <td class=""""><strong>" + i + "- " + itma.MeetingAgenda + @"</strong></td>");
-                          //  foreach (var itmb in itm.Minutes)
-                          //  {
-                                if (itma.Notes !=null)
-                                {
-                                    htmlBuilder.AppendLine(@"                        <tr>");
-                                    htmlBuilder.AppendLine(@"                            <td class="""">" + itma.Notes + @"</td>");
-                                    htmlBuilder.AppendLine(@"                        </tr>");
-                                }
-                           // }
-                            htmlBuilder.AppendLine(@"                        </tr>");
-                            i++;
-                        }
-                        htmlBuilder.AppendLine(@"                    </tbody>");
-                        htmlBuilder.AppendLine(@"                </table>");
-                        htmlBuilder.AppendLine(@"            </div>");
-                        htmlBuilder.AppendLine(@"        </div>");
-                        htmlBuilder.AppendLine(@"    </div>");
-                        if (itm.Task.Count > 0)
-                        {
-                            htmlBuilder.AppendLine(@"    <div class=""row"">");
-                            htmlBuilder.AppendLine(@"        <div class=""col-sm-12"">");
-                            htmlBuilder.AppendLine(@"            <div class=""table"">");
-                            htmlBuilder.AppendLine(@"                <table class=""table mt-5"">");
-                            htmlBuilder.AppendLine(@"                    <thead class=""bg-primary-500"">");
-                            htmlBuilder.AppendLine(@"                        <tr>");
-                            htmlBuilder.AppendLine(@"                            <th>" + L("TaskTitle") + @"</th>");
-                            htmlBuilder.AppendLine(@"                            <th>" + L("TaskDetail") + @"</th>");
-                            htmlBuilder.AppendLine(@"                            <th>" + L("DueDate") + @"</th>");
-                            htmlBuilder.AppendLine(@"                            <th>" + L("TaskStatus") + @"</th>");
-                            htmlBuilder.AppendLine(@"                            <th>" + L("TaskPriority") + @"</th>");
-                            htmlBuilder.AppendLine(@"                            <th>" + L("AssignedTo") + @"</th>");
-                            htmlBuilder.AppendLine(@"                        </tr>");
-                            htmlBuilder.AppendLine(@"                    </thead>");
-                            htmlBuilder.AppendLine(@"                    <tbody>");
-                            foreach (var itms in itm.Task)
-                            {
-                                htmlBuilder.AppendLine(@"                        <tr>");
-                                htmlBuilder.AppendLine(@"                            <td class=""""><strong>" + itms.Title + @"</strong></td>");
-                                htmlBuilder.AppendLine(@"                            <td class="""">" + itms.Description + @"</td>");
-                                htmlBuilder.AppendLine(@"                            <td class="""">" + itms.DueDate.Value.ToString("dd/MM/yyyy") + @"</td>");
-                                htmlBuilder.AppendLine(@"                            <td class="""">" + (itms.Status == 1 ? "New" : itms.Status == 2 ? "In Progress" : itms.Status == 3 ? "On Hold" : "Completed") + @"</td>");
-                                htmlBuilder.AppendLine(@"                            <td class="""">" + (itms.Priority == 1 ? "Low" : itms.Priority == 2 ? "Medium" : itms.Priority == 3 ? "High" : "Urgent") + @"</td>");
-                                htmlBuilder.AppendLine(@"                            <td class="""">" + itms.AssignedToFk.FullName + @"</td>");
-                                htmlBuilder.AppendLine(@"                        </tr>");
-                            }
-                            htmlBuilder.AppendLine(@"                    </tbody>");
-                            htmlBuilder.AppendLine(@"                </table>");
-                            htmlBuilder.AppendLine(@"            </div>");
-                            htmlBuilder.AppendLine(@"        </div>");
-                            htmlBuilder.AppendLine(@"    </div>");
-                        }
-                        htmlBuilder.AppendLine(@"    <div class=""row"">");
-                        htmlBuilder.AppendLine(@"        <div class=""col-md-2"">");
-                        htmlBuilder.AppendLine(@"            <label for=""ManagementReview_StartTime""><strong> " + L("Attendees") + @":</strong></label>");
-                        htmlBuilder.AppendLine(@"        </div>");
-                        htmlBuilder.AppendLine(@"        <div class=""col-md-10"">");
-                        foreach (var itma in itm.Participant)
-                        {
-                            var profilePicture = "https://mynextlevel.online/Profile/GetProfilePictureByUser?userId=" + itma.Id + "&profilePictureId=" + itma.ProfilePictureId;
-                            htmlBuilder.AppendLine(@"            <a href=""#"" class=""btn-m-s"">");
-                            htmlBuilder.AppendLine(@"                <img src=""" + profilePicture + @""" class=""profile-image-sm rounded-circle"" alt=""aa"" />" + itma.Name + " " + itma.Surname);
-                            htmlBuilder.AppendLine(@"            </a>");
-                        }
-                        htmlBuilder.AppendLine(@"        </div>");
-                        htmlBuilder.AppendLine(@"    </div>");
-                        htmlBuilder.AppendLine(@"</div>");
+   //                     htmlBuilder.AppendLine(@"<div data-size=""A4"" class=""templateMRM"">");
+   //                     htmlBuilder.AppendLine(@"    <div class=""row"">");
+   //                     htmlBuilder.AppendLine(@"        <div class=""col-sm-12"">");
+   //                     htmlBuilder.AppendLine(@"            <div class=""d-flex align-items-center mb-5"">");
+   //                     htmlBuilder.AppendLine(@"                <h2 class=""keep-print-font fw-500 mb-0 text-primary flex-1 position-relative"">");
+   //                     htmlBuilder.AppendLine(@"                    <img src=""https://mynextlevel.online/TenantCustomization/GetLogo?tenantId=" + itm.ManagementReview.TenantId + @""" width=""150"" height=""55"" alt=""Next Level"">");
+   //                     htmlBuilder.AppendLine(@"                    <small class=""text-muted mb-0 fs-xs""></small>");
+   //                     htmlBuilder.AppendLine(@"                </h2>");
+   //                     htmlBuilder.AppendLine(@"            </div>");
+   //                     htmlBuilder.AppendLine(@"            <h3 class=""fw-300 display-4 fw-500 color-primary-600 keep-print-font pt-4 l-h-n m-0"">");
+   //                     htmlBuilder.AppendLine(@"                " + L("MeetingMinutes"));
+   //                     htmlBuilder.AppendLine(@"            </h3>");
+   //                     htmlBuilder.AppendLine(@"        </div>");
+   //                     htmlBuilder.AppendLine(@"    </div>");
+   //                     htmlBuilder.AppendLine(@"    <div class=""row"">");
+   //                     htmlBuilder.AppendLine(@"        <div class=""col-sm-12 d-flex"">");
+   //                     htmlBuilder.AppendLine(@"            <div class=""table-responsive"">");
+   //                     htmlBuilder.AppendLine(@"                <table class=""table table-clean table-sm align-self-end"">");
+   //                     htmlBuilder.AppendLine(@"                    <tbody>");
+   //                     htmlBuilder.AppendLine(@"                        <tr>");
+   //                     htmlBuilder.AppendLine(@"                            <td><strong>" + L("Objective") + @":</strong></td>");
+   //                     htmlBuilder.AppendLine(@"                            <td>" + itm.ManagementReview.Objective + @"</td>");
+   //                     htmlBuilder.AppendLine(@"                        </tr>");
+   //                     htmlBuilder.AppendLine(@"                        <tr>");
+   //                     htmlBuilder.AppendLine(@"                            <td><strong>" + L("MeetingType") + @":</strong></td>");
+   //                     htmlBuilder.AppendLine(@"                            <td>" + itm.ManagementReview.MeetingType + @"</td>");
+   //                     htmlBuilder.AppendLine(@"                        </tr>");
+   //                     htmlBuilder.AppendLine(@"                        <tr>");
+   //                     htmlBuilder.AppendLine(@"                            <td><strong>" + L("Department") + @":</strong></td>");
+   //                     htmlBuilder.AppendLine(@"                            <td>" + itm.ManagementReview.OrganizationUnit + @"</td>");
+   //                     htmlBuilder.AppendLine(@"                        </tr>");
+   //                     htmlBuilder.AppendLine(@"                        <tr>");
+   //                     htmlBuilder.AppendLine(@"                            <td><strong>" + L("MeetingDate") + @":</strong></td>");
+   //                     htmlBuilder.AppendLine(@"                            <td>" + itm.ManagementReview.StartTime.ToString("ddd, dd MMM yyy") + @"</td>");
+   //                     htmlBuilder.AppendLine(@"                        </tr>");
+   //                     htmlBuilder.AppendLine(@"                        <tr>");
+   //                     htmlBuilder.AppendLine(@"                            <td><strong>" + L("Starttime") + @":</strong></td>");
+   //                     htmlBuilder.AppendLine(@"                            <td>" + itm.ManagementReview.StartTime.ToString("hh:mm tt") + @"</td>");
+   //                     htmlBuilder.AppendLine(@"                        </tr>");
+   //                     htmlBuilder.AppendLine(@"                        <tr>");
+   //                     htmlBuilder.AppendLine(@"                            <td><strong>" + L("Endtime") + @":</strong></td>");
+   //                     htmlBuilder.AppendLine(@"                            <td>" + itm.ManagementReview.EndTime.ToString("hh:mm tt") + @"</td>");
+   //                     htmlBuilder.AppendLine(@"                        </tr>");
+   //                     htmlBuilder.AppendLine(@"                        <tr>");
+   //                     htmlBuilder.AppendLine(@"                            <td><strong>" + L("Duration") + @":</strong></td>");
+   //                     htmlBuilder.AppendLine(@"                            <td>" +
+   //                         (itm.ManagementReview.EndTime.Subtract(itm.ManagementReview.StartTime).Hours == 0
+   //                             ? itm.ManagementReview.EndTime.Subtract(itm.ManagementReview.StartTime).Minutes + " Minutes"
+   //                             : (itm.ManagementReview.EndTime.Subtract(itm.ManagementReview.StartTime).Minutes == 0
+   //                                 ? itm.ManagementReview.EndTime.Subtract(itm.ManagementReview.StartTime).Hours + " Hour"
+   //                                 : itm.ManagementReview.EndTime.Subtract(itm.ManagementReview.StartTime).Hours + ":" + itm.ManagementReview.EndTime.Subtract(itm.ManagementReview.StartTime).Minutes + " Hours")) +
+   //                         @"</td>");
+   //                     htmlBuilder.AppendLine(@"                        </tr>");
+   //                     htmlBuilder.AppendLine(@"                        <tr>");
+   //                     htmlBuilder.AppendLine(@"                            <td><strong>" + L("MeetinglocationOrMeetinglink") + @":</strong></td>");
+   //                     htmlBuilder.AppendLine(@"                            <td>" + itm.ManagementReview.MeetingLocation + @"</td>");
+   //                     htmlBuilder.AppendLine(@"                        </tr>");
+   //                     htmlBuilder.AppendLine(@"                    </tbody>");
+   //                     htmlBuilder.AppendLine(@"                </table>");
+   //                     htmlBuilder.AppendLine(@"            </div>");
+   //                     htmlBuilder.AppendLine(@"        </div>");
+   //                     htmlBuilder.AppendLine(@"    </div>");
+   //                     htmlBuilder.AppendLine(@"    <div class=""row"">");
+   //                     htmlBuilder.AppendLine(@"        <div class=""col-sm-12"">");
+   //                     htmlBuilder.AppendLine(@"            <div class=""table"">");
+   //                     htmlBuilder.AppendLine(@"                <table class=""table mt-5"">");
+   //                     htmlBuilder.AppendLine(@"                    <thead class=""bg-primary-500"">");
+   //                     htmlBuilder.AppendLine(@"                        <tr>");
+   //                     htmlBuilder.AppendLine(@"                            <th class=""""> " + L("Thismeetingcoveredthefollowingkeytopics") + " : " + L("MeetingAgenda") + @"</th>");
+   //                     htmlBuilder.AppendLine(@"                        </tr>");
+   //                     htmlBuilder.AppendLine(@"                    </thead>");
+   //                     htmlBuilder.AppendLine(@"                    <tbody>");
+   //                     int i = 1;
+   //                     foreach (var itma in itm.Agenda)
+   //                     {
+   //                         htmlBuilder.AppendLine(@"                        <tr>");
+   //                         htmlBuilder.AppendLine(@"                            <td class=""""><strong>" + i + "- " + itma.MeetingAgenda + @"</strong></td>");
+   //                       //  foreach (var itmb in itm.Minutes)
+   //                       //  {
+   //                             if (itma.Notes !=null)
+   //                             {
+   //                                 htmlBuilder.AppendLine(@"                        <tr>");
+   //                                 htmlBuilder.AppendLine(@"                            <td class="""">" + itma.Notes + @"</td>");
+   //                                 htmlBuilder.AppendLine(@"                        </tr>");
+   //                             }
+   //                        // }
+   //                         htmlBuilder.AppendLine(@"                        </tr>");
+   //                         i++;
+   //                     }
+   //                     htmlBuilder.AppendLine(@"                    </tbody>");
+   //                     htmlBuilder.AppendLine(@"                </table>");
+   //                     htmlBuilder.AppendLine(@"            </div>");
+   //                     htmlBuilder.AppendLine(@"        </div>");
+   //                     htmlBuilder.AppendLine(@"    </div>");
+   //                     if (itm.Task.Count > 0)
+   //                     {
+   //                         htmlBuilder.AppendLine(@"    <div class=""row"">");
+   //                         htmlBuilder.AppendLine(@"        <div class=""col-sm-12"">");
+   //                         htmlBuilder.AppendLine(@"            <div class=""table"">");
+   //                         htmlBuilder.AppendLine(@"                <table class=""table mt-5"">");
+   //                         htmlBuilder.AppendLine(@"                    <thead class=""bg-primary-500"">");
+   //                         htmlBuilder.AppendLine(@"                        <tr>");
+   //                         htmlBuilder.AppendLine(@"                            <th>" + L("TaskTitle") + @"</th>");
+   //                         htmlBuilder.AppendLine(@"                            <th>" + L("TaskDetail") + @"</th>");
+   //                         htmlBuilder.AppendLine(@"                            <th>" + L("DueDate") + @"</th>");
+   //                         htmlBuilder.AppendLine(@"                            <th>" + L("TaskStatus") + @"</th>");
+   //                         htmlBuilder.AppendLine(@"                            <th>" + L("TaskPriority") + @"</th>");
+   //                         htmlBuilder.AppendLine(@"                            <th>" + L("AssignedTo") + @"</th>");
+   //                         htmlBuilder.AppendLine(@"                        </tr>");
+   //                         htmlBuilder.AppendLine(@"                    </thead>");
+   //                         htmlBuilder.AppendLine(@"                    <tbody>");
+   //                         foreach (var itms in itm.Task)
+   //                         {
+   //                             htmlBuilder.AppendLine(@"                        <tr>");
+   //                             htmlBuilder.AppendLine(@"                            <td class=""""><strong>" + itms.Title + @"</strong></td>");
+   //                             htmlBuilder.AppendLine(@"                            <td class="""">" + itms.Description + @"</td>");
+   //                             htmlBuilder.AppendLine(@"                            <td class="""">" + itms.DueDate.Value.ToString("dd/MM/yyyy") + @"</td>");
+   //                             htmlBuilder.AppendLine(@"                            <td class="""">" + (itms.Status == 1 ? "New" : itms.Status == 2 ? "In Progress" : itms.Status == 3 ? "On Hold" : "Completed") + @"</td>");
+   //                             htmlBuilder.AppendLine(@"                            <td class="""">" + (itms.Priority == 1 ? "Low" : itms.Priority == 2 ? "Medium" : itms.Priority == 3 ? "High" : "Urgent") + @"</td>");
+   //                             htmlBuilder.AppendLine(@"                            <td class="""">" + itms.AssignedToFk.FullName + @"</td>");
+   //                             htmlBuilder.AppendLine(@"                        </tr>");
+   //                         }
+   //                         htmlBuilder.AppendLine(@"                    </tbody>");
+   //                         htmlBuilder.AppendLine(@"                </table>");
+   //                         htmlBuilder.AppendLine(@"            </div>");
+   //                         htmlBuilder.AppendLine(@"        </div>");
+   //                         htmlBuilder.AppendLine(@"    </div>");
+   //                     }
+   //                     htmlBuilder.AppendLine(@"    <div class=""row"">");
+   //                     htmlBuilder.AppendLine(@"        <div class=""col-md-2"">");
+   //                     htmlBuilder.AppendLine(@"            <label for=""ManagementReview_StartTime""><strong> " + L("Attendees") + @":</strong></label>");
+   //                     htmlBuilder.AppendLine(@"        </div>");
+   //                     htmlBuilder.AppendLine(@"        <div class=""col-md-10"">");
+   //                     foreach (var itma in itm.Participant)
+   //                     {
+   //                         var profilePicture = "https://mynextlevel.online/Profile/GetProfilePictureByUser?userId=" + itma.Id + "&profilePictureId=" + itma.ProfilePictureId;
+   //                         htmlBuilder.AppendLine(@"            <a href=""#"" class=""btn-m-s"">");
+   //                         htmlBuilder.AppendLine(@"                <img src=""" + profilePicture + @""" class=""profile-image-sm rounded-circle"" alt=""aa"" />" + itma.Name + " " + itma.Surname);
+   //                         htmlBuilder.AppendLine(@"            </a>");
+   //                     }
+   //                     htmlBuilder.AppendLine(@"        </div>");
+   //                     htmlBuilder.AppendLine(@"    </div>");
+   //                     htmlBuilder.AppendLine(@"</div>");
 
-                         htmlContent = htmlBuilder.ToString();
-                        // Do something with htmlContent, e.g., render it to a view or return as a response  
-                    }
-                }
-                await BackgroundJobManager.EnqueueAsync<EmailNotificationJob, EmailNotificationJobArgs>(new EmailNotificationJobArgs
-                {
-                    TenantId = (int?)AbpSession.TenantId,
-                    UserIds = viewModel.FirstOrDefault().Participant.Select(c=>c.Id).ToList(),
-                    Template= htmlContent,
-                    ManagementReview = ObjectMapper.Map<CreateOrEditManagementReviewDto>(managementReview),
-                    UserId = AbpSession.UserId
-                });
-            }
+   //                      htmlContent = htmlBuilder.ToString();
+   //                     // Do something with htmlContent, e.g., render it to a view or return as a response  
+   //                 }
+   //             }
+   //             await BackgroundJobManager.EnqueueAsync<EmailNotificationJob, EmailNotificationJobArgs>(new EmailNotificationJobArgs
+   //             {
+   //                 TenantId = (int?)AbpSession.TenantId,
+   //                 UserIds = viewModel.FirstOrDefault().Participant.Select(c=>c.Id).ToList(),
+   //                 Template= htmlContent,
+   //                 ManagementReview = ObjectMapper.Map<CreateOrEditManagementReviewDto>(managementReview),
+   //                 UserId = AbpSession.UserId
+   //             });
+   //         }
 
-			else
-			{
+			//else
+			//{
 
                 
-                var viewModel = (from o in _managementReviewRepository.GetAll()
-                                 let Agenda = from a in _managementReviewAgendaRepository.GetAll()
-                                              where a.ManagementReviewId == o.Id
-                                              select a
-                                 let Invitees = from o1 in _meetingAttendeeRepository.GetAll()
-                                                join o2 in _lookup_userRepository.GetAll() on o1.UserId equals o2.Id
-                                                where o1.ManagementReviewId == o.Id //o1.UserId == o2.Id &&
-                                                select o2
-                                                //let Minutes = from a in _managementReviewAgendaRepository.GetAll()
-                                                //              join m in _agendaMinuteRepository.GetAll() on a.Id equals m.AgendaId
-                                                //              where a.ManagementReviewId == o.Id //&& a.Id==m.AgendaId
-                                                //              select m
-                                                //let Task = from a in _agendaMinuteRepository.GetAll()
-                                                //           join m in _agendaTaskRepository.GetAll() on a.Id equals m.MasterRecordId
-                                                //           where m.ModuleId == 1
-                                                //           select m
+   //             var viewModel = (from o in _managementReviewRepository.GetAll()
+   //                              let Agenda = from a in _managementReviewAgendaRepository.GetAll()
+   //                                           where a.ManagementReviewId == o.Id
+   //                                           select a
+   //                              let Invitees = from o1 in _meetingAttendeeRepository.GetAll()
+   //                                             join o2 in _lookup_userRepository.GetAll() on o1.UserId equals o2.Id
+   //                                             where o1.ManagementReviewId == o.Id //o1.UserId == o2.Id &&
+   //                                             select o2
+   //                                             //let Minutes = from a in _managementReviewAgendaRepository.GetAll()
+   //                                             //              join m in _agendaMinuteRepository.GetAll() on a.Id equals m.AgendaId
+   //                                             //              where a.ManagementReviewId == o.Id //&& a.Id==m.AgendaId
+   //                                             //              select m
+   //                                             //let Task = from a in _agendaMinuteRepository.GetAll()
+   //                                             //           join m in _agendaTaskRepository.GetAll() on a.Id equals m.MasterRecordId
+   //                                             //           where m.ModuleId == 1
+   //                                             //           select m
 
-                                 where o.Id == input.Id
-                                 select new GetManagementReviewForViewDto()
-                                 {
-                                     ManagementReview = new ManagementReviewDto
-                                     {
-                                         Objective = o.Objective,
-                                         StartTime = o.StartTime,
-                                         EndTime = o.EndTime,
-                                         TenantId = o.TenantId,
-                                         MeetingLocation = o.MeetingLocation,
-                                         MeetingType = (from o1 in _lookup_ltMeetingTypeRepository.GetAll() where o1.Id == o.MeetingTypeId select o1.MeetingTypeName).FirstOrDefault(),
-                                         OrganizationUnit = (from o1 in _organizationUnitRepository.GetAll() where o1.Id == o.OrganizationUnitId select o1.DisplayName).FirstOrDefault(),
-                                     },
-                                     Agenda = ObjectMapper.Map<List<ManagementReviewAgendaDto>>(Agenda),
-                                     Invitee = ObjectMapper.Map<List<UserLoginInfoDto>>(Invitees),
-                                     //   Minutes = ObjectMapper.Map<List<AgendaMinuteDto>>(Minutes),
-                                     //Task= ObjectMapper.Map<List<AgendaTaskDto>>(Task)
+   //                              where o.Id == input.Id
+   //                              select new GetManagementReviewForViewDto()
+   //                              {
+   //                                  ManagementReview = new ManagementReviewDto
+   //                                  {
+   //                                      Objective = o.Objective,
+   //                                      StartTime = o.StartTime,
+   //                                      EndTime = o.EndTime,
+   //                                      TenantId = o.TenantId,
+   //                                      MeetingLocation = o.MeetingLocation,
+   //                                      MeetingType = (from o1 in _lookup_ltMeetingTypeRepository.GetAll() where o1.Id == o.MeetingTypeId select o1.MeetingTypeName).FirstOrDefault(),
+   //                                      OrganizationUnit = (from o1 in _organizationUnitRepository.GetAll() where o1.Id == o.OrganizationUnitId select o1.DisplayName).FirstOrDefault(),
+   //                                  },
+   //                                  Agenda = ObjectMapper.Map<List<ManagementReviewAgendaDto>>(Agenda),
+   //                                  Invitee = ObjectMapper.Map<List<UserLoginInfoDto>>(Invitees),
+   //                                  //   Minutes = ObjectMapper.Map<List<AgendaMinuteDto>>(Minutes),
+   //                                  //Task= ObjectMapper.Map<List<AgendaTaskDto>>(Task)
 
-                                 }).ToList();
+   //                              }).ToList();
 
-                if (viewModel.Count() > 0)
-                {
-                    foreach (var itm in viewModel)
-                    {
-                        var htmlBuilder = new StringBuilder();
+   //             if (viewModel.Count() > 0)
+   //             {
+   //                 foreach (var itm in viewModel)
+   //                 {
+   //                     var htmlBuilder = new StringBuilder();
 
-                        htmlBuilder.AppendLine(@"<div data-size=""A4"" id=""tempMRM"" class=""templateMRM"">");
-                        htmlBuilder.AppendLine(@"    <div class=""row"">");
-                        htmlBuilder.AppendLine(@"        <div class=""col-sm-12"">");
-                        htmlBuilder.AppendLine(@"            <div class=""d-flex align-items-center mb-5"">");
-                        htmlBuilder.AppendLine(@"                <h2 class=""keep-print-font fw-500 mb-0 text-primary flex-1 position-relative"">");
-                        htmlBuilder.AppendLine(@"                    <img src=""https://mynextlevel.online/TenantCustomization/GetLogo?tenantId=" + itm.ManagementReview.TenantId + @""" width=""150"" height=""55"" alt=""Next Level"">");
-                        htmlBuilder.AppendLine(@"                    <small class=""text-muted mb-0 fs-xs""></small>");
-                        htmlBuilder.AppendLine(@"                </h2>");
-                        htmlBuilder.AppendLine(@"            </div>");
-                        htmlBuilder.AppendLine(@"            <h3 class=""fw-300 display-4 fw-500 color-primary-600 keep-print-font pt-4 l-h-n m-0"">");
-                        htmlBuilder.AppendLine(@"                " + L("MeetingNotification"));
-                        htmlBuilder.AppendLine(@"            </h3>");
-                        htmlBuilder.AppendLine(@"        </div>");
-                        htmlBuilder.AppendLine(@"    </div>");
-                        htmlBuilder.AppendLine(@"    <div class=""row"">");
-                        htmlBuilder.AppendLine(@"        <div class=""col-sm-12 d-flex"">");
-                        htmlBuilder.AppendLine(@"            <div class=""table-responsive"">");
-                        htmlBuilder.AppendLine(@"                <table class=""table table-clean table-sm align-self-end"">");
-                        htmlBuilder.AppendLine(@"                    <tbody>");
-                        htmlBuilder.AppendLine(@"                        <tr>");
-                        htmlBuilder.AppendLine(@"                            <td><strong>" + L("Objective") + @":</strong></td>");
-                        htmlBuilder.AppendLine(@"                            <td>" + itm.ManagementReview.Objective + @"</td>");
-                        htmlBuilder.AppendLine(@"                        </tr>");
-                        htmlBuilder.AppendLine(@"                        <tr>");
-                        htmlBuilder.AppendLine(@"                            <td><strong>" + L("MeetingType") + @":</strong></td>");
-                        htmlBuilder.AppendLine(@"                            <td>" + itm.ManagementReview.MeetingType + @"</td>");
-                        htmlBuilder.AppendLine(@"                        </tr>");
-                        htmlBuilder.AppendLine(@"                        <tr>");
-                        htmlBuilder.AppendLine(@"                            <td><strong>" + L("Department") + @":</strong></td>");
-                        htmlBuilder.AppendLine(@"                            <td>" + itm.ManagementReview.OrganizationUnit + @"</td>");
-                        htmlBuilder.AppendLine(@"                        </tr>");
-                        htmlBuilder.AppendLine(@"                        <tr>");
-                        htmlBuilder.AppendLine(@"                            <td><strong>" + L("MeetingDate") + @":</strong></td>");
-                        htmlBuilder.AppendLine(@"                            <td>" + itm.ManagementReview.StartTime.ToString("ddd, dd MMM yyy") + @"</td>");
-                        htmlBuilder.AppendLine(@"                        </tr>");
-                        htmlBuilder.AppendLine(@"                        <tr>");
-                        htmlBuilder.AppendLine(@"                            <td><strong>" + L("Starttime") + @":</strong></td>");
-                        htmlBuilder.AppendLine(@"                            <td>" + itm.ManagementReview.StartTime.ToString("hh:mm tt") + @"</td>");
-                        htmlBuilder.AppendLine(@"                        </tr>");
-                        htmlBuilder.AppendLine(@"                        <tr>");
-                        htmlBuilder.AppendLine(@"                            <td><strong>" + L("Endtime") + @":</strong></td>");
-                        htmlBuilder.AppendLine(@"                            <td>" + itm.ManagementReview.EndTime.ToString("hh:mm tt") + @"</td>");
-                        htmlBuilder.AppendLine(@"                        </tr>");
-                        htmlBuilder.AppendLine(@"                        <tr>");
-                        htmlBuilder.AppendLine(@"                            <td><strong>" + L("Duration") + @":</strong></td>");
-                        htmlBuilder.AppendLine(@"                            <td>" +
-                            (itm.ManagementReview.EndTime.Subtract(itm.ManagementReview.StartTime).Hours == 0
-                                ? itm.ManagementReview.EndTime.Subtract(itm.ManagementReview.StartTime).Minutes + " Minutes"
-                                : (itm.ManagementReview.EndTime.Subtract(itm.ManagementReview.StartTime).Minutes == 0
-                                    ? itm.ManagementReview.EndTime.Subtract(itm.ManagementReview.StartTime).Hours + " Hour"
-                                    : itm.ManagementReview.EndTime.Subtract(itm.ManagementReview.StartTime).Hours + ":" + itm.ManagementReview.EndTime.Subtract(itm.ManagementReview.StartTime).Minutes + " Hours")) +
-                            @"</td>");
-                        htmlBuilder.AppendLine(@"                        </tr>");
-                        htmlBuilder.AppendLine(@"                        <tr>");
-                        htmlBuilder.AppendLine(@"                            <td><strong>" + L("MeetinglocationOrMeetinglink") + @":</strong></td>");
-                        htmlBuilder.AppendLine(@"                            <td>" + itm.ManagementReview.MeetingLocation + @"</td>");
-                        htmlBuilder.AppendLine(@"                        </tr>");
-                        htmlBuilder.AppendLine(@"                    </tbody>");
-                        htmlBuilder.AppendLine(@"                </table>");
-                        htmlBuilder.AppendLine(@"            </div>");
-                        htmlBuilder.AppendLine(@"        </div>");
-                        htmlBuilder.AppendLine(@"    </div>");
-                        htmlBuilder.AppendLine(@"    <div class=""row"">");
-                        htmlBuilder.AppendLine(@"        <div class=""col-sm-12"">");
-                        htmlBuilder.AppendLine(@"            <div class=""table-responsive"">");
-                        htmlBuilder.AppendLine(@"                <table class=""table mt-5"">");
-                        htmlBuilder.AppendLine(@"                    <thead class=""bg-primary-500"">");
-                        htmlBuilder.AppendLine(@"                        <tr>");
-                        htmlBuilder.AppendLine(@"                            <th class=""""> " + L("Thismeetingwillcoverthefollowingkeytopics") + " : " + L("MeetingAgenda") + @"</th>");
-                        htmlBuilder.AppendLine(@"                        </tr>");
-                        htmlBuilder.AppendLine(@"                    </thead>");
-                        htmlBuilder.AppendLine(@"                    <tbody>");
-                        int i = 1;
-                        foreach (var itma in itm.Agenda)
-                        {
-                            htmlBuilder.AppendLine(@"                        <tr>");
-                            htmlBuilder.AppendLine(@"                            <td class=""""><strong>" + i + "- " + itma.MeetingAgenda + @"</strong></td>");
-                            // The commented part in the original Razor code is not included here  
-                            htmlBuilder.AppendLine(@"                        </tr>");
-                            i++;
-                        }
-                        htmlBuilder.AppendLine(@"                    </tbody>");
-                        htmlBuilder.AppendLine(@"                </table>");
-                        htmlBuilder.AppendLine(@"            </div>");
-                        htmlBuilder.AppendLine(@"        </div>");
-                        htmlBuilder.AppendLine(@"    </div>");
-                        htmlBuilder.AppendLine(@"    <div class=""row mt-3"">");
-                        htmlBuilder.AppendLine(@"        <div class=""col-md-2"">");
-                        htmlBuilder.AppendLine(@"            <label for=""ManagementReview_StartTime""><strong> " + L("Invitees") + @":</strong></label>");
-                        htmlBuilder.AppendLine(@"        </div>");
-                        htmlBuilder.AppendLine(@"        <div class=""col-md-10"">");
-                        foreach (var itma in itm.Invitee)
-                        {
-                            var profilePicture = "https://mynextlevel.online/Profile/GetProfilePictureByUser?userId=" + itma.Id + "&profilePictureId=" + itma.ProfilePictureId;
-                            htmlBuilder.AppendLine(@"            <a href=""#"" class=""btn-m-s"">");
-                            htmlBuilder.AppendLine(@"                <img src=""" + profilePicture + @""" class=""profile-image-sm rounded-circle"" alt=""aa"" />" + itma.Name + " " + itma.Surname);
-                            htmlBuilder.AppendLine(@"            </a>");
-                        }
-                        htmlBuilder.AppendLine(@"        </div>");
-                        htmlBuilder.AppendLine(@"    </div>");
-                        htmlBuilder.AppendLine(@"    <div class=""row"">");
-                        htmlBuilder.AppendLine(@"        <div class=""col-sm-12"">");
-                        htmlBuilder.AppendLine(@"            <p class=""py-3 text-primary"">");
-                        htmlBuilder.AppendLine(@"                Thank you for your time. Your presence is essential, however if you are unable to attend, please inform me.");
-                        htmlBuilder.AppendLine(@"                <br>");
-                        htmlBuilder.AppendLine(@"                Please make sure to be on time and prepared for the discussions as you always do.");
-                        htmlBuilder.AppendLine(@"            </p>");
-                        htmlBuilder.AppendLine(@"            <p class=""mt-2 text-muted mb-0"">");
-                        htmlBuilder.AppendLine(@"                This notification will automatically be added to your calendar.");
-                        htmlBuilder.AppendLine(@"            </p>");
-                        htmlBuilder.AppendLine(@"        </div>");
-                        htmlBuilder.AppendLine(@"    </div>");
-                        htmlBuilder.AppendLine(@"</div>");
+   //                     htmlBuilder.AppendLine(@"<div data-size=""A4"" id=""tempMRM"" class=""templateMRM"">");
+   //                     htmlBuilder.AppendLine(@"    <div class=""row"">");
+   //                     htmlBuilder.AppendLine(@"        <div class=""col-sm-12"">");
+   //                     htmlBuilder.AppendLine(@"            <div class=""d-flex align-items-center mb-5"">");
+   //                     htmlBuilder.AppendLine(@"                <h2 class=""keep-print-font fw-500 mb-0 text-primary flex-1 position-relative"">");
+   //                     htmlBuilder.AppendLine(@"                    <img src=""https://mynextlevel.online/TenantCustomization/GetLogo?tenantId=" + itm.ManagementReview.TenantId + @""" width=""150"" height=""55"" alt=""Next Level"">");
+   //                     htmlBuilder.AppendLine(@"                    <small class=""text-muted mb-0 fs-xs""></small>");
+   //                     htmlBuilder.AppendLine(@"                </h2>");
+   //                     htmlBuilder.AppendLine(@"            </div>");
+   //                     htmlBuilder.AppendLine(@"            <h3 class=""fw-300 display-4 fw-500 color-primary-600 keep-print-font pt-4 l-h-n m-0"">");
+   //                     htmlBuilder.AppendLine(@"                " + L("MeetingNotification"));
+   //                     htmlBuilder.AppendLine(@"            </h3>");
+   //                     htmlBuilder.AppendLine(@"        </div>");
+   //                     htmlBuilder.AppendLine(@"    </div>");
+   //                     htmlBuilder.AppendLine(@"    <div class=""row"">");
+   //                     htmlBuilder.AppendLine(@"        <div class=""col-sm-12 d-flex"">");
+   //                     htmlBuilder.AppendLine(@"            <div class=""table-responsive"">");
+   //                     htmlBuilder.AppendLine(@"                <table class=""table table-clean table-sm align-self-end"">");
+   //                     htmlBuilder.AppendLine(@"                    <tbody>");
+   //                     htmlBuilder.AppendLine(@"                        <tr>");
+   //                     htmlBuilder.AppendLine(@"                            <td><strong>" + L("Objective") + @":</strong></td>");
+   //                     htmlBuilder.AppendLine(@"                            <td>" + itm.ManagementReview.Objective + @"</td>");
+   //                     htmlBuilder.AppendLine(@"                        </tr>");
+   //                     htmlBuilder.AppendLine(@"                        <tr>");
+   //                     htmlBuilder.AppendLine(@"                            <td><strong>" + L("MeetingType") + @":</strong></td>");
+   //                     htmlBuilder.AppendLine(@"                            <td>" + itm.ManagementReview.MeetingType + @"</td>");
+   //                     htmlBuilder.AppendLine(@"                        </tr>");
+   //                     htmlBuilder.AppendLine(@"                        <tr>");
+   //                     htmlBuilder.AppendLine(@"                            <td><strong>" + L("Department") + @":</strong></td>");
+   //                     htmlBuilder.AppendLine(@"                            <td>" + itm.ManagementReview.OrganizationUnit + @"</td>");
+   //                     htmlBuilder.AppendLine(@"                        </tr>");
+   //                     htmlBuilder.AppendLine(@"                        <tr>");
+   //                     htmlBuilder.AppendLine(@"                            <td><strong>" + L("MeetingDate") + @":</strong></td>");
+   //                     htmlBuilder.AppendLine(@"                            <td>" + itm.ManagementReview.StartTime.ToString("ddd, dd MMM yyy") + @"</td>");
+   //                     htmlBuilder.AppendLine(@"                        </tr>");
+   //                     htmlBuilder.AppendLine(@"                        <tr>");
+   //                     htmlBuilder.AppendLine(@"                            <td><strong>" + L("Starttime") + @":</strong></td>");
+   //                     htmlBuilder.AppendLine(@"                            <td>" + itm.ManagementReview.StartTime.ToString("hh:mm tt") + @"</td>");
+   //                     htmlBuilder.AppendLine(@"                        </tr>");
+   //                     htmlBuilder.AppendLine(@"                        <tr>");
+   //                     htmlBuilder.AppendLine(@"                            <td><strong>" + L("Endtime") + @":</strong></td>");
+   //                     htmlBuilder.AppendLine(@"                            <td>" + itm.ManagementReview.EndTime.ToString("hh:mm tt") + @"</td>");
+   //                     htmlBuilder.AppendLine(@"                        </tr>");
+   //                     htmlBuilder.AppendLine(@"                        <tr>");
+   //                     htmlBuilder.AppendLine(@"                            <td><strong>" + L("Duration") + @":</strong></td>");
+   //                     htmlBuilder.AppendLine(@"                            <td>" +
+   //                         (itm.ManagementReview.EndTime.Subtract(itm.ManagementReview.StartTime).Hours == 0
+   //                             ? itm.ManagementReview.EndTime.Subtract(itm.ManagementReview.StartTime).Minutes + " Minutes"
+   //                             : (itm.ManagementReview.EndTime.Subtract(itm.ManagementReview.StartTime).Minutes == 0
+   //                                 ? itm.ManagementReview.EndTime.Subtract(itm.ManagementReview.StartTime).Hours + " Hour"
+   //                                 : itm.ManagementReview.EndTime.Subtract(itm.ManagementReview.StartTime).Hours + ":" + itm.ManagementReview.EndTime.Subtract(itm.ManagementReview.StartTime).Minutes + " Hours")) +
+   //                         @"</td>");
+   //                     htmlBuilder.AppendLine(@"                        </tr>");
+   //                     htmlBuilder.AppendLine(@"                        <tr>");
+   //                     htmlBuilder.AppendLine(@"                            <td><strong>" + L("MeetinglocationOrMeetinglink") + @":</strong></td>");
+   //                     htmlBuilder.AppendLine(@"                            <td>" + itm.ManagementReview.MeetingLocation + @"</td>");
+   //                     htmlBuilder.AppendLine(@"                        </tr>");
+   //                     htmlBuilder.AppendLine(@"                    </tbody>");
+   //                     htmlBuilder.AppendLine(@"                </table>");
+   //                     htmlBuilder.AppendLine(@"            </div>");
+   //                     htmlBuilder.AppendLine(@"        </div>");
+   //                     htmlBuilder.AppendLine(@"    </div>");
+   //                     htmlBuilder.AppendLine(@"    <div class=""row"">");
+   //                     htmlBuilder.AppendLine(@"        <div class=""col-sm-12"">");
+   //                     htmlBuilder.AppendLine(@"            <div class=""table-responsive"">");
+   //                     htmlBuilder.AppendLine(@"                <table class=""table mt-5"">");
+   //                     htmlBuilder.AppendLine(@"                    <thead class=""bg-primary-500"">");
+   //                     htmlBuilder.AppendLine(@"                        <tr>");
+   //                     htmlBuilder.AppendLine(@"                            <th class=""""> " + L("Thismeetingwillcoverthefollowingkeytopics") + " : " + L("MeetingAgenda") + @"</th>");
+   //                     htmlBuilder.AppendLine(@"                        </tr>");
+   //                     htmlBuilder.AppendLine(@"                    </thead>");
+   //                     htmlBuilder.AppendLine(@"                    <tbody>");
+   //                     int i = 1;
+   //                     foreach (var itma in itm.Agenda)
+   //                     {
+   //                         htmlBuilder.AppendLine(@"                        <tr>");
+   //                         htmlBuilder.AppendLine(@"                            <td class=""""><strong>" + i + "- " + itma.MeetingAgenda + @"</strong></td>");
+   //                         // The commented part in the original Razor code is not included here  
+   //                         htmlBuilder.AppendLine(@"                        </tr>");
+   //                         i++;
+   //                     }
+   //                     htmlBuilder.AppendLine(@"                    </tbody>");
+   //                     htmlBuilder.AppendLine(@"                </table>");
+   //                     htmlBuilder.AppendLine(@"            </div>");
+   //                     htmlBuilder.AppendLine(@"        </div>");
+   //                     htmlBuilder.AppendLine(@"    </div>");
+   //                     htmlBuilder.AppendLine(@"    <div class=""row mt-3"">");
+   //                     htmlBuilder.AppendLine(@"        <div class=""col-md-2"">");
+   //                     htmlBuilder.AppendLine(@"            <label for=""ManagementReview_StartTime""><strong> " + L("Invitees") + @":</strong></label>");
+   //                     htmlBuilder.AppendLine(@"        </div>");
+   //                     htmlBuilder.AppendLine(@"        <div class=""col-md-10"">");
+   //                     foreach (var itma in itm.Invitee)
+   //                     {
+   //                         var profilePicture = "https://mynextlevel.online/Profile/GetProfilePictureByUser?userId=" + itma.Id + "&profilePictureId=" + itma.ProfilePictureId;
+   //                         htmlBuilder.AppendLine(@"            <a href=""#"" class=""btn-m-s"">");
+   //                         htmlBuilder.AppendLine(@"                <img src=""" + profilePicture + @""" class=""profile-image-sm rounded-circle"" alt=""aa"" />" + itma.Name + " " + itma.Surname);
+   //                         htmlBuilder.AppendLine(@"            </a>");
+   //                     }
+   //                     htmlBuilder.AppendLine(@"        </div>");
+   //                     htmlBuilder.AppendLine(@"    </div>");
+   //                     htmlBuilder.AppendLine(@"    <div class=""row"">");
+   //                     htmlBuilder.AppendLine(@"        <div class=""col-sm-12"">");
+   //                     htmlBuilder.AppendLine(@"            <p class=""py-3 text-primary"">");
+   //                     htmlBuilder.AppendLine(@"                Thank you for your time. Your presence is essential, however if you are unable to attend, please inform me.");
+   //                     htmlBuilder.AppendLine(@"                <br>");
+   //                     htmlBuilder.AppendLine(@"                Please make sure to be on time and prepared for the discussions as you always do.");
+   //                     htmlBuilder.AppendLine(@"            </p>");
+   //                     htmlBuilder.AppendLine(@"            <p class=""mt-2 text-muted mb-0"">");
+   //                     htmlBuilder.AppendLine(@"                This notification will automatically be added to your calendar.");
+   //                     htmlBuilder.AppendLine(@"            </p>");
+   //                     htmlBuilder.AppendLine(@"        </div>");
+   //                     htmlBuilder.AppendLine(@"    </div>");
+   //                     htmlBuilder.AppendLine(@"</div>");
 
-                         htmlContent = htmlBuilder.ToString();
-                        // Do something with htmlContent, e.g., render it to a view or return as a response  
-                    }
-                }
-                await BackgroundJobManager.EnqueueAsync<EmailNotificationJob, EmailNotificationJobArgs>(new EmailNotificationJobArgs
-                {
-                    TenantId = (int?)AbpSession.TenantId,
-                    UserIds = viewModel.FirstOrDefault().Invitee.Select(c=>c.Id).ToList(),
-                    Template= htmlContent,
-                    ManagementReview = ObjectMapper.Map<CreateOrEditManagementReviewDto>(managementReview),
-                    UserId = AbpSession.UserId
-                });
-            }
+   //                      htmlContent = htmlBuilder.ToString();
+   //                     // Do something with htmlContent, e.g., render it to a view or return as a response  
+   //                 }
+   //             }
+   //             await BackgroundJobManager.EnqueueAsync<EmailNotificationJob, EmailNotificationJobArgs>(new EmailNotificationJobArgs
+   //             {
+   //                 TenantId = (int?)AbpSession.TenantId,
+   //                 UserIds = viewModel.FirstOrDefault().Invitee.Select(c=>c.Id).ToList(),
+   //                 Template= htmlContent,
+   //                 ManagementReview = ObjectMapper.Map<CreateOrEditManagementReviewDto>(managementReview),
+   //                 UserId = AbpSession.UserId
+   //             });
+   //         }
 				
-				//var usermain = await UserManager.GetUserByIdAsync(AbpSession.UserId.Value);
-				//var mailMessage = new StringBuilder();
+			//	//var usermain = await UserManager.GetUserByIdAsync(AbpSession.UserId.Value);
+			//	//var mailMessage = new StringBuilder();
 
 
-				//mailMessage = await _userEmailer.RepalceBody(managementReview.TemplateMRM, AbpSession.TenantId);
-				//foreach (var itm in memberparticipent)
-				//{
-				//	Attendee attendee = new Attendee();
-				//	var user = await UserManager.GetUserByIdAsync(itm.ParticipantId);
-				//	//await _userEmailer.(
-				//	await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), "A meeting has been Renotified", NotificationSeverity.Info);
-				//	MailMessage mail = new MailMessage
-				//	{
-				//		Subject = managementReview.Objective + " Notification",
-				//		Body = mailMessage.ToString(),
-				//		IsBodyHtml = true,
-				//		To = { user.EmailAddress },
-				//		From = new MailAddress(usermain.EmailAddress)
-				//	};
-
-
-
-				//	await _emailSender.SendAsync(mail);
-				//}
+			//	//mailMessage = await _userEmailer.RepalceBody(managementReview.TemplateMRM, AbpSession.TenantId);
+			//	//foreach (var itm in memberparticipent)
+			//	//{
+			//	//	Attendee attendee = new Attendee();
+			//	//	var user = await UserManager.GetUserByIdAsync(itm.ParticipantId);
+			//	//	//await _userEmailer.(
+			//	//	await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), "A meeting has been Renotified", NotificationSeverity.Info);
+			//	//	MailMessage mail = new MailMessage
+			//	//	{
+			//	//		Subject = managementReview.Objective + " Notification",
+			//	//		Body = mailMessage.ToString(),
+			//	//		IsBodyHtml = true,
+			//	//		To = { user.EmailAddress },
+			//	//		From = new MailAddress(usermain.EmailAddress)
+			//	//	};
 
 
 
-				managementReview.NotificationDate = DateTime.Now;
-				await _managementReviewRepository.UpdateAsync(managementReview);
+			//	//	await _emailSender.SendAsync(mail);
+			//	//}
+
+
+
+			//	managementReview.NotificationDate = DateTime.Now;
+			//	await _managementReviewRepository.UpdateAsync(managementReview);
 			
-        }
+   //     }
 
         public async Task<object> Update(EntityDto input)
         {

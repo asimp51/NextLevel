@@ -1,8 +1,6 @@
 ﻿using GRC.DocumentControl;
-using GRC.DocumentControl;
-using GRC.DocumentControl;
+
 using Abp.Organizations;
-using GRC.Authorization.Users;
 using GRC.Authorization.Users;
 using System;
 using System.ComponentModel.DataAnnotations;
@@ -24,8 +22,10 @@ namespace GRC.DocumentControl
         public virtual string DocumentName { get; set; }
 		public virtual string DocumentVersion { get; set; }
 
+        public virtual string SignedBy { get; set; }
+        public virtual string Tags { get; set; }
 
-		[StringLength(DocumentManagementConsts.MaxDocumentFreeStyleLength, MinimumLength = DocumentManagementConsts.MinDocumentFreeStyleLength)]
+        [StringLength(DocumentManagementConsts.MaxDocumentFreeStyleLength, MinimumLength = DocumentManagementConsts.MinDocumentFreeStyleLength)]
 		public virtual string DocumentFreeStyle { get; set; }
 		
 		public virtual string FilePath { get; set; }

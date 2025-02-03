@@ -52,7 +52,7 @@
         var dataTable = _$managementReviewsTable.DataTable({
             paging: true,
             serverSide: true,
-            processing: true,
+            // processing: true,
             // order: [[6, "asc"]],
             //ajax: function (data, callback, settings) {
             //    debugger
@@ -95,76 +95,76 @@
             fixedHeader: true,
             bFilter: false,
 
-            dom:
-                /*	--- Layout Structure 
-                    --- Options
-                    l	-	length changing input control
-                    f	-	filtering input
-                    t	-	The table!
-                    i	-	Table information summary
-                    p	-	pagination control
-                    r	-	processing display element
-                    B	-	buttons
-                    R	-	ColReorder
-                    S	-	Select
+            //dom:
+            //    /*	--- Layout Structure 
+            //        --- Options
+            //        l	-	length changing input control
+            //        f	-	filtering input
+            //        t	-	The table!
+            //        i	-	Table information summary
+            //        p	-	pagination control
+            //        r	-	processing display element
+            //        B	-	buttons
+            //        R	-	ColReorder
+            //        S	-	Select
 
-                    --- Markup
-                    < and >				- div element
-                    <"class" and >		- div with a class
-                    <"#id" and >		- div with an ID
-                    <"#id.class" and >	- div with an ID and a class
+            //        --- Markup
+            //        < and >				- div element
+            //        <"class" and >		- div with a class
+            //        <"#id" and >		- div with an ID
+            //        <"#id.class" and >	- div with an ID and a class
 
-                    --- Further reading
-                    https://datatables.net/reference/option/dom
-                    --------------------------------------
-                 */
-                "<'row mb-3'<'col-sm-12 col-md-6 d-flex align-items-center justify-content-start'f><'col-sm-12 col-md-6 d-flex align-items-center justify-content-end'B>>" +
-                "<'row'<'col-sm-12'tr>>" +
-                "<'row'<'col-sm-12 col-md-5'i><'col-sm-12 col-md-7'p>>",
-            buttons: [
-                //{
-                //    text: 'Create New Meeting',
-                //    titleAttr: 'Create New Meeting',
-                //    className: 'btn btn-success btn-sm mr-1 create'
-                //},
-                {
-                    extend: 'colvis',
-                    text: 'Column Visibility',
-                    titleAttr: 'Col visibility',
-                    className: 'btn-outline-default'
-                },
-                {
-                    extend: 'pdfHtml5',
-                    text: 'PDF',
-                    titleAttr: 'Generate PDF',
-                    className: 'btn-outline-danger btn-sm mr-1'
-                },
-                {
-                    extend: 'excelHtml5',
-                    text: 'Excel',
-                    titleAttr: 'Generate Excel',
-                    className: 'btn-outline-success btn-sm mr-1'
-                },
-                //{
-                //    extend: 'csvHtml5',
-                //    text: 'CSV',
-                //    titleAttr: 'Generate CSV',
-                //    className: 'btn-outline-primary btn-sm mr-1'
-                //},
-                //{
-                //    extend: 'copyHtml5',
-                //    text: 'Copy',
-                //    titleAttr: 'Copy to clipboard',
-                //    className: 'btn-outline-primary btn-sm mr-1'
-                //},
-                {
-                    extend: 'print',
-                    text: 'Print',
-                    titleAttr: 'Print Table',
-                    className: 'btn-outline-primary btn-sm'
-                }
+            //        --- Further reading
+            //        https://datatables.net/reference/option/dom
+            //        --------------------------------------
+            //     */
+            //    "<'row mb-3'<'col-sm-12 col-md-6 d-flex align-items-center justify-content-start'f><'col-sm-12 col-md-6 d-flex align-items-center justify-content-end'B>>" +
+            //    "<'row'<'col-sm-12'tr>>" +
+            //    "<'row'<'col-sm-12 col-md-5'i><'col-sm-12 col-md-7'p>>",
+            //buttons: [
+            //    //{
+            //    //    text: 'Create New Meeting',
+            //    //    titleAttr: 'Create New Meeting',
+            //    //    className: 'btn btn-success btn-sm mr-1 create'
+            //    //},
+            //    {
+            //        extend: 'colvis',
+            //        text: 'Column Visibility',
+            //        titleAttr: 'Col visibility',
+            //        className: 'btn-outline-default'
+            //    },
+            //    {
+            //        extend: 'pdfHtml5',
+            //        text: 'PDF',
+            //        titleAttr: 'Generate PDF',
+            //        className: 'btn-outline-danger btn-sm mr-1'
+            //    },
+            //    {
+            //        extend: 'excelHtml5',
+            //        text: 'Excel',
+            //        titleAttr: 'Generate Excel',
+            //        className: 'btn-outline-success btn-sm mr-1'
+            //    },
+            //    //{
+            //    //    extend: 'csvHtml5',
+            //    //    text: 'CSV',
+            //    //    titleAttr: 'Generate CSV',
+            //    //    className: 'btn-outline-primary btn-sm mr-1'
+            //    //},
+            //    //{
+            //    //    extend: 'copyHtml5',
+            //    //    text: 'Copy',
+            //    //    titleAttr: 'Copy to clipboard',
+            //    //    className: 'btn-outline-primary btn-sm mr-1'
+            //    //},
+            //    {
+            //        extend: 'print',
+            //        text: 'Print',
+            //        titleAttr: 'Print Table',
+            //        className: 'btn-outline-primary btn-sm'
+            //    }
 
-            ],
+            //  ],
 
             columnDefs: [
 
@@ -214,7 +214,6 @@
                             {
                                 text: app.localize('ViewMinutes'),
                                 visible: function (data) {
-                                    debugger
 
                                     if (data.record.managementReview.isCompleted)
                                         return true;
@@ -250,37 +249,37 @@
                                     //    _reportModal.open({ id: Id });
                                 }
                             },
-                            {
-                                text: app.localize('Renotify'),
-                                //visible: function () {
-                                //    return _permissions.delete;
-                                //},
-                                action: function (data) {
-                                    var Id = data.record.managementReview.id;
-                                    abp.message.confirm(
-                                        '',
-                                        app.localize('Doyouwanttorenotify'),
-                                        function (isConfirmed) {
-                                            if (isConfirmed) {
-                                                debugger
-                                                abp.ui.setBusy();
-                                                _managementReviewsService.renotify({
-                                                    id: Id
-                                                }).done(function (data) {
-                                                    abp.notify.success(app.localize('NotificationHasBeenSent'));
+                            //{
+                            //    text: app.localize('Renotify'),
+                            //    //visible: function () {
+                            //    //    return _permissions.delete;
+                            //    //},
+                            //    action: function (data) {
+                            //        var Id = data.record.managementReview.id;
+                            //        abp.message.confirm(
+                            //            '',
+                            //            app.localize('Doyouwanttorenotify'),
+                            //            function (isConfirmed) {
+                            //                if (isConfirmed) {
+                            //                    debugger
+                            //                    abp.ui.setBusy();
+                            //                    _managementReviewsService.renotify({
+                            //                        id: Id
+                            //                    }).done(function (data) {
+                            //                        abp.notify.success(app.localize('NotificationHasBeenSent'));
 
-                                                }).always(function () {
-                                                    abp.ui.clearBusy();
-                                                });
-                                            }
-                                        }
-                                    );
+                            //                    }).always(function () {
+                            //                        abp.ui.clearBusy();
+                            //                    });
+                            //                }
+                            //            }
+                            //        );
 
 
 
-                                }
+                            //    }
 
-                            },
+                            //},
                             {
                                 text: app.localize('Cancel'),
                                 visible: function () {
@@ -341,8 +340,36 @@
 
                 {
                     targets: 5,
-                    data: "managementReview.meetingLocation",
-                    name: "meetingLocation"
+                    data: "managementReview.status",
+                    name: "status",
+                    render: (data, type, row, meta) => {
+                        debugger
+                        var Category = {
+                            1:
+                            {
+                                'title': 'Planned',
+                                'class': 'label kt-badge kt-badge--info kt-badge--inline'
+                            },
+                            2:
+                            {
+                                'title': 'Notified',
+                                'class': 'label kt-badge kt-badge--warning kt-badge--inline'
+                            },
+                            3:
+                            {
+                                'title': 'Completed',
+                                'class': 'label kt-badge kt-badge--success kt-badge--inline'
+                            },
+
+
+                        };
+                        if (typeof Category[data] === 'undefined') {
+                            return data;
+                        }
+                        return '<span class="' + Category[data].class + '">' + Category[data].title + '</span>';
+
+
+                    }
                 },
                 {
                     targets: 6,
@@ -410,6 +437,7 @@
 
             window.location = "/App/ManagementReviews/CreateOrEdit/"
         });
+
 
         //var chartdata = _managementReviewsService.getChartDataWithStatus({
         //    id: 0
@@ -633,8 +661,8 @@
 
 
             //else
-                /*window.location = "/App/ManagementReviews/MeetingReport/" + Id;*/
-                window.open("/App/ManagementReviews/MeetingReport/" + Id, '_blank');
+            /*window.location = "/App/ManagementReviews/MeetingReport/" + Id;*/
+            window.open("/App/ManagementReviews/MeetingReport/" + Id, '_blank');
             /*_reportModal.open({ id: Id });*/
         });
         $(document).on('click', '.renotify', function (e) {
@@ -647,6 +675,15 @@
         });
         abp.event.on('app.createOrEditManagementReviewModalSaved', function () {
             getManagementReviews();
+        });
+        var _sendEmailModal = new app.ModalManager({
+            viewUrl: abp.appPath + 'App/ManagementReviews/SendEmail',
+            scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/ManagementReviews/MinutesView.js',
+            modalClass: 'SendEmailModal'
+        });
+        abp.event.on('app.SendEmail', function () {
+            debugger
+            _sendEmailModal.open();
         });
 
         $('#GetManagementReviewsButton').click(function (e) {
