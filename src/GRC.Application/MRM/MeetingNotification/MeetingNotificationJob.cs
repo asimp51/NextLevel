@@ -178,12 +178,25 @@ namespace GRC.Authorization.Users.Importing
                         }
                         var usermain = await UserManager.GetUserByIdAsync(args.UserId.Value);
                         // Retrieve user's time zone  
-                     //   var userTimeZoneId = await _settingManager.GetSettingValueForUserAsync(TimingSettingNames.TimeZone, usermain.TenantId, usermain.Id);
-                     //  var userTimeZoneInfo = TimeZoneInfo.FindSystemTimeZoneById(userTimeZoneId);
+                         var userTimeZoneId = await _settingManager.GetSettingValueForUserAsync(TimingSettingNames.TimeZone, usermain.TenantId, usermain.Id);
+                        //var userTimeZoneInfo = TimeZoneInfo.FindSystemTimeZoneById(userTimeZoneId);
+
+                        //TimeZoneInfo targetTimeZone = TimeZoneInfo.Local; // Example: local time zone
+                        //DateTime targetTimeZoneStartTime = TimeZoneInfo.ConvertTime(args.ManagementReview.StartTime, userTimeZoneInfo, targetTimeZone);
+                        //DateTime targetTimeZoneEndTime = TimeZoneInfo.ConvertTime(args.ManagementReview.EndTime, userTimeZoneInfo, targetTimeZone);
 
                         // Convert meeting times to user's time zone  
-                        var startTime =args.ManagementReview.StartTime;
-                        var endTime = args.ManagementReview.EndTime;
+                      //  var startTime =args.ManagementReview.StartTime;
+                     //   var endTime = args.ManagementReview.EndTime;
+
+                        CalDateTime startTime = new CalDateTime(args.ManagementReview.StartTime)
+                        {
+                            TzId = userTimeZoneId // Set the timezone ID to Kuwait's timezone  
+                        };
+                        CalDateTime endTime = new CalDateTime(args.ManagementReview.EndTime)
+                        {
+                            TzId = userTimeZoneId // Set the timezone ID to Kuwait's timezone  
+                        };
 
                         Attendee attendeemain = new Attendee();
                         attendeemain.AttendeeEmail = usermain.EmailAddress;
@@ -203,9 +216,9 @@ namespace GRC.Authorization.Users.Importing
                             Description = args.ManagementReview.Objective,
                             Location = args.ManagementReview.MeetingLocation,
                             // 15th of march 2021 12 o'clock.
-                            Start = new CalDateTime(startTime.ToLocalTime()),
+                            Start = startTime,
                             // Ends 3 hours later.
-                            End = new CalDateTime(endTime.ToLocalTime()),
+                            End = endTime,
                             Organizer = new Organizer()
                             {
                                 CommonName = "Next Level Meeting",
