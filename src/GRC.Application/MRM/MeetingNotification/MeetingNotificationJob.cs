@@ -178,12 +178,12 @@ namespace GRC.Authorization.Users.Importing
                         }
                         var usermain = await UserManager.GetUserByIdAsync(args.UserId.Value);
                         // Retrieve user's time zone  
-                        var userTimeZoneId = await _settingManager.GetSettingValueForUserAsync(TimingSettingNames.TimeZone, usermain.TenantId, usermain.Id);
-                       var userTimeZoneInfo = TimeZoneInfo.FindSystemTimeZoneById(userTimeZoneId);
+                     //   var userTimeZoneId = await _settingManager.GetSettingValueForUserAsync(TimingSettingNames.TimeZone, usermain.TenantId, usermain.Id);
+                     //  var userTimeZoneInfo = TimeZoneInfo.FindSystemTimeZoneById(userTimeZoneId);
 
                         // Convert meeting times to user's time zone  
-                        var startTime = TimeZoneInfo.ConvertTime(args.ManagementReview.StartTime, userTimeZoneInfo);
-                        var endTime = TimeZoneInfo.ConvertTime(args.ManagementReview.EndTime, userTimeZoneInfo);
+                        var startTime =args.ManagementReview.StartTime;
+                        var endTime = args.ManagementReview.EndTime;
 
                         Attendee attendeemain = new Attendee();
                         attendeemain.AttendeeEmail = usermain.EmailAddress;
@@ -203,9 +203,9 @@ namespace GRC.Authorization.Users.Importing
                             Description = args.ManagementReview.Objective,
                             Location = args.ManagementReview.MeetingLocation,
                             // 15th of march 2021 12 o'clock.
-                            Start = new CalDateTime(startTime),
+                            Start = new CalDateTime(startTime.ToLocalTime()),
                             // Ends 3 hours later.
-                            End = new CalDateTime(endTime),
+                            End = new CalDateTime(endTime.ToLocalTime()),
                             Organizer = new Organizer()
                             {
                                 CommonName = "Next Level Meeting",
@@ -288,12 +288,12 @@ namespace GRC.Authorization.Users.Importing
                         }
                         var usermain = await UserManager.GetUserByIdAsync(args.UserId.Value);
                         // Retrieve user's time zone  
-                        var userTimeZoneId = await _settingManager.GetSettingValueForUserAsync(TimingSettingNames.TimeZone, usermain.TenantId, usermain.Id);
-                        var userTimeZoneInfo = TimeZoneInfo.FindSystemTimeZoneById(userTimeZoneId);
+                      //  var userTimeZoneId = await _settingManager.GetSettingValueForUserAsync(TimingSettingNames.TimeZone, usermain.TenantId, usermain.Id);
+                      //  var userTimeZoneInfo = TimeZoneInfo.FindSystemTimeZoneById(userTimeZoneId);
 
                         // Convert meeting times to user's time zone  
-                        var startTime = TimeZoneInfo.ConvertTime(args.ManagementReview.StartTime, userTimeZoneInfo);
-                        var endTime = TimeZoneInfo.ConvertTime(args.ManagementReview.EndTime, userTimeZoneInfo);
+                      //  var startTime = TimeZoneInfo.ConvertTime(args.ManagementReview.StartTime, userTimeZoneInfo);
+                        //var endTime = TimeZoneInfo.ConvertTime(args.ManagementReview.EndTime, userTimeZoneInfo);
 
                         Attendee attendeemain = new Attendee();
                         attendeemain.AttendeeEmail = usermain.EmailAddress;
@@ -305,7 +305,7 @@ namespace GRC.Authorization.Users.Importing
                         {
                             MailMessage mail = new MailMessage
                             {
-                                Subject = "Meeting Notification",
+                                Subject = "Meeting Minutes",
                                 Body = args.Body.ToString(),
                                 IsBodyHtml = true,
                                 To = { itm.AttendeeEmail },

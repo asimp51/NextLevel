@@ -410,7 +410,7 @@
                     render: function (notificationDate) {
                         if (notificationDate) {
                             //  return moment.utc(notificationDate).local().format('DD/MM/YYYY hh:mm');
-                            return moment(notificationDate).utc().format('DD/MM/YYYY hh:mm');
+                            return moment(notificationDate).local().format('DD/MM/YYYY hh:mm');
 
                         }
                         return "";
@@ -423,7 +423,7 @@
                     name: "completedDate",
                     render: function (completedDate) {
                         if (completedDate) {
-                            return moment(completedDate).utc().format('DD/MM/YYYY hh:mm');
+                            return moment(completedDate).local().format('DD/MM/YYYY hh:mm');
                         }
                         return "";
                     }
