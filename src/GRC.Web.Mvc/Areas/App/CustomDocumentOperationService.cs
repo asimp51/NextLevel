@@ -50,6 +50,7 @@ namespace GRC.Web.Areas.App
             {
                 var MRM = await _managementReviewRepository.FirstOrDefaultAsync(data.Id);
                 MRM.IsNotify = true;
+                if(MRM.Status!=3)
                 MRM.Status = 2;
                 MRM.NotificationDate = DateTime.Now;
                 await _managementReviewRepository.UpdateAsync(MRM);
