@@ -1,5 +1,5 @@
 ﻿using GRC.CAR;
-					using System.Collections.Generic;
+using System.Collections.Generic;
 using GRC.InternalAudit;
 using Abp.Organizations;
 using GRC.DocumentControl;

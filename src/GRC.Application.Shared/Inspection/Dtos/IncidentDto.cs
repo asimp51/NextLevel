@@ -6,7 +6,9 @@ namespace GRC.Inspection.Dtos
 {
     public class IncidentDto : AuditedEntityDto
     {
-		public int? Priority { get; set; }
+        public int? TenantId { get; set; }
+
+        public int? Priority { get; set; }
 		public  string AutoCode { get; set; }
 
 		public int? Status { get; set; }
@@ -120,6 +122,8 @@ namespace GRC.Inspection.Dtos
         public int? IncidentPreventionId { get; set; }
 
 		public int? Reportable { get; set; }
+        public virtual string PreventionData { get; set; }
 
-	}
+
+    }
 }

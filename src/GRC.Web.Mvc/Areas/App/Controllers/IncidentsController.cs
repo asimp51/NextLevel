@@ -928,97 +928,68 @@ namespace GRC.Web.Areas.App.Controllers
             return PartialView("CreateModal", viewModel);
         }
 
-        public async Task<IActionResult> Report(int? id, int EventId)
+        public async Task<IActionResult> Report(int id, int EventId)
         {
-            GetIncidentForEditOutput getIncidentForEditOutput;
+            //GetIncidentForEditOutput getIncidentForEditOutput;           
+            //getIncidentForEditOutput = await _incidentsAppService.GetIncidentForEdit(new EntityDto { Id = (int)id });
+            //var MemberedReviewer = (from o in _incidentCollaborationRepository.GetAllList()
+            //                        where o.IncidentId == id
+            //                        select (long?)o.UserId).ToList();
 
-            if (id.HasValue)
+            //var viewModel = new CreateOrEditIncidentViewModel()
+            //{
+            //    MyFiles = getIncidentForEditOutput.MyFiles,
+            //    Involved = getIncidentForEditOutput.Involved,
+            //    Approver = getIncidentForEditOutput.Approver,
+            //    Incident = getIncidentForEditOutput.Incident,
+            //    UserName = getIncidentForEditOutput.UserName,
+            //    PeopleEvidence = getIncidentForEditOutput.PeopleEvidence,
+            //    IncidentCategoryCategoryName = getIncidentForEditOutput.IncidentCategoryCategoryName,
+            //    IncidentSubCategoryName = getIncidentForEditOutput.IncidentSubCategoryName,
+            //    UserName2 = getIncidentForEditOutput.UserName2,
+            //    UserName3 = getIncidentForEditOutput.UserName3,
+            //    IncidentAnalysisName = getIncidentForEditOutput.IncidentAnalysisName,
+            //    IncidentTreatmentName = getIncidentForEditOutput.IncidentTreatmentName,
+            //    UserName4 = getIncidentForEditOutput.UserName4,
+            //    OrganizationUnitDisplayName = getIncidentForEditOutput.OrganizationUnitDisplayName,
+            //    IncidentUnsafeConditionName = getIncidentForEditOutput.IncidentUnsafeConditionName,
+            //    IncidentUnsafePeopleName = getIncidentForEditOutput.IncidentUnsafePeopleName,
+            //    IncidentPreventionName = getIncidentForEditOutput.IncidentPreventionName,
+            //    IncidentIncidentSubCategoryList = await _incidentsAppService.GetAllIncidentSubCategoryForTableDropdown((int)getIncidentForEditOutput.Incident.IncidentCategoryId),
+              
+            //    HarmList = getIncidentForEditOutput.Incident.IncidentHarmData != null ? getIncidentForEditOutput.Incident.IncidentHarmData.Split(',').Select(item => item.Trim().ToString()).ToArray() : null,
+            //    UnsafePeopleList = getIncidentForEditOutput.Incident.UnsafePracticeData != null ? getIncidentForEditOutput.Incident.UnsafePracticeData.Split(',').Select(item => item.Trim().ToString()).ToArray() : null,
+            //    UnsafeConditionList = getIncidentForEditOutput.Incident.UnsafeWorkplaceData != null ? getIncidentForEditOutput.Incident.UnsafeWorkplaceData.Split(',').Select(item => item.Trim().ToString()).ToArray() : null,
+            //    PreventionList = getIncidentForEditOutput.Incident.PreventionData != null ? getIncidentForEditOutput.Incident.PreventionData.Split(',').Select(item => item.Trim().ToString()).ToArray() : null,
+            //    PossibleCauseList = getIncidentForEditOutput.Incident.PossibleCause != null ? getIncidentForEditOutput.Incident.PossibleCause.Split(',').Select(item => item.Trim().ToString()).ToArray() : null,
+            //    IncidentNotifiedNameList = getIncidentForEditOutput.Incident.IncidentNotifiedName != null ? getIncidentForEditOutput.Incident.IncidentNotifiedName.Split(',').Select(item => item.Trim().ToString()).ToArray() : null,
+            //    IncidentWitnessNameList = getIncidentForEditOutput.Incident.IncidentWitnessName != null ? getIncidentForEditOutput.Incident.IncidentWitnessName.Split(',').Select(item => item.Trim().ToString()).ToArray() : null,
+            //    WhoNoifiedList = getIncidentForEditOutput.Incident.WhoNoified != null ? getIncidentForEditOutput.Incident.WhoNoified.Split(',').Select(item => item.Trim().ToString()).ToArray() : null,
+            //    ObservationInvolvedList = getIncidentForEditOutput.Incident.ObservationInvolved != null ? getIncidentForEditOutput.Incident.ObservationInvolved.Split(',').Select(item => item.Trim().ToString()).ToArray() : null,
+            //    ObservationWintnessList = getIncidentForEditOutput.Incident.ObservationWintnessName != null ? getIncidentForEditOutput.Incident.ObservationWintnessName.Split(',').Select(item => item.Trim().ToString()).ToArray() : null,
+
+            //};
+
+            var getIncidentForViewDto = await _incidentsAppService.GetIncidentReportView(id);
+            var model = new IncidentReportViewDto()
             {
-                getIncidentForEditOutput = await _incidentsAppService.GetIncidentForEdit(new EntityDto { Id = (int)id });
-                ViewBag.Selected = await _incidentsAppService.GetSelectedUserForDM((int)id);
-
-                //var todo = (from td in _todolistRepository.GetAll()
-                //            where td.MasterRecordId == id && td.ModuleId == Convert.ToInt32(ModuleStatusNames.ChatModuleName.Document)
-                //            select td.AssignedTo).ToList();
-                Selected Selected = new Selected();
-
-                Selected.SelectedIds = new List<long?>();
-
-                ViewBag.val = null;
-                ViewBag.Id = id;
-
-                if (ViewBag.Selected.Count == 0)
-                {
-
-                    var MemberedReviewer = (from o in _incidentCollaborationRepository.GetAllList()
-                                            where o.IncidentId == id
-                                            select (long?)o.UserId).ToList();
-                    if (MemberedReviewer.Count != 0)
-                    {
-                        Selected.SelectedIds.AddRange(MemberedReviewer);
-                    }
-                }
-            }
-            else
-            {
-                await _incidentsAppService.MakeFolder();
-
-                getIncidentForEditOutput = new GetIncidentForEditOutput
-                {
-                    Incident = new CreateOrEditIncidentDto
-                    {
-                        IncidentCategoryId = EventId,
-                        Status = 1
-                    }
-                };
-                //   getIncidentForEditOutput.Incident.ReportedDate = DateTime.Now;
-                //  getIncidentForEditOutput.Incident.IncidentDate = DateTime.Now;
-            }
-            var viewModel = new CreateOrEditIncidentViewModel()
-            {
-                MyFiles = getIncidentForEditOutput.MyFiles,
-                Involved = getIncidentForEditOutput.Involved,
-                Approver = getIncidentForEditOutput.Approver,
-                Incident = getIncidentForEditOutput.Incident,
-                UserName = getIncidentForEditOutput.UserName,
-                PeopleEvidence = getIncidentForEditOutput.PeopleEvidence,
-                IncidentCategoryCategoryName = getIncidentForEditOutput.IncidentCategoryCategoryName,
-                IncidentSubCategoryName = getIncidentForEditOutput.IncidentSubCategoryName,
-                UserName2 = getIncidentForEditOutput.UserName2,
-                UserName3 = getIncidentForEditOutput.UserName3,
-                IncidentAnalysisName = getIncidentForEditOutput.IncidentAnalysisName,
-                IncidentTreatmentName = getIncidentForEditOutput.IncidentTreatmentName,
-                UserName4 = getIncidentForEditOutput.UserName4,
-                OrganizationUnitDisplayName = getIncidentForEditOutput.OrganizationUnitDisplayName,
-                IncidentUnsafeConditionName = getIncidentForEditOutput.IncidentUnsafeConditionName,
-                IncidentUnsafePeopleName = getIncidentForEditOutput.IncidentUnsafePeopleName,
-                IncidentPreventionName = getIncidentForEditOutput.IncidentPreventionName,
-                IncidentUserList = await _incidentsAppService.UserListWithDepartment(),
-                IncidentIncidentCategoryList = await _incidentsAppService.GetAllIncidentCategoryForTableDropdown(),
-                IncidentIncidentSubCategoryList = (id.HasValue ? await _incidentsAppService.GetAllIncidentSubCategoryForTableDropdown((int)getIncidentForEditOutput.Incident.IncidentCategoryId) : await _incidentsAppService.GetAllIncidentSubCategoryForTableDropdown(EventId)),
-                IncidentIncidentAnalysisList = await _incidentsAppService.GetAllIncidentAnalysisForTableDropdown(),
-                IncidentIncidentTreatmentList = await _incidentsAppService.GetAllIncidentTreatmentForTableDropdown(),
-                IncidentOrganizationUnitList = await _incidentsAppService.GetAllOrganizationUnitForTableDropdown(),
-                IncidentIncidentUnsafeConditionList = await _incidentsAppService.GetAllIncidentUnsafeConditionForTableDropdown(),
-                IncidentIncidentUnsafePeopleList = await _incidentsAppService.GetAllIncidentUnsafePeopleForTableDropdown(),
-                IncidentIncidentPreventionList = await _incidentsAppService.GetAllIncidentPreventionForTableDropdown(),
-                IncidentWeatherConditionList = await _incidentsAppService.GetAllEnvironmentConditionForTableDropdown(),
-                IncidentPossibleCauseList = await _incidentsAppService.GetAllIncidentPossibleCauseForTableDropdown(),
-                HarmList = getIncidentForEditOutput.Incident.IncidentHarmData != null ? getIncidentForEditOutput.Incident.IncidentHarmData.Split(',').Select(item => item.Trim().ToString()).ToArray() : null,
-                UnsafePeopleList = getIncidentForEditOutput.Incident.UnsafePracticeData != null ? getIncidentForEditOutput.Incident.UnsafePracticeData.Split(',').Select(item => item.Trim().ToString()).ToArray() : null,
-                UnsafeConditionList = getIncidentForEditOutput.Incident.UnsafeWorkplaceData != null ? getIncidentForEditOutput.Incident.UnsafeWorkplaceData.Split(',').Select(item => item.Trim().ToString()).ToArray() : null,
-                PreventionList = getIncidentForEditOutput.Incident.PreventionData != null ? getIncidentForEditOutput.Incident.PreventionData.Split(',').Select(item => item.Trim().ToString()).ToArray() : null,
-                PossibleCauseList = getIncidentForEditOutput.Incident.PossibleCause != null ? getIncidentForEditOutput.Incident.PossibleCause.Split(',').Select(item => item.Trim().ToString()).ToArray() : null,
-                IncidentUserReportList = await _incidentsAppService.GetAllUserForTableDropdown(),
-                IncidentNotifiedNameList = getIncidentForEditOutput.Incident.IncidentNotifiedName != null ? getIncidentForEditOutput.Incident.IncidentNotifiedName.Split(',').Select(item => item.Trim().ToString()).ToArray() : null,
-                IncidentWitnessNameList = getIncidentForEditOutput.Incident.IncidentWitnessName != null ? getIncidentForEditOutput.Incident.IncidentWitnessName.Split(',').Select(item => item.Trim().ToString()).ToArray() : null,
-                WhoNoifiedList = getIncidentForEditOutput.Incident.WhoNoified != null ? getIncidentForEditOutput.Incident.WhoNoified.Split(',').Select(item => item.Trim().ToString()).ToArray() : null,
-                ObservationInvolvedList = getIncidentForEditOutput.Incident.ObservationInvolved != null ? getIncidentForEditOutput.Incident.ObservationInvolved.Split(',').Select(item => item.Trim().ToString()).ToArray() : null,
-                ObservationWintnessList = getIncidentForEditOutput.Incident.ObservationWintnessName != null ? getIncidentForEditOutput.Incident.ObservationWintnessName.Split(',').Select(item => item.Trim().ToString()).ToArray() : null,
-
+                Incident = getIncidentForViewDto.Incident,
+                UserName = getIncidentForViewDto.UserName,
+                IncidentCategoryCategoryName = getIncidentForViewDto.IncidentCategoryCategoryName,
+                IncidentSubCategoryName = getIncidentForViewDto.IncidentSubCategoryName,
+                UserName2 = getIncidentForViewDto.UserName2,
+                UserName3 = getIncidentForViewDto.UserName3,
+                IncidentAnalysisName = getIncidentForViewDto.IncidentAnalysisName,
+                IncidentTreatmentName = getIncidentForViewDto.IncidentTreatmentName,
+                UserName4 = getIncidentForViewDto.UserName4,
+                OrganizationUnitDisplayName = getIncidentForViewDto.OrganizationUnitDisplayName,
+                IncidentUnsafeConditionName = getIncidentForViewDto.IncidentUnsafeConditionName,
+                IncidentUnsafePeopleName = getIncidentForViewDto.IncidentUnsafePeopleName,
+                IncidentPreventionName = getIncidentForViewDto.IncidentPreventionName,
+                IncidentPreventionData = getIncidentForViewDto.IncidentPreventionData,
             };
             var report = new IncidentReport();
-            report.DataSource = viewModel;
+            report.DataSource = model;
             return View(report);
         }
      }
