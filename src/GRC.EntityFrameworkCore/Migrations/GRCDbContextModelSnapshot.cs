@@ -8347,6 +8347,15 @@ namespace GRC.Migrations
                     b.Property<DateTime?>("NotifiedDate")
                         .HasColumnType("datetime2");
 
+                    b.Property<int?>("ObservationCommunicated")
+                        .HasColumnType("int");
+
+                    b.Property<string>("ObservationCommunicatedTo")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<long?>("ObservationCommunicatedUserId")
+                        .HasColumnType("bigint");
+
                     b.Property<string>("ObservationInvolved")
                         .HasColumnType("nvarchar(max)");
 

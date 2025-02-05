@@ -453,7 +453,8 @@ namespace GRC.Web.Areas.App.Startup
 
                                    .AddItem(new MenuItemDefinition(AppPageNames.Common.Incidents, L("IncidentManagement"), icon: "fas fa-exclamation-circle", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Incidents), featureDependency: new SimpleFeatureDependency(AppFeatures.IncidentsManagement))
                                    .AddItem(new MenuItemDefinition(AppPageNames.Common.Incidents, L("Home"), url: "App/Incidents", icon: "fas fa-exclamation", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Incidents), featureDependency: new SimpleFeatureDependency(AppFeatures.IncidentsManagement)))
-                                 .AddItem(new MenuItemDefinition(AppPageNames.Common.IncidentsSetup, L("Setup"), url: "App/Incidents/Setup", icon: "fa fa-wrench", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Incidents))))
+                                   .AddItem(new MenuItemDefinition(AppPageNames.Common.IncidentDashboard, L("Dashboard"), url: "App/Incidents/Dashboard", icon: "fas fa-tachometer-alt", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Incidents)))
+                                   .AddItem(new MenuItemDefinition(AppPageNames.Common.IncidentsSetup, L("Setup"), url: "App/Incidents/Setup", icon: "fa fa-wrench", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Incidents))))
 
                          .AddItem(new MenuItemDefinition(AppPageNames.Application.InternalAudit, L("AuditManagement"), icon: "fas fa-clipboard-check", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_InternalAuditSchedules), featureDependency: new SimpleFeatureDependency(AppFeatures.AuditManagement))
 

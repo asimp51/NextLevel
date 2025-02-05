@@ -57,8 +57,8 @@ namespace GRC.Web.Areas.App.Models.Incidents
 	new IncidentUserLookupTableDto{ DisplayName = "Property, material, or equipment Damage", Id=6 },
 	new IncidentUserLookupTableDto{ DisplayName = "Environmental Impact", Id=7 },
 	new IncidentUserLookupTableDto{ DisplayName = "Reputational Damage", Id=8 },
-    new IncidentUserLookupTableDto{ DisplayName = "Vehicle Accident", Id=9 },
-    new IncidentUserLookupTableDto{ DisplayName = "Other", Id= 10},
+   // new IncidentUserLookupTableDto{ DisplayName = "Vehicle Accident", Id=9 },
+   // new IncidentUserLookupTableDto{ DisplayName = "Other", Id= 10},
 
 };
 
@@ -88,6 +88,7 @@ public IEnumerable<SelectListItem> IncidentOrganizationUnitList { get; set;}
 
         public string[] ObservationWintnessList { get; set; }
 
+        public string[] ObservationCommunicatedToList { get; set; }
 
         public List<IncidentIncidentPreventionLookupTableDto> IncidentIncidentPreventionList { get; set;}
         public string[] PreventionList { get; set; }

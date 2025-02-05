@@ -178,7 +178,7 @@
         });
         $("#organizationUnit,#UnsafePractices,#Prevention,#incidentUnsafeConditionId,#UnsafeWorkplaces,#incidentUnsafePeopleId,#assaultDepartmentId,#incidentPreventionId,#incidentSubCategoryId,#classification,#weatherCondition").select2();
 
-        $("#Incident_IncidentNotifiedName,#Incident_IncidentWitnessName,#IncidentResponce_WhoNoified,#Incident_ObservationInvolved,#Incident_ObservationWintnessName").select2({
+        $("#Incident_IncidentNotifiedName,#Incident_IncidentWitnessName,#IncidentResponce_WhoNoified,#Incident_ObservationInvolved,#Incident_ObservationWintnessName,#Incident_ObservationCommunicatedTo").select2({
             tags: true,
             tokenSeparators: [','],
             createTag: function (params) {
@@ -948,6 +948,18 @@
             }
             else {
                 $("#obsWitness").hide();
+            }
+
+
+        });
+
+        $('input:radio[name="observationCommunicated"]').on('change', function (e) {
+            var id = this.value;
+            if (id == 1) {
+                $("#obsCom").show();
+            }
+            else {
+                $("#obsCom").hide();
             }
 
 

@@ -70,8 +70,12 @@ namespace GRC.Inspection
 		public virtual string ObservationShift { get; set; }
 		
 		public virtual int? ObservationWitness { get; set; }
-		
-		public virtual string ObservationWintnessName { get; set; }
+        public virtual int? ObservationCommunicated { get; set; }
+
+        public virtual long? ObservationCommunicatedUserId { get; set; }
+        public virtual string ObservationCommunicatedTo { get; set; }
+
+        public virtual string ObservationWintnessName { get; set; }
 		
 		public virtual int? ObservationNotification { get; set; }
 		

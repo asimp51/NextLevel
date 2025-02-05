@@ -555,7 +555,9 @@
     <text name="PickManagementOfChange">Pick management of change</text>
     <text name="SelectAManagementOfChange">Select a management of change</text>
     <text name="MOCCode">MOC ID</text>
-    <text name="MitigationAction">Mitigation action</text>
+	  <text name="ConcernedDepartment">Concerned Department</text>
+
+	  <text name="MitigationAction">Mitigation action</text>
     <text name="IsCustomer">Is customer</text>
     <text name="NotIsCustomer">Not is customer</text>
     <text name="CustomerEmails">Customer emails</text>
@@ -893,13 +895,19 @@
     <text name="CorporateObjectives">Corporate objectives</text>
     <text name="IncidentResponse">Incident response</text>
     <text name="GRC.Inspection.IncidentResponse">IncidentResponse</text>
-    <text name="Reportable">Is this a reportable incident?</text>
-    <text name="ExternalOrganization">Which external organization(s) have been notified?</text>
+    <text name="ReportableIncident">Is this a reportable incident?</text>
+	  <text name="ReportableObservation">Is this a repeated observation?</text>
+
+	  <text name="ExternalOrganization">Which external organization(s) have been notified?</text>
     <text name="Whowasnotified">Who was notified</text>
     <text name="NotifiedDate">Notified date</text>
     <text name="PriorIncident">Have there been similar incident or near misses prior to this one?</text>
-    <text name="IncidentCondition">Were the unsafe acts or conditions reported prior to the incident?</text>
-    <text name="IncidentRisk">Was this event already part of the risk assessment?</text>
+	  <text name="PriorObservation">Have there been similar observation prior to this one?</text>
+
+	  <text name="IncidentCondition">Were the unsafe acts or conditions reported prior to the incident?</text>
+	  <text name="ObservationCondition">Were the unsafe acts or conditions reported prior to the observation?</text>
+
+	  <text name="IncidentRisk">Was this event already part of the risk assessment?</text>
     <text name="DirectCause">Have the reported possible direct and underlying causes and suggestions been reviewed?</text>
     <text name="RCA">Is formal root cause analysis required? </text>
     <text name="ByDocumentClassification">By Document Classification</text>
@@ -1033,7 +1041,7 @@
     <text name="Accident">Accident</text>
 
     <text name="ObservationSituation">Please wirte any other situation(s) not listed above</text>
-    <text name="ObservationSit">Observation / Dangerous Situation</text>
+    <text name="Observation">Observation / Dangerous Situation</text>
 
     <text name="ObservationInvolved">Who was involved?</text>
     <text name="ObservationLocation">Where / location / department</text>
@@ -2349,9 +2357,12 @@
     <text name="NotIsNotify">Not is notify</text>
     <text name="ControlsAreAdded">Controls are added</text>
 
-    <text name="ReportIncident">Report incident</text>
+    <text name="ReportIncident">Report Incident</text>
+    <text name="ReportObservation">Report Observation</text>
+    <text name="ObservationCommunicated">Was this observation communicated to the concerened supervisor?</text>
+	  <text name="ObservationCommunicatedTo">Observation Communicated To</text>
 
-    <text name="IsCompleted">Is completed</text>
+	  <text name="IsCompleted">Is completed</text>
     <text name="NotIsCompleted">Not is completed</text>
     <text name="OrganizationUnitDisplayName">Department</text>
     <text name="PickOrganizationUnit">Pick department</text>
@@ -2420,7 +2431,9 @@
 
     <text name="IncidentsHeaderInfo">Incidents header info</text>
     <text name="CreateNewIncident">Report Incident</text>
-    <text name="EditIncident">Edit incident</text>
+    <text name="EditIncident">Edit Incident</text>
+	<text name="EditObservation">Edit Observation</text>
+
     <text name="DeleteIncident">Delete incident</text>
     <text name="Incidents">Incidents</text>
     <text name="IncidentCategoryCategoryName">Incident category category name</text>
@@ -3364,6 +3377,7 @@
     <text name="SelectACategory">Select a Category</text>
     <text name="ProblemIdentification">Problem Identification - Please describe the problem / Incident and include the objective evidence</text>
 	  <text name="ConclusionAndRecommendations">Conclusion and Recommendations</text>
+	  <text name="DetailRootCause">Detail Root Cause</text>
 
 	  <text name="NonConformityProblem">Non Conformity / Problem Description</text>
     <text name="WorkflowAndAssignement">Workflow And Assignement</text>
@@ -3659,7 +3673,9 @@
     <text name="ProjectCode">Project ID</text>
     <text name="MRMCode">Meeting ID</text>
     <text name="IncidentCode">Incident ID</text>
-    <text name="RiskCode">Parent Risk ID</text>
+	  <text name="ObservationCode">Observation ID</text>
+
+	  <text name="RiskCode">Parent Risk ID</text>
     <text name="CARCode">CA ID</text>
     <text name="TaskCode">Task ID</text>
     <text name="ChildRiskCode">Risk ID</text>

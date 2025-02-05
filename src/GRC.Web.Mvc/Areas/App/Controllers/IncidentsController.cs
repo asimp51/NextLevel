@@ -43,6 +43,7 @@ using Azure.Core.GeoJson;
 using Microsoft.Extensions.Logging;
 using System.Text.Json;
 using System.Net.Http;
+using DevExpress.DashboardWeb;
 namespace GRC.Web.Areas.App.Controllers
 {
     [Area("App")]
@@ -65,11 +66,15 @@ namespace GRC.Web.Areas.App.Controllers
         private readonly IRepository<IncidentCollaboration> _incidentCollaborationRepository;
         private readonly IRepository<OrganizationUnit, long> _lookup_organizationUnitRepository;
         private readonly HttpClient _httpClient;
-        public IncidentsController(IRepository<OrganizationUnit, long> lookup_organizationUnitRepository, IRepository<IncidentCollaboration> incidentCollaborationRepository, IAppConfigurationAccessor configurationAccessor, IRepository<ProjectFile> projectFileRepository, IRepository<Project> projectRepository, IRepository<IncidentResponce> incidentResponceRepository, IRepository<IncidentInjury> incidentInjuryRepository, IRepository<IncidentFile> incidentFileRepository, IIncidentFilesAppService incidentFilesAppService, TenantManager tenantManager, UserManager userManager, IHostEnvironment env, IIncidentsAppService incidentsAppService)
+        private readonly IHttpContextAccessor _contextAccessor;
+        private readonly IAbpSession _session;
+        public IncidentsController(IAbpSession session, IHttpContextAccessor contextAccessor,IRepository<OrganizationUnit, long> lookup_organizationUnitRepository, IRepository<IncidentCollaboration> incidentCollaborationRepository, IAppConfigurationAccessor configurationAccessor, IRepository<ProjectFile> projectFileRepository, IRepository<Project> projectRepository, IRepository<IncidentResponce> incidentResponceRepository, IRepository<IncidentInjury> incidentInjuryRepository, IRepository<IncidentFile> incidentFileRepository, IIncidentFilesAppService incidentFilesAppService, TenantManager tenantManager, UserManager userManager, IHostEnvironment env, IIncidentsAppService incidentsAppService)
         {
             _lookup_organizationUnitRepository = lookup_organizationUnitRepository;
             _projectFileRepository = projectFileRepository;
             _projectRepository = projectRepository;
+            _contextAccessor = contextAccessor;
+            _session = session;
             _incidentsAppService = incidentsAppService;
             _env = env;
             _userManager = userManager;
@@ -226,11 +231,24 @@ namespace GRC.Web.Areas.App.Controllers
                 WhoNoifiedList = getIncidentForEditOutput.Incident.WhoNoified != null ? getIncidentForEditOutput.Incident.WhoNoified.Split(',').Select(item => item.Trim().ToString()).ToArray() : null,
                 ObservationInvolvedList = getIncidentForEditOutput.Incident.ObservationInvolved != null ? getIncidentForEditOutput.Incident.ObservationInvolved.Split(',').Select(item => item.Trim().ToString()).ToArray() : null,
                 ObservationWintnessList = getIncidentForEditOutput.Incident.ObservationWintnessName != null ? getIncidentForEditOutput.Incident.ObservationWintnessName.Split(',').Select(item => item.Trim().ToString()).ToArray() : null,
+                ObservationCommunicatedToList = getIncidentForEditOutput.Incident.ObservationCommunicatedTo != null ? getIncidentForEditOutput.Incident.ObservationCommunicatedTo.Split(',').Select(item => item.Trim().ToString()).ToArray() : null,
 
             };
 
             return View(viewModel);
         }
+
+        public async Task<ActionResult> Dashboard()
+        {
+            HttpContext.Session.SetString("PageName", "Incident");
+            string workingModeString = Request.Query["mode"];
+            var workingMode = !string.IsNullOrEmpty(workingModeString) && workingModeString == "designer" ? WorkingMode.Designer : WorkingMode.Viewer;
+            var dataSourceStorage = new CustomDataSourceStorage(_contextAccessor, _session);
+            // Reinitialize or update your data source here  
+            DashboardConfigurator.Default.SetDataSourceStorage(dataSourceStorage);
+            return View(workingMode);
+        }
+
         [AbpMvcAuthorize(AppPermissions.Pages_Incidents_Create, AppPermissions.Pages_Incidents_Edit)]
         public async Task<ActionResult> AddFile(CreateOrEditIncidentDto1 obj)
         {
@@ -246,7 +264,7 @@ namespace GRC.Web.Areas.App.Controllers
                                select pf).FirstOrDefault();
                 var ou = _lookup_organizationUnitRepository.FirstOrDefault(c => c.Id == obj.OrganizationUnitId);
                 var project1 = (from pf in _projectRepository.GetAll()
-                                where pf.Name.Contains(ou.DisplayName)
+                                where pf.OrganizationUnitId ==ou.Id
                                 select pf).FirstOrDefault();
                 project.ParentId = project1.Id;
                 await _projectRepository.UpdateAsync(project);
@@ -260,7 +278,7 @@ namespace GRC.Web.Areas.App.Controllers
                                select pf).FirstOrDefault();
                 var ou = _lookup_organizationUnitRepository.FirstOrDefault(c => c.Id == obj.OrganizationUnitId);
                 var project1 = (from pf in _projectRepository.GetAll()
-                                where pf.Name.Contains(ou.DisplayName)
+                                where pf.OrganizationUnitId == ou.Id
                                 select pf).FirstOrDefault();
                 project.ParentId = project1.Id;
                 await _projectRepository.UpdateAsync(project);
@@ -274,7 +292,7 @@ namespace GRC.Web.Areas.App.Controllers
                                select pf).FirstOrDefault();
                 var ou = _lookup_organizationUnitRepository.FirstOrDefault(c => c.Id == obj.OrganizationUnitId);
                 var project1 = (from pf in _projectRepository.GetAll()
-                                where pf.Name.Contains(ou.DisplayName)
+                                where pf.OrganizationUnitId == ou.Id
                                 select pf).FirstOrDefault();
                 project.ParentId = project1.Id;
                 await _projectRepository.UpdateAsync(project);
