@@ -991,6 +991,7 @@ namespace GRC.Web.Areas.App.Controllers
             var report = new IncidentReport();
             report.DataSource = model;
             return View(report);
+           
         }
      }
 

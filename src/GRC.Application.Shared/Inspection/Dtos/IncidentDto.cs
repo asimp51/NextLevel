@@ -124,6 +124,7 @@ namespace GRC.Inspection.Dtos
 		public int? Reportable { get; set; }
         public virtual string PreventionData { get; set; }
 
+        public virtual string IncidentHarmData { get; set; }
 
     }
 }
