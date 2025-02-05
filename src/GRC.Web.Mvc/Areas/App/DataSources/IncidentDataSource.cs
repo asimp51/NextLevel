@@ -15,8 +15,6 @@ namespace GRC.Web.Areas.App.DataSources
     [HighlightedClass]
     public class IncidentDataSource
     {
-        public List<IncidentFileDto> MyFiles { get; set; } = new List<IncidentFileDto>();
-
         public IncidentDto Incident { get; set; }
 
         public string UserName { get; set; }
@@ -39,12 +37,16 @@ namespace GRC.Web.Areas.App.DataSources
 
 
         public string OrganizationUnitDisplayName { get; set; }
+        public string ClassificationName { get; set; }
 
         public string IncidentUnsafeConditionName { get; set; }
 
         public string IncidentUnsafePeopleName { get; set; }
 
         public string IncidentPreventionName { get; set; }
+
+        public string IncidentPreventionData { get; set; }
+
 
     }
 }

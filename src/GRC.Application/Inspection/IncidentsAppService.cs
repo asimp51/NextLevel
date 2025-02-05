@@ -2138,5 +2138,129 @@ namespace GRC.Inspection
         {
             throw new NotImplementedException();
         }
+        public async Task<IncidentReportViewDto> GetIncidentReportView(int id)
+        {
+            var incident = await _incidentRepository.GetAsync(id);
+
+            var output = new IncidentReportViewDto { Incident = ObjectMapper.Map<IncidentDto>(incident) };
+
+            if (output.Incident.Assignee != null)
+            {
+                var _lookupUser = await _lookup_userRepository.FirstOrDefaultAsync((long)output.Incident.Assignee);
+                output.UserName = _lookupUser?.Name?.ToString();
+            }
+
+            if (output.Incident.IncidentCategoryId != null)
+            {
+                output.IncidentCategoryCategoryName = _lookup_incidentClassificationRepository.GetAll().Where(c => c.Id == output.Incident.IncidentCategoryId)
+                     .Select(x => x.Name).FirstOrDefault();
+                //var _lookupIncidentCategory = await _lookup_incidentCategoryRepository.FirstOrDefaultAsync((int)output.Incident.IncidentCategoryId);
+                //output.IncidentCategoryCategoryName = _lookupIncidentCategory?.CategoryName?.ToString();
+            }
+
+            if (output.Incident.IncidentSubCategoryId != null)
+            {
+                output.IncidentSubCategoryName = _lookup_eventSubCategoryRepository.GetAll().Where(c => c.EventId == output.Incident.IncidentSubCategoryId)
+                     .Select(x => x.SubCategory).FirstOrDefault();
+                //var _lookupIncidentSubCategory = await _lookup_incidentSubCategoryRepository.FirstOrDefaultAsync((int)output.Incident.IncidentSubCategoryId);
+                //output.IncidentSubCategoryName = _lookupIncidentSubCategory?.Name?.ToString();
+            }
+            if (output.Incident.Classification != null)
+            {
+                output.ClassificationName = _lookup_incidentClassificationRepository.GetAll().Where(c => c.Id == output.Incident.Classification)
+                     .Select(x => x.Name).FirstOrDefault();
+                //var _lookupIncidentSubCategory = await _lookup_incidentSubCategoryRepository.FirstOrDefaultAsync((int)output.Incident.IncidentSubCategoryId);
+                //output.IncidentSubCategoryName = _lookupIncidentSubCategory?.Name?.ToString();
+            }
+            
+            if (output.Incident.ReportedById != null)
+            {
+                var _lookupUser = await _lookup_userRepository.FirstOrDefaultAsync((long)output.Incident.ReportedById);
+                output.UserName2 = _lookupUser?.Name?.ToString();
+            }
+            if (output.Incident.EmployeeId != null)
+            {
+                var _lookupUser = await _lookup_userRepository.FirstOrDefaultAsync((long)output.Incident.EmployeeId);
+                output.UserName3 = _lookupUser?.Name?.ToString();
+            }
+
+            if (output.Incident.IncidentAnalysisId != null)
+            {
+                var _lookupIncidentAnalysis = await _lookup_incidentAnalysisRepository.FirstOrDefaultAsync((int)output.Incident.IncidentAnalysisId);
+                output.IncidentAnalysisName = _lookupIncidentAnalysis?.Name?.ToString();
+            }
+
+            if (output.Incident.IncidentTreatmentId != null)
+            {
+                var _lookupIncidentTreatment = await _lookup_incidentTreatmentRepository.FirstOrDefaultAsync((int)output.Incident.IncidentTreatmentId);
+                output.IncidentTreatmentName = _lookupIncidentTreatment?.Name?.ToString();
+            }
+
+            if (output.Incident.AssaultUserId != null)
+            {
+                var _lookupUser = await _lookup_userRepository.FirstOrDefaultAsync((long)output.Incident.AssaultUserId);
+                output.UserName4 = _lookupUser?.Name?.ToString();
+            }
+
+            if (output.Incident.AssaultDepartmentId != null)
+            {
+                var _lookupOrganizationUnit = await _lookup_organizationUnitRepository.FirstOrDefaultAsync((long)output.Incident.AssaultDepartmentId);
+                output.OrganizationUnitDisplayName = _lookupOrganizationUnit?.DisplayName?.ToString();
+            }
+
+            if (output.Incident.IncidentUnsafeConditionId != null)
+            {
+                var _lookupIncidentUnsafeCondition = await _lookup_incidentUnsafeConditionRepository.FirstOrDefaultAsync((int)output.Incident.IncidentUnsafeConditionId);
+                output.IncidentUnsafeConditionName = _lookupIncidentUnsafeCondition?.Name?.ToString();
+            }
+
+            if (output.Incident.IncidentUnsafePeopleId != null)
+            {
+                var _lookupIncidentUnsafePeople = await _lookup_incidentUnsafePeopleRepository.FirstOrDefaultAsync((int)output.Incident.IncidentUnsafePeopleId);
+                output.IncidentUnsafePeopleName = _lookupIncidentUnsafePeople?.Name?.ToString();
+            }
+
+            if (output.Incident.IncidentPreventionId != null)
+            {
+                var _lookupIncidentPrevention = await _lookup_incidentPreventionRepository.FirstOrDefaultAsync((int)output.Incident.IncidentPreventionId);
+                output.IncidentPreventionName = _lookupIncidentPrevention?.Name?.ToString();
+            }
+            if (output.Incident.PreventionData != null)
+            {
+                var preventionDataArray = output.Incident.PreventionData.Split(',').Select(item => item.Trim()).ToArray();
+                var preventionDataNames = new List<string>();
+                foreach (var preId in preventionDataArray)
+                {
+                    if (int.TryParse(preId, out int preventionId))
+                    {
+                        var incidentPrevention = await _lookup_incidentPreventionRepository.FirstOrDefaultAsync(preventionId);
+                        if (incidentPrevention != null)
+                        {
+                            preventionDataNames.Add(incidentPrevention.Name.ToString());
+                        }
+                    }
+                }
+                output.IncidentPreventionData = string.Join(", ", preventionDataNames);         
+            }
+            if (output.Incident.PreventionData != null)
+            {
+                var preventionDataArray = output.Incident.PreventionData.Split(',').Select(item => item.Trim()).ToArray();
+                var preventionDataNames = new List<string>();
+                foreach (var preId in preventionDataArray)
+                {
+                    if (int.TryParse(preId, out int preventionId))
+                    {
+                        var incidentPrevention = await _lookup_incidentPreventionRepository.FirstOrDefaultAsync(preventionId);
+                        if (incidentPrevention != null)
+                        {
+                            preventionDataNames.Add(incidentPrevention.Name.ToString());
+                        }
+                    }
+                }
+                output.IncidentPreventionData = string.Join(", ", preventionDataNames);
+            }
+            return output;
+        }
+
     }
 }
