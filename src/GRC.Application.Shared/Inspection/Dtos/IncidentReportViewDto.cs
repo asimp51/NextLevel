@@ -39,5 +39,7 @@ namespace GRC.Inspection.Dtos
         public string IncidentPreventionData { get; set; }
 
         public string IncidentHarmData { get; set; }
+        public string WeatherConditionName { get; set; }
+
     }
 }

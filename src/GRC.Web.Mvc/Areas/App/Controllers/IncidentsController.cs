@@ -1161,6 +1161,8 @@ namespace GRC.Web.Areas.App.Controllers
                 IncidentUnsafePeopleName = getIncidentForViewDto.IncidentUnsafePeopleName,
                 IncidentPreventionName = getIncidentForViewDto.IncidentPreventionName,
                 IncidentPreventionData = getIncidentForViewDto.IncidentPreventionData,
+                WeatherConditionName = getIncidentForViewDto.WeatherConditionName,
+                ClassificationName= getIncidentForViewDto.ClassificationName,
             };
             var report = new IncidentReport();
             report.DataSource = new List<IncidentReportViewDto> { model };

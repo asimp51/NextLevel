@@ -46,6 +46,7 @@ namespace GRC.Web.Areas.App.DataSources
         public string IncidentPreventionName { get; set; }
 
         public string IncidentPreventionData { get; set; }
+        public string WeatherConditionName { get; set; }
 
 
     }

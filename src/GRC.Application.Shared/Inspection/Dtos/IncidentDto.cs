@@ -28,8 +28,9 @@ namespace GRC.Inspection.Dtos
 		public string Latitude { get; set; }
 
 		public string Longitude { get; set; }
+        public DateTime? ReportedDate { get; set; }
 
-		public DateTime? IncidentDate { get; set; }
+        public DateTime? IncidentDate { get; set; }
 
 		public string Shift { get; set; }
 
@@ -125,6 +126,8 @@ namespace GRC.Inspection.Dtos
         public virtual string PreventionData { get; set; }
 
         public virtual string IncidentHarmData { get; set; }
+        public virtual string SafetyMeasures { get; set; }
+
 
     }
 }
