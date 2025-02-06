@@ -206,6 +206,7 @@
             public const string Incidents = "Inspection.Incidents";
             public const string IncidentsSetup = "IncidentsSetup";
             public const string IncidentCostSetup = "IncidentCostSetup";
+            public const string IncidentDashboard = "Incident.IncidentDashboard";
 
             public const string IncidentCategories = "Inspection.IncidentCategories";
             public const string InterestedPartyIssues = "OrganizationContext.InterestedPartyIssues";

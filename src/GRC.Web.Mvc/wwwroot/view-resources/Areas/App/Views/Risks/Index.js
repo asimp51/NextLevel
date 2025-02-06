@@ -402,7 +402,7 @@
                         if (profilePicture) {
                             var $link = $("<a/>").attr("href", profilePicture).attr("target", "_blank");
                             var $img = $("<img/>")
-                                .addClass("profile-image-sm rounded-circle")
+                                .addClass("profile-image-sm rounded-circle mr-2")
                                 .attr("src", profilePicture);
 
                             $link.append($img);

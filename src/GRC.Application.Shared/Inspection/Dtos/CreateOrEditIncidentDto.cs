@@ -18,6 +18,7 @@ namespace GRC.Inspection.Dtos
         public virtual string IncidentPreventionDescription { get; set; }
         public List<UserEditDto> Involved { get; set; }
         public virtual string PeopleEvidence { get; set; }
+        public virtual string ObservationCommunicatedTo { get; set; }
 
         public string IncidentCode { get; set; }
 
@@ -34,7 +35,9 @@ namespace GRC.Inspection.Dtos
         public virtual bool IsSubmit { get; set; }
         public virtual bool IsTask { get; set; }
         public virtual bool TaskCount { get; set; }
+        public virtual int? ObservationCommunicated { get; set; }
 
+        public virtual long? ObservationCommunicatedUserId { get; set; }
         public virtual bool IsRepeated { get; set; }
 
         public virtual string SafetyMeasures { get; set; }
@@ -252,7 +255,10 @@ namespace GRC.Inspection.Dtos
     {
         public List<UserEditDto> Involved { get; set; }
         public virtual string PeopleEvidence { get; set; }
+        public virtual string ObservationCommunicatedTo { get; set; }
+        public virtual int? ObservationCommunicated { get; set; }
 
+        public virtual long? ObservationCommunicatedUserId { get; set; }
         public int Priority { get; set; }
         public string AutoCode { get; set; }
         public virtual long? OrganizationUnitId { get; set; }

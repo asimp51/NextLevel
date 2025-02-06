@@ -111,6 +111,22 @@ namespace GRC.Web.Areas.App
                 //    e.Data = SalesData.GetSalesDataLimited();
                 //}
             }
+
+            else if (page == "Incident")
+            {
+                var parameters = new SqlParameter[] {
+                new  SqlParameter("@TenantId", _session.TenantId ?? 0)
+            };
+
+                //if (userName == "Admin")
+                //{
+                e.Data = ObjectMapper.Map<List<DashboardDocumentDto>>(_storeProcedureRepository.GetStoreProcedureService1("IncidentDashboard", parameters));
+                //}
+                //else if (userName == "User")
+                //{
+                //    e.Data = SalesData.GetSalesDataLimited();
+                //}
+            }
             else if (page == "CorrectiveAction")
             {
                 var parameters = new SqlParameter[] {

@@ -1211,6 +1211,7 @@
     <None Include="Areas\App\Views\Incidents\Components\Transportation\Default.cshtml" />
     <None Include="Areas\App\Views\Incidents\CreateModal.cshtml" />
     <None Include="Areas\App\Views\Incidents\CreateOrEdit.cshtml" />
+    <None Include="Areas\App\Views\Incidents\Dashboard.cshtml" />
     <None Include="Areas\App\Views\Incidents\Index.cshtml" />
     <None Include="Areas\App\Views\Incidents\Report.cshtml" />
     <None Include="Areas\App\Views\Incidents\Setup.cshtml" />

@@ -33,6 +33,8 @@ public class CustomDataSourceStorage : IDataSourceStorage {
     private const string WorkManagementobjectDataSourceId = "Work Management Data Source";
     private const string TrainingobjectDataSourceId = "Training Data Source";
     private const string FormobjectDataSourceId = "Form Builder Data Source";
+    private const string IncidentobjectDataSourceId = "Incident Data Source";
+
     // private const string jsonDataSourceId = "JSON Data Source";
 
     public CustomDataSourceStorage(IHttpContextAccessor contextAccessor, IAbpSession session) {
@@ -82,6 +84,13 @@ public class CustomDataSourceStorage : IDataSourceStorage {
             //   documents[jsonDataSourceUrlId] = new XDocument(jsonDataSourceUrl.SaveToXml());
             //   documents[excelDataSourceId] = new XDocument(excelDataSource.SaveToXml());
             documents[TaskobjectDataSourceId] = new XDocument(TaskobjDataSource.SaveToXml());
+        }
+
+        else if (page == "Incident")
+        {
+            DashboardObjectDataSource IncidentobjDataSource = new DashboardObjectDataSource(IncidentobjectDataSourceId);
+            IncidentobjDataSource.DataId = "IncidentDataSource";
+            documents[IncidentobjectDataSourceId] = new XDocument(IncidentobjDataSource.SaveToXml());
         }
         else if(page == "Strategy")
         {

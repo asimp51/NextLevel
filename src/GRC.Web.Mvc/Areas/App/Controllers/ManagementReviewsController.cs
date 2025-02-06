@@ -31,6 +31,7 @@ using GRC.Authorization.Users.Dto;
 using static Abp.Zero.Configuration.AbpZeroSettingNames;
 using static System.Windows.Forms.VisualStyles.VisualStyleElement.StartPanel;
 using System.Net.Mail;
+using Abp.Runtime.Session;
 
 namespace GRC.Web.Areas.App.Controllers
 {
@@ -53,14 +54,17 @@ namespace GRC.Web.Areas.App.Controllers
         private readonly IRepository<Todolist> _todolistRepository;
         private readonly IRepository<LTDesignation> _ltdesignationRepository;
 
+        private readonly IHttpContextAccessor _contextAccessor;
+        private readonly IAbpSession _session;
 
 
-
-        public ManagementReviewsController(IRepository<Todolist> todolistRepository, IRepository<LTMeetingType> ltMeetingTypeRepository, IRepository<OrganizationUnit, long> organizationUnitRepository, IRepository<AgendaTask> agendaTaskRepository, IRepository<ManagementReview> managementReviewRepository, IRepository<AgendaMinute> agendaMinuteRepository, IRepository<MeetingAttendee> meetingAttendeeRepository, IRepository<ManagementReviewAgenda> managementReviewAgendaRepository, IRepository<MeetingAgendas> meetingAgendaRepository, IRepository<ManagementReviewParticipant> managementReviewParticipantRepository, IRepository<User, long> userRepository, IManagementReviewsAppService managementReviewsAppService, IRepository<LTDesignation> ltdesignationRepository)
+        public ManagementReviewsController(IAbpSession session, IHttpContextAccessor contextAccessor, IRepository<Todolist> todolistRepository, IRepository<LTMeetingType> ltMeetingTypeRepository, IRepository<OrganizationUnit, long> organizationUnitRepository, IRepository<AgendaTask> agendaTaskRepository, IRepository<ManagementReview> managementReviewRepository, IRepository<AgendaMinute> agendaMinuteRepository, IRepository<MeetingAttendee> meetingAttendeeRepository, IRepository<ManagementReviewAgenda> managementReviewAgendaRepository, IRepository<MeetingAgendas> meetingAgendaRepository, IRepository<ManagementReviewParticipant> managementReviewParticipantRepository, IRepository<User, long> userRepository, IManagementReviewsAppService managementReviewsAppService, IRepository<LTDesignation> ltdesignationRepository)
         {
             _managementReviewsAppService = managementReviewsAppService;
             _todolistRepository = todolistRepository;
             _userRepository = userRepository;
+            _contextAccessor = contextAccessor;
+            _session = session;
             _managementReviewParticipantRepository = managementReviewParticipantRepository;
             _meetingAgendaRepository = meetingAgendaRepository;
             _managementReviewAgendaRepository = managementReviewAgendaRepository;
@@ -90,7 +94,9 @@ namespace GRC.Web.Areas.App.Controllers
             HttpContext.Session.SetString("PageName", "Meeting");
             string workingModeString = Request.Query["mode"];
             var workingMode = !string.IsNullOrEmpty(workingModeString) && workingModeString == "designer" ? WorkingMode.Designer : WorkingMode.Viewer;
-
+            var dataSourceStorage = new CustomDataSourceStorage(_contextAccessor, _session);
+            // Reinitialize or update your data source here  
+            DashboardConfigurator.Default.SetDataSourceStorage(dataSourceStorage);
             return View(workingMode);
         }
 

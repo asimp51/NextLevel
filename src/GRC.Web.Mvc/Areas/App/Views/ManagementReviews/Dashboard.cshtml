@@ -98,7 +98,7 @@
 
     </div>
 
-                @(Html.DevExpress().Dashboard("clientDashboardControl")
+                @(Html.DevExpress().Dashboard("MeetingDashboardControl")
                     .ControllerName("DefaultDashboard")
                     .UseNeutralFilterMode(true)
                     .WorkingMode(WorkingMode.Viewer)
@@ -151,7 +151,7 @@
   //   }
 
   function getDashboardControl() {
-        return clientDashboardControl;
+          return MeetingDashboardControl;
     }
     // function switchMode() {
     //     var button = document.getElementById("button1");

@@ -17,7 +17,9 @@
                 locale: abp.localization.currentLanguage.name,
                 format: 'L',
             });
-
+            $('#' + modalId).on('shown.bs.modal', function () {
+                $(document).off('focusin.modal');
+            });
 
             _$todolistInformationForm = _modalManager.getModal().find('form[name=TodolistInformationsForm1]');
             _$todolistInformationForm.validate();

@@ -111,7 +111,36 @@ namespace GRC.MRM.Dtos
 
     }
 
+    public class DashboardMeetingDto
+    {
+        public string Objective { get; set; }
 
+        [Display(Name = "Meeting Type")]
+        public string MeetingType { get; set; }
+
+        [Display(Name = "Completion Date")]
+        public DateTime? CompletionDate { get; set; }
+        [Display(Name = "Meeting DateTime")]
+        public DateTime? MeetingDateTime { get; set; }
+        [Display(Name = "Last Notification DateTime")]
+        public DateTime? LastNotificationTime { get; set; }
+
+        public string Initiator { get; set; }
+        public string Department { get; set; }
+
+
+        public string Attendees { get; set; }
+        public string Status { get; set; }
+
+
+        [Display(Name = "Assigned To")]
+        public string Participants { get; set; }
+        [Display(Name = "Linked Task")]
+        public string LinkedTask { get; set; }
+
+
+
+    }
     //public class DashboardRiskDto
     //{
     //    public string Title { get; set; }
@@ -159,7 +188,7 @@ namespace GRC.MRM.Dtos
 
     //    [Display(Name = "Next Review Date")]
     //    public DateTime? NextReviewDate { get; set; }
-        
+
 
 
 
