@@ -5348,7 +5348,8 @@
     <!--<text name="EmergencyContactList">Emergency Contact List</text>
     <text name="EmergencyResponseTeam">Emergency Response Team</text>
     <text name="WorkPermitStatus">Work Permit Status</text>-->
-    
+	<text name="InjuredPartyType">Injured Party Type</text>
 
+	  
   </texts>
 </localizationDictionary>
