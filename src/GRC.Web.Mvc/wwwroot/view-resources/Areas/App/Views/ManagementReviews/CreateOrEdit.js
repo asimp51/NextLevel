@@ -192,39 +192,7 @@
 
         //});
 
-        function InvitessonNodeChecked(args) {
-            if (args.action === 'uncheck') {
-                args.data
-                if ($("#IsEdit").val() == "true") {
-                    _meetingAttendeesService.delete({
-                        id: data.id
-                    }).done(function () {
-                        //  getMeetingAttendees(true);
-                        abp.notify.success(app.localize('SuccessfullyDeleted'));
-                    });
-                }
-            }
-            else if (args.action === 'check') {
-                if ($("#IsEdit").val() == "true") {
-                    json = {};
-                    json["UserId"] = data.id;
-                    json["ManagementReviewId"] = $("#id").val();
-                    abp.ui.setBusy();
-                    _meetingAttendeesService.createOrEdit(
-                        json
-                    ).done(function () {
-                        abp.notify.info(app.localize('SavedSuccessfully'));
-                        // abp.event.trigger('app.createOrEditMeetingAttendeeModalSaved');
 
-                        //if (typeof (successCallback) === 'function') {
-                        //    successCallback();
-                        //}
-                    }).always(function () {
-                        abp.ui.clearBusy();
-                    });
-                }
-            }
-        }
         //$('#Invitess').on('select2:select', function (e) {
 
         //    var data = e.params.data;
@@ -261,39 +229,25 @@
         //    }
         //});
 
-        function ParticipantonNodeChecked(args) {
-            if (args.action === 'uncheck') {
-                if ($("#IsEdit").val() == "true") {
-                    _managementReviewParticipantsService.delete({
-                        id: data.id
-                    }).done(function () {
-                        //  getMeetingAttendees(true);
-                        abp.notify.success(app.localize('SuccessfullyDeleted'));
-                    });
-                }
-            }
-            else if (args.action === 'check') {
-                if ($("#IsEdit").val() == "true") {
-                    json = {};
-                    json["ParticipantId"] = data.id;
-                    json["ManagementReviewId"] = $("#id").val();
-                    abp.ui.setBusy();
-                    _managementReviewParticipantsService.createOrEdit(
-                        json
-                    ).done(function () {
-                        abp.notify.info(app.localize('SavedSuccessfully'));
-                        // abp.event.trigger('app.createOrEditMeetingAttendeeModalSaved');
 
-                        //if (typeof (successCallback) === 'function') {
-                        //    successCallback();
-                        //}
-                    }).always(function () {
-                        abp.ui.clearBusy();
-                    });
-                }
-                //console.log('Node checked:', args.data);
-            }
-        }
+        //$(document).on('click', '.e-chips-close', function () {
+        //    // Find the closest parent with class 'e-chips'  
+        //    var parentChip = $(this).closest('.e-chips');
+
+        //    // Extract the data-value attribute  
+        //    var dataValue = parentChip.attr('data-value');
+
+        //    // Extract the number after "2-"  
+        //    var numberAfterDash = dataValue.split('-')[1];
+
+        //    //if (numberAfterDash == '16') {
+        //    //    // Perform your desired action here  
+        //    //    console.log('The data-value is 2-16');
+        //    //}
+        //});  
+
+
+
         //$('#Participant').on('select2:unselect', function (e) {
         //    debugger
         //    var data = e.params.data;

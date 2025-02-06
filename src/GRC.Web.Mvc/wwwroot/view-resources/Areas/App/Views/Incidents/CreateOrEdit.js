@@ -176,7 +176,7 @@
 
             }
         });
-        $("#organizationUnit,#UnsafePractices,#Prevention,#incidentUnsafeConditionId,#UnsafeWorkplaces,#incidentUnsafePeopleId,#assaultDepartmentId,#incidentPreventionId,#incidentSubCategoryId,#classification,#weatherCondition").select2();
+        $("#organizationUnit,#organizationUnitId,#UnsafePractices,#Prevention,#incidentUnsafeConditionId,#UnsafeWorkplaces,#incidentUnsafePeopleId,#assaultDepartmentId,#incidentPreventionId,#incidentSubCategoryId,#classification,#weatherCondition").select2();
 
         $("#Incident_IncidentNotifiedName,#Incident_IncidentWitnessName,#IncidentResponce_WhoNoified,#Incident_ObservationInvolved,#Incident_ObservationWintnessName,#Incident_ObservationCommunicatedTo").select2({
             tags: true,
@@ -2058,9 +2058,12 @@
         }
         var map, pin;
         function showPosition(position) {
-            $("#Incident_Latitude").val(position.coords.latitude);
-            $("#Incident_Longitude").val(position.coords.longitude);
-
+            var longitude = parseFloat(document.getElementById('Incident_Longitude').value);
+            var latitude = parseFloat(document.getElementById('Incident_Latitude').value);
+            if (isNaN(longitude) && isNaN(latitude)) {
+                $("#Incident_Latitude").val(position.coords.latitude);
+                $("#Incident_Longitude").val(position.coords.longitude);
+            }
             initMap();
 
         }

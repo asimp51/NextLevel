@@ -160,7 +160,7 @@
                                                         @*                                     @Html.DropDownList("Participant[]", new MultiSelectList(Model.Participant, "Value", "Text", "", "Group.Name"), @L("SelectInvitees"), new { @class = "form-control", @multiple = "multiple", id = "Participant",  @required = "required" })
                                                                     @Html.ListBoxFor(c=>c.Attendees,(IEnumerable<SelectListItem>)Model.Participant  , new { @class = "form-control participant" ,  @required = "required",@id = "Invitess" })
 *@
-                                                        <ejs-dropdowntree class="form-control" showCheckBox="true" id="Invitess" nodeChecked="InvitessonNodeChecked" name="Attendees" width="100%" popupHeight="350px" AllowFiltering="true" cssClass="ddt-template" placeholder="Select an employee" headerTemplate="@Html.Raw("<div class=\"head\">Employee List</div>")"
+                                                        <ejs-dropdowntree select="InvitessonNodeChecked" class="form-control" showCheckBox="true" id="Invitess"  name="Attendees" width="100%" popupHeight="350px" AllowFiltering="true" cssClass="ddt-template" placeholder="Select an employee" headerTemplate="@Html.Raw("<div class=\"head\">Employee List</div>")"
                                                                           itemTemplate="${conditionalTemplate(data)}"
                                                                           valueTemplate="${valueTemplate(data)}">
                                                             <e-dropdowntree-fields imageURL="/Profile/GetProfilePictureByUser?userId=${UserId}" dataSource="@Model.Participant" value="Id" parentValue="ParentId" text="Fullname" hasChildren="HasTeam" expanded="Expanded" selectable="selectable"></e-dropdowntree-fields>
@@ -169,11 +169,11 @@
                                                         <script type="text/javascript">
 
                                                                var data = @Html.Raw(Json.Serialize(Model.Participant));
+                                                            var _meetingAttendeesService;
 
-
-                                                            window.onload = function () {
+                                                                 window.onload = function () {
                                                                debugger;
-
+                                                                               _meetingAttendeesService = abp.services.app.meetingAttendees;
                                                                            var dataSource = @Html.Raw(Json.Serialize(Model.Attendees));
                                                                var str_array = dataSource.map(String);
 
@@ -190,6 +190,44 @@
 
 
                                                             }
+
+                                                               function InvitessonNodeChecked(args) {
+                                                                debugger
+                                                                var splitId = args.itemData.id.split("-");
+                                                                    var id = splitId[1];
+                                                                if (args.action === 'un-select') {
+                                                                    
+                                                                    if ($("#IsEdit").val() == "true") {
+                                                                        _meetingAttendeesService.delete({
+                                                                            id: id
+                                                                        }).done(function () {
+                                                                            //  getMeetingAttendees(true);
+                                                                            abp.notify.success(app.localize('SuccessfullyDeleted'));
+                                                                        });
+                                                                    }
+                                                                }
+                                                                else if (args.action === 'select') {
+                                                                    if ($("#IsEdit").val() == "true") {
+                                                                        json = {};
+                                                                        json["UserId"] = id;
+                                                                        json["ManagementReviewId"] = $("#id").val();
+                                                                        abp.ui.setBusy();
+                                                                        _meetingAttendeesService.createOrEdit(
+                                                                            json
+                                                                        ).done(function () {
+                                                                            abp.notify.info(app.localize('SavedSuccessfully'));
+                                                                            // abp.event.trigger('app.createOrEditMeetingAttendeeModalSaved');
+
+                                                                            //if (typeof (successCallback) === 'function') {
+                                                                            //    successCallback();
+                                                                            //}
+                                                                        }).always(function () {
+                                                                            abp.ui.clearBusy();
+                                                                        });
+                                                                    }
+                                                                }
+                                                            }
+
                                                         </script>
                                                     }
                                                     else
@@ -200,7 +238,8 @@
 
                                     @Html.ListBoxFor(c=>c.Attendees,(IEnumerable<SelectListItem>)Model.Participant  , new { @class = "form-control participant" ,  @required = "required",@id = "Participant" })
 *@
-                                                        <ejs-dropdowntree class="form-control" id="Participant" showCheckBox="true" nodeChecked="ParticipantonNodeChecked" name="Attendees" width="100%" popupHeight="350px" AllowFiltering="true" cssClass="ddt-template" placeholder="Select an employee" headerTemplate="@Html.Raw("<div class=\"head\">Employee List</div>")"
+                                                        <ejs-dropdowntree select="ParticipantonNodeChecked"
+                                                                          class="form-control" id="Participant" showCheckBox="true"  name="Attendees" width="100%" popupHeight="350px" AllowFiltering="true" cssClass="ddt-template" placeholder="Select an employee" headerTemplate="@Html.Raw("<div class=\"head\">Employee List</div>")"
                                                                           itemTemplate="${conditionalTemplate(data)}"
                                                                           valueTemplate="${valueTemplate(data)}">
                                                             <e-dropdowntree-fields imageURL="/Profile/GetProfilePictureByUser?userId=${UserId}" dataSource="@Model.Participant" value="Id" parentValue="ParentId" text="Fullname" hasChildren="HasTeam" expanded="Expanded" selectable="selectable"></e-dropdowntree-fields>
@@ -211,10 +250,12 @@
 
                                                                var data = @Html.Raw(Json.Serialize(Model.Participant));
 
+                                                                   var _managementReviewParticipantsService;
 
                                                             window.onload = function () {
                                                                debugger;
-
+                                                            _managementReviewParticipantsService = abp.services.app.managementReviewParticipants;
+                                                           
                                                                            var dataSource = @Html.Raw(Json.Serialize(Model.Attendees));
                                                                var str_array = dataSource.map(String);
 
@@ -230,6 +271,45 @@
                                                                    }
 
                                                             }
+
+
+                                                               function ParticipantonNodeChecked(args) {
+                                                                  debugger;
+                                                                   var splitId = args.itemData.id.split("-");
+                                                                      var id = splitId[1];
+                                                                  if (args.action === 'un-select') {
+                                                                     
+                                                                      if ($("#IsEdit").val() == "true") {
+                                                                          _managementReviewParticipantsService.delete({
+                                                                              id: id
+                                                                          }).done(function () {
+                                                                              //  getMeetingAttendees(true);
+                                                                              abp.notify.success(app.localize('SuccessfullyDeleted'));
+                                                                          });
+                                                                      }
+                                                                  }
+                                                                  else if (args.action === 'select') {
+                                                                      if ($("#IsEdit").val() == "true") {
+                                                                          json = {};
+                                                                          json["ParticipantId"] = id;
+                                                                          json["ManagementReviewId"] = $("#id").val();
+                                                                          abp.ui.setBusy();
+                                                                          _managementReviewParticipantsService.createOrEdit(
+                                                                              json
+                                                                          ).done(function () {
+                                                                              abp.notify.info(app.localize('SavedSuccessfully'));
+                                                                              // abp.event.trigger('app.createOrEditMeetingAttendeeModalSaved');
+
+                                                                              //if (typeof (successCallback) === 'function') {
+                                                                              //    successCallback();
+                                                                              //}
+                                                                          }).always(function () {
+                                                                              abp.ui.clearBusy();
+                                                                          });
+                                                                      }
+                                                                      //console.log('Node checked:', args.data);
+                                                                  }
+                                                              }
                                                         </script>
                                                     }
 
@@ -365,7 +445,15 @@
 
     </div>
 </div>
+<script>
+     
 
+        // function onChange(args) {
+        //    debugger
+        //     console.log('Change event triggered:', args);
+        // }  
+        
+</script>
 
 
 @*<div class="modal fade" id="default-example-modal-lg-center" tabindex="-1" role="dialog" style="display: none;" aria-hidden="true">
