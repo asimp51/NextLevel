@@ -1074,12 +1074,12 @@
 
 	  <text name="IncidentNotified">Was someone immediately notified of this incident?</text>
     <text name="IncidentNotifiedName">Incident notified name</text>
-    <text name="IncidentAnyWitness">Were there any witnesses to this incident?</text>
-    <text name="IncidentWitnessName">Incident witness name</text>
-    <text name="WeatherCondition">What were the weather / environmental conditions at the time of accident?</text>
+    <text name="IncidentAnyWitness">Were there any witness(s) to this incident?</text>
+    <text name="IncidentWitnessName">Incident witness(s) name</text>
+    <text name="WeatherCondition">Weather / environmental conditions at the time of accident?</text>
 	  <text name="WeatherCondition1">What were the weather / environmental conditions at the time of incident?</text>
 
-	  <text name="PoliceCalled">Was emergency service (Police,Ambulance, Fire Brigade) called to the accident scene?</text>
+	  <text name="PoliceCalled">Was emergency service (Police, Ambulance, Fire Brigade) called to the accident scene?</text>
     <text name="PoliceDescription">Police description</text>
     <text name="PossibleAction">Additional Recommendations (if any)</text>
     <text name="OrganizationalChart">Organizational Chart</text>
