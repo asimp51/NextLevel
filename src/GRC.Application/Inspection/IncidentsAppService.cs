@@ -2242,23 +2242,7 @@ namespace GRC.Inspection
                 }
                 output.IncidentPreventionData = string.Join(", ", preventionDataNames);         
             }
-            if (output.Incident.PreventionData != null)
-            {
-                var preventionDataArray = output.Incident.PreventionData.Split(',').Select(item => item.Trim()).ToArray();
-                var preventionDataNames = new List<string>();
-                foreach (var preId in preventionDataArray)
-                {
-                    if (int.TryParse(preId, out int preventionId))
-                    {
-                        var incidentPrevention = await _lookup_incidentPreventionRepository.FirstOrDefaultAsync(preventionId);
-                        if (incidentPrevention != null)
-                        {
-                            preventionDataNames.Add(incidentPrevention.Name.ToString());
-                        }
-                    }
-                }
-                output.IncidentPreventionData = string.Join(", ", preventionDataNames);
-            }
+         
             return output;
         }
 

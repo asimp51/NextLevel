@@ -9,7 +9,7 @@ namespace GRC.Inspection
 	[Table("IncidentPreventions")]
     public class IncidentPrevention : FullAuditedEntity , IMayHaveTenant
     {
-			public int? TenantId { get; set; }
+		public int? TenantId { get; set; }
 			
 
 		public virtual string Name { get; set; }
