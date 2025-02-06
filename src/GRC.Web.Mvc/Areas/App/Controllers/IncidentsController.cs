@@ -62,7 +62,7 @@ namespace GRC.Web.Areas.App.Controllers
         private readonly IRepository<IncidentFile> _incidentFileRepository;
         private readonly IRepository<IncidentInjury> _incidentInjuryRepository;
         private readonly IRepository<IncidentResponce> _incidentResponceRepository;
-        private readonly IRepository<Project> _projectRepository;
+        private readonly IRepository<WorkManagement.Project> _projectRepository;
         private readonly IRepository<ProjectFile> _projectFileRepository;
         private readonly IConfigurationRoot _appConfiguration;
         private readonly IRepository<IncidentCollaboration> _incidentCollaborationRepository;
@@ -72,7 +72,7 @@ namespace GRC.Web.Areas.App.Controllers
         private readonly IAbpSession _session;
         private static readonly string subscriptionKey = "FjWU5dH8tg862xUMYOkiRpH7cceIy1XnV0lJFq0PC8AyTuy7R6l3JQQJ99AKAC5RqLJROXZFAAAgAZMP2FNA";
         private static readonly string baseUrl = "https://atlas.microsoft.com/map/static/png";
-        public IncidentsController(IAbpSession session, IHttpContextAccessor contextAccessor,IRepository<OrganizationUnit, long> lookup_organizationUnitRepository, IRepository<IncidentCollaboration> incidentCollaborationRepository, IAppConfigurationAccessor configurationAccessor, IRepository<ProjectFile> projectFileRepository, IRepository<Project> projectRepository, IRepository<IncidentResponce> incidentResponceRepository, IRepository<IncidentInjury> incidentInjuryRepository, IRepository<IncidentFile> incidentFileRepository, IIncidentFilesAppService incidentFilesAppService, TenantManager tenantManager, UserManager userManager, IHostEnvironment env, IIncidentsAppService incidentsAppService)
+        public IncidentsController(IAbpSession session, IHttpContextAccessor contextAccessor,IRepository<OrganizationUnit, long> lookup_organizationUnitRepository, IRepository<IncidentCollaboration> incidentCollaborationRepository, IAppConfigurationAccessor configurationAccessor, IRepository<ProjectFile> projectFileRepository, IRepository<WorkManagement.Project> projectRepository, IRepository<IncidentResponce> incidentResponceRepository, IRepository<IncidentInjury> incidentInjuryRepository, IRepository<IncidentFile> incidentFileRepository, IIncidentFilesAppService incidentFilesAppService, TenantManager tenantManager, UserManager userManager, IHostEnvironment env, IIncidentsAppService incidentsAppService)
         {
             _lookup_organizationUnitRepository = lookup_organizationUnitRepository;
             _projectFileRepository = projectFileRepository;
@@ -1044,6 +1044,8 @@ namespace GRC.Web.Areas.App.Controllers
                 IncidentUnsafePeopleName = getIncidentForViewDto.IncidentUnsafePeopleName,
                 IncidentPreventionName = getIncidentForViewDto.IncidentPreventionName,
                 IncidentPreventionData = getIncidentForViewDto.IncidentPreventionData,
+                WeatherConditionName = getIncidentForViewDto.WeatherConditionName,
+                ClassificationName= getIncidentForViewDto.ClassificationName,
             };
             var report = new IncidentReport();
             report.DataSource = new List<IncidentReportViewDto> { model };

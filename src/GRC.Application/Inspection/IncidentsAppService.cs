@@ -2152,15 +2152,26 @@ namespace GRC.Inspection
 
             if (output.Incident.IncidentCategoryId != null)
             {
-                output.IncidentCategoryCategoryName = _lookup_incidentClassificationRepository.GetAll().Where(c => c.Id == output.Incident.IncidentCategoryId)
-                     .Select(x => x.Name).FirstOrDefault();
+                if(output.Incident.IncidentCategoryId==1)
+                {
+                    output.IncidentCategoryCategoryName = "Accident";
+                }
+                if (output.Incident.IncidentCategoryId == 2)
+                {
+                    output.IncidentCategoryCategoryName = "Near Miss";
+                }
+                if (output.Incident.IncidentCategoryId == 3)
+                {
+                    output.IncidentCategoryCategoryName = "Observation";
+                }
+               
                 //var _lookupIncidentCategory = await _lookup_incidentCategoryRepository.FirstOrDefaultAsync((int)output.Incident.IncidentCategoryId);
                 //output.IncidentCategoryCategoryName = _lookupIncidentCategory?.CategoryName?.ToString();
             }
 
             if (output.Incident.IncidentSubCategoryId != null)
             {
-                output.IncidentSubCategoryName = _lookup_eventSubCategoryRepository.GetAll().Where(c => c.EventId == output.Incident.IncidentSubCategoryId)
+                output.IncidentSubCategoryName = _lookup_eventSubCategoryRepository.GetAll().Where(c => c.Id == output.Incident.IncidentSubCategoryId)
                      .Select(x => x.SubCategory).FirstOrDefault();
                 //var _lookupIncidentSubCategory = await _lookup_incidentSubCategoryRepository.FirstOrDefaultAsync((int)output.Incident.IncidentSubCategoryId);
                 //output.IncidentSubCategoryName = _lookupIncidentSubCategory?.Name?.ToString();
@@ -2225,6 +2236,17 @@ namespace GRC.Inspection
                 var _lookupIncidentPrevention = await _lookup_incidentPreventionRepository.FirstOrDefaultAsync((int)output.Incident.IncidentPreventionId);
                 output.IncidentPreventionName = _lookupIncidentPrevention?.Name?.ToString();
             }
+            if (output.Incident.WeatherCondition != null)
+            {
+                var _lookupIncidentWeatherCondition = await _lookup_incidentEnvironmentConditionRepository.FirstOrDefaultAsync((int)output.Incident.WeatherCondition);
+                output.WeatherConditionName = _lookupIncidentWeatherCondition?.Name?.ToString();
+            }
+            if (output.Incident.OrganizationUnitId != null)
+            {
+                var _lookupOrganizationUnit = await _lookup_organizationUnitRepository.FirstOrDefaultAsync((long)output.Incident.OrganizationUnitId);
+                output.OrganizationUnitDisplayName = _lookupOrganizationUnit?.DisplayName?.ToString();
+            }
+
             if (output.Incident.PreventionData != null)
             {
                 var preventionDataArray = output.Incident.PreventionData.Split(',').Select(item => item.Trim()).ToArray();
