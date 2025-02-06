@@ -835,9 +835,11 @@ namespace GRC.RiskManagement
                         join ou in _organizationUnitRepository.GetAll() on r.OrganizationUnitId equals ou.Id
                         where ra.Id == Id
                         select ou.ParentId).FirstOrDefault();
-			//using (_unitOfWorkManager.Current.DisableFilter(AbpDataFilters.MayHaveTenant))
-			//{
-				return await _lookup_riskTypeRepository.GetAll().Where(c=>c.OrganizationUnitId == deptId)
+            var rootParentId = GetUserRootParentId(deptId);
+
+            //using (_unitOfWorkManager.Current.DisableFilter(AbpDataFilters.MayHaveTenant))
+            //{
+            return await _lookup_riskTypeRepository.GetAll().Where(c=>c.OrganizationUnitId == rootParentId)
 					.Select(riskType => new RiskHazardRiskTypeLookupTableDto
 					{
 						Id = riskType.Id,
@@ -845,6 +847,21 @@ namespace GRC.RiskManagement
 					}).ToListAsync();
 			//}
 			}
-							
+        public long? GetRootParentId(long? organizationUnitId)
+        {
+            var organizationUnit = _organizationUnitRepository.FirstOrDefault(c => c.Id == organizationUnitId);
+            if (organizationUnit == null || organizationUnit.ParentId == null)
+            {
+                return organizationUnit?.Id;
+            }
+
+            return GetRootParentId(organizationUnit.ParentId.Value);
+        }
+        public long? GetUserRootParentId(long? OrganizationUnitId)
+        {
+
+            return GetRootParentId(OrganizationUnitId);
+
+        }
     }
 }

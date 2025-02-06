@@ -177,6 +177,16 @@ namespace GRC.RiskManagement
                     .Where(c => c.Type == "Application_OrganizationUnits")
                     .Select(c => JsonConvert.DeserializeObject<IEnumerable<long>>(c.Value))
                     .SelectMany(c => c);
+                var parentOrganizationUnitsClaims = claims
+                    .Where(c => c.Type == "Application_ParentOrganizationUnits")
+                    .Select(c => JsonConvert.DeserializeObject<IEnumerable<long>>(c.Value))
+                    .SelectMany(c => c);
+                organizationUnitsClaims.Concat(parentOrganizationUnitsClaims).ToList();
+                var parentOrganizationUnitClaims = claims
+                   .Where(c => c.Type == "Application_UserParentOrganizationUnit")
+                   .Select(c => Convert.ToInt64(c.Value));
+                organizationUnitsClaims.Concat(parentOrganizationUnitClaims).ToList();
+
 
                 // Extract claim for Application_OrganizationUnit (single number)
                 var singleUnitClaims = claims
