@@ -9,17 +9,21 @@
 <div class="modal-body">
     
             <ul class="nav nav-tabs mt-3" role="tablist">
-                   @if (IsFeatureEnabled(AppFeatures.OrganizationalContext))
+                 @*   @if (IsFeatureEnabled(AppFeatures.OrganizationalContext))
                             {
                 <li class="nav-item"><a class="nav-link active" data-toggle="tab" href="#tab_direction-1" role="tab" aria-selected="true">@L("ContextIssue")</a></li>
-                            }
+                            } *@
                 @if (IsFeatureEnabled(AppFeatures.OKR))
                             {
-                <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#tab_direction-2" role="tab" aria-selected="false">@L("DepartmentalObjectives")</a></li>
+                    <li class="nav-item"><a class="nav-link active" data-toggle="tab" href="#tab_direction-2" role="tab" aria-selected="false">@L("DepartmentalObjectives")</a></li>
                             }    @*<li class="nav-item"><a class="nav-link" data-toggle="tab" href="#tab_direction-3" role="tab" aria-selected="false">Time</a></li>*@
-            </ul>
+        @if (IsFeatureEnabled(AppFeatures.OrganizationalContext))
+        {
+            <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#tab_direction-3" role="tab" aria-selected="true">@L("DepartmentalProcess")</a></li>
+        }
+                        </ul>
             <div class="tab-content p-3">
-                <div class="tab-pane fade active show" id="tab_direction-1" role="tabpanel">
+                <div class="tab-pane fade " id="tab_direction-1" role="tabpanel">
                     <div id="panel-1" class="" data-panel-collapsed data-panel-fullscreen data-panel-close>
 
                         <div class="panel-container show">
@@ -43,7 +47,7 @@
                         </div>
                     </div>
                 </div>
-                <div class="tab-pane fade" id="tab_direction-2" role="tabpanel">
+                <div class="tab-pane fade active show" id="tab_direction-2" role="tabpanel">
                     <div id="panel-2" class="" data-panel-collapsed data-panel-fullscreen data-panel-close>
 
                         <div class="panel-container show">
@@ -68,9 +72,28 @@
                         </div>
                     </div>
                 </div>
-                @*<div class="tab-pane fade" id="tab_direction-3" role="tabpanel">
-                Etsy mixtape wayfarers, ethical wes anderson tofu before they sold out mcsweeney's organic lomo retro fanny pack lo-fi farm-to-table readymade. Messenger bag gentrify pitchfork tattooed craft beer, iphone skateboard locavore carles etsy salvia banksy hoodie helvetica. DIY synth PBR banksy irony. Leggings gentrify squid 8-bit cred pitchfork.
-            </div>*@
+                <div class="tab-pane fade" id="tab_direction-3" role="tabpanel">
+            <div id="panel-2" class="" data-panel-collapsed data-panel-fullscreen data-panel-close>
+
+                <div class="panel-container show">
+                    <div class="panel-content">
+                        @if (IsFeatureEnabled(AppFeatures.OrganizationalContext))
+                        {
+                            <table id="DepartmentTable" class="table table-striped table-bordered  table-sm table-hover w-100">
+                                <thead>
+                                    <tr>
+                                        <th></th>
+                                        <th>@L("Department")</th>
+
+                                    </tr>
+                                </thead>
+                            </table>
+                        }
+                        <!-- datatable end -->
+                    </div>
+                </div>
+            </div>
+        </div>
             </div>
 
 
@@ -79,168 +102,168 @@
 
 </div>
 <script>
-    var _$contextIssuesTable = $('#ContextIssuesTable');
-    var _contextIssuesService = abp.services.app.contextIssues;
+    // var _$contextIssuesTable = $('#ContextIssuesTable');
+    // var _contextIssuesService = abp.services.app.contextIssues;
 
-    var dataTable1 = _$contextIssuesTable.DataTable({
-        paging: true,
-        serverSide: true,
-        processing: true,
-        bFilter: false,
-        "aaSorting": [1, 'asc'],
+    // var dataTable1 = _$contextIssuesTable.DataTable({
+    //     paging: true,
+    //     serverSide: true,
+    //     processing: true,
+    //     bFilter: false,
+    //     "aaSorting": [1, 'asc'],
 
-        listAction: {
-            ajaxFunction: _contextIssuesService.getAll,
-            inputFilter: function () {
-                return {
-                    filter: $('#ContextIssuesTableFilter').val(),
-                    issueTypeIssueTypeNameFilter: $('#IssueTypeIssueTypeNameFilterId').val(),
-                    issueCategoryIssueCategoryNameFilter: $('#IssueCategoryIssueCategoryNameFilterId').val()
-                };
-            }
-        },
+    //     listAction: {
+    //         ajaxFunction: _contextIssuesService.getAll,
+    //         inputFilter: function () {
+    //             return {
+    //                 filter: $('#ContextIssuesTableFilter').val(),
+    //                 issueTypeIssueTypeNameFilter: $('#IssueTypeIssueTypeNameFilterId').val(),
+    //                 issueCategoryIssueCategoryNameFilter: $('#IssueCategoryIssueCategoryNameFilterId').val()
+    //             };
+    //         }
+    //     },
 
-        "fnCreatedRow": function (nRow, aData, iDataIndex) {
-            $(nRow).attr('id', "CI" + aData.contextIssue.id);
-        },
-        drawCallback: function (settings) {
-            var api = this.api();
-            var rows = api.rows({ page: 'current' }).nodes();
-            var last = null;
+    //     "fnCreatedRow": function (nRow, aData, iDataIndex) {
+    //         $(nRow).attr('id', "CI" + aData.contextIssue.id);
+    //     },
+    //     drawCallback: function (settings) {
+    //         var api = this.api();
+    //         var rows = api.rows({ page: 'current' }).nodes();
+    //         var last = null;
 
-            api.column(2, { page: 'current' }).data().each(function (group, i) {
-                if (last !== group) {
-                    debugger;
-                    $(rows).eq(i).before(
-                        '<tr class="group"><td colspan="5" style="font-weight:700;">' + group + '</td></tr>'
-                    );
+    //         api.column(2, { page: 'current' }).data().each(function (group, i) {
+    //             if (last !== group) {
+    //                 debugger;
+    //                 $(rows).eq(i).before(
+    //                     '<tr class="group"><td colspan="5" style="font-weight:700;">' + group + '</td></tr>'
+    //                 );
 
-                    last = group;
-                }
-            });
-        },
+    //                 last = group;
+    //             }
+    //         });
+    //     },
 
 
-        columnDefs: [
-            {
-                //'targets': 0,
-                //'searchable': false,
-                //'orderable': false,
-                //"visible": true,
-                //'width': '1%',
-                //'className': 'dt-body-center',
-                //'render': function (data, type, full, meta) {
-                //    return "<input id=" + full.contextIssue.id + " name=" + full.contextIssue.id + "  type='checkbox'>";
-                //}
-                'targets': 0,
-                "class": 'details-control',
-                "orderable": false,
-                "data": null,
-                "defaultContent": ''
-            },
+    //     columnDefs: [
+    //         {
+    //             //'targets': 0,
+    //             //'searchable': false,
+    //             //'orderable': false,
+    //             //"visible": true,
+    //             //'width': '1%',
+    //             //'className': 'dt-body-center',
+    //             //'render': function (data, type, full, meta) {
+    //             //    return "<input id=" + full.contextIssue.id + " name=" + full.contextIssue.id + "  type='checkbox'>";
+    //             //}
+    //             'targets': 0,
+    //             "class": 'details-control',
+    //             "orderable": false,
+    //             "data": null,
+    //             "defaultContent": ''
+    //         },
          
-            {
-                targets: 1,
-                name: "issueTypeId",
-                data: "contextIssue.issueTypeId",
-                bSortable: false,
-                render: (data, type, row, meta) => {
-                    debugger;
-                    var issueType = {
-                        1:
-                        {
-                            'title': 'Internal',
-                            'class': 'badge-warning'
-                        },
-                        2:
-                        {
-                            'title': 'External',
-                            'class': 'badge-success'
-                        },
+    //         {
+    //             targets: 1,
+    //             name: "issueTypeId",
+    //             data: "contextIssue.issueTypeId",
+    //             bSortable: false,
+    //             render: (data, type, row, meta) => {
+    //                 debugger;
+    //                 var issueType = {
+    //                     1:
+    //                     {
+    //                         'title': 'Internal',
+    //                         'class': 'badge-warning'
+    //                     },
+    //                     2:
+    //                     {
+    //                         'title': 'External',
+    //                         'class': 'badge-success'
+    //                     },
 
-                    };
-                    if (typeof issueType[data] === 'undefined') {
-                        return data;
-                    }
-                    return '<span>' + issueType[data].title + '</span>';
+    //                 };
+    //                 if (typeof issueType[data] === 'undefined') {
+    //                     return data;
+    //                 }
+    //                 return '<span>' + issueType[data].title + '</span>';
 
 
-                }
+    //             }
 
-            },
-            {
-                targets: 2,
-                "visible": false,
-                data: "organizationUnitName",
-                name: "organizationUnitFk.displayName"
-            },
+    //         },
+    //         {
+    //             targets: 2,
+    //             "visible": false,
+    //             data: "organizationUnitName",
+    //             name: "organizationUnitFk.displayName"
+    //         },
           
-            //{
-            //    targets: 1,
-            //    data: "issueCategoryIssueCategoryName",
-            //    name: "issueCategoryFk.issueCategoryName"
-            //}
+    //         //{
+    //         //    targets: 1,
+    //         //    data: "issueCategoryIssueCategoryName",
+    //         //    name: "issueCategoryFk.issueCategoryName"
+    //         //}
 
           
-        ]
+    //     ]
 
-    });
+    // });
 
-    $('#ContextIssuesTable tbody').on('click', 'td.details-control', function () {
-        var tr = $(this).closest('tr');
-        var row = dataTable1.row(tr);
+    // $('#ContextIssuesTable tbody').on('click', 'td.details-control', function () {
+    //     var tr = $(this).closest('tr');
+    //     var row = dataTable1.row(tr);
 
-        if (row.child.isShown()) {
-            row.child.hide();
-            tr.removeClass('shown');
-        }
-        else {
-            if (dataTable1.row('.shown').length) {
-                $('.details-control', dataTable1.row('.shown').node()).click();
-            }
+    //     if (row.child.isShown()) {
+    //         row.child.hide();
+    //         tr.removeClass('shown');
+    //     }
+    //     else {
+    //         if (dataTable1.row('.shown').length) {
+    //             $('.details-control', dataTable1.row('.shown').node()).click();
+    //         }
 
-            row.child(format(row.data())).show();
-            tr.addClass('shown');
+    //         row.child(format(row.data())).show();
+    //         tr.addClass('shown');
 
-        }
-    });
+    //     }
+    // });
 
-    function format(rowData) {
-        debugger;
-        var id = rowData.contextIssue.id;
-        var div = $('<div/>')
-            .addClass('loading')
-            .text('Loading...');
-        $.ajax({
-            type: "POST",
-            url: abp.appPath + 'App/Risks/LinkedImpactModal',
-            dataType: "html",
-            data: { ContextIssueId: id},
-            async: false,
-            success: function (data) {
-                //debugger
-                div.html(data).removeClass('loading');
-                div.addClass('detaildata')
-                // record= data;
+    // function format(rowData) {
+    //     debugger;
+    //     var id = rowData.contextIssue.id;
+    //     var div = $('<div/>')
+    //         .addClass('loading')
+    //         .text('Loading...');
+    //     $.ajax({
+    //         type: "POST",
+    //         url: abp.appPath + 'App/Risks/LinkedImpactModal',
+    //         dataType: "html",
+    //         data: { ContextIssueId: id},
+    //         async: false,
+    //         success: function (data) {
+    //             //debugger
+    //             div.html(data).removeClass('loading');
+    //             div.addClass('detaildata')
+    //             // record= data;
 
 
-            },
-            error: function (data) {
+    //         },
+    //         error: function (data) {
 
-            },
-        });
-        return div;
-    }
+    //         },
+    //     });
+    //     return div;
+    // }
 
-    $('#ContextIssuesTable tbody').on('click', 'tr.group', function () {
-        var currentOrder = dataTable1.order()[0];
-        if (currentOrder[0] === groupColumn && currentOrder[1] === 'asc') {
-            dataTable1.order([groupColumn, 'desc']).draw();
-        }
-        else {
-            dataTable1.order([groupColumn, 'asc']).draw();
-        }
-    });
+    // $('#ContextIssuesTable tbody').on('click', 'tr.group', function () {
+    //     var currentOrder = dataTable1.order()[0];
+    //     if (currentOrder[0] === groupColumn && currentOrder[1] === 'asc') {
+    //         dataTable1.order([groupColumn, 'desc']).draw();
+    //     }
+    //     else {
+    //         dataTable1.order([groupColumn, 'asc']).draw();
+    //     }
+    // });
 
  
 
@@ -293,7 +316,6 @@
             var last = null;
 
             api.column(2, { page: 'current' }).data().each(function (group, i) {
-                debugger;
                 if (last !== group) {
 
                     $(rows).eq(i).before(
@@ -447,7 +469,6 @@
     });
 
     $('#ObjectivesTable1 tbody').on('click', 'input[type="checkbox"]', function (e) {
-        debugger;
         var $row = $(this).closest('tr');
         // Get row data
         var data = dataTable2.row($row).data();
@@ -751,7 +772,7 @@
     });
 
     // Handle click on "Select all" control
-    $('thead input[name="select_all"]', dataTable1.table().container()).on('click', function (e) {
+    $('thead input[name="select_all"]', dataTable2.table().container()).on('click', function (e) {
         if (this.checked) {
             $('#ObjectivesTable1 tbody input[type="checkbox"]:not(:checked)').trigger('click');
         } else {
@@ -767,12 +788,6 @@
         // Update state of "Select all" control
         updateDataTableSelectAllCtrl2(dataTable2);
     });
-
-
-
-
-
-
 
 
     // Updates "Select all" control in a data table
@@ -805,6 +820,277 @@
             }
         }
     }
+
+
+
+    debugger
+    var _$departmentTable = $('#DepartmentTable');
+        var _contextOfOrganizationsService = abp.services.app.contextOfOrganizations;
+
+            var dataTable1 = _$departmentTable.DataTable({
+                paging: true,
+                serverSide: true,
+                processing: true,
+                bFilter: false,
+
+                listAction: {
+                    ajaxFunction: _contextOfOrganizationsService.getAllDepartment,
+                    inputFilter: function () {
+                        return {
+                            filter: $("#clType").val(),
+                            checklistNameFilter: $('#ChecklistNameFilterId').val(),
+                            descriptionFilter: $('#DescriptionFilterId').val()
+                        };
+                    }
+                },
+    //             dataSrc: function (json) {
+    //                 debugger
+    //         json.data.forEach(function (item) {
+    //             debugger
+    //             item.DT_RowData = {
+    //                 'parentId': item.ParentId // Set the custom data attribute for ParentId
+    //             };
+    //         });
+    //         return json.data;
+    //     },
+    //                drawCallback: function (settings) {
+    //         var api = this.api();
+    //         var rows = api.rows({ page: 'current' }).nodes();
+    //         var last = null;
+    //         debugger
+    //          api.column(1, { page: 'current' }).data().each(function (displayName, i) {
+    //     // Get the ParentId from the data attribute (assuming it is stored in data-parent-id)
+    //     debugger
+    //     var parentId = $(rows).eq(i).data('parentId');
+
+    //     // Group by DisplayName where ParentId is null
+    //     if (parentId === null && last !== displayName) {
+    //         $(rows).eq(i).before(
+    //             '<tr class="group"><td colspan="2" style="font-weight:700;">' + displayName + '</td></tr>'
+    //         );
+    //         last = displayName;
+    //     }
+    // });
+    //     },
+                //headerCallback: function (t, a, l, s, e) {
+                //    t.getElementsByTagName("th")[0].innerHTML = '\n                    <label class="checkbox checkbox-single">\n                        <input type="checkbox" value="" class="group-checkable"/>\n                        <span></span>\n                    </label>'
+                //},
+                columnDefs: [{
+                    targets: 0,
+                    width: "30px",
+                    data: "id",
+                    className: "dt-left",
+                    orderable: !1,
+                    render: function (t, a, l, s) {
+                        return '\n                        <label class="checkbox checkbox-single">\n                            <input name="chkName" type="radio" value="' + l.id + '" class="checkable"/>\n                            <span></span>\n                        </label>'
+                    }
+                },
+                {
+                    targets: 1,
+                    data: "displayName",
+                    name: "displayName"
+                },
+               
+
+                ],
+                select: {
+                    style: 'os',
+                    selector: 'td:first-child'
+                },
+                order: [[1, 'asc']],
+            
+            });
+
+    $('#DepartmentTable tbody').on('click', 'td.details-control', function () {
+        var tr = $(this).closest('tr');
+        var row = dataTable1.row(tr);
+
+        if (row.child.isShown()) {
+            row.child.hide();
+            tr.removeClass('shown');
+        }
+        else {
+            if (dataTable1.row('.shown').length) {
+                $('.details-control', dataTable1.row('.shown').node()).click();
+            }
+
+            row.child(format(row.data())).show();
+            tr.addClass('shown');
+
+        }
+    });
+
+    function format(rowData) {
+        debugger;
+        var id = rowData.contextIssue.id;
+        var div = $('<div/>')
+            .addClass('loading')
+            .text('Loading...');
+        $.ajax({
+            type: "POST",
+            url: abp.appPath + 'App/Risks/LinkedImpactModal',
+            dataType: "html",
+            data: { ContextIssueId: id},
+            async: false,
+            success: function (data) {
+                //debugger
+                div.html(data).removeClass('loading');
+                div.addClass('detaildata')
+                // record= data;
+
+
+            },
+            error: function (data) {
+
+            },
+        });
+        return div;
+    }
+
+    $('#DepartmentTable tbody').on('click', 'tr.group', function () {
+        var currentOrder = dataTable1.order()[0];
+        if (currentOrder[0] === groupColumn && currentOrder[1] === 'asc') {
+            dataTable1.order([groupColumn, 'desc']).draw();
+        }
+        else {
+            dataTable1.order([groupColumn, 'asc']).draw();
+        }
+    });
+
+                $("#DepartmentTable").on("click", "input[type=radio]", function () {
+                debugger;
+                var $tds = $(this).closest('tr').find('td');
+                var id = $tds.find('input[name="chkName"]:checked').val();
+                var requestor = $tds.eq(2).text();
+             //   $(this).attr("value", requestor);
+                $("#CheckT").val(id);
+               
+                  $.ajax({
+                type: "POST",
+                url: abp.appPath + 'App/Risks/LinkedProcess',
+                dataType: "html",
+                data: {DepartmentId: id/* , ImpactId: ImpactId */ },
+                async: false,
+                success: function (data) {
+                    debugger
+                    abp.ui.clearBusy();
+
+                    $(".RiskActivity").html("");
+                    $(".RiskActivity").html(data);
+
+                   $('#kt_repeater_1').repeater({
+                        initEmpty: false,
+
+                        defaultValues: {
+                            'text-input': 'foo'
+                        },
+
+                        show: function () {
+                            debugger;
+                            $(this).find("div[id='ion'").hide();
+
+                            var repeaterItems = $('span[id="increment"]').length;
+                            $(this).find("span[id='increment'").text(repeaterItems);
+                            //var el = $(this).prev().find(".R").children().children("input").attr("id");
+                            //el = parseInt(el.slice(-1));
+
+                            //$(this).find("input[id='customRadio11'").attr('id', "customRadio1" + (el + 1));
+                            //$(this).find("label[for='customRadio11'").attr('for', "customRadio1" + (el + 1));
+                            //$(this).find("input[id='customRadio21'").attr('id', "customRadio2" + (el + 1));
+                            //$(this).find("label[for='customRadio21'").attr('for', "customRadio2" + (el + 1));
+
+                            //}
+                            debugger;
+                            if ($(this).find("a").length != 0) {
+                                var id = $(this).find("a")[0].id;
+                                $(this).find("a[id='" + id + "'").attr('id', "");
+                                $(this).find("div[class='input-group-append'").attr('id', "");
+
+                                $(this).find("div")[6].innerHTML = "";
+
+                            }
+                            $(this).slideDown();
+                        },
+
+                        hide: function (deleteElement) {
+                            var params = [this];
+                            debugger
+                            var id = "";
+                            if ($(this).find("a").length != 0) {
+                                id = $(this).find("a")[0].id;
+                            }
+                            if (id != "") {
+                                abp.message.confirm(
+                                    '',
+                                    app.localize('AreYouSure'),
+                                    function (isConfirmed) {
+                                        if (isConfirmed) {
+                                            _riskActivitiesService.delete({
+                                                id: id
+                                            }).done(function () {
+                                                $(this).slideUp(deleteElement);
+                                                abp.notify.success(app.localize('SuccessfullyDeleted'));
+                                                var repeaterItems = $(".repeat").find('span[id="increment"]').length;
+
+                                                for (let i = 0; i < repeaterItems; i++) {
+                                                    if ((parseInt(this.innerText) - 1) == i) {
+                                                        //   $(".repeat").find("span[name='Repeated[" + i + "][increment]'").text(i);
+
+                                                    }
+                                                    else if ((parseInt(this.innerText) - 1) < i) {
+                                                        $(".repeat").find("span[name='Repeated[" + i + "][increment]'").text("");
+                                                        $(".repeat").find("span[name='Repeated[" + i + "][increment]'").text(i);
+
+                                                    }
+                                                    else {
+                                                        $(".repeat").find("span[name='Repeated[" + i + "][increment]'").text("");
+                                                        $(".repeat").find("span[name='Repeated[" + i + "][increment]'").text(i + 1);
+
+                                                    }
+                                                    // $(".repeat").find("span[name='Repeated[" + i + "][increment]'").text("");
+                                                }
+
+                                            });
+                                        }
+                                    }
+                                );
+                            }
+                            else {
+                                $(this).slideUp(deleteElement);
+                                var repeaterItems = $(".repeat").find('span[id="increment"]').length;
+
+                                for (let i = 0; i < repeaterItems; i++) {
+                                    if ((parseInt(this.innerText) - 1) == i) {
+                                        //   $(".repeat").find("span[name='Repeated[" + i + "][increment]'").text(i);
+
+                                    }
+                                    else if ((parseInt(this.innerText) - 1) < i) {
+                                        $(".repeat").find("span[name='Repeated[" + i + "][increment]'").text("");
+                                        $(".repeat").find("span[name='Repeated[" + i + "][increment]'").text(i);
+
+                                    }
+                                    else {
+                                        $(".repeat").find("span[name='Repeated[" + i + "][increment]'").text("");
+                                        $(".repeat").find("span[name='Repeated[" + i + "][increment]'").text(i + 1);
+
+                                    }
+                                    // $(".repeat").find("span[name='Repeated[" + i + "][increment]'").text("");
+                                }
+
+                            }
+
+                        }
+                    });
+
+
+                },
+                error: function (data) {
+
+                },
+            });
+              
+            
+            });
 
 
 </script>

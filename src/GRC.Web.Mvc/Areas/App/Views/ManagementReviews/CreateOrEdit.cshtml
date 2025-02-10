@@ -185,8 +185,9 @@
                                                                if (selectedIds) {
                                                                    // Set the selected value based on the id of the matched item
                                                                    dropDownTreeInstance.value = selectedIds;
-                                                               dropDownTreeInstance.dataBind();
-                                                                   }
+                                                            dropDownTreeInstance.removeEventListener('select', InvitessonNodeChecked);
+                                                                                                                                                                                  dropDownTreeInstance.dataBind();
+                                                                                                                      dropDownTreeInstance.addEventListener('select', InvitessonNodeChecked);                                                                       }
 
 
                                                             }
@@ -195,11 +196,15 @@
                                                                 debugger
                                                                 var splitId = args.itemData.id.split("-");
                                                                     var id = splitId[1];
+                                                                    var MRMId=$("#id").val();
                                                                 if (args.action === 'un-select') {
                                                                     
                                                                     if ($("#IsEdit").val() == "true") {
+                                                                       json = {};
+                                                                        json["UserId"] = id;
+                                                                        json["ManagementReviewId"] = $("#id").val();
                                                                         _meetingAttendeesService.delete({
-                                                                            id: id
+                                                                            json
                                                                         }).done(function () {
                                                                             //  getMeetingAttendees(true);
                                                                             abp.notify.success(app.localize('SuccessfullyDeleted'));
@@ -267,8 +272,10 @@
                                                                if (selectedIds) {
                                                                    // Set the selected value based on the id of the matched item
                                                                    dropDownTreeInstance.value = selectedIds;
-                                                               dropDownTreeInstance.dataBind();
-                                                                   }
+                                                            // Assume dropDownTreeInstance is your Dropdown Tree instance
+                                                            dropDownTreeInstance.removeEventListener('select', ParticipantonNodeChecked);
+                                                                                                                        dropDownTreeInstance.dataBind();
+                                                            dropDownTreeInstance.addEventListener('select', ParticipantonNodeChecked);                                                                     }
 
                                                             }
 
@@ -280,8 +287,11 @@
                                                                   if (args.action === 'un-select') {
                                                                      
                                                                       if ($("#IsEdit").val() == "true") {
+                                                                           json = {};
+                                                                          json["ParticipantId"] = id;
+                                                                          json["ManagementReviewId"] = $("#id").val();
                                                                           _managementReviewParticipantsService.delete({
-                                                                              id: id
+                                                                              json
                                                                           }).done(function () {
                                                                               //  getMeetingAttendees(true);
                                                                               abp.notify.success(app.localize('SuccessfullyDeleted'));

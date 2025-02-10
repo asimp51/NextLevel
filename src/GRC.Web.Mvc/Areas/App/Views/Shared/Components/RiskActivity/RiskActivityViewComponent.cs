@@ -22,6 +22,9 @@ using GRC.ObjectiveManagement;
 using System.Text.RegularExpressions;
 using System;
 using GRC.Improvement;
+using DocumentFormat.OpenXml.Office2010.Excel;
+using GRC.BCM.Dtos;
+using GRC.BCM;
 
 namespace GRC.Web.Areas.App.Views.Shared.Components.RiskActivity
 {
@@ -34,9 +37,10 @@ namespace GRC.Web.Areas.App.Views.Shared.Components.RiskActivity
         private readonly IObjectivesAppService _objectivesAppService;
         private readonly IRiskTypesAppService _riskTypesAppService;
         private readonly IProjectSubTypesAppService _projectSubTypesAppService;
+        private readonly IBIProcessesAppService _biProcessesAppService;
 
 
-        public RiskActivityViewComponent(IProjectSubTypesAppService projectSubTypesAppService,IRiskTypesAppService riskTypesAppService, IObjectivesAppService objectivesAppService,IRisksAppService risksAppService,IRepository<ContextImpact> contextImpactRepository,IRepository<ContextIssue> contextIssueRepository,IRiskActivitiesAppService riskActivitiesAppService)
+        public RiskActivityViewComponent(IBIProcessesAppService biProcessesAppService,IProjectSubTypesAppService projectSubTypesAppService,IRiskTypesAppService riskTypesAppService, IObjectivesAppService objectivesAppService,IRisksAppService risksAppService,IRepository<ContextImpact> contextImpactRepository,IRepository<ContextIssue> contextIssueRepository,IRiskActivitiesAppService riskActivitiesAppService)
         {
             _riskActivitiesAppService = riskActivitiesAppService;
             _contextIssueRepository = contextIssueRepository;
@@ -45,8 +49,9 @@ namespace GRC.Web.Areas.App.Views.Shared.Components.RiskActivity
             _objectivesAppService = objectivesAppService;
             _riskTypesAppService = riskTypesAppService;
             _projectSubTypesAppService = projectSubTypesAppService;
+            _biProcessesAppService = biProcessesAppService;
         }
-        public async Task<IViewComponentResult> InvokeAsync(int? RiskId,int? TypeId,string RiskCode, int? CategoryId, int?[] ObjectiveId=null,int?[] ImpactId=null, int?[] RiskTypeId=null, int? RiskProjectId = null, bool IsSelected=false,bool IsView=false, bool IsTree = false)
+        public async Task<IViewComponentResult> InvokeAsync(int? RiskId,int? TypeId,string RiskCode, int? CategoryId, int? DepartmentId=null, int?[] ObjectiveId=null,int?[] ImpactId=null, int?[] RiskTypeId=null, int? RiskProjectId = null, bool IsSelected=false,bool IsView=false, bool IsTree = false)
         {
             GetRiskActivityForViewDto getRiskActivityForViewDto = new GetRiskActivityForViewDto();
             ViewBag.IsContext = false;
@@ -55,6 +60,7 @@ namespace GRC.Web.Areas.App.Views.Shared.Components.RiskActivity
             ViewBag.IsView = IsView;
             ViewBag.IsTree = IsTree;
             ViewBag.RiskCode = RiskCode;
+            ViewBag.IsProcess = false;
 
             if (RiskId == 0 && TypeId!=null && CategoryId!=null )
             {
@@ -77,18 +83,20 @@ namespace GRC.Web.Areas.App.Views.Shared.Components.RiskActivity
                 }
 
             }
-            //else if (IsSelected && ObjectiveId !=null)
-            //{
-            //    ViewBag.IsContext = true;
-            //    var getObjectiveForViewDto = await _objectivesAppService.LinkedObjective(ObjectiveId);
-            //    var data = (from o in getObjectiveForViewDto.Objectives
-            //                select new RiskActivityDto
-            //                {
-            //                    Activity = StripHTML(o.Description)
-            //                }).ToList();
-            //    getRiskActivityForViewDto.RiskActivities = data;
+            else if (DepartmentId != null)
+            {
+                ViewBag.IsProcess = true;
+                GetBIProcessForEditOutput getBIProcessForEditOutput;
+                long[] departmentArray = { (long)DepartmentId };
+                getBIProcessForEditOutput = await _biProcessesAppService.GetAllBIProcess(departmentArray, null); 
+                var data = (from o in getBIProcessForEditOutput.BIProcesses
+                            select new RiskActivityDto
+                            {
+                                Activity = StripHTML(o.Title)
+                            }).ToList();
+                getRiskActivityForViewDto.RiskActivities = data;
 
-            //}
+            }
             else if (IsSelected && ImpactId !=null || ObjectiveId != null || RiskTypeId!=null)
             {
                 ViewBag.IsContext = true;

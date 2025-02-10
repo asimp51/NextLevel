@@ -30,6 +30,7 @@ using System.IO;
 using DevExpress.XtraCharts;
 using System.Linq;
 using GRC.Web.Areas.App.PredefinedReports;
+using GRC.Inspection.Dtos;
 
 namespace GRC.Web.Areas.App.Controllers
 {
@@ -162,9 +163,9 @@ namespace GRC.Web.Areas.App.Controllers
                 ContextIssueIssueTypeList = await _risksAppService.GetAllIssueTypeForTableDropdown(),
                 ContextIssueIssueCategoryList = await _risksAppService.GetAllIssueCategoryForTableDropdown(),
                 RiskMatrixList = await _riskHazardsAppService.GetAllMatrixDropdown(),
-                RiskOwner = await _risksAppService.UserListWithDepartment()
+                RiskOwner = await _risksAppService.UserListWithDepartment(),
+                Team = getRiskForEditOutput.Risk.RiskTeam != null ? getRiskForEditOutput.Risk.RiskTeam.Split(',').Select(item => item.Trim().ToString()).ToArray() : null,
             };
-
             return View(viewModel);
         }
 
@@ -246,27 +247,35 @@ namespace GRC.Web.Areas.App.Controllers
             return PartialView("_LinkedImpactModal");
         }
         [HttpPost]
-        public async Task<ViewComponentResult> LinkedObjective(int?[] ObjectiveId = null, int?[] ImpactId = null, int?[] RiskTypeId = null, bool IsSelected = false)
+        public async Task<ViewComponentResult> LinkedObjective(int? DepartmentId = null,int?[] ObjectiveId = null, int?[] ImpactId = null, int?[] RiskTypeId = null, bool IsSelected = false)
         {
 
 
-            return ViewComponent("RiskActivity", new { ObjectiveId = ObjectiveId, ImpactId = ImpactId, RiskTypeId = RiskTypeId, IsSelected = IsSelected });
+            return ViewComponent("RiskActivity", new { DepartmentId = DepartmentId, ObjectiveId = ObjectiveId, ImpactId = ImpactId, RiskTypeId = RiskTypeId, IsSelected = IsSelected });
         }
 
         [HttpPost]
-        public async Task<ViewComponentResult> LinkedContext(int?[] ObjectiveId = null, int?[] ImpactId = null, int?[] RiskTypeId = null, bool IsSelected = false)
+        public async Task<ViewComponentResult> LinkedProcess(int? DepartmentId =null,int? ObjectiveId = null, int?[] ImpactId = null, int?[] RiskTypeId = null, bool IsSelected = false)
         {
 
 
-            return ViewComponent("RiskActivity", new { ObjectiveId = ObjectiveId, ImpactId = ImpactId, RiskTypeId = RiskTypeId, IsSelected = IsSelected });
+            return ViewComponent("RiskActivity", new { DepartmentId = DepartmentId, ObjectiveId = ObjectiveId, ImpactId = ImpactId, RiskTypeId = RiskTypeId, IsSelected = IsSelected });
         }
 
         [HttpPost]
-        public async Task<ViewComponentResult> LinkedProject(int?[] ObjectiveId = null, int?[] ImpactId = null, int?[] RiskTypeId = null, int? RiskProjectId = null, bool IsSelected = false)
+        public async Task<ViewComponentResult> LinkedContext(int? DepartmentId = null,int?[] ObjectiveId = null, int?[] ImpactId = null, int?[] RiskTypeId = null, bool IsSelected = false)
         {
 
 
-            return ViewComponent("RiskActivity", new { ObjectiveId = ObjectiveId, ImpactId = ImpactId, RiskTypeId = RiskTypeId, RiskProjectId = RiskProjectId, IsSelected = IsSelected });
+            return ViewComponent("RiskActivity", new { DepartmentId = DepartmentId, ObjectiveId = ObjectiveId, ImpactId = ImpactId, RiskTypeId = RiskTypeId, IsSelected = IsSelected });
+        }
+
+        [HttpPost]
+        public async Task<ViewComponentResult> LinkedProject(int? DepartmentId = null,int?[] ObjectiveId = null, int?[] ImpactId = null, int?[] RiskTypeId = null, int? RiskProjectId = null, bool IsSelected = false)
+        {
+
+
+            return ViewComponent("RiskActivity", new { DepartmentId= DepartmentId, ObjectiveId = ObjectiveId, ImpactId = ImpactId, RiskTypeId = RiskTypeId, RiskProjectId = RiskProjectId, IsSelected = IsSelected });
         }
 
         [HttpPost]

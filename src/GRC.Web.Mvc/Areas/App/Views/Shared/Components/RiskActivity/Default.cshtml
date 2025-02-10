@@ -13,7 +13,9 @@
     bool IsTree = ViewBag.IsTree;
      string   RiskCode=     ViewBag.RiskCode ;
 
+    bool IsProcess = ViewBag.IsProcess;
     bool IsContext = ViewBag.IsContext;
+
     int? Id = ViewBag.Id;
     var Heirarchy = ViewBag.Json;
 }
@@ -65,7 +67,7 @@
                     <td align="center" class="demo" data-rId="@itm1.Id">
                             @if (itm1.RiskControls.Count() > 0)
                             {
-                                <span class="badge1 border border-dark text-dark">@itm1.RiskControls.Count()</span>
+                                <span class="badge1 border border-dark text-dark">@(itm1.RiskControls.Count() + itm1.RiskMitigations.Count())</span>
                             }
                             else
                             {
@@ -959,6 +961,117 @@ else if (IsTree)
 
     @await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithClose.cshtml")
 
+}
+
+else if (IsProcess)
+{
+    <div id="kt_repeater_1">
+
+        <div data-repeater-list="Repeated" class="repeat">
+
+            <label class="form-label" for="MeetingAgenda_MeetingAgenda">@L("Activities")</label>
+
+            @if (Model.RiskActivities.Count() > 0)
+
+            {
+                int i = 1;
+                int j = 0;
+
+                @foreach (var itm in Model.RiskActivities)
+                {
+                    <div data-repeater-item="">
+                        <input id="riskTypeId" type="hidden" name="riskTypeId" value="@itm.RiskTypeId" />
+
+                        <div class="row">
+                            <div class="col-md-8 mb-3">
+                                <div class="form-group">
+                                    <div class="input-group">
+                                        <div class="input-group-prepend">
+                                            <span class="input-group-text bg-transparent border-right-0 py-1 px-3">
+                                                <span class="icon-stack fs-xxl">
+                                                    <i class="base-5 icon-stack-3x color-primary-500"></i>
+                                                    <span id="increment" name="increment" class="icon-stack-1x text-white">@i</span>
+                                                </span>
+                                            </span>
+                                        </div>
+                                        <textarea rows="1" class="form-control border-right-0 bg-transparent pr-0" placeholder="Enter the activity" id="activity" type="text" name="activity">@itm.Activity</textarea>
+
+                                        <div class="input-group-append" id=" " data-repeater-delete="">
+                                            <span class="input-group-text bg-transparent border-left-0">
+                                                <i class="fal fa-trash"></i>
+                                            </span>
+                                        </div>
+
+
+                                    </div>
+                                </div>
+                            </div>
+                            <!--<div class="col-md-2 mb-3">
+                            <div class="form-group">-->
+                            @*<label for="RiskActivity_ActiviyType">@L("ActiviyType")</label>*@
+                            <!--@Html.DropDownList("activiyType", new SelectList(Model.ActiviyTypeList, "Value", "Text", itm.ActiviyType.ToString()), @L("ActivityFrequency"), new { @class = "form-control" })
+
+                                </div>
+                            </div>-->
+
+
+
+                        </div>
+                    </div>
+
+                    i = i + 1;
+                    j = j + 1;
+
+                }
+            }
+            else
+            {
+                <div data-repeater-item="">
+                    <input id="riskTypeId" type="hidden" name="riskTypeId" />
+
+                    <div class="row">
+                        <div class="col-md-8 mb-3">
+                            <div class="form-group">
+                                <div class="input-group">
+                                    <div class="input-group-prepend">
+                                        <span class="input-group-text bg-transparent border-right-0 py-1 px-3">
+                                            <span class="icon-stack fs-xxl">
+                                                <i class="base-5 icon-stack-3x color-primary-500"></i>
+                                                <span id="increment" name="increment" class="icon-stack-1x text-white">1</span>
+                                            </span>
+                                        </span>
+                                    </div>
+                                    <textarea rows="1" class="form-control border-right-0 bg-transparent pr-0" placeholder="Enter the activity" id="activity" type="text" name="activity"></textarea>
+
+                                    <div class="input-group-append" id=" " data-repeater-delete="">
+                                        <span class="input-group-text bg-transparent border-left-0">
+                                            <i class="fal fa-trash"></i>
+                                        </span>
+                                    </div>
+
+
+                                </div>
+                            </div>
+                        </div>
+
+
+
+
+                    </div>
+                </div>
+
+            }
+        </div>
+
+        <div class="row">
+            <div class="col-lg-4">
+                <div data-repeater-create="" class="deletebutton btn btn-sm btn-primary">
+                    <i class="la la-plus"></i>@L("AddActivity")
+                </div>
+            </div>
+        </div>
+
+    </div>
 }
 
 else if (IsContext)

@@ -64,52 +64,44 @@
             _viewRiskSummaryModal.open({ Activity: activity, Hazard: hazard, Rating: residual });
 
             e.stopImmediatePropagation();
-            var source = new EventSource(abp.appPath + "App/Risks/GetSummary?Activity=" + activity + "&Hazard=" + hazard + "&Inherent=" + inherent + "&Residual=" + residual + "&Trend=" + trend + "&Control=" + control + "&Task=" + task);
+            setTimeout(function () {
+                startEventSource(activity, hazard, inherent, residual, trend, control, task);
+            }, 2000);
 
-            source.onmessage = function (event) {
-                debugger;
-                if (event.data == "lengthC" || event.data == 'lengthC' || event.data == "stopC" || event.data == 'stopC') {
-                    source.close(); // stop retry
-                }
-                if (event.data == ":") {
-                    CKEDITOR.instances['Summary'].insertHtml(event.data)
-
-                    //  CKEDITOR.instances['Summary'].insertHtml("<br>");
-                    CKEDITOR.instances['Summary'].insertHtml("<br>");
-
-                }
-                else if (event.data.indexOf("Recomme") != -1) {
-                    CKEDITOR.instances['Summary'].insertHtml("<br>");
-                    CKEDITOR.instances['Summary'].insertHtml("<br>");
-
-                    CKEDITOR.instances['Summary'].insertHtml(event.data)
-
-                }
-                else if ($.isNumeric(event.data)) {
-                    CKEDITOR.instances['Summary'].insertHtml("<br>");
-
-                    CKEDITOR.instances['Summary'].insertHtml(event.data)
-
-                }
-                else if (event.data == "lengthC" || event.data == 'lengthC' || event.data == "stopC" || event.data == 'stopC') {
-
-                }
-                else {
-                    CKEDITOR.instances['Summary'].insertHtml(event.data)
-
-                }
-
-                //                     var e = CKEDITOR.instances['Summary'];
-                //  if(e){
-                //       e.value += event.data;
-                // }
-                // document.getElementById("Summary").innerHTML+=e.data 
-
-            }
 
 
 
         });
+
+        // Define the EventSource setup code in a function  
+        function startEventSource(activity, hazard, inherent, residual, trend, control, task) {
+            var source = new EventSource(abp.appPath + "App/Risks/GetSummary?Activity=" + activity + "&Hazard=" + hazard + "&Inherent=" + inherent + "&Residual=" + residual + "&Trend=" + trend + "&Control=" + control + "&Task=" + task);
+            source.onmessage = function (event) {
+                debugger;
+                if (event.data == "lengthC" || event.data == 'lengthC' || event.data == "stopC" || event.data == 'stopC') {
+                    source.close(); // stop retry  
+                }
+                if (event.data == ":") {
+                    CKEDITOR.instances['Summary'].insertHtml(event.data);
+                    CKEDITOR.instances['Summary'].insertHtml("<br>");
+                } else if (event.data.indexOf("Recomme") != -1) {
+                    CKEDITOR.instances['Summary'].insertHtml("<br>");
+                    CKEDITOR.instances['Summary'].insertHtml("<br>");
+                    CKEDITOR.instances['Summary'].insertHtml(event.data);
+                } else if ($.isNumeric(event.data)) {
+                    CKEDITOR.instances['Summary'].insertHtml("<br>");
+                    CKEDITOR.instances['Summary'].insertHtml(event.data);
+                } else if (event.data == "lengthC" || event.data == 'lengthC' || event.data == "stopC" || event.data == 'stopC') {
+                    // Do nothing, as the source will be closed  
+                } else {
+                    CKEDITOR.instances['Summary'].insertHtml(event.data);
+                }
+            }
+        }
+
+
+
+
         var getDateFilter = function (element) {
             if (element.data("DateTimePicker").date() == null) {
                 return null;
@@ -393,26 +385,68 @@
                 },
                 {
                     targets: 4,
-                    data: "userName",
-                    name: "userFk.name",
-                    render: function (userName, type, row, meta) {
-                        var $container = $("<span/>");
-                        var profilePicture = "/Profile/GetProfilePictureByUser?userId=" + row.risk.approvalId;
+                    data: "team",
+                    name: "team",
+                    render: function (assignees, type, row, meta) {
+                        var html = "<div class='dropdown fs-sm d-flex align-items-center'>";
+                        var html1 = '<div class="dropdown-menu dropdown-md">' +
+                            '<ul class="link-list-opt no-bdr">';
+                        var html3 = "";
+                        if (assignees.length > 0) {
+                            for (i = 0; i < assignees.length; i++) {
+                                var profilePicture1 = "/Profile/GetProfilePictureByUser?userId=" + assignees[i].id;
 
-                        if (profilePicture) {
-                            var $link = $("<a/>").attr("href", profilePicture).attr("target", "_blank");
-                            var $img = $("<img/>")
-                                .addClass("profile-image-sm rounded-circle mr-2")
-                                .attr("src", profilePicture);
+                                if (i < 4) {
 
-                            $link.append($img);
-                            $container.append($link);
+                                    html += '<a href="#" class="btn-m-s" title="' + assignees[i].fullName + '"><img src = "' + profilePicture1 + '" class="profile-image-sm rounded-circle">  </a >';
+                                }
+                                else if (i == 4) {
+                                    html += '<a href="#" class="btn-m-s fs-xs dropdown-toggle" data-toggle="dropdown" title="' + assignees[i].fullName + '">' +
+                                        '<span data-hasmore="+' + (i + 1) + '" class="rounded-circle profile-image-sm">' +
+                                        '<img src="' + profilePicture1 + '" title="' + assignees[i].fullName + '" class="profile-image-sm rounded-circle" alt="aa">' +
+                                        '</span>' +
+                                        '</a>';
+                                }
+                                else {
+
+
+                                    var profilePicture1 = "/Profile/GetProfilePictureByUser?userId=" + assignees[i].id;
+
+                                    html3 += ' <li>' +
+                                        '<div class="user-card">';
+                                    if (assignees[i].profilePictureId != null) {
+                                        html3 += '<div class="">' +
+                                            ' <a href="#" class="btn-m-s" title="' + assignees[i].fullName + '">' +
+                                            '<img src="' + profilePicture1 + '" title="' + assignees[i].fullName + '" class="profile-image-sm rounded-circle" alt="' + assignees[i].fullName + '">' +
+                                            '</a>' +
+                                            ' </div>';
+                                    }
+                                    else {
+                                        html3 += '<div class="user-avatar sm bg-primary">' +
+                                            '<span>"' + assignees[i].name.charAt(0).toUpperCase() + ' " "' + assignees[i].surname.charAt(0).toUpperCase() + '"</span>' +
+                                            '</div>';
+                                    }
+
+                                    html3 += '<div class="user-name">' +
+                                        ' <span class="tb-lead">' + assignees[i].fullName + '</span>' +
+                                        '  </div>' +
+                                        '  </div>' +
+                                        ' </li>';
+                                }
+                            }
+
+
+                            return html + html1 + html3 + '</ul>' +
+                                '</div>';
+
+
+                        }
+                        else {
+                            return "";
+
                         }
 
-                        $container.append(userName);
-                        return $container[0].outerHTML;
                     }
-
                 },
 
 

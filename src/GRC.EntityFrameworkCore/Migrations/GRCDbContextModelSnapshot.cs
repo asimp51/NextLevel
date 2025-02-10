@@ -15654,6 +15654,9 @@ namespace GRC.Migrations
                     b.Property<int?>("RiskScope")
                         .HasColumnType("int");
 
+                    b.Property<string>("RiskTeam")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<int?>("RiskType")
                         .HasColumnType("int");
 

@@ -23,14 +23,16 @@ namespace GRC.RiskManagement.Dtos
 
 		public int? RiskType { get; set; }
 
+        public List<int> Team { get; set; }
 
-		public int? RiskScope { get; set; }
+        public int? RiskScope { get; set; }
 
 		public int? Progress { get; set; }
 
 		public DateTime? DueDate { get; set; }
+        public virtual string RiskTeam { get; set; }
 
-		public long? ApprovalId { get; set; }
+        public long? ApprovalId { get; set; }
 
 		public long? OrganizationUnitId { get; set; }
 

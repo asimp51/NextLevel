@@ -152,13 +152,10 @@ namespace GRC.MRM
             ObjectMapper.Map(input, meetingAttendee);
         }
 
-        public async Task Delete(EntityDto input)
+        public async Task Delete(MeetingAttendeeDto input)
         {
-            var filteredMeetingAttendees = (from a in _meetingAttendeeRepository.GetAll()
-                                            where a.UserId == input.Id
-                                            select a).FirstOrDefault();
-
-            await _meetingAttendeeRepository.DeleteAsync(filteredMeetingAttendees.Id);
+          
+            await _meetingAttendeeRepository.DeleteAsync(c=>c.UserId==input.UserId && c.ManagementReviewId==input.ManagementReviewId);
         }
 
         public async Task<FileDto> GetMeetingAttendeesToExcel(GetAllMeetingAttendeesForExcelInput input)

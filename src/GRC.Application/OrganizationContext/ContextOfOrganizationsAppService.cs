@@ -15,6 +15,11 @@ using GRC.Authorization;
 using Abp.Extensions;
 using Abp.Authorization;
 using Microsoft.EntityFrameworkCore;
+using GRC.StoreProcedure;
+using Microsoft.Data.SqlClient;
+using Microsoft.AspNetCore.Mvc.Rendering;
+using NPOI.SS.Formula.Functions;
+using GRC.Organizations.Dto;
 
 namespace GRC.OrganizationContext
 {
@@ -23,14 +28,16 @@ namespace GRC.OrganizationContext
     {
 		 private readonly IRepository<ContextOfOrganization> _contextOfOrganizationRepository;
 		 private readonly IContextOfOrganizationsExcelExporter _contextOfOrganizationsExcelExporter;
-		 
+        private readonly IStoreProcedureRepository _storeProcedureRepository;
 
-		  public ContextOfOrganizationsAppService(IRepository<ContextOfOrganization> contextOfOrganizationRepository, IContextOfOrganizationsExcelExporter contextOfOrganizationsExcelExporter ) 
+
+        public ContextOfOrganizationsAppService(IStoreProcedureRepository storeProcedureRepository,IRepository<ContextOfOrganization> contextOfOrganizationRepository, IContextOfOrganizationsExcelExporter contextOfOrganizationsExcelExporter ) 
 		  {
 			_contextOfOrganizationRepository = contextOfOrganizationRepository;
 			_contextOfOrganizationsExcelExporter = contextOfOrganizationsExcelExporter;
-			
-		  }
+            _storeProcedureRepository = storeProcedureRepository;
+
+          }
 
 		 public async Task<PagedResultDto<GetContextOfOrganizationForViewDto>> GetAll(GetAllContextOfOrganizationsInput input)
          {
@@ -61,9 +68,54 @@ namespace GRC.OrganizationContext
                 await contextOfOrganizations.ToListAsync()
             );
          }
-		 
-		 public async Task<GetContextOfOrganizationForViewDto> GetContextOfOrganizationForView(int id)
-         {
+
+
+        public async Task<PagedResultDto<OrganizationUnitDto>> GetAllDepartment(GetAllContextOfOrganizationsInput input)
+        {
+            var parameters = new SqlParameter[] {
+                new  SqlParameter("@TenantId", AbpSession.TenantId ?? 0)
+            };
+            var allData = ObjectMapper.Map<List<OrganizationUnitDto>>(await _storeProcedureRepository.GetStoreProcedureService("GetAllDepartmentByCompany", parameters));
+            var queryableData = allData.AsQueryable();
+
+            var filteredData = queryableData
+     .WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false || e.DisplayName.Contains(input.Filter))
+     .Where(c=>c.ParentId!=null);
+
+            var totalCount = filteredData.Count();
+
+            // Create group dictionary
+            //var selectListGroups = filteredData
+            //    .Where(c => c.ParentId == null)
+            //    .Select(i => new
+            //    {
+            //        Code = i.Code,
+            //        Group = new OUListGroup { Name = i.DisplayName }
+            //    })
+            //    .ToDictionary(x => x.Code, x => x.Group);
+
+            //// Create the SelectListItems with appropriate groups
+            //var selectListItems = filteredData
+            //    .Where(user => user.ParentId != null) // Exclude parent items from the dropdown
+            //    .Select(user => new OUListItem
+            //    {
+            //        Value = user.Id.ToString(),
+            //        Text = user.DisplayName,
+            //        Group = selectListGroups.FirstOrDefault(g => user.Code.StartsWith(g.Key)).Value
+            //    })
+            //    .AsQueryable();
+
+            var pagedAndFilteredData = filteredData
+                .OrderBy(input.Sorting ?? "id asc")
+                .PageBy(input);
+
+            return new PagedResultDto<OrganizationUnitDto>(
+            totalCount,
+            pagedAndFilteredData.ToList()
+            );
+        }
+        public async Task<GetContextOfOrganizationForViewDto> GetContextOfOrganizationForView(int id)
+        {
             var contextOfOrganization = await _contextOfOrganizationRepository.GetAsync(id);
 
             var output = new GetContextOfOrganizationForViewDto { ContextOfOrganization = ObjectMapper.Map<ContextOfOrganizationDto>(contextOfOrganization) };
