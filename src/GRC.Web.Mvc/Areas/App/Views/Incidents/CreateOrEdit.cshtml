@@ -847,7 +847,7 @@
 
                                             </div>
                                             <div class="row mt-3 mb-4">
-                                                <div class="col-md-6">
+                                                <div class="col-md-12">
 
                                                     <div class="form-group">
                                                         <label class="form-label" for="Incident_WhatHappend">@L("WhatHappend")</label>
@@ -864,19 +864,11 @@
 
 
                                                 </div>
-                                                <div class="col-md-6 mt-4">
-                                                    <div class="dropzone needsclick" id="myDropzone2">
-                                                        <div class="dz-message needsclick">
-                                                            <i class="fal fa-cloud-upload text-muted mb-3"></i> <br>
-                                                            <span class="text-uppercase">Drop files here or click to upload.</span>
-                                                            <br>
-                                                        </div>
-                                                    </div>
-                                                </div>
+                                              
                                             </div>
 
                                             <div class="row">
-                                                <div class="col-md-12">
+                                                <div class="col-md-6">
                                                     <div class="form-group">
                                                         <label class="form-label" for="Incident_ObservationWitness">@L("ObservationCommunicated")</label>
                                                         <div class="frame-wrap">
@@ -893,7 +885,15 @@
                                                         @*<input class="form-control m-input" id="Incident_ObservationWitness" value="@Model.Incident.ObservationWitness?.ToString(CultureInfo.InvariantCulture)" type="number" name="observationWitness" />*@
                                                     </div>
                                                 </div>
-
+                                                <div class="col-md-6 mt-4">
+                                                    <div class="dropzone needsclick" id="myDropzone2">
+                                                        <div class="dz-message needsclick">
+                                                            <i class="fal fa-cloud-upload text-muted mb-3"></i> <br>
+                                                            <span class="text-uppercase">Drop files here or click to upload.</span>
+                                                            <br>
+                                                        </div>
+                                                    </div>
+                                                </div>
                                             </div>
                                             <div class="row" @(Model.Incident.ObservationCommunicated == 1 ? "" : "style=display:none") id="obsCom">
                                                 <div class="col-md-12">
@@ -1282,7 +1282,7 @@
                                         </div>
                                     </div>
                                 </div>
-                                <div class="card afterEdit" @(Model.Incident.IsSubmit ? "" : "style=display:none")>
+                                <div class="card afterEdit" @((Model.Incident.IsSubmit || Model.IsEditMode) ? "" : "style=display:none")>
                                     <div class="card-header">
                                         <a href="javascript:void(0);" class="card-title collapsed" data-toggle="collapse" data-target="#js_demo_accordion-3g" aria-expanded="false">
                                             <i class="fas fa-cabinet-filing width-2 fs-xl"></i>

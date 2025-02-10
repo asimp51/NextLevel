@@ -105,7 +105,8 @@ namespace GRC.Web.Areas.App.Controllers
         {
             GetManagementReviewForEditOutput getManagementReviewForEditOutput;
             long?[] Attendees = null;
-
+            long?[] Participants = null;
+            long?[] combinedArray = null;
             if (id.HasValue)
             {
                 getManagementReviewForEditOutput = await _managementReviewsAppService.GetManagementReviewForEdit(new EntityDto { Id = (int)id });
@@ -113,7 +114,10 @@ namespace GRC.Web.Areas.App.Controllers
                 Attendees = (from o in _meetingAttendeeRepository.GetAll()
                              where o.ManagementReviewId == id
                              select o.UserId).ToArray();
-
+                Participants = (from o in _managementReviewParticipantRepository.GetAll()
+                             where o.ManagementReviewId == id
+                             select (long?)o.ParticipantId).ToArray();
+                combinedArray = (Attendees ?? new long?[] { }).Concat(Participants).ToArray();
             }
             else
             {
@@ -137,7 +141,7 @@ namespace GRC.Web.Areas.App.Controllers
                 ManagementReviewLTMeetingTypeList = await _managementReviewsAppService.GetAllLTMeetingTypeForTableDropdown(),
                 ManagementReviewOrganizationUnitList = await _managementReviewsAppService.GetAllOrganizationUnitForTableDropdown(),
                 ManagementReviewLTMonitoringFrequencyList = await _managementReviewsAppService.GetAllLTMonitoringFrequencyForTableDropdown(),
-                Attendees = Attendees,
+                Attendees = combinedArray,
                 Participant = await _managementReviewsAppService.UserListWithDepartment(),
 
             };

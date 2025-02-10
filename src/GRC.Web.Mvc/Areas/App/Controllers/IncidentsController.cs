@@ -46,6 +46,11 @@ using System.Net.Http;
 using DevExpress.DashboardWeb;
 using DevExpress.Map.Native;
 using Microsoft.CodeAnalysis;
+using GRC.FileStorage;
+using Microsoft.WindowsAzure.Storage.Blob;
+using NPOI.HPSF;
+using Abp.Timing;
+using DocumentFormat.OpenXml.Spreadsheet;
 namespace GRC.Web.Areas.App.Controllers
 {
     [Area("App")]
@@ -62,7 +67,7 @@ namespace GRC.Web.Areas.App.Controllers
         private readonly IRepository<IncidentFile> _incidentFileRepository;
         private readonly IRepository<IncidentInjury> _incidentInjuryRepository;
         private readonly IRepository<IncidentResponce> _incidentResponceRepository;
-        private readonly IRepository<WorkManagement.Project> _projectRepository;
+        private readonly IRepository<GRC.WorkManagement.Project> _projectRepository;
         private readonly IRepository<ProjectFile> _projectFileRepository;
         private readonly IConfigurationRoot _appConfiguration;
         private readonly IRepository<IncidentCollaboration> _incidentCollaborationRepository;
@@ -72,7 +77,9 @@ namespace GRC.Web.Areas.App.Controllers
         private readonly IAbpSession _session;
         private static readonly string subscriptionKey = "FjWU5dH8tg862xUMYOkiRpH7cceIy1XnV0lJFq0PC8AyTuy7R6l3JQQJ99AKAC5RqLJROXZFAAAgAZMP2FNA";
         private static readonly string baseUrl = "https://atlas.microsoft.com/map/static/png";
-        public IncidentsController(IAbpSession session, IHttpContextAccessor contextAccessor,IRepository<OrganizationUnit, long> lookup_organizationUnitRepository, IRepository<IncidentCollaboration> incidentCollaborationRepository, IAppConfigurationAccessor configurationAccessor, IRepository<ProjectFile> projectFileRepository, IRepository<WorkManagement.Project> projectRepository, IRepository<IncidentResponce> incidentResponceRepository, IRepository<IncidentInjury> incidentInjuryRepository, IRepository<IncidentFile> incidentFileRepository, IIncidentFilesAppService incidentFilesAppService, TenantManager tenantManager, UserManager userManager, IHostEnvironment env, IIncidentsAppService incidentsAppService)
+        private readonly IBlobMethods _blobMethods;
+
+        public IncidentsController(IBlobMethods blobMethods,IAbpSession session, IHttpContextAccessor contextAccessor,IRepository<OrganizationUnit, long> lookup_organizationUnitRepository, IRepository<IncidentCollaboration> incidentCollaborationRepository, IAppConfigurationAccessor configurationAccessor, IRepository<ProjectFile> projectFileRepository, IRepository<GRC.WorkManagement.Project> projectRepository, IRepository<IncidentResponce> incidentResponceRepository, IRepository<IncidentInjury> incidentInjuryRepository, IRepository<IncidentFile> incidentFileRepository, IIncidentFilesAppService incidentFilesAppService, TenantManager tenantManager, UserManager userManager, IHostEnvironment env, IIncidentsAppService incidentsAppService)
         {
             _lookup_organizationUnitRepository = lookup_organizationUnitRepository;
             _projectFileRepository = projectFileRepository;
@@ -92,6 +99,7 @@ namespace GRC.Web.Areas.App.Controllers
             var credential = new AzureKeyCredential("FjWU5dH8tg862xUMYOkiRpH7cceIy1XnV0lJFq0PC8AyTuy7R6l3JQQJ99AKAC5RqLJROXZFAAAgAZMP2FNA"); 
             _mapsRenderingClient = new MapsRenderingClient(credential);
             _httpClient = new HttpClient();
+            _blobMethods = blobMethods;
 
         }
 
@@ -322,15 +330,108 @@ namespace GRC.Web.Areas.App.Controllers
                 projectId = project.Id;
             }
 
-            if(!obj.Id.HasValue)
+            if (!obj.Id.HasValue)
             {
-                double latitude =Convert.ToDouble(obj.Latitude);  // Example latitude  
+                double latitude = Convert.ToDouble(obj.Latitude);  // Example latitude  
                 double longitude = Convert.ToDouble(obj.Longitude); // Example longitude  
-                 GetStaticMapImage(longitude, latitude, category,incident.AutoCode,incident.Id,projectId);
+                                                                    // GetStaticMapImage(longitude, latitude, category,incident.AutoCode,incident.Id,projectId);
+                var centerCoordinate = new GeoPosition(longitude, latitude); // Longitude, Latitude  
+
+                // Optionally, define image pushpins and paths (empty lists for this example)  
+                var pushpinPosition = new PushpinPosition(longitude, latitude);
+                var imagePushpinStyles = new List<ImagePushpinStyle>
+        {
+            new ImagePushpinStyle(new List<PushpinPosition> { pushpinPosition })
+        };
+                var imagePathStyles = new List<ImagePathStyle>
+        {
+            new ImagePathStyle(new List<GeoPosition>
+            {
+                new GeoPosition(longitude - 0.01, latitude - 0.01), // Point A  
+                new GeoPosition(longitude + 0.01, latitude + 0.01)  // Point B  
+            })
+        }; var container = await _blobMethods.SetUpContainer();
+
+                // Set up the options for the static image  
+                var options = new GetMapStaticImageOptions(centerCoordinate, 800, 600, imagePushpinStyles, imagePathStyles)
+                {
+                    ZoomLevel = 10,
+                    Language = RenderingLanguage.EnglishUsa,
+                    LocalizedMapView = Azure.Maps.LocalizedMapView.Unified
+                };
+
+                // Get the static map image  
+                Response<Stream> response = _mapsRenderingClient.GetMapStaticImage(options);
+                using (var memoryStream = new MemoryStream())
+                {
+                    response.Value.CopyTo(memoryStream);
+
+                    string fileName = "Incident/" + category + "/" + incident.AutoCode + "/" + "map.png";
+                    string contentType = "image/png";
+
+                    //    IFormFile formFile = ConvertByteArrayToFormFile(memoryStream.ToArray(), fileName, contentType);
+
+                    ProjectFile Pf = new ProjectFile();
+                    //var file = formFile;
+
+                    ////Check input
+                    //if (file == null)
+                    //{
+                    //    throw new UserFriendlyException(L("File_Empty_Error"));
+                    //}
+
+                    //if (file.Length > 10000000) //10MB
+                    //{
+                    //    throw new UserFriendlyException(L("File_SizeLimit_Error"));
+                    //}
+                    var DisplayString = L("DocumentUploadedBy", _userManager.GetUserById((long)_session.UserId).FullName, Clock.Now.ToLocalTime().ToString("ddd d MMM yyyy H:mm"));
+
+                    var metaData = new Dictionary<string, string>();
+                    metaData.Add("MediaType", contentType);
+                    metaData.Add("TenantId", _session.TenantId.ToString());
+                    metaData.Add("UserId", _session.UserId.ToString());
+                    metaData.Add("DisplayString", DisplayString);
+                    metaData.Add("DocumentFolder", "Incident/" + category + "/" +incident.AutoCode);
+                    byte[] fileData = memoryStream.ToArray();
+                    long fileSizeInBytes = fileData.Length;
+                    var blob = await _blobMethods.UploadFromByteArray(memoryStream.ToArray(), fileName, contentType, metaData, "no-cache");
+
+                    // Get a reference to a blob  
+                    CloudBlockBlob blockBlob = container.GetBlockBlobReference(fileName);
+                    var URL = blob.Uri.ToString();
+                    //_blobMethods.UploadFromByteArray(memoryStream.ToArray(), "Incident/" + category + "/" + AutoCode);
+                    //      var URL = await _incidentsAppService.UploadDocument(file, "Incident/" + category + "/" + AutoCode);
+
+                    Pf.FileExtension = Path.GetExtension(".png");
+                    Pf.FilePath = SimpleStringCipher.Instance.Encrypt(URL); ;
+                    Pf.ContentType = contentType;
+                    Pf.FileName = Path.GetFileNameWithoutExtension("map.png");
+                    Pf.DocumentName = Path.GetFileNameWithoutExtension("map.png");
+                    Pf.FileSize = fileSizeInBytes;
+                    Pf.RecordId = (int)incident.Id; //subfolders.FirstOrDefault().Project.Id;
+                                                    //Pf.DocumentTemplateType = obj.DocumentTemplateType;
+                                                    //Pf.OrganizationUnitId = obj.OrganizationUnitId;
+                                                    //Pf.DocumentCategoryId = obj.DocumentCategoryId;
+                                                    //Pf.DocumentTypeId = obj.DocumentTypeId;
+                    Pf.ProjectId = projectId;
+                    Pf.OldProjectId = projectId;
+                    Pf.Hierarchy = "Incident >" + category;
+                    Pf.ActiveFile = true;
+                    Pf.CurrentFile = false;
+                    Pf.RetentionType = 1;
+                    Pf.ResolutionStatus = 4;
+                    //    Pf.DocumentNo = obj.DocumentNo;
+                    //  Pf.Version = "1";
+                    Pf.ModuleId = (int?)GRC.Status.ModuleStatusNames.ChatModuleName.Incident;
+                    if (_session.TenantId != null)
+                    {
+                        Pf.TenantId = (int?)_session.TenantId;
+                    }
+                    await _projectFileRepository.InsertAsync(Pf);
+                    await CurrentUnitOfWork.SaveChangesAsync();
+                }
 
             }
-
-
             if (Request.Form.Files.Count > 0)
             {
                 foreach (var itm in Request.Form.Files)
@@ -372,9 +473,9 @@ namespace GRC.Web.Areas.App.Controllers
                     //    Pf.DocumentNo = obj.DocumentNo;
                     //  Pf.Version = "1";
                     Pf.ModuleId = (int?)GRC.Status.ModuleStatusNames.ChatModuleName.Incident;
-                    if (AbpSession.TenantId != null)
+                    if (_session.TenantId != null)
                     {
-                        Pf.TenantId = (int?)AbpSession.TenantId;
+                        Pf.TenantId = (int?)_session.TenantId;
                     }
                     await _projectFileRepository.InsertAsync(Pf);
                     await CurrentUnitOfWork.SaveChangesAsync();
@@ -399,78 +500,94 @@ namespace GRC.Web.Areas.App.Controllers
         }
 
 
-        public async Task GetStaticMapImage(double longitude, double latitude,string category, string AutoCode,int? id,int? projectId)
-        {
-            var centerCoordinate = new GeoPosition(longitude, latitude); // Longitude, Latitude  
+        //public async Task GetStaticMapImage(double longitude, double latitude,string category, string AutoCode,int? id,int? projectId)
+        //{
+        //    var centerCoordinate = new GeoPosition(longitude, latitude); // Longitude, Latitude  
 
-            // Optionally, define image pushpins and paths (empty lists for this example)  
-            var imagePushpinStyles = new List<ImagePushpinStyle>();
-            var imagePathStyles = new List<ImagePathStyle>();
+        //    // Optionally, define image pushpins and paths (empty lists for this example)  
+        //    var imagePushpinStyles = new List<ImagePushpinStyle>();
+        //    var imagePathStyles = new List<ImagePathStyle>();
+        //    var container = await _blobMethods.SetUpContainer();
 
-            // Set up the options for the static image  
-            var options = new GetMapStaticImageOptions(centerCoordinate, 800, 600, imagePushpinStyles, imagePathStyles)
-            {
-                ZoomLevel = 10,
-                Language = RenderingLanguage.EnglishUsa,
-                LocalizedMapView = Azure.Maps.LocalizedMapView.Unified
-            };
+        //    // Set up the options for the static image  
+        //    var options = new GetMapStaticImageOptions(centerCoordinate, 800, 600, imagePushpinStyles, imagePathStyles)
+        //    {
+        //        ZoomLevel = 10,
+        //        Language = RenderingLanguage.EnglishUsa,
+        //        LocalizedMapView = Azure.Maps.LocalizedMapView.Unified
+        //    };
 
-            // Get the static map image  
-            Response<Stream> response =  _mapsRenderingClient.GetMapStaticImage(options);
-            using (var memoryStream = new MemoryStream())
-            { 
-                response.Value.CopyTo(memoryStream);
+        //    // Get the static map image  
+        //    Response<Stream> response =  _mapsRenderingClient.GetMapStaticImage(options);
+        //    using (var memoryStream = new MemoryStream())
+        //    { 
+        //        response.Value.CopyTo(memoryStream);
 
-                string fileName = "map.png";
-                string contentType = "image/png";
+        //        string fileName = "Incident/" + category + "/"+ "map.png";
+        //        string contentType = "image/png";
 
-                IFormFile formFile = ConvertByteArrayToFormFile(memoryStream.ToArray(), fileName, contentType);
+        //    //    IFormFile formFile = ConvertByteArrayToFormFile(memoryStream.ToArray(), fileName, contentType);
 
-                ProjectFile Pf = new ProjectFile();
-                var file = formFile;
+        //        ProjectFile Pf = new ProjectFile();
+        //        //var file = formFile;
 
-                //Check input
-                if (file == null)
-                {
-                    throw new UserFriendlyException(L("File_Empty_Error"));
-                }
+        //        ////Check input
+        //        //if (file == null)
+        //        //{
+        //        //    throw new UserFriendlyException(L("File_Empty_Error"));
+        //        //}
 
-                if (file.Length > 10000000) //10MB
-                {
-                    throw new UserFriendlyException(L("File_SizeLimit_Error"));
-                }
+        //        //if (file.Length > 10000000) //10MB
+        //        //{
+        //        //    throw new UserFriendlyException(L("File_SizeLimit_Error"));
+        //        //}
+        //        var DisplayString = L("DocumentUploadedBy", _userManager.GetUserById((long)_session.UserId).FullName, Clock.Now.ToLocalTime().ToString("ddd d MMM yyyy H:mm"));
 
-                var URL = await _incidentsAppService.UploadDocument(file, "Incident/" + category + "/" + AutoCode);
+        //        var metaData = new Dictionary<string, string>();
+        //        metaData.Add("MediaType", contentType);
+        //        metaData.Add("TenantId", _session.TenantId.ToString());
+        //        metaData.Add("UserId", _session.UserId.ToString());
+        //        metaData.Add("DisplayString", DisplayString);
+        //        metaData.Add("DocumentFolder", "Incident/" + category + "/");
+        //        byte[] fileData = memoryStream.ToArray();
+        //        long fileSizeInBytes = fileData.Length;
+        //        var blob = await _blobMethods.UploadFromByteArray(memoryStream.ToArray(), fileName, contentType, metaData, "no-cache");
 
-                Pf.FileExtension = Path.GetExtension(file.FileName);
-                Pf.FilePath = SimpleStringCipher.Instance.Encrypt(URL); ;
-                Pf.ContentType = file.ContentType;
-                Pf.FileName = Path.GetFileNameWithoutExtension(file.FileName);
-                Pf.DocumentName = Path.GetFileNameWithoutExtension(file.FileName);
-                Pf.FileSize = file.Length;
-                Pf.RecordId = (int)id; //subfolders.FirstOrDefault().Project.Id;
-                                                //Pf.DocumentTemplateType = obj.DocumentTemplateType;
-                                                //Pf.OrganizationUnitId = obj.OrganizationUnitId;
-                                                //Pf.DocumentCategoryId = obj.DocumentCategoryId;
-                                                //Pf.DocumentTypeId = obj.DocumentTypeId;
-                Pf.ProjectId = projectId;
-                Pf.OldProjectId = projectId;
-                Pf.Hierarchy = "Incident >" + category;
-                Pf.ActiveFile = true;
-                Pf.CurrentFile = false;
-                Pf.RetentionType = 1;
-                Pf.ResolutionStatus = 4;
-                //    Pf.DocumentNo = obj.DocumentNo;
-                //  Pf.Version = "1";
-                Pf.ModuleId = (int?)GRC.Status.ModuleStatusNames.ChatModuleName.Incident;
-                if (AbpSession.TenantId != null)
-                {
-                    Pf.TenantId = (int?)AbpSession.TenantId;
-                }
-                await _projectFileRepository.InsertAsync(Pf);
-                await CurrentUnitOfWork.SaveChangesAsync();
-            }
-        }
+        //        // Get a reference to a blob  
+        //        CloudBlockBlob blockBlob = container.GetBlockBlobReference(fileName);
+        //        var URL = blob.Uri.ToString();
+        //        //_blobMethods.UploadFromByteArray(memoryStream.ToArray(), "Incident/" + category + "/" + AutoCode);
+        //  //      var URL = await _incidentsAppService.UploadDocument(file, "Incident/" + category + "/" + AutoCode);
+
+        //        Pf.FileExtension = Path.GetExtension(".png");
+        //        Pf.FilePath = SimpleStringCipher.Instance.Encrypt(URL); ;
+        //        Pf.ContentType = contentType;
+        //        Pf.FileName = Path.GetFileNameWithoutExtension("map.png");
+        //        Pf.DocumentName = Path.GetFileNameWithoutExtension("map.png");
+        //        Pf.FileSize = fileSizeInBytes;
+        //        Pf.RecordId = (int)id; //subfolders.FirstOrDefault().Project.Id;
+        //                                        //Pf.DocumentTemplateType = obj.DocumentTemplateType;
+        //                                        //Pf.OrganizationUnitId = obj.OrganizationUnitId;
+        //                                        //Pf.DocumentCategoryId = obj.DocumentCategoryId;
+        //                                        //Pf.DocumentTypeId = obj.DocumentTypeId;
+        //        Pf.ProjectId = projectId;
+        //        Pf.OldProjectId = projectId;
+        //        Pf.Hierarchy = "Incident >" + category;
+        //        Pf.ActiveFile = true;
+        //        Pf.CurrentFile = false;
+        //        Pf.RetentionType = 1;
+        //        Pf.ResolutionStatus = 4;
+        //        //    Pf.DocumentNo = obj.DocumentNo;
+        //        //  Pf.Version = "1";
+        //        Pf.ModuleId = (int?)GRC.Status.ModuleStatusNames.ChatModuleName.Incident;
+        //        if (_session.TenantId != null)
+        //        {
+        //            Pf.TenantId = (int?)_session.TenantId;
+        //        }
+        //        await _projectFileRepository.InsertAsync(Pf);
+        //        await CurrentUnitOfWork.SaveChangesAsync();
+        //    }
+        //}
 
         [HttpPost]
         public async Task<IActionResult> Search(string query) 
@@ -790,9 +907,9 @@ namespace GRC.Web.Areas.App.Controllers
                     //    Pf.DocumentNo = obj.DocumentNo;
                     //  Pf.Version = "1";
                     Pf.ModuleId = (int?)GRC.Status.ModuleStatusNames.ChatModuleName.Incident;
-                    if (AbpSession.TenantId != null)
+                    if (_session.TenantId != null)
                     {
-                        Pf.TenantId = (int?)AbpSession.TenantId;
+                        Pf.TenantId = (int?)_session.TenantId;
                     }
                     await _projectFileRepository.InsertAsync(Pf);
                     await CurrentUnitOfWork.SaveChangesAsync();
