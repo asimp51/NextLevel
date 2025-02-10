@@ -45,6 +45,7 @@ using GRC.QMS.App.InternalAudit.Importing;
 using Newtonsoft.Json;
 using PayPalCheckoutSdk.Orders;
 using GRC.InternalAudit.Dtos;
+using GRC.LookUps;
 
 namespace GRC.Inspection
 {
@@ -75,8 +76,10 @@ namespace GRC.Inspection
         private readonly IRepository<Project> _projectRepository;
         private readonly IRepository<PossibleCause> _possibleCauseRepository;
         private readonly IRepository<IncidentAssault> _incidentAssaultRepository;
-
+        private readonly IRepository<InjuryClassification, int> _lookup_injuryClassificationRepository;
+        private readonly IRepository<BodyPart, int> _lookup_bodyPartRepository;
         private readonly IUnitOfWorkManager _unitOfWorkManager;
+        private readonly IRepository<OrganizationUnit, long> _organizationUnitRepository;
 
         private readonly IRepository<EnvironmentCondition, int> _lookup_incidentEnvironmentConditionRepository;
 		private readonly IRepository<IncidentUnsafeWorkplace> _incidentUnsafeWorkplaceRepository;
@@ -89,6 +92,7 @@ namespace GRC.Inspection
         private readonly IBlobMethods _blobMethods;
 
 
+        private readonly IRepository<LTDesignation> _ltdesignationRepository;
         private readonly IUserEmailer _userEmailer;
 		private readonly IAppNotifier _appNotifier;
         private readonly IRepository<Todolist> _todolistRepository;
@@ -101,7 +105,7 @@ namespace GRC.Inspection
             get;
             set;
         }
-        public IncidentsAppService(IRepository<IncidentVehicle> incidentVehicleRepository,IRepository<IncidentAssault> incidentAssaultRepository,IHttpContextAccessor httpContextAccessor,IUnitOfWorkManager unitOfWorkManager,IRepository<TodoAssignee> todoAssigneeRepository,IRepository<Todolist> todolistRepository,IRepository<PossibleCause> possibleCauseRepository,IBlobMethods blobMethods,IRepository<Project> projectRepository,IRepository<EventSubCategory> eventSubCategoryRepository,IRepository<IncidentResponce> incidentResponceRepository,IRepository<IncidentInjuryTreatment> incidentInjuryTreatmentRepository,IRepository<IncidentinjuryNature> incidentinjuryNatureRepository,IAppNotifier appNotifier,IUserEmailer userEmailer,IEmailSender emailSender,IRepository<IncidentCollaboration> incidentCollaborationRepository,IRepository<IncidentUnsafePractice> incidentUnsafePracticeRepository,IRepository<SuggestedChange> suggestedChangeRepository,IRepository<IncidentUnsafeWorkplace> incidentUnsafeWorkplaceRepository,IRepository<IncidentInjusryBodyPart> incidentInjusryBodyPartRepository,IRepository<IncidentTreatment> incidentTreatmentRepository,IRepository<InjuryNature> injuryNatureRepository,IRepository<IncidentInjury> incidentInjuryRepository,IRepository<IncidentHarm> incidentHarmRepository,IStoreProcedureRepository storeProcedureRepository,IRepository<EnvironmentCondition, int> lookup_incidentEnvironmentConditionRepository,IRepository<IncidentClassification, int> lookup_incidentClassificationRepository,IRepository<EventSubCategory, int> lookup_eventSubCategoryRepository,IRepository<Incident> incidentRepository, IIncidentsExcelExporter incidentsExcelExporter , IRepository<User, long> lookup_userRepository, IRepository<IncidentCategory, int> lookup_incidentCategoryRepository, IRepository<IncidentSubCategory, int> lookup_incidentSubCategoryRepository, IRepository<IncidentAnalysis, int> lookup_incidentAnalysisRepository, IRepository<IncidentTreatment, int> lookup_incidentTreatmentRepository, IRepository<OrganizationUnit, long> lookup_organizationUnitRepository, IRepository<IncidentUnsafeCondition, int> lookup_incidentUnsafeConditionRepository, IRepository<IncidentUnsafePeople, int> lookup_incidentUnsafePeopleRepository, IRepository<IncidentPrevention, int> lookup_incidentPreventionRepository) 
+        public IncidentsAppService(IRepository<IncidentVehicle> incidentVehicleRepository,IRepository<IncidentAssault> incidentAssaultRepository,IHttpContextAccessor httpContextAccessor,IUnitOfWorkManager unitOfWorkManager,IRepository<TodoAssignee> todoAssigneeRepository,IRepository<Todolist> todolistRepository,IRepository<PossibleCause> possibleCauseRepository,IBlobMethods blobMethods,IRepository<Project> projectRepository,IRepository<EventSubCategory> eventSubCategoryRepository,IRepository<IncidentResponce> incidentResponceRepository,IRepository<IncidentInjuryTreatment> incidentInjuryTreatmentRepository,IRepository<IncidentinjuryNature> incidentinjuryNatureRepository,IAppNotifier appNotifier,IUserEmailer userEmailer,IEmailSender emailSender,IRepository<IncidentCollaboration> incidentCollaborationRepository,IRepository<IncidentUnsafePractice> incidentUnsafePracticeRepository,IRepository<SuggestedChange> suggestedChangeRepository,IRepository<IncidentUnsafeWorkplace> incidentUnsafeWorkplaceRepository,IRepository<IncidentInjusryBodyPart> incidentInjusryBodyPartRepository,IRepository<IncidentTreatment> incidentTreatmentRepository,IRepository<InjuryNature> injuryNatureRepository,IRepository<IncidentInjury> incidentInjuryRepository,IRepository<IncidentHarm> incidentHarmRepository,IStoreProcedureRepository storeProcedureRepository,IRepository<EnvironmentCondition, int> lookup_incidentEnvironmentConditionRepository,IRepository<IncidentClassification, int> lookup_incidentClassificationRepository,IRepository<EventSubCategory, int> lookup_eventSubCategoryRepository,IRepository<Incident> incidentRepository, IIncidentsExcelExporter incidentsExcelExporter , IRepository<User, long> lookup_userRepository, IRepository<IncidentCategory, int> lookup_incidentCategoryRepository, IRepository<IncidentSubCategory, int> lookup_incidentSubCategoryRepository, IRepository<IncidentAnalysis, int> lookup_incidentAnalysisRepository, IRepository<IncidentTreatment, int> lookup_incidentTreatmentRepository, IRepository<OrganizationUnit, long> lookup_organizationUnitRepository, IRepository<IncidentUnsafeCondition, int> lookup_incidentUnsafeConditionRepository, IRepository<IncidentUnsafePeople, int> lookup_incidentUnsafePeopleRepository, IRepository<IncidentPrevention, int> lookup_incidentPreventionRepository, IRepository<LTDesignation> ltdesignationRepository, IRepository<OrganizationUnit, long> organizationUnitRepository, IRepository<InjuryClassification, int> lookup_injuryClassificationRepository, IRepository<BodyPart, int> lookup_bodyPartRepository) 
 		  {
             _incidentVehicleRepository = incidentVehicleRepository;
             _incidentAssaultRepository = incidentAssaultRepository;
@@ -143,10 +147,14 @@ namespace GRC.Inspection
 			_incidentResponceRepository = incidentResponceRepository;
 			_eventSubCategoryRepository = eventSubCategoryRepository;
             _todolistRepository = todolistRepository;
+            _ltdesignationRepository = ltdesignationRepository;
+            _organizationUnitRepository = organizationUnitRepository;
+            _lookup_injuryClassificationRepository = lookup_injuryClassificationRepository;
+            _lookup_bodyPartRepository = lookup_bodyPartRepository;
 
-    }
+        }
 
-    public async Task<PagedResultDto<GetIncidentForViewDto>> GetAll(GetAllIncidentsInput input)
+        public async Task<PagedResultDto<GetIncidentForViewDto>> GetAll(GetAllIncidentsInput input)
          {
             if (await UserManager.IsInRoleAsync(await UserManager.FindByIdAsync(AbpSession.UserId.ToString()), "Admin"))
             {
@@ -2138,119 +2146,325 @@ namespace GRC.Inspection
         {
             throw new NotImplementedException();
         }
+        //public async Task<IncidentReportViewDto> GetIncidentReportView(int id)
+        //{
+        //    var incident = await _incidentRepository.GetAsync(id);
+        //    var incidentInjury =  _incidentInjuryRepository.GetAll().Where(x=>x.IncidentId==id).ToListAsync();
+
+
+        //    var output = new IncidentReportViewDto { Incident = ObjectMapper.Map<IncidentDto>(incident) };
+        //    var outputincidentInjury = new IncidentReportViewDto { IncidentInjury = ObjectMapper.Map<IncidentInjuryDto>(incidentInjury) };
+
+        //    if (output.Incident.Assignee != null)
+        //    {
+        //        var _lookupUser = await _lookup_userRepository.FirstOrDefaultAsync((long)output.Incident.Assignee);
+        //        output.UserName = _lookupUser?.Name?.ToString();
+        //    }
+
+        //    if (output.Incident.IncidentCategoryId != null)
+        //    {
+        //        if(output.Incident.IncidentCategoryId==1)
+        //        {
+        //            output.IncidentCategoryCategoryName = "Accident";
+        //        }
+        //        if (output.Incident.IncidentCategoryId == 2)
+        //        {
+        //            output.IncidentCategoryCategoryName = "Near Miss";
+        //        }
+        //        if (output.Incident.IncidentCategoryId == 3)
+        //        {
+        //            output.IncidentCategoryCategoryName = "Observation";
+        //        }
+
+        //        //var _lookupIncidentCategory = await _lookup_incidentCategoryRepository.FirstOrDefaultAsync((int)output.Incident.IncidentCategoryId);
+        //        //output.IncidentCategoryCategoryName = _lookupIncidentCategory?.CategoryName?.ToString();
+        //    }
+
+        //    if (output.Incident.IncidentSubCategoryId != null)
+        //    {
+        //        output.IncidentSubCategoryName = _lookup_eventSubCategoryRepository.GetAll().Where(c => c.Id == output.Incident.IncidentSubCategoryId)
+        //             .Select(x => x.SubCategory).FirstOrDefault();
+        //        //var _lookupIncidentSubCategory = await _lookup_incidentSubCategoryRepository.FirstOrDefaultAsync((int)output.Incident.IncidentSubCategoryId);
+        //        //output.IncidentSubCategoryName = _lookupIncidentSubCategory?.Name?.ToString();
+        //    }
+        //    if (output.Incident.Classification != null)
+        //    {
+        //        output.ClassificationName = _lookup_incidentClassificationRepository.GetAll().Where(c => c.Id == output.Incident.Classification)
+        //             .Select(x => x.Name).FirstOrDefault();
+        //        //var _lookupIncidentSubCategory = await _lookup_incidentSubCategoryRepository.FirstOrDefaultAsync((int)output.Incident.IncidentSubCategoryId);
+        //        //output.IncidentSubCategoryName = _lookupIncidentSubCategory?.Name?.ToString();
+        //    }
+
+        //    if (output.Incident.ReportedById != null)
+        //    {
+        //        var _lookupUser = await _lookup_userRepository.FirstOrDefaultAsync((long)output.Incident.ReportedById);
+        //        output.UserName2 = _lookupUser?.Name?.ToString();
+        //    }
+        //    if (output.Incident.EmployeeId != null)
+        //    {
+        //        var _lookupUser = await _lookup_userRepository.FirstOrDefaultAsync((long)output.Incident.EmployeeId);
+        //        output.UserName3 = _lookupUser?.Name?.ToString();
+        //    }
+
+        //    if (output.Incident.IncidentAnalysisId != null)
+        //    {
+        //        var _lookupIncidentAnalysis = await _lookup_incidentAnalysisRepository.FirstOrDefaultAsync((int)output.Incident.IncidentAnalysisId);
+        //        output.IncidentAnalysisName = _lookupIncidentAnalysis?.Name?.ToString();
+        //    }
+
+        //    if (output.Incident.IncidentTreatmentId != null)
+        //    {
+        //        var _lookupIncidentTreatment = await _lookup_incidentTreatmentRepository.FirstOrDefaultAsync((int)output.Incident.IncidentTreatmentId);
+        //        output.IncidentTreatmentName = _lookupIncidentTreatment?.Name?.ToString();
+        //    }
+
+        //    if (output.Incident.AssaultUserId != null)
+        //    {
+        //        var _lookupUser = await _lookup_userRepository.FirstOrDefaultAsync((long)output.Incident.AssaultUserId);
+        //        output.UserName4 = _lookupUser?.Name?.ToString();
+        //    }
+
+        //    if (output.Incident.AssaultDepartmentId != null)
+        //    {
+        //        var _lookupOrganizationUnit = await _lookup_organizationUnitRepository.FirstOrDefaultAsync((long)output.Incident.AssaultDepartmentId);
+        //        output.OrganizationUnitDisplayName = _lookupOrganizationUnit?.DisplayName?.ToString();
+        //    }
+
+        //    if (output.Incident.IncidentUnsafeConditionId != null)
+        //    {
+        //        var _lookupIncidentUnsafeCondition = await _lookup_incidentUnsafeConditionRepository.FirstOrDefaultAsync((int)output.Incident.IncidentUnsafeConditionId);
+        //        output.IncidentUnsafeConditionName = _lookupIncidentUnsafeCondition?.Name?.ToString();
+        //    }
+
+        //    if (output.Incident.IncidentUnsafePeopleId != null)
+        //    {
+        //        var _lookupIncidentUnsafePeople = await _lookup_incidentUnsafePeopleRepository.FirstOrDefaultAsync((int)output.Incident.IncidentUnsafePeopleId);
+        //        output.IncidentUnsafePeopleName = _lookupIncidentUnsafePeople?.Name?.ToString();
+        //    }
+
+        //    if (output.Incident.IncidentPreventionId != null)
+        //    {
+        //        var _lookupIncidentPrevention = await _lookup_incidentPreventionRepository.FirstOrDefaultAsync((int)output.Incident.IncidentPreventionId);
+        //        output.IncidentPreventionName = _lookupIncidentPrevention?.Name?.ToString();
+        //    }
+        //    if (output.Incident.WeatherCondition != null)
+        //    {
+        //        var _lookupIncidentWeatherCondition = await _lookup_incidentEnvironmentConditionRepository.FirstOrDefaultAsync((int)output.Incident.WeatherCondition);
+        //        output.WeatherConditionName = _lookupIncidentWeatherCondition?.Name?.ToString();
+        //    }
+        //    if (output.Incident.OrganizationUnitId != null)
+        //    {
+        //        var _lookupOrganizationUnit = await _lookup_organizationUnitRepository.FirstOrDefaultAsync((long)output.Incident.OrganizationUnitId);
+        //        output.OrganizationUnitDisplayName = _lookupOrganizationUnit?.DisplayName?.ToString();
+        //    }
+
+        //    if (output.Incident.PreventionData != null)
+        //    {
+        //        var preventionDataArray = output.Incident.PreventionData.Split(',').Select(item => item.Trim()).ToArray();
+        //        var preventionDataNames = new List<string>();
+        //        foreach (var preId in preventionDataArray)
+        //        {
+        //            if (int.TryParse(preId, out int preventionId))
+        //            {
+        //                var incidentPrevention = await _lookup_incidentPreventionRepository.FirstOrDefaultAsync(preventionId);
+        //                if (incidentPrevention != null)
+        //                {
+        //                    preventionDataNames.Add(incidentPrevention.Name.ToString());
+        //                }
+        //            }
+        //        }
+        //        output.IncidentPreventionData = string.Join(", ", preventionDataNames);         
+        //    }
+        //    if (outputincidentInjury.IncidentInjury.LTDesignationId != null)
+        //    {
+        //        var _lookupDesignation = await _ltdesignationRepository.FirstOrDefaultAsync((int)outputincidentInjury.IncidentInjury.LTDesignationId);
+        //        outputincidentInjury.InjuryDesignation = _lookupDesignation?.DesignationTitle?.ToString();
+        //    }
+        //    if (outputincidentInjury.IncidentInjury.OrganizationUnitId != null)
+        //    {
+        //        var _lookupDepartment = await _organizationUnitRepository.FirstOrDefaultAsync((long)outputincidentInjury.IncidentInjury.OrganizationUnitId);
+        //        outputincidentInjury.InjuryDepartment = _lookupDepartment?.DisplayName?.ToString();
+        //    }
+        //    if (outputincidentInjury.IncidentInjury.InjuryClassificationId != null)
+        //    {
+        //        var _lookupDepartment = await _organizationUnitRepository.FirstOrDefaultAsync((long)outputincidentInjury.IncidentInjury.OrganizationUnitId);
+        //        outputincidentInjury.InjuryDepartment = _lookupDepartment?.DisplayName?.ToString();
+        //    }
+        //    if (outputincidentInjury.IncidentInjury.InjuryNatureData != null)
+        //    {
+        //        var injuryNatureDataArray = outputincidentInjury.IncidentInjury.InjuryNatureData.Split(',').Select(item => item.Trim()).ToArray();
+        //        var injuryNatureDataNames = new List<string>();
+        //        foreach (var injNatId in injuryNatureDataArray)
+        //        {
+        //            if (int.TryParse(injNatId, out int injuryNatureId))
+        //            {
+        //                var incidentinjury = await _injuryNatureRepository.FirstOrDefaultAsync(injuryNatureId);
+        //                if (incidentinjury != null)
+        //                {
+        //                    injuryNatureDataNames.Add(incidentinjury.InjuryNatureName.ToString());
+        //                }
+        //            }
+        //        }
+        //        outputincidentInjury.InjuryNatureDataName = string.Join(", ", injuryNatureDataNames);
+        //    }
+        //    if (outputincidentInjury.IncidentInjury.IncidentTreatmentData != null)
+        //    {
+        //        var incidentTreatementDataArray = outputincidentInjury.IncidentInjury.IncidentTreatmentData.Split(',').Select(item => item.Trim()).ToArray();
+        //        var incidentTreatementDataNames = new List<string>();
+        //        foreach (var injtreId in incidentTreatementDataArray)
+        //        {
+        //            if (int.TryParse(injtreId, out int incidentTreatementId))
+        //            {
+        //                var incidenttretment = await _incidentTreatmentRepository.FirstOrDefaultAsync(incidentTreatementId);
+        //                if (incidenttretment != null)
+        //                {
+        //                    incidentTreatementDataNames.Add(incidenttretment.Name.ToString());
+        //                }
+        //            }
+        //        }
+        //        outputincidentInjury.IncidentTreatmentDataName = string.Join(", ", incidentTreatementDataNames);
+        //    }
+        //    if (outputincidentInjury.IncidentInjury.InjuryClassificationId != null)
+        //    {
+        //        var _lookupInjurycalssification = await _lookup_injuryClassificationRepository.FirstOrDefaultAsync((int)outputincidentInjury.IncidentInjury.InjuryClassificationId);
+        //        outputincidentInjury.InjuryClassificationName = _lookupInjurycalssification?.Name?.ToString();
+        //    }
+        //    if (outputincidentInjury.IncidentInjury.BodyPartData != null)
+        //    {
+        //        var bodyPartDataArray = outputincidentInjury.IncidentInjury.BodyPartData.Split(',').Select(item => item.Trim()).ToArray();
+        //        var bodyPartDataDataNames = new List<string>();
+        //        foreach (var bodypartId in bodyPartDataArray)
+        //        {
+        //            if (int.TryParse(bodypartId, out int injurybodypartId))
+        //            {
+        //                var injurybodypart = await _lookup_bodyPartRepository.FirstOrDefaultAsync(injurybodypartId);
+        //                if (injurybodypart != null)
+        //                {
+        //                    bodyPartDataDataNames.Add(injurybodypart.BodyName.ToString());
+        //                }
+        //            }
+        //        }
+        //        outputincidentInjury.BodyPartDataName = string.Join(", ", bodyPartDataDataNames);
+        //    }
+        //    return output;
+        //}
         public async Task<IncidentReportViewDto> GetIncidentReportView(int id)
         {
             var incident = await _incidentRepository.GetAsync(id);
+            var incidentInjuries = await _incidentInjuryRepository.GetAll()
+                                      .Where(x => x.IncidentId == id)
+                                      .ToListAsync();
 
-            var output = new IncidentReportViewDto { Incident = ObjectMapper.Map<IncidentDto>(incident) };
+            var output = new IncidentReportViewDto
+            {
+                Incident = ObjectMapper.Map<IncidentDto>(incident),
+                IncidentInjury = ObjectMapper.Map<List<IncidentInjuryDto>>(incidentInjuries) // Map list correctly
+            };
 
             if (output.Incident.Assignee != null)
             {
-                var _lookupUser = await _lookup_userRepository.FirstOrDefaultAsync((long)output.Incident.Assignee);
-                output.UserName = _lookupUser?.Name?.ToString();
+                var lookupUser = await _lookup_userRepository.FirstOrDefaultAsync((long)output.Incident.Assignee);
+                output.UserName = lookupUser?.Name?.ToString();
             }
 
             if (output.Incident.IncidentCategoryId != null)
             {
-                if(output.Incident.IncidentCategoryId==1)
+                output.IncidentCategoryCategoryName = output.Incident.IncidentCategoryId switch
                 {
-                    output.IncidentCategoryCategoryName = "Accident";
-                }
-                if (output.Incident.IncidentCategoryId == 2)
-                {
-                    output.IncidentCategoryCategoryName = "Near Miss";
-                }
-                if (output.Incident.IncidentCategoryId == 3)
-                {
-                    output.IncidentCategoryCategoryName = "Observation";
-                }
-               
-                //var _lookupIncidentCategory = await _lookup_incidentCategoryRepository.FirstOrDefaultAsync((int)output.Incident.IncidentCategoryId);
-                //output.IncidentCategoryCategoryName = _lookupIncidentCategory?.CategoryName?.ToString();
+                    1 => "Accident",
+                    2 => "Near Miss",
+                    3 => "Observation",
+                    _ => null
+                };
             }
 
             if (output.Incident.IncidentSubCategoryId != null)
             {
-                output.IncidentSubCategoryName = _lookup_eventSubCategoryRepository.GetAll().Where(c => c.Id == output.Incident.IncidentSubCategoryId)
-                     .Select(x => x.SubCategory).FirstOrDefault();
-                //var _lookupIncidentSubCategory = await _lookup_incidentSubCategoryRepository.FirstOrDefaultAsync((int)output.Incident.IncidentSubCategoryId);
-                //output.IncidentSubCategoryName = _lookupIncidentSubCategory?.Name?.ToString();
+                output.IncidentSubCategoryName = _lookup_eventSubCategoryRepository.GetAll()
+                    .Where(c => c.Id == output.Incident.IncidentSubCategoryId)
+                    .Select(x => x.SubCategory)
+                    .FirstOrDefault();
             }
+
             if (output.Incident.Classification != null)
             {
-                output.ClassificationName = _lookup_incidentClassificationRepository.GetAll().Where(c => c.Id == output.Incident.Classification)
-                     .Select(x => x.Name).FirstOrDefault();
-                //var _lookupIncidentSubCategory = await _lookup_incidentSubCategoryRepository.FirstOrDefaultAsync((int)output.Incident.IncidentSubCategoryId);
-                //output.IncidentSubCategoryName = _lookupIncidentSubCategory?.Name?.ToString();
+                output.ClassificationName = _lookup_incidentClassificationRepository.GetAll()
+                    .Where(c => c.Id == output.Incident.Classification)
+                    .Select(x => x.Name)
+                    .FirstOrDefault();
             }
-            
+
             if (output.Incident.ReportedById != null)
             {
-                var _lookupUser = await _lookup_userRepository.FirstOrDefaultAsync((long)output.Incident.ReportedById);
-                output.UserName2 = _lookupUser?.Name?.ToString();
+                var lookupUser = await _lookup_userRepository.FirstOrDefaultAsync((long)output.Incident.ReportedById);
+                output.UserName2 = lookupUser?.Name?.ToString();
             }
+
             if (output.Incident.EmployeeId != null)
             {
-                var _lookupUser = await _lookup_userRepository.FirstOrDefaultAsync((long)output.Incident.EmployeeId);
-                output.UserName3 = _lookupUser?.Name?.ToString();
+                var lookupUser = await _lookup_userRepository.FirstOrDefaultAsync((long)output.Incident.EmployeeId);
+                output.UserName3 = lookupUser?.Name?.ToString();
             }
 
             if (output.Incident.IncidentAnalysisId != null)
             {
-                var _lookupIncidentAnalysis = await _lookup_incidentAnalysisRepository.FirstOrDefaultAsync((int)output.Incident.IncidentAnalysisId);
-                output.IncidentAnalysisName = _lookupIncidentAnalysis?.Name?.ToString();
+                var lookupIncidentAnalysis = await _lookup_incidentAnalysisRepository.FirstOrDefaultAsync((int)output.Incident.IncidentAnalysisId);
+                output.IncidentAnalysisName = lookupIncidentAnalysis?.Name?.ToString();
             }
 
             if (output.Incident.IncidentTreatmentId != null)
             {
-                var _lookupIncidentTreatment = await _lookup_incidentTreatmentRepository.FirstOrDefaultAsync((int)output.Incident.IncidentTreatmentId);
-                output.IncidentTreatmentName = _lookupIncidentTreatment?.Name?.ToString();
+                var lookupIncidentTreatment = await _lookup_incidentTreatmentRepository.FirstOrDefaultAsync((int)output.Incident.IncidentTreatmentId);
+                output.IncidentTreatmentName = lookupIncidentTreatment?.Name?.ToString();
             }
 
             if (output.Incident.AssaultUserId != null)
             {
-                var _lookupUser = await _lookup_userRepository.FirstOrDefaultAsync((long)output.Incident.AssaultUserId);
-                output.UserName4 = _lookupUser?.Name?.ToString();
+                var lookupUser = await _lookup_userRepository.FirstOrDefaultAsync((long)output.Incident.AssaultUserId);
+                output.UserName4 = lookupUser?.Name?.ToString();
             }
 
             if (output.Incident.AssaultDepartmentId != null)
             {
-                var _lookupOrganizationUnit = await _lookup_organizationUnitRepository.FirstOrDefaultAsync((long)output.Incident.AssaultDepartmentId);
-                output.OrganizationUnitDisplayName = _lookupOrganizationUnit?.DisplayName?.ToString();
+                var lookupOrganizationUnit = await _lookup_organizationUnitRepository.FirstOrDefaultAsync((long)output.Incident.AssaultDepartmentId);
+                output.OrganizationUnitDisplayName = lookupOrganizationUnit?.DisplayName?.ToString();
             }
 
             if (output.Incident.IncidentUnsafeConditionId != null)
             {
-                var _lookupIncidentUnsafeCondition = await _lookup_incidentUnsafeConditionRepository.FirstOrDefaultAsync((int)output.Incident.IncidentUnsafeConditionId);
-                output.IncidentUnsafeConditionName = _lookupIncidentUnsafeCondition?.Name?.ToString();
+                var lookupIncidentUnsafeCondition = await _lookup_incidentUnsafeConditionRepository.FirstOrDefaultAsync((int)output.Incident.IncidentUnsafeConditionId);
+                output.IncidentUnsafeConditionName = lookupIncidentUnsafeCondition?.Name?.ToString();
             }
 
             if (output.Incident.IncidentUnsafePeopleId != null)
             {
-                var _lookupIncidentUnsafePeople = await _lookup_incidentUnsafePeopleRepository.FirstOrDefaultAsync((int)output.Incident.IncidentUnsafePeopleId);
-                output.IncidentUnsafePeopleName = _lookupIncidentUnsafePeople?.Name?.ToString();
+                var lookupIncidentUnsafePeople = await _lookup_incidentUnsafePeopleRepository.FirstOrDefaultAsync((int)output.Incident.IncidentUnsafePeopleId);
+                output.IncidentUnsafePeopleName = lookupIncidentUnsafePeople?.Name?.ToString();
             }
 
             if (output.Incident.IncidentPreventionId != null)
             {
-                var _lookupIncidentPrevention = await _lookup_incidentPreventionRepository.FirstOrDefaultAsync((int)output.Incident.IncidentPreventionId);
-                output.IncidentPreventionName = _lookupIncidentPrevention?.Name?.ToString();
+                var lookupIncidentPrevention = await _lookup_incidentPreventionRepository.FirstOrDefaultAsync((int)output.Incident.IncidentPreventionId);
+                output.IncidentPreventionName = lookupIncidentPrevention?.Name?.ToString();
             }
+
             if (output.Incident.WeatherCondition != null)
             {
-                var _lookupIncidentWeatherCondition = await _lookup_incidentEnvironmentConditionRepository.FirstOrDefaultAsync((int)output.Incident.WeatherCondition);
-                output.WeatherConditionName = _lookupIncidentWeatherCondition?.Name?.ToString();
+                var lookupIncidentWeatherCondition = await _lookup_incidentEnvironmentConditionRepository.FirstOrDefaultAsync((int)output.Incident.WeatherCondition);
+                output.WeatherConditionName = lookupIncidentWeatherCondition?.Name?.ToString();
             }
+
             if (output.Incident.OrganizationUnitId != null)
             {
-                var _lookupOrganizationUnit = await _lookup_organizationUnitRepository.FirstOrDefaultAsync((long)output.Incident.OrganizationUnitId);
-                output.OrganizationUnitDisplayName = _lookupOrganizationUnit?.DisplayName?.ToString();
+                var lookupOrganizationUnit = await _lookup_organizationUnitRepository.FirstOrDefaultAsync((long)output.Incident.OrganizationUnitId);
+                output.OrganizationUnitDisplayName = lookupOrganizationUnit?.DisplayName?.ToString();
             }
 
             if (output.Incident.PreventionData != null)
             {
                 var preventionDataArray = output.Incident.PreventionData.Split(',').Select(item => item.Trim()).ToArray();
                 var preventionDataNames = new List<string>();
+
                 foreach (var preId in preventionDataArray)
                 {
                     if (int.TryParse(preId, out int preventionId))
@@ -2262,9 +2476,83 @@ namespace GRC.Inspection
                         }
                     }
                 }
-                output.IncidentPreventionData = string.Join(", ", preventionDataNames);         
+                output.IncidentPreventionData = string.Join(", ", preventionDataNames);
             }
-         
+
+            // Process IncidentInjury list
+            foreach (var injury in output.IncidentInjury)
+            {
+                if (injury.LTDesignationId != null)
+                {
+                    var lookupDesignation = await _ltdesignationRepository.FirstOrDefaultAsync((int)injury.LTDesignationId);
+                    injury.InjuryDesignation = lookupDesignation?.DesignationTitle?.ToString();
+                }
+
+                if (injury.OrganizationUnitId != null)
+                {
+                    var lookupDepartment = await _organizationUnitRepository.FirstOrDefaultAsync((long)injury.OrganizationUnitId);
+                    injury.InjuryDepartment = lookupDepartment?.DisplayName?.ToString();
+                }
+                if (injury.InjuryClassificationId != null)
+                {
+                    var _lookupInjurycalssification = await _lookup_injuryClassificationRepository.FirstOrDefaultAsync((int)injury.InjuryClassificationId);
+                    injury.InjuryClassificationName = _lookupInjurycalssification?.Name?.ToString();
+                }
+                if (injury.InjuryNatureData != null)
+                {
+                    var injuryNatureDataArray = injury.InjuryNatureData.Split(',').Select(item => item.Trim()).ToArray();
+                    var injuryNatureDataNames = new List<string>();
+
+                    foreach (var injNatId in injuryNatureDataArray)
+                    {
+                        if (int.TryParse(injNatId, out int injuryNatureId))
+                        {
+                            var incidentInjuryNature = await _injuryNatureRepository.FirstOrDefaultAsync(injuryNatureId);
+                            if (incidentInjuryNature != null)
+                            {
+                                injuryNatureDataNames.Add(incidentInjuryNature.InjuryNatureName.ToString());
+                            }
+                        }
+                    }
+                    injury.InjuryNatureDataName = string.Join(", ", injuryNatureDataNames);
+                }
+                if (injury.IncidentTreatmentData != null)
+                {
+                    var incidentTreatementDataArray = injury.IncidentTreatmentData.Split(',').Select(item => item.Trim()).ToArray();
+                    var incidentTreatementDataNames = new List<string>();
+                    foreach (var injtreId in incidentTreatementDataArray)
+                    {
+                        if (int.TryParse(injtreId, out int incidentTreatementId))
+                        {
+                            var incidenttretment = await _incidentTreatmentRepository.FirstOrDefaultAsync(incidentTreatementId);
+                            if (incidenttretment != null)
+                            {
+                                incidentTreatementDataNames.Add(incidenttretment.Name.ToString());
+                            }
+                        }
+                    }
+                    injury.IncidentTreatmentDataName = string.Join(", ", incidentTreatementDataNames);
+                }
+                if (injury.BodyPartData != null)
+                {
+                    var bodyPartDataArray = injury.BodyPartData.Split(',').Select(item => item.Trim()).ToArray();
+                    var bodyPartDataNames = new List<string>();
+
+                    foreach (var bodypartId in bodyPartDataArray)
+                    {
+                        if (int.TryParse(bodypartId, out int injuryBodyPartId))
+                        {
+                            var injuryBodyPart = await _lookup_bodyPartRepository.FirstOrDefaultAsync(injuryBodyPartId);
+                            if (injuryBodyPart != null)
+                            {
+                                bodyPartDataNames.Add(injuryBodyPart.BodyName.ToString());
+                            }
+                        }
+                    }
+                    injury.BodyPartDataName = string.Join(", ", bodyPartDataNames);
+                }
+            }
+
             return output;
         }
 

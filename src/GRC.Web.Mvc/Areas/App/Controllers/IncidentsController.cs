@@ -1046,6 +1046,27 @@ namespace GRC.Web.Areas.App.Controllers
                 IncidentPreventionData = getIncidentForViewDto.IncidentPreventionData,
                 WeatherConditionName = getIncidentForViewDto.WeatherConditionName,
                 ClassificationName= getIncidentForViewDto.ClassificationName,
+                IncidentInjury = getIncidentForViewDto.IncidentInjury.Select(injury => new IncidentInjuryDto
+                {
+                    Id = injury.Id,
+                    IncidentId = injury.IncidentId,
+                    LTDesignationId = injury.LTDesignationId,
+                    IsInternal = injury.IsInternal,
+                    Sex= injury.Sex,
+                    Age= injury.Age,
+                    EmployeeName= injury.EmployeeName,
+                    NameAddressOfHospital= injury.NameAddressOfHospital,
+                    InjuryDesignation = injury.InjuryDesignation,
+                    OrganizationUnitId = injury.OrganizationUnitId,
+                    Organizationname = injury.Organizationname,
+                    InjuryDepartment = injury.InjuryDepartment,
+                    InjuryNatureData = injury.InjuryNatureData,
+                    InjuryNatureDataName = injury.InjuryNatureDataName,
+                    BodyPartData = injury.BodyPartData,
+                    BodyPartDataName = injury.BodyPartDataName,
+                    IncidentTreatmentDataName = injury.IncidentTreatmentDataName,
+                    InjuryClassificationName = injury.InjuryClassificationName
+                }).ToList()
             };
             var report = new IncidentReport();
             report.DataSource = new List<IncidentReportViewDto> { model };

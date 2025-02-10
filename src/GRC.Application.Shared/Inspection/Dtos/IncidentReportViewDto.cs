@@ -7,6 +7,7 @@ namespace GRC.Inspection.Dtos
     public class IncidentReportViewDto
     {
         public IncidentDto Incident { get; set; }
+        public List<IncidentInjuryDto> IncidentInjury { get; set; }
 
         public string UserName { get; set; }
 
@@ -40,6 +41,13 @@ namespace GRC.Inspection.Dtos
 
         public string IncidentHarmData { get; set; }
         public string WeatherConditionName { get; set; }
+        public string InjuryDesignation { get; set; }
+        public string InjuryDepartment { get; set; }
+        public virtual string InjuryNatureDataName { get; set; }
+
+        public virtual string IncidentTreatmentDataName { get; set; }
+        public string InjuryClassificationName { get; set; }
+        public virtual string BodyPartDataName { get; set; }
 
     }
 }

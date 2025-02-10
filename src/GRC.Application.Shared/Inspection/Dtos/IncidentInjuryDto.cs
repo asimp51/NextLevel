@@ -42,7 +42,17 @@ namespace GRC.Inspection.Dtos
         public string NameAddressOfPhysician { get; set; }
         public List<dynamic> IncidentUserList { get; set; }
 		public List<IncidentUserLookupTableDto> IncidentUserReportList { get; set; }
+        public virtual string InjuryNatureData { get; set; }
+        public virtual string IncidentTreatmentData { get; set; }
+        public virtual string BodyPartData { get; set; }
 
+        //sdsd
+        public string InjuryDesignation { get; set; }
+        public string InjuryDepartment { get; set; }
+        public virtual string InjuryNatureDataName { get; set; }
 
-	}
+        public virtual string IncidentTreatmentDataName { get; set; }
+        public string InjuryClassificationName { get; set; }
+        public virtual string BodyPartDataName { get; set; }
+    }
 }
