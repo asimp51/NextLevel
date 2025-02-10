@@ -16,6 +16,7 @@ namespace GRC.Web.Areas.App.DataSources
     public class IncidentDataSource
     {
         public IncidentDto Incident { get; set; }
+        public List<IncidentInjuryDto> IncidentInjury { get; set; }
 
         public string UserName { get; set; }
 
@@ -46,8 +47,16 @@ namespace GRC.Web.Areas.App.DataSources
         public string IncidentPreventionName { get; set; }
 
         public string IncidentPreventionData { get; set; }
-        public string WeatherConditionName { get; set; }
 
+        public string IncidentHarmData { get; set; }
+        public string WeatherConditionName { get; set; }
+        public string InjuryDesignation { get; set; }
+        public string InjuryDepartment { get; set; }
+        public virtual string InjuryNatureDataName { get; set; }
+
+        public virtual string IncidentTreatmentDataName { get; set; }
+        public string InjuryClassificationName { get; set; }
+        public virtual string BodyPartDataName { get; set; }
 
     }
 }
