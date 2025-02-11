@@ -1163,6 +1163,9 @@ namespace GRC.Web.Areas.App.Controllers
                 IncidentPreventionData = getIncidentForViewDto.IncidentPreventionData,
                 WeatherConditionName = getIncidentForViewDto.WeatherConditionName,
                 ClassificationName= getIncidentForViewDto.ClassificationName,
+                UnsafeWorkplaceDataNames = getIncidentForViewDto.UnsafeWorkplaceDataNames,
+                UnsafePracticeDataNames = getIncidentForViewDto.UnsafePracticeDataNames,
+                IncidentHarmDataName = getIncidentForViewDto.IncidentHarmDataName,
                 IncidentInjury = getIncidentForViewDto.IncidentInjury.Select(injury => new IncidentInjuryDto
                 {
                     Id = injury.Id,

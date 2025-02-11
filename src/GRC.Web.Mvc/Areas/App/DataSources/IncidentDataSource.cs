@@ -48,7 +48,7 @@ namespace GRC.Web.Areas.App.DataSources
 
         public string IncidentPreventionData { get; set; }
 
-        public string IncidentHarmData { get; set; }
+        public string IncidentHarmDataName { get; set; }
         public string WeatherConditionName { get; set; }
         public string InjuryDesignation { get; set; }
         public string InjuryDepartment { get; set; }
@@ -57,6 +57,8 @@ namespace GRC.Web.Areas.App.DataSources
         public virtual string IncidentTreatmentDataName { get; set; }
         public string InjuryClassificationName { get; set; }
         public virtual string BodyPartDataName { get; set; }
+        public virtual string UnsafeWorkplaceDataNames { get; set; }
+        public virtual string UnsafePracticeDataNames { get; set; }
 
     }
 }

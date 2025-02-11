@@ -129,7 +129,10 @@ namespace GRC.Inspection.Dtos
         public virtual string SafetyMeasures { get; set; }
         public virtual string ExternalOrganization { get; set; }
 
+        public virtual string UnsafeWorkplaceData { get; set; }
 
+
+        public virtual string UnsafePracticeData { get; set; }
 
     }
 }
