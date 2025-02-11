@@ -13,7 +13,13 @@
                       @if (IsFeatureEnabled(AppFeatures.OKR))
                             {
                 <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#tab_direction-2" role="tab" aria-selected="false">@L("StrategicObjectives")</a></li>
-                            }  @*<li class="nav-item"><a class="nav-link" data-toggle="tab" href="#tab_direction-3" role="tab" aria-selected="false">Time</a></li>*@
+                            }
+          @if (IsFeatureEnabled(AppFeatures.OrganizationalContext))
+                            {
+                <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#tab_direction-3" role="tab" aria-selected="true">@L("ContextIssue")</a></li>
+                            }
+                            
+                            @*<li class="nav-item"><a class="nav-link" data-toggle="tab" href="#tab_direction-3" role="tab" aria-selected="false">Time</a></li>*@
             </ul>
              <div class="tab-content p-3">
                 <div class="tab-pane fade active show" id="tab_direction-1" role="tabpanel">
@@ -49,8 +55,8 @@
                                 <table id="ObjectivesTable1" class="table table-striped table-bordered  table-sm table-hover w-100">
                                     <thead>
                                         <tr>
-                                            <th><input name="select_all" type="checkbox"></th>
-                                            <th>@L("Description")</th>
+                                        <th><input name="select_all" type="checkbox"></th>
+                                        <th>@L("Description")</th>
                                             <th>@L("ObjectiveLevelLevelName")</th>
                                             <th>@L("Department/Team")</th>
                                             <th>@L("Responsibility")</th>
@@ -65,9 +71,31 @@
                         </div>
                     </div>
                 </div>
-                @*<div class="tab-pane fade" id="tab_direction-3" role="tabpanel">
-                Etsy mixtape wayfarers, ethical wes anderson tofu before they sold out mcsweeney's organic lomo retro fanny pack lo-fi farm-to-table readymade. Messenger bag gentrify pitchfork tattooed craft beer, iphone skateboard locavore carles etsy salvia banksy hoodie helvetica. DIY synth PBR banksy irony. Leggings gentrify squid 8-bit cred pitchfork.
-            </div>*@
+                <div class="tab-pane fade" id="tab_direction-3" role="tabpanel">
+                <div id="panel-1" class="" data-panel-collapsed data-panel-fullscreen data-panel-close>
+
+                    <div class="panel-container show">
+                        <div class="panel-content">
+
+                            <table id="ContextIssuesTable" class="table table-striped table-bordered  table-sm table-hover w-100">
+                                <thead>
+                                    <tr>
+                                        @*    <th><input name="select_all" type="checkbox"></th>*@
+                                        <th></th>
+                                        <th>@L("Issues")</th>
+                                        <th>@L("Department")</th>
+
+                                    </tr>
+                                </thead>
+                            </table>
+
+
+                            <!-- datatable end -->
+                        </div>
+                    </div>
+                </div>
+           
+        </div>
             </div>
   
 
@@ -588,13 +616,7 @@
     });
 
 
-
-
-
-
-
-
-    // Updates "Select all" control in a data table
+       // Updates "Select all" control in a data table
 
     function updateDataTableSelectAllCtrl(table) {
         var $table = table.table().node();
@@ -991,7 +1013,7 @@
     });
 
     // Handle click on "Select all" control
-    $('thead input[name="select_all"]', dataTable1.table().container()).on('click', function (e) {
+    $('thead input[name="select_all"]', dataTable2.table().container()).on('click', function (e) {
         if (this.checked) {
             $('#RiskTypesTable tbody input[type="checkbox"]:not(:checked)').trigger('click');
         } else {
@@ -1007,12 +1029,6 @@
         // Update state of "Select all" control
         updateDataTableSelectAllCtrl2(dataTable2);
     });
-
-
-
-
-
-
 
 
     // Updates "Select all" control in a data table
@@ -1046,6 +1062,174 @@
         }
     }
 
+
+
+
+
+
+
+      var _$contextIssuesTable = $('#ContextIssuesTable');
+    var _contextIssuesService = abp.services.app.contextIssues;
+
+    var dataTable3 = _$contextIssuesTable.DataTable({
+        paging: true,
+        serverSide: true,
+        processing: true,
+        bFilter: false,
+        "aaSorting": [1, 'asc'],
+
+        listAction: {
+            ajaxFunction: _contextIssuesService.getAll,
+            inputFilter: function () {
+                return {
+                    filter: $('#ContextIssuesTableFilter').val(),
+                    issueTypeIssueTypeNameFilter: $('#IssueTypeIssueTypeNameFilterId').val(),
+                    issueCategoryIssueCategoryNameFilter: $('#IssueCategoryIssueCategoryNameFilterId').val()
+                };
+            }
+        },
+
+        "fnCreatedRow": function (nRow, aData, iDataIndex) {
+            $(nRow).attr('id', "CI" + aData.contextIssue.id);
+        },
+        drawCallback: function (settings) {
+            var api = this.api();
+            var rows = api.rows({ page: 'current' }).nodes();
+            var last = null;
+
+            api.column(2, { page: 'current' }).data().each(function (group, i) {
+                if (last !== group) {
+                    debugger;
+                    $(rows).eq(i).before(
+                        '<tr class="group"><td colspan="5" style="font-weight:700;">' + group + '</td></tr>'
+                    );
+
+                    last = group;
+                }
+            });
+        },
+
+
+        columnDefs: [
+            {
+                //'targets': 0,
+                //'searchable': false,
+                //'orderable': false,
+                //"visible": true,
+                //'width': '1%',
+                //'className': 'dt-body-center',
+                //'render': function (data, type, full, meta) {
+                //    return "<input id=" + full.contextIssue.id + " name=" + full.contextIssue.id + "  type='checkbox'>";
+                //}
+                'targets': 0,
+                "class": 'details-control',
+                "orderable": false,
+                "data": null,
+                "defaultContent": ''
+            },
+
+            {
+                targets: 1,
+                name: "issueTypeId",
+                data: "contextIssue.issueTypeId",
+                bSortable: false,
+                render: (data, type, row, meta) => {
+                    debugger;
+                    var issueType = {
+                        1:
+                        {
+                            'title': 'Internal',
+                            'class': 'badge-warning'
+                        },
+                        2:
+                        {
+                            'title': 'External',
+                            'class': 'badge-success'
+                        },
+
+                    };
+                    if (typeof issueType[data] === 'undefined') {
+                        return data;
+                    }
+                    return '<span>' + issueType[data].title + '</span>';
+
+
+                }
+
+            },
+            {
+                targets: 2,
+                "visible": false,
+                data: "organizationUnitName",
+                name: "organizationUnitFk.displayName"
+            },
+
+            //{
+            //    targets: 1,
+            //    data: "issueCategoryIssueCategoryName",
+            //    name: "issueCategoryFk.issueCategoryName"
+            //}
+
+
+        ]
+
+    });
+
+    $('#ContextIssuesTable tbody').on('click', 'td.details-control', function () {
+        var tr = $(this).closest('tr');
+        var row = dataTable3.row(tr);
+
+        if (row.child.isShown()) {
+            row.child.hide();
+            tr.removeClass('shown');
+        }
+        else {
+            if (dataTable3.row('.shown').length) {
+                $('.details-control', dataTable3.row('.shown').node()).click();
+            }
+
+            row.child(format(row.data())).show();
+            tr.addClass('shown');
+
+        }
+    });
+
+    function format(rowData) {
+        debugger;
+        var id = rowData.contextIssue.id;
+        var div = $('<div/>')
+            .addClass('loading')
+            .text('Loading...');
+        $.ajax({
+            type: "POST",
+            url: abp.appPath + 'App/Risks/LinkedImpactModal',
+            dataType: "html",
+            data: { ContextIssueId: id},
+            async: false,
+            success: function (data) {
+                //debugger
+                div.html(data).removeClass('loading');
+                div.addClass('detaildata')
+                // record= data;
+
+
+            },
+            error: function (data) {
+
+            },
+        });
+        return div;
+    }
+
+    $('#ContextIssuesTable tbody').on('click', 'tr.group', function () {
+        var currentOrder = dataTable3.order()[0];
+        if (currentOrder[0] === groupColumn && currentOrder[1] === 'asc') {
+            dataTable3.order([groupColumn, 'desc']).draw();
+        }
+        else {
+            dataTable3.order([groupColumn, 'asc']).draw();
+        }
+    });
 
 </script>
 

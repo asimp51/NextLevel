@@ -757,7 +757,7 @@
     <text name="Doyouwanttolockthemeetingminutes">Do you want to lock the meeting minutes?</text>
 
     <text name="ControlAssessment">Control Assessment</text>
-    <text name="ControlEffectiveness">Control Effectiveness</text>
+    <text name="ControlEffectiveness">Control(s) Effectiveness</text>
 
     <text name="ThisChecklistisLinkedWithSomeAudit">This checklistis is linked with some audit. You cannot delete it.</text>
     <text name="ThisRiskMatrixisLinkedWithSomeRisk">This risk matrix is linked with some risk. You cannot delete it.</text>
@@ -1875,7 +1875,7 @@
 
     <text name="Gotomeeting">Go to meeting</text>
 
-    <text name="MitigationControls">Mitigation Controls / Risk Response</text>
+    <text name="MitigationControls">Mitigation Controls / Risk Treatment</text>
 
     <text name="MatrixGrid">Matrix Grid</text>
     <text name="AddActivity">Add Activity</text>
@@ -2062,13 +2062,20 @@
         <text name="DocumentManagement_Approver">Approver</text>
     <text name="OtherStats">Other Stats</text>
     <text name="RiskOwner">Risk Owner</text>
-    <text name="AddTraining">Add Training</text>
+	  <text name="RiskAssessmentTeam">Risk Assessment Team</text>
+	  <text name="DepartmentalProcess">Departmental Process</text>
+	  <text name="StrategicObjectives">Strategic Objectives</text>
+
+	  <text name="AddTraining">Add Training</text>
 
     <text name="EffeciveDate">Effecive Date</text>
     <text name="PrimaryResponsibility">Primary Responsibility</text>
 
     <text name="NextReviewDate">Next Review Date</text>
-    <text name="NextAssessmentDate">Next Assessment Date</text>
+	  <text name="FollowUpDate">Follow Up Date</text>
+	  <text name="AssessedBy">Assessed By</text>
+
+	  <text name="NextAssessmentDate">Next Assessment Date</text>
 
     <text name="DocumentVersion">Document Version</text>
     <text name="Version">Version</text>

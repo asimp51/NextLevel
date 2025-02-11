@@ -18,6 +18,7 @@ namespace GRC.Web.Areas.App.Models.Risks
 
         public IEnumerable<SelectListItem> RiskOrganizationUnitList { get; set;}
         public List<ContextIssueIssueCategoryLookupTableDto> ContextIssueIssueCategoryList { get; set; }
+        public string[] Team { get; set; }
 
         public List<ContextIssueIssueTypeLookupTableDto> ContextIssueIssueTypeList { get; set; }
         public List<RiskHazardRiskTypeLookupTableDto> RiskMatrixList { get; set; }

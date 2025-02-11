@@ -36,6 +36,7 @@ using Newtonsoft.Json;
 using Microsoft.AspNetCore.Http;
 using GRC.Common;
 using GRC.Common.Dtos;
+using GRC.Inspection;
 
 namespace GRC.RiskManagement
 {
@@ -129,43 +130,51 @@ namespace GRC.RiskManagement
                     .OrderBy(input.Sorting ?? "id asc")
                     .PageBy(input);
 
-                var risks = from o in pagedAndFilteredRisks
-                            join o1 in _lookup_organizationUnitRepository.GetAll() on o.OrganizationUnitId equals o1.Id into j1
-                            from s1 in j1.DefaultIfEmpty()
+                // Step 1: Retrieve the data and convert it to lists to bring it into memory  
+                var risksList = pagedAndFilteredRisks
+                    .ToList();
 
-                            join o2 in _lookup_userRepository.GetAll() on o.ApprovalId equals o2.Id into j2
-                            from s2 in j2.DefaultIfEmpty()
+                var organizationUnits = _lookup_organizationUnitRepository.GetAll().ToList();
+                var users = _lookup_userRepository.GetAll().ToList();
+                var riskMatrices = _riskMatrixRepository.GetAll().ToList();
 
-                            join o3 in _riskMatrixRepository.GetAll() on o.RiskMatrixToolId equals o3.Id into j3
-                            from s3 in j3.DefaultIfEmpty()
+                // Step 2: Perform the operations in-memory  
+                var risksWithTeams = risksList.Select(o => new
+                {
+                    Risk = o,
+                    OrganizationUnit = organizationUnits.FirstOrDefault(ou => ou.Id == o.OrganizationUnitId),
+                    RiskMatrixTool = riskMatrices.FirstOrDefault(rm => rm.Id == o.RiskMatrixToolId),
+                    TeamIds = o.RiskTeam?.Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries)
+                                        .Select(id => long.Parse(id.Trim())).ToArray() ?? new long[0]
+                }).ToList();
 
-                            select new GetRiskForViewDto()
-                            {
-                                Risk = new RiskDto
-                                {
-                                    AutoCode = o.AutoCode,
-                                    Title = o.Title,
-                                    Description = o.Description,
-                                    RiskType = o.RiskType,
-                                    RiskScope = o.RiskScope,
-                                    DueDate = o.DueDate,
-                                    Id = o.Id,
-                                    CreationTime = o.CreationTime,
-                                    ApprovalId = o.ApprovalId,
-                                    NextRiskDate = o.NextRiskDate,
-                                    RiskMatrixToolId = o.RiskMatrixToolId,
+                var risks = risksWithTeams.Select(o => new GetRiskForViewDto
+                {
+                    Risk = new RiskDto
+                    {
+                        AutoCode = o.Risk.AutoCode,
+                        Title = o.Risk.Title,
+                        Description = o.Risk.Description,
+                        RiskType = o.Risk.RiskType,
+                        RiskScope = o.Risk.RiskScope,
+                        DueDate = o.Risk.DueDate,
+                        Id = o.Risk.Id,
+                        CreationTime = o.Risk.CreationTime,
+                        ApprovalId = o.Risk.ApprovalId,
+                        NextRiskDate = o.Risk.NextRiskDate,
+                        RiskMatrixToolId = o.Risk.RiskMatrixToolId,
+                    },
+                    Team = ObjectMapper.Map<List<UserListDto>>(users.Where(u => o.TeamIds.Contains(u.Id)).ToList()),
+                    ToolName = o.RiskMatrixTool?.Name ?? string.Empty,
+                    OrganizationUnitDisplayName = o.OrganizationUnit?.DisplayName ?? string.Empty
+                }).ToList();
 
-                                },
-                                UserName = s2 == null || s2.FullName == null ? "" : s2.FullName.ToString(),
-                                ToolName = s3 == null || s3.Name == null ? "" : s3.Name.ToString(),
-                                OrganizationUnitDisplayName = s1 == null || s1.DisplayName == null ? "" : s1.DisplayName.ToString()
-                            };
 
                 var totalCount = await filteredRisks.CountAsync();
 
                 return new PagedResultDto<GetRiskForViewDto>(
                     totalCount,
-                    await risks.ToListAsync()
+                     risks
                 );
             }
 			else
@@ -392,9 +401,13 @@ namespace GRC.RiskManagement
 			
 
 				var risk = ObjectMapper.Map<Risk>(input);
+            if (input.Team != null)
+            {
+                risk.RiskTeam = string.Join(",", input.Team);
 
+            }
 
-				if (AbpSession.TenantId != null)
+            if (AbpSession.TenantId != null)
 				{
 					risk.TenantId = (int?)AbpSession.TenantId;
 				}
@@ -424,7 +437,13 @@ namespace GRC.RiskManagement
 			
 
 				var risk = await _riskRepository.FirstOrDefaultAsync((int)input.Id);
-				ObjectMapper.Map(input, risk);
+
+            if (input.Team != null)
+            {
+                risk.RiskTeam = string.Join(",", input.Team);
+
+            }
+            ObjectMapper.Map(input, risk);
 				foreach (var itm in input.Activity)
 				{
 					var RiskActivity = ObjectMapper.Map<RiskActivity>(itm);

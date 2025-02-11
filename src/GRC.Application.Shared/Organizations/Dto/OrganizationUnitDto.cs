@@ -1,4 +1,5 @@
 ﻿using Abp.Application.Services.Dto;
+using Microsoft.AspNetCore.Mvc.Rendering;
 
 namespace GRC.Organizations.Dto
 {
@@ -15,5 +16,23 @@ namespace GRC.Organizations.Dto
         public int MemberCount { get; set; }
         
         public int RoleCount { get; set; }
+    }
+
+    public class OUListItem
+    {
+     
+        public OUListGroup Group { get; set; }
+      
+        public string Text { get; set; }
+
+        public string Value { get; set; }
+    }
+    //
+    // Summary:
+    //     Represents the optgroup HTML element and its attributes. In a select list, multiple
+    //     groups with the same name are supported. They are compared with reference equality.
+    public class OUListGroup
+    {
+         public string Name { get; set; }
     }
 }

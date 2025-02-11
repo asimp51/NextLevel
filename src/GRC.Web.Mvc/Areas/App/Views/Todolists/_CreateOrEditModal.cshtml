@@ -269,7 +269,7 @@
                                             <div class="col-md-12 mb-3">
                                                 <label class="form-label" for="ManagementReview_StartTime">@L("AssignedTo")</label>
                                                                 <div id="dropdownTree"></div>
-                                                                <ejs-dropdowntree showCheckBox="true" id="assigned" name="assigned[]" width="100%" popupHeight="350px" AllowFiltering="true" cssClass="ddt-template" placeholder="Select an employee" headerTemplate="@Html.Raw("<div class=\"head\">Employee List</div>")"
+                                                                <ejs-dropdowntree showCheckBox="true" select="AssigneeNodeChecked" id="assigned" name="assigned[]" width="100%" popupHeight="350px" AllowFiltering="true" cssClass="ddt-template" placeholder="Select an employee" headerTemplate="@Html.Raw("<div class=\"head\">Employee List</div>")"
                                                                  itemTemplate="${conditionalTemplate(data)}"
                                                                 valueTemplate="${valueTemplate(data)}">
                                                                 <e-dropdowntree-treeSettings autoCheck="true"></e-dropdowntree-treeSettings>
@@ -663,7 +663,7 @@
                                                             <div class="col-md-12 mb-3">
                                                                 <label class="form-label" for="ManagementReview_StartTime">@L("AssignedTo")</label>
                                                                 <div id="dropdownTree"></div>
-                                                                <ejs-dropdowntree showCheckBox="true" id="assigned" width="100%" popupHeight="350px" AllowFiltering="true" cssClass="ddt-template" placeholder="Select an employee" headerTemplate="@Html.Raw("<div class=\"head\">Employee List</div>")"
+                                                                <ejs-dropdowntree showCheckBox="true" select="AssigneeNodeChecked" id="assigned" width="100%" popupHeight="350px" AllowFiltering="true" cssClass="ddt-template" placeholder="Select an employee" headerTemplate="@Html.Raw("<div class=\"head\">Employee List</div>")"
                                                                                   itemTemplate="${conditionalTemplate(data)}"
                                                                                   valueTemplate="${valueTemplate(data)}">
                                                                     <e-dropdowntree-treeSettings autoCheck="true"></e-dropdowntree-treeSettings>
@@ -974,15 +974,24 @@
     //     var dropDownTreeInstance = ej.base.getComponent(document.getElementById('assigned'), 'dropdowntree');
     //     dropDownTreeInstance.nodeSelecting = onNodeSelecting;
     // }
-    
-    function OnNodeSelection(args) {
+
+      function AssigneeNodeChecked(args) {
         debugger;
         var Id = $("#Id").val();
         var selectedItem = args.itemData.id.split("-");
-        if (args.itemData.isChecked == "false" && Id != undefined) {
-            deleteTodoAssignee(selectedItem[1], Id)
+      
+                                                                    if (args.action === 'un-select') {
 
-        }
+                                                                          if ($("#IsEditMode").val() == "true") {
+                                                                                        deleteTodoAssignee(selectedItem[1], Id)
+
+                                                                        }
+                                                                    }
+                                                                    else if (args.action === 'select') {
+                                                                          if ($("#IsEditMode").val() == "true") {
+                                                                           
+                                                                        }
+                                                                    }
 
     }
     function deleteTodoAssignee(Id, TodolistId) {
@@ -1010,8 +1019,9 @@
         if (selectedIds) {
             // Set the selected value based on the id of the matched item
             dropDownTreeInstance.value = selectedIds;
-            dropDownTreeInstance.dataBind();
-        }
+      dropDownTreeInstance.removeEventListener('select', AssigneeNodeChecked);
+                                                                                                                           dropDownTreeInstance.dataBind();
+                                                                 dropDownTreeInstance.addEventListener('select', AssigneeNodeChecked);           }
 
        
         

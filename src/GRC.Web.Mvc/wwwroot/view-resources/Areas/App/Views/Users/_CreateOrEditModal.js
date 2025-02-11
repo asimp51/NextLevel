@@ -32,6 +32,10 @@
                 locale: abp.localization.currentLanguage.name,
                 format: 'L'
             });
+
+            $('#' + modalId).on('shown.bs.modal', function () {
+                $(document).off('focusin.modal');
+            });
             modal.find(".select2-employee").select2({
                
                 dropdownParent: $('#' + modalId)

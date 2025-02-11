@@ -20,7 +20,7 @@ namespace GRC.MRM
 
 		Task CreateOrEdit(CreateOrEditMeetingAttendeeDto input);
 
-		Task Delete(EntityDto input);
+		Task Delete(MeetingAttendeeDto input);
 
 		Task<FileDto> GetMeetingAttendeesToExcel(GetAllMeetingAttendeesForExcelInput input);
 

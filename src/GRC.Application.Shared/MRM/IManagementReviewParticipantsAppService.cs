@@ -18,7 +18,7 @@ namespace GRC.MRM
 
 		Task CreateOrEdit(CreateOrEditManagementReviewParticipantDto input);
 
-		Task Delete(EntityDto input);
+		Task Delete(ManagementReviewParticipantDto input);
 
 		Task<FileDto> GetManagementReviewParticipantsToExcel(GetAllManagementReviewParticipantsForExcelInput input);
 

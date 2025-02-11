@@ -111,9 +111,9 @@ namespace GRC.MRM
              ObjectMapper.Map(input, managementReviewParticipant);
          }
 
-         public async Task Delete(EntityDto input)
+         public async Task Delete(ManagementReviewParticipantDto input)
          {
-            await _managementReviewParticipantRepository.DeleteAsync(c=>c.ManagementReviewId==input.Id);
+            await _managementReviewParticipantRepository.DeleteAsync(c=>c.ManagementReviewId==input.ManagementReviewId && c.ParticipantId==input.ParticipantId );
          } 
 
 		public async Task<FileDto> GetManagementReviewParticipantsToExcel(GetAllManagementReviewParticipantsForExcelInput input)

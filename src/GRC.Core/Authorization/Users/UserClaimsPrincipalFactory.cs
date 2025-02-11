@@ -41,7 +41,7 @@ namespace GRC.Authorization.Users
             //   var principal = await base.CreateAsync(userWithOrgUnits);
             var pOU = await GetOrganizationUnitsAsync(user.Id) ?? new List<long>();
             
-            var Ou = await _organizationUnitRepository.GetAll().Where(c => pOU.Contains((long)c.ParentId)).Select(c => c.Id).ToListAsync();
+            var Ou = await GetAllChildAndInnerChildIds(pOU);
             if (userWithOrgUnits.OrganizationUnitId !=null)
             {
                 Ou.Add((long)userWithOrgUnits.OrganizationUnitId);
@@ -76,6 +76,30 @@ namespace GRC.Authorization.Users
             //	claim.Identities.First().AddClaim(new Claim("Application_LocationId", user.LocationId.HasValue ? user.LocationId.Value.ToString() : ""));
 
             return claim;
+        }
+
+
+        public async Task<List<long>> GetAllChildAndInnerChildIds(List<long> parentIds)
+        {
+            var allChildIds = new List<long>();
+
+            // Recursive function to get all child and inner child Ids
+            async Task GetChildIds(List<long> parentIds)
+            {
+                var childIds = await _organizationUnitRepository.GetAll()
+                    .Where(c => parentIds.Contains((long)c.ParentId))
+                    .Select(c => c.Id)
+                    .ToListAsync();
+
+                if (childIds.Any())
+                {
+                    allChildIds.AddRange(childIds);
+                    await GetChildIds(childIds); // Recursively get child Ids of the current child Ids
+                }
+            }
+
+            await GetChildIds(parentIds);
+            return allChildIds;
         }
 
         private async Task<User> GetUserWithOrganizationUnitsAsync(long userId)

@@ -210,17 +210,15 @@
                 </div>
                 <div class="row">
                     <div class="col-md-2 mb-3">
-
-                    </div>
-                    <div class="col-md-2 mb-3">
                         <label class="form-label" for="validationCustom01">@L("RiskMatrixTool") <a href="#" class="RMV"><i class="fal fa-eye"></i></a></label>
                         @Html.DropDownList("riskMatrixToolId", new SelectList(Model.RiskMatrixList, "Id", "DisplayName", (Model.IsEditMode ? Model.Risk.RiskMatrixToolId.ToString() : "")), @L("SelectPlease"), new { @class = "form-control", @required = "required" })
 
                     </div>
-                    <div class="col-md-2 mb-3">
-                        <label class="form-label" for="validationCustom01">@L("RiskOwner") </label>
+        
+                    <div class="col-md-4 mb-3">
+                        <label class="form-label" for="validationCustom01">@L("RiskAssessmentTeam") </label>
 @*                         @Html.DropDownListFor(c=>c.Risk.ApprovalId,(IEnumerable<SelectListItem>)Model.RiskOwner , @L("SelectAUser") , new { @class = "form-control select2-employee", @required = "required" ,@id = "approvalId" })
- *@<ejs-dropdowntree class="form-control" id="approvalId" name="approvalId" width="100%" popupHeight="350px" AllowFiltering="true" cssClass="ddt-template" placeholder="Select an employee" headerTemplate="@Html.Raw("<div class=\"head\">Employee List</div>")"
+ *@<ejs-dropdowntree class="form-control" showCheckBox="true" id="riskTeam" name="riskTeam" width="100%" popupHeight="350px" AllowFiltering="true" cssClass="ddt-template" placeholder="Select an employee" headerTemplate="@Html.Raw("<div class=\"head\">Employee List</div>")"
                                                                  itemTemplate="${conditionalTemplate(data)}"
                                             valueTemplate="${valueTemplate(data)}">
                                                                     <e-dropdowntree-fields  imageURL="/Profile/GetProfilePictureByUser?userId=${UserId}" dataSource="@Model.RiskOwner" value="Id" parentValue="ParentId"  text="Fullname" hasChildren="HasTeam" expanded="Expanded" selectable="selectable"></e-dropdowntree-fields>
@@ -254,6 +252,37 @@
 
     </div>
 </div>
+
+<script type="text/javascript">
+    debugger
+         var data = @Html.Raw(Json.Serialize(Model.RiskOwner));
+
+
+    window.onload = function () {
+       debugger;
+
+                   var dataSource = @Html.Raw(Json.Serialize(Model.Team));
+       var str_array = dataSource.map(String);
+
+         var dropDownTreeInstance = ej.base.getComponent(document.getElementById('riskTeam'), 'dropdowntree');
+       debugger
+           var selectedIds = data.filter(item => str_array.includes(item.userId))
+                                   .map(item => item.id);
+
+       if (selectedIds) {
+           // Set the selected value based on the id of the matched item
+           dropDownTreeInstance.value = selectedIds;
+    // Assume dropDownTreeInstance is your Dropdown Tree instance
+  //  dropDownTreeInstance.removeEventListener('select', ParticipantonNodeChecked);
+                                                                dropDownTreeInstance.dataBind();
+  //  dropDownTreeInstance.addEventListener('select', ParticipantonNodeChecked);                                                                     }
+
+    }
+
+
+    }  
+</script>
+
 @*<div class="kt-content  kt-grid__item kt-grid__item--fluid kt-grid kt-grid--hor">
 
 
@@ -338,7 +367,7 @@
         </div>
       </div>
     </div>*@
-         <script>
+     @*     <script>
 
 
             var data = @Html.Raw(Json.Serialize(Model.RiskOwner));
@@ -356,4 +385,4 @@
             dropDownTreeInstance.dataBind();
         }
     };
-    </script>
+    </script> *@

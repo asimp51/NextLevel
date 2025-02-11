@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using GRC.Authorization.Users.Dto;
+using System.Collections.Generic;
 
 namespace GRC.RiskManagement.Dtos
 {
@@ -6,6 +7,7 @@ namespace GRC.RiskManagement.Dtos
     {
 		public RiskDto Risk { get; set; }
         public List<RiskActivityDto> RiskActivities { get; set; }
+        public List<UserListDto> Team { get; set; }
 
         public string OrganizationUnitDisplayName { get; set;}
         public RiskActivityDto RiskActivity { get; set; }

@@ -51,6 +51,8 @@ namespace GRC.RiskManagement
         public virtual int? MasterRecordId { get; set; }
 
         public virtual string ModuleName { get; set; }
+        public virtual string RiskTeam { get; set; }
+
 
         public virtual int ModuleId { get; set; }
 
