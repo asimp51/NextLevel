@@ -177,9 +177,9 @@
 							},
 							{
 								text: app.localize('Report'),
-								visible: function (data) {
-									return;
-								},
+								//visible: function (data) {
+								//	return;
+								//},
 								action: function (data) {
 									//window.location = "/App/Incidents/CreateOrEdit/" + data.record.incident.id;
 									window.open("/App/Incidents/Report/" + data.record.incident.id, '_blank');
