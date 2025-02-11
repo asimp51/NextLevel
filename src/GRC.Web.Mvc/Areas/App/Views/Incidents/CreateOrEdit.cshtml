@@ -959,7 +959,7 @@
                                     </div>
                                 </div>
                                 @if(Model.Incident.IncidentCategoryId == 1 || Model.Incident.IncidentCategoryId == 2)
-                          {
+                             {
                                  <div class="card">
                                     <div class="card-header">
                                         <a href="javascript:void(0);" class="card-title collapsed" data-toggle="collapse" data-target="#js_demo_accordion-3e" aria-expanded="false">
@@ -1155,7 +1155,7 @@
             Add an optional header and/or footer within a card.
         </div>*@
 
-                <div class="row mt-2">
+                                        <div class="row mt-2" @Html.Raw((Model.Incident.IncidentCategoryId == 1 || Model.Incident.IncidentCategoryId == 2) ? "" : "style=display:none")>
                     <div class="col-md-12">
                         <div class="form-group">
                             <label class="form-label" for="IncidentResponce_DirectCause">@L("DirectCause")</label>
@@ -1175,33 +1175,7 @@
 
                 </div>
 
-           @*      <div class="row">
-                    <div class="col-md-12">
-                        <div class="form-group">
-                            <label class="form-label" for="IncidentResponce_RCA">@L("RCA")</label>
-                            <div class="frame-wrap">
-                                <div class="custom-control custom-radio custom-control-inline">
-                                    <input type="radio" class="custom-control-input" id="IncidentResponce_RCA1" name="rca" value="1">
-                                    <label class="custom-control-label" for="IncidentResponce_RCA1">@L("Yes")</label>
-                                </div>
-                                <div class="custom-control custom-radio custom-control-inline">
-                                    <input type="radio" class="custom-control-input" id="IncidentResponce_RCA2" name="rca" value="2">
-                                    <label class="custom-control-label" for="IncidentResponce_RCA2">@L("No")</label>
-                                </div>
-
-                            </div>
-                        </div>
-                    </div>
-
-                </div>
-
-
-
-
-                <div class="form-group" id="RCAd" style="display:none">
-                    <label for="IncidentResponce_RCADescription">@L("RCADescription")</label>
-                    <input class="form-control" id="IncidentResponce_RCADescription" value="@Model.IncidentResponce.RCADescription" type="text" name="rcaDescription" />
-                </div> *@
+       
 
                                             <div class="form-group mt-2" @Html.Raw(Model.Incident.IncidentCategoryId == 1 ? "" : "style=display:none")>
                     <label class="form-label" for="IncidentResponce_LWD">@L("LWD")</label>
@@ -1248,6 +1222,36 @@
                     </div>
 
                 </div>
+
+                                        <div class="row" id="rca" @Html.Raw(Model.Incident.InvestigationRequired == 2 ? "" : "style=display:none")>
+                    <div class="col-md-12">
+                        <div class="form-group">
+                            <label class="form-label" for="IncidentResponce_RCA">@L("RCA")</label>
+                            <div class="frame-wrap">
+                                <div class="custom-control custom-radio custom-control-inline">
+                                    <input type="radio" class="custom-control-input" id="IncidentResponce_RCA1" name="rca" value="1">
+                                    <label class="custom-control-label" for="IncidentResponce_RCA1">@L("Yes")</label>
+                                </div>
+                                <div class="custom-control custom-radio custom-control-inline">
+                                    <input type="radio" class="custom-control-input" id="IncidentResponce_RCA2" name="rca" value="2">
+                                    <label class="custom-control-label" for="IncidentResponce_RCA2">@L("No")</label>
+                                </div>
+
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+
+
+
+                                        @*         <div class="form-group" id="RCAd" style="display:none">
+                    <label for="IncidentResponce_RCADescription">@L("RCADescription")</label>
+                    <input class="form-control" id="IncidentResponce_RCADescription" value="@Model.IncidentResponce.RCADescription" type="text" name="rcaDescription" />
+                </div> *@
+
+
 
                 <div class="row mt-3">
                                             @if (IsGranted(AppPermissions.Pages_Todolists_Create))
@@ -1655,6 +1659,8 @@
                                 </div>
                                 </div>
 
+                            @if (Model.Incident.IncidentCategoryId == 1 || Model.Incident.IncidentCategoryId == 2)
+                         {
                             <div id="RCADiv" class="card afterEdit" @(Model.Incident.IsSubmit ? "" : "style=display:none")>
                                 <div class="card-header">
                                     <a href="javascript:void(0);" class="card-title collapsed" data-toggle="collapse" data-target="#js_demo_accordion-3h" aria-expanded="false">
@@ -1743,7 +1749,56 @@
                                 </div>
                             </div>
 
+                            }
 
+                    else
+                    {
+                                <div id="RCADiv" class="card afterEdit" @((Model.Incident.IsSubmit && Model.Incident.InvestigationRequired == 2) ? "" : "style=display:none")>
+                                    <div class="card-header">
+                                        <a href="javascript:void(0);" class="card-title collapsed" data-toggle="collapse" data-target="#js_demo_accordion-3h" aria-expanded="false">
+                                            <i class="fas fa-check-circle width-2 fs-xl"></i>
+                                            @L("BasicCauseAnalysisAndConclusion")
+                                            <span class="ml-auto">
+                                                <span class="collapsed-reveal">
+                                                    <i class="fal fa-minus fs-xl"></i>
+                                                </span>
+                                                <span class="collapsed-hidden">
+                                                    <i class="fal fa-plus fs-xl"></i>
+                                                </span>
+                                            </span>
+                                        </a>
+                                    </div>
+                                    <div id="js_demo_accordion-3h" class="collapse">
+                                        <div class="card-body">
+                                            
+                                            <div class="row">
+                                                <div class="col-md-12">
+                                                    <div class="form-group" @* @Html.Raw(Model.Incident.PriorIncident == 1 ? "" : "style=display:none") id="priorIncidentName" *@>
+                                                        <label class="form-label" for="Incident_IncidentNotifiedName"> @L("BasicRootCause")</label>
+                                                        <textarea class="form-control" id="Incident_priorIncidentDescription" value="@Model.Incident.Conclusion" type="text" name="conclusion">@Model.Incident.Conclusion</textarea>
+                                                    </div>
+                                                </div>
+                                            </div>
+
+                                            <div class="row mt-3">
+                                                @if (IsGranted(AppPermissions.Pages_Todolists_Create))
+                                                {
+                                                    <a href="#" style="float:left;" id="@Model.Incident.Id" class="btn btn-primary btn-sm mr-3 addInvestigationTask"><i class="fa fa-plus"></i>Assign Task</a>
+
+                                                }
+
+
+
+
+                                            </div>
+                                            <p class="mt-2">Note: Assigned tasks can be viewed in the Task hub</p>
+
+                                        </div>
+
+                                    </div>
+                                </div>
+
+                    }
 
                             <div class="card afterEdit" @(Model.Incident.IsSubmit ? "" : "style=display:none")>
                                     <div class="card-header">

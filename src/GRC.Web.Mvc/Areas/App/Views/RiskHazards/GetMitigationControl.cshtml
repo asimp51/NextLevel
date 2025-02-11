@@ -87,6 +87,63 @@
                                                                         }
                                                                  
                                                                     }
+        else
+        {
+            <div data-repeater-item="">
+                <input type="hidden" id="MitigationId" name="MitigationId" value="" />
+                <div class="form-row">
+                    <div class="col-md-2 mb-3">
+                        <div class="form-group">
+
+                            @Html.DropDownList("controlId", new SelectList(Model.MitigationControlList, "Value", "Text", ""), @L("SelectPlease"), new { @class = "form-control" })
+
+                        </div>
+                    </div>
+                    <div class="col-md-8 mb-3">
+                        <div class="form-group">
+                            <div class="input-group">
+                                @*<label for="RiskActivity_ActiviyType">@L("ActiviyType")</label>*@
+                                <textarea rows="2" class="form-control" placeholder="" id="description" type="text" name="description"></textarea>
+                                <div class="input-group-append">
+                                    <div data-repeater-delete="" id="" class="input-group-text bg-transparent border-left-0">
+                                        <i class="fal fa-trash"></i>
+                                    </div>
+                                    <div class="input-group-text S">
+                                        <div class="custom-control custom-checkbox">
+                                            <input type="checkbox" class="custom-control-input" id="checkmeout@(Id)" data-Id="@Id" value="@Id" name="taskAssigned" />
+                                            <label class="custom-control-label" for="checkmeout@(Id)">Add to task</label>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-2">
+                        <div class="d-flex flex-wrap js-update-hdr-color radiobx">
+
+                            <div class="col-md-2 custom-control custom-radio radio radiobtn cl1" data-toggle="tooltip" data-placement="auto" title="" data-original-title="Weak (33%): The control is implemented but has significant deficiencies. It provides a minimal reduction in risk but is not reliable or consistent.">
+                                <input type="radio" id="customRadio4@(Id)" name="controlLimit" value="3" data-Id="@Id" class="custom-control-input ctrl" @*@Html.Raw(it.ControlLimit == 3 ? "checked=\"checked\"" : "")*@>
+                                <label class="custom-control-label" for="customRadio4@(Id)"></label>
+                            </div>
+
+                            <div class="col-md-2 custom-control custom-radio radio radiobtn cl2" data-toggle="tooltip" data-placement="auto" title="" data-original-title="Satisfactory (67%): The control is in place and functioning as intended most of the time. It reduces risk to a considerable extent but may have minor shortcomings.">
+                                <input type="radio" id="customRadio5@(Id)" name="controlLimit" value="2" data-Id="@Id" class="custom-control-input ctrl" @*@Html.Raw(it.ControlLimit == 2 ? "checked=\"checked\"" : "")*@>
+                                <label class="custom-control-label" for="customRadio5@(Id)"></label>
+                            </div>
+
+
+                            <div class="col-md-2 custom-control custom-radio radio radiobtn cl3" data-toggle="tooltip" data-placement="auto" title="" data-original-title="Strong (100%): The control is fully implemented, operates as designed, and consistently manages the risk effectively with no known deficiencies.">
+                                <input type="radio" id="customRadio6@(Id)" name="controlLimit" value="1" data-Id="@Id" class="custom-control-input ctrl" @*@Html.Raw(it.ControlLimit == 1 ? "checked=\"checked\"" : "")*@>
+                                <label class="custom-control-label" for="customRadio6@(Id)"></label>
+                            </div>
+                        </div>
+
+                    </div>
+
+                </div>
+            </div>
+
+                                                                    }
                                                                 </div>
 
                                                                 <div class="row">

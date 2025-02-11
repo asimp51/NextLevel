@@ -909,7 +909,7 @@
 
 	  <text name="IncidentRisk">Was this event already part of the risk assessment?</text>
     <text name="DirectCause">Have the reported possible direct and underlying causes and suggestions been reviewed?</text>
-    <text name="RCA">Is formal root cause analysis required? </text>
+    <text name="RCA">Is basic root cause analysis required? </text>
     <text name="ByDocumentClassification">By Document Classification</text>
 
     <text name="RCADescription">R c a description</text>
@@ -3385,12 +3385,15 @@
     <text name="ProblemIdentification">Problem Identification - Please describe the problem / Incident and include the objective evidence</text>
 	  <text name="ConclusionAndRecommendations">Conclusion and Recommendations</text>
 	  <text name="DetailRootCause">Detail Root Cause</text>
+	  <text name="BasicRootCause">Basic Root Cause</text>
 
 	  <text name="NonConformityProblem">Non Conformity / Problem Description</text>
     <text name="WorkflowAndAssignement">Workflow And Assignement</text>
     <text name="ContainmentCorrection">Containment / Correction</text>
     <text name="RootCauseAnalysisAndRecommendations">Root Cause Analysis And Recommendations </text>
-    <text name="ProposedCorrectiveActions">Proposed Corrective Actions</text>
+	  <text name="BasicCauseAnalysisAndConclusion">Basic Cause Analysis And Conclusion </text>
+
+	  <text name="ProposedCorrectiveActions">Proposed Corrective Actions</text>
     <text name="ReviewandVerfication">Review and Verfication</text>
     <text name="ImplementationandVerfication">Implementation and Verfication</text>
 	  <text name="IncidentFinalReviewerAndApprover">Incident Final Reviewer And Approver</text>

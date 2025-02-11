@@ -740,19 +740,20 @@
             scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/FiveWhies/_CreateOrEditModal.js',
             modalClass: 'CreateOrEditFiveWhyModal'
         });
-        $('input:radio[name="rca"]').on('change', function (e) {
-            e.stopImmediatePropagation();
-            debugger;
-            var id = this.value;
-            if (id == 1) {
-                _createOrEditModal.open({ Type: id });
-            }
+        //$('input:radio[name="rca"]').on('change', function (e) {
+        //    e.stopImmediatePropagation();
+        //    debugger;
+        //    var id = this.value;
+        //    if (id == 1) {
+        //        _createOrEditModal.open({ Type: id });
+        //    }
 
-        });
+        //});
 
         $('input:radio[name="reportable"]').on('change', function (e) {
             var id = this.value;
-            if (id == 1) {
+            var category = $("#IncidentCategoryId").val();
+            if (id == 1 && category != "3") {
                 $("#QHSEDetails").show();
 
             }
@@ -1002,13 +1003,32 @@
             var id = this.value;
             if (id == 1) {
                 $("#Incident_Status").val(3);
+                $("#rca").hide();
+
             }
             else {
                 $("#Incident_Status").val(2);
+                $("#rca").show();
             }
 
 
         });
+
+
+        $('input:radio[name="rca"]').on('change', function (e) {
+            debugger
+            var id = this.value;
+            if (id == 1) {
+                $("#RCADiv").show();
+
+            }
+            else {
+                $("#RCADiv").hide();
+            }
+
+
+        });
+
 
         $('input:radio[name="isSafe"]').on('change', function (e) {
             debugger
@@ -1573,7 +1593,7 @@
         $(document).on('click', ".addTask", function (e) {
             debugger;
             e.stopImmediatePropagation();
-            $("#IncidentInformationsForm").submit();
+            //   $("#IncidentInformationsForm").submit();
             if ($("#InvestigationRequired").val() == 1) {
                 $(".InvestigationEdit").show();
             }
