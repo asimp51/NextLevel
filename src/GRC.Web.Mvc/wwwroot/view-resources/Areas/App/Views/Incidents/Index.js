@@ -178,7 +178,7 @@
 							{
 								text: app.localize('Report'),
 								visible: function (data) {
-									return data.record.incident.isSubmit && data.record.isReviewer && _permissions.edit;
+									return;
 								},
 								action: function (data) {
 									//window.location = "/App/Incidents/CreateOrEdit/" + data.record.incident.id;
