@@ -133,6 +133,28 @@ namespace GRC.Inspection.Dtos
 
 
         public virtual string UnsafePracticeData { get; set; }
+        public virtual DateTime? NotifiedDate { get; set; }
+        public virtual string WhoNoified { get; set; }
+        public virtual string PriorIncidentDescription { get; set; }
+
+        public virtual int? IncidentCondition { get; set; }
+        public virtual string ResponseDescription { get; set; }
+        public virtual int? IncidentRisk { get; set; }
+        public virtual int? DirectCause { get; set; }
+        public virtual int? RCA { get; set; }
+
+        public virtual string RCADescription { get; set; }
+
+        public virtual decimal? LWD { get; set; }
+
+        public virtual int? IncidentCostId { get; set; }
+        public virtual decimal? IncidentCost { get; set; }
+
+        public virtual int? InvestigationRequired { get; set; }
+        public virtual string Conclusion { get; set; }
+
+        public virtual string Comment { get; set; }
+        public virtual int? PriorIncident { get; set; }
 
     }
 }
