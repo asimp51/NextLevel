@@ -10,6 +10,8 @@ namespace GRC.RiskManagement.Dtos
     {
         public virtual string ELVData { get; set; }
         public virtual decimal? CELVFormulaValue { get; set; }
+        public string RiskTypeTitle { get; set; }
+
         public virtual decimal? IELVFormulaValue { get; set; }
         public virtual decimal? RELVFormulaValue { get; set; }
         public bool IsPublish { get; set; }

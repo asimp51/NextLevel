@@ -110,7 +110,7 @@ namespace GRC.Web.Areas.App.Views.RiskHazards.Components.Risk
                 {
                     RiskHazard = getRiskHazardForEditOutput.RiskHazard,
                     RiskImpactTitle = getRiskHazardForEditOutput.RiskImpactTitle,
-                    RiskTypeTitle = getRiskHazardForEditOutput.RiskTypeTitle,
+                    RiskTypeTitle = getRiskHazardForEditOutput.RiskHazard.RiskTypeTitle,
                    Currency = getRiskHazardForEditOutput.Currency,
                    ELVList = getRiskHazardForEditOutput.ELVList,
                     RiskHazardRiskImpactList = await _riskHazardsAppService.GetAllRiskImpactForTableDropdown(),

@@ -816,6 +816,9 @@ namespace GRC.RiskManagement
                                       ResidualMatrixScore = rh.ResidualMatrixScore,
                                       ResidualRiskRatingColor = rh.ResidualRiskRatingColor,
                                       ResidualRiskRatingName = rh.ResidualRiskRatingName,
+                                      CurrentMatrixScore = rh.CurrentMatrixScore,
+                                      CurrentRiskRatingColor = rh.CurrentRiskRatingColor,
+                                      CurrentRiskRatingName = rh.CurrentRiskRatingName,
                                       RiskTypeFk = rh.RiskTypeFk == null ? null : new RiskTypeDto
                                       {
                                           Id = rh.RiskTypeFk.Id,
@@ -850,16 +853,16 @@ namespace GRC.RiskManagement
                                           Description = rpm.Description,
                                           Type = rpm.Type
                                       }).ToList(),
-                                      //RiskHazardResponsibilties = rh.RiskHazardResponsibilties.Select(rhr => new RiskHazardResponsibiltyDto
-                                      //{
-                                      //    Id = rhr.Id,
-                                      //    UserId = rhr.UserId,
-                                      //    UserFk = rhr.UserFk == null ? null : new UserEditDto
-                                      //    {
-                                      //        Id = rhr.UserFk.Id,
-                                      //        FullName = rhr.UserFk.FullName
-                                      //    }
-                                      //}).ToList(),
+                                      ////RiskHazardResponsibilties = rh.RiskHazardResponsibilties.Select(rhr => new RiskHazardResponsibiltyDto
+                                      ////{
+                                      ////    Id = rhr.Id,
+                                      ////    UserId = rhr.UserId,
+                                      ////    UserFk = rhr.UserFk == null ? null : new UserEditDto
+                                      ////    {
+                                      ////        Id = rhr.UserFk.Id,
+                                      ////        FullName = rhr.UserFk.FullName
+                                      ////    }
+                                      ////}).ToList(),
                                       Todolists = _todolistRepository.GetAll().Include(c => c.TodoAssignees).ThenInclude(c => c.UserFk)
                                           .Where(t => t.MasterRecordId == rh.Id && t.ModuleId == 9)
                                           .Select(t => new TodolistDto
@@ -872,7 +875,7 @@ namespace GRC.RiskManagement
                                               CreationTime = t.CreationTime,
                                               CreatorUserId = t.CreatorUserId,
                                               Assignees = ObjectMapper.Map<List<UserListDto>>(t.TodoAssignees.Select(c => c.UserFk)),
-                                              AssigneeName= string.Join(", ", t.TodoAssignees.Select(c => c.UserFk.FullName))
+                                              AssigneeName = string.Join(", ", t.TodoAssignees.Select(c => c.UserFk.FullName))
                                           }).ToList()
                                   }).ToList()
                               }).ToList()

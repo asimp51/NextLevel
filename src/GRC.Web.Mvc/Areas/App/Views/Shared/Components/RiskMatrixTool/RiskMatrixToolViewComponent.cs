@@ -57,6 +57,8 @@ namespace GRC.Web.Areas.App.Views.Shared.Components.RiskMatrixTool
             ViewBag.IsViewMatrix = IsViewMatrix;
             ViewBag.data = null;
             ViewBag.data1 = null;
+            ViewBag.data2 = null;
+
             ViewBag.jdata = true;
             ViewBag.JsonData = null;
 
@@ -122,8 +124,18 @@ namespace GRC.Web.Areas.App.Views.Shared.Components.RiskMatrixTool
             };
                 IEnumerable<dynamic> data1 = await _storeProcedureRepository.GetStoreProcedureService("SpecificRRiskMap", parameters1);
 
+                var parameters2 = new SqlParameter[] {
+                new  SqlParameter("@TenantId", AbpSession.TenantId ?? 0),
+                new  SqlParameter("@RiskId", RiskId)
+
+            };
+                IEnumerable<dynamic> data2 = await _storeProcedureRepository.GetStoreProcedureService("SpecificCRiskMap", parameters2);
+
+
+
                 ViewBag.data = data;
                 ViewBag.data1 = data1;
+                ViewBag.data2 = data2;
 
 
             }

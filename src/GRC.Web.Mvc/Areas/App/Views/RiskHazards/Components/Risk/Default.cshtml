@@ -1928,6 +1928,10 @@ else
                     </div>*@
                     <div class="col-md-12">
                         <div id="MCR@(Model.RiskHazard.Id)" class="@(Model.RiskHazard.CurrentRiskRatingColor==null ? "" : "d-flex flex-wrap js-update-hdr-color")" @(Model.RiskHazard.CurrentRiskRatingColor == null ? "style=display:none" : "")>
+                                <a href="javascript:void(0);" class="border btn d-inline-block width-6 height-4 p-0 ml-1 mr-1  has-popover" id="RTa"  @(Model.RiskHazard.RiskTypeId != null ? "" : "style=display:none")>
+                                <img id="RTimg" src="~/Images/@(Model.RiskTypeTitle).png" width="40px" />
+                            </a>
+                            
                             <a href="javascript:void(0);" id="CCR@(Model.RiskHazard.Id)" style="background-color:@Model.RiskHazard.CurrentRiskRatingColor" class="btn d-inline-block  rounded-0  waves-effect waves-themed">
                                 <p class="mt-1">
                                     <strong style="font-weight:500;font-size:1em">@Model.RiskHazard.CurrentRiskRatingName  <large id="CurrentRiskELV" @(Model.RiskHazard.IsPublish ? "" : "style=display:none")>(@currencyCode @Model.RiskHazard.CurrentRiskELV)</large> </strong>
@@ -1993,6 +1997,8 @@ else
                                     data: { Typeid: RiskId },
                                     success: function (data) {
                                         $("#pop@(Model.RiskHazard.Id)").html(data);
+                                             $('[data-toggle="popover"]').popover();
+                                $('[data-toggle="tooltip"]').tooltip();
                                     },
                                     error: function (data) { $(".error").show().html('Oops! Something went wrong! The error has been registered into our system and will be solved as soon as possible.'); }
                                 });
@@ -4058,6 +4064,14 @@ else
                 $("#hazardId").val(this.id)
                 _createOrEditModal.open({ MasterRecordId: this.id, ModuleId: 9 });
             });
+
+
+                                    $(document).on("change","#riskTypeId", function() {
+                                        debugger;
+                                        $('#RTa').show();
+                        var selectedText = $(this).find('option:selected').text();
+                        $('#RTimg').attr('src','/Images/'+ selectedText+'.png');
+                    });
 
             $(document).on("click", '.editdata', function (e) {
                 debugger

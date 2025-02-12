@@ -161,6 +161,10 @@
             });
   $(document).ready(function () {
     //Toggle fullscreen
+       
+        $('[data-toggle="popover"]').popover();
+        $('[data-toggle="tooltip"]').tooltip();
+    
     $("#toggle_fullscreen").click(function (e) {
         debugger;
         e.preventDefault();
@@ -209,6 +213,8 @@
                     debugger;
                     $("#HazardTabContent").html("");
                     $("#HazardTabContent").html(data);
+                            $('[data-toggle="tooltip"]').tooltip()
+
                         abp.ui.clearBusy('#HazardTabContent');
 
                 },

@@ -210,7 +210,8 @@ namespace GRC.RiskManagement
             var riskHazard = (from rh in _riskHazardRepository.GetAll().Include(c => c.RiskMitigations)
                               .Include(c => c.RiskControls)
                               .Include(c => c.RiskHazardResponsibilties)
-                         //     .Include(c => c.RiskPostMitigations)
+                              .Include(e => e.RiskTypeFk)
+                                  //     .Include(c => c.RiskPostMitigations)
                               where rh.Id == id
                               select new CreateOrEditRiskHazardDto
                               {
@@ -286,9 +287,10 @@ namespace GRC.RiskManagement
 								 // PostMitigation = ObjectMapper.Map<List<CreateOrEditRiskPostMitigationDto>>(rh.RiskPostMitigations.Where(c => c.Type == 3)),
 								  MemberedParticipant = rh.RiskHazardResponsibilties.Select(c => c.UserId).ToList(),
 								  ELVData=rh.ELVData,
-								  IsPublish=rh.IsPublish
-							 
-							  }).FirstOrDefault();
+								  IsPublish=rh.IsPublish,
+							      RiskTypeTitle= rh.RiskTypeFk == null ? "" : rh.RiskTypeFk.Title
+
+                              }).FirstOrDefault();
 
 
             var output = new GetRiskHazardForEditOutput { RiskHazard = ObjectMapper.Map<CreateOrEditRiskHazardDto>(riskHazard) };

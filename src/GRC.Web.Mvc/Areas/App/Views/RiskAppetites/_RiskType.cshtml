@@ -18,14 +18,14 @@
                 {
                     <a class="nav-link active" id="@itm.Id" data-toggle="pill" href="#v-pills-home@(itm.Id)" role="tab" aria-controls="v-pills-home" aria-selected="true">
                         @*<i class="fal fa-home"></i>*@
-                        <span class="hidden-sm-down ml-1 has-tooltip" title="@itm.Description"> @itm.Title</span>
+                        <img width="35" src="/Images/@(itm.Title).png" /><span class="hidden-sm-down ml-1 has-tooltip" title="@itm.Description"> @itm.Title</span>
                     </a>
                 }
                 else
                 {
                     <a class="nav-link" id="@itm.Id" data-toggle="pill" href="#v-pills-home@(itm.Id)" role="tab" aria-controls="v-pills-home" aria-selected="true">
                         @*<i class="fal fa-home"></i>*@
-                        <span class="hidden-sm-down ml-1 has-tooltip" title="@itm.Description"> @itm.Title</span>
+                        <img width="35" src="/Images/@(itm.Title).png" /> <span class="hidden-sm-down ml-1 has-tooltip" title="@itm.Description"> @itm.Title</span>
                     </a>
                 }
                 i++;

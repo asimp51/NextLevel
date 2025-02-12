@@ -406,13 +406,12 @@ else if (IsHeatMap && !IsTool)
 else if (IsHeatMap)
 {
     @using GRC.RiskManagement.Dtos;
-    IEnumerable<dynamic> data = ViewBag.data;
-    IEnumerable<dynamic> data1 = ViewBag.data1;
-
+  
     string RiskCode = ViewBag.RiskCode;
 
     @await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel((RiskCode)))
-
+  
+  
     <div class="modal-body">
         <div class="panel-hdr">
             <h2>
@@ -437,7 +436,10 @@ else if (IsHeatMap)
 
         @if (!isJson)
         {
-
+             IEnumerable<dynamic> data = ViewBag.data;
+    IEnumerable<dynamic> data1 = ViewBag.data1;
+    IEnumerable<dynamic> data2 = ViewBag.data2;
+           
         <div id="controlTree">
             <table id="MG" class="table m-0 table-bordered table-sm">
                 <tr>
@@ -528,13 +530,33 @@ else if (IsHeatMap)
         else
         {
             <div id="matrixContainer" style="text-align: center;"></div>
-
+            var data = JsonConvert.SerializeObject(ViewBag.data);
+            var data1 = JsonConvert.SerializeObject(ViewBag.data1);
+            var data2 = JsonConvert.SerializeObject(ViewBag.data2);
             <script>
                 debugger
                 var matrix = @Html.Raw(JsonData);
-                populateMatrix(matrix);
+                var data = @Html.Raw(data);
+                var data1 = @Html.Raw(data1);
+                var data2 = @Html.Raw(data2);
+                populateMatrix(matrix, data, data1, data2);
 
-                function populateMatrix(matrix) {
+                                            function generateCellContent(i, j, data, data1, data2, color, score, id, name) {
+                    let cnt = data.find(c => c.BaseMatrixScore === parseInt(score) && c.BaseRiskRatingColor==color)?.count || 0;
+                    let cnt1 = data1.find(c => c.ResidualMatrixScore === parseInt(score) && c.ResidualRiskRatingColor==color)?.count || 0;
+                    let cnt2 = data2.find(c => c.CurrentMatrixScore === parseInt(score) && c.CurrentRiskRatingColor==color)?.count || 0;  // Assuming 'AdditionalMatrixScore' for data2
+                    debugger
+                    return `
+                        <td class='lknclass' id='M${score}' style='background-color:${color}'>
+                            <button id='LK${id}' data-id='${id}' data-name='${name}' data-color='${color}' data-value='${score}' class='btn btn-md btn-block waves-effect waves-themed'>
+                                ${cnt === 0 ? `<span class='badge1 badge-dark mt-1' style='font-size:inherit'>${cnt}</span>` : `<span class='badge1 badge-dark mt-1' style='font-size:inherit'>${cnt}</span>`}
+                               ${cnt2 === 0 ? `<span class='badge1 badge-secondary mt-1' style='font-size:inherit'>${cnt2}</span>` : `<span class='badge1 badge-secondary mt-1' style='font-size:inherit'>${cnt2}</span>`}
+                                ${cnt1 === 0 ? `<span class='badge1 badge-light mt-1' style='font-size:inherit'>${cnt1}</span>` : `<span class='badge1 badge-light mt-1' style='font-size:inherit'>${cnt1}</span>`}
+                            </button>
+                        </td>`;
+                }
+
+                function populateMatrix(matrix, data, data1, data2) {
                     let size = matrix.length;
                     $('#RiskMatrixSize').val(size);
                     let table = '<table id="riskMatrix"><tr><th rowspan="2">Likelihood</th><th colspan="' + matrix[1].length + '">Consequences</th></tr>';
@@ -550,30 +572,17 @@ else if (IsHeatMap)
                                                      ${Object.keys(matrix[i][0].hiddenInputs).map(key => `<input type="hidden" id="${key}" value='${matrix[i][0].hiddenInputs[key]}'>`).join('')}
                                                      </th>`;
                         for (let j = 1; j < matrix[i].length; j++) {
-                            table += `<td id="${matrix[i][j].id}" contenteditable="true" data-value="${matrix[i][j].value}" data-title="${matrix[i][j].title}" class="dropdown-container" style="background-color: ${matrix[i][j].color};">
-                                                         <span class="cell-content">${matrix[i][j].value}</span>
-                                                         ${Object.keys(matrix[i][j].hiddenInputs).map(key => `<input type="hidden" id="${key}" value='${matrix[i][j].hiddenInputs[key]}'>`).join('')}
-                                                         <select class="dropdown-select dropdown">
-                                                             <option value="" disabled selected hidden>Select an option</option>
-                                             <option value="#FF0000" style="background-color:#FF0000; ">Red</option>
-                                             <option value="#FFA500" style="background-color:#FFA500;">Orange</option>
-                                              <option value="#FFFF00" style="background-color: #FFFF00;">Yellow</option>
-                                             <option value="#90EE90" style="background-color:#90EE90; ">Light Green</option>
-                                             <option value="#008000" style="background-color:#008000; ">Green</option>
-                                                         </select>
-                                                     </td>`;
+                            let score = matrix[i][j].value;
+                            let color = matrix[i][j].color;
+                            let id = matrix[i][j].id;
+                            let name = matrix[i][j].title;
+                            let cellContent = generateCellContent(i, j, data, data1, data2, color, score, id, name);
+                            table += cellContent;
                         }
                         table += '</tr>';
                     }
                     table += '</table>';
-
                     $('#matrixContainer').html(table);
-
-                    // Change background color on selection
-                    $('.dropdown-select').on('change', function () {
-                        var selectedColor = $(this).val();
-                        $(this).closest('td').css('background-color', selectedColor);
-                    });
                 }
 
             </script>
