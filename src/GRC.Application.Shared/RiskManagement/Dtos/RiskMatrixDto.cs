@@ -10,6 +10,7 @@ namespace GRC.RiskManagement.Dtos
 
 		public bool IsDefault { get; set; }
 
+        public int? Type { get; set; }
 
 
     }

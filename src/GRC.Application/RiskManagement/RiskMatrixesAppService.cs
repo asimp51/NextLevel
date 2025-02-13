@@ -137,51 +137,37 @@ namespace GRC.RiskManagement
 		 [AbpAuthorize(AppPermissions.Pages_RiskMatrixes_Create)]
 		 protected virtual async Task Create(CreateOrEditRiskMatrixDto input)
          {
-		//var data = await _riskMatrixRepository.GetAll().Where(c=>c.IsDefault==true).FirstOrDefaultAsync();
-		//	data.IsDefault = false;
-		//	await _riskMatrixRepository.UpdateAsync(data);
-			var riskMatrix = ObjectMapper.Map<RiskMatrix>(input);
-
-			
-			if (AbpSession.TenantId != null)
+			//var data = await _riskMatrixRepository.GetAll().Where(c=>c.IsDefault==true).FirstOrDefaultAsync();
+			//	data.IsDefault = false;
+			//	await _riskMatrixRepository.UpdateAsync(data);
+			if (input.Type == 1)
 			{
-				riskMatrix.TenantId = (int?) AbpSession.TenantId;
-			}
-		
+				var riskMatrix = ObjectMapper.Map<RiskMatrix>(input);
 
-           var id= await _riskMatrixRepository.InsertAndGetIdAsync(riskMatrix);
-			//foreach (var itm in input.ConsequencesList)
-			//{
-			//	var Consequences = ObjectMapper.Map<Consequence>(itm);
-			//	if (AbpSession.TenantId != null)
-			//	{
-			//		Consequences.TenantId = (int?)AbpSession.TenantId;
-			//	}
-			//	Consequences.RiskMatrixId = id;
 
-			//	await _consequenceRepository.InsertOrUpdateAndGetIdAsync(Consequences);
-			//}
-			//foreach (var itm in input.LikelihoodList)
-			//{
-			//	var Likelihood = ObjectMapper.Map<Likelihood>(itm);
-			//	if (AbpSession.TenantId != null)
-			//	{
-			//		Likelihood.TenantId = (int?)AbpSession.TenantId;
-			//	}
-			//	Likelihood.RiskMatrixId = id;
-
-			//	await _likelihoodRepository.InsertOrUpdateAndGetIdAsync(Likelihood);
-			//}
-			foreach (var itm in input.LegendKeyList)
-			{
-				var LegendKey = ObjectMapper.Map<LegendKey>(itm);
 				if (AbpSession.TenantId != null)
 				{
-					LegendKey.TenantId = (int?)AbpSession.TenantId;
+					riskMatrix.TenantId = (int?)AbpSession.TenantId;
 				}
-				LegendKey.RiskMatrixId = id;
 
-				await _legendKeyRepository.InsertOrUpdateAndGetIdAsync(LegendKey);
+
+				var id = await _riskMatrixRepository.InsertAndGetIdAsync(riskMatrix);
+				
+				foreach (var itm in input.LegendKeyList)
+				{
+					var LegendKey = ObjectMapper.Map<LegendKey>(itm);
+					if (AbpSession.TenantId != null)
+					{
+						LegendKey.TenantId = (int?)AbpSession.TenantId;
+					}
+					LegendKey.RiskMatrixId = id;
+
+					await _legendKeyRepository.InsertOrUpdateAndGetIdAsync(LegendKey);
+				}
+			}
+			else
+			{
+
 			}
 		}
 
@@ -235,17 +221,17 @@ namespace GRC.RiskManagement
 			//}
 
 			
-			foreach (var itm in input.LegendKeyList)
-			{
-				var LegendKey = ObjectMapper.Map<LegendKey>(itm);
-				if (AbpSession.TenantId != null)
-				{
-					LegendKey.TenantId = (int?)AbpSession.TenantId;
-				}
-				LegendKey.RiskMatrixId = input.Id;
+			//foreach (var itm in input.LegendKeyList)
+			//{
+			//	var LegendKey = ObjectMapper.Map<LegendKey>(itm);
+			//	if (AbpSession.TenantId != null)
+			//	{
+			//		LegendKey.TenantId = (int?)AbpSession.TenantId;
+			//	}
+			//	LegendKey.RiskMatrixId = input.Id;
 
-				await _legendKeyRepository.InsertOrUpdateAndGetIdAsync(LegendKey);
-			}
+			//	await _legendKeyRepository.InsertOrUpdateAndGetIdAsync(LegendKey);
+			//}
 		}
 
 		 [AbpAuthorize(AppPermissions.Pages_RiskMatrixes_Delete)]

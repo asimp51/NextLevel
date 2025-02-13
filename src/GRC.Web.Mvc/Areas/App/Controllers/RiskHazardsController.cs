@@ -412,11 +412,11 @@ namespace GRC.Web.Areas.App.Controllers
         }
 
         [HttpPost]
-        public async Task<PartialViewResult> BowTieModel(int? RiskId)
+        public async Task<PartialViewResult> BowTieModel(int? RiskId, string Activity, string Hazard)
         {
             GetRiskHazardForEditOutput getRiskHazardForEditOutput;
-            //List<User> Participants = null;
-            //Participants = _userRepository.GetAllList();
+            ViewBag.Activity = Activity;
+            ViewBag.Hazard = Hazard;
 
             getRiskHazardForEditOutput = await _riskHazardsAppService.GetRiskBowTie(RiskId);
 

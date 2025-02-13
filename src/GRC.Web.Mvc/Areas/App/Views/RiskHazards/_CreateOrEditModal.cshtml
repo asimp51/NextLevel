@@ -310,9 +310,11 @@ var id=data.Id;
              $(document).on("click", ".open-bowtie", function (e) {
             debugger
             var Id=this.id
+                     var hazard = $("#Hdesc" + Id).val();
+                    var activity = $("#PId").val();
             e.stopImmediatePropagation();
 
-        _OpenBowTieModal.open({ RiskId: Id});
+                        _OpenBowTieModal.open({ RiskId: Id,Activity:activity,Hazard:hazard});
 
             });
 

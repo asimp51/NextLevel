@@ -8,11 +8,22 @@
 @using GRC.Web.Areas.App.Models.Common.Modals
 @using GRC.Web.Areas.App.Models.RiskHazards
 @model CreateOrEditRiskHazardModalViewModel
-
+@{
+    string Activity = @ViewBag.Activity;
+    string Hazard = @ViewBag.Hazard;
+}
 
 @await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel("Bow Tie Analysis"))
 
 <div class="modal-body">
+    <div class="flex-fill">
+        <span class="h4">Activity:</span>
+        @Activity
+    </div>
+    <div class="flex-fill">
+        <span class="h4">Risk:</span>
+        @Hazard
+    </div>
     <div id="panel-10" class="">
 
         <div class="panel-container show">

@@ -74,7 +74,7 @@
     <text name="EditBusinessImpact">Edit BIA</text>
     <text name="DeleteBusinessImpact">Delete business impact</text>
     <text name="BusinessImpacts">Business Impact Analysis</text>
-    <text name="NextReviewDateRange">Next review date range</text>
+    <text name="DaysToNextReview">Days to next review</text>
     <text name="BCMatrix">B c matrix</text>
     <text name="GRC.BCM.BCMatrix">BCMatrix</text>
     <text name="BCMatrixesHeaderInfo">B c matrixes header info</text>

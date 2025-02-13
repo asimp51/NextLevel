@@ -13,9 +13,10 @@ namespace GRC.RiskManagement.Dtos
 		 public List<LegendKeyDto> LegendKeyList { get; set; }
 		public List<LikelihoodDto> LikelihoodList { get; set; }
 		public List<ConsequenceDto> ConsequencesList { get; set; }
+        public int? Type { get; set; }
 
 
-		public bool IsDefault { get; set; }
+        public bool IsDefault { get; set; }
 
         public string JsonData { get; set; }
 

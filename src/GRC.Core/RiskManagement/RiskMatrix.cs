@@ -10,9 +10,10 @@ namespace GRC.RiskManagement
     public class RiskMatrix : FullAuditedEntity , IMayHaveTenant
     {
 			public int? TenantId { get; set; }
-			
 
-		public virtual string Name { get; set; }
+        public int? Type { get; set; }
+
+        public virtual string Name { get; set; }
 		
 		public virtual bool IsDefault { get; set; }
         public string JsonData { get; set; }
