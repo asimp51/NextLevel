@@ -28,9 +28,17 @@
         ////     todayHighlight: true,
         //     templates: arrows
         // });
+        $(document).on('change', '#organizationDepartmentId', function (e) {
+            debugger
 
+        });
+        $(document).on('change', '#memberedAuditCriteriaId', function (e) {
+            debugger
+
+        });
 
         function save(successCallback) {
+            debugger
             if (!_$internalAuditScheduleInformationForm.valid()) {
                 return;
             }
@@ -50,13 +58,25 @@
             //    //this will log the value for each item inside the boxview2 list
             //    console.log(elem.val);
             //});
+            var department = [];
+            $("#organizationDepartmentId :selected").each(function () {
+
+                department.push(this.value);
+            });
+            var auditCreteria = [];
+            $("#memberedAuditCriteriaId :selected").each(function () {
+
+                auditCreteria.push(this.value);
+            });
             $("#InternalAuditSchedule_Date").val($("#InternalAuditSchedule_Date").data("DateTimePicker").date());
 
             var internalAuditSchedule = _$internalAuditScheduleInformationForm.serializeFormToObject();
             internalAuditSchedule.Date = $("#InternalAuditSchedule_Date").val(),
                 internalAuditSchedule.Id = $("#InternalAuditSchedule_Id").val(),
                 internalAuditSchedule.AuditTypeId = $("#InternalAuditSchedule_AuditTypeId").val(),
-                //   internalAuditSchedule.MemberedOrganizationUnits = MemberedOrganizationUnits,
+                internalAuditSchedule.MemberedOrganizationUnits = department,
+                internalAuditSchedule.MemberedAuditCriteria = auditCreteria,
+                // internalAuditSchedule.MemberedOrganizationUnits = MemberedOrganizationUnits,
                 //   internalAuditSchedule.MemberedAuditCriteria = MemberedAuditCriteria,
                 abp.ui.setBusy();
             _internalAuditSchedulesService.createOrEdit(
@@ -151,6 +171,7 @@
                         }
 
                         $('#saveBtn').click(function (e) {
+                            debugger
                             e.stopImmediatePropagation()
                             save(function () {
                                 window.location = "/App/InternalAuditSchedules";
@@ -174,6 +195,7 @@
         }
 
         $('#saveBtn').click(function () {
+            debugger
             save(function () {
                 window.location = "/App/InternalAuditSchedules"
             });
@@ -183,7 +205,6 @@
             debugger;
             GetAuditType($("#recordId").val(), this.id)
         });
-
 
     });
 })();

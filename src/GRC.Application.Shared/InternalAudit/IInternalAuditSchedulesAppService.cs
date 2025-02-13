@@ -8,6 +8,7 @@ using GRC.RiskManagement.Dtos;
 using System.Collections.Generic;
 using GRC.Common.Dtos;
 using GRC.Inspection.Dtos;
+using Microsoft.AspNetCore.Mvc.Rendering;
 
 
 namespace GRC.InternalAudit
@@ -41,5 +42,7 @@ namespace GRC.InternalAudit
 		Task<FileDto> GetInternalAuditSchedulesToExcel(GetAllInternalAuditSchedulesForExcelInput input);
 
         Task<GetReportForViewDto> GetTestReport();
+        Task<IEnumerable<SelectListItem>> GetAllOrganizationUnitForTableDropdown();
+
     }
 }

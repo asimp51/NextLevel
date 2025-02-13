@@ -55,6 +55,7 @@ namespace GRC.InternalAudit.Dtos
 		public virtual int? Metrics { get; set; }
 		public virtual int? Improvement { get; set; }
 		public List<int> MemberedAuditCriteria { get; set; }
+        public string OrganizationUnits { get; set; }
 
-	}
+    }
 }
