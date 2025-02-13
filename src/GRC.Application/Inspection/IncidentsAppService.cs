@@ -2552,6 +2552,87 @@ namespace GRC.Inspection
                     injury.BodyPartDataName = string.Join(", ", bodyPartDataNames);
                 }
             }
+            if (output.Incident.UnsafeWorkplaceData != null)
+            {
+                var unsafeWorkplaceDataArray = output.Incident.UnsafeWorkplaceData.Split(',').Select(item => item.Trim()).ToArray();
+                var unsafeWorkplaceDataNames = new List<string>();
+
+                foreach (var unsafeWorkId in unsafeWorkplaceDataArray)
+                {
+                    if (int.TryParse(unsafeWorkId, out int unsafeWorkConditionId))
+                    {
+                        var incidentunsafeCondition = await _lookup_incidentUnsafeConditionRepository.FirstOrDefaultAsync(unsafeWorkConditionId);
+                        if (incidentunsafeCondition != null)
+                        {
+                            unsafeWorkplaceDataNames.Add(incidentunsafeCondition.Name.ToString());
+                        }
+                    }
+                }
+                output.UnsafeWorkplaceDataNames = string.Join(", ", unsafeWorkplaceDataNames);
+            }
+            if (output.Incident.UnsafePracticeData != null)
+            {
+                var unsafePraticeDataArray = output.Incident.UnsafePracticeData.Split(',').Select(item => item.Trim()).ToArray();
+                var unsafePraticeDataNames = new List<string>();
+
+                foreach (var unsafePraticeId in unsafePraticeDataArray)
+                {
+                    if (int.TryParse(unsafePraticeId, out int unsafePraticeDataId))
+                    {
+                        var incidentunsafeParactice = await _lookup_incidentUnsafePeopleRepository.FirstOrDefaultAsync(unsafePraticeDataId);
+                        if (incidentunsafeParactice != null)
+                        {
+                            unsafePraticeDataNames.Add(incidentunsafeParactice.Name.ToString());
+                        }
+                    }
+                }
+                output.UnsafePracticeDataNames = string.Join(", ", unsafePraticeDataNames);
+            }
+            if (output.Incident.IncidentHarmData != null)
+            {
+                var incidentHarmDataArray = output.Incident.IncidentHarmData.Split(',').Select(item => item.Trim()).ToArray();
+
+                var incidentHarmDataNames = new List<string>();
+
+                foreach (var harmId in incidentHarmDataArray)
+                {
+                    if (int.TryParse(harmId, out int harmDataId))
+                    {
+                        switch (harmDataId)
+                        {
+                            case 1:
+                                incidentHarmDataNames.Add("Fatality/ Death");
+                                break;
+                            case 2:
+                                incidentHarmDataNames.Add("Major Injury");
+                                break;
+                            case 3:
+                                incidentHarmDataNames.Add("Minor Injury");
+                                break;
+                            case 4:
+                                incidentHarmDataNames.Add("Illness");
+                                break;
+                            case 5:
+                                incidentHarmDataNames.Add("Major structural failure or collapse");
+                                break;
+                            case 6:
+                                incidentHarmDataNames.Add("Property, material, or equipment Damage");
+                                break;
+                            case 7:
+                                incidentHarmDataNames.Add("Environmental Impact");
+                                break;
+                            case 8:
+                                incidentHarmDataNames.Add("Reputational Damage");
+                                break;
+                            default:
+                                // Handle unknown harmDataId if necessary
+                                break;
+                        }
+                    }
+                }
+
+                output.IncidentHarmDataName = string.Join(", ", incidentHarmDataNames);
+            }
 
             return output;
         }
