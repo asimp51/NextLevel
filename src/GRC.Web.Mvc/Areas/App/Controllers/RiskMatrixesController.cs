@@ -79,7 +79,33 @@ namespace GRC.Web.Areas.App.Controllers
 			return PartialView("_CreateOrEditModal", viewModel);
 		}
 
-		public async Task<ActionResult> ViewRiskMatrix(int id)
+
+        public async Task<PartialViewResult> CreateOrEditModal1(int? id)
+        {
+            GetRiskMatrixForEditOutput getRiskMatrixForEditOutput;
+
+            if (id.HasValue)
+            {
+                getRiskMatrixForEditOutput = await _riskMatrixesAppService.GetRiskMatrixForEdit(new EntityDto { Id = (int)id });
+            }
+            else
+            {
+                getRiskMatrixForEditOutput = new GetRiskMatrixForEditOutput
+                {
+                    RiskMatrix = new CreateOrEditRiskMatrixDto()
+                };
+            }
+
+            var viewModel = new CreateOrEditRiskMatrixViewModel()
+            {
+                RiskMatrix = getRiskMatrixForEditOutput.RiskMatrix,
+            };
+
+            return PartialView("_CreateOrEditModal", viewModel);
+        }
+
+
+        public async Task<ActionResult> ViewRiskMatrix(int id)
         {
 			var getRiskMatrixForViewDto = await _riskMatrixesAppService.GetRiskMatrixForView(id);
 

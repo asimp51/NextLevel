@@ -191,11 +191,11 @@ namespace GRC.RiskManagement
              ObjectMapper.Map(input, riskMatrix);
 
 			//await _consequenceRepository.DeleteAsync(c => c.RiskMatrixId == (int)input.Id);
-   //         await _likelihoodRepository.DeleteAsync(c => c.RiskMatrixId == (int)input.Id);
-     //       await _legendKeyRepository.DeleteAsync(c => c.RiskMatrixId == (int)input.Id);
+			//         await _likelihoodRepository.DeleteAsync(c => c.RiskMatrixId == (int)input.Id);
+			//       await _legendKeyRepository.DeleteAsync(c => c.RiskMatrixId == (int)input.Id);
 
 
-   //         foreach (var itm in input.ConsequencesList)
+			//         foreach (var itm in input.ConsequencesList)
 			//{
 			//	var Consequences = ObjectMapper.Map<Consequence>(itm);
 			//	if (AbpSession.TenantId != null)
@@ -207,7 +207,7 @@ namespace GRC.RiskManagement
 			//	await _consequenceRepository.InsertOrUpdateAndGetIdAsync(Consequences);
 			//}
 
-		
+
 			//foreach (var itm in input.LikelihoodList)
 			//{
 			//	var Likelihood = ObjectMapper.Map<Likelihood>(itm);
@@ -220,18 +220,18 @@ namespace GRC.RiskManagement
 			//	await _likelihoodRepository.InsertOrUpdateAndGetIdAsync(Likelihood);
 			//}
 
-			
-			//foreach (var itm in input.LegendKeyList)
-			//{
-			//	var LegendKey = ObjectMapper.Map<LegendKey>(itm);
-			//	if (AbpSession.TenantId != null)
-			//	{
-			//		LegendKey.TenantId = (int?)AbpSession.TenantId;
-			//	}
-			//	LegendKey.RiskMatrixId = input.Id;
 
-			//	await _legendKeyRepository.InsertOrUpdateAndGetIdAsync(LegendKey);
-			//}
+			foreach (var itm in input.LegendKeyList)
+			{
+				var LegendKey = ObjectMapper.Map<LegendKey>(itm);
+				if (AbpSession.TenantId != null)
+				{
+					LegendKey.TenantId = (int?)AbpSession.TenantId;
+				}
+				LegendKey.RiskMatrixId = input.Id;
+
+				await _legendKeyRepository.InsertOrUpdateAndGetIdAsync(LegendKey);
+			}
 		}
 
 		 [AbpAuthorize(AppPermissions.Pages_RiskMatrixes_Delete)]

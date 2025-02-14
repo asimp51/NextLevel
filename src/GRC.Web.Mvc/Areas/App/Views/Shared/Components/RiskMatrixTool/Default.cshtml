@@ -15,6 +15,8 @@
     bool IsViewMatrix = ViewBag.IsViewMatrix;
     bool IsTool = ViewBag.IsTool;
     bool isJson = ViewBag.jdata;
+    int? type = ViewBag.type;
+
     var JsonData = ViewBag.JsonData == null ? null : JsonConvert.DeserializeObject<object>(ViewBag.JsonData);
 }
 <style>
@@ -87,6 +89,8 @@
 
 @if (!Model.IsTool && !IsHeatMap)
 {
+    if(type==1)
+    {
     @if(!isJson && MatrixId != null)
     {
     <table id="id="riskMatrix"" class="table m-0 table-bordered table-sm">
@@ -289,7 +293,145 @@
         </script>
 
     } 
+    }
+    else
+    {
+        if (MatrixId == null)
+        {
+            <div class="row mb-2">
+                <div class="col-md-2"></div>
+                <div class="col-md-4">
+                    <label for="size">Matrix Size: </label>
+                    <div class="input-group">
+                        <input type="number" class="form-control" id="size" min="1" placeholder="Enter number of rows and columns">
+                        <div class="input-group-append">
+                            <button class="btn btn-outline-default waves-effect waves-themed" type="button" id="generateMatrix">Generate Matrix</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div id="matrixContainer" style="text-align: center;"></div>
 
+            <script>
+                $(document).ready(function () {
+                $('#generateMatrix').on('click', function () {
+                const size = parseInt($('#size').val());
+                        $('#RiskMatrixSize').val($('#size').val())
+                if (isNaN(size) || size <= 0) {
+                alert('Please enter a valid positive number for the matrix size.');
+                return;
+                }
+
+                // Generate table headers
+                        let table = '<table id="riskMatrix"><tr><th rowspan="2">Likelihood</th><th colspan="' + size + '">Consequences</th></tr>';
+                table += '<tr>';
+                for (let i = 0; i < size; i++) {
+                            table += `<th class="rmcclass" id="${i}"><span id="C${i}">C ${i + 1}</span> <input type="hidden" id="CTId${ i } " />
+
+                                            <input type="hidden" id="CTName${i}"  />
+                                            <input type="hidden" id="CTDesc${i}"  />
+                                            <input type="hidden" id="CTMin${i}"  value="0" />
+                                                        <input type="hidden" id="CTMax${i}" value="10" /></th>`;
+                }
+                table += '</tr>';
+
+                // Generate table rows
+                for (let i = 0; i < size; i++) {
+                            table += `<tr><th class="rmlclass" id="${i}"><span id="L${i}">L ${size - i}</span> <input type="hidden" id="LHTId${i} " />
+                                            <input type="hidden" id="LHTName${i}" />
+                                            <input type="hidden" id="LHTDesc${i}"  />
+                                            <input type="hidden" id="LHTPerc${i}" value="0" /></th>`;
+                for (let j = 0; j < size; j++) {
+                let cellId = `${size - i}*${j + 1}`;
+                let cellValue = (size - i) * (j + 1);
+                table += `
+                <td id="${cellId}" contenteditable="true" class="dropdown-container" style="background-color: #ffffff;">
+                <span class="cell-content">${cellValue}</span>
+
+                <select class="dropdown-select dropdown">
+                                <option value="" disabled selected hidden>Select an option</option>
+                                 <option value="#FF0000" style="background-color:#FF0000; ">Red</option>
+                                 <option value="#FFA500" style="background-color:#FFA500;">Orange</option>
+                                  <option value="#FFFF00" style="background-color: #FFFF00;">Yellow</option>
+                                 <option value="#90EE90" style="background-color:#90EE90; ">Light Green</option>
+                                 <option value="#008000" style="background-color:#008000; ">Green</option>
+
+
+                </select>
+                </td>
+                `;
+                }
+                table += '</tr>';
+                }
+                table += '</table>';
+
+                // Append table to the matrix container
+                $('#matrixContainer').html(table);
+
+                // Change background color on selection
+                $('.color-select, .dropdown-select').on('change', function () {
+                var selectedColor = $(this).val();
+                $(this).closest('td').css('background-color', selectedColor);
+                });
+                });
+                });
+            </script>
+        }
+        else
+        {
+            <div id="matrixContainer" style="text-align: center;"></div>
+
+            <script>
+                debugger
+                var matrix = JSON.parse($("#JsonData").val());
+                populateMatrix(matrix);
+
+                function populateMatrix(matrix) {
+                    let size = matrix.length;
+                     $('#RiskMatrixSize').val(size);
+                    let table = '<table id="riskMatrix"><tr><th rowspan="2">Likelihood</th><th colspan="' + matrix[1].length + '">Consequences</th></tr>';
+                    table += '<tr>';
+                    for (let i = 0; i < matrix[1].length; i++) {
+                        table += `<th class="rmcclass" id="${matrix[1][i].id}"><span id="C${i}">${matrix[1][i].value}</span>
+                                        ${Object.keys(matrix[1][i].hiddenInputs).map(key => `<input type="hidden" id="${key}" value='${matrix[1][i].hiddenInputs[key]}'>`).join('')}
+                                        </th>`;
+                    }
+                    table += '</tr>';
+                    for (let i = 2; i < matrix.length; i++) {
+                        table += `<tr><th class="rmlclass" id="${matrix[i][0].id}"><span id="L${matrix[i][0].id}">${matrix[i][0].value}</span>
+                                        ${Object.keys(matrix[i][0].hiddenInputs).map(key => `<input type="hidden" id="${key}" value='${matrix[i][0].hiddenInputs[key]}'>`).join('')}
+                                        </th>`;
+                        for (let j = 1; j < matrix[i].length; j++) {
+                            table += `<td id="${matrix[i][j].id}" contenteditable="true" data-value="${matrix[i][j].value}" data-title="${matrix[i][j].title}" class="dropdown-container" style="background-color: ${matrix[i][j].color};">
+                                            <span class="cell-content">${matrix[i][j].value}</span>
+                                            ${Object.keys(matrix[i][j].hiddenInputs).map(key => `<input type="hidden" id="${key}" value='${matrix[i][j].hiddenInputs[key]}'>`).join('')}
+                                            <select class="dropdown-select dropdown">
+                                               <option value="" disabled selected hidden>Select an option</option>
+                                 <option value="#FF0000" style="background-color:#FF0000; ">Red</option>
+                                 <option value="#FFA500" style="background-color:#FFA500;">Orange</option>
+                                  <option value="#FFFF00" style="background-color: #FFFF00;">Yellow</option>
+                                 <option value="#90EE90" style="background-color:#90EE90; ">Light Green</option>
+                                 <option value="#008000" style="background-color:#008000; ">Green</option>
+                                            </select>
+                                        </td>`;
+                        }
+                        table += '</tr>';
+                    }
+                    table += '</table>';
+
+                    $('#matrixContainer').html(table);
+
+                    // Change background color on selection
+                    $('.dropdown-select').on('change', function () {
+                        var selectedColor = $(this).val();
+                        $(this).closest('td').css('background-color', selectedColor);
+                    });
+                }
+
+            </script>
+
+        }
+    }
 }
 else if (IsHeatMap && !IsTool)
 {
@@ -414,15 +556,14 @@ else if (IsHeatMap)
   
     <div class="modal-body">
         <div class="panel-hdr">
-            <h2>
-                <div class="">
+         <h2>
 
-                    <h6><span class="btn btn-xs btn-dark">@L("InherentRisk")</span></h6>
-                    <h6><span class="btn btn-xs btn-secondary">@L("CurrentRisk")</span></h6>
-                    <h6> <span class="btn btn-xs btn-outline-default">@L("ResidualRisk")</span></h6>
 
-                </div>
+                <div class="mr-2"><span class="btn btn-xs btn-dark">@L("InherentRisk")</span></div>
+                <div class="mr-2"><span class="btn btn-xs btn-secondary">@L("CurrentRisk")</span></div>
+                <div class="mr-2"> <span class="btn btn-xs btn-outline-default">@L("ResidualRisk")</span></div>
             </h2>
+             
             <div class="panel-toolbar">
 
                 <button id="download" class="btn btn-icon btn-md btn-outline-dark mr-1 shadow-0 waves-effect waves-themed">
@@ -548,7 +689,7 @@ else if (IsHeatMap)
                     debugger
                     return `
                         <td class='lknclass' id='M${score}' style='background-color:${color}'>
-                            <button id='LK${id}' data-id='${id}' data-name='${name}' data-color='${color}' data-value='${score}' class='btn btn-md btn-block waves-effect waves-themed'>
+                            <button id='LK${id}' data-id='${id}' data-name='${name}' data-color='${color}' data-value='${score}' style="background-color: transparent;border: none;">
                                 ${cnt === 0 ? `<span class='badge1 badge-dark mt-1' style='font-size:inherit'>${cnt}</span>` : `<span class='badge1 badge-dark mt-1' style='font-size:inherit'>${cnt}</span>`}
                                ${cnt2 === 0 ? `<span class='badge1 badge-secondary mt-1' style='font-size:inherit'>${cnt2}</span>` : `<span class='badge1 badge-secondary mt-1' style='font-size:inherit'>${cnt2}</span>`}
                                 ${cnt1 === 0 ? `<span class='badge1 badge-light mt-1' style='font-size:inherit'>${cnt1}</span>` : `<span class='badge1 badge-light mt-1' style='font-size:inherit'>${cnt1}</span>`}

@@ -49,7 +49,7 @@ namespace GRC.Web.Areas.App.Views.Shared.Components.RiskMatrixTool
         }
 
         [UnitOfWork]
-        public async Task<IViewComponentResult> InvokeAsync(string jdata,bool IsTool, int? RiskId, int? id, string RiskCode, bool IsHeatMap = false, bool IsViewMatrix = false, bool IsReset = false)
+        public async Task<IViewComponentResult> InvokeAsync(string jdata,bool IsTool, int? RiskId, int? id,int Type, string RiskCode, bool IsHeatMap = false, bool IsViewMatrix = false, bool IsReset = false)
         {
             ViewBag.MatrixId = id;
             ViewBag.IsHeatMap = IsHeatMap;
@@ -80,7 +80,7 @@ namespace GRC.Web.Areas.App.Views.Shared.Components.RiskMatrixTool
                 ConsequencesList = ObjectMapper.Map<List<ConsequenceDto>>(from c in await _consequenceRepository.GetAllListAsync()
                                                                           where c.RiskMatrixId == id
                                                                           select c).ToList();
-                var rm =  await _riskMatrixRepository.GetAsync((int)id);
+                var rm = await _riskMatrixRepository.GetAsync((int)id);
                 if (rm.JsonData != null)
                 {
                     ViewBag.JsonData = JsonConvert.SerializeObject(rm.JsonData);
@@ -150,158 +150,117 @@ namespace GRC.Web.Areas.App.Views.Shared.Components.RiskMatrixTool
                 ConsequencesList = ObjectMapper.Map<List<ConsequenceDto>>(from c in await _consequenceRepository.GetAllListAsync()
                                                                           where c.RiskMatrixId == id
                                                                           select c).ToList();
-               
+
             }
             else if (id != null)
             {
                 var rm = await _riskMatrixRepository.GetAsync((int)id);
-                LegendKeyList = ObjectMapper.Map<List<LegendKeyDto>>(from lk in await _legendKeyRepository.GetAllListAsync()
-                                                                     where lk.RiskMatrixId == id
-                                                                     select lk).ToList();
-               
-
-                
-                if (rm.JsonData != null)
+                if (Type == 1)
                 {
-                    ViewBag.JsonData = JsonConvert.SerializeObject(rm.JsonData);
-                    ViewBag.jdata = true;
+                    LegendKeyList = ObjectMapper.Map<List<LegendKeyDto>>(from lk in await _legendKeyRepository.GetAllListAsync()
+                                                                         where lk.RiskMatrixId == id
+                                                                         select lk).ToList();
 
-                    var data = JArray.Parse(rm.JsonData);
-
-
-
-                    foreach (var row in data)
+                    if (rm.JsonData != null)
                     {
-                        foreach (var cell in row)
-                        {
-                            var hiddenInputs = cell["hiddenInputs"].ToObject<Dictionary<string, JToken>>();
+                        ViewBag.JsonData = JsonConvert.SerializeObject(rm.JsonData);
+                        ViewBag.jdata = true;
+                        ViewBag.type = Type;
 
-                            if (hiddenInputs != null && hiddenInputs.Count > 0)
+                        var data = JArray.Parse(rm.JsonData);
+
+
+
+                        foreach (var row in data)
+                        {
+                            foreach (var cell in row)
                             {
-                                foreach (var key in hiddenInputs.Keys)
+                                var hiddenInputs = cell["hiddenInputs"].ToObject<Dictionary<string, JToken>>();
+
+                                if (hiddenInputs != null && hiddenInputs.Count > 0)
                                 {
-                                    if (key.StartsWith("LHTName"))
+                                    foreach (var key in hiddenInputs.Keys)
                                     {
-                                        var index = key.Substring(7);
-                                        var name = hiddenInputs[$"LHTName{index}"]?.ToString();
-                                        var description = hiddenInputs[$"LHTDesc{index}"]?.ToString();
-                                        var percentage = hiddenInputs[$"LHTPerc{index}"]?.ToString() ?? "0";
-                                        if (!string.IsNullOrEmpty(name))
+                                        if (key.StartsWith("LHTName"))
                                         {
-                                            LikelihoodList.Add(new LikelihoodDto
+                                            var index = key.Substring(7);
+                                            var name = hiddenInputs[$"LHTName{index}"]?.ToString();
+                                            var description = hiddenInputs[$"LHTDesc{index}"]?.ToString();
+                                            var percentage = hiddenInputs[$"LHTPerc{index}"]?.ToString() ?? "0";
+                                            if (!string.IsNullOrEmpty(name))
                                             {
-                                                Name = name,
-                                                Description = description,
-                                                Percentage=Convert.ToDecimal(percentage)
-                                            });
+                                                LikelihoodList.Add(new LikelihoodDto
+                                                {
+                                                    Name = name,
+                                                    Description = description,
+                                                    Percentage = Convert.ToDecimal(percentage)
+                                                });
+                                            }
                                         }
-                                    }
-                                    else if (key.StartsWith("CTName"))
-                                    {
-                                        var index = key.Substring(6);
-                                        var name = hiddenInputs[$"CTName{index}"]?.ToString();
-                                        var description = hiddenInputs[$"CTDesc{index}"]?.ToString();
-                                        var min = hiddenInputs[$"CTMin{index}"]?.ToString() ?? "0";
-                                        var max = hiddenInputs[$"CTMax{index}"]?.ToString()?? "0";
-                                        if (!string.IsNullOrEmpty(name))
+                                        else if (key.StartsWith("CTName"))
                                         {
-                                            ConsequencesList.Add(new ConsequenceDto
+                                            var index = key.Substring(6);
+                                            var name = hiddenInputs[$"CTName{index}"]?.ToString();
+                                            var description = hiddenInputs[$"CTDesc{index}"]?.ToString();
+                                            var min = hiddenInputs[$"CTMin{index}"]?.ToString() ?? "0";
+                                            var max = hiddenInputs[$"CTMax{index}"]?.ToString() ?? "0";
+                                            if (!string.IsNullOrEmpty(name))
                                             {
-                                                Name = name,
-                                                Description = description,
-                                                Min= Convert.ToDecimal(min),
-                                                Max= Convert.ToDecimal(max)
-                                            });
+                                                ConsequencesList.Add(new ConsequenceDto
+                                                {
+                                                    Name = name,
+                                                    Description = description,
+                                                    Min = Convert.ToDecimal(min),
+                                                    Max = Convert.ToDecimal(max)
+                                                });
+                                            }
                                         }
                                     }
                                 }
-                            }
-                            else if (cell["tag"].ToString().Trim().Equals("td", StringComparison.OrdinalIgnoreCase))
-                            {
-                                // Handle cells with tag "td" for likelihoods and consequences  
-                              TdCellData.Add(new TdData
-                               {
-                                   Id = cell["id"]?.ToString(),
-                                   Value = cell["value"]?.ToString(),
-                                   Color = cell["color"]?.ToString(),
-                                   Title = cell["title"]?.ToString()
-                               });
-                            }
+                                else if (cell["tag"].ToString().Trim().Equals("td", StringComparison.OrdinalIgnoreCase))
+                                {
+                                    // Handle cells with tag "td" for likelihoods and consequences  
+                                    TdCellData.Add(new TdData
+                                    {
+                                        Id = cell["id"]?.ToString(),
+                                        Value = cell["value"]?.ToString(),
+                                        Color = cell["color"]?.ToString(),
+                                        Title = cell["title"]?.ToString()
+                                    });
+                                }
 
+                            }
                         }
+                    }
+                    else
+                    {
+                        ViewBag.type = Type;
+
+                        LikelihoodList = ObjectMapper.Map<List<LikelihoodDto>>(from lh in await _likelihoodRepository.GetAllListAsync()
+                                                                               where lh.RiskMatrixId == id
+                                                                               select lh).ToList();
+                        ConsequencesList = ObjectMapper.Map<List<ConsequenceDto>>(from c in await _consequenceRepository.GetAllListAsync()
+                                                                                  where c.RiskMatrixId == id
+                                                                                  select c).ToList();
                     }
                 }
                 else
                 {
-                    LikelihoodList = ObjectMapper.Map<List<LikelihoodDto>>(from lh in await _likelihoodRepository.GetAllListAsync()
-                                                                           where lh.RiskMatrixId == id
-                                                                           select lh).ToList();
-                    ConsequencesList = ObjectMapper.Map<List<ConsequenceDto>>(from c in await _consequenceRepository.GetAllListAsync()
-                                                                              where c.RiskMatrixId == id
-                                                                              select c).ToList();
+                    if (rm.JsonData != null)
+                    {
+                        ViewBag.JsonData = JsonConvert.SerializeObject(rm.JsonData);
+                        ViewBag.jdata = true;
+                        ViewBag.type = Type;
+
+                    }
+                    else
+                    {
+                        ViewBag.jdata = false;
+                        ViewBag.type = Type;
+
+                    }
                 }
             }
-            //else if (IsReset)
-            //{
-            //    LegendKeyList = new List<LegendKeyDto>(){
-            //       new LegendKeyDto(){Id=0, Name="Low", Description="",Color="#51e203",IsActive=true,Min=1,Max=4,MatrixValue=""},
-            //       new LegendKeyDto(){Id=0, Name="Low-Medium", Description="",Color="#07deed",IsActive=true,Min=5,Max=11,MatrixValue=""},
-            //       new LegendKeyDto(){Id=0, Name="Medium", Description="",Color="#f7ef08",IsActive=true,Min=12,Max=15,MatrixValue=""},
-            //       new LegendKeyDto(){Id=0, Name="Medium-High", Description="",Color="#f6b709",IsActive=true,Min=16,Max=19,MatrixValue=""},
-            //       new LegendKeyDto(){Id=0, Name="High", Description="",Color="#f10909",IsActive=true,Min=20,Max=25,MatrixValue=""},
-
-            //    };
-            //    LikelihoodList = new List<LikelihoodDto>(){
-            //       new LikelihoodDto(){Id=0, Name="Almost certain", Description="Very likely to happen(Over 75%)"},
-            //       new LikelihoodDto(){Id=0, Name="Likely", Description="Will probably occur (51-75%)"},
-            //       new LikelihoodDto(){Id=0, Name="Possible", Description="May occur at some time (26-50%)"},
-            //       new LikelihoodDto(){Id=0, Name="Unlikely", Description="Could occur(5-25%)"},
-            //       new LikelihoodDto(){Id=0, Name="Rare", Description="Unlikely to occur(less than 5%)"},
-
-            //    };
-
-            //    ConsequencesList = new List<ConsequenceDto>(){
-            //       new ConsequenceDto(){Id=0, Name="Minor", Description="First Aid Injury (FAI). Minimal impact on health & safety which can be resolved by daily procedures & pre-start"},
-            //       new ConsequenceDto(){Id=0, Name="Serious", Description="Medical Treated Injury (MTI).Treatment requiredby physician or medical personnel(not a First-Aider)"},
-            //       new ConsequenceDto(){Id=0, Name="Severe", Description="Lost Time Injury (LTI).Injury sustainedto employee who is unable to work following day or perform usual duties"},
-            //       new ConsequenceDto(){Id=0, Name="Major", Description="Single fatality or hospitalization. Permanent disability or long term illness/injury"},
-            //       new ConsequenceDto(){Id=0, Name="Catastrophic", Description="Multiple fatalities or permanent debilitating injuries"},
-
-            //    };
-            //}
-
-            //else
-            //{
-
-            //    LegendKeyList = new List<LegendKeyDto>(){
-            //       new LegendKeyDto(){Id=0, Name="Low", Description="",Color="#51e203",IsActive=true,Min=1,Max=4,MatrixValue=""},
-            //       new LegendKeyDto(){Id=0, Name="Low-Medium", Description="",Color="#07deed",IsActive=true,Min=5,Max=11,MatrixValue=""},
-            //       new LegendKeyDto(){Id=0, Name="Medium", Description="",Color="#f7ef08",IsActive=true,Min=12,Max=15,MatrixValue=""},
-            //       new LegendKeyDto(){Id=0, Name="Medium-High", Description="",Color="#f6b709",IsActive=true,Min=16,Max=19,MatrixValue=""},
-            //       new LegendKeyDto(){Id=0, Name="High", Description="",Color="#f10909",IsActive=true,Min=20,Max=25,MatrixValue=""},
-
-            //    };
-            //    LikelihoodList = new List<LikelihoodDto>(){
-            //       new LikelihoodDto(){Id=0, Name="Almost certain", Description="Very likely to happen(Over 75%)"},
-            //       new LikelihoodDto(){Id=0, Name="Likely", Description="Will probably occur (51-75%)"},
-            //       new LikelihoodDto(){Id=0, Name="Possible", Description="May occur at some time (26-50%)"},
-            //       new LikelihoodDto(){Id=0, Name="Unlikely", Description="Could occur(5-25%)"},
-            //       new LikelihoodDto(){Id=0, Name="Rare", Description="Unlikely to occur(less than 5%)"},
-
-            //    };
-
-            //    ConsequencesList = new List<ConsequenceDto>(){
-            //       new ConsequenceDto(){Id=0, Name="Minor", Description="First Aid Injury (FAI). Minimal impact on health & safety which can be resolved by daily procedures & pre-start"},
-            //       new ConsequenceDto(){Id=0, Name="Serious", Description="Medical Treated Injury (MTI).Treatment requiredby physician or medical personnel(not a First-Aider)"},
-            //       new ConsequenceDto(){Id=0, Name="Severe", Description="Lost Time Injury (LTI).Injury sustainedto employee who is unable to work following day or perform usual duties"},
-            //       new ConsequenceDto(){Id=0, Name="Major", Description="Single fatality or hospitalization. Permanent disability or long term illness/injury"},
-            //       new ConsequenceDto(){Id=0, Name="Catastrophic", Description="Multiple fatalities or permanent debilitating injuries"},
-
-            //    };
-
-
-            //}
-           
             var model = new RiskMatrixViewModel()
             {
                 LegendKeyList = LegendKeyList,
