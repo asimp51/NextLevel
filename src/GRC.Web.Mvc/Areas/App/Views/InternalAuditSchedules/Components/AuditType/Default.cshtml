@@ -33,7 +33,7 @@
 
                 <div class="col-md-4">
                     <label class="form-label" for="ManagementReview_StartTime">@L("Department")</label>
-                    @Html.ListBoxFor(c => c.MemberedOrganizationUnits, (IEnumerable<SelectListItem>)Model.InternalAuditSchedulesOrganizationUnitWithDepartmentList, new { @class = "form-control select2-employee", @multiple = "multiple", @id = "organizationDepartmentId" })
+                    @Html.ListBoxFor(c => c.MemberedOrganizationUnits, (IEnumerable<SelectListItem>)Model.InternalAuditSchedulesOrganizationUnitWithDepartmentList, new { @class = "form-control select2-employee", @multiple = "multiple", @id = "MemberedOrganizationUnits" })
 
                      @*  <select id="MemberedOrganizationUnits" name="MemberedOrganizationUnits[]" class="dual-listbox" multiple
                             data-available-title="@L("Department")"
@@ -73,7 +73,7 @@
                     <label class="form-label" for="ManagementReview_StartTime">@L("LTAuditCriteria")</label>
             
                     @Html.DropDownList("MemberedAuditCriteria[]", new MultiSelectList(Model.AuditCriteria, "Id", "DisplayName", Model.MemberedAuditCriteria), new { @class = "form-control select2-employee", @multiple = "multiple", id = "memberedAuditCriteriaId" })
-                    <div "style = display:none">
+                   @*  <div "style = display:none">
                     <select  id="MemberedAuditCriteria" name="MemberedAuditCriteria[]" class="dual-listbox" multiple
                             style="display: none;"
                             data-available-title="@L("AuditCriteria")"
@@ -103,7 +103,7 @@
                             }
                         }
                     </select> 
-                      </div>
+                      </div> *@
 
 
                 </div>
@@ -335,8 +335,7 @@ else if (ViewBag.AuditType == 4 || ViewBag.AuditType == 5 || ViewBag.AuditType =
                     <label class="form-label" for="ManagementReview_StartTime">@L("LTAuditCriteria")</label>
 
                     @Html.DropDownList("MemberedAuditCriteria[]", new MultiSelectList(Model.AuditCriteria, "Id", "DisplayName", Model.MemberedAuditCriteria), new { @class = "form-control select2-employee", @multiple = "multiple", id = "memberedAuditCriteriaId" })
-                    <div "style = display:none">
-                    <select id="MemberedAuditCriteria" name="MemberedAuditCriteria[]" class="dual-listbox" multiple
+@*                     <select id="MemberedAuditCriteria" name="MemberedAuditCriteria[]" class="dual-listbox" multiple
                             style="display: none;"
                             data-available-title="Audit Criteria"
                             data-selected-title="Selected Audit Criteria"
@@ -365,8 +364,7 @@ else if (ViewBag.AuditType == 4 || ViewBag.AuditType == 5 || ViewBag.AuditType =
                             }
                         }
                     </select> 
-                    </div>
-
+ *@
                 </div>
             </div>
 
