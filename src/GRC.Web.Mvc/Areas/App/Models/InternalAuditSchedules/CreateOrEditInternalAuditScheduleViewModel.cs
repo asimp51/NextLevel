@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using Abp.Organizations;
 using GRC.LookUps.Dtos;
 using GRC.Authorization.Users;
+using Microsoft.AspNetCore.Mvc.Rendering;
 
 namespace GRC.Web.Areas.App.Models.InternalAuditSchedules
 {
@@ -20,11 +21,15 @@ namespace GRC.Web.Areas.App.Models.InternalAuditSchedules
 
         public List<long> MemberedOrganizationUnits { get; set; }
 
+
         public List<LTAuditCriteriaLTAuditTypeLookupTableDto> AuditCriteria { get; set; }
 
         public List<int> MemberedAuditCriteria { get; set; }
 
+        public IEnumerable<SelectListItem> InternalAuditSchedulesOrganizationUnitWithDepartmentList { get; set; }
 
         public bool IsEditMode => InternalAuditSchedule.Id.HasValue;
+        public long[] OrganizationUnits { get; set; }
+
     }
 }

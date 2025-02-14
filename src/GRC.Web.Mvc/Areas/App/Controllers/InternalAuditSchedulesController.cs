@@ -30,6 +30,7 @@ using GRC.RiskManagement;
 using System.IO;
 using DocumentFormat.OpenXml.Office2010.Excel;
 using GRC.Web.Areas.App.DataSources;
+using GRC.BCM.Dtos;
 
 namespace GRC.Web.Areas.App.Controllers
 {
@@ -144,14 +145,13 @@ namespace GRC.Web.Areas.App.Controllers
 			{
 				InternalAuditSchedule = getInternalAuditScheduleForEditOutput.InternalAuditSchedule,
 				AuditType= getInternalAuditScheduleForEditOutput.InternalAuditSchedule.AuditTypeId==0 ? 1 : getInternalAuditScheduleForEditOutput.InternalAuditSchedule.AuditTypeId,
-
+                //InternalAuditSchedulesOrganizationUnitWithDepartmentList = await _internalAuditSchedulesAppService.GetAllOrganizationUnitForTableDropdown(),
+                //OrganizationUnits = getInternalAuditScheduleForEditOutput.InternalAuditSchedule.OrganizationUnits != null ? getInternalAuditScheduleForEditOutput.InternalAuditSchedule.OrganizationUnits.Split(',').Select(item => { long.TryParse(item, out long id); return id; }).ToArray() : null,
+          
 			};
-
-			return View(viewModel);
-			}
-
-
-		[AbpMvcAuthorize(AppPermissions.Pages_InternalAuditSchedules_Create, AppPermissions.Pages_InternalAuditSchedules_Edit)]
+            return View(viewModel);
+        }
+        [AbpMvcAuthorize(AppPermissions.Pages_InternalAuditSchedules_Create, AppPermissions.Pages_InternalAuditSchedules_Edit)]
 		public async Task<PartialViewResult> CreateOrEditByAudit(int? id,int auditTypeId)
 		{
 			GetInternalAuditScheduleForEditOutput getInternalAuditScheduleForEditOutput;
@@ -209,8 +209,10 @@ namespace GRC.Web.Areas.App.Controllers
 				MemberedOrganizationUnits = MemberedOrganizationUnits,
 				MemberedAuditCriteria = MemberedAuditCriteria,
 				AuditType = getInternalAuditScheduleForEditOutput.InternalAuditSchedule.AuditTypeId == 0 ? auditTypeId : getInternalAuditScheduleForEditOutput.InternalAuditSchedule.AuditTypeId,
+                InternalAuditSchedulesOrganizationUnitWithDepartmentList = await _internalAuditSchedulesAppService.GetAllOrganizationUnitForTableDropdown(),
+                OrganizationUnits = getInternalAuditScheduleForEditOutput.InternalAuditSchedule.OrganizationUnits != null ? getInternalAuditScheduleForEditOutput.InternalAuditSchedule.OrganizationUnits.Split(',').Select(item => { long.TryParse(item, out long id); return id; }).ToArray() : null,
 
-			};
+            };
 
 			return PartialView("_CreateOrEditByAudit", viewModel);
 		}
