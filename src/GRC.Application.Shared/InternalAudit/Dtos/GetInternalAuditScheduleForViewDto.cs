@@ -44,5 +44,9 @@ namespace GRC.InternalAudit.Dtos
 			//id parameter is used to prevent caching only.
 			return appPath + "TenantCustomization/GetLogo?tenantId=" + LoginInformations?.Tenant?.Id;
 		}
-	}
+        public string ReportLeadAuditor { get; set; }
+        public string ReportAuditorTeams { get; set; }
+
+
+    }
 }

@@ -248,7 +248,9 @@
                                     var Id = data.record.internalAuditPlan.id;
                                     // var IsCompleted = data.record.managementReview.isCompleted;
                                     if (Id!="")
-                                        _ViewPlanModal.open({ id: Id});
+                                    //   _ViewPlanModal.open({ id: Id});
+                                        window.open("/App/InternalAuditPlans/AuditPlanReport/" + Id, '_blank');
+
 
                                 },
                                 iconStyle: "fas fa-file-search pr-2"

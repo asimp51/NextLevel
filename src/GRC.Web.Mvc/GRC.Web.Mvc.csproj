@@ -1282,6 +1282,7 @@
     <None Include="Areas\App\Views\InternalAuditPlanChecklists\ViewInternalAuditPlanChecklist.cshtml" />
     <None Include="Areas\App\Views\InternalAuditPlans\AddEditQuestion.cshtml" />
     <None Include="Areas\App\Views\InternalAuditPlans\AddEditQuestionByProcess.cshtml" />
+    <None Include="Areas\App\Views\InternalAuditPlans\AuditPlanReport.cshtml" />
     <None Include="Areas\App\Views\InternalAuditPlans\Components\AddEditQuestionClause\Default.cshtml" />
     <None Include="Areas\App\Views\InternalAuditPlans\Components\AddEditQuestionProcess\Default.cshtml" />
     <None Include="Areas\App\Views\InternalAuditPlans\Components\AuditQuestionProfile\Default.cshtml" />
@@ -1696,7 +1697,6 @@
     <None Include="Areas\App\Views\RiskMatrixes\Index.cshtml" />
     <None Include="Areas\App\Views\RiskMatrixes\ViewRiskMatrix.cshtml" />
     <None Include="Areas\App\Views\RiskMatrixes\_CreateOrEditModal.cshtml" />
-    <None Include="Areas\App\Views\RiskMatrixes\_CreateOrEditModal1.cshtml" />
     <None Include="Areas\App\Views\RiskMatrixes\_ViewRiskMatrixModal.cshtml" />
     <None Include="Areas\App\Views\RiskMitigations\CreateOrEdit.cshtml" />
     <None Include="Areas\App\Views\RiskMitigations\Index.cshtml" />
