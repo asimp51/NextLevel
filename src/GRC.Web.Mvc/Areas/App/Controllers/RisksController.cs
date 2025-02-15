@@ -40,18 +40,12 @@ namespace GRC.Web.Areas.App.Controllers
     {
         private readonly IRisksAppService _risksAppService;
         private readonly IRiskHazardsAppService _riskHazardsAppService;
-        private readonly IPerRequestSessionCache _sessionCache;
-        private readonly IRiskTypesAppService _riskTypesAppService;
-        private readonly IUnitOfWorkManager _unitOfWorkManager;
         private readonly IConfigurationRoot _appConfiguration;
 
-        public RisksController(IAppConfigurationAccessor configurationAccessor, IUnitOfWorkManager unitOfWorkManager, IRiskTypesAppService riskTypesAppService, IPerRequestSessionCache sessionCache, IRisksAppService risksAppService, IRiskHazardsAppService riskHazardsAppService)
+        public RisksController(IAppConfigurationAccessor configurationAccessor, IRiskTypesAppService riskTypesAppService, IPerRequestSessionCache sessionCache, IRisksAppService risksAppService, IRiskHazardsAppService riskHazardsAppService)
         {
             _risksAppService = risksAppService;
             _riskHazardsAppService = riskHazardsAppService;
-            _sessionCache = sessionCache;
-            _riskTypesAppService = riskTypesAppService;
-            _unitOfWorkManager = unitOfWorkManager;
             _appConfiguration = configurationAccessor.Configuration;
 
         }
@@ -80,39 +74,39 @@ namespace GRC.Web.Areas.App.Controllers
             return View();
         }
 
-        public async Task<GetRiskForViewDto> GetRiskReport(int id)
-        {
-            var Report = await _risksAppService.GetRiskReport(id);
+        //public async Task<GetRiskForViewDto> GetRiskReport(int id)
+        //{
+        //    var Report = await _risksAppService.GetRiskReport(id);
 
-            // Create an object data source  
+        //    // Create an object data source  
 
-            var model = new RiskViewModel()
-            {
-                Risks = Report.Risks,
-                LoginInformations = await _sessionCache.GetCurrentLoginInformationsAsync(),
-                ToolName = Report.ToolName
-            };
-            return model;
-        }
+        //    var model = new RiskViewModel()
+        //    {
+        //        Risks = Report.Risks,
+        //        LoginInformations = await _sessionCache.GetCurrentLoginInformationsAsync(),
+        //        ToolName = Report.ToolName
+        //    };
+        //    return model;
+        //}
 
-        public async Task<ActionResult> DisplayReport(int id)
-        {
-            XtraReport myReport = new XtraReport();
-            var Report = await _risksAppService.GetRiskReport(id);
+        //public async Task<ActionResult> DisplayReport(int id)
+        //{
+        //    XtraReport myReport = new XtraReport();
+        //    var Report = await _risksAppService.GetRiskReport(id);
 
-            // Create an object data source  
+        //    // Create an object data source  
 
-            var model = new RiskViewModel()
-            {
-                Risks = Report.Risks,
-                LoginInformations = await _sessionCache.GetCurrentLoginInformationsAsync(),
-                ToolName = Report.ToolName
-            };
-            ObjectDataSource objectDataSource = new ObjectDataSource();
-            objectDataSource.DataSource = model;
-            myReport.DataSource = objectDataSource;
-            return View(myReport);
-        }
+        //    var model = new RiskViewModel()
+        //    {
+        //        Risks = Report.Risks,
+        //        LoginInformations = await _sessionCache.GetCurrentLoginInformationsAsync(),
+        //        ToolName = Report.ToolName
+        //    };
+        //    ObjectDataSource objectDataSource = new ObjectDataSource();
+        //    objectDataSource.DataSource = model;
+        //    myReport.DataSource = objectDataSource;
+        //    return View(myReport);
+        //}
         public ActionResult Setup()
         {
 
@@ -282,7 +276,8 @@ namespace GRC.Web.Areas.App.Controllers
         public async Task<ViewComponentResult> GetRiskAssessment(int? RiskId, string RiskCode, bool IsView = false, bool IsTree = false)
         {
 
-            return ViewComponent("RiskActivity", new { RiskId = RiskId, RiskCode = RiskCode, IsView = IsView, IsTree = IsTree });
+            var result = ViewComponent("RiskActivity", new { RiskId = RiskId, RiskCode = RiskCode, IsView = IsView, IsTree = IsTree });
+            return await Task.FromResult(result);
         }
 
         [HttpPost]
@@ -299,19 +294,19 @@ namespace GRC.Web.Areas.App.Controllers
             return ViewComponent("RiskMatrixTool", new { id = RiskMatrixToolId, IsViewMatrix = true, IsTool = true });
         }
 
-        public async Task<PartialViewResult> GetReport(int Id)
-        {
+        //public async Task<PartialViewResult> GetReport(int Id)
+        //{
 
-            var Report = await _risksAppService.GetRiskReport(Id);
-            var model = new RiskViewModel()
-            {
-                Risk = Report.Risk,
-                LoginInformations = await _sessionCache.GetCurrentLoginInformationsAsync(),
-                ToolName = Report.ToolName
-            };
+        //    var Report = await _risksAppService.GetRiskReport(Id);
+        //    var model = new RiskViewModel()
+        //    {
+        //        Risk = Report.Risk,
+        //        LoginInformations = await _sessionCache.GetCurrentLoginInformationsAsync(),
+        //        ToolName = Report.ToolName
+        //    };
 
-            return PartialView("_Report", model);
-        }
+        //    return PartialView("_Report", model);
+        //}
 
         public async Task<PartialViewResult> GetSummaryModal(string Activity, string Hazard, string Rating)
         {
@@ -408,7 +403,7 @@ namespace GRC.Web.Areas.App.Controllers
             var model = new RiskViewModel()
             {
                 Risk = Report.Risk,
-                LoginInformations = await _sessionCache.GetCurrentLoginInformationsAsync(),
+              //  LoginInformations = await _sessionCache.GetCurrentLoginInformationsAsync(),
                 ToolName = Report.ToolName
             };
 
