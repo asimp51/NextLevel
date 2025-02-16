@@ -38,7 +38,7 @@ namespace GRC.Web.Areas.App.Views.Shared.Components.RiskMatrixTool
         private readonly IUnitOfWorkManager _unitOfWorkManager;
         private readonly IStoreProcedureRepository _storeProcedureRepository;
 
-        public RiskMatrixToolViewComponent(IRepository<RiskMatrix> riskMatrixRepository,IStoreProcedureRepository storeProcedureRepository, IUnitOfWorkManager unitOfWorkManager, IRepository<LegendKey> legendKeyRepository, IRepository<Consequence> consequenceRepository, IRepository<Likelihood> likelihoodRepository)
+        public RiskMatrixToolViewComponent(IRepository<RiskMatrix> riskMatrixRepository, IStoreProcedureRepository storeProcedureRepository, IUnitOfWorkManager unitOfWorkManager, IRepository<LegendKey> legendKeyRepository, IRepository<Consequence> consequenceRepository, IRepository<Likelihood> likelihoodRepository)
         {
             _likelihoodRepository = likelihoodRepository;
             _consequenceRepository = consequenceRepository;
@@ -49,7 +49,7 @@ namespace GRC.Web.Areas.App.Views.Shared.Components.RiskMatrixTool
         }
 
         [UnitOfWork]
-        public async Task<IViewComponentResult> InvokeAsync(string jdata,bool IsTool, int? RiskId, int? id,int Type, string RiskCode, bool IsHeatMap = false, bool IsViewMatrix = false, bool IsReset = false)
+        public async Task<IViewComponentResult> InvokeAsync(string jdata, bool IsTool, int? RiskId, int? id, int Type, string RiskCode, bool IsHeatMap = false, bool IsViewMatrix = false, bool IsReset = false)
         {
             ViewBag.MatrixId = id;
             ViewBag.IsHeatMap = IsHeatMap;
@@ -151,6 +151,97 @@ namespace GRC.Web.Areas.App.Views.Shared.Components.RiskMatrixTool
                                                                           where c.RiskMatrixId == id
                                                                           select c).ToList();
 
+            }
+            else if(IsTool && id != null)
+            {
+                var rm = await _riskMatrixRepository.GetAsync((int)id);
+
+                LegendKeyList = ObjectMapper.Map<List<LegendKeyDto>>(from lk in await _legendKeyRepository.GetAllListAsync()
+                                                                     where lk.RiskMatrixId == id
+                                                                     select lk).ToList();
+
+                if (rm.JsonData != null)
+                {
+                    ViewBag.JsonData = JsonConvert.SerializeObject(rm.JsonData);
+                    ViewBag.jdata = true;
+                    ViewBag.type = Type;
+
+                    var data = JArray.Parse(rm.JsonData);
+
+
+
+                    foreach (var row in data)
+                    {
+                        foreach (var cell in row)
+                        {
+                            var hiddenInputs = cell["hiddenInputs"].ToObject<Dictionary<string, JToken>>();
+
+                            if (hiddenInputs != null && hiddenInputs.Count > 0)
+                            {
+                                foreach (var key in hiddenInputs.Keys)
+                                {
+                                    if (key.StartsWith("LHTName"))
+                                    {
+                                        var index = key.Substring(7);
+                                        var name = hiddenInputs[$"LHTName{index}"]?.ToString();
+                                        var description = hiddenInputs[$"LHTDesc{index}"]?.ToString();
+                                        var percentage = hiddenInputs[$"LHTPerc{index}"]?.ToString() ?? "0";
+                                        if (!string.IsNullOrEmpty(name))
+                                        {
+                                            LikelihoodList.Add(new LikelihoodDto
+                                            {
+                                                Name = name,
+                                                Description = description,
+                                                Percentage = Convert.ToDecimal(percentage)
+                                            });
+                                        }
+                                    }
+                                    else if (key.StartsWith("CTName"))
+                                    {
+                                        var index = key.Substring(6);
+                                        var name = hiddenInputs[$"CTName{index}"]?.ToString();
+                                        var description = hiddenInputs[$"CTDesc{index}"]?.ToString();
+                                        var min = hiddenInputs[$"CTMin{index}"]?.ToString() ?? "0";
+                                        var max = hiddenInputs[$"CTMax{index}"]?.ToString() ?? "0";
+                                        if (!string.IsNullOrEmpty(name))
+                                        {
+                                            ConsequencesList.Add(new ConsequenceDto
+                                            {
+                                                Name = name,
+                                                Description = description,
+                                                Min = Convert.ToDecimal(min),
+                                                Max = Convert.ToDecimal(max)
+                                            });
+                                        }
+                                    }
+                                }
+                            }
+                            else if (cell["tag"].ToString().Trim().Equals("td", StringComparison.OrdinalIgnoreCase))
+                            {
+                                // Handle cells with tag "td" for likelihoods and consequences  
+                                TdCellData.Add(new TdData
+                                {
+                                    Id = cell["id"]?.ToString(),
+                                    Value = cell["value"]?.ToString(),
+                                    Color = cell["color"]?.ToString(),
+                                    Title = cell["title"]?.ToString()
+                                });
+                            }
+
+                        }
+                    }
+                }
+                else
+                {
+                    ViewBag.type = Type;
+
+                    LikelihoodList = ObjectMapper.Map<List<LikelihoodDto>>(from lh in await _likelihoodRepository.GetAllListAsync()
+                                                                           where lh.RiskMatrixId == id
+                                                                           select lh).ToList();
+                    ConsequencesList = ObjectMapper.Map<List<ConsequenceDto>>(from c in await _consequenceRepository.GetAllListAsync()
+                                                                              where c.RiskMatrixId == id
+                                                                              select c).ToList();
+                }
             }
             else if (id != null)
             {
@@ -267,7 +358,7 @@ namespace GRC.Web.Areas.App.Views.Shared.Components.RiskMatrixTool
                 LikelihoodList = LikelihoodList,
                 ConsequencesList = ConsequencesList,
                 IsTool = IsTool,
-                TdCellData= TdCellData
+                TdCellData = TdCellData
             };
 
             return View(model);

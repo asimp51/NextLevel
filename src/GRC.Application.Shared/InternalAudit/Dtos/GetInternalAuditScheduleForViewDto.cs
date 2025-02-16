@@ -32,7 +32,9 @@ namespace GRC.InternalAudit.Dtos
         public int FindingCount4 { get; set; }
         public IEnumerable<dynamic> Findings { get; set; }
         public InternalAuditPlanChecklistDto InternalAuditPlanChecklist { get; set; }
-		public GetCurrentLoginInformationsOutput LoginInformations { get; set; }
+        public string ReportLeadAuditor { get; set; }
+        public string ReportAuditorTeams { get; set; }
+       public GetCurrentLoginInformationsOutput LoginInformations { get; set; }
 
 		public string GetLogoUrl(string appPath, string logoSkin)
 		{
@@ -44,9 +46,8 @@ namespace GRC.InternalAudit.Dtos
 			//id parameter is used to prevent caching only.
 			return appPath + "TenantCustomization/GetLogo?tenantId=" + LoginInformations?.Tenant?.Id;
 		}
-        public string ReportLeadAuditor { get; set; }
-        public string ReportAuditorTeams { get; set; }
 
 
-    }
+
+	}
 }

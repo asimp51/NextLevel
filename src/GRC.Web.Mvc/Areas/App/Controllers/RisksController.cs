@@ -31,6 +31,8 @@ using DevExpress.XtraCharts;
 using System.Linq;
 using GRC.Web.Areas.App.PredefinedReports;
 using GRC.Inspection.Dtos;
+using Abp.Runtime.Caching;
+using DocumentFormat.OpenXml.Office2010.Excel;
 
 namespace GRC.Web.Areas.App.Controllers
 {
@@ -41,13 +43,14 @@ namespace GRC.Web.Areas.App.Controllers
         private readonly IRisksAppService _risksAppService;
         private readonly IRiskHazardsAppService _riskHazardsAppService;
         private readonly IConfigurationRoot _appConfiguration;
+        private readonly ICacheManager _cacheManager;
 
-        public RisksController(IAppConfigurationAccessor configurationAccessor, IRiskTypesAppService riskTypesAppService, IPerRequestSessionCache sessionCache, IRisksAppService risksAppService, IRiskHazardsAppService riskHazardsAppService)
+        public RisksController(ICacheManager cacheManager,IAppConfigurationAccessor configurationAccessor, IRiskTypesAppService riskTypesAppService, IPerRequestSessionCache sessionCache, IRisksAppService risksAppService, IRiskHazardsAppService riskHazardsAppService)
         {
             _risksAppService = risksAppService;
             _riskHazardsAppService = riskHazardsAppService;
             _appConfiguration = configurationAccessor.Configuration;
-
+            _cacheManager = cacheManager;
         }
 
         public ActionResult Index()
@@ -272,10 +275,36 @@ namespace GRC.Web.Areas.App.Controllers
             return ViewComponent("RiskActivity", new { DepartmentId= DepartmentId, ObjectiveId = ObjectiveId, ImpactId = ImpactId, RiskTypeId = RiskTypeId, RiskProjectId = RiskProjectId, IsSelected = IsSelected });
         }
 
+
+        // Main method to get item from cache or database  
+        //public async Task<ActionResult> GetItem(int? RiskId, string RiskCode, bool IsView = false, bool IsTree = false)
+        //{
+        //    // Create a unique cache key based on the parameters  
+        //    var cacheKey = $"{RiskId}-{RiskCode}-{IsView}-{IsTree}";
+
+        //    // Try to get from cache  
+        //    var cachedResult = _cacheManager
+        //        .GetCache("MyCache")
+        //        .GetOrDefault(cacheKey) as ViewComponentResult;
+
+        //    if (cachedResult != null)
+        //    {
+        //        return cachedResult;
+        //    }
+
+        //    // Get from database or other source  
+        //    var result = await GetRiskAssessment(RiskId, RiskCode, IsView, IsTree);
+
+        //    // Cache the result  
+        //    _cacheManager.GetCache("MyCache").Set(cacheKey, result);
+
+        //    return result;
+        //}
+
         [HttpPost]
         public async Task<ViewComponentResult> GetRiskAssessment(int? RiskId, string RiskCode, bool IsView = false, bool IsTree = false)
         {
-
+            // Retrieve the view component result  
             var result = ViewComponent("RiskActivity", new { RiskId = RiskId, RiskCode = RiskCode, IsView = IsView, IsTree = IsTree });
             return await Task.FromResult(result);
         }

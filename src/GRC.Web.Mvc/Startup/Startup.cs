@@ -84,6 +84,7 @@ using GRC.Common;
 using DevExpress.Data.Filtering;
 using GRC.Web.Areas.App.PredefinedReports;
 using DevExpress.XtraReports.Security;
+using Microsoft.AspNetCore.ResponseCompression;
 namespace GRC.Web.Startup
 {
     public class Startup
@@ -117,7 +118,26 @@ namespace GRC.Web.Startup
 
         public IServiceProvider ConfigureServices(IServiceCollection services)
         {
-           // ConfigureElsa(services);
+            // ConfigureElsa(services);
+          
+            // Add response compression services  
+            services.AddResponseCompression(options =>
+            {
+                options.EnableForHttps = true;
+                options.Providers.Add<GzipCompressionProvider>();
+                options.Providers.Add<BrotliCompressionProvider>();
+            });
+
+            services.Configure<GzipCompressionProviderOptions>(options =>
+            {
+                options.Level = System.IO.Compression.CompressionLevel.Fastest;
+            });
+
+            services.Configure<BrotliCompressionProviderOptions>(options =>
+            {
+                options.Level = System.IO.Compression.CompressionLevel.Fastest;
+            });
+
             Clock.Provider = ClockProviders.Utc;
             Syncfusion.Licensing.SyncfusionLicenseProvider.RegisterLicense(licenseKey: _appConfiguration["Syncfusion:LicenseKey"].ToString());
             var context = new CustomAssemblyLoadContext();
@@ -133,10 +153,7 @@ namespace GRC.Web.Startup
 
             
 
-            services.AddResponseCompression(options =>
-            {
-                options.EnableForHttps = true;
-            });
+           
             services.AddSingleton(typeof(IConverter), new SynchronizedConverter(new PdfTools()));
             services.AddDevExpressControls();
             ScriptPermissionManager.GlobalInstance = new ScriptPermissionManager(ExecutionMode.Unrestricted);
@@ -447,8 +464,9 @@ namespace GRC.Web.Startup
        public void Configure(IApplicationBuilder app, IWebHostEnvironment env, ILoggerFactory loggerFactory)
         {
             //Initializes ABP framework.
-            
-            
+            app.UseResponseCompression();
+
+
             app.UseAbp(options =>
             {
                 options.UseAbpRequestLocalization = false; //used below: UseAbpRequestLocalization

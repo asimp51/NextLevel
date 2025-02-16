@@ -477,7 +477,7 @@
                             if (remainingDays > 60) {
                                 return `<span class="" style="font-size: 1.2em; color: #1DD1A1;"><i class='fas fa-clock mr-1'></i></span>${remainingDays} days left`;
                             } else if (remainingDays <= 60 && remainingDays > 0) {
-                                return `<span class="" style="font-size: 1.2em; color: orange"><i class='fas fa-clock mr-1'></i></span>${Math.abs(remainingDays)} days overdue`;
+                                return `<span class="" style="font-size: 1.2em; color: orange"><i class='fas fa-clock mr-1'></i></span>${Math.abs(remainingDays)} days left`;
                             } else if (remainingDays < 0) {
                                 return `<span class="" style="font-size: 1.2em; color: red;"><i class='fas fa-clock mr-1'></i></span>${Math.abs(remainingDays)} days overdue`;
                             } else {
