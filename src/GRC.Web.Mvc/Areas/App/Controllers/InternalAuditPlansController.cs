@@ -1649,145 +1649,40 @@ namespace GRC.Web.Areas.App.Controllers
     
         public async Task<ActionResult> AuditPlanReport(int id)
         {
-            var groupedActivities = (from a in _internalAuditActivityRepository.GetAll()
-                                     where a.InternalAuditPlanId == id
-                                     select new
-                                     {
-                                         Activity = a,
-                                         Department = (from ad in _internalAuditActivityDepartmentRepository.GetAll()
-                                                       join ou in _organizationUnitRepository.GetAll()
-                                                       on ad.OrganizationUnitId equals ou.Id
-                                                       where ad.InternalAuditActivityId == a.Id
-                                                       select ou.DisplayName).ToList(),
+            var data = (from a in _internalAuditActivityRepository.GetAll()
 
-                                         AuditTeamNames = (from o1 in _internalAuditActivityAuditTeamRepository.GetAll()
-                                                           join o2 in _userRepository.GetAll()
-                                                           on o1.AuditTeamId equals o2.Id
-                                                           where o1.InternalAuditActivityId == a.Id
-                                                           select new UserListDto
-                                                           {
-                                                               Name = o2.Name,
-                                                               Surname = o2.Surname
-                                                           }).ToList()
-                                     })
-                       .ToList() // Fetch first before grouping
-                       .GroupBy(a => a.Activity.DayDate) // Group activities by DayDate
-                       .Select(g => new InternalAuditActivityGroupedDto
-                       {
-                           DayDate = g.Key,
-                           Activities = g.Select(a => new InternalAuditActivityDto
-                           {
-                               StartTime = a.Activity.StartTime,
-                               EndTime = a.Activity.EndTime,
-                               Description = a.Activity.Description,
-                               AuditTeamName = string.Join(", ", a.AuditTeamNames.Select(t => $"{t.Name} {t.Surname}")),
-                               DepartmentName = string.Join(", ", a.Department),
-                               DayDate = a.Activity.DayDate,
-                               //InternalAuditActivityPlan = new InternalAuditActivityGroupedDto
-                               //{
-                               //    DayDate = g.Key,
-                               //    Activities = g.Select(b => new InternalAuditActivityDto
-                               //    {
-                               //        StartTime = b.Activity.StartTime,
-                               //        EndTime = b.Activity.EndTime,
-                               //        Description = b.Activity.Description,
-                               //        AuditTeamName = string.Join(", ", b.AuditTeamNames.Select(t => $"{t.Name} {t.Surname}")),
-                               //        DepartmentName = string.Join(", ", b.Department),
-                               //        DayDate = b.Activity.DayDate
-                               //    }).OrderBy(a => a.StartTime).ThenBy(a => a.EndTime).ToList()
-                               //}
-                           }).OrderBy(a => a.StartTime).ThenBy(a => a.EndTime).ToList()
-                       })
-                       .OrderBy(g => g.DayDate) // Sort by date
-                       .ToList();
+                        let Department = (from ad in _internalAuditActivityDepartmentRepository.GetAll()
+                                          join ou in _organizationUnitRepository.GetAll() on ad.OrganizationUnitId equals ou.Id
+                                          where ad.InternalAuditActivityId == a.Id
+                                          select ou.DisplayName).ToList()
 
-            //var groupedActivities = (from a in _internalAuditActivityRepository.GetAll()
-            //                         where a.InternalAuditPlanId == id
-            //                         select new
-            //                         {
-            //                             Activity = a,
-            //                             Department = (from ad in _internalAuditActivityDepartmentRepository.GetAll()
-            //                                           join ou in _organizationUnitRepository.GetAll()
-            //                                           on ad.OrganizationUnitId equals ou.Id
-            //                                           where ad.InternalAuditActivityId == a.Id
-            //                                           select ou.DisplayName).ToList(),
+                        //let Team = ObjectMapper.Map<List<UserListDto>>((from o1 in _internalAuditActivityAuditTeamRepository.GetAll()
+                        //                                                join o2 in _userRepository.GetAll() on o1.AuditTeamId equals o2.Id
+                        //                                                where o1.InternalAuditActivityId == a.Id
+                        //                                                select o2).ToList())
 
-            //                             AuditTeamNames = (from o1 in _internalAuditActivityAuditTeamRepository.GetAll()
-            //                                               join o2 in _userRepository.GetAll()
-            //                                               on o1.AuditTeamId equals o2.Id
-            //                                               where o1.InternalAuditActivityId == a.Id
-            //                                               select new UserListDto
-            //                                               {
-            //                                                   Name = o2.Name,
-            //                                                   Surname = o2.Surname
-            //                                               }).ToList()
-            //                         })
-            //             .ToList() // Fetch first before grouping
-            //             .GroupBy(a => a.Activity.DayDate) // Group activities by DayDate
-            //             .Select(g => new InternalAuditActivityGroupedDto
-            //             {
-            //                 DayDate = g.Key,
-            //                 Activities = g.Select(a => new InternalAuditActivityDto
-            //                 {
-            //                     StartTime = a.Activity.StartTime,
-            //                     EndTime = a.Activity.EndTime,
-            //                     Description = a.Activity.Description,
-            //                     AuditTeamName = string.Join(", ", a.AuditTeamNames.Select(t => $"{t.Name} {t.Surname}")),
-            //                     DepartmentName = string.Join(", ", a.Department),
-            //                     DayDate = a.Activity.DayDate,
+                        let AuditTeamsNames = (from o1 in _internalAuditActivityAuditTeamRepository.GetAll()
+                                                  join o2 in _userRepository.GetAll()
+                                                 on o1.AuditTeamId equals o2.Id
+                                                  where o1.InternalAuditActivityId == a.Id
+                                                  select o2.FullName).ToList()
+                        where a.InternalAuditPlanId == id
+                        select new InternalAuditActivityDto
+                        {
+                            StartTime = a.StartTime,
+                            EndTime = a.EndTime,
+                            Description = a.Description,
+                            AuditTeamName = string.Join(", ", AuditTeamsNames),
+                            DepartmentName = string.Join(", ", Department),
+                            DayDate = a.DayDate
+                        })
+                                                                    .OrderBy(a => a.DayDate)
+                  .ThenBy(a => a.StartTime)
+                  .ThenBy(a => a.EndTime).ToList();
 
-            //                 }).OrderBy(a => a.StartTime).ThenBy(a => a.EndTime).ToList()
-            //             })
-            //             .OrderBy(g => g.DayDate) // Sort by date
-            //             .ToList();
-            // Step 1: Retrieve all necessary data from the database  
-            //var activities = _internalAuditActivityRepository.GetAll()
-            //                 .Where(a => a.InternalAuditPlanId == id)
-            //                 .ToList();
+            
 
-            //var allDepartments = (from ad in _internalAuditActivityDepartmentRepository.GetAll()
-            //                      join ou in _organizationUnitRepository.GetAll() on ad.OrganizationUnitId equals ou.Id
-            //                      select new { ad.InternalAuditActivityId, ou.DisplayName })
-            //                     .ToList();
 
-            //var allAuditTeams = (from o1 in _internalAuditActivityAuditTeamRepository.GetAll()
-            //                     join o2 in _userRepository.GetAll() on o1.AuditTeamId equals o2.Id
-            //                     select new { o1.InternalAuditActivityId, User = o2 })
-            //                    .ToList();
-
-            // Step 2: Process the data in memory  
-            //var groupedActivities = activities.GroupBy(a => a.DayDate)
-            //                                  .Select(g => new InternalAuditActivityGroupedDto
-            //                                  {
-            //                                      DayDate = g.Key,
-            //                                      Activities = g.Select(a =>
-            //                                      {
-            //                                          var departments = allDepartments
-            //                                                            .Where(d => d.InternalAuditActivityId == a.Id)
-            //                                                            .Select(d => d.DisplayName)
-            //                                                            .ToList();
-
-            //                                          var teams = ObjectMapper.Map<List<UserListDto>>(allAuditTeams
-            //                                                            .Where(at => at.InternalAuditActivityId == a.Id)
-            //                                                            .Select(at => at.User)
-            //                                                            .ToList());
-
-            //                                          return new InternalAuditActivityDto
-            //                                          {
-            //                                              StartTime = a.StartTime,
-            //                                              EndTime = a.EndTime,
-            //                                              Description = a.Description,
-            //                                              TeamDetailName = teams,
-            //                                              DepartmentName = string.Join(", ", departments),
-            //                                              DayDate = a.DayDate
-            //                                          };
-            //                                      })
-            //                                      .OrderBy(a => a.StartTime)
-            //                                      .ThenBy(a => a.EndTime)
-            //                                      .ToList()
-            //                                  })
-            //                                  .OrderBy(g => g.DayDate)
-            //                                  .ToList();
             var internalAuditSchedules = (from o in _internalAuditScheduleRepository.GetAll()
                                           join ia in _internalAuditPlanRepository.GetAll() on o.Id equals ia.InternalAuditScheduleId into ps1
                                           from ia in ps1.DefaultIfEmpty()
@@ -1824,8 +1719,10 @@ namespace GRC.Web.Areas.App.Controllers
             internalAuditSchedules.AuditTeam = await GetAuditTeams(id);
             internalAuditSchedules.ReportLeadAuditor = await GetAuditorsReport(id);
             internalAuditSchedules.ReportAuditorTeams = await GetAuditTeamsReport(id);
-          //  internalAuditSchedules.LoginInformations = await _sessionCache.GetCurrentLoginInformationsAsync();
-            internalAuditSchedules.InternalAuditPlan.InternalAuditActivities = groupedActivities.SelectMany(g => g.Activities).ToList();
+            //  internalAuditSchedules.LoginInformations = await _sessionCache.GetCurrentLoginInformationsAsync();
+            //  internalAuditSchedules.InternalAuditPlan.InternalAuditActivities = groupedActivities.SelectMany(g => g.Activities).ToList();
+            internalAuditSchedules.InternalAuditPlan.InternalAuditActivities = data.ToList();
+
 
             var report = new PredefinedReports.AuditPlanReport();
             report.DataSource = new List<GetInternalAuditScheduleForViewDto> { internalAuditSchedules };
