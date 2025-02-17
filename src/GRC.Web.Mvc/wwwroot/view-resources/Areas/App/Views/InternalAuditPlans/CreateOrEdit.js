@@ -221,7 +221,8 @@
         });
 
         $('#ViewPlan').click(function () {
-            _ViewPlanModal.open({ id: $("#id").val() });
+            //  _ViewPlanModal.open({ id: $("#id").val() });
+            window.open("/App/InternalAuditPlans/AuditPlanReport/" + $("#id").val(), '_blank');
 
         });
         $('#Notification').click(function () {

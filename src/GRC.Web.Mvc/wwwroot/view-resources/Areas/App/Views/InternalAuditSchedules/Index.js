@@ -256,33 +256,33 @@
                                 iconStyle: "fas fa-file-search pr-2"
 
                             },
-                            {
-                                text: app.localize('SendAuditPlan'),
-                                visible: function (data) {
-                                    if (data.record.internalAuditSchedule.status == 4 || data.record.internalAuditSchedule.auditTypeId == 5 || data.record.internalAuditSchedule.auditTypeId == 6)
-                                        return false;
-                                    else {
-                                        return true;
-                                    }
+                            //{
+                            //    text: app.localize('SendAuditPlan'),
+                            //    visible: function (data) {
+                            //        if (data.record.internalAuditSchedule.status == 4 || data.record.internalAuditSchedule.auditTypeId == 5 || data.record.internalAuditSchedule.auditTypeId == 6)
+                            //            return false;
+                            //        else {
+                            //            return true;
+                            //        }
 
-                                },
-                                action: function (data) {
-                                    debugger
-                                    var Id = data.record.internalAuditPlan.id;
+                            //    },
+                            //    action: function (data) {
+                            //        debugger
+                            //        var Id = data.record.internalAuditPlan.id;
 
-                                    abp.ui.setBusy();
-                                    _internalAuditPlansService.sendAndNotify({
-                                        id: Id
-                                    }).done(function (data) {
-                                        abp.notify.success(app.localize('NotificationHasBeenSent'));
+                            //        abp.ui.setBusy();
+                            //        _internalAuditPlansService.sendAndNotify({
+                            //            id: Id
+                            //        }).done(function (data) {
+                            //            abp.notify.success(app.localize('NotificationHasBeenSent'));
 
-                                    }).always(function () {
-                                        abp.ui.clearBusy();
-                                    });
-                                },
-                                iconStyle: "fas fa-paper-plane pr-2"
+                            //        }).always(function () {
+                            //            abp.ui.clearBusy();
+                            //        });
+                            //    },
+                            //    iconStyle: "fas fa-paper-plane pr-2"
 
-                            },
+                            //},
                             {
                                 text: app.localize("GenerateReport"),
                                 visible: function (data) {
