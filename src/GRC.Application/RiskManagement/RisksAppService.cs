@@ -115,6 +115,10 @@ namespace GRC.RiskManagement
                     .Include(e => e.UserFk)
                     .Include(e => e.RiskActivities)
                      .ThenInclude(e => e.RiskHazards)
+                     .ThenInclude(e => e.RiskControls)
+                     .ThenInclude(e => e.RiskHazardFk)
+                     .ThenInclude(e => e.RiskMitigations)
+                  //   .Where(e => e.RiskId == id).ToList();
                     .WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false || e.Title.Contains(input.Filter) || e.Description.Contains(input.Filter))
                     .WhereIf(!string.IsNullOrWhiteSpace(input.TitleFilter), e => e.Title == input.TitleFilter)
                     .WhereIf(!string.IsNullOrWhiteSpace(input.DescriptionFilter), e => e.Description == input.DescriptionFilter)
@@ -166,7 +170,8 @@ namespace GRC.RiskManagement
                     },
                     Team = ObjectMapper.Map<List<UserListDto>>(users.Where(u => o.TeamIds.Contains(u.Id)).ToList()),
                     ToolName = o.RiskMatrixTool?.Name ?? string.Empty,
-                    OrganizationUnitDisplayName = o.OrganizationUnit?.DisplayName ?? string.Empty
+                    OrganizationUnitDisplayName = o.OrganizationUnit?.DisplayName ?? string.Empty,
+                    RiskActivities = ObjectMapper.Map<List<RiskActivityDto>>(o.Risk.RiskActivities)
                 }).ToList();
 
 
