@@ -112,7 +112,7 @@
         var dataTable = _$risksTable.DataTable({
             paging: true,
             serverSide: true,
-            processing: true,
+            //    processing: true,
             bFilter: false,
 
             listAction: {
@@ -525,32 +525,152 @@
             $("#riskMatrixToolId").val(rowData.risk.riskMatrixToolId);
             $("#MasterRecordId").val(id);
             var record;
+            debugger
             var div = $('<div/>')
                 .addClass('loading')
                 .text('Loading...');
-            abp.ui.setBusy();
+            //   abp.ui.setBusy();
 
-            $.ajax({
-                type: "POST",
-                url: abp.appPath + 'App/Risks/GetRiskAssessment',
-                dataType: "html",
-                data: { RiskId: id, IsView: true },
-                async: true,
-                cache: true,
-                success: function (data) {
-                    //debugger
-                    abp.ui.clearBusy();
-
-                    div.html(data).removeClass('loading');
-                    div.addClass('detaildata')
-                    // record= data;
-
-
-                },
-                error: function (data) {
-
-                },
+            var $table = $("<table/>", {
+                id: "RiskList",
+                class: "table m-0 table-sm table-striped table-light table-bordered table-hover w-100 table-responsive-sm table-responsive-ms table-responsive-lg table-responsive-xl"
             });
+
+            var $thead = $("<thead/>", {
+                style: "background-color: #cbc3c7f7"
+            });
+
+            var $headerRow = $("<tr/>");
+            var headers = [app.localize("Activity"), app.localize("Hazard"), app.localize("Controls"), app.localize("InherentRiskRatingName"), app.localize("CurrentRiskRatingName"), app.localize("ResidualRiskRatingName"), app.localize("Trend"), app.localize("ControlEffectiveness"), app.localize("OpenTask"), app.localize("Summary")];
+
+            $.each(headers, function (index, value) {
+                $headerRow.append($("<th/>").text(value));
+            });
+
+            $thead.append($headerRow);
+            $table.append($thead);
+
+            $.each(rowData.riskActivities, function (j, activity) {
+                var i = 0;
+                $.each(activity.riskHazards, function (k, hazard) {
+                    var $row = $("<tr/>", {
+                        id: activity.id,
+                        "data-title": activity.activity
+                    });
+
+                    if (i === 0) {
+                        $row.append($("<td/>", {
+                            id: "a" + j,
+                            rowspan: activity.riskHazards.length
+                        }).text(activity.activity));
+                    }
+
+                    $row.append($("<td/>", {
+                        id: "h" + hazard.id,
+                        "data-rId": hazard.id
+                    }).html(hazard.description + ' <span style="font-size: 1em; color: #f10909; display: none" id="RS' + hazard.id + '"><i class="fas fa-flag"></i></span>'));
+
+                    var controlCount = hazard.riskControls.length + hazard.riskMitigations.length;
+                    var $controlTd = $("<td/>", {
+                        align: "center",
+                        class: "demo",
+                        "data-rId": hazard.id
+                    });
+
+                    if (controlCount > 0) {
+                        $controlTd.append($("<span/>", {
+                            class: "badge1 border border-dark text-dark"
+                        }).text(controlCount));
+                    } else {
+                        $controlTd.append($("<span/>", {
+                            class: "badge1 border border-danger text-danger"
+                        }).text(controlCount));
+                    }
+
+                    $row.append($controlTd);
+
+                    $row.append($("<td/>", {
+                        id: "i" + hazard.id
+                    }).html('<span class="color-d mr-2" style="background-color:' + hazard.currentRiskRatingColor + '"></span>' + (hazard.currentRiskRatingName == null ? "" : hazard.currentRiskRatingName)));
+
+                    $row.append($("<td/>", {
+                        id: "i" + hazard.id
+                    }).html('<span class="color-d mr-2" style="background-color:' + hazard.baseRiskRatingColor + '"></span>' + (hazard.baseRiskRatingName == null ? "" : hazard.baseRiskRatingName)));
+
+                    if (hazard.IsBaseRiskAcceptable == 1) {
+                        $row.append($("<td/>", {
+                            id: "r" + hazard.id
+                        }).html('<span class="color-d mr-2" style="background-color:' + hazard.baseRiskRatingColor + '"></span>' + (hazard.baseRiskRatingName == null ? "" : hazard.baseRiskRatingName)));
+                    } else {
+                        $row.append($("<td/>", {
+                            id: "r" + hazard.id
+                        }).html('<span class="color-d mr-2" style="background-color:' + hazard.residualRiskRatingColor + '"></span>' + (hazard.residualRiskRatingName == null ? "" : hazard.residualRiskRatingName)));
+                    }
+
+                    var trendIcon;
+                    if (hazard.baseMatrixScore > hazard.residualMatrixScore && hazard.baseRiskRatingColor != hazard.residualRiskRatingColor) {
+                        trendIcon = '<i class="fal fa-arrow-alt-down"></i>';
+                    } else if (hazard.baseMatrixScore < hazard.residualMatrixScore && hazard.baseRiskRatingColor != hazard.residualRiskRatingColor) {
+                        trendIcon = '<i class="fal fa-arrow-alt-up"></i>';
+                    } else {
+                        trendIcon = '<i class="fal fa-arrow-alt-right"></i>';
+                    }
+
+                    $row.append($("<td/>", {
+                        id: "t" + hazard.id
+                    }).html(trendIcon));
+
+                    var ctrlScore = 0;
+                    var TotalctrlScore = 0;
+                    var TaskCount = hazard.todolists.length;
+                    var progress = hazard.progress == null ? 0 : hazard.progress;
+
+                    $row.append($("<td/>", {
+                        id: "c" + hazard.id
+                    }).html('<div class="progress progress-md"><div class="progress-bar ' + (progress <= 33 ? "bg-danger" : (progress <= 66 && progress > 33) ? "bg-warning" : "bg-success") + '" role="progressbar" style="width:' + progress + '%;" aria-valuenow="' + progress + '" aria-valuemin="0" aria-valuemax="100">' + progress + '%</div></div>'));
+
+                    $row.append($("<td/>", {
+                        id: "t" + hazard.id
+                    }).html('<span class="badge1 bg-danger-500 ml-2">' + TaskCount + '</span>'));
+
+                    if (TaskCount > 0) {
+                        $row.find("#RS" + hazard.id).css("display", "inline");
+                    }
+                    if (hazard.riskControls.length > 0) {
+                        debugger
+                        if (abp.features.isEnabled("App.AIFeature")) {
+                            $row.append($("<td/>").html('<a href="#" data-row="' + j + '" id="' + hazard.Id + '" class="ml-3 badge1 border border-secondary text-secondary AIbutton"><i class="fas fa-book-reader"></i></a>'));
+                        } else {
+                            $row.append($("<td/>")); // Add an empty <td> if the feature is not enabled
+                        }
+
+                    }
+
+                    $table.append($row);
+                    i++;
+                });
+            });
+            //$.ajax({
+            //    type: "POST",
+            //    url: abp.appPath + 'App/Risks/GetRiskAssessment',
+            //    dataType: "html",
+            //    data: { RiskId: id, IsView: true },
+            //    async: true,
+            //    cache:true,
+            //    success: function (data) {
+            //        //debugger
+            //        abp.ui.clearBusy();
+
+            div.html($table).removeClass('loading');
+            div.addClass('detaildata')
+            //        // record= data;
+
+
+            //    },
+            //    error: function (data) {
+
+            //    },
+            //});
             return div;
 
         }
