@@ -29,7 +29,7 @@ namespace GRC.InternalAudit.Dtos
 		public virtual List<InternalAuditActivityAuditTeamDto> InternalAuditActivityAuditTeams { get; set; }
 
         public string AuditTeamName { get; set; }
-        public InternalAuditActivityGroupedDto InternalAuditActivityPlan { get; set; }
+   //     public InternalAuditActivityGroupedDto InternalAuditActivityPlan { get; set; }
 
 
     }
