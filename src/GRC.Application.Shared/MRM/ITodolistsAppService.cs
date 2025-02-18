@@ -54,6 +54,11 @@ namespace GRC.MRM
         Task<dynamic> TodoRiskUserStatus(int RiskId);
         Task<dynamic> RiskTaskCount(int RiskId);
         Task<TodoUserTaskStatusDto> TodoSpecificeUserStatus(int? assignedTo1);
+        Task<List<DocumentManagementOrganizationUnitLookupTableDto>> GetAllOrganizationUnitForTableDropdown();
+        Task<IEnumerable<SelectListItem>> UserListWithDesignationByCompany(string companyId);
+        Task<IEnumerable<SelectListItem>> UserListWithDepartmentCompany(string companyId);
+        Task<List<TodoListDepartmentDto>> GetAllDeparmentByCompany(string companyId);
+
 
     }
 }

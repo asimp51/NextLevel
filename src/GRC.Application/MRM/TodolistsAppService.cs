@@ -42,6 +42,7 @@ using GRC.Common.Dtos;
 using NPOI.SS.Formula.Functions;
 using PayPalCheckoutSdk.Orders;
 using GRC.Inspection;
+using Abp.Organizations;
 
 namespace GRC.MRM
 {
@@ -56,8 +57,8 @@ namespace GRC.MRM
 		private readonly IEmailSender _emailSender;
 		private readonly IStoreProcedureRepository _storeProcedureRepository;
 		private readonly IRepository<ProjectFile> _projectFileRepository;
-
-		private readonly IUserEmailer _userEmailer;
+        private readonly IRepository<OrganizationUnit, long> _lookup_organizationUnitRepository;
+        private readonly IUserEmailer _userEmailer;
 		private readonly IAppNotifier _appNotifier;
 		private readonly IRepository<GRC.DocumentControl.DocumentManagement> _documentManagementRepository;
 		private readonly IRepository<RiskHazard> _riskHazardRepository;
@@ -72,7 +73,7 @@ namespace GRC.MRM
 			get;
 			set;
 		}
-		public TodolistsAppService(IRepository<IncidentCollaboration> incidentCollaborationRepository,IRepository<ApplicationComments> applicationCommentsRepository,IRepository<TodoAssignee> todoAssigneeRepository,IBackgroundJobManager backgroundJobManager,IRepository<ManagementOfChange> managementOfChangeRepository,IRepository<ProjectFile> projectFileRepository,IRepository<RiskHazard> riskHazardRepository,IRepository<RiskMitigation> riskMitigationRepository,IRepository<GRC.DocumentControl.DocumentManagement> documentManagementRepository,IAppNotifier appNotifier, IUserEmailer userEmailer,IEmailSender emailSender, IStoreProcedureRepository storeProcedureRepository,IUnitOfWorkManager unitOfWorkManager,IHostEnvironment env,IRepository<Todolist> todolistRepository, ITodolistsExcelExporter todolistsExcelExporter , IRepository<User, long> lookup_userRepository) 
+		public TodolistsAppService(IRepository<IncidentCollaboration> incidentCollaborationRepository,IRepository<ApplicationComments> applicationCommentsRepository,IRepository<TodoAssignee> todoAssigneeRepository,IBackgroundJobManager backgroundJobManager,IRepository<ManagementOfChange> managementOfChangeRepository,IRepository<ProjectFile> projectFileRepository,IRepository<RiskHazard> riskHazardRepository,IRepository<RiskMitigation> riskMitigationRepository,IRepository<GRC.DocumentControl.DocumentManagement> documentManagementRepository,IAppNotifier appNotifier, IUserEmailer userEmailer,IEmailSender emailSender, IStoreProcedureRepository storeProcedureRepository,IUnitOfWorkManager unitOfWorkManager,IHostEnvironment env,IRepository<Todolist> todolistRepository, ITodolistsExcelExporter todolistsExcelExporter , IRepository<User, long> lookup_userRepository, IRepository<OrganizationUnit, long> lookup_organizationUnitRepository) 
 		  {
             _incidentCollaborationRepository = incidentCollaborationRepository;
             _todolistRepository = todolistRepository;
@@ -92,6 +93,8 @@ namespace GRC.MRM
 			_managementOfChangeRepository = managementOfChangeRepository;
 			_todoAssigneeRepository = todoAssigneeRepository;
             _applicationCommentsRepository = applicationCommentsRepository;
+            _lookup_organizationUnitRepository = lookup_organizationUnitRepository;
+
         }
 
         public async Task<PagedResultDto<GetTodolistForViewDto>> GetAllModule(GetAllTodolistsInput input)
@@ -1362,6 +1365,78 @@ namespace GRC.MRM
                 Console.WriteLine("Stack Trace: " + ex.StackTrace);
                 throw;
             }
+        }
+        public async Task<List<DocumentManagementOrganizationUnitLookupTableDto>> GetAllOrganizationUnitForTableDropdown()
+        {
+
+            return await _lookup_organizationUnitRepository.GetAll().Where(c => c.ParentId == null)
+            .Select(organizationUnit => new DocumentManagementOrganizationUnitLookupTableDto
+            {
+                Id = organizationUnit.Id,
+                DisplayName = organizationUnit == null || organizationUnit.DisplayName == null ? "" : organizationUnit.DisplayName.ToString()
+            }).ToListAsync();
+        }
+        public async Task<IEnumerable<SelectListItem>> UserListWithDesignationByCompany(string companyId)
+        {
+            var parameters = new SqlParameter[] {
+                new  SqlParameter("@ParentOrganizationUnitIds",  companyId)
+            };
+            var data = await _storeProcedureRepository.GetStoreProcedureService("GetAllUserWithDesignationCompany", parameters);
+            if (data == null || !data.Any())
+            {
+                return Enumerable.Empty<SelectListItem>();  // Return an empty list if no data is found
+            }
+            var selectListGroups = data
+                  .Select(i => i.Designation)
+                  .Distinct()
+                  .ToDictionary(i => i,
+                      i => new SelectListGroup
+                      {
+                          Name = i
+                      });
+            return data.Select(user => new SelectListItem
+            {
+                Value = user.Id.ToString(),
+                Text = user == null || user.FullName == null ? "" : user.FullName.ToString(),
+                Group = selectListGroups[user.Designation],
+                Disabled = !user.ActivateLogin
+            });
+
+
+        }
+        public async Task<IEnumerable<SelectListItem>> UserListWithDepartmentCompany(string companyId)
+        {
+            var parameters = new SqlParameter[] {
+                new  SqlParameter("@ParentOrganizationUnitIds", companyId)
+            };
+            var data = await _storeProcedureRepository.GetStoreProcedureService("GetAllUserWithDepartmentCompany", parameters);
+            var selectListGroups = data
+                    .Select(i => i.Department)
+                    .Distinct()
+                    .ToDictionary(i => i,
+                        i => new SelectListGroup
+                        {
+                            Name = i
+                        });
+            return data
+                       .Select(user => new SelectListItem
+                       {
+                           Value = user.Id.ToString(),
+                           Text = user == null || user.FullName == null ? "" : user.FullName.ToString(),
+                           Group = selectListGroups[user.Department],
+                           Disabled = !user.ActivateLogin
+                       });
+
+        }
+        public async Task<List<TodoListDepartmentDto>> GetAllDeparmentByCompany(string companyId)
+        {
+            var companyIds = companyId.Split(',').Select(id => id.Trim()).Where(id => !string.IsNullOrEmpty(id)).ToList();
+            return await _lookup_organizationUnitRepository.GetAll().Where(dep => companyIds.Contains(dep.ParentId.ToString())) 
+             .Select(dep => new TodoListDepartmentDto
+              {
+                Id = dep.Id,
+                DisplayName = dep.DisplayName ?? "" 
+              }).ToListAsync();
         }
     }
 }

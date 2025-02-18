@@ -1719,7 +1719,7 @@ namespace GRC.Web.Areas.App.Controllers
             internalAuditSchedules.AuditTeam = await GetAuditTeams(id);
             internalAuditSchedules.ReportLeadAuditor = await GetAuditorsReport(id);
             internalAuditSchedules.ReportAuditorTeams = await GetAuditTeamsReport(id);
-            //  internalAuditSchedules.LoginInformations = await _sessionCache.GetCurrentLoginInformationsAsync();
+            internalAuditSchedules.LoginInformations = await _sessionCache.GetCurrentLoginInformationsAsync();
             //  internalAuditSchedules.InternalAuditPlan.InternalAuditActivities = groupedActivities.SelectMany(g => g.Activities).ToList();
             internalAuditSchedules.InternalAuditPlan.InternalAuditActivities = data.ToList();
 
