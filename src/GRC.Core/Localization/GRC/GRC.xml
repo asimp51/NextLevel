@@ -1,7 +1,9 @@
 ﻿<?xml version="1.0" encoding="utf-8" ?>
 <localizationDictionary culture="en">
   <texts>
-    <text name="UpDepartments">Up departments</text>
+	  <text name="SelectACompany">Select Company</text>
+
+	  <text name="UpDepartments">Up departments</text>
     <text name="DNDepartments">D n departments</text>
     <text name="EActivity">E activity</text>
     <text name="UActivity">U activity</text>

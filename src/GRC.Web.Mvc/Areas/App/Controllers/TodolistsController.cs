@@ -42,6 +42,7 @@ using NPOI.SS.Formula.Functions;
 using System.Windows.Forms;
 using GRC.Authorization.Users.Dto;
 using GRC.Sessions.Dto;
+using Abp.Organizations;
 
 namespace GRC.Web.Areas.App.Controllers
 {
@@ -924,7 +925,9 @@ namespace GRC.Web.Areas.App.Controllers
        
         public async Task<ActionResult> Report(int? Assignedby, int? assignedTo1, int? Status, int? Priority, DateTime? From, DateTime? To, DateTime? DueTo, DateTime? DueFrom, string Title)
         {
-            var users = await _todolistsAppService.GetAllUserForTableDropdown(); 
+            var users = await _todolistsAppService.GetAllUserForTableDropdown();
+            var company = await _todolistsAppService.GetAllOrganizationUnitForTableDropdown();
+            var companySelectList = company.Select(u => new SelectListItem { Value = u.Id.ToString(), Text = u.DisplayName }).ToList();
             var userSelectList = users.Select(u => new SelectListItem { Value = u.Id.ToString(), Text = u.DisplayName }).ToList();
             var statuses = new List<SelectListItem> 
             {
@@ -944,6 +947,7 @@ namespace GRC.Web.Areas.App.Controllers
             ViewData["TodolistUserList"] = userSelectList;
             ViewData["TaskStatus"] = statuses;
             ViewData["TaskPriority"] = priority;
+            ViewData["Company"] = companySelectList;
             var TaskStatusList = new List<TaskStatuses>
     {
         new TaskStatuses { Id = 1,  StatusName= "New" },
@@ -1216,8 +1220,26 @@ namespace GRC.Web.Areas.App.Controllers
 
             return View();
         }
-        
-   
+
+        [HttpGet]
+        public async Task<JsonResult> GetDataCompanyofDeparment(string companyId)
+        {
+            var viewModel = new TodoListDepartmentUserCompanyDto()
+            {
+                Deparment = await _todolistsAppService.GetAllDeparmentByCompany(companyId),                
+            }; 
+            return Json(viewModel);
+        }
+        [HttpGet]
+        public async Task<JsonResult> GetDeparmentofUser(string department)
+        {
+            var viewModel = new TodoListDepartmentUserCompanyDto()
+            {
+               // SkillSetUserList = await _todolistsAppService.UserListWithDepartmentCompany(department),
+
+            };
+            return Json(viewModel);
+        }
     }
 }
 //"<div class='panel-toolbar' style='float: right;'>" +
