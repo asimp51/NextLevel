@@ -622,7 +622,7 @@
 
                     var ctrlScore = 0;
                     var TotalctrlScore = 0;
-                    var TaskCount = hazard.todolists.length;
+                    var TaskCount = hazard.todolists == null ? 0 : hazard.todolists.length;
                     var progress = hazard.progress == null ? 0 : hazard.progress;
 
                     $row.append($("<td/>", {

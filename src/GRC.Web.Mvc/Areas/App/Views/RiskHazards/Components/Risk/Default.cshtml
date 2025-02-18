@@ -1948,6 +1948,7 @@ else
                               <a href="javascript:void(0);"  class="border btn d-inline-block width-4 height-4 p-0 ml-1 RMV" title="Matrix">
                                 <img src="~/Images/matrix.png" style="width: 40px;">
                             </a>
+                            
 
                             <a href="javascript:void(0);" class="border btn d-inline-block width-6 height-4 p-0 ml-1" data-toggle="tooltip" data-placement="auto" title="" data-original-title="Ineffective (0%): The control is non-existent or does not perform its intended function at all. No reduction in risk is achieved.
         Weak (33%): The control is implemented but has significant deficiencies. It provides a minimal reduction in risk but is not reliable or consistent.
@@ -1976,7 +1977,9 @@ else
                             <a href="javascript:void(0);" @(Model.RiskHazard.IsPublish ? "" : "style=display:none") id="@Model.RiskHazard.Id" class="border btn d-inline-block width-4 height-4 p-0 ml-1 ELVModal" title="Estimated Loss Value">
                                 <img src="~/Images/ELV.png" style="width: 40px;">
                             </a>
-                           
+                            <a href="javascript:void(0);" id="@Model.RiskHazard.Id" class="border btn d-inline-block width-4 height-4 p-0 ml-1 Conversation" title="Communication">
+                                <img src="~/Images/conversation.png" style="width: 40px;">
+                            </a>
                           
                         </div>
                         <script>
@@ -2013,7 +2016,7 @@ else
                                     _viewMatrixGridModal.open({ RiskMatrixToolId: id });
                             });
 
-                            var _viewMatrixGridModal = new app.ModalManager({
+                            var _viewMatrixGridModal = new app.XLModalManager({
                                 viewUrl: abp.appPath + 'App/Risks/ViewMatrixGrid',
                                 scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/RiskMatrixes/_CreateOrEditModal.js',
                                 modalClass: 'CreateOrEditRiskMatrixModal'
@@ -2031,8 +2034,8 @@ else
                         <li class="nav-item"><a class="nav-link @(Model.RiskHazard.IsBaseRiskAcceptable==1 ? "disabled" : "")" data-toggle="tab" id="js3@(Model.RiskHazard.Id)" data-id="3" href="#js_pill_border_icon-3@(Model.RiskHazard.Id)">@L("RiskMitigationandResidualRisk")</a></li>
                         <li class="nav-item"><a class="nav-link @* @((Model.RiskHazard.IsBaseRiskAcceptable==1 || Model.RiskHazard.IsContigencyPlan==2) ? " disabled" : "" ) *@" data-toggle="tab" data-id="4" id="js4@(Model.RiskHazard.Id)" href="#js_pill_border_icon-4@(Model.RiskHazard.Id)">@L("ContingencyPlanning")</a></li>
                         <li class="nav-item"><a class="nav-link" data-toggle="tab" id="js5@(Model.RiskHazard.Id)" data-id="5" href="#js_pill_border_icon-5@(Model.RiskHazard.Id)">@L("TaskManagement")</a></li>
-                        <li class="nav-item"><a class="nav-link" data-toggle="tab" id="js6@(Model.RiskHazard.Id)" data-id="6" href="#js_pill_border_icon-6@(Model.RiskHazard.Id)">@L("Communication")</a></li>
-                        @if (IsFeatureEnabled(AppFeatures.KPIs))
+@*                         <li class="nav-item"><a class="nav-link" data-toggle="tab" id="js6@(Model.RiskHazard.Id)" data-id="6" href="#js_pill_border_icon-6@(Model.RiskHazard.Id)">@L("Communication")</a></li>
+ *@                        @if (IsFeatureEnabled(AppFeatures.KPIs))
     {
                         @if (IsGranted(AppPermissions.Pages_Administration_KPIs_Create))
                         {
@@ -2539,23 +2542,14 @@ else
                                 </table>
                             </div>
 
-                            <div class="tab-pane fade" id="js_pill_border_icon-6@(Model.RiskHazard.Id)" role="tabpanel">
+                          @*   <div class="tab-pane fade" id="js_pill_border_icon-6@(Model.RiskHazard.Id)" role="tabpanel">
                                 <div class="panel-container show" role="content" id="chatpanel">
 
                                     @await Component.InvokeAsync(typeof(AppCommentsViewComponent), new { MasterRecordId = @Model.RiskHazard.Id, ModuleId = GRC.Status.ModuleStatusNames.ChatModuleName.Risk })
 
-                                   @*  <div class="modal-footer">
-                                        @if (IsFeatureEnabled(AppFeatures.CorrectiveActions))
-                                        {
-                                           @if (IsGranted(AppPermissions.Pages_CorrectiveActions_Create))
-                                        {
-                                            <button type="button" id="@Model.RiskHazard.Id" class="btn btn-sm btn-danger report-incident"> <span>@L("ReportIncident")</span></button>
-                                        }
-                                        }
-                                       
-                                    </div> *@
+                                 
                                 </div>
-                            </div>
+                            </div> *@
 
                             <div class="tab-pane fade" id="js_pill_border_icon-7@(Model.RiskHazard.Id)" role="tabpanel">
                                  @if (IsFeatureEnabled(AppFeatures.KPIs))
@@ -2869,12 +2863,6 @@ else
 
                 }
             });
-
-
-
-
-
-
 
             $(document).on("click", ".AIbutton8", function (e) {
                 debugger;
@@ -3227,6 +3215,9 @@ else
             }).prop('disabled', !$.support.fileInput)
                 .parent()
                 .addClass($.support.fileInput ? undefined : 'disabled');
+
+
+
             var _todolistsService = abp.services.app.todolists;
          //   $("#CT@(Model.RiskHazard.Id)").text(@TotalctrlScore+"%");
             var _entityTypeHistoryModal = app.modals.EntityTypeHistoryModal.create();
@@ -4086,6 +4077,21 @@ else
                                 viewUrl: abp.appPath + 'App/RiskHazards/RiskAppetiteImage',
                         modalClass: 'RiskAppetiteModal'
                     });
+
+                     var _RiskCommunicationModal = new app.RightModalManager({
+                                viewUrl: abp.appPath + 'App/RiskHazards/RiskCommunication',
+                                modalClass: 'RiskCommunicationModal'
+                    });
+
+                              $(document).on('click', '.Conversation', function (e) {
+                                e.stopImmediatePropagation()
+                                e.preventDefault();
+                                debugger
+                                var id=this.id
+                                debugger;
+                                if (id != "")
+                                _RiskCommunicationModal.open({ MasterRecordId: id ,ModuleId : 9  });
+                            });
 
 
             var _createOrEditModal = new app.ModalManager({

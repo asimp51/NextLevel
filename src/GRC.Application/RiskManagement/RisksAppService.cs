@@ -294,29 +294,92 @@ namespace GRC.RiskManagement
                     .WhereIf(input.MaxDueDateFilter != null, e => e.NextRiskDate <= input.MaxDueDateFilter)
                     .WhereIf(!string.IsNullOrWhiteSpace(input.OrganizationUnitDisplayNameFilter), e => e.OrganizationUnitFk != null && e.OrganizationUnitFk.DisplayName == input.OrganizationUnitDisplayNameFilter)
                     .Where(c => organizationUnitIds.Contains((long)c.OrganizationUnitId));
-                    var pagedAndFilteredRisks = filteredRisks
-                        .OrderBy(input.Sorting ?? "id asc")
-                        .PageBy(input);
 
-                // Step 1: Retrieve the data and convert it to lists to bring it into memory  
+                var pagedAndFilteredRisks = filteredRisks
+                    .OrderBy(input.Sorting ?? "id asc")
+                  .PageBy(input);
+
                 var risksList = pagedAndFilteredRisks
-                    .ToList();
-
-             //   var organizationUnits = _lookup_organizationUnitRepository.GetAll().ToList();
-              //  var users = _lookup_userRepository.GetAll().ToList();
-             //   var riskMatrices = _riskMatrixRepository.GetAll().ToList();
+           .ToList() // Materialize the query to avoid issues with EF Core and LINQ limitations  
+           .Select(o => new
+           {
+               Risk = o,
+               OrganizationUnit = _lookup_organizationUnitRepository.FirstOrDefault(ou => ou.Id == o.OrganizationUnitId),
+               RiskMatrixTool = _riskMatrixRepository.FirstOrDefault(rm => rm.Id == o.RiskMatrixToolId),
+               TeamIds = o.RiskTeam != null
+                   ? o.RiskTeam.Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries)
+                       .Select(id => long.Parse(id.Trim())).ToArray()
+                   : new long[0],
+               RiskActivities = o.RiskActivities != null ? o.RiskActivities.Select(e => new RiskActivityDto
+               {
+                   Id = e.Id,
+                   Activity = e.Activity,
+                   RiskHazards = e.RiskHazards != null ? e.RiskHazards.Select(rh => new RiskHazardDto
+                   {
+                       Id = rh.Id,
+                       Description = rh.Description,
+                       BaseMatrixScore = rh.BaseMatrixScore,
+                       BaseRiskRatingColor = rh.BaseRiskRatingColor,
+                       BaseRiskRatingName = rh.BaseRiskRatingName,
+                       ContigencyPlan = rh.ContigencyPlan,
+                       ExistingControls = rh.ExistingControls,
+                       IsBaseRiskAcceptable = rh.IsBaseRiskAcceptable,
+                       IsResidualRiskAcceptable = rh.IsResidualRiskAcceptable,
+                       NextRiskDate = rh.NextRiskDate,
+                       Progress = rh.Progress,
+                       ResidualMatrixScore = rh.ResidualMatrixScore,
+                       ResidualRiskRatingColor = rh.ResidualRiskRatingColor,
+                       ResidualRiskRatingName = rh.ResidualRiskRatingName,
+                       CurrentMatrixScore = rh.CurrentMatrixScore,
+                       CurrentRiskRatingColor = rh.CurrentRiskRatingColor,
+                       CurrentRiskRatingName = rh.CurrentRiskRatingName,
+                       RiskMitigations = rh.RiskMitigations != null ? rh.RiskMitigations.Select(rm => new RiskMitigationDto
+                       {
+                           Id = rm.Id,
+                           Description = rm.Description,
+                           ControlId = rm.ControlId,
+                           ControlLimit = rm.ControlLimit
+                       }).ToList() : new List<RiskMitigationDto>(),
+                       RiskControls = rh.RiskControls != null ? rh.RiskControls.Select(rc => new RiskControlDto
+                       {
+                           Id = rc.Id,
+                           Description = rc.Description,
+                           ControlLimit = rc.ControlLimit
+                       }).ToList() : new List<RiskControlDto>(),
+                       Todolists = e.RiskHazards != null ? _todolistRepository.GetAll()
+                           .Where(t => t.MasterRecordId == rh.Id && t.ModuleId == 9)
+                           .Include(t => t.TodoAssignees)
+                           //      .ThenInclude(ta => ta.UserFk)
+                           .Select(t => new TodolistDto
+                           {
+                               Id = t.Id,
+                               Title = t.Title,
+                               Description = t.Description,
+                               Status = t.Status,
+                               Priority = t.Priority,
+                               CreationTime = t.CreationTime,
+                               CreatorUserId = t.CreatorUserId,
+                               //       Assignees = ObjectMapper.Map<List<UserListDto>>(t.TodoAssignees.Select(c => c.UserFk)),
+                               //       AssigneeName = string.Join(", ", t.TodoAssignees.Select(c => c.UserFk.FullName))
+                           }).ToList() : new List<TodolistDto>()
+                   }).ToList() : new List<RiskHazardDto>()
+               }).ToList() : new List<RiskActivityDto>()
+           }).ToList();
+                //   var organizationUnits = _lookup_organizationUnitRepository.GetAll().ToList();
+                //  var users = _lookup_userRepository.GetAll().ToList();
+                //  var riskMatrices = _riskMatrixRepository.GetAll().ToList();
 
                 // Step 2: Perform the operations in-memory  
-                var risksWithTeams = risksList.Select(o => new
-                {
-                    Risk = o,
-                    OrganizationUnit = _lookup_organizationUnitRepository.FirstOrDefault(ou => ou.Id == o.OrganizationUnitId),
-                    RiskMatrixTool = _riskMatrixRepository.FirstOrDefault(rm => rm.Id == o.RiskMatrixToolId),
-                    TeamIds = o.RiskTeam?.Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries)
-                                        .Select(id => long.Parse(id.Trim())).ToArray() ?? new long[0]
-                }).ToList();
+                //var risksWithTeams = risksList.Select(o => new
+                //{
+                //    Risk = o,
+                //    OrganizationUnit = _lookup_organizationUnitRepository.FirstOrDefault(ou => ou.Id == o.Risk.OrganizationUnitId),
+                //    RiskMatrixTool = _riskMatrixRepository.FirstOrDefault(rm => rm.Id == o.Risk.RiskMatrixToolId),
+                //    TeamIds = o.Risk.RiskTeam?.Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries)
+                //                        .Select(id => long.Parse(id.Trim())).ToArray() ?? new long[0]
+                //}).ToList();
 
-                var risks = risksWithTeams.Select(o => new GetRiskForViewDto
+                var risks = risksList.Select(o => new GetRiskForViewDto
                 {
                     Risk = new RiskDto
                     {
@@ -335,8 +398,7 @@ namespace GRC.RiskManagement
                     Team = ObjectMapper.Map<List<UserListDto>>(_lookup_userRepository.GetAll().Where(u => o.TeamIds.Contains(u.Id)).ToList()),
                     ToolName = o.RiskMatrixTool?.Name ?? string.Empty,
                     OrganizationUnitDisplayName = o.OrganizationUnit?.DisplayName ?? string.Empty,
-                    RiskActivities = ObjectMapper.Map<List<RiskActivityDto>>(o.Risk.RiskActivities)
-
+                    RiskActivities = ObjectMapper.Map<List<RiskActivityDto>>(o.RiskActivities)
                 }).ToList();
 
 

@@ -27,9 +27,10 @@
             public const string RiskConsequences = "RiskManagement.RiskConsequences";
             public const string RiskCauses = "RiskManagement.RiskCauses";
             public const string Dashboards = "Common.Dashboards";
-            public const string RiskReport = "Risk.Report";
-            public const string AuditReport = "Audit.Report";
-            public const string IncidentReport = "Incident.Report";
+            public const string RiskReport = "Risk Report";
+            public const string AuditReport = "Audit Report";
+            public const string IncidentReport = "Incident Report";
+            public const string AuditPlan = "Audit Plan";
 
             public const string InternalAuditActivityDepartments = "InternalAudit.InternalAuditActivityDepartments";
             public const string TrainingRequireds = "TrainingManagement.TrainingRequireds";
@@ -488,10 +489,11 @@
             public const string InternalAuditChecklistMaster = "InternalAudit.InternalAuditChecklistMaster";
 
             public const string MRM = "Meetings";
-            public const string MRMAgendas = "MRM.MeetingAgendas";
+            public const string MeetingAgenda = "Meeting Agenda";
             public const string LTMeetingTypes = "MRM.MeetingTypes";
             public const string MeetingSetup = "MeetingSetup";
             public const string MeetingDashboard = "MeetingDashboard";
+            public const string MeetingNotification = "Meeting Notification";
 
             /// <summary>
             /// HSE

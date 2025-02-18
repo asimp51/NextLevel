@@ -75,16 +75,31 @@
 
 
 
-<br />
-<br />
-@{
-    var documentViewer = Html.DevExpress().WebDocumentViewer("DocumentViewer")
-    .Height("1000px")
-    .Bind(Model)
-    .ClientSideEvents(configure => { configure.CustomizeMenuActions("CustomizeMenuActions"); });
-}
-@documentViewer
+<div class="content d-flex flex-column flex-column-fluid">
+    @*    <button type="button" id="EmailReport">Email</button>
+ *@
+    <div class="@(await GetContainerClass())">
+        <div class="card card-custom gutter-b">
+            <div class="card-body">
 
+
+
+                @{
+                    var documentViewer = Html.DevExpress().WebDocumentViewer("DocumentViewer")
+                    .Height("1000px")
+                    .Bind(Model)
+                    .ClientSideEvents(configure => { configure.CustomizeMenuActions("CustomizeMenuActions"); });
+                }
+                @documentViewer
+
+
+
+
+
+            </div>
+        </div>
+    </div>
+</div>
 <script>
 
     debugger;

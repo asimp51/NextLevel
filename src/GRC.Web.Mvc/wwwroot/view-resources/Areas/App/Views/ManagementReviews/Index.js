@@ -680,7 +680,7 @@
             viewUrl: abp.appPath + 'App/ManagementReviews/SendEmail',
             scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/ManagementReviews/MinutesView.js',
             modalClass: 'SendEmailModal'
-        });
+        });s
         abp.event.on('app.SendEmail', function () {
             debugger
             _sendEmailModal.open();

@@ -1,14 +1,16 @@
 ﻿@using DevExpress.AspNetCore
 @using GRC.Web.Areas.App.DataSources
+@using GRC.Web.Areas.App.Startup
 @model GRC.Web.Areas.App.PredefinedReports.AuditReport;
 @using DevExpress.AspNetCore.Reporting
 @* @model DevExpress.XtraReports.Web.WebDocumentViewer.WebDocumentViewerModel*@
- @*   @{
-     ViewBag.CurrentPageName = AppPageNames.Common.AuditReport;
+@{
+    ViewBag.CurrentPageName = AppPageNames.Common.AuditReport;
+
 
     // var report = ViewData["Report"] as DevExpress.XtraReports.UI.XtraReport;
 
-} *@
+}
 
 @section Styles
 {
@@ -26,6 +28,38 @@
 {
     <script src="~/SmartAdmin1/js/vendors.bundle.js" asp-append-version="true"></script>
     <script abp-src="/view-resources/Areas/App/Views/_Bundles/sample-report.js" asp-append-version="true"></script>
+    <script>
+              function CustomizeMenuActions(s, e) {
+             var itemDisabled = ko.observable(true);
+                        // Access the report preview directly
+        var reportPreview = s.GetReportPreview();
+
+        // Subscribe to the exportDisabled observable
+        if(reportPreview)
+        {
+        reportPreview.exportDisabled.subscribe(function(newValue) {
+            itemDisabled(newValue);
+        });
+
+        // Initialize the itemDisabled observable
+        itemDisabled(reportPreview.exportDisabled());
+
+            var sendViaEmailItem = {
+                id: 'sendEmail',
+                imageClassName: 'custom-image-item',
+                text: 'Send via Email',
+                visible: true,
+                disabled: itemDisabled,
+                clickAction: function () {
+                                       abp.event.trigger('app.SendEmail');
+
+                }
+            };
+            e.Actions.push(sendViaEmailItem);
+            }
+        }
+
+    </script>
 }
 
 
@@ -36,23 +70,13 @@
         <div class="card card-custom gutter-b">
             <div class="card-body">
 
-                @Html.DevExpress().WebDocumentViewer(settings =>
-                    {
-                        settings.Name = "WebDocumentViewer";
-                        settings.ClientSideEvents.CustomizeMenuActions = "CustomizeMenuActions";
-                    }).Bind("AuditReport").GetHtml()
-                    @Html.DevExpress().WebDocumentViewer("DocumentViewer").Height("1000px").Bind(Model) 
-                @*    // .ClientSideEvents(configure => { configure.DocumentReady("documentReady"); })
- *@
-                    
-
-                @* @{
-    var viewerRender = Html.DevExpress().WebDocumentViewer("DocumentViewer")
-        .Height("1000px")
-        .MobileMode(true)
-                    .Bind(report);
-    @viewerRender.RenderHtml()
-} *@
+                @{
+                    var documentViewer = Html.DevExpress().WebDocumentViewer("DocumentViewer")
+                    .Height("1000px")
+                    .Bind(Model)
+                    .ClientSideEvents(configure => { configure.CustomizeMenuActions("CustomizeMenuActions"); });
+                }
+                @documentViewer
 
 
               </div>
@@ -60,36 +84,29 @@
      </div>
  </div> 
 <script>
-      function CustomizeMenuActions(s, e) {
-          debugger;
-        var itemDisabled = ko.observable(true);
-        s.Init.AddHandler(function (s) {
-            var exportDisabled = s.GetReportPreview().exportDisabled;
-            exportDisabled.subscribe(function (newValue) { itemDisabled(newValue); });
-            itemDisabled(exportDisabled());
-        });
-        var sendViaEmailItem = {
-            id: 'someCustomId',
-            imageClassName: 'custom-image-item',
-            text: 'Send via Email',
-            visible: true,
-            disabled: itemDisabled,
-            clickAction: function () {
-                s.PerformCustomDocumentOperation('someone@test.com')
-                    .done((arg) => alert('Document ' + arg.documentId + " : " + arg.message));
+    debugger;
+    $(document).on('click', '#sendBtn', function () {
+        debugger
+
+         var dropDownTreeInstance = ej.base.getComponent(document.getElementById('UserIds'), 'dropdowntree');
+
+            var selectedIds = dropDownTreeInstance.value;
+            var transformedValues = selectedIds.map(function (val) {
+                var parts = val.split('-');
+                return parts.length > 1 ? parts[1] : null;
+            }).filter(function (val) {
+                return val !== null;
+            });
+                var currentUrl = window.location.href;
+                 var segments = currentUrl.split('/');
+               var id = segments.pop();
+          var   Customdata ={
+                UserIds:transformedValues,
+                Type:"AuditReport",
+                Body:CKEDITOR.instances.description.getData(),
+                Id:id
             }
-        };
-        e.Actions.push(sendViaEmailItem);
-    }
+                DocumentViewer.PerformCustomDocumentOperation(JSON.stringify(Customdata));
 
-    // function documentReady(e, s) {
-    //     DevExpress.Reporting.Viewer.Settings.AIServicesEnabled(true);
-    //     DevExpress.Reporting.Viewer.Settings.AILanguages([
-    //         { key: 'en', text: 'English' },
-    //         { key: 'es', text: 'Spanish' },
-    //         { key: 'de', text: 'German' },
-    //         { key: 'ar', text: 'Arabic' }
-
-    //     ]);
-    // }
+    })
 </script>

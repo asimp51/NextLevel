@@ -22,9 +22,9 @@
     <div class="panel-toolbar">
 
      <button type="button" class="close" data-dismiss="modal" aria-hidden="true">x</button>
-   <div class="panel-toolbar mt-1">
+  @*  <div class="panel-toolbar mt-1">
                     <button id="toggle_fullscreen" class="btn btn-panel bg-transparent fs-xl w-auto h-auto rounded-0 waves-effect waves-themed" data-action="panel-fullscreen" data-toggle="tooltip" data-original-title="Fullscreen"><i class="fal fa-expand"></i></button>
-                </div>
+                </div> *@
 </div>
 </div>
 
@@ -154,7 +154,7 @@
      $('#AuditReportScroll').slimScroll(
             {
                 position: 'right',
-                height: '670px',
+                height: '600px',
                 railVisible: true,
                 alwaysVisible: false,
                 //    start:'bottom'
@@ -165,25 +165,25 @@
         $('[data-toggle="popover"]').popover();
         $('[data-toggle="tooltip"]').tooltip();
     
-    $("#toggle_fullscreen").click(function (e) {
-        debugger;
-        e.preventDefault();
-        debugger;
-        var $this = $(this);
-        var parentElement = $this.closest('.modal-dialog');
-         if (parentElement.hasClass('modal-xl1')) {  
-                // Remove the class 'existing-class' from the parent element  
-                parentElement.removeClass('modal-xl1');  
-                parentElement.addClass('modal-fullscreen'); 
-            } 
-            else if (parentElement.hasClass('modal-fullscreen')) 
-            {  
+    // $("#toggle_fullscreen").click(function (e) {
+    //     debugger;
+    //     e.preventDefault();
+    //     debugger;
+    //     var $this = $(this);
+    //     var parentElement = $this.closest('.modal-dialog');
+    //      if (parentElement.hasClass('modal-xl1')) {  
+    //             // Remove the class 'existing-class' from the parent element  
+    //             parentElement.removeClass('modal-xl1');  
+    //             parentElement.addClass('modal-fullscreen'); 
+    //         } 
+    //         else if (parentElement.hasClass('modal-fullscreen')) 
+    //         {  
                 
-                 parentElement.removeClass('modal-fullscreen');  
-                parentElement.addClass('modal-xl1');  
-            }  
+    //              parentElement.removeClass('modal-fullscreen');  
+    //             parentElement.addClass('modal-xl1');  
+    //         }  
             
-    });
+    // });
 });
 
               var data = [];
@@ -213,6 +213,14 @@
                     debugger;
                     $("#HazardTabContent").html("");
                     $("#HazardTabContent").html(data);
+                          $('#AuditReportScroll').slimScroll(
+                {
+                    position: 'right',
+                    height: '600px',
+                    railVisible: true,
+                    alwaysVisible: false,
+                    //    start:'bottom'
+                });
                             $('[data-toggle="tooltip"]').tooltip()
 
                         abp.ui.clearBusy('#HazardTabContent');

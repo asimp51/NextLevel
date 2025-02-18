@@ -865,8 +865,15 @@ namespace GRC.Web.Areas.App.Controllers
 
 
         }
+        public async Task<ViewComponentResult> RiskCommunication(int? MasterRecordId, int? ModuleId)
+        {
 
+            return ViewComponent("AppComments", new { MasterRecordId = MasterRecordId, ModuleId = ModuleId });
+
+
+        }
         
+
         [HttpPost]
         public async Task<ViewComponentResult> UpdateRiskVC(int Id,int Type,bool IsRisk)
         {
