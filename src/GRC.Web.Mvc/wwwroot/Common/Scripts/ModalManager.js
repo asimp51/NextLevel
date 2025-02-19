@@ -1250,8 +1250,8 @@
             var _containerId = modalId + 'Container';
             return $('<div id="' + _containerId + '"></div>')
                 .append(
-                    '<div id="' + modalId + '" class="modal fade modal-fullscreen" tabindex="-1" role="modal" aria-hidden="true" style="z-index:' + getModalZIndex() + '">' +
-                    '  <div class="modal-dialog modal-fullscreen ' + modalSize + '">' +
+                    '<div id="' + modalId + '" class="modal fade modal-fullscreen" tabindex="-1" role="modal" aria-hidden="true" style="overflow-y: auto;z-index:' + getModalZIndex() + '">' +
+                    '  <div class="modal-dialog modal-fullscreen ' + modalSize + '" style="max-height:100%; max-width:100%;">' +
                     '    <div class="modal-content"></div>' +
                     '  </div>' +
                     '</div>'

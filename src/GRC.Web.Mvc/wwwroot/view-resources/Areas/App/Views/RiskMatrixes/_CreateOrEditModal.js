@@ -2246,7 +2246,7 @@ var buttonText;
                     let cellData = {
                         tag: cell.tagName.toLowerCase(),
                         id: cell.id,
-                        value: $(cell).find('.cell-content').text() || $(cell).text(),
+                        value: $(cell).find('.cell-content').val() || $(cell).text(),
                         color: $(cell).css('background-color'),
                         title: buttonText,
                         hiddenInputs: hiddenInputs

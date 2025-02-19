@@ -71,21 +71,30 @@ namespace GRC.Web.Areas.App.Views.Shared.Components.RiskMatrixTool
             List<TdData> TdCellData = new List<TdData>();// Assuming you have a class for this  
             if (IsViewMatrix)
             {
-                LegendKeyList = ObjectMapper.Map<List<LegendKeyDto>>(from lk in await _legendKeyRepository.GetAllListAsync()
-                                                                     where lk.RiskMatrixId == id
-                                                                     select lk).ToList();
-                LikelihoodList = ObjectMapper.Map<List<LikelihoodDto>>(from lh in await _likelihoodRepository.GetAllListAsync()
-                                                                       where lh.RiskMatrixId == id
-                                                                       select lh).ToList();
-                ConsequencesList = ObjectMapper.Map<List<ConsequenceDto>>(from c in await _consequenceRepository.GetAllListAsync()
-                                                                          where c.RiskMatrixId == id
-                                                                          select c).ToList();
                 var rm = await _riskMatrixRepository.GetAsync((int)id);
                 if (rm.JsonData != null)
                 {
                     ViewBag.JsonData = JsonConvert.SerializeObject(rm.JsonData);
                     ViewBag.jdata = true;
+                    LegendKeyList = ObjectMapper.Map<List<LegendKeyDto>>(from lk in await _legendKeyRepository.GetAllListAsync()
+                                                                         where lk.RiskMatrixId == id
+                                                                         select lk).ToList();
                 }
+                else
+                {
+                    LegendKeyList = ObjectMapper.Map<List<LegendKeyDto>>(from lk in await _legendKeyRepository.GetAllListAsync()
+                                                                         where lk.RiskMatrixId == id
+                                                                         select lk).ToList();
+                    LikelihoodList = ObjectMapper.Map<List<LikelihoodDto>>(from lh in await _likelihoodRepository.GetAllListAsync()
+                                                                           where lh.RiskMatrixId == id
+                                                                           select lh).ToList();
+                    ConsequencesList = ObjectMapper.Map<List<ConsequenceDto>>(from c in await _consequenceRepository.GetAllListAsync()
+                                                                              where c.RiskMatrixId == id
+                                                                              select c).ToList();
+
+                }
+               
+               
             }
 
             else if (IsHeatMap)

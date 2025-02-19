@@ -46,14 +46,13 @@
 
             var sendViaEmailItem = {
                 id: 'sendEmail',
-              //  imageClassName: 'custom-image-item',
+                imageClassName: 'custom-image-item',
                 text: 'Send via Email',
                 visible: true,
                 disabled: itemDisabled,
                 clickAction: function () {
-                    debugger
-                    s.PerformCustomDocumentOperation('someone@test.com')
-                        .done((arg) => alert('Document ' + arg.documentId + " : " + arg.message));
+                                       abp.event.trigger('app.SendEmail');
+
                 }
             };
             e.Actions.push(sendViaEmailItem);
@@ -89,23 +88,30 @@
     </div>
 </div>
 <script>
-       
+
     debugger;
-    $("#EmailReport").click(function(){
-                DocumentViewer.PerformCustomDocumentOperation("aaa@aaa.com");
+     $(document).on('click', '#sendBtn', function () {
+         debugger
 
-    })
+          var dropDownTreeInstance = ej.base.getComponent(document.getElementById('UserIds'), 'dropdowntree');
 
-   
-    // function documentReady(e, s) {
-    //     DevExpress.Reporting.Viewer.Settings.AIServicesEnabled(true);
-    //     DevExpress.Reporting.Viewer.Settings.AILanguages([
-    //         { key: 'en', text: 'English' },
-    //         { key: 'es', text: 'Spanish' },
-    //         { key: 'de', text: 'German' },
-    //         { key: 'ar', text: 'Arabic' }
+             var selectedIds = dropDownTreeInstance.value;
+             var transformedValues = selectedIds.map(function (val) {
+                 var parts = val.split('-');
+                 return parts.length > 1 ? parts[1] : null;
+             }).filter(function (val) {
+                 return val !== null;
+             });
+                 var currentUrl = window.location.href;
+                  var segments = currentUrl.split('/');
+                var id = segments.pop();
+           var   Customdata ={
+                 UserIds:transformedValues,
+                 Type:"RiskReport",
+                 Body:CKEDITOR.instances.description.getData(),
+                 Id:id
+             }
+                 DocumentViewer.PerformCustomDocumentOperation(JSON.stringify(Customdata));
 
-    //     ]);
-    // }
      })
 </script>
