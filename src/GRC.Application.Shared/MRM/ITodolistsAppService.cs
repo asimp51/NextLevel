@@ -59,6 +59,6 @@ namespace GRC.MRM
         Task<IEnumerable<SelectListItem>> UserListWithDepartmentCompany(string companyId);
         Task<List<TodoListDepartmentDto>> GetAllDeparmentByCompany(string companyId);
 
-
+        Task<List<TodolistUserLookupTableDto>> GetAllUserForDeparmentTableDropdown(int deparment, string companyId);
     }
 }

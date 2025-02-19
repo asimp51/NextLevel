@@ -104,7 +104,7 @@
 }
 
 <div  class="mb-4">
-    <form asp-action="Report" method="get">
+    <form asp-action="Report" method="get" id="formclear">
     <div class="row ">
             <div class="col-md-3 mb-3">
                 <label for="organization_UnitIds" class="form-label">@L("Company")*</label>
@@ -118,21 +118,29 @@
                     <!-- Options will be added dynamically via AJAX -->
                 </select>
 </div>
-        <div class="col-md-3 mb-3">
+             <div class="col-md-3 mb-3">
+                <label for="assignedTo1" class="form-label">@L("AssignedTo")*</label>
+
+                <select id="assignedTo1" name="assignedTo1" class="form-control select2-employee1">
+                    <!-- Options will be added dynamically via AJAX -->
+                </select>
+             </div>
+       @*  <div class="col-md-3 mb-3">
             <label class="form-label" for="ManagementReview_StartTime">@L("AssignedTo")</label>
             @Html.DropDownList("assignedTo1", new SelectList(ViewData["TodolistUserList"] as List<SelectListItem>, "Value", "Text"), @L("SelectAUser"), new { @class = "form-control select2-employee1" })
-        </div>
+        </div> *@
         <div class="col-md-3 mb-3">
             <label class="form-label" for="ManagementReview_StartTime">@L("TaskStatus")</label>
             @Html.DropDownList("status", new SelectList(ViewData["TaskStatus"] as List<SelectListItem>, "Value", "Text"), @L("SelectPlease"), new { @class = "form-control status-input",  })
         </div>
-        <div class="col-md-3 mb-3">
-            <label class="form-label" for="ManagementReview_MeetingLocation">@L("TaskPriority")</label>
-            @Html.DropDownList("priority", new SelectList(ViewData["TaskPriority"] as List<SelectListItem>, "Value", "Text"), @L("SelectPlease"), new { @class = "form-control priority-input",  })
-
-        </div>
+        
     </div>
     <div class="row ">
+            <div class="col-md-3 mb-3">
+                <label class="form-label" for="ManagementReview_MeetingLocation">@L("TaskPriority")</label>
+                @Html.DropDownList("priority", new SelectList(ViewData["TaskPriority"] as List<SelectListItem>, "Value", "Text"), @L("SelectPlease"), new { @class = "form-control priority-input", })
+
+            </div>
         <div class="col-md-3 mb-3">
             <label class="form-label" for="ManagementReview_StartTime">@L("From")</label>
             <input type="text" class="form-control date-picker" name="from" id="From">
@@ -155,6 +163,7 @@
                 <span class="fal fa-search mr-1"></span>
                 Search
             </button>
+                <button class="btn btn-sm ms-2 btn-primary waves-effect waves-themed" type="button" id="clear">Clear All</button>
 
         </div>
     </div>
@@ -177,6 +186,11 @@
             allowClear: true,
             width: 'resolve'
         });
+        $('#assignedTo1').select2({
+            placeholder: "Select User",
+            allowClear: true,
+            width: 'resolve'
+        });
     $(document).on('change', '#organization_UnitIds', function (e) {
         debugger
         var selectedValues = $(this).val();
@@ -184,7 +198,9 @@
             return this.id;
         }).get();
         var companyId = selectedValues.join(', ');
-
+            if (!companyId || companyId.length === 0) {
+                return;
+            }
         abp.ajax({
             url: abp.appPath + 'App/Todolists/GetDataCompanyofDeparment',
             type: 'GET',
@@ -193,102 +209,74 @@
             success: function (response) {
 
                 debugger
-                //  var $listBoxUser = $('#SkillSetUserID');
                 var $listBoxDepartment = $('#departmentUserID');
-                //  var $listBox = $('#SkillSetDesignationUserID');
-                //    $listBoxUser.empty();
-                //   $listBox.empty();
+               
                 $listBoxDepartment.empty();
-                // var users = response.skillSetUserList;
                 var groupedUsersDepartment = response.deparment;
-                //  var groupedUsers = response.skillSetUserListByDesignation;
-
-                // $.each(groupedUsers, function (index, item) {
-                //     var option = new Option(item.text, item.value);
-                //     if (item.Disabled) {
-                //         option.disabled = true;
-                //     }
-
-                //     if (item.group && item.group.name) {
-                //         var $optgroup = $('#SkillSetDesignationUserID optgroup[label="' + item.group.name + '"]');
-                //         if ($optgroup.length === 0) {
-                //             $listBox.append('<optgroup label="' + item.group.name + '"></optgroup>');
-                //             $optgroup = $('#SkillSetDesignationUserID optgroup[label="' + item.group.name + '"]');  // Re-select the new optgroup after appending
-                //         }
-                //         $optgroup.append(option);
-                //     } else {
-                //         $listBox.append(option);
-                //     }
-                // });
-
+                
                 $.each(groupedUsersDepartment, function (index, dep) {
                         var option = new Option(dep.displayName, dep.id);
                     $listBoxDepartment.append(option);
-                    // if (dep.Disabled) {
-                    //     option.disabled = true;
-                    // }
-                    // if (dep.group && dep.group.name) {
-                    //     var $optgroup = $('#SkillSetDepartmentUserID optgroup[label="' + dep.group.name + '"]');
-                    //     if ($optgroup.length === 0) {
-                    //         $listBoxDepartment.append('<optgroup label="' + dep.group.name + '"></optgroup>');
-                    //         $optgroup = $('#SkillSetDepartmentUserID optgroup[label="' + dep.group.name + '"]');  // Re-select the new optgroup after appending
-                    //     }
-                    //     $optgroup.append(option);
-                    // } else {
-                    //     $listBoxDepartment.append(option);
-                    // }
+                    
                 });
-                // $.each(users, function (index, companyUser) {
-                //     var option = new Option(companyUser.text, companyUser.value);
-                //     if (companyUser.Disabled) {
-                //         option.disabled = true;
-                //     }
-                //     $listBoxUser.append(option);
-                // });
-                // Initialize Select2 with templates for images
-                // function formatOption(dep) {
-                //     debugger
-                //     if (!dep.id) {
-                //         return dep.text;
-                //     }
-                //     var profilePicture = "/Profile/GetProfilePictureByUser?userId=" + dep.id;
-                //     var $dep = $(
-                //         '<span><img src="' + profilePicture + '" class="profile-image-sm rounded-circle" style="width: 20px; height: 20px; margin-right: 8px;" />' +
-                //         dep.text + '</span>'
-                //     );
-                //     return $dep;
-                // }
-
-                // $listBox.select2({
-                //     templateResult: formatOption,
-                //     templateSelection: formatOption,
-                //     escapeMarkup: function (markup) {
-                //         return markup; // Allow HTML
-                //     }
-                // });
-
-                $listBoxDepartment.select2({
-                    templateResult: formatOption,
-                    templateSelection: formatOption,
-                    escapeMarkup: function (markup) {
-                        return markup;
-                    }
-                });
-
-                // $listBoxUser.select2({
-                //     templateResult: formatOption,
-                //     templateSelection: formatOption,
-                //     escapeMarkup: function (markup) {
-                //         return markup;
-                //     }
-                // });
-
+               
             },
             error: function (xhr, status, error) {
                 abp.notify.error("Error: " + error);
             }
         });
     });
+        $(document).on('change', '#departmentUserID', function (e) {
+            debugger
+           
+            var department =  parseInt($(this).val(), 10);
+            if (isNaN(department)) {
+                return;
+            }
+            var selectedIds = $(this).find('option:selected').map(function () {
+                return this.id;
+            }).get();
+            var selectedValues = $("#organization_UnitIds").val();
+            var companyId = selectedValues.join(', ');
+            
+            abp.ajax({
+                url: abp.appPath + 'App/Todolists/GetDeparmentofUser',
+                type: 'GET',
+                data: { companyId: companyId, department: department },
+                contentType: 'application/json',
+                success: function (response) {
+
+                    debugger
+                    var $listBoxUser = $('#assignedTo1');
+                   
+                      $listBoxUser.empty();
+                  
+                    var users = response.user;
+
+                    $.each(users, function (index, item) {
+                        var option = new Option(item.displayName, item.id);
+                        $listBoxUser.append(option);
+                  
+                     });
+
+
+                },
+                error: function (xhr, status, error) {
+                    abp.notify.error("Error: " + error);
+                }
+            });
+        });
+      
+       
+        $(document).on("click", '#clear', function () {
+            debugger
+            $('select').val(null).trigger('change');
+            $('#organization_UnitIds').val(null).trigger('change');
+            $('#departmentUserID').val(null).trigger('change');
+            $('#assignedTo1').val(null).trigger('change');
+            $('input[type="text"], input[type="password"], textarea').val('');
+            $('input[type="date"]').val('');
+        });
     }
     main();
 </script>

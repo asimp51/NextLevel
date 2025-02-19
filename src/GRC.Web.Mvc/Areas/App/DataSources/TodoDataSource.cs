@@ -26,6 +26,7 @@ namespace GRC.Web.Areas.App.DataSources
         //public string UserName { get; set; }
         public string Title { get; set; }
         public string AutoCode { get; set; }
+        public int? TenantId { get; set; }
 
         public virtual DateTime? Completiondate { get; set; }
         public int? ParentId { get; set; }
@@ -72,5 +73,6 @@ namespace GRC.Web.Areas.App.DataSources
         public virtual bool IsArchieve { get; set; }
 
         public List<ChartDataDev> StatusCounts { get; set; }
+
     }
 }

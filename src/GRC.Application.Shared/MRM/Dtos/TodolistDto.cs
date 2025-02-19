@@ -11,6 +11,7 @@ namespace GRC.MRM.Dtos
     {
         public string Title { get; set; }
         public string AutoCode { get; set; }
+        public int? TenantId { get; set; }
 
         public virtual DateTime? Completiondate { get; set; }
         public int? ParentId { get; set; }

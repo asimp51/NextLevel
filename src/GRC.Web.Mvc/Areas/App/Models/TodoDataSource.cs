@@ -16,6 +16,7 @@ namespace GRC.Web.Areas.App.Models
         //public string UserName { get; set; }
         public string Title { get; set; }
         public string AutoCode { get; set; }
+        public int? TenantId { get; set; }
 
         public virtual DateTime? Completiondate { get; set; }
         public int? ParentId { get; set; }

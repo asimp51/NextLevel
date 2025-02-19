@@ -344,6 +344,7 @@ namespace GRC.MRM
                                     AssignedTo = o.AssignedTo,
                                     DueDate = o.DueDate,
                                     AutoCode = o.AutoCode,
+                                    TenantId = o.TenantId,
                                     ParentId=o.ParentId
                                 },
                                 UserName = s1 == null || s1.FullName == null ? "" : s1.FullName.ToString(),
@@ -1437,6 +1438,17 @@ namespace GRC.MRM
                 Id = dep.Id,
                 DisplayName = dep.DisplayName ?? "" 
               }).ToListAsync();
+        }
+        public async Task<List<TodolistUserLookupTableDto>> GetAllUserForDeparmentTableDropdown(int deparment,string companyId)
+        {
+            var companyIds = companyId.Split(',').Select(id => id.Trim()).Where(id => !string.IsNullOrEmpty(id)).ToList();
+            return await _lookup_userRepository.GetAll().Where(x=>x.OrganizationUnitId == deparment && companyIds.Contains(x.ParentOrganizationUnitId.ToString()))
+                .Select(user => new TodolistUserLookupTableDto
+                {
+                    Id = user.Id,
+                    DisplayName = user == null || user.FullName == null ? "" : user.FullName.ToString()
+                }).ToListAsync();
+
         }
     }
 }

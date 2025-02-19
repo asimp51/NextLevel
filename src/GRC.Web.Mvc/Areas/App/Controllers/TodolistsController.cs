@@ -967,6 +967,7 @@ namespace GRC.Web.Areas.App.Controllers
                                  Title = tl == null ? string.Empty : tl.Todolist.Title,
                                  Description = tl == null ? string.Empty : tl.Todolist.Description,
                                  AutoCode = tl == null ? string.Empty : tl.Todolist.AutoCode,
+                                 TenantId = tl.Todolist.TenantId,
                                  DueDate = tl == null ? null : tl.Todolist.DueDate,
                                  CreationTime = tl == null ? DateTime.Now : tl.Todolist.CreationTime,
                                  Id = tl == null ? 0 : tl.Todolist.Id,
@@ -995,6 +996,7 @@ namespace GRC.Web.Areas.App.Controllers
                          Title = item.Title,
                          Description = item.Description,
                          AutoCode = item.AutoCode,
+                         TenantId = item.TenantId,
                          DueDate = item.DueDate,
                          CreationTime = item.CreationTime,
                          Id = item.Id,
@@ -1034,6 +1036,7 @@ namespace GRC.Web.Areas.App.Controllers
                         Title = item.Title,
                         Description = item.Description,
                         AutoCode = item.AutoCode,
+                        TenantId = item.TenantId,
                         DueDate = item.DueDate,
                         CreationTime = item.CreationTime,
                         Id = item.Id,
@@ -1079,6 +1082,7 @@ namespace GRC.Web.Areas.App.Controllers
                   Title = item.Title,
                   Description = item.Description,
                   AutoCode = item.AutoCode,
+                  TenantId = item.TenantId,
                   DueDate = item.DueDate,
                   CreationTime = item.CreationTime,
                   Id = item.Id,
@@ -1120,6 +1124,7 @@ namespace GRC.Web.Areas.App.Controllers
                         Title = item.Title,
                         Description = item.Description,
                         AutoCode = item.AutoCode,
+                        TenantId = item.TenantId,
                         DueDate = item.DueDate,
                         CreationTime = item.CreationTime,
                         Id = item.Id,
@@ -1175,6 +1180,7 @@ namespace GRC.Web.Areas.App.Controllers
                         Title = item.Title,
                         Description = item.Description,
                         AutoCode = item.AutoCode,
+                        TenantId = item.TenantId,
                         DueDate = item.DueDate,
                         CreationTime = item.CreationTime,
                         Id = item.Id,
@@ -1231,12 +1237,11 @@ namespace GRC.Web.Areas.App.Controllers
             return Json(viewModel);
         }
         [HttpGet]
-        public async Task<JsonResult> GetDeparmentofUser(string department)
+        public async Task<JsonResult> GetDeparmentofUser(int department, string companyId)
         {
             var viewModel = new TodoListDepartmentUserCompanyDto()
             {
-               // SkillSetUserList = await _todolistsAppService.UserListWithDepartmentCompany(department),
-
+                User = await _todolistsAppService.GetAllUserForDeparmentTableDropdown(department, companyId)
             };
             return Json(viewModel);
         }
