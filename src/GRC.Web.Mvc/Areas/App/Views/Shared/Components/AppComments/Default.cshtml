@@ -189,7 +189,7 @@ else if (ModuleId == (int)GRC.Status.ModuleStatusNames.ChatModuleName.Corrective
                                 <!-- BEGIN msgr -->
                                 <div class="msgr d-flex  flex-column bg-white">
                                     <!-- BEGIN custom-scroll -->
-                                    <div class="custom-scroll1 flex-1 h-100">
+                                    <div class="custom-scroll2 flex-1 h-100">
                                             <div id="chat_container" class="w-100 p-4" >
                                             <div id="UserCommentMessages@(MasterRecordId)" class="w-100 p-4">
                                             </div>
@@ -261,8 +261,8 @@ else if (ModuleId == (int)GRC.Status.ModuleStatusNames.ChatModuleName.Corrective
     </script>
 
     <script>
-           
-        $('.custom-scroll1').slimScroll(
+              $(document).ready(function() { 
+        $('.custom-scroll2').slimScroll(
             {
                 position: 'right',
                 height: '450px',
@@ -270,7 +270,8 @@ else if (ModuleId == (int)GRC.Status.ModuleStatusNames.ChatModuleName.Corrective
                 alwaysVisible: false,
                 start:'bottom'
             });
-
+    });                // Set scroll position to the bottom
+         //  $('.custom-scroll1').parent().scrollTop($('.custom-scroll1')[0].scrollHeight);
     </script>
 }
 else

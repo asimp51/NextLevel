@@ -304,93 +304,78 @@
     {
         if (MatrixId == null)
         {
-            <div class="row mb-2">
-                <div class="col-md-2"></div>
-                <div class="col-md-4">
-                    <label for="size">Matrix Size: </label>
-                    <div class="input-group">
-                        <input type="number" class="form-control" id="size" min="1" placeholder="Enter number of rows and columns">
-                        <div class="input-group-append">
-                            <button class="btn btn-outline-default waves-effect waves-themed" type="button" id="generateMatrix">Generate Matrix</button>
-                        </div>
-                    </div>
-                </div>
-            </div>
+          
             <div id="matrixContainer" style="text-align: center;"></div>
+            var data = JsonConvert.SerializeObject(Model.LegendKeyList);
 
             <script>
                 $(document).ready(function () {
-                $('#generateMatrix').on('click', function () {
-                const size = parseInt($('#size').val());
-                        $('#RiskMatrixSize').val($('#size').val())
-                if (isNaN(size) || size <= 0) {
-                alert('Please enter a valid positive number for the matrix size.');
-                return;
+                     var LegendKeyList = @Html.Raw(data);
+                    populateMatrix();
+                           function populateMatrix() {
+                    const size = 5;
+                    $('#RiskMatrixSize').val($('#size').val());
+
+                    // Reverse the colors
+                    const reversedColors = LegendKeyList.map(key => key.Color).reverse();
+
+                    // Generate table headers
+                    let table = '<table id="riskMatrix"><tr><th rowspan="2">Risk Level</th><th colspan="' + size + '">Risk Appetite</th></tr>';
+                    table += '<tr>';
+
+                    // Generate first row headers from LegendKeyList with reversed colors
+                    LegendKeyList.forEach((key, index) => {
+                        table += `<th class="rmcclass" id="${index}" style="background-color: ${reversedColors[index]};">
+                                    <input type="text" id="C${index}" value="${key.Name}" style="background-color: ${reversedColors[index]}; border: none; text-align: center; width: 100%;" />
+                                    <input type="hidden" id="CTId${index}" />
+                                    <input type="hidden" id="CTName${index}" />
+                                    <input type="hidden" id="CTDesc${index}" />
+                                    <input type="hidden" id="CTMin${index}" value="${key.Min}" />
+                                    <input type="hidden" id="CTMax${index}" value="${key.Max}" />
+                                  </th>`;
+                    });
+
+                    table += '</tr>';
+
+                    // Generate table rows
+                    LegendKeyList.forEach((key, rowIndex) => {
+                        table += `<tr><th class="rmlclass" id="${rowIndex}" style="background-color: ${key.Color};">
+                                    <input type="text" id="L${rowIndex}" value="${key.Name}" style="background-color: ${key.Color}; border: none; text-align: center; width: 100%;" />
+                                    <input type="hidden" id="LHTId${rowIndex}" />
+                                    <input type="hidden" id="LHTName${rowIndex}" />
+                                    <input type="hidden" id="LHTDesc${rowIndex}" />
+                                    <input type="hidden" id="LHTPerc${rowIndex}" value="0" />
+                                  </th>`;
+
+                        for (let colIndex = 0; colIndex < size; colIndex++) {
+                            let cellId = `${rowIndex}*${colIndex}`;
+                            table += `<td id="${cellId}" contenteditable="true" class="dropdown-container cell-input" style="background-color: #ffffff;">
+                                        <input type="text" class="cell-content" value="" style="border: none; background: transparent; text-align: center; width: 100%; height: 100%; box-sizing: border-box;" />
+                                        <select class="dropdown-select dropdown">
+                                            <option value="" disabled selected hidden>Select an option</option>
+                                            <option value="#FF0000" style="background-color:#FF0000;">Red</option>
+                                            <option value="#FFA500" style="background-color:#FFA500;">Orange</option>
+                                            <option value="#FFFF00" style="background-color:#FFFF00;">Yellow</option>
+                                            <option value="#90EE90" style="background-color:#90EE90;">Light Green</option>
+                                            <option value="#008000" style="background-color:#008000;">Green</option>
+                                        </select>
+                                    </td>`;
+                        }
+                        table += '</tr>';
+                    });
+
+                    table += '</table>';
+
+                    // Append table to the matrix container
+                    $('#matrixContainer').html(table);
+
+                    // Change background color on selection
+                    $('.color-select, .dropdown-select').on('change', function () {
+                        var selectedColor = $(this).val();
+                        $(this).closest('td').css('background-color', selectedColor);
+                    });
                 }
-
-                // Generate table headers
-                        let table = '<table id="riskMatrix"><tr><th rowspan="2">Likelihood</th><th colspan="' + size + '">Consequences</th></tr>';
-                table += '<tr>';
-                for (let i = 0; i < size; i++) {
-                            table += `<th class="rmcclass" id="${i}"><span id="C${i}">C ${i + 1}</span> <input type="hidden" id="CTId${ i } " />
-
-                                            <input type="hidden" id="CTName${i}"  />
-                                            <input type="hidden" id="CTDesc${i}"  />
-                                            <input type="hidden" id="CTMin${i}"  value="0" />
-                                                        <input type="hidden" id="CTMax${i}" value="10" /></th>`;
-                }
-                table += '</tr>';
-
-                // Generate table rows
-                for (let i = 0; i < size; i++) {
-                            table += `<tr><th class="rmlclass" id="${i}"><span id="L${i}">L ${size - i}</span> <input type="hidden" id="LHTId${i} " />
-                                            <input type="hidden" id="LHTName${i}" />
-                                            <input type="hidden" id="LHTDesc${i}"  />
-                                            <input type="hidden" id="LHTPerc${i}" value="0" /></th>`;
-                for (let j = 0; j < size; j++) {
-                let cellId = `${size - i}*${j + 1}`;
-                let cellValue = (size - i) * (j + 1);
-                table += `
-                            <td id="${cellId}" contenteditable="true" class="dropdown-container cell-input" style="background-color: #ffffff;">
-                <input type="number" class="cell-content" value="${cellValue}" style="border: none; background: transparent; text-align: center; width: 100%; height: 100%; box-sizing: border-box;" />
-                <select class="dropdown-select dropdown">
-                                <option value="" disabled selected hidden>Select an option</option>
-                                 <option value="#FF0000" style="background-color:#FF0000; ">Red</option>
-                                 <option value="#FFA500" style="background-color:#FFA500;">Orange</option>
-                                  <option value="#FFFF00" style="background-color: #FFFF00;">Yellow</option>
-                                 <option value="#90EE90" style="background-color:#90EE90; ">Light Green</option>
-                                 <option value="#008000" style="background-color:#008000; ">Green</option>
-
-
-                </select>
-                </td>
-                `;
-                }
-                table += '</tr>';
-                }
-                table += '</table>';
-
-                // Append table to the matrix container
-                $('#matrixContainer').html(table);
-
-                                          $('.cell-input').on('focusout', function () {
-                    let cellContent = $(this).find('.cell-content');
-                    let value = cellContent.val().trim(); // Changed from .text() to .val()
-                    if (!/^\d+$/.test(value) || parseInt(value) <= 0 || value == "") {
-                        // alert('Please enter a valid positive number greater than 0.');
-                        cellContent.val('1'); // Changed from .text() to .val()
-                    }
-                });
-
-
-                // Change background color on selection
-                $('.color-select, .dropdown-select').on('change', function () {
-                var selectedColor = $(this).val();
-                $(this).closest('td').css('background-color', selectedColor);
-                   });
-                
-               });
-                });
+                                                                });
             </script>
         }
         else
@@ -419,7 +404,7 @@
                                         </th>`;
                         for (let j = 1; j < matrix[i].length; j++) {
                             table += `<td id="${matrix[i][j].id}" contenteditable="true" data-value="${matrix[i][j].value}" data-title="${matrix[i][j].title}" class="dropdown-container" style="background-color: ${matrix[i][j].color};">
-                                          <input type="number" class="cell-content" value="${matrix[i][j].value}" style="border: none; background: transparent; text-align: center; width: 100%; height: 100%; box-sizing: border-box;" />
+                                          <input type="text" class="cell-content" value="${matrix[i][j].value}" style="border: none; background: transparent; text-align: center; width: 100%; height: 100%; box-sizing: border-box;" />
                                                             ${Object.keys(matrix[i][j].hiddenInputs).map(key => `<input type="hidden" id="${key}" value='${matrix[i][j].hiddenInputs[key]}'>`).join('')}
                                             <select class="dropdown-select dropdown">
                                                <option value="" disabled selected hidden>Select an option</option>
@@ -438,14 +423,14 @@
                     $('#matrixContainer').html(table);
 
 
-                      $('.cell-input').on('focusout', function () {
+                   @*    $('.cell-input').on('focusout', function () {
                     let cellContent = $(this).find('.cell-content');
                     let value = cellContent.val().trim(); // Changed from .text() to .val()
                     if (!/^\d+$/.test(value) || parseInt(value) <= 0 || value == "") {
                         // alert('Please enter a valid positive number greater than 0.');
                         cellContent.val('1'); // Changed from .text() to .val()
                     }
-                });
+                }); *@
                     // Change background color on selection
                     $('.dropdown-select').on('change', function () {
                         var selectedColor = $(this).val();

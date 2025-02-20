@@ -639,7 +639,7 @@
                     if (hazard.riskControls.length > 0) {
                         debugger
                         if (abp.features.isEnabled("App.AIFeature")) {
-                            $row.append($("<td/>").html('<a href="#" data-row="' + j + '" id="' + hazard.Id + '" class="ml-3 badge1 border border-secondary text-secondary AIbutton"><i class="fas fa-book-reader"></i></a>'));
+                            $row.append($("<td/>").html('<a href="#" data-row="' + j + '" id="' + hazard.id + '" class="ml-3 badge1 border border-secondary text-secondary AIbutton"><i class="fas fa-book-reader"></i></a>'));
                         } else {
                             $row.append($("<td/>")); // Add an empty <td> if the feature is not enabled
                         }
@@ -712,7 +712,7 @@
             $('#ShowAdvancedFiltersSpan').show();
             $('#AdvacedAuditFiltersArea').slideUp();
         });
-        var _createOrEditRModal = new app.XL1ModalManager({
+        var _createOrEditRModal = new app.FullScreenModalManager({
             viewUrl: abp.appPath + 'App/RiskHazards/CreateOrEditModal',
             //  scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/RiskHazards/_CreateOrEditModal.js',
             modalClass: 'CreateOrEditRiskHazardModal'

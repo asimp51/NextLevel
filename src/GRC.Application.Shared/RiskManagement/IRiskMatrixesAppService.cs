@@ -11,7 +11,7 @@ namespace GRC.RiskManagement
     public interface IRiskMatrixesAppService : IApplicationService 
     {
         Task<PagedResultDto<GetRiskMatrixForViewDto>> GetAll(GetAllRiskMatrixesInput input);
-
+        Task<PagedResultDto<GetRiskMatrixForViewDto>> GetAllAppetite(GetAllRiskMatrixesInput input);
         Task<GetRiskMatrixForViewDto> GetRiskMatrixForView(int id);
 
 		Task<GetRiskMatrixForEditOutput> GetRiskMatrixForEdit(EntityDto input);

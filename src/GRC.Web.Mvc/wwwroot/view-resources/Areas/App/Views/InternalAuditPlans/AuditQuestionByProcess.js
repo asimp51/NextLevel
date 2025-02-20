@@ -1,6 +1,6 @@
 (function () {
     $(function () {
-      
+
         $('#parentHorizontalTab').easyResponsiveTabs({
             type: 'default', //Types: default, vertical, accordion
             width: 'auto', //auto or any width like 600px
@@ -66,7 +66,7 @@
                 },
                 success: function (data) {
                     abp.ui.clearBusy();
-                    $("#" +OrganizationProcessId+"Qpartial" + ChecklistSubClauseId).html("");
+                    $("#" + OrganizationProcessId + "Qpartial" + ChecklistSubClauseId).html("");
                     $("#" + OrganizationProcessId + "Qpartial" + ChecklistSubClauseId).html(data);
                     CKEDITOR.replace('description', {
                         height: '100px',
@@ -125,10 +125,8 @@
             GetQuestionPartial($("#QuestionId1").val(), $("#OrganizationProcessId").val(), $("#ChecklistSubClauseId").val(), $("#InternalAuditPlanChecklistId1").val())
         });
         //$('ul#InnerUl > li.resp-tab-active').attr()
-        $(document).on('click touchstart', '.InnerUl li', function (e) { /*$("").click(function () {*/
+        $(document).on('click', '.InnerUl li', function (e) { /*$("").click(function () {*/
             debugger;
-            var data = $(this)[0].id;
-            $("#SubClauseText").val($(this)[0].innerText);
             $("#OldChecklistSubClauseId").val($("#ChecklistSubClauseId").val());
             var Old = $("#OldChecklistSubClauseId").val();
             var ids = this.id.split("-")
@@ -137,7 +135,7 @@
             var OrganizationProcessId = ids[0];
             $("#OrganizationProcessIdold").val(ids[0]);
 
-            
+
             debugger;
             abp.ui.setBusy();
             $.ajax({
@@ -150,7 +148,7 @@
                     "OrganizationProcessId": OrganizationProcessId,
                     "ChecklistSubClauseId": ids[2], //== 0 ? $("#typeId").val() : auditTypeId
                     "CLC": $("#CLC").val(),
-                   "InternalAuditPlanChecklistId": $("#InternalAuditPlanChecklistId1").val()
+                    "InternalAuditPlanChecklistId": $("#InternalAuditPlanChecklistId1").val()
                 },
                 success: function (data) {
                     abp.ui.clearBusy();
@@ -171,6 +169,8 @@
             var ids = data.split("-")
 
             $("#InnerUl-" + $(this)[0].id).find('li.resp-tab-active').removeClass("resp-tab-active");
+            $("#InnerUl-" + $(this)[0].id).css({ 'height': '500px', 'overflow-y': 'scroll' })
+
             //data = data.split("-");
             //data = data;
             $("#OldChecklistSubClauseId").val($("#ChecklistSubClauseId").val());
@@ -198,7 +198,7 @@
                     debugger;
                     // var ChecklistSubClauseId = $("#ChecklistSubClauseId").val()
                     $("#" + OrganizationProcessIdold + "Qpartial" + Old).html("");
-                    $("#"+OrganizationProcessId +"-Sub-" +ChecklistSubClauseId).addClass("resp-tab-active")
+                    $("#" + OrganizationProcessId + "-Sub-" + ChecklistSubClauseId).addClass("resp-tab-active")
 
                     $("#" + OrganizationProcessId + "Qpartial" + ChecklistSubClauseId).html(data);
                     //  $("#Qpartial" + ChecklistSubClauseId).removeClass("resp-tab-active")

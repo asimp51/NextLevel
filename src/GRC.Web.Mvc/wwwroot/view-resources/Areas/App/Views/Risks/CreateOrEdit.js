@@ -55,7 +55,7 @@
             modalClass: 'CreateOrEditRiskHazardModal'
         });
 
-        var _createOrEditRModal = new app.XL1ModalManager({
+        var _createOrEditRModal = new app.FullScreenModalManager({
             viewUrl: abp.appPath + 'App/RiskHazards/CreateOrEditModal',
             //  scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/RiskHazards/_CreateOrEditModal.js',
             modalClass: 'CreateOrEditRiskHazardModal'

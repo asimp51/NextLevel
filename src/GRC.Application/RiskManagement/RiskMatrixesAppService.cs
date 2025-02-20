@@ -50,31 +50,32 @@ namespace GRC.RiskManagement
 
 			var filteredRiskMatrixes = _riskMatrixRepository.GetAll()
 						.WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false || e.Name.Contains(input.Filter))
-						.WhereIf(!string.IsNullOrWhiteSpace(input.NameFilter), e => e.Name == input.NameFilter);
+						.WhereIf(!string.IsNullOrWhiteSpace(input.NameFilter), e => e.Name == input.NameFilter)
+						.Where(c => c.Type == 1);
 						//WhereIf(!string.IsNullOrWhiteSpace(input.IsDefaultFilter),  e => e.IsDefault == input.IsDefaultFilter);
-			if(filteredRiskMatrixes==null)
-            {
-				using (var unitOfWork = _unitOfWorkManager.Begin())
-				{
-					using (_unitOfWorkManager.Current.SetTenantId(null))
-					{
-						var riskMatrix = await _riskMatrixRepository.FirstOrDefaultAsync(1);
-						if (AbpSession.TenantId != null)
-						{
-							riskMatrix.TenantId = (int?)AbpSession.TenantId;
-						}
+			//if(filteredRiskMatrixes==null)
+   //         {
+			//	using (var unitOfWork = _unitOfWorkManager.Begin())
+			//	{
+			//		using (_unitOfWorkManager.Current.SetTenantId(null))
+			//		{
+			//			var riskMatrix = await _riskMatrixRepository.FirstOrDefaultAsync(1);
+			//			if (AbpSession.TenantId != null)
+			//			{
+			//				riskMatrix.TenantId = (int?)AbpSession.TenantId;
+			//			}
 
 
-						await _riskMatrixRepository.InsertAsync(riskMatrix);
-					}
+			//			await _riskMatrixRepository.InsertAsync(riskMatrix);
+			//		}
 					
-					await unitOfWork.CompleteAsync();
-				}
-				filteredRiskMatrixes = _riskMatrixRepository.GetAll()
-					   .WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false || e.Name.Contains(input.Filter) )
-					   .WhereIf(!string.IsNullOrWhiteSpace(input.NameFilter), e => e.Name == input.NameFilter);
-						//.WhereIf(!string.IsNullOrWhiteSpace(input.IsDefaultFilter), e => e.IsDefault == input.IsDefaultFilter);
-			}
+			//		await unitOfWork.CompleteAsync();
+			//	}
+			//	filteredRiskMatrixes = _riskMatrixRepository.GetAll()
+			//		   .WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false || e.Name.Contains(input.Filter) )
+			//		   .WhereIf(!string.IsNullOrWhiteSpace(input.NameFilter), e => e.Name == input.NameFilter);
+			//			//.WhereIf(!string.IsNullOrWhiteSpace(input.IsDefaultFilter), e => e.IsDefault == input.IsDefaultFilter);
+			//}
 
 			var pagedAndFilteredRiskMatrixes = filteredRiskMatrixes
                 .OrderBy(input.Sorting ?? "id asc")
@@ -104,8 +105,71 @@ namespace GRC.RiskManagement
                 await riskMatrixes.ToListAsync()
             );
          }
-		 
-		 public async Task<GetRiskMatrixForViewDto> GetRiskMatrixForView(int id)
+
+
+        public async Task<PagedResultDto<GetRiskMatrixForViewDto>> GetAllAppetite(GetAllRiskMatrixesInput input)
+        {
+
+            var filteredRiskMatrixes = _riskMatrixRepository.GetAll()
+                        .WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false || e.Name.Contains(input.Filter))
+                        .WhereIf(!string.IsNullOrWhiteSpace(input.NameFilter), e => e.Name == input.NameFilter)
+                        .Where(c => c.Type == 2);
+            //WhereIf(!string.IsNullOrWhiteSpace(input.IsDefaultFilter),  e => e.IsDefault == input.IsDefaultFilter);
+            //if(filteredRiskMatrixes==null)
+            //         {
+            //	using (var unitOfWork = _unitOfWorkManager.Begin())
+            //	{
+            //		using (_unitOfWorkManager.Current.SetTenantId(null))
+            //		{
+            //			var riskMatrix = await _riskMatrixRepository.FirstOrDefaultAsync(1);
+            //			if (AbpSession.TenantId != null)
+            //			{
+            //				riskMatrix.TenantId = (int?)AbpSession.TenantId;
+            //			}
+
+
+            //			await _riskMatrixRepository.InsertAsync(riskMatrix);
+            //		}
+
+            //		await unitOfWork.CompleteAsync();
+            //	}
+            //	filteredRiskMatrixes = _riskMatrixRepository.GetAll()
+            //		   .WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false || e.Name.Contains(input.Filter) )
+            //		   .WhereIf(!string.IsNullOrWhiteSpace(input.NameFilter), e => e.Name == input.NameFilter);
+            //			//.WhereIf(!string.IsNullOrWhiteSpace(input.IsDefaultFilter), e => e.IsDefault == input.IsDefaultFilter);
+            //}
+
+            var pagedAndFilteredRiskMatrixes = filteredRiskMatrixes
+                .OrderBy(input.Sorting ?? "id asc")
+                .PageBy(input);
+
+            var riskMatrixes = from o in pagedAndFilteredRiskMatrixes
+                               join o7 in _lookup_userRepository.GetAll() on o.CreatorUserId equals o7.Id into j7
+                               from s7 in j7.DefaultIfEmpty()
+                               select new GetRiskMatrixForViewDto()
+                               {
+                                   RiskMatrix = new RiskMatrixDto
+                                   {
+                                       Name = o.Name,
+                                       IsDefault = o.IsDefault,
+                                       Id = o.Id,
+                                       CreationTime = o.CreationTime,
+                                       CreatorUserId = o.CreatorUserId
+                                   },
+
+                                   UserName = s7 == null || s7.FullName == null ? "" : s7.FullName.ToString(),
+
+                               };
+
+            var totalCount = await filteredRiskMatrixes.CountAsync();
+
+            return new PagedResultDto<GetRiskMatrixForViewDto>(
+                totalCount,
+                await riskMatrixes.ToListAsync()
+            );
+        }
+
+        public async Task<GetRiskMatrixForViewDto> GetRiskMatrixForView(int id)
          {
             var riskMatrix = await _riskMatrixRepository.GetAsync(id);
 
