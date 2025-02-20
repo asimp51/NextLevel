@@ -42,6 +42,10 @@
 
 
     <style>
+        .custom-image-item {
+            background-image: url(data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0idXRmLTgiPz48c3ZnIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIgeG1sbnM6eGxpbms9Imh0dHA6Ly93d3cudzMub3JnLzE5OTkveGxpbmsiIHg9IjBweCIgeT0iMHB4IiB2aWV3Qm94PSIwIDAgMjYgMjYiIHN0eWxlPSJlbmFibGUtYmFja2dyb3VuZDpuZXcgMCAwIDI2IDI2OyIgeG1sOnNwYWNlPSJwcmVzZXJ2ZSI+PHN0eWxlIHR5cGU9InRleHQvY3NzIj4uc3Qwe2ZpbGw6IzNEM0QzRDt9PC9zdHlsZT48Zz48cGF0aCBjbGFzcz0ic3QwIiBkPSJNMjUsN2MwLTAuMi0wLjEtMC42LTAuMy0wLjdDMjQuNiw2LjEsMjQuNCw2LDI0LjIsNkgxNnY1LjdsMS45LDEuN0wyNSw3eiIvPjxwYXRoIGNsYXNzPSJzdDAiIGQ9Ik0xLDIybDE0LDNWMUwxLDRWMjJ6IE04LDEwYzEuNywwLDMsMS44LDMsNGMwLDIuMi0xLjMsNC0zLDRzLTMtMS44LTMtNEM1LDExLjgsNi4zLDEwLDgsMTB6Ii8+PHBhdGggY2xhc3M9InN0MCIgZD0iTTE4LDE1bC0yLTJsMCw4bDguMiwwYzAuMiwwLDAuNC0wLjEsMC42LTAuM2MwLjItMC4yLDAuMi0wLjQsMC4yLTAuNkwyNSw5TDE4LDE1TDE4LDE1eiIvPjxlbGxpcHNlIGNsYXNzPSJzdDAiIGN4PSI4IiBjeT0iMTQiIHJ4PSIyIiByeT0iMyIvPjwvZz48L3N2Zz4NCg==);
+            background-repeat: no-repeat;
+        }
         .weekDays-selector input {
             display: none !important;
         }
@@ -101,10 +105,47 @@
 {
     <script src="~/SmartAdmin1/js/vendors.bundle.js" asp-append-version="true"></script>
     <script abp-src="/view-resources/Areas/App/Views/_Bundles/sample-report.js" asp-append-version="true"></script>
+    <script abp-src="/view-resources/Areas/App/Views/Todolists/Index.js" asp-append-version="true"></script>
+    <script>
+
+        function CustomizeMenuActions(s, e) {
+            var itemDisabled = ko.observable(true);
+            // Access the report preview directly
+            var reportPreview = s.GetReportPreview();
+
+            // Subscribe to the exportDisabled observable
+            if (reportPreview) {
+                reportPreview.exportDisabled.subscribe(function (newValue) {
+                    itemDisabled(newValue);
+                });
+
+                // Initialize the itemDisabled observable
+                itemDisabled(reportPreview.exportDisabled());
+
+                var sendViaEmailItem = {
+                    id: 'sendEmail',
+                    imageClassName: 'custom-image-item',
+                    text: 'Send via Email',
+                    visible: true,
+                    disabled: itemDisabled,
+                    clickAction: function () {
+                        abp.event.trigger('app.SendEmail');
+
+                        // debugger
+                        // s.PerformCustomDocumentOperation('someone@test.com')
+                        //     .done((arg) => alert('Document ' + arg.documentId + " : " + arg.message));
+                    }
+                };
+                e.Actions.push(sendViaEmailItem);
+            }
+        }
+
+    </script>
+
 }
 
 <div  class="mb-4">
-    <form asp-action="Report" method="get">
+    <form asp-action="Report" method="get" id="formclear">
     <div class="row ">
             <div class="col-md-3 mb-3">
                 <label for="organization_UnitIds" class="form-label">@L("Company")*</label>
@@ -118,21 +159,29 @@
                     <!-- Options will be added dynamically via AJAX -->
                 </select>
 </div>
-        <div class="col-md-3 mb-3">
+             <div class="col-md-3 mb-3">
+                <label for="assignedTo1" class="form-label">@L("AssignedTo")*</label>
+
+                <select id="assignedTo1" name="assignedTo1" class="form-control select2-employee1">
+                    <!-- Options will be added dynamically via AJAX -->
+                </select>
+             </div>
+       @*  <div class="col-md-3 mb-3">
             <label class="form-label" for="ManagementReview_StartTime">@L("AssignedTo")</label>
             @Html.DropDownList("assignedTo1", new SelectList(ViewData["TodolistUserList"] as List<SelectListItem>, "Value", "Text"), @L("SelectAUser"), new { @class = "form-control select2-employee1" })
-        </div>
+        </div> *@
         <div class="col-md-3 mb-3">
             <label class="form-label" for="ManagementReview_StartTime">@L("TaskStatus")</label>
             @Html.DropDownList("status", new SelectList(ViewData["TaskStatus"] as List<SelectListItem>, "Value", "Text"), @L("SelectPlease"), new { @class = "form-control status-input",  })
         </div>
-        <div class="col-md-3 mb-3">
-            <label class="form-label" for="ManagementReview_MeetingLocation">@L("TaskPriority")</label>
-            @Html.DropDownList("priority", new SelectList(ViewData["TaskPriority"] as List<SelectListItem>, "Value", "Text"), @L("SelectPlease"), new { @class = "form-control priority-input",  })
-
-        </div>
+        
     </div>
     <div class="row ">
+            <div class="col-md-3 mb-3">
+                <label class="form-label" for="ManagementReview_MeetingLocation">@L("TaskPriority")</label>
+                @Html.DropDownList("priority", new SelectList(ViewData["TaskPriority"] as List<SelectListItem>, "Value", "Text"), @L("SelectPlease"), new { @class = "form-control priority-input", })
+
+            </div>
         <div class="col-md-3 mb-3">
             <label class="form-label" for="ManagementReview_StartTime">@L("From")</label>
             <input type="text" class="form-control date-picker" name="from" id="From">
@@ -155,6 +204,7 @@
                 <span class="fal fa-search mr-1"></span>
                 Search
             </button>
+                <button class="btn btn-sm ms-2 btn-primary waves-effect waves-themed" type="button" id="clear">Clear All</button>
 
         </div>
     </div>
@@ -163,10 +213,56 @@
 </div>
 <br />
 <br />
-@Html.DevExpress().WebDocumentViewer("DocumentViewer").Height("1000px").Bind(Model)
+<div class="content d-flex flex-column flex-column-fluid">
+    
+    <div class="@(await GetContainerClass())">
+        <div class="card card-custom gutter-b">
+            <div class="card-body">
+
+
+
+                @{
+                    var documentViewer = Html.DevExpress().WebDocumentViewer("DocumentViewer")
+                    .Height("1000px")
+                    .Bind(Model)
+                    .ClientSideEvents(configure => { configure.CustomizeMenuActions("CustomizeMenuActions"); });
+                }
+                @documentViewer
+
+
+            </div>
+        </div>
+    </div>
+</div>
+@* @Html.DevExpress().WebDocumentViewer("DocumentViewer").Height("1000px").Bind(Model)
+ *@
 
 <script type="module">
     async function main() {
+        $(document).on('click', '#sendBtn', function () {
+            debugger
+           // e.preventDefault();
+            var dropDownTreeInstance = ej.base.getComponent(document.getElementById('UserIds'), 'dropdowntree');
+
+            var selectedIds = dropDownTreeInstance.value;
+            var transformedValues = selectedIds.map(function (val) {
+                var parts = val.split('-');
+                return parts.length > 1 ? parts[1] : null;
+            }).filter(function (val) {
+                return val !== null;
+            });
+            var currentUrl = window.location.href;
+            var segments = currentUrl.split('/');
+            var id = segments.pop();
+            var Customdata = {
+                UserIds: transformedValues,
+                Type: "TaskReport",
+                Body: CKEDITOR.instances.description.getData(),
+                //Id: id
+            }
+            DocumentViewer.PerformCustomDocumentOperation(JSON.stringify(Customdata));
+
+        })
     $('#organization_UnitIds').select2({
         placeholder: "Select Company",
         allowClear: true,
@@ -177,6 +273,11 @@
             allowClear: true,
             width: 'resolve'
         });
+        $('#assignedTo1').select2({
+            placeholder: "Select User",
+            allowClear: true,
+            width: 'resolve'
+        });
     $(document).on('change', '#organization_UnitIds', function (e) {
         debugger
         var selectedValues = $(this).val();
@@ -184,7 +285,9 @@
             return this.id;
         }).get();
         var companyId = selectedValues.join(', ');
-
+            if (!companyId || companyId.length === 0) {
+                return;
+            }
         abp.ajax({
             url: abp.appPath + 'App/Todolists/GetDataCompanyofDeparment',
             type: 'GET',
@@ -193,102 +296,74 @@
             success: function (response) {
 
                 debugger
-                //  var $listBoxUser = $('#SkillSetUserID');
                 var $listBoxDepartment = $('#departmentUserID');
-                //  var $listBox = $('#SkillSetDesignationUserID');
-                //    $listBoxUser.empty();
-                //   $listBox.empty();
+               
                 $listBoxDepartment.empty();
-                // var users = response.skillSetUserList;
                 var groupedUsersDepartment = response.deparment;
-                //  var groupedUsers = response.skillSetUserListByDesignation;
-
-                // $.each(groupedUsers, function (index, item) {
-                //     var option = new Option(item.text, item.value);
-                //     if (item.Disabled) {
-                //         option.disabled = true;
-                //     }
-
-                //     if (item.group && item.group.name) {
-                //         var $optgroup = $('#SkillSetDesignationUserID optgroup[label="' + item.group.name + '"]');
-                //         if ($optgroup.length === 0) {
-                //             $listBox.append('<optgroup label="' + item.group.name + '"></optgroup>');
-                //             $optgroup = $('#SkillSetDesignationUserID optgroup[label="' + item.group.name + '"]');  // Re-select the new optgroup after appending
-                //         }
-                //         $optgroup.append(option);
-                //     } else {
-                //         $listBox.append(option);
-                //     }
-                // });
-
+                
                 $.each(groupedUsersDepartment, function (index, dep) {
                         var option = new Option(dep.displayName, dep.id);
                     $listBoxDepartment.append(option);
-                    // if (dep.Disabled) {
-                    //     option.disabled = true;
-                    // }
-                    // if (dep.group && dep.group.name) {
-                    //     var $optgroup = $('#SkillSetDepartmentUserID optgroup[label="' + dep.group.name + '"]');
-                    //     if ($optgroup.length === 0) {
-                    //         $listBoxDepartment.append('<optgroup label="' + dep.group.name + '"></optgroup>');
-                    //         $optgroup = $('#SkillSetDepartmentUserID optgroup[label="' + dep.group.name + '"]');  // Re-select the new optgroup after appending
-                    //     }
-                    //     $optgroup.append(option);
-                    // } else {
-                    //     $listBoxDepartment.append(option);
-                    // }
+                    
                 });
-                // $.each(users, function (index, companyUser) {
-                //     var option = new Option(companyUser.text, companyUser.value);
-                //     if (companyUser.Disabled) {
-                //         option.disabled = true;
-                //     }
-                //     $listBoxUser.append(option);
-                // });
-                // Initialize Select2 with templates for images
-                // function formatOption(dep) {
-                //     debugger
-                //     if (!dep.id) {
-                //         return dep.text;
-                //     }
-                //     var profilePicture = "/Profile/GetProfilePictureByUser?userId=" + dep.id;
-                //     var $dep = $(
-                //         '<span><img src="' + profilePicture + '" class="profile-image-sm rounded-circle" style="width: 20px; height: 20px; margin-right: 8px;" />' +
-                //         dep.text + '</span>'
-                //     );
-                //     return $dep;
-                // }
-
-                // $listBox.select2({
-                //     templateResult: formatOption,
-                //     templateSelection: formatOption,
-                //     escapeMarkup: function (markup) {
-                //         return markup; // Allow HTML
-                //     }
-                // });
-
-                $listBoxDepartment.select2({
-                    templateResult: formatOption,
-                    templateSelection: formatOption,
-                    escapeMarkup: function (markup) {
-                        return markup;
-                    }
-                });
-
-                // $listBoxUser.select2({
-                //     templateResult: formatOption,
-                //     templateSelection: formatOption,
-                //     escapeMarkup: function (markup) {
-                //         return markup;
-                //     }
-                // });
-
+               
             },
             error: function (xhr, status, error) {
                 abp.notify.error("Error: " + error);
             }
         });
     });
+        $(document).on('change', '#departmentUserID', function (e) {
+            debugger
+           
+            var department =  parseInt($(this).val(), 10);
+            if (isNaN(department)) {
+                return;
+            }
+            var selectedIds = $(this).find('option:selected').map(function () {
+                return this.id;
+            }).get();
+            var selectedValues = $("#organization_UnitIds").val();
+            var companyId = selectedValues.join(', ');
+            
+            abp.ajax({
+                url: abp.appPath + 'App/Todolists/GetDeparmentofUser',
+                type: 'GET',
+                data: { companyId: companyId, department: department },
+                contentType: 'application/json',
+                success: function (response) {
+
+                    debugger
+                    var $listBoxUser = $('#assignedTo1');
+                   
+                      $listBoxUser.empty();
+                  
+                    var users = response.user;
+
+                    $.each(users, function (index, item) {
+                        var option = new Option(item.displayName, item.id);
+                        $listBoxUser.append(option);
+                  
+                     });
+
+
+                },
+                error: function (xhr, status, error) {
+                    abp.notify.error("Error: " + error);
+                }
+            });
+        });
+      
+       
+        $(document).on("click", '#clear', function () {
+            debugger
+            $('select').val(null).trigger('change');
+            $('#organization_UnitIds').val(null).trigger('change');
+            $('#departmentUserID').val(null).trigger('change');
+            $('#assignedTo1').val(null).trigger('change');
+            $('input[type="text"], input[type="password"], textarea').val('');
+            $('input[type="date"]').val('');
+        });
     }
     main();
 </script>

@@ -58,9 +58,11 @@ namespace GRC.Web.Areas.App.Controllers
         private readonly IHttpContextAccessor _contextAccessor;
         private readonly IAbpSession _session;
         private readonly IWebHostEnvironment _hostingEnvironment;
+        private readonly IManagementReviewsAppService _managementReviewsAppService;
 
-        public TodolistsController(IWebHostEnvironment hostingEnvironment, IAbpSession session, IHttpContextAccessor contextAccessor, IAppConfigurationAccessor configurationAccessor, IRepository<TodoStatus> todoStatusRepository, ITodolistsAppService todolistsAppService, UserManager userManager)
+        public TodolistsController(IWebHostEnvironment hostingEnvironment, IAbpSession session, IHttpContextAccessor contextAccessor, IAppConfigurationAccessor configurationAccessor, IRepository<TodoStatus> todoStatusRepository, ITodolistsAppService todolistsAppService, UserManager userManager, IManagementReviewsAppService managementReviewsAppService)
         {
+            _managementReviewsAppService = managementReviewsAppService;
             _appConfiguration = configurationAccessor.Configuration;
             _contextAccessor = contextAccessor;
             _session = session;
@@ -922,7 +924,13 @@ namespace GRC.Web.Areas.App.Controllers
           
 
         }
-       
+        public async Task<PartialViewResult> SendEmail()
+        {
+            ViewBag.UserList = await _managementReviewsAppService.UserListWithDepartment();
+
+            return PartialView("_SendEmail");
+
+        }
         public async Task<ActionResult> Report(int? Assignedby, int? assignedTo1, int? Status, int? Priority, DateTime? From, DateTime? To, DateTime? DueTo, DateTime? DueFrom, string Title)
         {
             var users = await _todolistsAppService.GetAllUserForTableDropdown();
@@ -967,6 +975,7 @@ namespace GRC.Web.Areas.App.Controllers
                                  Title = tl == null ? string.Empty : tl.Todolist.Title,
                                  Description = tl == null ? string.Empty : tl.Todolist.Description,
                                  AutoCode = tl == null ? string.Empty : tl.Todolist.AutoCode,
+                                 TenantId = tl.Todolist.TenantId,
                                  DueDate = tl == null ? null : tl.Todolist.DueDate,
                                  CreationTime = tl == null ? DateTime.Now : tl.Todolist.CreationTime,
                                  Id = tl == null ? 0 : tl.Todolist.Id,
@@ -995,6 +1004,7 @@ namespace GRC.Web.Areas.App.Controllers
                          Title = item.Title,
                          Description = item.Description,
                          AutoCode = item.AutoCode,
+                         TenantId = item.TenantId,
                          DueDate = item.DueDate,
                          CreationTime = item.CreationTime,
                          Id = item.Id,
@@ -1034,6 +1044,7 @@ namespace GRC.Web.Areas.App.Controllers
                         Title = item.Title,
                         Description = item.Description,
                         AutoCode = item.AutoCode,
+                        TenantId = item.TenantId,
                         DueDate = item.DueDate,
                         CreationTime = item.CreationTime,
                         Id = item.Id,
@@ -1079,6 +1090,7 @@ namespace GRC.Web.Areas.App.Controllers
                   Title = item.Title,
                   Description = item.Description,
                   AutoCode = item.AutoCode,
+                  TenantId = item.TenantId,
                   DueDate = item.DueDate,
                   CreationTime = item.CreationTime,
                   Id = item.Id,
@@ -1120,6 +1132,7 @@ namespace GRC.Web.Areas.App.Controllers
                         Title = item.Title,
                         Description = item.Description,
                         AutoCode = item.AutoCode,
+                        TenantId = item.TenantId,
                         DueDate = item.DueDate,
                         CreationTime = item.CreationTime,
                         Id = item.Id,
@@ -1175,6 +1188,7 @@ namespace GRC.Web.Areas.App.Controllers
                         Title = item.Title,
                         Description = item.Description,
                         AutoCode = item.AutoCode,
+                        TenantId = item.TenantId,
                         DueDate = item.DueDate,
                         CreationTime = item.CreationTime,
                         Id = item.Id,
@@ -1231,12 +1245,11 @@ namespace GRC.Web.Areas.App.Controllers
             return Json(viewModel);
         }
         [HttpGet]
-        public async Task<JsonResult> GetDeparmentofUser(string department)
+        public async Task<JsonResult> GetDeparmentofUser(int department, string companyId)
         {
             var viewModel = new TodoListDepartmentUserCompanyDto()
             {
-               // SkillSetUserList = await _todolistsAppService.UserListWithDepartmentCompany(department),
-
+                User = await _todolistsAppService.GetAllUserForDeparmentTableDropdown(department, companyId)
             };
             return Json(viewModel);
         }
