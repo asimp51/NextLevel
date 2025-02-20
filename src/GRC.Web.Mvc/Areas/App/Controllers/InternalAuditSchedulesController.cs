@@ -31,6 +31,7 @@ using System.IO;
 using DocumentFormat.OpenXml.Office2010.Excel;
 using GRC.Web.Areas.App.DataSources;
 using GRC.BCM.Dtos;
+using GRC.MRM;
 
 namespace GRC.Web.Areas.App.Controllers
 {
@@ -66,8 +67,9 @@ namespace GRC.Web.Areas.App.Controllers
 		private readonly IRepository<User, long> _userRepository;
 		private readonly IRepository<UserRole, long> _userRoleRepository;
 		private readonly IRepository<Role> _roleRepository;
+        private readonly IManagementReviewsAppService _managementReviewsAppService;
 
-		public InternalAuditSchedulesController(IRepository<Role> roleRepository,IRepository<UserRole, long> userRoleRepository,IRepository<User, long> userRepository,IRepository<InternalAuditScheduleAuditCriterias> internalAuditScheduleAuditCriteriaRepository, IInternalAuditSchedulesAppService internalAuditSchedulesAppService, IRepository<OrganizationUnit, long> organizationUnitRepository, IRepository<InternalAuditScheduleDepartments> internalAuditScheduleDepartmentRepository, IRepository<LTAuditCriteria> ltAuditCriteriaRepository, IRepository<LTAuditType, int> lookup_ltAuditTypeRepository, IRisksAppService risksAppService)
+        public InternalAuditSchedulesController(IRepository<Role> roleRepository,IRepository<UserRole, long> userRoleRepository,IRepository<User, long> userRepository,IRepository<InternalAuditScheduleAuditCriterias> internalAuditScheduleAuditCriteriaRepository, IInternalAuditSchedulesAppService internalAuditSchedulesAppService, IRepository<OrganizationUnit, long> organizationUnitRepository, IRepository<InternalAuditScheduleDepartments> internalAuditScheduleDepartmentRepository, IRepository<LTAuditCriteria> ltAuditCriteriaRepository, IRepository<LTAuditType, int> lookup_ltAuditTypeRepository, IRisksAppService risksAppService, IManagementReviewsAppService managementReviewsAppService)
 		{
 			_internalAuditSchedulesAppService = internalAuditSchedulesAppService;
 			_organizationUnitRepository = organizationUnitRepository;
@@ -79,8 +81,10 @@ namespace GRC.Web.Areas.App.Controllers
 			_userRoleRepository = userRoleRepository;
 			_roleRepository = roleRepository;
             _risksAppService = risksAppService;
+            _managementReviewsAppService = managementReviewsAppService;
+
         }
-		public async Task<ActionResult> Index(GetAllInternalAuditSchedulesInput input)
+        public async Task<ActionResult> Index(GetAllInternalAuditSchedulesInput input)
         {
 
 
@@ -568,6 +572,13 @@ namespace GRC.Web.Areas.App.Controllers
                 k++;
             }
             return array;
+        }
+        public async Task<PartialViewResult> SendEmail()
+        {
+            ViewBag.UserList = await _managementReviewsAppService.UserListWithDepartment();
+
+            return PartialView("_SendEmail");
+
         }
     }
 }

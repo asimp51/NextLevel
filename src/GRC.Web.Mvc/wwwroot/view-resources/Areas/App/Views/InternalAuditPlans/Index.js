@@ -23,7 +23,15 @@
             scriptUrl: abp.appPath + "view-resources/Areas/App/Views/ChecklistDetails/_GetAuditPlanChecklistModel.js",
             modalClass: "SelectAuditPlanChecklist"
         });
-
+        var _sendEmailModal = new app.ModalManager({
+            viewUrl: abp.appPath + 'App/ManagementReviews/SendEmail',
+            scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/ManagementReviews/MinutesView.js',
+            modalClass: 'SendEmailModal'
+        });
+        abp.event.on('app.SendEmail', function () {
+            debugger
+            _sendEmailModal.open();
+        });
         $('.checklist').click(function () {
             debugger;
             var id = $(this)[0].id;
@@ -47,7 +55,7 @@
             }
             else {
                 // _createModal.open({ auditPlanid: id });
-                                abp.ui.setBusy();
+                abp.ui.setBusy();
 
                 //   }
                 $.ajax({

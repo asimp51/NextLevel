@@ -287,7 +287,151 @@ namespace GRC.Authorization.Users.Importing
                             }
                         }
                     }
-                    else 
+                    else if (args.Type == "TaskReport")
+                    {
+                      
+                        var usermain = await UserManager.GetUserByIdAsync(args.UserId.Value);
+                       
+                       
+                            foreach (var itm in args.UserIds)
+                            {
+                                var userInfo = await UserManager.GetUserByIdAsync(itm);
+
+                            MailMessage mail = new MailMessage
+                                {
+                                    Subject = "Task Report",
+                                    Body = args.Body.ToString(),
+                                    IsBodyHtml = true,
+                                    To = { userInfo.EmailAddress },
+                                    From = new MailAddress(usermain.EmailAddress)
+                                };
+                                //var emailBody = new BodyBuilder();
+                                //emailBody.Attachments.Add("calendar.ics", ms);
+                                using (var stream = new MemoryStream(args.attachmentData))
+                                {
+                                    var attachedDoc = new System.Net.Mail.Attachment(stream, args.fileName, args.mimeType);
+                                    mail.Attachments.Add(attachedDoc);
+
+                                  
+
+                                    AsyncHelper.RunSync(() => _emailSender.SendAsync(mail));
+                                    // Example of sending the email (Assuming you have a method for this)
+                                }
+                                //    var attachedDoc = new System.Net.Mail.Attachment(args.attachmentData, fileName, mimeType);
+                                //   mail.Attachments.Add(args.Attachment);
+
+
+
+                            }
+                        
+                    }
+                    else if (args.Type == "RiskReport")
+                    {
+                        var usermain = await UserManager.GetUserByIdAsync(args.UserId.Value);
+
+                        foreach (var itm in args.UserIds)
+                        {
+                            var userInfo = await UserManager.GetUserByIdAsync(itm);
+
+                            MailMessage mail = new MailMessage
+                            {
+                                Subject = "Risk Report",
+                                Body = args.Body.ToString(),
+                                IsBodyHtml = true,
+                                To = { userInfo.EmailAddress },
+                                From = new MailAddress(usermain.EmailAddress)
+                            };
+                           
+                            using (var stream = new MemoryStream(args.attachmentData))
+                            {
+                                var attachedDoc = new System.Net.Mail.Attachment(stream, args.fileName, args.mimeType);
+                                mail.Attachments.Add(attachedDoc);
+
+                                AsyncHelper.RunSync(() => _emailSender.SendAsync(mail));
+                            }
+                        }
+                    }
+                    else if (args.Type == "AuditPlan")
+                    {
+                        var usermain = await UserManager.GetUserByIdAsync(args.UserId.Value);
+
+                        foreach (var itm in args.UserIds)
+                        {
+                            var userInfo = await UserManager.GetUserByIdAsync(itm);
+
+                            MailMessage mail = new MailMessage
+                            {
+                                Subject = "Audit Plan",
+                                Body = args.Body.ToString(),
+                                IsBodyHtml = true,
+                                To = { userInfo.EmailAddress },
+                                From = new MailAddress(usermain.EmailAddress)
+                            };
+
+                            using (var stream = new MemoryStream(args.attachmentData))
+                            {
+                                var attachedDoc = new System.Net.Mail.Attachment(stream, args.fileName, args.mimeType);
+                                mail.Attachments.Add(attachedDoc);
+
+                                AsyncHelper.RunSync(() => _emailSender.SendAsync(mail));
+                            }
+                        }
+
+                    }
+                    else if (args.Type == "AuditReport")
+                    {
+                        var usermain = await UserManager.GetUserByIdAsync(args.UserId.Value);
+
+                        foreach (var itm in args.UserIds)
+                        {
+                            var userInfo = await UserManager.GetUserByIdAsync(itm);
+
+                            MailMessage mail = new MailMessage
+                            {
+                                Subject = "Audit Report",
+                                Body = args.Body.ToString(),
+                                IsBodyHtml = true,
+                                To = { userInfo.EmailAddress },
+                                From = new MailAddress(usermain.EmailAddress)
+                            };
+
+                            using (var stream = new MemoryStream(args.attachmentData))
+                            {
+                                var attachedDoc = new System.Net.Mail.Attachment(stream, args.fileName, args.mimeType);
+                                mail.Attachments.Add(attachedDoc);
+
+                                AsyncHelper.RunSync(() => _emailSender.SendAsync(mail));
+                            }
+                        }
+                    }
+                    else if (args.Type == "IncidentReport")
+                    {
+                        var usermain = await UserManager.GetUserByIdAsync(args.UserId.Value);
+
+                        foreach (var itm in args.UserIds)
+                        {
+                            var userInfo = await UserManager.GetUserByIdAsync(itm);
+
+                            MailMessage mail = new MailMessage
+                            {
+                                Subject = "Incident Report",
+                                Body = args.Body.ToString(),
+                                IsBodyHtml = true,
+                                To = { userInfo.EmailAddress },
+                                From = new MailAddress(usermain.EmailAddress)
+                            };
+
+                            using (var stream = new MemoryStream(args.attachmentData))
+                            {
+                                var attachedDoc = new System.Net.Mail.Attachment(stream, args.fileName, args.mimeType);
+                                mail.Attachments.Add(attachedDoc);
+
+                                AsyncHelper.RunSync(() => _emailSender.SendAsync(mail));
+                            }
+                        }
+                    }
+
+                    else
                     {
                         foreach (var itm in args.UserIds)
                         {

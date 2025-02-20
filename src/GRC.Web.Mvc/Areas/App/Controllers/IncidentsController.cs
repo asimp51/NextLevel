@@ -51,6 +51,7 @@ using Microsoft.WindowsAzure.Storage.Blob;
 using NPOI.HPSF;
 using Abp.Timing;
 using DocumentFormat.OpenXml.Spreadsheet;
+using GRC.MRM;
 namespace GRC.Web.Areas.App.Controllers
 {
     [Area("App")]
@@ -78,8 +79,9 @@ namespace GRC.Web.Areas.App.Controllers
         private static readonly string subscriptionKey = "FjWU5dH8tg862xUMYOkiRpH7cceIy1XnV0lJFq0PC8AyTuy7R6l3JQQJ99AKAC5RqLJROXZFAAAgAZMP2FNA";
         private static readonly string baseUrl = "https://atlas.microsoft.com/map/static/png";
         private readonly IBlobMethods _blobMethods;
+        private readonly IManagementReviewsAppService _managementReviewsAppService;
 
-        public IncidentsController(IBlobMethods blobMethods,IAbpSession session, IHttpContextAccessor contextAccessor,IRepository<OrganizationUnit, long> lookup_organizationUnitRepository, IRepository<IncidentCollaboration> incidentCollaborationRepository, IAppConfigurationAccessor configurationAccessor, IRepository<ProjectFile> projectFileRepository, IRepository<GRC.WorkManagement.Project> projectRepository, IRepository<IncidentResponce> incidentResponceRepository, IRepository<IncidentInjury> incidentInjuryRepository, IRepository<IncidentFile> incidentFileRepository, IIncidentFilesAppService incidentFilesAppService, TenantManager tenantManager, UserManager userManager, IHostEnvironment env, IIncidentsAppService incidentsAppService)
+        public IncidentsController(IBlobMethods blobMethods,IAbpSession session, IHttpContextAccessor contextAccessor,IRepository<OrganizationUnit, long> lookup_organizationUnitRepository, IRepository<IncidentCollaboration> incidentCollaborationRepository, IAppConfigurationAccessor configurationAccessor, IRepository<ProjectFile> projectFileRepository, IRepository<GRC.WorkManagement.Project> projectRepository, IRepository<IncidentResponce> incidentResponceRepository, IRepository<IncidentInjury> incidentInjuryRepository, IRepository<IncidentFile> incidentFileRepository, IIncidentFilesAppService incidentFilesAppService, TenantManager tenantManager, UserManager userManager, IHostEnvironment env, IIncidentsAppService incidentsAppService, IManagementReviewsAppService managementReviewsAppService)
         {
             _lookup_organizationUnitRepository = lookup_organizationUnitRepository;
             _projectFileRepository = projectFileRepository;
@@ -100,6 +102,8 @@ namespace GRC.Web.Areas.App.Controllers
             _mapsRenderingClient = new MapsRenderingClient(credential);
             _httpClient = new HttpClient();
             _blobMethods = blobMethods;
+            _managementReviewsAppService = managementReviewsAppService;
+
 
         }
 
@@ -1193,8 +1197,15 @@ namespace GRC.Web.Areas.App.Controllers
             return View(report);
            
         }
-     }
+        public async Task<PartialViewResult> SendEmail()
+        {
+            ViewBag.UserList = await _managementReviewsAppService.UserListWithDepartment();
 
+            return PartialView("_SendEmail");
+
+        }
+    }
+   
     public class SearchResult
     { 
         public string Name { get; set; } 

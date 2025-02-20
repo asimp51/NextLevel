@@ -34,7 +34,15 @@
 			scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/Incidents/_CreateModal.js',
 			modalClass: 'CreateIncidentModal'
 		});
-
+		var _sendEmailModal = new app.ModalManager({
+			viewUrl: abp.appPath + 'App/ManagementReviews/SendEmail',
+			scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/ManagementReviews/MinutesView.js',
+			modalClass: 'SendEmailModal'
+		});
+		abp.event.on('app.SendEmail', function () {
+			debugger
+			_sendEmailModal.open();
+		});
 		var getDateFilter = function (element) {
 			if (element.data("DateTimePicker").date() == null) {
 				return null;

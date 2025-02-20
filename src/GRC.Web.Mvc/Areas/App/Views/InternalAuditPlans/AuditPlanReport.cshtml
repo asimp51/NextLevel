@@ -29,6 +29,8 @@
 {
     <script src="~/SmartAdmin1/js/vendors.bundle.js" asp-append-version="true"></script>
     <script abp-src="/view-resources/Areas/App/Views/_Bundles/sample-report.js" asp-append-version="true"></script>
+    <script abp-src="/view-resources/Areas/App/Views/InternalAuditPlans/Index.js" asp-append-version="true"></script>
+
     <script>
               function CustomizeMenuActions(s, e) {
              var itemDisabled = ko.observable(true);
@@ -93,7 +95,6 @@
 
 <script>
 
-    debugger;
     $(document).on('click', '#sendBtn', function () {
         debugger
 
@@ -113,7 +114,7 @@
                 UserIds:transformedValues,
                 Type:"AuditPlan",
                 Body:CKEDITOR.instances.description.getData(),
-                Id:id
+                //Id:id
             }
                 DocumentViewer.PerformCustomDocumentOperation(JSON.stringify(Customdata));
 
