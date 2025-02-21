@@ -59,6 +59,10 @@ namespace GRC.Web.Areas.App.DataSources
         public virtual string BodyPartDataName { get; set; }
         public virtual string UnsafeWorkplaceDataNames { get; set; }
         public virtual string UnsafePracticeDataNames { get; set; }
+        public List<CreateOrEditIncidentVehicleDto> Transport { get; set; }
 
+        public int IncidentInjuryCount { get; set; }
+
+        public int TransportCount { get; set; }
     }
 }

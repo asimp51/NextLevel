@@ -2479,79 +2479,89 @@ namespace GRC.Inspection
                 output.IncidentPreventionData = string.Join(", ", preventionDataNames);
             }
 
-            // Process IncidentInjury list
-            foreach (var injury in output.IncidentInjury)
+            if(output.IncidentInjury.Count()==0)
             {
-                if (injury.LTDesignationId != null)
-                {
-                    var lookupDesignation = await _ltdesignationRepository.FirstOrDefaultAsync((int)injury.LTDesignationId);
-                    injury.InjuryDesignation = lookupDesignation?.DesignationTitle?.ToString();
-                }
-
-                if (injury.OrganizationUnitId != null)
-                {
-                    var lookupDepartment = await _organizationUnitRepository.FirstOrDefaultAsync((long)injury.OrganizationUnitId);
-                    injury.InjuryDepartment = lookupDepartment?.DisplayName?.ToString();
-                }
-                if (injury.InjuryClassificationId != null)
-                {
-                    var _lookupInjurycalssification = await _lookup_injuryClassificationRepository.FirstOrDefaultAsync((int)injury.InjuryClassificationId);
-                    injury.InjuryClassificationName = _lookupInjurycalssification?.Name?.ToString();
-                }
-                if (injury.InjuryNatureData != null)
-                {
-                    var injuryNatureDataArray = injury.InjuryNatureData.Split(',').Select(item => item.Trim()).ToArray();
-                    var injuryNatureDataNames = new List<string>();
-
-                    foreach (var injNatId in injuryNatureDataArray)
-                    {
-                        if (int.TryParse(injNatId, out int injuryNatureId))
-                        {
-                            var incidentInjuryNature = await _injuryNatureRepository.FirstOrDefaultAsync(injuryNatureId);
-                            if (incidentInjuryNature != null)
-                            {
-                                injuryNatureDataNames.Add(incidentInjuryNature.InjuryNatureName.ToString());
-                            }
-                        }
-                    }
-                    injury.InjuryNatureDataName = string.Join(", ", injuryNatureDataNames);
-                }
-                if (injury.IncidentTreatmentData != null)
-                {
-                    var incidentTreatementDataArray = injury.IncidentTreatmentData.Split(',').Select(item => item.Trim()).ToArray();
-                    var incidentTreatementDataNames = new List<string>();
-                    foreach (var injtreId in incidentTreatementDataArray)
-                    {
-                        if (int.TryParse(injtreId, out int incidentTreatementId))
-                        {
-                            var incidenttretment = await _incidentTreatmentRepository.FirstOrDefaultAsync(incidentTreatementId);
-                            if (incidenttretment != null)
-                            {
-                                incidentTreatementDataNames.Add(incidenttretment.Name.ToString());
-                            }
-                        }
-                    }
-                    injury.IncidentTreatmentDataName = string.Join(", ", incidentTreatementDataNames);
-                }
-                if (injury.BodyPartData != null)
-                {
-                    var bodyPartDataArray = injury.BodyPartData.Split(',').Select(item => item.Trim()).ToArray();
-                    var bodyPartDataNames = new List<string>();
-
-                    foreach (var bodypartId in bodyPartDataArray)
-                    {
-                        if (int.TryParse(bodypartId, out int injuryBodyPartId))
-                        {
-                            var injuryBodyPart = await _lookup_bodyPartRepository.FirstOrDefaultAsync(injuryBodyPartId);
-                            if (injuryBodyPart != null)
-                            {
-                                bodyPartDataNames.Add(injuryBodyPart.BodyName.ToString());
-                            }
-                        }
-                    }
-                    injury.BodyPartDataName = string.Join(", ", bodyPartDataNames);
-                }
+                output.IncidentInjuryCount = 0;
             }
+            else
+            {
+                // Process IncidentInjury list
+                foreach (var injury in output.IncidentInjury)
+                {
+                    if (injury.LTDesignationId != null)
+                    {
+                        var lookupDesignation = await _ltdesignationRepository.FirstOrDefaultAsync((int)injury.LTDesignationId);
+                        injury.InjuryDesignation = lookupDesignation?.DesignationTitle?.ToString();
+                    }
+
+                    if (injury.OrganizationUnitId != null)
+                    {
+                        var lookupDepartment = await _organizationUnitRepository.FirstOrDefaultAsync((long)injury.OrganizationUnitId);
+                        injury.InjuryDepartment = lookupDepartment?.DisplayName?.ToString();
+                    }
+                    if (injury.InjuryClassificationId != null)
+                    {
+                        var _lookupInjurycalssification = await _lookup_injuryClassificationRepository.FirstOrDefaultAsync((int)injury.InjuryClassificationId);
+                        injury.InjuryClassificationName = _lookupInjurycalssification?.Name?.ToString();
+                    }
+                    if (injury.InjuryNatureData != null)
+                    {
+                        var injuryNatureDataArray = injury.InjuryNatureData.Split(',').Select(item => item.Trim()).ToArray();
+                        var injuryNatureDataNames = new List<string>();
+
+                        foreach (var injNatId in injuryNatureDataArray)
+                        {
+                            if (int.TryParse(injNatId, out int injuryNatureId))
+                            {
+                                var incidentInjuryNature = await _injuryNatureRepository.FirstOrDefaultAsync(injuryNatureId);
+                                if (incidentInjuryNature != null)
+                                {
+                                    injuryNatureDataNames.Add(incidentInjuryNature.InjuryNatureName.ToString());
+                                }
+                            }
+                        }
+                        injury.InjuryNatureDataName = string.Join(", ", injuryNatureDataNames);
+                    }
+                    if (injury.IncidentTreatmentData != null)
+                    {
+                        var incidentTreatementDataArray = injury.IncidentTreatmentData.Split(',').Select(item => item.Trim()).ToArray();
+                        var incidentTreatementDataNames = new List<string>();
+                        foreach (var injtreId in incidentTreatementDataArray)
+                        {
+                            if (int.TryParse(injtreId, out int incidentTreatementId))
+                            {
+                                var incidenttretment = await _incidentTreatmentRepository.FirstOrDefaultAsync(incidentTreatementId);
+                                if (incidenttretment != null)
+                                {
+                                    incidentTreatementDataNames.Add(incidenttretment.Name.ToString());
+                                }
+                            }
+                        }
+                        injury.IncidentTreatmentDataName = string.Join(", ", incidentTreatementDataNames);
+                    }
+                    if (injury.BodyPartData != null)
+                    {
+                        var bodyPartDataArray = injury.BodyPartData.Split(',').Select(item => item.Trim()).ToArray();
+                        var bodyPartDataNames = new List<string>();
+
+                        foreach (var bodypartId in bodyPartDataArray)
+                        {
+                            if (int.TryParse(bodypartId, out int injuryBodyPartId))
+                            {
+                                var injuryBodyPart = await _lookup_bodyPartRepository.FirstOrDefaultAsync(injuryBodyPartId);
+                                if (injuryBodyPart != null)
+                                {
+                                    bodyPartDataNames.Add(injuryBodyPart.BodyName.ToString());
+                                }
+                            }
+                        }
+                        injury.BodyPartDataName = string.Join(", ", bodyPartDataNames);
+                    }
+                }
+
+
+            }
+
             if (output.Incident.UnsafeWorkplaceData != null)
             {
                 var unsafeWorkplaceDataArray = output.Incident.UnsafeWorkplaceData.Split(',').Select(item => item.Trim()).ToArray();
@@ -2636,6 +2646,10 @@ namespace GRC.Inspection
 
             return output;
         }
+        public async Task<List<CreateOrEditIncidentVehicleDto>> GetVehicles(int incidentId)
+        {
+            return ObjectMapper.Map<List<CreateOrEditIncidentVehicleDto>>(await _incidentVehicleRepository.GetAll().Where(c => c.IncidentId == incidentId).ToListAsync());
 
+        }
     }
 }

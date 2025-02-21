@@ -30,7 +30,8 @@ namespace GRC.Inspection.Dtos
 		
 		
 		 public int? IncidentId { get; set; }
-		 
-		 
+
+      
+
     }
 }

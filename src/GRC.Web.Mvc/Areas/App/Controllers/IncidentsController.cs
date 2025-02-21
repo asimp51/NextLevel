@@ -80,8 +80,9 @@ namespace GRC.Web.Areas.App.Controllers
         private static readonly string baseUrl = "https://atlas.microsoft.com/map/static/png";
         private readonly IBlobMethods _blobMethods;
         private readonly IManagementReviewsAppService _managementReviewsAppService;
+        private readonly IIncidentVehiclesAppService _incidentVehiclesAppService;
 
-        public IncidentsController(IBlobMethods blobMethods,IAbpSession session, IHttpContextAccessor contextAccessor,IRepository<OrganizationUnit, long> lookup_organizationUnitRepository, IRepository<IncidentCollaboration> incidentCollaborationRepository, IAppConfigurationAccessor configurationAccessor, IRepository<ProjectFile> projectFileRepository, IRepository<GRC.WorkManagement.Project> projectRepository, IRepository<IncidentResponce> incidentResponceRepository, IRepository<IncidentInjury> incidentInjuryRepository, IRepository<IncidentFile> incidentFileRepository, IIncidentFilesAppService incidentFilesAppService, TenantManager tenantManager, UserManager userManager, IHostEnvironment env, IIncidentsAppService incidentsAppService, IManagementReviewsAppService managementReviewsAppService)
+        public IncidentsController(IBlobMethods blobMethods,IAbpSession session, IHttpContextAccessor contextAccessor,IRepository<OrganizationUnit, long> lookup_organizationUnitRepository, IRepository<IncidentCollaboration> incidentCollaborationRepository, IAppConfigurationAccessor configurationAccessor, IRepository<ProjectFile> projectFileRepository, IRepository<GRC.WorkManagement.Project> projectRepository, IRepository<IncidentResponce> incidentResponceRepository, IRepository<IncidentInjury> incidentInjuryRepository, IRepository<IncidentFile> incidentFileRepository, IIncidentFilesAppService incidentFilesAppService, TenantManager tenantManager, UserManager userManager, IHostEnvironment env, IIncidentsAppService incidentsAppService, IManagementReviewsAppService managementReviewsAppService, IIncidentVehiclesAppService incidentVehiclesAppService)
         {
             _lookup_organizationUnitRepository = lookup_organizationUnitRepository;
             _projectFileRepository = projectFileRepository;
@@ -103,6 +104,7 @@ namespace GRC.Web.Areas.App.Controllers
             _httpClient = new HttpClient();
             _blobMethods = blobMethods;
             _managementReviewsAppService = managementReviewsAppService;
+            _incidentVehiclesAppService = incidentVehiclesAppService;
 
 
         }
@@ -1170,6 +1172,9 @@ namespace GRC.Web.Areas.App.Controllers
                 UnsafeWorkplaceDataNames = getIncidentForViewDto.UnsafeWorkplaceDataNames,
                 UnsafePracticeDataNames = getIncidentForViewDto.UnsafePracticeDataNames,
                 IncidentHarmDataName = getIncidentForViewDto.IncidentHarmDataName,
+                Transport = await _incidentsAppService.GetVehicles((int)id),
+                TransportCount = (await _incidentsAppService.GetVehicles((int)id))?.Count ?? 0,
+                IncidentInjuryCount = getIncidentForViewDto.IncidentInjuryCount,
                 IncidentInjury = getIncidentForViewDto.IncidentInjury.Select(injury => new IncidentInjuryDto
                 {
                     Id = injury.Id,
