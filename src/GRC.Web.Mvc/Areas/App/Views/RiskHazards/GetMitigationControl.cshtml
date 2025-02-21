@@ -95,7 +95,7 @@
                     <div class="col-md-2 mb-3">
                         <div class="form-group">
 
-                            @Html.DropDownList("controlId", new SelectList(Model.MitigationControlList, "Value", "Text", ""), @L("SelectPlease"), new { @class = "form-control" })
+                            @Html.DropDownList("controlId", new SelectList(ViewBag.MitigationControl, "Value", "Text", ""), @L("SelectPlease"), new { @class = "form-control" })
 
                         </div>
                     </div>

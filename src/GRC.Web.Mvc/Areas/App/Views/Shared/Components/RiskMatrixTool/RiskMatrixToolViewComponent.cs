@@ -49,7 +49,7 @@ namespace GRC.Web.Areas.App.Views.Shared.Components.RiskMatrixTool
         }
 
         [UnitOfWork]
-        public async Task<IViewComponentResult> InvokeAsync(string jdata, bool IsTool, int? RiskId, int? id, int Type, string RiskCode, bool IsHeatMap = false, bool IsViewMatrix = false, bool IsReset = false)
+        public async Task<IViewComponentResult> InvokeAsync(string jdata, bool IsTool, int? RiskId, int? id, int? Type, string RiskCode, bool IsHeatMap = false, bool IsViewMatrix = false, bool IsReset = false)
         {
             ViewBag.MatrixId = id;
             ViewBag.IsHeatMap = IsHeatMap;
@@ -58,7 +58,7 @@ namespace GRC.Web.Areas.App.Views.Shared.Components.RiskMatrixTool
             ViewBag.data = null;
             ViewBag.data1 = null;
             ViewBag.data2 = null;
-
+            ViewBag.type = Type;
             ViewBag.jdata = true;
             ViewBag.JsonData = null;
 
@@ -360,6 +360,17 @@ namespace GRC.Web.Areas.App.Views.Shared.Components.RiskMatrixTool
 
                     }
                 }
+            }
+            else
+            {
+                LegendKeyList = new List<LegendKeyDto>(){
+                   new LegendKeyDto(){Id=0, Name="High", Description="",Color="#FF0000",IsActive=true,Min=20,Max=25},
+                                       new LegendKeyDto(){Id=0, Name="Medium-High", Description="",Color="#FFA500",IsActive=true,Min=16,Max=19},
+                                       new LegendKeyDto(){Id=0, Name="Medium", Description="",Color="#FFFF00",IsActive=true,Min=12,Max=15},
+                                      new LegendKeyDto(){Id=0, Name="Low-Medium", Description="",Color="#90EE90",IsActive=true,Min=5,Max=11},
+                                      new LegendKeyDto(){Id=0, Name="Low", Description="",Color="#008000",IsActive=true,Min=1,Max=4},
+
+                };
             }
             var model = new RiskMatrixViewModel()
             {

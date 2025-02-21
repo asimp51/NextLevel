@@ -4,10 +4,10 @@
 
 
         var config = {
-             //your parameters
+            //your parameters
 
             //plugin parameters
-            switchBarSimple  : 'Basic',
+            switchBarSimple: 'Basic',
             switchBarReach: 'Full',
             switchBarDefault: 'Basic',
 
@@ -86,7 +86,7 @@
                     $("#Qpartial" + ChecklistSubClauseId1).html(data);
                     CKEDITOR.replace('description', {
                         height: '100px',
-                       
+
                     });
                     //abp.event.on('app.Nextquestion', function () {
                     //    $("#btnNext").on('click', function () {
@@ -137,7 +137,7 @@
                 }
             });
         }
-      
+
 
         $(document).ready(function (e) {
             debugger;
@@ -153,7 +153,7 @@
             var Old = $("#OldChecklistSubClauseId").val();
             $("#ChecklistSubClauseId").val(data);
             var ChecklistSubClauseId = data;
-           // var CLC = 1;
+            // var CLC = 1;
             debugger;
             abp.ui.setBusy();
             $.ajax({
@@ -166,7 +166,7 @@
                     "ChecklistSubClauseId": data, //== 0 ? $("#typeId").val() : auditTypeId,
                     "InternalAuditPlanChecklistId": $("#InternalAuditPlanChecklistId1").val(),
 
-                   // "CLC": CLC
+                    // "CLC": CLC
                 },
                 success: function (data) {
                     abp.ui.clearBusy();
@@ -180,12 +180,13 @@
                 }
             });
         });
-       
+
 
         $(document).on('click', '.OuterUl li', function (e) { /*$("").click(function () {*/
             debugger;
             var data = $("#InnerUl-" + $(this)[0].id + "> li ")[0].id;
             $("#InnerUl-" + $(this)[0].id).find('li.resp-tab-active').removeClass("resp-tab-active");
+            $("#InnerUl-" + $(this)[0].id).css({ 'height': '500px', 'overflow-y': 'scroll' })
             //data = data.split("-");
             //data = data;
             $("#OldChecklistSubClauseId").val($("#ChecklistSubClauseId").val());
@@ -206,17 +207,17 @@
                     "ChecklistSubClauseId": ChecklistSubClauseId, //== 0 ? $("#typeId").val() : auditTypeId
                     "InternalAuditPlanChecklistId": $("#InternalAuditPlanChecklistId1").val(),
 
-                //    "ChecklistMasterClauseId": ChecklistMasterClauseId
+                    //    "ChecklistMasterClauseId": ChecklistMasterClauseId
                 },
                 success: function (data) {
                     abp.ui.clearBusy();
                     debugger;
-                   // var ChecklistSubClauseId = $("#ChecklistSubClauseId").val()
+                    // var ChecklistSubClauseId = $("#ChecklistSubClauseId").val()
                     $("#Qpartial" + Old).html("");
                     $("#" + ChecklistSubClauseId).addClass("resp-tab-active")
 
                     $("#Qpartial" + ChecklistSubClauseId).html(data);
-                  //  $("#Qpartial" + ChecklistSubClauseId).removeClass("resp-tab-active")
+                    //  $("#Qpartial" + ChecklistSubClauseId).removeClass("resp-tab-active")
                     CKEDITOR.replace('description', {
                         height: '100px',
                     });
@@ -244,16 +245,16 @@
         //});
         var _createOrEditComment = new app.RightModalManager({
             viewUrl: abp.appPath + 'App/InternalAuditSchedules/UpdateCommentVC',
-           modalClass: 'EditKeyResult'
+            modalClass: 'EditKeyResult'
         });
         $(document).on('click', '.plancomments', function (e) { /*$("").click(function () {*/
             e.stopImmediatePropagation();
             var id = this.id;
-            _createOrEditComment.open({ MasterRecordId: id});
+            _createOrEditComment.open({ MasterRecordId: id });
         });
 
-      
-       
+
+
 
 
     });

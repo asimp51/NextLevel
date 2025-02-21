@@ -1694,9 +1694,11 @@
     <None Include="Areas\App\Views\RiskImpacts\_CreateOrEditModal.cshtml" />
     <None Include="Areas\App\Views\RiskImpacts\_ViewRiskImpactModal.cshtml" />
     <None Include="Areas\App\Views\RiskMatrixes\CreateOrEdit.cshtml" />
+    <None Include="Areas\App\Views\RiskMatrixes\CreateOrEditModal1.cshtml" />
     <None Include="Areas\App\Views\RiskMatrixes\Index.cshtml" />
     <None Include="Areas\App\Views\RiskMatrixes\ViewRiskMatrix.cshtml" />
     <None Include="Areas\App\Views\RiskMatrixes\_CreateOrEditModal.cshtml" />
+    <None Include="Areas\App\Views\RiskMatrixes\_CreateOrEditModal1.cshtml" />
     <None Include="Areas\App\Views\RiskMatrixes\_ViewRiskMatrixModal.cshtml" />
     <None Include="Areas\App\Views\RiskMitigations\CreateOrEdit.cshtml" />
     <None Include="Areas\App\Views\RiskMitigations\Index.cshtml" />

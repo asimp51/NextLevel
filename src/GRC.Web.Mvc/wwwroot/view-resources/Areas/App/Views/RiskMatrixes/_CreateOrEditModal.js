@@ -2158,49 +2158,53 @@
                 });
             }
             else {
-                var dialog = bootbox.dialog({
-                    // title: 'A custom dialog with buttons and callbacks',
-                    message: '<div class="row">  ' +
-                        '<div class="col-md-12"> ' +
-                        '<form class="form-horizontal"> ' +
-                        '<div class="form-group"> ' +
-                        '<label class="form-label" for="name">Matrix name</label> ' +
-                        '<input id="name" name="name" type="search" placeholder="Matrix name" value="' + Name + '"  class="form-control input-md"> ' +
 
-                        '</div> ' +
-                        '</div>' +
-                        '</form> </div>  </div>',
-                    size: 'large',
-                    buttons: {
-                        Cancel: {
-                            label: "Cancel",
-                            className: 'btn-danger',
-                            callback: function () {
-                                console.log('Custom cancel clicked');
-                            }
-                        },
-                        Save: {
-                            label: "Save",
-                            className: 'btn-success',
-                            callback: function () {
-                                var name = $('#name').val();
-                                if (name != "") {
-                                    $("#RiskMatrix_Name").val(name)
-                                    $("#RiskMatrix_IsDefault").val(true)
-
-
-                                    save(function () {
+                save(function () {
                                         abp.event.trigger('app.createOrEditRiskMatrixModalSaved');
                                     });
-                                }
-                                else {
-                                    abp.notify.info("Name is required");
+                //var dialog = bootbox.dialog({
+                //    // title: 'A custom dialog with buttons and callbacks',
+                //    message: '<div class="row">  ' +
+                //        '<div class="col-md-12"> ' +
+                //        '<form class="form-horizontal"> ' +
+                //        '<div class="form-group"> ' +
+                //        '<label class="form-label" for="name">Matrix name</label> ' +
+                //        '<input id="name" name="name" type="search" placeholder="Matrix name" value="' + Name + '"  class="form-control input-md"> ' +
 
-                                }
-                            }
-                        }
-                    }
-                });
+                //        '</div> ' +
+                //        '</div>' +
+                //        '</form> </div>  </div>',
+                //    size: 'large',
+                //    buttons: {
+                //        Cancel: {
+                //            label: "Cancel",
+                //            className: 'btn-danger',
+                //            callback: function () {
+                //                console.log('Custom cancel clicked');
+                //            }
+                //        },
+                //        Save: {
+                //            label: "Save",
+                //            className: 'btn-success',
+                //            callback: function () {
+                //                var name = $('#name').val();
+                //                if (name != "") {
+                //                    $("#RiskMatrix_Name").val(name)
+                //                    $("#RiskMatrix_IsDefault").val(true)
+
+
+                //                    save(function () {
+                //                        abp.event.trigger('app.createOrEditRiskMatrixModalSaved');
+                //                    });
+                //                }
+                //                else {
+                //                    abp.notify.info("Name is required");
+
+                //                }
+                //            }
+                //        }
+                //    }
+                //});
 
             }
         });

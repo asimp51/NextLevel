@@ -101,7 +101,7 @@ namespace GRC.Web.Areas.App.Controllers
                 RiskMatrix = getRiskMatrixForEditOutput.RiskMatrix,
             };
 
-            return PartialView("_CreateOrEditModal", viewModel);
+            return PartialView("_CreateOrEditModal1", viewModel);
         }
 
 

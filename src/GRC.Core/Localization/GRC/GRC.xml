@@ -74,7 +74,12 @@
 	  <text name="BusinessImpactsHeaderInfo">Business impacts header info</text>
     <text name="CreateNewBusinessImpact">Create new BIA</text>
     <text name="EditBusinessImpact">Edit BIA</text>
-    <text name="DeleteBusinessImpact">Delete business impact</text>
+	  <text name="ProposedMitigationStrategy">Proposed Mitigation Strategy</text>
+	  <text name="RiskAppetiteChart">Risk Appetite Chart</text>
+	  <text name="CreateNewRiskAppetiteChart">Create New Risk Appetite Chart</text>
+	  <text name="RiskMitigationStrategy">Risk Mitigation Strategy</text>
+
+	  <text name="DeleteBusinessImpact">Delete business impact</text>
     <text name="BusinessImpacts">Business Impact Analysis</text>
     <text name="DaysToNextReview">Days to next review</text>
     <text name="BCMatrix">B c matrix</text>
