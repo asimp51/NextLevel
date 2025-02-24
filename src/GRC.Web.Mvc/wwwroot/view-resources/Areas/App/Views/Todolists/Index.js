@@ -552,6 +552,11 @@
                 profileId = '<span>✅  ' + state.text + '</span>'
 
             }
+            else {
+
+                profileId = '<span>⏰  ' + state.text + '</span>';
+
+            }
 
             var $state = $(
                 profileId
@@ -2419,7 +2424,6 @@
             $('#AdvacedAuditFiltersArea').slideUp();
         });
         $('#Search').click(function () {
-            debugger
             dataTable.ajax.reload();
             abp.event.trigger('app.UpdateKanbanBoard');
         });
@@ -2463,7 +2467,6 @@
         });
         $('a[data-toggle="tab"]').on('shown.bs.tab', function (e) {
             var target = $(e.target).attr("href") // activated tab
-            debugger
             if (target == "#js_pill_border_icon-2") {
                 abp.ui.setBusy();
 
@@ -2474,7 +2477,7 @@
                     //data: { Startdate: startdate, Enddate: enddate, planId: $("#id").val() },
                     success: function (data) {
                         abp.ui.clearBusy();
-                        debugger
+
                         $("#js_pill_border_icon-2").html("");
                         $("#js_pill_border_icon-2").html(data);
 

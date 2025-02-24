@@ -16004,6 +16004,18 @@ namespace GRC.Migrations
                         .HasColumnType("int")
                         .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
 
+                    b.Property<DateTime?>("ApprovalDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("ApprovalHistory")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("ApprovalStatus")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("ApproverId")
+                        .HasColumnType("int");
+
                     b.Property<string>("AutoCode")
                         .ValueGeneratedOnAddOrUpdate()
                         .HasColumnType("nvarchar(max)");

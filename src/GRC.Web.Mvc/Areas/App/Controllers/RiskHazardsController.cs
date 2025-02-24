@@ -168,6 +168,14 @@ namespace GRC.Web.Areas.App.Controllers
             return PartialView("_RiskPartial", viewModel);
         }
 
+        public async Task<PartialViewResult> SendEmail()
+        {
+            ViewBag.UserList = await _riskHazardsAppService.UserListWithDepartment();
+
+            return PartialView("_SendEmail");
+
+        }
+
         public async Task<PartialViewResult> UpdateModal(int id)
         {
             GetRiskHazardForEditOutput getRiskHazardForEditOutput;

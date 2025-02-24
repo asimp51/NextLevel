@@ -168,5 +168,14 @@ namespace GRC.RiskManagement
 
         public virtual List<RiskHazardResponsibilty> RiskHazardResponsibilties { get; set; }
 
-	}
+
+
+        public virtual int? ApproverId { get; set; }
+
+        public virtual DateTime? ApprovalDate { get; set; }
+        public virtual int? ApprovalStatus { get; set; }
+        public virtual string ApprovalHistory { get; set; }
+
+
+    }
 }

@@ -4307,7 +4307,9 @@
     <text name="TestEmail_Subject">Next Level test email</text>
     <text name="TestEmail_Body">This is a test email.</text>
     <text name="TestEmailSentSuccessfully">Test e-mail sent successfully.</text>
-    <text name="WebSiteLogs">Website Logs</text>
+	  <text name="EmailSentSuccessfully">E-mail sent successfully.</text>
+
+	  <text name="WebSiteLogs">Website Logs</text>
     <text name="WebSiteLogsHeaderInfo">You can see latest logs in this page or download all logs in a single zip file.</text>
     <text name="DownloadAll">Download all</text>
     <text name="TenantManagement">Tenant management</text>

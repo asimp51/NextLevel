@@ -27,7 +27,9 @@ namespace GRC.RiskManagement
 		Task CreateOrEdit(CreateOrEditRiskHazardDto input);
 		Task Update(EditRiskHazardDto input);
 
-		Task Delete(EntityDto input);
+        Task ApprovalFlow(string Customdata);
+
+        Task Delete(EntityDto input);
 
 		Task<FileDto> GetRiskHazardsToExcel(GetAllRiskHazardsForExcelInput input);
 

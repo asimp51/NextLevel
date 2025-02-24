@@ -703,9 +703,37 @@ namespace GRC.RiskManagement
          public async Task Delete(EntityDto input)
          {
             await _riskHazardRepository.DeleteAsync(input.Id);
-         } 
+         }
 
-		public async Task<FileDto> GetRiskHazardsToExcel(GetAllRiskHazardsForExcelInput input)
+        public async Task ApprovalFlow(string Customdata)
+        {
+            ApprovalHistory data = JsonConvert.DeserializeObject<ApprovalHistory>(Customdata);
+
+            var riskHazard =await _riskHazardRepository.FirstOrDefaultAsync((int)data.MasterRecordId);
+            // Deserialize the existing approval history if it exists
+            List<ApprovalHistory> historyList = string.IsNullOrEmpty(riskHazard.ApprovalHistory)
+                ? new List<ApprovalHistory>()
+                : JsonConvert.DeserializeObject<List<ApprovalHistory>>(riskHazard.ApprovalHistory);
+
+            foreach (var item in data.UserIds)
+            {
+                // Create the new history entry
+                ApprovalHistory newHistory = new ApprovalHistory
+                {
+                    ApproverId = (int)item,
+                    ApprovalStatus = 1
+                };
+
+                // Add the new entry to the list
+                historyList.Add(newHistory);
+            }
+            // Serialize the updated list back to a JSON string
+            riskHazard.ApprovalHistory = JsonConvert.SerializeObject(historyList);
+            await _riskHazardRepository.InsertOrUpdateAsync(riskHazard);
+
+        }
+
+        public async Task<FileDto> GetRiskHazardsToExcel(GetAllRiskHazardsForExcelInput input)
          {
 			
 			var filteredRiskHazards = _riskHazardRepository.GetAll()

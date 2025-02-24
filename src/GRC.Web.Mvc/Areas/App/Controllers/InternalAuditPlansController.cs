@@ -479,18 +479,31 @@ namespace GRC.Web.Areas.App.Controllers
             }
             else
             {
-                CLQ = (from acId in _internalAuditPlanChecklistRepository.GetAll()
+                var data = (from acId in _internalAuditPlanChecklistRepository.GetAll()
                        join cld in _checklistDetailRepository.GetAll() on acId.ChecklistId equals cld.Id
                        join clm in _checklistMastersRepository.GetAll() on cld.Id equals clm.ChecklistDetailId
                        join cls in _checklistSubClauseRepository.GetAll() on clm.Id equals cls.ChecklistMasterId
                        join clq in _checklistQuestionRepository.GetAll() on cls.Id equals clq.ChecklistSubClauseId
                        join clr in _checklistQuestionOrganizationProcessRepository.GetAll() on clq.Id equals clr.ChecklistQuestionId
                        where acId.InternalAuditPlanId == AuditTypeId
-                       select clr).Count();
-                AQ = (from acId in _internalAuditPlanChecklistRepository.GetAll()
-                      join aq in _auditQuestionRepository.GetAll() on acId.Id equals aq.InternalAuditPlanChecklistId
-                      where acId.InternalAuditPlanId == AuditTypeId && aq.OrganizationProessId != null
-                      select aq).Count();
+                       select new { acId, clr }).ToList();
+                // Step 2: Apply the Processes filter in-memory  
+                CLQ = data.Where(x => x.acId.Processes == null ||
+                                             x.acId.Processes.Split(',').Select(int.Parse).Contains(x.clr.OrganizationProcessId)).Count();
+
+                var data2 = (from acId in _internalAuditPlanChecklistRepository.GetAll()
+                             join aq in _auditQuestionRepository.GetAll() on acId.Id equals aq.InternalAuditPlanChecklistId
+                             where acId.InternalAuditPlanId == AuditTypeId && aq.OrganizationProessId != null
+                             select new { acId, aq }).ToList();
+
+                // Step 2: Apply the Processes filter in-memory  
+                 AQ = data2.Where(x => x.acId.Processes == null ||
+                               x.acId.Processes.Split(',').Select(int.Parse).ToList().Contains((int)x.aq.OrganizationProessId)).Count();
+
+                //AQ = (from acId in _internalAuditPlanChecklistRepository.GetAll()
+                //      join aq in _auditQuestionRepository.GetAll() on acId.Id equals aq.InternalAuditPlanChecklistId
+                //      where acId.InternalAuditPlanId == AuditTypeId && aq.OrganizationProessId != null
+                //      select aq).Count();
 
 
             }
@@ -1041,7 +1054,7 @@ namespace GRC.Web.Areas.App.Controllers
             List<ChecklistQuestionDto> ChecklistQuestions = new List<ChecklistQuestionDto>();
             CreateOrEditChecklistDetailDto ChecklistDetail = null;
             List<ChecklistSubClauseDto> ChecklistSubClauses = new List<ChecklistSubClauseDto>();
-            List<int> integers;
+            List<int> integers=null;
             int icId = 0;
             if (!isthere)
             {
@@ -1085,6 +1098,7 @@ namespace GRC.Web.Areas.App.Controllers
                 else
                 {
                     icId = AuditCheck.Id;
+                    if(AuditCheck.Processes!=null)
                     integers = AuditCheck.Processes.Split(',').Select(int.Parse).ToList();
 
                 }
@@ -1095,7 +1109,8 @@ namespace GRC.Web.Areas.App.Controllers
                             where acId.InternalAuditPlanId == auditPlanId
                             select acId).FirstOrDefault();
                 icId = Iucl.Id;
-                integers = Iucl.Processes.Split(',').Select(int.Parse).ToList();
+                if (Iucl.Processes != null)
+                    integers = Iucl.Processes.Split(',').Select(int.Parse).ToList();
 
             }
 
@@ -1137,129 +1152,202 @@ namespace GRC.Web.Areas.App.Controllers
             //        ChecklistMaster[i].ChecklistSubClause[j].ChecklistQuestion.AddRange(ChecklistQuestion);
             //    }
             //}
-            var OP = (from op in _organizationProcessRepository.GetAll()
-                      join clqp in _checklistQuestionOrganizationProcessRepository.GetAll() on op.Id equals clqp.OrganizationProcessId into ps3
-                      from clqp in ps3.DefaultIfEmpty()
-                      join ql in _checklistQuestionRepository.GetAll() on clqp.ChecklistQuestionId equals ql.Id into ps4
-                      from ql in ps4.DefaultIfEmpty()
-                      join sl in _checklistSubClauseRepository.GetAll() on ql.ChecklistSubClauseId equals sl.Id into ps2
-                      from sl in ps2.DefaultIfEmpty()
-                      join cm in _checklistMastersRepository.GetAll() on sl.ChecklistMasterId equals cm.Id into ps1
-                      from cm in ps1.DefaultIfEmpty()
-                      join cl in _internalAuditPlanChecklistRepository.GetAll() on cm.ChecklistDetailId equals cl.ChecklistId into ps5
-                      from cl in ps5.DefaultIfEmpty()
-                      where cl.InternalAuditPlanId == auditPlanId && integers.Contains(op.Id)
-                      group new { cm, sl, clqp, op } by new { planchecklistId = cl.Id, checklistid = cm.ChecklistDetailId, checkquesId = ql.Id, organizationP = op.OrganizationProcessName, organiId = op.Id, checklistsubId = sl.Id, question = ql.Question, checllistid = cm.Id, checklistclause = cm.MainClauseTitle, checklistsub = sl.SubClause } into grp
-                      orderby grp.Key.organiId
-
-                      select new
-                      {
-                          Count = grp.Count(),
-                          Name = grp.Key.checklistclause,
-                          Id = grp.Key.checllistid,
-                          planchecklistId = grp.Key.planchecklistId,
-                          checkquesId = grp.Key.checkquesId,
-                          Opid = grp.Key.organiId,
-                          OrganizationProcess = grp.Key.organizationP,
-                          Question = grp.Key.question,
-                          SubName = grp.Key.checklistsub,
-                          SubId = grp.Key.checklistsubId
-                      }
-                                ).ToList();
-
-            //var query = from bug in OP
-            //            group bug by new { bug.OrganizationProcess,bug.Opid, bug.SubName,bug.SubId } into grouped
-            //            select new
-            //            {
-            //                Or = grouped.Key.OrganizationProcess,
-
-            //                Sub = grouped.Key.SubName,
-            //                Count = grouped.Count()
-            //            };
-            var data20 = OP.GroupBy(c => new { c.OrganizationProcess, c.Opid, c.planchecklistId }).ToList();
-            //  var data21 = OP.GroupBy(c => new { c.SubId, c.SubName }).ToList();
-
-            List<OrganizationP> Ar = new List<OrganizationP>();
-
-
-            foreach (var itm in data20)
+            if (integers != null)
             {
+                var OP = (from op in _organizationProcessRepository.GetAll()
+                          join clqp in _checklistQuestionOrganizationProcessRepository.GetAll() on op.Id equals clqp.OrganizationProcessId into ps3
+                          from clqp in ps3.DefaultIfEmpty()
+                          join ql in _checklistQuestionRepository.GetAll() on clqp.ChecklistQuestionId equals ql.Id into ps4
+                          from ql in ps4.DefaultIfEmpty()
+                          join sl in _checklistSubClauseRepository.GetAll() on ql.ChecklistSubClauseId equals sl.Id into ps2
+                          from sl in ps2.DefaultIfEmpty()
+                          join cm in _checklistMastersRepository.GetAll() on sl.ChecklistMasterId equals cm.Id into ps1
+                          from cm in ps1.DefaultIfEmpty()
+                          join cl in _internalAuditPlanChecklistRepository.GetAll() on cm.ChecklistDetailId equals cl.ChecklistId into ps5
+                          from cl in ps5.DefaultIfEmpty()
+                          where cl.InternalAuditPlanId == auditPlanId && integers.Contains(op.Id)
+                          group new { cm, sl, clqp, op } by new { planchecklistId = cl.Id, checklistid = cm.ChecklistDetailId, checkquesId = ql.Id, organizationP = op.OrganizationProcessName, organiId = op.Id, checklistsubId = sl.Id, question = ql.Question, checllistid = cm.Id, checklistclause = cm.MainClauseTitle, checklistsub = sl.SubClause } into grp
+                          orderby grp.Key.organiId
 
-                OrganizationP Ars = new OrganizationP();
-                List<Clauses> S = new List<Clauses>();
+                          select new
+                          {
+                              Count = grp.Count(),
+                              Name = grp.Key.checklistclause,
+                              Id = grp.Key.checllistid,
+                              planchecklistId = grp.Key.planchecklistId,
+                              checkquesId = grp.Key.checkquesId,
+                              Opid = grp.Key.organiId,
+                              OrganizationProcess = grp.Key.organizationP,
+                              Question = grp.Key.question,
+                              SubName = grp.Key.checklistsub,
+                              SubId = grp.Key.checklistsubId
+                          }
+                                    ).ToList();
 
-                Ars.ProcssName = itm.Key.OrganizationProcess;
-                Ars.ProcessId = itm.Key.Opid;
-                Ars.PlanchecklistId = itm.Key.planchecklistId;
-                var data21 = itm.GroupBy(c => new { c.SubName, c.SubId });
+                var data20 = OP.GroupBy(c => new { c.OrganizationProcess, c.Opid, c.planchecklistId }).ToList();
+                //  var data21 = OP.GroupBy(c => new { c.SubId, c.SubName }).ToList();
 
-                foreach (var itm1 in data21)
+                List<OrganizationP> Ar = new List<OrganizationP>();
+
+
+                foreach (var itm in data20)
                 {
-                    Clauses S1 = new Clauses();
-                    List<Ques> Q3 = new List<Ques>();
 
+                    OrganizationP Ars = new OrganizationP();
+                    List<Clauses> S = new List<Clauses>();
 
-                    S1.ClauseName = itm1.Key.SubName;
-                    S1.ClauseId = itm1.Key.SubId;
-                    S.Add(S1);
-                    foreach (var itm2 in itm1)
+                    Ars.ProcssName = itm.Key.OrganizationProcess;
+                    Ars.ProcessId = itm.Key.Opid;
+                    Ars.PlanchecklistId = itm.Key.planchecklistId;
+                    var data21 = itm.GroupBy(c => new { c.SubName, c.SubId });
+
+                    foreach (var itm1 in data21)
                     {
-                        Ques Q2 = new Ques();
-                        Q2.QId = itm2.checkquesId;
-                        Q2.Question = itm2.Question;
-                        Q3.Add(Q2);
+                        Clauses S1 = new Clauses();
+                        List<Ques> Q3 = new List<Ques>();
+
+
+                        S1.ClauseName = itm1.Key.SubName;
+                        S1.ClauseId = itm1.Key.SubId;
+                        S.Add(S1);
+                        foreach (var itm2 in itm1)
+                        {
+                            Ques Q2 = new Ques();
+                            Q2.QId = itm2.checkquesId;
+                            Q2.Question = itm2.Question;
+                            Q3.Add(Q2);
+                        }
+
+                        S1.Questions = new List<Ques>();
+
+                        S1.Questions.AddRange(Q3);
+
                     }
-
-                    S1.Questions = new List<Ques>();
-
-                    S1.Questions.AddRange(Q3);
-
+                    Ars.SubClause = new List<Clauses>();
+                    Ars.SubClause.AddRange(S);
+                    Ar.Add(Ars);
                 }
-                Ars.SubClause = new List<Clauses>();
-                Ars.SubClause.AddRange(S);
-                Ar.Add(Ars);
+
+                ViewData["Data"] = Ar;
+                //  TempData["Data"] = Ar.ToList();
+                var viewModel = new CreateOrEditChecklistDetailViewModel()
+                {
+                    ChecklistDetail = ChecklistDetail,
+                    InternalAuditPlanId = auditPlanId,
+                    AuditScheduleId = auditscheduleId,
+
+                    ChecklistType = 2,
+
+                    //  ChecklistSubClause=subClause,
+                    //   ChecklistQuestionSingle =cq,
+                    InternalAuditChecklistId = icId
+                };
+
+
+
+
+
+                return View(viewModel);
             }
-            //var cqs = (from clq in OP
-            //           join q in ChecklistQuestions on clq.Id equals q.Id
-            //           select q).ToList();
-            //var cq = cqs.FirstOrDefault();
-            //var organPro = ObjectMapper.Map<List<OrganizationProcessDto>>((from op in _organizationProcessRepository.GetAll()
-            //                                                               join qop in _checklistQuestionOrganizationProcessRepository.GetAll() on op.Id equals qop.OrganizationProcessId
-            //                                                               select op).Distinct().ToList());
-            //var ops = organPro.FirstOrDefault();
-            //var subClause = (from clq in cqs
-            //                 join sub in ChecklistSubClauses on clq.ChecklistSubClauseId equals sub.Id
-            //                 select sub).Distinct().ToList();
-            //var subCla = (from clq in cqs
-            //             join sub in subClause on clq.ChecklistSubClauseId equals sub.Id  into ps1
-            //              from sub in ps1.DefaultIfEmpty()
-            //              where clq.ChecklistQuestionOrganizationProcesses[0].OrganizationProcessId == ops.Id
-            //              select new { 
-            //              Id=op.Id,
-            //              Question=clq.Question,
-            //              SubId=sub.Id
-
-            //              }).ToList();
-            ViewData["Data"] = Ar;
-            //  TempData["Data"] = Ar.ToList();
-            var viewModel = new CreateOrEditChecklistDetailViewModel()
+            else
             {
-                ChecklistDetail = ChecklistDetail,
-                InternalAuditPlanId = auditPlanId,
-                AuditScheduleId = auditscheduleId,
+                var OP = (from op in _organizationProcessRepository.GetAll()
+                          join clqp in _checklistQuestionOrganizationProcessRepository.GetAll() on op.Id equals clqp.OrganizationProcessId into ps3
+                          from clqp in ps3.DefaultIfEmpty()
+                          join ql in _checklistQuestionRepository.GetAll() on clqp.ChecklistQuestionId equals ql.Id into ps4
+                          from ql in ps4.DefaultIfEmpty()
+                          join sl in _checklistSubClauseRepository.GetAll() on ql.ChecklistSubClauseId equals sl.Id into ps2
+                          from sl in ps2.DefaultIfEmpty()
+                          join cm in _checklistMastersRepository.GetAll() on sl.ChecklistMasterId equals cm.Id into ps1
+                          from cm in ps1.DefaultIfEmpty()
+                          join cl in _internalAuditPlanChecklistRepository.GetAll() on cm.ChecklistDetailId equals cl.ChecklistId into ps5
+                          from cl in ps5.DefaultIfEmpty()
+                          where cl.InternalAuditPlanId == auditPlanId 
+                          group new { cm, sl, clqp, op } by new { planchecklistId = cl.Id, checklistid = cm.ChecklistDetailId, checkquesId = ql.Id, organizationP = op.OrganizationProcessName, organiId = op.Id, checklistsubId = sl.Id, question = ql.Question, checllistid = cm.Id, checklistclause = cm.MainClauseTitle, checklistsub = sl.SubClause } into grp
+                          orderby grp.Key.organiId
 
-                ChecklistType = 2,
+                          select new
+                          {
+                              Count = grp.Count(),
+                              Name = grp.Key.checklistclause,
+                              Id = grp.Key.checllistid,
+                              planchecklistId = grp.Key.planchecklistId,
+                              checkquesId = grp.Key.checkquesId,
+                              Opid = grp.Key.organiId,
+                              OrganizationProcess = grp.Key.organizationP,
+                              Question = grp.Key.question,
+                              SubName = grp.Key.checklistsub,
+                              SubId = grp.Key.checklistsubId
+                          }
+                              ).ToList();
 
-                //  ChecklistSubClause=subClause,
-                //   ChecklistQuestionSingle =cq,
-                InternalAuditChecklistId = icId
-            };
+                var data20 = OP.GroupBy(c => new { c.OrganizationProcess, c.Opid, c.planchecklistId }).ToList();
+                //  var data21 = OP.GroupBy(c => new { c.SubId, c.SubName }).ToList();
+
+                List<OrganizationP> Ar = new List<OrganizationP>();
+
+
+                foreach (var itm in data20)
+                {
+
+                    OrganizationP Ars = new OrganizationP();
+                    List<Clauses> S = new List<Clauses>();
+
+                    Ars.ProcssName = itm.Key.OrganizationProcess;
+                    Ars.ProcessId = itm.Key.Opid;
+                    Ars.PlanchecklistId = itm.Key.planchecklistId;
+                    var data21 = itm.GroupBy(c => new { c.SubName, c.SubId });
+
+                    foreach (var itm1 in data21)
+                    {
+                        Clauses S1 = new Clauses();
+                        List<Ques> Q3 = new List<Ques>();
+
+
+                        S1.ClauseName = itm1.Key.SubName;
+                        S1.ClauseId = itm1.Key.SubId;
+                        S.Add(S1);
+                        foreach (var itm2 in itm1)
+                        {
+                            Ques Q2 = new Ques();
+                            Q2.QId = itm2.checkquesId;
+                            Q2.Question = itm2.Question;
+                            Q3.Add(Q2);
+                        }
+
+                        S1.Questions = new List<Ques>();
+
+                        S1.Questions.AddRange(Q3);
+
+                    }
+                    Ars.SubClause = new List<Clauses>();
+                    Ars.SubClause.AddRange(S);
+                    Ar.Add(Ars);
+                }
+
+                ViewData["Data"] = Ar;
+                //  TempData["Data"] = Ar.ToList();
+                var viewModel = new CreateOrEditChecklistDetailViewModel()
+                {
+                    ChecklistDetail = ChecklistDetail,
+                    InternalAuditPlanId = auditPlanId,
+                    AuditScheduleId = auditscheduleId,
+
+                    ChecklistType = 2,
+
+                    //  ChecklistSubClause=subClause,
+                    //   ChecklistQuestionSingle =cq,
+                    InternalAuditChecklistId = icId
+                };
 
 
 
 
 
-            return View(viewModel);
+                return View(viewModel);
+            }
+               
+          
         }
 
         [HttpPost]
