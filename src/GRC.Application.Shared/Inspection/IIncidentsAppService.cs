@@ -63,7 +63,6 @@ namespace GRC.Inspection
         Task<IncidentGeneralInfoReport> generaInformationIncident(int? id);
         Task<IncidentReportViewDto> GetIncidentReportView(int id);
         Task<List<CreateOrEditIncidentVehicleDto>> GetVehicles(int incidentId);
-      
 
     }
 }

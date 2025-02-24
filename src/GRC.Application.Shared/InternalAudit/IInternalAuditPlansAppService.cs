@@ -6,6 +6,7 @@ using GRC.InternalAudit.Dtos;
 using GRC.Dto;
 using System.Collections.Generic;
 using Microsoft.AspNetCore.Mvc.Rendering;
+using GRC.MRM.Dtos;
 
 namespace GRC.InternalAudit
 {
@@ -29,8 +30,7 @@ namespace GRC.InternalAudit
 
         Task<string> MemberedAuditCriteria(int? id);
 
-
-
+        Task<IEnumerable<Employee>> UserListWithDepartmentEmail();
 
     }
 }

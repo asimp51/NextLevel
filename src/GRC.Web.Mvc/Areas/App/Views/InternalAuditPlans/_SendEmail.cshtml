@@ -1,0 +1,66 @@
+﻿@using GRC.Web.Areas.App.Models.Common.Modals
+
+@using System.Globalization
+@using GRC.Authorization
+@using GRC.Web.Areas.App.Models.Todolists
+@using GRC.Web.Areas.App.Startup
+@using GRC.WorkManagement;
+@using GRC.DocumentControl.Dtos
+
+
+<div class="modal-header">
+    <img height="50px" src="~/Images/email.gif" alt="">
+
+    <h3 class="modal-title">
+        <span><b>@L("SendEmail")</b></span>
+    </h3>
+
+    <button type="button" class="close" data-dismiss="modal" aria-hidden="true">x</button>
+
+</div>
+
+
+
+<div class="modal-body">
+    <div class="row">
+        <div class="col-lg-12">
+
+
+            <ejs-dropdowntree showCheckBox="true" id="UserIds" width="100%" popupHeight="350px" AllowFiltering="true" cssClass="ddt-template" placeholder="Select an employee" headerTemplate="@Html.Raw("<div class=\"head\">Employee List</div>")"
+                              itemTemplate="${conditionalTemplate(data)}"
+                              valueTemplate="${valueTemplate(data)}">
+                <e-dropdowntree-fields imageURL="/Profile/GetProfilePictureByUser?userId=${UserId}" dataSource="@ViewBag.UserList" value="Id" parentValue="ParentId" text="Fullname" hasChildren="HasTeam" expanded="Expanded" selectable="selectable"></e-dropdowntree-fields>
+            </ejs-dropdowntree>
+
+
+        </div>
+    </div>
+    <div class="row mt-3">
+        <div class="col-lg-12">
+
+            <textarea rows="10" placeholder="Type your email body....." class="form-control" name="description" id="description"></textarea>
+
+        </div>
+    </div>
+
+
+
+</div>
+<script type="text/javascript">
+
+            var editor = CKEDITOR.replace("description", { height: 100 });
+
+
+    $('#AuditReportScroll').slimScroll(
+            {
+                position: 'right',
+                height: '550px',
+                railVisible: true,
+                alwaysVisible: true,
+                //    start:'bottom'
+            });
+</script>
+
+
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithNotifyAndSend.cshtml")
+<ejs-scripts></ejs-scripts>

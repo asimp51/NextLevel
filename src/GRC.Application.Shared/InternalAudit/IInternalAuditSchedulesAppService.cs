@@ -9,6 +9,7 @@ using System.Collections.Generic;
 using GRC.Common.Dtos;
 using GRC.Inspection.Dtos;
 using Microsoft.AspNetCore.Mvc.Rendering;
+using GRC.MRM.Dtos;
 
 
 namespace GRC.InternalAudit
@@ -43,6 +44,7 @@ namespace GRC.InternalAudit
 
         Task<GetReportForViewDto> GetTestReport();
         Task<IEnumerable<SelectListItem>> GetAllOrganizationUnitForTableDropdown();
+        Task<IEnumerable<Employee>> UserListWithDepartment();
 
     }
 }
