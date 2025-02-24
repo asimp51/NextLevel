@@ -29,10 +29,12 @@ namespace GRC.Web.Areas.App.Models.Todolists
 		new SelectListItem { Value = "2", Text = "In Progress" },
 		new SelectListItem { Value = "3", Text = "On Hold" },
 		new SelectListItem { Value = "4", Text = "Completed" },
+        new SelectListItem { Value = "5", Text = "Overdue" },
+
+        
 
 
-
-	};
+    };
 
 		public List<SelectListItem> TaskPriority { get; private set; } = new List<SelectListItem>
 	{

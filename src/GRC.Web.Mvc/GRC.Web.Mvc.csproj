@@ -1684,6 +1684,7 @@
     <None Include="Areas\App\Views\RiskHazards\_RiskAppetiteImage.cshtml" />
     <None Include="Areas\App\Views\RiskHazards\_RiskChangeReason.cshtml" />
     <None Include="Areas\App\Views\RiskHazards\_RiskPartial.cshtml" />
+    <None Include="Areas\App\Views\RiskHazards\_SendEmail.cshtml" />
     <None Include="Areas\App\Views\RiskHazards\_ViewRiskHazardModal.cshtml" />
     <None Include="Areas\App\Views\RiskIdentifications\Index.cshtml" />
     <None Include="Areas\App\Views\RiskIdentifications\_CreateOrEditModal.cshtml" />
@@ -2104,6 +2105,7 @@
     <PackageReference Include="DevExpress.AspNetCore.Reporting" Version="22.1.3" />
     <PackageReference Include="DevExpress.Document.Processor" Version="22.1.3" />
     <PackageReference Include="DevExpress.Drawing" Version="22.1.3" />
+    <PackageReference Include="DevExpress.ExpressApp.Kpi" Version="22.1.3" />
     <PackageReference Include="DinkToPdf" Version="1.0.8" />
     <PackageReference Include="ExcelDataReader" Version="3.6.0" />
     <PackageReference Include="ExcelDataReader.DataSet" Version="3.6.0" />

@@ -85,6 +85,8 @@ using DevExpress.Data.Filtering;
 using GRC.Web.Areas.App.PredefinedReports;
 using DevExpress.XtraReports.Security;
 using Microsoft.AspNetCore.ResponseCompression;
+using DevExpress.ExpressApp;
+using DevExpress.ExpressApp.Kpi;
 namespace GRC.Web.Startup
 {
     public class Startup
@@ -138,7 +140,23 @@ namespace GRC.Web.Startup
                 options.Level = System.IO.Compression.CompressionLevel.Fastest;
             });
 
-            Clock.Provider = ClockProviders.Utc;
+            //// Add XAF modules  
+            //services.AddXafCore<YourXafApplication>(configuration =>
+            //{
+            //    configuration.Modules
+            //        .Add<KpiModule>()
+            //        .Add<YourModule>(); // Add other modules as needed  
+
+            //    configuration.ObjectSpaceProviders
+            //        .AddSecuredXPO((serviceProvider, options) =>
+            //        {
+            //            string connectionString = Configuration.GetConnectionString("DefaultConnection");
+            //            options.ConnectionString = connectionString;
+            //            options.ThreadSafe = true;
+            //        });
+            //});
+
+                Clock.Provider = ClockProviders.Utc;
             Syncfusion.Licensing.SyncfusionLicenseProvider.RegisterLicense(licenseKey: _appConfiguration["Syncfusion:LicenseKey"].ToString());
             var context = new CustomAssemblyLoadContext();
             context.LoadUnmanagedLibrary(Path.Combine(Directory.GetCurrentDirectory(), "libwkhtmltox.dll"));

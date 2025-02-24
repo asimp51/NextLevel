@@ -263,6 +263,26 @@ namespace GRC.RiskManagement.Dtos
 
         public virtual List<RiskMitigationDto> RiskMitigations { get; set; }
         public virtual List<RiskHazardResponsibiltyDto> RiskHazardResponsibilties { get; set; }
+
+        public virtual int? ApproverId { get; set; }
+
+        public virtual DateTime? ApprovalDate { get; set; }
+        public virtual int? ApprovalStatus { get; set; }
+        public virtual string ApprovalHistory { get; set; }
+        public string CustomData { get; set; }
+
     }
 
+    public class ApprovalHistory
+    {
+        public int? ApproverId { get; set; }
+        public DateTime? ApprovalDate { get; set; }
+        public int? ApprovalStatus { get; set; }
+        public int? MasterRecordId { get; set; }
+        public long[] UserIds { get; set; }
+        
+        public string Body { get; set; }
+        public int? ModuleId { get; set; }
+
+    }
 }

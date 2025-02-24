@@ -30,15 +30,7 @@
             scriptUrl: abp.appPath + "view-resources/Areas/App/Views/ChecklistDetails/_GetAuditPlanChecklistModel.js",
             modalClass: "SelectAuditPlanChecklist"
         });
-        var _sendEmailModal = new app.ModalManager({
-            viewUrl: abp.appPath + 'App/ManagementReviews/SendEmail',
-            scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/ManagementReviews/MinutesView.js',
-            modalClass: 'SendEmailModal'
-        });
-        abp.event.on('app.SendEmail', function () {
-            debugger
-            _sendEmailModal.open();
-        });
+
 
 
         abp.event.on('app.RegenerateReport', function (data) {
@@ -50,7 +42,7 @@
             //  scriptUrl: abp.appPath + "view-resources/Areas/App/Views/InernalAuditSchedule/_GetAuditPlanChecklistModel.js",
             modalClass: "GetAuditCharts"
         });
-        var _createReportModal = new app.XLModalManager({
+        var _createReportModal = new app.FullScreenModalManager({
             viewUrl: abp.appPath + "App/InternalAuditSchedules/GetReport",
             //  scriptUrl: abp.appPath + "view-resources/Areas/App/Views/InernalAuditSchedule/_GetAuditPlanChecklistModel.js",
             modalClass: "GetAuditReport"
@@ -249,14 +241,14 @@
                                     else {
                                         return true;
                                     }
-                                    
+
                                 },
                                 action: function (data) {
                                     debugger
                                     var Id = data.record.internalAuditPlan.id;
                                     // var IsCompleted = data.record.managementReview.isCompleted;
-                                    if (Id!="")
-                                    //   _ViewPlanModal.open({ id: Id});
+                                    if (Id != "")
+                                        //   _ViewPlanModal.open({ id: Id});
                                         window.open("/App/InternalAuditPlans/AuditPlanReport/" + Id, '_blank');
 
 
@@ -376,23 +368,23 @@
                                 iconStyle: "flaticon-eye pr-2"
 
                             },
-                            {
-                                text: app.localize('EmailReport'),
-                                visible: function (data) {
-                                    if (data.record.internalAuditSchedule.status == 4)
-                                        return false;
-                                    else {
-                                        return true;
-                                    }
-                                },
-                                action: function (data) {
-                                    $('#panel-compose').modal('toggle')
+                            //{
+                            //    text: app.localize('EmailReport'),
+                            //    visible: function (data) {
+                            //        if (data.record.internalAuditSchedule.status == 4)
+                            //            return false;
+                            //        else {
+                            //            return true;
+                            //        }
+                            //    },
+                            //    action: function (data) {
+                            //        $('#panel-compose').modal('toggle')
 
-                                    // deleteLTDesignation(data.record.ltDesignation);
-                                },
-                                iconStyle: "fas fa-envelope pr-2"
+                            //        // deleteLTDesignation(data.record.ltDesignation);
+                            //    },
+                            //    iconStyle: "fas fa-envelope pr-2"
 
-                            },
+                            //},
                             {
                                 text: app.localize('Delete'),
                                 visible: function (data) {

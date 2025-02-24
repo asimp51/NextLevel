@@ -325,6 +325,22 @@ var id=data.Id;
                         _OpenBowTieModal.open({ RiskId: Id,Activity:activity,Hazard:hazard});
 
             });
+                 var _sendEmailApprovalModal = new app.ModalManager({
+                viewUrl: abp.appPath + 'App/RiskHazards/SendEmail',
+                scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/ManagementReviews/MinutesView.js',
+                modalClass: 'SendEmailModal'
+            });
+
+                     $(document).on("click", ".RiskApproved", function (e) {
+                debugger
+                var Id=this.id
+                         var hazard = $("#Hdesc" + Id).val();
+                        var activity = $("#PId").val();
+                e.stopImmediatePropagation();
+
+                                _sendEmailApprovalModal.open({ RiskId: Id,Activity:activity,Hazard:hazard});
+
+                });
 
                               var _OpenELVModal = new app.XL1ModalManager({
                     viewUrl: abp.appPath + 'App/RiskHazards/ELVModal',

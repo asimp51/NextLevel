@@ -2409,30 +2409,21 @@ else
                                         </div>
                                     </div>
 
-                                    @*  <div class="col-md-3">
-                                <div class="form-group">
-                                <label class="form-label" for="RiskHazard_IsBaseRiskAcceptable">
-                                @L("IsContingencyPlan")?
-                                </label>
-                                <div class="frame-wrap">
-                                <div class="custom-control custom-radio custom-control-inline">
-                                <input type="radio" class="custom-control-input" id="CP1@(Model.RiskHazard.Id)" value="1" data-CId="@(Model.RiskHazard.Id)" name="isContigencyPlan" @Html.Raw(Model.RiskHazard.IsContigencyPlan == 1 ? "checked=\"checked\"" : "")>
-                                <label class="custom-control-label" for="CP1@(Model.RiskHazard.Id)">@L("Yes")</label>
-                                </div>
-                                <div class="custom-control custom-radio custom-control-inline">
-                                <input type="radio" class="custom-control-input" id="CP2@(Model.RiskHazard.Id)" value="2" data-CId="@(Model.RiskHazard.Id)" name="isContigencyPlan" @Html.Raw(Model.RiskHazard.IsContigencyPlan == 2 ? "checked=\"checked\"" : "")>
-                                <label class="custom-control-label" for="CP2@(Model.RiskHazard.Id)">@L("No")</label>
-                                </div>
-
-                                </div>
-                                </div>
-                                </div> *@
+                               
 
                                     <div class="col-md-3">
                                         <div class="form-group">
                                                 <label class="form-label" for="RiskHazard_BaseRiskRatingName">@L("FollowUpDate")</label>
                                             <input class="form-control m-input date-picker" id="Risk_NextReviewDate" type="text" name="nextRiskDate" value="@Model.RiskHazard.NextRiskDate" />
 
+                                        </div>
+                                    </div>
+                                    <div class="col-md-3 mt-4">
+                                        <div class="form-group">
+                                           <a href="javascript:void(0);" id="@Model.RiskHazard.Id"  class="btn btn-success RiskApproved" title="Send for Approval">
+
+                                                <img src="/Images/need-assessment.png" style="width: 20px;"> Send for Approval
+                                            </a>
                                         </div>
                                     </div>
                                 </div>
