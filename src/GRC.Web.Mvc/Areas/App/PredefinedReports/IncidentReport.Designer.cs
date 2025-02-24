@@ -836,11 +836,11 @@
             new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Text", "[Incident].[AutoCode]")});
             this.xrLabel8.Font = new System.Drawing.Font("Calibri", 16F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.xrLabel8.ForeColor = System.Drawing.Color.Gray;
-            this.xrLabel8.LocationFloat = new DevExpress.Utils.PointFloat(359.9168F, 229.8333F);
+            this.xrLabel8.LocationFloat = new DevExpress.Utils.PointFloat(371.0278F, 229.8333F);
             this.xrLabel8.Multiline = true;
             this.xrLabel8.Name = "xrLabel8";
             this.xrLabel8.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.xrLabel8.SizeF = new System.Drawing.SizeF(120.8333F, 23F);
+            this.xrLabel8.SizeF = new System.Drawing.SizeF(127.6167F, 23F);
             this.xrLabel8.StylePriority.UseBackColor = false;
             this.xrLabel8.StylePriority.UseFont = false;
             this.xrLabel8.StylePriority.UseForeColor = false;
@@ -2200,11 +2200,11 @@
             // xrLabel91
             // 
             this.xrLabel91.Font = new System.Drawing.Font("Calibri", 12F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.xrLabel91.LocationFloat = new DevExpress.Utils.PointFloat(12.34372F, 125.0322F);
+            this.xrLabel91.LocationFloat = new DevExpress.Utils.PointFloat(12.34372F, 125.0319F);
             this.xrLabel91.Multiline = true;
             this.xrLabel91.Name = "xrLabel91";
             this.xrLabel91.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.xrLabel91.SizeF = new System.Drawing.SizeF(221.8352F, 24.3889F);
+            this.xrLabel91.SizeF = new System.Drawing.SizeF(229.7344F, 24.3889F);
             this.xrLabel91.StylePriority.UseFont = false;
             this.xrLabel91.Text = "Unsafe Workpalce Condition(s):";
             // 
@@ -3013,7 +3013,7 @@
             this.xrLabel170.Name = "xrLabel170";
             this.xrLabel170.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
             this.xrLabel170.SizeF = new System.Drawing.SizeF(438.9475F, 25.11865F);
-            this.xrLabel170.Text = "Weather / environmental conditions at the time of accident: ";
+            this.xrLabel170.Text = "Weather / Environmental Conditions At The Time Of Accident: ";
             // 
             // xrLabel171
             // 
