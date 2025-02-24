@@ -64,13 +64,21 @@ namespace GRC.InternalAudit.Dtos
         public List<MainClauseData> MainClauseDataList { get; set; } // Consolidated data
         public List<string> MainClause { get; set; }
         public List<double?> MainClausePer { get; set; }
-        public double TotalFindings { get; set; }
-		public List<AuditReportViewModel> InternalAuditSchedules { get; set; } // Add this property  
-	}
+        public int TotalFindings { get; set; }
+		public List<AuditReportViewModel> InternalAuditSchedules { get; set; } // Add this property
+        public List<GetAuditFindingForViewDto> AuditFinding { get; set; }
+        public List<NonConfirmatyDto> NonConfirmaty { get; set; }
+
+    }
     public class MainClauseData
     {
         public  string MainClause { get; set; }
         public  double? MainClausePer { get; set; }
+    }
+    public class NonConfirmatyDto
+    {
+        public int MajorNonConfirmaty { get; set; }
+        public int MiniorNonConfirmaty { get; set; }
     }
 
     public class AuditReportViewModel
@@ -104,7 +112,6 @@ namespace GRC.InternalAudit.Dtos
         public int FindingCount3 { get; set; }
         public int FindingCount4 { get; set; }
         public IEnumerable<dynamic> Findings { get; set; }
- 
 
 
 
@@ -164,8 +171,8 @@ namespace GRC.InternalAudit.Dtos
 
         public string Description { get; set; }
         public List<PercentageDto> Question { get; set; }
-        public double CPercentage { get; set; }
-        public double NPercentage { get; set; }
+        public int CPercentage { get; set; }
+        public int NPercentage { get; set; }
 
     }
     public class AuditReportDto

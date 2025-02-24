@@ -495,6 +495,7 @@ namespace GRC.InternalAudit
                                                                        join o2 in _ltAuditCriteriaRepository.GetAll() on o1.LTAuditCriteriaId equals o2.Id
                                                                        where o1.InternalAuditScheduleId == o.Id
                                                                        select o2.AuditCriteriaName).ToList()
+
                                               };
 
             var internalAuditSchedulesData = await internalAuditSchedulesQuery.ToListAsync();
@@ -519,7 +520,12 @@ namespace GRC.InternalAudit
                     AuditSummary = data.o.AuditSummary,
                     Objective = data.o.Objective,
                     Observation = data.o.Observation,
-                    AutoCode = data.o.AutoCode
+                    AutoCode = data.o.AutoCode,
+                    Control = data.o.Control,
+                    Improvement=data.o.Improvement,
+                    Metrics= data.o.Metrics,
+                    Procedure=data.o.Procedure,
+                    
                 },
                 InternalAuditPlan = data.InternalAuditPlans,
                 AuditCriteria = string.Join(", ", data.AuditCriteriaName),
@@ -528,6 +534,7 @@ namespace GRC.InternalAudit
                 AuditTeam = ObjectMapper.Map<List<UserListDto>>(data.AuditTeam),
                 TenantName = TenantManager.FindById((int)AbpSession.TenantId).Name,
                 Findings = findingsTasks.ToList(),
+                
                 FindingCount1 = findingsTasks.Count(c => c.AuditFinding.Classification == 1),
                 FindingCount2 = findingsTasks.Count(c => c.AuditFinding.Classification == 2),
                 FindingCount3 = findingsTasks.Count(c => c.AuditFinding.Classification == 3),
@@ -572,11 +579,12 @@ namespace GRC.InternalAudit
               MainClause = clause, // Assuming data31 contains strings for MainClause
               MainClausePer = data21.ElementAtOrDefault(index) // Assuming data21 contains doubles or nullable doubles
             })
-    .ToList();
+          .ToList();
+           
 
             var total = data2.Count(c => c.finding == 1 || c.finding == 2);
             var f3 = data2.Count(c => c.finding == 1);
-            var f3count = (f3 * 100) / (double)total;
+            var f3count = (f3 * 100) / (int)total;
             model.TotalFindings = f3count;
             model.AuditReports = new List<AuditReportDto>();
             foreach (var itm2 in data26)
@@ -632,8 +640,8 @@ namespace GRC.InternalAudit
                     s1.Question = new List<PercentageDto>(qList);
                     if (count != 0)
                     {
-                        s1.CPercentage = (f1count * 100) / (double)count;
-                        s1.NPercentage = (f2count * 100) / (double)count;
+                        s1.CPercentage = (f1count * 100) / (int)count;
+                        s1.NPercentage = (f2count * 100) / (int)count;
                         ars.SubClasue.Add(s1);
                     }
                 }
@@ -641,6 +649,7 @@ namespace GRC.InternalAudit
             }
             // Assign internalAuditSchedules to the model (if needed)  
             model.InternalAuditSchedules = internalAuditSchedules;
+            model.AuditFinding = findingsTasks.ToList();
             return model;
         }
 
@@ -697,7 +706,7 @@ namespace GRC.InternalAudit
             // Calculate TotalFindings  
             var totalFindings = data.Count(c => c.Finding == 1 || c.Finding == 2);
             var finding1Count = data.Count(c => c.Finding == 1);
-            model.TotalFindings = (totalFindings > 0) ? (finding1Count * 100.0) / totalFindings : 0;
+            model.TotalFindings = (int)((totalFindings > 0) ? (finding1Count * 100.0) / totalFindings : 0);
 
             // Construct AuditReports  
             foreach (var itm2 in dataGrouped)
@@ -711,8 +720,8 @@ namespace GRC.InternalAudit
                                    {
                                        Description = subGroup.Key.SubClause,
                                        SId = subGroup.Key.SubId,
-                                       CPercentage = subGroup.First().Finding1Percentage,
-                                       NPercentage = subGroup.First().Finding2Percentage,
+                                       CPercentage = (int)subGroup.First().Finding1Percentage,
+                                       NPercentage = (int)subGroup.First().Finding2Percentage,
                                        Question = subGroup.Select(q => new PercentageDto
                                        {
                                            Question = q.Question,
