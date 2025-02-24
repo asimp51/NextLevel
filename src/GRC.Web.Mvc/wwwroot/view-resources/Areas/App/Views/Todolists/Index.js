@@ -12,7 +12,15 @@
             scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/TodoStatuses/_CreateOrEditModal.js',
             modalClass: 'CreateOrEditTodoStatusModal'
         });
-
+        var _sendEmailModal = new app.ModalManager({
+            viewUrl: abp.appPath + 'App/Todolists/SendEmail',
+            scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/ManagementReviews/MinutesView.js',
+            modalClass: 'SendEmailModal'
+        }); 
+        abp.event.on('app.SendEmail', function () {
+            debugger
+            _sendEmailModal.open();
+        });
 
         $('#AddBoard').click(function () {
             _createOrEditModal1.open();

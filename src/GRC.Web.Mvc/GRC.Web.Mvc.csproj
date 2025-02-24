@@ -1218,6 +1218,7 @@
     <None Include="Areas\App\Views\Incidents\ViewFile.cshtml" />
     <None Include="Areas\App\Views\Incidents\ViewIncident.cshtml" />
     <None Include="Areas\App\Views\Incidents\_FileExplorer.cshtml" />
+    <None Include="Areas\App\Views\Incidents\_SendEmail.cshtml" />
     <None Include="Areas\App\Views\Incidents\_Filter.cshtml" />
     <None Include="Areas\App\Views\Incidents\_SelectIcon.cshtml" />
     <None Include="Areas\App\Views\Incidents\_SendTask.cshtml" />
@@ -1298,6 +1299,7 @@
     <None Include="Areas\App\Views\InternalAuditPlans\InternalAuditPlanChecklistByProcess.cshtml" />
     <None Include="Areas\App\Views\InternalAuditPlans\pe10uoqa.jyw~" />
     <None Include="Areas\App\Views\InternalAuditPlans\ViewInternalAuditPlan.cshtml" />
+    <None Include="Areas\App\Views\InternalAuditPlans\_SendEmail.cshtml" />
     <None Include="Areas\App\Views\InternalAuditPlans\_GetPlan.cshtml" />
     <None Include="Areas\App\Views\InternalAuditPlans\_GetProcecces.cshtml" />
     <None Include="Areas\App\Views\InternalAuditPlans\_ViewAuditPlanChecklistModel.cshtml" />
@@ -1323,6 +1325,7 @@
     <None Include="Areas\App\Views\InternalAuditSchedules\ViewInternalAuditSchedule.cshtml" />
     <None Include="Areas\App\Views\InternalAuditSchedules\_AuditByDepartmentChart.cshtml" />
     <None Include="Areas\App\Views\InternalAuditSchedules\_AuditChartYTD.cshtml" />
+    <None Include="Areas\App\Views\InternalAuditSchedules\_SendEmail.cshtml" />
     <None Include="Areas\App\Views\InternalAuditSchedules\_AuditCount.cshtml" />
     <None Include="Areas\App\Views\InternalAuditSchedules\_ByAuditFindingClassification.cshtml" />
     <None Include="Areas\App\Views\InternalAuditSchedules\_CreateOrEditByAudit.cshtml" />
@@ -1715,6 +1718,7 @@
     <None Include="Areas\App\Views\Risks\RiskAppetite.cshtml" />
     <None Include="Areas\App\Views\Risks\Report.cshtml" />
     <None Include="Areas\App\Views\Risks\_Dashbaord.cshtml" />
+    <None Include="Areas\App\Views\Risks\_SendEmail.cshtml" />
     <None Include="Areas\App\Views\Risks\_GetSummaryModal.cshtml" />
     <None Include="Areas\App\Views\Risks\_LinkedProjectModal.cshtml" />
     <None Include="Areas\App\Views\SampleReport\Index.cshtml" />
@@ -1865,6 +1869,7 @@
     <None Include="Areas\App\Views\Todolists\_CreateInvestigationIncidentModal.cshtml" />
     <None Include="Areas\App\Views\Todolists\_CreateOrEdit.cshtml" />
     <None Include="Areas\App\Views\Todolists\_CreateOrEditModal.cshtml" />
+    <None Include="Areas\App\Views\Todolists\_SendEmail.cshtml" />
     <None Include="Areas\App\Views\Todolists\_CreateRCAIncidentModal.cshtml" />
     <None Include="Areas\App\Views\Todolists\_EditModal.cshtml" />
     <None Include="Areas\App\Views\Todolists\_GetActionPlanModal.cshtml" />
@@ -2178,10 +2183,19 @@
     <None Update="Areas\App\Views\Incidents\_FileExplorer.cshtml">
       <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
     </None>
+    <None Update="Areas\App\Views\Incidents\_SendEmail.cshtml">
+      <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+    </None>
     <None Update="Areas\App\Views\Incidents\_UploadFile.cshtml">
       <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
     </None>
     <None Update="Areas\App\Views\Incidents\_UploadFiles.cshtml">
+      <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+    </None>
+    <None Update="Areas\App\Views\InternalAuditPlans\_SendEmail.cshtml">
+      <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+    </None>
+    <None Update="Areas\App\Views\InternalAuditSchedules\_SendEmail.cshtml">
       <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
     </None>
     <None Update="Areas\App\Views\KPIs\Components\KPIData\Default.cshtml">
@@ -2229,6 +2243,9 @@
     <None Update="Areas\App\Views\RiskHazards\Components\Risk\Default.cshtml">
       <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
     </None>
+    <None Update="Areas\App\Views\Risks\_SendEmail.cshtml">
+      <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+    </None>
     <None Update="Areas\App\Views\Shared\Components\RiskByRiskType\Default.cshtml">
       <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
     </None>
@@ -2239,6 +2256,9 @@
       <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
     </None>
     <None Update="Areas\App\Views\SkillSets\Components\SkillsetTraining\Default.cshtml">
+      <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+    </None>
+    <None Update="Areas\App\Views\Todolists\_SendEmail.cshtml">
       <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
     </None>
   </ItemGroup>

@@ -2651,5 +2651,6 @@ namespace GRC.Inspection
             return ObjectMapper.Map<List<CreateOrEditIncidentVehicleDto>>(await _incidentVehicleRepository.GetAll().Where(c => c.IncidentId == incidentId).ToListAsync());
 
         }
+       
     }
 }

@@ -466,6 +466,13 @@ namespace GRC.Web.Areas.App.Controllers
 
             return ViewComponent("RiskMatrixTool");
         }
+        public async Task<PartialViewResult> SendEmail()
+        {
+            ViewBag.UserList = await _risksAppService.UserListWithDepartment();
+
+            return PartialView("_SendEmail");
+
+        }
     }
 
 

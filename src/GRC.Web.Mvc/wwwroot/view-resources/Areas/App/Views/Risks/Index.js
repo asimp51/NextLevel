@@ -43,7 +43,7 @@
             modalClass: 'ViewAppetiteSummary'
         });
         var _sendEmailModal = new app.ModalManager({
-            viewUrl: abp.appPath + 'App/ManagementReviews/SendEmail',
+            viewUrl: abp.appPath + 'App/Risks/SendEmail',
             scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/ManagementReviews/MinutesView.js',
             modalClass: 'SendEmailModal'
         });
