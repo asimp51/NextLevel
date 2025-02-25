@@ -180,7 +180,7 @@
             this.label1,
             this.pictureBox2,
             this.pictureBox1});
-            this.ReportHeader1.HeightF = 992.9023F;
+            this.ReportHeader1.HeightF = 1040.322F;
             this.ReportHeader1.Name = "ReportHeader1";
             // 
             // xrTableOfContents1
@@ -190,9 +190,9 @@
             xrTableOfContentsLevel1.Font = new System.Drawing.Font("Calibri", 13.8F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             xrTableOfContentsLevel1.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
             this.xrTableOfContents1.Levels.Add(xrTableOfContentsLevel1);
-            this.xrTableOfContents1.LevelTitle.Font = new System.Drawing.Font("Calibri", 18F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.xrTableOfContents1.LevelTitle.Font = new System.Drawing.Font("Calibri", 16F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.xrTableOfContents1.LevelTitle.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
-            this.xrTableOfContents1.LevelTitle.Text = "Risk Assessment Report";
+            this.xrTableOfContents1.LevelTitle.Text = "Table of Contents";
             this.xrTableOfContents1.LevelTitle.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
             this.xrTableOfContents1.LocationFloat = new DevExpress.Utils.PointFloat(0F, 923.6272F);
             this.xrTableOfContents1.Name = "xrTableOfContents1";

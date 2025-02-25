@@ -234,14 +234,29 @@
         </div>
     </div>
 </div>
-@* @Html.DevExpress().WebDocumentViewer("DocumentViewer").Height("1000px").Bind(Model)
- *@
 
 <script type="module">
+    
     async function main() {
+       
+    $('#organization_UnitIds').select2({
+        placeholder: "Select Company",
+        allowClear: true,
+        width: 'resolve'
+    });
+        $('#departmentUserID').select2({
+            placeholder: "Select Department",
+            allowClear: true,
+            width: 'resolve'
+        });
+        $('#assignedTo1').select2({
+            placeholder: "Select User",
+            allowClear: true,
+            width: 'resolve'
+        });
         $(document).on('click', '#sendBtn', function () {
             debugger
-           // e.preventDefault();
+
             var dropDownTreeInstance = ej.base.getComponent(document.getElementById('UserIds'), 'dropdowntree');
 
             var selectedIds = dropDownTreeInstance.value;
@@ -262,21 +277,6 @@
             }
             DocumentViewer.PerformCustomDocumentOperation(JSON.stringify(Customdata));
 
-        })
-    $('#organization_UnitIds').select2({
-        placeholder: "Select Company",
-        allowClear: true,
-        width: 'resolve'
-    });
-        $('#departmentUserID').select2({
-            placeholder: "Select Department",
-            allowClear: true,
-            width: 'resolve'
-        });
-        $('#assignedTo1').select2({
-            placeholder: "Select User",
-            allowClear: true,
-            width: 'resolve'
         });
     $(document).on('change', '#organization_UnitIds', function (e) {
         debugger
