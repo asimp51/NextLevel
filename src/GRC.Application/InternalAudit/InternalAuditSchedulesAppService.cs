@@ -582,6 +582,7 @@ namespace GRC.InternalAudit
           .ToList();
            
 
+
             var total = data2.Count(c => c.finding == 1 || c.finding == 2);
             var f3 = data2.Count(c => c.finding == 1);
             var f3count = (f3 * 100) / (int)total;

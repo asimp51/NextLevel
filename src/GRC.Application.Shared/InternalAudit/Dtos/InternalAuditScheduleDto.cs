@@ -77,8 +77,8 @@ namespace GRC.InternalAudit.Dtos
     }
     public class NonConfirmatyDto
     {
-        public int MajorNonConfirmaty { get; set; }
-        public int MiniorNonConfirmaty { get; set; }
+        public string Confirmaty { get; set; }
+        public int MajorOrMinorNonConfirmaty { get; set; }
     }
 
     public class AuditReportViewModel
