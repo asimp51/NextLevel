@@ -27,7 +27,7 @@ namespace GRC.RiskManagement
 		Task CreateOrEdit(CreateOrEditRiskHazardDto input);
 		Task Update(EditRiskHazardDto input);
 
-        Task ApprovalFlow(object Customdata);
+        Task ApprovalFlow(ApprovalHistory Customdata);
 
         Task Delete(EntityDto input);
 

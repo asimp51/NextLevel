@@ -65,7 +65,7 @@ namespace GRC.Web.Areas.App.Controllers
         }
 
 
-        public async Task<PartialViewResult> CreateOrEditModal(int isReportRefresh, int? id, int qId, string SubClauseText, int? AuditScheduleId,int?  ChecklistType,int? OrganizationProcessId,bool Isview, int? planId=0)
+        public async Task<PartialViewResult> CreateOrEditModal(int isReportRefresh, int? id, int qId, string SubClauseText, int? AuditScheduleId, int? InternalAuditChecklistId, int?  ChecklistType,int? OrganizationProcessId,bool Isview, int? planId=0)
         {
             GetAuditFindingForEditOutput getAuditFindingForEditOutput;
 
@@ -74,7 +74,7 @@ namespace GRC.Web.Areas.App.Controllers
             List<AuditFindingOrganizationUnitLookupTableDto> AuditCriteria;
             if (id.HasValue)
             {
-                getAuditFindingForEditOutput = await _auditFindingsAppService.GetAuditFindingForEdit(new EntityDto { Id = (int)id }, Isview= Isview);
+                getAuditFindingForEditOutput = await _auditFindingsAppService.GetAuditFindingForEdit(new EntityDto { Id = (int)id }, planId =planId, Isview= Isview);
             }
             else
             {
@@ -85,7 +85,8 @@ namespace GRC.Web.Areas.App.Controllers
                         InternalAuditPlanId = planId,
                         ChecklistQuestionId = qId,
                         OrganizationProcessId= OrganizationProcessId,
-                        Requirement = SubClauseText
+                        Requirement = SubClauseText,
+                        InternalAuditChecklistId= InternalAuditChecklistId
                     }
                 };
             }
@@ -163,6 +164,8 @@ namespace GRC.Web.Areas.App.Controllers
 					AuditFindingOrganizationProcessList = await _auditFindingsAppService.GetAllOrganizationProcessForTableDropdown(),
 					AuditFindingOrganizationUnitList = await _auditFindingsAppService.GetAllOrganizationUnitForTableDropdown(),                
 			        isReportRefresh= isReportRefresh,
+                   InternalAuditChecklistId = InternalAuditChecklistId
+
             };
 
 				return PartialView("_CreateOrEditModal", viewModel);

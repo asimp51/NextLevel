@@ -75,14 +75,12 @@
                 return val !== null;
             });
                 var selectedItem = dropDownTreeInstance.value[0].split("-");
-                 var   Customdata ={
-                UserIds:transformedValues,
+              
+              _riskHazardsService.approvalFlow({
+                            UserIds:transformedValues,
                 Body:CKEDITOR.instances.emailBody.getData(),
                 MasterRecordId:$("#RiskHazardId").val(),
                 ModuelId:9
-            }
-              _riskHazardsService.approvalFlow({
-                            Customdata: JSON.stringify(Customdata)
                         }).done(function () {
                             abp.notify.success(app.localize('EmailSentSuccessfully'));
                         });
