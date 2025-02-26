@@ -51,8 +51,8 @@ namespace GRC.Web.Areas.App.Views.Shared.Components.AppTopBar
                 CurrentLanguage = _languageManager.CurrentLanguage,
                 IsMultiTenancyEnabled = _multiTenancyConfig.IsEnabled,
                 IsImpersonatedLogin = _abpSession.ImpersonatorUserId.HasValue,
-                SectorList = await _sectorsAppService.GetAllSector(),
-                SubTenant = await _tenantAppService.GetTenant(),
+           //     SectorList = await _sectorsAppService.GetAllSector(),
+           //     SubTenant = await _tenantAppService.GetTenant(),
                // HasUiCustomizationPagePermission = await PermissionChecker.IsGrantedAsync(AppPermissions.Pages_Administration_UiCustomization),
                 SubscriptionExpireNootifyDayCount = SettingManager.GetSettingValue<int>(AppSettings.TenantManagement.SubscriptionExpireNotifyDayCount)
             };

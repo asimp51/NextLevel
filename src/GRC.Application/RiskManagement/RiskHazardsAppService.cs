@@ -705,7 +705,7 @@ namespace GRC.RiskManagement
             await _riskHazardRepository.DeleteAsync(input.Id);
          }
 
-        public async Task ApprovalFlow(object Customdata)
+        public async Task ApprovalFlow(ApprovalHistory Customdata)
         {
             ApprovalHistory data = JsonConvert.DeserializeObject<ApprovalHistory>(Customdata.ToString());
 

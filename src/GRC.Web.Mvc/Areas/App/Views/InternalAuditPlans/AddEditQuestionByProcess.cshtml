@@ -404,8 +404,10 @@
                 var AuditScheduleId = $("#AuditScheduleId").val()
                 var ChecklistType = $("#ChecklistType").val()
                 var OrganizationProcessId = $("#OrganizationProessId1").val()
+                                var InternalAuditChecklistId = $("#InternalAuditPlanChecklistId").val()
+
                 if (event.target.checked) {
-                    _createOrEditModal.open({ planid: planId, qId: qId, SubClauseText: SubClauseText, AuditScheduleId: AuditScheduleId, ChecklistType: ChecklistType, OrganizationProcessId: OrganizationProcessId });
+                    _createOrEditModal.open({ planid: planId,InternalAuditChecklistId:InternalAuditChecklistId, qId: qId, SubClauseText: SubClauseText, AuditScheduleId: AuditScheduleId, ChecklistType: ChecklistType, OrganizationProcessId: OrganizationProcessId });
 
                 }
                 else {
@@ -443,7 +445,9 @@
                 var AuditScheduleId = $("#AuditScheduleId").val()
                 var ChecklistType = $("#ChecklistType").val()
                 var OrganizationProcessId = $("#OrganizationProcessId").val()
-                _createOrEditModal.open({ id: this.id, planid: planId, qId: qId, SubClauseText: SubClauseText, AuditScheduleId: AuditScheduleId, ChecklistType: ChecklistType, OrganizationProcessId: OrganizationProcessId, Isview: true });
+                                                var InternalAuditChecklistId = $("#InternalAuditPlanChecklistId").val()
+
+                _createOrEditModal.open({ id: this.id,InternalAuditChecklistId:InternalAuditChecklistId, planid: planId, qId: qId, SubClauseText: SubClauseText, AuditScheduleId: AuditScheduleId, ChecklistType: ChecklistType, OrganizationProcessId: OrganizationProcessId, Isview: true });
 
             });
             $(".js-btn-prev").on('click', function () {

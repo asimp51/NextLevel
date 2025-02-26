@@ -195,9 +195,10 @@ Dropzone.options.myDropzone = false;
 
             }).done(function () {
                 abp.notify.info(app.localize('SavedSuccessfully'));
-                abp.event.trigger('app.createOrEditAuditFindingModalSaved');
                 $("#isviewFinding").show();
                 _modalManager.close();
+
+                abp.event.trigger('app.createOrEditAuditFindingModalSaved');
                 debugger;
                 //if (isReport != 3) {
                 //    $.ajax({

@@ -161,14 +161,14 @@ namespace GRC.InternalAudit
             return output;
          }
 		 
-		 public async Task<GetAuditFindingForEditOutput> GetAuditFindingForEdit(EntityDto input,bool Isview)
+		 public async Task<GetAuditFindingForEditOutput> GetAuditFindingForEdit(EntityDto input,int? planId, bool Isview)
          {
 			var auditFinding = new AuditFinding();
 			if (Isview)
             {
 				 auditFinding = (from a in _auditFindingRepository.GetAll()
-									where a.ChecklistQuestionId == input.Id
-									select a).FirstOrDefault();
+									where a.ChecklistQuestionId == input.Id && a.InternalAuditPlanId== planId
+                                 select a).FirstOrDefault();
 			}
             else
             {
@@ -215,8 +215,8 @@ namespace GRC.InternalAudit
 		 protected virtual async Task<object> Create(CreateOrEditAuditFindingDto input)
          {
 			var auditQuestion =  (from a in _auditQuestionRepository.GetAll()
-											where a.QuestionId == input.ChecklistQuestionId
-											select a).FirstOrDefault();
+											where a.QuestionId == input.ChecklistQuestionId && a.InternalAuditPlanChecklistId == input.InternalAuditChecklistId
+                                  select a).FirstOrDefault();
 			if(input.isReportRefresh==1)
             {
 				auditQuestion.FindingId = 2;

@@ -29,9 +29,10 @@ namespace GRC.InternalAudit.Dtos
 		
 		
 		public int? InternalAuditPlanId { get; set; }
-		
-		
-		 public int? ChecklistQuestionId { get; set; }
+        public int? InternalAuditChecklistId { get; set; }
+
+
+        public int? ChecklistQuestionId { get; set; }
 		 
 		 		 public int? OrganizationProcessId { get; set; }
 		 

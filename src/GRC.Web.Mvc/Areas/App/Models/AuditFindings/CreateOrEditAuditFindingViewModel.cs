@@ -17,6 +17,9 @@ namespace GRC.Web.Areas.App.Models.AuditFindings
 		public string OrganizationProcessOrganizationProcessName { get; set;}
 
 		public string OrganizationUnitDisplayName { get; set;}
+       
+        public int? InternalAuditChecklistId { get; set; }
+
 
         public int isReportRefresh { get; set; }
         public List<AuditFindingChecklistQuestionLookupTableDto> AuditFindingChecklistQuestionList { get; set;}
