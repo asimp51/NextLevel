@@ -16,6 +16,9 @@ namespace GRC.InternalAudit.Dtos
 
 		public string OrganizationUnitDisplayName { get; set;}
 
+        public int NonConfirmatyFindingCount { get; set; }
+        public int TotalFindingCount { get; set; }
+
 
     }
 }
