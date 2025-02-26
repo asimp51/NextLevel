@@ -442,8 +442,10 @@ namespace GRC.InternalAudit
                                 };
 
             var findingsData = await findingsQuery.ToListAsync();
-
+            var totalFindingCount =  _auditFindingRepository.GetAll().Count();
+            var findingCount =  findingsQuery.ToList().Count();
             var findingsTasks = new List<GetAuditFindingForViewDto>();
+            
 
             foreach (var data in findingsData)
             {
@@ -464,7 +466,10 @@ namespace GRC.InternalAudit
                     OrganizationProcessOrganizationProcessName = data.s2?.OrganizationProcessName ?? "",
                     OrganizationUnitDisplayName = data.s3?.DisplayName ?? "",
                     AuditCriteriaName = data.s4?.AuditCriteriaName ?? "",
-                    MyFiles = await GetFilesInSubfolder("AuditPlan/" + data.o.InternalAuditPlanId + "/" + data.o.ChecklistQuestionId)
+                    MyFiles = await GetFilesInSubfolder("AuditPlan/" + data.o.InternalAuditPlanId + "/" + data.o.ChecklistQuestionId),
+                    NonConfirmatyFindingCount = findingCount,
+                    TotalFindingCount = totalFindingCount
+
                 };
 
                 findingsTasks.Add(auditFinding);

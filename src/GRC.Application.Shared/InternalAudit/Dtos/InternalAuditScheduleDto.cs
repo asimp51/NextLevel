@@ -69,6 +69,8 @@ namespace GRC.InternalAudit.Dtos
         public List<GetAuditFindingForViewDto> AuditFinding { get; set; }
         public List<NonConfirmatyDto> NonConfirmaty { get; set; }
 
+
+
     }
     public class MainClauseData
     {
