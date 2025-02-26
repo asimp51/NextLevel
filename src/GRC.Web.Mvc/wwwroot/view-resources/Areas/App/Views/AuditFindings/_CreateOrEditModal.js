@@ -194,8 +194,11 @@ Dropzone.options.myDropzone = false;
                 contentType: false,
 
             }).done(function () {
+                debugger
                 abp.notify.info(app.localize('SavedSuccessfully'));
+                $(".isviewFinding").show();
                 $("#isviewFinding").show();
+
                 _modalManager.close();
 
                 abp.event.trigger('app.createOrEditAuditFindingModalSaved');

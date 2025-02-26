@@ -45,7 +45,7 @@
         });
 
 
-        $('a[data-toggle="pill"]').on('shown.bs.tab', function (e) {
+        $(document).on('shown.bs.tab', 'a[data-toggle="pill"]', function (e) {
             var target = $(e.target).attr("id") // activated tab
             $("#riskTypeId").val(target)
             GetAppetite(target)

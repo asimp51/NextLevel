@@ -214,41 +214,87 @@ namespace GRC.InternalAudit
 
 		 protected virtual async Task<object> Create(CreateOrEditAuditFindingDto input)
          {
-			var auditQuestion =  (from a in _auditQuestionRepository.GetAll()
-											where a.QuestionId == input.ChecklistQuestionId && a.InternalAuditPlanChecklistId == input.InternalAuditChecklistId
-                                  select a).FirstOrDefault();
-			if(input.isReportRefresh==1)
+            if(input.OrganizationProcessId==null)
             {
-				auditQuestion.FindingId = 2;
-				auditQuestion.ReportFinding = true;
+                var auditQuestion = (from a in _auditQuestionRepository.GetAll()
+                                     where a.QuestionId == input.ChecklistQuestionId 
+                                     && a.InternalAuditPlanChecklistId == input.InternalAuditChecklistId
+                                     select a).FirstOrDefault();
+                if (input.isReportRefresh == 1)
+                {
+                    auditQuestion.FindingId = 2;
+                    auditQuestion.ReportFinding = true;
 
-			}
-			else if(input.isReportRefresh == 2)
-            {
-				auditQuestion.FindingId = 1;
-				auditQuestion.ReportFinding = false;
-			}
+                }
+                else if (input.isReportRefresh == 2)
+                {
+                    auditQuestion.FindingId = 1;
+                    auditQuestion.ReportFinding = false;
+                }
+                else
+                {
+                    auditQuestion.ReportFinding = true;
+
+                }
+                var auditFinding = ObjectMapper.Map<AuditFinding>(input);
+
+                if (auditQuestion.OrganizationProessId != null)
+                {
+                    auditFinding.OrganizationProcessId = auditQuestion.OrganizationProessId;
+
+                }
+                if (AbpSession.TenantId != null)
+                {
+                    auditFinding.TenantId = (int?)AbpSession.TenantId;
+                }
+                auditFinding.Status = (int?)Status.ModuleStatusNames.Finding.Open;
+
+                await _auditFindingRepository.InsertAsync(auditFinding);
+                await _auditQuestionRepository.UpdateAsync(auditQuestion);
+                return auditFinding;
+
+            }
             else
             {
-				auditQuestion.ReportFinding = true;
+                var auditQuestion = (from a in _auditQuestionRepository.GetAll()
+                                     where a.QuestionId == input.ChecklistQuestionId 
+                                     && a.InternalAuditPlanChecklistId == input.InternalAuditChecklistId
+                                     && a.OrganizationProessId == input.OrganizationProcessId
+                                     select a).FirstOrDefault();
+                if (input.isReportRefresh == 1)
+                {
+                    auditQuestion.FindingId = 2;
+                    auditQuestion.ReportFinding = true;
 
-			}
-			var auditFinding = ObjectMapper.Map<AuditFinding>(input);
+                }
+                else if (input.isReportRefresh == 2)
+                {
+                    auditQuestion.FindingId = 1;
+                    auditQuestion.ReportFinding = false;
+                }
+                else
+                {
+                    auditQuestion.ReportFinding = true;
 
-			if(auditQuestion.OrganizationProessId!=null)
-            {
-				auditFinding.OrganizationProcessId = auditQuestion.OrganizationProessId;
+                }
+                var auditFinding = ObjectMapper.Map<AuditFinding>(input);
 
-			}
-			if (AbpSession.TenantId != null)
-			{
-				auditFinding.TenantId = (int?) AbpSession.TenantId;
-			}
-			auditFinding.Status = (int?)Status.ModuleStatusNames.Finding.Open;
+                if (auditQuestion.OrganizationProessId != null)
+                {
+                    auditFinding.OrganizationProcessId = auditQuestion.OrganizationProessId;
 
-            await _auditFindingRepository.InsertAsync(auditFinding);
-			await _auditQuestionRepository.UpdateAsync(auditQuestion);
-            return auditFinding;
+                }
+                if (AbpSession.TenantId != null)
+                {
+                    auditFinding.TenantId = (int?)AbpSession.TenantId;
+                }
+                auditFinding.Status = (int?)Status.ModuleStatusNames.Finding.Open;
+
+                await _auditFindingRepository.InsertAsync(auditFinding);
+                await _auditQuestionRepository.UpdateAsync(auditQuestion);
+                return auditFinding;
+            }
+            
 
 
         }
