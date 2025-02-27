@@ -707,15 +707,14 @@ namespace GRC.RiskManagement
 
         public async Task ApprovalFlow(ApprovalHistory Customdata)
         {
-            ApprovalHistory data = JsonConvert.DeserializeObject<ApprovalHistory>(Customdata.ToString());
 
-            var riskHazard =await _riskHazardRepository.FirstOrDefaultAsync((int)data.MasterRecordId);
+            var riskHazard =await _riskHazardRepository.FirstOrDefaultAsync((int)Customdata.MasterRecordId);
             // Deserialize the existing approval history if it exists
             List<ApprovalHistory> historyList = string.IsNullOrEmpty(riskHazard.ApprovalHistory)
                 ? new List<ApprovalHistory>()
                 : JsonConvert.DeserializeObject<List<ApprovalHistory>>(riskHazard.ApprovalHistory);
 
-            foreach (var item in data.UserIds)
+            foreach (var item in Customdata.UserIds)
             {
                 // Create the new history entry
                 ApprovalHistory newHistory = new ApprovalHistory
