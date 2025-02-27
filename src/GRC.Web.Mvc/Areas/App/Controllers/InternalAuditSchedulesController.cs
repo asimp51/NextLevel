@@ -580,5 +580,19 @@ namespace GRC.Web.Areas.App.Controllers
             return PartialView("_SendEmail");
 
         }
-    }
+             
+        public async Task<ActionResult> GetAllAuditReport()
+        {
+			//var getInternalAuditScheduleForViewDto = await _internalAuditSchedulesAppService.GetInternalAuditScheduleForViewDateWise(fdate, todate);
+			//         return Json(getInternalAuditScheduleForViewDto);
+			return View();
+        }
+		[HttpGet]
+		public async Task<JsonResult> GetAllAuditReportFF(DateTime fdate, DateTime todate)
+		{
+			var getInternalAuditScheduleForViewDto = await _internalAuditSchedulesAppService.GetInternalAuditScheduleForViewDateWise(fdate, todate);
+			return Json(getInternalAuditScheduleForViewDto);
+		}
+
+	}
 }

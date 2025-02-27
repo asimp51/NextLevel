@@ -1,0 +1,146 @@
+﻿@using GRC.Authorization
+@using GRC.InternalAudit.Dtos
+@using GRC.Web.Areas.App.Startup
+@using Abp.Application.Services.Dto
+@using GRC.Status
+
+@{
+    ViewBag.CurrentPageName = AppPageNames.Common.InternalAuditSchedules;
+}
+
+@section Scripts
+{
+    <script src="https://atlas.microsoft.com/sdk/javascript/mapcontrol/3/atlas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/3.1.2/rollups/aes.js"></script>
+
+}
+
+@section Styles
+{
+    
+    <link rel="stylesheet" href="~/SmartAdmin1/css/notifications/sweetalert2/sweetalert2.bundle.css" asp-append-version="true" />
+    <link href="https://atlas.microsoft.com/sdk/javascript/mapcontrol/3/atlas.min.css" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdn.syncfusion.com/ej2/19.4.38/bootstrap.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@@syncfusion/ej2-icons@@19.4.38/styles/bootstrap4.css" />
+    <style>
+        .control-fluid, .container-fluid {
+            padding-right: 15px;
+            padding-left: 15px;
+        }
+
+        .tablecolumn{
+            width:16%
+        }
+
+        
+    </style>
+}
+ <div class="row">
+    
+        <div class="col-md-4">
+            <div class="form-group position-relative">
+                <label class="form-label" for="Incident_IncidentDate">@L("FromDate")</label>
+                <input class="form-control m-input date-picker" id="fdate" type="text" name="fdate"  />
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="form-group position-relative">
+               <label class="form-label" for="Incident_IncidentDate">@L("ToDate")</label>
+                <input class="form-control m-input date-picker" id="todate" type="text" name="todate" />
+            </div>
+        </div>
+    <div class="col-md-4 mt-4">
+        <div class="form-group position-relative">
+            <button id="saveBtn" class="btn btn-success waves-effect waves-themed mb-2" type="button">@L("Save")</button>
+        </div>
+    </div>
+</div>
+<br />
+<br />
+
+<div class="row">
+    <div class="col-md-12 col-lg-12 col-sm-12">
+        <table id="InternalAuditSchedulesReportTable" class="table m-0 table-sm table-striped table-light table-bordered table-hover w-100 table-responsive-sm table-responsive-ms table-responsive-lg table-responsive-xl">
+            <thead>
+                <tr>
+                    
+                    <th class="tablecolumn">@L("AuditTypeId")</th>
+                    <th class="tablecolumn">@L("Date")</th>
+                    <th class="tablecolumn">@L("Departments")</th>
+                    <th class="tablecolumn">@L("LTAuditCriterias")</th>
+                    <th class="tablecolumn">@L("Status")</th>
+                    <th class="tablecolumn">@L("Actions")</th>
+
+                </tr>
+            </thead>
+            <tbody>
+                
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script type="module">
+
+    async function main() {
+        $('.date-picker').datetimepicker({
+            locale: abp.localization.currentLanguage.name,
+            format: 'L'
+        });
+        
+        $(document).on('click', '#saveBtn', function (e) {
+
+            debugger
+            var fdate = $("#fdate").val();
+            var todate = $("#todate").val();
+            debugger
+            // if (!fdate=null || !todate.length === 0) {
+            //     return;
+            // }
+            abp.ajax({
+                url: abp.appPath + 'App/InternalAuditSchedules/GetAllAuditReportFF',
+                type: 'GET',
+                data: { fdate: fdate, todate: todate },
+                contentType: 'application/json',
+                success: function (response) {
+                    debugger
+                   
+                    var $tableBody = $("#InternalAuditSchedulesReportTable tbody");
+                    $tableBody.empty(); // Clear existing rows
+                    debugger
+                    if (response.internalAuditSchedules && response.internalAuditSchedules.length > 0) {
+                        debugger
+                        $.each(response.internalAuditSchedules, function (index, item) {
+                            var auditplanId = item.internalAuditPlan ? item.internalAuditPlan.id : null;
+                            var auditTypeId = item.internalAuditSchedule.auditTypeId;
+                            var url = `/App/InternalAuditSchedules/Report/?id=${auditplanId}&Type=${auditTypeId}`;
+                            var row = `
+                                <tr>
+                                        <td>${item.internalAuditSchedule.autoCode}</td>
+                                        <td>${item.internalAuditSchedule.date}</td>
+                                        <td>${item.organizationUnit}</td>
+                                        <td>${item.auditCriteria}</td>
+                                    <td class="badge  text-success">
+                                                ${item.internalAuditSchedule.status === 6 ? "Complete" : item.internalAuditSchedule.status}
+                                    </td>
+                                        <td>
+                                                            <button class="btn btn-sm btn-primary pointer" onclick="window.open('${url}', '_blank')">Report</button>
+                                       </td>
+                                </tr>`;
+                            $tableBody.append(row);
+                        });
+                    } else {
+                        $tableBody.append('<tr><td colspan="6" class="text-center">No records found</td></tr>');
+                    }
+                },
+                error: function (xhr, status, error) {
+                    abp.notify.error("Error: " + error);
+                }
+            });
+        });       
+    }
+    main();
+</script>
+
+
+

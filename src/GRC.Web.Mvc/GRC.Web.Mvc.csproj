@@ -1318,6 +1318,7 @@
     <None Include="Areas\App\Views\InternalAuditSchedules\Components\BySubClause\Default.cshtml" />
     <None Include="Areas\App\Views\InternalAuditSchedules\CreateOrEdit.cshtml" />
     <None Include="Areas\App\Views\InternalAuditSchedules\Dashboard.cshtml" />
+    <None Include="Areas\App\Views\InternalAuditSchedules\GetAllAuditReport.cshtml" />
     <None Include="Areas\App\Views\InternalAuditSchedules\Index.cshtml" />
     <None Include="Areas\App\Views\InternalAuditSchedules\Report.cshtml" />
     <None Include="Areas\App\Views\InternalAuditSchedules\Setup.cshtml" />
