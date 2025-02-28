@@ -3,7 +3,7 @@
 @using GRC.Web.Areas.App.Startup
 @using Abp.Application.Services.Dto
 @using GRC.Status
-
+@model InternalAuditScheduleReportFilter
 @{
     ViewBag.CurrentPageName = AppPageNames.Common.InternalAuditSchedules;
 }
@@ -12,12 +12,12 @@
 {
     <script src="https://atlas.microsoft.com/sdk/javascript/mapcontrol/3/atlas.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/3.1.2/rollups/aes.js"></script>
-
+    
 }
 
 @section Styles
 {
-    
+   
     <link rel="stylesheet" href="~/SmartAdmin1/css/notifications/sweetalert2/sweetalert2.bundle.css" asp-append-version="true" />
     <link href="https://atlas.microsoft.com/sdk/javascript/mapcontrol/3/atlas.min.css" rel="stylesheet" />
     <link rel="stylesheet" href="https://cdn.syncfusion.com/ej2/19.4.38/bootstrap.css" />
@@ -36,20 +36,32 @@
     </style>
 }
  <div class="row">
-    
+
+    <div class="col-md-4">
+        <div class="form-group position-relative">
+            <label class="form-label" for="Incident_IncidentDate">@L("AuditCriteria")</label>
+            @Html.DropDownList("auditCriteriaIds", new SelectList(Model.AuditCriteria, "Id", "AuditCriteriaName"), @L("AuditCriteria"), new { @class = "form-control select2-employee1" })
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="form-group position-relative">
+            <label class="form-label" for="Incident_IncidentDate">@L("SelectedDepartment")</label>
+            @Html.DropDownList("departmentIds", new SelectList(Model.Department, "Id", "DisplayName"), @L("SelectedDepartment"), new { @class = "form-control select2-employee1" })
+        </div>
+    </div>
         <div class="col-md-4">
             <div class="form-group position-relative">
                 <label class="form-label" for="Incident_IncidentDate">@L("FromDate")</label>
                 <input class="form-control m-input date-picker" id="fdate" type="text" name="fdate"  />
             </div>
         </div>
-        <div class="col-md-4">
+        <div class="col-md-4 mt-3">
             <div class="form-group position-relative">
                <label class="form-label" for="Incident_IncidentDate">@L("ToDate")</label>
                 <input class="form-control m-input date-picker" id="todate" type="text" name="todate" />
             </div>
         </div>
-    <div class="col-md-4 mt-4">
+    <div class="col-md-4 mt-5">
         <div class="form-group position-relative">
             <button id="saveBtn" class="btn btn-success waves-effect waves-themed mb-2" type="button">@L("Save")</button>
         </div>
@@ -60,6 +72,7 @@
 
 <div class="row">
     <div class="col-md-12 col-lg-12 col-sm-12">
+        <div class="panel-content">
         <table id="InternalAuditSchedulesReportTable" class="table m-0 table-sm table-striped table-light table-bordered table-hover w-100 table-responsive-sm table-responsive-ms table-responsive-lg table-responsive-xl">
             <thead>
                 <tr>
@@ -70,13 +83,14 @@
                     <th class="tablecolumn">@L("LTAuditCriterias")</th>
                     <th class="tablecolumn">@L("Status")</th>
                     <th class="tablecolumn">@L("Actions")</th>
-
+                    
                 </tr>
             </thead>
             <tbody>
                 
             </tbody>
         </table>
+        </div>
     </div>
 </div>
 
@@ -87,16 +101,57 @@
             locale: abp.localization.currentLanguage.name,
             format: 'L'
         });
-        
+         $('#auditCriteriaIds').select2({
+            placeholder: "Select Audit Criteria",
+            allowClear: true,
+            width: 'resolve'
+        });
+        $('#departmentIds').select2({
+            placeholder: "Select  Department",
+            allowClear: true,
+            width: 'resolve'
+        });
+        $(document).on("change", "#departmentIds", function (e) {
+           debugger
+            $('#auditCriteriaIds').val(null).trigger('change');
+            
+            $('input[type="text"], input[type="password"], textarea').val('');
+            $('input[type="date"]').val('');
+        });
+        $(document).on("change", "#auditCriteriaIds", function (e) {
+            debugger
+             $('#departmentIds').val(null).trigger('change');
+            
+            $('input[type="text"], input[type="password"], textarea').val('');
+            $('input[type="date"]').val('');
+        });
+        $(document).on("click", "#fdate", function (e) {
+             $('#departmentIds').val(null).trigger('change');
+             $('#auditCriteriaIds').val(null).trigger('change');
+
+        });
+        $(document).on("click", "#todate", function (e) {
+             $('#departmentIds').val(null).trigger('change');
+             $('#auditCriteriaIds').val(null).trigger('change');
+        });
+        $(document).on("click", ".dropdown-toggle", function (e) {
+            e.stopPropagation(); // Prevents closing when clicking inside the dropdown
+            $(this).next(".dropdown-menu").toggleClass("show");
+        });
+
+        // Close dropdown when clicking outside
+        $(document).on("click", function (e) {
+            if (!$(e.target).closest(".dropdown").length) {
+                $(".dropdown-menu").removeClass("show");
+            }
+        });
         $(document).on('click', '#saveBtn', function (e) {
 
             debugger
             var fdate = $("#fdate").val();
             var todate = $("#todate").val();
             debugger
-            // if (!fdate=null || !todate.length === 0) {
-            //     return;
-            // }
+           
             abp.ajax({
                 url: abp.appPath + 'App/InternalAuditSchedules/GetAllAuditReportFF',
                 type: 'GET',
@@ -116,16 +171,23 @@
                             var url = `/App/InternalAuditSchedules/Report/?id=${auditplanId}&Type=${auditTypeId}`;
                             var row = `
                                 <tr>
-                                        <td>${item.internalAuditSchedule.autoCode}</td>
-                                        <td>${item.internalAuditSchedule.date}</td>
+                                            <td><span>${item.internalAuditSchedule.auditType} </span><br>${item.internalAuditSchedule.autoCode} </td>
+                                        
+                                        <td>${new Intl.DateTimeFormat('en-US', { month: 'long', day: 'numeric', year: 'numeric' }).format(new Date(item.internalAuditSchedule.date))}</td>
+
                                         <td>${item.organizationUnit}</td>
                                         <td>${item.auditCriteria}</td>
-                                    <td class="badge  text-success">
-                                                ${item.internalAuditSchedule.status === 6 ? "Complete" : item.internalAuditSchedule.status}
-                                    </td>
-                                        <td>
-                                                            <button class="btn btn-sm btn-primary pointer" onclick="window.open('${url}', '_blank')">Report</button>
-                                       </td>
+                                        <td class="badge  text-success">
+                                                    ${item.internalAuditSchedule.status === 6 ? "Completed" : item.internalAuditSchedule.status}
+                                        </td>
+                                        <td class="position-relative">
+                                          <div class="dropdown">
+                                               <i class="fal fa-ellipsis-v btnfont dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false"></i>
+                                          <div class="dropdown-menu">
+                                               <a class="dropdown-item" href="#" onclick="window.open('${url}', '_blank')"><i class="fas fa-file-alt pr-2 pt-1"></i>Report</a>
+                                          </div>
+                                          </div>
+                                        </td>
                                 </tr>`;
                             $tableBody.append(row);
                         });

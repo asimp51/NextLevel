@@ -1143,7 +1143,8 @@
             if (dropDownTreeInstance.value != null) {
                 var selectedItem = dropDownTreeInstance.value[0]; // Access the first element of the array
                 var ss = selectedItem.split('-');
-                var extractedValue = ss[1];
+                var correctionAssignedTo = ss[1];
+                
             }
             //var dropDownTreeInstance = ej.base.getComponent(document.getElementById('investigationUserId'), 'dropdowntree');
             //if (dropDownTreeInstance.value != null) {
@@ -1205,7 +1206,8 @@
                 Form.append('customRadio1', $('#customRadio1').val() == undefined ? "" : $('#customRadio1').val()),
                 Form.append('customRadio2', $('#customRadio2').val() == undefined ? "" : $('#customRadio2').val()),
                 Form.append('customRadio3', $('#customRadio3').val() == undefined ? "" : $('#customRadio3').val()),
-               // Form.append('correctionAssignedTo', extractedValue == undefined ? "" : extractedValue),
+                Form.append('CorrectionAssignedTo', correctionAssignedTo == undefined ? "" : correctionAssignedTo),
+               
                     
                
 

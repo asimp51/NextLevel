@@ -32,6 +32,7 @@ using DocumentFormat.OpenXml.Office2010.Excel;
 using GRC.Web.Areas.App.DataSources;
 using GRC.BCM.Dtos;
 using GRC.MRM;
+using Microsoft.EntityFrameworkCore;
 
 namespace GRC.Web.Areas.App.Controllers
 {
@@ -583,9 +584,23 @@ namespace GRC.Web.Areas.App.Controllers
              
         public async Task<ActionResult> GetAllAuditReport()
         {
-			//var getInternalAuditScheduleForViewDto = await _internalAuditSchedulesAppService.GetInternalAuditScheduleForViewDateWise(fdate, todate);
-			//         return Json(getInternalAuditScheduleForViewDto);
-			return View();
+            var model = new InternalAuditScheduleReportFilter()
+            {
+                AuditCriteria = await _ltAuditCriteriaRepository.GetAll().Select(x => new AuditCriteriaDto
+                {
+                    Id = x.Id,
+                    AuditCriteriaName = x.AuditCriteriaName
+                }).ToListAsync(),
+				Department = await _organizationUnitRepository.GetAll().Select(x=> new DepartmentDto
+				{
+					Id=x.Id,
+					DisplayName  = x.DisplayName
+				}).ToListAsync()
+
+            };
+            //var getInternalAuditScheduleForViewDto = await _internalAuditSchedulesAppService.GetInternalAuditScheduleForViewDateWise(fdate, todate);
+            //         return Json(getInternalAuditScheduleForViewDto);
+            return View(model);
         }
 		[HttpGet]
 		public async Task<JsonResult> GetAllAuditReportFF(DateTime fdate, DateTime todate)
