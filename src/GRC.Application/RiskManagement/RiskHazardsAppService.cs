@@ -30,6 +30,9 @@ using PayPalCheckoutSdk.Orders;
 using GRC.Inspection.Dtos;
 using Newtonsoft.Json;
 using GRC.Inspection;
+using GRC.Common.Dtos;
+using GRC.Common;
+using System.Text.RegularExpressions;
 
 namespace GRC.RiskManagement
 {
@@ -43,8 +46,7 @@ namespace GRC.RiskManagement
 		private readonly IStoreProcedureRepository _storeProcedureRepository;
 		private readonly IRepository<RiskMatrix> _riskMatrixRepository;
 		private readonly IRepository<RiskControl> _riskControlRepository;
-      
-
+        private readonly IApplicationCommentsesAppService _applicationCommentsesAppService;
         private readonly IRepository<RiskChangeReason> _riskChangeReasonRepository;
         private readonly IUnitOfWorkManager _unitOfWorkManager;
         private readonly IRepository<RiskHazardResponsibilty> _riskHazardResponsibiltyRepository;
@@ -58,8 +60,9 @@ namespace GRC.RiskManagement
         private readonly IRepository<RiskActivity> _riskActivityRepository;
         private readonly IRepository<OrganizationUnit, long> _organizationUnitRepository;
         private readonly IRepository<EstimatedLossValue> _estimatedLossValueRepository;
+        private readonly IRepository<ApplicationComments> _applicationCommentsRepository;
 
-        public RiskHazardsAppService(IRepository<EstimatedLossValue> estimatedLossValueRepository,IRepository<OrganizationUnit, long> organizationUnitRepository,IRepository<RiskActivity> riskActivityRepository,IRepository<Risk> riskRepository,IRepository<RiskPostMitigation> riskPostMitigationRepository,IRepository<RiskConsequence> riskConsequenceRepository,IRepository<RiskCause> riskCauseRepository,IUnitOfWorkManager unitOfWorkManager,IRepository<RiskChangeReason> riskChangeReasonRepository,IRepository<RiskControl> riskControlRepository,IRepository<RiskMatrix> riskMatrixRepository,IStoreProcedureRepository storeProcedureRepository,UserManager userManager, IAppNotifier appNotifier, IUserEmailer userEmailer, IRepository<RiskHazardResponsibilty> riskHazardResponsibiltyRepository, IRepository<RiskMitigation> riskMitigationRepository,IRepository<RiskHazard> riskHazardRepository, IRiskHazardsExcelExporter riskHazardsExcelExporter , IRepository<RiskImpact, int> lookup_riskImpactRepository, IRepository<RiskType, int> lookup_riskTypeRepository) 
+        public RiskHazardsAppService(IRepository<ApplicationComments> applicationCommentsRepository,IApplicationCommentsesAppService applicationCommentsesAppService,IRepository<EstimatedLossValue> estimatedLossValueRepository,IRepository<OrganizationUnit, long> organizationUnitRepository,IRepository<RiskActivity> riskActivityRepository,IRepository<Risk> riskRepository,IRepository<RiskPostMitigation> riskPostMitigationRepository,IRepository<RiskConsequence> riskConsequenceRepository,IRepository<RiskCause> riskCauseRepository,IUnitOfWorkManager unitOfWorkManager,IRepository<RiskChangeReason> riskChangeReasonRepository,IRepository<RiskControl> riskControlRepository,IRepository<RiskMatrix> riskMatrixRepository,IStoreProcedureRepository storeProcedureRepository,UserManager userManager, IAppNotifier appNotifier, IUserEmailer userEmailer, IRepository<RiskHazardResponsibilty> riskHazardResponsibiltyRepository, IRepository<RiskMitigation> riskMitigationRepository,IRepository<RiskHazard> riskHazardRepository, IRiskHazardsExcelExporter riskHazardsExcelExporter , IRepository<RiskImpact, int> lookup_riskImpactRepository, IRepository<RiskType, int> lookup_riskTypeRepository) 
 		  {
 			_estimatedLossValueRepository = estimatedLossValueRepository;
             _organizationUnitRepository = organizationUnitRepository;
@@ -82,7 +85,8 @@ namespace GRC.RiskManagement
 			_riskMatrixRepository = riskMatrixRepository;
 			_riskControlRepository = riskControlRepository;
 			_unitOfWorkManager = unitOfWorkManager;
-
+            _applicationCommentsesAppService = applicationCommentsesAppService;
+            _applicationCommentsRepository = applicationCommentsRepository;
         }
 
 		public async Task<PagedResultDto<GetRiskHazardForViewDto>> GetAll(GetAllRiskHazardsInput input)
@@ -714,23 +718,136 @@ namespace GRC.RiskManagement
                 ? new List<ApprovalHistory>()
                 : JsonConvert.DeserializeObject<List<ApprovalHistory>>(riskHazard.ApprovalHistory);
 
+
             foreach (var item in Customdata.UserIds)
             {
-                // Create the new history entry
-                ApprovalHistory newHistory = new ApprovalHistory
-                {
-                    ApproverId = (int)item,
-                    ApprovalStatus = 1
-                };
+                if (historyList.Count == 0 || !historyList.Any(h => h.ApproverId == item))
+                { 
+                    // Create the new history entry
+                    ApprovalHistory newHistory = new ApprovalHistory
+                    {
+                        ApproverId = (int)item,
+                        ApprovalStatus = 1
+                    };
 
                 // Add the new entry to the list
                 historyList.Add(newHistory);
+                var username = await UserManager.GetUserByIdAsync(item);
+                CreateOrEditApplicationCommentsDto ChatComment = new CreateOrEditApplicationCommentsDto();
+                ChatComment.MasterRecordId = Customdata.MasterRecordId;
+                ChatComment.ModuleId = Customdata.ModuleId;
+                ChatComment.Comment = $"<p><a href=\"#\" id=\"{item}\">@{username.FullName}</a> {Customdata.Body}</p><span data-Id=\"{item}\" class=\"col-md-4 pull-right Appspan\"> <a href=\"javascript:void(0);\" data-Id=\"{Customdata.MasterRecordId}\" data-UserId=\"{item}\" class=\"btn btn-xs btn-danger\">Reject</a> <a href=\"javascript:void(0);\" data-Id=\"{Customdata.MasterRecordId}\" data-UserId=\"{item}\" class=\"btn btn-xs btn-success\">Approve</a> </span>";
+                 await _applicationCommentsesAppService.CreateOrEdit(ChatComment);
+
+                }
+
+
             }
             // Serialize the updated list back to a JSON string
             riskHazard.ApprovalHistory = JsonConvert.SerializeObject(historyList);
             await _riskHazardRepository.InsertOrUpdateAsync(riskHazard);
 
         }
+
+
+        public async Task Approved(ApprovalHistory Customdata)
+        {
+
+            var riskHazard = await _riskHazardRepository.FirstOrDefaultAsync((int)Customdata.MasterRecordId);
+            // Deserialize the existing approval history if it exists
+            List<ApprovalHistory> historyList = string.IsNullOrEmpty(riskHazard.ApprovalHistory)
+                ? new List<ApprovalHistory>()
+                : JsonConvert.DeserializeObject<List<ApprovalHistory>>(riskHazard.ApprovalHistory);
+
+            var itemToUpdate = historyList.FirstOrDefault(h => h.ApproverId == Customdata.ApproverId);
+            if (itemToUpdate != null)
+            {
+                itemToUpdate.ApprovalStatus = 2;
+                itemToUpdate.ApprovalDate = DateTime.Now;
+                string updatedApprovalHistoryJson = JsonConvert.SerializeObject(historyList);
+                // Serialize the updated list back to a JSON string
+                riskHazard.ApprovalHistory = JsonConvert.SerializeObject(historyList);
+                await _riskHazardRepository.InsertOrUpdateAsync(riskHazard);
+                var comment = await _applicationCommentsRepository.FirstOrDefaultAsync(c =>
+                                   c.MasterRecordId == Customdata.MasterRecordId &&
+                                   c.ModuleId == Customdata.ModuleId &&
+                                   c.Comment.Contains("<span") &&
+                                   c.Comment.Contains("class=\"col-md-3 pull-right Appspan\"") &&
+                                   c.Comment.Contains($"data-Id=\"{Customdata.ApproverId}\""));
+                if (comment!=null)
+                {
+                    // Define the regular expression pattern to find the <span> tag with the class 'Appspan'
+                    string pattern = @"<span[^>]*class\s*=\s*""[^""]*\bAppspan\b[^""]*""[^>]*>.*?</span>";
+                    // Check if the HTML string contains the <span> tag with the class 'Appspan'
+                    string updatedHtml = Regex.Replace(comment.Comment, pattern, string.Empty, RegexOptions.Singleline);
+
+                    await _applicationCommentsRepository.UpdateAsync(comment);
+                }
+                    var username = await UserManager.GetUserByIdAsync((long)Customdata.ApproverId);
+                CreateOrEditApplicationCommentsDto ChatComment = new CreateOrEditApplicationCommentsDto();
+                ChatComment.MasterRecordId = Customdata.MasterRecordId;
+                ChatComment.ModuleId = Customdata.ModuleId;
+                ChatComment.Comment = "<p><span class=\"btn btn-xs btn-success\">Approved</span></p>";
+                await _applicationCommentsesAppService.CreateOrEdit(ChatComment);
+            }
+            else
+            {
+
+            }
+          
+
+       
+        }
+
+        public async Task Rejected(ApprovalHistory Customdata)
+        {
+
+            var riskHazard = await _riskHazardRepository.FirstOrDefaultAsync((int)Customdata.MasterRecordId);
+            // Deserialize the existing approval history if it exists
+            List<ApprovalHistory> historyList = string.IsNullOrEmpty(riskHazard.ApprovalHistory)
+                ? new List<ApprovalHistory>()
+                : JsonConvert.DeserializeObject<List<ApprovalHistory>>(riskHazard.ApprovalHistory);
+
+            var itemToUpdate = historyList.FirstOrDefault(h => h.ApproverId == Customdata.ApproverId);
+            if (itemToUpdate != null)
+            {
+                itemToUpdate.ApprovalStatus = 3;
+                itemToUpdate.ApprovalDate = DateTime.Now;
+                string updatedApprovalHistoryJson = JsonConvert.SerializeObject(historyList);
+                // Serialize the updated list back to a JSON string
+                riskHazard.ApprovalHistory = JsonConvert.SerializeObject(historyList);
+                await _riskHazardRepository.InsertOrUpdateAsync(riskHazard);
+                var comment = await _applicationCommentsRepository.FirstOrDefaultAsync(c =>
+                    c.MasterRecordId == Customdata.MasterRecordId &&
+                    c.ModuleId == Customdata.ModuleId &&
+                    c.Comment.Contains("<span") &&
+                    c.Comment.Contains("class=\"col-md-3 pull-right Appspan\"") &&
+                    c.Comment.Contains($"data-Id=\"{Customdata.ApproverId}\"")); 
+                if (comment != null)
+                {
+                    // Define the regular expression pattern to find the <span> tag with the class 'Appspan'
+                    string pattern = @"<span[^>]*class\s*=\s*""[^""]*\bAppspan\b[^""]*""[^>]*>.*?</span>";
+                    // Check if the HTML string contains the <span> tag with the class 'Appspan'
+                    string updatedHtml = Regex.Replace(comment.Comment, pattern, string.Empty, RegexOptions.Singleline);
+
+                    await _applicationCommentsRepository.UpdateAsync(comment);
+                }
+                var username = await UserManager.GetUserByIdAsync((long)Customdata.ApproverId);
+                CreateOrEditApplicationCommentsDto ChatComment = new CreateOrEditApplicationCommentsDto();
+                ChatComment.MasterRecordId = Customdata.MasterRecordId;
+                ChatComment.ModuleId = Customdata.ModuleId;
+                ChatComment.Comment = "<p><span class=\"btn btn-xs btn-danger\">Rejected</span></p>";
+                await _applicationCommentsesAppService.CreateOrEdit(ChatComment);
+            }
+            else
+            {
+
+            }
+           
+
+          
+        }
+
 
         public async Task<FileDto> GetRiskHazardsToExcel(GetAllRiskHazardsForExcelInput input)
          {

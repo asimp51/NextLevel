@@ -28,6 +28,8 @@ namespace GRC.RiskManagement
 		Task Update(EditRiskHazardDto input);
 
         Task ApprovalFlow(ApprovalHistory Customdata);
+		Task Rejected(ApprovalHistory Customdata);
+        Task Approved(ApprovalHistory Customdata);
 
         Task Delete(EntityDto input);
 

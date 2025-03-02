@@ -4004,6 +4004,59 @@ else
             }
 
 
+                                            $(document).on('click', '.btn-danger', function () {
+                debugger
+
+                var dataId = $(this).data('id');
+                var dataUserId = $(this).data('userid');
+                if(dataUserId== abp.session.userId)
+                {
+                      _riskHazardsService.rejected({
+                                ApproverId:dataUserId,
+                                MasterRecordId:dataId,
+                                ModuleId:9
+                                }).done(function () {
+                                    abp.notify.success("Rejected");
+                                });
+
+                }
+                else
+                {
+                                                                abp.notify.success("You are not authorized");
+
+                }
+
+
+
+
+
+            })
+
+                                  $(document).on('click', '.btn-success', function () {
+                        debugger
+
+                        var dataId = $(this).data('id');
+                        var dataUserId = $(this).data('userid');
+                         if(dataUserId== abp.session.userId)
+                {
+                              _riskHazardsService.approved({
+                                        ApproverId:dataUserId,
+                                        MasterRecordId:dataId,
+                                        ModuleId:9
+                                        }).done(function () {
+                                            abp.notify.success("Approved");
+                                        });
+
+
+                }
+                else{
+                             abp.notify.success("You are not authorized");
+                }
+
+
+
+
+                    })
 
             $(document).on("click", ".ctrl", function (e) {
                 debugger;

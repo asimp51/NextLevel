@@ -11,13 +11,13 @@ namespace GRC.Common.Dtos
 		public string Comment { get; set; }
 		
 		
-		public int MasterRecordId { get; set; }
+		public int? MasterRecordId { get; set; }
 		
 		
 		public string ModuleName { get; set; }
 		
 		
-		public int ModuleId { get; set; }
+		public int? ModuleId { get; set; }
 
 
 		public virtual byte[] Bytes { get; set; }

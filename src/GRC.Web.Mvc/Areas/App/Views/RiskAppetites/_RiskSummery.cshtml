@@ -8,10 +8,16 @@
     bool IsContainer = ViewBag.IsContainer;
 
 }
+<style>
+    table, th, td {
+        border: none;
+    }
+</style>
+<button id="downloadImage" class="btn btn-success">Download as Image</button>
 
 @if (IsContainer)
 {
-    <div class="container">
+    <div class="container" id="Acontainer">
         <div data-size="A4">
             <div class="row">
                 <div class="col-sm-12">
@@ -23,7 +29,7 @@
                             <!-- barcode demo only -->
                         </h2>
                     </div>
-                    <h3 class="fw-300 display-4 fw-500 color-primary-600 keep-print-font pt-4 l-h-n m-0">
+                    <h3 class="fw-300 display-4 fw-500 color-primary-600 keep-print-font pt-4 l-h-n m-0" contenteditable="true">
                         @L("RiskAppetiteStatement")
 
                     </h3>
@@ -32,7 +38,7 @@
             </div>
             <div class="row mt-3">
                 <div class="col-sm-12 d-flex">
-                    <div class="table-responsive">
+                    <div class="table-responsive" id="editor2" contenteditable="true">
                         <table class="table table-clean table-sm align-self-end">
                             <tbody>
                                 <tr>
@@ -61,6 +67,8 @@
             </div>
             <div class="row">
                 <div class="col-sm-12 mb-5">
+                    <div id="editor" contenteditable="true">
+
                     <p>Dear Team,</p>
                     <p>We are pleased to present the Risk Appetite Statement of @Model.LoginInformations.Tenant.Name. This statement outlines our approach to managing risk across various categories and provides clear guidance to all team members and stakeholders on the acceptable levels of risk tolerance.</p>
 
@@ -68,6 +76,8 @@
                     <p>Our Risk Appetite Statement reflects our commitment to a balanced approach to risk management across different risk categories. We are proactive in identifying, assessing, and mitigating risks, aligning our risk-taking with our strategic goals, and ensuring compliance with regulatory requirements. By adhering to these risk appetite levels and tolerance thresholds, we aim to safeguard our organization's resilience and long-term success.</p>
                     <p>This statement serves as a guide for decision-makers across the organization to make informed choices that protect our interests, uphold our values, and promote sustainable growth</p>
                 </div>
+                </div>
+
             </div>
             <div id="RiskTolerance">
 
@@ -75,6 +85,7 @@
             </div>
             <div class="row">
                 <div class="col-sm-12">
+                    <div id="editor1" contenteditable="true">
                     <p><strong>Conclusion:</strong></p>
                     <p>It is essential for each team member to align their strategies and decisions with our organization's risk appetite. By doing so, we collectively ensure sustainable growth while responsibly managing the various risks we encounter.</p>
                     <p>This Risk Appetite Statement will be reviewed periodically to ensure it remains consistent with our organization's goals and objectives.</p>
@@ -83,6 +94,8 @@
                     <p>Sincerely,</p>
                     <p>@Model.LoginInformations.Tenant.Name Management</p>
                 </div>
+                </div>
+
             </div>
         </div>
     </div>
@@ -106,6 +119,64 @@
 
         },
         });
+        document.getElementById('downloadImage').addEventListener('click', function() {
+            debugger
+            html2canvas(document.getElementById('Acontainer')).then(function(canvas) {
+                // Create an anchor element to trigger the download
+                var link = document.createElement('a');
+                link.download = 'AppetiteStatement.png';
+                link.href = canvas.toDataURL();
+                link.click();
+
+
+                //   // Initialize jsPDF
+                // const { jsPDF } = window.jspdf;
+                // const pdf = new jsPDF('p', 'pt', 'a4');
+
+                // // Convert canvas to image data
+                // const imgData = canvas.toDataURL('image/png');
+
+                // // Calculate width and height for the PDF
+                // const pdfWidth = pdf.internal.pageSize.getWidth();
+                // const pdfHeight = (canvas.height * pdfWidth) / canvas.width;
+
+                // // Add image to PDF
+                // pdf.addImage(imgData, 'PNG', 0, 0, pdfWidth, pdfHeight);
+
+                // // Save the PDF
+                // pdf.save('capture.pdf');
+            });
+        });
+
+          CKEDITOR.inline('editor1', {
+            height: '200px',
+        });
+         CKEDITOR.inline('editor2', {
+            height: '200px',
+        });
+
+         CKEDITOR.inline('editor', {
+            height: '200px',
+        });
+        debugger
+                                     var selectedText = $("#organizationUnitId").find("option:selected").text();
+                                 // Get the current content of CKEditor
+            var editorContent = CKEDITOR.instances.editor.getData();
+
+            // Replace "Next Level" with the selected text
+            var updatedContent = editorContent.replace(/Next Level/g, selectedText);
+
+            // Update the content of CKEditor
+            CKEDITOR.instances.editor.setData(updatedContent);
+
+             // Get the current content of CKEditor
+            var editorContent1 = CKEDITOR.instances.editor1.getData();
+
+            // Replace "Next Level" with the selected text
+             var updatedContent1 = editorContent1.replace(/Next Level/g, selectedText);
+
+            // Update the content of CKEditor
+            CKEDITOR.instances.editor1.setData(updatedContent1);
 
     </script>
 }
@@ -164,6 +235,8 @@ else
             </div>
             <div class="row">
                 <div class="col-sm-12 mb-5">
+                <div id="editor" contenteditable="true">
+
                     <p>Dear Team,</p>
                 <p>We are pleased to present the Risk Appetite Statement of @Model.LoginInformations.Tenant.Name. This statement outlines our approach to managing risk across various categories and provides clear guidance to all team members and stakeholders on the acceptable levels of risk tolerance.</p>
 
@@ -172,12 +245,16 @@ else
                     <p>This statement serves as a guide for decision-makers across the organization to make informed choices that protect our interests, uphold our values, and promote sustainable growth</p>
                 </div>
             </div>
+
+            </div>
             <div id="RiskTolerance">
 
 
             </div>
             <div class="row">
                 <div class="col-sm-12">
+                <div id="editor1" contenteditable="true">
+
                     <p><strong>Conclusion:</strong></p>
                     <p>It is essential for each team member to align their strategies and decisions with our organization's risk appetite. By doing so, we collectively ensure sustainable growth while responsibly managing the various risks we encounter.</p>
                     <p>This Risk Appetite Statement will be reviewed periodically to ensure it remains consistent with our organization's goals and objectives.</p>
@@ -186,6 +263,8 @@ else
                     <p>Sincerely,</p>
                     <p>@Model.LoginInformations.Tenant.Name Management</p>
                 </div>
+            </div>
+
             </div>
         @await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithClose.cshtml")
 
@@ -211,6 +290,34 @@ else
         },
         });
 
+
+
+         CKEDITOR.inline('editor1', {
+            height: '200px',
+        });
+
+         CKEDITOR.inline('editor', {
+            height: '200px',
+        });
+
+                                  var selectedText = $("#organizationUnitId").find("option:selected").text();
+                                 // Get the current content of CKEditor
+            var editorContent = CKEDITOR.instances.editor.getData();
+
+            // Replace "Next Level" with the selected text
+            var updatedContent = editorContent.replace(/Next Level/g, selectedText);
+
+            // Update the content of CKEditor
+            CKEDITOR.instances.editor.setData(updatedContent);
+
+             // Get the current content of CKEditor
+            var editorContent1 = CKEDITOR.instances.editor1.getData();
+
+            // Replace "Next Level" with the selected text
+             var updatedContent1 = editorContent1.replace(/Next Level/g, selectedText);
+
+            // Update the content of CKEditor
+            CKEDITOR.instances.editor1.setData(updatedContent1);
     </script>
 
 }
