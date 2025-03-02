@@ -2,6 +2,8 @@
     $(function () {
 
         var _$internalAuditSchedulesTable = $('#InternalAuditSchedulesTable');
+        var _$InternalAuditSchedulesReportTable = $('#InternalAuditSchedulesReportTable');
+
         var _internalAuditSchedulesService = abp.services.app.internalAuditSchedules;
         var _internalAuditPlansService = abp.services.app.internalAuditPlans;
 
@@ -1050,6 +1052,8 @@
                 getInternalAuditSchedules();
             }
         });
+
+
     });
 })();
 $(document).ready(function () {
@@ -1073,7 +1077,6 @@ $(document).ready(function () {
 
     //initialize filter
     initApp.listFilter($('#js-contacts'), $('#js-filter-contacts'));
-
 
 
 
