@@ -1023,7 +1023,7 @@ namespace GRC.InternalAudit
             return result;
 
         }
-        public async Task<AuditReportTypeDataViewModel> GetInternalAuditScheduleForViewDateWise(DateTime fdate, DateTime todate)
+        public async Task<AuditReportTypeDataViewModel> GetInternalAuditScheduleForViewDateWise(DateTime? fdate, DateTime? todate, int? departmentIds, int? auditCriteriaIds)
         {
             //var internalAuditSchedule = await _internalAuditScheduleRepository.GetAll().Where(x=>x.Date>=fdate && x.Date<=todate).ToListAsync();
 
@@ -1032,63 +1032,179 @@ namespace GRC.InternalAudit
             //return output;
             var model = new AuditReportTypeDataViewModel();
 
-            var internalAuditSchedulesQuery = from o in _internalAuditScheduleRepository.GetAll()
-                                              join ia in _internalAuditPlanRepository.GetAll() on o.Id equals ia.InternalAuditScheduleId into ps1
-                                              from ia in ps1.DefaultIfEmpty()
-                                              where o.Date >= fdate && o.Date <= todate && o.Status == 6
-                                              select new
-                                              {
-                                                  o,
-                                                  InternalAuditPlans = ObjectMapper.Map<InternalAuditPlanDto>(ia),
-                                                  DepartmentName = (from o1 in _internalAuditScheduleDepartmentsRepository.GetAll()
-                                                                    join o2 in _organizationUnitRepository.GetAll() on o1.OrganizationUnitId equals o2.Id
-                                                                    where o1.InternalAuditScheduleId == o.Id
-                                                                    select o2.DisplayName).ToList(),
-
-                                                  AuditCriteriaName = (from o1 in _internalAuditScheduleAuditCriteriasRepository.GetAll()
-                                                                       join o2 in _ltAuditCriteriaRepository.GetAll() on o1.LTAuditCriteriaId equals o2.Id
-                                                                       where o1.InternalAuditScheduleId == o.Id
-                                                                       select o2.AuditCriteriaName).ToList()
-
-                                              };
-
-            var internalAuditSchedulesData = await internalAuditSchedulesQuery.ToListAsync();
-
-            var internalAuditSchedules = internalAuditSchedulesData.Select(data => new AuditReportViewModel
+            if (fdate!=null && todate!=null)
             {
-                InternalAuditSchedule = new InternalAuditScheduleDto
+               var  internalAuditSchedulesQuery = from o in _internalAuditScheduleRepository.GetAll()
+                                                  join ia in _internalAuditPlanRepository.GetAll() on o.Id equals ia.InternalAuditScheduleId into ps1
+                                                  from ia in ps1.DefaultIfEmpty()
+                                                  where o.Date >= fdate && o.Date <= todate && o.Status == 6
+                                                  select new
+                                                  {
+                                                      o,
+                                                      InternalAuditPlans = ObjectMapper.Map<InternalAuditPlanDto>(ia),
+                                                      DepartmentName = (from o1 in _internalAuditScheduleDepartmentsRepository.GetAll()
+                                                                        join o2 in _organizationUnitRepository.GetAll() on o1.OrganizationUnitId equals o2.Id
+                                                                        where o1.InternalAuditScheduleId == o.Id
+                                                                        select o2.DisplayName).ToList(),
+
+                                                      AuditCriteriaName = (from o1 in _internalAuditScheduleAuditCriteriasRepository.GetAll()
+                                                                           join o2 in _ltAuditCriteriaRepository.GetAll() on o1.LTAuditCriteriaId equals o2.Id
+                                                                           where o1.InternalAuditScheduleId == o.Id
+                                                                           select o2.AuditCriteriaName).ToList()
+
+                                                  };
+                var internalAuditSchedulesData = await internalAuditSchedulesQuery.ToListAsync();
+                var internalAuditSchedules = internalAuditSchedulesData.Select(data => new AuditReportViewModel
                 {
-                    AuditType = data.o.AuditTypeId == 1 ? "Internal Audit" : data.o.AuditTypeId == 2 ? "Operational Audit" : "Financial Audit",
-                    TenantId = data.o.TenantId,
-                    AuditLocation = data.o.AuditLocation,
-                    AuditPurpose = data.o.AuditPurpose,
-                    CustomerId = data.o.CustomerId,
-                    Date = data.o.Date,
-                    OrganizationName = data.o.OrganizationName,
-                    SupplierId = data.o.SupplierId,
-                    Id = data.o.Id,
-                    AuditTypeId = data.o.AuditTypeId,
-                    Status = data.o.Status,
-                    CancelReason = data.o.CancelReason,
-                    Confidentiality = data.o.Confidentiality,
-                    AuditSummary = data.o.AuditSummary,
-                    Objective = data.o.Objective,
-                    Observation = data.o.Observation,
-                    AutoCode = data.o.AutoCode,
-                    Control = data.o.Control,
-                    Improvement = data.o.Improvement,
-                    Metrics = data.o.Metrics,
-                    Procedure = data.o.Procedure,
+                    InternalAuditSchedule = new InternalAuditScheduleDto
+                    {
+                        AuditType = data.o.AuditTypeId == 1 ? "Internal Audit" : data.o.AuditTypeId == 2 ? "Operational Audit" : "Financial Audit",
+                        TenantId = data.o.TenantId,
+                        AuditLocation = data.o.AuditLocation,
+                        AuditPurpose = data.o.AuditPurpose,
+                        CustomerId = data.o.CustomerId,
+                        Date = data.o.Date,
+                        OrganizationName = data.o.OrganizationName,
+                        SupplierId = data.o.SupplierId,
+                        Id = data.o.Id,
+                        AuditTypeId = data.o.AuditTypeId,
+                        Status = data.o.Status,
+                        CancelReason = data.o.CancelReason,
+                        Confidentiality = data.o.Confidentiality,
+                        AuditSummary = data.o.AuditSummary,
+                        Objective = data.o.Objective,
+                        Observation = data.o.Observation,
+                        AutoCode = data.o.AutoCode,
+                        Control = data.o.Control,
+                        Improvement = data.o.Improvement,
+                        Metrics = data.o.Metrics,
+                        Procedure = data.o.Procedure,
 
-                },
-                InternalAuditPlan = data.InternalAuditPlans,
-                AuditCriteria = string.Join(", ", data.AuditCriteriaName),
-                OrganizationUnit = string.Join(", ", data.DepartmentName),
-                TenantName = TenantManager.FindById((int)AbpSession.TenantId).Name,
+                    },
+                    InternalAuditPlan = data.InternalAuditPlans,
+                    AuditCriteria = string.Join(", ", data.AuditCriteriaName),
+                    OrganizationUnit = string.Join(", ", data.DepartmentName),
+                    TenantName = TenantManager.FindById((int)AbpSession.TenantId).Name,
 
-            }).ToList();
-            model.InternalAuditSchedules = internalAuditSchedules;
+                }).ToList();
+                model.InternalAuditSchedules = internalAuditSchedules;
+            }
+            if (departmentIds != null)
+            {
+                var internalAuditSchedulesQuery = from o in _internalAuditScheduleRepository.GetAll()
+                                                  join ia in _internalAuditPlanRepository.GetAll() on o.Id equals ia.InternalAuditScheduleId into ps1
+                                                  from ia in ps1.DefaultIfEmpty()
+                                                  where o.Status == 6
+                                                  select new
+                                                  {
+                                                      o,
+                                                      InternalAuditPlans = ObjectMapper.Map<InternalAuditPlanDto>(ia),
+                                                      DepartmentName = (from o1 in _internalAuditScheduleDepartmentsRepository.GetAll()
+                                                                        join o2 in _organizationUnitRepository.GetAll() on o1.OrganizationUnitId equals o2.Id
+                                                                        where o1.InternalAuditScheduleId == o.Id && o1.OrganizationUnitId == departmentIds
+                                                                        select o2.DisplayName).ToList(),
+
+                                                      AuditCriteriaName = (from o1 in _internalAuditScheduleAuditCriteriasRepository.GetAll()
+                                                                           join o2 in _ltAuditCriteriaRepository.GetAll() on o1.LTAuditCriteriaId equals o2.Id
+                                                                           where o1.InternalAuditScheduleId == o.Id
+                                                                           select o2.AuditCriteriaName).ToList()
+
+                                                  };
+                var internalAuditSchedulesData = await internalAuditSchedulesQuery.ToListAsync();
+                var internalAuditSchedules = internalAuditSchedulesData.Select(data => new AuditReportViewModel
+                {
+                    InternalAuditSchedule = new InternalAuditScheduleDto
+                    {
+                        AuditType = data.o.AuditTypeId == 1 ? "Internal Audit" : data.o.AuditTypeId == 2 ? "Operational Audit" : "Financial Audit",
+                        TenantId = data.o.TenantId,
+                        AuditLocation = data.o.AuditLocation,
+                        AuditPurpose = data.o.AuditPurpose,
+                        CustomerId = data.o.CustomerId,
+                        Date = data.o.Date,
+                        OrganizationName = data.o.OrganizationName,
+                        SupplierId = data.o.SupplierId,
+                        Id = data.o.Id,
+                        AuditTypeId = data.o.AuditTypeId,
+                        Status = data.o.Status,
+                        CancelReason = data.o.CancelReason,
+                        Confidentiality = data.o.Confidentiality,
+                        AuditSummary = data.o.AuditSummary,
+                        Objective = data.o.Objective,
+                        Observation = data.o.Observation,
+                        AutoCode = data.o.AutoCode,
+                        Control = data.o.Control,
+                        Improvement = data.o.Improvement,
+                        Metrics = data.o.Metrics,
+                        Procedure = data.o.Procedure,
+
+                    },
+                    InternalAuditPlan = data.InternalAuditPlans,
+                    AuditCriteria = string.Join(", ", data.AuditCriteriaName),
+                    OrganizationUnit = string.Join(", ", data.DepartmentName),
+                    TenantName = TenantManager.FindById((int)AbpSession.TenantId).Name,
+
+                }).ToList();
+                model.InternalAuditSchedules = internalAuditSchedules;
+            }
+            if (auditCriteriaIds != null)
+            {
+                var internalAuditSchedulesQuery = from o in _internalAuditScheduleRepository.GetAll()
+                                                  join ia in _internalAuditPlanRepository.GetAll() on o.Id equals ia.InternalAuditScheduleId into ps1
+                                                  from ia in ps1.DefaultIfEmpty()
+                                                  where o.Status == 6
+                                                  select new
+                                                  {
+                                                      o,
+                                                      InternalAuditPlans = ObjectMapper.Map<InternalAuditPlanDto>(ia),
+                                                      DepartmentName = (from o1 in _internalAuditScheduleDepartmentsRepository.GetAll()
+                                                                        join o2 in _organizationUnitRepository.GetAll() on o1.OrganizationUnitId equals o2.Id
+                                                                        where o1.InternalAuditScheduleId == o.Id 
+                                                                        select o2.DisplayName).ToList(),
+
+                                                      AuditCriteriaName = (from o1 in _internalAuditScheduleAuditCriteriasRepository.GetAll()
+                                                                           join o2 in _ltAuditCriteriaRepository.GetAll() on o1.LTAuditCriteriaId equals o2.Id
+                                                                           where o1.InternalAuditScheduleId == o.Id && o1.LTAuditCriteriaId== auditCriteriaIds
+                                                                           select o2.AuditCriteriaName).ToList()
+
+                                                  };
+                var internalAuditSchedulesData = await internalAuditSchedulesQuery.ToListAsync();
+                var internalAuditSchedules = internalAuditSchedulesData.Select(data => new AuditReportViewModel
+                {
+                    InternalAuditSchedule = new InternalAuditScheduleDto
+                    {
+                        AuditType = data.o.AuditTypeId == 1 ? "Internal Audit" : data.o.AuditTypeId == 2 ? "Operational Audit" : "Financial Audit",
+                        TenantId = data.o.TenantId,
+                        AuditLocation = data.o.AuditLocation,
+                        AuditPurpose = data.o.AuditPurpose,
+                        CustomerId = data.o.CustomerId,
+                        Date = data.o.Date,
+                        OrganizationName = data.o.OrganizationName,
+                        SupplierId = data.o.SupplierId,
+                        Id = data.o.Id,
+                        AuditTypeId = data.o.AuditTypeId,
+                        Status = data.o.Status,
+                        CancelReason = data.o.CancelReason,
+                        Confidentiality = data.o.Confidentiality,
+                        AuditSummary = data.o.AuditSummary,
+                        Objective = data.o.Objective,
+                        Observation = data.o.Observation,
+                        AutoCode = data.o.AutoCode,
+                        Control = data.o.Control,
+                        Improvement = data.o.Improvement,
+                        Metrics = data.o.Metrics,
+                        Procedure = data.o.Procedure,
+
+                    },
+                    InternalAuditPlan = data.InternalAuditPlans,
+                    AuditCriteria = string.Join(", ", data.AuditCriteriaName),
+                    OrganizationUnit = string.Join(", ", data.DepartmentName),
+                    TenantName = TenantManager.FindById((int)AbpSession.TenantId).Name,
+
+                }).ToList();
+                model.InternalAuditSchedules = internalAuditSchedules;
+            }
             return model;
+
         }
 
     }

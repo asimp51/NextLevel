@@ -113,24 +113,26 @@
         });
         $(document).on("change", "#departmentIds", function (e) {
            debugger
-            $('#auditCriteriaIds').val(null).trigger('change');
+            $('#auditCriteriaIds').val(null);
             
             $('input[type="text"], input[type="password"], textarea').val('');
             $('input[type="date"]').val('');
         });
-        $(document).on("change", "#auditCriteriaIds", function (e) {
-            debugger
-             $('#departmentIds').val(null).trigger('change');
+        // $(document).on("change", "#auditCriteriaIds", function (e) {
+        //     debugger
+        //      $('#departmentIds').val(null);
             
-            $('input[type="text"], input[type="password"], textarea').val('');
-            $('input[type="date"]').val('');
-        });
+        //     $('input[type="text"], input[type="password"], textarea').val('');
+        //     $('input[type="date"]').val('');
+        // });
         $(document).on("click", "#fdate", function (e) {
+            debugger
              $('#departmentIds').val(null).trigger('change');
              $('#auditCriteriaIds').val(null).trigger('change');
 
         });
         $(document).on("click", "#todate", function (e) {
+            debugger
              $('#departmentIds').val(null).trigger('change');
              $('#auditCriteriaIds').val(null).trigger('change');
         });
@@ -150,12 +152,24 @@
             debugger
             var fdate = $("#fdate").val();
             var todate = $("#todate").val();
+            var auditCriteria = $("#auditCriteriaIds").val();
+            var department = $("#departmentIds").val();
+            var auditCriteriaIds = auditCriteria ? parseInt(auditCriteria, 10) : null;
+            var departmentIds = department ? parseInt(department, 10) : null;
+            
             debugger
-           
+           if (auditCriteria && isNaN(auditCriteriaIds)) {
+             
+               return;
+             }
+           if (department && isNaN(departmentIds)) {
+             
+              return;
+             }
             abp.ajax({
                 url: abp.appPath + 'App/InternalAuditSchedules/GetAllAuditReportFF',
                 type: 'GET',
-                data: { fdate: fdate, todate: todate },
+                data: { fdate: fdate, todate: todate, departmentIds: departmentIds, auditCriteriaIds: auditCriteriaIds },
                 contentType: 'application/json',
                 success: function (response) {
                     debugger

@@ -603,9 +603,9 @@ namespace GRC.Web.Areas.App.Controllers
             return View(model);
         }
 		[HttpGet]
-		public async Task<JsonResult> GetAllAuditReportFF(DateTime fdate, DateTime todate)
+		public async Task<JsonResult> GetAllAuditReportFF(DateTime? fdate, DateTime? todate,int? departmentIds,int? auditCriteriaIds)
 		{
-			var getInternalAuditScheduleForViewDto = await _internalAuditSchedulesAppService.GetInternalAuditScheduleForViewDateWise(fdate, todate);
+			var getInternalAuditScheduleForViewDto = await _internalAuditSchedulesAppService.GetInternalAuditScheduleForViewDateWise((DateTime)fdate, (DateTime)todate, (int)departmentIds, (int)auditCriteriaIds);
 			return Json(getInternalAuditScheduleForViewDto);
 		}
 
