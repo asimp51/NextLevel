@@ -140,3 +140,4 @@ src/GRC.Web.Public/node_modules
 /src/GRC.Web.Mvc/wwwroot/Clients/Demo/Files/Checklists
 /src/GRC.Web.Mvc/wwwroot/Clients/Demo
 /src/GRC.Web.Mvc/Areas/App/PredefinedReports/RiskReport.resx
+/src/GRC.Web.Mvc/appsettings.json
