@@ -148,6 +148,7 @@ namespace GRC.Web.Areas.App.Controllers
             }
             else
             {
+                await _correctiveActionsAppService.MakeFolder();
                 getCorrectiveActionForEditOutput = new GetCorrectiveActionForEditOutput
                 {
                     CorrectiveAction = new CreateOrEditCorrectiveActionDto
