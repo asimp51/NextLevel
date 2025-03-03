@@ -1092,7 +1092,7 @@
             });
 
         };
-      
+
         $("#CorrectiveActionInformationsForm").submit(function (e) {
             e.preventDefault();
             e.stopImmediatePropagation();
@@ -1139,73 +1139,194 @@
                 })
             })
             debugger;
-            //var dropDownTreeInstance = ej.base.getComponent(document.getElementById('correctionAssignedTo'), 'dropdowntree');
+            var dropDownTreeInstance = ej.base.getComponent(document.getElementById('correctionAssignedTo'), 'dropdowntree');
+            if (dropDownTreeInstance.value != null) {
+                var selectedItem = dropDownTreeInstance.value[0]; // Access the first element of the array
+                var ss = selectedItem.split('-');
+                var correctionAssignedTo = ss[1];
+                Form.set('correctionAssignedTo', correctionAssignedTo);
+
+
+            }
+            var dropDownTreeInstance = ej.base.getComponent(document.getElementById('investigationUserId'), 'dropdowntree');
+            if (dropDownTreeInstance.value != null) {
+                var selectedItem = dropDownTreeInstance.value[0].split("-");
+                var investigationUserId = selectedItem[1];
+                Form.set('investigationUserId', investigationUserId);
+
+            }
+            var dropDownTreeInstance = ej.base.getComponent(document.getElementById('correctionVerificationUserID'), 'dropdowntree');
+            if (dropDownTreeInstance.value != null) {
+                var selectedItem = dropDownTreeInstance.value[0].split("-");
+                var correctionVerificationUserID = selectedItem[1];
+                Form.set('correctionVerificationUserID', correctionVerificationUserID);
+
+            }
+            var dropDownTreeInstance = ej.base.getComponent(document.getElementById('reviewAndApproveUserId'), 'dropdowntree');
+            if (dropDownTreeInstance.value != null) {
+                var selectedItem = dropDownTreeInstance.value[0].split("-");
+                var reviewAndApproveUserId = selectedItem[1];
+                Form.set('reviewAndApproveUserId', reviewAndApproveUserId);
+
+            }
+            var dropDownTreeInstance = ej.base.getComponent(document.getElementById('correctiveUserId'), 'dropdowntree');
+            if (dropDownTreeInstance.value != null) {
+                var selectedItem = dropDownTreeInstance.value[0].split("-");
+                var correctiveUserId = selectedItem[1];
+                Form.set('correctiveUserId', correctiveUserId)
+            }
+            //  Form.append('reviewAndApproveUserId', $('#reviewAndApproveUserId').val() == undefined ? "" : $('#reviewAndApproveUserId').val()),
+            //    Form.append('InvestigationUserId', $('#investigationUserId').val() == undefined ? "" : $('#investigationUserId').val()),
+
+            var dropDownTreeInstance = ej.base.getComponent(document.getElementById('correctionVerificationUserID'), 'dropdowntree');
+            if (dropDownTreeInstance.value != null) {
+                var selectedItem = dropDownTreeInstance.value[0].split("-");
+                var correctionVerificationUserID = selectedItem[1];
+                Form.set('correctionVerificationUserID', correctionVerificationUserID)
+            }
+            //   Form.append('correctionVerificationUserID', $('#correctionVerificationUserID').val() == undefined ? "" : $('#correctionVerificationUserID').val()),
+            //  Form.append('correctiveUserId', $('#correctiveUserId').val() == undefined ? "" : $('#correctiveUserId').val()),
+
+            var dropDownTreeInstance = ej.base.getComponent(document.getElementById('reviewAndVerificationUserId'), 'dropdowntree');
+            if (dropDownTreeInstance.value != null) {
+                var selectedItem = dropDownTreeInstance.value[0].split("-");
+                var ReviewAndVerificationUserId = selectedItem[1];
+                Form.set('reviewAndVerificationUserId', ReviewAndVerificationUserId)
+            }
+            //  Form.append('ReviewAndVerificationUserId', $('#reviewAndVerificationUserId').val() == undefined ? "" : $('#reviewAndVerificationUserId').val()),
+            var dropDownTreeInstance = ej.base.getComponent(document.getElementById('reassignUserId'), 'dropdowntree');
+            if (dropDownTreeInstance.value != null) {
+                var selectedItem = dropDownTreeInstance.value[0].split("-");
+                var reassignUserId = selectedItem[1];
+                Form.set('reassignUserId', reassignUserId)
+            }
+            //  Form.append('reassignUserId', $('#reassignUserId').val() == undefined ? "" : $('#reassignUserId').val()),
+            //var dropDownTreeInstance = ej.base.getComponent(document.getElementById('correctionActionTakekBy'), 'dropdowntree');
             //if (dropDownTreeInstance.value != null) {
-            //    var selectedItem = dropDownTreeInstance.value[0]; // Access the first element of the array
-            //    var ss = selectedItem.split('-');
-            //    var correctionAssignedTo = ss[1];
-                
+            //    var selectedItem = dropDownTreeInstance.value[0].split("-");
+            //    var correctionActionTakekBy = selectedItem[1];
+            //    Form.append('correctionActionTakekBy', correctionActionTakekBy)
             //}
-            //var dropDownTreeInstance = ej.base.getComponent(document.getElementById('investigationUserId'), 'dropdowntree');
-            //if (dropDownTreeInstance.value != null) {
-            //    var selectedItem = data.find(item => item.id == dropDownTreeInstance.value).id.split("-");
-            //    correctiveAction.investigationUserId = selectedItem[1];
-            //}
-            //var dropDownTreeInstance = ej.base.getComponent(document.getElementById('correctionVerificationUserID'), 'dropdowntree');
-            //if (dropDownTreeInstance.value != null) {
-            //    var selectedItem = data.find(item => item.id == dropDownTreeInstance.value).id.split("-");
-            //    correctiveAction.correctionVerificationUserID = selectedItem[1];
-            //}
-            //var dropDownTreeInstance = ej.base.getComponent(document.getElementById('reviewAndApproveUserId'), 'dropdowntree');
-            //if (dropDownTreeInstance.value != null) {
-            //    var selectedItem = data.find(item => item.id == dropDownTreeInstance.value).id.split("-");
-            //    correctiveAction.reviewAndApproveUserId = selectedItem[1];
-            //}
-            //var dropDownTreeInstance = ej.base.getComponent(document.getElementById('correctiveUserId'), 'dropdowntree');
-            //if (dropDownTreeInstance.value != null) {
-            //    var selectedItem = data.find(item => item.id == dropDownTreeInstance.value).id.split("-");
-            //    correctiveAction.correctiveUserId = selectedItem[1];
-            //}
-            Form.append('reviewAndApproveUserId', $('#reviewAndApproveUserId').val() == undefined ? "" : $('#reviewAndApproveUserId').val()),
-                Form.append('InvestigationUserId', $('#investigationUserId').val() == undefined ? "" : $('#investigationUserId').val()),
-                Form.append('correctionVerificationUserID', $('#correctionVerificationUserID').val() == undefined ? "" : $('#correctionVerificationUserID').val()),
-                Form.append('correctiveUserId', $('#correctiveUserId').val() == undefined ? "" : $('#correctiveUserId').val()),
-                Form.append('ReviewAndVerificationUserId', $('#reviewAndVerificationUserId').val() == undefined ? "" : $('#reviewAndVerificationUserId').val()),
-                Form.append('reassignUserId', $('#reassignUserId').val() == undefined ? "" : $('#reassignUserId').val()),
-                Form.append('correctionActionTakekBy', $('#correctionActionTakekBy').val() == undefined ? "" : $('#correctionActionTakekBy').val()),
-                Form.append('CorrectionAssignedTo', $('#CorrectionAssignedTo').val() == undefined ? "" : $('#CorrectionAssignedTo').val()),
-                Form.append('SentbackUserId', $('#sentbackUserId').val() == undefined ? "" : $('#sentbackUserId').val()),
-                Form.append('correctionVerificationUserID', $('#correctionVerificationUserID').val() == undefined ? "" : $('#correctionVerificationUserID').val()),
-                Form.append('reassignUserId', $('#reassignUserId').val() == undefined ? "" : $('#reviewAndVerificationUserId').val()),
+            // Form.append('correctionActionTakekBy', $('#correctionActionTakekBy').val() == undefined ? "" : $('#correctionActionTakekBy').val()),
+            var dropDownTreeInstance = ej.base.getComponent(document.getElementById('sentbackUserId'), 'dropdowntree');
+            if (dropDownTreeInstance.value != null) {
+                var selectedItem = dropDownTreeInstance.value[0].split("-");
+                var SentbackUserId = selectedItem[1];
+                Form.set('SentbackUserId', SentbackUserId)
+            }
+            //   Form.append('SentbackUserId', $('#sentbackUserId').val() == undefined ? "" : $('#sentbackUserId').val()),
+            var dropDownTreeInstance = ej.base.getComponent(document.getElementById('correctionVerificationUserID'), 'dropdowntree');
+            if (dropDownTreeInstance.value != null) {
+                var selectedItem = dropDownTreeInstance.value[0].split("-");
+                var correctionVerificationUserID = selectedItem[1];
+                Form.set('correctionVerificationUserID', correctionVerificationUserID)
+            }
+            //            Form.append('correctionVerificationUserID', $('#correctionVerificationUserID').val() == undefined ? "" : $('#correctionVerificationUserID').val()),
+            var dropDownTreeInstance = ej.base.getComponent(document.getElementById('reassignUserId'), 'dropdowntree');
+            if (dropDownTreeInstance.value != null) {
+                var selectedItem = dropDownTreeInstance.value[0].split("-");
+                var reassignUserId = selectedItem[1];
+                Form.set('reassignUserId', reassignUserId)
+            }
+            //  Form.append('reassignUserId', $('#reassignUserId').val() == undefined ? "" : $('#reviewAndVerificationUserId').val()),
 
-                Form.append('correctionActionTakenByIds', $('#correctionActionTakenByIds').val() == undefined ? "" : $('#correctionActionTakenByIds').val()),
-                Form.append('CorrectionActionTakekBy', $('#CorrectionActionTakekBy').val() == undefined ? "" : $('#CorrectionActionTakekBy').val()),
-                Form.append('ReviewAndVerficationUsers', $('#ReviewAndVerficationUsers').val() == undefined ? "" : $('#ReviewAndVerficationUsers').val()),
-                Form.append('ChangesCommunicated', $('#changesCommunicated').val() == undefined ? "" : $('#changesCommunicated').val()),
-                Form.append('RCAUsers', $('#RCAUsers').val() == undefined ? "" : $('#RCAUsers').val()),
-                Form.append('CorrectiveActionImplementedUsers', $('#correctiveActionImplementedUsers').val() == undefined ? "" : $('#correctiveActionImplementedUsers').val()),
-                Form.append('ActionVerfiedUsers', $('#ActionVerfiedUsers').val() == undefined ? "" : $('#ActionVerfiedUsers').val()),
-
-
-
-                $.ajax({
-                    method: 'POST',
-                    url: abp.appPath + "App/CorrectiveActions/AddFile",
-                    datatype: 'Json',
-                    data: Form,
-                    processData: false,
-                    contentType: false,
-
-                }).done(function () {
-                    debugger;
-
-                    abp.notify.info(app.localize('SavedSuccessfully'));
-                    window.location = "/App/CorrectiveActions";
-
-                }).always(function () {
-                    abp.ui.clearBusy();
-
+            var dropDownTreeInstance = ej.base.getComponent(document.getElementById('correctionActionTakenByIds'), 'dropdowntree');
+            if (dropDownTreeInstance.value != null) {
+                var selectedIds = dropDownTreeInstance.value;
+                var correctionActionTakenByIds = selectedIds.map(function (val) {
+                    var parts = val.split('-');
+                    return parts.length > 1 ? parts[1] : val;
                 });
+                Form.set('correctionActionTakenByIds', correctionActionTakenByIds)
+            }
+            //   Form.append('correctionActionTakenByIds', $('#correctionActionTakenByIds').val() == undefined ? "" : $('#correctionActionTakenByIds').val()),
+            var dropDownTreeInstance = ej.base.getComponent(document.getElementById('correctionActionTakekBy'), 'dropdowntree');
+            if (dropDownTreeInstance.value != null) {
+                var selectedIds = dropDownTreeInstance.value;
+                var correctionActionTakekBy = selectedIds.map(function (val) {
+                    var parts = val.split('-');
+                    return parts.length > 1 ? parts[1] : val;
+                });
+                Form.set('correctionActionTakekBy', correctionActionTakekBy)
+            }
+
+            //  Form.append('CorrectionActionTakekBy', $('#CorrectionActionTakekBy').val() == undefined ? "" : $('#CorrectionActionTakekBy').val()),
+            var dropDownTreeInstance = ej.base.getComponent(document.getElementById('reviewAndVerficationUsers'), 'dropdowntree');
+            if (dropDownTreeInstance.value != null) {
+                var selectedIds = dropDownTreeInstance.value;
+                var reviewAndVerficationUsers = selectedIds.map(function (val) {
+                    var parts = val.split('-');
+                    return parts.length > 1 ? parts[1] : val;
+                });
+                Form.set('reviewAndVerficationUsers', reviewAndVerficationUsers)
+            }
+
+            // Form.append('ReviewAndVerficationUsers', $('#ReviewAndVerficationUsers').val() == undefined ? "" : $('#ReviewAndVerficationUsers').val()),
+
+            var dropDownTreeInstance = ej.base.getComponent(document.getElementById('changesCommunicated'), 'dropdowntree');
+            if (dropDownTreeInstance.value != null) {
+                var selectedIds = dropDownTreeInstance.value;
+                var ChangesCommunicated = selectedIds.map(function (val) {
+                    var parts = val.split('-');
+                    return parts.length > 1 ? parts[1] : val;
+                });
+                Form.set('changesCommunicated', ChangesCommunicated)
+            }
+            //            Form.append('ChangesCommunicated', $('#changesCommunicated').val() == undefined ? "" : $('#changesCommunicated').val()),
+            var dropDownTreeInstance = ej.base.getComponent(document.getElementById('RCAUsers'), 'dropdowntree');
+            if (dropDownTreeInstance.value != null) {
+                var selectedIds = dropDownTreeInstance.value;
+                var RCAUsers = selectedIds.map(function (val) {
+                    var parts = val.split('-');
+                    return parts.length > 1 ? parts[1] : val;
+                });
+                Form.set('RCAUsers', RCAUsers)
+            }
+
+            //            Form.append('RCAUsers', $('#RCAUsers').val() == undefined ? "" : $('#RCAUsers').val()),
+            var dropDownTreeInstance = ej.base.getComponent(document.getElementById('correctiveActionImplementedUsers'), 'dropdowntree');
+            if (dropDownTreeInstance.value != null) {
+                var selectedIds = dropDownTreeInstance.value;
+                var CorrectiveActionImplementedUsers = selectedIds.map(function (val) {
+                    var parts = val.split('-');
+                    return parts.length > 1 ? parts[1] : val;
+                });
+                Form.set('correctiveActionImplementedUsers', CorrectiveActionImplementedUsers)
+            }
+
+            //            Form.append('CorrectiveActionImplementedUsers', $('#correctiveActionImplementedUsers').val() == undefined ? "" : $('#correctiveActionImplementedUsers').val()),
+            var dropDownTreeInstance = ej.base.getComponent(document.getElementById('ActionVerfiedUsers'), 'dropdowntree');
+            if (dropDownTreeInstance.value != null) {
+                var selectedIds = dropDownTreeInstance.value;
+                var ActionVerfiedUsers = selectedIds.map(function (val) {
+                    var parts = val.split('-');
+                    return parts.length > 1 ? parts[1] : val;
+                });
+                Form.set('ActionVerfiedUsers', ActionVerfiedUsers)
+            }
+
+            //            Form.append('ActionVerfiedUsers', $('#ActionVerfiedUsers').val() == undefined ? "" : $('#ActionVerfiedUsers').val()),
+
+
+
+            $.ajax({
+                method: 'POST',
+                url: abp.appPath + "App/CorrectiveActions/AddFile",
+                datatype: 'Json',
+                data: Form,
+                processData: false,
+                contentType: false,
+
+            }).done(function () {
+                debugger;
+
+                abp.notify.info(app.localize('SavedSuccessfully'));
+                window.location = "/App/CorrectiveActions";
+
+            }).always(function () {
+                abp.ui.clearBusy();
+
+            });
 
             //var options = {
             //    //beforeSerialize: function ($form, options) {
@@ -1499,7 +1620,7 @@
         //        $select.select2('close');
         //    }
         //});
-        
+
     });
 })(jQuery);
 $(document).ready(function () {

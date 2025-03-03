@@ -2637,7 +2637,7 @@ namespace GRC.CAR
         public async Task MakeFolder()
         {
 
-            var projectChk = _projectRepository.FirstOrDefaultAsync(c => c.Name== "Corrective Action");
+            var projectChk = await _projectRepository.FirstOrDefaultAsync(c => c.Name== "Corrective Action");
             if (projectChk ==null)
             {
                 var project = new Project();

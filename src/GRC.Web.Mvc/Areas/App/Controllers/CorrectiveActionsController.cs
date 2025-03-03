@@ -455,7 +455,7 @@ namespace GRC.Web.Areas.App.Controllers
             var project = (from pf in _projectRepository.GetAll()
                            where pf.Name.Contains("Corrective Action")
                            select pf).FirstOrDefault();
-            var ou = _lookup_organizationUnitRepository.FirstOrDefault(c => c.Id == obj.OrganizationUnitId);
+            var ou = _lookup_organizationUnitRepository.FirstOrDefault(c => c.Id == obj.NCOrganizationUnitId);
             var project1 = (from pf in _projectRepository.GetAll()
                             where pf.Name.Contains(ou.DisplayName)
                             select pf).FirstOrDefault();
