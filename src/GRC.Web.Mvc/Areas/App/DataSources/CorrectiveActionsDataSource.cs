@@ -1,0 +1,61 @@
+﻿using DevExpress.DataAccess.ObjectBinding;
+using GRC.CAR.Dtos;
+using GRC.Inspection.Dtos;
+using GRC.Sessions.Dto;
+using System.Collections.Generic;
+using System.ComponentModel;
+using System.Threading.Tasks;
+
+namespace GRC.Web.Areas.App.DataSources
+{
+    [DisplayName("CorrectiveActions")]
+    [HighlightedClass]
+    public class CorrectiveActionsDataSource
+    {
+        public CreateOrEditCorrectiveActionDto CorrectiveAction { get; set; }
+
+        public string NCSourceName { get; set; }
+        public List<IncidentFileDto> MyFiles { get; set; } = new List<IncidentFileDto>();
+
+        public string InternalAuditScheduleAuditPurpose { get; set; }
+
+        public string OrganizationUnitDisplayName { get; set; }
+
+        public string DocumentManagementDocumentName { get; set; }
+
+        public string OrganizationUnitDisplayName2 { get; set; }
+
+        public string UserName { get; set; }
+
+        public string OrganizationUnitDisplayName3 { get; set; }
+
+        public string UserName2 { get; set; }
+
+        public string UserName3 { get; set; }
+
+        public string UserName4 { get; set; }
+
+        public string UserName5 { get; set; }
+
+        public string UserName6 { get; set; }
+
+        public string UserName7 { get; set; }
+
+        public string UserName8 { get; set; }
+
+        public string UserName9 { get; set; }
+
+        public string UserName10 { get; set; }
+
+        public string UserName11 { get; set; }
+
+        public string UserName12 { get; set; }
+
+        public string UserName13 { get; set; }
+
+        public string UserName14 { get; set; }
+
+        public string OrganizationUnitDisplayName4 { get; set; }
+
+    }
+}
