@@ -299,9 +299,9 @@ namespace GRC.Web.Areas.App.Controllers
                 var project = (from pf in _projectRepository.GetAll()
                                where pf.Name.Contains("Accident")
                                select pf).FirstOrDefault();
-                var ou = _lookup_organizationUnitRepository.FirstOrDefault(c => c.Id == obj.OrganizationUnitId);
+               // var ou = _lookup_organizationUnitRepository.FirstOrDefault(c => c.Id == obj.OrganizationUnitId);
                 var project1 = (from pf in _projectRepository.GetAll()
-                                where pf.OrganizationUnitId ==ou.Id
+                                where pf.OrganizationUnitId == obj.OrganizationUnitId
                                 select pf).FirstOrDefault();
                 project.ParentId = project1.Id;
                 await _projectRepository.UpdateAsync(project);
@@ -313,9 +313,9 @@ namespace GRC.Web.Areas.App.Controllers
                 var project = (from pf in _projectRepository.GetAll()
                                where pf.Name.Contains("Near Miss")
                                select pf).FirstOrDefault();
-                var ou = _lookup_organizationUnitRepository.FirstOrDefault(c => c.Id == obj.OrganizationUnitId);
+               // var ou = _lookup_organizationUnitRepository.FirstOrDefault(c => c.Id == obj.OrganizationUnitId);
                 var project1 = (from pf in _projectRepository.GetAll()
-                                where pf.OrganizationUnitId == ou.Id
+                                where pf.OrganizationUnitId == obj.OrganizationUnitId
                                 select pf).FirstOrDefault();
                 project.ParentId = project1.Id;
                 await _projectRepository.UpdateAsync(project);
@@ -327,9 +327,9 @@ namespace GRC.Web.Areas.App.Controllers
                 var project = (from pf in _projectRepository.GetAll()
                                where pf.Name.Contains("Observation")
                                select pf).FirstOrDefault();
-                var ou = _lookup_organizationUnitRepository.FirstOrDefault(c => c.Id == obj.OrganizationUnitId);
+              //  var ou = _lookup_organizationUnitRepository.FirstOrDefault(c => c.Id == obj.OrganizationUnitId);
                 var project1 = (from pf in _projectRepository.GetAll()
-                                where pf.OrganizationUnitId == ou.Id
+                                where pf.OrganizationUnitId == obj.OrganizationUnitId
                                 select pf).FirstOrDefault();
                 project.ParentId = project1.Id;
                 await _projectRepository.UpdateAsync(project);

@@ -36,6 +36,7 @@ namespace GRC.CAR
         Task<bool> DeleteDocument(string Uri);
         Task<List<CorrectiveActionInternalAuditScheduleLookupTableDto>> GetAllInternalAuditScheduleForTableDropdown();
 		Task<IEnumerable<Employee>> UserListWithDepartment();
+		Task<IEnumerable<Employee>> UserListWithDepartments();
         Task<string> UploadDocument(IFormFile files, string documentFolder);
 		
 		Task<List<CorrectiveActionDocumentManagementLookupTableDto>> GetAllDocumentManagementForTableDropdown();

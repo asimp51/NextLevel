@@ -200,7 +200,7 @@ namespace GRC.Web.Areas.App.Controllers
                 CorrectiveActionOrganizationUnitList = await _correctiveActionsAppService.GetAllOrganizationUnitForTableDropdown(),
                 CorrectiveActionDocumentManagementList = await _correctiveActionsAppService.GetAllDocumentManagementForTableDropdown(),
                 CorrectiveActionUserWithoutDepartmentList = await _correctiveActionsAppService.GetAllUserWithoutForTableDropdown(),
-                CorrectiveActionUserList = await _correctiveActionsAppService.UserListWithDepartment(),
+                CorrectiveActionUserList = await _correctiveActionsAppService.UserListWithDepartments(),
                 CorrectionActionTakenByUsers = getCorrectiveActionForEditOutput.CorrectiveAction.CorrectionActionTakekBy != null ? getCorrectiveActionForEditOutput.CorrectiveAction.CorrectionActionTakekBy.Split(',').Select(item => item.Trim().ToString()).ToArray() : null,
                 ChangesCommunicatedList = getCorrectiveActionForEditOutput.CorrectiveAction.ChangesCommunicated!=null?getCorrectiveActionForEditOutput.CorrectiveAction.ChangesCommunicated.Split(',').Select(item => item.Trim().ToString()).ToArray() : null,
                 RCAUserList = getCorrectiveActionForEditOutput.CorrectiveAction.RCAUsers != null ? getCorrectiveActionForEditOutput.CorrectiveAction.RCAUsers.Split(',').Select(item => item.Trim().ToString()).ToArray() : null,
@@ -455,9 +455,9 @@ namespace GRC.Web.Areas.App.Controllers
             var project = (from pf in _projectRepository.GetAll()
                            where pf.Name.Contains("Corrective Action")
                            select pf).FirstOrDefault();
-            var ou = _lookup_organizationUnitRepository.FirstOrDefault(c => c.Id == obj.NCOrganizationUnitId);
+           // var ou = _lookup_organizationUnitRepository.FirstOrDefault(c => c.Id == obj.NCOrganizationUnitId);
             var project1 = (from pf in _projectRepository.GetAll()
-                            where pf.Name.Contains(ou.DisplayName)
+                            where pf.OrganizationUnitId == obj.NCOrganizationUnitId
                             select pf).FirstOrDefault();
             project.ParentId = project1.Id;
             await _projectRepository.UpdateAsync(project);

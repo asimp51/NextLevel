@@ -2704,6 +2704,54 @@ namespace GRC.CAR
 
         }
 
+
+        public async Task<IEnumerable<Employee>> UserListWithDepartments()
+        {
+            var parameters = new SqlParameter[] {
+                new  SqlParameter("@TenantId", AbpSession.TenantId ?? 0)
+            };
+            var data = ObjectMapper.Map<List<Employee>>(await _storeProcedureRepository.GetStoreProcedureService("GetAllUserWithDepartment", parameters));
+            var groupedData = data.GroupBy(c => new { c.DisplayName, c.Id, c.ParentId }).ToList();
+            List<Employee> result = new List<Employee>();
+
+            foreach (var group in groupedData)
+            {
+                var parentNode = new Employee
+                {
+                    Id = "OU-" + group.Key.Id,
+                    ParentId = group.Key.ParentId != null ? "OU-" + group.Key.ParentId : null,
+                    Fullname = group.Key.DisplayName,
+                    Icon = "home",
+                    Expanded = false,
+                    HasTeam = true,
+                    selectable = false,
+                };
+                result.Add(parentNode);
+                if (group.Key.ParentId != null)
+                {
+                    foreach (var itm in group)
+                    {
+                        var childNode = new Employee
+                        {
+                            Id = itm.UserId,
+                            ParentId = "OU-" + group.Key.Id, // Ensure ParentId matches the parent node's ID  
+                            UserId = itm.UserId,
+                            Fullname = itm.Fullname,
+                            DesignationTitle = itm.DesignationTitle,
+                            Expanded = false,
+                            HasTeam = true,
+                            selectable = true,
+                        };
+                        result.Add(childNode);
+                    }
+                }
+
+
+            }
+            return result;
+
+        }
+
         public async Task<List<CorrectiveActionUserLookupTableDto>> GetAllUserWithoutForTableDropdown()
         {
           

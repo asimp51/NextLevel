@@ -670,7 +670,7 @@
                                                                 <e-dropdowntree-fields imageURL="/Profile/GetProfilePictureByUser?userId=${UserId}" dataSource="@Model.CorrectiveActionUserList" value="Id" parentValue="ParentId" text="Fullname" hasChildren="HasTeam" expanded="Expanded" selectable="selectable"></e-dropdowntree-fields>
                                                             </ejs-dropdowntree> *@
 
-                                                            <ejs-dropdowntree id="correctionAssignedTo" name="correctionAssignedTo" width="100%" popupHeight="350px" AllowFiltering="true" cssClass="ddt-template" placeholder="Select an employee" headerTemplate="@Html.Raw("<div class=\"head\">Employee List</div>")"
+                                                            <ejs-dropdowntree id="correctionAssignedTo" name="correctionAssignedTo"  width="100%" popupHeight="350px" AllowFiltering="true" cssClass="ddt-template" placeholder="Select an employee" headerTemplate="@Html.Raw("<div class=\"head\">Employee List</div>")"
                                                                     itemTemplate="${conditionalTemplate(data)}"
                                                                     valueTemplate="${valueTemplate(data)}">
                                                                 <e-dropdowntree-fields imageURL="/Profile/GetProfilePictureByUser?userId=${UserId}" dataSource="@Model.CorrectiveActionUserList" value="Id" parentValue="ParentId" text="Fullname" hasChildren="HasTeam" expanded="Expanded" selectable="selectable"></e-dropdowntree-fields>
@@ -2576,10 +2576,8 @@
       </div>
     </div>*@
 
+<script type="module">
 
-
- <script type="module">
-   
 
     async function main() {
         var data = @Html.Raw(Json.Serialize(Model.CorrectiveActionUserList));
@@ -2589,7 +2587,7 @@
             debugger;
             var dropDownTreeInstance = ej.base.getComponent(document.getElementById('correctionAssignedTo'), 'dropdowntree');
             var selectedItem = data.find(item => item.userId === '@Model.CorrectiveAction.CorrectionAssignedTo');
-           
+
             if (selectedItem) {
                 // Set the selected value based on the id of the matched item
                 dropDownTreeInstance.value = [selectedItem.id];
@@ -2597,7 +2595,7 @@
             }
             var dropDownTreeInstance = ej.base.getComponent(document.getElementById('investigationUserId'), 'dropdowntree');
             var selectedItem = data.find(item => item.userId === '@Model.CorrectiveAction.InvestigationUserId');
-           
+
             if (selectedItem) {
                 // Set the selected value based on the id of the matched item
                 dropDownTreeInstance.value = [selectedItem.id];
@@ -2606,7 +2604,7 @@
 
             var dropDownTreeInstance = ej.base.getComponent(document.getElementById('correctionVerificationUserID'), 'dropdowntree');
             var selectedItem = data.find(item => item.userId === '@Model.CorrectiveAction.CorrectionVerificationUserID');
-           
+
             if (selectedItem) {
                 // Set the selected value based on the id of the matched item
                 dropDownTreeInstance.value = [selectedItem.id];
@@ -2614,7 +2612,7 @@
             }
             var dropDownTreeInstance = ej.base.getComponent(document.getElementById('reviewAndApproveUserId'), 'dropdowntree');
             var selectedItem = data.find(item => item.userId === '@Model.CorrectiveAction.ReviewAndApproveUserId');
-           
+
             if (selectedItem) {
                 // Set the selected value based on the id of the matched item
                 dropDownTreeInstance.value = [selectedItem.id];
@@ -2668,7 +2666,7 @@
             //     dropDownTreeInstance.value = [selectedItem.id];
             //     dropDownTreeInstance.dataBind();
             // }
-            
+
             // Multiple dropdown populate
             var dropDownTreeInstance = ej.base.getComponent(document.getElementById('correctionActionTakekBy'), 'dropdowntree');
             debugger
@@ -2685,7 +2683,7 @@
                 dropDownTreeInstance.dataBind();
                 }
            }
-            
+
             var dropDownTreeInstance = ej.base.getComponent(document.getElementById('changesCommunicated'), 'dropdowntree');
             debugger
             var dataSource = @Html.Raw(Json.Serialize(Model.ChangesCommunicatedList));
@@ -2776,27 +2774,15 @@
                     dropDownTreeInstance.dataBind();
                 }
             }
-            
+
         });
 
-       //         import OpenAI from "openai";
-      // const openai = new OpenAI();
-      // const completion = await openai.chat.completions.create({
-      //   model: "gpt-3.5-turbo",
-      //   messages: [
-      //     {"role": "system", "content": "You are a helpful assistant."},
-      //     {"role": "user", "content": "Hello!"}
-      //   ],
-      //   stream: true,
-      // });
-
-      // for await (const chunk of completion) {
-      //   console.log(chunk.choices[0].delta.content);
-      // }
     }
     main();
 
-</script> 
+</script>
+
+
 <ejs-scripts></ejs-scripts>
 
 
