@@ -228,6 +228,16 @@ namespace GRC.DocumentControl
                     .Where(c => c.Type == "Application_OrganizationUnits")
                     .Select(c => JsonConvert.DeserializeObject<IEnumerable<long>>(c.Value))
                     .SelectMany(c => c);
+                var parentOrganizationUnitsClaims = claims
+                    .Where(c => c.Type == "Application_ParentOrganizationUnits")
+                    .Select(c => JsonConvert.DeserializeObject<IEnumerable<long>>(c.Value))
+                    .SelectMany(c => c);
+                organizationUnitsClaims.Concat(parentOrganizationUnitsClaims).ToList();
+                var parentOrganizationUnitClaims = claims
+                   .Where(c => c.Type == "Application_UserParentOrganizationUnit")
+                   .Select(c => Convert.ToInt64(c.Value));
+                organizationUnitsClaims.Concat(parentOrganizationUnitClaims).ToList();
+
 
                 // Extract claim for Application_OrganizationUnit (single number)
                 var singleUnitClaims = claims
@@ -245,13 +255,13 @@ namespace GRC.DocumentControl
                          .Include(e => e.OrganizationUnitFk)
                          .Include(e => e.ProjectFileWorkflows)
         // .Include(e=>e.DocumentManagementReviewers)
-        .WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false || e.DocumentName.Contains(input.Filter) || e.DocumentNo.Contains(input.Filter))
+                         .WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false || e.DocumentName.Contains(input.Filter) || e.DocumentNo.Contains(input.Filter))
                          .WhereIf(!string.IsNullOrWhiteSpace(input.DocumentNameFilter), e => e.DocumentName == input.DocumentNameFilter)
                          .WhereIf(input.DocumentTypeDocumentTypeNameFilter != null, e => e.DocumentTypeId == input.DocumentTypeDocumentTypeNameFilter)
                          .WhereIf(input.DocumentCategoryDocumentCategoryNameFilter != null, e => e.DocumentCategoryId == input.DocumentCategoryDocumentCategoryNameFilter)
                          .WhereIf(input.OrganizationUnitDisplayNameFilter != null, e => e.OrganizationUnitId == input.OrganizationUnitDisplayNameFilter)
-               .WhereIf(!string.IsNullOrWhiteSpace(input.organizationUnitDisplayName), e => e.OrganizationUnitFk.DisplayName.Contains(input.organizationUnitDisplayName))
-
+                         .WhereIf(!string.IsNullOrWhiteSpace(input.organizationUnitDisplayName), e => e.OrganizationUnitFk.DisplayName.Contains(input.organizationUnitDisplayName))
+                         .Where(c => organizationUnitIds.Contains((long)c.OrganizationUnitId))
                          .Where(c => (c.IsApproved == false && c.ResolutionStatus != 2 && c.ActiveFile == true && c.ModuleId == (int)GRC.Status.ModuleStatusNames.ChatModuleName.Document && organizationUnitIds.Contains((long)c.OrganizationUnitId)) || (c.CreatorUserId == AbpSession.UserId && c.ResolutionStatus != 2 && c.ActiveFile == true && c.ModuleId == (int)GRC.Status.ModuleStatusNames.ChatModuleName.Document && organizationUnitIds.Contains((long)c.OrganizationUnitId)) || (c.ProjectFileWorkflows != null && c.ResolutionStatus != 2 && c.ActiveFile == true && c.ModuleId == (int)GRC.Status.ModuleStatusNames.ChatModuleName.Document && organizationUnitIds.Contains((long)c.OrganizationUnitId)  && c.ProjectFileWorkflows.Any(c => c.UserId == AbpSession.UserId)));
 
 

@@ -457,6 +457,16 @@ namespace GRC.CAR
                     .Where(c => c.Type == "Application_OrganizationUnits")
                     .Select(c => JsonConvert.DeserializeObject<IEnumerable<long>>(c.Value))
                     .SelectMany(c => c);
+                var parentOrganizationUnitsClaims = claims
+                    .Where(c => c.Type == "Application_ParentOrganizationUnits")
+                    .Select(c => JsonConvert.DeserializeObject<IEnumerable<long>>(c.Value))
+                    .SelectMany(c => c);
+                organizationUnitsClaims.Concat(parentOrganizationUnitsClaims).ToList();
+                var parentOrganizationUnitClaims = claims
+                   .Where(c => c.Type == "Application_UserParentOrganizationUnit")
+                   .Select(c => Convert.ToInt64(c.Value));
+                organizationUnitsClaims.Concat(parentOrganizationUnitClaims).ToList();
+
 
                 // Extract claim for Application_OrganizationUnit (single number)
                 var singleUnitClaims = claims
@@ -465,6 +475,7 @@ namespace GRC.CAR
 
                 // Combine both lists
                 var organizationUnitIds = organizationUnitsClaims.Concat(singleUnitClaims).ToList();
+
                 //using (_unitOfWorkManager.Current.EnableFilter("MayHaveOrganizationUnit"))
                 //{
                 var filteredCorrectiveActions = _correctiveActionRepository.GetAll()
@@ -489,7 +500,7 @@ namespace GRC.CAR
                                 .Include(e => e.ActionVerfiedUserFk)
                                 .Include(e => e.OrganizationUnitFk)
                                 .WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false || e.CustomerName.Contains(input.Filter) || e.CustomerRepresentative.Contains(input.Filter) || e.CustomerContact.Contains(input.Filter) || e.CustomerEmail.Contains(input.Filter) || e.ProcessDescription.Contains(input.Filter) || e.ProcessLocation.Contains(input.Filter) || e.ProductDescription.Contains(input.Filter) || e.BatchNo.Contains(input.Filter) || e.DesignDescription.Contains(input.Filter) || e.DesignFileNo.Contains(input.Filter) || e.CurrentVersion.Contains(input.Filter) || e.ServiceDescription.Contains(input.Filter) || e.ServiceLocation.Contains(input.Filter) || e.ServiceCustomer.Contains(input.Filter) || e.FieldStaff.Contains(input.Filter) || e.LegalIssue.Contains(input.Filter) || e.ExternalAuthority.Contains(input.Filter) || e.Jurisdiction.Contains(input.Filter) || e.CaseId.Contains(input.Filter) || e.SupplierName.Contains(input.Filter) || e.SupplierContact.Contains(input.Filter) || e.SupplierLocation.Contains(input.Filter) || e.POId.Contains(input.Filter) || e.EquipmentName.Contains(input.Filter) || e.EquipmentId.Contains(input.Filter) || e.EquipmentLocation.Contains(input.Filter) || e.SupplierEmail.Contains(input.Filter) || e.NCSubject.Contains(input.Filter) || e.NCDescription.Contains(input.Filter) || e.NCSignature.Contains(input.Filter) || e.IsAcceptedReason.Contains(input.Filter) || e.MRSignature.Contains(input.Filter) || e.CorrectionDescription.Contains(input.Filter) || e.CorrectionSingature.Contains(input.Filter) || e.ReviewAndVerficationDescription.Contains(input.Filter) || e.ReviewAndVerficationSignature.Contains(input.Filter) || e.InvestigationDescription.Contains(input.Filter) || e.ConclusionReason.Contains(input.Filter) || e.CorrectiveDescription.Contains(input.Filter) || e.RCASignature.Contains(input.Filter) || e.ReviewAndApprovedSignature.Contains(input.Filter) || e.CorrectiveActionComments.Contains(input.Filter) || e.CorrectiveActionSignature.Contains(input.Filter) || e.ActionSignature.Contains(input.Filter))
-                                 .Where(c => organizationUnitIds.Contains((long)c.OrganizationUnitId));
+                                .Where(c => organizationUnitIds.Contains((long)c.NCOrganizationUnitId));
 
                     //.WhereIf(input.MinNCCategoryIdFilter != null, e => e.NCCategoryId >= input.MinNCCategoryIdFilter)
                     //.WhereIf(input.MaxNCCategoryIdFilter != null, e => e.NCCategoryId <= input.MaxNCCategoryIdFilter)
