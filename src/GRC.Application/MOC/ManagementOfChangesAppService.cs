@@ -30,6 +30,8 @@ using GRC.DocumentControl.Dtos;
 using GRC.MRM;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using GRC.MRM.Dtos;
+using Newtonsoft.Json;
+using Microsoft.AspNetCore.Http;
 
 namespace GRC.MOC
 {
@@ -47,8 +49,8 @@ namespace GRC.MOC
         private readonly IRepository<ProjectFileWorkflow> _projectFileWorkflowRepository;
         private readonly IRepository<ProjectFile> _projectFileRepository;
         private readonly IRepository<Todolist> _todolistRepository;
-
-        public ManagementOfChangesAppService(IRepository<Todolist> todolistRepository,IRepository<ProjectFile> projectFileRepository,IRepository<ProjectFileWorkflow> projectFileWorkflowRepository, IStoreProcedureRepository storeProcedureRepository, IRepository<RiskIdentification> riskIdentificationRepository,IRepository<RiskCategory> riskCategoryRepository,IRepository<ManagementOfChange> managementOfChangeRepository, IManagementOfChangesExcelExporter managementOfChangesExcelExporter, IRepository<User, long> lookup_userRepository, IRepository<TypeOfChange, int> lookup_typeOfChangeRepository, IRepository<OrganizationUnit, long> lookup_organizationUnitRepository)
+        private readonly IHttpContextAccessor _httpContextAccessor;
+        public ManagementOfChangesAppService(IRepository<Todolist> todolistRepository,IRepository<ProjectFile> projectFileRepository,IRepository<ProjectFileWorkflow> projectFileWorkflowRepository, IStoreProcedureRepository storeProcedureRepository, IRepository<RiskIdentification> riskIdentificationRepository,IRepository<RiskCategory> riskCategoryRepository,IRepository<ManagementOfChange> managementOfChangeRepository, IManagementOfChangesExcelExporter managementOfChangesExcelExporter, IRepository<User, long> lookup_userRepository, IRepository<TypeOfChange, int> lookup_typeOfChangeRepository, IRepository<OrganizationUnit, long> lookup_organizationUnitRepository, IHttpContextAccessor httpContextAccessor)
         {
             _managementOfChangeRepository = managementOfChangeRepository;
             _managementOfChangesExcelExporter = managementOfChangesExcelExporter;
@@ -61,6 +63,8 @@ namespace GRC.MOC
             _projectFileWorkflowRepository = projectFileWorkflowRepository;
             _projectFileRepository = projectFileRepository;
             _todolistRepository = todolistRepository;
+            _httpContextAccessor = httpContextAccessor;
+
         }
 
         public async Task<PagedResultDto<GetManagementOfChangeForViewDto>> GetAll(GetAllManagementOfChangesInput input)
@@ -208,6 +212,35 @@ namespace GRC.MOC
             }
             else
             {
+                var claims = _httpContextAccessor.HttpContext.User.Claims;
+
+                // Extract claims for Application_OrganizationUnits (array of numbers)
+                var organizationUnitsClaims = claims
+                    .Where(c => c.Type == "Application_OrganizationUnits")
+                    .Select(c => JsonConvert.DeserializeObject<IEnumerable<long>>(c.Value))
+                    .SelectMany(c => c);
+                var parentOrganizationUnitsClaims = claims
+                    .Where(c => c.Type == "Application_ParentOrganizationUnits")
+                    .Select(c => JsonConvert.DeserializeObject<IEnumerable<long>>(c.Value))
+                    .SelectMany(c => c);
+                organizationUnitsClaims.Concat(parentOrganizationUnitsClaims).ToList();
+                var parentOrganizationUnitClaims = claims
+                   .Where(c => c.Type == "Application_UserParentOrganizationUnit")
+                   .Select(c => Convert.ToInt64(c.Value));
+                organizationUnitsClaims.Concat(parentOrganizationUnitClaims).ToList();
+
+
+                // Extract claim for Application_OrganizationUnit (single number)
+                var singleUnitClaims = claims
+                    .Where(c => c.Type == "Application_OrganizationUnit")
+                    .Select(c => Convert.ToInt64(c.Value));
+
+                // Combine both lists
+                var organizationUnitIds = organizationUnitsClaims.Concat(singleUnitClaims).ToList();
+
+
+
+
                 using (CurrentUnitOfWork.EnableFilter("MayHaveOrganizationUnit"))
                 {
                     var filteredManagementOfChanges = _managementOfChangeRepository.GetAll()
@@ -242,8 +275,8 @@ namespace GRC.MOC
                        .WhereIf(!string.IsNullOrWhiteSpace(input.UserNameFilter), e => e.AssignedToFk != null && e.AssignedToFk.Name == input.UserNameFilter)
                        .WhereIf(!string.IsNullOrWhiteSpace(input.UserName2Filter), e => e.ImplementedByFk != null && e.ImplementedByFk.Name == input.UserName2Filter)
                        .WhereIf(!string.IsNullOrWhiteSpace(input.TypeOfChangeTitleFilter), e => e.TypeOfChangeFk != null && e.TypeOfChangeFk.Title == input.TypeOfChangeTitleFilter)
-                       .WhereIf(!string.IsNullOrWhiteSpace(input.OrganizationUnitDisplayNameFilter), e => e.OrganizationUnitFk != null && e.OrganizationUnitFk.DisplayName == input.OrganizationUnitDisplayNameFilter);
-
+                       .WhereIf(!string.IsNullOrWhiteSpace(input.OrganizationUnitDisplayNameFilter), e => e.OrganizationUnitFk != null && e.OrganizationUnitFk.DisplayName == input.OrganizationUnitDisplayNameFilter)
+                       .Where(c => organizationUnitIds.Contains((long)c.OrganizationUnitId));
                     var pagedAndFilteredManagementOfChanges = filteredManagementOfChanges
                         .OrderBy(input.Sorting ?? "id asc")
                         .PageBy(input);

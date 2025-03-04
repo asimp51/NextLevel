@@ -197,6 +197,16 @@ namespace GRC.MRM
                     .Where(c => c.Type == "Application_OrganizationUnits")
                     .Select(c => JsonConvert.DeserializeObject<IEnumerable<long>>(c.Value))
                     .SelectMany(c => c);
+                var parentOrganizationUnitsClaims = claims
+                    .Where(c => c.Type == "Application_ParentOrganizationUnits")
+                    .Select(c => JsonConvert.DeserializeObject<IEnumerable<long>>(c.Value))
+                    .SelectMany(c => c);
+                organizationUnitsClaims.Concat(parentOrganizationUnitsClaims).ToList();
+                var parentOrganizationUnitClaims = claims
+                   .Where(c => c.Type == "Application_UserParentOrganizationUnit")
+                   .Select(c => Convert.ToInt64(c.Value));
+                organizationUnitsClaims.Concat(parentOrganizationUnitClaims).ToList();
+
 
                 // Extract claim for Application_OrganizationUnit (single number)
                 var singleUnitClaims = claims
@@ -207,7 +217,7 @@ namespace GRC.MRM
                 var organizationUnitIds = organizationUnitsClaims.Concat(singleUnitClaims).ToList();
                 //using (_unitOfWorkManager.Current.EnableFilter("MayHaveOrganizationUnit"))
                 //{
-                var filteredManagementReviews = _managementReviewRepository.GetAll();
+                var filteredManagementReviews = _managementReviewRepository.GetAll().Where(c => organizationUnitIds.Contains((long)c.OrganizationUnitId));
                     //.Include(e => e.MeetingTypeFk)
                     //.Include(e => e.OrganizationUnitFk)
                     //.WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false || e.MeetingLocation.Contains(input.Filter))
