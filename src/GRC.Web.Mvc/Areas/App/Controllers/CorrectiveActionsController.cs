@@ -43,6 +43,7 @@ using GRC.WorkManagement;
 using Abp.Organizations;
 using Abp.Runtime.Security;
 using GRC.Inspection;
+using GRC.Inspection.Dtos;
 
 namespace GRC.Web.Areas.App.Controllers
 {
@@ -174,6 +175,8 @@ namespace GRC.Web.Areas.App.Controllers
             var viewModel = new CreateOrEditCorrectiveActionViewModel()
             {
                 CorrectiveAction = getCorrectiveActionForEditOutput.CorrectiveAction,
+                MyFiles = getCorrectiveActionForEditOutput.MyFiles,
+
                 NCSourceName = getCorrectiveActionForEditOutput.NCSourceName,
                 InternalAuditScheduleAuditPurpose = getCorrectiveActionForEditOutput.InternalAuditScheduleAuditPurpose,
                 OrganizationUnitDisplayName = getCorrectiveActionForEditOutput.OrganizationUnitDisplayName,

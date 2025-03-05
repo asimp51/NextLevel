@@ -503,165 +503,165 @@
 
         });
 
-        var dataTable4 = _$applicationCommentsesTable.DataTable({
-            paging: true,
-            serverSide: true,
-            processing: true,
-            listAction: {
-                ajaxFunction: _correctiveActionFilesService.getAll,
-                inputFilter: function () {
-                    return {
-                        filter: $('#ApplicationCommentsesTableFilter').val(),
-                        commentFilter: $('#CommentFilterId').val(),
-                        latitudeFilter: $('#LatitudeFilterId').val(),
-                        longitudeFilter: $('#LongitudeFilterId').val(),
-                        coordinatesFilter: $('#CoordinatesFilterId').val(),
-                        minReadStateFilter: $('#MinReadStateFilterId').val(),
-                        maxReadStateFilter: $('#MaxReadStateFilterId').val(),
-                        minReceiverReadStateFilter: $('#MinReceiverReadStateFilterId').val(),
-                        id: $('#id').val(),
-                        moduleId: 12,
+        //var dataTable4 = _$applicationCommentsesTable.DataTable({
+        //    paging: true,
+        //    serverSide: true,
+        //    processing: true,
+        //    listAction: {
+        //        ajaxFunction: _correctiveActionFilesService.getAll,
+        //        inputFilter: function () {
+        //            return {
+        //                filter: $('#ApplicationCommentsesTableFilter').val(),
+        //                commentFilter: $('#CommentFilterId').val(),
+        //                latitudeFilter: $('#LatitudeFilterId').val(),
+        //                longitudeFilter: $('#LongitudeFilterId').val(),
+        //                coordinatesFilter: $('#CoordinatesFilterId').val(),
+        //                minReadStateFilter: $('#MinReadStateFilterId').val(),
+        //                maxReadStateFilter: $('#MaxReadStateFilterId').val(),
+        //                minReceiverReadStateFilter: $('#MinReceiverReadStateFilterId').val(),
+        //                id: $('#id').val(),
+        //                moduleId: 12,
 
-                        maxReceiverReadStateFilter: $('#MaxReceiverReadStateFilterId').val(),
-                        userNameFilter: $('#UserNameFilterId').val(),
-                        userName2Filter: $('#UserName2FilterId').val()
-                    };
-                }
-            },
-            columnDefs: [
-                {
-                    targets: 2,
-                    data: null,
-                    orderable: false,
-                    defaultContent: '',
-                    rowAction: {
-                        cssClass: '',
-                        text: '<i class="fal fa-ellipsis-v btnfont"></i> <span class="caret"></span>',
-                        items: [
-                            //{
-                            //    text: app.localize('Details'),
+        //                maxReceiverReadStateFilter: $('#MaxReceiverReadStateFilterId').val(),
+        //                userNameFilter: $('#UserNameFilterId').val(),
+        //                userName2Filter: $('#UserName2FilterId').val()
+        //            };
+        //        }
+        //    },
+        //    columnDefs: [
+        //        {
+        //            targets: 2,
+        //            data: null,
+        //            orderable: false,
+        //            defaultContent: '',
+        //            rowAction: {
+        //                cssClass: '',
+        //                text: '<i class="fal fa-ellipsis-v btnfont"></i> <span class="caret"></span>',
+        //                items: [
+        //                    //{
+        //                    //    text: app.localize('Details'),
 
-                            //    action: function (data) {
-                            //        debugger
-                            //  //      _viewProjectFileModal.open({ id: data.record.applicationComments.masterRecordId });
+        //                    //    action: function (data) {
+        //                    //        debugger
+        //                    //  //      _viewProjectFileModal.open({ id: data.record.applicationComments.masterRecordId });
 
-                            //    }
-                            //},
-                            {
-                                text: app.localize('Download'),
+        //                    //    }
+        //                    //},
+        //                    {
+        //                        text: app.localize('Download'),
 
-                                action: function (data) {
-                                    DownloadFile(data);
-                                }
-                            },
-                            {
-                                text: app.localize('Delete'),
-                                visible: function () {
-                                    //  return _permissions.delete;
-                                },
-                                action: function (data) {
-                                    //  deleteProject(data.record.project);
-                                }
-                            }]
-                    }
+        //                        action: function (data) {
+        //                            DownloadFile(data);
+        //                        }
+        //                    },
+        //                    {
+        //                        text: app.localize('Delete'),
+        //                        visible: function () {
+        //                            //  return _permissions.delete;
+        //                        },
+        //                        action: function (data) {
+        //                            //  deleteProject(data.record.project);
+        //                        }
+        //                    }]
+        //            }
 
-                    //rowAction: {
-                    //    element: $("<div/>")
-                    //        .addClass("text-center")
-                    //        .append($("<a/>")
-                    //            .addClass("btn btn-outline-primary btn-sm btn-icon")
-                    //            .attr("title", app.localize("Download"))
-                    //            .append($("<i/>").addClass("fas fa-download"))
-                    //    ).click(function () {
-                    //            debugger
-                    //           DownloadFile($(this).data());
-                    //        })
-                    //}
-                },
-                {
-                    targets: 0,
-                    data: "correctiveActionFile.fileName",
-                    name: "fileName"
-                },
-                {
-                    targets: 1,
-                    data: "correctiveActionFile.status",
-                    render: (data, type, row, meta) => {
-                        var Type = {
-                            1:
-                            {
-                                'title': 'Open',
-                                'class': 'label kt-badge kt-badge--warning kt-badge--inline'
-                            },
-                            2:
-                            {
-                                'title': 'Approved',
-                                'class': 'label kt-badge kt-badge--success kt-badge--inline'
-                            },
-                            3:
-                            {
-                                'title': 'Rejected',
-                                'class': 'label kt-badge kt-badge--danger kt-badge--inline'
-                            },
-                            4:
-                            {
-                                'title': 'Contianment',
-                                'class': 'label kt-badge kt-badge--secondary kt-badge--inline'
-                            },
-                            5:
-                            {
-                                'title': 'Containment Verfication',
-                                'class': 'label kt-badge kt-badge--warning kt-badge--inline'
-                            },
-                            6:
-                            {
-                                'title': 'Investigation',
-                                'class': 'label kt-badge kt-badge--success kt-badge--inline'
-                            },
-                            7:
-                            {
-                                'title': 'Proposed corrective action',
-                                'class': 'label kt-badge kt-badge--danger kt-badge--inline'
-                            },
-                            8:
-                            {
-                                'title': 'Default',
-                                'class': 'label kt-badge kt-badge--secondary kt-badge--inline'
-                            },
-                            9:
-                            {
-                                'title': 'Corrective action implementation',
-                                'class': 'label kt-badge kt-badge--warning kt-badge--inline'
-                            },
-                            10:
-                            {
-                                'title': 'Approved',
-                                'class': 'label kt-badge kt-badge--success kt-badge--inline'
-                            },
-                            11:
-                            {
-                                'title': 'Verification',
-                                'class': 'label kt-badge kt-badge--danger kt-badge--inline'
-                            },
-                            12:
-                            {
-                                'title': 'Closed',
-                                'class': 'label kt-badge kt-badge--secondary kt-badge--inline'
-                            },
+        //            //rowAction: {
+        //            //    element: $("<div/>")
+        //            //        .addClass("text-center")
+        //            //        .append($("<a/>")
+        //            //            .addClass("btn btn-outline-primary btn-sm btn-icon")
+        //            //            .attr("title", app.localize("Download"))
+        //            //            .append($("<i/>").addClass("fas fa-download"))
+        //            //    ).click(function () {
+        //            //            debugger
+        //            //           DownloadFile($(this).data());
+        //            //        })
+        //            //}
+        //        },
+        //        {
+        //            targets: 0,
+        //            data: "correctiveActionFile.fileName",
+        //            name: "fileName"
+        //        },
+        //        {
+        //            targets: 1,
+        //            data: "correctiveActionFile.status",
+        //            render: (data, type, row, meta) => {
+        //                var Type = {
+        //                    1:
+        //                    {
+        //                        'title': 'Open',
+        //                        'class': 'label kt-badge kt-badge--warning kt-badge--inline'
+        //                    },
+        //                    2:
+        //                    {
+        //                        'title': 'Approved',
+        //                        'class': 'label kt-badge kt-badge--success kt-badge--inline'
+        //                    },
+        //                    3:
+        //                    {
+        //                        'title': 'Rejected',
+        //                        'class': 'label kt-badge kt-badge--danger kt-badge--inline'
+        //                    },
+        //                    4:
+        //                    {
+        //                        'title': 'Contianment',
+        //                        'class': 'label kt-badge kt-badge--secondary kt-badge--inline'
+        //                    },
+        //                    5:
+        //                    {
+        //                        'title': 'Containment Verfication',
+        //                        'class': 'label kt-badge kt-badge--warning kt-badge--inline'
+        //                    },
+        //                    6:
+        //                    {
+        //                        'title': 'Investigation',
+        //                        'class': 'label kt-badge kt-badge--success kt-badge--inline'
+        //                    },
+        //                    7:
+        //                    {
+        //                        'title': 'Proposed corrective action',
+        //                        'class': 'label kt-badge kt-badge--danger kt-badge--inline'
+        //                    },
+        //                    8:
+        //                    {
+        //                        'title': 'Default',
+        //                        'class': 'label kt-badge kt-badge--secondary kt-badge--inline'
+        //                    },
+        //                    9:
+        //                    {
+        //                        'title': 'Corrective action implementation',
+        //                        'class': 'label kt-badge kt-badge--warning kt-badge--inline'
+        //                    },
+        //                    10:
+        //                    {
+        //                        'title': 'Approved',
+        //                        'class': 'label kt-badge kt-badge--success kt-badge--inline'
+        //                    },
+        //                    11:
+        //                    {
+        //                        'title': 'Verification',
+        //                        'class': 'label kt-badge kt-badge--danger kt-badge--inline'
+        //                    },
+        //                    12:
+        //                    {
+        //                        'title': 'Closed',
+        //                        'class': 'label kt-badge kt-badge--secondary kt-badge--inline'
+        //                    },
 
-                        };
-                        if (typeof Type[data] === 'undefined') {
-                            return '';
-                        }
-                        return '<span class="' + Type[data].class + '">' + Type[data].title + '</span>';
+        //                };
+        //                if (typeof Type[data] === 'undefined') {
+        //                    return '';
+        //                }
+        //                return '<span class="' + Type[data].class + '">' + Type[data].title + '</span>';
 
 
-                    }
+        //            }
 
-                },
+        //        },
 
-            ]
-        });
+        //    ]
+        //});
 
         function DownloadFile(data) {
             debugger;

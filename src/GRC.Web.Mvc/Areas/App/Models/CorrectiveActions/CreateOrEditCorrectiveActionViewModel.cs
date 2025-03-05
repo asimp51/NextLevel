@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using Abp.Extensions;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using GRC.MRM.Dtos;
+using GRC.Inspection.Dtos;
 
 namespace GRC.Web.Areas.App.Models.CorrectiveActions
 {
@@ -17,6 +18,7 @@ namespace GRC.Web.Areas.App.Models.CorrectiveActions
         public virtual int? ModuleId { get; set; }
 
         public virtual string ReferenceCode { get; set; }
+        public List<IncidentFileDto> MyFiles { get; set; } = new List<IncidentFileDto>();
 
         public string InternalAuditScheduleAuditPurpose { get; set;}
 

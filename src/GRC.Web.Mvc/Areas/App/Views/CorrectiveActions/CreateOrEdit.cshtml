@@ -47,6 +47,7 @@
 
 </div>
 
+<input type="hidden" id="CId"  />
 
 <div class="row border">
     <div class="col-xl-12 mt-3">
@@ -84,19 +85,19 @@
 
                         <div class="nav flex-column nav-pills" id="v-pills-tab" role="tablist" aria-orientation="vertical">
                             <a class="nav-link active" id="v-pills-home-tab" data-toggle="pill" href="#js_pill_border_icon-1" role="tab" aria-controls="v-pills-home" aria-selected="false">
-                                <i class="fal fa-home"></i>
+                                <img width="45px" src="/Images/edit-info.png">
                                 <span class="hidden-sm-down ml-1"> @L("NonConformityProblem")</span>
                             </a>
                             <a class="nav-link" id="v-pills-profile-tab" data-toggle="pill" href="#js_pill_border_icon-2" role="tab" aria-controls="v-pills-profile" aria-selected="false">
-                                <i class="fal fa-user"></i>
+                                <img width="45px" src="/Images/workflow.png">
                                 <span class="hidden-sm-down ml-1"> @L("WorkflowAndAssignement")</span>
                             </a>
                             <a class="nav-link" id="v-pills-messages-tab" data-toggle="pill" href="#js_pill_border_icon-3" role="tab" aria-controls="v-pills-messages" aria-selected="false">
-                                <i class="fal fa-envelope"></i>
+                                <img width="45px" src="/Images/verified.png">
                                 <span class="hidden-sm-down ml-1"> @L("ContainmentCorrection")</span>
                             </a>
                             <a class="nav-link" id="v-pills-settings-tab" data-toggle="pill" href="#js_pill_border_icon-4" role="tab" aria-controls="v-pills-settings" aria-selected="true">
-                                <i class="fal fa-cog"></i>
+                                <img width="45px" src="/Images/private-investigator.png">
                                 <span class="hidden-sm-down ml-1"> @L("CauseInvestigationRootCauseAnalysis")</span>
                             </a>
                            @* <a class="nav-link" id="v-pills-settings-tab" data-toggle="pill" href="#js_pill_border_icon-5" role="tab" aria-controls="v-pills-settings" aria-selected="true">
@@ -104,11 +105,11 @@
                                 <span class="hidden-sm-down ml-1"> @L("ProposedCorrectiveActions")</span>
                             </a>*@
                             <a class="nav-link" id="v-pills-settings-tab" data-toggle="pill" href="#js_pill_border_icon-6" role="tab" aria-controls="v-pills-settings" aria-selected="true">
-                                <i class="fal fa-cog"></i>
+                                <img width="45px" src="/Images/control-system.png">
                                 <span class="hidden-sm-down ml-1"> @L("ImplementationandVerfication")</span>
                             </a>
                             <a class="nav-link" id="v-pills-settings-tab" data-toggle="pill" href="#js_pill_border_icon-7" role="tab" aria-controls="v-pills-settings" aria-selected="true">
-                                <i class="fal fa-cog"></i>
+                                <img width="45px" src="/Images/documents.png">
                                 <span class="hidden-sm-down ml-1"> @L("DocumentVault")</span>
                             </a>
                             <div class="col-md-12">
@@ -118,12 +119,12 @@
                                                 <a href="#" class="nav-link  py-10  flex-grow-1 rounded flex-column align-items-center chatp">
                                                     <span class="nav-icon py-2 w-auto">
                                                         <span class="svg-icon svg-icon-3x">
-                                                            <img height="70px" src="~/Images/bubble-chat.gif" />
+                                                            <img height="70px" src="~/Images/conversation.png" />
 
                                                         </span>
                                                     </span>
                                                     <span class="nav-text font-size-lg py-2 font-weight-bolder text-center">
-                                                        @L("OpenCommunicationPanel")
+                                                        @L("CommunicationPanel")
                                                     </span>
                                                 </a>
                                             </li>
@@ -1908,16 +1909,85 @@
 
 
                                                     <div class="col-md-12">
-                                                        <table id="Attachement" class="table m-0 table-sm table-striped table-light table-bordered table-hover w-100 table-responsive-sm table-responsive-ms table-responsive-lg table-responsive-xl">
+                                                        @if (Model.IsEditMode)
+                                                        {
+
+
+
+                                                    <div class="col-md-12">
+                                                        <table id="FileHistoryVersion" class="table m-0 table-sm table-striped table-light table-bordered table-hover w-100 dt-responsive nowrap">
                                                             <thead>
                                                                 <tr>
                                                                     <th>@L("FileName")</th>
-                                                                    <th>@L("Status")</th>
-                                                                    <th>@L("Action")</th>
+
+                                                                    <th>@L("Actions")</th>
 
                                                                 </tr>
                                                             </thead>
+                                                            <tbody class="fw-bold text-gray-600" id="fileExplorer">
+                                                                        @if (Model.MyFiles.Count > 0)
+                                                                        {
+                                                                            @foreach (var itm in Model.MyFiles)
+                                                                            {
+                                                                                <tr>
+                                                                                    <td>
+
+                                                                                        @if (itm.FileExtension == ".docx")
+                                                                                        {
+
+                                                                                                <span><img width="20px" src="/images/docx.png" />@itm.FileName</span>
+
+                                                                                        }
+                                                                                        else if (itm.FileExtension == ".xlsx")
+                                                                                        {
+                                                                                                <span><img width="20px" src="/images/xlsx.png" />@itm.FileName</span>
+
+                                                                                        }
+                                                                                        else if (itm.FileExtension == ".pptx")
+                                                                                        {
+
+                                                                                                <span><img width="20px" src="/images/pptx.png" />@itm.FileName</span>
+
+                                                                                        }
+                                                                                        else if (itm.FileExtension == ".pdf")
+                                                                                        {
+
+                                                                                                <span><img width="20px" src="/images/pdf.png" />@itm.FileName</span>
+
+                                                                                        }
+                                                                                        else
+                                                                                        {
+
+                                                                                                <span><img width="20px" src="@itm.URL" />@itm.FileName</span>
+
+                                                                                        }
+
+                                                                                    </td>
+
+
+                                                                                    <td>
+                                                                                        <a href="@Url.Action("ViewFile", "Incidents", new { url =@itm.URL  ,ext =@itm.FileExtension })" target="_blank" title="@itm.FileName" class="download mr-2"><i class="fas fa-eye"></i></a>
+
+                                                                                        <a href="#" id="@itm.URL" class="delFile"><i class="fas fa-trash-alt"></i></a>
+
+                                                                                    </td>
+                                                                                    <!--end::Actions-->
+                                                                                </tr>
+
+                                                                            }
+
+                                                                        }
+                                                                        else
+                                                                        {
+                                                                        <tr><td colspan="4" style="text-align:center">No record found</td></tr>
+                                                                        }
+                                                            </tbody>
+
                                                         </table>
+
+                                                    </div>
+                                                        }
+
                                                     </div>
 
                                                 </div>
