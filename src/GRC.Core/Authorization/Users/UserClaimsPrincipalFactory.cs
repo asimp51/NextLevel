@@ -45,6 +45,7 @@ namespace GRC.Authorization.Users
             if (userWithOrgUnits.OrganizationUnitId !=null)
             {
                 Ou.Add((long)userWithOrgUnits.OrganizationUnitId);
+                Ou.AddRange(userWithOrgUnits.OrganizationUnits.Select(c=>c.OrganizationUnitId));
 
             }
             string organizationUnitsJson = JsonSerializer.Serialize(Ou);
@@ -104,12 +105,12 @@ namespace GRC.Authorization.Users
 
         private async Task<User> GetUserWithOrganizationUnitsAsync(long userId)
         {
-            return await UserManager.Users.Where(x => x.Id == userId).FirstOrDefaultAsync();
+            // return await UserManager.Users.Where(x => x.Id == userId).FirstOrDefaultAsync();
 
-            //   return await UserManager.Users
-            //.Include(u => u.OrganizationUnits)
-            //.Where(x => x.Id == userId)
-            //.FirstOrDefaultAsync();
+            return await UserManager.Users
+         .Include(u => u.OrganizationUnits)
+         .Where(x => x.Id == userId)
+         .FirstOrDefaultAsync();
 
             //return await UserManager.Users
             //    .Include(u => u.OrganizationUnits)

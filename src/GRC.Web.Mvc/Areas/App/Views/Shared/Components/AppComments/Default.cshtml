@@ -122,54 +122,65 @@ else if (ModuleId == (int)GRC.Status.ModuleStatusNames.ChatModuleName.Corrective
     <div class="modal-body">
         @if (ModuleId == (int)GRC.Status.ModuleStatusNames.ChatModuleName.CorrectiveAction)
         {
-            <div class="card border mb-0">
-                <!-- notice the additions of utility paddings and display properties on .card-header -->
-                <div class="card-header py-2 pr-2 d-flex align-items-center flex-wrap">
-                    <!-- we wrap header title inside a span tag with utility padding -->
-                    <div class="card-title">
-                        <i class="fal fa-user-lock"></i>
-                        Communication Panel
-                    </div>
-                </div>
-                <div class="card-body">
-                    <div class="loader"><i class="fal fa-spinner-third fa-spin-4x fs-xxl"></i></div>
-                    <div class="panel-content p-0">
-                        <div class="d-flex flex-column">
-                            <div class="bg-subtlelight-fade custom-scroll1 flex-1 h-100">
-                                <div id="UserCommentMessages@(MasterRecordId)" class="w-100 p-4">
+            <div class="d-flex flex-grow-1 p-0 border-faded shadow-4" style="max-height:800px;">
 
+                <!-- inbox container -->
+                <div class="d-flex flex-column flex-grow-1 bg-white">
+
+                    <!-- inbox message -->
+                    <div class="flex-wrap align-items-center flex-grow-1 position-relative bg-gray-50">
+                        <div class="position-absolute w-100 overflow-hidden">
+                            <div class="d-flex  flex-column">
+                                <!-- message list (the part that scrolls) -->
+                                <!-- BEGIN msgr-list -->
+                                <!-- END msgr-list -->
+                                <!-- BEGIN msgr -->
+                                <div class="msgr d-flex  flex-column bg-white">
+                                    <!-- BEGIN custom-scroll -->
+                                    <div class="custom-scroll2 flex-1 h-100">
+                                        <div id="chat_container" class="w-100 p-4">
+                                            <div id="UserCommentMessages@(MasterRecordId)" class="w-100 p-4">
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <!-- END custom-scroll  -->
+                                    <!-- BEGIN msgr__chatinput -->
+                                    <div class="panel-content border-faded border-left-0 border-right-0 border-bottom-0 bg-faded">
+                                        <textarea rows="3" id="comment@(MasterRecordId)" name="comment@(MasterRecordId)" class="form-control rounded-top border-bottom-left-radius-0 border-bottom-right-radius-0 border ckeditor" placeholder="write a reply..."></textarea>
+
+                                        <div class="d-flex align-items-center py-2 px-2 bg-white border border-top-0 rounded-bottom">
+
+                                            <span class="fileinput-button">
+                                                <a href="javascript:void(0);" class="btn btn-icon fs-xl mr-1 waves-effect waves-themed" data-toggle="tooltip" data-original-title="Attach files" data-placement="top">
+                                                    <i class="fal fa-paperclip color-fusion-300" aria-hidden="true"></i>
+                                                    <input id="commentFileUpload@(MasterRecordId)" type="file" name="files" accept=".xlsx,.docx,.pptx,.pdf,.zip">
+                                                </a>
+                                            </span>
+                                            <span class="fileinput-button">
+                                                <a href="javascript:void(0);" class="btn btn-icon fs-xl mr-1 waves-effect waves-themed" data-toggle="tooltip" data-original-title="Insert photo" data-placement="top">
+                                                    <i class="fal fa-camera color-fusion-300" aria-hidden="true"></i>
+                                                    <input id="commentImageUpload@(MasterRecordId)" type="file" name="files" accept="image/*">
+
+                                                </a>
+                                            </span>
+                                            @*<div class="custom-control custom-checkbox custom-control-inline ml-auto hidden-sm-down">
+                        <input type="checkbox" class="custom-control-input" id="defaultInline1">
+                    </div>*@
+                                            <a id="@MasterRecordId" href="#" class="btn btn-sm btn-success waves-effect waves-themed Myreply">
+                                                @L("Post")
+                                            </a>
+                                        </div>
+                                    </div>
+                                    <!-- END msgr__chatinput -->
                                 </div>
-
+                                <!-- END msgr -->
+                                <!-- end message list -->
                             </div>
                         </div>
                     </div>
-                    <div class="panel-content border-faded border-left-0 border-right-0 border-bottom-0 bg-faded">
-                        <textarea rows="3" id="comment" name="comment" class="form-control rounded-top border-bottom-left-radius-0 border-bottom-right-radius-0 border ckeditor" placeholder="write a reply..."></textarea>
-
-                        <div class="d-flex align-items-center py-2 px-2 bg-white border border-top-0 rounded-bottom">
-
-                            <span class="fileinput-button">
-                                <a href="javascript:void(0);" class="btn btn-icon fs-xl mr-1 waves-effect waves-themed" data-toggle="tooltip" data-original-title="Attach files" data-placement="top">
-                                    <i class="fal fa-paperclip color-fusion-300" aria-hidden="true"></i>
-                                    <input id="commentFileUpload@(MasterRecordId)" type="file"  name="files" accept=".xlsx,.docx,.pptx,.pdf,.zip">
-                                </a>
-                            </span>
-                            <span class="fileinput-button">
-                                <a href="javascript:void(0);" class="btn btn-icon fs-xl mr-1 waves-effect waves-themed" data-toggle="tooltip" data-original-title="Insert photo" data-placement="top">
-                                    <i class="fal fa-camera color-fusion-300" aria-hidden="true"></i>
-                                    <input id="commentImageUpload@(MasterRecordId)"  type="file" name="files" accept="image/*">
-
-                                </a>
-                            </span>
-                            @*<div class="custom-control custom-checkbox custom-control-inline ml-auto hidden-sm-down">
-                        <input type="checkbox" class="custom-control-input" id="defaultInline1">
-                    </div>*@
-                            <a id="@MasterRecordId" href="#" class="btn btn-sm btn-success waves-effect waves-themed Myreply">
-                                @L("Post")
-                            </a>
-                        </div>
-                    </div>
+                    <!-- end inbox message -->
                 </div>
+                <!-- end inbox container -->
             </div>
         }
         else
