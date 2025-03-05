@@ -2928,7 +2928,150 @@ namespace GRC.CAR
             return data;
 
         }
-       
+        public async Task<GetCorrectiveActionReportDto> GetCorrectiveActionForReport(EntityDto input)
+        {
+
+            var correctiveAction = await _correctiveActionRepository.FirstOrDefaultAsync(input.Id);
+
+            var output = new GetCorrectiveActionReportDto { CorrectiveAction = ObjectMapper.Map<CreateOrEditCorrectiveActionDto>(correctiveAction) };
+
+            var data = await UserManager.GetUsersInRoleAsync(StaticRoleNames.Tenants.ManagementRepresentative);
+            if (data.Count > 0)
+                output.CorrectiveAction.IsMR = true;
+            output.MyFiles = await GetFilesInSubfolder("CorrectiveAction/" + correctiveAction.Id);
+
+            if (output.CorrectiveAction.NCSourceId != null)
+            {
+                var _lookupNCSource = await _lookup_ncSourceRepository.FirstOrDefaultAsync((int)output.CorrectiveAction.NCSourceId);
+                output.NCSourceName = _lookupNCSource?.Name?.ToString();
+            }
+
+            if (output.CorrectiveAction.InternalAuditScheduleId != null)
+            {
+                var _lookupInternalAuditSchedule = await _lookup_internalAuditScheduleRepository.FirstOrDefaultAsync((int)output.CorrectiveAction.InternalAuditScheduleId);
+                output.InternalAuditScheduleAuditPurpose = _lookupInternalAuditSchedule?.AutoCode?.ToString();
+            }
+
+            if (output.CorrectiveAction.ProductionOrganizationUnitId != null)
+            {
+                var _lookupOrganizationUnit = await _lookup_organizationUnitRepository.FirstOrDefaultAsync((long)output.CorrectiveAction.ProductionOrganizationUnitId);
+                output.OrganizationUnitDisplayName = _lookupOrganizationUnit?.DisplayName?.ToString();
+            }
+
+            if (output.CorrectiveAction.DocumentManagementId != null)
+            {
+                var _lookupDocumentManagement = await _lookup_documentManagementRepository.FirstOrDefaultAsync((int)output.CorrectiveAction.DocumentManagementId);
+                output.DocumentManagementDocumentName = _lookupDocumentManagement?.DocumentName?.ToString();
+            }
+
+            if (output.CorrectiveAction.EquipmentOrganizationUnitId != null)
+            {
+                var _lookupOrganizationUnit = await _lookup_organizationUnitRepository.FirstOrDefaultAsync((long)output.CorrectiveAction.EquipmentOrganizationUnitId);
+                output.OrganizationUnitDisplayName2 = _lookupOrganizationUnit?.DisplayName?.ToString();
+            }
+
+            if (output.CorrectiveAction.HRUserId != null)
+            {
+                var _lookupUser = await _lookup_userRepository.FirstOrDefaultAsync((long)output.CorrectiveAction.HRUserId);
+                output.UserName = _lookupUser?.Name?.ToString();
+            }
+
+            if (output.CorrectiveAction.NCOrganizationUnitId != null)
+            {
+                var _lookupOrganizationUnit = await _lookup_organizationUnitRepository.FirstOrDefaultAsync((long)output.CorrectiveAction.NCOrganizationUnitId);
+                output.OrganizationUnitDisplayName3 = _lookupOrganizationUnit?.DisplayName?.ToString();
+            }
+
+            if (output.CorrectiveAction.ReassignUserId != null)
+            {
+                var _lookupUser = await _lookup_userRepository.FirstOrDefaultAsync((long)output.CorrectiveAction.ReassignUserId);
+                output.UserName2 = _lookupUser?.Name?.ToString();
+            }
+
+            if (output.CorrectiveAction.CorrectionAssignedTo != null)
+            {
+                var _lookupUser = await _lookup_userRepository.FirstOrDefaultAsync((long)output.CorrectiveAction.CorrectionAssignedTo);
+                output.UserName3 = _lookupUser?.Name?.ToString();
+            }
+
+            if (output.CorrectiveAction.CorrectionVerificationUserID != null)
+            {
+                var _lookupUser = await _lookup_userRepository.FirstOrDefaultAsync((long)output.CorrectiveAction.CorrectionVerificationUserID);
+                output.UserName4 = _lookupUser?.Name?.ToString();
+            }
+
+            if (output.CorrectiveAction.InvestigationUserId != null)
+            {
+                var _lookupUser = await _lookup_userRepository.FirstOrDefaultAsync((long)output.CorrectiveAction.InvestigationUserId);
+                output.UserName5 = _lookupUser?.Name?.ToString();
+            }
+
+            if (output.CorrectiveAction.ReviewAndApproveUserId != null)
+            {
+                var _lookupUser = await _lookup_userRepository.FirstOrDefaultAsync((long)output.CorrectiveAction.ReviewAndApproveUserId);
+                output.UserName6 = _lookupUser?.Name?.ToString();
+            }
+
+            if (output.CorrectiveAction.CorrectiveUserId != null)
+            {
+                var _lookupUser = await _lookup_userRepository.FirstOrDefaultAsync((long)output.CorrectiveAction.CorrectiveUserId);
+                output.UserName7 = _lookupUser?.Name?.ToString();
+            }
+
+            if (output.CorrectiveAction.ReviewAndVerificationUserId != null)
+            {
+                var _lookupUser = await _lookup_userRepository.FirstOrDefaultAsync((long)output.CorrectiveAction.ReviewAndVerificationUserId);
+                output.UserName8 = _lookupUser?.Name?.ToString();
+            }
+
+            if (output.CorrectiveAction.CorrectionActionTakekById != null)
+            {
+                var _lookupUser = await _lookup_userRepository.FirstOrDefaultAsync((long)output.CorrectiveAction.CorrectionActionTakekById);
+                output.UserName9 = _lookupUser?.Name?.ToString();
+            }
+
+            if (output.CorrectiveAction.ReviewAndVerficationUserId != null)
+            {
+                var _lookupUser = await _lookup_userRepository.FirstOrDefaultAsync((long)output.CorrectiveAction.ReviewAndVerficationUserId);
+                output.UserName10 = _lookupUser?.Name?.ToString();
+            }
+
+            if (output.CorrectiveAction.ReviewAndApprovedById != null)
+            {
+                var _lookupUser = await _lookup_userRepository.FirstOrDefaultAsync((long)output.CorrectiveAction.ReviewAndApprovedById);
+                output.UserName11 = _lookupUser?.Name?.ToString();
+            }
+
+            if (output.CorrectiveAction.CorrectiveActionById != null)
+            {
+                var _lookupUser = await _lookup_userRepository.FirstOrDefaultAsync((long)output.CorrectiveAction.CorrectiveActionById);
+                output.UserName12 = _lookupUser?.Name?.ToString();
+            }
+
+            if (output.CorrectiveAction.SentbackUserId != null)
+            {
+                var _lookupUser = await _lookup_userRepository.FirstOrDefaultAsync((long)output.CorrectiveAction.SentbackUserId);
+                output.UserName13 = _lookupUser?.Name?.ToString();
+            }
+
+            if (output.CorrectiveAction.ActionVerfiedUserId != null)
+            {
+                var _lookupUser = await _lookup_userRepository.FirstOrDefaultAsync((long)output.CorrectiveAction.ActionVerfiedUserId);
+                output.UserName14 = _lookupUser?.Name?.ToString();
+            }
+
+            if (output.CorrectiveAction.OrganizationUnitId != null)
+            {
+                var _lookupOrganizationUnit = await _lookup_organizationUnitRepository.FirstOrDefaultAsync((long)output.CorrectiveAction.OrganizationUnitId);
+                output.OrganizationUnitDisplayName4 = _lookupOrganizationUnit?.DisplayName?.ToString();
+            }
+        
+            return output;
+
+
+        }
+
+
 
     }
 }

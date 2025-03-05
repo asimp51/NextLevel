@@ -953,6 +953,7 @@
     <None Include="Areas\App\Views\CorrectiveActionFiles\ViewCorrectiveActionFile.cshtml" />
     <None Include="Areas\App\Views\CorrectiveActions\Components\CARReport\Default.cshtml" />
     <None Include="Areas\App\Views\CorrectiveActions\Components\CARStats\Default.cshtml" />
+    <None Include="Areas\App\Views\CorrectiveActions\CorrectiveActionReport.cshtml" />
     <None Include="Areas\App\Views\CorrectiveActions\CreateOrEdit.cshtml" />
     <None Include="Areas\App\Views\CorrectiveActions\Dashboard.cshtml" />
     <None Include="Areas\App\Views\CorrectiveActions\Index.cshtml" />
