@@ -928,7 +928,7 @@ namespace GRC.Web.Areas.App.Controllers
 
             var report = new PredefinedReports.CorrectiveActionsReport();
             report.DataSource = new List<GetCorrectiveActionReportDto> { getCorrectiveActionReportOutput };
-            report.DataSource = getCorrectiveActionReportOutput;
+           // report.DataSource = getCorrectiveActionReportOutput;
             return View(report);
         }
 

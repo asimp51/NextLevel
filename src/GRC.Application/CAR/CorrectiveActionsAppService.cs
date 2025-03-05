@@ -3030,7 +3030,7 @@ namespace GRC.CAR
                 var _lookupUser = await _lookup_userRepository.FirstOrDefaultAsync((long)output.CorrectiveAction.ReviewAndVerificationUserId);
                 output.UserName8 = _lookupUser?.Name?.ToString();
             }
-
+            
             if (output.CorrectiveAction.CorrectionActionTakekById != null)
             {
                 var _lookupUser = await _lookup_userRepository.FirstOrDefaultAsync((long)output.CorrectiveAction.CorrectionActionTakekById);
@@ -3072,7 +3072,24 @@ namespace GRC.CAR
                 var _lookupOrganizationUnit = await _lookup_organizationUnitRepository.FirstOrDefaultAsync((long)output.CorrectiveAction.OrganizationUnitId);
                 output.OrganizationUnitDisplayName4 = _lookupOrganizationUnit?.DisplayName?.ToString();
             }
-        
+            if (output.CorrectiveAction.CorrectionActionTakekBy != null)
+            {
+                var correctionActionTakekBy = output.CorrectiveAction.CorrectionActionTakekBy.Split(',').Select(item => item.Trim()).ToArray();
+                var correctionActionTakekByName = new List<string>();
+
+                foreach (var caId in correctionActionTakekBy)
+                {
+                    if (int.TryParse(caId, out int caTakekBy))
+                    {
+                        var userNameTakekBy = await _lookup_userRepository.FirstOrDefaultAsync(caTakekBy);
+                        if (userNameTakekBy != null)
+                        {
+                            correctionActionTakekByName.Add(userNameTakekBy.FullName.ToString());
+                        }
+                    }
+                }
+                output.UserName15TakekBy = string.Join(", ", correctionActionTakekByName);
+            }
             return output;
 
 

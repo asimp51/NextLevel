@@ -51,6 +51,7 @@ namespace GRC.CAR.Dtos
         public string UserName14 { get; set; }
 
         public string OrganizationUnitDisplayName4 { get; set; }
+        public string UserName15TakekBy { get; set; }
 
     }
 }
