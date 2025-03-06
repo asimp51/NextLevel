@@ -64,6 +64,6 @@ namespace GRC.CAR
 
 		Task<dynamic> CARIssuanceByMonthByDepartment();
 
-		
+		Task<GetCorrectiveActionReportDto> GetCorrectiveActionForReport(EntityDto input);
     }
 }
