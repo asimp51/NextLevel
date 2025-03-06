@@ -922,7 +922,7 @@ namespace GRC.Web.Areas.App.Controllers
         }
         public async Task<PartialViewResult> SendEmail()
         {
-            ViewBag.UserList = await _internalAuditSchedulesAppService.UserListWithDepartment();
+            ViewBag.UserList = await _correctiveActionsAppService.UserListWithDepartment();
 
             return PartialView("_SendEmail");
 

@@ -971,6 +971,7 @@
     <None Include="Areas\App\Views\CorrectiveActions\_CorrectiveActionOrganizationUnitLookupTableModal.cshtml" />
     <None Include="Areas\App\Views\CorrectiveActions\_CreateOrEditModal.cshtml" />
     <None Include="Areas\App\Views\CorrectiveActions\_GetSuggestions.cshtml" />
+    <None Include="Areas\App\Views\CorrectiveActions\_SendEmail.cshtml" />
     <None Include="Areas\App\Views\Countries\Index.cshtml" />
     <None Include="Areas\App\Views\Countries\_CreateOrEditModal.cshtml" />
     <None Include="Areas\App\Views\Countries\_ViewCountryModal.cshtml" />
@@ -2177,6 +2178,9 @@
       <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
     </None>
     <None Update="Areas\App\Views\BIProcesses\Components\Process\zt0aubn0.5ws~">
+      <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+    </None>
+    <None Update="Areas\App\Views\CorrectiveActions\_SendEmail.cshtml">
       <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
     </None>
     <None Update="Areas\App\Views\DocumentManagements\_UploadFile.cshtml">

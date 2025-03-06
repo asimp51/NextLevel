@@ -1023,7 +1023,7 @@ namespace GRC.InternalAudit
             return result;
 
         }
-        public async Task<AuditReportTypeDataViewModel> GetInternalAuditScheduleForViewDateWise(DateTime? fdate, DateTime? todate, int? departmentIds, int? auditCriteriaIds)
+        public async Task<AuditReportTypeDataViewModel> GetInternalAuditScheduleForViewDateWise(DateTime? fdate, DateTime? todate, long? departmentIds, int? auditCriteriaIds)
         {
             //var internalAuditSchedule = await _internalAuditScheduleRepository.GetAll().Where(x=>x.Date>=fdate && x.Date<=todate).ToListAsync();
 
@@ -1094,14 +1094,14 @@ namespace GRC.InternalAudit
                 var internalAuditSchedulesQuery = from o in _internalAuditScheduleRepository.GetAll()
                                                   join ia in _internalAuditPlanRepository.GetAll() on o.Id equals ia.InternalAuditScheduleId into ps1
                                                   from ia in ps1.DefaultIfEmpty()
-                                                  where o.Status == 6
+                                                  where o.Status == 6 && _internalAuditScheduleDepartmentsRepository.GetAll().Any(d => d.InternalAuditScheduleId == o.Id && d.OrganizationUnitId == departmentIds)
                                                   select new
                                                   {
                                                       o,
                                                       InternalAuditPlans = ObjectMapper.Map<InternalAuditPlanDto>(ia),
                                                       DepartmentName = (from o1 in _internalAuditScheduleDepartmentsRepository.GetAll()
                                                                         join o2 in _organizationUnitRepository.GetAll() on o1.OrganizationUnitId equals o2.Id
-                                                                        where o1.InternalAuditScheduleId == o.Id && o1.OrganizationUnitId == departmentIds
+                                                                        where o1.InternalAuditScheduleId == o.Id
                                                                         select o2.DisplayName).ToList(),
 
                                                       AuditCriteriaName = (from o1 in _internalAuditScheduleAuditCriteriasRepository.GetAll()
@@ -1151,7 +1151,7 @@ namespace GRC.InternalAudit
                 var internalAuditSchedulesQuery = from o in _internalAuditScheduleRepository.GetAll()
                                                   join ia in _internalAuditPlanRepository.GetAll() on o.Id equals ia.InternalAuditScheduleId into ps1
                                                   from ia in ps1.DefaultIfEmpty()
-                                                  where o.Status == 6
+                                                  where o.Status == 6 && _internalAuditScheduleAuditCriteriasRepository.GetAll().Any(d => d.InternalAuditScheduleId == o.Id && d.LTAuditCriteriaId == auditCriteriaIds)
                                                   select new
                                                   {
                                                       o,
@@ -1163,7 +1163,7 @@ namespace GRC.InternalAudit
 
                                                       AuditCriteriaName = (from o1 in _internalAuditScheduleAuditCriteriasRepository.GetAll()
                                                                            join o2 in _ltAuditCriteriaRepository.GetAll() on o1.LTAuditCriteriaId equals o2.Id
-                                                                           where o1.InternalAuditScheduleId == o.Id && o1.LTAuditCriteriaId== auditCriteriaIds
+                                                                           where o1.InternalAuditScheduleId == o.Id
                                                                            select o2.AuditCriteriaName).ToList()
 
                                                   };
