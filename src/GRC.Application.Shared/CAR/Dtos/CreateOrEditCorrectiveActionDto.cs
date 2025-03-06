@@ -364,7 +364,24 @@ namespace GRC.CAR.Dtos
         public long[] ChangesCommunicatedList { get; set; }
         public virtual string ActionVerfiedDescription { get; set; }
         public virtual string CorrectionActionTakenByIds { get; set; }
+        public int? CorrectionVerificationDuration { get; set; }
 
+        public virtual int? CorrectionVerificationFrequency { get; set; }
+
+
+        public int? ReviewApprovalDuration { get; set; }
+
+        public virtual int? ReviewApprovalFrequency { get; set; }
+
+
+        public int? CorrectiveDuration { get; set; }
+
+        public virtual int? CorrectiveFrequency { get; set; }
+
+
+        public int? ReviewVerificationDuration { get; set; }
+
+        public virtual int? ReviewVerificationFrequency { get; set; }
 
 
 

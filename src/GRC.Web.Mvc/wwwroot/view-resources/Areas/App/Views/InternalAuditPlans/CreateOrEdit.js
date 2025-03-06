@@ -75,6 +75,22 @@
             return $state;
 
         }
+        $('input:radio[name="isPlanUpload"]').on('change', function (e) {
+            var id = this.value;
+            if (id == 1) {
+                $("#planActivities").show();
+                $("#planActivitiesUpload").hide();
+
+
+            }
+            else {
+                $("#planActivities").hide();
+                $("#planActivitiesUpload").show();
+
+            }
+
+
+        });
         function formatState1(state) {
             if (!state.id) {
                 return state.text;
@@ -221,8 +237,9 @@
         });
 
         $('#ViewPlan').click(function () {
-            //  _ViewPlanModal.open({ id: $("#id").val() });
             window.open("/App/InternalAuditPlans/AuditPlanReport/" + $("#id").val(), '_blank');
+
+            //   _ViewPlanModal.open({ id: $("#id").val() });
 
         });
         $('#Notification').click(function () {

@@ -123,7 +123,7 @@
 
                                                         </span>
                                                     </span>
-                                                    <span class="nav-text font-size-lg py-2 font-weight-bolder text-center">
+                                                    <span class="font-size-lg py-2 font-weight-bolder text-center">
                                                         @L("CommunicationPanel")
                                                     </span>
                                                 </a>
@@ -540,8 +540,8 @@
 
                                     </div>
                                 </div>
-                                 @if ((Model.CorrectiveAction.Status == (int?)GRC.Status.ModuleStatusNames.CAR.WaitingForApproval)&& !Model.IsEditMode)
-                                 {
+                                @*  @if ((Model.CorrectiveAction.Status == (int?)GRC.Status.ModuleStatusNames.CAR.WaitingForApproval)&& !Model.IsEditMode)
+                                 { *@
                                 <div class="row">
                                     <div class="col-md-12">
 
@@ -586,7 +586,7 @@
 
                                 </div>
 
-                                }
+                               @*  } *@
 @*                                <div class="row">
                                     <div class="col-md-2">
                                         @if (Model.IsEditMode && Model.CorrectiveAction.Status >= (int?)GRC.Status.ModuleStatusNames.CAR.WaitingForApproval)
@@ -655,7 +655,9 @@
                                                 <div class="row">
                                                     <div class="col-md-4">
                                                         <div class="w-100 rounded-top border-top-right-radius-0">
-                                                            <h5 class="mt-4">@L("Containment")</h5>
+                                                            <h5 class="mt-4">
+                                                                <img class="mr-1" width="30px" src="/Images/verified.png">
+                                                                @L("Containment")</h5>
                                                         </div>
                                                     </div>
                                                     <div class="col-md-4">
@@ -689,7 +691,7 @@
                                                 <div class="row mt-3">
                                                     <div class="col-md-4">
                                                         <div class="w-100 rounded-top border-top-right-radius-0">
-                                                            <h5 class="mt-4">@L("CARReviewAndVerification")</h5>
+                                                            <h5 class="mt-4"><img class="mr-1" width="30px" src="/Images/research.png">@L("CARReviewAndVerification")</h5>
                                                         </div>
                                                     </div>
                                                     <div class="col-md-4">
@@ -705,17 +707,36 @@
  </div>
                                                     </div>
                                                     <div class="col-md-3">
-                                                        <label class="form-label"> @L("CorrectionVerificationDueDate") </label>
+                                                       @*  <label class="form-label"> @L("CorrectionVerificationDueDate") </label>
                                                         <div class="form-group position-relative">
                                                             <input class="form-control m-input date-picker" id="CorrectiveAction_CorrectionVerificationDueDate" type="text" name="correctionVerificationDueDate" value="@Model.CorrectiveAction.CorrectionVerificationDueDate" />
-                                                        </div>
+                                                        </div> *@
+                                                        <input class="form-control m-input date-picker" id="CorrectiveAction_CorrectionVerificationDueDate" type="hidden" name="correctionVerificationDueDate" value="@Model.CorrectiveAction.CorrectionVerificationDueDate" />
+
+                                                            <div class="form-group">
+                        <label class="form-label" for="name-f">After Correction</label>
+                        <div class="input-group">
+                            <div class="input-group-prepend">
+                                @* <span class="input-group-text text-success">
+                                    <i class="fas fa-calendar-times fs-xl"></i>
+                                </span> *@
+                            </div>
+                                                                @Html.DropDownList("correctionVerificationDuration", new SelectList(Model.Duration, "Value", "Text", (Model.IsEditMode ? Model.CorrectiveAction.CorrectionVerificationDuration.ToString() : "")), @L("SelectPlease"), new { @class = "custom-select" })
+
+                                                      <div class="input-group-append input-group-prepend">
+                                                                   
+                            </div>
+                                                                @Html.DropDownList("correctionVerificationFrequency", new SelectList(Model.Frequency, "Value", "Text", (Model.IsEditMode ? Model.CorrectiveAction.CorrectionVerificationFrequency.ToString() : "")), @L("SelectPlease"), new { @class = "custom-select" })
+
+                        </div>
+                    </div>
                                                     </div>
                                                 </div>
 
                                                 <div class="row mt-3">
                                                     <div class="col-md-4">
                                                         <div class="w-100 rounded-top border-top-right-radius-0">
-                                                            <h5 class="mt-4">@L("CARInvestigiation")</h5>
+                                                            <h5 class="mt-4"><img class="mr-1" width="30px" src="/Images/private-investigator.png">@L("CARInvestigiation")</h5>
                                                         </div>
                                                     </div>
                                                     <div class="col-md-4">
@@ -741,7 +762,7 @@
                                                 <div class="row mt-2">
                                                     <div class="col-md-4">
                                                         <div class="w-100 rounded-top border-top-right-radius-0">
-                                                            <h5 class="mt-4">@L("CARProposed")</h5>
+                                                            <h5 class="mt-4"><img class="mr-1" width="30px" src="/Images/approval.png">@L("CARProposed")</h5>
                                                         </div>
                                                     </div>
                                                     <div class="col-md-4">
@@ -757,17 +778,36 @@
  </div>
                                                     </div>
                                                     <div class="col-md-3">
-                                                        <label class="form-label"> @L("ReviewAndApproveDate") </label>
+                                                      @*   <label class="form-label"> @L("ReviewAndApproveDate") </label>
                                                         <div class="form-group position-relative">
                                                             <input class="form-control m-input date-picker" id="CorrectiveAction_ReviewAndApproveDate" type="text" name="reviewAndApproveDate" value="@Model.CorrectiveAction.ReviewAndApproveDate" />
                                                         </div>
+                                                    </div> *@                                                            <input class="form-control m-input date-picker" id="CorrectiveAction_ReviewAndApproveDate" type="hidden" name="reviewAndApproveDate" value="@Model.CorrectiveAction.ReviewAndApproveDate" />
+
+                                                     <div class="form-group">
+                        <label class="form-label" for="name-f">After Invetigation</label>
+                        <div class="input-group">
+                            <div class="input-group-prepend">
+                                                                    @* <span class="input-group-text text-success">
+                                    <i class="fas fa-calendar-times fs-xl"></i>
+                                </span> *@
+                            </div>
+                                                                @Html.DropDownList("reviewApprovalDuration", new SelectList(Model.Duration, "Value", "Text", (Model.IsEditMode ? Model.CorrectiveAction.ReviewApprovalDuration.ToString() : "")), @L("SelectPlease"), new { @class = "custom-select" })
+
+                                                      <div class="input-group-append input-group-prepend">
+
+                            </div>
+                                                                @Html.DropDownList("reviewApprovalFrequency", new SelectList(Model.Frequency, "Value", "Text", (Model.IsEditMode ? Model.CorrectiveAction.ReviewApprovalFrequency.ToString() : "")), @L("SelectPlease"), new { @class = "custom-select" })
+
+                        </div>
+                    </div>
                                                     </div>
                                                 </div>
 
                                                 <div class="row mt-3">
                                                     <div class="col-md-4">
                                                         <div class="w-100 rounded-top border-top-right-radius-0">
-                                                            <h5 class="mt-4">@L("CARCorrective")</h5>
+                                                            <h5 class="mt-4"><img class="mr-1" width="30px" src="/Images/control-system.png">@L("CARCorrective")</h5>
                                                         </div>
                                                     </div>
                                                     <div class="col-md-4">
@@ -783,18 +823,36 @@
  </div>
                                                     </div>
                                                     <div class="col-md-3">
-                                                        <label class="form-label"> @L("CorrectiveDate") </label>
+                                                     @*    <label class="form-label"> @L("CorrectiveDate") </label>
 
                                                         <div class="form-group position-relative">
                                                             <input class="form-control m-input date-picker" id="CorrectiveAction_CorrectiveDate" type="text" name="correctiveDate" value="@Model.CorrectiveAction.CorrectiveDate" />
                                                         </div>
+                                                    </div> *@
+                                                     <div class="form-group">
+                                                            <label class="form-label" for="name-f">After Review and Approval</label>
+                        <div class="input-group">
+                            <div class="input-group-prepend">
+                                                                    @* <span class="input-group-text text-success">
+                                    <i class="fas fa-calendar-times fs-xl"></i>
+                                </span> *@
+                            </div>
+                                                                @Html.DropDownList("correctiveDuration", new SelectList(Model.Duration, "Value", "Text", (Model.IsEditMode ? Model.CorrectiveAction.CorrectiveDuration.ToString() : "")), @L("SelectPlease"), new { @class = "custom-select" })
+
+                                                      <div class="input-group-append input-group-prepend">
+
+                            </div>
+                                                                @Html.DropDownList("correctiveFrequency", new SelectList(Model.Frequency, "Value", "Text", (Model.IsEditMode ? Model.CorrectiveAction.CorrectiveFrequency.ToString() : "")), @L("SelectPlease"), new { @class = "custom-select" })
+
+                        </div>
+                    </div>
                                                     </div>
                                                 </div>
 
                                                 <div class="row mt-3">
                                                     <div class="col-md-4">
                                                         <div class="w-100 rounded-top border-top-right-radius-0">
-                                                            <h5 class="mt-4">@L("CARVerification")</h5>
+                                                            <h5 class="mt-4"><img class="mr-1" width="30px" src="/Images/target.png">@L("CARVerification")</h5>
                                                         </div>
                                                     </div>
                                                     <div class="col-md-4">
@@ -810,10 +868,29 @@
  </div>
                                                     </div>
                                                     <div class="col-md-3">
-                                                        <label class="form-label"> @L("ReviewAndVerificationDate") </label>
+                                                    @*     <label class="form-label"> @L("ReviewAndVerificationDate") </label>
                                                         <div class="form-group position-relative">
                                                             <input class="form-control m-input date-picker" id="CorrectiveAction_ReviewAndVerificationDate" type="text" name="reviewAndVerificationDate" value="@Model.CorrectiveAction.ReviewAndVerificationDate" />
-                                                        </div>
+                                                        </div> *@
+                                                        <input class="form-control m-input date-picker" id="CorrectiveAction_ReviewAndVerificationDate" type="hidden" name="reviewAndVerificationDate" value="@Model.CorrectiveAction.ReviewAndVerificationDate" />
+
+                                                         <div class="form-group">
+                        <label class="form-label" for="name-f">After Corrective Action(s) Implementation</label>
+                        <div class="input-group">
+                            <div class="input-group-prepend">
+                                                                    @* <span class="input-group-text text-success">
+                                    <i class="fas fa-calendar-times fs-xl"></i>
+                                </span> *@
+                            </div>
+                                                                @Html.DropDownList("reviewVerificationDuration", new SelectList(Model.Duration, "Value", "Text", (Model.IsEditMode ? Model.CorrectiveAction.ReviewVerificationDuration.ToString() : "")), @L("SelectPlease"), new { @class = "custom-select" })
+
+                                                      <div class="input-group-append input-group-prepend">
+
+                            </div>
+                                                                @Html.DropDownList("reviewVerificationFrequency", new SelectList(Model.Frequency, "Value", "Text", (Model.IsEditMode ? Model.CorrectiveAction.ReviewVerificationFrequency.ToString() : "")), @L("SelectPlease"), new { @class = "custom-select" })
+
+                        </div>
+                    </div>
                                                     </div>
                                                 </div>
 
@@ -865,18 +942,18 @@
 
                                     </div>
                                 </div>
-                                <div class="wr3 wf mt-4" @(Model.CorrectiveAction.IsAccepted == 3 ? ("style=display:block") : ("style=display:none"))>
+                                <div class="wr3 wf mt-5" @(Model.CorrectiveAction.IsAccepted == 3 ? ("style=display:block") : ("style=display:none"))>
 
                                     <div class="form-row mb-3 ">
-                                        <div class="col-md-4 mb-3">
+                                        <div class="col-md-6 mb-3">
                                             <div class="custom-control custom-checkbox">
                                                 <label class="form-label" for="reassignUserId"></label>
 
                                                 <input type="checkbox" class="custom-control-input" id="CorrectiveAction_IsReassign" name="isReassign" value="true" @Html.Raw(Model.CorrectiveAction.IsReassign ? "checked=\"checked\"" : "")>
-                                                <label class="custom-control-label" for="CorrectiveAction_IsReassign">@L("CheckReassign")</label>
+                                                <label class="custom-control-label" for="CorrectiveAction_IsReassign">@L("CheckReassign") :</label>
                                             </div>
                                         </div>
-                                        <div class="col-md-3 mb-3 Reassign" style="display:none">
+                                        <div class="col-md-4 mb-3 Reassign" style="display:none">
                                             <div class="form-group">
 @*                                                 @Html.DropDownList("reassignUserId", new SelectList(Model.CorrectiveActionUserList, "Value", "Text", (Model.IsEditMode ? Model.CorrectiveAction.ReassignUserId.ToString() : ""), "Group.Name"), @L("SelectAUser"), new { @class = "form-control select2-employee" })
                                            @Html.DropDownListFor(c=>c.CorrectiveAction.ReassignUserId,(IEnumerable<SelectListItem>)Model.CorrectiveActionUserList , @L("SelectAUser") , new { @class = "form-control select2-employee" ,@id = "reassignUserId" })
@@ -1031,7 +1108,7 @@
 
 
 
-                                <div class="form-row mb-3" @(Model.CorrectiveAction.Status <=2 ? "style=display:none" : " ")>
+                                <div class="form-row mb-3" @(Model.CorrectiveAction.Status >=4 ?  " " : "style=display:none")>
                                     <div class="col-md-12 mb-3">
                                         <div class="card border mb-g">
                                             <!-- notice the additions of utility paddings and display properties on .card-header -->
@@ -1047,18 +1124,17 @@
                                             <div class="card-body">
                                                 <div class="form-row mb-3">
                                                     <div class="col-md-12">
-                                                        The Proposed change,potential risk and mitigation has been reviewed and based on the above information the change is
-
+                                        The correction/ containment action(s) taken have been verified and confirmed to be effective.
                                                         <div class="form-check-inline ml-auto">
                                                             <div class="custom-control custom-radio">
                                                                 <input type="radio" id="customRadio113" value="1" name="reviewAndVerificationStatus" @Html.Raw(Model.CorrectiveAction.ReviewAndVerificationStatus == 1 ? "checked=\"checked\"" : "") class="custom-control-input">
-                                                                <label class="custom-control-label" for="customRadio113">Approved</label>
+                                                                <label class="custom-control-label" for="customRadio113">Effective </label>
                                                             </div>
                                                         </div>
                                                         <div class="form-check-inline">
                                                             <div class="custom-control custom-radio">
                                                                 <input type="radio" id="customRadio114" value="2" name="reviewAndVerificationStatus" @Html.Raw(Model.CorrectiveAction.ReviewAndVerificationStatus == 2 ? "checked=\"checked\"" : "") class="custom-control-input">
-                                                                <label class="custom-control-label" for="customRadio114">Not Approved</label>
+                                                                <label class="custom-control-label" for="customRadio114">Ineffective</label>
                                                             </div>
                                                         </div>
 
@@ -1066,7 +1142,7 @@
                                                     </div>
 
                                                 </div>
-                                                                                              <div class="row" @(Model.CorrectiveAction.ReviewAndVerificationStatus == 2 ? "style=display:block" :"style=display:none") id="ReviewAndVerficationDiv" >
+                                                                                              <div class="row"  @(Model.CorrectiveAction.ReviewAndVerificationStatus == 2 ? "style=display:block" :"style=display:none") id="ReviewAndVerficationDiv" >
                                                     <div class="col-md-12">
                                                         <div class="form-group">
                                                             <label class="form-label" for="CorrectiveAction_NCSubject">@L("Description")</label>
@@ -1106,8 +1182,8 @@
                                                     </div>
 
                                                 </div>
-                                                @if ((Model.CorrectiveAction.Status == (int?)GRC.Status.ModuleStatusNames.CAR.ContainmentVerification) && Model.IsEditMode)
-                                                {
+                                               @*  @if ((Model.CorrectiveAction.Status == (int?)GRC.Status.ModuleStatusNames.CAR.ContainmentVerification) && Model.IsEditMode)
+                                                { 
                                                     <div class="row">
                                                         <div class="col-md-12">
                                                             <div class="dropzone needsclick cardrop" id="myDropzone2">
@@ -1121,7 +1197,7 @@
 
 
                                                     </div>
-                                                }
+                                                 } *@
 
                                                   <input type="hidden" value="@Model.CorrectiveAction.ReviewAndVerficationUserId" name="reviewAndVerficationUserId"/>
                                                     <input type="hidden" value="@Model.CorrectiveAction.ReviewAndVerficationLastModifiedDate" name="reviewAndVerficationLastModifiedDate" />
@@ -1162,7 +1238,7 @@
 
 
                             </div>
-                            <div class="tab-pane fade" id="js_pill_border_icon-4" role="tabpanel" aria-labelledby="v-pills-settings-tab">
+                            <div class="tab-pane fade" id="js_pill_border_icon-4" role="tabpanel" aria-labelledby="v-pills-settings-tab" @(Model.CorrectiveAction.Status >=4 ?  " " : "style=display:none")>
                                 <div class="form-row mb-3">
                                     <div class="col-md-3">
                                         <div class="form-group">
@@ -1227,7 +1303,7 @@
                                                     <div class="col-md-12">
                                                         <div class="form-group">
                                                             <label class="form-label" for="CorrectiveAction_NCSubject">@L("InvestigationDescription")</label>
-                                                            <textarea rows="6" class="form-control" id="CorrectiveAction_InvestigationDescription" value="@Model.CorrectiveAction.InvestigationDescription" type="text" name="investigationDescription">@Model.CorrectiveAction.InvestigationDescription</textarea>
+                                                            <textarea rows="10" class="form-control" id="CorrectiveAction_InvestigationDescription" value="@Model.CorrectiveAction.InvestigationDescription" type="text" name="investigationDescription">@Model.CorrectiveAction.InvestigationDescription</textarea>
                                                         </div>
                                                     </div>
 
@@ -1265,7 +1341,7 @@
                                             </div>
                                         </div>
                                      
-                                        <div class="row con mt-3" @(Model.CorrectiveAction.IsConclusion == 2 ? "style=display:block" :"style=display:none")>
+                                        <div class="row con mt-3"  @(Model.CorrectiveAction.IsConclusion == 2 ? "style=display:block" :"style=display:none")>
                                             <div class="col-md-12 mb-3">
                                                 <div class="card border mb-g">
                                                     <!-- notice the additions of utility paddings and display properties on .card-header -->
@@ -1335,7 +1411,7 @@
                                     </div>
                                     
                                 </div>
-                                 <div class="row pro" @(Model.CorrectiveAction.IsConclusion == 2 ? "style=display:block" :"style=display:none")>
+                                 <div class="row pro" @(Model.CorrectiveAction.IsConclusion == 1 ? "style=display:block" :"style=display:none")>
                                     <div class="col-md-12 mb-3">
                                         <div class="card border mb-g">
                                             <!-- notice the additions of utility paddings and display properties on .card-header -->
@@ -1355,7 +1431,7 @@
                                                     <div class="col-md-12">
                                                         <div class="form-group">
                                                             <label class="form-label" for="CorrectiveAction_CorrectiveDescription">@L("CorrectiveDescription")</label>
-                                                            <textarea rows="6" class="form-control" id="CorrectiveAction_CorrectiveDescription" value="@Model.CorrectiveAction.CorrectiveDescription" type="text" name="correctiveDescription">@Model.CorrectiveAction.CorrectiveDescription</textarea>
+                                                            <textarea rows="8" class="form-control" id="CorrectiveAction_CorrectiveDescription" value="@Model.CorrectiveAction.CorrectiveDescription" type="text" name="correctiveDescription">@Model.CorrectiveAction.CorrectiveDescription</textarea>
                                                         </div>
                                                     </div>
 
@@ -1467,7 +1543,7 @@
 
                                 </div>
                                                       
-                                <div class="row" @(Model.CorrectiveAction.Status <=6 ? "style=display:none" : " ")>
+                                <div class="row" @(Model.CorrectiveAction.Status <=5 ? "style=display:none" : " ")>
                                     <div class="col-md-12 mb-3">
                                         <div class="card border mb-g">
                                             <!-- notice the additions of utility paddings and display properties on .card-header -->
@@ -1507,7 +1583,7 @@
 
                                                 </div>
 
-                                         <div class="row" @(Model.CorrectiveAction.ReviewAndApproveStatus == 2 ? "style=display:block" :"style=display:none") id="ReviewAndApprovedDescriptionDiv" >
+                                                <div class="row" @((Model.CorrectiveAction.ReviewAndApproveStatus == 1 || Model.CorrectiveAction.ReviewAndApproveStatus==null) ?  "style=display:none" : "style=display:block")  id="ReviewAndApprovedDescriptionDiv">
                                                     <div class="col-md-12">
                                                         <div class="form-group">
                                                             <label class="form-label" for="CorrectiveAction_NCSubject">@L("Description")</label>
@@ -1526,7 +1602,7 @@
 
 
                                                         <div class="form-group">
-                                                            <label class="form-label" for="correctionActionTakekById">@L("ActionTakenBy")</label>
+                                                            <label class="form-label" for="correctionActionTakekById">@L("ApprovedBy")</label>
 @*                                                            @Html.DropDownList("correctionActionTakekById", new SelectList(Model.CorrectiveActionUserList, "Id", "FullName", (Model.IsEditMode ? Model.CorrectiveAction.CorrectionActionTakekById.ToString() : ""), "Department"), @L("SelectAUser"), new { @class = "form-control select2-employee" })
                                                             @Html.ListBoxFor(c=>c.CorrectiveAction.ReviewAndApprovedByList, (IEnumerable<SelectListItem>)Model.CorrectiveActionUserList, new { @class = "form-control select2-employee" ,@id="reviewAndApprovedBy"})
                                                             *@
@@ -1591,7 +1667,7 @@
 
 
 
-                                <div class="form-row">
+                                <div class="form-row" @(Model.CorrectiveAction.Status <=7 ? "style=display:none" : " ") >
                                     <div class="col-md-12 mb-3">
                                         <div class="card border mb-g">
                                             <!-- notice the additions of utility paddings and display properties on .card-header -->
@@ -1641,7 +1717,24 @@
                                                     </div>
 
                                                 </div>
+                                                @*   @if (Model.CorrectiveAction.Status == (int?)GRC.Status.ModuleStatusNames.CAR.CorrectiveActionImplementation)
+                                                { *@
+                                                <label class="form-label"> @L("UploadEvidence") </label>
 
+                                                <div class="row">
+                                                    <div class="col-md-12">
+                                                        <div class="dropzone needsclick cardrop" id="myDropzone">
+                                                            <div class="dz-message needsclick">
+                                                                <i class="fal fa-cloud-upload text-muted mb-3"></i> <br>
+                                                                <span class="text-uppercase">Drop files here or click to upload.</span>
+                                                                <br>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+
+
+                                                </div>
+                                                @*  } *@
 
                                                  <input type="hidden" value="@Model.CorrectiveAction.CorrectiveActionImplementedBy" name="correctiveActionImplementedBy"/>
                                                     <input type="hidden" value="@Model.CorrectiveAction.ImplementationModifiedDate" name="implementationModifiedDate" />
@@ -1700,7 +1793,7 @@
                 <label for="CorrectiveAction_CorrectiveActionSignature">@L("CorrectiveActionSignature")</label>
                 <input class="form-control" id="CorrectiveAction_CorrectiveActionSignature" value="@Model.CorrectiveAction.CorrectiveActionSignature" type="text" name="correctiveActionSignature" />
             </div>*@
-                                <div class="row">
+                                <div class="row" @(Model.CorrectiveAction.Status <=8 ? "style=display:none" : " ")>
                                     <div class="col-md-12 mb-3">
                                         <div class="card border mb-g">
                                             <!-- notice the additions of utility paddings and display properties on .card-header -->
@@ -1715,8 +1808,42 @@
                                             <div class="card-body">
 
                                                 <div class="panel-tag">
-                                                    @L("ProposedTitle")
+                                                    @L("ProposedTitle") :
                                                 </div>
+
+                                               
+
+                                                <div class="row ml-1">
+                                                    <div class="frame-wrap">
+                                                        <div class="demo">
+                                                            <div class="custom-control custom-radio">
+                                                                <input type="radio" class="custom-control-input" value="1" id="defaultUncheckedRadio" name="isEffective" @Html.Raw(Model.CorrectiveAction.IsEffective==1 ? "checked=\"checked\"" : "")>
+                                                                <label class="custom-control-label" for="defaultUncheckedRadio">@L("Effective")</label>
+                                                            </div>
+                                                            <div class="custom-control custom-radio">
+                                                                <input type="radio" class="custom-control-input" value="2" id="defaultCheckedRadio" name="isEffective" @Html.Raw(Model.CorrectiveAction.IsEffective==2 ? "checked=\"checked\"" : "")>
+                                                                <label class="custom-control-label" for="defaultCheckedRadio">@L("NotEffective")</label>
+                                                            </div>
+
+
+                                                        </div>
+                                                    </div>
+                                                                                               <div class="col-md-4 sentback">
+                                                        <div class="form-group">
+                                                            <label for="sentbackUserId"></label>
+@*                                                             @Html.DropDownList("sentbackUserId", new SelectList(Model.CorrectiveActionUserList, "Value", "Text", (Model.IsEditMode ? Model.CorrectiveAction.SentbackUserId.ToString() : ""), "Group.Name"), @L("SelectAUser"), new { @class = "form-control select2-employee" })
+                                                            @Html.DropDownListFor(c=>c.CorrectiveAction.SentbackUserId,(IEnumerable<SelectListItem>)Model.CorrectiveActionUserList , @L("SelectAUser") , new { @class = "form-control select2-employee" ,@id = "sentbackUserId" })
+                                                            *@<ejs-dropdowntree id="sentbackUserId" name="sentbackUserId" width="100%" popupHeight="350px" AllowFiltering="true" cssClass="ddt-template" placeholder="Select an employee" headerTemplate="@Html.Raw("<div class=\"head\">Employee List</div>")"
+                                                                                itemTemplate="${conditionalTemplate(data)}"
+                                                                                valueTemplate="${valueTemplate(data)}">
+                                                                <e-dropdowntree-fields imageURL="/Profile/GetProfilePictureByUser?userId=${UserId}" dataSource="@Model.CorrectiveActionUserList" value="Id" parentValue="ParentId" text="Fullname" hasChildren="HasTeam" expanded="Expanded" selectable="selectable"></e-dropdowntree-fields>
+                                                            </ejs-dropdowntree>
+                                                        </div>
+                                                    </div>
+                                                   
+
+                                                </div>
+
 
                                                 <div class="form-row mb-3">
                                                     <div class="col-md-12 mb-3">
@@ -1737,40 +1864,16 @@
                                                         </div>
                                                     </div>
                                                 </div>
-
-                                                <div class="row ml-1">
-                                                    <div class="frame-wrap">
-                                                        <div class="demo">
-                                                            <div class="custom-control custom-radio">
-                                                                <input type="radio" class="custom-control-input" value="1" id="defaultUncheckedRadio" name="isEffective">
-                                                                <label class="custom-control-label" for="defaultUncheckedRadio">@L("Effective")</label>
-                                                            </div>
-                                                            <div class="custom-control custom-radio">
-                                                                <input type="radio" class="custom-control-input" value="2" id="defaultCheckedRadio" name="isEffective">
-                                                                <label class="custom-control-label" for="defaultCheckedRadio">@L("NotEffective")</label>
-                                                            </div>
+                                            
+                                                <div class="row mb-3">
+                                                    <div class="col-md-9">
 
 
-                                                        </div>
-                                                    </div>
-                                                                                               <div class="col-md-4 sentback" style="display:none">
-                                                        <div class="form-group">
-                                                            <label for="sentbackUserId"></label>
-@*                                                             @Html.DropDownList("sentbackUserId", new SelectList(Model.CorrectiveActionUserList, "Value", "Text", (Model.IsEditMode ? Model.CorrectiveAction.SentbackUserId.ToString() : ""), "Group.Name"), @L("SelectAUser"), new { @class = "form-control select2-employee" })
-                                                            @Html.DropDownListFor(c=>c.CorrectiveAction.SentbackUserId,(IEnumerable<SelectListItem>)Model.CorrectiveActionUserList , @L("SelectAUser") , new { @class = "form-control select2-employee" ,@id = "sentbackUserId" })
-                                                            *@<ejs-dropdowntree id="sentbackUserId" name="sentbackUserId" width="100%" popupHeight="350px" AllowFiltering="true" cssClass="ddt-template" placeholder="Select an employee" headerTemplate="@Html.Raw("<div class=\"head\">Employee List</div>")"
-                                                                                itemTemplate="${conditionalTemplate(data)}"
-                                                                                valueTemplate="${valueTemplate(data)}">
-                                                                <e-dropdowntree-fields imageURL="/Profile/GetProfilePictureByUser?userId=${UserId}" dataSource="@Model.CorrectiveActionUserList" value="Id" parentValue="ParentId" text="Fullname" hasChildren="HasTeam" expanded="Expanded" selectable="selectable"></e-dropdowntree-fields>
-                                                            </ejs-dropdowntree>
-                                                        </div>
-                                                    </div>
-                                                    <div class="col-md-5">
                                                         <div class="form-group">
                                                             <label class="form-label" for="actionVerfiedUserId">@L("ActionVerfied")</label>
-@*                                                             @Html.DropDownList("ActionVerfiedUsers", new MultiSelectList(Model.CorrectiveActionUserList, "Value", "Text",Model.CorrectiveAction.ActionVerfiedUsersList, "Group.Name"), @L("SelectAUser"), new { @class = "form-control select2-employee",@multiple="multiple" })
+                                                            @*                                                             @Html.DropDownList("ActionVerfiedUsers", new MultiSelectList(Model.CorrectiveActionUserList, "Value", "Text",Model.CorrectiveAction.ActionVerfiedUsersList, "Group.Name"), @L("SelectAUser"), new { @class = "form-control select2-employee",@multiple="multiple" })
                                                             @Html.ListBoxFor(c=>c.CorrectiveAction.ActionVerfiedUsersList,(IEnumerable<SelectListItem>)Model.CorrectiveActionUserList  , new { @class = "form-control select2-employee" ,@id = "ActionVerfiedUsers" })
-                                                            *@ <ejs-dropdowntree showCheckBox="true" id="ActionVerfiedUsers"  width="100%" popupHeight="350px" AllowFiltering="true" cssClass="ddt-template" placeholder="Select an employee" headerTemplate="@Html.Raw("<div class=\"head\">Employee List</div>")"
+                                                            *@ <ejs-dropdowntree showCheckBox="true" id="ActionVerfiedUsers" width="100%" popupHeight="350px" AllowFiltering="true" cssClass="ddt-template" placeholder="Select an employee" headerTemplate="@Html.Raw("<div class=\"head\">Employee List</div>")"
                                                                                  itemTemplate="${conditionalTemplate(data)}"
                                                                                  valueTemplate="${valueTemplate(data)}">
                                                                 <e-dropdowntree-treeSettings autoCheck="true"></e-dropdowntree-treeSettings>
@@ -1778,26 +1881,15 @@
                                                             </ejs-dropdowntree>
                                                         </div>
                                                     </div>
+                                                    <div class="col-md-3">
+
+                                                        <div class="form-group position-relative">
+                                                            <label class="form-label" for="CorrectiveAction_ReviewAndVerficationDate">@L("ActionVerfiedOn")</label>
+                                                            <input class="form-control m-input date-picker" id="CorrectiveAction_ActionVerfiedDatee" type="text" name="actionVerfiedDate" value="@Model.CorrectiveAction.ActionVerfiedDate" />
+                                                        </div>
+                                                    </div>
 
                                                 </div>
-                                                @if (Model.CorrectiveAction.Status == (int?)GRC.Status.ModuleStatusNames.CAR.CorrectiveActionImplementation)
-                                                {
-                                                    <label class="form-label"> @L("UploadEvidence") </label>
-
-                                                    <div class="row">
-                                                        <div class="col-md-12">
-                                                            <div class="dropzone needsclick cardrop" id="myDropzone">
-                                                                <div class="dz-message needsclick">
-                                                                    <i class="fal fa-cloud-upload text-muted mb-3"></i> <br>
-                                                                    <span class="text-uppercase">Drop files here or click to upload.</span>
-                                                                    <br>
-                                                                </div>
-                                                            </div>
-                                                        </div>
-
-
-                                                    </div>
-                                                }
                                                 <input type="hidden" value="@Model.CorrectiveAction.ReviewAndVerficationUserId" name="reviewAndVerficationUserId"/>
                                                     <input type="hidden" value="@Model.CorrectiveAction.ReviewAndVerficationLastModifiedDate" name="reviewAndVerficationLastModifiedDate" />
 
