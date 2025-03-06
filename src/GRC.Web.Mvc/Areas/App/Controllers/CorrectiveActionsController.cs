@@ -920,8 +920,15 @@ namespace GRC.Web.Areas.App.Controllers
             }
             return array;
         }
-        public async Task<ActionResult> CorrectiveActionReport(int id)
+        public async Task<PartialViewResult> SendEmail()
         {
+            ViewBag.UserList = await _internalAuditSchedulesAppService.UserListWithDepartment();
+
+            return PartialView("_SendEmail");
+
+        }
+        public async Task<ActionResult> CorrectiveActionReport(int id)
+         {
             GetCorrectiveActionReportDto getCorrectiveActionReportOutput;
 
             getCorrectiveActionReportOutput = await _correctiveActionsAppService.GetCorrectiveActionForReport(new EntityDto { Id = (int)id });

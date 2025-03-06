@@ -52,6 +52,11 @@ namespace GRC.CAR.Dtos
 
         public string OrganizationUnitDisplayName4 { get; set; }
         public string UserName15TakekBy { get; set; }
+        public string UserName16ActionVerificationUsers { get; set; }
+
+        public string UserName17changesCommunicatedUsers { get; set; }
+        public string UserName18rcaUsers { get; set; }
+
 
     }
 }

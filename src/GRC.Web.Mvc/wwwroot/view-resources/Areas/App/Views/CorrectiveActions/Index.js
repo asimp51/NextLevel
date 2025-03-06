@@ -26,7 +26,7 @@
 			viewUrl: abp.appPath + 'App/ManagementReviews/SendEmail',
 			scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/ManagementReviews/MinutesView.js',
 			modalClass: 'SendEmailModal'
-		}); s
+		}); 
 		abp.event.on('app.SendEmail', function () {
 			debugger
 			_sendEmailModal.open();
@@ -45,7 +45,7 @@
 			serverSide: true,
 			processing: true,
 			bFilter: false,
-			order:[0,'desc'],
+			order: [0, 'desc'],
 			listAction: {
 				ajaxFunction: _correctiveActionsService.getAll,
 				inputFilter: function () {
@@ -211,6 +211,14 @@
 								},
 								action: function (data) {
 									window.location = "/App/CorrectiveActions/CreateOrEdit/" + data.record.correctiveAction.id;
+								}
+							},
+							{
+								text: app.localize('Report'),
+
+								action: function (data) {
+									window.open("/App/CorrectiveActions/CorrectiveActionReport/" + data.record.correctiveAction.id, '_blank');
+
 								}
 							},
 							{

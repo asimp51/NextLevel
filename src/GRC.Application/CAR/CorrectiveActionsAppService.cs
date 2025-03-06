@@ -3046,25 +3046,25 @@ namespace GRC.CAR
             if (output.CorrectiveAction.ReviewAndApprovedById != null)
             {
                 var _lookupUser = await _lookup_userRepository.FirstOrDefaultAsync((long)output.CorrectiveAction.ReviewAndApprovedById);
-                output.UserName11 = _lookupUser?.Name?.ToString();
+                output.UserName11 = _lookupUser?.FullName?.ToString();
             }
 
             if (output.CorrectiveAction.CorrectiveActionById != null)
             {
                 var _lookupUser = await _lookup_userRepository.FirstOrDefaultAsync((long)output.CorrectiveAction.CorrectiveActionById);
-                output.UserName12 = _lookupUser?.Name?.ToString();
+                output.UserName12 = _lookupUser?.FullName?.ToString();
             }
 
             if (output.CorrectiveAction.SentbackUserId != null)
             {
                 var _lookupUser = await _lookup_userRepository.FirstOrDefaultAsync((long)output.CorrectiveAction.SentbackUserId);
-                output.UserName13 = _lookupUser?.Name?.ToString();
+                output.UserName13 = _lookupUser?.FullName?.ToString();
             }
 
             if (output.CorrectiveAction.ActionVerfiedUserId != null)
             {
                 var _lookupUser = await _lookup_userRepository.FirstOrDefaultAsync((long)output.CorrectiveAction.ActionVerfiedUserId);
-                output.UserName14 = _lookupUser?.Name?.ToString();
+                output.UserName14 = _lookupUser?.FullName?.ToString();
             }
 
             if (output.CorrectiveAction.OrganizationUnitId != null)
@@ -3089,6 +3089,60 @@ namespace GRC.CAR
                     }
                 }
                 output.UserName15TakekBy = string.Join(", ", correctionActionTakekByName);
+            }
+            if (output.CorrectiveAction.ActionVerfiedUsers != null)
+            {
+                var actionVerfiedUsers = output.CorrectiveAction.ActionVerfiedUsers.Split(',').Select(item => item.Trim()).ToArray();
+                var actionVerfiedUsersName = new List<string>();
+
+                foreach (var caId in actionVerfiedUsers)
+                {
+                    if (int.TryParse(caId, out int caTakekBy))
+                    {
+                        var userNameTakekBy = await _lookup_userRepository.FirstOrDefaultAsync(caTakekBy);
+                        if (userNameTakekBy != null)
+                        {
+                            actionVerfiedUsersName.Add(userNameTakekBy.FullName.ToString());
+                        }
+                    }
+                }
+                output.UserName16ActionVerificationUsers = string.Join(", ", actionVerfiedUsersName);
+            }
+            if (output.CorrectiveAction.ChangesCommunicated != null)
+            {
+                var changesCommunicatedUsers = output.CorrectiveAction.ChangesCommunicated.Split(',').Select(item => item.Trim()).ToArray();
+                var changesCommunicatedUsersName = new List<string>();
+
+                foreach (var caId in changesCommunicatedUsers)
+                {
+                    if (int.TryParse(caId, out int caTakekBy))
+                    {
+                        var userNameTakekBy = await _lookup_userRepository.FirstOrDefaultAsync(caTakekBy);
+                        if (userNameTakekBy != null)
+                        {
+                            changesCommunicatedUsersName.Add(userNameTakekBy.FullName.ToString());
+                        }
+                    }
+                }
+                output.UserName17changesCommunicatedUsers = string.Join(", ", changesCommunicatedUsersName);
+            }
+            if (output.CorrectiveAction.RCAUsers != null)
+            {
+                var rcaUsers = output.CorrectiveAction.RCAUsers.Split(',').Select(item => item.Trim()).ToArray();
+                var rcaUsersName = new List<string>();
+
+                foreach (var caId in rcaUsers)
+                {
+                    if (int.TryParse(caId, out int caTakekBy))
+                    {
+                        var userNameTakekBy = await _lookup_userRepository.FirstOrDefaultAsync(caTakekBy);
+                        if (userNameTakekBy != null)
+                        {
+                            rcaUsersName.Add(userNameTakekBy.FullName.ToString());
+                        }
+                    }
+                }
+                output.UserName18rcaUsers = string.Join(", ", rcaUsersName);
             }
             return output;
 
