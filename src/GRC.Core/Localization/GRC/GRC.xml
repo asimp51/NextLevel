@@ -1498,7 +1498,7 @@
     <text name="ActionReviewAndApproved">Action Review and Approved by</text>
     <text name="CorrectiveActionImplementation">Corrective action implemented By</text>
     <text name="ReviewAndVerificationAction">Review and Verification action</text>
-    <text name="ProposedTitle">The Proposed change has been fully implemented and verified</text>
+    <text name="ProposedTitle">The Proposed corrective action(s) has been reviewed and found to be</text>
 
     <text name="RCAProposed">R c a proposed</text>
     <text name="DocumentVault">Document Vault</text>
@@ -1637,7 +1637,7 @@
     <text name="ConclusionReason">Reason for rejection</text>
     <text name="CorrectiveDescription">Corrective description</text>
     <text name="IsProposedRequired">Do the propsed action require new or changed controls within the quality management system</text>
-        <text name="IsApprovedRequired">The Proposed change,potential risk and mitigation has been reviewed and based on the above information the change is</text>
+        <text name="IsApprovedRequired">The Proposed corrective action(s) has been reviewed and</text>
 
     <text name="NotIsProposedRequired">Not is proposed required</text>
     <text name="StaffSelection">Staff selection</text>
@@ -1685,8 +1685,9 @@
     <text name="Effective">Effective and this CA is closed</text>
     <text name="NotEffective">Not Effective,comments added and sent back to</text>
     <text name="ActionVerfied">Effectiveness of action verified by</text>
+	  <text name="ActionVerfiedOn">Effectiveness verified on</text>
 
-    <text name="CorectiveAction">Proposed Corrective Action To Address The Non Conformity</text>
+	  <text name="CorectiveAction">Proposed Corrective Action To Address The Non Conformity</text>
 
     <text name="RCASignature">R c a signature</text>
     <text name="IsReviewAndApproved">Is review and approved</text>

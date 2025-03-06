@@ -736,7 +736,7 @@ namespace GRC.RiskManagement
                 CreateOrEditApplicationCommentsDto ChatComment = new CreateOrEditApplicationCommentsDto();
                 ChatComment.MasterRecordId = Customdata.MasterRecordId;
                 ChatComment.ModuleId = Customdata.ModuleId;
-                ChatComment.Comment = $"<p><a href=\"#\" id=\"{item}\">@{username.FullName}</a> {Customdata.Body}</p><span data-Id=\"{item}\" class=\"col-md-4 pull-right Appspan\"> <a href=\"javascript:void(0);\" data-Id=\"{Customdata.MasterRecordId}\" data-UserId=\"{item}\" class=\"btn btn-xs btn-danger\">Reject</a> <a href=\"javascript:void(0);\" data-Id=\"{Customdata.MasterRecordId}\" data-UserId=\"{item}\" class=\"btn btn-xs btn-success\">Approve</a> </span>";
+                ChatComment.Comment = $"<p><a href=\"#\" id=\"{item}\">@{username.FullName}</a> {Customdata.Body}</p><span data-Id=\"{item}\" class=\"col-md-4 pull-right Appspan\"> <a href=\"javascript:void(0);\" data-Id=\"{Customdata.MasterRecordId}\" data-UserId=\"{item}\" class=\"btn btn-xs btn-danger btnreject\">Reject</a> <a href=\"javascript:void(0);\" data-Id=\"{Customdata.MasterRecordId}\" data-UserId=\"{item}\" class=\"btn btn-xs btn-success btnapprove\">Approve</a> </span>";
                  await _applicationCommentsesAppService.CreateOrEdit(ChatComment);
 
                 }

@@ -2921,6 +2921,12 @@ namespace GRC.Migrations
                     b.Property<DateTime?>("CorrectionVerificationDueDate")
                         .HasColumnType("datetime2");
 
+                    b.Property<int?>("CorrectionVerificationDuration")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("CorrectionVerificationFrequency")
+                        .HasColumnType("int");
+
                     b.Property<int?>("CorrectionVerificationStatus")
                         .HasColumnType("int");
 
@@ -2956,6 +2962,12 @@ namespace GRC.Migrations
 
                     b.Property<string>("CorrectiveDescription")
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("CorrectiveDuration")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("CorrectiveFrequency")
+                        .HasColumnType("int");
 
                     b.Property<int?>("CorrectiveStatus")
                         .HasColumnType("int");
@@ -3262,6 +3274,18 @@ namespace GRC.Migrations
 
                     b.Property<long?>("ReviewAndVerificationUserId")
                         .HasColumnType("bigint");
+
+                    b.Property<int?>("ReviewApprovalDuration")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("ReviewApprovalFrequency")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("ReviewVerificationDuration")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("ReviewVerificationFrequency")
+                        .HasColumnType("int");
 
                     b.Property<long?>("SentbackUserId")
                         .HasColumnType("bigint");
