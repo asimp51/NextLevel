@@ -45,6 +45,6 @@ namespace GRC.InternalAudit
         Task<GetReportForViewDto> GetTestReport();
         Task<IEnumerable<SelectListItem>> GetAllOrganizationUnitForTableDropdown();
         Task<IEnumerable<Employee>> UserListWithDepartment();
-        Task<AuditReportTypeDataViewModel> GetInternalAuditScheduleForViewDateWise(DateTime? fdate, DateTime? todate, int? departmentIds, int? auditCriteriaIds);
+        Task<AuditReportTypeDataViewModel> GetInternalAuditScheduleForViewDateWise(DateTime? fdate, DateTime? todate, long? departmentIds, int? auditCriteriaIds);
     }
 }

@@ -160,10 +160,10 @@
             // 
             this.xrTableCell9.BackColor = System.Drawing.Color.White;
             this.xrTableCell9.ExpressionBindings.AddRange(new DevExpress.XtraReports.UI.ExpressionBinding[] {
+            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "ForeColor", "Iif([Priority] = 1, \'#ffcc00\', \nIif([Priority] = 2, \'#6fddff\', \nIif([Priority] = " +
+                    "3, \'#ffcc00\', \nIif([Priority] = 4, \'#f50000\', \'\'))))\n"),
             new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Text", "Iif([Priority] = 1, \'Low\', \nIif([Priority] = 2, \'Medium\', \nIif([Priority] = 3, \'H" +
-                    "igh\', \nIif([Priority] = 4, \'Urgent\', \'Unknown\'))))"),
-            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "ForeColor", "Iif([Priority] = 1, \'#ddd\', \nIif([Priority] = 2, \'#65e3ff\', \nIif([Priority] = 3, " +
-                    "\'#eabb29\', \nIif([Priority] = 4, \'red\', \'Unknown\'))))\n")});
+                    "igh\', \nIif([Priority] = 4, \'Urgent\', \'\'))))")});
             this.xrTableCell9.Multiline = true;
             this.xrTableCell9.Name = "xrTableCell9";
             this.xrTableCell9.StylePriority.UseBackColor = false;
@@ -175,8 +175,7 @@
             this.xrTableCell8.ExpressionBindings.AddRange(new DevExpress.XtraReports.UI.ExpressionBinding[] {
             new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Text", "[StatusName]"),
             new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "ForeColor", "Iif([Status] = 1, \'#3699FF\', \nIif([Status] = 2, \'#FFA800\', \nIif([Status] = 3, \'#1" +
-                    "81C32\', \nIif([Status] = 5, \'#F64E60\',\nIif([Status] = 4, \'#1BC5BD\', \'Unknown\'))))" +
-                    ")\n")});
+                    "81C32\', \nIif([Status] = 5, \'#F64E60\',\nIif([Status] = 4, \'#1BC5BD\', \'\')))))\n")});
             this.xrTableCell8.Multiline = true;
             this.xrTableCell8.Name = "xrTableCell8";
             this.xrTableCell8.StylePriority.UseBackColor = false;
