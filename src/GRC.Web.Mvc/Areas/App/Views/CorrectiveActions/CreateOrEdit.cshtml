@@ -714,7 +714,7 @@
                                                         <input class="form-control m-input date-picker" id="CorrectiveAction_CorrectionVerificationDueDate" type="hidden" name="correctionVerificationDueDate" value="@Model.CorrectiveAction.CorrectionVerificationDueDate" />
 
                                                             <div class="form-group">
-                        <label class="form-label" for="name-f">After Correction</label>
+                                                            <label class="form-label" for="name-f">After Correction @((Model.IsEditMode && Model.CorrectiveAction.CorrectionVerificationDueDate.HasValue) ? Model.CorrectiveAction.CorrectionVerificationDueDate.Value.ToString("dd/MM/yyyy") : "")</label>
                         <div class="input-group">
                             <div class="input-group-prepend">
                                 @* <span class="input-group-text text-success">
@@ -785,7 +785,7 @@
                                                     </div> *@                                                            <input class="form-control m-input date-picker" id="CorrectiveAction_ReviewAndApproveDate" type="hidden" name="reviewAndApproveDate" value="@Model.CorrectiveAction.ReviewAndApproveDate" />
 
                                                      <div class="form-group">
-                        <label class="form-label" for="name-f">After Invetigation</label>
+                                                            <label class="form-label" for="name-f">After Invetigation @((Model.IsEditMode && Model.CorrectiveAction.ReviewAndApproveDate.HasValue)? Model.CorrectiveAction.ReviewAndApproveDate.Value.ToString("dd/MM/yyyy") : "")</label>
                         <div class="input-group">
                             <div class="input-group-prepend">
                                                                     @* <span class="input-group-text text-success">
@@ -830,7 +830,7 @@
                                                         </div>
                                                     </div> *@
                                                      <div class="form-group">
-                                                            <label class="form-label" for="name-f">After Review and Approval</label>
+                                                            <label class="form-label" for="name-f">After Review and Approval @((Model.IsEditMode && Model.CorrectiveAction.CorrectiveDate.HasValue)? Model.CorrectiveAction.CorrectiveDate.Value.ToString("dd/MM/yyyy") : "")</label>
                         <div class="input-group">
                             <div class="input-group-prepend">
                                                                     @* <span class="input-group-text text-success">
@@ -875,7 +875,7 @@
                                                         <input class="form-control m-input date-picker" id="CorrectiveAction_ReviewAndVerificationDate" type="hidden" name="reviewAndVerificationDate" value="@Model.CorrectiveAction.ReviewAndVerificationDate" />
 
                                                          <div class="form-group">
-                        <label class="form-label" for="name-f">After Corrective Action(s) Implementation</label>
+                                                            <label class="form-label" for="name-f">After Corrective Action(s) Implementation  @((Model.IsEditMode && Model.CorrectiveAction.ReviewAndVerificationDate.HasValue)? Model.CorrectiveAction.ReviewAndVerificationDate.Value.ToString("dd/MM/yyyy") : "")</label>
                         <div class="input-group">
                             <div class="input-group-prepend">
                                                                     @* <span class="input-group-text text-success">

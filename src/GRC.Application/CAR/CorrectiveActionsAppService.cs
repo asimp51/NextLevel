@@ -1922,7 +1922,7 @@ namespace GRC.CAR
                 {
                     input.Status = (int?)Status.ModuleStatusNames.CAR.Containment;
                     // input.CorrectionActionTakekBy = string.Join(",", input.CorrectionActionTakekByList);
-                    input.CorrectionActionTakekByLastModifiedTime = DateTime.UtcNow;
+                    input.CorrectionActionTakekByLastModifiedTime = DateTime.Now;
                     input.CorrectionActionTakekById = AbpSession.UserId;
                     var user = await UserManager.GetUserByIdAsync(input.CorrectionVerificationUserID.Value);
                     var usermain = await UserManager.GetUserByIdAsync(AbpSession.UserId.Value);
@@ -1951,7 +1951,7 @@ namespace GRC.CAR
 
                     }
                     //   input.ReviewAndVerficationUsers = string.Join(",", input.ReviewAndVerficationUsersList);
-                    input.ReviewAndVerficationLastModifiedDate = DateTime.UtcNow;
+                    input.ReviewAndVerficationLastModifiedDate = DateTime.Now;
                     input.ReviewAndVerficationUserId = AbpSession.UserId;
                   
                 //MailMessage mail = new MailMessage
@@ -1967,10 +1967,12 @@ namespace GRC.CAR
             else if (input.Status == (int?)Status.ModuleStatusNames.CAR.ContainmentVerification && input.InvestigationUserId != null)
                 {
                     input.Status = (int?)Status.ModuleStatusNames.CAR.Investigation;
-                    input.RCALastModifeidDate = DateTime.UtcNow;
+                    input.RCALastModifeidDate = DateTime.Now;
                     input.RCAUser = AbpSession.UserId;
                     var user = await UserManager.GetUserByIdAsync(input.ReviewAndVerficationUserId.Value);
                     var usermain = await UserManager.GetUserByIdAsync(AbpSession.UserId.Value);
+                input.ReviewAndApproveDate = (input.ReviewApprovalFrequency == 1 ? input.RCALastModifeidDate.Value.AddDays(input.ReviewApprovalDuration.Value) : input.CorrectiveFrequency == 2 ? input.RCALastModifeidDate.Value.AddDays(7 * input.ReviewApprovalDuration.Value) : input.RCALastModifeidDate.Value.AddMonths(input.ReviewApprovalDuration.Value));
+
                 await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), "A corrective action request has been assigned to you for analysis and corrective action proposal", NotificationSeverity.Info);
 
                 //MailMessage mail = new MailMessage
@@ -1986,11 +1988,11 @@ namespace GRC.CAR
             else if (input.Status == (int?)Status.ModuleStatusNames.CAR.Investigation && input.ReviewAndApproveUserId != null)
                 {
                     input.Status = (int?)Status.ModuleStatusNames.CAR.ApprovalOfProposedAction;
-                    input.ReviewAndApprovedLastModifiedTime = DateTime.UtcNow;
+                    input.ReviewAndApprovedLastModifiedTime = DateTime.Now;
                     input.ReviewAndApprovedById = AbpSession.UserId;
                     var user = await UserManager.GetUserByIdAsync(input.ReviewAndApproveUserId.Value);
                     var usermain = await UserManager.GetUserByIdAsync(AbpSession.UserId.Value);
-                input.ReviewAndApproveDate = (input.CorrectiveFrequency == 1 ? input.ReviewAndApprovedLastModifiedTime.Value.AddDays(input.CorrectiveDuration.Value) : input.CorrectiveFrequency == 2 ? input.ReviewAndApprovedLastModifiedTime.Value.AddDays(7 * input.CorrectiveDuration.Value) : input.ReviewAndApprovedLastModifiedTime.Value.AddMonths(input.CorrectiveDuration.Value));
+                input.CorrectiveDate = (input.CorrectiveFrequency == 1 ? input.ReviewAndApprovedLastModifiedTime.Value.AddDays(input.CorrectiveDuration.Value) : input.CorrectiveFrequency == 2 ? input.ReviewAndApprovedLastModifiedTime.Value.AddDays(7 * input.CorrectiveDuration.Value) : input.ReviewAndApprovedLastModifiedTime.Value.AddMonths(input.CorrectiveDuration.Value));
 
                 await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), "You have been assigned to review and approve the identified root cause and proposed corrective action(s)", NotificationSeverity.Info);
                 //MailMessage mail = new MailMessage
@@ -2007,8 +2009,12 @@ namespace GRC.CAR
             {
                 input.Status = (int?)Status.ModuleStatusNames.CAR.ApprovalOfProposedAction;
 
-                var user = await UserManager.GetUserByIdAsync(input.CorrectiveUserId.Value);
+                input.ReviewAndApprovedLastModifiedTime = DateTime.Now;
+                input.ReviewAndApprovedById = AbpSession.UserId;
+                var user = await UserManager.GetUserByIdAsync(input.ReviewAndApproveUserId.Value);
                 var usermain = await UserManager.GetUserByIdAsync(AbpSession.UserId.Value);
+
+                input.CorrectiveDate = (input.CorrectiveFrequency == 1 ? input.ReviewAndApprovedLastModifiedTime.Value.AddDays(input.CorrectiveDuration.Value) : input.CorrectiveFrequency == 2 ? input.ReviewAndApprovedLastModifiedTime.Value.AddDays(7 * input.CorrectiveDuration.Value) : input.ReviewAndApprovedLastModifiedTime.Value.AddMonths(input.CorrectiveDuration.Value));
 
                 await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), "A Corective action is Assigned for Approval of Corrective Action", NotificationSeverity.Info);
                 //MailMessage mail = new MailMessage
@@ -2025,11 +2031,11 @@ namespace GRC.CAR
             else if (input.Status == (int?)Status.ModuleStatusNames.CAR.ApprovalOfProposedAction && input.CorrectiveUserId != null)
                 {
                     input.Status = (int?)Status.ModuleStatusNames.CAR.CorrectiveActionImplementation;
-                    input.ImplementationModifiedDate = DateTime.UtcNow;
+                    input.ImplementationModifiedDate = DateTime.Now;
                     input.CorrectiveActionImplementedBy = AbpSession.UserId;
                     var user = await UserManager.GetUserByIdAsync(input.CorrectiveUserId.Value);
                     var usermain = await UserManager.GetUserByIdAsync(AbpSession.UserId.Value);
-                input.CorrectiveDate = (input.CorrectiveFrequency == 1 ? input.ImplementationModifiedDate.Value.AddDays(input.CorrectiveDuration.Value) : input.CorrectiveFrequency == 2 ? input.ImplementationModifiedDate.Value.AddDays(7 * input.CorrectiveDuration.Value) : input.ImplementationModifiedDate.Value.AddMonths(input.CorrectiveDuration.Value));
+                input.ReviewAndVerificationDate = (input.ReviewVerificationFrequency == 1 ? input.ImplementationModifiedDate.Value.AddDays(input.ReviewVerificationDuration.Value) : input.ReviewVerificationFrequency == 2 ? input.ImplementationModifiedDate.Value.AddDays(7 * input.ReviewVerificationDuration.Value) : input.ImplementationModifiedDate.Value.AddMonths(input.ReviewVerificationDuration.Value));
 
                 await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), "A Corective action is Assigned for Corrective Action", NotificationSeverity.Info);
                     //MailMessage mail = new MailMessage
@@ -2077,9 +2083,8 @@ namespace GRC.CAR
                         //};
                         //await _emailSender.SendAsync(mail);
                     }
-                    input.ActionVerfiedLastModifiedDate = DateTime.UtcNow;
+                    input.ActionVerfiedLastModifiedDate = DateTime.Now;
                     input.ActionVerfiedUserId = AbpSession.UserId;
-                input.ReviewAndVerificationDate = (input.ReviewVerificationFrequency == 1 ? input.ImplementationModifiedDate.Value.AddDays(input.ReviewVerificationDuration.Value) : input.ReviewVerificationFrequency == 2 ? input.ImplementationModifiedDate.Value.AddDays(7 * input.ReviewVerificationDuration.Value) : input.ImplementationModifiedDate.Value.AddMonths(input.ReviewVerificationDuration.Value));
 
             }
 
