@@ -1644,7 +1644,9 @@
     <text name="CommunicationMethod">Communication Method</text>
 
     <text name="RCADate">Date</text>
-    <text name="OpenCommunicationPanel">Open Communication Panel</text>
+	  <text name="ApprovedBy">Approved By</text>
+
+	  <text name="OpenCommunicationPanel">Open Communication Panel</text>
     <text name="CommunicationPanel">Communication Panel</text>
 
     <text name="FreeStyle">Free Style</text>

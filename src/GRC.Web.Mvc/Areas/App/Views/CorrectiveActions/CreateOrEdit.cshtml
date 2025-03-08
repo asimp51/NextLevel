@@ -1046,7 +1046,7 @@
                                                         </div>
                                                     </div>
                                                 </div>
-                                                @if ((Model.CorrectiveAction.Status == (int?)GRC.Status.ModuleStatusNames.CAR.Containment) && Model.IsEditMode)
+                                                @if ((Model.CorrectiveAction.Status >=3 && Model.IsEditMode)
                                                 {
                                                     <div class="row mt-2 mb-2">
                                                         <div class="col-md-12">
@@ -2893,7 +2893,7 @@
             }
             var dropDownTreeInstance = ej.base.getComponent(document.getElementById('ActionVerfiedUsers'), 'dropdowntree');
             debugger
-            var dataSource = @Html.Raw(Json.Serialize(Model.CorrectiveActionImplementedUserList));
+            var dataSource = @Html.Raw(Json.Serialize(Model.ActionVerfiedUsersList));
             if (dataSource) {
                 var str_array = dataSource.map(String);
 

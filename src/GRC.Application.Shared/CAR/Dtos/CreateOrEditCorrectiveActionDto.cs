@@ -8,7 +8,6 @@ namespace GRC.CAR.Dtos
     public class CreateOrEditCorrectiveActionDto : AuditedEntityDto<int?>
     {
         public string AutoCode { get; set; }
-        public int? TenantId { get; set; }
         public int? NCCategoryId { get; set; }
 		public string PossibleCauseDescription { get; set; }
 

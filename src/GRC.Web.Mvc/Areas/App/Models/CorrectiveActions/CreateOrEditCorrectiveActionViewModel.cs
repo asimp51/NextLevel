@@ -126,7 +126,6 @@ public List<CorrectiveActionDocumentManagementLookupTableDto> CorrectiveActionDo
 	    new SelectListItem { Value = "2", Text = "Fishbone Diagram" },
 		new SelectListItem { Value = "3", Text = "AI Assisted Analysis" },
 		new SelectListItem { Value = "4", Text = "Brain Storming"},
-		new SelectListItem { Value = "5", Text = "Other"},
 		
 	};
 
@@ -167,7 +166,7 @@ public List<CorrectiveActionDocumentManagementLookupTableDto> CorrectiveActionDo
 
         public List<SelectListItem> Frequency { get; private set; } = new List<SelectListItem>
     {
-        new SelectListItem { Value = "1", Text = "Day" },
+        new SelectListItem { Value = "1", Text = "Day (Cal.)" },
          new SelectListItem { Value = "2", Text = "Week" },
         new SelectListItem { Value = "3", Text = "Month" },
 

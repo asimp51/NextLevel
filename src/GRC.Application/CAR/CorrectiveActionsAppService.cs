@@ -2069,9 +2069,9 @@ namespace GRC.CAR
                     else
                     {
 
-                        var user = await UserManager.GetUserByIdAsync(input.ActionVerfiedUserId.Value);
+                        var user = await UserManager.GetUserByIdAsync(input.CorrectiveActionImplementedBy.Value);
                         var usermain = await UserManager.GetUserByIdAsync(AbpSession.UserId.Value);
-                        input.Status = (int?)Status.ModuleStatusNames.CAR.Closed;
+                        input.Status = (int?)Status.ModuleStatusNames.CAR.CorrectiveActionImplementation;
                         await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), "A Corective action is Not Effective", NotificationSeverity.Info);
                         //MailMessage mail = new MailMessage
                         //{
@@ -2095,8 +2095,8 @@ namespace GRC.CAR
                 correctiveAction.CorrectiveActionImplementedUsers = input.CorrectiveActionImplementedUsers;
                 correctiveAction.ActionVerfiedUsers = input.ActionVerfiedUsers;
                 correctiveAction.ReviewAndApprovedBy = input.ReviewAndApprovedBy;
-
-                ObjectMapper.Map(input, correctiveAction);
+           
+            ObjectMapper.Map(input, correctiveAction);
                 return (int)input.Id;
             
          
