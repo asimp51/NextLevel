@@ -61,7 +61,11 @@ namespace GRC.Web.Areas.App.DataSources
 
         public string UserName17changesCommunicatedUsers { get; set; }
         public string UserName18rcaUsers { get; set; }
+        public string UserName19 { get; set; }
 
+        public Dictionary<string, string> check { get; set; } = new Dictionary<string, string>(); // Key-Value storage
+
+        public int?  TestLogo{ get; set; }
 
     }
 }
