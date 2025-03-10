@@ -15,6 +15,7 @@ namespace GRC.Web.Areas.App.DataSources
         public CreateOrEditCorrectiveActionDto CorrectiveAction { get; set; }
 
         public string NCSourceName { get; set; }
+        public string AuditFinding { get; set; }
         public List<IncidentFileDto> MyFiles { get; set; } = new List<IncidentFileDto>();
 
         public string InternalAuditScheduleAuditPurpose { get; set; }
@@ -66,6 +67,12 @@ namespace GRC.Web.Areas.App.DataSources
         public Dictionary<string, string> check { get; set; } = new Dictionary<string, string>(); // Key-Value storage
 
         public int?  TestLogo{ get; set; }
+        public string FileName1 { get; set; }
+        public string FileName2 { get; set; }
+        public string FileName3 { get; set; }
+        public string FileName4 { get; set; }
+        public string FileName5 { get; set; }
+        public string FileName6 { get; set; }
 
     }
 }
