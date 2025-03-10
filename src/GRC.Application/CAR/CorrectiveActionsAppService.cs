@@ -2953,28 +2953,64 @@ namespace GRC.CAR
             if (data.Count > 0)
                 output.CorrectiveAction.IsMR = true;
             output.MyFiles = await GetFilesInSubfolder("CorrectiveAction/" + correctiveAction.Id);
+            int index = 1; // Initialize outside the loop
             foreach (var file in output.MyFiles)
             {
-                if (!string.IsNullOrEmpty(file.FileName)) 
+                if (!string.IsNullOrEmpty(file.FileName))
                 {
-                    var key = Path.GetFileNameWithoutExtension(file.FileName); 
-                    var value = file.FileName; 
-                    output.check[key] = value; 
+                    var splitValues = file.FileName.Split(','); // Adjust delimiter if needed
+                    var fileExtension = file.FileExtension;
+
+                    foreach (var splitValue in splitValues)
+                    {
+                        string fileNameWithExt = splitValue + fileExtension;
+
+                        // Assign to the correct property based on index
+                        switch (index)
+                        {
+                            case 1: output.FileName1 = fileNameWithExt; break;
+                            case 2: output.FileName2 = fileNameWithExt; break;
+                            case 3: output.FileName3 = fileNameWithExt; break;
+                            case 4: output.FileName4 = fileNameWithExt; break;
+                            case 5: output.FileName5 = fileNameWithExt; break;
+                            case 6: output.FileName6 = fileNameWithExt; break;
+                            default: break; // Ignore if more than 6
+                        }
+
+                        index++; // Increment index for next assignment
+                        if (index > 6) break; // Stop if all properties are filled
+                    }
                 }
             }
+            // foreach (var file in output.MyFiles)
+            // {
+            //if (!string.IsNullOrEmpty(file.FileName)) 
+            //{
+            //    var key = Path.GetFileNameWithoutExtension(file.FileName); 
+            //    var value = file.FileName; 
+            //    output.check[key] = value; 
+            //}
+            // }  
+            
+            //int totalCount = output.check.Count;
+
             output.TestLogo = correctiveAction.TenantId;
             if (output.CorrectiveAction.NCSourceId != null)
             {
                 var _lookupNCSource = await _lookup_ncSourceRepository.FirstOrDefaultAsync((int)output.CorrectiveAction.NCSourceId);
                 output.NCSourceName = _lookupNCSource?.Name?.ToString();
             }
-
+           
             if (output.CorrectiveAction.InternalAuditScheduleId != null)
             {
                 var _lookupInternalAuditSchedule = await _lookup_internalAuditScheduleRepository.FirstOrDefaultAsync((int)output.CorrectiveAction.InternalAuditScheduleId);
                 output.InternalAuditScheduleAuditPurpose = _lookupInternalAuditSchedule?.AutoCode?.ToString();
             }
-
+            if (output.CorrectiveAction.FindingId != null)
+            {
+                var _lookupAuditFinding = await _auditFindingRepository.FirstOrDefaultAsync((int)output.CorrectiveAction.FindingId);
+                output.AuditFinding = _lookupAuditFinding?.Finding?.ToString();
+            }
             if (output.CorrectiveAction.ProductionOrganizationUnitId != null)
             {
                 var _lookupOrganizationUnit = await _lookup_organizationUnitRepository.FirstOrDefaultAsync((long)output.CorrectiveAction.ProductionOrganizationUnitId);

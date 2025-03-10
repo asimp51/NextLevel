@@ -1165,12 +1165,14 @@
 @*                                                            @Html.DropDownList("reviewAndVerficationUserId", new SelectList(Model.CorrectiveActionUserList, "Id", "FullName", (Model.IsEditMode ? Model.CorrectiveAction.ReviewAndVerficationUserId.ToString() : ""), "Department"), @L("SelectAUser"), new { @class = "form-control select2-employee" })
                                                             @Html.DropDownList("reviewAndVerficationUsers", new MultiSelectList(Model.CorrectiveActionUserList, "Value", "Text",Model.CorrectiveAction.ReviewAndVerficationUserList, "Group.Name"), new { @class = "form-control select2-employee" })
                                                      @Html.ListBoxFor(c=>c.CorrectiveAction.ReviewAndVerficationUserList,(IEnumerable<SelectListItem>)Model.CorrectiveActionUserList  , new { @class = "form-control select2-employee" ,  @required = "required",@id = "reviewAndVerficationUsers" })
-                                                            *@ <ejs-dropdowntree showCheckBox="true" id="reviewAndVerficationUsers"  width="100%" popupHeight="350px" AllowFiltering="true" cssClass="ddt-template" placeholder="Select an employee" headerTemplate="@Html.Raw("<div class=\"head\">Employee List</div>")"
+                                                            *@ 
+                                                            <ejs-dropdowntree showCheckBox="true" id="reviewAndVerficationUsers"  width="100%" popupHeight="350px" AllowFiltering="true" cssClass="ddt-template" placeholder="Select an employee" headerTemplate="@Html.Raw("<div class=\"head\">Employee List</div>")"
                                                                                  itemTemplate="${conditionalTemplate(data)}"
                                                                                  valueTemplate="${valueTemplate(data)}">
                                                                 <e-dropdowntree-treeSettings autoCheck="true"></e-dropdowntree-treeSettings>
                                                                 <e-dropdowntree-fields imageURL="/Profile/GetProfilePictureByUser?userId=${UserId}" dataSource="@Model.CorrectiveActionUserList" value="Id" parentValue="ParentId" text="Fullname" hasChildren="HasTeam" expanded="Expanded" selected="selected" selectable="selectable"></e-dropdowntree-fields>
                                                             </ejs-dropdowntree>
+
                                                         </div>
                                                     </div>
                                                     <div class="col-md-3">
