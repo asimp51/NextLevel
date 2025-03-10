@@ -12,7 +12,16 @@
 
     <script abp-src="/view-resources/Areas/App/Views/CorrectiveActions/Index.js" asp-append-version="true"></script>
 }
+<style>
+    td.details-control {
+        background: url('https://raw.githubusercontent.com/DataTables/DataTables/1.10.7/examples/resources/details_open.png') no-repeat center center;
+        cursor: pointer;
+    }
 
+    tr.shown td.details-control {
+        background: url('https://raw.githubusercontent.com/DataTables/DataTables/1.10.7/examples/resources/details_close.png') no-repeat center center;
+    }
+</style>
 
 <div class="subheader">
     <h1 class="subheader-title">
@@ -51,115 +60,21 @@
                                             <table id="CorrectiveActionsTable" class="table m-0 table-sm table-striped table-light table-bordered table-hover w-100">
                                                 <thead>
                                                     <tr>
+                                                <th></th>
+
                                                         <th>@L("CARCode")</th>
 
                                                         <th>@L("NCCategoryId")</th>
-                                                        @*<th>@L("CustomerName")</th>
-        <th>@L("CustomerId")</th>
-        <th>@L("CustomerRepresentative")</th>
-        <th>@L("CustomerContact")</th>
-        <th>@L("CustomerEmail")</th>
-        <th>@L("ProcessDescription")</th>
-        <th>@L("ProcessLocation")</th>
-        <th>@L("ProductDescription")</th>
-        <th>@L("BatchNo")</th>
-        <th>@L("ProductionDate")</th>
-        <th>@L("DesignDescription")</th>
-        <th>@L("DesignFileNo")</th>
-        <th>@L("CurrentVersion")</th>
-        <th>@L("ServiceDescription")</th>
-        <th>@L("ServiceLocation")</th>
-        <th>@L("ServiceCustomer")</th>
-        <th>@L("DateOfService")</th>
-        <th>@L("FieldStaff")</th>
-        <th>@L("LegalIssue")</th>
-        <th>@L("ExternalAuthority")</th>
-        <th>@L("Jurisdiction")</th>
-        <th>@L("CaseId")</th>
-        <th>@L("SupplierName")</th>
-        <th>@L("SupplierId")</th>
-        <th>@L("SupplierContact")</th>
-        <th>@L("SupplierLocation")</th>
-        <th>@L("POId")</th>
-        <th>@L("DateofProduct")</th>
-        <th>@L("EquipmentName")</th>
-        <th>@L("EquipmentId")</th>
-        <th>@L("EquipmentLocation")</th>
-        <th>@L("EquipmentIssueType")</th>
-        <th>@L("HSEIssueType")</th>
-        <th>@L("HSEIssueSubType")</th>
-        <th>@L("EquipmentType")</th>
-        <th>@L("SupplierEmail")</th>*@
+         
                                                         <th>@L("NCSubject")</th>
-                                                        <th>@L("NCDescription")</th>
-                                                        @*<th>@L("NCSignature")</th>
-        <th>@L("IsAccepted")</th>
-        <th>@L("IsAcceptedReason")</th>
-        <th>@L("IsReassign")</th>
-        <th>@L("MRSignature")</th>
-        <th>@L("CorrectionDueDate")</th>
-        <th>@L("CorrectionStatus")</th>
-        <th>@L("CorrectionVerificationDueDate")</th>
-        <th>@L("CorrectionVerificationStatus")</th>
-        <th>@L("InvestigationDueDate")</th>
-        <th>@L("InvestigationStatus")</th>
-        <th>@L("ReviewAndApproveDate")</th>
-        <th>@L("ReviewAndApproveStatus")</th>
-        <th>@L("CorrectiveDate")</th>
-        <th>@L("CorrectiveStatus")</th>
-        <th>@L("ReviewAndVerificationDate")</th>
-        <th>@L("ReviewAndVerificationStatus")</th>
-        <th>@L("CorrectionDescription")</th>
-        <th>@L("CorrectionImplementationDate")</th>
-        <th>@L("CorrectionSingature")</th>
-        <th>@L("ReviewAndVerficationDescription")</th>
-        <th>@L("ReviewAndVerficationDate")</th>
-        <th>@L("ReviewAndVerficationSignature")</th>
-        <th>@L("InvestigationDescription")</th>*@
+
                                                         <th>@L("Department")</th>
 
                                                         <th>@L("Status")</th>
-                                                        <th>@L("CreationTime")</th>
+                                                <th>@L("CreationTime")</th>
 
-                                                        @*<th>@L("IsConclusion")</th>
-        <th>@L("ConclusionReason")</th>
-        <th>@L("CorrectiveDescription")</th>
-        <th>@L("IsProposedRequired")</th>
-        <th>@L("StaffSelection")</th>
-        <th>@L("RCADate")</th>
-        <th>@L("RCASignature")</th>
-        <th>@L("IsReviewAndApproved")</th>
-        <th>@L("ReviewAndApprovedSignature")</th>
-        <th>@L("CorrectiveActionId")</th>
-        <th>@L("CorrectiveActionComments")</th>
-        <th>@L("CorrectiveActionSignature")</th>
-        <th>@L("CorrectiveActionDate")</th>
-        <th>@L("IsRequired")</th>
-        <th>@L("IsConcerned")</th>
-        <th>@L("IsNotified")</th>
-        <th>@L("IsEffective")</th>
-        <th>@L("ActionSignature")</th>
-        <th>@L("NCSourceName")</th>
-        <th>@L("InternalAuditScheduleAuditPurpose")</th>
-        <th>@L("OrganizationUnitDisplayName")</th>
-        <th>@L("DocumentManagementDocumentName")</th>
-        <th>@L("OrganizationUnitDisplayName")</th>
-        <th>@L("UserName")</th>
-        <th>@L("OrganizationUnitDisplayName")</th>
-        <th>@L("UserName")</th>
-        <th>@L("UserName")</th>
-        <th>@L("UserName")</th>
-        <th>@L("UserName")</th>
-        <th>@L("UserName")</th>
-        <th>@L("UserName")</th>
-        <th>@L("UserName")</th>
-        <th>@L("UserName")</th>
-        <th>@L("UserName")</th>
-        <th>@L("UserName")</th>
-        <th>@L("UserName")</th>
-        <th>@L("UserName")</th>
-        <th>@L("UserName")</th>*@
-                                                        @*<th>@L("OrganizationUnitDisplayName")</th>*@
+                                                <th>@L("ReportedBy")</th>
+
                                                         <th>@L("Actions")</th>
 
                                                     </tr>

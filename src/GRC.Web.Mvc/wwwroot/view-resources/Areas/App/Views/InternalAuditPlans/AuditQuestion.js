@@ -66,7 +66,7 @@
             });
         });
 
-        function GetQuestionPartial(Qid, ChecklistSubClauseId, InternalAuditPlanChecklistId) {
+        function GetQuestionPartial(Qid, ChecklistSubClauseId, PlanId, InternalAuditPlanChecklistId) {
             debugger;
             var ChecklistSubClauseId1 = ChecklistSubClauseId;
             abp.ui.setBusy();
@@ -78,7 +78,8 @@
                 data: {
                     "id": Qid,//id == 0 ? $("#id").val() : id,
                     "ChecklistSubClauseId": ChecklistSubClauseId,//== 0 ? $("#typeId").val() : auditTypeId
-                    "InternalAuditPlanChecklistId": InternalAuditPlanChecklistId
+                    "InternalAuditPlanChecklistId": InternalAuditPlanChecklistId,
+                    "PlanId": PlanId
                 },
                 success: function (data) {
                     abp.ui.clearBusy();
@@ -141,7 +142,7 @@
 
         $(document).ready(function (e) {
             debugger;
-            GetQuestionPartial($("#QuestionId1").val(), $("#ChecklistSubClauseId").val(), $("#InternalAuditPlanChecklistId1").val())
+            GetQuestionPartial($("#QuestionId1").val(), $("#ChecklistSubClauseId").val(), $("#InternalAuditPlanId").val(), $("#InternalAuditPlanChecklistId1").val())
         });
         //$('ul#InnerUl > li.resp-tab-active').attr()
         $(document).on('click touchstart', '.InnerUl li', function (e) { /*$("").click(function () {*/

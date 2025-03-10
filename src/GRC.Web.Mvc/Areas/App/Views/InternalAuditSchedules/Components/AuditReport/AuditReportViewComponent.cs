@@ -179,7 +179,7 @@ namespace GRC.Web.Areas.App.Views.InternalAuditSchedules.Components.AuditReport
                     InternalAuditPlanId = x.o.InternalAuditPlanId,
                    ChecklistQuestionId=x.o.ChecklistQuestionId,
                     OrganizationProcessId= x.s2== null ? 0 : x.s2.Id,
-                    OrganizationUnitId=x.s3.Id,
+                    OrganizationUnitId= x.s3 == null ? 0 : x.s3.Id,
                     Id = x.o.Id
                 },
                 ChecklistQuestionQuestion = x.s1?.Question ?? "",

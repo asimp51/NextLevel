@@ -122,7 +122,7 @@
         }
 
         $(document).ready(function (e) {
-            GetQuestionPartial($("#QuestionId1").val(), $("#OrganizationProcessId").val(), $("#ChecklistSubClauseId").val(), $("#InternalAuditPlanChecklistId1").val())
+            GetQuestionPartial($("#QuestionId1").val(), $("#OrganizationProcessId").val(), $("#InternalAuditPlanId").val(), $("#ChecklistSubClauseId").val(), $("#InternalAuditPlanChecklistId1").val())
         });
         //$('ul#InnerUl > li.resp-tab-active').attr()
         $(document).on('click touchstart', '.InnerUl li', function (e) { /*$("").click(function () {*/

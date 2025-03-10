@@ -285,48 +285,49 @@ namespace GRC.CAR
                                         join o7 in _lookup_organizationUnitRepository.GetAll() on o.NCOrganizationUnitId equals o7.Id into j7
                                         from s7 in j7.DefaultIfEmpty()
 
-                                        join o8 in _lookup_userRepository.GetAll() on o.ReassignUserId equals o8.Id into j8
-                                        from s8 in j8.DefaultIfEmpty()
+                                            //join o8 in _lookup_userRepository.GetAll() on o.ReassignUserId equals o8.Id into j8
+                                            //from s8 in j8.DefaultIfEmpty()
 
-                                        join o9 in _lookup_userRepository.GetAll() on o.CorrectionAssignedTo equals o9.Id into j9
-                                        from s9 in j9.DefaultIfEmpty()
+                                            //join o9 in _lookup_userRepository.GetAll() on o.CorrectionAssignedTo equals o9.Id into j9
+                                            //from s9 in j9.DefaultIfEmpty()
 
-                                        join o10 in _lookup_userRepository.GetAll() on o.CorrectionVerificationUserID equals o10.Id into j10
-                                        from s10 in j10.DefaultIfEmpty()
+                                            //join o10 in _lookup_userRepository.GetAll() on o.CorrectionVerificationUserID equals o10.Id into j10
+                                            //from s10 in j10.DefaultIfEmpty()
 
-                                        join o11 in _lookup_userRepository.GetAll() on o.InvestigationUserId equals o11.Id into j11
-                                        from s11 in j11.DefaultIfEmpty()
+                                            //join o11 in _lookup_userRepository.GetAll() on o.InvestigationUserId equals o11.Id into j11
+                                            //from s11 in j11.DefaultIfEmpty()
 
-                                        join o12 in _lookup_userRepository.GetAll() on o.ReviewAndApproveUserId equals o12.Id into j12
-                                        from s12 in j12.DefaultIfEmpty()
+                                            //join o12 in _lookup_userRepository.GetAll() on o.ReviewAndApproveUserId equals o12.Id into j12
+                                            //from s12 in j12.DefaultIfEmpty()
 
-                                        join o13 in _lookup_userRepository.GetAll() on o.CorrectiveUserId equals o13.Id into j13
-                                        from s13 in j13.DefaultIfEmpty()
+                                            //join o13 in _lookup_userRepository.GetAll() on o.CorrectiveUserId equals o13.Id into j13
+                                            //from s13 in j13.DefaultIfEmpty()
 
-                                        join o14 in _lookup_userRepository.GetAll() on o.ReviewAndVerificationUserId equals o14.Id into j14
-                                        from s14 in j14.DefaultIfEmpty()
+                                            //join o14 in _lookup_userRepository.GetAll() on o.ReviewAndVerificationUserId equals o14.Id into j14
+                                            //from s14 in j14.DefaultIfEmpty()
 
-                                        join o15 in _lookup_userRepository.GetAll() on o.CorrectionActionTakekById equals o15.Id into j15
+                                            //join o15 in _lookup_userRepository.GetAll() on o.CorrectionActionTakekById equals o15.Id into j15
+                                            //from s15 in j15.DefaultIfEmpty()
+
+                                            //join o16 in _lookup_userRepository.GetAll() on o.ReviewAndVerficationUserId equals o16.Id into j16
+                                            //from s16 in j16.DefaultIfEmpty()
+
+                                            //join o17 in _lookup_userRepository.GetAll() on o.ReviewAndApprovedById equals o17.Id into j17
+                                            //from s17 in j17.DefaultIfEmpty()
+
+                                            //join o18 in _lookup_userRepository.GetAll() on o.CorrectiveActionById equals o18.Id into j18
+                                            //from s18 in j18.DefaultIfEmpty()
+
+                                            //join o19 in _lookup_userRepository.GetAll() on o.SentbackUserId equals o19.Id into j19
+                                            //from s19 in j19.DefaultIfEmpty()
+
+                                            //join o20 in _lookup_userRepository.GetAll() on o.ActionVerfiedUserId equals o20.Id into j20
+                                            //from s20 in j20.DefaultIfEmpty()
+
+                                            //join o21 in _lookup_organizationUnitRepository.GetAll() on o.OrganizationUnitId equals o21.Id into j21
+                                            //from s21 in j21.DefaultIfEmpty()
+                                        join o15 in _lookup_userRepository.GetAll() on o.CreatorUserId equals o15.Id into j15
                                         from s15 in j15.DefaultIfEmpty()
-
-                                        join o16 in _lookup_userRepository.GetAll() on o.ReviewAndVerficationUserId equals o16.Id into j16
-                                        from s16 in j16.DefaultIfEmpty()
-
-                                        join o17 in _lookup_userRepository.GetAll() on o.ReviewAndApprovedById equals o17.Id into j17
-                                        from s17 in j17.DefaultIfEmpty()
-
-                                        join o18 in _lookup_userRepository.GetAll() on o.CorrectiveActionById equals o18.Id into j18
-                                        from s18 in j18.DefaultIfEmpty()
-
-                                        join o19 in _lookup_userRepository.GetAll() on o.SentbackUserId equals o19.Id into j19
-                                        from s19 in j19.DefaultIfEmpty()
-
-                                        join o20 in _lookup_userRepository.GetAll() on o.ActionVerfiedUserId equals o20.Id into j20
-                                        from s20 in j20.DefaultIfEmpty()
-
-                                        join o21 in _lookup_organizationUnitRepository.GetAll() on o.OrganizationUnitId equals o21.Id into j21
-                                        from s21 in j21.DefaultIfEmpty()
-
                                         select new GetCorrectiveActionForViewDto()
                                         {
                                             CorrectiveAction = new CorrectiveActionDto
@@ -415,7 +416,8 @@ namespace GRC.CAR
                                                 ActionSignature = o.ActionSignature,
                                                 Id = o.Id,
                                                 Status = o.Status,
-                                                CreationTime = o.CreationTime
+                                                CreationTime = o.CreationTime,
+                                            CreatorUserId = o.CreatorUserId
 
                                             },
                                         //    InternalAuditScheduleAuditPurpose = s2 == null || s2.AuditPurpose == null ? "" : s2.AuditPurpose.ToString(),
@@ -424,20 +426,20 @@ namespace GRC.CAR
                                             OrganizationUnitDisplayName2 = s5 == null || s5.DisplayName == null ? "" : s5.DisplayName.ToString(),
                                             UserName = s6 == null || s6.Name == null ? "" : s6.Name.ToString(),
                                             OrganizationUnitDisplayName3 = s7 == null || s7.DisplayName == null ? "" : s7.DisplayName.ToString(),
-                                            UserName2 = s8 == null || s8.Name == null ? "" : s8.Name.ToString(),
-                                            UserName3 = s9 == null || s9.Name == null ? "" : s9.Name.ToString(),
-                                            UserName4 = s10 == null || s10.Name == null ? "" : s10.Name.ToString(),
-                                            UserName5 = s11 == null || s11.Name == null ? "" : s11.Name.ToString(),
-                                            UserName6 = s12 == null || s12.Name == null ? "" : s12.Name.ToString(),
-                                            UserName7 = s13 == null || s13.Name == null ? "" : s13.Name.ToString(),
-                                            UserName8 = s14 == null || s14.Name == null ? "" : s14.Name.ToString(),
-                                            UserName9 = s15 == null || s15.Name == null ? "" : s15.Name.ToString(),
-                                            UserName10 = s16 == null || s16.Name == null ? "" : s16.Name.ToString(),
-                                            UserName11 = s17 == null || s17.Name == null ? "" : s17.Name.ToString(),
-                                            UserName12 = s18 == null || s18.Name == null ? "" : s18.Name.ToString(),
-                                            UserName13 = s19 == null || s19.Name == null ? "" : s19.Name.ToString(),
-                                            UserName14 = s20 == null || s20.Name == null ? "" : s20.Name.ToString(),
-                                            OrganizationUnitDisplayName4 = s21 == null || s21.DisplayName == null ? "" : s21.DisplayName.ToString(),
+                                            //UserName2 = s8 == null || s8.Name == null ? "" : s8.Name.ToString(),
+                                            //UserName3 = s9 == null || s9.Name == null ? "" : s9.Name.ToString(),
+                                            //UserName4 = s10 == null || s10.Name == null ? "" : s10.Name.ToString(),
+                                            //UserName5 = s11 == null || s11.Name == null ? "" : s11.Name.ToString(),
+                                            //UserName6 = s12 == null || s12.Name == null ? "" : s12.Name.ToString(),
+                                            //UserName7 = s13 == null || s13.Name == null ? "" : s13.Name.ToString(),
+                                            //UserName8 = s14 == null || s14.Name == null ? "" : s14.Name.ToString(),
+                                            UserName9 = s15 == null || s15.FullName == null ? "" : s15.FullName.ToString(),
+                                            //UserName10 = s16 == null || s16.Name == null ? "" : s16.Name.ToString(),
+                                            //UserName11 = s17 == null || s17.Name == null ? "" : s17.Name.ToString(),
+                                            //UserName12 = s18 == null || s18.Name == null ? "" : s18.Name.ToString(),
+                                            //UserName13 = s19 == null || s19.Name == null ? "" : s19.Name.ToString(),
+                                            //UserName14 = s20 == null || s20.Name == null ? "" : s20.Name.ToString(),
+                                            //OrganizationUnitDisplayName4 = s21 == null || s21.DisplayName == null ? "" : s21.DisplayName.ToString(),
                                             IsMR= IsMR(),
                                         };
 
@@ -639,184 +641,187 @@ namespace GRC.CAR
                         .OrderBy(input.Sorting ?? "id asc")
                         .PageBy(input);
 
-                    var correctiveActions = from o in pagedAndFilteredCorrectiveActions
-                                                //join o1 in _lookup_ncSourceRepository.GetAll() on o.NCSourceId equals o1.Id into j1
-                                                //from s1 in j1.DefaultIfEmpty()
+                var correctiveActions = from o in pagedAndFilteredCorrectiveActions
+                                            //join o1 in _lookup_ncSourceRepository.GetAll() on o.NCSourceId equals o1.Id into j1
+                                            //from s1 in j1.DefaultIfEmpty()
 
-                                            join o2 in _lookup_internalAuditScheduleRepository.GetAll() on o.InternalAuditScheduleId equals o2.Id into j2
-                                            from s2 in j2.DefaultIfEmpty()
+                                            //join o2 in _lookup_internalAuditScheduleRepository.GetAll() on o.InternalAuditScheduleId equals o2.Id into j2
+                                            //from s2 in j2.DefaultIfEmpty()
 
-                                            join o3 in _lookup_organizationUnitRepository.GetAll() on o.ProductionOrganizationUnitId equals o3.Id into j3
-                                            from s3 in j3.DefaultIfEmpty()
+                                        join o3 in _lookup_organizationUnitRepository.GetAll() on o.ProductionOrganizationUnitId equals o3.Id into j3
+                                        from s3 in j3.DefaultIfEmpty()
 
-                                            join o4 in _lookup_documentManagementRepository.GetAll() on o.DocumentManagementId equals o4.Id into j4
-                                            from s4 in j4.DefaultIfEmpty()
+                                            //join o4 in _lookup_documentManagementRepository.GetAll() on o.DocumentManagementId equals o4.Id into j4
+                                            //from s4 in j4.DefaultIfEmpty()
 
-                                            join o5 in _lookup_organizationUnitRepository.GetAll() on o.EquipmentOrganizationUnitId equals o5.Id into j5
-                                            from s5 in j5.DefaultIfEmpty()
+                                        join o5 in _lookup_organizationUnitRepository.GetAll() on o.EquipmentOrganizationUnitId equals o5.Id into j5
+                                        from s5 in j5.DefaultIfEmpty()
 
-                                            join o6 in _lookup_userRepository.GetAll() on o.HRUserId equals o6.Id into j6
-                                            from s6 in j6.DefaultIfEmpty()
+                                        join o6 in _lookup_userRepository.GetAll() on o.HRUserId equals o6.Id into j6
+                                        from s6 in j6.DefaultIfEmpty()
 
-                                            join o7 in _lookup_organizationUnitRepository.GetAll() on o.NCOrganizationUnitId equals o7.Id into j7
-                                            from s7 in j7.DefaultIfEmpty()
+                                        join o7 in _lookup_organizationUnitRepository.GetAll() on o.NCOrganizationUnitId equals o7.Id into j7
+                                        from s7 in j7.DefaultIfEmpty()
 
-                                            join o8 in _lookup_userRepository.GetAll() on o.ReassignUserId equals o8.Id into j8
-                                            from s8 in j8.DefaultIfEmpty()
+                                            //join o8 in _lookup_userRepository.GetAll() on o.ReassignUserId equals o8.Id into j8
+                                            //from s8 in j8.DefaultIfEmpty()
 
-                                            join o9 in _lookup_userRepository.GetAll() on o.CorrectionAssignedTo equals o9.Id into j9
-                                            from s9 in j9.DefaultIfEmpty()
+                                            //join o9 in _lookup_userRepository.GetAll() on o.CorrectionAssignedTo equals o9.Id into j9
+                                            //from s9 in j9.DefaultIfEmpty()
 
-                                            join o10 in _lookup_userRepository.GetAll() on o.CorrectionVerificationUserID equals o10.Id into j10
-                                            from s10 in j10.DefaultIfEmpty()
+                                            //join o10 in _lookup_userRepository.GetAll() on o.CorrectionVerificationUserID equals o10.Id into j10
+                                            //from s10 in j10.DefaultIfEmpty()
 
-                                            join o11 in _lookup_userRepository.GetAll() on o.InvestigationUserId equals o11.Id into j11
-                                            from s11 in j11.DefaultIfEmpty()
+                                            //join o11 in _lookup_userRepository.GetAll() on o.InvestigationUserId equals o11.Id into j11
+                                            //from s11 in j11.DefaultIfEmpty()
 
-                                            join o12 in _lookup_userRepository.GetAll() on o.ReviewAndApproveUserId equals o12.Id into j12
-                                            from s12 in j12.DefaultIfEmpty()
+                                            //join o12 in _lookup_userRepository.GetAll() on o.ReviewAndApproveUserId equals o12.Id into j12
+                                            //from s12 in j12.DefaultIfEmpty()
 
-                                            join o13 in _lookup_userRepository.GetAll() on o.CorrectiveUserId equals o13.Id into j13
-                                            from s13 in j13.DefaultIfEmpty()
+                                            //join o13 in _lookup_userRepository.GetAll() on o.CorrectiveUserId equals o13.Id into j13
+                                            //from s13 in j13.DefaultIfEmpty()
 
-                                            join o14 in _lookup_userRepository.GetAll() on o.ReviewAndVerificationUserId equals o14.Id into j14
-                                            from s14 in j14.DefaultIfEmpty()
+                                            //join o14 in _lookup_userRepository.GetAll() on o.ReviewAndVerificationUserId equals o14.Id into j14
+                                            //from s14 in j14.DefaultIfEmpty()
 
-                                            join o15 in _lookup_userRepository.GetAll() on o.CorrectionActionTakekById equals o15.Id into j15
-                                            from s15 in j15.DefaultIfEmpty()
+                                            //join o15 in _lookup_userRepository.GetAll() on o.CorrectionActionTakekById equals o15.Id into j15
+                                            //from s15 in j15.DefaultIfEmpty()
 
-                                            join o16 in _lookup_userRepository.GetAll() on o.ReviewAndVerficationUserId equals o16.Id into j16
-                                            from s16 in j16.DefaultIfEmpty()
+                                            //join o16 in _lookup_userRepository.GetAll() on o.ReviewAndVerficationUserId equals o16.Id into j16
+                                            //from s16 in j16.DefaultIfEmpty()
 
-                                            join o17 in _lookup_userRepository.GetAll() on o.ReviewAndApprovedById equals o17.Id into j17
-                                            from s17 in j17.DefaultIfEmpty()
+                                            //join o17 in _lookup_userRepository.GetAll() on o.ReviewAndApprovedById equals o17.Id into j17
+                                            //from s17 in j17.DefaultIfEmpty()
 
-                                            join o18 in _lookup_userRepository.GetAll() on o.CorrectiveActionById equals o18.Id into j18
-                                            from s18 in j18.DefaultIfEmpty()
+                                            //join o18 in _lookup_userRepository.GetAll() on o.CorrectiveActionById equals o18.Id into j18
+                                            //from s18 in j18.DefaultIfEmpty()
 
-                                            join o19 in _lookup_userRepository.GetAll() on o.SentbackUserId equals o19.Id into j19
-                                            from s19 in j19.DefaultIfEmpty()
+                                            //join o19 in _lookup_userRepository.GetAll() on o.SentbackUserId equals o19.Id into j19
+                                            //from s19 in j19.DefaultIfEmpty()
 
-                                            join o20 in _lookup_userRepository.GetAll() on o.ActionVerfiedUserId equals o20.Id into j20
-                                            from s20 in j20.DefaultIfEmpty()
+                                            //join o20 in _lookup_userRepository.GetAll() on o.ActionVerfiedUserId equals o20.Id into j20
+                                            //from s20 in j20.DefaultIfEmpty()
 
-                                            join o21 in _lookup_organizationUnitRepository.GetAll() on o.OrganizationUnitId equals o21.Id into j21
-                                            from s21 in j21.DefaultIfEmpty()
-
-                                            select new GetCorrectiveActionForViewDto()
+                                            //join o21 in _lookup_organizationUnitRepository.GetAll() on o.OrganizationUnitId equals o21.Id into j21
+                                            //from s21 in j21.DefaultIfEmpty()
+                                        join o15 in _lookup_userRepository.GetAll() on o.CreatorUserId equals o15.Id into j15
+                                        from s15 in j15.DefaultIfEmpty()
+                                        select new GetCorrectiveActionForViewDto()
+                                        {
+                                            CorrectiveAction = new CorrectiveActionDto
                                             {
-                                                CorrectiveAction = new CorrectiveActionDto
-                                                {
-                                                    AutoCode = o.AutoCode,
-                                                    NCCategoryId = o.NCCategoryId,
-                                                    CustomerName = o.CustomerName,
-                                                    CustomerId = o.CustomerId,
-                                                    CustomerRepresentative = o.CustomerRepresentative,
-                                                    CustomerContact = o.CustomerContact,
-                                                    CustomerEmail = o.CustomerEmail,
-                                                    ProcessDescription = o.ProcessDescription,
-                                                    ProcessLocation = o.ProcessLocation,
-                                                    ProductDescription = o.ProductDescription,
-                                                    BatchNo = o.BatchNo,
-                                                    ProductionDate = o.ProductionDate,
-                                                    DesignDescription = o.DesignDescription,
-                                                    DesignFileNo = o.DesignFileNo,
-                                                    CurrentVersion = o.CurrentVersion,
-                                                    ServiceDescription = o.ServiceDescription,
-                                                    ServiceLocation = o.ServiceLocation,
-                                                    ServiceCustomer = o.ServiceCustomer,
-                                                    DateOfService = o.DateOfService,
-                                                    FieldStaff = o.FieldStaff,
-                                                    LegalIssue = o.LegalIssue,
-                                                    ExternalAuthority = o.ExternalAuthority,
-                                                    Jurisdiction = o.Jurisdiction,
-                                                    CaseId = o.CaseId,
-                                                    SupplierName = o.SupplierName,
-                                                    SupplierId = o.SupplierId,
-                                                    SupplierContact = o.SupplierContact,
-                                                    SupplierLocation = o.SupplierLocation,
-                                                    POId = o.POId,
-                                                    DateofProduct = o.DateofProduct,
-                                                    EquipmentName = o.EquipmentName,
-                                                    EquipmentId = o.EquipmentId,
-                                                    EquipmentLocation = o.EquipmentLocation,
-                                                    EquipmentIssueType = o.EquipmentIssueType,
-                                                    HSEIssueType = o.HSEIssueType,
-                                                    HSEIssueSubType = o.HSEIssueSubType,
-                                                    EquipmentType = o.EquipmentType,
-                                                    SupplierEmail = o.SupplierEmail,
-                                                    NCSubject = o.NCSubject,
-                                                    NCDescription = o.NCDescription,
-                                                    NCSignature = o.NCSignature,
-                                                    IsAccepted = o.IsAccepted,
-                                                    IsAcceptedReason = o.IsAcceptedReason,
-                                                    IsReassign = o.IsReassign,
-                                                    MRSignature = o.MRSignature,
-                                                    CorrectionDueDate = o.CorrectionDueDate,
-                                                    CorrectionStatus = o.CorrectionStatus,
-                                                    CorrectionVerificationDueDate = o.CorrectionVerificationDueDate,
-                                                    CorrectionVerificationStatus = o.CorrectionVerificationStatus,
-                                                    InvestigationDueDate = o.InvestigationDueDate,
-                                                    InvestigationStatus = o.InvestigationStatus,
-                                                    ReviewAndApproveDate = o.ReviewAndApproveDate,
-                                                    ReviewAndApproveStatus = o.ReviewAndApproveStatus,
-                                                    CorrectiveDate = o.CorrectiveDate,
-                                                    CorrectiveStatus = o.CorrectiveStatus,
-                                                    ReviewAndVerificationDate = o.ReviewAndVerificationDate,
-                                                    ReviewAndVerificationStatus = o.ReviewAndVerificationStatus,
-                                                    CorrectionDescription = o.CorrectionDescription,
-                                                    CorrectionImplementationDate = o.CorrectionImplementationDate,
-                                                    CorrectionSingature = o.CorrectionSingature,
-                                                    ReviewAndVerficationDescription = o.ReviewAndVerficationDescription,
-                                                    ReviewAndVerficationDate = o.ReviewAndVerficationDate,
-                                                    ReviewAndVerficationSignature = o.ReviewAndVerficationSignature,
-                                                    InvestigationDescription = o.InvestigationDescription,
-                                                    RCAMethod = o.RCAMethod,
-                                                    IsConclusion = o.IsConclusion,
-                                                    ConclusionReason = o.ConclusionReason,
-                                                    CorrectiveDescription = o.CorrectiveDescription,
-                                                    IsProposedRequired = o.IsProposedRequired,
-                                                    RCADate = o.RCADate,
-                                                    RCASignature = o.RCASignature,
-                                                    IsReviewAndApproved = o.IsReviewAndApproved,
-                                                    ReviewAndApprovedSignature = o.ReviewAndApprovedSignature,
-                                                    CorrectiveActionId = o.CorrectiveActionId,
-                                                    CorrectiveActionComments = o.CorrectiveActionComments,
-                                                    CorrectiveActionSignature = o.CorrectiveActionSignature,
-                                                    CorrectiveActionDate = o.CorrectiveActionDate,
-                                                    IsRequired = o.IsRequired,
-                                                    IsConcerned = o.IsConcerned,
-                                                    IsNotified = o.IsNotified,
-                                                    IsEffective = o.IsEffective,
-                                                    ActionSignature = o.ActionSignature,
-                                                    Id = o.Id,
-                                                    Status = o.Status,
-                                                    CreationTime = o.CreationTime
+                                                AutoCode = o.AutoCode,
+                                                NCCategoryId = o.NCCategoryId,
+                                                CustomerName = o.CustomerName,
+                                                CustomerId = o.CustomerId,
+                                                CustomerRepresentative = o.CustomerRepresentative,
+                                                CustomerContact = o.CustomerContact,
+                                                CustomerEmail = o.CustomerEmail,
+                                                ProcessDescription = o.ProcessDescription,
+                                                ProcessLocation = o.ProcessLocation,
+                                                ProductDescription = o.ProductDescription,
+                                                BatchNo = o.BatchNo,
+                                                ProductionDate = o.ProductionDate,
+                                                DesignDescription = o.DesignDescription,
+                                                DesignFileNo = o.DesignFileNo,
+                                                CurrentVersion = o.CurrentVersion,
+                                                ServiceDescription = o.ServiceDescription,
+                                                ServiceLocation = o.ServiceLocation,
+                                                ServiceCustomer = o.ServiceCustomer,
+                                                DateOfService = o.DateOfService,
+                                                FieldStaff = o.FieldStaff,
+                                                LegalIssue = o.LegalIssue,
+                                                ExternalAuthority = o.ExternalAuthority,
+                                                Jurisdiction = o.Jurisdiction,
+                                                CaseId = o.CaseId,
+                                                SupplierName = o.SupplierName,
+                                                SupplierId = o.SupplierId,
+                                                SupplierContact = o.SupplierContact,
+                                                SupplierLocation = o.SupplierLocation,
+                                                POId = o.POId,
+                                                DateofProduct = o.DateofProduct,
+                                                EquipmentName = o.EquipmentName,
+                                                EquipmentId = o.EquipmentId,
+                                                EquipmentLocation = o.EquipmentLocation,
+                                                EquipmentIssueType = o.EquipmentIssueType,
+                                                HSEIssueType = o.HSEIssueType,
+                                                HSEIssueSubType = o.HSEIssueSubType,
+                                                EquipmentType = o.EquipmentType,
+                                                SupplierEmail = o.SupplierEmail,
+                                                NCSubject = o.NCSubject,
+                                                NCDescription = o.NCDescription,
+                                                NCSignature = o.NCSignature,
+                                                IsAccepted = o.IsAccepted,
+                                                IsAcceptedReason = o.IsAcceptedReason,
+                                                IsReassign = o.IsReassign,
+                                                MRSignature = o.MRSignature,
+                                                CorrectionDueDate = o.CorrectionDueDate,
+                                                CorrectionStatus = o.CorrectionStatus,
+                                                CorrectionVerificationDueDate = o.CorrectionVerificationDueDate,
+                                                CorrectionVerificationStatus = o.CorrectionVerificationStatus,
+                                                InvestigationDueDate = o.InvestigationDueDate,
+                                                InvestigationStatus = o.InvestigationStatus,
+                                                ReviewAndApproveDate = o.ReviewAndApproveDate,
+                                                ReviewAndApproveStatus = o.ReviewAndApproveStatus,
+                                                CorrectiveDate = o.CorrectiveDate,
+                                                CorrectiveStatus = o.CorrectiveStatus,
+                                                ReviewAndVerificationDate = o.ReviewAndVerificationDate,
+                                                ReviewAndVerificationStatus = o.ReviewAndVerificationStatus,
+                                                CorrectionDescription = o.CorrectionDescription,
+                                                CorrectionImplementationDate = o.CorrectionImplementationDate,
+                                                CorrectionSingature = o.CorrectionSingature,
+                                                ReviewAndVerficationDescription = o.ReviewAndVerficationDescription,
+                                                ReviewAndVerficationDate = o.ReviewAndVerficationDate,
+                                                ReviewAndVerficationSignature = o.ReviewAndVerficationSignature,
+                                                InvestigationDescription = o.InvestigationDescription,
+                                                RCAMethod = o.RCAMethod,
+                                                IsConclusion = o.IsConclusion,
+                                                ConclusionReason = o.ConclusionReason,
+                                                CorrectiveDescription = o.CorrectiveDescription,
+                                                IsProposedRequired = o.IsProposedRequired,
+                                                RCADate = o.RCADate,
+                                                RCASignature = o.RCASignature,
+                                                IsReviewAndApproved = o.IsReviewAndApproved,
+                                                ReviewAndApprovedSignature = o.ReviewAndApprovedSignature,
+                                                CorrectiveActionId = o.CorrectiveActionId,
+                                                CorrectiveActionComments = o.CorrectiveActionComments,
+                                                CorrectiveActionSignature = o.CorrectiveActionSignature,
+                                                CorrectiveActionDate = o.CorrectiveActionDate,
+                                                IsRequired = o.IsRequired,
+                                                IsConcerned = o.IsConcerned,
+                                                IsNotified = o.IsNotified,
+                                                IsEffective = o.IsEffective,
+                                                ActionSignature = o.ActionSignature,
+                                                Id = o.Id,
+                                                Status = o.Status,
+                                                CreationTime = o.CreationTime,
+                                                CreatorUserId = o.CreatorUserId
 
-                                                },
-                                                InternalAuditScheduleAuditPurpose = s2 == null || s2.AuditPurpose == null ? "" : s2.AuditPurpose.ToString(),
-                                                OrganizationUnitDisplayName = s3 == null || s3.DisplayName == null ? "" : s3.DisplayName.ToString(),
-                                                DocumentManagementDocumentName = s4 == null || s4.DocumentName == null ? "" : s4.DocumentName.ToString(),
-                                                OrganizationUnitDisplayName2 = s5 == null || s5.DisplayName == null ? "" : s5.DisplayName.ToString(),
-                                                UserName = s6 == null || s6.Name == null ? "" : s6.Name.ToString(),
-                                                OrganizationUnitDisplayName3 = s7 == null || s7.DisplayName == null ? "" : s7.DisplayName.ToString(),
-                                                UserName2 = s8 == null || s8.Name == null ? "" : s8.Name.ToString(),
-                                                UserName3 = s9 == null || s9.Name == null ? "" : s9.Name.ToString(),
-                                                UserName4 = s10 == null || s10.Name == null ? "" : s10.Name.ToString(),
-                                                UserName5 = s11 == null || s11.Name == null ? "" : s11.Name.ToString(),
-                                                UserName6 = s12 == null || s12.Name == null ? "" : s12.Name.ToString(),
-                                                UserName7 = s13 == null || s13.Name == null ? "" : s13.Name.ToString(),
-                                                UserName8 = s14 == null || s14.Name == null ? "" : s14.Name.ToString(),
-                                                UserName9 = s15 == null || s15.Name == null ? "" : s15.Name.ToString(),
-                                                UserName10 = s16 == null || s16.Name == null ? "" : s16.Name.ToString(),
-                                                UserName11 = s17 == null || s17.Name == null ? "" : s17.Name.ToString(),
-                                                UserName12 = s18 == null || s18.Name == null ? "" : s18.Name.ToString(),
-                                                UserName13 = s19 == null || s19.Name == null ? "" : s19.Name.ToString(),
-                                                UserName14 = s20 == null || s20.Name == null ? "" : s20.Name.ToString(),
-                                                OrganizationUnitDisplayName4 = s21 == null || s21.DisplayName == null ? "" : s21.DisplayName.ToString()
-                                            };
+                                            },
+                                            //    InternalAuditScheduleAuditPurpose = s2 == null || s2.AuditPurpose == null ? "" : s2.AuditPurpose.ToString(),
+                                            OrganizationUnitDisplayName = s3 == null || s3.DisplayName == null ? "" : s3.DisplayName.ToString(),
+                                            //     DocumentManagementDocumentName = s4 == null || s4.DocumentName == null ? "" : s4.DocumentName.ToString(),
+                                            OrganizationUnitDisplayName2 = s5 == null || s5.DisplayName == null ? "" : s5.DisplayName.ToString(),
+                                            UserName = s6 == null || s6.Name == null ? "" : s6.Name.ToString(),
+                                            OrganizationUnitDisplayName3 = s7 == null || s7.DisplayName == null ? "" : s7.DisplayName.ToString(),
+                                            //UserName2 = s8 == null || s8.Name == null ? "" : s8.Name.ToString(),
+                                            //UserName3 = s9 == null || s9.Name == null ? "" : s9.Name.ToString(),
+                                            //UserName4 = s10 == null || s10.Name == null ? "" : s10.Name.ToString(),
+                                            //UserName5 = s11 == null || s11.Name == null ? "" : s11.Name.ToString(),
+                                            //UserName6 = s12 == null || s12.Name == null ? "" : s12.Name.ToString(),
+                                            //UserName7 = s13 == null || s13.Name == null ? "" : s13.Name.ToString(),
+                                            //UserName8 = s14 == null || s14.Name == null ? "" : s14.Name.ToString(),
+                                            UserName9 = s15 == null || s15.FullName == null ? "" : s15.FullName.ToString(),
+                                            //UserName10 = s16 == null || s16.Name == null ? "" : s16.Name.ToString(),
+                                            //UserName11 = s17 == null || s17.Name == null ? "" : s17.Name.ToString(),
+                                            //UserName12 = s18 == null || s18.Name == null ? "" : s18.Name.ToString(),
+                                            //UserName13 = s19 == null || s19.Name == null ? "" : s19.Name.ToString(),
+                                            //UserName14 = s20 == null || s20.Name == null ? "" : s20.Name.ToString(),
+                                            //OrganizationUnitDisplayName4 = s21 == null || s21.DisplayName == null ? "" : s21.DisplayName.ToString(),
+                                            IsMR = IsMR(),
+                                        };
 
-                    var totalCount = await filteredCorrectiveActions.CountAsync();
+                var totalCount = await filteredCorrectiveActions.CountAsync();
 
                     return new PagedResultDto<GetCorrectiveActionForViewDto>(
                         totalCount,
