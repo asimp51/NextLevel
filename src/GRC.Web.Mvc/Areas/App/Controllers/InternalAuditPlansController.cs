@@ -38,6 +38,8 @@ using ChartJSCore.Models;
 using DocumentFormat.OpenXml.Bibliography;
 using OpenXmlPowerTools;
 using GRC.MRM;
+using Microsoft.CodeAnalysis;
+using Org.BouncyCastle.Pkcs;
 
 namespace GRC.Web.Areas.App.Controllers
 {
@@ -81,9 +83,11 @@ namespace GRC.Web.Areas.App.Controllers
         private readonly IRepository<ChecklistQuestionOrganizationProcess> _checklistQuestionOrganizationProcessRepository;
         private readonly IRepository<OrganizationProcess> _organizationProcessRepository;
         private readonly IRepository<InternalAuditActivityDepartment> _internalAuditActivityDepartmentRepository;
+        private readonly IRepository<AuditFinding> _auditFindingRepository;
 
-        public InternalAuditPlansController(UserManager userManager, IRepository<InternalAuditActivityDepartment> internalAuditActivityDepartmentRepository, IRepository<InternalAuditActivity> internalAuditActivityRepository, IRepository<InternalAuditActivityAuditTeam> internalAuditActivityAuditTeamRepository, IPerRequestSessionCache sessionCache, IUnitOfWorkManager unitOfWorkManager, IRepository<OrganizationProcess> organizationProcessRepository, IRepository<ChecklistQuestionOrganizationProcess> checklistQuestionOrganizationProcessRepository, IRepository<Role> roleRepository, IRepository<UserRole, long> userRoleRepository, IRepository<AuditQuestion> auditQuestionRepository, IRepository<InternalAuditPlanChecklist> internalAuditPlanChecklistRepository, IRepository<ChecklistDetail> checklistDetailRepository, IRepository<ChecklistQuestion> checklistQuestionRepository, IRepository<ChecklistSubClause> checklistSubClauseRepository, IRepository<ManagementSystemType> managementSystemTypeRepository, IRepository<ChecklistMaster> checklistMastersRepository, IRepository<InternalAuditPlanAuditTeam> internalAuditPlanAuditTeamRepository, IRepository<InternalAuditPlanAuditor> internalAuditPlanAuditorRepository, IRepository<User, long> userRepository, IRepository<LTAuditType> ltAuditTypeRepository, IRepository<InternalAuditSchedule> internalAuditScheduleRepository, IRepository<InternalAuditPlan> internalAuditPlanRepository, IInternalAuditPlansAppService internalAuditPlansAppService, IRepository<InternalAuditScheduleAuditCriterias> internalAuditScheduleAuditCriteriasRepository, IInternalAuditSchedulesAppService internalAuditSchedulesAppService, IRepository<OrganizationUnit, long> organizationUnitRepository, IRepository<InternalAuditScheduleDepartments> internalAuditScheduleDepartmentsRepository, IRepository<LTAuditCriteria> ltAuditCriteriaRepository, IRepository<LTAuditType, int> lookup_ltAuditTypeRepository, IManagementReviewsAppService managementReviewsAppService)
+        public InternalAuditPlansController(IRepository<AuditFinding> auditFindingRepository,UserManager userManager, IRepository<InternalAuditActivityDepartment> internalAuditActivityDepartmentRepository, IRepository<InternalAuditActivity> internalAuditActivityRepository, IRepository<InternalAuditActivityAuditTeam> internalAuditActivityAuditTeamRepository, IPerRequestSessionCache sessionCache, IUnitOfWorkManager unitOfWorkManager, IRepository<OrganizationProcess> organizationProcessRepository, IRepository<ChecklistQuestionOrganizationProcess> checklistQuestionOrganizationProcessRepository, IRepository<Role> roleRepository, IRepository<UserRole, long> userRoleRepository, IRepository<AuditQuestion> auditQuestionRepository, IRepository<InternalAuditPlanChecklist> internalAuditPlanChecklistRepository, IRepository<ChecklistDetail> checklistDetailRepository, IRepository<ChecklistQuestion> checklistQuestionRepository, IRepository<ChecklistSubClause> checklistSubClauseRepository, IRepository<ManagementSystemType> managementSystemTypeRepository, IRepository<ChecklistMaster> checklistMastersRepository, IRepository<InternalAuditPlanAuditTeam> internalAuditPlanAuditTeamRepository, IRepository<InternalAuditPlanAuditor> internalAuditPlanAuditorRepository, IRepository<User, long> userRepository, IRepository<LTAuditType> ltAuditTypeRepository, IRepository<InternalAuditSchedule> internalAuditScheduleRepository, IRepository<InternalAuditPlan> internalAuditPlanRepository, IInternalAuditPlansAppService internalAuditPlansAppService, IRepository<InternalAuditScheduleAuditCriterias> internalAuditScheduleAuditCriteriasRepository, IInternalAuditSchedulesAppService internalAuditSchedulesAppService, IRepository<OrganizationUnit, long> organizationUnitRepository, IRepository<InternalAuditScheduleDepartments> internalAuditScheduleDepartmentsRepository, IRepository<LTAuditCriteria> ltAuditCriteriaRepository, IRepository<LTAuditType, int> lookup_ltAuditTypeRepository, IManagementReviewsAppService managementReviewsAppService)
         {
+            _auditFindingRepository = auditFindingRepository;
             _userManager = userManager;
             _internalAuditPlansAppService = internalAuditPlansAppService;
             _internalAuditPlanRepository = internalAuditPlanRepository;
@@ -877,7 +881,7 @@ namespace GRC.Web.Areas.App.Controllers
             return View(viewModel);
         }
         [HttpPost]
-        public async Task<PartialViewResult> AddEditQuestion(int id, int ChecklistSubClauseId, int ChecklistMasterClauseId, int InternalAuditPlanChecklistId, string flow = "", int CLC = 1)
+        public async Task<PartialViewResult> AddEditQuestion(int id, int ChecklistSubClauseId,int PlanId, int ChecklistMasterClauseId, int InternalAuditPlanChecklistId, string flow = "", int CLC = 1)
         {
             ChecklistQuestion getChecklistQuestionForEditOutput = null;
             //int CLQ = 0;
@@ -896,7 +900,11 @@ namespace GRC.Web.Areas.App.Controllers
                 //    CLC = 0;
                 //}
                 AuditQ = ObjectMapper.Map<CreateOrEditAuditQuestionDto>((from aq in _auditQuestionRepository.GetAll()
-                                                                         where aq.QuestionId == getChecklistQuestionForEditOutput.Id && aq.ChecklistSubClauseId == ChecklistSubClauseId && aq.InternalAuditPlanChecklistId == InternalAuditPlanChecklistId
+                                                                         join pck in _internalAuditPlanChecklistRepository.GetAll() on aq.InternalAuditPlanChecklistId equals pck.Id
+                                                                         where aq.QuestionId == getChecklistQuestionForEditOutput.Id
+                                                                         && aq.ChecklistSubClauseId == ChecklistSubClauseId
+                                                                         && aq.InternalAuditPlanChecklistId == InternalAuditPlanChecklistId
+                                                                        && pck.InternalAuditPlanId == PlanId
                                                                          select aq).FirstOrDefault()) ?? new CreateOrEditAuditQuestionDto();
             }
             else if (flow == "Previous")
@@ -914,7 +922,11 @@ namespace GRC.Web.Areas.App.Controllers
                     CLC = _checklistQuestionRepository.GetAll().Where(c => c.ChecklistSubClauseId == ChecklistSubClauseId && c.Id < id).ToList().Count + 1;
                 }
                 AuditQ = ObjectMapper.Map<CreateOrEditAuditQuestionDto>((from aq in _auditQuestionRepository.GetAll()
-                                                                         where aq.QuestionId == getChecklistQuestionForEditOutput.Id && aq.ChecklistSubClauseId == ChecklistSubClauseId && aq.InternalAuditPlanChecklistId == InternalAuditPlanChecklistId
+                                                                         join pck in _internalAuditPlanChecklistRepository.GetAll() on aq.InternalAuditPlanChecklistId equals pck.Id
+                                                                         where aq.QuestionId == getChecklistQuestionForEditOutput.Id
+                                                                         && aq.ChecklistSubClauseId == ChecklistSubClauseId
+                                                                         && aq.InternalAuditPlanChecklistId == InternalAuditPlanChecklistId
+                                                                        && pck.InternalAuditPlanId == PlanId
                                                                          select aq).FirstOrDefault()) ?? new CreateOrEditAuditQuestionDto();
             }
             else
@@ -947,13 +959,21 @@ namespace GRC.Web.Areas.App.Controllers
                     if (getChecklistQuestionForEditOutput.Id != 0)
                     {
                         AuditQ = ObjectMapper.Map<CreateOrEditAuditQuestionDto>((from aq in _auditQuestionRepository.GetAll()
-                                                                                 where aq.QuestionId == getChecklistQuestionForEditOutput.Id && aq.ChecklistSubClauseId == ChecklistSubClauseId && aq.InternalAuditPlanChecklistId == InternalAuditPlanChecklistId
+                                                                                 join pck in _internalAuditPlanChecklistRepository.GetAll() on aq.InternalAuditPlanChecklistId equals pck.Id
+                                                                                 where aq.QuestionId == getChecklistQuestionForEditOutput.Id
+                                                                                 && aq.ChecklistSubClauseId == ChecklistSubClauseId
+                                                                                 && aq.InternalAuditPlanChecklistId == InternalAuditPlanChecklistId
+                                                                                && pck.InternalAuditPlanId == PlanId
                                                                                  select aq).FirstOrDefault()) ?? new CreateOrEditAuditQuestionDto();
                     }
                     else
                     {
                         AuditQ = ObjectMapper.Map<CreateOrEditAuditQuestionDto>((from aq in _auditQuestionRepository.GetAll()
-                                                                                 where aq.QuestionId == getChecklistQuestionForEditOutput.Id && aq.ChecklistSubClauseId == ChecklistSubClauseId && aq.InternalAuditPlanChecklistId == InternalAuditPlanChecklistId
+                                                                                 join pck in _internalAuditPlanChecklistRepository.GetAll() on aq.InternalAuditPlanChecklistId equals pck.Id
+                                                                                 where aq.QuestionId == getChecklistQuestionForEditOutput.Id
+                                                                                 && aq.ChecklistSubClauseId == ChecklistSubClauseId
+                                                                                 && aq.InternalAuditPlanChecklistId == InternalAuditPlanChecklistId
+                                                                                && pck.InternalAuditPlanId == PlanId
                                                                                  select aq).FirstOrDefault()) ?? new CreateOrEditAuditQuestionDto();
                     }
                 }
@@ -961,8 +981,12 @@ namespace GRC.Web.Areas.App.Controllers
                 {
                     getChecklistQuestionForEditOutput = _checklistQuestionRepository.GetAll().Where(c => c.Id == id && c.ChecklistSubClauseId == ChecklistSubClauseId).FirstOrDefault();
                     AuditQ = ObjectMapper.Map<CreateOrEditAuditQuestionDto>((from aq in _auditQuestionRepository.GetAll()
-                                                                             where aq.QuestionId == getChecklistQuestionForEditOutput.Id && aq.ChecklistSubClauseId == ChecklistSubClauseId && aq.InternalAuditPlanChecklistId == InternalAuditPlanChecklistId
-                                                                             select aq).FirstOrDefault()) ?? new CreateOrEditAuditQuestionDto();
+                                                                             join pck in _internalAuditPlanChecklistRepository.GetAll() on aq.InternalAuditPlanChecklistId equals pck.Id
+                                                                             where aq.QuestionId == getChecklistQuestionForEditOutput.Id
+                                                                             && aq.ChecklistSubClauseId == ChecklistSubClauseId 
+                                                                             && aq.InternalAuditPlanChecklistId == InternalAuditPlanChecklistId
+                                                                            && pck.InternalAuditPlanId == PlanId
+                                                                              select aq).FirstOrDefault()) ?? new CreateOrEditAuditQuestionDto();
 
                 }
             }
@@ -1351,7 +1375,7 @@ namespace GRC.Web.Areas.App.Controllers
         }
 
         [HttpPost]
-        public PartialViewResult AddEditQuestionByProcess(int id, int OrganizationProcessId, int ChecklistSubClauseId, int InternalAuditPlanChecklistId, string flow = "", int CLC = 1)
+        public PartialViewResult AddEditQuestionByProcess(int id, int OrganizationProcessId, int PlanId, int ChecklistSubClauseId, int InternalAuditPlanChecklistId, string flow = "", int CLC = 1)
         {
             ChecklistQuestion getChecklistQuestionForEditOutput = null;
             int CLQ = 0;
@@ -1384,10 +1408,12 @@ namespace GRC.Web.Areas.App.Controllers
                 //    CLC = 0;
                 //}
                 AuditQ = (from aq in _auditQuestionRepository.GetAll()
+                          join pck in _internalAuditPlanChecklistRepository.GetAll() on aq.InternalAuditPlanChecklistId equals pck.Id 
                           where aq.QuestionId == getChecklistQuestionForEditOutput.Id
                           && aq.ChecklistSubClauseId == ChecklistSubClauseId
                         && aq.OrganizationProessId == OrganizationProcessId
                         && aq.InternalAuditPlanChecklistId == InternalAuditPlanChecklistId
+                        && pck.InternalAuditPlanId==PlanId
                           select new CreateOrEditAuditQuestionDto
                           {
                               Id = aq.Id,
@@ -1440,10 +1466,12 @@ namespace GRC.Web.Areas.App.Controllers
                            select clq).ToList().Count + 1;
                 }
                 AuditQ = (from aq in _auditQuestionRepository.GetAll()
+                          join pck in _internalAuditPlanChecklistRepository.GetAll() on aq.InternalAuditPlanChecklistId equals pck.Id 
                           where aq.QuestionId == getChecklistQuestionForEditOutput.Id
                           && aq.ChecklistSubClauseId == ChecklistSubClauseId
-                         && aq.OrganizationProessId == OrganizationProcessId
-                         && aq.InternalAuditPlanChecklistId == InternalAuditPlanChecklistId
+                        && aq.OrganizationProessId == OrganizationProcessId
+                        && aq.InternalAuditPlanChecklistId == InternalAuditPlanChecklistId
+                        && pck.InternalAuditPlanId==PlanId
                           select new CreateOrEditAuditQuestionDto
                           {
                               Id = aq.Id,
@@ -1473,11 +1501,13 @@ namespace GRC.Web.Areas.App.Controllers
                     if (getChecklistQuestionForEditOutput.Id != 0)
                     {
                         AuditQ = (from aq in _auditQuestionRepository.GetAll()
-                                  where aq.QuestionId == getChecklistQuestionForEditOutput.Id
-                                  && aq.ChecklistSubClauseId == ChecklistSubClauseId
+                                   join pck in _internalAuditPlanChecklistRepository.GetAll() on aq.InternalAuditPlanChecklistId equals pck.Id
+                                   where aq.QuestionId == getChecklistQuestionForEditOutput.Id
+                                   && aq.ChecklistSubClauseId == ChecklistSubClauseId
                                  && aq.OrganizationProessId == OrganizationProcessId
                                  && aq.InternalAuditPlanChecklistId == InternalAuditPlanChecklistId
-                                  select new CreateOrEditAuditQuestionDto
+                                 && pck.InternalAuditPlanId == PlanId
+                                   select new CreateOrEditAuditQuestionDto
                                   {
                                       Id = aq.Id,
                                       Description = aq.Description,
@@ -1495,11 +1525,13 @@ namespace GRC.Web.Areas.App.Controllers
                     else
                     {
                         AuditQ = (from aq in _auditQuestionRepository.GetAll()
-                                  where aq.QuestionId == getChecklistQuestionForEditOutput.Id
-                                  && aq.ChecklistSubClauseId == ChecklistSubClauseId
+                                   join pck in _internalAuditPlanChecklistRepository.GetAll() on aq.InternalAuditPlanChecklistId equals pck.Id
+                                   where aq.QuestionId == getChecklistQuestionForEditOutput.Id
+                                   && aq.ChecklistSubClauseId == ChecklistSubClauseId
                                  && aq.OrganizationProessId == OrganizationProcessId
-                                 & aq.InternalAuditPlanChecklistId == InternalAuditPlanChecklistId
-                                  select new CreateOrEditAuditQuestionDto
+                                 && aq.InternalAuditPlanChecklistId == InternalAuditPlanChecklistId
+                                 && pck.InternalAuditPlanId == PlanId
+                                   select new CreateOrEditAuditQuestionDto
                                   {
                                       Id = aq.Id,
                                       Description = aq.Description,
@@ -1523,11 +1555,13 @@ namespace GRC.Web.Areas.App.Controllers
                                                          where clq.ChecklistSubClauseId == ChecklistSubClauseId && clr.OrganizationProcessId == OrganizationProcessId
                                                          select clq).FirstOrDefault();
                     AuditQ = (from aq in _auditQuestionRepository.GetAll()
-                              where aq.QuestionId == getChecklistQuestionForEditOutput.Id
-                              && aq.ChecklistSubClauseId == ChecklistSubClauseId
-                              && aq.OrganizationProessId == OrganizationProcessId
-                              && aq.InternalAuditPlanChecklistId == InternalAuditPlanChecklistId
-                              select new CreateOrEditAuditQuestionDto
+                               join pck in _internalAuditPlanChecklistRepository.GetAll() on aq.InternalAuditPlanChecklistId equals pck.Id
+                               where aq.QuestionId == getChecklistQuestionForEditOutput.Id
+                               && aq.ChecklistSubClauseId == ChecklistSubClauseId
+                             && aq.OrganizationProessId == OrganizationProcessId
+                             && aq.InternalAuditPlanChecklistId == InternalAuditPlanChecklistId
+                             && pck.InternalAuditPlanId == PlanId
+                               select new CreateOrEditAuditQuestionDto
                               {
                                   Id = aq.Id,
                                   Description = aq.Description,
