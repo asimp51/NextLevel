@@ -2958,7 +2958,16 @@ namespace GRC.CAR
             if (data.Count > 0)
                 output.CorrectiveAction.IsMR = true;
             output.MyFiles = await GetFilesInSubfolder("CorrectiveAction/" + correctiveAction.Id);
-
+            foreach (var file in output.MyFiles)
+            {
+                if (!string.IsNullOrEmpty(file.FileName)) 
+                {
+                    var key = Path.GetFileNameWithoutExtension(file.FileName); 
+                    var value = file.FileName; 
+                    output.check[key] = value; 
+                }
+            }
+            output.TestLogo = correctiveAction.TenantId;
             if (output.CorrectiveAction.NCSourceId != null)
             {
                 var _lookupNCSource = await _lookup_ncSourceRepository.FirstOrDefaultAsync((int)output.CorrectiveAction.NCSourceId);
@@ -3077,6 +3086,11 @@ namespace GRC.CAR
             {
                 var _lookupUser = await _lookup_userRepository.FirstOrDefaultAsync((long)output.CorrectiveAction.ActionVerfiedUserId);
                 output.UserName14 = _lookupUser?.FullName?.ToString();
+            }
+            if (output.CorrectiveAction.RCAUser != null)
+            {
+                var _lookupUser = await _lookup_userRepository.FirstOrDefaultAsync((long)output.CorrectiveAction.RCAUser);
+                output.UserName19 = _lookupUser?.FullName?.ToString();
             }
 
             if (output.CorrectiveAction.OrganizationUnitId != null)
