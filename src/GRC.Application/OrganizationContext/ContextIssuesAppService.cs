@@ -60,37 +60,60 @@ namespace GRC.OrganizationContext
                organizationUnitId = groupedUsers.Key,
                count = groupedUsers.Count()
            }).ToDictionaryAsync(x => x.organizationUnitId, y => y.count);
-            if (await UserManager.IsInRoleAsync(await UserManager.FindByIdAsync(AbpSession.UserId.ToString()), "Admin"))
-            {
-                return await _lookup_organizationUnitRepository.GetAll()
-                    .Where(c => c.ParentId == Id)
+            //  if (await UserManager.IsInRoleAsync(await UserManager.FindByIdAsync(AbpSession.UserId.ToString()), "Admin"))
+            //   {
+            var Departments = await GetAllChildAndInnerChildEntities(Id);
+            return Departments
              .Select(organizationUnit => new RiskOrganizationUnitLookupTableDto
              {
                  Id = organizationUnit.Id,
                  DisplayName = organizationUnit == null || organizationUnit.DisplayName == null ? "" : organizationUnit.DisplayName.ToString(),
                  ProcessCount = organizationUnitProcessCounts.ContainsKey(organizationUnit.Id) ? organizationUnitProcessCounts[organizationUnit.Id] : 0
 
-             }).ToListAsync();
+             }).ToList();
 
-            }
-            else
-            {
-                var organizationUnitIds = _httpContextAccessor.HttpContext.User.Claims
-             .Where(c => c.Type == "Application_ParentOrganizationUnits").Select(c => JsonConvert.DeserializeObject<IEnumerable<long>>(c.Value)).FirstOrDefault().ToList();
+          //  }
+           // else
+           // {
+           //     var organizationUnitIds = _httpContextAccessor.HttpContext.User.Claims
+           //  .Where(c => c.Type == "Application_ParentOrganizationUnits").Select(c => JsonConvert.DeserializeObject<IEnumerable<long>>(c.Value)).FirstOrDefault().ToList();
 
-                return await _lookup_organizationUnitRepository.GetAll().Where(c => organizationUnitIds.Contains(c.Id))
-           .Select(organizationUnit => new RiskOrganizationUnitLookupTableDto
-           {
-               Id = organizationUnit.Id,
-               DisplayName = organizationUnit == null || organizationUnit.DisplayName == null ? "" : organizationUnit.DisplayName.ToString(),
-               ProcessCount = organizationUnitProcessCounts.ContainsKey(organizationUnit.Id) ? organizationUnitProcessCounts[organizationUnit.Id] : 0
+           //     return await _lookup_organizationUnitRepository.GetAll().Where(c => organizationUnitIds.Contains(c.Id))
+           //.Select(organizationUnit => new RiskOrganizationUnitLookupTableDto
+           //{
+           //    Id = organizationUnit.Id,
+           //    DisplayName = organizationUnit == null || organizationUnit.DisplayName == null ? "" : organizationUnit.DisplayName.ToString(),
+           //    ProcessCount = organizationUnitProcessCounts.ContainsKey(organizationUnit.Id) ? organizationUnitProcessCounts[organizationUnit.Id] : 0
 
-           }).ToListAsync();
+           //}).ToListAsync();
 
 
-            }
+           // }
         }
+        public async Task<List<OrganizationUnit>> GetAllChildAndInnerChildEntities(long parentId)
+        {
+            var allChildEntities = new List<OrganizationUnit>();
 
+            // Recursive function to get all child and inner child entities  
+            async Task GetChildEntities(long parentId)
+            {
+                var childEntities = await _lookup_organizationUnitRepository.GetAll()
+                    .Where(c => c.ParentId == parentId)
+                    .ToListAsync();
+
+                if (childEntities.Any())
+                {
+                    allChildEntities.AddRange(childEntities);
+                    foreach (var childEntity in childEntities)
+                    {
+                        await GetChildEntities(childEntity.Id); // Recursively get child entities of the current child entities  
+                    }
+                }
+            }
+
+            await GetChildEntities(parentId);
+            return allChildEntities;
+        }
         public async Task<List<RiskOrganizationUnitLookupTableDto>> GetAllOrganizationUnitForTableDropdown()
         {
             return await _lookup_organizationUnitRepository.GetAll().Where(c => c.ParentId == null)

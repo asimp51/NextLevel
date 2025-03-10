@@ -50,7 +50,7 @@
             });
         });
 
-        function GetQuestionPartial(Qid, OrganizationProcessId, ChecklistSubClauseId, InternalAuditPlanChecklistId) {
+        function GetQuestionPartial(Qid, OrganizationProcessId,PlanId, ChecklistSubClauseId, InternalAuditPlanChecklistId) {
             debugger;
             abp.ui.setBusy();
             $.ajax({
@@ -62,7 +62,8 @@
                     "id": Qid,//id == 0 ? $("#id").val() : id,
                     "OrganizationProcessId": OrganizationProcessId,//== 0 ? $("#typeId").val() : auditTypeId
                     "ChecklistSubClauseId": ChecklistSubClauseId,
-                    "InternalAuditPlanChecklistId": InternalAuditPlanChecklistId
+                    "InternalAuditPlanChecklistId": InternalAuditPlanChecklistId,
+                    "PlanId": PlanId
                 },
                 success: function (data) {
                     abp.ui.clearBusy();
@@ -150,7 +151,9 @@
                     "OrganizationProcessId": OrganizationProcessId,
                     "ChecklistSubClauseId": ids[2], //== 0 ? $("#typeId").val() : auditTypeId
                     "CLC": $("#CLC").val(),
-                    "InternalAuditPlanChecklistId": $("#InternalAuditPlanChecklistId1").val()
+                    "InternalAuditPlanChecklistId": $("#InternalAuditPlanChecklistId1").val(),
+                    "PlanId": $("#InternalAuditPlanId").val()
+
                 },
                 success: function (data) {
                     abp.ui.clearBusy();
@@ -192,8 +195,8 @@
                     "id": 0,
                     "OrganizationProcessId": OrganizationProcessId,
                     "ChecklistSubClauseId": ChecklistSubClauseId, //== 0 ? $("#typeId").val() : auditTypeId
-                    "InternalAuditPlanChecklistId": $("#InternalAuditPlanChecklistId1").val()
-
+                    "InternalAuditPlanChecklistId": $("#InternalAuditPlanChecklistId1").val(),
+                    "PlanId": $("#InternalAuditPlanId").val()
                 },
                 success: function (data) {
                     abp.ui.clearBusy();

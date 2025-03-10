@@ -62,8 +62,9 @@
                 //    start:'bottom'
             });
 
-                $(document).on('click', '#sendBtn', function () {
+                $(document).on('click', '#sendBtn', function (e) {
         debugger
+                            e.stopImmediatePropagation();
 
          var dropDownTreeInstance = ej.base.getComponent(document.getElementById('UserIds'), 'dropdowntree');
 
