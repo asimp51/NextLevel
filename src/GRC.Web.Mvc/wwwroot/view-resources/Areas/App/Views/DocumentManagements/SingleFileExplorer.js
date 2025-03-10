@@ -111,6 +111,7 @@
         }))
 
         this.save = function () {
+            _modalManager.setBusy(true);
 
             debugger;
             r.options.autoProcessQueue = true;
@@ -132,6 +133,7 @@
                     processData: false,
                     contentType: false,
                     success: function (response) {
+                        _modalManager.setBusy(false);
 
                         abp.event.trigger('app.ReloadProjectFileApproverModel', { Id: response.result });
                         abp.event.trigger('app.createOrEditDocumentManagementModalSaved');

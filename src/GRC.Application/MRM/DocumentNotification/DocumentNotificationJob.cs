@@ -162,10 +162,10 @@ namespace GRC.Authorization.Users.Importing
 
                     var userInfo = await UserManager.GetUserByIdAsync(args.UserId.Value);
                     if(args.NotificationType==2)
-                    await _appNotifier.SendMessageAsync(userInfo.ToUserIdentifier(), args.Approval.DocumentName + " need your approval", NotificationSeverity.Info);
+                    await _appNotifier.SendMessageAsync(userInfo.ToUserIdentifier(), (args.Approval!=null ? args.Approval.DocumentName : args.WorkFlowApproval.FileName) + " need your approval", NotificationSeverity.Info);
                     else if(args.NotificationType ==3)
-                        await _appNotifier.SendMessageAsync(userInfo.ToUserIdentifier(), args.Approval.DocumentName + " is Approved", NotificationSeverity.Info);
-                    else await _appNotifier.SendMessageAsync(userInfo.ToUserIdentifier(), args.Approval.DocumentName + " is Rejected", NotificationSeverity.Info);
+                        await _appNotifier.SendMessageAsync(userInfo.ToUserIdentifier(), (args.Approval != null ? args.Approval.DocumentName : args.WorkFlowApproval.FileName) + " is Approved", NotificationSeverity.Info);
+                    else await _appNotifier.SendMessageAsync(userInfo.ToUserIdentifier(), (args.Approval != null ? args.Approval.DocumentName : args.WorkFlowApproval.FileName) + " is Rejected", NotificationSeverity.Info);
 
                     var mailMessage = new StringBuilder();
                   
