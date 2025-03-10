@@ -1497,7 +1497,7 @@ namespace GRC.Web.Areas.App.Controllers
                                                          join clq in _checklistQuestionRepository.GetAll() on clr.ChecklistQuestionId equals clq.Id
                                                          join cls in _checklistSubClauseRepository.GetAll() on clq.ChecklistSubClauseId equals cls.Id
                                                          where clq.ChecklistSubClauseId == ChecklistSubClauseId && clr.OrganizationProcessId == OrganizationProcessId
-                                                         select clq).FirstOrDefault();
+                                                         select clq).FirstOrDefault() ?? new ChecklistQuestion();
                     if (getChecklistQuestionForEditOutput.Id != 0)
                     {
                         AuditQ = (from aq in _auditQuestionRepository.GetAll()
