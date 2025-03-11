@@ -162,10 +162,10 @@ namespace GRC.Authorization.Users.Importing
 
                     var userInfo = await UserManager.GetUserByIdAsync(args.UserId.Value);
                     if(args.NotificationType==2)
-                    await _appNotifier.SendMessageAsync(userInfo.ToUserIdentifier(), args.Approval.DocumentName + " need your approval", NotificationSeverity.Info);
+                    await _appNotifier.SendMessageAsync(userInfo.ToUserIdentifier(), (args.Approval!=null ? args.Approval.DocumentName : args.WorkFlowApproval.FileName) + " need your approval", NotificationSeverity.Info);
                     else if(args.NotificationType ==3)
-                        await _appNotifier.SendMessageAsync(userInfo.ToUserIdentifier(), args.Approval.DocumentName + " is Approved", NotificationSeverity.Info);
-                    else await _appNotifier.SendMessageAsync(userInfo.ToUserIdentifier(), args.Approval.DocumentName + " is Rejected", NotificationSeverity.Info);
+                        await _appNotifier.SendMessageAsync(userInfo.ToUserIdentifier(), (args.Approval != null ? args.Approval.DocumentName : args.WorkFlowApproval.FileName) + " is Approved", NotificationSeverity.Info);
+                    else await _appNotifier.SendMessageAsync(userInfo.ToUserIdentifier(), (args.Approval != null ? args.Approval.DocumentName : args.WorkFlowApproval.FileName) + " is Rejected", NotificationSeverity.Info);
 
                     var mailMessage = new StringBuilder();
                   
@@ -173,7 +173,7 @@ namespace GRC.Authorization.Users.Importing
                     mailMessage.Replace("{EMAIL_TITLE}", "DOCUMENT NOTIFICATION");
                     mailMessage.Replace("{FullName}", userInfo.FullName);
                     mailMessage.Replace("{Sender}", usermain.FullName);
-                    mailMessage.Replace("{DocumentName}", args.Approval.DocumentName);
+                    mailMessage.Replace("{DocumentName}", (args.Approval != null ? args.Approval.DocumentName : args.WorkFlowApproval.FileName));
                     mailMessage.Replace("{THIS_YEAR}", DateTime.Now.Year.ToString());
 
                     MailMessage mail = new MailMessage

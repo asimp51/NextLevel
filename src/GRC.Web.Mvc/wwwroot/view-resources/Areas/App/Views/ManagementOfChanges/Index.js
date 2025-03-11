@@ -100,13 +100,13 @@
 						cssClass: '',
 						text: '<i class="fal fa-ellipsis-v btnfont"></i> <span class="caret"></span>',
 						items: [
-							{
-								text: app.localize('View'),
-								iconStyle: 'far fa-eye mr-2',
-								action: function (data) {
-									_viewManagementOfChangeModal.open({ id: data.record.managementOfChange.id });
-								}
-							},
+							//{
+							//	text: app.localize('View'),
+							//	iconStyle: 'far fa-eye mr-2',
+							//	action: function (data) {
+							//		_viewManagementOfChangeModal.open({ id: data.record.managementOfChange.id });
+							//	}
+							//},
 							{
 								text: app.localize('Edit'),
 								iconStyle: 'far fa-edit mr-2',

@@ -454,8 +454,13 @@ namespace GRC.Web.Areas.App.Controllers
             ViewBag.Id = id;
             return PartialView("_UploadFiles");
         }
-       
 
+        public async Task<PartialViewResult> UploadFile(int id)
+        {
+            ViewBag.Id = id;
+
+            return PartialView("_UploadFile");
+        }
         public async Task<PartialViewResult> TransferFile(int id, int Type)
         {
             var getProjectForViewDto = await _documentManagementsAppService.GetProjectChilds(id, Type, 0);

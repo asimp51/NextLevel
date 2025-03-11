@@ -8,7 +8,7 @@ namespace GRC.Authorization.Roles.Dto
 
         [Required]
         public string DisplayName { get; set; }
-        
+        public  bool IsStatic { get; set; }
         public bool IsDefault { get; set; }
     }
 }
