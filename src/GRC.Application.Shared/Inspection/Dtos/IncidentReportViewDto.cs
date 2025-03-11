@@ -54,6 +54,90 @@ namespace GRC.Inspection.Dtos
         public int IncidentInjuryCount { get; set; }
 
         public int TransportCount { get; set; }
-
+        public virtual string NotifiedUserName1 { get; set; }
+        public virtual string NotifiedUserName2 { get; set; }
+        public virtual string NotifiedUserName3 { get; set; }
+        public virtual string NotifiedUserName4 { get; set; }
+        public virtual string NotifiedUserName5 { get; set; }
+        public virtual string NotifiedUserName6 { get; set; }
+        public virtual string NotifiedUserName7 { get; set; }
+        public virtual long? NotifiedUserNameId1 { get; set; }
+        public virtual long? NotifiedUserNameId2 { get; set; }
+        public virtual long? NotifiedUserNameId3 { get; set; }
+        public virtual long? NotifiedUserNameId4 { get; set; }
+        public virtual long? NotifiedUserNameId5 { get; set; }
+        public virtual long? NotifiedUserNameId6 { get; set; }
+        public virtual long? NotifiedUserNameId7 { get; set; }
+        public virtual long? DepartmentId1 { get; set; }
+        public virtual string DepartmentName1 { get; set; }
+        public virtual int? DesignationId1 { get; set; }
+        public virtual string DesignationName1 { get; set; }
+        //
+        public virtual long? DepartmentId2 { get; set; }
+        public virtual string DepartmentName2 { get; set; }
+        public virtual int? DesignationId2 { get; set; }
+        public virtual string DesignationName2 { get; set; }
+        //
+        public virtual long? DepartmentId3 { get; set; }
+        public virtual string DepartmentName3 { get; set; }
+        public virtual int? DesignationId3 { get; set; }
+        public virtual string DesignationName3 { get; set; }
+        //   
+        public virtual long? DepartmentId4 { get; set; }
+        public virtual string DepartmentName4 { get; set; }
+        public virtual int? DesignationId4 { get; set; }
+        public virtual string DesignationName4 { get; set; }
+        //
+        public virtual long? DepartmentId5 { get; set; }
+        public virtual string DepartmentName5 { get; set; }
+        public virtual int? DesignationId5 { get; set; }
+        public virtual string DesignationName5 { get; set; }
+        //
+        public virtual long? DepartmentId6 { get; set; }
+        public virtual string DepartmentName6 { get; set; }
+        public virtual int? DesignationId6 { get; set; }
+        public virtual string DesignationName6 { get; set; }
+        //
+        public virtual long? DepartmentId7 { get; set; }
+        public virtual string DepartmentName7 { get; set; }
+        public virtual int? DesignationId7 { get; set; }
+        public virtual string DesignationName7 { get; set; }
+        //witness
+        public virtual string WitnessUserName1 { get; set; }
+        public virtual string WitnessUserName2 { get; set; }
+        public virtual string WitnessUserName3 { get; set; }
+        public virtual string WitnessUserName4 { get; set; }
+        public virtual string WitnessUserName5 { get; set; }
+        public virtual long? WitnessUserNameId1 { get; set; }
+        public virtual long? WitnessUserNameId2 { get; set; }
+        public virtual long? WitnessUserNameId3 { get; set; }
+        public virtual long? WitnessUserNameId4 { get; set; }
+        public virtual long? WitnessUserNameId5 { get; set; }
+      
+        public virtual long? WitnessDepartmentId1 { get; set; }
+        public virtual string WitnessDepartment1 { get; set; }
+        public virtual int? WitnessDesignationId1 { get; set; }
+        public virtual string WitnessDesignationName1 { get; set; }
+        //
+        public virtual long? WitnessDepartmentId2 { get; set; }
+        public virtual string WitnessDepartment2 { get; set; }
+        public virtual int? WitnessDesignationId2 { get; set; }
+        public virtual string WitnessDesignationName2 { get; set; }
+        //
+        public virtual long? WitnessDepartmentId3 { get; set; }
+        public virtual string WitnessDepartment3 { get; set; }
+        public virtual int? WitnessDesignationId3 { get; set; }
+        public virtual string WitnessDesignationName3 { get; set; }
+        //   
+        public virtual long? WitnessDepartmentId4 { get; set; }
+        public virtual string WitnessDepartment4 { get; set; }
+        public virtual int? WitnessDesignationId4 { get; set; }
+        public virtual string WitnessDesignationName4 { get; set; }
+        //
+        public virtual long? WitnessDepartmentId5 { get; set; }
+        public virtual string WitnessDepartment5 { get; set; }
+        public virtual int? WitnessDesignationId5 { get; set; }
+        public virtual string WitnessDesignationName5 { get; set; }
+       
     }
 }

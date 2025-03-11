@@ -2377,6 +2377,175 @@ namespace GRC.Inspection
                 var lookupUser = await _lookup_userRepository.FirstOrDefaultAsync((long)output.Incident.Assignee);
                 output.UserName = lookupUser?.Name?.ToString();
             }
+            if (!string.IsNullOrEmpty(output.Incident.IncidentNotifiedName))
+            {
+                
+                var names = output.Incident.IncidentNotifiedName.Split(',', StringSplitOptions.RemoveEmptyEntries);
+
+                // Assign values to UserName12 and UserName13 based on available names
+                output.NotifiedUserName1 = names.Length > 0 ? names[0].Trim() : null;
+                output.NotifiedUserName2 = names.Length > 1 ? names[1].Trim() : null;
+                output.NotifiedUserName3 = names.Length > 2 ? names[2].Trim() : null;
+                output.NotifiedUserName4 = names.Length > 3 ? names[3].Trim() : null;
+                output.NotifiedUserName5 = names.Length > 4 ? names[4].Trim() : null;
+                output.NotifiedUserName6 = names.Length > 5 ? names[5].Trim() : null;
+                output.NotifiedUserName7 = names.Length > 6 ? names[6].Trim() : null;
+                var users = await _lookup_userRepository.GetAllListAsync();
+                var deparment = await _lookup_organizationUnitRepository.GetAllListAsync();
+                var designation = await _ltdesignationRepository.GetAllListAsync();
+
+
+                for (int i = 0; i < names.Length; i++)
+                {
+                    var trimmedName = names[i].Trim();
+                    var lookupUser = users.FirstOrDefault(x => x.FullName == trimmedName);
+                  
+                    if (lookupUser != null)
+                    {
+                        if (i == 0)
+                        {
+                            output.NotifiedUserNameId1 = lookupUser.Id;
+                            output.DepartmentId1 = lookupUser.OrganizationUnitId;
+                            output.DepartmentName1 = deparment.Where(x => x.Id == output.DepartmentId1).Select(x=>x.DisplayName).First();
+                            output.DesignationId1 = lookupUser.DesignationId;
+                            output.DesignationName1 = designation.Where(x => x.Id == output.DesignationId1).Select(x => x.DesignationTitle).First();
+
+                        }
+                        else if (i == 1)
+                        {
+                            output.NotifiedUserNameId2 = lookupUser.Id;
+                            output.DepartmentId2 = lookupUser.OrganizationUnitId;
+                            output.DepartmentName2 = deparment.Where(x => x.Id == output.DepartmentId2).Select(x => x.DisplayName).First();
+                            output.DesignationId2 = lookupUser.DesignationId;
+                            output.DesignationName2 = designation.Where(x => x.Id == output.DesignationId2).Select(x => x.DesignationTitle).First();
+
+                        }
+                        else if (i == 2)
+                        {
+                            output.NotifiedUserNameId3 = lookupUser.Id;
+                            output.DepartmentId3 = lookupUser.OrganizationUnitId;
+                            output.DepartmentName3 = deparment.Where(x => x.Id == output.DepartmentId3).Select(x => x.DisplayName).First();
+                            output.DesignationId3 = lookupUser.DesignationId;
+                            output.DepartmentName3 = designation.Where(x => x.Id == output.DesignationId3).Select(x => x.DesignationTitle).First();
+
+                        }
+                        else if (i == 3)
+                        {
+                            output.NotifiedUserNameId4 = lookupUser.Id;
+                            output.DepartmentId4 = lookupUser.OrganizationUnitId;
+                            output.DepartmentName4 = deparment.Where(x => x.Id == output.DepartmentId4).Select(x => x.DisplayName).First();
+                            output.DesignationId4 = lookupUser.DesignationId;
+                            output.DepartmentName4 = designation.Where(x => x.Id == output.DesignationId4).Select(x => x.DesignationTitle).First();
+
+                        }
+                        else if (i == 4)
+                        {
+                            output.NotifiedUserNameId5 = lookupUser.Id;
+                            output.DepartmentId5 = lookupUser.OrganizationUnitId;
+                            output.DepartmentName5 = deparment.Where(x => x.Id == output.DepartmentId5).Select(x => x.DisplayName).First();
+                            output.DesignationId5 = lookupUser.DesignationId;
+                            output.DepartmentName5 = designation.Where(x => x.Id == output.DesignationId5).Select(x => x.DesignationTitle).First();
+
+                        }
+                        else if (i == 5)
+                        {
+                            output.NotifiedUserNameId6 = lookupUser.Id;
+                            output.DepartmentId6 = lookupUser.OrganizationUnitId;
+                            output.DepartmentName6 = deparment.Where(x => x.Id == output.DepartmentId6).Select(x => x.DisplayName).First();
+                            output.DesignationId6 = lookupUser.DesignationId;
+                            output.DepartmentName6 = designation.Where(x => x.Id == output.DesignationId6).Select(x => x.DesignationTitle).First();
+
+                        }
+                        else if (i == 6)
+                        {
+                            output.NotifiedUserNameId7 = lookupUser.Id;
+                            output.DepartmentId7 = lookupUser.OrganizationUnitId;
+                            output.DepartmentName7 = deparment.Where(x => x.Id == output.DepartmentId7).Select(x => x.DisplayName).First();
+                            output.DesignationId7 = lookupUser.DesignationId;
+                            output.DepartmentName7 = designation.Where(x => x.Id == output.DesignationId7).Select(x => x.DesignationTitle).First();
+
+                        }
+
+
+                    }
+                }
+            }
+
+            if (!string.IsNullOrEmpty(output.Incident.IncidentWitnessName))
+            {
+
+                var names = output.Incident.IncidentWitnessName.Split(',', StringSplitOptions.RemoveEmptyEntries);
+
+                // Assign values to UserName12 and UserName13 based on available names
+                output.WitnessUserName1 = names.Length > 0 ? names[0].Trim() : null;
+                output.WitnessUserName2 = names.Length > 1 ? names[1].Trim() : null;
+                output.WitnessUserName3 = names.Length > 2 ? names[2].Trim() : null;
+                output.WitnessUserName4 = names.Length > 3 ? names[3].Trim() : null;
+                output.WitnessUserName5 = names.Length > 4 ? names[4].Trim() : null;
+               
+                var users = await _lookup_userRepository.GetAllListAsync();
+                var deparment = await _lookup_organizationUnitRepository.GetAllListAsync();
+                var designation = await _ltdesignationRepository.GetAllListAsync();
+
+
+                for (int i = 0; i < names.Length; i++)
+                {
+                    var trimmedName = names[i].Trim();
+                    var lookupUser = users.FirstOrDefault(x => x.FullName == trimmedName);
+
+                    if (lookupUser != null)
+                    {
+                        if (i == 0)
+                        {
+                            output.WitnessUserNameId1 = lookupUser.Id;
+                            output.WitnessDepartmentId1 = lookupUser.OrganizationUnitId;
+                            output.WitnessDepartment1 = deparment.Where(x => x.Id == output.WitnessDepartmentId1).Select(x => x.DisplayName).First();
+                            output.WitnessDesignationId1 = lookupUser.DesignationId;
+                            output.WitnessDesignationName1 = designation.Where(x => x.Id == output.DesignationId1).Select(x => x.DesignationTitle).First();
+
+                        }
+                        else if (i == 1)
+                        {
+                            output.WitnessUserNameId2 = lookupUser.Id;
+                            output.WitnessDepartmentId2 = lookupUser.OrganizationUnitId;
+                            output.WitnessDepartment2 = deparment.Where(x => x.Id == output.WitnessDepartmentId2).Select(x => x.DisplayName).First();
+                            output.WitnessDesignationId2 = lookupUser.DesignationId;
+                            output.WitnessDesignationName2 = designation.Where(x => x.Id == output.WitnessDesignationId2).Select(x => x.DesignationTitle).First();
+
+                        }
+                        else if (i == 2)
+                        {
+                            output.WitnessUserNameId3 = lookupUser.Id;
+                            output.WitnessDepartmentId3 = lookupUser.OrganizationUnitId;
+                            output.WitnessDepartment3 = deparment.Where(x => x.Id == output.WitnessDepartmentId3).Select(x => x.DisplayName).First();
+                            output.WitnessDesignationId3 = lookupUser.DesignationId;
+                            output.WitnessDesignationName3 = designation.Where(x => x.Id == output.WitnessDesignationId3).Select(x => x.DesignationTitle).First();
+
+                        }
+                        else if (i == 3)
+                        {
+                            output.WitnessUserNameId4 = lookupUser.Id;
+                            output.WitnessDepartmentId4 = lookupUser.OrganizationUnitId;
+                            output.WitnessDepartment4 = deparment.Where(x => x.Id == output.WitnessDepartmentId4).Select(x => x.DisplayName).First();
+                            output.WitnessDesignationId4 = lookupUser.DesignationId;
+                            output.WitnessDesignationName4 = designation.Where(x => x.Id == output.WitnessDesignationId4).Select(x => x.DesignationTitle).First();
+
+                        }
+                        else if (i == 4)
+                        {
+                            output.WitnessUserNameId5 = lookupUser.Id;
+                            output.WitnessDepartmentId5 = lookupUser.OrganizationUnitId;
+                            output.WitnessDepartment5 = deparment.Where(x => x.Id == output.WitnessDepartmentId5).Select(x => x.DisplayName).First();
+                            output.WitnessDesignationId5 = lookupUser.DesignationId;
+                            output.WitnessDesignationName5 = designation.Where(x => x.Id == output.WitnessDesignationId5).Select(x => x.DesignationTitle).First();
+
+                        }
+                       
+
+
+                    }
+                }
+            }
 
             if (output.Incident.IncidentCategoryId != null)
             {

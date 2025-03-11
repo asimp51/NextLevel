@@ -3448,11 +3448,11 @@
             // xrPageInfo1
             // 
             this.xrPageInfo1.Font = new System.Drawing.Font("Calibri", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.xrPageInfo1.LocationFloat = new DevExpress.Utils.PointFloat(52.08337F, 10.00027F);
+            this.xrPageInfo1.LocationFloat = new DevExpress.Utils.PointFloat(62.883F, 10.00027F);
             this.xrPageInfo1.Name = "xrPageInfo1";
             this.xrPageInfo1.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
             this.xrPageInfo1.PageInfo = DevExpress.XtraPrinting.PageInfo.DateTime;
-            this.xrPageInfo1.SizeF = new System.Drawing.SizeF(236.9456F, 35.41667F);
+            this.xrPageInfo1.SizeF = new System.Drawing.SizeF(226.1459F, 35.41667F);
             this.xrPageInfo1.StylePriority.UseFont = false;
             this.xrPageInfo1.StylePriority.UseTextAlignment = false;
             this.xrPageInfo1.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
@@ -3538,7 +3538,7 @@
             new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Text", "Iif([CorrectiveAction].[IsEffective]= 1, \'Effective And this CA is Closed\',\nIif([" +
                     "CorrectiveAction].[IsEffective]= 2, \'Not Effective,Comments Added and Sent Back " +
                     "to\',null))\n"),
-            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Visible", "[CorrectiveAction].[IsEffective]= 1 Or [CorrectiveAction].[IsEffective]= 2\n")});
+            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Visible", "[CorrectiveAction].[IsEffective]= 1 Or [CorrectiveAction].[IsEffective]= 2")});
             this.xrCheckBox9.Font = new System.Drawing.Font("Calibri", 12F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.xrCheckBox9.GlyphOptions.Style = DevExpress.XtraPrinting.GlyphStyle.RadioButton;
             this.xrCheckBox9.LocationFloat = new DevExpress.Utils.PointFloat(13.02191F, 776.338F);
@@ -4115,12 +4115,12 @@
             // 
             // xrTable8
             // 
-            this.xrTable8.LocationFloat = new DevExpress.Utils.PointFloat(63.97112F, 0F);
+            this.xrTable8.LocationFloat = new DevExpress.Utils.PointFloat(75.83449F, 0F);
             this.xrTable8.Name = "xrTable8";
             this.xrTable8.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 96F);
             this.xrTable8.Rows.AddRange(new DevExpress.XtraReports.UI.XRTableRow[] {
             this.xrTableRow8});
-            this.xrTable8.SizeF = new System.Drawing.SizeF(124.27F, 52.38889F);
+            this.xrTable8.SizeF = new System.Drawing.SizeF(565.1875F, 52.38889F);
             this.xrTable8.StylePriority.UseTextAlignment = false;
             this.xrTable8.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleLeft;
             // 
