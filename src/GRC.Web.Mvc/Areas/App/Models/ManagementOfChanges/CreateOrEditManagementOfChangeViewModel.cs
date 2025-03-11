@@ -22,6 +22,7 @@ namespace GRC.Web.Areas.App.Models.ManagementOfChanges
         public string TypeOfChangeTitle { get; set; }
 
         public string OrganizationUnitDisplayName { get; set; }
+       // public IEnumerable<Employee> ManagementOfChangeUserList { get; set; }
 
         public List<ManagementOfChangeUserLookupTableDto> ManagementOfChangeUserList { get; set; }
 

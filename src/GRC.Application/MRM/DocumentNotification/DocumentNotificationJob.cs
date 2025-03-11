@@ -173,7 +173,7 @@ namespace GRC.Authorization.Users.Importing
                     mailMessage.Replace("{EMAIL_TITLE}", "DOCUMENT NOTIFICATION");
                     mailMessage.Replace("{FullName}", userInfo.FullName);
                     mailMessage.Replace("{Sender}", usermain.FullName);
-                    mailMessage.Replace("{DocumentName}", args.Approval.DocumentName);
+                    mailMessage.Replace("{DocumentName}", (args.Approval != null ? args.Approval.DocumentName : args.WorkFlowApproval.FileName));
                     mailMessage.Replace("{THIS_YEAR}", DateTime.Now.Year.ToString());
 
                     MailMessage mail = new MailMessage

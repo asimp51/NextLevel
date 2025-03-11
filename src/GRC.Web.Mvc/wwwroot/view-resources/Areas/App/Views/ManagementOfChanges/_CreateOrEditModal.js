@@ -49,17 +49,17 @@
 
             _$managementOfChangeInformationForm = _modalManager.getModal().find('form[name=ManagementOfChangeInformationsForm]');
             _$managementOfChangeInformationForm.validate();
-            $("#communicatedTo").select2({
-                placeholder: "select users",
-              //  dropdownParent: $('#' + modalId),
-                templateResult: formatState,
-                templateSelection: formatState
-            });
-            $("#ImplementedById").select2({
-              //  dropdownParent: $('#' + modalId),
-                templateResult: formatState,
-                templateSelection: formatState
-            });
+            //$("#communicatedTo").select2({
+            //    placeholder: "select users",
+            //  //  dropdownParent: $('#' + modalId),
+            //    templateResult: formatState,
+            //    templateSelection: formatState
+            //});
+            //$("#ImplementedById").select2({
+            //  //  dropdownParent: $('#' + modalId),
+            //    templateResult: formatState,
+            //    templateSelection: formatState
+            //});
             $("#typeOfChangeId").select2({
                 dropdownParent: $('#' + modalId),
             });
@@ -89,6 +89,7 @@
 
             $('[data-toggle="tooltip"]').tooltip()
 
+            var sortable = modal.find(".sortable").sortable();
 
             modal.find('#kt_repeater_1').repeater({
                 initEmpty: false,
@@ -96,37 +97,49 @@
                 defaultValues: {
                     'text-input': 'foo'
                 },
-
+                //      isFirstItemUndeletable: true,
                 show: function () {
-
                     $(this).slideDown();
                     //   var repeaterItems = $("div[data-repeater-item] > div.col-md-11");
-
+                    $(this).find(".appwId").attr("id", "")
+                    $(this).find(".aprrover").attr("id", "ApproverId" + modal.find('.aprrover').length)
+                    /*var cnt = modal.find('.aprrover').length;*/
                     debugger;
-                    modal.find('.aprrover').each(function (index) {
-                        $(this).removeAttr('id');
-                        if ($(this).attr("type") != "hidden") {
-                            $(this).select2({
-                                placeholder: "select user",
-                                allowClear: true,
-                              //  dropdownParent: $('#' + modalId),
-                                templateResult: formatState,
-                                templateSelection: formatState
-                            });
-                        }
+                    //modal.find('.aprrover').each(function (index) {
+                    //    debugger
+                    //    //var instance = this.ej2_instances.length;
+                    //    //var instance1 = ej.base.getComponent(this, 'ej.dropdowns.DropDownTree');
 
-                    });
-                    //modal.find('.aprrover').removeClass('select2-hidden-accessible');
-                    //modal.find('.select2-container').remove();
+                    //    //console.log(instance);
+                    //    //var instance = $(this).data('ej2_instances') && $(this).data('ej2_instances')[0];
+                    //  //  if (cnt ==1) {
+
+                    //    initializeDropDownTree($(this).find(".aprrover").attr("id").val());
+
+                    // //   }
+                    // //   cnt = cnt - 1;
+                    //});  
+                    initializeDropDownTree(document.getElementById($(this).find(".aprrover").attr("id")));
+
+                    //  initializeDropDownTree($(this).find('.aprrover')[0]);
+                    //modal.find('.aprrover').each(function (index) {
+                    //    $(this).removeAttr('id');
+                    //    if ($(this).attr("type") != "hidden") {
+                    //        $(this).select2({
+                    //            placeholder: "select user",
+                    //            allowClear: true,
+                    //            dropdownParent: $('#' + modalId),
+                    //            templateResult: formatState,
+                    //            templateSelection: formatState
+                    //        });
+                    //    }
+
+
+                    //});
+                    //$(this).find('.select2').removeClass('select2-hidden-accessible');
+                    //$(this).find('.select2-container').remove();
                     //var name = $(this).find('select')[0].name;
-                    // modal.find(".aprrover").select2({
-                    //    placeholder: "select user",
-                    //    allowClear: true,
-                    //    dropdownParent: $('#' + modalId),
-                    //    templateResult: formatState,
-                    //    templateSelection: formatState
-                    //});
-                    //modal.find(".aprrover[name='" + name + "']").select2({
+                    //$("select[name='" + name + "']").select2({
                     //    placeholder: "select user",
                     //    allowClear: true,
                     //    dropdownParent: $('#' + modalId),
@@ -134,55 +147,68 @@
                     //    templateSelection: formatState
                     //});
 
-                    modal.find('[data-toggle="tooltip"]').tooltip()
 
                 },
 
                 hide: function (deleteElement) {
                     var params = [this];
                     debugger
-                    var id = "";
-                    if ($(this).find("input").length != 0) {
-                        id = $(this).find("input").val();
-                    }
+                    var id = $(this).find(".appwId")[0].id;
+
                     if (id != "") {
+
                         abp.message.confirm(
                             '',
                             app.localize('AreYouSure'),
                             function (isConfirmed) {
                                 if (isConfirmed) {
-                                    //_meetingAgendasService.delete({
-                                    //    id: id
-                                    //}).done(function () {
-                                    //    $(this).slideUp(deleteElement);
-                                    //    abp.event.trigger('app.createOrEditMeetingAgendaModalSaved');
+                                    _projectFileWorkflowsService.delete({
+                                        id: id
+                                    }).done(function (response) {
+                                        if (response) {
+                                            $(this).slideUp(deleteElement);
+                                            abp.notify.success(app.localize('SuccessfullyDeleted'));
+                                            abp.event.trigger('app.createOrEditDocumentManagementModalSaved');
 
-                                    //    abp.notify.success(app.localize('SuccessfullyDeleted'));
+                                        }
+                                        else
+                                            abp.notify.success(app.localize('Youcannotdelete'));
 
-                                    //});
+                                    });
                                 }
                             }
                         );
                     }
                     else {
+
                         $(this).slideUp(deleteElement);
 
                     }
                 },
                 ready: function (setIndexes) {
-                    modal.find('.aprrover').each(function (index) {
-                        $(this).removeAttr('id');
-                        if ($(this).attr("type") != "hidden") {
-                            $(this).select2({
-                                placeholder: "select user",
-                                allowClear: true,
-                                dropdownParent: $('#' + modalId),
-                                templateResult: formatState,
-                                templateSelection: formatState
-                            });
-                        }
+                    sortable.on("sortchange", setIndexes);
 
-                    });
+                    //modal.find('.aprrover').each(function (index) {
+                    //    debugger;
+                    //    initializeDropDownTree(this);
+                    //});  
+                    debugger;
+                    initializeDropDownTree(modal.find('.aprrover')[0]);
+                    //modal.find('.aprrover').each(function (index) {
+                    //    $(this).removeAttr('id');
+                    //    if ($(this).attr("type") != "hidden") {
+                    //        $(this).select2({
+                    //            placeholder: "select user",
+                    //            allowClear: true,
+                    //            dropdownParent: $('#' + modalId),
+                    //            templateResult: formatState,
+                    //            templateSelection: formatState
+                    //        });
+                    //    }
+
+                    //});
+
+
                 }
             });
 
@@ -357,6 +383,73 @@
 
 
         };
+
+
+        function initializeDropDownTree(element) {
+            debugger
+            console.log('Initializing DropDownTree for element:', element);
+            console.log('Data source:', dataSource);
+            var dropDownTreeObj = new ej.dropdowns.DropDownTree({
+                // showCheckBox: true,
+                width: '100%',
+                popupHeight: '350px',
+                allowFiltering: true,
+                cssClass: 'ddt-template',
+                placeholder: 'Select an employee',
+                headerTemplate: '<div class="head">Employee List</div>',
+                itemTemplate: '${conditionalTemplate1(data) }',
+                valueTemplate: '${valueTemplate1(data) }',
+                fields: {
+                    dataSource: dataSource, // Replace with your data source
+                    value: 'id',
+                    parentValue: 'parentId',
+                    text: 'fullname',
+                    hasChildren: 'hasTeam',
+                    expanded: 'expanded',
+                    selectable: 'selectable'
+                },
+                //created: function () {
+                //    // Use the create event to dynamically set the item template  
+                //    this.itemTemplate = function (data) {
+                //        if (data.UserId != null) {
+                //            return `
+                //           <div>
+                //               <img class='profile-image-sm eimage' src='/Profile/GetProfilePictureByUser?userId=${data.UserId}' alt='${data.Fullname}'/>
+                //               <div>
+                //                   <div class='ename'>${data.Fullname}</div>
+                //                   <div class='ejob'>${data.DesignationTitle}</div>
+                //               </div>
+                //           </div>
+                //       `;
+                //        }
+                //        else if (data.ParentId != null) {
+                //            return `
+                //                   <div>
+                //                               <img class='profile-image-sm eimage' src='https://cdn-icons-png.flaticon.com/512/1204/1204098.png' alt='${data.Fullname}'/>
+                //                           <div>
+                //                           <div class='ename'>${data.Fullname}</div>
+                //                       </div>
+                //                   </div>
+                //               `;
+                //        }
+                //        else {
+                //            return `
+                //               <div>
+                //                           <img class='profile-image-sm eimage' src='https://cdn-icons-png.flaticon.com/512/1570/1570970.png' alt='${data.Fullname}'/>
+                //                       <div>
+                //                       <div class='ename'>${data.Fullname}</div>
+                //                   </div>
+                //               </div>
+                //           `;
+                //        }
+
+                //    };
+                //}  
+            });
+            debugger
+            dropDownTreeObj.appendTo(element);
+
+        }
 
         $('[data-toggle="tooltip"]').tooltip()
 

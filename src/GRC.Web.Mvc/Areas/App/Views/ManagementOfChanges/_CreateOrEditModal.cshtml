@@ -628,7 +628,8 @@
                                     <input type="hidden" name="id" value="" />
                                     <div class="col-md-11">
                                         <div class="form-group">
-                                            @Html.DropDownListFor(c=>c.ManagementOfChange.Approvers,(IEnumerable<SelectListItem>)Model.ProjectFileUserList , @L("SelectAUser") , new { @class = "form-control aprrover" ,@id = "ApproverId" })
+                                     
+                                            <input name="Approvees" class="aprrover" type="text" id='ApproverId' />
 
                                         </div>
                                     </div>
@@ -660,8 +661,11 @@
                     <div class="col-md-5">
                         <div class="form-group">
                             <label for="implementedById">@L("AssignedForImplementation")*</label>
-                        @Html.DropDownListFor(c=>c.ManagementOfChange.ImplementedById,(IEnumerable<SelectListItem>)Model.ProjectFileUserList , @L("SelectAUser") , new { @class = "form-control aprrover",@id = "ImplementedById", @required = "required" })
-
+                        <ejs-dropdowntree id="ImplementedById"  width="100%" popupHeight="350px" AllowFiltering="true" cssClass="ddt-template" placeholder="Select an employee" headerTemplate="@Html.Raw("<div class=\"head\">Employee List</div>")"
+                                          itemTemplate="${conditionalTemplate(data)}"
+                                          valueTemplate="${valueTemplate(data)}">
+                            <e-dropdowntree-fields imageURL="/Profile/GetProfilePictureByUser?userId=${UserId}" dataSource="@Model.ProjectFileUserList" value="Id" parentValue="ParentId" text="Fullname" hasChildren="HasTeam" expanded="Expanded" selectable="selectable"></e-dropdowntree-fields>
+                        </ejs-dropdowntree>
                         </div>
                     </div>
                 </div>
@@ -670,9 +674,13 @@
                     <div class="col-md-12">
                         <div class="form-group">
                             <label class="form-label" for="ManagementOfChange_Description">@L("Internalcommunication")</label>
-                        @Html.ListBoxFor(c=>c.ManagementOfChange.Communicated,(IEnumerable<SelectListItem>)Model.ProjectFileUserList  , new { @class = "form-control",@id = "communicatedTo" })
-
-                        </div>
+                        <ejs-dropdowntree showCheckBox="true" id="communicatedTo" name="communicatedTo" width="100%" popupHeight="350px" AllowFiltering="true" cssClass="ddt-template" placeholder="Select an employee" headerTemplate="@Html.Raw("<div class=\"head\">Employee List</div>")"
+                                          itemTemplate="${conditionalTemplate(data)}"
+                                          valueTemplate="${valueTemplate(data)}">
+                            <e-dropdowntree-treeSettings autoCheck="true"></e-dropdowntree-treeSettings>
+                            <e-dropdowntree-fields imageURL="/Profile/GetProfilePictureByUser?userId=${UserId}" dataSource="@Model.ProjectFileUserList" value="Id" parentValue="ParentId" text="Fullname" hasChildren="HasTeam" expanded="Expanded" selected="selected" selectable="selectable"></e-dropdowntree-fields>
+                        </ejs-dropdowntree>
+                    </div>
                     </div>
 
                 </div>
@@ -742,3 +750,71 @@
 
 @*@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithSaveAndCancel.cshtml")
 *@
+
+<script type="text/javascript">
+
+
+
+    var dataSource = @Html.Raw(Json.Serialize(Model.ProjectFileUserList));
+     function conditionalTemplate1(data) {
+
+        if (data.userId != null) {
+            return `
+                                        <div>
+                                                    <img class='profile-image-sm profile-image-sm eimage ' src='/Profile/GetProfilePictureByUser?userId=${data.userId}' alt='${data.fullname}'/>
+                                            <div>
+                                                        <div class='ename'>${data.fullname} <span class='ejob'>(${data.designationTitle})</span></div>
+
+                                            </div>
+                                        </div>
+                                    `;
+        }
+        else if (data.parentId != null) {
+            return `
+                                                <div>
+                                                                    <img class='profile-image-sm eimage ' src='https://cdn-icons-png.flaticon.com/512/5838/5838911.png' alt='${data.fullname}'/>
+                                                        <div>
+                                                        <div class='ename'>${data.fullname}</div>
+                                                    </div>
+                                                </div>
+                                            `;
+        }
+        else {
+            return `
+                                            <div>
+                                                                <img class='profile-image-sm eimage ' src='https://cdn-icons-png.flaticon.com/512/1570/1570970.png' alt='${data.fullname}'/>
+                                                    <div>
+                                                    <div class='ename'>${data.fullname}</div>
+                                                </div>
+                                            </div>
+                                        `;
+        }
+
+
+    }
+
+    function valueTemplate1(data) {
+        if (data.userId != null) {
+            return `<span class='ml-2'><img src='/Profile/GetProfilePictureByUser?userId=${data.userId}' class="profile-image-sm rounded-circle mr-1" alt='${data.fullname}'/>${data.fullname}</span>
+
+                                            `;
+        }
+
+
+
+    }
+
+    $('#AuditReportScroll').slimScroll(
+            {
+                position: 'right',
+                height: '550px',
+                railVisible: true,
+                alwaysVisible: true,
+                //    start:'bottom'
+            });
+
+
+
+
+</script>
+<ejs-scripts></ejs-scripts>
