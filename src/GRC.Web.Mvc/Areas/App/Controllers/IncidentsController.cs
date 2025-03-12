@@ -1196,13 +1196,26 @@ namespace GRC.Web.Areas.App.Controllers
                 DepartmentName6 = getIncidentForViewDto.DepartmentName6,
                 DesignationName1= getIncidentForViewDto.DesignationName1,
                 DesignationName2 = getIncidentForViewDto.DesignationName2,
-
                 DesignationName3 = getIncidentForViewDto.DesignationName3,
-
                 DesignationName4 = getIncidentForViewDto.DesignationName4,
                 DesignationName5 = getIncidentForViewDto.DesignationName5,
                 DesignationName6 = getIncidentForViewDto.DesignationName6,
                 DesignationName7 = getIncidentForViewDto.DesignationName7,
+                WitnessUserName1 = getIncidentForViewDto.WitnessUserName1,
+                WitnessUserName2 = getIncidentForViewDto.WitnessUserName2,
+                WitnessUserName3=getIncidentForViewDto.WitnessUserName3,
+                WitnessUserName4 = getIncidentForViewDto.WitnessUserName4,
+                WitnessUserName5 = getIncidentForViewDto.WitnessUserName5,
+                WitnessDepartment1 = getIncidentForViewDto.WitnessDepartment1,
+                WitnessDepartment2 = getIncidentForViewDto.WitnessDepartment1,
+                WitnessDepartment3 = getIncidentForViewDto.WitnessDepartment3,
+                WitnessDepartment4= getIncidentForViewDto.WitnessDepartment4,
+                WitnessDepartment5 = getIncidentForViewDto.WitnessDepartment5,
+                WitnessDesignationName1 = getIncidentForViewDto.WitnessDesignationName1,
+                WitnessDesignationName2 = getIncidentForViewDto.WitnessDesignationName2,
+                WitnessDesignationName3 = getIncidentForViewDto.WitnessDesignationName3,
+                WitnessDesignationName4 = getIncidentForViewDto.WitnessDesignationName4,
+                WitnessDesignationName5 = getIncidentForViewDto.WitnessDesignationName5,
 
                 IncidentInjury = getIncidentForViewDto.IncidentInjury.Select(injury => new IncidentInjuryDto
                 {
