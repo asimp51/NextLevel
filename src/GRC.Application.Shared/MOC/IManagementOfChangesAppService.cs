@@ -14,7 +14,7 @@ namespace GRC.MOC
     public interface IManagementOfChangesAppService : IApplicationService
     {
         Task<PagedResultDto<GetManagementOfChangeForViewDto>> GetAll(GetAllManagementOfChangesInput input);
-
+        Task<List<ManagementOfChangeUserLookupTableDto>> GetAllDocumentManagementForTableDropdown();
         Task<IEnumerable<Employee>> UserListWithDepartment();
         Task<List<ProjectFileWorkflowDto>> GetSelectedUser(int? id);
 

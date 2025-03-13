@@ -429,7 +429,8 @@ namespace GRC.DocumentControl
                                                   RecordId = o.RecordId,
                                                   ParentId = o.ParentId,
                                                   ModuleId = o.ModuleId,
-                                                  ResolutionStatus = o.ResolutionStatus
+                                                  ResolutionStatus = o.ResolutionStatus,
+                                                  DepartmentId=o.OrganizationUnitId
                                               },
                                               DisposalMethodDisposalMethodName = s1 == null || s1.DisposalMethodName == null ? "" : s1.DisposalMethodName.ToString(),
                                               DocumentTypeDocumentTypeName = s2 == null || s2.DocumentTypeName == null ? "" : s2.DocumentTypeName.ToString(),
@@ -551,7 +552,9 @@ namespace GRC.DocumentControl
                                                       RecordId = o.RecordId,
                                                       ParentId = o.ParentId,
                                                       ModuleId = o.ModuleId,
-                                                      ResolutionStatus = o.ResolutionStatus
+                                                      ResolutionStatus = o.ResolutionStatus,
+                                                      DepartmentId = o.OrganizationUnitId
+
                                                   },
                                                   DisposalMethodDisposalMethodName = s1 == null || s1.DisposalMethodName == null ? "" : s1.DisposalMethodName.ToString(),
                                                   DocumentTypeDocumentTypeName = s2 == null || s2.DocumentTypeName == null ? "" : s2.DocumentTypeName.ToString(),

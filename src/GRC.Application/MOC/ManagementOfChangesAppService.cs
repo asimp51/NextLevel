@@ -32,6 +32,7 @@ using Microsoft.AspNetCore.Mvc.Rendering;
 using GRC.MRM.Dtos;
 using Newtonsoft.Json;
 using Microsoft.AspNetCore.Http;
+using GRC.CAR.Dtos;
 
 namespace GRC.MOC
 {
@@ -50,8 +51,11 @@ namespace GRC.MOC
         private readonly IRepository<ProjectFile> _projectFileRepository;
         private readonly IRepository<Todolist> _todolistRepository;
         private readonly IHttpContextAccessor _httpContextAccessor;
-        public ManagementOfChangesAppService(IRepository<Todolist> todolistRepository,IRepository<ProjectFile> projectFileRepository,IRepository<ProjectFileWorkflow> projectFileWorkflowRepository, IStoreProcedureRepository storeProcedureRepository, IRepository<RiskIdentification> riskIdentificationRepository,IRepository<RiskCategory> riskCategoryRepository,IRepository<ManagementOfChange> managementOfChangeRepository, IManagementOfChangesExcelExporter managementOfChangesExcelExporter, IRepository<User, long> lookup_userRepository, IRepository<TypeOfChange, int> lookup_typeOfChangeRepository, IRepository<OrganizationUnit, long> lookup_organizationUnitRepository, IHttpContextAccessor httpContextAccessor)
+        private readonly IRepository<GRC.DocumentControl.DocumentManagement, int> _lookup_documentManagementRepository;
+
+        public ManagementOfChangesAppService(IRepository<GRC.DocumentControl.DocumentManagement, int> lookup_documentManagementRepository,IRepository<Todolist> todolistRepository,IRepository<ProjectFile> projectFileRepository,IRepository<ProjectFileWorkflow> projectFileWorkflowRepository, IStoreProcedureRepository storeProcedureRepository, IRepository<RiskIdentification> riskIdentificationRepository,IRepository<RiskCategory> riskCategoryRepository,IRepository<ManagementOfChange> managementOfChangeRepository, IManagementOfChangesExcelExporter managementOfChangesExcelExporter, IRepository<User, long> lookup_userRepository, IRepository<TypeOfChange, int> lookup_typeOfChangeRepository, IRepository<OrganizationUnit, long> lookup_organizationUnitRepository, IHttpContextAccessor httpContextAccessor)
         {
+            _lookup_documentManagementRepository = lookup_documentManagementRepository;
             _managementOfChangeRepository = managementOfChangeRepository;
             _managementOfChangesExcelExporter = managementOfChangesExcelExporter;
             _lookup_userRepository = lookup_userRepository;
@@ -527,6 +531,19 @@ namespace GRC.MOC
                                                             where o.ManagementOfChangeId == id
                                                             select o).ToList();
         }
+
+
+        public async Task<List<ManagementOfChangeUserLookupTableDto>> GetAllDocumentManagementForTableDropdown()
+        {
+            return await _projectFileRepository.GetAll().Where(c=>c.IsApproved==true && c.CurrentFile==true)
+                .Select(documentManagement => new ManagementOfChangeUserLookupTableDto
+                {
+                    Id = documentManagement.Id,
+                    DisplayName = documentManagement == null || documentManagement.DocumentName == null ? "" : documentManagement.DocumentName.ToString()
+                }).ToListAsync();
+        }
+
+
 
         public async Task<int> CreateOrEdit(CreateOrEditManagementOfChangeDto input)
         {

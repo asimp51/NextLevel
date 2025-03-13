@@ -45,10 +45,14 @@
                 format: 'L'
             });
             var modalId = _modalManager.getModalId();
+            $('#' + modalId).on('shown.bs.modal', function () {
+                $(document).off('focusin.modal');
+            });
             var moduleId = $("#ManagementOfChange_ModuleId").val();
 
             _$managementOfChangeInformationForm = _modalManager.getModal().find('form[name=ManagementOfChangeInformationsForm]');
             _$managementOfChangeInformationForm.validate();
+            $(".select2-multiple").select2();
             //$("#communicatedTo").select2({
             //    placeholder: "select users",
             //  //  dropdownParent: $('#' + modalId),
@@ -68,11 +72,24 @@
             });
             if(moduleId == "6") {
                 debugger
-                $("#typeOfChangeId").val(2).trigger('change');
+                $("#typeOfChangeId").text("Document Change").trigger('change');
 
                 $("#typeOfChangeId").prop("disabled", true);
             }
-            
+            debugger;
+
+            var dropDownTreeInstance = ej.base.getComponent(document.getElementById('communicatedTo'), 'dropdowntree');
+            if (dataSource != null) {
+                var str_array = dataSource.map(String);
+
+                var selectedIds = data.filter(item => str_array.includes(item.userId))
+                    .map(item => item.id);
+
+                if (selectedIds) {
+                    // Set the selected value based on the id of the matched item
+                    dropDownTreeInstance.value = selectedIds;
+                }
+            }
             $(document).on('change', 'input:radio[name="isRisk"]', function (e) {
                 debugger;
                 
@@ -383,12 +400,12 @@
 
 
         };
-
-
+        debugger
+       
+                      
         function initializeDropDownTree(element) {
             debugger
             console.log('Initializing DropDownTree for element:', element);
-            console.log('Data source:', dataSource);
             var dropDownTreeObj = new ej.dropdowns.DropDownTree({
                 // showCheckBox: true,
                 width: '100%',
@@ -400,7 +417,7 @@
                 itemTemplate: '${conditionalTemplate1(data) }',
                 valueTemplate: '${valueTemplate1(data) }',
                 fields: {
-                    dataSource: dataSource, // Replace with your data source
+                    dataSource: data, // Replace with your data source
                     value: 'id',
                     parentValue: 'parentId',
                     text: 'fullname',
@@ -549,19 +566,46 @@
             var managementOfChange = _$managementOfChangeInformationForm.serializeFormToObject();
 
             var Approvers = [];
-            $.each(managementOfChange.Repeated1, function (i, val) {
+                var elements = document.getElementsByClassName('aprrover');
 
-                console.log(val["ManagementOfChange.Approvers"]);
-                Approvers.push(val["ManagementOfChange.Approvers"]);
-            });
+                // Initialize an array to hold the DropDownTree instances  
+
+                // Iterate through the elements and get each DropDownTree instance  
+                for (var i = 0; i < elements.length; i++) {
+                    var instance = ej.base.getComponent(elements[i], 'dropdowntree');
+                    var selectedItem = instance.value[0].split("-");
+                    Approvers.push(selectedItem[1]);
+                }
 
                 var Communicated = [];
+                var elements = document.getElementById('communicatedTo');
+                if (elements) {
+                    var dropDownTreeInstance = ej.base.getComponent(document.getElementById('communicatedTo'), 'dropdowntree');
+                    if (dropDownTreeInstance.value != null) {
+                        var selectedIds = dropDownTreeInstance.value;
+                        var transformedValues = selectedIds.map(function (val) {
+                            var parts = val.split('-');
+                            return parts.length > 1 ? parts[1] : null;
+                        }).filter(function (val) {
+                            return val !== null;
+                        });
+                        managementOfChange.Communicated = transformedValues;
 
+                    }
+                }
+                // Initialize an array to hold the DropDownTree instances  
 
-                $("#communicatedTo :selected").each(function () {
+                // Iterate through the elements and get each DropDownTree instance  
+                //for (var i = 0; i < elements.length; i++) {
+                //    var instance = ej.base.getComponent(elements[i], 'dropdowntree');
+                //    var selectedItem = instance.value[0].split("-");
+                //    Communicated.push(selectedItem[1]);
+                //}
+
+                //$("#communicatedTo :selected").each(function () {
                   
-                    Communicated.push(this.value);
-                });
+                //    Communicated.push(this.value);
+                //});
 
             Control = [];
             for (i in managementOfChange.Repeated) {
@@ -573,8 +617,7 @@
                 //if (riskHazard.Repeated1[i].description != "")
                    Control.push(json);
                 }
-                managementOfChange.Communicated = Communicated;
-                managementOfChange.ImplementedById = managementOfChange["ManagementOfChange.ImplementedById"];
+            //    managementOfChange.ImplementedById = managementOfChange["ManagementOfChange.ImplementedById"];
                 managementOfChange.Approvers = Approvers;
                 managementOfChange.RiskIdentification = Control;
                 var options = {

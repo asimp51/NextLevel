@@ -342,8 +342,8 @@ new ApprovalDetails { Message = projectFile.FileName + " need your approval", Us
                     if (pfc != null && projectFile.ModuleId!= (int)GRC.Status.ModuleStatusNames.ChatModuleName.MOC)
                     {
                         pfc.CurrentFile = false;
-                        if (pfc.ResolutionStatus == 2)
-                            pfc.ResolutionStatus = 5;
+                        //if (pfc.ResolutionStatus == 2)
+                        //    pfc.ResolutionStatus = 5;
                         pfc.ActiveFile = false;
                         await _lookup_projectFileRepository.UpdateAsync(pfc);
                         await CurrentUnitOfWork.SaveChangesAsync();
@@ -388,7 +388,9 @@ new ApprovalDetails { Message = projectFile.FileName + " need your approval", Us
 							Status = 1,
 							AssignedTo = moc.ImplementedById
 						};
-						await _todolistsAppService.CreateOrEdit(task);
+                        projectFile.Notes = moc.AutoCode;
+
+                        await _todolistsAppService.CreateOrEdit(task);
                     }
                     await _lookup_projectFileRepository.UpdateAsync(projectFile);
                     await CurrentUnitOfWork.SaveChangesAsync();
@@ -401,18 +403,17 @@ new ApprovalDetails { Message = projectFile.FileName + " need your approval", Us
 				await CurrentUnitOfWork.SaveChangesAsync();
 				if (projectFile.FlowType == 1 && projectFile.ProjectFileWorkflows.Any(c => c.Status != null) && projectFile.ProjectFileWorkflows.All(c => c.Status == 1))
 				{
-                    // this is commented because it cause problem to make status obsolete. check this to make obsolete the file once the new file effected date reached or retention date with background job
-                    //var pfc = _lookup_projectFileRepository.GetAll().Where(c => c.CurrentFile == true).FirstOrDefault();
-                    //if (pfc != null && projectFile.ModuleId != (int)GRC.Status.ModuleStatusNames.ChatModuleName.MOC)
-                    //{
-                    //    pfc.CurrentFile = false;
-                    //    if (pfc.ResolutionStatus == 2)
-                    //        pfc.ResolutionStatus = 5;
-                    //    pfc.ActiveFile = false;
-                    //    await _lookup_projectFileRepository.UpdateAsync(pfc);
-                    //    await CurrentUnitOfWork.SaveChangesAsync();
-                    //}
-                   
+                    var pfc = _lookup_projectFileRepository.GetAll().Where(c => c.CurrentFile == true && c.Id == projectFile.Id).FirstOrDefault();
+                    if (pfc != null && projectFile.ModuleId != (int)GRC.Status.ModuleStatusNames.ChatModuleName.MOC)
+                    {
+                        pfc.CurrentFile = false;
+                        //if (pfc.ResolutionStatus == 2)
+                        //    pfc.ResolutionStatus = 5;
+                        pfc.ActiveFile = false;
+                        await _lookup_projectFileRepository.UpdateAsync(pfc);
+                        await CurrentUnitOfWork.SaveChangesAsync();
+                    }
+
                     input.FileName = projectFile.DocumentName;
                     await BackgroundJobManager.EnqueueAsync<DocumentNotificationJob, TaskNotificationJobArgs>(new TaskNotificationJobArgs
                     {
@@ -442,6 +443,8 @@ new ApprovalDetails { Message = projectFile.FileName + " need your approval", Us
                         var moc = await _managementOfChangeRepository.FirstOrDefaultAsync((int)projectFile.RecordId);
                         moc.IsApproved = 2;
                         await _managementOfChangeRepository.UpdateAsync(moc);
+                        projectFile.Notes = moc.AutoCode;
+
                         CreateOrEditTodolistDto1 task = new CreateOrEditTodolistDto1
                         {
                             Title = L("MOCneedtoimplement"),
@@ -542,7 +545,7 @@ new ApprovalDetails { Message = projectFile.FileName + " need your approval", Us
                     }
                 }
                 }
-                var pfc = _lookup_projectFileRepository.GetAll().Where(c => c.CurrentFile == true && c.Id == projectFile.Id && c.ParentId!=null).FirstOrDefault();
+                var pfc = _lookup_projectFileRepository.GetAll().Where(c => c.CurrentFile == true && c.Id == projectFile.Id /*&& c.ParentId!=null*/).FirstOrDefault();
                 var pwf = projectFile.ProjectFileWorkflows.Where(c => c.IsDeleted == false);
 
                 if (pfc != null && projectFile.ModuleId != (int)GRC.Status.ModuleStatusNames.ChatModuleName.MOC)

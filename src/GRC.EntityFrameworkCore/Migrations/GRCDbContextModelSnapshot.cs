@@ -11944,6 +11944,9 @@ namespace GRC.Migrations
                     b.Property<string>("Description")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<int?>("DocumentManagementId")
+                        .HasColumnType("int");
+
                     b.Property<string>("FileExtension")
                         .HasColumnType("nvarchar(max)");
 

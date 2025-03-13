@@ -264,7 +264,9 @@
     <text name="SelectYourManagerForValidation">Select your manager for validation</text>
 
     <text name="SkillsetDescription">Skillset Description</text>
-    <text name="Personnel">Personnel</text>
+	  <text name="DetailOfProposedChange">Detail of proposed change</text>
+
+	  <text name="Personnel">Personnel</text>
      <text name="Mandatory">Mandatory</text>
      <text name="Howwouldyouevaluateyourcurrentproficiencyin{0}">How would you evaluate your current proficiency in {0}</text>
      <text name="Pleaseprovideexamplesorevidencetosupportyourselfassessmentandspecifyanyadditionaltrainingyouneedtoenhanceyourskills.">Please provide examples or evidence to support your self-assessment, and specify any additional training you need to enhance your skills.</text>
@@ -784,7 +786,7 @@
 
     <text name="Sendforcommunication">Send for communication</text>
 
-    <text name="AdditionalNote">Additional note</text>
+    <text name="AdditionalNote">Additional Notes(If Any)</text>
 
     <text name="RiskMatrixesHeaderInfo">Risk matrixes header info</text>
     <text name="CreateNewRiskMatrix">Create new risk matrix</text>
@@ -1471,7 +1473,7 @@
     <text name="ImplementeeSignature">Implementee signature</text>
     <text name="ManagementOfChangesHeaderInfo">Management of changes header info</text>
     <text name="CreateNewManagementOfChange">Create new management of change</text>
-    <text name="ChangeManagementPlan">Change Management Plan</text>
+    <text name="ChangeManagementPlan">Change Request</text>
     <text name="EditChangeManagementPlan">Edit Change Management Plan</text>
 
     <text name="EditManagementOfChange">Edit management of change</text>
@@ -1878,8 +1880,8 @@
     <text name="TotalHazards">Total Risks</text>
     <text name="ObjectiveCorrelation">Objective Correlation</text>
     <text name="Controls">Controls</text>
-    <text name="NoSignificantRisk">No Significant / Negative Risk</text>
-    <text name="SignificantRisk">Potential change have a Significant Risk / Negative Impact on</text>
+    <text name="NoSignificantRisk">No Risk /Significant Impact</text>
+    <text name="SignificantRisk">Possible Risk / Negative Impact on:</text>
 
     <text name="OpenTask">Open Task(s)</text>
 
@@ -1891,8 +1893,9 @@
     <text name="AddActivity">Add Activity</text>
 
     <text name="RiskAssessment">Risk / Imapct Assessment</text>
+	  <text name="RiskAssessmentOfProposedchange">Risk / Imapct Assessment of Proposed Change</text>
 
-    <text name="Addanothercontrol">Add Control</text>
+	  <text name="Addanothercontrol">Add Control</text>
 
     <text name="InherentRiskAssessment">Inherent Risk Assessment</text>
     <text name="CurrentRiskAssessment">Current Risk Assessment</text>
@@ -4452,8 +4455,9 @@
     <text name="External">External</text>
 
     <text name="Internalcommunication">Internal Communication</text>
+	  <text name="ChangeRequestOutcomeTobeCommunicatedTo">Change request outcome to be communicated to:</text>
 
-    <text name="Usersinthisapprovalworkflow">Users in this approval workflow</text>
+	  <text name="Usersinthisapprovalworkflow">Users in this approval workflow</text>
 
     <text name="Resolution">Resolution</text>
     <text name="YourDecision">Your Decision</text>

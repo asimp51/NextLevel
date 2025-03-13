@@ -105,7 +105,7 @@
     </div>
     <h3 class="modal-title">
 
-        <span><b>@Html.Raw(Model.IsEditMode ? L("EditChangeManagementPlan") : L("ChangeManagementPlan"))</b></span>
+        <span><b>@Html.Raw(L("ChangeManagementPlan"))</b></span>
     </h3>
     
     <button type="button" class="close" data-dismiss="modal" aria-hidden="true">x</button>
@@ -150,16 +150,28 @@
                               <div class="col-md-4">
                     <div class="form-group">
                         <label class="form-label" for="organizationUnitId">@L("Department")*</label>
-                        @Html.DropDownList("organizationUnitId", new SelectList(Model.ManagementOfChangeOrganizationUnitList,"Id","DisplayName", (Model.IsEditMode ? Model.ManagementOfChange.OrganizationUnitId.ToString() : "")),@L("SelectAOrganizationUnit"), new { @class = "form-control",@required="required"   })
+                        @Html.DropDownList("organizationUnitId", new SelectList(Model.ManagementOfChangeOrganizationUnitList, "Id", "DisplayName", (Model.ManagementOfChange.OrganizationUnitId !=null ? Model.ManagementOfChange.OrganizationUnitId.ToString() : "")),@L("SelectAOrganizationUnit"), new { @class = "form-control", @required = "required" })
                     </div>
                               </div>
 						 </div>
 
+            <div class="form-row cat9 ca">
+                <div class="col-md-4 mb-3">
+                    <label class="form-label"> @L("DocumentManagement") </label>
+                    <div class="form-group">
+                        @Html.DropDownList("documentManagementId", new SelectList(Model.ManagementOfChangeDocumentManagementList, "Id", "DisplayName", (Model.ManagementOfChange.DocumentManagementId != null ? Model.ManagementOfChange.DocumentManagementId.ToString() : "")), @L("SelectPlease"), new { @class = "form-control select2-multiple" })
+                    </div>
+
+                </div>
+
+
+            </div>
+
 			<div class="row mt-2">
 				<div class="col-md-12">
 					<div class="form-group">
-						<label class="form-label" for="ManagementOfChange_Description">@L("Description")*</label>
-						<textarea class="form-control" id="ManagementOfChange_Description" value="@Model.ManagementOfChange.Description" required name="description">@Model.ManagementOfChange.Description</textarea>
+                        <label class="form-label" for="ManagementOfChange_Description">@L("DetailOfProposedChange")*</label>
+						<textarea rows="6" class="form-control" id="ManagementOfChange_Description" value="@Model.ManagementOfChange.Description" required name="description">@Model.ManagementOfChange.Description</textarea>
 					</div>
 				</div>
 				
@@ -299,7 +311,7 @@
 								</div>*@
 								<div class="row mt-5">
 			<div class="col-md-12 ">
-					<label class="form-label" for="ProjectFile_Resolution">@L("RiskAssessment")</label>
+                    <label class="form-label" for="ProjectFile_Resolution">@L("RiskAssessmentOfProposedchange")</label>
 
 				<div class="frame-wrap">
 					<div class="form-check-inline ml-auto">
@@ -363,18 +375,18 @@
                                     <div class="col-md-2">
                                         <div class="d-flex flex-wrap js-update-hdr-color radiobx">
 
-                                            <div class="col-md-2 custom-control custom-radio radio radiobtn cl1" data-toggle="tooltip" data-placement="auto" title="" data-original-title="Partially Effective : A control is partially effective if it is able to reduce the risk associated with the control, but not to the extent that it was intended">
+                                            <div class="col-md-2 custom-control custom-radio radio radiobtn cl1" data-toggle="tooltip" data-placement="auto" title="" data-original-title="High Impact">
                                                 <input type="radio" id="customRadio4@(it.Id)" name="controlLimit" value="3" data-Id="@it.Id" class="custom-control-input ctrl" @Html.Raw(it.ControlLimit == 3 ? "checked=\"checked\"" : "")>
                                                 <label class="custom-control-label" for="customRadio4@(it.Id)"></label>
                                             </div>
 
-                                            <div class="col-md-2 custom-control custom-radio radio radiobtn cl2" data-toggle="tooltip" data-placement="auto" title="" data-original-title="Effective : A control is effective if it is able to reduce the likelihood, frequency, or severity of the risks associated with the control">
+                                            <div class="col-md-2 custom-control custom-radio radio radiobtn cl2" data-toggle="tooltip" data-placement="auto" title="" data-original-title="Medium Impact">
                                                 <input type="radio" id="customRadio5@(it.Id)" name="controlLimit" value="2" data-Id="@it.Id" class="custom-control-input ctrl" @Html.Raw(it.ControlLimit == 2 ? "checked=\"checked\"" : "")>
                                                 <label class="custom-control-label" for="customRadio5@(it.Id)"></label>
                                             </div>
 
 
-                                            <div class="col-md-2 custom-control custom-radio radio radiobtn cl3" data-toggle="tooltip" data-placement="auto" title="" data-original-title="Highly Effective : A control is highly effective if it is able to prevent, reduce, avoid, or mitigate the risks associated with the control">
+                                            <div class="col-md-2 custom-control custom-radio radio radiobtn cl3" data-toggle="tooltip" data-placement="auto" title="" data-original-title="Low Impact">
                                                 <input type="radio" id="customRadio6@(it.Id)" name="controlLimit" value="1" data-Id="@it.Id" class="custom-control-input ctrl" @Html.Raw(it.ControlLimit == 1 ? "checked=\"checked\"" : "")>
                                                 <label class="custom-control-label" for="customRadio6@(it.Id)"></label>
                                             </div>
@@ -422,18 +434,18 @@
                                 <div class="col-md-2">
                                     <div class="d-flex flex-wrap js-update-hdr-color radiobx">
 
-                                        <div class="col-md-2 custom-control custom-radio radio radiobtn cl1" data-toggle="tooltip" data-placement="auto" title="" data-original-title="Partially Effective : A control is partially effective if it is able to reduce the risk associated with the control, but not to the extent that it was intended">
+                                        <div class="col-md-2 custom-control custom-radio radio radiobtn cl1" data-toggle="tooltip" data-placement="auto" title="" data-original-title="High">
                                             <input type="radio" id="customRadio4" name="controlLimit" value="3"  class="custom-control-input ctrl" @*@Html.Raw(it.ControlLimit == 3 ? "checked=\"checked\"" : "")*@>
                                             <label class="custom-control-label" for="customRadio4"></label>
                                         </div>
 
-                                        <div class="col-md-2 custom-control custom-radio radio radiobtn cl2" data-toggle="tooltip" data-placement="auto" title="" data-original-title="Effective : A control is effective if it is able to reduce the likelihood, frequency, or severity of the risks associated with the control">
+                                        <div class="col-md-2 custom-control custom-radio radio radiobtn cl2" data-toggle="tooltip" data-placement="auto" title="" data-original-title="Medium">
                                             <input type="radio" id="customRadio5" name="controlLimit" value="2"  class="custom-control-input ctrl" @*@Html.Raw(it.ControlLimit == 2 ? "checked=\"checked\"" : "")*@>
                                             <label class="custom-control-label" for="customRadio5"></label>
                                         </div>
 
 
-                                        <div class="col-md-2 custom-control custom-radio radio radiobtn cl3" data-toggle="tooltip" data-placement="auto" title="" data-original-title="Highly Effective : A control is highly effective if it is able to prevent, reduce, avoid, or mitigate the risks associated with the control">
+                                        <div class="col-md-2 custom-control custom-radio radio radiobtn cl3" data-toggle="tooltip" data-placement="auto" title="" data-original-title="Low">
                                             <input type="radio" id="customRadio6" name="controlLimit" value="1"  class="custom-control-input ctrl" @*@Html.Raw(it.ControlLimit == 1 ? "checked=\"checked\"" : "")*@>
                                             <label class="custom-control-label" for="customRadio6"></label>
                                         </div>
@@ -498,9 +510,8 @@
          </div>
           <div class="row">
                 <div class="col-md-12 mt-3">
-                    <div id="kt_repeater_1">
+                    
 
-                        <div data-repeater-list="Repeated1">
                             @if (Model.SelectedApproversId.Count > 0)
 
                             {
@@ -510,104 +521,119 @@
                                     <div data-repeater-item="" class="row mb-2">
                                         <input type="hidden" name="id" value="" />
                                         <div class="col-md-11">
-                                            @if (itm.Status == null)
+
+                                    <ul class="resolution-invitees" style="padding:0">
+
+
+                                        <li class="mt-2">
+
+                                            @if (itm.Status == null && itm.ActivateFlow == true)
                                             {
-                                                <div class="form-group">
-
-                                                    @Html.DropDownListFor(c=>c.SelectedApproversId[h].UserId,(IEnumerable<SelectListItem>)Model.ProjectFileUserList , @L("SelectAUser") , new { @class = "form-control aprrover" ,@id = "ApproverId" })
-
+                                                <div class="resolution-status-small"><span class="status-ball yellow" title="Pending"></span></div>
+                                                <div class="resolution-invitee">
+                                                    <div class="resolution-invitee-name">
+                                                        <a href="#" class="btn-m-s selectedUser" title="@itm.UserFk.FullName">
+                                                            <img src="/Profile/GetProfilePictureByUser?userId=@itm.UserFk.Id" title="@itm.UserFk.FullName" class="profile-image-sm rounded-circle" alt="@itm.UserFk.FullName">
+                                                        </a>
+                                                        @itm.UserFk.EmailAddress     (@itm.UserFk.FullName)
                                                     </div>
+                                                </div>
+                                            }
+                                            else if (itm.Status == null && itm.ActivateFlow == false)
+                                            {
+                                                <div class="resolution-status-small"><span class="status-ball yellow-border" title="Pending"></span></div>
+                                                <div class="resolution-invitee">
+                                                    <div class="resolution-invitee-name">
+                                                        <a href="#" class="btn-m-s selectedUser" title="@itm.UserFk.FullName">
+                                                            <img src="/Profile/GetProfilePictureByUser?userId=@itm.UserFk.Id" title="@itm.UserFk.FullName" class="profile-image-sm rounded-circle" alt="@itm.UserFk.FullName">
+                                                        </a>
+                                                        @itm.UserFk.EmailAddress     (@itm.UserFk.FullName)
+                                                    </div>
+                                                </div>
+                                            }
+                                            else if (itm.Status == 1)
+                                            {
+                                                <div class="resolution-status-small"><span class="status-ball green" title="Approved"></span></div>
+                                                <div class="resolution-invitee">
+                                                    <div class="resolution-invitee-name">
+                                                        <a href="#" class="btn-m-s selectedUser" title="@itm.UserFk.FullName">
+                                                            <img src="/Profile/GetProfilePictureByUser?userId=@itm.UserFk.Id" title="@itm.UserFk.FullName" class="profile-image-sm rounded-circle" alt="@itm.UserFk.FullName">
+                                                        </a>
+                                                        @itm.UserFk.EmailAddress     (@itm.UserFk.FullName)
+                                                    </div>
+                                                    @if (itm.LastModificationTime != null)
+                                                    {
+                                                        <div class="resolution-response mt-2">
+                                                            <div><img src="~/Images/resolution-invite-time.svg" alt="Resolution Time" class="logo"></div>
+                                                            <div class="ml-2">
+                                                                @itm.LastModificationTime.Value.ToLocalTime().ToString("f")
+
+                                                            </div>
+                                                        </div>
+                                                    }
+                                                    @if (itm.Comment != null)
+                                                    {
+                                                        <div class="resolution-response mt-2">
+                                                            <div><img src="~/Images/resolution-invite-comment.svg" alt="Resolution Time" class="logo"></div>
+                                                            <div class="ml-2">@itm.Comment</div>
+                                                        </div>
+                                                    }
+                                                    @if (itm.FileName != null)
+                                                    {
+                                                        <div class="resolution-response mt-2">
+                                                            <div><img src="~/Images/resolution-invite-attachment.svg" alt="Resolution Time" class="logo"></div>
+                                                            <div class="ml-2"><a href="#">@itm.FileName</a></div>
+                                                        </div>
+                                                    }
+                                                </div>
+
                                             }
                                             else
                                             {
-                                                <ul class="resolution-invitees" style="padding:0">
+                                                <div class="resolution-status-small"><span class="status-ball red" title="Rejected"></span></div>
+                                                <div class="resolution-invitee">
+                                                    <div class="resolution-invitee-name">
+                                                        <a href="#" class="btn-m-s selectedUser" title="@itm.UserFk.FullName">
+                                                            <img src="/Profile/GetProfilePictureByUser?userId=@itm.UserFk.Id" title="@itm.UserFk.FullName" class="profile-image-sm rounded-circle" alt="@itm.UserFk.FullName">
+                                                        </a>
+                                                        @itm.UserFk.EmailAddress     (@itm.UserFk.FullName)
+                                                    </div>
+                                                    @if (itm.LastModificationTime != null)
+                                                    {
+                                                        <div class="resolution-response mt-2">
+                                                            <div><img src="~/Images/resolution-invite-time.svg" alt="Resolution Time" class="logo"></div>
+                                                            <div class="ml-2">
+                                                                @itm.LastModificationTime.Value.ToLocalTime().ToString("f")
 
-
-                                                    <li class="mt-2">
-
-                                                        @if (itm.Status == 1)
-                                                        {
-                                                            <input type="hidden" class="aprrover" value="@itm.UserId" />
-                                                            <div class="resolution-status-small"><span class="status-ball green" title="Approved"></span></div>
-                                                            <div class="resolution-invitee">
-                                                                <div class="resolution-invitee-name">
-                                                                    <a href="#" class="btn-m-s selectedUser" title="@itm.UserFk.FullName">
-                                                                        <img src="/Profile/GetProfilePictureByUser?userId=@itm.UserFk.Id" title="@itm.UserFk.FullName" class="profile-image-sm rounded-circle" alt="@itm.UserFk.FullName">
-                                                                    </a>
-                                                                    @itm.UserFk.EmailAddress     (@itm.UserFk.FullName)
-                                                                </div>
-                                                                @if (itm.LastModificationTime != null)
-                                                                {
-                                                                    <div class="resolution-response mt-2">
-                                                                        <div><img src="~/Images/resolution-invite-time.svg" alt="Resolution Time" class="logo"></div>
-                                                                        <div class="ml-2">
-                                                                            @itm.LastModificationTime.Value.ToLocalTime().ToString("f")
-
-                                                                        </div>
-                                                                    </div>
-                                                                }
-                                                                @if (itm.Comment != null)
-                                                                {
-                                                                    <div class="resolution-response mt-2">
-                                                                        <div><img src="~/Images/resolution-invite-comment.svg" alt="Resolution Time" class="logo"></div>
-                                                                        <div class="ml-2">@itm.Comment</div>
-                                                                    </div>
-                                                                }
-                                                                @if (itm.FileName != null)
-                                                                {
-                                                                    <div class="resolution-response mt-2">
-                                                                        <div><img src="~/Images/resolution-invite-attachment.svg" alt="Resolution Time" class="logo"></div>
-                                                                        <div class="ml-2"><a href="#">@itm.FileName</a></div>
-                                                                    </div>
-                                                                }
                                                             </div>
-
-                                                        }
-                                                        else
-                                                        {
-                                                            <input type="hidden" class="aprrover" value="@itm.UserId" />
-
-                                                            <div class="resolution-status-small"><span class="status-ball red" title="Rejected"></span></div>
-                                                            <div class="resolution-invitee">
-                                                                <div class="resolution-invitee-name">
-                                                                    <a href="#" class="btn-m-s selectedUser" title="@itm.UserFk.FullName">
-                                                                        <img src="/Profile/GetProfilePictureByUser?userId=@itm.UserFk.Id" title="@itm.UserFk.FullName" class="profile-image-sm rounded-circle" alt="@itm.UserFk.FullName">
-                                                                    </a>
-                                                                    @itm.UserFk.EmailAddress     (@itm.UserFk.FullName)
-                                                                </div>
-                                                                @if (itm.LastModificationTime != null)
-                                                                {
-                                                                    <div class="resolution-response mt-2">
-                                                                        <div><img src="~/Images/resolution-invite-time.svg" alt="Resolution Time" class="logo"></div>
-                                                                        <div class="ml-2">
-                                                                            @itm.LastModificationTime.Value.ToLocalTime().ToString("f")
-
-                                                                        </div>
-                                                                    </div>
-                                                                }
-                                                                @if (itm.Comment != null)
-                                                                {
-                                                                    <div class="resolution-response mt-2">
-                                                                        <div><img src="~/Images/resolution-invite-comment.svg" alt="Resolution Time" class="logo"></div>
-                                                                        <div class="ml-2">@itm.Comment</div>
-                                                                    </div>
-                                                                }
-                                                                @if (itm.FileName != null)
-                                                                {
-                                                                    <div class="resolution-response mt-2">
-                                                                        <div><img src="~/Images/resolution-invite-attachment.svg" alt="Resolution Time" class="logo"></div>
-                                                                        <div class="ml-4"><a href="#">@itm.FileName</a></div>
-                                                                    </div>
-                                                                }
-                                                            </div>
-                                                        }
-                                                    </li>
-
-
-
-                                                </ul>
-
+                                                        </div>
+                                                    }
+                                                    @if (itm.Comment != null)
+                                                    {
+                                                        <div class="resolution-response mt-2">
+                                                            <div><img src="~/Images/resolution-invite-comment.svg" alt="Resolution Time" class="logo"></div>
+                                                            <div class="ml-2">@itm.Comment</div>
+                                                        </div>
+                                                    }
+                                                    @if (itm.FileName != null)
+                                                    {
+                                                        <div class="resolution-response mt-2">
+                                                            <div><img src="~/Images/resolution-invite-attachment.svg" alt="Resolution Time" class="logo"></div>
+                                                            <div class="ml-4"><a href="#">@itm.FileName</a></div>
+                                                        </div>
+                                                    }
+                                                    <div class="resolution-response mt-2">
+                                                        <div class="ml-2"><button type="button" id="@itm.Id" class="btn btn-sm btn-secondary Review-button">Ask for Review</button></div>
+                                                    </div>
+                                                </div>
                                             }
+                                        </li>
+
+
+
+                                    </ul>
+
+                                            
                                         </div>
                                         @if (itm.Status == null)
                                         {
@@ -622,26 +648,35 @@
                                   h=  h+1;
                                 }
                             }
-                            else
-                            {
-                                <div data-repeater-item="" class="row mb-2">
-                                    <input type="hidden" name="id" value="" />
-                                    <div class="col-md-11">
-                                        <div class="form-group">
-                                     
-                                            <input name="Approvees" class="aprrover" type="text" id='ApproverId' />
+                    <div id="kt_repeater_1">
 
-                                        </div>
-                                    </div>
-                                    <div class="col-md-1">
-                                        <a href="javascript:void(0);" data-repeater-delete="" class="btn btn-md btn-icon waves-effect waves-themed appId" style="color: #F64E60 ">
-                                            <i class="fas fa-trash-alt"></i>
-                                        </a>
+                        <div class="sortable" data-repeater-list="Repeated">
+
+                            <div data-repeater-item="" class="row mb-2 item">
+                                <input type="hidden" name="id" value="" />
+                                <div class="col-md-11">
+                                    <div class="form-group">
+                                        @*                                                 @Html.DropDownList("Approvees", new SelectList(Model.ProjectFileUserList, "Value", "Text", "", "Group.Name"), @L("SelectAUser"), new { @class = "form-control aprrover", id = "ApproverId" })
+                                                                                               @Html.DropDownListFor(c=>c.ProjectFile.Approvers,(IEnumerable<SelectListItem>)Model.ProjectFileUserList,@L("SelectAUser")  , new { @class = "form-control aprrover" ,@id = "ApproverId" })*@
+                                        @*  <ejs-dropdowntree class="aprrover" showCheckBox="true" id="ApproverId" width="100%" popupHeight="350px" AllowFiltering="true" cssClass="ddt-template" placeholder="Select an employee" headerTemplate="@Html.Raw("<div class=\"head\">Employee List</div>")"
+                                                              itemTemplate="${conditionalTemplate(data)}">
+
+                                                <e-dropdowntree-fields imageURL="/Profile/GetProfilePictureByUser?userId=${UserId}" dataSource="@Model.ProjectFileUserList" value="Id" parentValue="ParentId" text="Fullname" hasChildren="HasTeam" expanded="Expanded" selectable="Selectable"></e-dropdowntree-fields>
+                                            </ejs-dropdowntree> *@
+                                        <input name="Approvees" class="aprrover" type="text" id='ApproverId' />
+
 
                                     </div>
+                                </div>
+                                <div class="col-md-1">
+                                    <a href="javascript:void(0);" data-repeater-delete="" class="btn btn-md btn-icon waves-effect waves-themed appwId" style="color: #F64E60 ">
+                                        <i class="fas fa-trash-alt"></i>
+                                    </a>
 
                                 </div>
-                            }
+
+                            </div>
+
 
                         </div>
                         <div class="form-group row">
@@ -654,27 +689,31 @@
                         </div>
                     </div>
 
+                       
+                        
+                    
+
                 </div>
     </div>
                
-         <div class="row mt-4">
+         @*<div class="row mt-4">
                     <div class="col-md-5">
                         <div class="form-group">
                             <label for="implementedById">@L("AssignedForImplementation")*</label>
-                        <ejs-dropdowntree id="ImplementedById"  width="100%" popupHeight="350px" AllowFiltering="true" cssClass="ddt-template" placeholder="Select an employee" headerTemplate="@Html.Raw("<div class=\"head\">Employee List</div>")"
+                        <ejs-dropdowntree id="ImplementedById" name="ImplementedById" width="100%" popupHeight="350px" AllowFiltering="true" cssClass="ddt-template" placeholder="Select an employee" headerTemplate="@Html.Raw("<div class=\"head\">Employee List</div>")"
                                           itemTemplate="${conditionalTemplate(data)}"
                                           valueTemplate="${valueTemplate(data)}">
                             <e-dropdowntree-fields imageURL="/Profile/GetProfilePictureByUser?userId=${UserId}" dataSource="@Model.ProjectFileUserList" value="Id" parentValue="ParentId" text="Fullname" hasChildren="HasTeam" expanded="Expanded" selectable="selectable"></e-dropdowntree-fields>
                         </ejs-dropdowntree>
                         </div>
                     </div>
-                </div>
+                </div>*@
           
                 <div class="row mt-3">
                     <div class="col-md-12">
                         <div class="form-group">
-                            <label class="form-label" for="ManagementOfChange_Description">@L("Internalcommunication")</label>
-                        <ejs-dropdowntree showCheckBox="true" id="communicatedTo" name="communicatedTo" width="100%" popupHeight="350px" AllowFiltering="true" cssClass="ddt-template" placeholder="Select an employee" headerTemplate="@Html.Raw("<div class=\"head\">Employee List</div>")"
+                        <label class="form-label" for="ManagementOfChange_Description">@L("ChangeRequestOutcomeTobeCommunicatedTo")</label>
+                        <ejs-dropdowntree showCheckBox="true" id="communicatedTo"  width="100%" popupHeight="350px" AllowFiltering="true" cssClass="ddt-template" placeholder="Select an employee" headerTemplate="@Html.Raw("<div class=\"head\">Employee List</div>")"
                                           itemTemplate="${conditionalTemplate(data)}"
                                           valueTemplate="${valueTemplate(data)}">
                             <e-dropdowntree-treeSettings autoCheck="true"></e-dropdowntree-treeSettings>
@@ -684,7 +723,7 @@
                     </div>
 
                 </div>
-            <div class="row mt-3">
+            @*   <div class="row mt-3">
                 <div class="col-md-12">
                     <div class="form-group">
                     <label for="ManagementOfChange_ChangeSource">@L("ExternalCommunication")</label>
@@ -692,7 +731,7 @@
                     </div>
                 </div>
 
-            </div>
+            </div>*@
 
             <div class="row mt-4">
                 
@@ -741,7 +780,7 @@
 
 <div class="modal-footer">
     <button type="button" class="btn btn-sm btn-secondary close-button" data-dismiss="modal">@L("Cancel")</button>
-    @if (Model.ManagementOfChange.IsApproved==null)
+    @if (Model.ManagementOfChange.IsApproved == 1 || Model.ManagementOfChange.IsApproved == null)
     {
         <button type="button" class="btn btn-sm btn-success save-button"><i class="fa fa-save"></i> <span>@L("Save")</span></button>
     }
@@ -752,10 +791,10 @@
 *@
 
 <script type="text/javascript">
+    debugger;
 
 
-
-    var dataSource = @Html.Raw(Json.Serialize(Model.ProjectFileUserList));
+    var data = @Html.Raw(Json.Serialize(Model.ProjectFileUserList));
      function conditionalTemplate1(data) {
 
         if (data.userId != null) {
@@ -804,6 +843,32 @@
 
     }
 
+
+
+
+          debugger;
+     
+
+     
+   
+    //         $(document).ready(function () {
+    //     debugger;
+    //     var dropDownTreeInstance = ej.base.getComponent(document.getElementById('communicatedTo'), 'dropdowntree');
+
+            var dataSource = @Html.Raw(Json.Serialize(Model.ManagementOfChange.Communicated));
+    //         var str_array = dataSource.map(String);
+
+    //     var selectedIds = data.filter(item => str_array.includes(item.userId))
+    //                             .map(item => item.id);
+
+    //     if (selectedIds) {
+    //         // Set the selected value based on the id of the matched item
+    //         dropDownTreeInstance.value = selectedIds;
+    //                                                                                                                        dropDownTreeInstance.dataBind();
+
+
+
+    // });
     $('#AuditReportScroll').slimScroll(
             {
                 position: 'right',

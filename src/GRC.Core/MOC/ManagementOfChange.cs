@@ -23,6 +23,8 @@ namespace GRC.MOC
         public virtual string Description { get; set; }
 
         public virtual int? IsRisk { get; set; }
+        public virtual int? DocumentManagementId { get; set; }
+
 
         public virtual int? ModuleId { get; set; }
 

@@ -8,8 +8,9 @@ namespace GRC.WorkManagement.Dtos
 {
     public class CreateProjectFileDto : AuditedEntityDto<int?>
     {
+        public virtual bool IsLastest { get; set; }
 
-		public virtual string DocumentCode { get; set; }
+        public virtual string DocumentCode { get; set; }
 		public virtual string Version { get; set; }
 
 		public virtual DateTime? ApprovalDate { get; set; }

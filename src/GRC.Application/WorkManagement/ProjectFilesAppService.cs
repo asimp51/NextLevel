@@ -349,7 +349,7 @@ namespace GRC.WorkManagement
                     .Include(c => c.ProjectFileWorkflows).ThenInclude(c => c.UserFk).Where(c => (c.ActiveFile == true && c.Id == id) || (c.ActiveFile == true && c.ParentId == id && c.IsApproved == true && c.ApprovalDate != null) || (c.ActiveFile == true && c.ParentId == id && c.IsApproved == false && c.ApprovalDate == null)).FirstOrDefault() ?? _projectFileRepository.GetAll()
                     .Include(c => c.ProjectFileWorkflows).ThenInclude(c => c.UserFk).Where(c => c.Id == id).FirstOrDefault();
 
-                var output = new GetProjectFileForViewDto { ProjectFile = ObjectMapper.Map<ProjectFileDto>(projectFile), ProjectFiles = ObjectMapper.Map<List<ProjectFileDto>>(_projectFileRepository.GetAll().Include(c => c.ProjectFileWorkflows).ThenInclude(c => c.UserFk).Where(c => c.DocumentName == projectFile.DocumentName && c.OldProjectId == projectFile.OldProjectId && (c.Id != projectFile.Id && c.FileName != projectFile.FileName)).ToList()) };
+                var output = new GetProjectFileForViewDto { ProjectFile = ObjectMapper.Map<ProjectFileDto>(projectFile), ProjectFiles = ObjectMapper.Map<List<ProjectFileDto>>(_projectFileRepository.GetAll().Where(c => c.Id != projectFile.Id && c.RecordId ==  projectFile.RecordId && c.ModuleId == projectFile.ModuleId).Include(c => c.ProjectFileWorkflows).ThenInclude(c => c.UserFk).ToList()) };
                 if (output.ProjectFile.ProjectId != null)
                 {
                     var _lookupProject = await _lookup_projectRepository.FirstOrDefaultAsync((int)projectFile.ProjectId);
@@ -1056,7 +1056,7 @@ namespace GRC.WorkManagement
 
                 await _projectFileRepository.UpdateAsync(projectFile);
 
-                var ProjectFiles = _projectFileRepository.GetAll().Include(c => c.ProjectFileWorkflows).ThenInclude(c => c.UserFk).Where(c => c.DocumentName == projectFile.DocumentName && c.OldProjectId == projectFile.OldProjectId && c.ModuleId != 13 && (c.Id != projectFile.Id && c.FileName != projectFile.FileName)).ToList();
+            var ProjectFiles = _projectFileRepository.GetAll().Where(c => c.Id != projectFile.Id && c.RecordId == projectFile.RecordId && c.ModuleId == projectFile.ModuleId).Include(c => c.ProjectFileWorkflows).ThenInclude(c => c.UserFk).ToList();
                 foreach (var itm in ProjectFiles)
                 {
                     var data = await _projectFileRepository.GetAsync(itm.Id);

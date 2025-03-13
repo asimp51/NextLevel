@@ -193,7 +193,7 @@
                         text: '<i class="fal fa-ellipsis-v btnfont"></i> <span class="caret"></span>',
                         items: [
                             {
-                                text: app.localize('View'),
+                                text: app.localize('Review'),
                                 visible: function (full) {
                                     var rev = full.record.reviewerIds;
                                     // const toNumbers = rev.map((i) => Number(i));
@@ -215,7 +215,7 @@
                                 }
                             },
                             {
-                                text: app.localize('Open'),
+                                text: app.localize('Approval'),
                                 action: function (data) {
                                     debugger;
                                     _ProjectFileApprovalModal.open({ id: data.record.projectFileId });
@@ -566,12 +566,12 @@
                                 'title': 'Rejected',
                                 'class': 'label kt-badge kt-badge--danger kt-badge--inline'
                             },
-                             4:
+                            4:
                             {
                                 'title': 'Draft',
                                 'class': 'label kt-badge kt-badge--danger kt-badge--inline'
                             },
-                             5:
+                            5:
                             {
                                 'title': 'Obsolete',
                                 'class': 'label kt-badge kt-badge--danger kt-badge--inline'

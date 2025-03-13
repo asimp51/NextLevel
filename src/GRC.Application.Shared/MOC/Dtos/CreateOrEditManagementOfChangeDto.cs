@@ -8,6 +8,7 @@ namespace GRC.MOC.Dtos
 {
     public class CreateOrEditManagementOfChangeDto : AuditedEntityDto<int?>
     {
+        public int? DocumentManagementId { get; set; }
 
         public int? ChangeSource { get; set; }
 

@@ -73,7 +73,7 @@ namespace GRC.Web.Areas.App.Controllers
 
 
         [AbpMvcAuthorize(AppPermissions.Pages_ManagementOfChanges_Create, AppPermissions.Pages_ManagementOfChanges_Edit)]
-        public async Task<PartialViewResult> CreateOrEditModal(int? id, int? RecordId)
+        public async Task<PartialViewResult> CreateOrEditModal(int? id, int? RecordId, int? OuId)
         {
             GetManagementOfChangeForEditOutput getManagementOfChangeForEditOutput;
             if (id.HasValue)
@@ -93,6 +93,9 @@ namespace GRC.Web.Areas.App.Controllers
                 };
                 getManagementOfChangeForEditOutput.ManagementOfChange.ImplementationDate = DateTime.UtcNow;
                 getManagementOfChangeForEditOutput.ManagementOfChange.RecordId = RecordId;
+                getManagementOfChangeForEditOutput.ManagementOfChange.DocumentManagementId = RecordId;
+                getManagementOfChangeForEditOutput.ManagementOfChange.OrganizationUnitId = OuId;
+
                 getManagementOfChangeForEditOutput.ManagementOfChange.ModuleId = (RecordId==null ? null :(int?)GRC.Status.ModuleStatusNames.ChatModuleName.Document);
             }
 
@@ -104,6 +107,8 @@ namespace GRC.Web.Areas.App.Controllers
                 TypeOfChangeTitle = getManagementOfChangeForEditOutput.TypeOfChangeTitle,
                 OrganizationUnitDisplayName = getManagementOfChangeForEditOutput.OrganizationUnitDisplayName,
                 ManagementOfChangeUserList = await _managementOfChangesAppService.GetAllUserForTableDropdown(),
+                ManagementOfChangeDocumentManagementList = await _managementOfChangesAppService.GetAllDocumentManagementForTableDropdown(),
+
                 ManagementOfChangeTypeOfChangeList = await _managementOfChangesAppService.GetAllTypeOfChangeForTableDropdown(),
                 ManagementOfChangeRiskCategoryList = await _managementOfChangesAppService.GetAllRiskCategoryForTableDropdown(),
                 ManagementOfChangeOrganizationUnitList = await _managementOfChangesAppService.GetAllOrganizationUnitForTableDropdown(),
@@ -219,15 +224,14 @@ namespace GRC.Web.Areas.App.Controllers
             return Json(true);
         }
 
-        public async Task<PartialViewResult> ViewManagementOfChangeModal(int id)
+        public async Task<PartialViewResult> ViewManagementOfChangeModal(int? id)
         {
-           
-            var    getManagementOfChangeForEditOutput = await _managementOfChangesAppService.GetManagementOfChangeForEdit(new EntityDto { Id = (int)id });
+
+            var getManagementOfChangeForEditOutput = await _managementOfChangesAppService.GetManagementOfChangeForEdit(new EntityDto { Id = (int)id });
             if (getManagementOfChangeForEditOutput.ManagementOfChange.CommunicatedTo != null)
             {
                 getManagementOfChangeForEditOutput.ManagementOfChange.Communicated = getManagementOfChangeForEditOutput.ManagementOfChange.CommunicatedTo.Split(',').Select(long.Parse).ToArray();
             }
-
             var viewModel = new CreateOrEditManagementOfChangeModalViewModel()
             {
                 ManagementOfChange = getManagementOfChangeForEditOutput.ManagementOfChange,
@@ -236,10 +240,12 @@ namespace GRC.Web.Areas.App.Controllers
                 TypeOfChangeTitle = getManagementOfChangeForEditOutput.TypeOfChangeTitle,
                 OrganizationUnitDisplayName = getManagementOfChangeForEditOutput.OrganizationUnitDisplayName,
                 ManagementOfChangeUserList = await _managementOfChangesAppService.GetAllUserForTableDropdown(),
+                ManagementOfChangeDocumentManagementList = await _managementOfChangesAppService.GetAllDocumentManagementForTableDropdown(),
+
                 ManagementOfChangeTypeOfChangeList = await _managementOfChangesAppService.GetAllTypeOfChangeForTableDropdown(),
                 ManagementOfChangeRiskCategoryList = await _managementOfChangesAppService.GetAllRiskCategoryForTableDropdown(),
                 ManagementOfChangeOrganizationUnitList = await _managementOfChangesAppService.GetAllOrganizationUnitForTableDropdown(),
-                RiskIdentification = await _managementOfChangesAppService.GetAllRiskIdentification((int)id),
+                RiskIdentification = id.HasValue ? await _managementOfChangesAppService.GetAllRiskIdentification((int)id) : new List<RiskIdentificationDto>(),
                 ProjectFileUserList = await _managementOfChangesAppService.UserListWithDepartment(),
                 SelectedApproversId = await _managementOfChangesAppService.GetSelectedUser(id),
             };
