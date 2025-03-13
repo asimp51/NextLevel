@@ -17,6 +17,7 @@ namespace GRC.Web.Areas.App.DataSources
     {
         public IncidentDto Incident { get; set; }
         public List<IncidentInjuryDto> IncidentInjury { get; set; }
+        public List<IncidentFileDto> MyFiles { get; set; } = new List<IncidentFileDto>();
 
         public string UserName { get; set; }
 

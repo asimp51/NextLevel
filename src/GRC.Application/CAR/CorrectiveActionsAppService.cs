@@ -3210,8 +3210,371 @@ namespace GRC.CAR
 
 
         }
+        public async Task<GetCorrectiveActionDropdownName> GetCorrectiveActionDropdownName(EntityDto input)
+        {
 
+            var correctiveAction = await _correctiveActionRepository.FirstOrDefaultAsync(input.Id);
 
+            var output = new GetCorrectiveActionDropdownName { CorrectiveAction = ObjectMapper.Map<CreateOrEditCorrectiveActionDto>(correctiveAction) };
+            if (output.CorrectiveAction.NCSourceId != null)
+            {
+                var selectedNCSource = output.Source.FirstOrDefault(c => c.Value == output.CorrectiveAction.NCSourceId.ToString());
+                output.NCSourceName = selectedNCSource?.Text;
+            }
+            if (output.CorrectiveAction.NCOrganizationUnitId != null)
+            {
+                var _lookupOrganizationUnit = await _lookup_organizationUnitRepository.FirstOrDefaultAsync((long)output.CorrectiveAction.NCOrganizationUnitId);
+                output.OrganizationUnitDisplayName3 = _lookupOrganizationUnit?.DisplayName?.ToString();
+            }
+            if (output.CorrectiveAction.NCCategoryId != null)
+            {
+                var selectedCategory = output.CategoryType.FirstOrDefault(c => c.Value == output.CorrectiveAction.NCCategoryId.ToString());
+                output.CategoryName = selectedCategory?.Text;
+            }
+            if (output.CorrectiveAction.InternalAuditScheduleId != null)
+            {
+                var _lookupInternalAuditSchedule = await _lookup_internalAuditScheduleRepository.FirstOrDefaultAsync((int)output.CorrectiveAction.InternalAuditScheduleId);
+                output.InternalAuditScheduleAuditPurpose = _lookupInternalAuditSchedule?.AutoCode?.ToString();
+            }
+            if (output.CorrectiveAction.FindingId != null)
+            {
+                var _lookupAuditFinding = await _auditFindingRepository.FirstOrDefaultAsync((int)output.CorrectiveAction.FindingId);
+                output.AuditFinding = _lookupAuditFinding?.Finding?.ToString();
+            }
+            if (output.CorrectiveAction.ProductionOrganizationUnitId != null)
+            {
+                var _lookupOrganizationUnit = await _lookup_organizationUnitRepository.FirstOrDefaultAsync((long)output.CorrectiveAction.ProductionOrganizationUnitId);
+                output.OrganizationUnitDisplayName = _lookupOrganizationUnit?.DisplayName?.ToString();
+            }
+
+            if (output.CorrectiveAction.DocumentManagementId != null)
+            {
+                var _lookupDocumentManagement = await _lookup_documentManagementRepository.FirstOrDefaultAsync((int)output.CorrectiveAction.DocumentManagementId);
+                output.DocumentManagementDocumentName = _lookupDocumentManagement?.DocumentName?.ToString();
+            }
+            if (output.CorrectiveAction.DocumentManagementId != null)
+            {
+                var _lookupDocumentManagement = await _lookup_documentManagementRepository.FirstOrDefaultAsync((int)output.CorrectiveAction.DocumentManagementId);
+                output.DocumentManagementDocumentName = _lookupDocumentManagement?.DocumentName?.ToString();
+            }
+
+            if (output.CorrectiveAction.EquipmentOrganizationUnitId != null)
+            {
+                var _lookupOrganizationUnit = await _lookup_organizationUnitRepository.FirstOrDefaultAsync((long)output.CorrectiveAction.EquipmentOrganizationUnitId);
+                output.OrganizationUnitDisplayName2 = _lookupOrganizationUnit?.DisplayName?.ToString();
+            }
+            if (output.CorrectiveAction.ReassignUserId != null)
+            {
+                var _lookupUser = await _lookup_userRepository.FirstOrDefaultAsync((long)output.CorrectiveAction.ReassignUserId);
+                output.UserName2 = _lookupUser?.Name?.ToString();
+            }
+
+            if (output.CorrectiveAction.CorrectionAssignedTo != null)
+            {
+                var _lookupUser = await _lookup_userRepository.FirstOrDefaultAsync((long)output.CorrectiveAction.CorrectionAssignedTo);
+                output.UserName3 = _lookupUser?.Name?.ToString();
+            }
+
+            if (output.CorrectiveAction.CorrectionVerificationUserID != null)
+            {
+                var _lookupUser = await _lookup_userRepository.FirstOrDefaultAsync((long)output.CorrectiveAction.CorrectionVerificationUserID);
+                output.UserName4 = _lookupUser?.Name?.ToString();
+            }
+
+            if (output.CorrectiveAction.InvestigationUserId != null)
+            {
+                var _lookupUser = await _lookup_userRepository.FirstOrDefaultAsync((long)output.CorrectiveAction.InvestigationUserId);
+                output.UserName5 = _lookupUser?.Name?.ToString();
+            }
+
+            if (output.CorrectiveAction.ReviewAndApproveUserId != null)
+            {
+                var _lookupUser = await _lookup_userRepository.FirstOrDefaultAsync((long)output.CorrectiveAction.ReviewAndApproveUserId);
+                output.UserName6 = _lookupUser?.Name?.ToString();
+            }
+
+            if (output.CorrectiveAction.CorrectiveUserId != null)
+            {
+                var _lookupUser = await _lookup_userRepository.FirstOrDefaultAsync((long)output.CorrectiveAction.CorrectiveUserId);
+                output.UserName7 = _lookupUser?.Name?.ToString();
+            }
+
+            if (output.CorrectiveAction.ReviewAndVerificationUserId != null)
+            {
+                var _lookupUser = await _lookup_userRepository.FirstOrDefaultAsync((long)output.CorrectiveAction.ReviewAndVerificationUserId);
+                output.UserName8 = _lookupUser?.Name?.ToString();
+            }
+
+            if (output.CorrectiveAction.CorrectionActionTakekById != null)
+            {
+                var _lookupUser = await _lookup_userRepository.FirstOrDefaultAsync((long)output.CorrectiveAction.CorrectionActionTakekById);
+                output.UserName9 = _lookupUser?.Name?.ToString();
+            }
+
+            if (output.CorrectiveAction.ReviewAndVerficationUserId != null)
+            {
+                var _lookupUser = await _lookup_userRepository.FirstOrDefaultAsync((long)output.CorrectiveAction.ReviewAndVerficationUserId);
+                output.UserName10 = _lookupUser?.Name?.ToString();
+            }
+
+            if (output.CorrectiveAction.ReviewAndApprovedById != null)
+            {
+                var _lookupUser = await _lookup_userRepository.FirstOrDefaultAsync((long)output.CorrectiveAction.ReviewAndApprovedById);
+                output.UserName11 = _lookupUser?.Name?.ToString();
+            }
+
+            if (output.CorrectiveAction.CorrectiveActionById != null)
+            {
+                var _lookupUser = await _lookup_userRepository.FirstOrDefaultAsync((long)output.CorrectiveAction.CorrectiveActionById);
+                output.UserName12 = _lookupUser?.Name?.ToString();
+            }
+
+            if (output.CorrectiveAction.SentbackUserId != null)
+            {
+                var _lookupUser = await _lookup_userRepository.FirstOrDefaultAsync((long)output.CorrectiveAction.SentbackUserId);
+                output.UserName13 = _lookupUser?.Name?.ToString();
+            }
+
+            if (output.CorrectiveAction.ActionVerfiedUserId != null)
+            {
+                var _lookupUser = await _lookup_userRepository.FirstOrDefaultAsync((long)output.CorrectiveAction.ActionVerfiedUserId);
+                output.UserName14 = _lookupUser?.Name?.ToString();
+            }
+            if (output.CorrectiveAction.InternalAuditScheduleId != null)
+            {
+                var _lookupInternalAuditSchedule = await _lookup_internalAuditScheduleRepository.FirstOrDefaultAsync((int)output.CorrectiveAction.InternalAuditScheduleId);
+                output.InternalAuditScheduleAuditPurpose = _lookupInternalAuditSchedule?.AutoCode?.ToString();
+            }
+
+            if (output.CorrectiveAction.ProductionOrganizationUnitId != null)
+            {
+                var _lookupOrganizationUnit = await _lookup_organizationUnitRepository.FirstOrDefaultAsync((long)output.CorrectiveAction.ProductionOrganizationUnitId);
+                output.OrganizationUnitDisplayName = _lookupOrganizationUnit?.DisplayName?.ToString();
+            }
+
+            if (output.CorrectiveAction.DocumentManagementId != null)
+            {
+                var _lookupDocumentManagement = await _lookup_documentManagementRepository.FirstOrDefaultAsync((int)output.CorrectiveAction.DocumentManagementId);
+                output.DocumentManagementDocumentName = _lookupDocumentManagement?.DocumentName?.ToString();
+            }
+
+            if (output.CorrectiveAction.EquipmentOrganizationUnitId != null)
+            {
+                var _lookupOrganizationUnit = await _lookup_organizationUnitRepository.FirstOrDefaultAsync((long)output.CorrectiveAction.EquipmentOrganizationUnitId);
+                output.OrganizationUnitDisplayName2 = _lookupOrganizationUnit?.DisplayName?.ToString();
+            }
+            if (output.CorrectiveAction.CorrectionVerificationDuration != null)
+            {
+                var selectedDuration = output.Duration.FirstOrDefault(c => c.Value == output.CorrectiveAction.CorrectionVerificationDuration.ToString());
+                output.CVDurationName = selectedDuration?.Text;
+            }
+            if (output.CorrectiveAction.CorrectionVerificationFrequency != null)
+            {
+                var selectedFrequency = output.Frequency.FirstOrDefault(c => c.Value == output.CorrectiveAction.CorrectionVerificationFrequency.ToString());
+                output.CVFrequencyName = selectedFrequency?.Text;
+            }
+            if (output.CorrectiveAction.ReviewApprovalDuration != null)
+            {
+                var selectedReviewApprovalDuration = output.Frequency.FirstOrDefault(c => c.Value == output.CorrectiveAction.ReviewApprovalDuration.ToString());
+                output.ReviewApprovalDurationName = selectedReviewApprovalDuration?.Text;
+            }
+            if (output.CorrectiveAction.ReviewApprovalFrequency != null)
+            {
+                var selectedReviewApprovalFrequency = output.Frequency.FirstOrDefault(c => c.Value == output.CorrectiveAction.ReviewApprovalFrequency.ToString());
+                output.ReviewApprovalFrequencyName = selectedReviewApprovalFrequency?.Text;
+            }
+            if (output.CorrectiveAction.CorrectiveDuration != null)
+            {
+                var selectedCorrectiveDuration = output.Duration.FirstOrDefault(c => c.Value == output.CorrectiveAction.CorrectiveDuration.ToString());
+                output.CorrectiveDurationName = selectedCorrectiveDuration?.Text;
+            }
+            if (output.CorrectiveAction.CorrectiveFrequency != null)
+            {
+                var selectedCorrectiveFrequency = output.Frequency.FirstOrDefault(c => c.Value == output.CorrectiveAction.CorrectiveFrequency.ToString());
+                output.CorrectiveFrequencyName = selectedCorrectiveFrequency?.Text;
+            }
+            if (output.CorrectiveAction.ReviewVerificationDuration != null)
+            {
+                var selectedReviewVerificationDuration = output.Duration.FirstOrDefault(c => c.Value == output.CorrectiveAction.ReviewVerificationDuration.ToString());
+                output.ReviewVerificationDurationName = selectedReviewVerificationDuration?.Text;
+            }
+           
+            if (output.CorrectiveAction.ReviewVerificationFrequency != null)
+            {
+                var selectedReviewVerificationFrequency = output.Frequency.FirstOrDefault(c => c.Value == output.CorrectiveAction.ReviewVerificationFrequency.ToString());
+                output.ReviewVerificationFrequencyName = selectedReviewVerificationFrequency?.Text;
+            }
+            if (output.CorrectiveAction.RCAMethod != null)
+            {
+                var selectedRCAMethod = output.Method.FirstOrDefault(c => c.Value == output.CorrectiveAction.RCAMethod.ToString());
+                output.RCAMethodName = selectedRCAMethod?.Text;
+            }
+            if (output.CorrectiveAction.CorrectiveActionId != null)
+            {
+                var selectedCorrectiveAction = output.Implementation.FirstOrDefault(c => c.Value == output.CorrectiveAction.CorrectiveActionId.ToString());
+                output.CorrectiveActionName = selectedCorrectiveAction?.Text;
+            }
+            
+            if (output.CorrectiveAction.CorrectionActionTakekBy != null)
+            {
+                var correctionActionTakekBy = output.CorrectiveAction.CorrectionActionTakekBy.Split(',').Select(item => item.Trim()).ToArray();
+                //var correctionActionTakekBy = output.CorrectiveAction.RCAUsers.Split(',').Select(item => item.Trim()).Where(id => int.TryParse(id, out _)).Select(int.Parse);
+                //var catakenByUsersName = await Task.WhenAll(correctionActionTakekBy.Select(async id => (await _lookup_userRepository.FirstOrDefaultAsync(id))?.FullName));
+                //output.UserName15TakekBy = string.Join(", ", catakenByUsersName.Where(name => !string.IsNullOrEmpty(name)));
+
+                var correctionActionTakekByName = new List<string>();
+
+                foreach (var caId in correctionActionTakekBy)
+                {
+                    if (int.TryParse(caId, out int caTakekBy))
+                    {
+                        var userNameTakekBy = await _lookup_userRepository.FirstOrDefaultAsync(caTakekBy);
+                        if (userNameTakekBy != null)
+                        {
+                            correctionActionTakekByName.Add(userNameTakekBy.FullName.ToString());
+                        }
+                    }
+                }
+                output.UserName15TakekBy = string.Join(", ", correctionActionTakekByName);
+            }
+            if (output.CorrectiveAction.ActionVerfiedUsers != null)
+            {
+                //var actionVerfiedUsers = output.CorrectiveAction.ActionVerfiedUsers.Split(',').Select(item => item.Trim()).Where(id => int.TryParse(id, out _)).Select(int.Parse);
+                //var actionVerfiedUsersName = await Task.WhenAll(actionVerfiedUsers.Select(async id => (await _lookup_userRepository.FirstOrDefaultAsync(id))?.FullName));
+                //output.UserName16ActionVerificationUsers = string.Join(", ", actionVerfiedUsersName.Where(name => !string.IsNullOrEmpty(name)));
+
+                var actionVerfiedUsers = output.CorrectiveAction.ActionVerfiedUsers.Split(',').Select(item => item.Trim()).ToArray();
+                var actionVerfiedUsersName = new List<string>();
+
+                foreach (var caId in actionVerfiedUsers)
+                {
+                    if (int.TryParse(caId, out int caTakekBy))
+                    {
+                        var userNameTakekBy = await _lookup_userRepository.FirstOrDefaultAsync(caTakekBy);
+                        if (userNameTakekBy != null)
+                        {
+                            actionVerfiedUsersName.Add(userNameTakekBy.FullName.ToString());
+                        }
+                    }
+                }
+                output.UserName16ActionVerificationUsers = string.Join(", ", actionVerfiedUsersName);
+
+            }
+            if (output.CorrectiveAction.ChangesCommunicated != null)
+            {
+                //var changesCommunicatedUsers = output.CorrectiveAction.ChangesCommunicated.Split(',').Select(item => item.Trim()).Where(id => int.TryParse(id, out _)).Select(int.Parse);
+                //var changesCommunicatedUsersName = await Task.WhenAll(changesCommunicatedUsers.Select(async id => (await _lookup_userRepository.FirstOrDefaultAsync(id))?.FullName));
+                //output.UserName17changesCommunicatedUsers = string.Join(", ", changesCommunicatedUsersName.Where(name => !string.IsNullOrEmpty(name)));
+
+                var changesCommunicatedUsers = output.CorrectiveAction.ChangesCommunicated.Split(',').Select(item => item.Trim()).ToArray();
+                var changesCommunicatedUsersName = new List<string>();
+
+                foreach (var caId in changesCommunicatedUsers)
+                {
+                    if (int.TryParse(caId, out int caTakekBy))
+                    {
+                        var userNameTakekBy = await _lookup_userRepository.FirstOrDefaultAsync(caTakekBy);
+                        if (userNameTakekBy != null)
+                        {
+                            changesCommunicatedUsersName.Add(userNameTakekBy.FullName.ToString());
+                        }
+                    }
+                }
+                output.UserName17changesCommunicatedUsers = string.Join(", ", changesCommunicatedUsersName);
+
+            }
+            if (output.CorrectiveAction.RCAUsers != null)
+            {
+                //var rcaUsers = output.CorrectiveAction.RCAUsers.Split(',').Select(item => item.Trim()).Where(id => int.TryParse(id, out _)).Select(int.Parse);
+                //var rcaUsersName = await Task.WhenAll(rcaUsers.Select(async id => (await _lookup_userRepository.FirstOrDefaultAsync(id))?.FullName));
+                //output.UserName18rcaUsers = string.Join(", ", rcaUsersName.Where(name => !string.IsNullOrEmpty(name)));
+
+                var rcaUsers = output.CorrectiveAction.RCAUsers.Split(',').Select(item => item.Trim()).ToArray();
+                var rcaUsersName = new List<string>();
+
+                foreach (var caId in rcaUsers)
+                {
+                    if (int.TryParse(caId, out int caTakekBy))
+                    {
+                        var userNameTakekBy = await _lookup_userRepository.FirstOrDefaultAsync(caTakekBy);
+                        if (userNameTakekBy != null)
+                        {
+                            rcaUsersName.Add(userNameTakekBy.FullName.ToString());
+                        }
+                    }
+                }
+                output.UserName18rcaUsers = string.Join(", ", rcaUsersName);
+            }
+            if (output.CorrectiveAction.ReviewAndVerficationUsers != null)
+            {
+                //var rvUsers = output.CorrectiveAction.ReviewAndVerficationUsers.Split(',').Select(item => item.Trim()).Where(id => int.TryParse(id, out _)).Select(int.Parse);
+                //var rvUsersName = await Task.WhenAll(rvUsers.Select(async id => (await _lookup_userRepository.FirstOrDefaultAsync(id))?.FullName));
+                //output.UserName20rvUsers = string.Join(", ", rvUsersName.Where(name => !string.IsNullOrEmpty(name)));
+
+                var rvUsers = output.CorrectiveAction.ReviewAndVerficationUsers.Split(',').Select(item => item.Trim()).ToArray();
+                var rvUsersName = new List<string>();
+
+                foreach (var rvId in rvUsers)
+                {
+                    if (int.TryParse(rvId, out int rvuserId))
+                    {
+                        var userNameRV = await _lookup_userRepository.FirstOrDefaultAsync(rvuserId);
+                        if (userNameRV != null)
+                        {
+                            rvUsersName.Add(userNameRV.FullName.ToString());
+                        }
+                    }
+                }
+                output.UserName20rvUsers = string.Join(", ", rvUsersName);
+            }
+            if (output.CorrectiveAction.CorrectionActionTakenByIds != null)
+            {
+                //var caTakenByIdsUsers = output.CorrectiveAction.CorrectionActionTakenByIds.Split(',').Select(item => item.Trim()).Where(id => int.TryParse(id, out _)).Select(int.Parse);
+                //var caTakenByIdsUsersName = await Task.WhenAll(caTakenByIdsUsers.Select(async id => (await _lookup_userRepository.FirstOrDefaultAsync(id))?.FullName));
+                //output.UserName21catakenByIdsUsers = string.Join(", ", caTakenByIdsUsersName.Where(name => !string.IsNullOrEmpty(name)));
+
+                var caTakenByIdsUsers = output.CorrectiveAction.CorrectionActionTakenByIds.Split(',').Select(item => item.Trim()).ToArray();
+                var caTakenByIdsUsersName = new List<string>();
+
+                foreach (var catakenById in caTakenByIdsUsers)
+                {
+                    if (int.TryParse(catakenById, out int catakenbyIduserId))
+                    {
+                        var userNameCATaken = await _lookup_userRepository.FirstOrDefaultAsync(catakenbyIduserId);
+                        if (userNameCATaken != null)
+                        {
+                            caTakenByIdsUsersName.Add(userNameCATaken.FullName.ToString());
+                        }
+                    }
+                }
+                output.UserName21catakenByIdsUsers = string.Join(", ", caTakenByIdsUsersName);
+
+            }
+            if (output.CorrectiveAction.CorrectiveActionImplementedUsers != null)
+            {
+                //var caImpUsers = output.CorrectiveAction.CorrectiveActionImplementedUsers.Split(',').Select(item => item.Trim()).Where(id => int.TryParse(id, out _)).Select(int.Parse);
+                //var caImpUsersName = await Task.WhenAll(caImpUsers.Select(async id => (await _lookup_userRepository.FirstOrDefaultAsync(id))?.FullName));
+                //output.UserName22caImpUsers = string.Join(", ", caImpUsersName.Where(name => !string.IsNullOrEmpty(name)));
+
+                var caImpUsers = output.CorrectiveAction.CorrectiveActionImplementedUsers.Split(',').Select(item => item.Trim()).ToArray();
+                var caImpUsersName = new List<string>();
+
+                foreach (var caId in caImpUsers)
+                {
+                    if (int.TryParse(caId, out int caTakekBy))
+                    {
+                        var userNameTakekBy = await _lookup_userRepository.FirstOrDefaultAsync(caTakekBy);
+                        if (userNameTakekBy != null)
+                        {
+                            caImpUsersName.Add(userNameTakekBy.FullName.ToString());
+                        }
+                    }
+                }
+                output.UserName22caImpUsers = string.Join(", ", caImpUsersName);
+            }
+            return output;
+
+        }
 
     }
 }

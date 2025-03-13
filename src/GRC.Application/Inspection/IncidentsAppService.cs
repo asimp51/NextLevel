@@ -2371,6 +2371,23 @@ namespace GRC.Inspection
                 Incident = ObjectMapper.Map<IncidentDto>(incident),
                 IncidentInjury = ObjectMapper.Map<List<IncidentInjuryDto>>(incidentInjuries) // Map list correctly
             };
+            string category;
+            if (output.Incident.IncidentCategoryId == 1)
+            {
+                category = "Accident";
+
+            }
+            else if (output.Incident.IncidentCategoryId == 2)
+            {
+                category = "Near Miss";
+
+            }
+            else
+            {
+                category = "Observation";
+
+            }
+            output.MyFiles = await GetFilesInSubfolder("Incident/" + category + "/" + incident.AutoCode);
 
             if (output.Incident.Assignee != null)
             {
