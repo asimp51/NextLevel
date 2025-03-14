@@ -926,11 +926,10 @@ namespace GRC.Web.Areas.App.Controllers
         public async Task<ActionResult> CorrectiveActionReport(int id)
          {
             GetCorrectiveActionReportDto getCorrectiveActionReportOutput;
-            getCorrectiveActionReportOutput = await _correctiveActionsAppService.GetCorrectiveActionForReport(new EntityDto { Id = (int)id });
-
+            getCorrectiveActionReportOutput = await _correctiveActionsAppService.GetCorrectiveActionForReport(new EntityDto { Id = (int)id });           
             var report = new PredefinedReports.CorrectiveActionsReport();
             report.DataSource = new List<GetCorrectiveActionReportDto> { getCorrectiveActionReportOutput };
-           // report.DataSource = getCorrectiveActionReportOutput;
+           
             return View(report);
         }
 
