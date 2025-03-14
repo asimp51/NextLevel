@@ -195,7 +195,7 @@ namespace GRC.Web.Areas.App.Controllers
             }
             else
             {
-                await _incidentsAppService.MakeFolder();
+              //  await _incidentsAppService.MakeFolder();
 
                 getIncidentForEditOutput = new GetIncidentForEditOutput
                 {
@@ -293,47 +293,27 @@ namespace GRC.Web.Areas.App.Controllers
             var incident = ObjectMapper.Map<CreateOrEditIncidentDto>(await _incidentsAppService.CreateOrEdit(obj));
             int projectId;
             string category;
+            var ou = _lookup_organizationUnitRepository.FirstOrDefault(c => c.Id == obj.OrganizationUnitId);
+            var projectOU = (from pf in _projectRepository.GetAll()
+                             where pf.OrganizationUnitId == obj.OrganizationUnitId
+                             select pf).FirstOrDefault();
+            projectId = await _incidentsAppService.MakeFolder(projectOU.Id);
+
+
             if (obj.IncidentCategoryId == 1)
             {
                 category = "Accident";
-                var project = (from pf in _projectRepository.GetAll()
-                               where pf.Name.Contains("Accident")
-                               select pf).FirstOrDefault();
-               // var ou = _lookup_organizationUnitRepository.FirstOrDefault(c => c.Id == obj.OrganizationUnitId);
-                var project1 = (from pf in _projectRepository.GetAll()
-                                where pf.OrganizationUnitId == obj.OrganizationUnitId
-                                select pf).FirstOrDefault();
-                project.ParentId = project1.Id;
-                await _projectRepository.UpdateAsync(project);
-                projectId = project.Id;
+               
             }
             else if (obj.IncidentCategoryId == 2)
             {
                 category = "Near Miss";
-                var project = (from pf in _projectRepository.GetAll()
-                               where pf.Name.Contains("Near Miss")
-                               select pf).FirstOrDefault();
-               // var ou = _lookup_organizationUnitRepository.FirstOrDefault(c => c.Id == obj.OrganizationUnitId);
-                var project1 = (from pf in _projectRepository.GetAll()
-                                where pf.OrganizationUnitId == obj.OrganizationUnitId
-                                select pf).FirstOrDefault();
-                project.ParentId = project1.Id;
-                await _projectRepository.UpdateAsync(project);
-                projectId = project.Id;
+                
             }
             else
             {
                 category = "Observation";
-                var project = (from pf in _projectRepository.GetAll()
-                               where pf.Name.Contains("Observation")
-                               select pf).FirstOrDefault();
-              //  var ou = _lookup_organizationUnitRepository.FirstOrDefault(c => c.Id == obj.OrganizationUnitId);
-                var project1 = (from pf in _projectRepository.GetAll()
-                                where pf.OrganizationUnitId == obj.OrganizationUnitId
-                                select pf).FirstOrDefault();
-                project.ParentId = project1.Id;
-                await _projectRepository.UpdateAsync(project);
-                projectId = project.Id;
+               
             }
 
             if (!obj.Id.HasValue)
@@ -372,7 +352,7 @@ namespace GRC.Web.Areas.App.Controllers
                 {
                     response.Value.CopyTo(memoryStream);
 
-                    string fileName = "Incident/" + category + "/" + incident.AutoCode + "/" + "map.png";
+                    string fileName = ou.DisplayName+ "/Incident/" + category + "/" + incident.AutoCode + "/" + "map.png";
                     string contentType = "image/png";
 
                     //    IFormFile formFile = ConvertByteArrayToFormFile(memoryStream.ToArray(), fileName, contentType);
@@ -397,7 +377,7 @@ namespace GRC.Web.Areas.App.Controllers
                     metaData.Add("TenantId", _session.TenantId.ToString());
                     metaData.Add("UserId", _session.UserId.ToString());
                     metaData.Add("DisplayString", DisplayString);
-                    metaData.Add("DocumentFolder", "Incident/" + category + "/" +incident.AutoCode);
+                    metaData.Add("DocumentFolder", ou.DisplayName + "/Incident /" + category + "/" +incident.AutoCode);
                     byte[] fileData = memoryStream.ToArray();
                     long fileSizeInBytes = fileData.Length;
                     var blob = await _blobMethods.UploadFromByteArray(memoryStream.ToArray(), fileName, contentType, metaData, "no-cache");
@@ -456,7 +436,7 @@ namespace GRC.Web.Areas.App.Controllers
                         throw new UserFriendlyException(L("File_SizeLimit_Error"));
                     }
 
-                    var URL = await _incidentsAppService.UploadDocument(file, "Incident/" + category + "/" + incident.AutoCode);
+                    var URL = await _incidentsAppService.UploadDocument(file, ou.DisplayName + "/Incident/" + category + "/" + incident.AutoCode);
 
                     Pf.FileExtension = Path.GetExtension(file.FileName);
                     Pf.FilePath = SimpleStringCipher.Instance.Encrypt(URL); ;

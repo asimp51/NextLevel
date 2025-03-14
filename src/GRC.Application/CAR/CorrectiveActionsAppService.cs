@@ -2664,14 +2664,15 @@ namespace GRC.CAR
 
             return blob;
         }
-        public async Task MakeFolder()
+        public async Task<int> MakeFolder(int Id)
         {
 
-            var projectChk = await _projectRepository.FirstOrDefaultAsync(c => c.Name== "Corrective Action");
-            if (projectChk ==null)
+            var projectChk = await _projectRepository.FirstOrDefaultAsync(c => c.Name == "Corrective Action" && c.ParentId==Id);
+            if (projectChk == null)
             {
                 var project = new Project();
                 project.Name = "Corrective Action";
+                project.ParentId = Id;
                 project.Icon = "fas fa-folder text-warning";
                 if (AbpSession.TenantId != null)
                 {
@@ -2681,9 +2682,13 @@ namespace GRC.CAR
                 project.Code = await GetNextChildCodeAsync(project.ParentId);
                 project.AccessType = 2;
                 project.Type = 3;
-                var Pid = await _projectRepository.InsertAndGetIdAsync(project);
-
+                return await _projectRepository.InsertAndGetIdAsync(project);
+           
                
+            }
+            else
+            {
+                return projectChk.Id;
             }
         }
 

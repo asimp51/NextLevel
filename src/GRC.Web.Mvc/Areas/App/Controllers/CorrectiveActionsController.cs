@@ -149,7 +149,6 @@ namespace GRC.Web.Areas.App.Controllers
             }
             else
             {
-                await _correctiveActionsAppService.MakeFolder();
                 getCorrectiveActionForEditOutput = new GetCorrectiveActionForEditOutput
                 {
                     CorrectiveAction = new CreateOrEditCorrectiveActionDto
@@ -455,16 +454,13 @@ namespace GRC.Web.Areas.App.Controllers
             var id = await _correctiveActionsAppService.CreateOrEdit(obj);
             int projectId;
 
-            var project = (from pf in _projectRepository.GetAll()
-                           where pf.Name.Contains("Corrective Action")
-                           select pf).FirstOrDefault();
-           // var ou = _lookup_organizationUnitRepository.FirstOrDefault(c => c.Id == obj.NCOrganizationUnitId);
-            var project1 = (from pf in _projectRepository.GetAll()
+           
+            var ou = _lookup_organizationUnitRepository.FirstOrDefault(c => c.Id == obj.NCOrganizationUnitId);
+            var projectOU = (from pf in _projectRepository.GetAll()
                             where pf.OrganizationUnitId == obj.NCOrganizationUnitId
                             select pf).FirstOrDefault();
-            project.ParentId = project1.Id;
-            await _projectRepository.UpdateAsync(project);
-            projectId = project.Id;
+           
+            projectId = await _correctiveActionsAppService.MakeFolder(projectOU.Id);
 
             if (Request.Form.Files.Count > 0)
             {
@@ -484,7 +480,7 @@ namespace GRC.Web.Areas.App.Controllers
                         throw new UserFriendlyException(L("File_SizeLimit_Error"));
                     }
 
-                    var URL = await _correctiveActionsAppService.UploadDocument(file, "CorrectiveAction/"  + id);
+                    var URL = await _correctiveActionsAppService.UploadDocument(file, ou.DisplayName+"/CorrectiveAction/"  + id);
 
                     Pf.FileExtension = Path.GetExtension(file.FileName);
                     Pf.FilePath = SimpleStringCipher.Instance.Encrypt(URL); ;

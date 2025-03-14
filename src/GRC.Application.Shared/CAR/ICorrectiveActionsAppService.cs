@@ -30,8 +30,8 @@ namespace GRC.CAR
 
 		
 		Task<List<CorrectiveActionNCSourceLookupTableDto>> GetAllNCSourceForTableDropdown();
-        Task MakeFolder();
-        Task<Tuple<Byte[], string>> DownloadDocument(string url);
+		Task<int> MakeFolder(int Id);
+	    Task<Tuple<Byte[], string>> DownloadDocument(string url);
 
         Task<bool> DeleteDocument(string Uri);
         Task<List<CorrectiveActionInternalAuditScheduleLookupTableDto>> GetAllInternalAuditScheduleForTableDropdown();

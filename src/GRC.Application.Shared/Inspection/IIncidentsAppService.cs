@@ -27,8 +27,8 @@ namespace GRC.Inspection
         Task<GetIncidentForEditOutput> GetIncidentForEdit(EntityDto input);
 
 		Task<object> CreateOrEdit(CreateOrEditIncidentDto1 input);
-        Task MakeFolder();
-        Task<Tuple<Byte[], string>> DownloadDocument(string url);
+        Task<int> MakeFolder(int? Id);
+         Task<Tuple<Byte[], string>> DownloadDocument(string url);
 
         Task<bool> DeleteDocument(string Uri);
         Task Delete(EntityDto input);

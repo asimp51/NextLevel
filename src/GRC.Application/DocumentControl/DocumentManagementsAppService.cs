@@ -386,13 +386,14 @@ namespace GRC.DocumentControl
                                           join o4 in _lookup_organizationUnitRepository.GetAll() on o.OrganizationUnitId equals o4.Id into j4
                                           from s4 in j4.DefaultIfEmpty()
 
-
-
                                           join o7 in _lookup_userRepository.GetAll() on o.CreatorUserId equals o7.Id into j7
                                           from s7 in j7.DefaultIfEmpty()
 
                                           join o8 in _lookup_projectRepository.GetAll() on o.ProjectId equals o8.Id into j8
                                           from s8 in j8.DefaultIfEmpty()
+
+                                          join o9 in _managementOfChangeRepository.GetAll() on new { RecordId=o.ProjectId, ModuleId = (int?)9 } equals new { RecordId = (int?)o9.RecordId, ModuleId = o9.ModuleId } into j9
+                                          from s9 in j9.DefaultIfEmpty()
 
 
                                           let Reviewer = (from pfw in _projectFileWorkflowRepository.GetAll()
@@ -406,9 +407,9 @@ namespace GRC.DocumentControl
                                           let Circles = (from td in _todolistRepository.GetAll()
                                                          where o.Id == td.MasterRecordId && td.ModuleId == 6
                                                          select td.AssignedTo).ToList()
-                                          let MOC = (from moc in _managementOfChangeRepository.GetAll()
-                                                     where o.RecordId == moc.Id && o.ModuleId == 13
-                                                     select moc).ToList()
+                                          //let MOC = (from moc in _managementOfChangeRepository.GetAll()
+                                          //           where o.RecordId == moc.Id && o.ModuleId == 13
+                                          //           select moc).ToList()
 
                                           select new GetDocumentManagementForViewDto()
                                           {
@@ -443,7 +444,7 @@ namespace GRC.DocumentControl
                                               ReviewerIds = Reviewers,
                                               DocumentCirclesName = string.Join(",", Circles),
                                               Reviewers = ObjectMapper.Map<List<UserListDto>>(Reviewer),
-                                              ManagementOfChange = ObjectMapper.Map<List<ManagementOfChangeDto>>(MOC)
+                                              ManagementOfChange = ObjectMapper.Map<ManagementOfChangeDto>(s9)
 
                                           };
 
@@ -517,6 +518,9 @@ namespace GRC.DocumentControl
                                               join o8 in _lookup_projectRepository.GetAll() on o.ProjectId equals o8.Id into j8
                                               from s8 in j8.DefaultIfEmpty()
 
+                                              join o9 in _managementOfChangeRepository.GetAll() on new { RecordId = o.ProjectId, ModuleId = (int?)9 } equals new { RecordId = (int?)o9.RecordId, ModuleId = o9.ModuleId } into j9
+                                              from s9 in j9.DefaultIfEmpty()
+
 
                                               let Reviewer = (from pfw in _projectFileWorkflowRepository.GetAll()
                                                               join o51 in _lookup_userRepository.GetAll() on pfw.UserId equals o51.Id
@@ -529,9 +533,9 @@ namespace GRC.DocumentControl
                                               let Circles = (from td in _todolistRepository.GetAll()
                                                              where o.Id == td.MasterRecordId && td.ModuleId == 6
                                                              select td.AssignedTo).ToList()
-                                              let MOC = (from moc in _managementOfChangeRepository.GetAll()
-                                                         where o.RecordId == moc.Id && o.ModuleId == 13
-                                                         select moc).ToList()
+                                              //let MOC = (from moc in _managementOfChangeRepository.GetAll()
+                                              //           where o.RecordId == moc.Id && o.ModuleId == 13
+                                              //           select moc).ToList()
 
                                               select new GetDocumentManagementForViewDto()
                                               {
@@ -567,7 +571,7 @@ namespace GRC.DocumentControl
                                                   ReviewerIds = Reviewers,
                                                   DocumentCirclesName = string.Join(",", Circles),
                                                   Reviewers = ObjectMapper.Map<List<UserListDto>>(Reviewer),
-                                                  ManagementOfChange = ObjectMapper.Map<List<ManagementOfChangeDto>>(MOC)
+                                                  ManagementOfChange = ObjectMapper.Map<ManagementOfChangeDto>(s9)
 
                                               };
 

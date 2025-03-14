@@ -1458,15 +1458,16 @@ namespace GRC.Inspection
 
             return blob;
         }
-        public async Task MakeFolder()
+        public async Task<int> MakeFolder(int? Id)
         {
             string[] array = { "Accident", "Observation", "Near Miss" };
 
-			var projectChk = _projectRepository.GetAll().Where(c => array.Contains(c.Name)).ToList();
-			if(projectChk.Count() == 0)
-			{
+            var projectChk = await _projectRepository.FirstOrDefaultAsync(c => c.Name == "Incident" && c.ParentId == Id);
+            if (projectChk == null)
+            {
                 var project = new Project();
                 project.Name = "Incident";
+                project.ParentId = Id;
                 project.Icon = "fas fa-folder text-warning";
                 if (AbpSession.TenantId != null)
                 {
@@ -1522,6 +1523,11 @@ namespace GRC.Inspection
                 project2.AccessType = 2;
                 project2.Type = 3;
                 await _projectRepository.InsertAsync(project2);
+                return Pid;
+            }
+            else
+            {
+                return projectChk.Id;
             }
         }
 

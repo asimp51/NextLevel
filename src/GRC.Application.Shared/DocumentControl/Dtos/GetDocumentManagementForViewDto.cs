@@ -7,7 +7,7 @@ namespace GRC.DocumentControl.Dtos
     public class GetDocumentManagementForViewDto
     {
 		public DocumentManagementDto DocumentManagement { get; set; }
-        public List<ManagementOfChangeDto> ManagementOfChange { get; set; }
+        public ManagementOfChangeDto ManagementOfChange { get; set; }
 
         
         public string DisposalMethodDisposalMethodName { get; set;}
