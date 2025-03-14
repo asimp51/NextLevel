@@ -3134,77 +3134,92 @@ namespace GRC.CAR
                 var _lookupOrganizationUnit = await _lookup_organizationUnitRepository.FirstOrDefaultAsync((long)output.CorrectiveAction.OrganizationUnitId);
                 output.OrganizationUnitDisplayName4 = _lookupOrganizationUnit?.DisplayName?.ToString();
             }
+            var alluser = await _lookup_userRepository.GetAllListAsync();
+
             if (output.CorrectiveAction.CorrectionActionTakekBy != null)
             {
-                var correctionActionTakekBy = output.CorrectiveAction.CorrectionActionTakekBy.Split(',').Select(item => item.Trim()).ToArray();
-                var correctionActionTakekByName = new List<string>();
-
-                foreach (var caId in correctionActionTakekBy)
+                try
                 {
-                    if (int.TryParse(caId, out int caTakekBy))
-                    {
-                        var userNameTakekBy = await _lookup_userRepository.FirstOrDefaultAsync(caTakekBy);
-                        if (userNameTakekBy != null)
-                        {
-                            correctionActionTakekByName.Add(userNameTakekBy.FullName.ToString());
-                        }
-                    }
+                    var correctionActionTakekBy = output.CorrectiveAction.CorrectionActionTakekBy.Split(',').Select(item => item.Trim()).Where(id => long.TryParse(id, out _)).Select(long.Parse).ToList();
+                    var catakenByUsersName = alluser.Where(u => correctionActionTakekBy.Contains((long)u.Id)).Select(u => u.FullName).Where(name => !string.IsNullOrEmpty(name));
+                    output.UserName15TakekBy = string.Join(", ", catakenByUsersName);
                 }
-                output.UserName15TakekBy = string.Join(", ", correctionActionTakekByName);
+                catch (Exception ex)
+                {
+                    var error = ex.Message.ToString();
+                }
+
             }
             if (output.CorrectiveAction.ActionVerfiedUsers != null)
             {
-                var actionVerfiedUsers = output.CorrectiveAction.ActionVerfiedUsers.Split(',').Select(item => item.Trim()).ToArray();
-                var actionVerfiedUsersName = new List<string>();
-
-                foreach (var caId in actionVerfiedUsers)
+                try
                 {
-                    if (int.TryParse(caId, out int caTakekBy))
-                    {
-                        var userNameTakekBy = await _lookup_userRepository.FirstOrDefaultAsync(caTakekBy);
-                        if (userNameTakekBy != null)
-                        {
-                            actionVerfiedUsersName.Add(userNameTakekBy.FullName.ToString());
-                        }
-                    }
+                    var actionVerfiedUsers = output.CorrectiveAction.ActionVerfiedUsers.Split(',').Select(item => item.Trim()).Where(id => long.TryParse(id, out _)).Select(long.Parse).ToList();
+                    var actionVerfiedUsersName = alluser.Where(u => actionVerfiedUsers.Contains((long)u.Id)).Select(u => u.FullName).Where(name => !string.IsNullOrEmpty(name));
+                    output.UserName16ActionVerificationUsers = string.Join(", ", actionVerfiedUsersName);
                 }
-                output.UserName16ActionVerificationUsers = string.Join(", ", actionVerfiedUsersName);
+                catch (Exception ex)
+                {
+                    var error = ex.Message.ToString();
+                }
+
             }
             if (output.CorrectiveAction.ChangesCommunicated != null)
             {
-                var changesCommunicatedUsers = output.CorrectiveAction.ChangesCommunicated.Split(',').Select(item => item.Trim()).ToArray();
-                var changesCommunicatedUsersName = new List<string>();
-
-                foreach (var caId in changesCommunicatedUsers)
+                try
                 {
-                    if (int.TryParse(caId, out int caTakekBy))
-                    {
-                        var userNameTakekBy = await _lookup_userRepository.FirstOrDefaultAsync(caTakekBy);
-                        if (userNameTakekBy != null)
-                        {
-                            changesCommunicatedUsersName.Add(userNameTakekBy.FullName.ToString());
-                        }
-                    }
+                    var changesCommunicatedUsers = output.CorrectiveAction.ChangesCommunicated.Split(',').Select(item => item.Trim()).Where(id => long.TryParse(id, out _)).Select(long.Parse).ToList();
+                    var changesCommunicatedUsersName = alluser.Where(u => changesCommunicatedUsers.Contains((long)u.Id)).Select(u => u.FullName).Where(name => !string.IsNullOrEmpty(name));
+                    output.UserName17changesCommunicatedUsers = string.Join(", ", changesCommunicatedUsersName);
                 }
-                output.UserName17changesCommunicatedUsers = string.Join(", ", changesCommunicatedUsersName);
+                catch (Exception ex)
+                {
+                    var error = ex.Message.ToString();
+                }
+
             }
             if (output.CorrectiveAction.RCAUsers != null)
             {
-                var rcaUsers = output.CorrectiveAction.RCAUsers.Split(',').Select(item => item.Trim()).ToArray();
-                var rcaUsersName = new List<string>();
-
-                foreach (var caId in rcaUsers)
+                try
                 {
-                    if (int.TryParse(caId, out int caTakekBy))
-                    {
-                        var userNameTakekBy = await _lookup_userRepository.FirstOrDefaultAsync(caTakekBy);
-                        if (userNameTakekBy != null)
-                        {
-                            rcaUsersName.Add(userNameTakekBy.FullName.ToString());
-                        }
-                    }
+                    var rcaUsers = output.CorrectiveAction.RCAUsers.Split(',').Select(item => item.Trim()).Where(id => long.TryParse(id, out _)).Select(long.Parse).ToList();
+                    var rcaUsersName = alluser.Where(u => rcaUsers.Contains((long)u.Id)).Select(u => u.FullName).Where(name => !string.IsNullOrEmpty(name));
+                    output.UserName18rcaUsers = string.Join(", ", rcaUsersName);
+
                 }
-                output.UserName18rcaUsers = string.Join(", ", rcaUsersName);
+                catch (Exception ex)
+                {
+                    var error = ex.Message.ToString();
+                }
+
+            }
+            if (output.CorrectiveAction.ReviewAndVerficationUsers != null)
+            {
+                try
+                {
+                    var rvUsers = output.CorrectiveAction.ReviewAndVerficationUsers.Split(',').Select(item => item.Trim()).Where(id => long.TryParse(id, out _)).Select(long.Parse).ToList();
+                    var rvUsersName = alluser.Where(u => rvUsers.Contains((long)u.Id)).Select(u => u.FullName).Where(name => !string.IsNullOrEmpty(name));
+                    output.UserName20rvUsers = string.Join(", ", rvUsersName);
+
+                }
+                catch (Exception ex)
+                {
+                    var error = ex.Message.ToString();
+                }
+            }
+            if (output.CorrectiveAction.CorrectionActionTakenByIds != null)
+            {
+                try
+                {
+                    var caTakenByIdsUsers = output.CorrectiveAction.CorrectionActionTakenByIds.Split(',').Select(item => item.Trim()).Where(id => long.TryParse(id, out _)).Select(long.Parse).ToList();
+                    var caTakenByIdsUsersName = alluser.Where(u => caTakenByIdsUsers.Contains((long)u.Id)).Select(u => u.FullName).Where(name => !string.IsNullOrEmpty(name));
+                    output.UserName21catakenByIdsUsers = string.Join(", ", caTakenByIdsUsersName);
+                }
+                catch (Exception ex)
+                {
+                    var error = ex.Message.ToString();
+                }
+
             }
             return output;
 
@@ -3414,163 +3429,124 @@ namespace GRC.CAR
                 var selectedCorrectiveAction = output.Implementation.FirstOrDefault(c => c.Value == output.CorrectiveAction.CorrectiveActionId.ToString());
                 output.CorrectiveActionName = selectedCorrectiveAction?.Text;
             }
-            
+            var alluser = await _lookup_userRepository.GetAllListAsync();
+
             if (output.CorrectiveAction.CorrectionActionTakekBy != null)
             {
-                var correctionActionTakekBy = output.CorrectiveAction.CorrectionActionTakekBy.Split(',').Select(item => item.Trim()).ToArray();
-                //var correctionActionTakekBy = output.CorrectiveAction.RCAUsers.Split(',').Select(item => item.Trim()).Where(id => int.TryParse(id, out _)).Select(int.Parse);
-                //var catakenByUsersName = await Task.WhenAll(correctionActionTakekBy.Select(async id => (await _lookup_userRepository.FirstOrDefaultAsync(id))?.FullName));
-                //output.UserName15TakekBy = string.Join(", ", catakenByUsersName.Where(name => !string.IsNullOrEmpty(name)));
-
-                var correctionActionTakekByName = new List<string>();
-
-                foreach (var caId in correctionActionTakekBy)
+                try
                 {
-                    if (int.TryParse(caId, out int caTakekBy))
-                    {
-                        var userNameTakekBy = await _lookup_userRepository.FirstOrDefaultAsync(caTakekBy);
-                        if (userNameTakekBy != null)
-                        {
-                            correctionActionTakekByName.Add(userNameTakekBy.FullName.ToString());
-                        }
-                    }
+                    var correctionActionTakekBy = output.CorrectiveAction.CorrectionActionTakekBy.Split(',').Select(item => item.Trim()).Where(id => long.TryParse(id, out _)).Select(long.Parse).ToList();
+                    var catakenByUsersName = alluser.Where(u => correctionActionTakekBy.Contains((long)u.Id)).Select(u => u.FullName).Where(name => !string.IsNullOrEmpty(name));
+                    output.UserName15TakekBy = string.Join(", ", catakenByUsersName);
                 }
-                output.UserName15TakekBy = string.Join(", ", correctionActionTakekByName);
+                catch (Exception ex)
+                {
+                    var error = ex.Message.ToString();
+                }
+              
             }
             if (output.CorrectiveAction.ActionVerfiedUsers != null)
             {
-                //var actionVerfiedUsers = output.CorrectiveAction.ActionVerfiedUsers.Split(',').Select(item => item.Trim()).Where(id => int.TryParse(id, out _)).Select(int.Parse);
-                //var actionVerfiedUsersName = await Task.WhenAll(actionVerfiedUsers.Select(async id => (await _lookup_userRepository.FirstOrDefaultAsync(id))?.FullName));
-                //output.UserName16ActionVerificationUsers = string.Join(", ", actionVerfiedUsersName.Where(name => !string.IsNullOrEmpty(name)));
-
-                var actionVerfiedUsers = output.CorrectiveAction.ActionVerfiedUsers.Split(',').Select(item => item.Trim()).ToArray();
-                var actionVerfiedUsersName = new List<string>();
-
-                foreach (var caId in actionVerfiedUsers)
+                try
                 {
-                    if (int.TryParse(caId, out int caTakekBy))
-                    {
-                        var userNameTakekBy = await _lookup_userRepository.FirstOrDefaultAsync(caTakekBy);
-                        if (userNameTakekBy != null)
-                        {
-                            actionVerfiedUsersName.Add(userNameTakekBy.FullName.ToString());
-                        }
-                    }
+                    var actionVerfiedUsers = output.CorrectiveAction.ActionVerfiedUsers.Split(',').Select(item => item.Trim()).Where(id => long.TryParse(id, out _)).Select(long.Parse).ToList();
+                    var actionVerfiedUsersName = alluser.Where(u => actionVerfiedUsers.Contains((long)u.Id)).Select(u => u.FullName).Where(name => !string.IsNullOrEmpty(name));
+                    output.UserName16ActionVerificationUsers = string.Join(", ", actionVerfiedUsersName);
                 }
-                output.UserName16ActionVerificationUsers = string.Join(", ", actionVerfiedUsersName);
-
+                catch (Exception ex)
+                {
+                    var error = ex.Message.ToString();
+                }
+               
             }
             if (output.CorrectiveAction.ChangesCommunicated != null)
             {
-                //var changesCommunicatedUsers = output.CorrectiveAction.ChangesCommunicated.Split(',').Select(item => item.Trim()).Where(id => int.TryParse(id, out _)).Select(int.Parse);
-                //var changesCommunicatedUsersName = await Task.WhenAll(changesCommunicatedUsers.Select(async id => (await _lookup_userRepository.FirstOrDefaultAsync(id))?.FullName));
-                //output.UserName17changesCommunicatedUsers = string.Join(", ", changesCommunicatedUsersName.Where(name => !string.IsNullOrEmpty(name)));
-
-                var changesCommunicatedUsers = output.CorrectiveAction.ChangesCommunicated.Split(',').Select(item => item.Trim()).ToArray();
-                var changesCommunicatedUsersName = new List<string>();
-
-                foreach (var caId in changesCommunicatedUsers)
+                try
                 {
-                    if (int.TryParse(caId, out int caTakekBy))
-                    {
-                        var userNameTakekBy = await _lookup_userRepository.FirstOrDefaultAsync(caTakekBy);
-                        if (userNameTakekBy != null)
-                        {
-                            changesCommunicatedUsersName.Add(userNameTakekBy.FullName.ToString());
-                        }
-                    }
+                    var changesCommunicatedUsers = output.CorrectiveAction.ChangesCommunicated.Split(',').Select(item => item.Trim()).Where(id => long.TryParse(id, out _)).Select(long.Parse).ToList();
+                    var changesCommunicatedUsersName = alluser.Where(u => changesCommunicatedUsers.Contains((long)u.Id)).Select(u => u.FullName).Where(name => !string.IsNullOrEmpty(name));
+                    output.UserName17changesCommunicatedUsers = string.Join(", ", changesCommunicatedUsersName);
                 }
-                output.UserName17changesCommunicatedUsers = string.Join(", ", changesCommunicatedUsersName);
-
+                catch (Exception ex)
+                {
+                    var error = ex.Message.ToString();
+                }
+            
             }
             if (output.CorrectiveAction.RCAUsers != null)
             {
-                //var rcaUsers = output.CorrectiveAction.RCAUsers.Split(',').Select(item => item.Trim()).Where(id => int.TryParse(id, out _)).Select(int.Parse);
-                //var rcaUsersName = await Task.WhenAll(rcaUsers.Select(async id => (await _lookup_userRepository.FirstOrDefaultAsync(id))?.FullName));
-                //output.UserName18rcaUsers = string.Join(", ", rcaUsersName.Where(name => !string.IsNullOrEmpty(name)));
-
-                var rcaUsers = output.CorrectiveAction.RCAUsers.Split(',').Select(item => item.Trim()).ToArray();
-                var rcaUsersName = new List<string>();
-
-                foreach (var caId in rcaUsers)
+                try
                 {
-                    if (int.TryParse(caId, out int caTakekBy))
-                    {
-                        var userNameTakekBy = await _lookup_userRepository.FirstOrDefaultAsync(caTakekBy);
-                        if (userNameTakekBy != null)
-                        {
-                            rcaUsersName.Add(userNameTakekBy.FullName.ToString());
-                        }
-                    }
+                    var rcaUsers = output.CorrectiveAction.RCAUsers.Split(',').Select(item => item.Trim()).Where(id => long.TryParse(id, out _)).Select(long.Parse).ToList();
+                    var rcaUsersName = alluser.Where(u => rcaUsers.Contains((long)u.Id)).Select(u => u.FullName).Where(name => !string.IsNullOrEmpty(name));
+                    output.UserName18rcaUsers = string.Join(", ", rcaUsersName);
+
                 }
-                output.UserName18rcaUsers = string.Join(", ", rcaUsersName);
+                catch (Exception ex)
+                {
+                    var error = ex.Message.ToString();
+                }
+                
             }
             if (output.CorrectiveAction.ReviewAndVerficationUsers != null)
             {
-                //var rvUsers = output.CorrectiveAction.ReviewAndVerficationUsers.Split(',').Select(item => item.Trim()).Where(id => int.TryParse(id, out _)).Select(int.Parse);
-                //var rvUsersName = await Task.WhenAll(rvUsers.Select(async id => (await _lookup_userRepository.FirstOrDefaultAsync(id))?.FullName));
-                //output.UserName20rvUsers = string.Join(", ", rvUsersName.Where(name => !string.IsNullOrEmpty(name)));
-
-                var rvUsers = output.CorrectiveAction.ReviewAndVerficationUsers.Split(',').Select(item => item.Trim()).ToArray();
-                var rvUsersName = new List<string>();
-
-                foreach (var rvId in rvUsers)
+                try
                 {
-                    if (int.TryParse(rvId, out int rvuserId))
-                    {
-                        var userNameRV = await _lookup_userRepository.FirstOrDefaultAsync(rvuserId);
-                        if (userNameRV != null)
-                        {
-                            rvUsersName.Add(userNameRV.FullName.ToString());
-                        }
-                    }
+                   var rvUsers = output.CorrectiveAction.ReviewAndVerficationUsers.Split(',').Select(item => item.Trim()).Where(id => long.TryParse(id, out _)).Select(long.Parse).ToList();
+                   var rvUsersName = alluser.Where(u => rvUsers.Contains((long)u.Id)).Select(u => u.FullName).Where(name => !string.IsNullOrEmpty(name));
+                   output.UserName20rvUsers = string.Join(", ", rvUsersName);
+
                 }
-                output.UserName20rvUsers = string.Join(", ", rvUsersName);
+                catch (Exception ex)
+                {
+                    var error = ex.Message.ToString();
+                }
             }
             if (output.CorrectiveAction.CorrectionActionTakenByIds != null)
             {
-                //var caTakenByIdsUsers = output.CorrectiveAction.CorrectionActionTakenByIds.Split(',').Select(item => item.Trim()).Where(id => int.TryParse(id, out _)).Select(int.Parse);
-                //var caTakenByIdsUsersName = await Task.WhenAll(caTakenByIdsUsers.Select(async id => (await _lookup_userRepository.FirstOrDefaultAsync(id))?.FullName));
-                //output.UserName21catakenByIdsUsers = string.Join(", ", caTakenByIdsUsersName.Where(name => !string.IsNullOrEmpty(name)));
-
-                var caTakenByIdsUsers = output.CorrectiveAction.CorrectionActionTakenByIds.Split(',').Select(item => item.Trim()).ToArray();
-                var caTakenByIdsUsersName = new List<string>();
-
-                foreach (var catakenById in caTakenByIdsUsers)
+                try
                 {
-                    if (int.TryParse(catakenById, out int catakenbyIduserId))
-                    {
-                        var userNameCATaken = await _lookup_userRepository.FirstOrDefaultAsync(catakenbyIduserId);
-                        if (userNameCATaken != null)
-                        {
-                            caTakenByIdsUsersName.Add(userNameCATaken.FullName.ToString());
-                        }
-                    }
+                   var caTakenByIdsUsers = output.CorrectiveAction.CorrectionActionTakenByIds.Split(',').Select(item => item.Trim()).Where(id => long.TryParse(id, out _)).Select(long.Parse).ToList();
+                   var caTakenByIdsUsersName = alluser.Where(u => caTakenByIdsUsers.Contains((long)u.Id)).Select(u => u.FullName).Where(name => !string.IsNullOrEmpty(name));
+                   output.UserName21catakenByIdsUsers = string.Join(", ", caTakenByIdsUsersName);
                 }
-                output.UserName21catakenByIdsUsers = string.Join(", ", caTakenByIdsUsersName);
-
+                catch (Exception ex)
+                {
+                    var error = ex.Message.ToString();
+                }
+               
             }
             if (output.CorrectiveAction.CorrectiveActionImplementedUsers != null)
             {
-                //var caImpUsers = output.CorrectiveAction.CorrectiveActionImplementedUsers.Split(',').Select(item => item.Trim()).Where(id => int.TryParse(id, out _)).Select(int.Parse);
-                //var caImpUsersName = await Task.WhenAll(caImpUsers.Select(async id => (await _lookup_userRepository.FirstOrDefaultAsync(id))?.FullName));
-                //output.UserName22caImpUsers = string.Join(", ", caImpUsersName.Where(name => !string.IsNullOrEmpty(name)));
-
-                var caImpUsers = output.CorrectiveAction.CorrectiveActionImplementedUsers.Split(',').Select(item => item.Trim()).ToArray();
-                var caImpUsersName = new List<string>();
-
-                foreach (var caId in caImpUsers)
+               try
                 {
-                    if (int.TryParse(caId, out int caTakekBy))
-                    {
-                        var userNameTakekBy = await _lookup_userRepository.FirstOrDefaultAsync(caTakekBy);
-                        if (userNameTakekBy != null)
-                        {
-                            caImpUsersName.Add(userNameTakekBy.FullName.ToString());
-                        }
-                    }
+                    var caImpUsers = output.CorrectiveAction.CorrectiveActionImplementedUsers.Split(',').Select(item => item.Trim()).Where(id => long.TryParse(id, out _)).Select(long.Parse).ToList();
+                    //var users = alluser.Where(u => caImpUsers.Contains((long)u.Id)).Select(u => new { u.Id, u.FullName }).ToList();
+                    //var caImpUsersName = caImpUsers.Select(id => users.FirstOrDefault(u => u.Id == id)?.FullName).Where(name => !string.IsNullOrEmpty(name));
+                    //output.UserName22caImpUsers = string.Join(", ", caImpUsersName);
+                    var caImpUsersName = alluser.Where(u => caImpUsers.Contains((long)u.Id)).Select(u => u.FullName).Where(name => !string.IsNullOrEmpty(name));
+                    output.UserName22caImpUsers = string.Join(", ", caImpUsersName);
                 }
-                output.UserName22caImpUsers = string.Join(", ", caImpUsersName);
+                catch (Exception ex)
+                {
+                    var error = ex.Message.ToString();
+                }
+
+                //var caImpUsers = output.CorrectiveAction.CorrectiveActionImplementedUsers.Split(',').Select(item => item.Trim()).ToArray();
+                //var caImpUsersName = new List<string>();
+
+                //foreach (var caId in caImpUsers)
+                //{
+                //    if (int.TryParse(caId, out int caTakekBy))
+                //    {
+                //        var userNameTakekBy = await _lookup_userRepository.FirstOrDefaultAsync(caTakekBy);
+                //        if (userNameTakekBy != null)
+                //        {
+                //            caImpUsersName.Add(userNameTakekBy.FullName.ToString());
+                //        }
+                //    }
+                //}
+                //output.UserName22caImpUsers = string.Join(", ", caImpUsersName);
             }
             return output;
 
