@@ -1513,6 +1513,7 @@
     <None Include="Areas\App\Views\Objectives\Dashboard.cshtml" />
     <None Include="Areas\App\Views\Objectives\Index.cshtml" />
     <None Include="Areas\App\Views\Objectives\Policy.cshtml" />
+    <None Include="Areas\App\Views\Objectives\Report.cshtml" />
     <None Include="Areas\App\Views\Objectives\Setup.cshtml" />
     <None Include="Areas\App\Views\Objectives\StrategyHub.cshtml" />
     <None Include="Areas\App\Views\Objectives\UNLinkedObjective.cshtml" />

@@ -42,6 +42,8 @@ using DocumentFormat.OpenXml.ExtendedProperties;
 using System.ClientModel;
 using DevExpress.XtraReports.Native.CodeCompletion;
 using DocumentFormat.OpenXml.Packaging;
+using GRC.Inspection.Dtos;
+using GRC.Web.Areas.App.PredefinedReports;
 
 namespace GRC.Web.Areas.App.Controllers
 {
@@ -279,7 +281,7 @@ namespace GRC.Web.Areas.App.Controllers
                 ObjectiveProjectList = await _objectivesAppService.GetAllProjectForTableDropdown(),
 
                 ObjectiveOrganizationUnitList = await _objectivesAppService.GetAllOrganizationUnitForTableDropdown(),
-                StrategyList = (type==4 ? null : await _objectivesAppService.GetAllStrategyList()),
+                StrategyList = (type == 4 ? null : await _objectivesAppService.GetAllStrategyList()),
                 SpaceList = (type == 4 ? null : await _objectivesAppService.GetAllSpaceForTableDropdown()),
                 ObjectiveUserList = await _objectivesAppService.UserListWithDepartment(),// await _objectivesAppService.GetAllUserForTableDropdown(),
                 ObjectiveTblTeamList = await _objectivesAppService.GetAllTblTeamForTableDropdown(),
@@ -425,7 +427,7 @@ namespace GRC.Web.Areas.App.Controllers
 
             foreach (StreamingChatCompletionUpdate completionUpdate in completionUpdates)
             {
-                if(completionUpdate.FinishReason== ChatFinishReason.Stop || completionUpdate.FinishReason == ChatFinishReason.Length)
+                if (completionUpdate.FinishReason == ChatFinishReason.Stop || completionUpdate.FinishReason == ChatFinishReason.Length)
                 {
                     await response.WriteAsync($"data: {FinishReason}C\n\n");
 
@@ -434,25 +436,25 @@ namespace GRC.Web.Areas.App.Controllers
 
                 }
                 else
-                { 
-                foreach (ChatMessageContentPart contentPart in completionUpdate.ContentUpdate)
                 {
-                    
-                    if (!string.IsNullOrWhiteSpace(contentPart.Text))
+                    foreach (ChatMessageContentPart contentPart in completionUpdate.ContentUpdate)
                     {
-                        await response.WriteAsync($"data: {contentPart.Text}\n\n");
-                        await response.Body.FlushAsync();
+
+                        if (!string.IsNullOrWhiteSpace(contentPart.Text))
+                        {
+                            await response.WriteAsync($"data: {contentPart.Text}\n\n");
+                            await response.Body.FlushAsync();
+
+
+                        }
 
 
                     }
-                    
-                        
-                 }
                     //Console.Write(contentPart.Text);
                 }
             }
 
-           
+
 
         }
 
@@ -511,10 +513,10 @@ namespace GRC.Web.Areas.App.Controllers
             ChatClient chatClient = azureClient.GetChatClient("MyNextLevelAIDeployment");
             string FinishReason = "stop";
             //ChatMessage[] messages =
-          
+
 
             ResultCollection<StreamingChatCompletionUpdate> completionUpdates = chatClient.CompleteChatStreaming(
-             
+
               new UserChatMessage("Create an action plan list of 8 (titles only ) for the following task " + Task + ".")
           );
 
@@ -607,7 +609,7 @@ namespace GRC.Web.Areas.App.Controllers
                     }
                 }
             }
-            
+
 
         }
 
@@ -675,7 +677,7 @@ namespace GRC.Web.Areas.App.Controllers
                     }
                 }
             }
-           
+
 
         }
 
@@ -917,5 +919,12 @@ namespace GRC.Web.Areas.App.Controllers
 
         //	return PartialView("_GetKR", agendaComments);
         //}
+        public async Task<IActionResult> Report(int id)
+        {
+            var output = await _objectivesAppService.GetAllData();
+            var report = new StrategyReport();
+       //   report.DataSource = new List<DashboardStrategyDto> { output };
+            return View(report);
+        }
     }
 }
