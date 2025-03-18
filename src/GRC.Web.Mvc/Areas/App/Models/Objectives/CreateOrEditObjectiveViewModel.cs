@@ -33,6 +33,7 @@ namespace GRC.Web.Areas.App.Models.Objectives
         public IEnumerable<Employee> KeyResultUserList { get; set; }
         public string ObjectiveDescription { get; set; }
         public WeekdayDto[] WorkingDays { get; set; }
+        public  int? ProjectId { get; set; }
 
         public CreateOrEditObjectiveDto Objective { get; set; }
         public int? MasterRecordId { get; set; }
@@ -52,6 +53,8 @@ namespace GRC.Web.Areas.App.Models.Objectives
         public CreateOrEditObjectiveDto KeyResultSingle { get; set; }
         public List<int> LinkedCorporateObjective { get; set; }
 
+        
+           public List<ObjectiveObjectiveLevelLookupTableDto> ObjectiveProjectList { get; set; }
 
         public List<ObjectiveObjectiveLevelLookupTableDto> ObjectiveObjectiveLevelList { get; set;}
         public IEnumerable<SelectListItem> StrategyList { get; set; }

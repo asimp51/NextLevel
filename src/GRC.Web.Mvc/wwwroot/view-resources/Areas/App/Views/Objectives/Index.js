@@ -56,12 +56,10 @@
         });
 
         var collapsedGroups = {};
-
         var dataTable1 = _$projectsTable.DataTable({
             paging: true,
             serverSide: true,
             processing: false,
-
             bFilter: false,
             listAction: {
                 ajaxFunction: _objectivesService.getAllProjects,
@@ -73,10 +71,6 @@
                         scoreFilter: $('#ScoreFilterId').val(),
                         minObjectivePeriodFilter: $('#MinObjectivePeriodFilterId').val(),
                         maxObjectivePeriodFilter: $('#MaxObjectivePeriodFilterId').val(),
-                        //   minFromDateFilter: getDateFilter($('#MinFromDateFilterId')),
-                        //   maxFromDateFilter: getDateFilter($('#MaxFromDateFilterId')),
-                        //   minToDateFilter: getDateFilter($('#MinToDateFilterId')),
-                        //    maxToDateFilter: getDateFilter($('#MaxToDateFilterId')),
                         isQuarterlyFilter: $('#IsQuarterlyFilterId').val(),
                         minProgressFilter: $('#MinProgressFilterId').val(),
                         maxProgressFilter: $('#MaxProgressFilterId').val(),
@@ -87,184 +81,55 @@
                     };
                 }
             },
-            "fnCreatedRow": function (nRow, aData, iDataIndex) {
-
+            fnCreatedRow: function (nRow, aData, iDataIndex) {
                 $(nRow).attr('id', "Ob" + aData.objective.id);
-                if (aData.objective.status == 2) {
-                    //console.log(data.dispatcher);
-                    $('td', nRow).eq(0).addClass("strategy-project");
-                } else {
-                    $('td', nRow).eq(0).addClass("strategy-objective");
+                $('td', nRow).eq(0).addClass("strategy-goal");
+
+                // Add padding to specific columns
+                for (let i = 1; i <= 6; i++) {
+                    $('td', nRow).eq(i).css({ "padding-top": "15px", "padding-bottom": "15px" });
                 }
-                $('td', nRow).eq(1).css({ "padding-top": "15px" });
-                $('td', nRow).eq(1).css({ "padding-bottom": "15px" });
 
-                $('td', nRow).eq(2).css({ "padding-top": "15px" });
-                $('td', nRow).eq(2).css({ "padding-bottom": "15px" });
-
-                $('td', nRow).eq(3).css({ "padding-top": "15px" });
-                $('td', nRow).eq(3).css({ "padding-bottom": "15px" });
-
-                $('td', nRow).eq(4).css({ "padding-top": "15px" });
-                $('td', nRow).eq(4).css({ "padding-bottom": "15px" });
-                $('td', nRow).eq(5).css({ "padding-top": "15px" });
-                $('td', nRow).eq(5).css({ "padding-bottom": "15px" });
-
-                $('td', nRow).eq(6).css({ "padding-top": "15px" });
-                $('td', nRow).eq(6).css({ "padding-bottom": "15px" });
-
-
-                $('td', nRow).eq(0).css({ "padding-left": "70px" });
-
+                $('td', nRow).eq(0).css({ "padding-left": "140px" });
             },
-            //dom:
-            //    /*	--- Layout Structure
-            //        --- Options
-            //        l	-	length changing input control
-            //        f	-	filtering input
-            //        t	-	The table!
-            //        i	-	Table information summary
-            //        p	-	pagination control
-            //        r	-	processing display element
-            //        B	-	buttons
-            //        R	-	ColReorder
-            //        S	-	Select
-
-            //        --- Markup
-            //        < and >				- div element
-            //        <"class" and >		- div with a class
-            //        <"#id" and >		- div with an ID
-            //        <"#id.class" and >	- div with an ID and a class
-
-            //        --- Further reading
-            //        https://datatables.net/reference/option/dom
-            //        --------------------------------------
-            //     */
-            //    "<'row mb-3'<'col-sm-12 col-md-6 d-flex align-items-center justify-content-start'f><'col-sm-12 col-md-6 d-flex align-items-center justify-content-end'B>>" +
-            //    "<'row'<'col-sm-12'tr>>" +
-            //    "<'row'<'col-sm-12 col-md-5'i><'col-sm-12 col-md-7'p>>",
-            //buttons: [
-            //    //{
-            //    //    text: app.localize('CreateNewDocument'),
-            //    //    titleAttr: app.localize('CreateNewDocument'),
-            //    //    className: 'btn btn-success btn-sm mr-1 create'
-            //    //},
-            //    {
-            //        extend: 'colvis',
-            //        text: 'Column Visibility',
-            //        titleAttr: 'Col visibility',
-            //        className: 'btn-outline-default'
-            //    },
-            //    {
-            //        extend: 'pdfHtml5',
-            //        text: 'PDF',
-            //        titleAttr: 'Generate PDF',
-            //        className: 'btn-outline-danger btn-sm mr-1'
-            //    },
-            //    {
-            //        extend: 'excelHtml5',
-            //        text: 'Excel',
-            //        titleAttr: 'Generate Excel',
-            //        className: 'btn-outline-success btn-sm mr-1'
-            //    },
-            //    //{
-            //    //    extend: 'csvHtml5',
-            //    //    text: 'CSV',
-            //    //    titleAttr: 'Generate CSV',
-            //    //    className: 'btn-outline-primary btn-sm mr-1'
-            //    //},
-            //    //{
-            //    //    extend: 'copyHtml5',
-            //    //    text: 'Copy',
-            //    //    titleAttr: 'Copy to clipboard',
-            //    //    className: 'btn-outline-primary btn-sm mr-1'
-            //    //},
-            //    {
-            //        extend: 'print',
-            //        text: 'Print',
-            //        titleAttr: 'Print Table',
-            //        className: 'btn-outline-primary btn-sm'
-            //    }
-
-            //],
-
-
-
             rowGroup: {
-                // Uses the 'row group' plugin
-                dataSrc: "objectiveLevelLevelName",
-                startRender: function (rows, group) {
-                    debugger;
-                    var collapsed = !!collapsedGroups[group];
+                dataSrc: ["objectiveLevelLevelName", "objectiveLevelProjectName", "parentName"],
+                startRender: function (rows, group, level) {
+                    // Create the group header row
+                    let groupRow = $('<tr/>')
+                        .addClass('dtrg-level-' + level) // Add class for indentation
+                        .css('cursor', 'pointer') // Change cursor to pointer
+                        .on('click', function () {
+                            var tr = $(this);
 
-                    rows.nodes().each(function (r) {
-                        //r.style.display = 'none';
-                        //if (collapsed) {
-                        //    r.style.display = '';
-                        //}
-                        r.style.display = collapsed ? 'none' : '';
+                            // Find all rows within the current group
+                            var nextRows = tr.nextUntil('tr.dtrg-level-' + level);
 
-                    });
-                    var total = 0;
-                    var page = 0;
-                    debugger
+                            // Toggle visibility of rows within the current group
+                            if (nextRows.css('display') === 'none') {
+                                nextRows.show();
+                            } else {
+                                nextRows.hide();
+                            }
+                        });
 
-                    //page Total
-                    //rows.rows({
-                    //    order: 'current',
-                    //    page: 'current'
-                    //}).data().filter(function (value, index) {
-                    //    page += value.objectiveLevelLevelName === group ? parseInt(value.objective.progress) : 0;
-                    //});
-                    //Group Total
-                    rows.rows().data().filter(function (value, index) {
-                        debugger;
-                        page += value.objectiveLevelLevelName === group ? parseInt(value.objective.progress) : 0;
-                    });
-                    var allRows = rows.rows().data().filter(function (value) {
-                        return value.objectiveLevelLevelName === group ? true : false;
-                    });
-                    total = page / allRows.length;
-                    // Add category name to the <tr>. NOTE: Hardcoded colspan
-                    return $('<tr/>')
-                        //  .append('<td class="details-control"></td>')
+                    // Add content based on the group level
+                    if (level == 0) {
+                        groupRow.append('<td colspan="7" style="background-color:#f2f1f9;font-size: 0.8rem;font-weight:400 !important;"><div class="row mb-2"><img style="width:32px;height:32px" class="ml-2 mr-2" src="../Images/initiative.png"><div class="col-md-8">' + (group == "" ? "No Initiative" : "<span style='font-weight:500;color:#1DD1A1'>Initiative</span> - " + group) + ' </div></td>');
+                    } else if (level == 1) {
+                        groupRow.append('<td colspan="7" style="background-color:#f2f1f9;font-size: 0.8rem;font-weight:400 !important;"><div class="row mb-2"><img style="width:32px;height:32px" class="ml-2 mr-2" src="../Images/project.png"><div class="col-md-8">' + (group == "" ? "No Project" : "<span style='font-weight:500;color:#1DD1A1'>Project</span> - " + group) + ' </div></td>');
+                    } else {
+                        groupRow.append('<td colspan="7" style="background-color:#f2f1f9;font-size: 0.8rem;font-weight:400 !important;"><div class="row mb-2"><img style="width:32px;height:32px" class="ml-2 mr-2" src="../Images/target.png"><div class="col-md-8">' + group + ' </div></td>');
+                    }
 
-                        .append('<td colspan="9" style="background-color:#f2f1f9;font-size: 0.8rem;font-weight:400 !important;"><div class="row mb-2"><img style="width:32px;height:32px" class="ml-2 mr-2" src="../Images/leadership.png"><div class="col-md-8">' + (group == "" ? "No Initiative" : "<span style='font-weight:500;color:#1DD1A1'>Initiative</span> - " + group) + ' </div><div class="col-md-1"> <span  class="badge1 border border-dark text-dark">  ' + rows.count() + '</span></div> <div class="col-md-2"> <small class="mb-1 d-block">Completion: ' + parseInt(total) + '%</small><div class="progress progress-md"><div class="progress-bar progress-bar-striped bg-success" role="progressbar" style="width:' + parseInt(total) + '%" aria-valuenow="' + parseInt(total) + '" aria-valuemin="0" aria-valuemax="100"></div></div></div></div></td>')
-
-                        .attr('data-name', group)
-                        .toggleClass('collapsed', collapsed);
-                    //   .toggleClass('shown', !collapsed);
-
+                    return groupRow;
                 }
             },
-
             columnDefs: [
-                //{
-                //    targets: 8,
-                //    title: 'Actions',
-                //    orderable: false,
-                //    render: function (data, type, full, meta) {
-
-                //        return `
-                //            <div class='d-flex'>
-                //            <a href='javascript:void(0);' class='btn btn-sm  btn-icon btn-inline-block mr-1 deletedata' title='Delete Record' data-id="${full.objective.id}">
-                //                 <i class=\"fal fa-trash\"></i>
-                //             </a>
-                //            <a  class='btn btn-sm  btn-icon btn-inline-block mr-1 editdata' href='#' data-id="${full.objective.id}" title='Click To Edit'>
-                //                 <i class=\"fal fa-edit\"></i>
-                //            </a>
-
-                //        </div>`;
-
-                //    }
-                //},
                 {
-                    // width: 120,
-                    targets: 8,
+                    targets: 5,
                     data: null,
                     orderable: false,
-                    autoWidth: false,
-                    defaultContent: '',
                     rowAction: {
                         cssClass: '',
                         text: '<i class="fal fa-ellipsis-v btnfont"></i> <span class="caret"></span>',
@@ -275,33 +140,23 @@
                                     return _permissions.edit;
                                 },
                                 action: function (data) {
-                                    _createOrEditObjective.open({ id: data.record.objective.id, type: 3 })
-
+                                    _createOrEditObjective.open({ id: data.record.objective.id, type: 3 });
                                 },
                                 iconStyle: "fas fa-edit pr-2"
-
                             },
                             {
                                 text: function (data) {
                                     if (data.objective.status == 2)
-                                        return app.localize('GoToSpace')
+                                        return app.localize('GoToSpace');
                                     else return app.localize('KeyResult');
                                 },
-                                //visible: function (data) {
-                                //    if (data.record.objective.status == 2)
-                                //        return true
-                                //    else return false;
-                                //},
                                 action: function (data) {
                                     if (data.record.objective.status == 2)
-                                        _workManagementModal.open({ id: data.record.spaceId })
+                                        _workManagementModal.open({ id: data.record.spaceId });
                                     else
                                         $("#Ob" + data.record.objective.id).find("td:first").trigger("click");
-
-
                                 },
                                 iconStyle: "fas fa-boxes pr-2"
-
                             },
                             {
                                 text: app.localize('Delete'),
@@ -312,187 +167,94 @@
                                     deleteObjective(data.record.objective.id);
                                 },
                                 iconStyle: "fas fa-trash-alt pr-2"
-
-                            }]
+                            }
+                        ]
                     }
                 },
-
-
                 {
-                    'targets': 0,
-                    "class": 'strategy-project',
-                    "orderable": false,
-                    "data": null,
-                    "defaultContent": ''
-
-                    // 'targets': 0,
-
-                    //'render': function (data, type, row, meta) {
-                    //    if (type === 'display') {
-                    //        data = '<div class="checkbox"><input type="checkbox" class="dt-checkboxes"><label></label></div>';
-                    //    }
-
-                    //    return data;
-                    //},
-                    //'checkboxes': {
-                    //    'selectRow': true,
-                    //    'selectAllRender': '<div class="checkbox"><input type="checkbox" class="dt-checkboxes"><label></label></div>'
-                    //}
-                },
-
-                {
-                    targets: 9,
+                    targets: 0,
+                    class: 'strategy-project',
+                    orderable: false,
                     data: null,
-                    "defaultContent": ''
+                    defaultContent: ''
+                },
+                {
+                    targets: 8,
+                    data: null,
+                    defaultContent: ''
                 },
                 {
                     targets: 1,
-                    data: "objective.description",
-                    name: "description",
-                    //render: function (userName2, type, row, meta) {
-                    //    if (row.objective.status==1)
-                    //        return '<span class="ml-5"><i class="fas fa-bullseye-arrow text-success mr-2 mt-1" role="presentation"></i>'+row.objective.description+'</span>';
-                    //    else
-                    //        return '<span class="ml-5"><i class="fas fa-parking text-success mr-2 mt-1" role="presentation"></i>'+row.objective.description+'</span>';
-
-                    //}
-
+                    data: "parentName",
+                    name: "parentName",
+                    visible: false
                 },
                 {
                     targets: 2,
                     data: "objectiveLevelLevelName",
                     name: "objectiveLevelFk.levelName",
-                    visible: false,
-
+                    visible: false
                 },
                 {
                     targets: 3,
-                    data: "parentName",
-                    name: "parentName"
-
-
+                    data: "objectiveLevelProjectName",
+                    name: "objectiveLevelFk.levelName",
+                    visible: false
                 },
                 {
                     targets: 4,
-                    data: "objective.toDate",
-                    name: "toDate",
-                    render: function (toDate) {
-                        debugger
-                        if (toDate) {
-                            return moment(toDate).format('L');
-                        }
-                        else {
-                            return " ";
-                        }
-                    }
+                    data: "objective.description",
+                    name: "description"
                 },
                 {
                     targets: 5,
-                    data: "",
-                    render: function (userName2, type, row, meta) {
-                        var profilePicture;
-                        if (row.objective.userId) {
-                            profilePicture = "/Profile/GetProfilePictureByUser?userId=" + row.objective.userId;
-                        }
-                        else {
-                            profilePicture = "/Profile/GetDefaultProfilePicture";
-
-                        }
-                        var html = '<a href="#" class="btn-m-s"><img src = "' + profilePicture + '"}" class="profile-image-sm rounded-circle">  </a >';
-                        //if (row.tblTeamId.length > 0) {
-                        //    for (i = 0; i < row.tblTeamId.length; i++) {
-                        //        if (row.tblTeamId[i] != row.objective.userId) {
-                        //            var profilePicture1 = "/Profile/GetProfilePictureByUser?userId=" + row.tblTeamId[i];
-                        //            html += '<a href="#" class="btn-m-s"><img src = "' + profilePicture1 + '"}" class="profile-image-sm rounded-circle">  </a >';
-                        //        }
-                        //    }
-                        // }
-                        `<div class="fs-sm d-flex align-items-center flex-row-reverse">
-                                ${html}
-                         </div>`
-                        //var $container = $("<span/>");
-                        //var profilePicture = "/Profile/GetProfilePictureByUser?userId=" + row.objective.userId;
-
-                        // if (profilePicture) {
-                        //     var $link = $("<a/>").attr("href", profilePicture).attr("target", "_blank");
-                        //     var $img = $("<img/>")
-                        //         .addClass("profile-image-sm rounded-circle")
-                        //         .attr("src", profilePicture);
-
-                        //     $link.append($img);
-                        //     $container.append($link);
-                        // }
-
-                        // $container.append(userName2);
-                        return html;
+                    data: "objective.toDate",
+                    name: "toDate",
+                    render: function (toDate) {
+                        return toDate ? moment(toDate).format('L') : " ";
                     }
                 },
-
                 {
                     targets: 6,
-                    data: "objective.progress",
-                    name: "progress",
-                    render: function (progress) {
-                        if (progress) {
-                            return "<small class='mb-1 d-block'></small><div class='progress '><div class='progress-bar bg-primary' role='progressbar' style='width:" + progress + "%;' aria-valuenow='" + progress + "' aria-valuemin='0' aria-valuemax='100'>" + progress + "%</div></div>";
-                            //   return Status + " %";
-                        }
-
-                        return "<small class='mb-1 d-block'></small><div class='progress ' data-progressbar-value='0'><div class='progress-bar bg-primary'></div></div>";
+                    data: "",
+                    render: function (userName2, type, row, meta) {
+                        var profilePicture = row.objective.userId ? "/Profile/GetProfilePictureByUser?userId=" + row.objective.userId : "/Profile/GetDefaultProfilePicture";
+                        return `<a href="#" class="btn-m-s"><img src="${profilePicture}" class="profile-image-sm rounded-circle"></a>`;
                     }
                 },
                 {
                     targets: 7,
-                    data: "userName3",
-                    name: "userName3",
-                    render: function (userName2, type, row, meta) {
-                        var $container = $("<span/>");
-                        var profilePicture = "/Profile/GetProfilePictureByUser?userId=" + row.objective.creatorUserId;
-
-                        if (profilePicture) {
-                            var $link = $("<a/>").attr("href", profilePicture).attr("target", "_blank");
-                            var $img = $("<img/>")
-                                .addClass("profile-image-sm rounded-circle mr-2")
-                                .attr("src", profilePicture);
-
-                            $link.append($img);
-                            $container.append($link);
-                        }
-
-                        $container.append(userName2);
-                        return $container[0].outerHTML;
+                    data: "objective.progress",
+                    name: "progress",
+                    render: function (progress) {
+                        return progress ? `<small class='mb-1 d-block'></small><div class='progress'><div class='progress-bar bg-primary' role='progressbar' style='width:${progress}%;' aria-valuenow='${progress}' aria-valuemin='0' aria-valuemax='100'>${progress}%</div></div>` : "<small class='mb-1 d-block'></small><div class='progress' data-progressbar-value='0'><div class='progress-bar bg-primary'></div></div>";
                     }
-                },
-                {
-                    targets: 8,
-                    data: "objective.creationTime",
-                    render: function (creationTime) {
-                        debugger;
-                        //  return moment.utc(creationTime).local().format('L');
-
-                        return moment(creationTime).format('L');
-                    }
-                },
-
-
+                }
             ]
         });
 
-
-        $('#ProjectsTable tbody').on('click', 'tr.group-start', function () {
-            var name = $(this).data('name');
-            collapsedGroups[name] = !collapsedGroups[name];
-            dataTable1.draw(false);
+        // Collapse all groups initially
+        dataTable1.on('draw', function () {
+            dataTable1.rows('.dtrg-group').every(function () {
+                var tr = $(this.node());
+                var level = this.data()[0] ? 0 : (this.data()[1] ? 1 : 2); // Determine the group level
+                tr.nextUntil('tr.dtrg-level-' + level).hide();
+            });
         });
+        //$('#ProjectsTable tbody').on('click', 'tr.group-start', function () {
+        //    var name = $(this).data('name');
+        //    collapsedGroups[name] = !collapsedGroups[name];
+        //    dataTable1.draw(false);
+        //});
 
-        $('#ProjectsTable tbody').on('click', 'tr.dtrg-start', function () {
-            debugger
-            var name = $(this).data('name');
-            collapsedGroups[name] = !collapsedGroups[name];
-            dataTable1.draw(false);
-        });
+        //$('#ProjectsTable tbody').on('click', 'tr.dtrg-start', function () {
+        //    debugger
+        //    var name = $(this).data('name');
+        //    collapsedGroups[name] = !collapsedGroups[name];
+        //    dataTable1.draw(false);
+        //});
 
-        $('#ProjectsTable tbody').on('click', 'td.strategy-project', function () {
+        $('#ProjectsTable tbody').on('click', 'td.strategy-goal', function () {
             var tr = $(this).closest('tr');
             var row = dataTable1.row(tr);
             var Status = $("#Status1").val();
@@ -557,97 +319,7 @@
             "fnCreatedRow": function (nRow, aData, iDataIndex) {
                 $(nRow).attr('id', "Ob" + aData.objective.id);
             },
-            //dom:
-            //    /*	--- Layout Structure 
-            //        --- Options
-            //        l	-	length changing input control
-            //        f	-	filtering input
-            //        t	-	The table!
-            //        i	-	Table information summary
-            //        p	-	pagination control
-            //        r	-	processing display element
-            //        B	-	buttons
-            //        R	-	ColReorder
-            //        S	-	Select
 
-            //        --- Markup
-            //        < and >				- div element
-            //        <"class" and >		- div with a class
-            //        <"#id" and >		- div with an ID
-            //        <"#id.class" and >	- div with an ID and a class
-
-            //        --- Further reading
-            //        https://datatables.net/reference/option/dom
-            //        --------------------------------------
-            //     */
-            //    "<'row mb-3'<'col-sm-12 col-md-6 d-flex align-items-center justify-content-start'f><'col-sm-12 col-md-6 d-flex align-items-center justify-content-end'B>>" +
-            //    "<'row'<'col-sm-12'tr>>" +
-            //    "<'row'<'col-sm-12 col-md-5'i><'col-sm-12 col-md-7'p>>",
-            //buttons: [
-            //    //{
-            //    //    text: app.localize('CreateNewDocument'),
-            //    //    titleAttr: app.localize('CreateNewDocument'),
-            //    //    className: 'btn btn-success btn-sm mr-1 create'
-            //    //},
-            //    {
-            //        extend: 'colvis',
-            //        text: 'Column Visibility',
-            //        titleAttr: 'Col visibility',
-            //        className: 'btn-outline-default'
-            //    },
-            //    {
-            //        extend: 'pdfHtml5',
-            //        text: 'PDF',
-            //        titleAttr: 'Generate PDF',
-            //        className: 'btn-outline-danger btn-sm mr-1'
-            //    },
-            //    {
-            //        extend: 'excelHtml5',
-            //        text: 'Excel',
-            //        titleAttr: 'Generate Excel',
-            //        className: 'btn-outline-success btn-sm mr-1'
-            //    },
-            //    //{
-            //    //    extend: 'csvHtml5',
-            //    //    text: 'CSV',
-            //    //    titleAttr: 'Generate CSV',
-            //    //    className: 'btn-outline-primary btn-sm mr-1'
-            //    //},
-            //    //{
-            //    //    extend: 'copyHtml5',
-            //    //    text: 'Copy',
-            //    //    titleAttr: 'Copy to clipboard',
-            //    //    className: 'btn-outline-primary btn-sm mr-1'
-            //    //},
-            //    {
-            //        extend: 'print',
-            //        text: 'Print',
-            //        titleAttr: 'Print Table',
-            //        className: 'btn-outline-primary btn-sm'
-            //    }
-
-            //],
-
-            //rowGroup: {
-            //    // Uses the 'row group' plugin
-            //    dataSrc: "objectiveLevelLevelName",
-            //    startRender: function (rows, group) {
-            //        var collapsed = !!collapsedGroups[group];
-
-            //        rows.nodes().each(function (r) {
-            //            r.style.display = 'none';
-            //            if (collapsed) {
-            //                r.style.display = '';
-            //            }
-            //        });
-
-            //        // Add category name to the <tr>. NOTE: Hardcoded colspan
-            //        return $('<tr/>')
-            //            .append('<td colspan="8">' + group + ' (' + rows.count() + ')</td>')
-            //            .attr('data-name', group)
-            //            .toggleClass('collapsed', collapsed);
-            //    }
-            //},
             columnDefs: [
                 //{
                 //    targets: 8,
@@ -670,7 +342,7 @@
                 //},
                 {
                     // width: 120,
-                    targets: 9,
+                    targets: 7,
                     data: null,
                     orderable: false,
                     autoWidth: false,
@@ -700,7 +372,7 @@
                                 //    else return false;
                                 //},
                                 action: function (data) {
-
+                                    debugger;
                                     $("#Ob" + data.record.objective.id).find("td:first").trigger("click");
 
 
@@ -837,37 +509,37 @@
                         return "<small class='mb-1 d-block'>Completion: 0%</small><div class='progress progress-xs' data-progressbar-value='0'><div class='progress-bar'></div></div>";
                     }
                 },
-                {
-                    targets: 7,
-                    data: "userName3",
-                    name: "userName3",
-                    render: function (userName2, type, row, meta) {
-                        var $container = $("<span/>");
-                        var profilePicture = "/Profile/GetProfilePictureByUser?userId=" + row.objective.creatorUserId;
+                //{
+                //    targets: 7,
+                //    data: "userName3",
+                //    name: "userName3",
+                //    render: function (userName2, type, row, meta) {
+                //        var $container = $("<span/>");
+                //        var profilePicture = "/Profile/GetProfilePictureByUser?userId=" + row.objective.creatorUserId;
 
-                        if (profilePicture) {
-                            var $link = $("<a/>").attr("href", profilePicture).attr("target", "_blank");
-                            var $img = $("<img/>")
-                                .addClass("profile-image-sm rounded-circle mr-2")
-                                .attr("src", profilePicture);
+                //        if (profilePicture) {
+                //            var $link = $("<a/>").attr("href", profilePicture).attr("target", "_blank");
+                //            var $img = $("<img/>")
+                //                .addClass("profile-image-sm rounded-circle mr-2")
+                //                .attr("src", profilePicture);
 
-                            $link.append($img);
-                            $container.append($link);
-                        }
+                //            $link.append($img);
+                //            $container.append($link);
+                //        }
 
-                        $container.append(userName2);
-                        return $container[0].outerHTML;
-                    }
-                },
-                {
-                    targets: 8,
-                    data: "objective.creationTime",
-                    render: function (creationTime) {
-                        return moment.utc(creationTime).local().format('L');
+                //        $container.append(userName2);
+                //        return $container[0].outerHTML;
+                //    }
+                //},
+                //{
+                //    targets: 8,
+                //    data: "objective.creationTime",
+                //    render: function (creationTime) {
+                //        return moment.utc(creationTime).local().format('L');
 
-                        //return moment(creationTime).format('L LT');
-                    }
-                },
+                //        //return moment(creationTime).format('L LT');
+                //    }
+                //},
 
             ]
         });

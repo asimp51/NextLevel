@@ -37,7 +37,10 @@
                  debugger;
                abp.notify.info(app.localize('SavedSuccessfully'));
                _modalManager.close();
-               abp.event.trigger('app.createOrEditObjectiveLevelModalSaved');
+                 abp.event.trigger('app.createOrEditObjectiveLevelModalSaved');
+                 abp.event.trigger('app.createOrEditObjectiveLevelModalSaved1');
+                 abp.event.trigger('app.createOrEditObjectiveLevelModalSaved2');
+
 			 }).always(function () {
                _modalManager.setBusy(false);
 			});

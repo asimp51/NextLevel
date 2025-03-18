@@ -13812,6 +13812,9 @@ namespace GRC.Migrations
                     b.Property<int?>("Progress")
                         .HasColumnType("int");
 
+                    b.Property<int?>("ProjectId")
+                        .HasColumnType("int");
+
                     b.Property<int?>("ResultType")
                         .HasColumnType("int");
 
@@ -13860,6 +13863,8 @@ namespace GRC.Migrations
                     b.HasIndex("OrganizationUnitId");
 
                     b.HasIndex("ParentId");
+
+                    b.HasIndex("ProjectId");
 
                     b.HasIndex("TeamId");
 
@@ -19426,6 +19431,10 @@ namespace GRC.Migrations
                     b.HasOne("GRC.ObjectiveManagement.Objective", "Parent")
                         .WithMany("Children")
                         .HasForeignKey("ParentId");
+
+                    b.HasOne("GRC.LookUps.ObjectiveLevel", "ObjectiveProjectLevelFk")
+                        .WithMany()
+                        .HasForeignKey("ProjectId");
 
                     b.HasOne("GRC.LookUps.TblTeam", "TeamFk")
                         .WithMany()

@@ -181,7 +181,7 @@
                                     _createOrEditStrategy.open({ id: data.record.objective.id, type: 0 })
 
                                 },
-                                iconStyle: "fas fa-ball-pile pr-2"
+                                iconStyle: "fas fa-list-ol pr-2"
 
                             },
                             {
@@ -200,7 +200,7 @@
                                     _createOrEditObjectiveStrategy.open({ id: data.record.objective.id, type: 2 })
 
                                 },
-                                iconStyle: "fas fa-list-ol pr-2"
+                                iconStyle: "fas fa-bullseye-arrow pr-2"
 
                             },
 

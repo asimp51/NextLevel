@@ -419,11 +419,11 @@
                                                                 var transformedValues = [];
                                                                 transformedValues.push(abp.session.userId)
             _todolistsService.createOrEdit({
-               // ParentId: this.id,
+                ParentId: this.id,
                 MasterRecordId: this.id,
                 ModuleId: 3,
                 Title: $('#Title'+this.id).val(),
-                                                                    User: transformedValues,
+                User: transformedValues,
                 Status: 1
             }).done(function () {
                 abp.notify.info(app.localize('SavedSuccessfully'));

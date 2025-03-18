@@ -47,20 +47,40 @@
 
 
     <style>
-        td.strategy-project {
-            background: url('../Images/project-management.png') no-repeat center center;
-            cursor: pointer;
+
+        /* Custom CSS for hierarchical indentation */
+        .dtrg-level-0 td {
+            padding-left: 10px !important; /* Indentation for Category */
         }
 
-        td.strategy-objective {
-            background: url('../Images/ObjectiveC.png') no-repeat center center;
-            cursor: pointer;
+        .dtrg-level-1 td {
+            padding-left: 30px !important; /* Indentation for Subcategory */
         }
+
+        .dtrg-level-2 td {
+            padding-left: 50px !important; /* Indentation for Sub-Subcategory */
+        }
+      /*   td.strategy-project {
+            background: url('../Images/project.png') no-repeat center center;
+            cursor: pointer;
+             width:15px;
+            height: 15px; 
+            background-size: contain;
+                }*/
+
+          td.strategy-objective {
+            background: url('../Images/scope.png') no-repeat center center;
+            cursor: pointer;
+          width: 15px;
+            height: 15px; 
+                }
         td.strategy-goal {
-            background: url('../Images/goal.png') no-repeat center center;
+            background: url('../Images/objective1.png') no-repeat center center;
             cursor: pointer;
+            width: 15px;
+            height: 15px; /* Add height to ensure the background image has space */
         }
-
+ 
         td.details-control {
             background: url('https://www.datatables.net/examples/resources/details_open.png') no-repeat center center;
             cursor: pointer;
@@ -83,7 +103,7 @@
     </h1>
     @if (IsGranted(AppPermissions.Pages_Objectives_Create))
     {
-        <a id="btnP" href="#" class="btn btn-danger btn-sm mt-3 waves-effect waves-themed"><i class="fa fa-plus"></i>  @L("CreateNewSpace")</a>
+        <a id="btnP" href="#" class="btn btn-danger btn-sm mt-3 waves-effect waves-themed"><i class="fa fa-plus"></i>  @L("CreateNewExecutionPlan")</a>
         <a id="btnO" style="display:none" href="#" class="btn btn-danger btn-sm mt-3 waves-effect waves-themed"><i class="fa fa-plus"></i>  @L("CreateNewObjective")</a>
 
     }
@@ -93,8 +113,8 @@
     <div class="col-lg-12">
 
         <ul class="nav nav-pills mt-3" role="tablist">
-            <li class="nav-item"><a class="nav-link (IsFeatureEnabled(AppFeatures.WorkManagement) ? "active" :"")" data-toggle="tab" href="#js_pill_border_icon-11"><i class="fal fa-th-list mr-1"></i>@L("Projects")</a></li>
-            <li class="nav-item"><a class="nav-link (!IsFeatureEnabled(AppFeatures.WorkManagement) ? "active" :"")" data-toggle="tab" href="#js_pill_border_icon-12"><i class="fal fas fa-bullseye mr-1"></i>@L("StandaloneObjectives")</a></li>
+            <li class="nav-item"><a class="nav-link active" data-toggle="tab" href="#js_pill_border_icon-11"><i class="fal fa-th-list mr-1"></i>@L("ExecutionPlan")</a></li>
+            <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#js_pill_border_icon-12"><i class="fal fas fa-bullseye mr-1"></i>@L("StandaloneObjectives")</a></li>
 @*             <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#js_pill_border_icon-13"><i class="fal fa fa-indent mr-1"></i>@L("Tree")</a></li>
  *@            <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#js_pill_border_icon-14"><i class="fal fa fa-indent mr-1"></i>@L("Analytics")</a></li>
 
@@ -105,15 +125,17 @@
                     <thead>
                         <tr>
                             <th width="20px"></th>
-                           <th width="400px">@L("Description")</th>
-                            <th>@L("Initiative")</th>
                             <th>@L("StrategicGoal")</th>
+                            <th>@L("Initiative")</th>
+                            <th>@L("Project")</th>
+
+                            <th width="400px">@L("Objective")</th>
 
                             <th>@L("TargetDate")</th>
                             <th>@L("Responsibility")</th>
                             <th>@L("Progress")</th>
-                            <th>@L("CreatedBy")</th>
-								<th>@L("CreationTime")</th>
+                          @*   <th>@L("CreatedBy")</th>
+								<th>@L("CreationTime")</th> *@
                             <th>@L("Actions")</th>
 
                         </tr>
@@ -128,15 +150,15 @@
                         <tr>
                             <th width="20px"></th>
                            <th>@L("Description")</th>
-                                                       <th>@L("ObjectiveLevelLevelName")</th>
+                           <th>@L("ObjectiveLevelLevelName")</th>
 
                             <th>@L("Department/Team")</th>
                             <th>@L("Responsibility")</th>
 
                             <th>@L("TargetDate")</th>
                             <th>@L("Progress")</th>
-                            <th>@L("CreatedBy")</th>
-								<th>@L("CreationTime")</th>
+                           @*  <th>@L("CreatedBy")</th>
+								<th>@L("CreationTime")</th> *@
                             <th>@L("Actions")</th>
 
                         </tr>

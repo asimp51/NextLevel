@@ -42,6 +42,7 @@ using PayPalCheckoutSdk.Orders;
 using Microsoft.Rest.Serialization;
 using Newtonsoft.Json;
 using Microsoft.AspNetCore.Http;
+using static GRC.Status.ModuleStatusNames;
 
 namespace GRC.ObjectiveManagement
 {
@@ -105,12 +106,11 @@ namespace GRC.ObjectiveManagement
 
         public async Task<PagedResultDto<GetObjectiveForViewDto>> GetStrategies(GetAllObjectivesInput input)
         {
+            var Allobjectives = _objectiveRepository.GetAll();
 
             var filteredObjectives = _objectiveRepository.GetAll()
     .Where(c => c.Type == (int?)GRC.Status.ModuleStatusNames.ObjectiveType.Strategy);
 
-            var strategicObjectivesCount = _objectiveRepository.GetAll()
-    .Where(c => c.Type == (int?)GRC.Status.ModuleStatusNames.ObjectiveType.StrategicObjective).Count();
             var pagedAndFilteredObjectives = filteredObjectives
                     .OrderBy(input.Sorting ?? "id desc")
                     .PageBy(input);
@@ -120,9 +120,15 @@ namespace GRC.ObjectiveManagement
 
                              join o6 in _lookup_userRepository.GetAll() on o.CreatorUserId equals o6.Id into j6
                              from s6 in j6.DefaultIfEmpty()
-                                 // let team = 
+                             let strategicObjectivesCount = (from perspective in Allobjectives
+                                                                    where perspective.Type == (int?)GRC.Status.ModuleStatusNames.ObjectiveType.Perspective && perspective.ParentId == o.Id
+                                                                    from strategicObjective in Allobjectives
+                                                                    where strategicObjective.Type == (int?)ObjectiveType.StrategicObjective && strategicObjective.ParentId == perspective.Id
+                                                                    select strategicObjective
+                                                                ).Count()
+                                                            
 
-                             select new GetObjectiveForViewDto()
+            select new GetObjectiveForViewDto()
                              {
                                  Objective = new ObjectiveDto
                                  {
@@ -183,7 +189,8 @@ namespace GRC.ObjectiveManagement
                 var objectives = from o in pagedAndFilteredObjectives
                                  join o1 in _lookup_objectiveLevelRepository.GetAll() on o.ObjectiveLevelId equals o1.Id into j1
                                  from s1 in j1.DefaultIfEmpty()
-
+                                 join o4 in _lookup_objectiveLevelRepository.GetAll() on o.ProjectId equals o4.Id into j4
+                                 from s4 in j4.DefaultIfEmpty()
 
 
                                  join o3 in _lookup_userRepository.GetAll() on o.UserId equals o3.Id into j3
@@ -219,6 +226,7 @@ namespace GRC.ObjectiveManagement
                                      },
                                      SpaceId = _projectRepository.GetAll().Where(c => c.MasterRecordId == o.Id && c.ModuleId == (int)GRC.Status.ModuleStatusNames.ChatModuleName.Objective).FirstOrDefault().ParentId,
                                      ObjectiveLevelLevelName = s1 == null || s1.LevelName == null ? "" : s1.LevelName.ToString(),
+                                    ObjectiveLevelProjectName = s4 == null || s4.LevelName == null ? "" : s4.LevelName.ToString(),
                                      UserName3 = s6 == null ? "" : s6.FullName.ToString(),
                                      UserName = s3 == null ? "" : s3.FullName.ToString(),
                                      ParentName = s2 == null ? "" : s2.Description.ToString()
@@ -648,6 +656,7 @@ namespace GRC.ObjectiveManagement
                 obj.ParentId = input.ParentId;
                 obj.Status = input.Status;
                 obj.Type = input.Type;
+                obj.ProjectId = input.ProjectId;
                 var todolist = ObjectMapper.Map<Objective>(obj);
 
 
@@ -1025,8 +1034,17 @@ namespace GRC.ObjectiveManagement
             }
             else
             {
+                
                 var objective = await _objectiveRepository.FirstOrDefaultAsync((int)input.Id);
+                if (input.FromDateS != "" && input.ToDateS != "")
+                {
+                    objective.FromDate = DateTime.ParseExact(input.FromDateS, "dd/MM/yyyy", CultureInfo.InvariantCulture);
+                    objective.ToDate = DateTime.ParseExact(input.ToDateS, "dd/MM/yyyy", CultureInfo.InvariantCulture);
+
+
+                }
                 objective.Description = input.Description;
+                objective.Duration = input.Duration;
 
                 await _objectiveRepository.InsertOrUpdateAsync(objective);
 
@@ -1281,8 +1299,18 @@ namespace GRC.ObjectiveManagement
             return _objectivesExcelExporter.ExportToFile(objectiveListDtos);
         }
 
+        public async Task<List<ObjectiveObjectiveLevelLookupTableDto>> GetAllProjectForTableDropdown()
+        {
+            
+                return await _lookup_objectiveLevelRepository.GetAll().Where(e => e.Type == 3)
+                   .Select(objectiveLevel => new ObjectiveObjectiveLevelLookupTableDto
+                   {
+                       Id = objectiveLevel.Id,
+                       DisplayName = objectiveLevel == null || objectiveLevel.LevelName == null ? "" : objectiveLevel.LevelName.ToString()
+                   }).ToListAsync();
+            
+        }
 
-        [AbpAuthorize(AppPermissions.Pages_Objectives)]
         public async Task<List<ObjectiveObjectiveLevelLookupTableDto>> GetAllObjectiveLevelForTableDropdown(int? Type)
         {
             if (Type == (int?)GRC.Status.ModuleStatusNames.ObjectiveType.Project)

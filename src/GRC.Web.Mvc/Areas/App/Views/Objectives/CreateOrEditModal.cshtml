@@ -13,7 +13,7 @@
 
 @if(Model.Objective.Type ==(int?)GRC.Status.ModuleStatusNames.ObjectiveType.Project)
             {
-    @await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(Model.IsEditMode ? (L("EditProject")) : L("CreateNewSpace")))
+    @await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(Model.IsEditMode ? (L("EditExecutionPlan")) : L("CreateNewExecutionPlan")))
             }
             else
             {
@@ -46,19 +46,31 @@
         <input type="hidden" id="isQuarterly1" value="@Model.Objective.IsQuarterly" />
         <input type="hidden" id="progress" name="progress" value="@Model.Objective.Progress" />
                 <input type="hidden" id="type" name="type" value="@Model.Objective.Type" />
-  
+
+        
      @if(@Model.Objective.Type ==(int?)GRC.Status.ModuleStatusNames.ObjectiveType.Project)
        {
+            <input type="hidden" id="status" name="status" value="1" />
+
+            <div class="row">
+                <div class="col-md-12 mb-3">
+                    <div class="form-group">
+                        <label class="form-label" for="validationCustom01">@L("Project")</label>
+                        @Html.DropDownList("projectId", new SelectList(Model.ObjectiveProjectList, "Id", "DisplayName", (Model.IsEditMode ? Model.Objective.ProjectId.ToString() : "")), @L("PleaseSelect"), new { @class = "form-control" })
+
+                    </div>
+                </div>
+            </div>
           <div class="row">
             <div class="col-md-12 mb-3">
                     <div class="form-group">
-                        <label class="form-label" for="validationCustom01">@L("ThisprojectcontributessupportsthefollowingStrategicGoal")</label>
+                        <label class="form-label" for="validationCustom01">@L("SelectStrategicGoal")</label>
                          @Html.DropDownListFor(c => c.Objective.ParentId, (IEnumerable<SelectListItem>)Model.StrategyList, @L("PleaseSelect"), new { @class = "form-control select2", @required = "required", @id = "StrategyId" })
 
                     </div>
                   </div>
         </div>
-        <div class="row">
+       @*  <div class="row">
             <div class="col-md-6 mb-3">
                 <div class="frame-wrap">
                                                 <div class="demo">
@@ -74,40 +86,9 @@
                                                 </div>
                                             </div>
                       
-@*                                             <table align="center" class="radio-btn mt-4">
-                <tbody>
-                    <tr>
-                        <td>
-                            <div class="form-check-inline ml-auto">
-                                <div class="custom-control custom-radio">
-                                    <input type="radio" id="customRadio1" value="1" name="status" class="custom-control-input">
-                                    <label class="custom-control-label" for="customRadio1">@L("ThroughtKeyResult") - @L("Feasibleforsmalltomediumprojects")</label>
-                                </div>
-                            </div>
-                        </td>
-                        <td>
-                            <div class="form-check-inline">
-                                <div class="custom-control custom-radio">
-                                    <input type="radio" id="customRadio2" value="2" name="status" class="custom-control-input">
-                                            <label class="custom-control-label" for="customRadio2">@L("ThroughProjectManagement") - @L("Feasibleforlargeandcomplexprojects")</label>
-                                </div>
-                            </div>
-                        </td>
 
-
-                    </tr>
-                </tbody>
-            </table>
- *@
                   </div>
-                           @*    <div class="col-md-6 mb-3 objdes" style="display:none">
-                  <label class="form-label" for="validationCustom01">@L("ObjectiveDescription") </label>
-
-
-                                                          <input class="form-control" id="description" value="@Model.Objective.Description" type="text" name="description" maxlength="@GRC.InternalAudit.InternalAuditActivityConsts.MaxDescriptionLength" minlength="@GRC.InternalAudit.InternalAuditActivityConsts.MinDescriptionLength" />
-
-
-                  </div> *@
+                       
                   <div class="col-md-6 mb-3 prospc" style="display:none">
                                         <label class="form-label" for="validationCustom01">@L("Space") </label>
 
@@ -116,14 +97,16 @@
 
                   </div>
 
-             </div>
-             <div class="row d-none" id="repeater" @(Model.IsEditMode ? "style=display:none" : "")>
+             </div> *@
+
+
+             <div class="row " id="repeater" @(Model.IsEditMode ? "style=display:none" : "")>
                  <div class="col-md-12">
                      <div id="kt_repeater_1">
 
     <div data-repeater-list="Repeated" class="repeat">
 
-        <label class="form-label" for="MeetingAgenda_MeetingAgenda">@L("ObjectiveDescription")</label>
+                            <label class="form-label" for="MeetingAgenda_MeetingAgenda">@L("ObjectiveMeasure")</label>
         @if (IsFeatureEnabled(AppFeatures.AIFeature))
         {
             <div class="AIbutton btn btn-sm  btn-pills waves-effect waves-themed">
@@ -187,15 +170,16 @@
 
             </div>
         </div>
-            <div class="row" id="linked" >
-                              <div class="col-md-4 mb-3">
+         
+                <div class="row" id="linked" @((!Model.IsEditMode && Model.Objective.Type == (int?)GRC.Status.ModuleStatusNames.ObjectiveType.Project) ? "style=display:none" : "")>
+                              <div class="col-md-6 mb-3">
                     <div class="form-group">
                         <label class="form-label" for="objectiveLevelId">@L("LinkToTheInitiative")</label>
                         @Html.DropDownList("objectiveLevelId", new SelectList(Model.ObjectiveObjectiveLevelList, "Id", "DisplayName", (Model.IsEditMode ? Model.Objective.ObjectiveLevelId.ToString() : "")), @L("PleaseSelect"), new { @class = "form-control" })
                     </div>
                   </div>
 
-                     <div class="col-md-3 mb-3">
+                     <div class="col-md-2 mb-3">
                     <div class="form-group">
                                         <label class="form-label" for="userId">@L("Timeline")</label>
                         <div class="custom-control custom-radio mb-2">
@@ -211,7 +195,7 @@
                     </div>
                     
             </div>
-                        <div class="col-md-5">
+                        <div class="col-md-4">
                     <div class="form-group" id="Period" style="display:none">
                         <label class="form-label" for="Objective_ObjectivePeriod">@L("ObjectivePeriod")</label>
                         <input class="form-control m-input date-picker1" id="Objective_ObjectivePeriod" type="text" name="objectivePeriod" value="@Model.Objective.ObjectivePeriod" />
@@ -238,11 +222,11 @@
                     </div>
             </div>
         </div>
- 
-         <div class="row" id="resp" >
+
+            <div class="row" id="resp" @((!Model.IsEditMode && Model.Objective.Type == (int?)GRC.Status.ModuleStatusNames.ObjectiveType.Project) ? "style=display:none" : "")>
           
 
-              <div class="col-md-4 mb-3">
+              <div class="col-md-3 mb-3">
                     <div class="form-group">
                         <label class="form-label" for="userId">@L("PrimaryResponsibility")</label>
 @*                         @Html.DropDownListFor(c => c.Objective.UserId, (IEnumerable<SelectListItem>)Model.ObjectiveUserList, @L("SelectAUser"), new { @class = "form-control select2", @required = "required", @id = "userId" })
@@ -290,7 +274,7 @@
                             }
                         </div>
                 </div>
-          <div class="col-md-3 mb-3 own"  style="display:none">
+          <div class="col-md-3 mb-3 own">
                     <div class="form-group">
                                         <label class="form-label" for="userId">@L("Ownership")</label>
                         <div class="custom-control custom-radio mb-2">
@@ -331,7 +315,8 @@
         
         </div>
                 </div>
-
+               
+            
          <div class="row" id="team" >
             <div class="col-md-12 mb-3">
                  <div class="mt-2 team">
@@ -376,8 +361,9 @@
                                             </div>
             </div>
         </div>
-
-            <div class="row" id="linkobj" >
+            @if (Model.IsEditMode && Model.Objective.Type == (int?)GRC.Status.ModuleStatusNames.ObjectiveType.Project)
+            {
+                <div class="row" id="linkobj" >
                 <div class="col-md-5 mb-3">
                     <div class="custom-control custom-checkbox">
 
@@ -871,7 +857,7 @@
                 </div>
 
             </div>
-       
+       }
        }
        else
        {

@@ -7,6 +7,8 @@ namespace GRC.ObjectiveManagement.Dtos
 		public ObjectiveDto Objective { get; set; }
 
 		public string ObjectiveLevelLevelName { get; set;}
+        public string ObjectiveLevelProjectName { get; set; }
+
         public string ParentName { get; set; }
 
         public string OrganizationUnitDisplayName { get; set;}

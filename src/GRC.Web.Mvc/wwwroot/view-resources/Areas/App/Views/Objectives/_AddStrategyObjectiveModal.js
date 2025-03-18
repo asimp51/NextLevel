@@ -151,16 +151,23 @@
                     var repeaterItems = $("div[data-repeater-item] > div.ctr" + id).length;
                     if (repeaterItems == 1 && event.data != "1") {
                         name = "Repeated" + id + "[" + (repeaterItems - 1) + "][Description]";
-                        if (document.getElementsByName(name)[0].value != "")
-                            $("#addObjective-" + id).trigger("click");
+                        //if (document.getElementsByName(name)[0].value != "")
+                        //    $("#addObjective-" + id).trigger("click");
 
                     }
-                    if ($.isNumeric(event.data) && parseInt(event.data) <= 4 && repeaterItems >= 1)
-                        name = "Repeated" + id + "[" + (repeaterItems - 1) + "][Description]";
-                    if ($.isNumeric(event.data) && event.data != "1" && parseInt(event.data) <= 4 && event.data != ' "') {
+                    if ($.isNumeric(event.data) && parseInt(event.data) <= 4 && repeaterItems >= 1 && event.data != "1") {
                         $("#addObjective-" + id).trigger("click");
-                        if ($.isNumeric(event.data) || event.data == ".") {
 
+                        name = "Repeated" + id + "[" + (parseInt(event.data) - 1) + "][Description]";
+                    }
+                    if ($.isNumeric(event.data) && event.data != "1" && parseInt(event.data) <= 4 && event.data != ' "') {
+                        if ($.isNumeric(event.data)) {
+                           // name = "Repeated" + id + "[" + (repeaterItems - 1) + "][Description]";
+
+                        }
+                        else if (event.data == ".") {
+
+                            //    document.getElementsByName(name)[0].value =event.data;
                         }
                         else {
                             document.getElementsByName(name)[0].value += event.data;

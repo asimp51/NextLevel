@@ -1467,7 +1467,12 @@ namespace GRC.CAR
                 {
                     var _lookupOrganizationUnit = await _lookup_organizationUnitRepository.FirstOrDefaultAsync((long)output.CorrectiveAction.NCOrganizationUnitId);
                     output.OrganizationUnitDisplayName3 = _lookupOrganizationUnit?.DisplayName?.ToString();
+              if(output.MyFiles.Count==0)
+                {
+                    output.MyFiles = await GetFilesInSubfolder(output.OrganizationUnitDisplayName3+"/CorrectiveAction/" + correctiveAction.Id);
+
                 }
+            }
 
                 if (output.CorrectiveAction.ReassignUserId != null)
                 {
