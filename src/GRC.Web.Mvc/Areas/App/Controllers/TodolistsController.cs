@@ -43,6 +43,11 @@ using System.Windows.Forms;
 using GRC.Authorization.Users.Dto;
 using GRC.Sessions.Dto;
 using Abp.Organizations;
+using DocumentFormat.OpenXml.Bibliography;
+using GRC.BCM;
+using Abp.Collections.Extensions;
+using Abp.Authorization.Users;
+using Microsoft.AspNetCore.Identity;
 
 namespace GRC.Web.Areas.App.Controllers
 {
@@ -59,8 +64,10 @@ namespace GRC.Web.Areas.App.Controllers
         private readonly IAbpSession _session;
         private readonly IWebHostEnvironment _hostingEnvironment;
         private readonly IManagementReviewsAppService _managementReviewsAppService;
+        private readonly IRepository<OrganizationUnit, long> _lookup_organizationUnitRepository;
+        private readonly IRepository<User, long> _lookup_userRepository;
 
-        public TodolistsController(IWebHostEnvironment hostingEnvironment, IAbpSession session, IHttpContextAccessor contextAccessor, IAppConfigurationAccessor configurationAccessor, IRepository<TodoStatus> todoStatusRepository, ITodolistsAppService todolistsAppService, UserManager userManager, IManagementReviewsAppService managementReviewsAppService)
+        public TodolistsController(IWebHostEnvironment hostingEnvironment, IAbpSession session, IHttpContextAccessor contextAccessor, IAppConfigurationAccessor configurationAccessor, IRepository<TodoStatus> todoStatusRepository, ITodolistsAppService todolistsAppService, UserManager userManager, IManagementReviewsAppService managementReviewsAppService, IRepository<OrganizationUnit, long> lookup_organizationUnitRepository, IRepository<User, long> lookup_userRepository)
         {
             _managementReviewsAppService = managementReviewsAppService;
             _appConfiguration = configurationAccessor.Configuration;
@@ -70,6 +77,9 @@ namespace GRC.Web.Areas.App.Controllers
             _userManager = userManager;
             _todoStatusRepository = todoStatusRepository;
             _hostingEnvironment = hostingEnvironment;
+            _lookup_organizationUnitRepository = lookup_organizationUnitRepository;
+            _lookup_userRepository = lookup_userRepository;
+
         }
 
         public async Task<ActionResult> Index()
@@ -931,13 +941,22 @@ namespace GRC.Web.Areas.App.Controllers
             return PartialView("_SendEmail");
 
         }
-        public async Task<ActionResult> Report(int? Assignedby, int? assignedTo1, int? Status, int? Priority, DateTime? From, DateTime? To, DateTime? DueTo, DateTime? DueFrom, string Title)
+        //public async Task<ActionResult> Report(int? Assignedby, int? assignedTo1, int? Status, int? Priority, DateTime? From, DateTime? To, DateTime? DueTo, DateTime? DueFrom, string Title)
+        //{
+        public async Task<ActionResult> Report(string? Assignedby, string? assignedTo1, string? Status, string? Priority,
+                                       DateTime? From, DateTime? To, DateTime? DueTo, DateTime? DueFrom, string? Title, string? companyID, string? departmentID)
         {
-            var users = await _todolistsAppService.GetAllUserForTableDropdown();
+            var users = await _todolistsAppService.GetAllUserForTableDropdownAssignedBy();
+            var userSelectList = users.Select(u => new SelectListItem { Value = u.Id.ToString(), Text = u.DisplayName }).ToList();
             var company = await _todolistsAppService.GetAllOrganizationUnitForTableDropdown();
             var companySelectList = company.Select(u => new SelectListItem { Value = u.Id.ToString(), Text = u.DisplayName }).ToList();
-            var userSelectList = users.Select(u => new SelectListItem { Value = u.Id.ToString(), Text = u.DisplayName }).ToList();
-            var statuses = new List<SelectListItem> 
+            var department = await _todolistsAppService.GetAllDepartment();
+            var departmentSelectList = department.Select(u => new SelectListItem { Value = u.Id.ToString(), Text = u.DisplayName }).ToList();
+
+            var assignedTo = await _todolistsAppService.GetAllUserForTableDropdownAssignTo();
+            var assignedToSelectList = assignedTo.Select(u => new SelectListItem { Value = u.Id.ToString(), Text = u.DisplayName }).ToList();
+            
+             var statuses = new List<SelectListItem> 
             {
               new SelectListItem { Value = "1",  Text= "New" },
               new SelectListItem { Value = "2", Text = "In Progress" },
@@ -952,10 +971,14 @@ namespace GRC.Web.Areas.App.Controllers
               new SelectListItem { Value = "3", Text = "High" },
               new SelectListItem { Value = "4", Text = "Urgent" }
             };
-            ViewData["TodolistUserList"] = userSelectList;
+            ViewData["AssignedBy"] = userSelectList;
             ViewData["TaskStatus"] = statuses;
             ViewData["TaskPriority"] = priority;
             ViewData["Company"] = companySelectList;
+            ViewData["Department"] = departmentSelectList;
+            ViewData["AssignedTo"] = assignedToSelectList;
+
+
             var TaskStatusList = new List<TaskStatuses>
     {
         new TaskStatuses { Id = 1,  StatusName= "New" },
@@ -966,204 +989,327 @@ namespace GRC.Web.Areas.App.Controllers
 
 
     };
+            string astatName = string.Empty;
+            string cName = string.Empty;
+            string dName = string.Empty;
+            string assignedByName = string.Empty;
+            string assignedToName = string.Empty;
+            string priritName = string.Empty;
 
-            var viewModel = (from at in TaskStatusList
-                             join tl in await _todolistsAppService.GetTasks() on at.Id equals tl.Todolist.Status
-                             where tl.Assignees.Count != 0
-                             select new TodolistDto
-                             {
-                                 Title = tl == null ? string.Empty : tl.Todolist.Title,
-                                 Description = tl == null ? string.Empty : tl.Todolist.Description,
-                                 AutoCode = tl == null ? string.Empty : tl.Todolist.AutoCode,
-                                 TenantId = tl.Todolist.TenantId,
-                                 DueDate = tl == null ? null : tl.Todolist.DueDate,
-                                 CreationTime = tl == null ? DateTime.Now : tl.Todolist.CreationTime,
-                                 Id = tl == null ? 0 : tl.Todolist.Id,
-                                 ParentId = tl == null ? 0 : tl.Todolist.ParentId,
-                                 CreatorUserId = tl == null ? null : tl.Todolist.CreatorUserId == null ? null : tl.Todolist.CreatorUserId,
-                                 Assignees = tl == null ? null : tl.Assignees,
-                                 Status = tl == null ? null : tl.Todolist.Status == null ? null : tl.Todolist.Status,
-                                 StatusName = at?.StatusName ?? string.Empty,
-                                 RId = at?.Id ?? null,
-                                 Favorite = tl == null ? false : tl.Todolist.Favorite,
-                                 FileAttachedCount = tl == null ? 0 : tl.FileAttachedCount,
-                                 CommentCount = tl == null ? 0 : tl.CommentCount,
-                                 SubTaskCount = tl == null ? 0 : tl.SubTaskCount,
-                                 Priority = tl == null ? null : tl.Todolist.Priority == null ? null : tl.Todolist.Priority,
-                                 Progress = tl == null ? null : tl.Todolist.Progress == null ? null : tl.Todolist.Progress,
-                                 CreatedOn = tl == null ? null : tl.Todolist.CreationTime.ToString("dd/MM/yyyy") == null ? null : tl.Todolist.CreationTime.ToString("dd/MM/yyyy"),
-
-                             }).OrderByDescending(c => c.Id).AsQueryable();
-            if (assignedTo1 != null)
+            if (Assignedby !=null ||  assignedTo1 != null|| Status != null ||  Priority != null || companyID != null || departmentID != null ||
+                                       From != null || To != null || Title != null )
             {
-                var taskchart = await _todolistsAppService.TodoSpecificeUserStatus(assignedTo1);
+               
 
-                viewModel = viewModel.Where(c => c.Assignees.Any(d => d.Id == assignedTo1)).AsQueryable()
-                     .Select(item => new TodolistDto
-                     {
-                         Title = item.Title,
-                         Description = item.Description,
-                         AutoCode = item.AutoCode,
-                         TenantId = item.TenantId,
-                         DueDate = item.DueDate,
-                         CreationTime = item.CreationTime,
-                         Id = item.Id,
-                         ParentId = item.ParentId,
-                         CreatorUserId = item.CreatorUserId,
-                         Assignees = item.Assignees,
-                         Status = item.Status,
-                         StatusName = item.StatusName,
-                         RId = item.RId,
-                         Favorite = item.Favorite,
-                         FileAttachedCount = item.FileAttachedCount,
-                         CommentCount = item.CommentCount,
-                         SubTaskCount = item.SubTaskCount,
-                         Priority = item.Priority,
-                         Progress = item.Progress,
-                         CreatedOn = item.CreatedOn,
-                         StatusCounts = new List<ChartDataDev> 
-                         { 
-                          new ChartDataDev { StatusName = "New", Count = (int)taskchart.New },
-                          new ChartDataDev { StatusName = "In Progress", Count = (int)taskchart.InProgress },
-                          new ChartDataDev { StatusName = "On Hold", Count = (int)taskchart.OnHold },
-                          new ChartDataDev { StatusName = "Completed", Count = (int)taskchart.Completed },
-                          new ChartDataDev { StatusName = "Overdue", Count = (int)taskchart.OverDue } }
-                   
-                     });
-                var report = new TaskTodoReport();
-                report.DataSource = viewModel;
-                return View(report);
-            }
-            if (Title != null)
-            {
-                var taskchart = await _todolistsAppService.TodoSpecificeUserStatus(assignedTo1);
-
-                viewModel = viewModel.Where(c => c.Title.Contains(Title)).AsQueryable()
-                    .Select(item => new TodolistDto
-                    {
-                        Title = item.Title,
-                        Description = item.Description,
-                        AutoCode = item.AutoCode,
-                        TenantId = item.TenantId,
-                        DueDate = item.DueDate,
-                        CreationTime = item.CreationTime,
-                        Id = item.Id,
-                        ParentId = item.ParentId,
-                        CreatorUserId = item.CreatorUserId,
-                        Assignees = item.Assignees,
-                        Status = item.Status,
-                        StatusName = item.StatusName,
-                        RId = item.RId,
-                        Favorite = item.Favorite,
-                        FileAttachedCount = item.FileAttachedCount,
-                        CommentCount = item.CommentCount,
-                        SubTaskCount = item.SubTaskCount,
-                        Priority = item.Priority,
-                        Progress = item.Progress,
-                        CreatedOn = item.CreatedOn,
-                        StatusCounts = new List<ChartDataDev>
-                         {
-                          new ChartDataDev { StatusName = "New", Count = (int)taskchart.New },
-                          new ChartDataDev { StatusName = "In Progress", Count = (int)taskchart.InProgress },
-                          new ChartDataDev { StatusName = "On Hold", Count = (int)taskchart.OnHold },
-                          new ChartDataDev { StatusName = "Completed", Count = (int)taskchart.Completed },
-                          new ChartDataDev { StatusName = "Overdue", Count = (int)taskchart.OverDue }
-                        }
-
-                    });
-                var report = new TaskTodoReport();
-                report.DataSource = viewModel;
-
-                return View(report);
-            }
-            if (Assignedby != null)
-            {
-                viewModel = viewModel.Where(c => c.CreatorUserId == Assignedby).AsQueryable();
-            }
-            if (Status != null)
-            {
-                var taskchart = await _todolistsAppService.TodoSpecificeUserStatus(assignedTo1);
-                //viewModel = viewModel.Where(c => c.Status == Status).AsQueryable();
-                viewModel = viewModel.Where(c => c.Status == Status).AsQueryable()
-                .Select(item => new TodolistDto
+                // CompanyName
+                if (companyID != null)
                 {
-                  Title = item.Title,
-                  Description = item.Description,
-                  AutoCode = item.AutoCode,
-                  TenantId = item.TenantId,
-                  DueDate = item.DueDate,
-                  CreationTime = item.CreationTime,
-                  Id = item.Id,
-                  ParentId = item.ParentId,
-                 CreatorUserId = item.CreatorUserId,
-                 Assignees = item.Assignees,
-                 Status = item.Status,
-                 StatusName = item.StatusName,
-                 RId = item.RId,
-                 Favorite = item.Favorite,
-                 FileAttachedCount = item.FileAttachedCount,
-                 CommentCount = item.CommentCount,
-                 SubTaskCount = item.SubTaskCount,
-                 Priority = item.Priority,
-                 Progress = item.Progress,
-                 CreatedOn = item.CreatedOn,
-                    StatusCounts = new List<ChartDataDev>
-                         {
-                          new ChartDataDev { StatusName = "New", Count = (int)taskchart.New },
-                          new ChartDataDev { StatusName = "In Progress", Count = (int)taskchart.InProgress },
-                          new ChartDataDev { StatusName = "On Hold", Count = (int)taskchart.OnHold },
-                          new ChartDataDev { StatusName = "Completed", Count = (int)taskchart.Completed },
-                          new ChartDataDev { StatusName = "Overdue", Count = (int)taskchart.OverDue }
-                        }
-                });
+                    var companyids = companyID.Split(',').Select(item => item.Trim()).Where(id => long.TryParse(id, out _)).Select(long.Parse).ToList();
+                    var companyName = _lookup_organizationUnitRepository.GetAll().Where(u => companyids.Contains((long)u.Id)).Select(u => u.DisplayName).Where(name => !string.IsNullOrEmpty(name));
+                    cName = string.Join(", ", companyName);
+                }
+                
+                // DepartmentName
+                if (departmentID != null)
+                {
+                    var departids = departmentID.Split(',').Select(item => item.Trim()).Where(id => long.TryParse(id, out _)).Select(long.Parse).ToList();
+                    var departmentName = _lookup_organizationUnitRepository.GetAll().Where(u => departids.Contains((long)u.Id)).Select(u => u.DisplayName).Where(name => !string.IsNullOrEmpty(name));
+                    dName = string.Join(", ", departmentName);
+
+                }
+
+                // Assigned By
+                if (Assignedby != null)
+                {
+                    var by = Assignedby.Split(',').Select(item => item.Trim()).Where(id => long.TryParse(id, out _)).Select(long.Parse).ToList();
+                    var assByName = _lookup_userRepository.GetAll().Where(u => by.Contains((long)u.Id)).Select(u => u.FullName).Where(name => !string.IsNullOrEmpty(name));
+                     assignedByName = string.Join(", ", assByName);
+                }
+                
+                // Assigned to
+                if (assignedTo1 != null)
+                {
+                    var to = assignedTo1.Split(',').Select(item => item.Trim()).Where(id => long.TryParse(id, out _)).Select(long.Parse).ToList();
+                    var assToName = _lookup_userRepository.GetAll().Where(u => to.Contains((long)u.Id)).Select(u => u.FullName).Where(name => !string.IsNullOrEmpty(name));
+                    assignedToName = string.Join(", ", assToName);
+
+                }
+
+                // status
+                if (Status != null)
+                {
+                    var st = Status.Split(',').Select(item => item.Trim()).Where(id => long.TryParse(id, out _)).Select(long.Parse).ToList();
+                    var staName = statuses.Where(u => st.Contains(long.Parse(u.Value))).Select(u => u.Text).Where(name => !string.IsNullOrEmpty(name));
+                    astatName = string.Join(", ", staName);
+
+                }
+
+                // Priority
+                if (Priority != null)
+                {
+                    var pri = Priority.Split(',').Select(item => item.Trim()).Where(id => long.TryParse(id, out _)).Select(long.Parse).ToList();
+                    var priName = statuses.Where(u => pri.Contains(long.Parse(u.Value))).Select(u => u.Text).Where(name => !string.IsNullOrEmpty(name));
+                     priritName = string.Join(", ", priName);
+                }
+                
+
+                var assignedByList = !string.IsNullOrEmpty(Assignedby) ? Assignedby.Split(',').Select(int.Parse).ToList() : new List<int>();
+                var assignedToList = !string.IsNullOrEmpty(assignedTo1) ? assignedTo1.Split(',').Select(int.Parse).ToList() : new List<int>();
+                var statusList = !string.IsNullOrEmpty(Status) ? Status.Split(',').Select(int.Parse).ToList() : new List<int>();
+                var priorityList = !string.IsNullOrEmpty(Priority) ? Priority.Split(',').Select(int.Parse).ToList() : new List<int>();
+
+
+
+                var viewModel = (from at in TaskStatusList
+                                 join tl in await _todolistsAppService.GetTasks() on at.Id equals tl.Todolist.Status
+                                 where tl.Assignees.Count != 0
+                                 select new TodolistDto
+                                 {
+                                     Title = tl == null ? string.Empty : tl.Todolist.Title,
+                                     Description = tl == null ? string.Empty : tl.Todolist.Description,
+                                     AutoCode = tl == null ? string.Empty : tl.Todolist.AutoCode,
+                                     TenantId = tl.Todolist.TenantId,
+                                     DueDate = tl == null ? null : tl.Todolist.DueDate,
+                                     CreationTime = tl == null ? DateTime.Now : tl.Todolist.CreationTime,
+                                     Id = tl == null ? 0 : tl.Todolist.Id,
+                                     ParentId = tl == null ? 0 : tl.Todolist.ParentId,
+                                     CreatorUserId = tl == null ? null : tl.Todolist.CreatorUserId == null ? null : tl.Todolist.CreatorUserId,
+                                     Assignees = tl == null ? null : tl.Assignees,
+                                     Status = tl == null ? null : tl.Todolist.Status == null ? null : tl.Todolist.Status,
+                                     StatusName = at?.StatusName ?? string.Empty,
+                                     RId = at?.Id ?? null,
+                                     Favorite = tl == null ? false : tl.Todolist.Favorite,
+                                     FileAttachedCount = tl == null ? 0 : tl.FileAttachedCount,
+                                     CommentCount = tl == null ? 0 : tl.CommentCount,
+                                     SubTaskCount = tl == null ? 0 : tl.SubTaskCount,
+                                     Priority = tl == null ? null : tl.Todolist.Priority == null ? null : tl.Todolist.Priority,
+                                     Progress = tl == null ? null : tl.Todolist.Progress == null ? null : tl.Todolist.Progress,
+                                     CreatedOn = tl == null ? null : tl.Todolist.CreationTime.ToString("dd/MM/yyyy") == null ? null : tl.Todolist.CreationTime.ToString("dd/MM/yyyy"),
+                                     Company = companyID == null ? "All" : cName,
+                                     Department = departmentID == null ? "All" : dName,
+                                     AssignedByTypeName = Assignedby == null ? "All" : assignedByName,
+                                     AsigneeToName = assignedTo1 == null ? "All" : assignedToName,
+                                     StautusTypeName = Status == null ? "All" : astatName,
+                                     PriorityTypeName = Priority == null ? "All" : priritName,
+
+
+                                 }).AsQueryable()
+                             .WhereIf(assignedToList.Any(), c => c.Assignees.Any(d => assignedToList.Contains((int)d.Id)))
+                             .WhereIf(statusList.Any(), c => statusList.Contains(c.Status ?? 0))
+                             .WhereIf(priorityList.Any(), c => priorityList.Contains(c.Priority ?? 0))
+                             .WhereIf(assignedByList.Any(), c => c.CreatorUserId.HasValue && assignedByList.Contains((int)c.CreatorUserId.Value))
+                             .WhereIf(!string.IsNullOrEmpty(Title), c => c.Title.Contains(Title))
+                             .WhereIf(From.HasValue, c => c.CreationTime >= From)
+                             .WhereIf(To.HasValue, c => c.CreationTime <= To)
+                             .WhereIf(DueFrom.HasValue, c => c.DueDate >= DueFrom)
+                             .WhereIf(DueTo.HasValue, c => c.DueDate <= DueTo)
+                             .OrderByDescending(c => c.Id).ToList();
                 var report = new TaskTodoReport();
                 report.DataSource = viewModel;
-
                 return View(report);
 
-            }
-            if (Priority != null)
-            {
-                var taskchart = await _todolistsAppService.TodoSpecificeUserStatus(assignedTo1);
-
-                viewModel = viewModel.Where(c => c.Priority == Priority).AsQueryable()
-                    .Select(item => new TodolistDto
-                    {
-                        Title = item.Title,
-                        Description = item.Description,
-                        AutoCode = item.AutoCode,
-                        TenantId = item.TenantId,
-                        DueDate = item.DueDate,
-                        CreationTime = item.CreationTime,
-                        Id = item.Id,
-                        ParentId = item.ParentId,
-                        CreatorUserId = item.CreatorUserId,
-                        Assignees = item.Assignees,
-                        Status = item.Status,
-                        StatusName = item.StatusName,
-                        RId = item.RId,
-                        Favorite = item.Favorite,
-                        FileAttachedCount = item.FileAttachedCount,
-                        CommentCount = item.CommentCount,
-                        SubTaskCount = item.SubTaskCount,
-                        Priority = item.Priority,
-                        Progress = item.Progress,
-                        CreatedOn = item.CreatedOn,
-                        StatusCounts = new List<ChartDataDev>
-                         {
-                          new ChartDataDev { StatusName = "New", Count = (int)taskchart.New },
-                          new ChartDataDev { StatusName = "In Progress", Count = (int)taskchart.InProgress },
-                          new ChartDataDev { StatusName = "On Hold", Count = (int)taskchart.OnHold },
-                          new ChartDataDev { StatusName = "Completed", Count = (int)taskchart.Completed },
-                          new ChartDataDev { StatusName = "Overdue", Count = (int)taskchart.OverDue }
-                        }
-                    });
-                var report = new TaskTodoReport();
-                report.DataSource = viewModel;
-
-                return View(report);
 
             }
+
+
+            //var viewModel = (from at in TaskStatusList
+            //                 join tl in await _todolistsAppService.GetTasks() on at.Id equals tl.Todolist.Status
+            //                 where tl.Assignees.Count != 0
+            //                 select new TodolistDto
+            //                 {
+            //                     Title = tl == null ? string.Empty : tl.Todolist.Title,
+            //                     Description = tl == null ? string.Empty : tl.Todolist.Description,
+            //                     AutoCode = tl == null ? string.Empty : tl.Todolist.AutoCode,
+            //                     TenantId = tl.Todolist.TenantId,
+            //                     DueDate = tl == null ? null : tl.Todolist.DueDate,
+            //                     CreationTime = tl == null ? DateTime.Now : tl.Todolist.CreationTime,
+            //                     Id = tl == null ? 0 : tl.Todolist.Id,
+            //                     ParentId = tl == null ? 0 : tl.Todolist.ParentId,
+            //                     CreatorUserId = tl == null ? null : tl.Todolist.CreatorUserId == null ? null : tl.Todolist.CreatorUserId,
+            //                     Assignees = tl == null ? null : tl.Assignees,
+            //                     Status = tl == null ? null : tl.Todolist.Status == null ? null : tl.Todolist.Status,
+            //                     StatusName = at?.StatusName ?? string.Empty,
+            //                     RId = at?.Id ?? null,
+            //                     Favorite = tl == null ? false : tl.Todolist.Favorite,
+            //                     FileAttachedCount = tl == null ? 0 : tl.FileAttachedCount,
+            //                     CommentCount = tl == null ? 0 : tl.CommentCount,
+            //                     SubTaskCount = tl == null ? 0 : tl.SubTaskCount,
+            //                     Priority = tl == null ? null : tl.Todolist.Priority == null ? null : tl.Todolist.Priority,
+            //                     Progress = tl == null ? null : tl.Todolist.Progress == null ? null : tl.Todolist.Progress,
+            //                     CreatedOn = tl == null ? null : tl.Todolist.CreationTime.ToString("dd/MM/yyyy") == null ? null : tl.Todolist.CreationTime.ToString("dd/MM/yyyy"),
+
+            //                 }).OrderByDescending(c => c.Id).AsQueryable();
+            //if (assignedTo1 != null)
+            //{
+            //    var taskchart = await _todolistsAppService.TodoSpecificeUserStatus(assignedTo1);
+
+            //    viewModel = viewModel.Where(c => c.Assignees.Any(d => d.Id == assignedTo1)).AsQueryable()
+            //         .Select(item => new TodolistDto
+            //         {
+            //             Title = item.Title,
+            //             Description = item.Description,
+            //             AutoCode = item.AutoCode,
+            //             TenantId = item.TenantId,
+            //             DueDate = item.DueDate,
+            //             CreationTime = item.CreationTime,
+            //             Id = item.Id,
+            //             ParentId = item.ParentId,
+            //             CreatorUserId = item.CreatorUserId,
+            //             Assignees = item.Assignees,
+            //             Status = item.Status,
+            //             StatusName = item.StatusName,
+            //             RId = item.RId,
+            //             Favorite = item.Favorite,
+            //             FileAttachedCount = item.FileAttachedCount,
+            //             CommentCount = item.CommentCount,
+            //             SubTaskCount = item.SubTaskCount,
+            //             Priority = item.Priority,
+            //             Progress = item.Progress,
+            //             CreatedOn = item.CreatedOn,
+            //             StatusCounts = new List<ChartDataDev> 
+            //             { 
+            //              new ChartDataDev { StatusName = "New", Count = (int)taskchart.New },
+            //              new ChartDataDev { StatusName = "In Progress", Count = (int)taskchart.InProgress },
+            //              new ChartDataDev { StatusName = "On Hold", Count = (int)taskchart.OnHold },
+            //              new ChartDataDev { StatusName = "Completed", Count = (int)taskchart.Completed },
+            //              new ChartDataDev { StatusName = "Overdue", Count = (int)taskchart.OverDue } }
+
+            //         });
+            //    var report = new TaskTodoReport();
+            //    report.DataSource = viewModel;
+            //    return View(report);
+            //}
+            //if (Title != null)
+            //{
+            //    var taskchart = await _todolistsAppService.TodoSpecificeUserStatus(assignedTo1);
+
+            //    viewModel = viewModel.Where(c => c.Title.Contains(Title)).AsQueryable()
+            //        .Select(item => new TodolistDto
+            //        {
+            //            Title = item.Title,
+            //            Description = item.Description,
+            //            AutoCode = item.AutoCode,
+            //            TenantId = item.TenantId,
+            //            DueDate = item.DueDate,
+            //            CreationTime = item.CreationTime,
+            //            Id = item.Id,
+            //            ParentId = item.ParentId,
+            //            CreatorUserId = item.CreatorUserId,
+            //            Assignees = item.Assignees,
+            //            Status = item.Status,
+            //            StatusName = item.StatusName,
+            //            RId = item.RId,
+            //            Favorite = item.Favorite,
+            //            FileAttachedCount = item.FileAttachedCount,
+            //            CommentCount = item.CommentCount,
+            //            SubTaskCount = item.SubTaskCount,
+            //            Priority = item.Priority,
+            //            Progress = item.Progress,
+            //            CreatedOn = item.CreatedOn,
+            //            StatusCounts = new List<ChartDataDev>
+            //             {
+            //              new ChartDataDev { StatusName = "New", Count = (int)taskchart.New },
+            //              new ChartDataDev { StatusName = "In Progress", Count = (int)taskchart.InProgress },
+            //              new ChartDataDev { StatusName = "On Hold", Count = (int)taskchart.OnHold },
+            //              new ChartDataDev { StatusName = "Completed", Count = (int)taskchart.Completed },
+            //              new ChartDataDev { StatusName = "Overdue", Count = (int)taskchart.OverDue }
+            //            }
+
+            //        });
+            //    var report = new TaskTodoReport();
+            //    report.DataSource = viewModel;
+
+            //    return View(report);
+            //}
+            //if (Assignedby != null)
+            //{
+            //    viewModel = viewModel.Where(c => c.CreatorUserId == Assignedby).AsQueryable();
+            //}
+            //if (Status != null)
+            //{
+            //    var taskchart = await _todolistsAppService.TodoSpecificeUserStatus(assignedTo1);
+            //    //viewModel = viewModel.Where(c => c.Status == Status).AsQueryable();
+            //    viewModel = viewModel.Where(c => c.Status == Status).AsQueryable()
+            //    .Select(item => new TodolistDto
+            //    {
+            //      Title = item.Title,
+            //      Description = item.Description,
+            //      AutoCode = item.AutoCode,
+            //      TenantId = item.TenantId,
+            //      DueDate = item.DueDate,
+            //      CreationTime = item.CreationTime,
+            //      Id = item.Id,
+            //      ParentId = item.ParentId,
+            //     CreatorUserId = item.CreatorUserId,
+            //     Assignees = item.Assignees,
+            //     Status = item.Status,
+            //     StatusName = item.StatusName,
+            //     RId = item.RId,
+            //     Favorite = item.Favorite,
+            //     FileAttachedCount = item.FileAttachedCount,
+            //     CommentCount = item.CommentCount,
+            //     SubTaskCount = item.SubTaskCount,
+            //     Priority = item.Priority,
+            //     Progress = item.Progress,
+            //     CreatedOn = item.CreatedOn,
+            //        StatusCounts = new List<ChartDataDev>
+            //             {
+            //              new ChartDataDev { StatusName = "New", Count = (int)taskchart.New },
+            //              new ChartDataDev { StatusName = "In Progress", Count = (int)taskchart.InProgress },
+            //              new ChartDataDev { StatusName = "On Hold", Count = (int)taskchart.OnHold },
+            //              new ChartDataDev { StatusName = "Completed", Count = (int)taskchart.Completed },
+            //              new ChartDataDev { StatusName = "Overdue", Count = (int)taskchart.OverDue }
+            //            }
+            //    });
+            //    var report = new TaskTodoReport();
+            //    report.DataSource = viewModel;
+
+            //    return View(report);
+
+            //}
+            //if (Priority != null)
+            //{
+            //    var taskchart = await _todolistsAppService.TodoSpecificeUserStatus(assignedTo1);
+
+            //    viewModel = viewModel.Where(c => c.Priority == Priority).AsQueryable()
+            //        .Select(item => new TodolistDto
+            //        {
+            //            Title = item.Title,
+            //            Description = item.Description,
+            //            AutoCode = item.AutoCode,
+            //            TenantId = item.TenantId,
+            //            DueDate = item.DueDate,
+            //            CreationTime = item.CreationTime,
+            //            Id = item.Id,
+            //            ParentId = item.ParentId,
+            //            CreatorUserId = item.CreatorUserId,
+            //            Assignees = item.Assignees,
+            //            Status = item.Status,
+            //            StatusName = item.StatusName,
+            //            RId = item.RId,
+            //            Favorite = item.Favorite,
+            //            FileAttachedCount = item.FileAttachedCount,
+            //            CommentCount = item.CommentCount,
+            //            SubTaskCount = item.SubTaskCount,
+            //            Priority = item.Priority,
+            //            Progress = item.Progress,
+            //            CreatedOn = item.CreatedOn,
+            //            StatusCounts = new List<ChartDataDev>
+            //             {
+            //              new ChartDataDev { StatusName = "New", Count = (int)taskchart.New },
+            //              new ChartDataDev { StatusName = "In Progress", Count = (int)taskchart.InProgress },
+            //              new ChartDataDev { StatusName = "On Hold", Count = (int)taskchart.OnHold },
+            //              new ChartDataDev { StatusName = "Completed", Count = (int)taskchart.Completed },
+            //              new ChartDataDev { StatusName = "Overdue", Count = (int)taskchart.OverDue }
+            //            }
+            //        });
+            //    var report = new TaskTodoReport();
+            //    report.DataSource = viewModel;
+
+            //    return View(report);
+
+            //}
+            ///////
             //if (From != null)
             //{
             //    viewModel = viewModel.Where(c => c.CreationTime >= From).AsQueryable();
@@ -1178,71 +1324,86 @@ namespace GRC.Web.Areas.App.Controllers
             //    return View(report);
 
             //}
-            if (From != null && To != null)
-            {
-                var taskchart = await _todolistsAppService.TodoSpecificeUserStatus(assignedTo1);
+            ///////
+            //if (From != null && To != null)
+            //{
+            //    var taskchart = await _todolistsAppService.TodoSpecificeUserStatus(assignedTo1);
 
-                viewModel = viewModel.Where(c => c.CreationTime >= From && c.CreationTime <= To).AsQueryable()
-                    .Select(item => new TodolistDto
-                    {
-                        Title = item.Title,
-                        Description = item.Description,
-                        AutoCode = item.AutoCode,
-                        TenantId = item.TenantId,
-                        DueDate = item.DueDate,
-                        CreationTime = item.CreationTime,
-                        Id = item.Id,
-                        ParentId = item.ParentId,
-                        CreatorUserId = item.CreatorUserId,
-                        Assignees = item.Assignees,
-                        Status = item.Status,
-                        StatusName = item.StatusName,
-                        RId = item.RId,
-                        Favorite = item.Favorite,
-                        FileAttachedCount = item.FileAttachedCount,
-                        CommentCount = item.CommentCount,
-                        SubTaskCount = item.SubTaskCount,
-                        Priority = item.Priority,
-                        Progress = item.Progress,
-                        CreatedOn = item.CreatedOn,
-                        StatusCounts = new List<ChartDataDev>
-                         {
-                          new ChartDataDev { StatusName = "New", Count = (int)taskchart.New },
-                          new ChartDataDev { StatusName = "In Progress", Count = (int)taskchart.InProgress },
-                          new ChartDataDev { StatusName = "On Hold", Count = (int)taskchart.OnHold },
-                          new ChartDataDev { StatusName = "Completed", Count = (int)taskchart.Completed },
-                          new ChartDataDev { StatusName = "Overdue", Count = (int)taskchart.OverDue }
-                        }
-                    });
-                var report = new TaskTodoReport();
-                report.DataSource = viewModel;
+            //    viewModel = viewModel.Where(c => c.CreationTime >= From && c.CreationTime <= To).AsQueryable()
+            //        .Select(item => new TodolistDto
+            //        {
+            //            Title = item.Title,
+            //            Description = item.Description,
+            //            AutoCode = item.AutoCode,
+            //            TenantId = item.TenantId,
+            //            DueDate = item.DueDate,
+            //            CreationTime = item.CreationTime,
+            //            Id = item.Id,
+            //            ParentId = item.ParentId,
+            //            CreatorUserId = item.CreatorUserId,
+            //            Assignees = item.Assignees,
+            //            Status = item.Status,
+            //            StatusName = item.StatusName,
+            //            RId = item.RId,
+            //            Favorite = item.Favorite,
+            //            FileAttachedCount = item.FileAttachedCount,
+            //            CommentCount = item.CommentCount,
+            //            SubTaskCount = item.SubTaskCount,
+            //            Priority = item.Priority,
+            //            Progress = item.Progress,
+            //            CreatedOn = item.CreatedOn,
+            //            StatusCounts = new List<ChartDataDev>
+            //             {
+            //              new ChartDataDev { StatusName = "New", Count = (int)taskchart.New },
+            //              new ChartDataDev { StatusName = "In Progress", Count = (int)taskchart.InProgress },
+            //              new ChartDataDev { StatusName = "On Hold", Count = (int)taskchart.OnHold },
+            //              new ChartDataDev { StatusName = "Completed", Count = (int)taskchart.Completed },
+            //              new ChartDataDev { StatusName = "Overdue", Count = (int)taskchart.OverDue }
+            //            }
+            //        });
+            //    var report = new TaskTodoReport();
+            //    report.DataSource = viewModel;
 
-                return View(report);
+            //    return View(report);
 
-            }
-            if (DueFrom != null && DueTo != null)
-            {
-                var taskchart = await _todolistsAppService.TodoSpecificeUserStatus(assignedTo1);
+            //}
+            //if (DueFrom != null && DueTo != null)
+            //{
+            //    var taskchart = await _todolistsAppService.TodoSpecificeUserStatus(assignedTo1);
 
-                viewModel = viewModel.Where(c => c.DueDate >= DueFrom && c.DueDate <= DueTo).AsQueryable();
-                var report = new TaskTodoReport();
-                report.DataSource = viewModel;
+            //    viewModel = viewModel.Where(c => c.DueDate >= DueFrom && c.DueDate <= DueTo).AsQueryable();
+            //    var report = new TaskTodoReport();
+            //    report.DataSource = viewModel;
 
-                return View(report);
+            //    return View(report);
 
-            }
+            //}
 
-            return View();
+             return View();
         }
 
         [HttpGet]
-        public async Task<JsonResult> GetDataCompanyofDeparment(string companyId)
+        public async Task<JsonResult> GetDataCompanyofDeparment(string? companyId)
         {
-            var viewModel = new TodoListDepartmentUserCompanyDto()
+            if(string.IsNullOrEmpty(companyId))
             {
-                Deparment = await _todolistsAppService.GetAllDeparmentByCompany(companyId),                
-            }; 
-            return Json(viewModel);
+                var department = await _todolistsAppService.GetAllDepartment();
+           //     var departmentSelectList = department.Select(u => new SelectListItem { Value = u.Id.ToString(), Text = u.DisplayName }).ToList();
+                var viewModel = new TodoListDepartmentUserCompanyDto()
+                {
+                    Deparment = department,
+                };
+                return Json(viewModel);
+            }
+            else
+            {
+                var viewModel = new TodoListDepartmentUserCompanyDto()
+                {
+                    Deparment = await _todolistsAppService.GetAllDeparmentByCompany(companyId),
+                };
+                return Json(viewModel);
+            }
+           
         }
         [HttpGet]
         public async Task<JsonResult> GetDeparmentofUser(int department, string companyId)
@@ -1252,6 +1413,29 @@ namespace GRC.Web.Areas.App.Controllers
                 User = await _todolistsAppService.GetAllUserForDeparmentTableDropdown(department, companyId)
             };
             return Json(viewModel);
+        }
+
+        [HttpGet]
+        public async Task<JsonResult> GetDeparmentofUserM(string? department, string? companyId)
+        {
+            if (string.IsNullOrEmpty(department) || string.IsNullOrEmpty(companyId))
+            {
+                var assignedTo = await _todolistsAppService.GetAllUserForTableDropdownAssignTo();
+                var viewModel = new TodoListDepartmentUserCompanyDto()
+                {
+                    User = assignedTo
+                };
+                return Json(viewModel);
+            }
+            else
+            {
+                var viewModel = new TodoListDepartmentUserCompanyDto()
+                {
+                    User = await _todolistsAppService.GetAllUserForDeparmentTableDropdownM(department, companyId)
+                };
+                return Json(viewModel);
+            }
+
         }
     }
 }
