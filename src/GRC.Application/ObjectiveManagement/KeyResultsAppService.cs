@@ -319,11 +319,26 @@ namespace GRC.ObjectiveManagement
 				unitOfWork.Complete();
 			}
 			var totalRecord = (from a in _objectiveRepository.GetAll()
-							  where a.Id == keyResult.ParentId
+							  where a.ParentId == keyResult.ParentId
                                select a.Progress).ToList();
-			var totalProgress = Math.Round(totalRecord.Average().Value);
+            if(totalRecord.Count()==1)
+            {
+                var totalProgress = 100;
+                var Objective = await _objectiveRepository.FirstOrDefaultAsync((int)keyResult.ParentId);
+                Objective.Progress = (int)totalProgress;
+                await _objectiveRepository.UpdateAsync(Objective);
+                return totalProgress;
+            }
+            else
+            {
+                var totalProgress = Math.Round(totalRecord.Average().Value);
+                var Objective = await _objectiveRepository.FirstOrDefaultAsync((int)keyResult.ParentId);
+                Objective.Progress = (int)totalProgress;
+                await _objectiveRepository.UpdateAsync(Objective);
+                return totalProgress;
+            }
 
-			return totalProgress;
+              
 		} 
 			public async Task<List<KeyResultUserLookupTableDto>> GetAllUserForTableDropdown()
 			{

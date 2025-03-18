@@ -9,7 +9,7 @@
 
 }
     @await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(Model.IsEditMode ? (L("EditKeyResult")+" ("+ @description + ")") : L("CreateNewKeyResult") + " (" + @description + ")"))
-
+@* 
 <style>
 
 
@@ -65,7 +65,7 @@
 	.irs-bar {
 	  background: #66b032;
 	}
-</style>
+</style> *@
 
     <div class="modal-body">
 
