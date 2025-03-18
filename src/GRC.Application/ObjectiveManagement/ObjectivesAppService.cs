@@ -1225,7 +1225,7 @@ namespace GRC.ObjectiveManagement
                 foreach (var itm in obj)
                 {
                     //if (itm.Key != input.Id)
-                    await _objectiveRepository.DeleteAsync(c => c.ParentId == itm.Key);
+                    await _objectiveRepository.DeleteAsync(c => c.Id == itm.Key);
                 }
             }
             await _objectiveRepository.DeleteAsync(input.Id);
@@ -1417,24 +1417,25 @@ namespace GRC.ObjectiveManagement
                     group1.Name = itm.Description;
 
                 }
-
-                foreach (var itm1 in itm.Children.Select(c => c.Children))
-                {
-                    if (itm1 != null)
+                if (itm.Children != null)
+                { 
+                    foreach (var itm1 in itm.Children.Select(c => c.Children))
                     {
-                        foreach (var item in itm1)
+                        if (itm1 != null)
                         {
-                            var opt = new SelectListItem();
+                            foreach (var item in itm1)
+                            {
+                                var opt = new SelectListItem();
 
-                            opt.Value = item.Id.ToString();
-                            opt.Text = item.Description;
-                            opt.Group = group1;
-                            List.Add(opt);
+                                opt.Value = item.Id.ToString();
+                                opt.Text = item.Description;
+                                opt.Group = group1;
+                                List.Add(opt);
+                            }
                         }
+
                     }
-
-                }
-
+            }
             }
             return List;
             //var selectListGroups = data.Where(c => c.Type== (int?)GRC.Status.ModuleStatusNames.ObjectiveType.Strategy)

@@ -1856,9 +1856,9 @@
 
         <text name="StrategicPrioritiesPillars">Strategic Priorities / Pillars</text>
 
-        <text name="Vision">Vision</text>
+        <text name="Vision">Vision (The ultimate goal or desired future state)</text>
 
-        <text name="Mission">Mission</text>
+        <text name="Mission">Mission (The purpose and approach to achieving that vision)</text>
         <text name="CompanyInformation">Company Information</text>
     <text name="StrategyPlanning">Strategy Planning</text>
 
@@ -5080,7 +5080,7 @@
     <text name="DynamicParameter">Dynamic Parameter</text>
     <text name="DynamicParameterDetail">Dynamic Parameter Detail</text>
     <text name="DynamicParameterValues">Dynamic Parameter Values</text>-->
-    <text name="Values">Values</text>
+    <text name="Values">Values (The guiding principles that shape actions and culture)</text>
     <text name="Value">Value</text>
     <text name="SelectAPermission">Select A Permission</text>
     <!--<text name="EntityDynamicParameters">Entity Dynamic Parameters</text>
