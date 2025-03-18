@@ -66,5 +66,6 @@ namespace GRC.MRM
         Task<List<TodoListDepartmentDto>> GetAllDepartment();
         Task<List<TodolistUserLookupTableDto>> GetAllUserForTableDropdownAssignTo();
         Task<List<TodolistUserLookupTableDto>> GetAllUserForTableDropdownAssignedBy();
+        Task<List<TodolistUserLookupTableDto>> GetAllUserForDeparmentTableDropdownDep(string deparment);
     }
 }

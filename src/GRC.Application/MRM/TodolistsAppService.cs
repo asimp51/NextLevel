@@ -1502,5 +1502,19 @@ namespace GRC.MRM
                     DisplayName = user == null || user.FullName == null ? "" : user.FullName.ToString()
                 }).ToListAsync();
         }
+        public async Task<List<TodolistUserLookupTableDto>> GetAllUserForDeparmentTableDropdownDep(string deparment)
+        {
+            
+            var departmentIds = deparment.Split(',').Select(id => id.Trim()).Where(id => !string.IsNullOrEmpty(id)).ToList();
+
+            return await _lookup_userRepository.GetAll()
+                .Where(x => departmentIds.Contains(x.OrganizationUnitId.ToString()))
+                .Select(user => new TodolistUserLookupTableDto
+                {
+                    Id = user.Id,
+                    DisplayName = user.FullName ?? ""
+                }).ToListAsync();
+
+        }
     }
 }
