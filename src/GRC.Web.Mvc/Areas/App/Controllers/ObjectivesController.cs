@@ -276,6 +276,8 @@ namespace GRC.Web.Areas.App.Controllers
                 WorkingDays = getObjectiveForEditOutput.WorkingDays,
                 TblTeamTeamName = getObjectiveForEditOutput.TblTeamTeamName,
                 ObjectiveObjectiveLevelList = await _objectivesAppService.GetAllObjectiveLevelForTableDropdown(type),
+                ObjectiveProjectList = await _objectivesAppService.GetAllProjectForTableDropdown(),
+
                 ObjectiveOrganizationUnitList = await _objectivesAppService.GetAllOrganizationUnitForTableDropdown(),
                 StrategyList = (type==4 ? null : await _objectivesAppService.GetAllStrategyList()),
                 SpaceList = (type == 4 ? null : await _objectivesAppService.GetAllSpaceForTableDropdown()),
@@ -289,6 +291,13 @@ namespace GRC.Web.Areas.App.Controllers
             return PartialView("CreateOrEditModal", viewModel);
         }
 
+        public async Task<ViewComponentResult> ObjectiveCommunication(int? MasterRecordId, int? ModuleId)
+        {
+
+            return ViewComponent("AppComments", new { MasterRecordId = MasterRecordId, ModuleId = ModuleId });
+
+
+        }
 
         [AbpMvcAuthorize(AppPermissions.Pages_Objectives_Create, AppPermissions.Pages_Objectives_Edit)]
         public async Task<PartialViewResult> AddStrategy(int? id)

@@ -37,7 +37,7 @@ namespace GRC.LookUps
 			
 			var filteredObjectiveLevels = _objectiveLevelRepository.GetAll()
 						.WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false  || e.LevelName.Contains(input.Filter))
-                                    .Where(e => e.Type == 2);
+                                    .Where(e => e.Type == input.Type);
 
             var pagedAndFilteredObjectiveLevels = filteredObjectiveLevels
                 .OrderBy(input.Sorting ?? "id asc")

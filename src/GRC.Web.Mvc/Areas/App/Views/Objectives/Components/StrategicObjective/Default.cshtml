@@ -33,7 +33,9 @@
                     <input type="hidden" id="ParentId" name="ParentId" value="@(Rid)" />
 
                     <div class="row ctr@(Rid)">
-                        <div class="col-md-8 mb-3">
+                                    <div class="col-md-1 mt-2"><img width="40px" src="/Images/target.png"></div>
+
+                        <div class="col-md-7 mb-3">
 
                         
                             <div class="form-group">
@@ -66,7 +68,7 @@
 
                                     <input type="text" class="form-control m-input date-pickerS" value="@(itm.FromDate==null ? "" :itm.FromDate.Value.ToString("dd/MM/yyyy"))" name="fromDateS" aria-label="Dollar amount (with dot and two decimal places)" id="dollar-1" placeholder="Start Date">
                                     <input type="text" class="form-control m-input date-pickerE" value="@(itm.ToDate==null ? "" :itm.ToDate.Value.ToString("dd/MM/yyyy"))" name="toDateS" aria-label="Person name" placeholder="End Date">
-                                    <input type="text" class="form-control" name="Duration" readonly value="@itm.Duration" aria-label="Person name" placeholder="Duration">
+                                    <input type="text" class="form-control" name="Duration" readonly value="@itm.Duration" aria-label="Person name" placeholder="Working Days">
                                     <div class="input-group-append">
                                         <span data-repeater-delete id="@itm.Id" class="input-group-text bg-transparent border-left-0 deletebutton">
                                             <i class="fal fa-trash"></i>
@@ -202,7 +204,9 @@
                 <input type="hidden" id="ParentId" name="ParentId" value="@(Rid)" />
 
                     <div class="row ctr@(Rid)">
-                        <div class="col-md-8 mb-3">
+                    <div class="col-md-1 mt-2"><img width="40px" src="/Images/target.png"></div>
+
+                        <div class="col-md-7 mb-3">
 
                         
                             <div class="form-group">
@@ -234,7 +238,7 @@
                                                    
                                                     <input type="text" class="form-control m-input date-pickerS" name="fromDateS" aria-label="Dollar amount (with dot and two decimal places)" id="dollar-1" placeholder="Start Date">
                                                     <input type="text" class="form-control m-input date-pickerE" name="toDateS" aria-label="Person name" placeholder="End Date">
-                                                    <input type="text" class="form-control"  name="Duration" readonly aria-label="Person name" placeholder="Duration">
+                                <input type="text" class="form-control" name="Duration" readonly aria-label="Person name" placeholder="Working Days">
                                                     <div class="input-group-append">
  <span data-repeater-delete id="" class="input-group-text bg-transparent border-left-0 deletebutton">
                                         <i class="fal fa-trash"></i>

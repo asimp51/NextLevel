@@ -7,6 +7,7 @@ namespace GRC.LookUps.Dtos
     {
 		public string Filter { get; set; }
 
+        public int Type { get; set; }
 
 
     }

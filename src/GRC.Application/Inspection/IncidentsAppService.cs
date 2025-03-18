@@ -780,7 +780,7 @@ namespace GRC.Inspection
                     IncidentUnsafePeopleName = x.s11?.Name ?? string.Empty,
                     IncidentPreventionName = x.s12?.Name ?? string.Empty,
                     TaskCount = _todolistRepository.GetAll().Count(c => !c.IsCompleted && c.Type == null && c.MasterRecordId == x.o.Id && c.ModuleId == (int)GRC.Status.ModuleStatusNames.ChatModuleName.Incident),
-                    MyFiles = await GetFilesInSubfolder("Incident/" + (x.o.IncidentCategoryId == 1 ? "Accident" : x.o.IncidentCategoryId == 2 ? "Near Miss" : "Observation") + "/" + x.o.AutoCode)
+                    MyFiles = (await GetFilesInSubfolder("Incident/" + (x.o.IncidentCategoryId == 1 ? "Accident" : x.o.IncidentCategoryId == 2 ? "Near Miss" : "Observation") + "/" + x.o.AutoCode)).Count() ==0 ? await GetFilesInSubfolder("Incident/" + (x.o.IncidentCategoryId == 1 ? "Accident" : x.o.IncidentCategoryId == 2 ? "Near Miss" : "Observation") + "/" + x.o.AutoCode) : await GetFilesInSubfolder(x.s14?.DisplayName + "/Incident/" + (x.o.IncidentCategoryId == 1 ? "Accident" : x.o.IncidentCategoryId == 2 ? "Near Miss" : "Observation") + "/" + x.o.AutoCode)
 
                 }; incidentReportViewModels.Add(incidentReport);
             }

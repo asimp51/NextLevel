@@ -675,7 +675,7 @@
             //objective.LinkedObjective = $("#lnkobj").val();
              //   var isEnabled = abp.features.isEnabled('App.ModuleFeature.WorkManagement');
 
-            if ($("#IsEdit").val() == "" && $('input[type="radio"][id="defaultUncheckedRadio"]:checked').val()=="1") {
+            if ($("#IsEdit").val() == "" && $("#status").val() =="1" /*$('input[type="radio"][id="defaultUncheckedRadio"]:checked').val()=="1"*/) {
 
                 objective.Perspective = getAllTasks(objective.Repeated);
 

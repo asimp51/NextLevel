@@ -719,16 +719,19 @@
     <text name="Files">Files</text>
 
     <text name="ProjectsHeaderInfo">Projects header info</text>
-    <text name="CreateNewProject">Create new space</text>
-    <text name="CreateNewSpace">Create new project</text>
+    <text name="CreateNewProject">Create new project</text>
+    <text name="CreateNewSpace">Create new space</text>
+	  <text name="CreateNewExecutionPlan">Create New Execution Plan</text>
+	  <text name="ExecutionPlan">Execution Plan</text>
 
-    <text name="CreateProject">Create Project</text>
+	  <text name="CreateProject">Create Project</text>
         <text name="CreateFolder">Create Folder</text>
     <text name="CreateSubProject">Create Sub Project / Phase</text>
 
     <text name="EditFolder">Edit Folder</text>
     <text name="EditProject">Edit Project</text>
     <text name="EditSubProject">Edit Sub Project / Phase</text>
+    <text name="EditExecutionPlan">Edit Execution Plan</text>
 
     <text name="EditSpace">Edit Space</text>
     <text name="DeleteProject">Delete space</text>
@@ -867,7 +870,8 @@
     <text name="EditLinkedObjective">Edit linked objective</text>
     <text name="DeleteLinkedObjective">Delete linked objective</text>
     <text name="LinkedObjectives">Linked objectives</text>
-    <text name="LinkedObjectiveId">Linked objective id</text>
+
+	  <text name="LinkedObjectiveId">Linked objective id</text>
     <text name="TodoPriority">Todo priority</text>
     <text name="GRC.MRM.TodoPriority">TodoPriority</text>
     <text name="TodoPrioritiesHeaderInfo">Todo priorities header info</text>
@@ -1815,6 +1819,8 @@
     <text name="EditInitiative">Edit Initiative</text>
         <text name="Initiative">Initiative</text>
             <text name="ProjectDescription">Project Description</text>
+        <text name="SelectStrategicGoal">Select Strategic Goal</text>
+        <text name="ObjectiveMeasure">This strategic goal is measured to the following objectives :</text>
 
             <text name="LinkToTheInitiative">Link to the Initiative</text>
         <text name="ThisprojectcontributessupportsthefollowingStrategicGoal">This project contributes/supports the following Strategic Goal</text>
@@ -3251,6 +3257,7 @@
     <text name="EditObjective">Edit objective</text>
     <text name="DeleteObjective">Delete objective</text>
     <text name="Objectives">Objectives</text>
+
     <!--<text name="LTMonitoringFrequency">L t monitoring frequency</text>
     <text name="GRC.LookUps.LTMonitoringFrequency">LTMonitoringFrequency</text>-->
     <text name="Frequency">Frequency</text>

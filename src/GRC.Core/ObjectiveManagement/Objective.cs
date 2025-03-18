@@ -62,8 +62,14 @@ namespace GRC.ObjectiveManagement
 		
         [ForeignKey("ObjectiveLevelId")]
 		public ObjectiveLevel ObjectiveLevelFk { get; set; }
-		
-		public virtual long? OrganizationUnitId { get; set; }
+
+
+        public virtual int? ProjectId { get; set; }
+
+        [ForeignKey("ProjectId")]
+        public ObjectiveLevel ObjectiveProjectLevelFk { get; set; }
+
+        public virtual long? OrganizationUnitId { get; set; }
 		
         [ForeignKey("OrganizationUnitId")]
 		public OrganizationUnit OrganizationUnitFk { get; set; }

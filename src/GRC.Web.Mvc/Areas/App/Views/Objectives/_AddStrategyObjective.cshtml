@@ -29,8 +29,8 @@
 
                     @foreach(var itm in Model.Objectives)
                     {
-                       
-                            <li class="nav-item"><a class="nav-link @(i==1  ? "active" :"")" id="obj-@(itm.Id)" data-toggle="tab" href="#js_change_pill_justified-@(itm.Id)">@i . @itm.Description</a></li>
+
+                        <li class="nav-item"><a class="nav-link @(i==1  ? "active" :"")" id="obj-@(itm.Id)" data-toggle="tab" href="#js_change_pill_justified-@(itm.Id)"><img width="20px" src="/Images/pillars.png" style="float: left;">@i . @itm.Description</a></li>
 
                         i++;
                     }

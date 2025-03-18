@@ -8,9 +8,14 @@
             {
 @await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(Model.IsEditMode ? (L("EditInitiative")) : L("CreateNewInitiative")))
             }
-            else
+            else if(Model.ObjectiveLevel.Type==2)
             {
     @await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(Model.IsEditMode ? (L("EditObjectiveLevel")) : L("CreateNewObjectiveLevel")))
+
+            }
+            else
+            {
+    @await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(Model.IsEditMode ? (L("EditProject")) : L("CreateNewProject")))
 
             }
 <div class="modal-body">
@@ -32,13 +37,20 @@
 									<input class="form-control" id="ObjectiveLevel_LevelName"  value="@Model.ObjectiveLevel.LevelName" type="text" name="levelName"     />
 								</div>
             }
-            else
+            else if (Model.ObjectiveLevel.Type == 2)
             {
             <div class="form-group">
                 <label for="ObjectiveLevel_LevelName">@L("ObjectiveLevel")</label>
                 <input class="form-control" id="ObjectiveLevel_LevelName" value="@Model.ObjectiveLevel.LevelName" type="text" name="levelName" />
             </div>
 
+            }
+            else
+            {
+                <div class="form-group">
+                    <label for="ObjectiveLevel_LevelName">@L("Project")</label>
+                    <input class="form-control" id="ObjectiveLevel_LevelName" value="@Model.ObjectiveLevel.LevelName" type="text" name="levelName" />
+                </div>
             }
 					
 

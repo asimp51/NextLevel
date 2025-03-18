@@ -16,6 +16,7 @@ namespace GRC.ObjectiveManagement.Dtos
         public int? SpaceId { get; set; }
         public string[] WorkingDays { get; set; }
         public long[] AssigneesId { get; set; }
+        public int? ProjectId { get; set; }
 
         public string Description { get; set; }
 		public  string ObjectiveCode { get; set; }
