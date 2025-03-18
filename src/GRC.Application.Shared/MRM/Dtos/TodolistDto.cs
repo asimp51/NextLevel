@@ -61,6 +61,13 @@ namespace GRC.MRM.Dtos
         public virtual bool Favorite { get; set; }
 
         public List<ChartDataDev> StatusCounts { get; set; }
+        public virtual string Company { get; set; }
+        public virtual string Department { get; set; }
+        public virtual string StautusTypeName { get; set; }
+        public virtual string PriorityTypeName { get; set; }
+        public virtual string AsigneeToName { get; set; }
+        public virtual string AssignedByTypeName { get; set; }
+
 
     }
     public class ChartDataDev 

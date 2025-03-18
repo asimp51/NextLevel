@@ -43,6 +43,7 @@ using NPOI.SS.Formula.Functions;
 using PayPalCheckoutSdk.Orders;
 using GRC.Inspection;
 using Abp.Organizations;
+using GRC.InternalAudit.Dtos;
 
 namespace GRC.MRM
 {
@@ -68,6 +69,8 @@ namespace GRC.MRM
         private readonly IRepository<TodoAssignee> _todoAssigneeRepository;
         private readonly IRepository<ApplicationComments> _applicationCommentsRepository;
         private readonly IRepository<IncidentCollaboration> _incidentCollaborationRepository;
+        private readonly IRepository<OrganizationUnit, long> _organizationUnitRepository;
+
         public IAsyncQueryableExecuter AsyncQueryableExecuter
 		{
 			get;
@@ -1449,6 +1452,55 @@ namespace GRC.MRM
                     DisplayName = user == null || user.FullName == null ? "" : user.FullName.ToString()
                 }).ToListAsync();
 
+        }
+        public async Task<List<TodolistUserLookupTableDto>> GetAllUserForDeparmentTableDropdownM(string deparment, string companyId)
+        {
+            //var companyIds = companyId.Split(',').Select(id => id.Trim()).Where(id => !string.IsNullOrEmpty(id)).ToList();
+            //return await _lookup_userRepository.GetAll().Where(x => x.OrganizationUnitId.ToString() == deparment && companyIds.Contains(x.ParentOrganizationUnitId.ToString()))
+            //    .Select(user => new TodolistUserLookupTableDto
+            //    {
+            //        Id = user.Id,
+            //        DisplayName = user == null || user.FullName == null ? "" : user.FullName.ToString()
+            //    }).ToListAsync();
+           
+            var departmentIds = deparment.Split(',').Select(id => id.Trim()).Where(id => !string.IsNullOrEmpty(id)).ToList();
+            var companyIds = companyId.Split(',').Select(id => id.Trim()).Where(id => !string.IsNullOrEmpty(id)).ToList();
+
+            return await _lookup_userRepository.GetAll()
+                .Where(x => departmentIds.Contains(x.OrganizationUnitId.ToString()) && companyIds.Contains(x.ParentOrganizationUnitId.ToString()))
+                .Select(user => new TodolistUserLookupTableDto
+                {
+                    Id = user.Id,
+                    DisplayName = user.FullName ?? ""
+                }).ToListAsync();
+
+        }
+        public async Task<List<TodoListDepartmentDto>> GetAllDepartment()
+        {
+
+            return await _lookup_organizationUnitRepository.GetAll().Select(x => new TodoListDepartmentDto
+            {
+                Id = x.Id,
+                DisplayName = x.DisplayName
+            }).ToListAsync();
+        }
+        public async Task<List<TodolistUserLookupTableDto>> GetAllUserForTableDropdownAssignTo()
+        {
+            return await _todolistRepository.GetAll().Where(user => user.AssignedTo != null)
+                .Select(user => new TodolistUserLookupTableDto
+                {
+                    Id = (long)user.AssignedTo,
+                    DisplayName = user == null || user.AssignedToFk.FullName == null ? "" : user.AssignedToFk.FullName.ToString()
+                }).Distinct().ToListAsync();
+        }
+        public async Task<List<TodolistUserLookupTableDto>> GetAllUserForTableDropdownAssignedBy()
+        {
+            return await _lookup_userRepository.GetAll()
+                .Select(user => new TodolistUserLookupTableDto
+                {
+                    Id = (long)user.CreatorUserId,
+                    DisplayName = user == null || user.FullName == null ? "" : user.FullName.ToString()
+                }).ToListAsync();
         }
     }
 }

@@ -145,7 +145,7 @@
 }
 
 <div  class="mb-4">
-    <form asp-action="Report" method="get" id="formclear">
+    <form  method="get" id="formclear">
     <div class="row ">
             <div class="col-md-3 mb-3">
                 <label for="organization_UnitIds" class="form-label">@L("Company")*</label>
@@ -153,46 +153,51 @@
             </div>
             <div class="col-md-3 mb-3">
                 <label for="departmentUserID" class="form-label">@L("Department")*</label>
-@*                 @Html.ListBoxFor(c => c.Users, (IEnumerable<SelectListItem>)Model.SkillSetUserList, new { @class = "form-control select2-employee1", @multiple = "multiple", @id = "departmentUserID" })
- *@
-                <select id="departmentUserID" class="form-control select2-employee1" multiple="multiple">
-                    <!-- Options will be added dynamically via AJAX -->
-                </select>
-</div>
-             <div class="col-md-3 mb-3">
+@*                    @Html.ListBoxFor(c => c.Users, (IEnumerable<SelectListItem>)Model.SkillSetUserList, new { @class = "form-control select2-employee1", @multiple = "multiple", @id = "departmentUserID", })
+ *@               
+ @Html.DropDownList("departmentUserID", new SelectList(ViewData["Department"] as List<SelectListItem>, "Value", "Text"), @L("SelectPlease"), new { @class = "form-control select2-employee1", @multiple = "multiple"})
+
+                <!--  <select id="departmentUserID" class="form-control select2-employee1" multiple="multiple">
+                </select> -->
+                </div>
+            <!-- <div class="col-md-3 mb-3">
                 <label for="assignedTo1" class="form-label">@L("AssignedTo")*</label>
 
-                <select id="assignedTo1" name="assignedTo1" class="form-control select2-employee1">
-                    <!-- Options will be added dynamically via AJAX -->
+                  <select id="assignedTo1" name="assignedTo1" class="form-control select2-employee1">
                 </select>
-             </div>
-       @*  <div class="col-md-3 mb-3">
-            <label class="form-label" for="ManagementReview_StartTime">@L("AssignedTo")</label>
-            @Html.DropDownList("assignedTo1", new SelectList(ViewData["TodolistUserList"] as List<SelectListItem>, "Value", "Text"), @L("SelectAUser"), new { @class = "form-control select2-employee1" })
-        </div> *@
-        <div class="col-md-3 mb-3">
-            <label class="form-label" for="ManagementReview_StartTime">@L("TaskStatus")</label>
-            @Html.DropDownList("status", new SelectList(ViewData["TaskStatus"] as List<SelectListItem>, "Value", "Text"), @L("SelectPlease"), new { @class = "form-control status-input",  })
+                </div>-->
+         <div class="col-md-3 mb-3">
+                <label class="form-label" for="assignedTo1">@L("AssignedTo")</label>
+                @Html.DropDownList("assignedTo1", new SelectList(ViewData["AssignedTo"] as List<SelectListItem>, "Value", "Text"), @L("SelectAUser"), new { @class = "form-control select2-employee1", @multiple = "multiple" })
         </div>
-        
-    </div>
-    <div class="row ">
             <div class="col-md-3 mb-3">
-                <label class="form-label" for="ManagementReview_MeetingLocation">@L("TaskPriority")</label>
-                @Html.DropDownList("priority", new SelectList(ViewData["TaskPriority"] as List<SelectListItem>, "Value", "Text"), @L("SelectPlease"), new { @class = "form-control priority-input", })
-
+                <label class="form-label" for="Assignedby">@L("AssignedBy")</label>
+                @Html.DropDownList("Assignedby", new SelectList(ViewData["AssignedBy"] as List<SelectListItem>, "Value", "Text"), @L("SelectAUser"), new { @class = "form-control select2-employee1", @multiple = "multiple" })
             </div>
         <div class="col-md-3 mb-3">
-            <label class="form-label" for="ManagementReview_StartTime">@L("From")</label>
-            <input type="text" class="form-control date-picker" name="from" id="From">
+            <label class="form-label" for="ManagementReview_StartTime">@L("TaskStatus")</label>
+                @Html.DropDownList("status", new SelectList(ViewData["TaskStatus"] as List<SelectListItem>, "Value", "Text"), @L("SelectPlease"), new { @class = "form-control status-input", @multiple = "multiple" })
         </div>
-        <div class="col-md-3 mb-3">
-            <label class="form-label" for="ManagementReview_StartTime">@L("To")</label>
-            <input type="text" class="form-control date-picker" name="to" id="To">
+            <div class="col-md-3 mb-3">
+                <label class="form-label" for="ManagementReview_MeetingLocation">@L("TaskPriority")</label>
+                @Html.DropDownList("priority", new SelectList(ViewData["TaskPriority"] as List<SelectListItem>, "Value", "Text"), @L("SelectPlease"), new { @class = "form-control priority-input", @multiple = "multiple" })
 
-        </div>
+            </div>
+            <div class="col-md-3 mb-3">
+                <label class="form-label" for="ManagementReview_StartTime">@L("From")</label>
+                <input type="text" class="form-control date-picker" name="from" id="From">
+            </div>
+            <div class="col-md-3 mb-3">
+                <label class="form-label" for="ManagementReview_StartTime">@L("To")</label>
+                <input type="text" class="form-control date-picker" name="to" id="To">
+
+            </div>
+    </div>
+    <div class="row ">
+            
+        
         <div class="col-md-3 mb-3">
-            <label class="form-label" for="ManagementReview_StartTime">@L("Title")</label>
+                <label class="form-label" for="ManagementReview_StartTime">@L("TaskTitle")</label>
             <input type="text" class="form-control" name="Title" id="Title">
 
 
@@ -240,19 +245,16 @@
     async function main() {
        
     $('#organization_UnitIds').select2({
-        placeholder: "Select Company",
-        allowClear: true,
-        width: 'resolve'
+        
     });
         $('#departmentUserID').select2({
-            placeholder: "Select Department",
-            allowClear: true,
-            width: 'resolve'
+           
         });
         $('#assignedTo1').select2({
-            placeholder: "Select User",
-            allowClear: true,
-            width: 'resolve'
+            
+        });
+        $('#Assignedby').select2({
+            
         });
         $(document).on('click', '#sendBtn', function () {
             debugger
@@ -284,10 +286,10 @@
         var selectedIds = $(this).find('option:selected').map(function () {
             return this.id;
         }).get();
-        var companyId = selectedValues.join(', ');
-            if (!companyId || companyId.length === 0) {
-                return;
-            }
+            var companyId = selectedValues ? selectedValues.join(', ') : '';
+            // if (!companyId || companyId.length === 0) {
+            //     return;
+            // }
         abp.ajax({
             url: abp.appPath + 'App/Todolists/GetDataCompanyofDeparment',
             type: 'GET',
@@ -315,19 +317,25 @@
     });
         $(document).on('change', '#departmentUserID', function (e) {
             debugger
-           
-            var department =  parseInt($(this).val(), 10);
-            if (isNaN(department)) {
-                return;
-            }
-            var selectedIds = $(this).find('option:selected').map(function () {
+            var selectdepartment = $(this).val();
+            var departmentselectedIds = $(this).find('option:selected').map(function () {
                 return this.id;
             }).get();
+            var department = selectdepartment ? selectdepartment.join(', ') : '';
+            // var department =  parseInt($(this).val(), 10);
+            // if (isNaN(department)) {
+            //     return;
+            // }
+            // var selectedIds = $(this).find('option:selected').map(function () {
+            //     return this.id;
+            // }).get();
             var selectedValues = $("#organization_UnitIds").val();
             var companyId = selectedValues.join(', ');
-            
+            if (!companyId || companyId.length === 0) {
+                return;
+            }
             abp.ajax({
-                url: abp.appPath + 'App/Todolists/GetDeparmentofUser',
+                url: abp.appPath + 'App/Todolists/GetDeparmentofUserM',
                 type: 'GET',
                 data: { companyId: companyId, department: department },
                 contentType: 'application/json',
@@ -353,7 +361,33 @@
                 }
             });
         });
-      
+        $('#formclear').on('submit', function (e) {
+            e.preventDefault(); // Prevent default form submission
+            debugger
+            // Convert multiple selections into comma-separated values
+            var assignedBy = $('#Assignedby').val() ? $('#Assignedby').val().join(',') : '';
+            var assignedTo = $('#assignedTo1').val() ? $('#assignedTo1').val().join(',') : '';
+            var status = $('#status').val() ? $('#status').val().join(',') : '';
+            var priority = $('#priority').val() ? $('#priority').val().join(',') : '';
+            var companyID = $('#organization_UnitIds').val() ? $('#organization_UnitIds').val().join(',') : '';
+            var departmentID = $('#departmentUserID').val() ? $('#departmentUserID').val().join(',') : '';
+
+            // Construct the query string
+            var queryString = $.param({
+                Assignedby: assignedBy,
+                assignedTo1: assignedTo,
+                Status: status,
+                Priority: priority,
+                From: $('#From').val(),
+                To: $('#To').val(),
+                Title: $('#Title').val(),
+                organization_UnitIds: companyID,
+                departmentUserID: departmentID
+            });
+
+            // Redirect to the Report method with query parameters
+            window.location.href = '/App/Todolists/Report?' + queryString;
+        });
        
         $(document).on("click", '#clear', function () {
             debugger

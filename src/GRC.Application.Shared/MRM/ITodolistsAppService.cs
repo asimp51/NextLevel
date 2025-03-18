@@ -9,6 +9,7 @@ using Microsoft.AspNetCore.Mvc.Rendering;
 using System.Linq;
 using GRC.DocumentControl.Dtos;
 using GRC.Common.Dtos;
+using GRC.InternalAudit.Dtos;
 
 namespace GRC.MRM
 {
@@ -60,5 +61,10 @@ namespace GRC.MRM
         Task<List<TodoListDepartmentDto>> GetAllDeparmentByCompany(string companyId);
 
         Task<List<TodolistUserLookupTableDto>> GetAllUserForDeparmentTableDropdown(int deparment, string companyId);
+        Task<List<TodolistUserLookupTableDto>> GetAllUserForDeparmentTableDropdownM(string deparment, string companyId);
+
+        Task<List<TodoListDepartmentDto>> GetAllDepartment();
+        Task<List<TodolistUserLookupTableDto>> GetAllUserForTableDropdownAssignTo();
+        Task<List<TodolistUserLookupTableDto>> GetAllUserForTableDropdownAssignedBy();
     }
 }

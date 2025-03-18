@@ -5391,7 +5391,9 @@
     <text name="EmergencyResponseTeam">Emergency Response Team</text>
     <text name="WorkPermitStatus">Work Permit Status</text>-->
 	<text name="InjuredPartyType">Injured Party Type</text>
+	  <text name="AssignedBy">Assigned By</text>
 
 	  
+
   </texts>
 </localizationDictionary>
