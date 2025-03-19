@@ -103,7 +103,10 @@
                             var tr = $(this);
 
                             // Find all rows within the current group
-                            var nextRows = tr.nextUntil('tr.dtrg-level-' + level);
+                            var nextRows = tr.nextUntil(function () {
+                                // Stop at the next group header of the same or higher level
+                                return $(this).hasClass('dtrg-level-' + level) || $(this).hasClass('dtrg-level-' + (level - 1));
+                            });
 
                             // Toggle visibility of rows within the current group
                             if (nextRows.css('display') === 'none') {
@@ -115,9 +118,9 @@
 
                     // Add content based on the group level
                     if (level == 0) {
-                        groupRow.append('<td colspan="7" style="background-color:#f2f1f9;font-size: 0.8rem;font-weight:400 !important;"><div class="row mb-2"><img style="width:32px;height:32px" class="ml-2 mr-2" src="../Images/initiative.png"><div class="col-md-8">' + (group == "" ? "No Initiative" : "<span style='font-weight:500;color:#1DD1A1'>Initiative</span> - " + group) + ' </div></td>');
+                        groupRow.append('<td colspan="7" style="background-color:#f2f1f9;font-size: 0.8rem;font-weight:400 !important;"><div class="row mb-2"><img style="width:32px;height:32px" class="ml-2 mr-2" src="../Images/initiative.png"><div class="col-md-8">' + (group == "" ? "Undefined" : "<span style='font-weight:500;color:#1DD1A1'>Initiative</span> - " + group) + ' </div></td>');
                     } else if (level == 1) {
-                        groupRow.append('<td colspan="7" style="background-color:#f2f1f9;font-size: 0.8rem;font-weight:400 !important;"><div class="row mb-2"><img style="width:32px;height:32px" class="ml-2 mr-2" src="../Images/project.png"><div class="col-md-8">' + (group == "" ? "No Project" : "<span style='font-weight:500;color:#1DD1A1'>Project</span> - " + group) + ' </div></td>');
+                        groupRow.append('<td colspan="7" style="background-color:#f2f1f9;font-size: 0.8rem;font-weight:400 !important;"><div class="row mb-2"><img style="width:32px;height:32px" class="ml-2 mr-2" src="../Images/project.png"><div class="col-md-8">' + (group == "" ? "Undefined" : "<span style='font-weight:500;color:#1DD1A1'>Project</span> - " + group) + ' </div></td>');
                     } else {
                         groupRow.append('<td colspan="7" style="background-color:#f2f1f9;font-size: 0.8rem;font-weight:400 !important;"><div class="row mb-2"><img style="width:32px;height:32px" class="ml-2 mr-2" src="../Images/target.png"><div class="col-md-8">' + group + ' </div></td>');
                     }
@@ -238,7 +241,10 @@
             dataTable1.rows('.dtrg-group').every(function () {
                 var tr = $(this.node());
                 var level = this.data()[0] ? 0 : (this.data()[1] ? 1 : 2); // Determine the group level
-                tr.nextUntil('tr.dtrg-level-' + level).hide();
+                tr.nextUntil(function () {
+                    // Stop at the next group header of the same or higher level
+                    return $(this).hasClass('dtrg-level-' + level) || $(this).hasClass('dtrg-level-' + (level - 1));
+                }).hide();
             });
         });
         //$('#ProjectsTable tbody').on('click', 'tr.group-start', function () {

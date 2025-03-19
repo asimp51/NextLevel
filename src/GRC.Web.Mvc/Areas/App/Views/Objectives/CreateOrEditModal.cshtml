@@ -52,17 +52,11 @@
        {
             <input type="hidden" id="status" name="status" value="1" />
 
-            <div class="row">
-                <div class="col-md-12 mb-3">
-                    <div class="form-group">
-                        <label class="form-label" for="validationCustom01">@L("Project")</label>
-                        @Html.DropDownList("projectId", new SelectList(Model.ObjectiveProjectList, "Id", "DisplayName", (Model.IsEditMode ? Model.Objective.ProjectId.ToString() : "")), @L("PleaseSelect"), new { @class = "form-control" })
-
-                    </div>
-                </div>
-            </div>
+           
           <div class="row">
-            <div class="col-md-12 mb-3">
+                          <div class="col-md-1 mt-3"><img width="40px" src="/Images/target.png"></div>
+
+            <div class="col-md-11 mb-3">
                     <div class="form-group">
                         <label class="form-label" for="validationCustom01">@L("SelectStrategicGoal")</label>
                          @Html.DropDownListFor(c => c.Objective.ParentId, (IEnumerable<SelectListItem>)Model.StrategyList, @L("PleaseSelect"), new { @class = "form-control select2", @required = "required", @id = "StrategyId" })
@@ -70,6 +64,96 @@
                     </div>
                   </div>
         </div>
+
+            <div class="row mb-4" id="repeater" @(Model.IsEditMode ? "style=display:none" : "")>
+                                          <div class="col-md-1 mt-3"><img width="40px" src="/Images/objectives.png"></div>
+
+                <div class="col-md-11">
+                    <div id="kt_repeater_1">
+
+                        <div data-repeater-list="Repeated" class="repeat">
+
+                            <label class="form-label" for="MeetingAgenda_MeetingAgenda">@L("ObjectiveMeasure")</label>
+                            @if (IsFeatureEnabled(AppFeatures.AIFeature))
+                            {
+                                <div class="AIbutton btn btn-sm  btn-pills waves-effect waves-themed">
+                                    <span><img height="50px" src="/Images/robot2.gif"></span> <b><u> Ask 'Zaki'</u></b>
+                                </div>
+                            }
+
+
+                            <div data-repeater-item="">
+                                <input type="hidden" id="Id" name="Id" />
+
+                                <div class="row cau">
+                                    <div class="col-md-12 mb-3">
+                                        <div class="form-group">
+                                            <div class="input-group">
+                                                <div class="input-group-prepend">
+                                                    <span class="input-group-text bg-transparent border-right-0 py-1 px-3">
+                                                        <span class="icon-stack fs-xxl">
+                                                            <i class="base-5 icon-stack-3x color-primary-500"></i>
+                                                            <span id="increment" name="increment" class="icon-stack-1x text-white">1</span>
+                                                        </span>
+                                                    </span>
+                                                </div>
+                                                <textarea rows="1" class="form-control border-right-0 bg-transparent pr-0" placeholder="Enter the description" id="description" type="text" name="description"></textarea>
+
+                                                <div class="input-group-append deletebutton" id=" " data-repeater-delete="">
+                                                    <span class="input-group-text bg-transparent border-left-0">
+                                                        <i class="fal fa-trash"></i>
+                                                    </span>
+                                                </div>
+
+
+                                            </div>
+                                        </div>
+                                    </div>
+
+
+
+                                </div>
+                            </div>
+
+                        </div>
+
+                        <div class="row">
+                            <div class="col-lg-4">
+                                <div data-repeater-create="" id="addObjective" class="btn btn-sm btn-primary">
+                                    <i class="la la-plus"></i>@L("Add")
+                                </div>
+                            </div>
+
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+
+
+            <div class="row" @(Model.Objective.Type == (int?)GRC.Status.ModuleStatusNames.ObjectiveType.Project ? "" : "style=display:none")>
+                <div class="col-md-1 mt-3"><img width="40px" src="/Images/initiative.png"></div>
+
+                <div class="col-md-11 mb-3">
+                    <div class="form-group">
+                        <label class="form-label" for="objectiveLevelId">@L("LinkToTheInitiative")</label>
+                        @Html.DropDownList("objectiveLevelId", new SelectList(Model.ObjectiveObjectiveLevelList, "Id", "DisplayName", (Model.IsEditMode ? Model.Objective.ObjectiveLevelId.ToString() : "")), @L("PleaseSelect"), new { @class = "form-control" })
+                    </div>
+                  </div>
+            </div>
+
+
+            <div class="row">
+                                <div class="col-md-1 mt-3"><img width="40px" src="/Images/project.png"></div>
+
+                <div class="col-md-11 mb-3">
+                    <div class="form-group">
+                        <label class="form-label" for="validationCustom01">@L("LinkToTheProject")</label>
+                        @Html.DropDownList("projectId", new SelectList(Model.ObjectiveProjectList, "Id", "DisplayName", (Model.IsEditMode ? Model.Objective.ProjectId.ToString() : "")), @L("PleaseSelect"), new { @class = "form-control" })
+
+                    </div>
+                </div>
+            </div>
        @*  <div class="row">
             <div class="col-md-6 mb-3">
                 <div class="frame-wrap">
@@ -100,71 +184,11 @@
              </div> *@
 
 
-             <div class="row " id="repeater" @(Model.IsEditMode ? "style=display:none" : "")>
-                 <div class="col-md-12">
-                     <div id="kt_repeater_1">
-
-    <div data-repeater-list="Repeated" class="repeat">
-
-                            <label class="form-label" for="MeetingAgenda_MeetingAgenda">@L("ObjectiveMeasure")</label>
-        @if (IsFeatureEnabled(AppFeatures.AIFeature))
-        {
-            <div class="AIbutton btn btn-sm  btn-pills waves-effect waves-themed">
-                     <span><img height="50px" src="/Images/robot2.gif"></span> <b><u> Ask 'Zaki'</u></b>
-            </div>
-        }
-       
-       
-            <div data-repeater-item="">
-                <input type="hidden" id="Id" name="Id" />
-
-                <div class="row cau">
-                    <div class="col-md-12 mb-3">
-                        <div class="form-group">
-                            <div class="input-group">
-                                <div class="input-group-prepend">
-                                    <span class="input-group-text bg-transparent border-right-0 py-1 px-3">
-                                        <span class="icon-stack fs-xxl">
-                                            <i class="base-5 icon-stack-3x color-primary-500"></i>
-                                            <span id="increment" name="increment" class="icon-stack-1x text-white">1</span>
-                                        </span>
-                                    </span>
-                                </div>
-                                <textarea rows="1" class="form-control border-right-0 bg-transparent pr-0" placeholder="Enter the description" id="description" type="text" name="description"></textarea>
-
-                                <div class="input-group-append deletebutton" id=" " data-repeater-delete="">
-                                    <span class="input-group-text bg-transparent border-left-0">
-                                        <i class="fal fa-trash"></i>
-                                    </span>
-                                </div>
-
-
-                            </div>
-                        </div>
-                    </div>
-                
-                  
-
-                </div>
-            </div>
-        
-    </div>
-
-    <div class="row">
-        <div class="col-lg-4">
-            <div data-repeater-create="" id="addObjective" class="btn btn-sm btn-primary">
-                <i class="la la-plus"></i>@L("Add")
-            </div>
-        </div>
-
-    </div>
-
-</div>
-                 </div>
-             </div>
                    <div class="row pd" @(Model.IsEditMode ? "" :"style=display:none")>
-            <div class="col-md-12 mb-3">
-                    <label class="form-label" for="validationCustom01" id="objLbl">@(Model.Objective.Status == 1 ? @L("ObjectiveDescription") : @L("ProjectName")) </label>
+                <div class="col-md-1 mt-3"><img width="40px" src="/Images/objectives.png"></div>
+
+            <div class="col-md-11 mb-3">
+                    <label class="form-label" for="validationCustom01" id="objLbl">@(Model.Objective.Status == 1 ? @L("ObjectiveContribution") : @L("ProjectName")) </label>
 
                                     <input class="form-control" id="description" value="@Model.Objective.Description" type="text" name="description" maxlength="@GRC.InternalAudit.InternalAuditActivityConsts.MaxDescriptionLength" minlength="@GRC.InternalAudit.InternalAuditActivityConsts.MinDescriptionLength"/>
 
@@ -172,14 +196,9 @@
         </div>
          
                 <div class="row" id="linked" @((!Model.IsEditMode && Model.Objective.Type == (int?)GRC.Status.ModuleStatusNames.ObjectiveType.Project) ? "style=display:none" : "")>
-                              <div class="col-md-6 mb-3">
-                    <div class="form-group">
-                        <label class="form-label" for="objectiveLevelId">@L("LinkToTheInitiative")</label>
-                        @Html.DropDownList("objectiveLevelId", new SelectList(Model.ObjectiveObjectiveLevelList, "Id", "DisplayName", (Model.IsEditMode ? Model.Objective.ObjectiveLevelId.ToString() : "")), @L("PleaseSelect"), new { @class = "form-control" })
-                    </div>
-                  </div>
+                <div class="col-md-1 mt-3"><img width="40px" src="/Images/PMC.png"></div>
 
-                     <div class="col-md-2 mb-3">
+                <div class="col-md-2 mb-3">
                     <div class="form-group">
                                         <label class="form-label" for="userId">@L("Timeline")</label>
                         <div class="custom-control custom-radio mb-2">
@@ -224,7 +243,8 @@
         </div>
 
             <div class="row" id="resp" @((!Model.IsEditMode && Model.Objective.Type == (int?)GRC.Status.ModuleStatusNames.ObjectiveType.Project) ? "style=display:none" : "")>
-          
+                <div class="col-md-1 mt-3"><img width="40px" src="/Images/responsibility.png"></div>
+
 
               <div class="col-md-3 mb-3">
                     <div class="form-group">
@@ -364,11 +384,13 @@
             @if (Model.IsEditMode && Model.Objective.Type == (int?)GRC.Status.ModuleStatusNames.ObjectiveType.Project)
             {
                 <div class="row" id="linkobj" >
-                <div class="col-md-5 mb-3">
+                    <div class="col-md-1 "><img width="40px" src="/Images/link.png"></div>
+
+                <div class="col-md-5 mt-3">
                     <div class="custom-control custom-checkbox">
 
                         <input type="checkbox" class="custom-control-input" id="isLinkedToObjective" name="isLinkedToObjective" value="true" @Html.Raw(Model.Objective.IsLinkedToObjective ? "checked=\"checked\"" : "")>
-                        <label class="custom-control-label" for="isLinkedToObjective">Link / unlink with other objectives?<i class="fa fa-link" aria-hidden="true"></i></label>
+                        <label class="custom-control-label" for="isLinkedToObjective">Link / unlink with other objectives?</label>
                     </div>
                 </div>
                 <div class="col-md-6" id="linkedObj">
@@ -381,11 +403,13 @@
 
             </div>
             <div class="row mb-3" id="linkUN" >
-                <div class="col-md-4 mb-3">
+                    <div class="col-md-1 "><img width="40px" src="/Images/save-the-planet.png"></div>
+
+                <div class="col-md-4 mt-3">
                     <div class="custom-control custom-checkbox">
 
                         <input type="checkbox" class="custom-control-input" id="isLinkedToUN" name="isLinkedToUN" value="true" @Html.Raw(Model.Objective.IsLinkedToUN ? "checked=\"checked\"" : "")>
-                        <label class="custom-control-label" for="isLinkedToUN">Link / unlink with UN Sustainable Development Goals (UNSDG)?<i class="fa fa-link" aria-hidden="true"></i></label>
+                        <label class="custom-control-label" for="isLinkedToUN">Link / unlink with UN Sustainable Development Goals (UNSDG)?</label>
                     </div>
                 </div>
                 <div class="col-md-8" id="UNlinkedObj"  @Html.Raw(Model.Objective.IsLinkedToUN ? "" : "style=display:none")>
@@ -862,7 +886,9 @@
        else
        {
              <div class="row">
-            <div class="col-md-12">
+                <div class="col-md-1 mt-3"><img width="40px" src="/Images/scope.png"></div>
+
+            <div class="col-md-11">
   <label class="form-label" for="validationCustom01">@L("ObjectiveDescription") </label>
 
                                     <input class="form-control" id="description" value="@Model.Objective.Description" type="text" name="description" maxlength="@GRC.InternalAudit.InternalAuditActivityConsts.MaxDescriptionLength" minlength="@GRC.InternalAudit.InternalAuditActivityConsts.MinDescriptionLength"/>
@@ -870,7 +896,20 @@
             </div>
         </div>
 
+         <div class="row mt-3">
+                             <div class="col-md-1 "><img width="40px" src="/Images/slider-tool.png"></div>
+
+                <div class="col-md-11">
+                  <div class="form-group">
+                    <label class="form-label" for="objectiveLevelId">@L("ObjectiveLevel")</label>
+                    @Html.DropDownList("objectiveLevelId", new SelectList(Model.ObjectiveObjectiveLevelList, "Id", "DisplayName", (Model.IsEditMode ? Model.Objective.ObjectiveLevelId.ToString() : "")), @L("PleaseSelect"), new { @class = "form-control", @required = "required" })
+                </div>
+            </div>
+            </div>
+
             <div class="row mt-3 mb-3">
+                <div class="col-md-1 mt-3"><img width="40px" src="/Images/responsibility.png"></div>
+
                 <div class="col-md-3" id="User">
                     <div class="form-group">
                         <label class="form-label" for="userId">@L("PrimaryResponsibility")</label>
@@ -938,13 +977,9 @@
        
 
         <div class="row">
-                <div class="col-md-4">
-                  <div class="form-group">
-                    <label class="form-label" for="objectiveLevelId">@L("ObjectiveLevel")</label>
-                    @Html.DropDownList("objectiveLevelId", new SelectList(Model.ObjectiveObjectiveLevelList, "Id", "DisplayName", (Model.IsEditMode ? Model.Objective.ObjectiveLevelId.ToString() : "")), @L("PleaseSelect"), new { @class = "form-control", @required = "required" })
-                </div>
-            </div>
-                         <div class="col-md-3 mb-3">
+                <div class="col-md-1 mt-3"><img width="40px" src="/Images/PMC.png"></div>
+
+                                    <div class="col-md-3 mb-3">
                     <div class="form-group">
                                         <label class="form-label" for="userId">@L("Timeline")</label>
                         <div class="custom-control custom-radio mb-2">
@@ -991,11 +1026,13 @@
         </div>
 
            <div class="row">
-            <div class="col-md-5 mb-3">
+                <div class="col-md-1 "><img width="40px" src="/Images/link.png"></div>
+
+            <div class="col-md-5 mt-3">
                 <div class="custom-control custom-checkbox">
 
                     <input type="checkbox" class="custom-control-input" id="isLinkedToObjective" name="isLinkedToObjective" value="true" @Html.Raw(Model.Objective.IsLinkedToObjective  ? "checked=\"checked\"" : "")>
-                        <label class="custom-control-label" for="isLinkedToObjective">Link / unlink with other objectives?<i class="fa fa-link" aria-hidden="true"></i></label>
+                        <label class="custom-control-label" for="isLinkedToObjective">Link / unlink with other objectives?</label>
                 </div>
             </div>
             <div class="col-md-6" id="linkedObj">
@@ -1007,12 +1044,14 @@
             </div>
             
         </div>
-        <div class="row mb-3">
-            <div class="col-md-4 mb-3">
+        <div class="row mt-3">
+                <div class="col-md-1 "><img width="40px" src="/Images/save-the-planet.png"></div>
+
+            <div class="col-md-4 mt-3">
                 <div class="custom-control custom-checkbox">
 
                         <input type="checkbox" class="custom-control-input" id="isLinkedToUN" name="isLinkedToUN" value="true" @Html.Raw(Model.Objective.IsLinkedToUN  ? "checked=\"checked\"" : "")>
-                    <label class="custom-control-label" for="isLinkedToUN">Link / unlink with UN Sustainable Development Goals (UNSDG)?<i class="fa fa-link" aria-hidden="true"></i></label>
+                    <label class="custom-control-label" for="isLinkedToUN">Link / unlink with UN Sustainable Development Goals (UNSDG)?</label>
                 </div>
             </div>
                 <div class="col-md-8" id="UNlinkedObj" @Html.Raw(Model.Objective.IsLinkedToUN ? "" : "style=display:none")>

@@ -1820,10 +1820,12 @@
         <text name="Initiative">Initiative</text>
             <text name="ProjectDescription">Project Description</text>
         <text name="SelectStrategicGoal">Select Strategic Goal</text>
-        <text name="ObjectiveMeasure">This strategic goal is measured to the following objectives :</text>
+        <text name="ObjectiveMeasure">This strategic goal is achieved through the following objectives, which define specific, measurable targets :</text>
 
-            <text name="LinkToTheInitiative">Link to the Initiative</text>
-        <text name="ThisprojectcontributessupportsthefollowingStrategicGoal">This project contributes/supports the following Strategic Goal</text>
+            <text name="LinkToTheInitiative">The selected strategic goal and its objectives are advanced through the following initiative, which provide the framework for execution</text>
+
+	  <text name="LinkToTheProject">The selected initiative is executed through the following project, which deliver specific outcomes to achieve the objectives and strategic goal</text>
+	  <text name="ThisprojectcontributessupportsthefollowingStrategicGoal">This project contributes/supports the following Strategic Goal</text>
 
         <text name="StandaloneObjectives">Stand-alone Objectives</text>
 
@@ -2527,9 +2529,10 @@
     <text name="DeleteContextOfOrganization">Delete context of organization</text>-->
     <text name="ContextOfOrganizations">Context Of Organizations</text>
     <text name="Department/Team">Department / Team</text>
-    <text name="ObjectiveDescription">Objective Description</text>
+    <text name="ObjectiveContribution">The following objective directly contributes to the above strategic goal</text>
+	  <text name="ObjectiveDescription">Objective Description</text>
 
-    <!--<text name="GRC.ObjectiveManagement.ObjectiveResponsibility">ObjectiveResponsibility</text>
+	  <!--<text name="GRC.ObjectiveManagement.ObjectiveResponsibility">ObjectiveResponsibility</text>
     <text name="ObjectiveResponsibilitiesHeaderInfo">Objective responsibilities header info</text>
     <text name="CreateNewObjectiveResponsibility">Create new objective responsibility</text>
     <text name="EditObjectiveResponsibility">Edit objective responsibility</text>

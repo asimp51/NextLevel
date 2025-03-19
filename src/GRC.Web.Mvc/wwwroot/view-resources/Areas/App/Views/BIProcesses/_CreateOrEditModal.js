@@ -58,7 +58,7 @@
                             app.localize('AreYouSure'),
                             function (isConfirmed) {
                                 if (isConfirmed) {
-                                    _riskHazardsService.delete({
+                                    _biProcessesService.delete({
                                         id: id
                                     }).done(function () {
                                         $(this).slideUp(deleteElement);

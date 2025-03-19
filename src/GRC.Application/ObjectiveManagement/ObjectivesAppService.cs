@@ -657,6 +657,7 @@ namespace GRC.ObjectiveManagement
                 obj.Status = input.Status;
                 obj.Type = input.Type;
                 obj.ProjectId = input.ProjectId;
+                obj.ObjectiveLevelId = input.ObjectiveLevelId;
                 var todolist = ObjectMapper.Map<Objective>(obj);
 
 
