@@ -68,6 +68,10 @@ namespace GRC.MRM.Dtos
         public virtual string AsigneeToName { get; set; }
         public virtual string AssignedByTypeName { get; set; }
 
+        public virtual string DateRange { get; set; }
+        public virtual string AssignedByName { get; set; }
+
+
 
     }
     public class ChartDataDev 

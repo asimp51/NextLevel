@@ -331,9 +331,9 @@
             // }).get();
             var selectedValues = $("#organization_UnitIds").val();
             var companyId = selectedValues.join(', ');
-            if (!companyId || companyId.length === 0) {
-                return;
-            }
+            // if (!companyId || companyId.length === 0) {
+            //     return;
+            // }
             abp.ajax({
                 url: abp.appPath + 'App/Todolists/GetDeparmentofUserM',
                 type: 'GET',
@@ -381,8 +381,8 @@
                 From: $('#From').val(),
                 To: $('#To').val(),
                 Title: $('#Title').val(),
-                organization_UnitIds: companyID,
-                departmentUserID: departmentID
+                companyID: companyID,
+                departmentID: departmentID
             });
 
             // Redirect to the Report method with query parameters

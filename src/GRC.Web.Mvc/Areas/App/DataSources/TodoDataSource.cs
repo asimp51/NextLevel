@@ -79,5 +79,7 @@ namespace GRC.Web.Areas.App.DataSources
         public virtual string PriorityTypeName { get; set; }
         public virtual string AsigneeToName { get; set; }
         public virtual string AssignedByTypeName { get; set; }
+        public virtual string DateRange { get; set; }
+        public virtual string AssignedByName { get; set; }
     }
 }

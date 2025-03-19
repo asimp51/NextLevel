@@ -48,6 +48,8 @@ using GRC.BCM;
 using Abp.Collections.Extensions;
 using Abp.Authorization.Users;
 using Microsoft.AspNetCore.Identity;
+using DevExpress.Xpo;
+using GRC.Notifications.Dto;
 
 namespace GRC.Web.Areas.App.Controllers
 {
@@ -944,7 +946,7 @@ namespace GRC.Web.Areas.App.Controllers
         //public async Task<ActionResult> Report(int? Assignedby, int? assignedTo1, int? Status, int? Priority, DateTime? From, DateTime? To, DateTime? DueTo, DateTime? DueFrom, string Title)
         //{
         public async Task<ActionResult> Report(string? Assignedby, string? assignedTo1, string? Status, string? Priority,
-                                       DateTime? From, DateTime? To, DateTime? DueTo, DateTime? DueFrom, string? Title, string? companyID, string? departmentID)
+                                       DateTime? From, DateTime? To, string? Title, string? companyID, string? departmentID)
         {
             var users = await _todolistsAppService.GetAllUserForTableDropdownAssignedBy();
             var userSelectList = users.Select(u => new SelectListItem { Value = u.Id.ToString(), Text = u.DisplayName }).ToList();
@@ -995,6 +997,7 @@ namespace GRC.Web.Areas.App.Controllers
             string assignedByName = string.Empty;
             string assignedToName = string.Empty;
             string priritName = string.Empty;
+            var alluser = await _lookup_userRepository.GetAllListAsync();
 
             if (Assignedby !=null ||  assignedTo1 != null|| Status != null ||  Priority != null || companyID != null || departmentID != null ||
                                        From != null || To != null || Title != null )
@@ -1021,18 +1024,33 @@ namespace GRC.Web.Areas.App.Controllers
                 // Assigned By
                 if (Assignedby != null)
                 {
-                    var by = Assignedby.Split(',').Select(item => item.Trim()).Where(id => long.TryParse(id, out _)).Select(long.Parse).ToList();
-                    var assByName = _lookup_userRepository.GetAll().Where(u => by.Contains((long)u.Id)).Select(u => u.FullName).Where(name => !string.IsNullOrEmpty(name));
-                     assignedByName = string.Join(", ", assByName);
-                }
-                
+                    try
+                    {
+                        var by = Assignedby.Split(',').Select(item => item.Trim()).Where(id => long.TryParse(id, out _)).Select(long.Parse).ToList();
+                        var assByName = alluser.Where(u => by.Contains((long)u.Id)).Select(u => u.FullName).Where(name => !string.IsNullOrEmpty(name));
+                        assignedByName = string.Join(", ", assByName);
+                    }
+                    catch (Exception ex)
+                    {
+                        var error = ex.Message.ToString();
+                    }
+                }                
                 // Assigned to
                 if (assignedTo1 != null)
                 {
-                    var to = assignedTo1.Split(',').Select(item => item.Trim()).Where(id => long.TryParse(id, out _)).Select(long.Parse).ToList();
-                    var assToName = _lookup_userRepository.GetAll().Where(u => to.Contains((long)u.Id)).Select(u => u.FullName).Where(name => !string.IsNullOrEmpty(name));
-                    assignedToName = string.Join(", ", assToName);
-
+                    //var to = assignedTo1.Split(',').Select(item => item.Trim()).Where(id => long.TryParse(id, out _)).Select(long.Parse).ToList();
+                    //var assToName = alluser.Where(u => to.Contains((long)u.Id)).Select(u => u.FullName).Where(name => !string.IsNullOrEmpty(name));
+                    //assignedToName = string.Join(", ", assToName);
+                    try
+                    {
+                        var to = assignedTo1.Split(',').Select(item => item.Trim()).Where(id => long.TryParse(id, out _)).Select(long.Parse).ToList();
+                        var assToName = alluser.Where(u => to.Contains((long)u.Id)).Select(u => u.FullName).Where(name => !string.IsNullOrEmpty(name));
+                        assignedToName = string.Join(", ", assToName);
+                    }
+                    catch (Exception ex)
+                    {
+                        var error = ex.Message.ToString();
+                    }
                 }
 
                 // status
@@ -1091,7 +1109,8 @@ namespace GRC.Web.Areas.App.Controllers
                                      AsigneeToName = assignedTo1 == null ? "All" : assignedToName,
                                      StautusTypeName = Status == null ? "All" : astatName,
                                      PriorityTypeName = Priority == null ? "All" : priritName,
-
+                                     AssignedByName = alluser.Where(x=>x.Id== tl.Todolist.CreatorUserId).Select(x=>x.FullName).FirstOrDefault(),
+                                     DateRange = $"{From:yyyy-MM-dd} to {To:yyyy-MM-dd}",
 
                                  }).AsQueryable()
                              .WhereIf(assignedToList.Any(), c => c.Assignees.Any(d => assignedToList.Contains((int)d.Id)))
@@ -1101,8 +1120,6 @@ namespace GRC.Web.Areas.App.Controllers
                              .WhereIf(!string.IsNullOrEmpty(Title), c => c.Title.Contains(Title))
                              .WhereIf(From.HasValue, c => c.CreationTime >= From)
                              .WhereIf(To.HasValue, c => c.CreationTime <= To)
-                             .WhereIf(DueFrom.HasValue, c => c.DueDate >= DueFrom)
-                             .WhereIf(DueTo.HasValue, c => c.DueDate <= DueTo)
                              .OrderByDescending(c => c.Id).ToList();
                 var report = new TaskTodoReport();
                 report.DataSource = viewModel;
@@ -1418,7 +1435,7 @@ namespace GRC.Web.Areas.App.Controllers
         [HttpGet]
         public async Task<JsonResult> GetDeparmentofUserM(string? department, string? companyId)
         {
-            if (string.IsNullOrEmpty(department) || string.IsNullOrEmpty(companyId))
+            if (string.IsNullOrEmpty(department) && string.IsNullOrEmpty(companyId))
             {
                 var assignedTo = await _todolistsAppService.GetAllUserForTableDropdownAssignTo();
                 var viewModel = new TodoListDepartmentUserCompanyDto()
@@ -1427,11 +1444,19 @@ namespace GRC.Web.Areas.App.Controllers
                 };
                 return Json(viewModel);
             }
+            else if(!string.IsNullOrEmpty(department) && string.IsNullOrEmpty(companyId))
+            {
+                var viewModel = new TodoListDepartmentUserCompanyDto()
+                {
+                    User = await _todolistsAppService.GetAllUserForDeparmentTableDropdownDep(department)
+                };
+                return Json(viewModel);
+            }
             else
             {
                 var viewModel = new TodoListDepartmentUserCompanyDto()
                 {
-                    User = await _todolistsAppService.GetAllUserForDeparmentTableDropdownM(department, companyId)
+                    User = await _todolistsAppService.GetAllUserForDeparmentTableDropdownM(department,companyId)
                 };
                 return Json(viewModel);
             }
