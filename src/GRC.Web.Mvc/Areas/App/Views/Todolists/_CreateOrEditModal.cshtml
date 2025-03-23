@@ -74,29 +74,25 @@
     <div class="ribbon ribbon-clip ribbon-left">
         @if(Model.IsEditMode && Model.Todolist.DueDate.HasValue && Model.Todolist.Status!=4)
         {
-            if (Model.Todolist.DueDate.Value.Subtract(DateTime.UtcNow).TotalHours <= 24)
+            @if ((Model.Todolist.DueDate.Value.Date - DateTime.Today).Days == 0)
             {
                 <div class="ribbon-target">
-
                     <span class="ribbon-inner bg-warning"></span>
                     Due Today
                 </div>
             }
-            else if (Model.Todolist.DueDate.Value.Subtract(DateTime.UtcNow).TotalHours > 24)
+            else if ((Model.Todolist.DueDate.Value.Date - DateTime.Today).Days > 0)
             {
                 <div class="ribbon-target">
-
                     <span class="ribbon-inner bg-success"></span>
-                    @Model.Todolist.DueDate.Value.Subtract(DateTime.UtcNow).Days days left
+                    @($"{(Model.Todolist.DueDate.Value.Date - DateTime.Today).Days} days left")
                 </div>
             }
-            else if (Model.Todolist.DueDate.Value.Subtract(DateTime.UtcNow).Days < 0)
+            else if ((Model.Todolist.DueDate.Value.Date - DateTime.Today).Days < 0)
             {
                 <div class="ribbon-target">
-
                     <span class="ribbon-inner bg-danger"></span>
-                    @DateTime.UtcNow.Subtract(Model.Todolist.DueDate.Value).Days days Overdue
-
+                    @($"{Math.Abs((Model.Todolist.DueDate.Value.Date - DateTime.Today).Days)} days overdue")
                 </div>
             }
 
@@ -228,7 +224,7 @@
 
                                         <div class="col-md-12 mb-3">
                                             <label for="Todolist_Title">@(Model.Todolist.ModuleId != (int)GRC.Status.ModuleStatusNames.ChatModuleName.KeyResult ? @L("TaskTitle") :  @L("ActionPlanTitle"))*</label>
-                                            <input class="form-control" id="Todolist_Title" value="@Model.Todolist.Title" type="text" name="title" required  maxlength="40"/>
+                                            <input class="form-control" id="Todolist_Title" value="@Model.Todolist.Title" type="text" name="title" required  maxlength="60"/>
                                             <div class="valid-feedback">
                                                 Looks good!
                                             </div>
@@ -540,7 +536,7 @@
 
                                         <div class="col-md-12 mb-3">
                                             <label for="Todolist_Title">@L("TaskTitle")*</label>
-                                            <input class="form-control" id="Todolist_Title" value="@Model.Todolist.Title" type="text" name="title" required maxlength="40" />
+                                            <input class="form-control" id="Todolist_Title" value="@Model.Todolist.Title" type="text" name="title" required maxlength="60" />
                                             <div class="valid-feedback">
                                                 Looks good!
                                             </div>
@@ -622,7 +618,7 @@
 
                                         <div class="col-md-12 mb-3">
                                             <label for="Todolist_Title">@(Model.Todolist.ModuleId != (int)GRC.Status.ModuleStatusNames.ChatModuleName.KeyResult ? @L("TaskTitle") : @L("ActionPlanTitle"))*</label>
-                                            <input class="form-control" id="Todolist_Title" value="@Model.Todolist.Title" type="text" name="title" required maxlength="40" />
+                                            <input class="form-control" id="Todolist_Title" value="@Model.Todolist.Title" type="text" name="title" required maxlength="60" />
                                             <div class="valid-feedback">
                                                 Looks good!
                                             </div>

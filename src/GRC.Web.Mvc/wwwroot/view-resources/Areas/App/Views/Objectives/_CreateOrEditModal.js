@@ -13,6 +13,14 @@
             _modalManager = modalManager;
             modalId = _modalManager.getModalId();
 
+            debugger
+            var selectedOption = $("#StrategyId").find(":selected");
+
+            // Find the optgroup label of the selected option
+            var optgroupLabel = selectedOption.closest("optgroup").attr("label");
+            $("#Stitle").text(optgroupLabel);
+
+
             var modal = _modalManager.getModal();
             modal.find('.date-picker').datetimepicker({
                 locale: abp.localization.currentLanguage.name,
@@ -198,6 +206,19 @@
             });
 
         });
+
+
+        $(document).on("change", "#StrategyId", function () {
+            // Get the selected option
+            debugger
+            var selectedOption = $(this).find(":selected");
+
+            // Find the optgroup label of the selected option
+            var optgroupLabel = selectedOption.closest("optgroup").attr("label");
+            $("#Stitle").text(optgroupLabel);
+            console.log(optgroupLabel); // This will print the optgroup label in the console
+        });
+
 
         $(document).on("change", '#isLinked', function (e) {
             debugger

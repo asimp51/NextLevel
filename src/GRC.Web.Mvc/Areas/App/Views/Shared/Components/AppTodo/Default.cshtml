@@ -54,7 +54,7 @@ else
                                 </label>
                             </span>
                             <p>
-                                @itm.Todolist.Title@*<span class="date"> @itm.Todolist.DueDate</span>*@
+                                @itm.Todolist.Description@*<span class="date"> @itm.Todolist.DueDate</span>*@
                                 @*<strong>Ticket #1347</strong>Inbox email is being sent twice <small>(bug fix)</small> [<a href="javascript:void(0);" class="font-xs">More Details</a>] <span class="date">Nov 22, 2013</span>*@
                             </p>
                             @foreach(var itm1 in itm.Assignees)
@@ -96,7 +96,7 @@ else
                                 </label>
                             </span>
                         <p>
-                            @itm.Todolist.Title@*<span class="date"> @itm.Todolist.DueDate</span>*@
+                            @itm.Todolist.Description@*<span class="date"> @itm.Todolist.DueDate</span>*@
 
                             @*<strong>Ticket #17643</strong> - Hotfix for WebApp interface issue [<a href="javascript:void(0);" class="font-xs">More Details</a>] <span class="text-muted">Sea deep blessed bearing under darkness from God air living isn't. </span>
             <span class="date">Jan 1, 2014</span>*@
@@ -133,6 +133,7 @@ else
         });
 
          $(document).on("click", ".edittask", function (e) {
+              $("#keyresultId").val($(this).attr('data-id'))
                            _EditModal.open({ id: this.id });
 
         });

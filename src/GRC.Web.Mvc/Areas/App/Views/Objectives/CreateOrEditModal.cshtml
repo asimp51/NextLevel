@@ -19,10 +19,10 @@
             {
     @await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(Model.IsEditMode ? (L("EditObjective")) : L("CreateNewObjective")))
 
-            }<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-datepicker/1.3.0/js/bootstrap-datepicker.js" asp-append-version="true"></script>
+            }
+            <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-datepicker/1.3.0/js/bootstrap-datepicker.js" asp-append-version="true"></script>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-datepicker/1.6.4/js/bootstrap-datepicker.js" asp-append-version="true"></script>
-    <link rel="stylesheet" href="/lib/stopwatch-countdown-app/css/style.css" asp-append-version="true" />
 
 @{ 
     var data = ViewBag.data;
@@ -54,11 +54,11 @@
 
            
           <div class="row">
-                          <div class="col-md-1 mt-3"><img width="40px" src="/Images/target.png"></div>
+                          <div class="col-md-1 mt-3"><img width="40px" src="/Images/target.png" style="float:right"></div>
 
             <div class="col-md-11 mb-3">
                     <div class="form-group">
-                        <label class="form-label" for="validationCustom01">@L("SelectStrategicGoal")</label>
+                        <label class="form-label" for="validationCustom01">@L("SelectStrategicGoal") - <span id="Stitle"></span></label>
                          @Html.DropDownListFor(c => c.Objective.ParentId, (IEnumerable<SelectListItem>)Model.StrategyList, @L("PleaseSelect"), new { @class = "form-control select2", @required = "required", @id = "StrategyId" })
 
                     </div>
@@ -66,7 +66,7 @@
         </div>
 
             <div class="row mb-4" id="repeater" @(Model.IsEditMode ? "style=display:none" : "")>
-                                          <div class="col-md-1 mt-3"><img width="40px" src="/Images/objectives.png"></div>
+                <div class="col-md-1 mt-4"><img width="40px" src="/Images/objectives.png" style="float:right"></div>
 
                 <div class="col-md-11">
                     <div id="kt_repeater_1">
@@ -132,7 +132,7 @@
 
 
             <div class="row" @(Model.Objective.Type == (int?)GRC.Status.ModuleStatusNames.ObjectiveType.Project ? "" : "style=display:none")>
-                <div class="col-md-1 mt-3"><img width="40px" src="/Images/initiative.png"></div>
+                <div class="col-md-1 mt-3"><img width="40px" src="/Images/initiative.png" style="float:right"></div>
 
                 <div class="col-md-11 mb-3">
                     <div class="form-group">
@@ -144,7 +144,7 @@
 
 
             <div class="row">
-                                <div class="col-md-1 mt-3"><img width="40px" src="/Images/project.png"></div>
+                <div class="col-md-1 mt-3"><img width="40px" src="/Images/project.png" style="float:right"></div>
 
                 <div class="col-md-11 mb-3">
                     <div class="form-group">
@@ -185,7 +185,7 @@
 
 
                    <div class="row pd" @(Model.IsEditMode ? "" :"style=display:none")>
-                <div class="col-md-1 mt-3"><img width="40px" src="/Images/objectives.png"></div>
+                <div class="col-md-1 mt-3"><img width="40px" src="/Images/objectives.png" style="float:right"></div>
 
             <div class="col-md-11 mb-3">
                     <label class="form-label" for="validationCustom01" id="objLbl">@(Model.Objective.Status == 1 ? @L("ObjectiveContribution") : @L("ProjectName")) </label>
@@ -196,7 +196,7 @@
         </div>
          
                 <div class="row" id="linked" @((!Model.IsEditMode && Model.Objective.Type == (int?)GRC.Status.ModuleStatusNames.ObjectiveType.Project) ? "style=display:none" : "")>
-                <div class="col-md-1 mt-3"><img width="40px" src="/Images/PMC.png"></div>
+                <div class="col-md-1 mt-3"><img width="40px" src="/Images/PMC.png" style="float:right"></div>
 
                 <div class="col-md-2 mb-3">
                     <div class="form-group">
@@ -243,7 +243,7 @@
         </div>
 
             <div class="row" id="resp" @((!Model.IsEditMode && Model.Objective.Type == (int?)GRC.Status.ModuleStatusNames.ObjectiveType.Project) ? "style=display:none" : "")>
-                <div class="col-md-1 mt-3"><img width="40px" src="/Images/responsibility.png"></div>
+                <div class="col-md-1 mt-3"><img width="40px" src="/Images/responsibility.png" style="float:right"></div>
 
 
               <div class="col-md-3 mb-3">
@@ -384,7 +384,7 @@
             @if (Model.IsEditMode && Model.Objective.Type == (int?)GRC.Status.ModuleStatusNames.ObjectiveType.Project)
             {
                 <div class="row" id="linkobj" >
-                    <div class="col-md-1 "><img width="40px" src="/Images/link.png"></div>
+                    <div class="col-md-1 "><img width="40px" src="/Images/link.png" style="float:right"></div>
 
                 <div class="col-md-5 mt-3">
                     <div class="custom-control custom-checkbox">
@@ -403,7 +403,7 @@
 
             </div>
             <div class="row mb-3" id="linkUN" >
-                    <div class="col-md-1 "><img width="40px" src="/Images/save-the-planet.png"></div>
+                    <div class="col-md-1 "><img width="40px" src="/Images/save-the-planet.png" style="float:right"></div>
 
                 <div class="col-md-4 mt-3">
                     <div class="custom-control custom-checkbox">
@@ -1527,7 +1527,33 @@
       
      
     </form>
-</div>
+
+@*     <div class="panel-content py-2 rounded-bottom border-faded border-left-0 border-right-0 border-bottom-0 text-muted d-flex">
+        <span class="mr-2">
+            @L("LastModifiedBy") :
+
+        </span>
+        @if (Model.Objective.LastModifierUserId != null)
+        {
+            var profilePicture = "/Profile/GetProfilePictureByUser?userId=" + Model.Objective.LastModifierUserId;
+
+            <img src="@profilePicture" alt="me" class="profile-image-sm rounded-circle" />
+
+        }
+
+        <span class=" ml-auto mr-2">
+            @L("LastModificationTime") :
+        </span>
+        @if (Model.Objective.LastModificationTime != null)
+        {
+
+            <span>@Model.Objective.LastModificationTime.Value.ToLocalTime()</span>
+
+        }
+
+    </div>
+ *@</div>
+
 
 @await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithSaveAndCancel.cshtml")
 

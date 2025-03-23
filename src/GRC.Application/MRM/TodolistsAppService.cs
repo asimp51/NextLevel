@@ -118,7 +118,7 @@ namespace GRC.MRM
                         .WhereIf(input.Assignedby != null, e => e.CreatorUserId == input.Assignedby)
                         .WhereIf(input.MaxMasterRecordIdFilter != null, e => e.MasterRecordId == input.MaxMasterRecordIdFilter)
                         .WhereIf(input.MaxModuleIdFilter != null, e => e.ModuleId == input.MaxModuleIdFilter)
-                        .Where(e => e.Type == null && e.DueDate!=null);
+                        .Where(e => e.Type == null);
 
             var pagedAndFilteredTodolists = filteredTodolists
                 .OrderBy(input.Sorting ?? "id desc")
@@ -166,6 +166,74 @@ namespace GRC.MRM
                 await todolists.ToListAsync()
             );
         }
+
+        public async Task<PagedResultDto<GetTodolistForViewDto>> GetModuleTodo(GetAllTodolistsInput input)
+        {
+
+            var filteredTodolists = _todolistRepository.GetAll()
+                         .Include(e => e.TodoAssignees)
+                        .WhereIf(!string.IsNullOrWhiteSpace(input.Title), e => false || e.Title.Contains(input.Title))
+                        .WhereIf(!string.IsNullOrWhiteSpace(input.TitleFilter), e => e.Title == input.TitleFilter)
+                        .WhereIf(!string.IsNullOrWhiteSpace(input.DescriptionFilter), e => e.Description == input.DescriptionFilter)
+                        .WhereIf(input.DueFrom != null, e => e.DueDate >= input.DueFrom)
+                        .WhereIf(input.DueTo != null, e => e.DueDate <= input.DueTo)
+                        .WhereIf(input.From != null, e => e.CreationTime >= input.From)
+                        .WhereIf(input.To != null, e => e.CreationTime <= input.To)
+                         .WhereIf(input.Status != null, e => e.Status == input.Status)
+                        .WhereIf(input.Priority != null, e => e.Priority == input.Priority)
+                        .WhereIf(input.Assignedto != null, e => e.TodoAssignees.Any(d => d.UserId == input.Assignedto))
+                        .WhereIf(input.Assignedby != null, e => e.CreatorUserId == input.Assignedby)
+                        .WhereIf(input.MaxMasterRecordIdFilter != null, e => e.MasterRecordId == input.MaxMasterRecordIdFilter)
+                        .WhereIf(input.MaxModuleIdFilter != null, e => e.ModuleId == input.MaxModuleIdFilter)
+                        .Where(e => e.Type == null && e.DueDate!=null);
+
+            var pagedAndFilteredTodolists = filteredTodolists
+                .OrderBy(input.Sorting ?? "id desc")
+                .PageBy(input);
+
+            var todolists = from o in pagedAndFilteredTodolists
+                            join o1 in _lookup_userRepository.GetAll() on o.CreatorUserId equals o1.Id into j1
+                            from s1 in j1.DefaultIfEmpty()
+
+                            let Assignees = (from o7 in _todoAssigneeRepository.GetAll()
+                                             join o51 in _lookup_userRepository.GetAll() on o7.UserId equals o51.Id
+                                             where o.Id == o7.TodolistId
+                                             select o51).ToList()
+
+
+                            select new GetTodolistForViewDto()
+                            {
+                                Todolist = new TodolistDto
+                                {
+                                    Status = o.Status,
+                                    Priority = o.Priority,
+                                    Description = o.Description,
+                                    Title = o.Title,
+                                    ModuleId = o.ModuleId,
+                                    Progress = o.Progress.Value,
+                                    MasterRecordId = o.MasterRecordId,
+                                    Id = o.Id,
+                                    CreationTime = o.CreationTime,
+                                    CreatorUserId = o.CreatorUserId,
+                                    AssignedTo = o.AssignedTo,
+                                    DueDate = o.DueDate,
+                                    AutoCode = o.AutoCode
+                                },
+                                UserName = s1 == null || s1.FullName == null ? "" : s1.FullName.ToString(),
+                                Assignees = ObjectMapper.Map<List<UserListDto>>(Assignees),
+                                FileAttachedCount = _applicationCommentsRepository.GetAll().Where(c => (c.MasterRecordId == o.Id || c.MasterRecordId == o.MasterRecordId) && c.ModuleId == (int)GRC.Status.ModuleStatusNames.ChatModuleName.Task && (c.Comment.Contains("[file]") || c.Comment.Contains("[image]"))).Count(),
+                                CommentCount = _applicationCommentsRepository.GetAll().Where(c => (c.MasterRecordId == o.Id || c.MasterRecordId == o.MasterRecordId) && c.ModuleId == (int)GRC.Status.ModuleStatusNames.ChatModuleName.Task).Count(),
+                                //     SubTaskCount = o == null ? 0 : subTaskCounts.ContainsKey(o.Id) ? subTaskCounts[o.Id] : 0
+                            };
+
+            var totalCount = await filteredTodolists.CountAsync();
+
+            return new PagedResultDto<GetTodolistForViewDto>(
+                totalCount,
+                await todolists.ToListAsync()
+            );
+        }
+
         public async Task<PagedResultDto<GetTodolistForViewDto>> GetAll(GetAllTodolistsInput input)
          {
             Dictionary<int?, int> subTaskCounts = new Dictionary<int?, int>();

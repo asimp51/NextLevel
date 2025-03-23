@@ -136,8 +136,8 @@
                      let task = {
                          ParentId: $("#MasterId").val(),
                          MasterRecordId: $("#MasterId").val(),
-
-                        Title:col3, 
+                         Title: "UnTitled",
+                             Description:col3, 
                         ModuleId: $('#ModuleId').val(),
                          AssignedTo: abp.session.userId,
                         Status: 1                     
@@ -151,7 +151,8 @@
                          ParentId: $("#MasterId").val(),
                         MasterRecordId: $("#MasterId").val(),
 
-                        Title:col3, 
+                         Title: "UnTitled",
+                         Description: col3,
                          ModuleId: $('#ModuleId').val(),
                          AssignedTo: abp.session.userId,
                         Status: 1                     
@@ -696,7 +697,9 @@ _todolistsService.createList(data).done(function () {
                 ParentId: this.id,
                 MasterRecordId: this.id,
                 ModuleId: $('#ModuleId').val(),
-                Title: $('#TodoTitle').val(),
+                Description: $('#TodoTitle').val(),
+                Title: "UnTitled",
+
                 User: transformedValues,
                 Status: 1
             }).done(function () {

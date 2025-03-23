@@ -24,8 +24,9 @@ namespace GRC.MRM
         Task<List<MyTodolistDto>> GetMyTasks();
         Task UpdateFavorite(UpdateFavorite input);
         Task<object> GetAllTodo(int TaskId, int ModuleId);
+        Task<PagedResultDto<GetTodolistForViewDto>> GetModuleTodo(GetAllTodolistsInput input);
 
-		Task<IEnumerable<Employee>> UserListWithDepartment();
+        Task<IEnumerable<Employee>> UserListWithDepartment();
 
         Task<GetApplicationCommentsForViewDto> GetApplicationCommentsForView(int id);
 

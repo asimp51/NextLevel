@@ -186,8 +186,16 @@
                 abp.event.trigger('app.createOrEditTodolistModalSaved');
                 abp.event.trigger('app.UpdateSubTaskTodolistModalSaved');
 
-                
-                abp.event.trigger('app.UpdateTodoVC', { TaskId: $('#Id').val(), ModuleId: ModuleId });
+                if ($('#ModuleId').val() == "3") {
+                    abp.event.trigger('app.updateDatatable' + $('#keyresultId').val());
+                    abp.event.trigger('app.UpdateTodoVC', { TaskId: $('#keyresultId').val(), ModuleId: ModuleId });
+
+                }
+                else {
+                    if ($('#Id').val() != undefined)
+                        abp.event.trigger('app.UpdateTodoTVC', { TaskId: $('#Id').val(), ModuleId: ModuleId });
+
+                }
 
                
 

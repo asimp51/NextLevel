@@ -52,7 +52,7 @@
         var dataTable = _$trainingsTable.DataTable({
             paging: true,
             serverSide: true,
-            processing: true,
+            processing: false,
             bFilter: false,
 
             listAction: {
@@ -66,7 +66,14 @@
                 }
             },
             columnDefs: [
+                {
+                    'targets': 0,
+                    "class": 'details-control',
+                    "orderable": false,
+                    "data": null,
+                    "defaultContent": ''
 
+                },
                 {
                     //width: 120,
                     targets: 6,
@@ -119,7 +126,7 @@
                     }
                 },
                 {
-                    targets: 0,
+                    targets: 1,
                     data: "training.title",
                     name: "title",
                     render: function (data, type, row, meta) {
@@ -135,11 +142,7 @@
                     }
 
                 },
-                {
-                    targets: 1,
-                    data: "training.description",
-                    name: "description"
-                },
+
                 {
                     targets: 2,
                     data: "training.trainingProvider",
@@ -196,6 +199,82 @@
 
             ]
         });
+
+        $('#TrainingsTable tbody').on('click', 'td.details-control', function () {
+            var tr = $(this).closest('tr');
+            var row = dataTable.row(tr);
+
+            if (row.child.isShown()) {
+                row.child.hide();
+                tr.removeClass('shown');
+            }
+            else {
+                if (dataTable.row('.shown').length) {
+                    $('.details-control', dataTable.row('.shown').node()).click();
+                }
+
+                row.child(format(row.data())).show();
+                tr.addClass('shown');
+
+            }
+        });
+
+
+        function format(rowData) {
+            debugger;
+            var id = rowData.training.id;
+
+            var record;
+            debugger
+            var div = $('<div/>')
+                .addClass('loading')
+                .text('Loading...');
+            //   abp.ui.setBusy();
+
+            var $table = $("<table/>", {
+                id: "RiskList",
+                class: "table table-clean table-sm align-self-end"
+            });
+
+            //var $thead = $("<thead/>", {
+            //	style: "background-color: #cbc3c7f7"
+            //});
+
+            //var $headerRow = $("<tr/>");
+            //var headers = [app.localize("Description")];
+
+            //$.each(headers, function (index, value) {
+            //	$headerRow.append($("<th/>").text(value));
+            //});
+
+            //$thead.append($headerRow);
+            //	$table.append($thead);
+
+
+            var $row = $("<tr/>");
+
+            $row.append($("<td/>").html("<strong>" + app.localize("Description") + "</strong> :  " + rowData.training.description));
+
+            //	$row.append($("<td/>").text(rowData.correctiveAction.ncDescription));
+
+
+
+
+            $table.append($row);
+
+            div.html($table).removeClass('loading');
+            div.addClass('detaildata')
+            //        // record= data;
+
+
+            //    },
+            //    error: function (data) {
+
+            //    },
+            //});
+            return div;
+
+        }
 
         function getTrainings() {
             dataTable.ajax.reload();
