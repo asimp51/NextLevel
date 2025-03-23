@@ -1121,6 +1121,19 @@ namespace GRC.Web.Areas.App.Controllers
                              .WhereIf(From.HasValue, c => c.CreationTime >= From)
                              .WhereIf(To.HasValue, c => c.CreationTime <= To)
                              .OrderByDescending(c => c.Id).ToList();
+                //var filterInformationList = new List<ReportFilterInformationDto>
+                //       {
+                //             new ReportFilterInformationDto
+                //              {
+                //                RICompany = companyID == null ? "All" : cName,
+                //                RIDepartment = departmentID == null ? "All" : dName,
+                //                AssignedByTypeName = Assignedby == null ? "All" : assignedByName,
+                //                AsigneeToName = assignedTo1 == null ? "All" : assignedToName,
+                //                StautusTypeName = Status == null ? "All" : astatName,
+                //                PriorityTypeName = Priority == null ? "All" : priritName,
+                //                DateRange = (From == null || To == null) ? "All" : $"{From:yyyy-MM-dd} to {To:yyyy-MM-dd}"
+                //              }
+                //        };
                 var report = new TaskTodoReport();
                 report.DataSource = viewModel;
                 return View(report);
