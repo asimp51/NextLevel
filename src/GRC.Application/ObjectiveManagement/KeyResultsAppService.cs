@@ -24,6 +24,7 @@ using Microsoft.Data.SqlClient;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using GRC.MRM.Dtos;
+using System.Security.AccessControl;
 
 namespace GRC.ObjectiveManagement
 {
@@ -318,25 +319,49 @@ namespace GRC.ObjectiveManagement
 
 				unitOfWork.Complete();
 			}
-			var totalRecord = (from a in _objectiveRepository.GetAll()
-							  where a.ParentId == keyResult.ParentId
-                               select a.Progress).ToList();
-            if(totalRecord.Count()==1)
+
+            double totalProgress = 0;
+            var Objective = await _objectiveRepository.FirstOrDefaultAsync((int)keyResult.ParentId);
+
+            using (var unitOfWork = _unitOfWorkManager.Begin())
             {
-                var totalProgress = 100;
-                var Objective = await _objectiveRepository.FirstOrDefaultAsync((int)keyResult.ParentId);
+                var totalRecord = (from a in _objectiveRepository.GetAll()
+                                   where a.ParentId == keyResult.ParentId
+                                   select a.Progress).ToList();
+                totalProgress = Math.Round(totalRecord.Average().Value);
                 Objective.Progress = (int)totalProgress;
                 await _objectiveRepository.UpdateAsync(Objective);
-                return totalProgress;
+                await _unitOfWorkManager.Current.SaveChangesAsync();
+                unitOfWork.Complete();
             }
-            else
+
+            if (Objective.ParentId != null)
             {
-                var totalProgress = Math.Round(totalRecord.Average().Value);
-                var Objective = await _objectiveRepository.FirstOrDefaultAsync((int)keyResult.ParentId);
-                Objective.Progress = (int)totalProgress;
-                await _objectiveRepository.UpdateAsync(Objective);
-                return totalProgress;
+                using (var unitOfWork = _unitOfWorkManager.Begin())
+                {
+                    var totalRecord1 = (from a in _objectiveRepository.GetAll()
+                                        where a.ParentId == Objective.ParentId
+                                        select a.Progress).ToList();
+                    var totalProgress1 = Math.Round(totalRecord1.Average().Value);
+                    var Strategicobjective = await _objectiveRepository.FirstOrDefaultAsync((int)Objective.ParentId);
+                    Strategicobjective.Progress = (int)totalProgress1;
+                    await _objectiveRepository.UpdateAsync(Strategicobjective);
+                    await _unitOfWorkManager.Current.SaveChangesAsync();
+                    unitOfWork.Complete();
+                }
             }
+
+         //   var totalRecord = (from a in _objectiveRepository.GetAll()
+							  //where a.ParentId == keyResult.ParentId
+         //                      select a.Progress).ToList();
+           
+            
+                //var totalProgress = Math.Round(totalRecord.Average().Value);
+                //var Objective = await _objectiveRepository.FirstOrDefaultAsync((int)keyResult.ParentId);
+                //Objective.Progress = (int)totalProgress;
+                //await _objectiveRepository.UpdateAsync(Objective);
+                return totalProgress;
+           
 
               
 		} 

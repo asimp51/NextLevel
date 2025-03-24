@@ -13,7 +13,16 @@
     <script abp-src="/view-resources/Areas/App/Views/Trainings/Setup.js" asp-append-version="true"></script>
 
 }
+<style>
+    td.details-control {
+        background: url('https://raw.githubusercontent.com/DataTables/DataTables/1.10.7/examples/resources/details_open.png') no-repeat center center;
+        cursor: pointer;
+    }
 
+    tr.shown td.details-control {
+        background: url('https://raw.githubusercontent.com/DataTables/DataTables/1.10.7/examples/resources/details_close.png') no-repeat center center;
+    }
+</style>
 
 <div class="subheader">
     <h1 class="subheader-title">
@@ -82,9 +91,9 @@
                             <table id="TrainingsTable" class="table m-0 table-sm table-striped table-light table-bordered table-hover">
                                 <thead>
                         <tr>
-                            
+                                        <th></th>
+
 								<th>@L("Title")</th>
-								<th>@L("Description")</th>  
                                 <th>@L("TrainingProvider")</th>    
                                 <th>@L("RenewalFrequency")</th>
                                         <th>@L("Designation")</th>

@@ -116,13 +116,48 @@
                             }
                         });
 
+                    // Calculate average progress and row count for the group
+                    var total = 0;
+                    var count = 0;
+
+                    rows.rows().data().each(function (value) {
+                        if (level === 0 && value.objectiveLevelLevelName === group) {
+                            // For level 0 (Initiative), aggregate progress from level 1 (Project)
+                            total += parseInt(value.objective.progress || 0);
+                            count++;
+                        } else if (level === 1 && value.objectiveLevelProjectName === group) {
+                            // For level 1 (Project), aggregate progress from level 2 (Sub-Subcategory)
+                            total += parseInt(value.objective.progress || 0);
+                            count++;
+                        } else if (level === 2 && value.parentName === group) {
+                            // For level 2 (Sub-Subcategory), use the row's progress directly
+                            total += parseInt(value.objective.progress || 0);
+                            count++;
+                        }
+                    });
+
+                    var averageProgress = count > 0 ? (total / count) : 0;
+
+                    // Calculate row count for the current group
+                    var rowCount = 0;
+                    rows.rows().every(function () {
+                        var rowData = this.data();
+                        if (level === 0 && rowData.objectiveLevelLevelName === group) {
+                            rowCount++;
+                        } else if (level === 1 && rowData.objectiveLevelProjectName === group) {
+                            rowCount++;
+                        } else if (level === 2 && rowData.parentName === group) {
+                            rowCount++;
+                        }
+                    });
+
                     // Add content based on the group level
                     if (level == 0) {
-                        groupRow.append('<td colspan="7" style="background-color:#f2f1f9;font-size: 0.8rem;font-weight:400 !important;"><div class="row mb-2"><img style="width:32px;height:32px" class="ml-2 mr-2" src="../Images/initiative.png"><div class="col-md-8">' + (group == "" ? "Undefined" : "<span style='font-weight:500;color:#1DD1A1'>Initiative</span> - " + group) + ' </div></td>');
+                        groupRow.append('<td colspan="9" style="background-color:#f2f1f9;font-size: 0.8rem;font-weight:400 !important;"><div class="row mb-2"><img style="width:32px;height:32px" class="ml-2 mr-2" src="../Images/initiative.png"><div class="col-md-8">' + (group == "" ? "Undefined" : "<span style='font-weight:500;color:#1DD1A1'>Initiative</span> - " + group) + ' </div><div class="col-md-1"> <span class="badge1 border border-dark text-dark">' + rowCount + '</span></div><div class="col-md-2"><small class="mb-1 d-block">Completion: ' + parseInt(averageProgress) + '%</small><div class="progress progress-md"><div class="progress-bar progress-bar-striped bg-success" role="progressbar" style="width:' + parseInt(averageProgress) + '%" aria-valuenow="' + parseInt(averageProgress) + '" aria-valuemin="0" aria-valuemax="100"></div></div></div></div></td>');
                     } else if (level == 1) {
-                        groupRow.append('<td colspan="7" style="background-color:#f2f1f9;font-size: 0.8rem;font-weight:400 !important;"><div class="row mb-2"><img style="width:32px;height:32px" class="ml-2 mr-2" src="../Images/project.png"><div class="col-md-8">' + (group == "" ? "Undefined" : "<span style='font-weight:500;color:#1DD1A1'>Project</span> - " + group) + ' </div></td>');
+                        groupRow.append('<td colspan="9" style="background-color:#f2f1f9;font-size: 0.8rem;font-weight:400 !important;"><div class="row mb-2"><img style="width:32px;height:32px" class="ml-2 mr-2" src="../Images/project.png"><div class="col-md-8">' + (group == "" ? "Undefined" : "<span style='font-weight:500;color:#1DD1A1'>Project</span> - " + group) + ' </div><div class="col-md-1"> <span class="badge1 border border-dark text-dark">' + rowCount + '</span></div><div class="col-md-2"><small class="mb-1 d-block">Completion: ' + parseInt(averageProgress) + '%</small><div class="progress progress-md"><div class="progress-bar progress-bar-striped bg-success" role="progressbar" style="width:' + parseInt(averageProgress) + '%" aria-valuenow="' + parseInt(averageProgress) + '" aria-valuemin="0" aria-valuemax="100"></div></div></div></div></td>');
                     } else {
-                        groupRow.append('<td colspan="7" style="background-color:#f2f1f9;font-size: 0.8rem;font-weight:400 !important;"><div class="row mb-2"><img style="width:32px;height:32px" class="ml-2 mr-2" src="../Images/target.png"><div class="col-md-8">' + group + ' </div></td>');
+                        groupRow.append('<td colspan="9" style="background-color:#f2f1f9;font-size: 0.8rem;font-weight:400 !important;"><div class="row mb-2"><img style="width:32px;height:32px" class="ml-2 mr-2" src="../Images/target.png"><div class="col-md-8">' + group + ' </div><div class="col-md-1"> <span class="badge1 border border-dark text-dark">' + rowCount + '</span></div><div class="col-md-2"><small class="mb-1 d-block">Completion: ' + parseInt(averageProgress) + '%</small><div class="progress progress-md"><div class="progress-bar progress-bar-striped bg-success" role="progressbar" style="width:' + parseInt(averageProgress) + '%" aria-valuenow="' + parseInt(averageProgress) + '" aria-valuemin="0" aria-valuemax="100"></div></div></div></div></td>');
                     }
 
                     return groupRow;

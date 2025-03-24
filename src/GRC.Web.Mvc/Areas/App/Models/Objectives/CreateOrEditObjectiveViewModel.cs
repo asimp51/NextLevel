@@ -35,6 +35,7 @@ namespace GRC.Web.Areas.App.Models.Objectives
         public WeekdayDto[] WorkingDays { get; set; }
         public  int? ProjectId { get; set; }
 
+
         public CreateOrEditObjectiveDto Objective { get; set; }
         public int? MasterRecordId { get; set; }
         public int? CreatorId { get; set; }

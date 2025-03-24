@@ -743,19 +743,19 @@ namespace GRC.Web.Areas.App.Controllers
                     //  var user = _userManager.GetUserById(sta.Creator.Value);
                     if (sta.DueDate != null)
                     {
-                        if (sta.DueDate.Value.Subtract(DateTime.Now).Days < 10 && sta.DueDate.Value.Subtract(DateTime.Now).Days > 0)
-                        {
-                            html2 = "<li class='text-danger'><em class='icon mi ni-calendar'></em><span>" + sta.DueDate.Value.Subtract(DateTime.Now).Days + " d Due</span></li>";
-                        }
-                        else if (sta.DueDate.Value.Subtract(DateTime.Now).Days < 0)
-                        {
-                            html2 = "<li class='text-danger'><em class='icon mi ni-calendar'></em><span>" + DateTime.Now.Subtract(sta.DueDate.Value).Days + " d passed</span></li>";
+                        var daysDifference = (sta.DueDate.Value.Date - DateTime.Today).Days;
 
+                        if (daysDifference > 0 && daysDifference < 10)
+                        {
+                            html2 = "<li class='text-danger'><em class='icon mi ni-calendar'></em><span>" + daysDifference + " d Due</span></li>";
+                        }
+                        else if (daysDifference < 0)
+                        {
+                            html2 = "<li class='text-danger'><em class='icon mi ni-calendar'></em><span>" + Math.Abs(daysDifference) + " d passed</span></li>";
                         }
                         else
                         {
                             html2 = "<li><em class='icon mi ni-calendar'></em><span>" + sta.DueDate.Value.ToString("dd/MM/yyyy") + "</span></li>";
-
                         }
                     }
 
