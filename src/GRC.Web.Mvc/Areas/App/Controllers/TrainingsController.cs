@@ -115,6 +115,8 @@ namespace GRC.Web.Areas.App.Controllers
             var viewModel = new CreateOrEditTrainingModalViewModel()
             {
                 Training = getTrainingForEditOutput.Training,
+                OrganizationUnitList = await _trainingsAppService.GetAllCompaniesForTableDropdown(),
+                CompaniesList = getTrainingForEditOutput.Training.Companies != null ? getTrainingForEditOutput.Training.Companies.Split(',').Select(item => item.Trim().ToString()).ToArray() : null,
 
             };
 

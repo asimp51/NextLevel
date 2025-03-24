@@ -454,7 +454,7 @@
         };
         $('#organization_UnitIds').select2({
             placeholder: "Select Company",
-            allowClear: true,
+            allowClear: false,
             width: 'resolve'
         });
         $(document).on('change', '#organization_UnitIds', function (e) {

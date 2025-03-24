@@ -36,6 +36,7 @@ namespace GRC.TrainingManagement
         Task Delete(EntityDto input);
         Task<List<FormBuilderOrganizationUnitLookupTableDto>> GetAllOrganizationUnitForTableDropdown();
         Task<List<FormBuilderOrganizationUnitLookupTableDto>> GetAllSkillSetForTableDropdown();
+        Task<List<DocumentManagementOrganizationUnitLookupTableDto>> GetAllCompaniesForTableDropdown();
 
         Task<List<FormBuilderOrganizationUnitLookupTableDto>> GetAllTrainingForTableDropdown();
 

@@ -1,6 +1,8 @@
 ﻿using System;
 using Abp.Application.Services.Dto;
 using System.ComponentModel.DataAnnotations;
+using System.Collections.Generic;
+using GRC.DocumentControl.Dtos;
 
 namespace GRC.TrainingManagement.Dtos
 {
@@ -14,6 +16,11 @@ namespace GRC.TrainingManagement.Dtos
         public virtual string TrainingProvider { get; set; }
         public virtual int? ExpiryNo { get; set; }
         public virtual int? ExpiryFrequency { get; set; }
+        public virtual string Companies { get; set; }
+
+
+        public List<long> CompaniesIds { get; set; }
+
 
     }
 }

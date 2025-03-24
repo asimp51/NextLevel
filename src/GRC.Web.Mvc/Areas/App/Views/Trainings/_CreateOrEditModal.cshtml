@@ -19,18 +19,26 @@
                 
 				
 								<div class="form-group">
-									<label for="Training_Title">@L("Title")</label>
+                <label class="form-label" for="Training_Title">@L("Title")</label>
 									<input class="form-control" id="Training_Title" value="@Model.Training.Title" type="text" name="title"  required    />
 								</div>
 					
 								<div class="form-group">
-									<label for="Training_Description">@L("Description")</label>
+                <label class="form-label" for="Training_Description">@L("Description")</label>
 				<textarea class="form-control" id="Training_Description" name="description">@Model.Training.Description</textarea>
 								</div>
+           
+                    <div class="form-group">
+                        <label for="organization_UnitIds" class="form-label">@L("Company")*</label>
+
+                        @Html.DropDownList("CompaniesIds[]", new MultiSelectList(Model.OrganizationUnitList, "Id", "DisplayName", (Model.IsEditMode ? Model.CompaniesList : null)), new { @class = "form-control", @multiple = "multiple", id = "organization_UnitIds" })
+                    </div>
+
+               
               <div class="row">
 				  <div class="col-md-6">
 					<div class="form-group">
-						<label for="Training_Title">@L("TrainingProvider")</label>
+                        <label class="form-label" for="Training_Title">@L("TrainingProvider")</label>
 						<input class="form-control" id="Training_TrainingProvider" value="@Model.Training.TrainingProvider" type="text" name="trainingProvider" />
 					</div>
 				  </div>

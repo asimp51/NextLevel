@@ -588,6 +588,11 @@ namespace GRC.TrainingManagement
         {
             var training = ObjectMapper.Map<Training>(input);
 
+            if (input.CompaniesIds != null)
+            {
+                training.Companies = string.Join(",", input.CompaniesIds);
+
+            }
             if (AbpSession.TenantId != null)
             {
                 training.TenantId = (int?)AbpSession.TenantId;
@@ -674,6 +679,11 @@ namespace GRC.TrainingManagement
         protected virtual async Task Update(CreateOrEditTrainingDto input)
         {
             var training = await _trainingRepository.FirstOrDefaultAsync((int)input.Id);
+            if (input.CompaniesIds != null)
+            {
+                input.Companies = string.Join(",", input.CompaniesIds);
+
+            }
             ObjectMapper.Map(input, training);
 
         }
@@ -716,6 +726,16 @@ namespace GRC.TrainingManagement
                     Id = organizationUnit.Id,
                     DisplayName = organizationUnit == null || organizationUnit.DisplayName == null ? "" : organizationUnit.DisplayName.ToString()
                 }).ToListAsync();
+        }
+
+        public async Task<List<DocumentManagementOrganizationUnitLookupTableDto>> GetAllCompaniesForTableDropdown()
+        {
+           return await _organizationUnitRepository.GetAll().Where(c => c.ParentId == null)
+                .Select(organizationUnit => new DocumentManagementOrganizationUnitLookupTableDto
+                {
+                    Id = organizationUnit.Id,
+                    DisplayName = organizationUnit == null || organizationUnit.DisplayName == null ? "" : organizationUnit.DisplayName.ToString()
+                }).ToListAsync();  
         }
 
         public async Task<List<FormBuilderOrganizationUnitLookupTableDto>> GetAllSkillSetForTableDropdown()

@@ -3,12 +3,16 @@
 using Abp.Extensions;
 using System.Collections.Generic;
 using Microsoft.AspNetCore.Mvc.Rendering;
+using GRC.DocumentControl.Dtos;
 
 namespace GRC.Web.Areas.App.Models.Trainings
 {
     public class CreateOrEditTrainingModalViewModel
     {
         public CreateOrEditTrainingDto Training { get; set; }
+        public string[] CompaniesList { get; set; }
+        public List<DocumentManagementOrganizationUnitLookupTableDto> OrganizationUnitList { get; set; }
+
 
         public List<SelectListItem> ExpiryNo { get; private set; } = new List<SelectListItem>
     {

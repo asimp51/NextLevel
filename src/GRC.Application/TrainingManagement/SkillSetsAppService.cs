@@ -362,13 +362,14 @@ namespace GRC.TrainingManagement
         protected virtual async Task Update(CreateOrEditSkillSetDto input)
         {
             var skillSet = await _skillSetRepository.FirstOrDefaultAsync((int)input.Id);
-            ObjectMapper.Map(input, skillSet);
-
             if (input.Companies != null)
             {
-                skillSet.SkillSetOrganizationUnitIds = string.Join(",", input.Companies);
+                input.SkillSetOrganizationUnitIds = string.Join(",", input.Companies);
 
             }
+            ObjectMapper.Map(input, skillSet);
+
+            
 
             using (var unitOfWork = _unitOfWorkManager.Begin())
             {
