@@ -1121,6 +1121,7 @@ namespace GRC.Web.Areas.App.Controllers
                              .WhereIf(From.HasValue, c => c.CreationTime >= From)
                              .WhereIf(To.HasValue, c => c.CreationTime <= To)
                              .OrderByDescending(c => c.Id).ToList();
+
                 //var filterInformationList = new List<ReportFilterInformationDto>
                 //       {
                 //             new ReportFilterInformationDto
