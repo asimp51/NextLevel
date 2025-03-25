@@ -998,7 +998,26 @@ namespace GRC.Web.Areas.App.Controllers
             string assignedToName = string.Empty;
             string priritName = string.Empty;
             var alluser = await _lookup_userRepository.GetAllListAsync();
-
+            var comp = (from u in _lookup_userRepository.GetAll()
+                        join c in _lookup_organizationUnitRepository.GetAll()
+                        on u.ParentOrganizationUnitId equals c.Id
+                        select new
+                        {
+                            UserId = u.Id,
+                            UserName = u.FullName,
+                            CompanyId = c.Id,
+                            CompanyName = c.DisplayName
+                        }).ToList();
+            var dep = (from u in _lookup_userRepository.GetAll()
+                       join c in _lookup_organizationUnitRepository.GetAll()
+                       on u.OrganizationUnitId equals c.Id
+                       select new
+                       {
+                           UserId = u.Id,
+                           UserName = u.FullName,
+                           DepartmentId = c.Id,
+                           DepartmentName = c.DisplayName
+                       }).ToList();
             if (Assignedby !=null ||  assignedTo1 != null|| Status != null ||  Priority != null || companyID != null || departmentID != null ||
                                        From != null || To != null || Title != null )
             {
@@ -1103,8 +1122,10 @@ namespace GRC.Web.Areas.App.Controllers
                                      Priority = tl == null ? null : tl.Todolist.Priority == null ? null : tl.Todolist.Priority,
                                      Progress = tl == null ? null : tl.Todolist.Progress == null ? null : tl.Todolist.Progress,
                                      CreatedOn = tl == null ? null : tl.Todolist.CreationTime.ToString("dd/MM/yyyy") == null ? null : tl.Todolist.CreationTime.ToString("dd/MM/yyyy"),
-                                     Company = companyID == null ? "All" : cName,
-                                     Department = departmentID == null ? "All" : dName,
+                                     Company = comp.Where(x => x.UserId == tl.Todolist.AssignedTo).Select(x => x.CompanyName).FirstOrDefault(),
+                                     Department = dep.Where(x => x.UserId == tl.Todolist.AssignedTo).Select(x => x.DepartmentName).FirstOrDefault(),
+                                     RICompany = companyID == null ? "All" : cName,
+                                     RIDepartment = departmentID == null ? "All" : dName,
                                      AssignedByTypeName = Assignedby == null ? "All" : assignedByName,
                                      AsigneeToName = assignedTo1 == null ? "All" : assignedToName,
                                      StautusTypeName = Status == null ? "All" : astatName,
@@ -1122,19 +1143,27 @@ namespace GRC.Web.Areas.App.Controllers
                              .WhereIf(To.HasValue, c => c.CreationTime <= To)
                              .OrderByDescending(c => c.Id).ToList();
 
-                //var filterInformationList = new List<ReportFilterInformationDto>
+                //var count = viewModel.Count();
+
+                //if (count == 0)
+                //{
+                //    var filterInformation = new List<ReportFilterInformationDto>
                 //       {
-                //             new ReportFilterInformationDto
-                //              {
-                //                RICompany = companyID == null ? "All" : cName,
-                //                RIDepartment = departmentID == null ? "All" : dName,
-                //                AssignedByTypeName = Assignedby == null ? "All" : assignedByName,
-                //                AsigneeToName = assignedTo1 == null ? "All" : assignedToName,
-                //                StautusTypeName = Status == null ? "All" : astatName,
-                //                PriorityTypeName = Priority == null ? "All" : priritName,
-                //                DateRange = (From == null || To == null) ? "All" : $"{From:yyyy-MM-dd} to {To:yyyy-MM-dd}"
-                //              }
-                //        };
+                //          new ReportFilterInformationDto
+                //           {
+                //              RICompany = companyID == null ? "All" : cName,
+                //              RIDepartment = departmentID == null ? "All" : dName,
+                //              AssignedByTypeName = Assignedby == null ? "All" : assignedByName,
+                //              AsigneeToName = assignedTo1 == null ? "All" : assignedToName,
+                //              StautusTypeName = Status == null ? "All" : astatName,
+                //              PriorityTypeName = Priority == null ? "All" : priritName,
+                //              DateRange = (From == null || To == null) ? "All" : $"{From:yyyy-MM-dd} to {To:yyyy-MM-dd}"
+                //           }
+                //    };
+                //    var reportInfo = new TaskTodoReport();
+                //    reportInfo.DataSource = filterInformation;
+                //    return View(reportInfo);
+                //}
                 var report = new TaskTodoReport();
                 report.DataSource = viewModel;
                 return View(report);
