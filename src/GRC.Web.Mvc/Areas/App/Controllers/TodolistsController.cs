@@ -1085,7 +1085,7 @@ namespace GRC.Web.Areas.App.Controllers
                 if (Priority != null)
                 {
                     var pri = Priority.Split(',').Select(item => item.Trim()).Where(id => long.TryParse(id, out _)).Select(long.Parse).ToList();
-                    var priName = statuses.Where(u => pri.Contains(long.Parse(u.Value))).Select(u => u.Text).Where(name => !string.IsNullOrEmpty(name));
+                    var priName = priority.Where(u => pri.Contains(long.Parse(u.Value))).Select(u => u.Text).Where(name => !string.IsNullOrEmpty(name));
                      priritName = string.Join(", ", priName);
                 }
                 
@@ -1145,29 +1145,43 @@ namespace GRC.Web.Areas.App.Controllers
 
                 var count = viewModel.Count();
 
-                if (count == 0)
+                if (!viewModel.Any())
                 {
-                    var filterInformation = (from at in TaskStatusList
-                                     join tl in await _todolistsAppService.GetTasks() on at.Id equals tl.Todolist.Status
-                                     where tl.Assignees.Count != 0
-                                     select new TodolistDto
-                                     {
-                                         Company = comp.Where(x => x.UserId == tl.Todolist.AssignedTo).Select(x => x.CompanyName).FirstOrDefault(),
-                                         Department = dep.Where(x => x.UserId == tl.Todolist.AssignedTo).Select(x => x.DepartmentName).FirstOrDefault(),
-                                         RICompany = companyID == null ? "All" : cName,
-                                         RIDepartment = departmentID == null ? "All" : dName,
-                                         AssignedByTypeName = Assignedby == null ? "All" : assignedByName,
-                                         AsigneeToName = assignedTo1 == null ? "All" : assignedToName,
-                                         StautusTypeName = Status == null ? "All" : astatName,
-                                         PriorityTypeName = Priority == null ? "All" : priritName,
-                                         AssignedByName = alluser.Where(x => x.Id == tl.Todolist.CreatorUserId).Select(x => x.FullName).FirstOrDefault(),
-                                         DateRange = $"{From:yyyy-MM-dd} to {To:yyyy-MM-dd}",
-
-                                     }).ToList();
-                    var reportInfo = new TaskTodoReport();
-                    reportInfo.DataSource = filterInformation;
-                    return View(reportInfo);
+                    viewModel.Add(new TodolistDto
+                    {
+                        Title = string.Empty,
+                        Description = string.Empty,
+                        AutoCode = string.Empty,
+                        TenantId = null,
+                        DueDate = null,
+                        CreationTime = DateTime.Now,
+                        Id = 0,
+                        ParentId = 0,
+                        CreatorUserId = null,
+                        Assignees = null,
+                        Status = null,
+                        StatusName = string.Empty,
+                        RId = null,
+                        Favorite = false,
+                        FileAttachedCount = 0,
+                        CommentCount = 0,
+                        SubTaskCount = 0,
+                        Priority = null,
+                        Progress = null,
+                        CreatedOn = null,
+                        Company = null,
+                        Department = null,
+                        RICompany = companyID == null ? "All" : cName,
+                        RIDepartment = departmentID == null ? "All" : dName,
+                        AssignedByTypeName = Assignedby == null ? "All" : assignedByName,
+                        AsigneeToName = assignedTo1 == null ? "All" : assignedToName,
+                        StautusTypeName = Status == null ? "All" : astatName,
+                        PriorityTypeName = Priority == null ? "All" : priritName,
+                        AssignedByName = null,
+                        DateRange = $"{From:yyyy-MM-dd} to {To:yyyy-MM-dd}",
+                    });
                 }
+
                 var report = new TaskTodoReport();
                 report.DataSource = viewModel;
                 return View(report);

@@ -75,7 +75,6 @@ namespace GRC.MRM.Dtos
         public virtual string AssignedByName { get; set; }
 
 
-
     }
     public class ChartDataDev 
     {
