@@ -1143,27 +1143,31 @@ namespace GRC.Web.Areas.App.Controllers
                              .WhereIf(To.HasValue, c => c.CreationTime <= To)
                              .OrderByDescending(c => c.Id).ToList();
 
-                //var count = viewModel.Count();
+                var count = viewModel.Count();
 
-                //if (count == 0)
-                //{
-                //    var filterInformation = new List<ReportFilterInformationDto>
-                //       {
-                //          new ReportFilterInformationDto
-                //           {
-                //              RICompany = companyID == null ? "All" : cName,
-                //              RIDepartment = departmentID == null ? "All" : dName,
-                //              AssignedByTypeName = Assignedby == null ? "All" : assignedByName,
-                //              AsigneeToName = assignedTo1 == null ? "All" : assignedToName,
-                //              StautusTypeName = Status == null ? "All" : astatName,
-                //              PriorityTypeName = Priority == null ? "All" : priritName,
-                //              DateRange = (From == null || To == null) ? "All" : $"{From:yyyy-MM-dd} to {To:yyyy-MM-dd}"
-                //           }
-                //    };
-                //    var reportInfo = new TaskTodoReport();
-                //    reportInfo.DataSource = filterInformation;
-                //    return View(reportInfo);
-                //}
+                if (count == 0)
+                {
+                    var filterInformation = (from at in TaskStatusList
+                                     join tl in await _todolistsAppService.GetTasks() on at.Id equals tl.Todolist.Status
+                                     where tl.Assignees.Count != 0
+                                     select new TodolistDto
+                                     {
+                                         Company = comp.Where(x => x.UserId == tl.Todolist.AssignedTo).Select(x => x.CompanyName).FirstOrDefault(),
+                                         Department = dep.Where(x => x.UserId == tl.Todolist.AssignedTo).Select(x => x.DepartmentName).FirstOrDefault(),
+                                         RICompany = companyID == null ? "All" : cName,
+                                         RIDepartment = departmentID == null ? "All" : dName,
+                                         AssignedByTypeName = Assignedby == null ? "All" : assignedByName,
+                                         AsigneeToName = assignedTo1 == null ? "All" : assignedToName,
+                                         StautusTypeName = Status == null ? "All" : astatName,
+                                         PriorityTypeName = Priority == null ? "All" : priritName,
+                                         AssignedByName = alluser.Where(x => x.Id == tl.Todolist.CreatorUserId).Select(x => x.FullName).FirstOrDefault(),
+                                         DateRange = $"{From:yyyy-MM-dd} to {To:yyyy-MM-dd}",
+
+                                     }).ToList();
+                    var reportInfo = new TaskTodoReport();
+                    reportInfo.DataSource = filterInformation;
+                    return View(reportInfo);
+                }
                 var report = new TaskTodoReport();
                 report.DataSource = viewModel;
                 return View(report);
@@ -1478,7 +1482,7 @@ namespace GRC.Web.Areas.App.Controllers
         [HttpGet]
         public async Task<JsonResult> GetDeparmentofUserM(string? department, string? companyId)
         {
-            if (string.IsNullOrEmpty(department) && string.IsNullOrEmpty(companyId))
+            if (string.IsNullOrEmpty(department) && string.IsNullOrEmpty(companyId) || string.IsNullOrEmpty(department) && !string.IsNullOrEmpty(companyId))
             {
                 var assignedTo = await _todolistsAppService.GetAllUserForTableDropdownAssignTo();
                 var viewModel = new TodoListDepartmentUserCompanyDto()
@@ -1499,7 +1503,7 @@ namespace GRC.Web.Areas.App.Controllers
             {
                 var viewModel = new TodoListDepartmentUserCompanyDto()
                 {
-                    User = await _todolistsAppService.GetAllUserForDeparmentTableDropdownM(department,companyId)
+                    User = await _todolistsAppService.GetAllUserForDeparmentTableDropdownM(department, companyId)
                 };
                 return Json(viewModel);
             }

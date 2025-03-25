@@ -594,6 +594,7 @@
     <None Remove="wwwroot\view-resources\Areas\App\Views\TblQMSIssueTypes\**" />
     <None Remove="wwwroot\view-resources\Areas\App\Views\TblQMSMediaTypes\**" />
     <None Remove="wwwroot\view-resources\Areas\App\Views\TblQMSProductCategories\**" />
+    <TypeScriptCompile Remove="node_modules\**" />
   </ItemGroup>
 
   <ItemGroup>
