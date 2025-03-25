@@ -1131,7 +1131,7 @@ namespace GRC.Web.Areas.App.Controllers
                                      StautusTypeName = Status == null ? "All" : astatName,
                                      PriorityTypeName = Priority == null ? "All" : priritName,
                                      AssignedByName = alluser.Where(x=>x.Id== tl.Todolist.CreatorUserId).Select(x=>x.FullName).FirstOrDefault(),
-                                     DateRange = $"{From:yyyy-MM-dd} to {To:yyyy-MM-dd}",
+                                     DateRange = (From == null || To == null) ? "All" : $"{From:yyyy-MM-dd} to {To:yyyy-MM-dd}",
 
                                  }).AsQueryable()
                              .WhereIf(assignedToList.Any(), c => c.Assignees.Any(d => assignedToList.Contains((int)d.Id)))
@@ -1178,7 +1178,7 @@ namespace GRC.Web.Areas.App.Controllers
                         StautusTypeName = Status == null ? "All" : astatName,
                         PriorityTypeName = Priority == null ? "All" : priritName,
                         AssignedByName = null,
-                        DateRange = $"{From:yyyy-MM-dd} to {To:yyyy-MM-dd}",
+                        DateRange = (From == null || To == null) ? "All" : $"{From:yyyy-MM-dd} to {To:yyyy-MM-dd}",
                     });
                 }
 
