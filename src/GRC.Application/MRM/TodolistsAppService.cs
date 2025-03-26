@@ -1721,110 +1721,144 @@ namespace GRC.MRM
                 }
 
 
-                var assignedByList = !string.IsNullOrEmpty(Assignedby) ? Assignedby.Split(',').Select(int.Parse).ToList() : new List<int>();
-                var assignedToList = !string.IsNullOrEmpty(assignedTo1) ? assignedTo1.Split(',').Select(int.Parse).ToList() : new List<int>();
+                var assignedByList = !string.IsNullOrEmpty(Assignedby) ? Assignedby.Split(',').Select(long.Parse).ToList() : new List<long>();
+                var assignedToList = !string.IsNullOrEmpty(assignedTo1) ? assignedTo1.Split(',').Select(long.Parse).ToList() : new List<long>();
                 var statusList = !string.IsNullOrEmpty(Status) ? Status.Split(',').Select(int.Parse).ToList() : new List<int>();
                 var priorityList = !string.IsNullOrEmpty(Priority) ? Priority.Split(',').Select(int.Parse).ToList() : new List<int>();
 
 
-
-
-                //var ddd = (from tl in _todolistRepository.GetAll()
-                //           join assign in _todoAssigneeRepository.GetAll() on tl.Id equals assign.TodolistId
-                //           join st in TaskStatusList on tl.Status equals st.Id
-                //           join pt in TaskPriorityList on tl.Priority equals pt.Id
-                //           where (assignedToList.Contains(t.AssignedTo) && statusList.Contains(t.Status)) ||
-                //                  (assignedToList.Contains(t.AssignedTo) && priorityList.Contains(t.Priority)) ||
-                //                  (assignedByList.Contains(t.CreatorUserId) && statusFilter2.Contains(t.Status)) ||
-                //                  (assignedByList.Contains(t.CreatorUserId) && priorityFilter2.Contains(t.Priority)) ||
-                //                   t.Status == null ||
-                //                     t.Priority == null
-                //           select new TodolistDto
-                //            {
-                //                Title = tl == null ? string.Empty : tl.Todolist.Title,
-                //                Description = tl == null ? string.Empty : tl.Todolist.Description,
-                //                AutoCode = tl == null ? string.Empty : tl.Todolist.AutoCode,
-                //                TenantId = tl.Todolist.TenantId,
-                //            }).ToList();
-                var todoList = await _todolistRepository.GetAllListAsync();  // Fetching data first to avoid EF Core query issues
+                var todoList = await _todolistRepository.GetAllListAsync();
                 var todoAssignees = await _todoAssigneeRepository.GetAllListAsync();
 
-                var ddd = (from tl in todoList
-                           join assign in todoAssignees on tl.Id equals assign.TodolistId
-                           join st in TaskStatusList on tl.Status equals st.Id into statusJoin
-                           from st in statusJoin.DefaultIfEmpty() // Ensure it doesn't break when Status is null
-                           join pt in TaskPriorityList on tl.Priority equals pt.Id into priorityJoin
-                           from pt in priorityJoin.DefaultIfEmpty() // Ensure it doesn't break when Priority is null
-                           where (assignedToList.Contains((int)tl.AssignedTo) && statusList.Contains(tl.Status ?? 0)) ||
-                                 (assignedToList.Contains((int)tl.AssignedTo) && priorityList.Contains(tl.Priority ?? 0)) ||
-                                 (assignedByList.Contains((int)tl.CreatorUserId) && statusList.Contains(tl.Status ?? 0)) ||
-                                 (assignedByList.Contains((int)tl.CreatorUserId) && priorityList.Contains(tl.Priority ?? 0)) ||
-                                 !tl.Status.HasValue || // Safe null check
-                                 !tl.Priority.HasValue || // Safe null check
-                                 ((!From.HasValue || tl.CreationTime >= From) && (!To.HasValue || tl.CreationTime <= To))
-
-                           select new TodolistDto
-                           {
-                               Title = tl.Title ?? string.Empty,
-                               Description = tl.Description ?? string.Empty,
-                               AutoCode = tl.AutoCode ?? string.Empty,
-                               TenantId = tl.TenantId,
-                               Status = tl.Status,
-                               StatusName = st.StatusName ?? string.Empty,
-
-                               Favorite =  tl.Favorite,
-                               Priority =  tl.Priority,
-                               Progress = tl.Progress,
-                               CreatedOn = tl.CreationTime.ToString("dd/MM/yyyy"),
-                               Company = comp.Where(x => x.UserId == tl.AssignedTo).Select(x => x.CompanyName).FirstOrDefault(),
-                               Department = dep.Where(x => x.UserId == tl.AssignedTo).Select(x => x.DepartmentName).FirstOrDefault(),
-                               RICompany = companyID == null ? "All" : cName,
-                               RIDepartment = departmentID == null ? "All" : dName,
-                               AssignedByTypeName = Assignedby == null ? "All" : assignedByName,
-                               AsigneeToName = assignedTo1 == null ? "All" : assignedToName,
-                               StautusTypeName = Status == null ? "All" : astatName,
-                               PriorityTypeName = Priority == null ? "All" : priritName,
-                               AssignedByName = alluser.Where(x => x.Id == tl.CreatorUserId).Select(x => x.FullName).FirstOrDefault(),
-                               DateRange = (From == null || To == null) ? "All" : $"{From:yyyy-MM-dd} to {To:yyyy-MM-dd}",
-                           }).ToList();
-
-                if (!ddd.Any())
+                if(assignedTo1 != null && Status != null && Priority != null)
                 {
-                    ddd.Add(new TodolistDto
-                    {
-                        Title = string.Empty,
-                        Description = string.Empty,
-                        AutoCode = string.Empty,
-                        TenantId = null,
-                        DueDate = null,
-                        CreationTime = DateTime.Now,
-                        Id = 0,
-                        ParentId = 0,
-                        CreatorUserId = null,
-                        Assignees = null,
-                        Status = null,
-                        StatusName = string.Empty,
-                        RId = null,
-                        Favorite = false,
-                        FileAttachedCount = 0,
-                        CommentCount = 0,
-                        SubTaskCount = 0,
-                        Priority = null,
-                        Progress = null,
-                        CreatedOn = null,
-                        Company = null,
-                        Department = null,
-                        RICompany = companyID == null ? "All" : cName,
-                        RIDepartment = departmentID == null ? "All" : dName,
-                        AssignedByTypeName = Assignedby == null ? "All" : assignedByName,
-                        AsigneeToName = assignedTo1 == null ? "All" : assignedToName,
-                        StautusTypeName = Status == null ? "All" : astatName,
-                        PriorityTypeName = Priority == null ? "All" : priritName,
-                        AssignedByName = null,
-                        DateRange = (From == null || To == null) ? "All" : $"{From:yyyy-MM-dd} to {To:yyyy-MM-dd}",
-                    });
+                    var ddd = (from tl in todoList
+                               join assign in todoAssignees on tl.Id equals assign.TodolistId
+                               where assignedToList.Contains(tl.AssignedTo ?? 0) &&
+                                     statusList.Contains(tl.Status ?? 0) &&
+                                     priorityList.Contains(tl.Priority ?? 0)
+                               select new TodolistDto
+                               {
+                                   Priority = tl.Priority,
+                                   Status = tl.Status,
+                                   Title = tl.Title,
+                               }).ToList();
+                    return ddd;
                 }
-                return ddd;
+                if (Status != null && Priority != null)
+                {
+                    var ddd = (from tl in todoList
+                               join assign in todoAssignees on tl.Id equals assign.TodolistId
+                               where statusList.Contains(tl.Status ?? 0) && priorityList.Contains(tl.Priority ?? 0)
+                               select new TodolistDto
+                               {
+                                   Priority = tl.Priority,
+                                   Status = tl.Status,
+                                   Title = tl.Title,
+                               }).ToList();
+                    return ddd;
+                }
+                if (Status == null && Priority != null)
+                {
+                    var ddd = (from tl in todoList
+                               join assign in todoAssignees on tl.Id equals assign.TodolistId
+                               where priorityList.Contains(tl.Priority ?? 0)
+                               select new TodolistDto
+                               {
+                                   Priority = tl.Priority,
+                                   Status = tl.Status,
+                                   Title = tl.Title,
+                               }).ToList();
+                    return ddd;
+                }
+                if (Status != null && Priority == null)
+                {
+                    var ddd = (from tl in todoList
+                               join assign in todoAssignees on tl.Id equals assign.TodolistId
+                               where statusList.Contains(tl.Status ?? 0) 
+                               select new TodolistDto
+                               {
+                                   Priority = tl.Priority,
+                                   Status = tl.Status,
+                                   Title = tl.Title,
+                               }).ToList();
+                    return ddd;
+                }
+
+                //var ddd = (from tl in todoList
+                //           join assign in todoAssignees on tl.Id equals assign.TodolistId 
+                //           join st in TaskStatusList on tl.Status equals st.Id 
+                //           join pt in TaskPriorityList on tl.Priority equals pt.Id 
+                //           where (assignedToList.Contains((long)tl.AssignedTo) && statusList.Contains((int)tl.Status)) ||
+                //                 (assignedToList.Contains((long)tl.AssignedTo) && priorityList.Contains((int)tl.Priority)) ||
+                //                 (assignedByList.Contains((long)tl.CreatorUserId) && statusList.Contains((int)tl.Status)) ||
+                //                 (assignedByList.Contains((long)tl.CreatorUserId) && priorityList.Contains((int)tl.Priority)) ||
+                //                  statusList.Contains((int)tl.Status) &&
+                //                  priorityList.Contains((int)tl.Priority) && 
+                //                 (tl.CreationTime >= From && tl.CreationTime <= To)
+
+                //           select new TodolistDto
+                //           {
+                //               Title = tl.Title,
+                //               Description = tl.Description,
+                //               AutoCode = tl.AutoCode ,
+                //               TenantId = tl.TenantId,
+                //               Status = tl.Status,
+                //               StatusName = st != null ? st.StatusName : "Unknown",
+                //               PriorityName = pt != null ? pt.PriorityName : "Unknown",
+                //               Favorite =  tl.Favorite,
+                //               Priority =  tl.Priority,
+                //               Progress = tl.Progress,
+                //               CreatedOn = tl.CreationTime.ToString("dd/MM/yyyy"),
+                //               Company = comp.Where(x => x.UserId == tl.AssignedTo).Select(x => x.CompanyName).FirstOrDefault(),
+                //               Department = dep.Where(x => x.UserId == tl.AssignedTo).Select(x => x.DepartmentName).FirstOrDefault(),
+                //               RICompany = companyID == null ? "All" : cName,
+                //               RIDepartment = departmentID == null ? "All" : dName,
+                //               AssignedByTypeName = Assignedby == null ? "All" : assignedByName,
+                //               AsigneeToName = assignedTo1 == null ? "All" : assignedToName,
+                //               StautusTypeName = Status == null ? "All" : astatName,
+                //               PriorityTypeName = Priority == null ? "All" : priritName,
+                //               AssignedByName = alluser.Where(x => x.Id == tl.CreatorUserId).Select(x => x.FullName).FirstOrDefault(),
+                //               DateRange = (From == null || To == null) ? "All" : $"{From:yyyy-MM-dd} to {To:yyyy-MM-dd}",
+                //           }).ToList();
+
+                //if (!ddd.Any())
+                //{
+                //    ddd.Add(new TodolistDto
+                //    {
+                //        Title = string.Empty,
+                //        Description = string.Empty,
+                //        AutoCode = string.Empty,
+                //        TenantId = null,
+                //        DueDate = null,
+                //        CreationTime = DateTime.Now,
+                //        Id = 0,
+                //        ParentId = 0,
+                //        CreatorUserId = null,
+                //        Assignees = null,
+                //        Status = null,
+                //        StatusName = string.Empty,
+                //        RId = null,
+                //        Favorite = false,
+                //        FileAttachedCount = 0,
+                //        CommentCount = 0,
+                //        SubTaskCount = 0,
+                //        Priority = null,
+                //        Progress = null,
+                //        CreatedOn = null,
+                //        Company = null,
+                //        Department = null,
+                //        RICompany = companyID == null ? "All" : cName,
+                //        RIDepartment = departmentID == null ? "All" : dName,
+                //        AssignedByTypeName = Assignedby == null ? "All" : assignedByName,
+                //        AsigneeToName = assignedTo1 == null ? "All" : assignedToName,
+                //        StautusTypeName = Status == null ? "All" : astatName,
+                //        PriorityTypeName = Priority == null ? "All" : priritName,
+                //        AssignedByName = null,
+                //        DateRange = (From == null || To == null) ? "All" : $"{From:yyyy-MM-dd} to {To:yyyy-MM-dd}",
+                //    });
+                //}
+                return null;
 
             }
 
