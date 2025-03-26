@@ -68,5 +68,9 @@ namespace GRC.MRM
         Task<List<TodolistUserLookupTableDto>> GetAllUserForTableDropdownAssignTo();
         Task<List<TodolistUserLookupTableDto>> GetAllUserForTableDropdownAssignedBy();
         Task<List<TodolistUserLookupTableDto>> GetAllUserForDeparmentTableDropdownDep(string deparment);
+        //Task<List<TodolistDto>> GetTaskByReport(string? Assignedby, string? assignedTo1, string? Status, string? Priority,
+        //                               DateTime? From, DateTime? To, string? Title, string? companyID, string? departmentID);
+        Task<List<TodolistDto>> GetTaskByReport(string Assignedby, string assignedTo1, string Status, string Priority,
+                                       DateTime? From, DateTime? To, string Title, string companyID, string departmentID);
     }
 }
