@@ -16,4 +16,16 @@ namespace GRC.MRM.Dtos
         public int? OverDue { get; set; }
 
     }
+    public class TaskStatusRe
+    {
+        public int Id { get; set; }
+
+        public string StatusName { get; set; }
+    }
+    public class TaskPriorityRe
+    {
+        public int Id { get; set; }
+
+        public string PriorityName { get; set; }
+    }
 }

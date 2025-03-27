@@ -62,6 +62,9 @@ namespace GRC.MRM.Dtos
 
         public List<ChartDataDev> StatusCounts { get; set; }
         public virtual string Company { get; set; }
+        public virtual string RICompany { get; set; }
+        public virtual string RIDepartment { get; set; }
+
         public virtual string Department { get; set; }
         public virtual string StautusTypeName { get; set; }
         public virtual string PriorityTypeName { get; set; }
@@ -72,12 +75,25 @@ namespace GRC.MRM.Dtos
         public virtual string AssignedByName { get; set; }
 
 
-
     }
     public class ChartDataDev 
     {
         public string StatusName { get; set; }
         public int Count { get; set; }
+    }
+    public class ReportFilterInformationDto
+    {
+        public virtual string RICompany { get; set; }
+
+        public virtual string RIDepartment { get; set; }
+
+        public virtual string StautusTypeName { get; set; }
+        public virtual string PriorityTypeName { get; set; }
+        public virtual string AsigneeToName { get; set; }
+        public virtual string AssignedByTypeName { get; set; }
+
+        public virtual string DateRange { get; set; }
+        public virtual string AssignedByName { get; set; }
     }
     public class MyTodolistDto 
     {

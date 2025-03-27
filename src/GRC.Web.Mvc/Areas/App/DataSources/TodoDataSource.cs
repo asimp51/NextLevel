@@ -74,6 +74,8 @@ namespace GRC.Web.Areas.App.DataSources
 
         public List<ChartDataDev> StatusCounts { get; set; }
         public virtual string Company { get; set; }
+        public virtual string RICompany { get; set; }
+        public virtual string RIDepartment { get; set; }
         public virtual string Department { get; set; }
         public virtual string StautusTypeName { get; set; }
         public virtual string PriorityTypeName { get; set; }

@@ -582,8 +582,8 @@ namespace GRC.InternalAudit
            .Select((clause, index) => new MainClauseData
            {
               MainClause = clause, // Assuming data31 contains strings for MainClause
-              MainClausePer = data21.ElementAtOrDefault(index) // Assuming data21 contains doubles or nullable doubles
-            })
+              MainClausePer = (int?)data21.ElementAtOrDefault(index) // Assuming data21 contains int or nullable int
+           })
           .ToList();
            
 

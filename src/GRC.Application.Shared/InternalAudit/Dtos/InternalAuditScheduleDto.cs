@@ -75,7 +75,7 @@ namespace GRC.InternalAudit.Dtos
     public class MainClauseData
     {
         public  string MainClause { get; set; }
-        public  double? MainClausePer { get; set; }
+        public  int? MainClausePer { get; set; }
     }
     public class NonConfirmatyDto
     {

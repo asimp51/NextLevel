@@ -143,15 +143,20 @@
     </script>
 
 }
-
-<div  class="mb-4">
+@* <div class="subheader">
+    <h1 class="subheader-title">
+        <i class="subheader-icon fas fa-tasks"></i>@L("TaskManagement")
+    </h1>
+   
+</div> *@
+<div id="AdvacedAuditFiltersArea" style="display: none" class="mb-4">
     <form  method="get" id="formclear">
     <div class="row ">
-            <div class="col-md-3 mb-3">
+            <div class="col-md-6 mb-3">
                 <label for="organization_UnitIds" class="form-label">@L("Company")*</label>
                 @Html.DropDownList("organization_UnitIds", new SelectList(ViewData["Company"] as List<SelectListItem>, "Value", "Text"), @L("SelectACompany"), new { @class = "form-control select2-employee1",@multiple = "multiple", })
             </div>
-            <div class="col-md-3 mb-3">
+            <div class="col-md-6 mb-3">
                 <label for="departmentUserID" class="form-label">@L("Department")*</label>
 @*                    @Html.ListBoxFor(c => c.Users, (IEnumerable<SelectListItem>)Model.SkillSetUserList, new { @class = "form-control select2-employee1", @multiple = "multiple", @id = "departmentUserID", })
  *@               
@@ -166,28 +171,28 @@
                   <select id="assignedTo1" name="assignedTo1" class="form-control select2-employee1">
                 </select>
                 </div>-->
-         <div class="col-md-3 mb-3">
+         <div class="col-md-6 mb-3">
                 <label class="form-label" for="assignedTo1">@L("AssignedTo")</label>
                 @Html.DropDownList("assignedTo1", new SelectList(ViewData["AssignedTo"] as List<SelectListItem>, "Value", "Text"), @L("SelectAUser"), new { @class = "form-control select2-employee1", @multiple = "multiple" })
         </div>
-            <div class="col-md-3 mb-3">
+            <div class="col-md-6 mb-3">
                 <label class="form-label" for="Assignedby">@L("AssignedBy")</label>
                 @Html.DropDownList("Assignedby", new SelectList(ViewData["AssignedBy"] as List<SelectListItem>, "Value", "Text"), @L("SelectAUser"), new { @class = "form-control select2-employee1", @multiple = "multiple" })
             </div>
-        <div class="col-md-3 mb-3">
+        <div class="col-md-6 mb-3">
             <label class="form-label" for="ManagementReview_StartTime">@L("TaskStatus")</label>
                 @Html.DropDownList("status", new SelectList(ViewData["TaskStatus"] as List<SelectListItem>, "Value", "Text"), @L("SelectPlease"), new { @class = "form-control status-input", @multiple = "multiple" })
         </div>
-            <div class="col-md-3 mb-3">
+            <div class="col-md-6 mb-3">
                 <label class="form-label" for="ManagementReview_MeetingLocation">@L("TaskPriority")</label>
                 @Html.DropDownList("priority", new SelectList(ViewData["TaskPriority"] as List<SelectListItem>, "Value", "Text"), @L("SelectPlease"), new { @class = "form-control priority-input", @multiple = "multiple" })
 
             </div>
-            <div class="col-md-3 mb-3">
+            <div class="col-md-6 mb-3">
                 <label class="form-label" for="ManagementReview_StartTime">@L("From")</label>
                 <input type="text" class="form-control date-picker" name="from" id="From">
             </div>
-            <div class="col-md-3 mb-3">
+            <div class="col-md-6 mb-3">
                 <label class="form-label" for="ManagementReview_StartTime">@L("To")</label>
                 <input type="text" class="form-control date-picker" name="to" id="To">
 
@@ -216,7 +221,13 @@
 
     </form>
 </div>
-<br />
+<div class="row mb-4">
+    <div class="col-xl-12">
+        <span id="ShowAdvancedFiltersSpan" class="text-muted clickable-item"><i class="fa fa-angle-down"></i> @L("ShowAdvancedFilters")</span>
+        <span id="HideAdvancedFiltersSpan" class="text-muted clickable-item" style="display: none"><i class="fa fa-angle-up"></i> @L("HideAdvancedFilters")</span>
+</div>
+</div>
+        <br />
 <br />
 <div class="content d-flex flex-column flex-column-fluid">
     

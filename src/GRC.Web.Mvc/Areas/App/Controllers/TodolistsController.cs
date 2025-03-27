@@ -50,6 +50,7 @@ using Abp.Authorization.Users;
 using Microsoft.AspNetCore.Identity;
 using DevExpress.Xpo;
 using GRC.Notifications.Dto;
+using Syncfusion.EJ2.Linq;
 
 namespace GRC.Web.Areas.App.Controllers
 {
@@ -981,160 +982,210 @@ namespace GRC.Web.Areas.App.Controllers
             ViewData["AssignedTo"] = assignedToSelectList;
 
 
-            var TaskStatusList = new List<TaskStatuses>
-    {
-        new TaskStatuses { Id = 1,  StatusName= "New" },
-        new TaskStatuses { Id = 2, StatusName = "In Progress" },
-        new TaskStatuses { Id = 3, StatusName = "On Hold" },
-        new TaskStatuses { Id = 5, StatusName = "Overdue" },
-        new TaskStatuses { Id = 4, StatusName = "Completed" },
+    //        var TaskStatusList = new List<TaskStatuses>
+    //{
+    //    new TaskStatuses { Id = 1,  StatusName= "New" },
+    //    new TaskStatuses { Id = 2, StatusName = "In Progress" },
+    //    new TaskStatuses { Id = 3, StatusName = "On Hold" },
+    //    new TaskStatuses { Id = 5, StatusName = "Overdue" },
+    //    new TaskStatuses { Id = 4, StatusName = "Completed" },
 
 
-    };
-            string astatName = string.Empty;
-            string cName = string.Empty;
-            string dName = string.Empty;
-            string assignedByName = string.Empty;
-            string assignedToName = string.Empty;
-            string priritName = string.Empty;
-            var alluser = await _lookup_userRepository.GetAllListAsync();
+    //};
 
-            if (Assignedby !=null ||  assignedTo1 != null|| Status != null ||  Priority != null || companyID != null || departmentID != null ||
-                                       From != null || To != null || Title != null )
-            {
+            var viewModel = await _todolistsAppService.GetTaskByReport(Assignedby, assignedTo1, Status, Priority,From, To, Title, companyID, departmentID);
+          
+            if(viewModel?.Any()==true) { 
+
+            //string astatName = string.Empty;
+            //string cName = string.Empty;
+            //string dName = string.Empty;
+            //string assignedByName = string.Empty;
+            //string assignedToName = string.Empty;
+            //string priritName = string.Empty;
+            //var alluser = await _lookup_userRepository.GetAllListAsync();
+            //var comp = (from u in _lookup_userRepository.GetAll()
+            //            join c in _lookup_organizationUnitRepository.GetAll()
+            //            on u.ParentOrganizationUnitId equals c.Id
+            //            select new
+            //            {
+            //                UserId = u.Id,
+            //                UserName = u.FullName,
+            //                CompanyId = c.Id,
+            //                CompanyName = c.DisplayName
+            //            }).ToList();
+            //var dep = (from u in _lookup_userRepository.GetAll()
+            //           join c in _lookup_organizationUnitRepository.GetAll()
+            //           on u.OrganizationUnitId equals c.Id
+            //           select new
+            //           {
+            //               UserId = u.Id,
+            //               UserName = u.FullName,
+            //               DepartmentId = c.Id,
+            //               DepartmentName = c.DisplayName
+            //           }).ToList();
+            //if (Assignedby !=null ||  assignedTo1 != null|| Status != null ||  Priority != null || companyID != null || departmentID != null ||
+            //                           From != null || To != null || Title != null )
+            //{
                
 
-                // CompanyName
-                if (companyID != null)
-                {
-                    var companyids = companyID.Split(',').Select(item => item.Trim()).Where(id => long.TryParse(id, out _)).Select(long.Parse).ToList();
-                    var companyName = _lookup_organizationUnitRepository.GetAll().Where(u => companyids.Contains((long)u.Id)).Select(u => u.DisplayName).Where(name => !string.IsNullOrEmpty(name));
-                    cName = string.Join(", ", companyName);
-                }
+            //    // CompanyName
+            //    if (companyID != null)
+            //    {
+            //        var companyids = companyID.Split(',').Select(item => item.Trim()).Where(id => long.TryParse(id, out _)).Select(long.Parse).ToList();
+            //        var companyName = _lookup_organizationUnitRepository.GetAll().Where(u => companyids.Contains((long)u.Id)).Select(u => u.DisplayName).Where(name => !string.IsNullOrEmpty(name));
+            //        cName = string.Join(", ", companyName);
+            //    }
                 
-                // DepartmentName
-                if (departmentID != null)
-                {
-                    var departids = departmentID.Split(',').Select(item => item.Trim()).Where(id => long.TryParse(id, out _)).Select(long.Parse).ToList();
-                    var departmentName = _lookup_organizationUnitRepository.GetAll().Where(u => departids.Contains((long)u.Id)).Select(u => u.DisplayName).Where(name => !string.IsNullOrEmpty(name));
-                    dName = string.Join(", ", departmentName);
+            //    // DepartmentName
+            //    if (departmentID != null)
+            //    {
+            //        var departids = departmentID.Split(',').Select(item => item.Trim()).Where(id => long.TryParse(id, out _)).Select(long.Parse).ToList();
+            //        var departmentName = _lookup_organizationUnitRepository.GetAll().Where(u => departids.Contains((long)u.Id)).Select(u => u.DisplayName).Where(name => !string.IsNullOrEmpty(name));
+            //        dName = string.Join(", ", departmentName);
 
-                }
+            //    }
 
-                // Assigned By
-                if (Assignedby != null)
-                {
-                    try
-                    {
-                        var by = Assignedby.Split(',').Select(item => item.Trim()).Where(id => long.TryParse(id, out _)).Select(long.Parse).ToList();
-                        var assByName = alluser.Where(u => by.Contains((long)u.Id)).Select(u => u.FullName).Where(name => !string.IsNullOrEmpty(name));
-                        assignedByName = string.Join(", ", assByName);
-                    }
-                    catch (Exception ex)
-                    {
-                        var error = ex.Message.ToString();
-                    }
-                }                
-                // Assigned to
-                if (assignedTo1 != null)
-                {
-                    //var to = assignedTo1.Split(',').Select(item => item.Trim()).Where(id => long.TryParse(id, out _)).Select(long.Parse).ToList();
-                    //var assToName = alluser.Where(u => to.Contains((long)u.Id)).Select(u => u.FullName).Where(name => !string.IsNullOrEmpty(name));
-                    //assignedToName = string.Join(", ", assToName);
-                    try
-                    {
-                        var to = assignedTo1.Split(',').Select(item => item.Trim()).Where(id => long.TryParse(id, out _)).Select(long.Parse).ToList();
-                        var assToName = alluser.Where(u => to.Contains((long)u.Id)).Select(u => u.FullName).Where(name => !string.IsNullOrEmpty(name));
-                        assignedToName = string.Join(", ", assToName);
-                    }
-                    catch (Exception ex)
-                    {
-                        var error = ex.Message.ToString();
-                    }
-                }
+            //    // Assigned By
+            //    if (Assignedby != null)
+            //    {
+            //        try
+            //        {
+            //            var by = Assignedby.Split(',').Select(item => item.Trim()).Where(id => long.TryParse(id, out _)).Select(long.Parse).ToList();
+            //            var assByName = alluser.Where(u => by.Contains((long)u.Id)).Select(u => u.FullName).Where(name => !string.IsNullOrEmpty(name));
+            //            assignedByName = string.Join(", ", assByName);
+            //        }
+            //        catch (Exception ex)
+            //        {
+            //            var error = ex.Message.ToString();
+            //        }
+            //    }                
+            //    // Assigned to
+            //    if (assignedTo1 != null)
+            //    {
+                    
+            //        try
+            //        {
+            //            var to = assignedTo1.Split(',').Select(item => item.Trim()).Where(id => long.TryParse(id, out _)).Select(long.Parse).ToList();
+            //            var assToName = alluser.Where(u => to.Contains((long)u.Id)).Select(u => u.FullName).Where(name => !string.IsNullOrEmpty(name));
+            //            assignedToName = string.Join(", ", assToName);
+            //        }
+            //        catch (Exception ex)
+            //        {
+            //            var error = ex.Message.ToString();
+            //        }
+            //    }
 
-                // status
-                if (Status != null)
-                {
-                    var st = Status.Split(',').Select(item => item.Trim()).Where(id => long.TryParse(id, out _)).Select(long.Parse).ToList();
-                    var staName = statuses.Where(u => st.Contains(long.Parse(u.Value))).Select(u => u.Text).Where(name => !string.IsNullOrEmpty(name));
-                    astatName = string.Join(", ", staName);
+            //    // status
+            //    if (Status != null)
+            //    {
+            //        var st = Status.Split(',').Select(item => item.Trim()).Where(id => long.TryParse(id, out _)).Select(long.Parse).ToList();
+            //        var staName = statuses.Where(u => st.Contains(long.Parse(u.Value))).Select(u => u.Text).Where(name => !string.IsNullOrEmpty(name));
+            //        astatName = string.Join(", ", staName);
 
-                }
+            //    }
 
-                // Priority
-                if (Priority != null)
-                {
-                    var pri = Priority.Split(',').Select(item => item.Trim()).Where(id => long.TryParse(id, out _)).Select(long.Parse).ToList();
-                    var priName = statuses.Where(u => pri.Contains(long.Parse(u.Value))).Select(u => u.Text).Where(name => !string.IsNullOrEmpty(name));
-                     priritName = string.Join(", ", priName);
-                }
+            //    // Priority
+            //    if (Priority != null)
+            //    {
+            //        var pri = Priority.Split(',').Select(item => item.Trim()).Where(id => long.TryParse(id, out _)).Select(long.Parse).ToList();
+            //        var priName = priority.Where(u => pri.Contains(long.Parse(u.Value))).Select(u => u.Text).Where(name => !string.IsNullOrEmpty(name));
+            //         priritName = string.Join(", ", priName);
+            //    }
                 
 
-                var assignedByList = !string.IsNullOrEmpty(Assignedby) ? Assignedby.Split(',').Select(int.Parse).ToList() : new List<int>();
-                var assignedToList = !string.IsNullOrEmpty(assignedTo1) ? assignedTo1.Split(',').Select(int.Parse).ToList() : new List<int>();
-                var statusList = !string.IsNullOrEmpty(Status) ? Status.Split(',').Select(int.Parse).ToList() : new List<int>();
-                var priorityList = !string.IsNullOrEmpty(Priority) ? Priority.Split(',').Select(int.Parse).ToList() : new List<int>();
+            //    var assignedByList = !string.IsNullOrEmpty(Assignedby) ? Assignedby.Split(',').Select(int.Parse).ToList() : new List<int>();
+            //    var assignedToList = !string.IsNullOrEmpty(assignedTo1) ? assignedTo1.Split(',').Select(int.Parse).ToList() : new List<int>();
+            //    var statusList = !string.IsNullOrEmpty(Status) ? Status.Split(',').Select(int.Parse).ToList() : new List<int>();
+            //    var priorityList = !string.IsNullOrEmpty(Priority) ? Priority.Split(',').Select(int.Parse).ToList() : new List<int>();
 
+               
 
+            //                   var viewModel = (from at in TaskStatusList
+            //                     join tl in await _todolistsAppService.GetTasks() on at.Id equals tl.Todolist.Status
+            //                     where tl.Assignees.Count != 0
+            //                     select new TodolistDto
+            //                     {
+            //                         Title = tl == null ? string.Empty : tl.Todolist.Title,
+            //                         Description = tl == null ? string.Empty : tl.Todolist.Description,
+            //                         AutoCode = tl == null ? string.Empty : tl.Todolist.AutoCode,
+            //                         TenantId = tl.Todolist.TenantId,
+            //                         DueDate = tl == null ? null : tl.Todolist.DueDate,
+            //                         CreationTime = tl == null ? DateTime.Now : tl.Todolist.CreationTime,
+            //                         Id = tl == null ? 0 : tl.Todolist.Id,
+            //                         ParentId = tl == null ? 0 : tl.Todolist.ParentId,
+            //                         CreatorUserId = tl == null ? null : tl.Todolist.CreatorUserId == null ? null : tl.Todolist.CreatorUserId,
+            //                         Assignees = tl == null ? null : tl.Assignees,
+            //                         Status = tl == null ? null : tl.Todolist.Status == null ? null : tl.Todolist.Status,
+            //                         StatusName = at?.StatusName ?? string.Empty,
+            //                         RId = at?.Id ?? null,
+            //                         Favorite = tl == null ? false : tl.Todolist.Favorite,
+            //                         FileAttachedCount = tl == null ? 0 : tl.FileAttachedCount,
+            //                         CommentCount = tl == null ? 0 : tl.CommentCount,
+            //                         SubTaskCount = tl == null ? 0 : tl.SubTaskCount,
+            //                         Priority = tl == null ? null : tl.Todolist.Priority == null ? null : tl.Todolist.Priority,
+            //                         Progress = tl == null ? null : tl.Todolist.Progress == null ? null : tl.Todolist.Progress,
+            //                         CreatedOn = tl == null ? null : tl.Todolist.CreationTime.ToString("dd/MM/yyyy") == null ? null : tl.Todolist.CreationTime.ToString("dd/MM/yyyy"),
+            //                         Company = comp.Where(x => x.UserId == tl.Todolist.AssignedTo).Select(x => x.CompanyName).FirstOrDefault(),
+            //                         Department = dep.Where(x => x.UserId == tl.Todolist.AssignedTo).Select(x => x.DepartmentName).FirstOrDefault(),
+            //                         RICompany = companyID == null ? "All" : cName,
+            //                         RIDepartment = departmentID == null ? "All" : dName,
+            //                         AssignedByTypeName = Assignedby == null ? "All" : assignedByName,
+            //                         AsigneeToName = assignedTo1 == null ? "All" : assignedToName,
+            //                         StautusTypeName = Status == null ? "All" : astatName,
+            //                         PriorityTypeName = Priority == null ? "All" : priritName,
+            //                         AssignedByName = alluser.Where(x=>x.Id== tl.Todolist.CreatorUserId).Select(x=>x.FullName).FirstOrDefault(),
+            //                         DateRange = (From == null || To == null) ? "All" : $"{From:yyyy-MM-dd} to {To:yyyy-MM-dd}",
 
-                var viewModel = (from at in TaskStatusList
-                                 join tl in await _todolistsAppService.GetTasks() on at.Id equals tl.Todolist.Status
-                                 where tl.Assignees.Count != 0
-                                 select new TodolistDto
-                                 {
-                                     Title = tl == null ? string.Empty : tl.Todolist.Title,
-                                     Description = tl == null ? string.Empty : tl.Todolist.Description,
-                                     AutoCode = tl == null ? string.Empty : tl.Todolist.AutoCode,
-                                     TenantId = tl.Todolist.TenantId,
-                                     DueDate = tl == null ? null : tl.Todolist.DueDate,
-                                     CreationTime = tl == null ? DateTime.Now : tl.Todolist.CreationTime,
-                                     Id = tl == null ? 0 : tl.Todolist.Id,
-                                     ParentId = tl == null ? 0 : tl.Todolist.ParentId,
-                                     CreatorUserId = tl == null ? null : tl.Todolist.CreatorUserId == null ? null : tl.Todolist.CreatorUserId,
-                                     Assignees = tl == null ? null : tl.Assignees,
-                                     Status = tl == null ? null : tl.Todolist.Status == null ? null : tl.Todolist.Status,
-                                     StatusName = at?.StatusName ?? string.Empty,
-                                     RId = at?.Id ?? null,
-                                     Favorite = tl == null ? false : tl.Todolist.Favorite,
-                                     FileAttachedCount = tl == null ? 0 : tl.FileAttachedCount,
-                                     CommentCount = tl == null ? 0 : tl.CommentCount,
-                                     SubTaskCount = tl == null ? 0 : tl.SubTaskCount,
-                                     Priority = tl == null ? null : tl.Todolist.Priority == null ? null : tl.Todolist.Priority,
-                                     Progress = tl == null ? null : tl.Todolist.Progress == null ? null : tl.Todolist.Progress,
-                                     CreatedOn = tl == null ? null : tl.Todolist.CreationTime.ToString("dd/MM/yyyy") == null ? null : tl.Todolist.CreationTime.ToString("dd/MM/yyyy"),
-                                     Company = companyID == null ? "All" : cName,
-                                     Department = departmentID == null ? "All" : dName,
-                                     AssignedByTypeName = Assignedby == null ? "All" : assignedByName,
-                                     AsigneeToName = assignedTo1 == null ? "All" : assignedToName,
-                                     StautusTypeName = Status == null ? "All" : astatName,
-                                     PriorityTypeName = Priority == null ? "All" : priritName,
-                                     AssignedByName = alluser.Where(x=>x.Id== tl.Todolist.CreatorUserId).Select(x=>x.FullName).FirstOrDefault(),
-                                     DateRange = $"{From:yyyy-MM-dd} to {To:yyyy-MM-dd}",
+            //                     }).AsQueryable()
+            //                 .WhereIf(assignedToList.Any(), c => c.Assignees.Any(d => assignedToList.Contains((int)d.Id)))
+            //                 .WhereIf(statusList.Any(), c => statusList.Contains(c.Status ?? 0))
+            //                 .WhereIf(priorityList.Any(), c => priorityList.Contains(c.Priority ?? 0))
+            //                 .WhereIf(assignedByList.Any(), c => c.CreatorUserId.HasValue && assignedByList.Contains((int)c.CreatorUserId.Value))
+            //                 .WhereIf(!string.IsNullOrEmpty(Title), c => c.Title.Contains(Title))
+            //                 .WhereIf(From.HasValue, c => c.CreationTime >= From)
+            //                 .WhereIf(To.HasValue, c => c.CreationTime <= To)
+            //                 .OrderByDescending(c => c.Id).ToList();
 
-                                 }).AsQueryable()
-                             .WhereIf(assignedToList.Any(), c => c.Assignees.Any(d => assignedToList.Contains((int)d.Id)))
-                             .WhereIf(statusList.Any(), c => statusList.Contains(c.Status ?? 0))
-                             .WhereIf(priorityList.Any(), c => priorityList.Contains(c.Priority ?? 0))
-                             .WhereIf(assignedByList.Any(), c => c.CreatorUserId.HasValue && assignedByList.Contains((int)c.CreatorUserId.Value))
-                             .WhereIf(!string.IsNullOrEmpty(Title), c => c.Title.Contains(Title))
-                             .WhereIf(From.HasValue, c => c.CreationTime >= From)
-                             .WhereIf(To.HasValue, c => c.CreationTime <= To)
-                             .OrderByDescending(c => c.Id).ToList();
+            //    var count = viewModel.Count();
 
-                //var filterInformationList = new List<ReportFilterInformationDto>
-                //       {
-                //             new ReportFilterInformationDto
-                //              {
-                //                RICompany = companyID == null ? "All" : cName,
-                //                RIDepartment = departmentID == null ? "All" : dName,
-                //                AssignedByTypeName = Assignedby == null ? "All" : assignedByName,
-                //                AsigneeToName = assignedTo1 == null ? "All" : assignedToName,
-                //                StautusTypeName = Status == null ? "All" : astatName,
-                //                PriorityTypeName = Priority == null ? "All" : priritName,
-                //                DateRange = (From == null || To == null) ? "All" : $"{From:yyyy-MM-dd} to {To:yyyy-MM-dd}"
-                //              }
-                //        };
+            //    if (!viewModel.Any())
+            //    {
+            //        viewModel.Add(new TodolistDto
+            //        {
+            //            Title = string.Empty,
+            //            Description = string.Empty,
+            //            AutoCode = string.Empty,
+            //            TenantId = null,
+            //            DueDate = null,
+            //            CreationTime = DateTime.Now,
+            //            Id = 0,
+            //            ParentId = 0,
+            //            CreatorUserId = null,
+            //            Assignees = null,
+            //            Status = null,
+            //            StatusName = string.Empty,
+            //            RId = null,
+            //            Favorite = false,
+            //            FileAttachedCount = 0,
+            //            CommentCount = 0,
+            //            SubTaskCount = 0,
+            //            Priority = null,
+            //            Progress = null,
+            //            CreatedOn = null,
+            //            Company = null,
+            //            Department = null,
+            //            RICompany = companyID == null ? "All" : cName,
+            //            RIDepartment = departmentID == null ? "All" : dName,
+            //            AssignedByTypeName = Assignedby == null ? "All" : assignedByName,
+            //            AsigneeToName = assignedTo1 == null ? "All" : assignedToName,
+            //            StautusTypeName = Status == null ? "All" : astatName,
+            //            PriorityTypeName = Priority == null ? "All" : priritName,
+            //            AssignedByName = null,
+            //            DateRange = (From == null || To == null) ? "All" : $"{From:yyyy-MM-dd} to {To:yyyy-MM-dd}",
+            //        });
+            //    }
+
                 var report = new TaskTodoReport();
                 report.DataSource = viewModel;
                 return View(report);
@@ -1449,7 +1500,7 @@ namespace GRC.Web.Areas.App.Controllers
         [HttpGet]
         public async Task<JsonResult> GetDeparmentofUserM(string? department, string? companyId)
         {
-            if (string.IsNullOrEmpty(department) && string.IsNullOrEmpty(companyId))
+            if (string.IsNullOrEmpty(department) && string.IsNullOrEmpty(companyId) || string.IsNullOrEmpty(department) && !string.IsNullOrEmpty(companyId))
             {
                 var assignedTo = await _todolistsAppService.GetAllUserForTableDropdownAssignTo();
                 var viewModel = new TodoListDepartmentUserCompanyDto()
@@ -1470,7 +1521,7 @@ namespace GRC.Web.Areas.App.Controllers
             {
                 var viewModel = new TodoListDepartmentUserCompanyDto()
                 {
-                    User = await _todolistsAppService.GetAllUserForDeparmentTableDropdownM(department,companyId)
+                    User = await _todolistsAppService.GetAllUserForDeparmentTableDropdownM(department, companyId)
                 };
                 return Json(viewModel);
             }
