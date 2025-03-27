@@ -1193,6 +1193,10 @@ namespace GRC.Migrations
                     b.Property<DateTime?>("DeletionTime")
                         .HasColumnType("datetime2");
 
+                    b.Property<string>("Discriminator")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("DisplayName")
                         .IsRequired()
                         .HasColumnType("nvarchar(128)")
@@ -1220,6 +1224,8 @@ namespace GRC.Migrations
                     b.HasIndex("TenantId", "Code");
 
                     b.ToTable("AbpOrganizationUnits");
+
+                    b.HasDiscriminator<string>("Discriminator").HasValue("OrganizationUnit");
                 });
 
             modelBuilder.Entity("Abp.Organizations.OrganizationUnitRole", b =>
@@ -1921,6 +1927,9 @@ namespace GRC.Migrations
 
                     b.Property<long?>("OrganizationUnitId")
                         .HasColumnType("bigint");
+
+                    b.Property<int?>("OrganizationUnitLogo")
+                        .HasColumnType("int");
 
                     b.Property<long?>("ParentOrganizationUnitId")
                         .HasColumnType("bigint");
@@ -18003,6 +18012,38 @@ namespace GRC.Migrations
                     b.ToTable("AbpPermissions");
 
                     b.HasDiscriminator().HasValue("UserPermissionSetting");
+                });
+
+            modelBuilder.Entity("GRC.Organizations.OrganizationUnitExtended", b =>
+                {
+                    b.HasBaseType("Abp.Organizations.OrganizationUnit");
+
+                    b.Property<string>("LogoFileType")
+                        .HasColumnType("nvarchar(64)")
+                        .HasMaxLength(64);
+
+                    b.Property<Guid?>("LogoId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Mission")
+                        .HasColumnType("nvarchar(max)")
+                        .HasMaxLength(65536);
+
+                    b.Property<string>("QualityPolicy")
+                        .HasColumnType("nvarchar(max)")
+                        .HasMaxLength(65536);
+
+                    b.Property<string>("Values")
+                        .HasColumnType("nvarchar(max)")
+                        .HasMaxLength(65536);
+
+                    b.Property<string>("Vision")
+                        .HasColumnType("nvarchar(max)")
+                        .HasMaxLength(65536);
+
+                    b.ToTable("AbpOrganizationUnits");
+
+                    b.HasDiscriminator().HasValue("OrganizationUnitExtended");
                 });
 
             modelBuilder.Entity("Abp.Authorization.Roles.RoleClaim", b =>

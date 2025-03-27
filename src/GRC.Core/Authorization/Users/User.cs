@@ -59,6 +59,8 @@ namespace GRC.Authorization.Users
         public OrganizationUnit OrganizationUnitFK { get; set; }
 
         public long? ParentOrganizationUnitId { get; set; }
+        public int? OrganizationUnitLogo { get; set; }
+
 
         public User()
         {

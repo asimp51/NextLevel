@@ -1,5 +1,7 @@
 ﻿using Abp.Application.Services.Dto;
 using Microsoft.AspNetCore.Mvc.Rendering;
+using System.ComponentModel.DataAnnotations;
+using System;
 
 namespace GRC.Organizations.Dto
 {
@@ -7,6 +9,12 @@ namespace GRC.Organizations.Dto
     {
         public long? ParentId { get; set; }
 
+        public  Guid? LogoId { get; set; }
+        public virtual byte[] Bytes { get; set; }
+        public virtual string Image { get; set; }
+
+
+        public string LogoFileType { get; set; }
         public string Code { get; set; }
 
         public string DisplayName { get; set; }

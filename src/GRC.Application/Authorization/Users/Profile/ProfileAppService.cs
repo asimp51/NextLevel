@@ -32,6 +32,14 @@ using System.Collections.Generic;
 using Abp.Authorization.Users;
 using GRC.Organizations;
 using GRC.Sessions;
+using Abp.Domain.Repositories;
+using Abp.Organizations;
+using GRC.MultiTenancy;
+using GRC.StoreProcedure;
+using GRC.EntityFrameworkCore.StoreProcedure;
+using Microsoft.Data.SqlClient;
+using GRC.MRM.Dtos;
+using GRC.Organizations.Dto;
 
 namespace GRC.Authorization.Users.Profile
 {
@@ -53,7 +61,9 @@ namespace GRC.Authorization.Users.Profile
         private readonly IUserEmailer _userEmailer;
         private readonly ISettingStore _settingStore;
         private readonly ITypedCache<string, Dictionary<string, SettingInfo>> _userSettingCache;
-        private readonly OrganizationUnitManager _organizationUnitManager;
+        private readonly Sessions.OrganizationUnitManager _organizationUnitManager;
+        private readonly IRepository<OrganizationUnitExtended, long> _organizationUnitRepository;
+        private readonly IStoreProcedureRepository _storeProcedureRepository;
 
         public ProfileAppService(
             IBinaryObjectManager binaryObjectManager,
@@ -67,9 +77,13 @@ namespace GRC.Authorization.Users.Profile
             ProfileImageServiceFactory profileImageServiceFactory,
             IUserEmailer userEmailer,
             ISettingStore settingStore,
-           OrganizationUnitManager organizationUnitManager)
+           Sessions.OrganizationUnitManager organizationUnitManager,
+           IStoreProcedureRepository storeProcedureRepository,
+           IRepository<OrganizationUnitExtended, long> organizationUnitRepository)
         {
+            _storeProcedureRepository = storeProcedureRepository;
             _organizationUnitManager = organizationUnitManager;
+            _organizationUnitRepository = organizationUnitRepository;
             _binaryObjectManager = binaryObjectManager;
             _timeZoneService = timezoneService;
             _friendshipManager = friendshipManager;
@@ -239,6 +253,19 @@ namespace GRC.Authorization.Users.Profile
             );
         }
 
+        public async Task<OrganizationUnitDto> UpdateDiscriminator(long Id)
+        {
+            //var query = $"EXEC UpdateDiscriminator @Id = '{Id}', @TenantId = '{AbpSession.TenantId ?? 0}'";
+            //await _storeProcedureRepository.SetStoreProcedureService(query);
+            var parameters = new SqlParameter[] {
+                new  SqlParameter("@TenantId", AbpSession.TenantId ?? 0),
+                                new  SqlParameter("@Id", Id)
+
+            };
+            var data = ObjectMapper.Map<List<OrganizationUnitDto>>(await _storeProcedureRepository.GetStoreProcedureService("UpdateDiscriminator", parameters));
+            return data[0];
+        }
+
         public async Task UpdateCurrentUserProfile(CurrentUserProfileEditDto input)
         {
             var user = await GetCurrentUserAsync();
@@ -311,6 +338,47 @@ namespace GRC.Authorization.Users.Profile
             }
 
             await UpdateProfilePictureForUser(userId, input);
+        }
+
+        public async Task UpdateLogo(UpdateProfilePictureInput input)
+        {
+            await UpdateLogoForOrganisationUnit(input);
+        }
+
+        private async Task UpdateLogoForOrganisationUnit(UpdateProfilePictureInput input)
+        {
+
+
+            byte[] byteArray;
+
+            var imageBytes = _tempFileCacheManager.GetFile(input.FileToken);
+
+            if (imageBytes == null)
+            {
+                throw new UserFriendlyException("There is no such image file with the token: " + input.FileToken);
+            }
+
+            byteArray = imageBytes;
+
+            if (byteArray.Length > MaxProfilePictureBytes)
+            {
+                throw new UserFriendlyException(L("ResizedProfilePicture_Warn_SizeLimit",
+                    AppConsts.ResizedMaxProfilePictureBytesUserFriendlyValue));
+            }
+
+            var OU = await _organizationUnitRepository.FirstOrDefaultAsync((int)input.OrganizationUnitId);
+
+            if (OU.LogoId.HasValue)
+            {
+                await _binaryObjectManager.DeleteAsync((Guid)OU.LogoId);
+            }
+
+            var storedFile = new BinaryObject(OU.TenantId, byteArray,
+               $"Company Logo of {OU.DisplayName}. {DateTime.UtcNow}");
+            await _binaryObjectManager.SaveAsync(storedFile);
+
+            OU.LogoId = storedFile.Id;
+            OU.LogoFileType = input.ContentType;
         }
 
         public async Task<bool> VerifyAuthenticatorCode(VerifyAuthenticatorCodeInput input)

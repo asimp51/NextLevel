@@ -10,6 +10,11 @@ using GRC.Timing.Dto;
 using GRC.Web.Areas.App.Models.Profile;
 using GRC.Web.Controllers;
 using GRC.Authorization.Users.Profile.Dto;
+using Abp.Domain.Repositories;
+using Abp.Organizations;
+using GRC.Organizations;
+using System.Linq;
+using Microsoft.EntityFrameworkCore;
 
 namespace GRC.Web.Areas.App.Controllers
 {
@@ -20,15 +25,18 @@ namespace GRC.Web.Areas.App.Controllers
         private readonly IProfileAppService _profileAppService;
         private readonly ITimingAppService _timingAppService;
         private readonly ITenantCache _tenantCache;
+        private readonly IRepository<OrganizationUnit, long> _organizationUnitRepository;
 
         public ProfileController(
             IProfileAppService profileAppService,
             ITimingAppService timingAppService, 
-            ITenantCache tenantCache)
+            ITenantCache tenantCache,
+           IRepository<OrganizationUnit, long> organizationUnitRepository)
         {
             _profileAppService = profileAppService;
             _timingAppService = timingAppService;
             _tenantCache = tenantCache;
+            _organizationUnitRepository = organizationUnitRepository;
         }
 
         public async Task<PartialViewResult> MySettingsModal()
@@ -65,6 +73,14 @@ namespace GRC.Web.Areas.App.Controllers
         public PartialViewResult ChangePictureModal()
         {
             return PartialView("_ChangePictureModal");
+        }
+        public async Task<PartialViewResult> ChangeLogoModal(long OUId)
+        {
+           var OU= await _profileAppService.UpdateDiscriminator(OUId);
+
+            ViewBag.OULogoId = OU.LogoId;
+            ViewBag.OrganizationId = OUId;
+            return PartialView("_ChangeLogoModal");
         }
 
         public PartialViewResult ChangePasswordModal()

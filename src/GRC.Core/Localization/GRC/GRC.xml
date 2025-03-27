@@ -4252,6 +4252,11 @@
     <text name="AddSubDepartment">Add sub department</text>
 
     <text name="AddMember">Add member</text>
+	      <text name="AddLogo">Add logo</text>
+	  	      <text name="CompanyLogo">Company logo</text>
+
+	      <text name="ChangeLogo">Change Logo</text>
+
     <text name="SuccessfullyAdded">Successfully added</text>
     <text name="RemoveUserFromOuWarningMessage">Are you sure to remove user {0} from department {1}?</text>
     <text name="SuccessfullyRemoved">Successfully removed</text>

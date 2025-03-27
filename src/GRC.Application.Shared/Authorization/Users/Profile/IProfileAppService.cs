@@ -5,6 +5,7 @@ using Abp.Authorization.Users;
 using GRC.Authorization.Users.Dto;
 using GRC.Authorization.Users.Profile.Dto;
 using GRC.Dto;
+using GRC.Organizations.Dto;
 
 namespace GRC.Authorization.Users.Profile
 {
@@ -17,6 +18,7 @@ namespace GRC.Authorization.Users.Profile
         Task ChangePassword(ChangePasswordInput input);
 
         Task UpdateProfilePicture(UpdateProfilePictureInput input);
+        //Task UpdateLogo(UpdateProfilePictureInput input);
 
         Task<GetPasswordComplexitySettingOutput> GetPasswordComplexitySetting();
 
@@ -35,6 +37,7 @@ namespace GRC.Authorization.Users.Profile
         Task VerifySmsCode(VerifySmsCodeInputDto input);
 
         Task PrepareCollectedData();
+        Task<OrganizationUnitDto> UpdateDiscriminator(long OUId);
 
         Task<GenerateGoogleAuthenticatorKeyOutput> GenerateGoogleAuthenticatorKey();
 

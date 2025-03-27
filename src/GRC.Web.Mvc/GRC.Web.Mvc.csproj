@@ -1550,6 +1550,7 @@
     <None Include="Areas\App\Views\PossibleCauses\Index.cshtml" />
     <None Include="Areas\App\Views\PossibleCauses\_CreateOrEditModal.cshtml" />
     <None Include="Areas\App\Views\PossibleCauses\_ViewPossibleCauseModal.cshtml" />
+    <None Include="Areas\App\Views\Profile\_ChangeLogoModal.cshtml" />
     <None Include="Areas\App\Views\Profile\_ChangePasswordModal.cshtml" />
     <None Include="Areas\App\Views\Profile\_ChangePictureModal.cshtml" />
     <None Include="Areas\App\Views\Profile\_CreateNewUserDelegationModal.cshtml" />

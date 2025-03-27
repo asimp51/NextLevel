@@ -13,6 +13,8 @@ namespace GRC.Dto
         [Required]
         public string FileToken { get; set; }
 
+        public virtual long? OrganizationUnitId { get; set; }
+
         public FileDto()
         {
             
