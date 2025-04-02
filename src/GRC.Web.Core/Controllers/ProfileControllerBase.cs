@@ -16,6 +16,9 @@ using GRC.Authorization.Users.Profile.Dto;
 using GRC.Dto;
 using GRC.Storage;
 using GRC.Web.Helpers;
+using Abp.Domain.Repositories;
+using Abp.Organizations;
+using GRC.Authorization.Users;
 
 namespace GRC.Web.Controllers
 {
@@ -23,7 +26,8 @@ namespace GRC.Web.Controllers
     {
         private readonly ITempFileCacheManager _tempFileCacheManager;
         private readonly IProfileAppService _profileAppService;
-        
+       
+
         private const int MaxProfilePictureSize = 5242880; //5MB
 
         protected ProfileControllerBase(
@@ -133,7 +137,7 @@ namespace GRC.Web.Controllers
             }
         }
 
-
+       
         [AllowAnonymous]
         public FileResult GetDefaultProfilePicture()
         {

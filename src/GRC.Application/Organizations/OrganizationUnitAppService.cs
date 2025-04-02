@@ -87,6 +87,32 @@ namespace GRC.Organizations
             get;
             set;
         }
+
+        public async Task<List<OrganizationUnitDto>> GetOrganizationUnit()
+        {
+          
+
+            var organizationUnits = await (from ou in _organizationUnitRepository.GetAll().OfType<OrganizationUnitExtended>()
+                                           join bo in _binaryObjectRepository.GetAll() on ou.LogoId equals bo.Id into oubo
+                                           from bo in oubo.DefaultIfEmpty() // Left join to include organization units without binary objects  
+                                         where ou.ParentId==null
+                                           select new OrganizationUnitDto
+                                           {
+                                               Id = ou.Id,
+                                               DisplayName = ou.DisplayName,
+                                               ParentId = ou.ParentId,
+                                               LogoId = ou.LogoId,
+                                               LogoFileType = ou.LogoFileType,
+                                               Image = bo.Bytes == null ? null : Convert.ToBase64String(bo.Bytes),
+                                               Bytes = bo.Bytes,
+                                               Code = ou.Code
+                                           }).ToListAsync();
+            return organizationUnits;
+
+
+        }
+
+
         public async Task<ListResultDto<OrganizationUnitDto>> GetOrganizationUnits()
         {
             //var organizationUnits =  await _organizationUnitRepository.GetAll()

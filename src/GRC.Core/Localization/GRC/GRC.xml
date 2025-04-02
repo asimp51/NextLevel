@@ -3678,7 +3678,7 @@
     <text name="New">New</text>
     <text name="GeneralInformation">General Information</text>
     <text name="Summary">Summary</text>
-    <text name="EnvironmentalScan">Environmental Scan</text>
+    <text name="RiskTaxonomyScan">Risk Taxonomy Scan</text>
     <text name="StrategicGoals">Strategic Goals</text>
     <text name="DepartmentalObjectives">Departmental Objectives</text>
     <text name="AddEditStrategicGoal">Add / Edit Strategic Goal To Each Priority / Pillar</text>

@@ -40,6 +40,7 @@ using GRC.EntityFrameworkCore.StoreProcedure;
 using Microsoft.Data.SqlClient;
 using GRC.MRM.Dtos;
 using GRC.Organizations.Dto;
+using GRC.Dto;
 
 namespace GRC.Authorization.Users.Profile
 {
@@ -64,7 +65,7 @@ namespace GRC.Authorization.Users.Profile
         private readonly Sessions.OrganizationUnitManager _organizationUnitManager;
         private readonly IRepository<OrganizationUnitExtended, long> _organizationUnitRepository;
         private readonly IStoreProcedureRepository _storeProcedureRepository;
-
+        private readonly IRepository<User, long> _lookup_userRepository;
         public ProfileAppService(
             IBinaryObjectManager binaryObjectManager,
             ITimeZoneService timezoneService,
@@ -79,7 +80,8 @@ namespace GRC.Authorization.Users.Profile
             ISettingStore settingStore,
            Sessions.OrganizationUnitManager organizationUnitManager,
            IStoreProcedureRepository storeProcedureRepository,
-           IRepository<OrganizationUnitExtended, long> organizationUnitRepository)
+           IRepository<OrganizationUnitExtended, long> organizationUnitRepository,
+           IRepository<User, long> lookup_userRepository)
         {
             _storeProcedureRepository = storeProcedureRepository;
             _organizationUnitManager = organizationUnitManager;
@@ -96,7 +98,7 @@ namespace GRC.Authorization.Users.Profile
             _userEmailer = userEmailer;
             _settingStore = settingStore;
             _userSettingCache = cacheManager.GetUserSettingsCache();
-
+            _lookup_userRepository = lookup_userRepository;
             AppUrlService = NullAppUrlService.Instance;
         }
 
@@ -338,6 +340,15 @@ namespace GRC.Authorization.Users.Profile
             }
 
             await UpdateProfilePictureForUser(userId, input);
+        }
+
+        public async Task ChangeLogo(LogoDto input)
+        {
+            // var Ou = await _organizationUnitRepository.FirstOrDefaultAsync(c => c.Id == input.OrganizationUnitId);
+            var User = await _lookup_userRepository.FirstOrDefaultAsync(c => c.Id == input.UserId);
+            User.OrganizationUnitLogo = (int)input.OrganizationUnitId;
+            await _lookup_userRepository.UpdateAsync(User);
+
         }
 
         public async Task UpdateLogo(UpdateProfilePictureInput input)

@@ -18,8 +18,7 @@ namespace GRC.Authorization.Users.Profile
         Task ChangePassword(ChangePasswordInput input);
 
         Task UpdateProfilePicture(UpdateProfilePictureInput input);
-        //Task UpdateLogo(UpdateProfilePictureInput input);
-
+      //  Task ChangeLogo(FileDto input);
         Task<GetPasswordComplexitySettingOutput> GetPasswordComplexitySetting();
 
         Task<GetProfilePictureOutput> GetProfilePicture();

@@ -14,6 +14,8 @@ namespace GRC.Dto
         public string FileToken { get; set; }
 
         public virtual long? OrganizationUnitId { get; set; }
+        public virtual long? UserId { get; set; }
+
 
         public FileDto()
         {
@@ -26,5 +28,17 @@ namespace GRC.Dto
             FileType = fileType;
             FileToken = Guid.NewGuid().ToString("N");
         }
+    }
+
+    public class LogoDto
+    {
+    
+
+        public virtual long? OrganizationUnitId { get; set; }
+        public virtual long? UserId { get; set; }
+
+
+     
+      
     }
 }
