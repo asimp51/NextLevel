@@ -61,6 +61,17 @@
             changeProfilePictureModal.open();
         });
 
+        var changeLogoModal = new app.ModalManager({
+            viewUrl: abp.appPath + 'App/Profile/AddUserLogoModal',
+            scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/Profile/_AddUserLogoModal.js',
+            modalClass: 'ChangeLogoModal'
+        });
+
+        $('#UserChangeLogo').click(function (e) {
+            e.preventDefault();
+            changeLogoModal.open();
+        });
+
         // Login attempts
         var userLoginAttemptsModal = new app.ModalManager({
             viewUrl: abp.appPath + 'App/Users/LoginAttemptsModal',

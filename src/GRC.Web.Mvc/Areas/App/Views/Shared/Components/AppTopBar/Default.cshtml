@@ -714,7 +714,11 @@
                 </span>
             </a>
             <div class="dropdown-divider m-0"></div>
-
+                <a href="#" class="dropdown-item" data-action="app-changeprofile" id="UserChangeLogo">
+                    <span class="flaticon-logo-1">
+                        @L("ChangeLogo")
+                    </span>
+                </a>
             <a href="#" class="dropdown-item" data-action="app-reset">
                 <span data-i18n="drpdwn.reset_layout">Reset Layout</span>
             </a>
@@ -730,7 +734,11 @@
                     <span data-i18n="drpdwn.print">Print</span>
                     <i class="float-right text-muted fw-n">Ctrl + P</i>
                 </a>*@
-            <div class="dropdown-multilevel dropdown-multilevel-left">
+
+
+@*        language div
+ *@                
+                <div class="dropdown-multilevel dropdown-multilevel-left">
                 <div class="dropdown-item">
                     <i class="@Model.CurrentLanguage.Icon" aria-label="@Model.CurrentLanguage.Icon"></i>
                     Language

@@ -180,6 +180,7 @@
             },
             success: function (response) {
                 if (response.success) {
+                    debugger;
                     refreshLogo(abp.appPath + 'TenantCustomization/GetLogo?tenantId=' + response.result.tenantId + '&t=' + new Date().getTime());
                     abp.notify.info(app.localize('SavedSuccessfully'));
                 } else {
@@ -190,12 +191,13 @@
 
         $('#SettingsLogoUploadForm button[type=reset]').click(function () {
             _tenantSettingsService.clearLogo().done(function () {
-                refreshLogo(abp.appPath + 'Common/Images/logo with white bg-01.png');
+                refreshLogo(abp.appPath + 'Common/Images/transparent_background.png');
                 abp.notify.info(app.localize('ClearedSuccessfully'));
             });
         });
 
         function refreshLogo(url) {
+            debugger
             $('.kt-header__brand-logo-default').attr('src', url);
         }
 

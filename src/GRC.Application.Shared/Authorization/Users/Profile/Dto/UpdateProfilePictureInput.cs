@@ -10,6 +10,9 @@ namespace GRC.Authorization.Users.Profile.Dto
         [MaxLength(400)]
         public string FileToken { get; set; }
 
+        public string ContentType { get; set; }
+        public string FileType { get; set; }
+
         public int X { get; set; }
 
         public int Y { get; set; }
@@ -19,6 +22,8 @@ namespace GRC.Authorization.Users.Profile.Dto
         public int Height { get; set; }
 
         public long? UserId { get; set; }
+        public long? OrganizationUnitId { get; set; }
+
         public bool UseGravatarProfilePicture { get; set; }
         public void AddValidationErrors(CustomValidationContext context)
         {

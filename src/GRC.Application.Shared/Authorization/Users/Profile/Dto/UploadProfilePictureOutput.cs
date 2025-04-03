@@ -5,6 +5,9 @@ namespace GRC.Authorization.Users.Profile.Dto
     public class UploadProfilePictureOutput : ErrorInfo
     {
         public string FileName { get; set; }
+        public string ContentType { get; set; }
+
+        public virtual long? OrganizationUnitId { get; set; }
 
         public string FileType { get; set; }
 

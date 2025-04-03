@@ -3678,7 +3678,7 @@
     <text name="New">New</text>
     <text name="GeneralInformation">General Information</text>
     <text name="Summary">Summary</text>
-    <text name="EnvironmentalScan">Environmental Scan</text>
+    <text name="RiskTaxonomyScan">Risk Taxonomy Scan</text>
     <text name="StrategicGoals">Strategic Goals</text>
     <text name="DepartmentalObjectives">Departmental Objectives</text>
     <text name="AddEditStrategicGoal">Add / Edit Strategic Goal To Each Priority / Pillar</text>
@@ -4252,6 +4252,11 @@
     <text name="AddSubDepartment">Add sub department</text>
 
     <text name="AddMember">Add member</text>
+	      <text name="AddLogo">Add logo</text>
+	  	      <text name="CompanyLogo">Company logo</text>
+
+	      <text name="ChangeLogo">Change Logo</text>
+
     <text name="SuccessfullyAdded">Successfully added</text>
     <text name="RemoveUserFromOuWarningMessage">Are you sure to remove user {0} from department {1}?</text>
     <text name="SuccessfullyRemoved">Successfully removed</text>

@@ -20,8 +20,12 @@
                         {
                             @if (itm.Type == 1)
                             {
+                        var progress = Model.KeyResult.Where(c => c.Type == 2 && c.ParentId == itm.Id).Sum(c => c.Progress);
+
                                 <div class="col-sm-12 mb-2">
                                     <div class="box-value">
+                                <div class="progress progress-md"><div class="progress-bar bg-warning" role="progressbar" style="width:@progress%" ; aria-valuenow="@progress" aria-valuemin='0' aria-valuemax='100'> @progress%</div></div>
+
 
                                         <h2>@itm.Description</h2>
                                         @{
@@ -52,8 +56,13 @@
                         {
                             @if (itm.Type == 1)
                             {
+                        var progress = Model.KeyResult.Where(c => c.Type == 2 && c.ParentId == itm.Id).Sum(c => c.Progress);
+
+
                                 <div class="col-sm-6 mb-2">
+
                                     <div class="box-value">
+                                <div class="progress progress-md"><div class="progress-bar bg-warning" role="progressbar" style="width:@progress%" ; aria-valuenow="@progress" aria-valuemin='0' aria-valuemax='100'> @progress%</div></div>
 
                                         <h2>@itm.Description</h2>
                                         @{
@@ -84,8 +93,12 @@
                         {
                             @if (itm.Type == 1)
                             {
+                        var progress = Model.KeyResult.Where(c => c.Type == 2 && c.ParentId == itm.Id).Sum(c => c.Progress);
+
                                 <div class="col-sm-4 mb-2">
                                     <div class="box-value">
+                                <div class="progress progress-md"><div class="progress-bar bg-warning" role="progressbar" style="width:@progress%" ; aria-valuenow="@progress" aria-valuemin='0' aria-valuemax='100'> @progress%</div></div>
+
 
                                         <h2>@itm.Description</h2>
                                         @{
@@ -117,8 +130,12 @@
                         {
                             @if (itm.Type == 1)
                             {
+                        var progress = Model.KeyResult.Where(c => c.Type == 2 && c.ParentId == itm.Id).Sum(c => c.Progress);
+
                                 <div class="col-sm-3 mb-2">
                                     <div class="box-value">
+                                <div class="progress progress-md"><div class="progress-bar bg-warning" role="progressbar" style="width:@progress%" ; aria-valuenow="@progress" aria-valuemin='0' aria-valuemax='100'> @progress%</div></div>
+
 
                                         <h2>@itm.Description</h2>
                                         @{

@@ -4,6 +4,15 @@
         var _organizationUnitService = abp.services.app.organizationUnit;
         var _entityTypeFullName = 'Abp.Organizations.OrganizationUnit';
 
+        function byteArrayToBase64(byteArray) {
+            // Ensure the input is an array-like object  
+            if (!Array.isArray(byteArray) && !(byteArray instanceof Uint8Array)) {
+                throw new Error("Expected an array-like object for byteArray.");
+            }
+
+            // Convert byte array to Base64 string  
+            return btoa(String.fromCharCode.apply(null, byteArray));
+        }
         var _permissions = {
             manageOrganizationTree: abp.auth.hasPermission('Pages.Administration.OrganizationUnits.ManageOrganizationTree'),
             manageMembers: abp.auth.hasPermission('Pages.Administration.OrganizationUnits.ManageMembers'),
@@ -20,6 +29,12 @@
             viewUrl: abp.appPath + 'App/OrganizationUnits/EditModal',
             scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/OrganizationUnits/_EditModal.js',
             modalClass: 'EditOrganizationUnitModal'
+        });
+
+        var changeLogoModal = new app.ModalManager({
+            viewUrl: abp.appPath + 'App/Profile/ChangeLogoModal',
+            scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/Profile/_ChangeLogoModal.js',
+            modalClass: 'ChangeLogoModal'
         });
 
         var _addUserModal = new app.ModalManager({
@@ -137,9 +152,18 @@
                         }
                     },
 
+                    addLogo: {
+                        label: app.localize('AddLogo'),
+                        icon: 'la la-image',
+                        _disabled: node.parent == "#" ? false : true,
+                        action: function () {
+                            changeLogoModal.open({ OUId: node.id });
+                        }
+                    },
+
                     addMember: {
                         label: app.localize('AddMember'),
-                        icon: 'la la-user-plus',
+                        icon: 'la la-users',
                         _disabled: !_permissions.manageMembers,
 
                         action: function () {
@@ -150,7 +174,7 @@
                     addRole: {
                         label: app.localize('AddRole'),
                         icon: 'la la-user-plus',
-                        _disabled: (!_permissions.manageRoles || node.parent == "#") ? true : false,
+                        _disabled: !_permissions.manageRoles, //(!_permissions.manageRoles || node.parent == "#") ? true : false,
                         action: function () {
                             roles.openAddModal();
                         }
@@ -208,6 +232,11 @@
                 _createModal.open({
                     parentId: parentId
                 }, function (newOu) {
+                    debugger
+                    // Assuming newOu.iconByteArray contains your byte array  
+                    // and newOu.mimeType contains the MIME type (e.g., 'image/png', 'image/jpeg')  
+                    //   var base64Icon = byteArrayToBase64(newOu.bytes);
+                    //  var iconUrl = `data:${newOu.logoFileType};base64,${base64Icon}`; 
                     instance.create_node(
                         parentId ? instance.get_node(parentId) : '#',
                         {
@@ -253,12 +282,18 @@
 
             getTreeDataFromServer: function (callback) {
                 _organizationUnitService.getOrganizationUnits({}).done(function (result) {
+                    var base64Icon;
+                    var iconUrl = null;
                     var treeData = _.map(result.items, function (item) {
+                        if (item.parentId == null && item.image != null) {
+                            //   base64Icon = byteArrayToBase64(item.image);
+                            iconUrl = `data:${item.logoFileType};base64,${item.image}`;
+                        }
                         return {
                             id: item.id,
                             parent: item.parentId ? item.parentId : '#',
                             code: item.code,
-                            icon: item.parentId ? "fas fa-folder" : "fas fa-building ",
+                            icon: item.parentId ? "fas fa-folder" : iconUrl ? iconUrl : "fas fa-building",
                             displayName: item.displayName,
                             memberCount: item.memberCount,
                             roleCount: item.roleCount,

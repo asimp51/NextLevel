@@ -120,6 +120,7 @@ using GRC.Notifications.Dto;
 using GRC.Organizations.Dto;
 using GRC.Sessions.Dto;
 using GRC.WebHooks.Dto;
+using GRC.Organizations;
 
 namespace GRC
 {
@@ -808,6 +809,7 @@ namespace GRC
 
             //OrganizationUnit
             configuration.CreateMap<OrganizationUnit, OrganizationUnitDto>();
+            configuration.CreateMap<OrganizationUnitExtended, OrganizationUnitDto>();
 
             //Webhooks
             configuration.CreateMap<WebhookSubscription, GetAllSubscriptionsOutput>();

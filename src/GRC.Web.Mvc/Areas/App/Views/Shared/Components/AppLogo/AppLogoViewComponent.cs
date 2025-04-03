@@ -10,6 +10,10 @@ using GRC.Configuration;
 using GRC.Web.Areas.App.Models.Layout;
 using GRC.Web.Session;
 using GRC.Web.Views;
+using Abp.Domain.Repositories;
+using Abp.Organizations;
+using GRC.Inspection;
+using GRC.Organizations;
 
 
 namespace GRC.Web.Areas.App.Views.Shared.Components.AppLogo
@@ -20,12 +24,15 @@ namespace GRC.Web.Areas.App.Views.Shared.Components.AppLogo
         private readonly IMultiTenancyConfig _multiTenancyConfig;
         private readonly IPerRequestSessionCache _sessionCache;
         private readonly IAbpSession _abpSession;
+        private readonly IRepository<OrganizationUnit, long> _organizationUnitRepository;
+
 
         public AppLogoViewComponent(
             IMultiTenancyConfig multiTenancyConfig,
             IAbpSession abpSession,
             ILanguageManager languageManager,
-            IPerRequestSessionCache sessionCache)
+            IPerRequestSessionCache sessionCache
+            )
         {
             _multiTenancyConfig = multiTenancyConfig;
             _abpSession = abpSession;
@@ -39,10 +46,11 @@ namespace GRC.Web.Areas.App.Views.Shared.Components.AppLogo
             {
                 LoginInformations = await _sessionCache.GetCurrentLoginInformationsAsync(),
                 Languages = _languageManager.GetActiveLanguages().ToList(),
+              //  OrganizationUnitList =await _OrganizationUnitAppService.GetOrganizationUnit(),
                 CurrentLanguage = _languageManager.CurrentLanguage,
                 IsMultiTenancyEnabled = _multiTenancyConfig.IsEnabled,
                 IsImpersonatedLogin = _abpSession.ImpersonatorUserId.HasValue,
-             //   HasUiCustomizationPagePermission = await PermissionChecker.IsGrantedAsync(AppPermissions.Pages_Administration_UiCustomization),
+                //   HasUiCustomizationPagePermission = await PermissionChecker.IsGrantedAsync(AppPermissions.Pages_Administration_UiCustomization),
                 SubscriptionExpireNootifyDayCount = SettingManager.GetSettingValue<int>(AppSettings.TenantManagement.SubscriptionExpireNotifyDayCount)
             };
 

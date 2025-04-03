@@ -33,6 +33,8 @@ using GRC.Authorization.Users.Dto;
 using GRC.Authorization.Users.Importing;
 using Abp.Runtime.Session;
 using GRC.RiskManagement.RiskTypeSeedingJob;
+using GRC.Storage;
+using System;
 
 namespace GRC.Organizations
 {
@@ -41,45 +43,95 @@ namespace GRC.Organizations
     {
         private readonly OrganizationUnitManager _organizationUnitManager;
         private readonly IRepository<OrganizationUnit, long> _organizationUnitRepository;
+        private readonly IRepository<OrganizationUnitExtended, long> _organizationUnitExtendedRepository;
+        private readonly IRepository<BinaryObject, Guid> _binaryObjectRepository;
         private readonly IRepository<UserOrganizationUnit, long> _userOrganizationUnitRepository;
         private readonly IRepository<OrganizationUnitRole, long> _organizationUnitRoleRepository;
         private readonly RoleManager _roleManager;
         private readonly IRepository<User, long> _userRepository;
         private readonly IRepository<Project> _projectRepository;
         protected readonly IBackgroundJobManager BackgroundJobManager;
+        private readonly IBinaryObjectManager _binaryObjectManager;
 
         private readonly IStoreProcedureRepository _storeProcedureRepository;
 
         public OrganizationUnitAppService(
             OrganizationUnitManager organizationUnitManager,
             IRepository<OrganizationUnit, long> organizationUnitRepository,
+            IRepository<OrganizationUnitExtended, long> organizationUnitExtendedRepository,
             IRepository<UserOrganizationUnit, long> userOrganizationUnitRepository,
             RoleManager roleManager,
             IRepository<OrganizationUnitRole, long> organizationUnitRoleRepository,
             IRepository<User, long> userRepository,
             IRepository<Project> projectRepository,
             IStoreProcedureRepository storeProcedureRepository,
-            IBackgroundJobManager backgroundJobManager)
+            IBackgroundJobManager backgroundJobManager,
+            IRepository<BinaryObject, Guid> binaryObjectRepository,
+            IBinaryObjectManager binaryObjectManager)
         {
             _organizationUnitManager = organizationUnitManager;
             _organizationUnitRepository = organizationUnitRepository;
+                _organizationUnitExtendedRepository = organizationUnitExtendedRepository;
             _userOrganizationUnitRepository = userOrganizationUnitRepository;
             _roleManager = roleManager;
             _organizationUnitRoleRepository = organizationUnitRoleRepository;
             _userRepository = userRepository;
             _projectRepository = projectRepository;
             _storeProcedureRepository = storeProcedureRepository;
+            _binaryObjectRepository = binaryObjectRepository;
             BackgroundJobManager = backgroundJobManager;
+            _binaryObjectManager = binaryObjectManager;
         }
         public IAsyncQueryableExecuter AsyncQueryableExecuter
         {
             get;
             set;
         }
+
+        public async Task<List<OrganizationUnitDto>> GetOrganizationUnit()
+        {
+          
+
+            var organizationUnits = await (from ou in _organizationUnitRepository.GetAll().OfType<OrganizationUnitExtended>()
+                                           join bo in _binaryObjectRepository.GetAll() on ou.LogoId equals bo.Id into oubo
+                                           from bo in oubo.DefaultIfEmpty() // Left join to include organization units without binary objects  
+                                         where ou.ParentId==null
+                                           select new OrganizationUnitDto
+                                           {
+                                               Id = ou.Id,
+                                               DisplayName = ou.DisplayName,
+                                               ParentId = ou.ParentId,
+                                               LogoId = ou.LogoId,
+                                               LogoFileType = ou.LogoFileType,
+                                               Image = bo.Bytes == null ? null : Convert.ToBase64String(bo.Bytes),
+                                               Bytes = bo.Bytes,
+                                               Code = ou.Code
+                                           }).ToListAsync();
+            return organizationUnits;
+
+
+        }
+
+
         public async Task<ListResultDto<OrganizationUnitDto>> GetOrganizationUnits()
         {
-            var organizationUnits = await _organizationUnitRepository.GetAllListAsync();
+            //var organizationUnits =  await _organizationUnitRepository.GetAll()
+            //                .OfType<OrganizationUnitExtended>().ToListAsync();
 
+            var organizationUnits = await (from ou in _organizationUnitRepository.GetAll().OfType<OrganizationUnitExtended>()
+                                           join bo in _binaryObjectRepository.GetAll() on ou.LogoId equals bo.Id into oubo
+                                           from bo in oubo.DefaultIfEmpty() // Left join to include organization units without binary objects  
+                                           select new OrganizationUnitDto
+                                           {
+                                               Id = ou.Id,
+                                               DisplayName = ou.DisplayName,
+                                               ParentId = ou.ParentId,
+                                               LogoId=ou.LogoId,
+                                               LogoFileType=ou.LogoFileType,
+                                               Image = bo.Bytes==null ? null : Convert.ToBase64String(bo.Bytes),
+                                               Bytes= bo.Bytes,
+                                               Code =ou.Code
+                                           }).ToListAsync();
             var data = (from ouUser in _userOrganizationUnitRepository.GetAll()
                                                join ou in _organizationUnitRepository.GetAll() on ouUser.OrganizationUnitId equals ou.Id
                                              //  join user in UserManager.Users on ouUser.UserId equals user.Id

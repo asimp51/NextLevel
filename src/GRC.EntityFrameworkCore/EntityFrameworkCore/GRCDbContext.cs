@@ -66,6 +66,7 @@ namespace GRC.EntityFrameworkCore
 {
     public class GRCDbContext : AbpZeroDbContext<Tenant, Role, User, GRCDbContext>, IAbpPersistedGrantDbContext
     {
+        public virtual DbSet<OrganizationUnitExtended> OrganizationUnitsExtended { get; set; }
         public virtual DbSet<BIVendor> BIVendors { get; set; }
 
         public virtual DbSet<BIGeneral> BIGenerals { get; set; }
@@ -854,6 +855,12 @@ namespace GRC.EntityFrameworkCore
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
+
+            modelBuilder.Entity<OrganizationUnit>()
+            .HasDiscriminator<string>("Discriminator")
+            .HasValue<OrganizationUnit>("OrganizationUnit")
+            .HasValue<OrganizationUnitExtended>("OrganizationUnitExtended");
+          
 
             modelBuilder.Entity<BCDependency>(b =>
             {
