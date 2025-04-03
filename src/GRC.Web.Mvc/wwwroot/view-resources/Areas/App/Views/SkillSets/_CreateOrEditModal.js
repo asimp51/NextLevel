@@ -457,13 +457,13 @@
             allowClear: false,
             width: 'resolve'
         });
-        $(document).on('change', '#organization_UnitIds', function (e) {
+         $(document).on('change', '#organization_UnitIds', function (e) {
             debugger
             var selectedValues = $(this).val();
             var selectedIds = $(this).find('option:selected').map(function () {
                 return this.id;
             }).get();
-            var companyId = selectedValues.join(', ');
+             var companyId = selectedValues ? selectedValues.join(', ') : '';
 
             abp.ajax({
                 url: abp.appPath + 'App/SkillSets/GetDataCompany',
@@ -573,7 +573,7 @@
                     abp.notify.error("Error: " + error);
                 }
             });
-        });
+         });
 //$("#organization_UnitIds").select2({
         //    tags: true,
         //    tokenSeparators: [','],

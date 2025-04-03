@@ -51,6 +51,10 @@ using Microsoft.AspNetCore.Identity;
 using DevExpress.Xpo;
 using GRC.Notifications.Dto;
 using Syncfusion.EJ2.Linq;
+using DevExpress.XtraReports.UI;
+using System.Drawing;
+using Formatting = Newtonsoft.Json.Formatting;
+
 
 namespace GRC.Web.Areas.App.Controllers
 {
@@ -1462,6 +1466,58 @@ namespace GRC.Web.Areas.App.Controllers
             //}
 
              return View();
+        }
+        public ActionResult ReportIndex()
+        {
+            var model = new ReportViewModel
+            {
+                FilterItems = GetDataSource(),
+                Report = CreateReport(GetDataSource())
+            };
+            return View(model);
+        }
+        [HttpPost]
+        public async Task<PartialViewResult> FilterReport(List<int> selectedIds)
+        {
+            var filteredData = GetDataSource().Where(x => selectedIds.Contains(x.Id)).ToList();
+            var report = CreateReport(filteredData);
+
+            return PartialView("_ReportPartial", report);
+        }
+       
+        private List<ReportData> GetDataSource()
+        {
+            return new List<ReportData>
+           {
+            new ReportData { Id = 1, Name = "Item 1", Value = 100 },
+            new ReportData { Id = 2, Name = "Item 2", Value = 200 },
+            // ... more items
+            };
+        }
+        private XtraReport CreateReport(List<ReportData> data)
+        {
+            var report = new TestMultiSelectReport();
+            report.DataSource = data;
+
+           // DetailBand detail = report.Bands[BandKind.Detail] as DetailBand;
+           //if (detail == null)
+           // {
+           //     detail = new DetailBand { HeightF = 40F };
+           //     report.Bands.Add(detail);
+           // }
+
+            //XRLabel label = new XRLabel
+            //{
+            //    LocationF = new System.Drawing.PointF(0F, 0F),  // Correct property
+            //    WidthF = 200F,  
+            //    ExpressionBindings = {
+            //    new ExpressionBinding("Text", "[Name]")
+            //  }
+            //};
+
+           // detail.Controls.Add(label);
+            return report;
+
         }
 
         [HttpGet]

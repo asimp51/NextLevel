@@ -1734,15 +1734,65 @@ namespace GRC.MRM
                 {
                     var ddd = (from tl in todoList
                                join assign in todoAssignees on tl.Id equals assign.TodolistId
-                               where assignedToList.Contains(tl.AssignedTo ?? 0) &&
-                                     statusList.Contains(tl.Status ?? 0) &&
-                                     priorityList.Contains(tl.Priority ?? 0)
+                               where (assignedToList.Contains(tl.AssignedTo ?? 0) && statusList.Contains(tl.Status ?? 0)) 
+                                  || (assignedToList.Contains(tl.AssignedTo ?? 0) && priorityList.Contains(tl.Priority ?? 0))
                                select new TodolistDto
                                {
-                                   Priority = tl.Priority,
-                                   Status = tl.Status,
                                    Title = tl.Title,
+                                               Description = tl.Description,
+                                                AutoCode = tl.AutoCode ,
+                                                TenantId = tl.TenantId,
+                                                Status = tl.Status,
+                                               
+                                    Favorite =  tl.Favorite,
+                                   Priority =  tl.Priority,
+                                    Progress = tl.Progress,
+                                   CreatedOn = tl.CreationTime.ToString("dd/MM/yyyy"),
+                                   Company = comp.Where(x => x.UserId == tl.AssignedTo).Select(x => x.CompanyName).FirstOrDefault(),
+                                   Department = dep.Where(x => x.UserId == tl.AssignedTo).Select(x => x.DepartmentName).FirstOrDefault(),
+                                   RICompany = companyID == null ? "All" : cName,
+                                   RIDepartment = departmentID == null ? "All" : dName,
+                                   AssignedByTypeName = Assignedby == null ? "All" : assignedByName,
+                                   AsigneeToName = assignedTo1 == null ? "All" : assignedToName,
+                                   StautusTypeName = Status == null ? "All" : astatName,
+                                   PriorityTypeName = Priority == null ? "All" : priritName,
                                }).ToList();
+                    if (!ddd.Any())
+                    {
+                        ddd.Add(new TodolistDto
+                        {
+                            Title = string.Empty,
+                            Description = string.Empty,
+                            AutoCode = string.Empty,
+                            TenantId = null,
+                            DueDate = null,
+                            CreationTime = DateTime.Now,
+                            Id = 0,
+                            ParentId = 0,
+                            CreatorUserId = null,
+                            Assignees = null,
+                            Status = null,
+                            StatusName = string.Empty,
+                            RId = null,
+                            Favorite = false,
+                            FileAttachedCount = 0,
+                            CommentCount = 0,
+                            SubTaskCount = 0,
+                            Priority = null,
+                            Progress = null,
+                            CreatedOn = null,
+                            Company = null,
+                            Department = null,
+                            RICompany = companyID == null ? "All" : cName,
+                            RIDepartment = departmentID == null ? "All" : dName,
+                            AssignedByTypeName = Assignedby == null ? "All" : assignedByName,
+                            AsigneeToName = assignedTo1 == null ? "All" : assignedToName,
+                            StautusTypeName = Status == null ? "All" : astatName,
+                            PriorityTypeName = Priority == null ? "All" : priritName,
+                            AssignedByName = null,
+                            DateRange = (From == null || To == null) ? "All" : $"{From:yyyy-MM-dd} to {To:yyyy-MM-dd}",
+                        });
+                    }
                     return ddd;
                 }
                 if (Status != null && Priority != null)
@@ -1776,6 +1826,32 @@ namespace GRC.MRM
                     var ddd = (from tl in todoList
                                join assign in todoAssignees on tl.Id equals assign.TodolistId
                                where statusList.Contains(tl.Status ?? 0) 
+                               select new TodolistDto
+                               {
+                                   Priority = tl.Priority,
+                                   Status = tl.Status,
+                                   Title = tl.Title,
+                               }).ToList();
+                    return ddd;
+                }
+                if (Status != null && Priority == null && From ==null && To ==null && Title ==null && assignedTo1==null && Assignedby ==null)
+                {
+                    var ddd = (from tl in todoList
+                               join assign in todoAssignees on tl.Id equals assign.TodolistId
+                               where statusList.Contains(tl.Status ?? 0)
+                               select new TodolistDto
+                               {
+                                   Priority = tl.Priority,
+                                   Status = tl.Status,
+                                   Title = tl.Title,
+                               }).ToList();
+                    return ddd;
+                }
+                if(From != null && To != null && Status == null && Priority == null &&  Title == null && assignedTo1 == null && Assignedby == null)
+                {
+                    var ddd = (from tl in todoList
+                               join assign in todoAssignees on tl.Id equals assign.TodolistId
+                               where statusList.Contains(tl.Status ?? 0)
                                select new TodolistDto
                                {
                                    Priority = tl.Priority,
@@ -1822,42 +1898,7 @@ namespace GRC.MRM
                 //               DateRange = (From == null || To == null) ? "All" : $"{From:yyyy-MM-dd} to {To:yyyy-MM-dd}",
                 //           }).ToList();
 
-                //if (!ddd.Any())
-                //{
-                //    ddd.Add(new TodolistDto
-                //    {
-                //        Title = string.Empty,
-                //        Description = string.Empty,
-                //        AutoCode = string.Empty,
-                //        TenantId = null,
-                //        DueDate = null,
-                //        CreationTime = DateTime.Now,
-                //        Id = 0,
-                //        ParentId = 0,
-                //        CreatorUserId = null,
-                //        Assignees = null,
-                //        Status = null,
-                //        StatusName = string.Empty,
-                //        RId = null,
-                //        Favorite = false,
-                //        FileAttachedCount = 0,
-                //        CommentCount = 0,
-                //        SubTaskCount = 0,
-                //        Priority = null,
-                //        Progress = null,
-                //        CreatedOn = null,
-                //        Company = null,
-                //        Department = null,
-                //        RICompany = companyID == null ? "All" : cName,
-                //        RIDepartment = departmentID == null ? "All" : dName,
-                //        AssignedByTypeName = Assignedby == null ? "All" : assignedByName,
-                //        AsigneeToName = assignedTo1 == null ? "All" : assignedToName,
-                //        StautusTypeName = Status == null ? "All" : astatName,
-                //        PriorityTypeName = Priority == null ? "All" : priritName,
-                //        AssignedByName = null,
-                //        DateRange = (From == null || To == null) ? "All" : $"{From:yyyy-MM-dd} to {To:yyyy-MM-dd}",
-                //    });
-                //}
+               
                 return null;
 
             }

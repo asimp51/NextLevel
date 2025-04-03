@@ -98,13 +98,27 @@ namespace GRC.Web.Areas.App.Controllers
         [HttpGet]
         public async Task<JsonResult> GetDataCompany(string companyId)
         {
-            var viewModel = new SkillSetCompanyWiseDto()
+            if(!string.IsNullOrEmpty(companyId))
             {
-                SkillSetUserListByDesignation = await _skillSetsAppService.UserListWithDesignationByCompany(companyId),
-                SkillSetUserList = await _skillSetsAppService.UserListWithDepartmentCompany(companyId),
+                var viewModel = new SkillSetCompanyWiseDto()
+                {
+                    SkillSetUserListByDesignation = await _skillSetsAppService.UserListWithDesignationByCompany(companyId),
+                    SkillSetUserList = await _skillSetsAppService.UserListWithDepartmentCompany(companyId),
 
-            };
-            return Json(viewModel);
+                };
+                return Json(viewModel);
+            }
+            else
+            {
+                var viewModel = new SkillSetCompanyWiseDto()
+                {
+                    SkillSetUserListByDesignation = await _skillSetsAppService.UserListWithDesignation(),
+                    SkillSetUserList = await _skillSetsAppService.UserListWithDepartment(),
+
+                };
+                return Json(viewModel);
+            }
+            return null;
         }
         
     }
