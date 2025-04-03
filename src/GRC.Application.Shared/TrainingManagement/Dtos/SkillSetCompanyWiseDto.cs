@@ -11,6 +11,5 @@ namespace GRC.TrainingManagement.Dtos
         public IEnumerable<SelectListItem> SkillSetUserListByDesignation { get; set; }
         public IEnumerable<SelectListItem> SkillSetUserList { get; set; }
 
-
     }
 }
