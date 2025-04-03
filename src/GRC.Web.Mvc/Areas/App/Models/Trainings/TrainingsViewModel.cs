@@ -13,6 +13,7 @@ namespace GRC.Web.Areas.App.Models.Trainings
 
         public List<SkillSetDto>  SkillSetData { get; set; }
           public List<FormBuilderOrganizationUnitLookupTableDto> OrganizationUnitList { get; set; }
+        public List<DocumentManagementOrganizationUnitLookupTableDto> OrganizationUnits { get; set; }
 
         public List<FormBuilderOrganizationUnitLookupTableDto> SkillSetList{ get; set; }
         public List<FormBuilderOrganizationUnitLookupTableDto> TrainingList { get; set; }

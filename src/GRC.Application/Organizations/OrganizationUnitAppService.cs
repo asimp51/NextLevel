@@ -118,20 +118,22 @@ namespace GRC.Organizations
             //var organizationUnits =  await _organizationUnitRepository.GetAll()
             //                .OfType<OrganizationUnitExtended>().ToListAsync();
 
-            var organizationUnits = await (from ou in _organizationUnitRepository.GetAll().OfType<OrganizationUnitExtended>()
-                                           join bo in _binaryObjectRepository.GetAll() on ou.LogoId equals bo.Id into oubo
-                                           from bo in oubo.DefaultIfEmpty() // Left join to include organization units without binary objects  
-                                           select new OrganizationUnitDto
-                                           {
-                                               Id = ou.Id,
-                                               DisplayName = ou.DisplayName,
-                                               ParentId = ou.ParentId,
-                                               LogoId=ou.LogoId,
-                                               LogoFileType=ou.LogoFileType,
-                                               Image = bo.Bytes==null ? null : Convert.ToBase64String(bo.Bytes),
-                                               Bytes= bo.Bytes,
-                                               Code =ou.Code
-                                           }).ToListAsync();
+            var organizationUnits = await (
+    from ou in _organizationUnitRepository.GetAll()
+    join bo in _binaryObjectRepository.GetAll() on ou is OrganizationUnitExtended ? ((OrganizationUnitExtended)ou).LogoId : null equals bo.Id into oubo
+    from s1 in oubo.DefaultIfEmpty() // Left join to include organization units without binary objects   
+    select new OrganizationUnitDto
+    {
+        Id = ou.Id,
+        DisplayName = ou.DisplayName,
+        ParentId = ou.ParentId,
+        LogoId = ou is OrganizationUnitExtended ? ((OrganizationUnitExtended)ou).LogoId : null,
+        LogoFileType = ou is OrganizationUnitExtended ? ((OrganizationUnitExtended)ou).LogoFileType : null,
+        Image = s1.Bytes == null ? null : Convert.ToBase64String(s1.Bytes),
+        Bytes = s1.Bytes,
+        Code = ou.Code
+    }).ToListAsync();
+
             var data = (from ouUser in _userOrganizationUnitRepository.GetAll()
                                                join ou in _organizationUnitRepository.GetAll() on ouUser.OrganizationUnitId equals ou.Id
                                              //  join user in UserManager.Users on ouUser.UserId equals user.Id

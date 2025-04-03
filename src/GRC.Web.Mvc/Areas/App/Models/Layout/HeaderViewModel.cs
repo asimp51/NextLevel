@@ -44,13 +44,17 @@ namespace GRC.Web.Areas.App.Models.Layout
 
         public string GetLogoUrl(string appPath, string logoSkin)
         {
-            if (LoginInformations?.Tenant?.LogoId == null)
+            if (LoginInformations?.Tenant?.LogoId == null && LoginInformations?.OrganizationUnit.LogoId==null)
             {
                 return appPath + $"Common/Images/thinkproxlogo.png";
             }
+            else if(LoginInformations?.OrganizationUnit.LogoId!=null)
+            {
+              return  "data:image/png;base64," + LoginInformations?.OrganizationUnit.Image;
+            }
 
-            //id parameter is used to prevent caching only.
-            return appPath + "TenantCustomization/GetLogo?tenantId=" + LoginInformations?.Tenant?.Id;
+                //id parameter is used to prevent caching only.
+                return appPath + "TenantCustomization/GetLogo?tenantId=" + LoginInformations?.Tenant?.Id;
         }
 
         public string GetProductNameWithEdition()

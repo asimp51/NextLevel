@@ -16,6 +16,13 @@ using GRC.Authorization;
 using GRC.MultiTenancy;
 using GRC.Storage;
 using GRC.Web.Helpers;
+using Abp.Domain.Repositories;
+using Abp.Organizations;
+using GRC.Sessions.Dto;
+using GRC.Authorization.Users;
+using System;
+using GRC.Organizations;
+using Microsoft.EntityFrameworkCore;
 
 namespace GRC.Web.Controllers
 {
@@ -23,14 +30,23 @@ namespace GRC.Web.Controllers
     public class TenantCustomizationController : GRCControllerBase
     {
         private readonly TenantManager _tenantManager;
+        private readonly UserManager _userManager;
         private readonly IBinaryObjectManager _binaryObjectManager;
+        private readonly IRepository<OrganizationUnit, long> _organizationUnitRepository;
+        private readonly IRepository<BinaryObject, Guid> _binaryObjectRepository;
 
         public TenantCustomizationController(
             TenantManager tenantManager,
-            IBinaryObjectManager binaryObjectManager)
+            UserManager userManager,
+            IRepository<BinaryObject, Guid> binaryObjectRepository,
+            IBinaryObjectManager binaryObjectManager,
+            IRepository<OrganizationUnit, long> organizationUnitRepository)
         {
             _tenantManager = tenantManager;
+            _binaryObjectRepository = binaryObjectRepository;
+            _userManager = userManager;
             _binaryObjectManager = binaryObjectManager;
+            _organizationUnitRepository = organizationUnitRepository;
         }
 
         [HttpPost]
@@ -139,12 +155,30 @@ namespace GRC.Web.Controllers
             using (CurrentUnitOfWork.SetTenantId(tenantId.Value))
             {
                 var logoObject = await _binaryObjectManager.GetOrNullAsync(tenant.LogoId.Value);
-                if (logoObject == null)
+                var user = await _userManager.FindByIdAsync(AbpSession.GetUserId().ToString());
+               if(user.OrganizationUnitLogo != null)
+                {
+                    var organizationUnits = await (from ou in _organizationUnitRepository.GetAll().OfType<OrganizationUnitExtended>()
+                                                   join bo in _binaryObjectRepository.GetAll() on ou.LogoId equals bo.Id into oubo
+                                                   from bo in oubo.DefaultIfEmpty() // Left join to include organization units without binary objects  
+                                                   where ou.Id == user.OrganizationUnitLogo
+                                                   select new 
+                                                   {
+                                                    
+                                                       LogoFileType =ou.LogoFileType,
+                                                       Bytes = bo.Bytes,
+                                                      
+                                                   }).FirstOrDefaultAsync();
+                    return File(organizationUnits.Bytes, organizationUnits.LogoFileType);
+
+                }
+
+                else if (logoObject == null)
                 {
                     return StatusCode((int)HttpStatusCode.NotFound);
                 }
-
-                return File(logoObject.Bytes, tenant.LogoFileType);
+                else
+                    return File(logoObject.Bytes, tenant.LogoFileType);
             }
         }
 

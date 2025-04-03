@@ -9,6 +9,7 @@ namespace GRC.TrainingManagement.Dtos
 
         public string TitleFilter { get; set; }
         public int? UserId { get; set; }
+        public long?[] CompanyFilter { get; set; }
 
 
         public string DescriptionFilter { get; set; }

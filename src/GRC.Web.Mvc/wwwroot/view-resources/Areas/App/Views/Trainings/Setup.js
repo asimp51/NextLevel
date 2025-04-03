@@ -9,6 +9,11 @@
             format: 'L'
         });
 
+        $('#organization_UnitIds').select2({
+            placeholder: "Select Company",
+            allowClear: false,
+            width: 'resolve'
+        });
         var _permissions = {
             create: abp.auth.hasPermission('Pages.Trainings.Create'),
             edit: abp.auth.hasPermission('Pages.Trainings.Edit'),
@@ -61,7 +66,9 @@
                     return {
                         filter: $('#TrainingsTableFilter').val(),
                         titleFilter: $('#TitleFilterId').val(),
-                        descriptionFilter: $('#DescriptionFilterId').val()
+                        descriptionFilter: $('#DescriptionFilterId').val(),
+                        companyFilter: $('#organization_UnitIds').val()
+
                     };
                 }
             },
