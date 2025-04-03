@@ -20,6 +20,12 @@ using System.Security.Claims;
 using GRC.Authorization.Users;
 using System.Text.Json;
 using Abp.Domain.Services;
+using Abp.Domain.Repositories;
+using Abp.Organizations;
+using GRC.Organizations.Dto;
+using GRC.Organizations;
+using GRC.Storage;
+using static Abp.Zero.Configuration.AbpZeroSettingNames;
 
 namespace GRC.Sessions
 {
@@ -28,15 +34,21 @@ namespace GRC.Sessions
         private readonly IUiThemeCustomizerFactory _uiThemeCustomizerFactory;
         private readonly ISubscriptionPaymentRepository _subscriptionPaymentRepository;
         private readonly IUserDelegationConfiguration _userDelegationConfiguration;
+        private readonly IRepository<OrganizationUnit, long> _organizationUnitRepository;
+        private readonly IRepository<BinaryObject, Guid> _binaryObjectRepository;
 
         public SessionAppService(
             IUiThemeCustomizerFactory uiThemeCustomizerFactory,
             ISubscriptionPaymentRepository subscriptionPaymentRepository,
-            IUserDelegationConfiguration userDelegationConfiguration)
+            IUserDelegationConfiguration userDelegationConfiguration,
+            IRepository<OrganizationUnit, long> organizationUnitRepository,
+            IRepository<BinaryObject, Guid> binaryObjectRepository)
         {
             _uiThemeCustomizerFactory = uiThemeCustomizerFactory;
             _subscriptionPaymentRepository = subscriptionPaymentRepository;
             _userDelegationConfiguration = userDelegationConfiguration;
+            _organizationUnitRepository = organizationUnitRepository;
+            _binaryObjectRepository = binaryObjectRepository;
         }
 
         [DisableAuditing]
@@ -71,10 +83,37 @@ namespace GRC.Sessions
             if (AbpSession.UserId.HasValue)
             {
                 output.User = ObjectMapper.Map<UserLoginInfoDto>(await GetCurrentUserAsync());
+
+                if(output.User.OrganizationUnitLogo !=null)
+                {
+                    var organizationUnits = await (from ou in _organizationUnitRepository.GetAll().OfType<OrganizationUnitExtended>()
+                                                   join bo in _binaryObjectRepository.GetAll() on ou.LogoId equals bo.Id into oubo
+                                                   from bo in oubo.DefaultIfEmpty() // Left join to include organization units without binary objects  
+                                                   where ou.Id == output.User.OrganizationUnitLogo
+                                                   select new OrganizationUnitDto
+                                                   {
+                                                       Id = ou.Id,
+                                                       DisplayName = ou.DisplayName,
+                                                       ParentId = ou.ParentId,
+                                                       LogoId = ou.LogoId,
+                                                       LogoFileType = ou.LogoFileType,
+                                                       Image = bo.Bytes == null ? null : Convert.ToBase64String(bo.Bytes),
+                                                       Bytes = bo.Bytes,
+                                                       Code = ou.Code
+                                                   }).FirstOrDefaultAsync();
+                    output.OrganizationUnit = organizationUnits ?? new OrganizationUnitDto();
+                }
+                else
+                {
+                    output.OrganizationUnit = new OrganizationUnitDto();
+
+                }
             }
 
             if (output.Tenant == null)
             {
+                output.OrganizationUnit =  new OrganizationUnitDto();
+
                 return output;
             }
 

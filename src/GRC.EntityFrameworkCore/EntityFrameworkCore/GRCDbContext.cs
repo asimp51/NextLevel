@@ -856,11 +856,11 @@ namespace GRC.EntityFrameworkCore
         {
             base.OnModelCreating(modelBuilder);
 
-            modelBuilder.Entity<OrganizationUnit>()
-            .HasDiscriminator<string>("Discriminator")
-            .HasValue<OrganizationUnit>("OrganizationUnit")
-            .HasValue<OrganizationUnitExtended>("OrganizationUnitExtended");
-          
+            //modelBuilder.Entity<OrganizationUnit>()
+            //.HasDiscriminator<string>("Discriminator")
+            //.HasValue<OrganizationUnit>("OrganizationUnit")
+            //.HasValue<OrganizationUnitExtended>("OrganizationUnitExtended");
+
 
             modelBuilder.Entity<BCDependency>(b =>
             {

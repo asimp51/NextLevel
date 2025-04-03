@@ -10,6 +10,7 @@ namespace GRC.Sessions.Dto
 
         public string UserName { get; set; }
         public string EmailAddress { get; set; }
+        public int? OrganizationUnitLogo { get; set; }
 
         public string ProfilePictureId { get; set; }
         public bool ActivateLogin { get; set; }

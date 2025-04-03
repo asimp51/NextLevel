@@ -80,7 +80,7 @@ namespace GRC.TrainingManagement
                         .WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false || e.Title.Contains(input.Filter) || e.Description.Contains(input.Filter))
                         .WhereIf(!string.IsNullOrWhiteSpace(input.TitleFilter), e => e.Title == input.TitleFilter)
                         .WhereIf(!string.IsNullOrWhiteSpace(input.DescriptionFilter), e => e.Description == input.DescriptionFilter);
-
+                        //.Where(input.CompanyFilter.Contains())
             var pagedAndFilteredTrainings = filteredTrainings
                 .OrderBy(input.Sorting ?? "id asc")
                 .PageBy(input);
