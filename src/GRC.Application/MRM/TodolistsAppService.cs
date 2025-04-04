@@ -1734,19 +1734,18 @@ namespace GRC.MRM
                 {
                     var ddd = (from tl in todoList
                                join assign in todoAssignees on tl.Id equals assign.TodolistId
-                               where (assignedToList.Contains(tl.AssignedTo ?? 0) && statusList.Contains(tl.Status ?? 0)) 
-                                  || (assignedToList.Contains(tl.AssignedTo ?? 0) && priorityList.Contains(tl.Priority ?? 0))
+                               where (assignedToList.Contains(tl.AssignedTo ?? 0) && statusList.Contains(tl.Status ?? 0) && priorityList.Contains(tl.Priority ?? 0)) 
+                                  //|| (assignedToList.Contains(tl.AssignedTo ?? 0) && priorityList.Contains(tl.Priority ?? 0))
                                select new TodolistDto
                                {
                                    Title = tl.Title,
-                                               Description = tl.Description,
-                                                AutoCode = tl.AutoCode ,
-                                                TenantId = tl.TenantId,
-                                                Status = tl.Status,
-                                               
-                                    Favorite =  tl.Favorite,
+                                   Description = tl.Description,
+                                   AutoCode = tl.AutoCode ,
+                                   TenantId = tl.TenantId,
+                                   Status = tl.Status,     
+                                   Favorite =  tl.Favorite,
                                    Priority =  tl.Priority,
-                                    Progress = tl.Progress,
+                                   Progress = tl.Progress,
                                    CreatedOn = tl.CreationTime.ToString("dd/MM/yyyy"),
                                    Company = comp.Where(x => x.UserId == tl.AssignedTo).Select(x => x.CompanyName).FirstOrDefault(),
                                    Department = dep.Where(x => x.UserId == tl.AssignedTo).Select(x => x.DepartmentName).FirstOrDefault(),
@@ -1756,6 +1755,9 @@ namespace GRC.MRM
                                    AsigneeToName = assignedTo1 == null ? "All" : assignedToName,
                                    StautusTypeName = Status == null ? "All" : astatName,
                                    PriorityTypeName = Priority == null ? "All" : priritName,
+                                   AssignedByName = alluser.Where(x => x.Id == tl.CreatorUserId).Select(x => x.FullName).FirstOrDefault(),
+                                   AssigneeName = alluser.Where(x => x.Id == tl.AssignedTo).Select(x => x.FullName).FirstOrDefault(),
+                                   DateRange = (From == null || To == null) ? "All" : $"{From:yyyy-MM-dd} to {To:yyyy-MM-dd}",
                                }).ToList();
                     if (!ddd.Any())
                     {
@@ -1820,6 +1822,9 @@ namespace GRC.MRM
                                    AsigneeToName = assignedTo1 == null ? "All" : assignedToName,
                                    StautusTypeName = Status == null ? "All" : astatName,
                                    PriorityTypeName = Priority == null ? "All" : priritName,
+                                   AssignedByName = alluser.Where(x => x.Id == tl.CreatorUserId).Select(x => x.FullName).FirstOrDefault(),
+                                   AssigneeName = alluser.Where(x => x.Id == tl.AssignedTo).Select(x => x.FullName).FirstOrDefault(),
+                                   DateRange = (From == null || To == null) ? "All" : $"{From:yyyy-MM-dd} to {To:yyyy-MM-dd}",
                                }).ToList();
                     if (!ddd.Any())
                     {
@@ -1884,6 +1889,9 @@ namespace GRC.MRM
                                    AsigneeToName = assignedTo1 == null ? "All" : assignedToName,
                                    StautusTypeName = Status == null ? "All" : astatName,
                                    PriorityTypeName = Priority == null ? "All" : priritName,
+                                   AssignedByName = alluser.Where(x => x.Id == tl.CreatorUserId).Select(x => x.FullName).FirstOrDefault(),
+                                   AssigneeName = alluser.Where(x => x.Id == tl.AssignedTo).Select(x => x.FullName).FirstOrDefault(),
+                                   DateRange = (From == null || To == null) ? "All" : $"{From:yyyy-MM-dd} to {To:yyyy-MM-dd}",
                                }).ToList();
                     if (!ddd.Any())
                     {
@@ -1935,7 +1943,6 @@ namespace GRC.MRM
                                    AutoCode = tl.AutoCode,
                                    TenantId = tl.TenantId,
                                    Status = tl.Status,
-
                                    Favorite = tl.Favorite,
                                    Priority = tl.Priority,
                                    Progress = tl.Progress,
@@ -1948,6 +1955,9 @@ namespace GRC.MRM
                                    AsigneeToName = assignedTo1 == null ? "All" : assignedToName,
                                    StautusTypeName = Status == null ? "All" : astatName,
                                    PriorityTypeName = Priority == null ? "All" : priritName,
+                                   AssignedByName = alluser.Where(x => x.Id == tl.CreatorUserId).Select(x => x.FullName).FirstOrDefault(),
+                                   AssigneeName = alluser.Where(x => x.Id == tl.AssignedTo).Select(x => x.FullName).FirstOrDefault(),
+                                   DateRange = (From == null || To == null) ? "All" : $"{From:yyyy-MM-dd} to {To:yyyy-MM-dd}",
                                }).ToList();
                     if (!ddd.Any())
                     {
@@ -1982,7 +1992,7 @@ namespace GRC.MRM
                             StautusTypeName = Status == null ? "All" : astatName,
                             PriorityTypeName = Priority == null ? "All" : priritName,
                             AssignedByName = null,
-                            DateRange = (From == null || To == null) ? "All" : $"{From:yyyy-MM-dd} to {To:yyyy-MM-dd}",
+                            DateRange = (From == null || To == null) ? "All" : $"{From:yyyy-MM-dd} To {To:yyyy-MM-dd}",
                         });
                     }
                     return ddd;
@@ -2012,6 +2022,9 @@ namespace GRC.MRM
                                    AsigneeToName = assignedTo1 == null ? "All" : assignedToName,
                                    StautusTypeName = Status == null ? "All" : astatName,
                                    PriorityTypeName = Priority == null ? "All" : priritName,
+                                   AssignedByName = alluser.Where(x => x.Id == tl.CreatorUserId).Select(x => x.FullName).FirstOrDefault(),
+                                   AssigneeName = alluser.Where(x => x.Id == tl.AssignedTo).Select(x => x.FullName).FirstOrDefault(),
+                                   DateRange = (From == null || To == null) ? "All" : $"{From:yyyy-MM-dd} to {To:yyyy-MM-dd}",
                                }).ToList();
                     if (!ddd.Any())
                     {
@@ -2076,6 +2089,10 @@ namespace GRC.MRM
                                    AsigneeToName = assignedTo1 == null ? "All" : assignedToName,
                                    StautusTypeName = Status == null ? "All" : astatName,
                                    PriorityTypeName = Priority == null ? "All" : priritName,
+                                   AssignedByName = alluser.Where(x => x.Id == tl.CreatorUserId).Select(x => x.FullName).FirstOrDefault(),
+                                   AssigneeName = alluser.Where(x => x.Id == tl.AssignedTo).Select(x => x.FullName).FirstOrDefault(),
+                                   DateRange = (From == null || To == null) ? "All" : $"{From:yyyy-MM-dd} to {To:yyyy-MM-dd}",
+
                                }).ToList();
                     if (!ddd.Any())
                     {
@@ -2110,7 +2127,7 @@ namespace GRC.MRM
                             StautusTypeName = Status == null ? "All" : astatName,
                             PriorityTypeName = Priority == null ? "All" : priritName,
                             AssignedByName = null,
-                            DateRange = (From == null || To == null) ? "All" : $"{From:yyyy-MM-dd} to {To:yyyy-MM-dd}",
+                            DateRange = (From == null || To == null) ? "All" : $"{From:yyyy-MM-dd} To {To:yyyy-MM-dd}",
                         });
                     }
                     return ddd;
@@ -2140,6 +2157,9 @@ namespace GRC.MRM
                                    AsigneeToName = assignedTo1 == null ? "All" : assignedToName,
                                    StautusTypeName = Status == null ? "All" : astatName,
                                    PriorityTypeName = Priority == null ? "All" : priritName,
+                                   AssignedByName = alluser.Where(x => x.Id == tl.CreatorUserId).Select(x => x.FullName).FirstOrDefault(),
+                                   AssigneeName = alluser.Where(x => x.Id == tl.AssignedTo).Select(x => x.FullName).FirstOrDefault(),
+                                   DateRange = (From == null || To == null) ? "All" : $"{From:yyyy-MM-dd} to {To:yyyy-MM-dd}",
                                }).ToList();
                     if (!ddd.Any())
                     {
@@ -2204,6 +2224,9 @@ namespace GRC.MRM
                                    AsigneeToName = assignedTo1 == null ? "All" : assignedToName,
                                    StautusTypeName = Status == null ? "All" : astatName,
                                    PriorityTypeName = Priority == null ? "All" : priritName,
+                                   AssignedByName = alluser.Where(x => x.Id == tl.CreatorUserId).Select(x => x.FullName).FirstOrDefault(),
+                                   AssigneeName = alluser.Where(x => x.Id == tl.AssignedTo).Select(x => x.FullName).FirstOrDefault(),
+                                   DateRange = (From == null || To == null) ? "All" : $"{From:yyyy-MM-dd} to {To:yyyy-MM-dd}",
                                }).ToList();
                     if (!ddd.Any())
                     {
@@ -2268,6 +2291,9 @@ namespace GRC.MRM
                                    AsigneeToName = assignedTo1 == null ? "All" : assignedToName,
                                    StautusTypeName = Status == null ? "All" : astatName,
                                    PriorityTypeName = Priority == null ? "All" : priritName,
+                                   AssignedByName = alluser.Where(x => x.Id == tl.CreatorUserId).Select(x => x.FullName).FirstOrDefault(),
+                                   AssigneeName = alluser.Where(x => x.Id == tl.AssignedTo).Select(x => x.FullName).FirstOrDefault(),
+                                   DateRange = (From == null || To == null) ? "All" : $"{From:yyyy-MM-dd} to {To:yyyy-MM-dd}",
                                }).ToList();
                     if (!ddd.Any())
                     {
@@ -2332,6 +2358,9 @@ namespace GRC.MRM
                                    AsigneeToName = assignedTo1 == null ? "All" : assignedToName,
                                    StautusTypeName = Status == null ? "All" : astatName,
                                    PriorityTypeName = Priority == null ? "All" : priritName,
+                                   AssignedByName = alluser.Where(x => x.Id == tl.CreatorUserId).Select(x => x.FullName).FirstOrDefault(),
+                                   AssigneeName = alluser.Where(x => x.Id == tl.AssignedTo).Select(x => x.FullName).FirstOrDefault(),
+                                   DateRange = (From == null || To == null) ? "All" : $"{From:yyyy-MM-dd} to {To:yyyy-MM-dd}",
                                }).ToList();
                     if (!ddd.Any())
                     {
@@ -2396,6 +2425,10 @@ namespace GRC.MRM
                                    AsigneeToName = assignedTo1 == null ? "All" : assignedToName,
                                    StautusTypeName = Status == null ? "All" : astatName,
                                    PriorityTypeName = Priority == null ? "All" : priritName,
+                                   AssignedByName = alluser.Where(x => x.Id == tl.CreatorUserId).Select(x => x.FullName).FirstOrDefault(),
+                                   AssigneeName = alluser.Where(x => x.Id == tl.AssignedTo).Select(x => x.FullName).FirstOrDefault(),
+                                   DateRange = (From == null || To == null) ? "All" : $"{From:yyyy-MM-dd} to {To:yyyy-MM-dd}",
+
                                }).ToList();
                     if (!ddd.Any())
                     {
@@ -2460,6 +2493,9 @@ namespace GRC.MRM
                                    AsigneeToName = assignedTo1 == null ? "All" : assignedToName,
                                    StautusTypeName = Status == null ? "All" : astatName,
                                    PriorityTypeName = Priority == null ? "All" : priritName,
+                                   AssignedByName = alluser.Where(x => x.Id == tl.CreatorUserId).Select(x => x.FullName).FirstOrDefault(),
+                                   AssigneeName = alluser.Where(x => x.Id == tl.AssignedTo).Select(x => x.FullName).FirstOrDefault(),
+                                   DateRange = (From == null || To == null) ? "All" : $"{From:yyyy-MM-dd} to {To:yyyy-MM-dd}",
                                }).ToList();
                     if (!ddd.Any())
                     {
@@ -2524,6 +2560,9 @@ namespace GRC.MRM
                                    AsigneeToName = assignedTo1 == null ? "All" : assignedToName,
                                    StautusTypeName = Status == null ? "All" : astatName,
                                    PriorityTypeName = Priority == null ? "All" : priritName,
+                                   AssignedByName = alluser.Where(x => x.Id == tl.CreatorUserId).Select(x => x.FullName).FirstOrDefault(),
+                                   AssigneeName = alluser.Where(x => x.Id == tl.AssignedTo).Select(x => x.FullName).FirstOrDefault(),
+                                   DateRange = (From == null || To == null) ? "All" : $"{From:yyyy-MM-dd} to {To:yyyy-MM-dd}",
                                }).ToList();
                     if (!ddd.Any())
                     {
@@ -2588,6 +2627,9 @@ namespace GRC.MRM
                                    AsigneeToName = assignedTo1 == null ? "All" : assignedToName,
                                    StautusTypeName = Status == null ? "All" : astatName,
                                    PriorityTypeName = Priority == null ? "All" : priritName,
+                                   AssignedByName = alluser.Where(x => x.Id == tl.CreatorUserId).Select(x => x.FullName).FirstOrDefault(),
+                                   AssigneeName = alluser.Where(x => x.Id == tl.AssignedTo).Select(x => x.FullName).FirstOrDefault(),
+                                   DateRange = (From == null || To == null) ? "All" : $"{From:yyyy-MM-dd} to {To:yyyy-MM-dd}",
                                }).ToList();
                     if (!ddd.Any())
                     {
@@ -2652,6 +2694,9 @@ namespace GRC.MRM
                                    AsigneeToName = assignedTo1 == null ? "All" : assignedToName,
                                    StautusTypeName = Status == null ? "All" : astatName,
                                    PriorityTypeName = Priority == null ? "All" : priritName,
+                                   AssignedByName = alluser.Where(x => x.Id == tl.CreatorUserId).Select(x => x.FullName).FirstOrDefault(),
+                                   AssigneeName = alluser.Where(x => x.Id == tl.AssignedTo).Select(x => x.FullName).FirstOrDefault(),
+                                   DateRange = (From == null || To == null) ? "All" : $"{From:yyyy-MM-dd} to {To:yyyy-MM-dd}",
                                }).ToList();
                     if (!ddd.Any())
                     {
@@ -2716,6 +2761,9 @@ namespace GRC.MRM
                                    AsigneeToName = assignedTo1 == null ? "All" : assignedToName,
                                    StautusTypeName = Status == null ? "All" : astatName,
                                    PriorityTypeName = Priority == null ? "All" : priritName,
+                                   AssignedByName = alluser.Where(x => x.Id == tl.CreatorUserId).Select(x => x.FullName).FirstOrDefault(),
+                                   AssigneeName = alluser.Where(x => x.Id == tl.AssignedTo).Select(x => x.FullName).FirstOrDefault(),
+                                   DateRange = (From == null || To == null) ? "All" : $"{From:yyyy-MM-dd} to {To:yyyy-MM-dd}",
                                }).ToList();
                     if (!ddd.Any())
                     {
@@ -2780,6 +2828,9 @@ namespace GRC.MRM
                                    AsigneeToName = assignedTo1 == null ? "All" : assignedToName,
                                    StautusTypeName = Status == null ? "All" : astatName,
                                    PriorityTypeName = Priority == null ? "All" : priritName,
+                                   AssignedByName = alluser.Where(x => x.Id == tl.CreatorUserId).Select(x => x.FullName).FirstOrDefault(),
+                                   AssigneeName = alluser.Where(x => x.Id == tl.AssignedTo).Select(x => x.FullName).FirstOrDefault(),
+                                   DateRange = (From == null || To == null) ? "All" : $"{From:yyyy-MM-dd} to {To:yyyy-MM-dd}",
                                }).ToList();
                     if (!ddd.Any())
                     {

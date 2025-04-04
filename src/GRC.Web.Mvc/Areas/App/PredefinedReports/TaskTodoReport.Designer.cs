@@ -29,6 +29,10 @@
         private void InitializeComponent()
         {
             this.components = new System.ComponentModel.Container();
+            DevExpress.DataAccess.Sql.CustomSqlQuery customSqlQuery1 = new DevExpress.DataAccess.Sql.CustomSqlQuery();
+            DevExpress.DataAccess.Sql.CustomSqlQuery customSqlQuery2 = new DevExpress.DataAccess.Sql.CustomSqlQuery();
+            DevExpress.DataAccess.Sql.CustomSqlQuery customSqlQuery3 = new DevExpress.DataAccess.Sql.CustomSqlQuery();
+            DevExpress.DataAccess.Sql.CustomSqlQuery customSqlQuery4 = new DevExpress.DataAccess.Sql.CustomSqlQuery();
             System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(TaskTodoReport));
             DevExpress.XtraReports.UI.XRSummary xrSummary1 = new DevExpress.XtraReports.UI.XRSummary();
             DevExpress.XtraReports.UI.XRSummary xrSummary2 = new DevExpress.XtraReports.UI.XRSummary();
@@ -40,6 +44,18 @@
             DevExpress.XtraCharts.DoughnutSeriesLabel doughnutSeriesLabel1 = new DevExpress.XtraCharts.DoughnutSeriesLabel();
             DevExpress.XtraCharts.DoughnutSeriesView doughnutSeriesView1 = new DevExpress.XtraCharts.DoughnutSeriesView();
             DevExpress.XtraCharts.ChartTitle chartTitle2 = new DevExpress.XtraCharts.ChartTitle();
+            DevExpress.DataAccess.Sql.CustomSqlQuery customSqlQuery5 = new DevExpress.DataAccess.Sql.CustomSqlQuery();
+            DevExpress.XtraReports.Parameters.StaticListLookUpSettings staticListLookUpSettings1 = new DevExpress.XtraReports.Parameters.StaticListLookUpSettings();
+            DevExpress.XtraReports.Parameters.StaticListLookUpSettings staticListLookUpSettings2 = new DevExpress.XtraReports.Parameters.StaticListLookUpSettings();
+            DevExpress.XtraReports.Parameters.DynamicListLookUpSettings dynamicListLookUpSettings1 = new DevExpress.XtraReports.Parameters.DynamicListLookUpSettings();
+            DevExpress.XtraReports.Parameters.DynamicListLookUpSettings dynamicListLookUpSettings2 = new DevExpress.XtraReports.Parameters.DynamicListLookUpSettings();
+            DevExpress.XtraReports.Parameters.DynamicListLookUpSettings dynamicListLookUpSettings3 = new DevExpress.XtraReports.Parameters.DynamicListLookUpSettings();
+            DevExpress.XtraReports.Parameters.DynamicListLookUpSettings dynamicListLookUpSettings4 = new DevExpress.XtraReports.Parameters.DynamicListLookUpSettings();
+            DevExpress.DataAccess.Sql.CustomSqlQuery customSqlQuery6 = new DevExpress.DataAccess.Sql.CustomSqlQuery();
+            this.sqlDataSource2 = new DevExpress.DataAccess.Sql.SqlDataSource(this.components);
+            this.sqlDataSource3 = new DevExpress.DataAccess.Sql.SqlDataSource(this.components);
+            this.sqlDataSource4 = new DevExpress.DataAccess.Sql.SqlDataSource(this.components);
+            this.sqlDataSource5 = new DevExpress.DataAccess.Sql.SqlDataSource(this.components);
             this.Detail = new DevExpress.XtraReports.UI.DetailBand();
             this.xrTable2 = new DevExpress.XtraReports.UI.XRTable();
             this.xrTableRow2 = new DevExpress.XtraReports.UI.XRTableRow();
@@ -108,6 +124,19 @@
             this.xrLabel2 = new DevExpress.XtraReports.UI.XRLabel();
             this.xrPageInfo1 = new DevExpress.XtraReports.UI.XRPageInfo();
             this.objectDataSource2 = new DevExpress.DataAccess.ObjectBinding.ObjectDataSource(this.components);
+            this.sqlDataSource1 = new DevExpress.DataAccess.Sql.SqlDataSource(this.components);
+            this.Status = new DevExpress.XtraReports.Parameters.Parameter();
+            this.Priority = new DevExpress.XtraReports.Parameters.Parameter();
+            this.Company = new DevExpress.XtraReports.Parameters.Parameter();
+            this.Department = new DevExpress.XtraReports.Parameters.Parameter();
+            this.AssignedTo = new DevExpress.XtraReports.Parameters.Parameter();
+            this.AssignedBy = new DevExpress.XtraReports.Parameters.Parameter();
+            this.DateRange_Start = new DevExpress.XtraReports.Parameters.RangeStartParameter();
+            this.DateRange_End = new DevExpress.XtraReports.Parameters.RangeEndParameter();
+            this.DateRange = new DevExpress.XtraReports.Parameters.Parameter();
+            this.Title = new DevExpress.XtraReports.Parameters.Parameter();
+            this.sqlDataSource6 = new DevExpress.DataAccess.Sql.SqlDataSource(this.components);
+            this.AssignedToo = new DevExpress.XtraReports.Parameters.Parameter();
             ((System.ComponentModel.ISupportInitialize)(this.xrTable2)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.xrTable1)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.xrTable3)).BeginInit();
@@ -122,6 +151,56 @@
             ((System.ComponentModel.ISupportInitialize)(doughnutSeriesView1)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.objectDataSource2)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this)).BeginInit();
+            // 
+            // sqlDataSource2
+            // 
+            this.sqlDataSource2.ConnectionName = "Default";
+            this.sqlDataSource2.Name = "sqlDataSource2";
+            customSqlQuery1.Name = "Query";
+            customSqlQuery1.Sql = "Select Id, DisplayName from dbo.AbpOrganizationUnits where ParentId IS NULL";
+            this.sqlDataSource2.Queries.AddRange(new DevExpress.DataAccess.Sql.SqlQuery[] {
+            customSqlQuery1});
+            this.sqlDataSource2.ResultSchemaSerializable = "PERhdGFTZXQgTmFtZT0ic3FsRGF0YVNvdXJjZTIiPjxWaWV3IE5hbWU9IlF1ZXJ5Ij48RmllbGQgTmFtZ" +
+    "T0iSWQiIFR5cGU9IkludDY0IiAvPjxGaWVsZCBOYW1lPSJEaXNwbGF5TmFtZSIgVHlwZT0iU3RyaW5nI" +
+    "iAvPjwvVmlldz48L0RhdGFTZXQ+";
+            // 
+            // sqlDataSource3
+            // 
+            this.sqlDataSource3.ConnectionName = "Default";
+            this.sqlDataSource3.Name = "sqlDataSource3";
+            customSqlQuery2.Name = "Query";
+            customSqlQuery2.Sql = "Select Id, DisplayName from dbo.AbpOrganizationUnits where ParentId IS not NULL";
+            this.sqlDataSource3.Queries.AddRange(new DevExpress.DataAccess.Sql.SqlQuery[] {
+            customSqlQuery2});
+            this.sqlDataSource3.ResultSchemaSerializable = "PERhdGFTZXQgTmFtZT0ic3FsRGF0YVNvdXJjZTMiPjxWaWV3IE5hbWU9IlF1ZXJ5Ij48RmllbGQgTmFtZ" +
+    "T0iSWQiIFR5cGU9IkludDY0IiAvPjxGaWVsZCBOYW1lPSJEaXNwbGF5TmFtZSIgVHlwZT0iU3RyaW5nI" +
+    "iAvPjwvVmlldz48L0RhdGFTZXQ+";
+            // 
+            // sqlDataSource4
+            // 
+            this.sqlDataSource4.ConnectionName = "Default";
+            this.sqlDataSource4.Name = "sqlDataSource4";
+            customSqlQuery3.Name = "Query";
+            customSqlQuery3.Sql = "Select DISTINCT  u.Id ,u.Name+\' \'+u.Surname as FullName  from dbo.Todolists as t\r" +
+    "\ninner join dbo.AbpUsers as u on t.AssignedTo=u.Id where t.AssignedTo is not nul" +
+    "l";
+            this.sqlDataSource4.Queries.AddRange(new DevExpress.DataAccess.Sql.SqlQuery[] {
+            customSqlQuery3});
+            this.sqlDataSource4.ResultSchemaSerializable = "PERhdGFTZXQgTmFtZT0ic3FsRGF0YVNvdXJjZTQiPjxWaWV3IE5hbWU9IlF1ZXJ5Ij48RmllbGQgTmFtZ" +
+    "T0iSWQiIFR5cGU9IkludDY0IiAvPjxGaWVsZCBOYW1lPSJGdWxsTmFtZSIgVHlwZT0iU3RyaW5nIiAvP" +
+    "jwvVmlldz48L0RhdGFTZXQ+";
+            // 
+            // sqlDataSource5
+            // 
+            this.sqlDataSource5.ConnectionName = "Default";
+            this.sqlDataSource5.Name = "sqlDataSource5";
+            customSqlQuery4.Name = "Query";
+            customSqlQuery4.Sql = "Select DISTINCT  u.Id as TaskAssingnedId,u.Name+\' \'+u.Surname as FullName  from d" +
+    "bo.Todolists as t\r\ninner join dbo.AbpUsers as u on t.CreatorUserId=u.Id where t." +
+    "CreatorUserId is not null";
+            this.sqlDataSource5.Queries.AddRange(new DevExpress.DataAccess.Sql.SqlQuery[] {
+            customSqlQuery4});
+            this.sqlDataSource5.ResultSchemaSerializable = resources.GetString("sqlDataSource5.ResultSchemaSerializable");
             // 
             // Detail
             // 
@@ -145,7 +224,7 @@
             this.xrTable2.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 96F);
             this.xrTable2.Rows.AddRange(new DevExpress.XtraReports.UI.XRTableRow[] {
             this.xrTableRow2});
-            this.xrTable2.SizeF = new System.Drawing.SizeF(949F, 45.13889F);
+            this.xrTable2.SizeF = new System.Drawing.SizeF(1011F, 45.13889F);
             this.xrTable2.StylePriority.UseBackColor = false;
             this.xrTable2.StylePriority.UseBorderColor = false;
             this.xrTable2.StylePriority.UseBorders = false;
@@ -178,7 +257,7 @@
             this.xrTableCell20.Multiline = true;
             this.xrTableCell20.Name = "xrTableCell20";
             this.xrTableCell20.StylePriority.UseBackColor = false;
-            this.xrTableCell20.Weight = 1.0468571563175304D;
+            this.xrTableCell20.Weight = 0.87959439062725731D;
             // 
             // xrTableCell6
             // 
@@ -188,7 +267,7 @@
             this.xrTableCell6.Multiline = true;
             this.xrTableCell6.Name = "xrTableCell6";
             this.xrTableCell6.StylePriority.UseBackColor = false;
-            this.xrTableCell6.Weight = 1.5442234672354922D;
+            this.xrTableCell6.Weight = 1.376960701545219D;
             // 
             // xrTableCell22
             // 
@@ -199,7 +278,7 @@
             this.xrTableCell22.Name = "xrTableCell22";
             this.xrTableCell22.StylePriority.UseBackColor = false;
             this.xrTableCell22.Text = "xrTableCell22";
-            this.xrTableCell22.Weight = 1.4203691504950582D;
+            this.xrTableCell22.Weight = 1.3800210966032891D;
             // 
             // xrTableCell17
             // 
@@ -210,7 +289,7 @@
             this.xrTableCell17.Name = "xrTableCell17";
             this.xrTableCell17.StylePriority.UseBackColor = false;
             this.xrTableCell17.Text = "xrTableCell17";
-            this.xrTableCell17.Weight = 1.3940319760054243D;
+            this.xrTableCell17.Weight = 1.7689056693720902D;
             // 
             // xrTableCell18
             // 
@@ -220,7 +299,7 @@
             this.xrTableCell18.Multiline = true;
             this.xrTableCell18.Name = "xrTableCell18";
             this.xrTableCell18.StylePriority.UseBackColor = false;
-            this.xrTableCell18.Weight = 1.2927622574995246D;
+            this.xrTableCell18.Weight = 1.2927621494051742D;
             // 
             // xrTableCell14
             // 
@@ -276,15 +355,14 @@
             // 
             this.xrLabel12.ExpressionBindings.AddRange(new DevExpress.XtraReports.UI.ExpressionBinding[] {
             new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Text", "[StatusName]"),
-            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "ForeColor", "Iif([Status] == 1, \'#3699FF\', \nIif([Status] == 2, \'#FFA800\', \nIif([Status] == 3, " +
-                    "\'#181C32\', \nIif([Status] == 5, \'#F64E60\',\nIif([Status] == 4, \'#1BC5BD\', \'\')))))\n" +
-                    ""),
             new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "BackColor", "Iif([Status] == 1, \'#3699ff1a\', \nIif([Status] == 2, \'#ffa8001a\', \nIif([Status] ==" +
                     " 3, \'#181c321a\', \nIif([Status] == 5, \'#1bc5bd1a\',\nIif([Status] == 4, \'#1bc5bd6b\'" +
                     ", \'\')))))\n"),
             new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "BorderColor", "Iif([Status] == 1, \'#3699ff1a\', \nIif([Status] == 2, \'#ffa8001a\', \nIif([Status] ==" +
                     " 3, \'#181c321a\', \nIif([Status] == 5, \'#1bc5bd1a\',\nIif([Status] == 4, \'#1bc5bd6b\'" +
-                    ", \'\')))))\n")});
+                    ", \'\')))))\n"),
+            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "ForeColor", "Iif([Status] = 1, \'#3699FF\', \nIif([Status] = 2, \'#FFA800\', \nIif([Status] = 3, \'#1" +
+                    "81C32\', \nIif([Status] = 5, \'#F64E60\',\nIif([Status] = 4, \'#1BC5BD\', \'\')))))\n")});
             this.xrLabel12.LocationFloat = new DevExpress.Utils.PointFloat(6.103516E-05F, 12.13888F);
             this.xrLabel12.Multiline = true;
             this.xrLabel12.Name = "xrLabel12";
@@ -329,14 +407,14 @@
             // 
             // TopMargin
             // 
-            this.TopMargin.HeightF = 38.5F;
+            this.TopMargin.HeightF = 38F;
             this.TopMargin.Name = "TopMargin";
             this.TopMargin.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
             this.TopMargin.TextAlignment = DevExpress.XtraPrinting.TextAlignment.TopLeft;
             // 
             // BottomMargin
             // 
-            this.BottomMargin.HeightF = 0.8333418F;
+            this.BottomMargin.HeightF = 1F;
             this.BottomMargin.Name = "BottomMargin";
             this.BottomMargin.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
             this.BottomMargin.TextAlignment = DevExpress.XtraPrinting.TextAlignment.TopLeft;
@@ -445,7 +523,7 @@
             this.xrTable1.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 7, 12, 100F);
             this.xrTable1.Rows.AddRange(new DevExpress.XtraReports.UI.XRTableRow[] {
             this.xrTableRow1});
-            this.xrTable1.SizeF = new System.Drawing.SizeF(949F, 47.22229F);
+            this.xrTable1.SizeF = new System.Drawing.SizeF(1011F, 47.22229F);
             this.xrTable1.StylePriority.UseBackColor = false;
             this.xrTable1.StylePriority.UseBorderColor = false;
             this.xrTable1.StylePriority.UseBorders = false;
@@ -479,7 +557,7 @@
             this.xrTableCell19.Name = "xrTableCell19";
             this.xrTableCell19.StylePriority.UseFont = false;
             this.xrTableCell19.Text = "Task ID";
-            this.xrTableCell19.Weight = 1.101212427717251D;
+            this.xrTableCell19.Weight = 0.92526498905906163D;
             // 
             // xrTableCell4
             // 
@@ -488,7 +566,7 @@
             this.xrTableCell4.Name = "xrTableCell4";
             this.xrTableCell4.StylePriority.UseFont = false;
             this.xrTableCell4.Text = "Task Title";
-            this.xrTableCell4.Weight = 1.6244031622755517D;
+            this.xrTableCell4.Weight = 1.4484557236173623D;
             // 
             // xrTableCell21
             // 
@@ -497,7 +575,7 @@
             this.xrTableCell21.Name = "xrTableCell21";
             this.xrTableCell21.StylePriority.UseFont = false;
             this.xrTableCell21.Text = "Assigned By";
-            this.xrTableCell21.Weight = 1.494118383164067D;
+            this.xrTableCell21.Weight = 1.4516750230738871D;
             // 
             // xrTableCell15
             // 
@@ -506,7 +584,7 @@
             this.xrTableCell15.Name = "xrTableCell15";
             this.xrTableCell15.StylePriority.UseFont = false;
             this.xrTableCell15.Text = "Company Name";
-            this.xrTableCell15.Weight = 1.4664130234411392D;
+            this.xrTableCell15.Weight = 1.860751374554559D;
             // 
             // xrTableCell16
             // 
@@ -515,7 +593,7 @@
             this.xrTableCell16.Name = "xrTableCell16";
             this.xrTableCell16.StylePriority.UseFont = false;
             this.xrTableCell16.Text = "Department";
-            this.xrTableCell16.Weight = 1.3598854933976523D;
+            this.xrTableCell16.Weight = 1.359885379690791D;
             // 
             // xrTableCell12
             // 
@@ -560,7 +638,7 @@
             this.xrTableCell2.Name = "xrTableCell2";
             this.xrTableCell2.StylePriority.UseFont = false;
             this.xrTableCell2.Text = "Due Date";
-            this.xrTableCell2.Weight = 1.186851372276553D;
+            this.xrTableCell2.Weight = 1.1868503489148019D;
             // 
             // xrTableCell23
             // 
@@ -569,7 +647,7 @@
             this.xrTableCell23.Name = "xrTableCell23";
             this.xrTableCell23.StylePriority.UseFont = false;
             this.xrTableCell23.Text = "Completion Date";
-            this.xrTableCell23.Weight = 1.186851372276553D;
+            this.xrTableCell23.Weight = 1.1868523956383041D;
             // 
             // xrLabel9
             // 
@@ -848,9 +926,7 @@
             this.xrChart3.Diagram = xyDiagram1;
             this.xrChart3.LocationFloat = new DevExpress.Utils.PointFloat(0F, 463.8894F);
             this.xrChart3.Name = "xrChart3";
-            series1.ArgumentDataMember = "StatusCounts.StatusName";
             series1.Name = "Task By Status Count";
-            series1.ValueDataMembersSerializable = "StatusCounts.Count";
             sideBySideBarSeriesView1.BarWidth = 0.3D;
             sideBySideBarSeriesView1.ColorEach = true;
             series1.View = sideBySideBarSeriesView1;
@@ -868,11 +944,9 @@
             this.xrChart1.Borders = DevExpress.XtraPrinting.BorderSide.None;
             this.xrChart1.LocationFloat = new DevExpress.Utils.PointFloat(0F, 50.97226F);
             this.xrChart1.Name = "xrChart1";
-            series2.ArgumentDataMember = "StatusName";
             doughnutSeriesLabel1.TextPattern = "{A}{V}%";
             series2.Label = doughnutSeriesLabel1;
             series2.Name = "TaskStatus";
-            series2.ValueDataMembersSerializable = "Progress";
             series2.View = doughnutSeriesView1;
             this.xrChart1.SeriesSerializable = new DevExpress.XtraCharts.Series[] {
         series2};
@@ -932,6 +1006,145 @@
             this.objectDataSource2.DataSource = typeof(GRC.Web.Areas.App.DataSources.TodoDataSource);
             this.objectDataSource2.Name = "objectDataSource2";
             // 
+            // sqlDataSource1
+            // 
+            this.sqlDataSource1.ConnectionName = "Default";
+            this.sqlDataSource1.Name = "sqlDataSource1";
+            customSqlQuery5.Name = "Query";
+            customSqlQuery5.Sql = "Select * from dbo.Todolists as t\r\ninner join dbo.TodoAssignees as ass on t.Id=ass" +
+    ".TodolistId";
+            this.sqlDataSource1.Queries.AddRange(new DevExpress.DataAccess.Sql.SqlQuery[] {
+            customSqlQuery5});
+            this.sqlDataSource1.ResultSchemaSerializable = resources.GetString("sqlDataSource1.ResultSchemaSerializable");
+            // 
+            // Status
+            // 
+            this.Status.Description = "Status";
+            this.Status.MultiValue = true;
+            this.Status.Name = "Status";
+            this.Status.Type = typeof(int);
+            staticListLookUpSettings1.LookUpValues.Add(new DevExpress.XtraReports.Parameters.LookUpValue(1, "New"));
+            staticListLookUpSettings1.LookUpValues.Add(new DevExpress.XtraReports.Parameters.LookUpValue(2, "In Progress"));
+            staticListLookUpSettings1.LookUpValues.Add(new DevExpress.XtraReports.Parameters.LookUpValue(3, "On Hold"));
+            staticListLookUpSettings1.LookUpValues.Add(new DevExpress.XtraReports.Parameters.LookUpValue(4, "Completed"));
+            staticListLookUpSettings1.LookUpValues.Add(new DevExpress.XtraReports.Parameters.LookUpValue(5, "Overdue"));
+            this.Status.ValueSourceSettings = staticListLookUpSettings1;
+            // 
+            // Priority
+            // 
+            this.Priority.Description = "Priority ";
+            this.Priority.MultiValue = true;
+            this.Priority.Name = "Priority";
+            this.Priority.Type = typeof(int);
+            staticListLookUpSettings2.LookUpValues.Add(new DevExpress.XtraReports.Parameters.LookUpValue(1, "Low"));
+            staticListLookUpSettings2.LookUpValues.Add(new DevExpress.XtraReports.Parameters.LookUpValue(2, "Medium"));
+            staticListLookUpSettings2.LookUpValues.Add(new DevExpress.XtraReports.Parameters.LookUpValue(3, "High"));
+            staticListLookUpSettings2.LookUpValues.Add(new DevExpress.XtraReports.Parameters.LookUpValue(4, "Urgent"));
+            this.Priority.ValueSourceSettings = staticListLookUpSettings2;
+            // 
+            // Company
+            // 
+            this.Company.Description = "Company";
+            this.Company.MultiValue = true;
+            this.Company.Name = "Company";
+            this.Company.Type = typeof(int);
+            dynamicListLookUpSettings1.DataMember = "Query";
+            dynamicListLookUpSettings1.DataSource = this.sqlDataSource2;
+            dynamicListLookUpSettings1.DisplayMember = "DisplayName";
+            dynamicListLookUpSettings1.FilterString = null;
+            dynamicListLookUpSettings1.SortMember = "Id";
+            dynamicListLookUpSettings1.SortOrder = DevExpress.Data.ColumnSortOrder.Ascending;
+            dynamicListLookUpSettings1.ValueMember = "Id";
+            this.Company.ValueSourceSettings = dynamicListLookUpSettings1;
+            // 
+            // Department
+            // 
+            this.Department.Description = "Department";
+            this.Department.MultiValue = true;
+            this.Department.Name = "Department";
+            this.Department.Type = typeof(int);
+            dynamicListLookUpSettings2.DataMember = "Query";
+            dynamicListLookUpSettings2.DataSource = this.sqlDataSource3;
+            dynamicListLookUpSettings2.DisplayMember = "DisplayName";
+            dynamicListLookUpSettings2.FilterString = null;
+            dynamicListLookUpSettings2.SortMember = "Id";
+            dynamicListLookUpSettings2.SortOrder = DevExpress.Data.ColumnSortOrder.Ascending;
+            dynamicListLookUpSettings2.ValueMember = "Id";
+            this.Department.ValueSourceSettings = dynamicListLookUpSettings2;
+            // 
+            // AssignedTo
+            // 
+            this.AssignedTo.Description = "Assigned To";
+            this.AssignedTo.MultiValue = true;
+            this.AssignedTo.Name = "AssignedTo";
+            this.AssignedTo.Type = typeof(int);
+            dynamicListLookUpSettings3.DataMember = "Query";
+            dynamicListLookUpSettings3.DataSource = this.sqlDataSource4;
+            dynamicListLookUpSettings3.DisplayMember = "FullName";
+            dynamicListLookUpSettings3.FilterString = null;
+            dynamicListLookUpSettings3.SortMember = "Id";
+            dynamicListLookUpSettings3.SortOrder = DevExpress.Data.ColumnSortOrder.Ascending;
+            dynamicListLookUpSettings3.ValueMember = "Id";
+            this.AssignedTo.ValueSourceSettings = dynamicListLookUpSettings3;
+            // 
+            // AssignedBy
+            // 
+            this.AssignedBy.Description = "Assigned By";
+            this.AssignedBy.MultiValue = true;
+            this.AssignedBy.Name = "AssignedBy";
+            this.AssignedBy.Type = typeof(int);
+            dynamicListLookUpSettings4.DataMember = "Query";
+            dynamicListLookUpSettings4.DataSource = this.sqlDataSource5;
+            dynamicListLookUpSettings4.DisplayMember = "FullName";
+            dynamicListLookUpSettings4.FilterString = null;
+            dynamicListLookUpSettings4.SortMember = "TaskAssingnedId";
+            dynamicListLookUpSettings4.SortOrder = DevExpress.Data.ColumnSortOrder.Ascending;
+            dynamicListLookUpSettings4.ValueMember = "TaskAssingnedId";
+            this.AssignedBy.ValueSourceSettings = dynamicListLookUpSettings4;
+            // 
+            // DateRange_Start
+            // 
+            this.DateRange_Start.ExpressionBindings.AddRange(new DevExpress.XtraReports.Expressions.BasicExpressionBinding[] {
+            new DevExpress.XtraReports.Expressions.BasicExpressionBinding("Value", "AddDays(Today(), -7)")});
+            this.DateRange_Start.Name = "DateRange_Start";
+            this.DateRange_Start.ValueInfo = "2025-04-04";
+            // 
+            // DateRange_End
+            // 
+            this.DateRange_End.ExpressionBindings.AddRange(new DevExpress.XtraReports.Expressions.BasicExpressionBinding[] {
+            new DevExpress.XtraReports.Expressions.BasicExpressionBinding("Value", "AddDays(Today(), -7)")});
+            this.DateRange_End.Name = "DateRange_End";
+            this.DateRange_End.ValueInfo = "2025-04-04";
+            // 
+            // DateRange
+            // 
+            this.DateRange.Description = "DateRange";
+            this.DateRange.Name = "DateRange";
+            this.DateRange.Type = typeof(System.DateTime);
+            this.DateRange.ValueSourceSettings = new DevExpress.XtraReports.Parameters.RangeParametersSettings(this.DateRange_Start, this.DateRange_End);
+            // 
+            // Title
+            // 
+            this.Title.Description = "Title";
+            this.Title.Name = "Title";
+            // 
+            // sqlDataSource6
+            // 
+            this.sqlDataSource6.ConnectionName = "Default";
+            this.sqlDataSource6.Name = "sqlDataSource6";
+            customSqlQuery6.Name = "Query";
+            customSqlQuery6.Sql = "Select * from dbo.Todolists as t\r\ninner join dbo.TodoAssignees as ass on t.Id=ass" +
+    ".TodolistId where AssignedTo in (6,8)";
+            this.sqlDataSource6.Queries.AddRange(new DevExpress.DataAccess.Sql.SqlQuery[] {
+            customSqlQuery6});
+            this.sqlDataSource6.ResultSchemaSerializable = resources.GetString("sqlDataSource6.ResultSchemaSerializable");
+            // 
+            // AssignedToo
+            // 
+            this.AssignedToo.MultiValue = true;
+            this.AssignedToo.Name = "AssignedToo";
+            this.AssignedToo.Type = typeof(int);
+            // 
             // TaskTodoReport
             // 
             this.Bands.AddRange(new DevExpress.XtraReports.UI.Band[] {
@@ -942,12 +1155,39 @@
             this.GroupFooter1,
             this.PageFooter});
             this.ComponentStorage.AddRange(new System.ComponentModel.IComponent[] {
-            this.objectDataSource2});
-            this.DataSource = this.objectDataSource2;
+            this.objectDataSource2,
+            this.sqlDataSource1,
+            this.sqlDataSource2,
+            this.sqlDataSource3,
+            this.sqlDataSource4,
+            this.sqlDataSource5,
+            this.sqlDataSource6});
+            this.DataMember = "Query";
+            this.DataSource = this.sqlDataSource6;
+            this.FilterString = "[AssignedTo] = ?AssignedTo";
             this.Landscape = true;
-            this.Margins = new System.Drawing.Printing.Margins(79, 72, 38, 1);
+            this.Margins = new System.Drawing.Printing.Margins(45, 44, 38, 1);
             this.PageHeight = 850;
             this.PageWidth = 1100;
+            this.ParameterPanelLayoutItems.AddRange(new DevExpress.XtraReports.Parameters.ParameterPanelLayoutItem[] {
+            new DevExpress.XtraReports.Parameters.ParameterLayoutItem(this.Company, DevExpress.XtraReports.Parameters.Orientation.Horizontal),
+            new DevExpress.XtraReports.Parameters.ParameterLayoutItem(this.Department, DevExpress.XtraReports.Parameters.Orientation.Horizontal),
+            new DevExpress.XtraReports.Parameters.ParameterLayoutItem(this.AssignedTo, DevExpress.XtraReports.Parameters.Orientation.Horizontal),
+            new DevExpress.XtraReports.Parameters.ParameterLayoutItem(this.AssignedBy, DevExpress.XtraReports.Parameters.Orientation.Horizontal),
+            new DevExpress.XtraReports.Parameters.ParameterLayoutItem(this.Status, DevExpress.XtraReports.Parameters.Orientation.Horizontal),
+            new DevExpress.XtraReports.Parameters.ParameterLayoutItem(this.Priority, DevExpress.XtraReports.Parameters.Orientation.Horizontal),
+            new DevExpress.XtraReports.Parameters.ParameterLayoutItem(this.Title, DevExpress.XtraReports.Parameters.Orientation.Horizontal),
+            new DevExpress.XtraReports.Parameters.ParameterLayoutItem(this.DateRange, DevExpress.XtraReports.Parameters.Orientation.Horizontal)});
+            this.Parameters.AddRange(new DevExpress.XtraReports.Parameters.Parameter[] {
+            this.Company,
+            this.Department,
+            this.AssignedTo,
+            this.AssignedBy,
+            this.Status,
+            this.Priority,
+            this.Title,
+            this.DateRange,
+            this.AssignedToo});
             this.Version = "22.1";
             ((System.ComponentModel.ISupportInitialize)(this.xrTable2)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.xrTable1)).EndInit();
@@ -1036,5 +1276,22 @@
         private DevExpress.XtraReports.UI.XRLabel xrLabel3;
         private DevExpress.XtraReports.UI.XRPictureBox xrPictureBox2;
         private DevExpress.XtraReports.UI.XRLabel xrLabel13;
+        private DevExpress.DataAccess.Sql.SqlDataSource sqlDataSource1;
+        private DevExpress.XtraReports.Parameters.Parameter Status;
+        private DevExpress.XtraReports.Parameters.Parameter Priority;
+        private DevExpress.DataAccess.Sql.SqlDataSource sqlDataSource2;
+        private DevExpress.XtraReports.Parameters.Parameter Company;
+        private DevExpress.DataAccess.Sql.SqlDataSource sqlDataSource3;
+        private DevExpress.XtraReports.Parameters.Parameter Department;
+        private DevExpress.XtraReports.Parameters.Parameter AssignedTo;
+        private DevExpress.XtraReports.Parameters.Parameter AssignedBy;
+        private DevExpress.DataAccess.Sql.SqlDataSource sqlDataSource4;
+        private DevExpress.DataAccess.Sql.SqlDataSource sqlDataSource5;
+        private DevExpress.XtraReports.Parameters.RangeStartParameter DateRange_Start;
+        private DevExpress.XtraReports.Parameters.RangeEndParameter DateRange_End;
+        private DevExpress.XtraReports.Parameters.Parameter DateRange;
+        private DevExpress.XtraReports.Parameters.Parameter Title;
+        private DevExpress.DataAccess.Sql.SqlDataSource sqlDataSource6;
+        private DevExpress.XtraReports.Parameters.Parameter AssignedToo;
     }
 }
