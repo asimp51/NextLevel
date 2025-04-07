@@ -61,8 +61,11 @@
             DevExpress.XtraReports.Parameters.DynamicListLookUpSettings dynamicListLookUpSettings1 = new DevExpress.XtraReports.Parameters.DynamicListLookUpSettings();
             DevExpress.DataAccess.Sql.CustomSqlQuery customSqlQuery2 = new DevExpress.DataAccess.Sql.CustomSqlQuery();
             DevExpress.DataAccess.Sql.QueryParameter queryParameter2 = new DevExpress.DataAccess.Sql.QueryParameter();
+            DevExpress.XtraReports.Parameters.DynamicListLookUpSettings dynamicListLookUpSettings2 = new DevExpress.XtraReports.Parameters.DynamicListLookUpSettings();
+            DevExpress.XtraReports.Parameters.DynamicListLookUpSettings dynamicListLookUpSettings3 = new DevExpress.XtraReports.Parameters.DynamicListLookUpSettings();
             this.sqlDataSource1 = new DevExpress.DataAccess.Sql.SqlDataSource(this.components);
             this.Detail = new DevExpress.XtraReports.UI.DetailBand();
+            this.xrPageBreak1 = new DevExpress.XtraReports.UI.XRPageBreak();
             this.xrTable1 = new DevExpress.XtraReports.UI.XRTable();
             this.xrTableRow1 = new DevExpress.XtraReports.UI.XRTableRow();
             this.xrTableCell1 = new DevExpress.XtraReports.UI.XRTableCell();
@@ -76,9 +79,10 @@
             this.xrTableCell6 = new DevExpress.XtraReports.UI.XRTableCell();
             this.BottomMargin = new DevExpress.XtraReports.UI.BottomMarginBand();
             this.objectDataSource1 = new DevExpress.DataAccess.ObjectBinding.ObjectDataSource(this.components);
-            this.TaskAssingnedDate = new DevExpress.XtraReports.Parameters.Parameter();
             this.TaskTitle = new DevExpress.XtraReports.Parameters.Parameter();
             this.sqlDataSource2 = new DevExpress.DataAccess.Sql.SqlDataSource(this.components);
+            this.MutiTask = new DevExpress.XtraReports.Parameters.Parameter();
+            this.Status = new DevExpress.XtraReports.Parameters.Parameter();
             ((System.ComponentModel.ISupportInitialize)(this.xrTable1)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.xrTable2)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.objectDataSource1)).BeginInit();
@@ -158,11 +162,17 @@
             // Detail
             // 
             this.Detail.Controls.AddRange(new DevExpress.XtraReports.UI.XRControl[] {
+            this.xrPageBreak1,
             this.xrTable1});
             this.Detail.HeightF = 25F;
             this.Detail.Name = "Detail";
             this.Detail.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
             this.Detail.TextAlignment = DevExpress.XtraPrinting.TextAlignment.TopLeft;
+            // 
+            // xrPageBreak1
+            // 
+            this.xrPageBreak1.LocationFloat = new DevExpress.Utils.PointFloat(0F, 0F);
+            this.xrPageBreak1.Name = "xrPageBreak1";
             // 
             // xrTable1
             // 
@@ -266,14 +276,6 @@
             this.objectDataSource1.DataSource = typeof(GRC.Web.Areas.App.DataSources.TodoDataSource);
             this.objectDataSource1.Name = "objectDataSource1";
             // 
-            // TaskAssingnedDate
-            // 
-            this.TaskAssingnedDate.AllowNull = true;
-            this.TaskAssingnedDate.Description = "TaskAssingnedDate";
-            this.TaskAssingnedDate.Name = "TaskAssingnedDate";
-            this.TaskAssingnedDate.Type = typeof(System.DateTime);
-            this.TaskAssingnedDate.ValueInfo = "2025-03-27";
-            // 
             // TaskTitle
             // 
             this.TaskTitle.Description = "Title";
@@ -302,6 +304,36 @@
             customSqlQuery2});
             this.sqlDataSource2.ResultSchemaSerializable = resources.GetString("sqlDataSource2.ResultSchemaSerializable");
             // 
+            // MutiTask
+            // 
+            this.MutiTask.Description = "Task";
+            this.MutiTask.MultiValue = true;
+            this.MutiTask.Name = "MutiTask";
+            dynamicListLookUpSettings2.DataMember = "Todolists";
+            dynamicListLookUpSettings2.DataSource = this.sqlDataSource1;
+            dynamicListLookUpSettings2.DisplayMember = null;
+            dynamicListLookUpSettings2.FilterString = null;
+            dynamicListLookUpSettings2.SortMember = "Title";
+            dynamicListLookUpSettings2.SortOrder = DevExpress.Data.ColumnSortOrder.Ascending;
+            dynamicListLookUpSettings2.ValueMember = "Title";
+            this.MutiTask.ValueSourceSettings = dynamicListLookUpSettings2;
+            // 
+            // Status
+            // 
+            this.Status.AllowNull = true;
+            this.Status.Description = "Status";
+            this.Status.MultiValue = true;
+            this.Status.Name = "Status";
+            this.Status.Type = typeof(int);
+            dynamicListLookUpSettings3.DataMember = "Todolists";
+            dynamicListLookUpSettings3.DataSource = this.sqlDataSource1;
+            dynamicListLookUpSettings3.DisplayMember = null;
+            dynamicListLookUpSettings3.FilterString = null;
+            dynamicListLookUpSettings3.SortMember = "Status";
+            dynamicListLookUpSettings3.SortOrder = DevExpress.Data.ColumnSortOrder.Ascending;
+            dynamicListLookUpSettings3.ValueMember = "Status";
+            this.Status.ValueSourceSettings = dynamicListLookUpSettings3;
+            // 
             // TestReport2
             // 
             this.Bands.AddRange(new DevExpress.XtraReports.UI.Band[] {
@@ -314,14 +346,20 @@
             this.sqlDataSource2});
             this.DataMember = "Query";
             this.DataSource = this.sqlDataSource2;
-            this.FilterString = "[DueDate] >= ?TaskAssingnedDate";
+            this.ExpressionBindings.AddRange(new DevExpress.XtraReports.UI.ExpressionBinding[] {
+            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "BackColor", "Join(?MutiTask)")});
             this.Margins = new System.Drawing.Printing.Margins(100, 100, 100, 101);
             this.ParameterPanelLayoutItems.AddRange(new DevExpress.XtraReports.Parameters.ParameterPanelLayoutItem[] {
-            new DevExpress.XtraReports.Parameters.ParameterLayoutItem(this.TaskAssingnedDate, DevExpress.XtraReports.Parameters.Orientation.Horizontal),
-            new DevExpress.XtraReports.Parameters.ParameterLayoutItem(this.TaskTitle, DevExpress.XtraReports.Parameters.Orientation.Horizontal)});
+            new DevExpress.XtraReports.Parameters.ParameterLayoutItem(this.TaskTitle, DevExpress.XtraReports.Parameters.Orientation.Horizontal),
+            new DevExpress.XtraReports.Parameters.ParameterLayoutItem(this.MutiTask, DevExpress.XtraReports.Parameters.Orientation.Horizontal),
+            new DevExpress.XtraReports.Parameters.ParameterLayoutItem(this.Status, DevExpress.XtraReports.Parameters.Orientation.Horizontal)});
             this.Parameters.AddRange(new DevExpress.XtraReports.Parameters.Parameter[] {
-            this.TaskAssingnedDate,
-            this.TaskTitle});
+            this.TaskTitle,
+            this.MutiTask,
+            this.Status});
+            this.Scripts.OnParametersRequestSubmit = "TestReport2_ParametersRequestSubmit";
+            this.ScriptsSource = "\r\nprivate void TestReport2_ParametersRequestSubmit(object sender, DevExpress.Xtra" +
+    "Reports.Parameters.ParametersRequestEventArgs e) {\r\n    \r\n}\r\n";
             this.Version = "22.1";
             ((System.ComponentModel.ISupportInitialize)(this.xrTable1)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.xrTable2)).EndInit();
@@ -336,7 +374,6 @@
         private DevExpress.XtraReports.UI.TopMarginBand TopMargin;
         private DevExpress.XtraReports.UI.BottomMarginBand BottomMargin;
         private DevExpress.DataAccess.ObjectBinding.ObjectDataSource objectDataSource1;
-        private DevExpress.XtraReports.Parameters.Parameter TaskAssingnedDate;
         private DevExpress.XtraReports.Parameters.Parameter TaskTitle;
         private DevExpress.DataAccess.Sql.SqlDataSource sqlDataSource1;
         private DevExpress.XtraReports.UI.XRTable xrTable1;
@@ -350,5 +387,8 @@
         private DevExpress.XtraReports.UI.XRTableCell xrTableCell5;
         private DevExpress.XtraReports.UI.XRTableCell xrTableCell6;
         private DevExpress.DataAccess.Sql.SqlDataSource sqlDataSource2;
+        private DevExpress.XtraReports.Parameters.Parameter MutiTask;
+        private DevExpress.XtraReports.Parameters.Parameter Status;
+        private DevExpress.XtraReports.UI.XRPageBreak xrPageBreak1;
     }
 }

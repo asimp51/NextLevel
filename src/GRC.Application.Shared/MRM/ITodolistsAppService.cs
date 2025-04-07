@@ -72,5 +72,8 @@ namespace GRC.MRM
         //                               DateTime? From, DateTime? To, string? Title, string? companyID, string? departmentID);
         Task<List<TodolistDto>> GetTaskByReport(string Assignedby, string assignedTo1, string Status, string Priority,
                                        DateTime? From, DateTime? To, string Title, string companyID, string departmentID);
+
+        Task<List<TodolistDto>> TaskReportFilter(string Assignedby, string assignedTo1, string Status, string Priority,
+                                       DateTime? From, DateTime? To, string Title, string companyID, string departmentID);
     }
 }

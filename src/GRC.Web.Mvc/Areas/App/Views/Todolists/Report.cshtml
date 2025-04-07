@@ -24,10 +24,10 @@
 }
 @section Styles
 {
-    <link href="~/SmartAdmin1/css/dx-reporting-skeleton-screen.css" rel="stylesheet" />
+     <link href="~/SmartAdmin1/css/dx-reporting-skeleton-screen.css" rel="stylesheet" />
     <link rel="stylesheet" abp-href="/view-resources/Areas/App/Views/_Bundles/sample-report.css" asp-append-version="true" />
 
-
+ 
     <link rel="stylesheet" href="/lib/kanban/kanban.css" asp-append-version="true" />
     <link rel="stylesheet" href="/lib/kanban/kanban-dashlite.css" asp-append-version="true" />
 
@@ -35,17 +35,16 @@
     <link rel="stylesheet" href="https://cdn.syncfusion.com/ej2/19.4.38/bootstrap.css" />
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@@syncfusion/ej2-icons@@19.4.38/styles/bootstrap4.css" />
 
-    @*     <link rel="stylesheet" href="/lib/stopwatch-countdown-app/css/style.css" asp-append-version="true" />
- *@
+    
     <link rel="stylesheet" href="https://code.jquery.com/ui/1.13.1/themes/base/jquery-ui.css">
     <link rel="stylesheet" href="/lib/stopwatch-countdown-app/css/style.css" asp-append-version="true" />
 
 
     <style>
-        .custom-image-item {
+       .custom-image-item {
             background-image: url(data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0idXRmLTgiPz48c3ZnIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIgeG1sbnM6eGxpbms9Imh0dHA6Ly93d3cudzMub3JnLzE5OTkveGxpbmsiIHg9IjBweCIgeT0iMHB4IiB2aWV3Qm94PSIwIDAgMjYgMjYiIHN0eWxlPSJlbmFibGUtYmFja2dyb3VuZDpuZXcgMCAwIDI2IDI2OyIgeG1sOnNwYWNlPSJwcmVzZXJ2ZSI+PHN0eWxlIHR5cGU9InRleHQvY3NzIj4uc3Qwe2ZpbGw6IzNEM0QzRDt9PC9zdHlsZT48Zz48cGF0aCBjbGFzcz0ic3QwIiBkPSJNMjUsN2MwLTAuMi0wLjEtMC42LTAuMy0wLjdDMjQuNiw2LjEsMjQuNCw2LDI0LjIsNkgxNnY1LjdsMS45LDEuN0wyNSw3eiIvPjxwYXRoIGNsYXNzPSJzdDAiIGQ9Ik0xLDIybDE0LDNWMUwxLDRWMjJ6IE04LDEwYzEuNywwLDMsMS44LDMsNGMwLDIuMi0xLjMsNC0zLDRzLTMtMS44LTMtNEM1LDExLjgsNi4zLDEwLDgsMTB6Ii8+PHBhdGggY2xhc3M9InN0MCIgZD0iTTE4LDE1bC0yLTJsMCw4bDguMiwwYzAuMiwwLDAuNC0wLjEsMC42LTAuM2MwLjItMC4yLDAuMi0wLjQsMC4yLTAuNkwyNSw5TDE4LDE1TDE4LDE1eiIvPjxlbGxpcHNlIGNsYXNzPSJzdDAiIGN4PSI4IiBjeT0iMTQiIHJ4PSIyIiByeT0iMyIvPjwvZz48L3N2Zz4NCg==);
             background-repeat: no-repeat;
-        }
+        } 
         .weekDays-selector input {
             display: none !important;
         }
@@ -103,10 +102,10 @@
 }
 @section HeaderScripts
 {
-    <script src="~/SmartAdmin1/js/vendors.bundle.js" asp-append-version="true"></script>
-    <script abp-src="/view-resources/Areas/App/Views/_Bundles/sample-report.js" asp-append-version="true"></script>
+     <script src="~/SmartAdmin1/js/vendors.bundle.js" asp-append-version="true"></script>
+    <script abp-src="/view-resources/Areas/App/Views/_Bundles/sample-report.js" asp-append-version="true"></script> 
     <script abp-src="/view-resources/Areas/App/Views/Todolists/Index.js" asp-append-version="true"></script>
-    <script>
+     <script>
 
         function CustomizeMenuActions(s, e) {
             var itemDisabled = ko.observable(true);
@@ -140,16 +139,11 @@
             }
         }
 
-    </script>
+    </script> 
 
-}
-@* <div class="subheader">
-    <h1 class="subheader-title">
-        <i class="subheader-icon fas fa-tasks"></i>@L("TaskManagement")
-    </h1>
-   
-</div> *@
-<div id="AdvacedAuditFiltersArea" style="display: none" class="mb-4">
+} 
+
+@* <div id="AdvacedAuditFiltersArea" style="display: none" class="mb-4">
     <form  method="get" id="formclear">
     <div class="row ">
             <div class="col-md-6 mb-3">
@@ -158,19 +152,11 @@
             </div>
             <div class="col-md-6 mb-3">
                 <label for="departmentUserID" class="form-label">@L("Department")*</label>
-@*                    @Html.ListBoxFor(c => c.Users, (IEnumerable<SelectListItem>)Model.SkillSetUserList, new { @class = "form-control select2-employee1", @multiple = "multiple", @id = "departmentUserID", })
- *@               
+
  @Html.DropDownList("departmentUserID", new SelectList(ViewData["Department"] as List<SelectListItem>, "Value", "Text"), @L("SelectPlease"), new { @class = "form-control select2-employee1", @multiple = "multiple"})
 
-                <!--  <select id="departmentUserID" class="form-control select2-employee1" multiple="multiple">
-                </select> -->
                 </div>
-            <!-- <div class="col-md-3 mb-3">
-                <label for="assignedTo1" class="form-label">@L("AssignedTo")*</label>
-
-                  <select id="assignedTo1" name="assignedTo1" class="form-control select2-employee1">
-                </select>
-                </div>-->
+           
          <div class="col-md-6 mb-3">
                 <label class="form-label" for="assignedTo1">@L("AssignedTo")</label>
                 @Html.DropDownList("assignedTo1", new SelectList(ViewData["AssignedTo"] as List<SelectListItem>, "Value", "Text"), @L("SelectAUser"), new { @class = "form-control select2-employee1", @multiple = "multiple" })
@@ -226,10 +212,14 @@
         <span id="ShowAdvancedFiltersSpan" class="text-muted clickable-item"><i class="fa fa-angle-down"></i> @L("ShowAdvancedFilters")</span>
         <span id="HideAdvancedFiltersSpan" class="text-muted clickable-item" style="display: none"><i class="fa fa-angle-up"></i> @L("HideAdvancedFilters")</span>
 </div>
-</div>
+</div> *@
         <br />
 <br />
-<div class="content d-flex flex-column flex-column-fluid">
+
+
+
+
+ <div class="content d-flex flex-column flex-column-fluid">
     
     <div class="@(await GetContainerClass())">
         <div class="card card-custom gutter-b">
@@ -249,7 +239,7 @@
             </div>
         </div>
     </div>
-</div>
+</div> 
 
 <script type="module">
     
@@ -267,6 +257,59 @@
         $('#Assignedby').select2({
             
         });
+           // Parse URL parameters
+        const urlParams = new URLSearchParams(window.location.search);
+        let isInitialLoad = true;
+        debugger
+        // Set initial values for non-dependent fields
+        $('#From').val(urlParams.get('From'));
+        $('#To').val(urlParams.get('To'));
+        $('#Title').val(urlParams.get('Title'));
+        setSelectValues('#status', 'Status');
+        setSelectValues('#priority', 'Priority');
+        setSelectValues('#Assignedby', 'Assignedby');
+
+        // Handle dependent dropdown initialization
+        handleDependentDropdowns();
+
+        function setSelectValues(selector, paramName) {
+            const values = urlParams.get(paramName);
+            if (values) $(selector).val(values.split(',')).trigger('change');
+        }
+
+        async function handleDependentDropdowns() {
+            debugger
+            // Set company if exists
+            const companyID = urlParams.get('companyID');
+            if (companyID) {
+                await setDropdownValue('#organization_UnitIds', companyID, 'GetDataCompanyofDeparment');
+                debugger
+                // Set department after company loads
+                const deptID = urlParams.get('departmentID');
+                debugger
+                if (deptID) {
+                    await setDropdownValue('#departmentUserID', deptID, 'GetDeparmentofUserM');
+
+                    // Set assignedTo after department loads
+                    const assignedTo = urlParams.get('assignedTo1');
+                    if (assignedTo) {
+                        setSelectValues('#assignedTo1', 'assignedTo1');
+                    }
+                }
+            }
+            isInitialLoad = false;
+        }
+
+        function setDropdownValue(selector, value, endpoint) {
+            return new Promise((resolve) => {
+                $(selector).val(value.split(',')).trigger('change');
+
+                // Wait for AJAX completion
+                $(document).one('ajaxSuccess', function(e, xhr, settings) {
+                    if (settings.url.includes(endpoint)) resolve();
+                });
+            });
+        }
         $(document).on('click', '#sendBtn', function () {
             debugger
 
@@ -286,7 +329,7 @@
                 UserIds: transformedValues,
                 Type: "TaskReport",
                 Body: CKEDITOR.instances.description.getData(),
-                //Id: id
+        //         //Id: id
             }
             DocumentViewer.PerformCustomDocumentOperation(JSON.stringify(Customdata));
 
@@ -398,6 +441,9 @@
 
             // Redirect to the Report method with query parameters
             window.location.href = '/App/Todolists/Report?' + queryString;
+           
+           
+     
         });
        
         $(document).on("click", '#clear', function () {
