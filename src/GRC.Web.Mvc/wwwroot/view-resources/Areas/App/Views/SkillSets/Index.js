@@ -27,7 +27,11 @@
             modalClass: 'ViewSkillSetModal'
         });
 
-
+        $('#organization_UnitIds').select2({
+            placeholder: "Select Company",
+            allowClear: false,
+            width: 'resolve'
+        });
 
 
         var getDateFilter = function (element) {
@@ -63,7 +67,9 @@
                         minTargetFilter: $('#MinTargetFilterId').val(),
                         maxTargetFilter: $('#MaxTargetFilterId').val(),
                         minTrainToFilter: $('#MinTrainToFilterId').val(),
-                        maxTrainToFilter: $('#MaxTrainToFilterId').val()
+                        maxTrainToFilter: $('#MaxTrainToFilterId').val(),
+                        // companyFilter: $('#organization_UnitIds').val()
+
                     };
                 },
 

@@ -75,7 +75,7 @@
                 <div id="panel-2" class="" data-panel-collapsed data-panel-fullscreen data-panel-close>
 
             <div class="panel-content">
-             @*    <div class="form-group row">
+                <div class="form-group row">
                     <div class="col-md-4">
                         <div class="input-group">
                             <input type="text" id="SkillSetsTableFilter" class="form-control m-input" placeholder="@L("SearchWithThreeDot")" value="@Model.FilterText">
@@ -92,12 +92,20 @@
 			<div class="kt-separator kt-separator--border-dashed"></div>
 		</div>
 
-				<div class="col-md-3">
-					<div class="form-group">
-						<label for="TitleFilterId">@L("Title")</label>
-						<input type="text" class="form-control" name="titleFilter" id="TitleFilterId">
-					</div>
-                </div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="organization_UnitIds" class="form-label">@L("Company")*</label>
+
+                                    @Html.DropDownList("CompaniesIds[]", new MultiSelectList(Model.OrganizationUnits, "Id", "DisplayName"), new { @class = "form-control", @multiple = "multiple", id = "organization_UnitIds" })
+                                </div>
+                            </div>
+                            @* <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="organization_UnitIds" class="form-label">@L("Company")*</label>
+
+                                    @Html.DropDownList("UserIds[]", new MultiSelectList(Model.OrganizationUnits, "Id", "DisplayName"), new { @class = "form-control", @multiple = "multiple", id = "organization_UnitIds" })
+                                </div>
+                            </div> *@
 			
 
 
@@ -108,7 +116,7 @@
             <span id="ShowAdvancedFiltersSpan" class="text-muted clickable-item"><i class="fa fa-angle-down"></i> @L("ShowAdvancedFilters")</span>
             <span id="HideAdvancedFiltersSpan" class="text-muted clickable-item" style="display: none"><i class="fa fa-angle-up"></i> @L("HideAdvancedFilters")</span>
         </div>
-    </div>*@
+    </div>
 
 
                         <table id="PersonnelTable" class="table m-0 table-sm table-striped table-light table-bordered table-hover w-100 dt-responsive nowrap">

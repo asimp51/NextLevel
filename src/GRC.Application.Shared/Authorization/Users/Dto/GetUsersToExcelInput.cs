@@ -10,6 +10,8 @@ namespace GRC.Authorization.Users.Dto
         public List<string> Permissions { get; set; }
 
         public int? Role { get; set; }
+        public long?[] CompanyFilter { get; set; }
+
 
         public bool OnlyLockedUsers { get; set; }
 

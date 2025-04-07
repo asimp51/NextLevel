@@ -393,23 +393,20 @@ namespace GRC.TrainingManagement
 			}
             if (input.TrainingRequired.Count > 0)
             {
-				await _trainingRequiredRepository.DeleteAsync(c => c.SkillSetId == input.SkillSetId);
+			//	await _trainingRequiredRepository.DeleteAsync(c => c.SkillSetId == input.SkillSetId);
 
 				foreach (var item in input.TrainingRequired)
                 {
 
-                    var trainingRequired = new TrainingRequired();
-
+                    var trainingRequired = ObjectMapper.Map<TrainingRequired>(item);
 
                     if (AbpSession.TenantId != null)
                     {
                         trainingRequired.TenantId = (int?)AbpSession.TenantId;
                     }
-                    trainingRequired.SkillSetId = item.SkillSetId;
-                    trainingRequired.UserId = item.UserId;
-                    trainingRequired.Title = item.Title;
+                 
 
-                    await _trainingRequiredRepository.InsertAsync(trainingRequired);
+                    await _trainingRequiredRepository.InsertOrUpdateAsync(trainingRequired);
                 }
             }
 

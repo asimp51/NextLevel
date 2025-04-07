@@ -609,6 +609,16 @@ namespace GRC.TrainingManagement
 
 
         }
+
+        public async Task<List<DocumentManagementOrganizationUnitLookupTableDto>> GetAllCompaniesForTableDropdown()
+        {
+            return await _lookup_organizationUnitRepository.GetAll().Where(c => c.ParentId == null)
+                 .Select(organizationUnit => new DocumentManagementOrganizationUnitLookupTableDto
+                 {
+                     Id = organizationUnit.Id,
+                     DisplayName = organizationUnit == null || organizationUnit.DisplayName == null ? "" : organizationUnit.DisplayName.ToString()
+                 }).ToListAsync();
+        }
         public async Task<IEnumerable<SelectListItem>> UserListWithDepartmentCompany(string companyId)
         {
             var parameters = new SqlParameter[] {

@@ -6,7 +6,16 @@
 @using Abp.Extensions
 @using GRC.Web.Areas.App.Views.SkillSets.Components.SkillSetTraining;
 @await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel("My Training Passport"))
+<style>
+    td.details-control {
+        background: url('https://raw.githubusercontent.com/DataTables/DataTables/1.10.7/examples/resources/details_open.png') no-repeat center center;
+        cursor: pointer;
+    }
 
+    tr.shown td.details-control {
+        background: url('https://raw.githubusercontent.com/DataTables/DataTables/1.10.7/examples/resources/details_close.png') no-repeat center center;
+    }
+</style>
 <div class="modal-body">
     <div id="SkillSetInformationsTab">
         <div class="row">
@@ -236,6 +245,8 @@
                                         <table id="SkillSetsTable" class="table m-0 table-sm table-striped table-light table-bordered table-hover w-100 dt-responsive nowrap">
                                             <thead>
                                             <tr>
+                                                <th></th>
+
                                                 <th>Name</th>
                                                 <th>category</th>
                                                 <th>Required</th>
@@ -275,6 +286,7 @@
 
                             <div class="tab-pane fade" id="tab_direction-3" role="tabpanel">
                                 <div id="panel-2" class="" data-panel-collapsed data-panel-fullscreen data-panel-close>
+                                    <button id="CreateNewTrainingRequiredButton" class="btn btn-primary blue"><i class="fa fa-plus"></i> @L("CreateNewTraining")</button>
 
                                     <div class="panel-content">
                                         <table id="TrainingRequiredsTable" class="table m-0 table-sm table-striped table-light table-bordered table-hover w-100 dt-responsive nowrap">

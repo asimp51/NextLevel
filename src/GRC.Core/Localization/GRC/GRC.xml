@@ -287,8 +287,8 @@
     <text name="LogNewTraining">Log new training</text>
     <text name="EditExistingTraining">Edit existing training</text>
     <text name="AddBooking">Add booking</text>
-    <text name="AddAssessment">Add Assessment</text>
-        <text name="EditAssessment">Edit Assessment</text>
+    <text name="AddAssessment">Add New Assessment</text>
+        <text name="EditAssessment">Edit Current Assessment</text>
 
     <text name="SkillSetAssessment">Skillset Assessment</text>
 

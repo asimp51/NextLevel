@@ -97,7 +97,7 @@
 
                     {
                         //width: 120,
-                        targets: 4,
+                        targets: 5,
                         data: null,
                         orderable: false,
                         autoWidth: false,
@@ -180,24 +180,32 @@
                         }
                     },
                     {
-                        targets: 0,
+                        'targets': 0,
+                        "class": 'details-control',
+                        "orderable": false,
+                        "data": null,
+                        "defaultContent": ''
+
+                    },
+                    {
+                        targets: 1,
                         data: "skillSet.title",
                         name: "title"
                     },
                     {
-                        targets: 5,
+                        targets: 6,
                         data: null,
                         "defaultContent": ''
                     },
                     {
-                        targets: 1,
+                        targets: 2,
                         data: "categoryName",
                         name: "SkillsetCategoryId",
                         visible: false
 
                     },
                     {
-                        targets: 2,
+                        targets: 3,
                         data: "skillSet.competencyMatrixId",
                         name: "competencyMatrixId",
                         render: (data, type, row, meta) => {
@@ -242,7 +250,7 @@
 
                     },
                     {
-                        targets: 3,
+                        targets: 4,
                         data: "skillSet.managerAssessmentId",
                         name: "managerAssessmentId",
                         render: (data, type, row, meta) => {
@@ -302,45 +310,11 @@
 
                     },
                     {
-                        targets: 4,
+                        targets: 5,
                         data: "skillSet.managerAssessmentId",
                         name: "managerAssessmentId"
                     },
-                    //{
-                    //    targets: 2,
-                    //    data: "skillSet.trainTo",
-                    //    name: "trainTo",
-                    //    render: (data, type, row, meta) => {
-                    //        var Category = {
-                    //            1:
-                    //            {
-                    //                'title': 'Company wide',
-                    //                'class': 'badge-warning'
-                    //            },
-                    //            2:
-                    //            {
-                    //                'title': 'By Role',
-                    //                'class': 'badge-success'
-                    //            },
-                    //            3:
-                    //            {
-                    //                'title': 'By Individual',
-                    //                'class': 'badge-warning'
-                    //            },
-                    //            4:
-                    //            {
-                    //                'title': 'By Department',
-                    //                'class': 'badge-warning'
-                    //            }
-
-
-                    //        };
-                    //        if (typeof Category[data] === 'undefined') {
-                    //            return data;
-                    //        }
-                    //        return '<span>' + Category[data].title + '</span>';
-                    //    }
-                    //},
+                   
                    
               
 
@@ -539,6 +513,8 @@
                 paging: true,
                 serverSide: true,
                 processing: true,
+                bFilter: false,
+
                 listAction: {
                     ajaxFunction: _trainingRequiredsService.getAll,
                     inputFilter: function () {
@@ -615,7 +591,9 @@
             function getTrainingRegisters() {
                 dataTable.ajax.reload();
             }
-
+            $('#CreateNewTrainingRequiredButton').click(function () {
+                _createOrEditModal2.open();
+            });    
             abp.event.on('app.createOrEditTrainingRegisterModalSaved', function () {
                 getTrainingRegisters();
             });

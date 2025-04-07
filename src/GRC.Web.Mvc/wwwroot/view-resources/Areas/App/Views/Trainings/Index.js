@@ -6,7 +6,11 @@
         var _$roleTable = $('#RoleTable');
         var _$designationTable = $('#DesignationTable');
         var _$departmentTable = $('#DepartmentTable');
-
+        $('#organization_UnitIds').select2({
+            placeholder: "Select Company",
+            allowClear: false,
+            width: 'resolve'
+        });
 
         var _trainingsService = abp.services.app.trainings;
 
@@ -132,6 +136,8 @@
                 inputFilter: function () {
                     return {
                         filter: $('#UsersTableFilter').val(),
+                        //  companyFilter: $('#organization_UnitIds').val()
+
                     };
                 }
             },

@@ -20,6 +20,7 @@ namespace GRC.TrainingManagement
         Task<IEnumerable<SelectListItem>> UserListWithDesignation();
         Task<IEnumerable<SelectListItem>> UserListWithRole();
         Task<IEnumerable<SelectListItem>> UserListWithDepartment();
+        Task<List<DocumentManagementOrganizationUnitLookupTableDto>> GetAllCompaniesForTableDropdown();
         Task<List<string>> GetAllSkillSetDropdown(string search);
         Task<List<AnalyticsTwelveHSESiteLookupTableDto>> GetAllCategoryForTableDropdown();
         Task<List<AnalyticsTwelveHSESiteLookupTableDto>> GetAllSkillSetForTableDropdown();
