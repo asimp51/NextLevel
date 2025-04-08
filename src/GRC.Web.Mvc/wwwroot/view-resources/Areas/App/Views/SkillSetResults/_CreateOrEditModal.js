@@ -85,8 +85,21 @@
                 },
                
                 show: function () {
-
+                    debugger
                     $(this).slideDown();
+                    var newItem = $(this);
+
+                    // Copy values from the last item (or any default values)
+                    var lastItem = $('#kt_repeater_1 [data-repeater-item]').first();
+                    newItem.find('input[id="SkillSetId"]').val(lastItem.find('input[id="SkillSetId"]').val());
+                    newItem.find('input[id="UserId"]').val(lastItem.find('input[id="UserId"]').val());
+                    newItem.find('input[Id="Id"]').attr("id", "");
+                    $(this).find(".deletebutton").attr("id", "");
+
+
+
+                    // Show the new item
+                    newItem.show();
 
                  
 
@@ -295,7 +308,8 @@
             debugger;
             $.each(objective, function (i, val) {
                 debugger;
-
+                if (val.Id == "")
+                    val.Id = 0;
                 console.log(val);
                 if (val.title!="")
                 Tasks.push(val);

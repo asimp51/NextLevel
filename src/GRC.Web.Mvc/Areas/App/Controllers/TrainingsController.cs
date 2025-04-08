@@ -38,11 +38,13 @@ namespace GRC.Web.Areas.App.Controllers
 
             return View(workingMode);
         }
-        public ActionResult Index()
+        public async Task<ActionResult> Index()
         {
             var model = new TrainingsViewModel
             {
-                FilterText = ""
+                FilterText = "",
+                OrganizationUnits = await _trainingsAppService.GetAllCompaniesForTableDropdown(),
+
             };
 
             return View(model);

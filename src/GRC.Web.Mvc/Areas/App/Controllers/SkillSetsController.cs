@@ -32,11 +32,13 @@ namespace GRC.Web.Areas.App.Controllers
 
         }
 
-        public ActionResult Index()
+        public async Task<ActionResult> Index()
         {
             var model = new SkillSetsViewModel
             {
-                FilterText = ""
+                FilterText = "",
+                OrganizationUnits = await _skillSetsAppService.GetAllCompaniesForTableDropdown(),
+
             };
 
             return View(model);

@@ -9,6 +9,7 @@ namespace GRC.Authorization.Users.Dto
         string Filter { get; set; }
 
         List<string> Permissions { get; set; }
+        long?[] CompanyFilter { get; set; }
 
         int? Role { get; set; }
 

@@ -616,7 +616,8 @@ namespace GRC.TrainingManagement
                         u.FullName.Contains(input.Filter) ||
                         u.LTDesignationFk.DesignationTitle.Contains(input.Filter) ||
                         u.OrganizationUnitFK.DisplayName.Contains(input.Filter)
-                );
+                )
+                .WhereIf(input.CompanyFilter !=null,u =>input.CompanyFilter.Any(f=>f.Value ==u.ParentOrganizationUnitId.Value));
 
          
                 //query = from user in query

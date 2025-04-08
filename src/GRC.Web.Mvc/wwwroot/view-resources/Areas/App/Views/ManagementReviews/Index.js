@@ -294,22 +294,30 @@
                     }
                 },
                 {
-                    targets: 0,
+                    'targets': 0,
+                    "class": 'details-control',
+                    "orderable": false,
+                    "data": null,
+                    "defaultContent": ''
+
+                },
+                {
+                    targets: 1,
                     data: "managementReview.autoCode",
                     name: "id"
                 },
                 {
-                    targets: 1,
+                    targets: 2,
                     data: "ltMeetingTypeMeetingTypeName",
                     name: "meetingTypeFk.meetingTypeName"
                 },
                 {
-                    targets: 2,
+                    targets: 3,
                     data: "organizationUnitDisplayName",
                     name: "organizationUnitFk.displayName"
                 },
                 {
-                    targets: 3,
+                    targets: 4,
                     data: "userName",
                     name: "userName",
                     render: function (userName, type, row, meta) {
@@ -331,11 +339,6 @@
                     }
                 },
 
-                {
-                    targets: 4,
-                    data: "managementReview.objective",
-                    name: "objective"
-                },
 
 
                 {
@@ -438,7 +441,73 @@
             window.location = "/App/ManagementReviews/CreateOrEdit/"
         });
 
+        $('#ManagementReviewsTable tbody').on('click', 'td.details-control', function () {
+            var tr = $(this).closest('tr');
+            var row = dataTable.row(tr);
 
+            if (row.child.isShown()) {
+                row.child.hide();
+                tr.removeClass('shown');
+            }
+            else {
+                if (dataTable.row('.shown').length) {
+                    $('.details-control', dataTable.row('.shown').node()).click();
+                }
+
+                row.child(format(row.data())).show();
+                tr.addClass('shown');
+
+            }
+        });
+
+        function format(rowData) {
+            debugger;
+            //  var id = rowData.correctiveAction.id;
+
+            var record;
+            debugger
+            var div = $('<div/>')
+                .addClass('loading')
+                .text('Loading...');
+            //   abp.ui.setBusy();
+
+            var $table = $("<table/>", {
+                id: "RiskList",
+                class: "table table-clean table-sm align-self-end"
+            });
+
+            //var $thead = $("<thead/>", {
+            //	style: "background-color: #cbc3c7f7"
+            //});
+
+            //var $headerRow = $("<tr/>");
+            //var headers = [app.localize("Description")];
+
+            //$.each(headers, function (index, value) {
+            //	$headerRow.append($("<th/>").text(value));
+            //});
+
+            //$thead.append($headerRow);
+            //	$table.append($thead);
+
+
+            var $row = $("<tr/>");
+
+            $row.append($("<td/>").html("<strong>" + app.localize("MeetingObjective") + "</strong> :  " + rowData.managementReview.objective));
+
+            //	$row.append($("<td/>").text(rowData.correctiveAction.ncDescription));
+
+
+
+
+            $table.append($row);
+
+            div.html($table).removeClass('loading');
+            div.addClass('detaildata')
+
+            return div;
+
+        }
         //var chartdata = _managementReviewsService.getChartDataWithStatus({
         //    id: 0
         //}).done(function (data) {
@@ -680,7 +749,7 @@
             viewUrl: abp.appPath + 'App/ManagementReviews/SendEmail',
             scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/ManagementReviews/MinutesView.js',
             modalClass: 'SendEmailModal'
-        });s
+        });
         abp.event.on('app.SendEmail', function () {
             debugger
             _sendEmailModal.open();

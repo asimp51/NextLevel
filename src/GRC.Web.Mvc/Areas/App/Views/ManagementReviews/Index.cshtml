@@ -13,7 +13,16 @@
 {
 
     <link rel="stylesheet" href="/SmartAdmin1/css/page-invoice.css" asp-append-version="true" />
+    <style>
+        td.details-control {
+            background: url('https://raw.githubusercontent.com/DataTables/DataTables/1.10.7/examples/resources/details_open.png') no-repeat center center;
+            cursor: pointer;
+        }
 
+        tr.shown td.details-control {
+            background: url('https://raw.githubusercontent.com/DataTables/DataTables/1.10.7/examples/resources/details_close.png') no-repeat center center;
+        }
+    </style>
 }
 <div class="subheader">
     <h1 class="subheader-title">
@@ -59,13 +68,14 @@
                                     <table id="ManagementReviewsTable" class="table m-0 table-sm table-striped table-light table-bordered table-hover w-100 table-responsive-sm table-responsive-ms table-responsive-lg table-responsive-xl">
                                                 <thead>
                                                     <tr>
+                                                <th></th>
                                                         <th>@L("MRMCode")</th>
                                                         <th>@L("MeetingType")</th>
                                                          <th>@L("Department")</th>
                                                          <th>@L("MeetingInitiator")</th>
 
-                                                       <th>@L("MeetingObjective")</th>
-
+@*                                                        <th>@L("MeetingObjective")</th>
+ *@
                                                         <th>@L("Status")</th>
 
                                                         <th>@L("MeetingDate/Time")</th>
