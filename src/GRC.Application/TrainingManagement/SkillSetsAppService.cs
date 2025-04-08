@@ -584,7 +584,8 @@ namespace GRC.TrainingManagement
         public async Task<IEnumerable<SelectListItem>> UserListWithDesignationByCompany(string companyId)
         {
             var parameters = new SqlParameter[] {
-                new  SqlParameter("@ParentOrganizationUnitIds",  companyId)
+                new  SqlParameter("@ParentOrganizationUnitIds",  companyId),
+                new  SqlParameter("@TenantId", AbpSession.TenantId ?? 0)
             };
             var data = await _storeProcedureRepository.GetStoreProcedureService("GetAllUserWithDesignationCompany", parameters);
             if (data == null || !data.Any())
@@ -611,8 +612,13 @@ namespace GRC.TrainingManagement
         }
         public async Task<IEnumerable<SelectListItem>> UserListWithDepartmentCompany(string companyId)
         {
+
+
+
+
             var parameters = new SqlParameter[] {
-                new  SqlParameter("@ParentOrganizationUnitIds", companyId)
+                new  SqlParameter("@ParentOrganizationUnitIds", companyId),
+                new  SqlParameter("@TenantId", AbpSession.TenantId ?? 0)
             };
             var data = await _storeProcedureRepository.GetStoreProcedureService("GetAllUserWithDepartmentCompany", parameters);
             var selectListGroups = data

@@ -1000,6 +1000,9 @@ namespace GRC.Web.Areas.App.Controllers
             //}
 
             var report = new TaskTodoReport();
+            report.Parameters["TenantId"].Value = AbpSession.TenantId ?? 0;
+            report.Parameters["OrganizationUnitTenantId"].Value = AbpSession.TenantId ?? 0;
+
             return View(report);
         }
         [HttpPost]
