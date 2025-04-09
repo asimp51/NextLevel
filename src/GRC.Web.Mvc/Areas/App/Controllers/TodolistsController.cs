@@ -532,7 +532,7 @@ namespace GRC.Web.Areas.App.Controllers
 
             var viewModel = (from at in TaskStatusList
                              join tl in await _todolistsAppService.GetTasks() on at.Id equals tl.Todolist.Status
-                             where tl.Assignees.Count != 0
+                             where tl.Assignees.Count != 0 && tl.Todolist.DueDate !=null
                              select new TodolistDto
                              {
                                  Title = tl == null ? string.Empty : tl.Todolist.Title,

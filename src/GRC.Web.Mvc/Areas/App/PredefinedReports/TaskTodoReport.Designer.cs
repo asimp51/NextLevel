@@ -213,13 +213,10 @@
             queryParameter3.Value = new DevExpress.DataAccess.Expression("JOIN(?Company)", typeof(string));
             customSqlQuery5.Parameters.AddRange(new DevExpress.DataAccess.Sql.QueryParameter[] {
             queryParameter3});
-            customSqlQuery5.Sql = "SELECT Id, DisplayName \r\nFROM AbpOrganizationUnits \r\nWHERE ParentId IN (SELECT CA" +
-    "ST(value AS BIGINT) FROM STRING_SPLIT(@company, \',\')) AND IsDeleted = 0";
+            customSqlQuery5.Sql = resources.GetString("customSqlQuery5.Sql");
             this.sqlDataSource7.Queries.AddRange(new DevExpress.DataAccess.Sql.SqlQuery[] {
             customSqlQuery5});
-            this.sqlDataSource7.ResultSchemaSerializable = "PERhdGFTZXQgTmFtZT0ic3FsRGF0YVNvdXJjZTciPjxWaWV3IE5hbWU9IlF1ZXJ5Ij48RmllbGQgTmFtZ" +
-    "T0iSWQiIFR5cGU9IkludDY0IiAvPjxGaWVsZCBOYW1lPSJEaXNwbGF5TmFtZSIgVHlwZT0iU3RyaW5nI" +
-    "iAvPjwvVmlldz48L0RhdGFTZXQ+";
+            this.sqlDataSource7.ResultSchemaSerializable = resources.GetString("sqlDataSource7.ResultSchemaSerializable");
             // 
             // Detail
             // 
@@ -1002,7 +999,6 @@
             // 
             // Company
             // 
-            this.Company.AllowNull = true;
             this.Company.Description = "Company";
             this.Company.MultiValue = true;
             this.Company.Name = "Company";
@@ -1095,8 +1091,8 @@
             customSqlQuery7.Parameters.AddRange(new DevExpress.DataAccess.Sql.QueryParameter[] {
             queryParameter4});
             customSqlQuery7.Sql = "Select * from dbo.Todolists as t\r\ninner join dbo.TodoAssignees as ass on t.Id=ass" +
-    ".TodolistId\r\n where t.AssignedTo IN (SELECT CAST(value AS BIGINT) FROM STRING_SP" +
-    "LIT(@assignedTo, \',\'));";
+    ".TodolistId\r\n where ass.UserId IN (SELECT CAST(value AS BIGINT) FROM STRING_SPLI" +
+    "T(@assignedTo, \',\'));";
             this.sqlDataSource6.Queries.AddRange(new DevExpress.DataAccess.Sql.SqlQuery[] {
             customSqlQuery7});
             this.sqlDataSource6.ResultSchemaSerializable = resources.GetString("sqlDataSource6.ResultSchemaSerializable");

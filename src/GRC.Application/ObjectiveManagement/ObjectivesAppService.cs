@@ -292,60 +292,60 @@ namespace GRC.ObjectiveManagement
                                 .WhereIf(!string.IsNullOrWhiteSpace(input.OrganizationUnitDisplayNameFilter), e => e.OrganizationUnitFk != null && e.OrganizationUnitFk.DisplayName == input.OrganizationUnitDisplayNameFilter)
                                 .WhereIf(!string.IsNullOrWhiteSpace(input.UserNameFilter), e => e.UserFk != null && e.UserFk.Name == input.UserNameFilter)
                                 .WhereIf(!string.IsNullOrWhiteSpace(input.TblTeamTeamNameFilter), e => e.TeamFk != null && e.TeamFk.TeamName == input.TblTeamTeamNameFilter)
-                                .Where(c => organizationUnitIds.Contains((long)c.OrganizationUnitId))
-                                .Where(e => e.Type == (int?)GRC.Status.ModuleStatusNames.ObjectiveType.Project && organizationUnitIds.Contains((long)e.OrganizationUnitId));
+                                .Where(e => (e.OrganizationUnitId == null && e.Type == (int?)GRC.Status.ModuleStatusNames.ObjectiveType.Project) || (e.OrganizationUnitId!=null && e.Type == (int?)GRC.Status.ModuleStatusNames.ObjectiveType.Project && organizationUnitIds.Contains((long)e.OrganizationUnitId)));
 
 
                     var pagedAndFilteredObjectives = filteredObjectives
                         .OrderBy(input.Sorting ?? "id desc")
                         .PageBy(input);
 
-                    var objectives = from o in pagedAndFilteredObjectives
-                                     join o1 in _lookup_objectiveLevelRepository.GetAll() on o.ObjectiveLevelId equals o1.Id into j1
-                                     from s1 in j1.DefaultIfEmpty()
+                var objectives = from o in pagedAndFilteredObjectives
+                                 join o1 in _lookup_objectiveLevelRepository.GetAll() on o.ObjectiveLevelId equals o1.Id into j1
+                                 from s1 in j1.DefaultIfEmpty()
+                                 join o4 in _lookup_objectiveLevelRepository.GetAll() on o.ProjectId equals o4.Id into j4
+                                 from s4 in j4.DefaultIfEmpty()
 
 
-
-                                     join o3 in _lookup_userRepository.GetAll() on o.UserId equals o3.Id into j3
-                                     from s3 in j3.DefaultIfEmpty()
-
-                                         //join o2 in _projectRepository.GetAll() on o.Id equals o2.MasterRecordId
-                                         //where o2.ModuleId ==(int?)GRC.Status.ModuleStatusNames.ChatModuleName.Objective//into j2
-                                         ////from s2 in j2.DefaultIfEmpty()
+                                 join o3 in _lookup_userRepository.GetAll() on o.UserId equals o3.Id into j3
+                                 from s3 in j3.DefaultIfEmpty()
 
 
+                                 join o6 in _lookup_userRepository.GetAll() on o.CreatorUserId equals o6.Id into j6
+                                 from s6 in j6.DefaultIfEmpty()
 
-                                     join o6 in _lookup_userRepository.GetAll() on o.CreatorUserId equals o6.Id into j6
-                                     from s6 in j6.DefaultIfEmpty()
-                                         // let team = 
+                                 join o2 in _objectiveRepository.GetAll() on o.ParentId equals o2.Id into j2
+                                 from s2 in j2.DefaultIfEmpty()
+                                     //where o2.ModuleId == (int?)GRC.Status.ModuleStatusNames.ChatModuleName.Objective
 
-                                     select new GetObjectiveForViewDto()
+                                 select new GetObjectiveForViewDto()
+                                 {
+                                     Objective = new ObjectiveDto
                                      {
-                                         Objective = new ObjectiveDto
-                                         {
-                                             AutoCode = o.AutoCode,
-                                             Description = StripHTML(o.Description),
-                                             IsArchieve = o.IsArchieve,
-                                             Score = o.Score,
-                                             ObjectivePeriod = o.ObjectivePeriod,
-                                             FromDate = o.FromDate,
-                                             ToDate = o.ToDate,
-                                             IsQuarterly = o.IsQuarterly,
-                                             Progress = o.Progress,
-                                             IsTeam = o.IsTeam,
-                                             Id = o.Id,
-                                             UserId = o.UserId,
-                                             CreationTime = o.CreationTime,
-                                             CreatorUserId = o.CreatorUserId,
-                                             Status = o.Status
-                                         },
-                                         SpaceId = _projectRepository.GetAll().Where(c => c.MasterRecordId == o.Id && c.ModuleId == (int)GRC.Status.ModuleStatusNames.ChatModuleName.Objective).FirstOrDefault().ParentId,
-                                         ObjectiveLevelLevelName = s1 == null || s1.LevelName == null ? "" : s1.LevelName.ToString(),
-                                         UserName3 = s6 == null || s6.FullName == null ? "" : s6.FullName.ToString(),
-                                         UserName = s3 == null || s3.Name == null ? "" : s3.Name.ToString(),
-                                     };
+                                         AutoCode = o.AutoCode,
+                                         Description = StripHTML(o.Description),
+                                         IsArchieve = o.IsArchieve,
+                                         Score = o.Score,
+                                         ObjectivePeriod = o.ObjectivePeriod,
+                                         FromDate = o.FromDate,
+                                         ToDate = o.ToDate,
+                                         IsQuarterly = o.IsQuarterly,
+                                         Progress = o.Progress,
+                                         IsTeam = o.IsTeam,
+                                         Id = o.Id,
+                                         UserId = o.UserId,
+                                         CreationTime = o.CreationTime,
+                                         CreatorUserId = o.CreatorUserId,
+                                         Status = o.Status
+                                     },
+                                     SpaceId = _projectRepository.GetAll().Where(c => c.MasterRecordId == o.Id && c.ModuleId == (int)GRC.Status.ModuleStatusNames.ChatModuleName.Objective).FirstOrDefault().ParentId,
+                                     ObjectiveLevelLevelName = s1 == null || s1.LevelName == null ? "" : s1.LevelName.ToString(),
+                                     ObjectiveLevelProjectName = s4 == null || s4.LevelName == null ? "" : s4.LevelName.ToString(),
+                                     UserName3 = s6 == null ? "" : s6.FullName.ToString(),
+                                     UserName = s3 == null ? "" : s3.FullName.ToString(),
+                                     ParentName = s2 == null ? "" : s2.Description.ToString()
+                                 };
 
-                    var totalCount = await filteredObjectives.CountAsync();
+                var totalCount = await filteredObjectives.CountAsync();
 
                     return new PagedResultDto<GetObjectiveForViewDto>(
                         totalCount,

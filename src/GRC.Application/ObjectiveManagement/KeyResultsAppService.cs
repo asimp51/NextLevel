@@ -263,17 +263,17 @@ namespace GRC.ObjectiveManagement
 					unitOfWork.Complete();
                 }
             }
-            //         else
-            //{
-            //             using (var unitOfWork = _unitOfWorkManager.Begin())
-            //             {
-            //                 keyResult.Progress = 0;
-            //                 await _objectiveRepository.InsertOrUpdateAsync(keyResult);
-            //                 await _unitOfWorkManager.Current.SaveChangesAsync();
+            else
+            {
+                using (var unitOfWork = _unitOfWorkManager.Begin())
+                {
+                    keyResult.Progress = 0;
+                    await _objectiveRepository.InsertOrUpdateAsync(keyResult);
+                    await _unitOfWorkManager.Current.SaveChangesAsync();
 
-            //                 unitOfWork.Complete();
-            //             }
-            //         }
+                    unitOfWork.Complete();
+                }
+            }
             var objective = await _objectiveRepository.FirstOrDefaultAsync((int)keyResult.ParentId);
 			double totalProgress = 0;
             using (var unitOfWork = _unitOfWorkManager.Begin())
