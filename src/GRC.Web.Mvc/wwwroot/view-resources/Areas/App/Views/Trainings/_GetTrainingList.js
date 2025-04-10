@@ -390,6 +390,113 @@
                 }
             });
 
+            function getCompetencyTitle(level) {
+                const levels = {
+                    1: '0 - No Experience',
+                    2: '1 - Basic Knowledge',
+                    3: '2 - Limited Experience',
+                    4: '3 - Practically Applied',
+                    5: '4 - Expert'
+                };
+                return levels[level] || 'Not Rated';
+            }
+            function format(rowData) {
+                debugger;
+            
+                var div = $('<div/>')
+                    .addClass('loading')
+                    .text('Loading...');
+                //   abp.ui.setBusy();
+                const Type = {
+                    1: { title: '0', class: 'label kt-badge kt-badge--1 kt-badge--inline' },
+                    2: { title: '1', class: 'label kt-badge kt-badge--2 kt-badge--inline' },
+                    3: { title: '2', class: 'label kt-badge kt-badge--3 kt-badge--inline' },
+                    4: { title: '3', class: 'label kt-badge kt-badge--4 kt-badge--inline' },
+                    5: { title: '4', class: 'label kt-badge kt-badge--5 kt-badge--inline' }
+                };
+
+                // Helper function to render assessment values
+                const renderAssessment = (value) => {
+                    if (!value || typeof Type[value] === 'undefined') return '';
+                    return `<span class="${Type[value].class}">${Type[value].title}</span>`;
+                };
+                debugger
+                var $table = $("<table/>", {
+                    id: "RiskList",
+                    class: "table m-0 table-sm table-striped table-light table-bordered table-hover w-100 table-responsive-sm table-responsive-ms table-responsive-lg table-responsive-xl"
+                });
+
+
+                $.each(rowData.skillSet.skillSetResults, function (j, skillSetResults) {
+
+
+                    // Determine which assessment to show (manager or self)
+                    const managerAssessment = skillSetResults.managerAssessmentId;
+                    const showAssessment = managerAssessment !== null ? managerAssessment : skillSetResults.selfAssessmentId;
+                        var $row = $("<tr/>", {
+                            id: skillSetResults.id
+                        });
+
+
+                        $row.append($("<td/>", {
+                            id: skillSetResults.id,
+                            style :"padding: 8px; border: 1px solid #ddd; width: 33%;"
+                        }).html(rowData.skillSet.title));
+
+                    $row.append($("<td/>", {
+                        id: skillSetResults.id,
+                        style: "padding: 8px; border: 1px solid #ddd; font-weight: bold; width: 20%;"
+                    }).html(renderAssessment(rowData.skillSet.competencyMatrixId)));
+
+                    $row.append($("<td/>", {
+                        id: skillSetResults.id,
+                        style: "padding: 8px; border: 1px solid #ddd; font-weight: bold; width: 20%;"
+                    }).html(renderAssessment(showAssessment)));
+
+                    $row.append($("<td/>", {
+                        id: skillSetResults.id,
+                        style: "padding: 8px; border: 1px solid #ddd; font-weight: bold; width: 20%;"
+                    }).html(""));
+
+
+                    $row.append(
+                        $("<td/>", {
+                            id: skillSetResults.id,
+                            style: "padding: 8px; border: 1px solid #ddd; width: 20%; text-align: center;"
+                        }).append(
+                            $("<a/>", {
+                                href:"javascript: void(0); ",
+                                class: "btn btn-sm  btn-icon btn-inline-block",
+                                html: '<i class="fas fa-eye"></i>',
+                                click: function () {
+                                    _createOrEditModal1.open({
+                                        id: skillSetResults.id,
+                                        skillSetId: rowData.skillSet.id,
+                                        userId: rowData.skillSet.userId,
+                                        title: rowData.skillSet.title,
+                                        UserName: $("#TraineeName").text()
+                                    });
+                                }
+                            })
+                        )
+                    );
+
+
+                        $table.append($row);
+                       
+                    });
+             
+            
+              
+              
+                div.html($table).removeClass('loading');
+                div.addClass('detaildata')
+              
+                return div;
+
+            }
+
+
             var dataTable = _$trainingsTable.DataTable({
                 paging: true,
                 serverSide: true,
@@ -487,7 +594,6 @@
                         targets: 1,
                         data: "training.expiry",
                         render: function (expiry) {
-                            debugger;
                             if (expiry)
                                 return moment.utc(expiry).local().format('L LT');
                             else

@@ -20,6 +20,11 @@ namespace GRC.TrainingManagement
 
         [ForeignKey("SkillSetId")]
         public SkillSet SkillSetFk { get; set; }
+
+        public virtual int? SkillSetResultId { get; set; }
+
+        [ForeignKey("SkillSetResultId")]
+        public SkillSetResult SkillSetResultFk { get; set; }
         public virtual long? UserId { get; set; }
 
         [ForeignKey("UserId")]

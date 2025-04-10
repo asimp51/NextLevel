@@ -39,6 +39,7 @@ namespace GRC.TrainingManagement
     [AbpAuthorize(AppPermissions.Pages_SkillSets)]
     public class SkillSetsAppService : GRCAppServiceBase, ISkillSetsAppService
     {
+        private readonly IRepository<Todolist> _todolistRepository;
         private readonly IRepository<SkillSet> _skillSetRepository;
         private readonly ISkillSetsExcelExporter _skillSetsExcelExporter;
         private readonly IStoreProcedureRepository _storeProcedureRepository;
@@ -52,8 +53,9 @@ namespace GRC.TrainingManagement
         private readonly IRepository<User, long> _userRepository;
         private readonly IRepository<OrganizationUnit, long> _lookup_organizationUnitRepository;
         private readonly IHttpContextAccessor _httpContextAccessor;
-        public SkillSetsAppService(IUnitOfWorkManager unitOfWorkManager,IRepository<SkillSetResult> skillSetResultRepository,IRepository<User, long> lookup_userRepository,IRepository<SkillsetCategory> skillsetCategoryRepository,IRepository<SkillSetTraining> skillSetTrainingRepository,IRepository<SkillSetRole> skillSetRoleRepository,IStoreProcedureRepository storeProcedureRepository, IRepository<SkillSet> skillSetRepository, ISkillSetsExcelExporter skillSetsExcelExporter, IRepository<LTDesignation> ltdesignationRepository, IRepository<User, long> userRepository, IHttpContextAccessor httpContextAccessor, IRepository<OrganizationUnit, long> lookup_organizationUnitRepository)
+        public SkillSetsAppService(IRepository<Todolist> todolistRepository ,IUnitOfWorkManager unitOfWorkManager,IRepository<SkillSetResult> skillSetResultRepository,IRepository<User, long> lookup_userRepository,IRepository<SkillsetCategory> skillsetCategoryRepository,IRepository<SkillSetTraining> skillSetTrainingRepository,IRepository<SkillSetRole> skillSetRoleRepository,IStoreProcedureRepository storeProcedureRepository, IRepository<SkillSet> skillSetRepository, ISkillSetsExcelExporter skillSetsExcelExporter, IRepository<LTDesignation> ltdesignationRepository, IRepository<User, long> userRepository, IHttpContextAccessor httpContextAccessor, IRepository<OrganizationUnit, long> lookup_organizationUnitRepository)
         {
+            _todolistRepository = todolistRepository;
             _skillSetRepository = skillSetRepository;
             _skillSetsExcelExporter = skillSetsExcelExporter;
             _storeProcedureRepository = storeProcedureRepository;
@@ -186,38 +188,44 @@ namespace GRC.TrainingManagement
                             from s1 in j1.DefaultIfEmpty()
 
                             join sr in _skillSetRoleRepository.GetAll() on o.Id equals sr.SkillSetId into j2
-			                 from s2 in j2.DefaultIfEmpty()
+                            from s2 in j2.DefaultIfEmpty()
 
-                            join ssr in _skillSetResultRepository.GetAll() on new { P1 = (int)o.Id, P2 = s2.UserId } equals new { P1 = ssr.SkillSetId, P2 = ssr.UserId }  into j3
-                            from s3 in j3.DefaultIfEmpty()
+                                // Subquery to get the latest skill set result for each user and skill set
+                            let latestSkillSetResult = _skillSetResultRepository.GetAll()
+                                .Where(ssr => ssr.SkillSetId == o.Id && ssr.UserId == s2.UserId)
+                                .OrderByDescending(ssr => ssr.Id)
+                                .FirstOrDefault()
 
-                            where s2.UserId ==input.UserId && s3.ParentId==null
+                            let PreviousSkillSetResult = ObjectMapper.Map<List<SkillSetResultDto>>(_skillSetResultRepository.GetAll()
+                            .Where(ssr => ssr.SkillSetId == o.Id && ssr.UserId == s2.UserId && ssr.Id!=latestSkillSetResult.Id)
+                            .OrderByDescending(ssr => ssr.Id)
+                            .ToList())
 
-                            let UserSkillSetCount = (from st in _skillSetResultRepository.GetAll()
-                                                     where st.UserId == input.UserId && st.SkillSetId ==o.Id
-                                                     select st).Count()
+                            where s2.UserId == input.UserId
+                          //  orderby latestSkillSetResult.Id descending
+                            let UserSkillSetCount = _skillSetResultRepository.GetAll()
+                                      .Count(st => st.UserId == input.UserId && st.SkillSetId == o.Id)
+
                             select new
                             {
-
                                 o.Title,
                                 s2.Target,
                                 o.TrainTo,
-                                ResultId= s3.Id,
-								s3.ManagerAssessmentId,
-								s3.SelfAssessmentId,
-								s3.SelfValidateDate,
-								s3.ManagerValidateDate,
+                                ResultId = latestSkillSetResult != null ? latestSkillSetResult.Id : 0,
+                                latestSkillSetResult.ManagerAssessmentId,
+                                latestSkillSetResult.SelfAssessmentId,
+                                latestSkillSetResult.SelfValidateDate,
+                                latestSkillSetResult.ManagerValidateDate,
+                                PreviousSkillSetResult= PreviousSkillSetResult,
                                 Id = o.Id,
-								UserId = input.UserId,
-								o.CompetencyMatrixId,
+                                UserId = input.UserId,
+                                o.CompetencyMatrixId,
                                 CategoryName = s1 == null || s1.Title == null ? "" : s1.Title.ToString(),
                                 UserSkillSetCount = UserSkillSetCount,
                                 o.CreationTime,
                                 o.CreatorUserId,
                                 o.LastModificationTime,
                                 o.LastModifierUserId,
-
-
                             };
 
             var totalCount = await filteredSkillSets.CountAsync();
@@ -246,7 +254,8 @@ namespace GRC.TrainingManagement
                         CreatorUserId = o.CreatorUserId,
                         LastModificationTime = o.LastModificationTime,
                         LastModifierUserId = o.LastModifierUserId,
-                        UserId=input.UserId
+                        UserId=input.UserId,
+                        SkillSetResults=o.PreviousSkillSetResult,
                     },
                     CategoryName = o.CategoryName,
 

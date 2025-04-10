@@ -353,7 +353,9 @@
     <text name="SkillSets">Skillsets</text>
     <text name="GRC.TrainingManagement.Training">Training</text>
     <text name="TrainingsHeaderInfo">Trainings header info</text>
-    <text name="CreateNewTraining">Create new training</text>
+	  <text name="DocumentsTraining">Documents Training</text>
+
+	  <text name="CreateNewTraining">Create new training</text>
     <text name="EditTraining">Edit training</text>
     <text name="DeleteTraining">Delete training</text>
     <text name="Trainings">Trainings</text>

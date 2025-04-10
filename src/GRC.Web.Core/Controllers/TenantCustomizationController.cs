@@ -183,6 +183,37 @@ namespace GRC.Web.Controllers
         }
 
         [AllowAnonymous]
+        public async Task<ActionResult> GetTenantLogo(int? tenantId)
+        {
+            if (tenantId == null)
+            {
+                tenantId = AbpSession.TenantId;
+            }
+            if (!tenantId.HasValue)
+            {
+                return StatusCode((int)HttpStatusCode.NotFound);
+            }
+
+            var tenant = await _tenantManager.FindByIdAsync(tenantId.Value);
+            if (tenant == null || !tenant.HasLogo())
+            {
+                return StatusCode((int)HttpStatusCode.NotFound);
+            }
+
+            using (CurrentUnitOfWork.SetTenantId(tenantId.Value))
+            {
+                var logoObject = await _binaryObjectManager.GetOrNullAsync(tenant.LogoId.Value);
+                if (logoObject == null)
+                {
+                    return StatusCode((int)HttpStatusCode.NotFound);
+                }
+
+                return File(logoObject.Bytes, tenant.LogoFileType);
+            }
+        }
+        
+
+        [AllowAnonymous]
         public async Task<ActionResult> GetTenantLogo(string skin, int? tenantId)
         {
             var defaultLogo = "/Common/Images/thinkproxlogo.png";

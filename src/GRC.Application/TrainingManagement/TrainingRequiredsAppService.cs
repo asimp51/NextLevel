@@ -192,7 +192,7 @@ namespace GRC.TrainingManagement
         {
             var filteredRiskActivities = _trainingRequiredRepository
                 .GetAll()
-                .Where(e => e.SkillSetId == id);
+                .Where(e => e.SkillSetResultId == id);
             //filteredRiskActivities= filteredRiskActivities.GroupBy(c => c.TrainingId).i;
 
             var output = new GetTrainingRequiredForViewDto { TrainingRequireds = ObjectMapper.Map<List<TrainingRequiredDto>>(filteredRiskActivities) };

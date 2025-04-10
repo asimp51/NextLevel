@@ -114,15 +114,61 @@
                 }
                                                                     $(this).slideDown();
 
-                                                                    $('.date-pickerS').datepicker({
-                              locale: abp.localization.currentLanguage.name,
-                              format: 'dd/mm/yyyy'
-                          });
-                        $('.date-pickerE').datepicker({
-                            locale: abp.localization.currentLanguage.name,
-                            format: 'dd/mm/yyyy'
-                        });
-                         
+                                                                          $('.date-pickerS').datepicker({
+                    language: abp.localization.currentLanguage.name,
+                    format: "dd/mm/yyyy",
+                    //disabledDates: [
+                    //    moment("12/25/2013"),
+                    //    new Date(2013, 11 - 1, 21),
+                    //    "11/22/2013 00:53"
+                    //]
+                }).on('changeDate', function (e) {
+                    debugger;
+                    $(this).focus();
+                    var name = this.name;
+                    text = name.replace("fromDateS", "toDateS");
+
+                    $('input[name="' + text + '"]').datepicker("setStartDate", e.date);
+                    CalcDiff(name, text)
+                });
+                $('.date-pickerE').datepicker({
+                    language: abp.localization.currentLanguage.name,
+                    format: "dd/mm/yyyy",
+                    //    startDate: today //Important! See issue #1075
+                    //disabledDates: [
+                    //    moment("12/25/2013"),
+                    //    new Date(2013, 11 - 1, 21),
+                    //    "11/22/2013 00:53"
+                    //]
+                }).on('changeDate', function (e) {
+                    debugger;
+
+                    $(this).focus();
+                    var name = this.name;
+                    text = name.replace("toDateS", "fromDateS");
+
+                    $('input[name="' + text + '"]').datepicker("setEndDate", e.date);
+                    CalcDiff(text,name)
+                });
+
+                function CalcDiff(name,replace) {
+                    debugger;
+
+                    var a = $('input[name="' + name + '"]').datepicker("getDate");
+                    var b = $('input[name="' + replace + '"]').datepicker("getDate");
+                    var timeDiff = 0
+                    if (b) {
+                        timeDiff = moment(b, 'YYYY-MM-DD').businessDiff(moment(a, 'YYYY-MM-DD'));
+
+                    }
+                    var duration = replace.replace("toDateS", "Duration");
+
+                    $('input[name="' + duration + '"]').val(timeDiff)
+
+                    //   $('.time-here').val(Math.ceil(timeDiff / (60 * 60)))
+
+                }
+
 
                                                                 },
 
@@ -292,14 +338,61 @@
                 }
                                                                         $(this).slideDown();
 
-                        $('.date-pickerS').datepicker({
-                            locale: abp.localization.currentLanguage.name,
-                            format: 'dd/mm/yyyy'
-                        });
-                        $('.date-pickerE').datepicker({
-                            locale: abp.localization.currentLanguage.name,
-                            format: 'dd/mm/yyyy'
-                        });
+                              $('.date-pickerS').datepicker({
+                    language: abp.localization.currentLanguage.name,
+                    format: "dd/mm/yyyy",
+                    //disabledDates: [
+                    //    moment("12/25/2013"),
+                    //    new Date(2013, 11 - 1, 21),
+                    //    "11/22/2013 00:53"
+                    //]
+                }).on('changeDate', function (e) {
+                    debugger;
+                    $(this).focus();
+                    var name = this.name;
+                    text = name.replace("fromDateS", "toDateS");
+
+                    $('input[name="' + text + '"]').datepicker("setStartDate", e.date);
+                    CalcDiff(name, text)
+                });
+                $('.date-pickerE').datepicker({
+                    language: abp.localization.currentLanguage.name,
+                    format: "dd/mm/yyyy",
+                    //    startDate: today //Important! See issue #1075
+                    //disabledDates: [
+                    //    moment("12/25/2013"),
+                    //    new Date(2013, 11 - 1, 21),
+                    //    "11/22/2013 00:53"
+                    //]
+                }).on('changeDate', function (e) {
+                    debugger;
+
+                    $(this).focus();
+                    var name = this.name;
+                    text = name.replace("toDateS", "fromDateS");
+
+                    $('input[name="' + text + '"]').datepicker("setEndDate", e.date);
+                    CalcDiff(text,name)
+                });
+
+                function CalcDiff(name,replace) {
+                    debugger;
+
+                    var a = $('input[name="' + name + '"]').datepicker("getDate");
+                    var b = $('input[name="' + replace + '"]').datepicker("getDate");
+                    var timeDiff = 0
+                    if (b) {
+                        timeDiff = moment(b, 'YYYY-MM-DD').businessDiff(moment(a, 'YYYY-MM-DD'));
+
+                    }
+                    var duration = replace.replace("toDateS", "Duration");
+
+                    $('input[name="' + duration + '"]').val(timeDiff)
+
+                    //   $('.time-here').val(Math.ceil(timeDiff / (60 * 60)))
+
+                }
+
                           
                                                                     },
 

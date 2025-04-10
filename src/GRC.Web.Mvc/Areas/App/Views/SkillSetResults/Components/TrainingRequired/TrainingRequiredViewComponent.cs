@@ -40,13 +40,14 @@ namespace GRC.Web.Areas.App.Views.SkillSetResults.Components.TrainingRequired
             _trainingRequiredsAppService = trainingRequiredsAppService;
 
         }
-        public async Task<IViewComponentResult> InvokeAsync(int? SkillSetId, long? UserId)
+        public async Task<IViewComponentResult> InvokeAsync(int? SkillSetResultId,int? SkillSetId, long? UserId)
         {
             GetTrainingRequiredForViewDto getTrainingRequiredForViewDto;
             ViewBag.Id = SkillSetId;
+            ViewBag.Id = SkillSetResultId;
             ViewBag.UserId = UserId;
 
-            getTrainingRequiredForViewDto = await _trainingRequiredsAppService.GetTrainingRequired(SkillSetId);
+            getTrainingRequiredForViewDto = await _trainingRequiredsAppService.GetTrainingRequired(SkillSetResultId);
 
             var model = new TrainingRequiredViewModel()
             {
