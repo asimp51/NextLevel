@@ -256,12 +256,13 @@ namespace GRC.ObjectiveManagement
 				using (var unitOfWork = _unitOfWorkManager.Begin())
 				{
 					var result = ((input.Progress - Convert.ToInt32(keyResult.StartValue)) * 100) / (Convert.ToInt32(keyResult.TargetValue) - Convert.ToInt32(keyResult.StartValue));
-					keyResult.Progress = result;
-					await _objectiveRepository.InsertOrUpdateAsync(keyResult);
+					keyResult.Progress = result;                
+                    await _objectiveRepository.InsertOrUpdateAsync(keyResult);
 					await _unitOfWorkManager.Current.SaveChangesAsync();
 
 					unitOfWork.Complete();
                 }
+               
             }
             //         else
             //{
@@ -321,6 +322,8 @@ namespace GRC.ObjectiveManagement
 			}
 
             double totalProgress = 0;
+            double totalProgress1 = 0;
+            int lvl3 = 0;
             var Objective = await _objectiveRepository.FirstOrDefaultAsync((int)keyResult.ParentId);
 
             using (var unitOfWork = _unitOfWorkManager.Begin())
@@ -342,8 +345,9 @@ namespace GRC.ObjectiveManagement
                     var totalRecord1 = (from a in _objectiveRepository.GetAll()
                                         where a.ParentId == Objective.ParentId
                                         select a.Progress).ToList();
-                    var totalProgress1 = Math.Round(totalRecord1.Average().Value);
+                     totalProgress1 = Math.Round(totalRecord1.Average().Value);
                     var Strategicobjective = await _objectiveRepository.FirstOrDefaultAsync((int)Objective.ParentId);
+                    lvl3 = (int)Objective.ParentId;
                     Strategicobjective.Progress = (int)totalProgress1;
                     await _objectiveRepository.UpdateAsync(Strategicobjective);
                     await _unitOfWorkManager.Current.SaveChangesAsync();
@@ -360,7 +364,7 @@ namespace GRC.ObjectiveManagement
                 //var Objective = await _objectiveRepository.FirstOrDefaultAsync((int)keyResult.ParentId);
                 //Objective.Progress = (int)totalProgress;
                 //await _objectiveRepository.UpdateAsync(Objective);
-                return totalProgress;
+                return new { totalProgress, totalProgress1, lvl3 };
            
 
               

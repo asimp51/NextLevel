@@ -949,61 +949,62 @@ namespace GRC.Web.Areas.App.Controllers
 
         }
 
-        public async Task<ActionResult> Report()
+        //public async Task<ActionResult> Report()
+        //{
+        public async Task<ActionResult> Report(string? Assignedby, string? assignedTo1, string? Status, string? Priority,
+                                       DateTime? From, DateTime? To, string? Title, string? companyID, string? departmentID)
         {
-            //public async Task<ActionResult> Report(string? Assignedby, string? assignedTo1, string? Status, string? Priority,
-            //                               DateTime? From, DateTime? To, string? Title, string? companyID, string? departmentID)
-            //{
-            //var users = await _todolistsAppService.GetAllUserForTableDropdownAssignedBy();
-            //var userSelectList = users.Select(u => new SelectListItem { Value = u.Id.ToString(), Text = u.DisplayName }).ToList();
-            //var company = await _todolistsAppService.GetAllOrganizationUnitForTableDropdown();
-            //var companySelectList = company.Select(u => new SelectListItem { Value = u.Id.ToString(), Text = u.DisplayName }).ToList();
-            //var department = await _todolistsAppService.GetAllDepartment();
-            //var departmentSelectList = department.Select(u => new SelectListItem { Value = u.Id.ToString(), Text = u.DisplayName }).ToList();
+            var users = await _todolistsAppService.GetAllUserForTableDropdownAssignedBy();
+            var userSelectList = users.Select(u => new SelectListItem { Value = u.Id.ToString(), Text = u.DisplayName }).ToList();
+            var company = await _todolistsAppService.GetAllOrganizationUnitForTableDropdown();
+            var companySelectList = company.Select(u => new SelectListItem { Value = u.Id.ToString(), Text = u.DisplayName }).ToList();
+            var department = await _todolistsAppService.GetAllDepartment();
+            var departmentSelectList = department.Select(u => new SelectListItem { Value = u.Id.ToString(), Text = u.DisplayName }).ToList();
 
-            //var assignedTo = await _todolistsAppService.GetAllUserForTableDropdownAssignTo();
-            //var assignedToSelectList = assignedTo.Select(u => new SelectListItem { Value = u.Id.ToString(), Text = u.DisplayName }).ToList();
+            var assignedTo = await _todolistsAppService.GetAllUserForTableDropdownAssignTo();
+            var assignedToSelectList = assignedTo.Select(u => new SelectListItem { Value = u.Id.ToString(), Text = u.DisplayName }).ToList();
 
-            // var statuses = new List<SelectListItem> 
-            //{
-            //  new SelectListItem { Value = "1",  Text= "New" },
-            //  new SelectListItem { Value = "2", Text = "In Progress" },
-            //  new SelectListItem { Value = "3", Text = "On Hold" },
-            //  new SelectListItem { Value = "5", Text = "Overdue" },
-            //  new SelectListItem { Value = "4", Text = "Completed" },
-            //};
-            //var priority = new List<SelectListItem>
-            //{
-            //  new SelectListItem { Value = "1", Text = "Low" },
-            //  new SelectListItem { Value = "2", Text = "Medium" },
-            //  new SelectListItem { Value = "3", Text = "High" },
-            //  new SelectListItem { Value = "4", Text = "Urgent" }
-            //};
-            //ViewData["AssignedBy"] = userSelectList;
-            //ViewData["TaskStatus"] = statuses;
-            //ViewData["TaskPriority"] = priority;
-            //ViewData["Company"] = companySelectList;
-            //ViewData["Department"] = departmentSelectList;
-            //ViewData["AssignedTo"] = assignedToSelectList;
+            var statuses = new List<SelectListItem>
+            {
+              new SelectListItem { Value = "1",  Text= "New" },
+              new SelectListItem { Value = "2", Text = "In Progress" },
+              new SelectListItem { Value = "3", Text = "On Hold" },
+              new SelectListItem { Value = "5", Text = "Overdue" },
+              new SelectListItem { Value = "4", Text = "Completed" },
+            };
+            var priority = new List<SelectListItem>
+            {
+              new SelectListItem { Value = "1", Text = "Low" },
+              new SelectListItem { Value = "2", Text = "Medium" },
+              new SelectListItem { Value = "3", Text = "High" },
+              new SelectListItem { Value = "4", Text = "Urgent" }
+            };
+            ViewData["AssignedBy"] = userSelectList;
+            ViewData["TaskStatus"] = statuses;
+            ViewData["TaskPriority"] = priority;
+            ViewData["Company"] = companySelectList;
+            ViewData["Department"] = departmentSelectList;
+            ViewData["AssignedTo"] = assignedToSelectList;
 
-           // var viewModel = await _todolistsAppService.GetTaskByReport(Assignedby, assignedTo1, Status, Priority,From, To, Title, companyID, departmentID);
-          
-            //if(viewModel?.Any()==true) { 
+            var viewModel = await _todolistsAppService.GetTaskByReport(Assignedby, assignedTo1, Status, Priority, From, To, Title, companyID, departmentID);
 
-            
-
-            //    var report = new TaskTodoReport();
-            //    report.DataSource = viewModel;
-            //    return View(report);
+            if (viewModel?.Any() == true)
+            {
 
 
-            //}
 
-            var report = new TaskTodoReport();
-            report.Parameters["TenantId"].Value = AbpSession.TenantId ?? 0;
-            report.Parameters["OrganizationUnitTenantId"].Value = AbpSession.TenantId ?? 0;
+                var report = new TaskTodoReport();
+                report.DataSource = viewModel;
+                return View(report);
 
-            return View(report);
+
+            }
+
+            //var report = new TaskTodoReport();
+            //report.Parameters["TenantId"].Value = AbpSession.TenantId ?? 0;
+            //report.Parameters["OrganizationUnitTenantId"].Value = AbpSession.TenantId ?? 0;
+
+            return View();
         }
         [HttpPost]
         public async Task<PartialViewResult> FilterTodoTaskReport(string? Assignedby, string? assignedTo1, string? Status, string? Priority,

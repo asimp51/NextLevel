@@ -375,9 +375,6 @@ namespace GRC.Web.Areas.App.Controllers
             };
             ViewBag.data = _linkedObjectiveRepository.GetAll().Where(c => c.ObjectiveId == id && c.LinkedObjectiveType == 1).Select(c => c.LinkedObjectiveId).ToList();
 
-
-
-
             return PartialView("_GetKR", viewModel);
         }
 

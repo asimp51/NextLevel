@@ -1220,6 +1220,15 @@ namespace GRC.Web.Areas.App.Controllers
                 }).ToList()
             };
             var report = new IncidentReport();
+            report.Parameters["WitnessUser1"].Value = model.WitnessUserName1;
+            report.Parameters["WitnessDes1"].Value = model.WitnessDesignationName1;
+            report.Parameters["WitnessDep1"].Value = model.WitnessDepartment1;
+            report.Parameters["WitnessUser2"].Value = model.WitnessUserName2;
+            report.Parameters["WitnessDes2"].Value = model.WitnessDesignationName2;
+            report.Parameters["WitnessDep2"].Value = model.WitnessDepartment2;
+            report.Parameters["WitnessUser3"].Value = model.WitnessUserName3;
+            report.Parameters["WitnessDes3"].Value = model.WitnessDesignationName3;
+            report.Parameters["WitnessDep3"].Value = model.WitnessDepartment3;
             report.DataSource = new List<IncidentReportViewDto> { model };
             return View(report);
            

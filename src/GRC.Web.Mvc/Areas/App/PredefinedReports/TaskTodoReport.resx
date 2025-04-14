@@ -136,15 +136,84 @@
     <value>PERhdGFTZXQgTmFtZT0ic3FsRGF0YVNvdXJjZTEiPjxWaWV3IE5hbWU9IlF1ZXJ5Ij48RmllbGQgTmFtZT0iSWQiIFR5cGU9IkludDMyIiAvPjxGaWVsZCBOYW1lPSJDcmVhdGlvblRpbWUiIFR5cGU9IkRhdGVUaW1lIiAvPjxGaWVsZCBOYW1lPSJDcmVhdG9yVXNlcklkIiBUeXBlPSJJbnQ2NCIgLz48RmllbGQgTmFtZT0iTGFzdE1vZGlmaWNhdGlvblRpbWUiIFR5cGU9IkRhdGVUaW1lIiAvPjxGaWVsZCBOYW1lPSJMYXN0TW9kaWZpZXJVc2VySWQiIFR5cGU9IkludDY0IiAvPjxGaWVsZCBOYW1lPSJUZW5hbnRJZCIgVHlwZT0iSW50MzIiIC8+PEZpZWxkIE5hbWU9IlRpdGxlIiBUeXBlPSJTdHJpbmciIC8+PEZpZWxkIE5hbWU9IkRlc2NyaXB0aW9uIiBUeXBlPSJTdHJpbmciIC8+PEZpZWxkIE5hbWU9IkR1ZURhdGUiIFR5cGU9IkRhdGVUaW1lIiAvPjxGaWVsZCBOYW1lPSJQcm9ncmVzcyIgVHlwZT0iSW50MzIiIC8+PEZpZWxkIE5hbWU9IlN0YXR1cyIgVHlwZT0iSW50MzIiIC8+PEZpZWxkIE5hbWU9IklzQ29tcGxldGVkIiBUeXBlPSJCb29sZWFuIiAvPjxGaWVsZCBOYW1lPSJBc3NpZ25lZFRvIiBUeXBlPSJJbnQ2NCIgLz48RmllbGQgTmFtZT0iTW9kdWxlSWQiIFR5cGU9IkludDMyIiAvPjxGaWVsZCBOYW1lPSJDb2xvciIgVHlwZT0iU3RyaW5nIiAvPjxGaWVsZCBOYW1lPSJNYXN0ZXJSZWNvcmRJZCIgVHlwZT0iSW50MzIiIC8+PEZpZWxkIE5hbWU9IkZpbGVQYXRoIiBUeXBlPSJTdHJpbmciIC8+PEZpZWxkIE5hbWU9IkZpbGVFeHRlbnNpb24iIFR5cGU9IlN0cmluZyIgLz48RmllbGQgTmFtZT0iRmlsZU5hbWUiIFR5cGU9IlN0cmluZyIgLz48RmllbGQgTmFtZT0iRmlsZVNpemUiIFR5cGU9IkludDMyIiAvPjxGaWVsZCBOYW1lPSJQcmlvcml0eSIgVHlwZT0iSW50MzIiIC8+PEZpZWxkIE5hbWU9IkNvZGUiIFR5cGU9IlN0cmluZyIgLz48RmllbGQgTmFtZT0iUGFyZW50SWQiIFR5cGU9IkludDMyIiAvPjxGaWVsZCBOYW1lPSJEZWxldGVyVXNlcklkIiBUeXBlPSJJbnQ2NCIgLz48RmllbGQgTmFtZT0iRGVsZXRpb25UaW1lIiBUeXBlPSJEYXRlVGltZSIgLz48RmllbGQgTmFtZT0iSXNEZWxldGVkIiBUeXBlPSJCb29sZWFuIiAvPjxGaWVsZCBOYW1lPSJDb21wbGV0aW9uZGF0ZSIgVHlwZT0iRGF0ZVRpbWUiIC8+PEZpZWxkIE5hbWU9IkR1cmF0aW9uIiBUeXBlPSJJbnQzMiIgLz48RmllbGQgTmFtZT0iU3RhcnRkYXRlIiBUeXBlPSJEYXRlVGltZSIgLz48RmllbGQgTmFtZT0iQXV0b0NvZGUiIFR5cGU9IlN0cmluZyIgLz48RmllbGQgTmFtZT0iTG9jYXRpb25JZCIgVHlwZT0iSW50MzIiIC8+PEZpZWxkIE5hbWU9IkNvbnRlbnRUeXBlIiBUeXBlPSJTdHJpbmciIC8+PEZpZWxkIE5hbWU9IkZhdm9yaXRlIiBUeXBlPSJCb29sZWFuIiAvPjxGaWVsZCBOYW1lPSJJc0FyY2hpZXZlIiBUeXBlPSJCb29sZWFuIiAvPjxGaWVsZCBOYW1lPSJDYXRlZ29yeSIgVHlwZT0iSW50MzIiIC8+PEZpZWxkIE5hbWU9IlR5cGUiIFR5cGU9IkludDMyIiAvPjxGaWVsZCBOYW1lPSJJZF8xIiBUeXBlPSJJbnQzMiIgLz48RmllbGQgTmFtZT0iQ3JlYXRpb25UaW1lXzEiIFR5cGU9IkRhdGVUaW1lIiAvPjxGaWVsZCBOYW1lPSJDcmVhdG9yVXNlcklkXzEiIFR5cGU9IkludDY0IiAvPjxGaWVsZCBOYW1lPSJMYXN0TW9kaWZpY2F0aW9uVGltZV8xIiBUeXBlPSJEYXRlVGltZSIgLz48RmllbGQgTmFtZT0iTGFzdE1vZGlmaWVyVXNlcklkXzEiIFR5cGU9IkludDY0IiAvPjxGaWVsZCBOYW1lPSJJc0RlbGV0ZWRfMSIgVHlwZT0iQm9vbGVhbiIgLz48RmllbGQgTmFtZT0iRGVsZXRlclVzZXJJZF8xIiBUeXBlPSJJbnQ2NCIgLz48RmllbGQgTmFtZT0iRGVsZXRpb25UaW1lXzEiIFR5cGU9IkRhdGVUaW1lIiAvPjxGaWVsZCBOYW1lPSJUZW5hbnRJZF8xIiBUeXBlPSJJbnQzMiIgLz48RmllbGQgTmFtZT0iVG9kb2xpc3RJZCIgVHlwZT0iSW50MzIiIC8+PEZpZWxkIE5hbWU9IlVzZXJJZCIgVHlwZT0iSW50NjQiIC8+PC9WaWV3PjwvRGF0YVNldD4=</value>
   </data>
   <data name="customSqlQuery7.Sql" xml:space="preserve">
-    <value>Select  t.Id,  unit.DisplayName as AssignedByDepartment, uB.Name +' '+uB.Surname as FullNameAssignedBy,  un.DisplayName as AssignedToDepartment ,u.Name +' '+u.Surname as AssignedToFullName,t.Priority,t.Status,t.Title,t.CreationTime,t.Completiondate,t.DueDate from dbo.Todolists as t
-inner join dbo.TodoAssignees as ass on t.Id=ass.TodolistId
-inner join dbo.AbpUsers as u on u.Id = ass.UserId 
-inner join dbo.AbpUsers as uB on uB.Id = t.CreatorUserId
-inner join dbo.AbpOrganizationUnits as unit on unit.Id = uB.OrganizationUnitId
-inner join dbo.AbpOrganizationUnits as un on un.Id = u.OrganizationUnitId
-where t.AssignedTo IN (SELECT CAST(value AS BIGINT) FROM STRING_SPLIT('6,8', ','));</value>
+    <value>SELECT 
+    t.Id,  
+    uB.Name + ' ' + uB.Surname AS FullNameAssignedBy,
+    com.DisplayName AS CompanyName,
+    un.DisplayName AS AssignedToDepartment,
+    u.Name + ' ' + u.Surname AS AssignedToFullName,
+    t.Priority,
+    t.Status,
+    t.Title,
+    t.Description,
+    t.CreationTime,
+    t.Startdate,
+    t.Completiondate,
+    t.DueDate,
+    t.AutoCode
+FROM dbo.Todolists AS t
+INNER JOIN dbo.TodoAssignees AS ass ON t.Id = ass.TodolistId
+INNER JOIN dbo.AbpUsers AS u ON u.Id = ass.UserId 
+INNER JOIN dbo.AbpUsers AS uB ON uB.Id = t.CreatorUserId
+INNER JOIN dbo.AbpOrganizationUnits AS unit ON unit.Id = uB.OrganizationUnitId AND unit.ParentId IS NOT NULL
+INNER JOIN dbo.AbpOrganizationUnits AS un ON un.Id = u.OrganizationUnitId AND un.ParentId IS NOT NULL
+INNER JOIN dbo.AbpOrganizationUnits AS com ON com.Id = u.ParentOrganizationUnitId AND com.ParentId IS NULL
+WHERE
+(
+   
+    (@Priority IS NULL OR @Priority = '') AND (@Status IS NULL OR @Status = '') AND (@AssignedTo IS NOT NULL AND @AssignedTo &lt;&gt; '')
+    AND t.AssignedTo IN (SELECT CAST(value AS BIGINT) FROM STRING_SPLIT(@AssignedTo, ','))
+)
+
+OR
+(
+   
+    (@Priority IS NOT NULL AND @Priority &lt;&gt; '') AND (@Status IS NULL OR @Status = '') AND (@AssignedTo IS NOT NULL AND @AssignedTo &lt;&gt; '')
+    AND t.AssignedTo IN (SELECT CAST(value AS BIGINT) FROM STRING_SPLIT(@AssignedTo, ','))
+    AND t.Priority IN (SELECT CAST(value AS INT) FROM STRING_SPLIT(@Priority, ','))
+)
+
+OR
+(
+    
+    (@Priority IS NULL OR @Priority = '') AND (@Status IS NOT NULL AND @Status &lt;&gt; '') AND (@AssignedTo IS NOT NULL AND @AssignedTo &lt;&gt; '')
+    AND t.AssignedTo IN (SELECT CAST(value AS BIGINT) FROM STRING_SPLIT(@AssignedTo, ','))
+    AND t.Status IN (SELECT CAST(value AS INT) FROM STRING_SPLIT(@Status, ','))
+)
+
+OR
+(
+    
+    (@Priority IS NOT NULL AND @Priority &lt;&gt; '') AND (@Status IS NOT NULL AND @Status &lt;&gt; '') AND (@AssignedTo IS NOT NULL AND @AssignedTo &lt;&gt; '')
+    AND t.AssignedTo IN (SELECT CAST(value AS BIGINT) FROM STRING_SPLIT(@AssignedTo, ','))
+    AND t.Status IN (SELECT CAST(value AS INT) FROM STRING_SPLIT(@Status, ','))
+    AND t.Priority IN (SELECT CAST(value AS INT) FROM STRING_SPLIT(@Priority, ','))
+)
+OR
+
+(
+(@Priority IS NOT NULL AND @Priority &lt;&gt; '') AND (@Status IS NOT NULL AND  @Status &lt;&gt; '') AND (@AssignedTo IS  NULL OR  @AssignedTo = '')
+      AND t.Status IN (SELECT CAST(value AS INT) FROM STRING_SPLIT(@Status, ','))
+    AND t.Priority IN (SELECT CAST(value AS INT) FROM STRING_SPLIT(@Priority, ','))
+)
+Or 
+(
+(@Priority IS  NULL OR @Priority = '') AND (@Status IS NOT NULL AND  @Status &lt;&gt; '') AND (@AssignedTo IS  NULL OR  @AssignedTo = '')
+    AND t.Status IN (SELECT CAST(value AS INT) FROM STRING_SPLIT(@Status, ','))
+   
+)
+Or 
+(
+(@Priority IS NOT NULL AND  @Priority &lt;&gt; '') AND (@Status IS NULL OR  @Status = '') AND (@AssignedTo IS  NULL OR  @AssignedTo = '')
+   AND t.Priority IN (SELECT CAST(value AS INT) FROM STRING_SPLIT(@Priority, ','))
+)
+Or
+(
+ (@SearchText IS not NULL AND @SearchText &lt;&gt; '' OR t.Title LIKE '%' + @SearchText + '%')
+)
+and t.IsDeleted&lt;&gt;1</value>
   </data>
   <data name="sqlDataSource6.ResultSchemaSerializable" xml:space="preserve">
-    <value>PERhdGFTZXQgTmFtZT0ic3FsRGF0YVNvdXJjZTYiPjxWaWV3IE5hbWU9IlF1ZXJ5Ij48RmllbGQgTmFtZT0iSWQiIFR5cGU9IkludDMyIiAvPjxGaWVsZCBOYW1lPSJBc3NpZ25lZEJ5RGVwYXJ0bWVudCIgVHlwZT0iU3RyaW5nIiAvPjxGaWVsZCBOYW1lPSJGdWxsTmFtZUFzc2lnbmVkQnkiIFR5cGU9IlN0cmluZyIgLz48RmllbGQgTmFtZT0iQXNzaWduZWRUb0RlcGFydG1lbnQiIFR5cGU9IlN0cmluZyIgLz48RmllbGQgTmFtZT0iQXNzaWduZWRUb0Z1bGxOYW1lIiBUeXBlPSJTdHJpbmciIC8+PEZpZWxkIE5hbWU9IlByaW9yaXR5IiBUeXBlPSJJbnQzMiIgLz48RmllbGQgTmFtZT0iU3RhdHVzIiBUeXBlPSJJbnQzMiIgLz48RmllbGQgTmFtZT0iVGl0bGUiIFR5cGU9IlN0cmluZyIgLz48RmllbGQgTmFtZT0iQ3JlYXRpb25UaW1lIiBUeXBlPSJEYXRlVGltZSIgLz48RmllbGQgTmFtZT0iQ29tcGxldGlvbmRhdGUiIFR5cGU9IkRhdGVUaW1lIiAvPjxGaWVsZCBOYW1lPSJEdWVEYXRlIiBUeXBlPSJEYXRlVGltZSIgLz48L1ZpZXc+PC9EYXRhU2V0Pg==</value>
+    <value>PERhdGFTZXQgTmFtZT0ic3FsRGF0YVNvdXJjZTYiPjxWaWV3IE5hbWU9IlF1ZXJ5Ij48RmllbGQgTmFtZT0iSWQiIFR5cGU9IkludDMyIiAvPjxGaWVsZCBOYW1lPSJGdWxsTmFtZUFzc2lnbmVkQnkiIFR5cGU9IlN0cmluZyIgLz48RmllbGQgTmFtZT0iQ29tcGFueU5hbWUiIFR5cGU9IlN0cmluZyIgLz48RmllbGQgTmFtZT0iQXNzaWduZWRUb0RlcGFydG1lbnQiIFR5cGU9IlN0cmluZyIgLz48RmllbGQgTmFtZT0iQXNzaWduZWRUb0Z1bGxOYW1lIiBUeXBlPSJTdHJpbmciIC8+PEZpZWxkIE5hbWU9IlByaW9yaXR5IiBUeXBlPSJJbnQzMiIgLz48RmllbGQgTmFtZT0iU3RhdHVzIiBUeXBlPSJJbnQzMiIgLz48RmllbGQgTmFtZT0iVGl0bGUiIFR5cGU9IlN0cmluZyIgLz48RmllbGQgTmFtZT0iRGVzY3JpcHRpb24iIFR5cGU9IlN0cmluZyIgLz48RmllbGQgTmFtZT0iQ3JlYXRpb25UaW1lIiBUeXBlPSJEYXRlVGltZSIgLz48RmllbGQgTmFtZT0iU3RhcnRkYXRlIiBUeXBlPSJEYXRlVGltZSIgLz48RmllbGQgTmFtZT0iQ29tcGxldGlvbmRhdGUiIFR5cGU9IkRhdGVUaW1lIiAvPjxGaWVsZCBOYW1lPSJEdWVEYXRlIiBUeXBlPSJEYXRlVGltZSIgLz48RmllbGQgTmFtZT0iQXV0b0NvZGUiIFR5cGU9IlN0cmluZyIgLz48L1ZpZXc+PC9EYXRhU2V0Pg==</value>
   </data>
 </root>
