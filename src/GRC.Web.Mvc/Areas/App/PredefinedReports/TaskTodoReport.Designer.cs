@@ -230,9 +230,7 @@
     "ST(value AS BIGINT) FROM STRING_SPLIT(\'27\', \',\')) AND IsDeleted = 0";
             this.sqlDataSource7.Queries.AddRange(new DevExpress.DataAccess.Sql.SqlQuery[] {
             customSqlQuery5});
-            this.sqlDataSource7.ResultSchemaSerializable = "PERhdGFTZXQgTmFtZT0ic3FsRGF0YVNvdXJjZTciPjxWaWV3IE5hbWU9IlF1ZXJ5Ij48RmllbGQgTmFtZ" +
-    "T0iSWQiIFR5cGU9IkludDY0IiAvPjxGaWVsZCBOYW1lPSJEaXNwbGF5TmFtZSIgVHlwZT0iU3RyaW5nI" +
-    "iAvPjwvVmlldz48L0RhdGFTZXQ+";
+            this.sqlDataSource7.ResultSchemaSerializable = resources.GetString("sqlDataSource7.ResultSchemaSerializable");
             // 
             // Detail
             // 

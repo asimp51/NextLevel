@@ -181,7 +181,7 @@
             success: function (response) {
                 if (response.success) {
                     debugger;
-                    refreshLogo(abp.appPath + 'TenantCustomization/GetLogo?tenantId=' + response.result.tenantId + '&t=' + new Date().getTime());
+                    refreshLogo(abp.appPath + 'TenantCustomization/GetTenantLogo?tenantId=' + response.result.tenantId + '&t=' + new Date().getTime());
                     abp.notify.info(app.localize('SavedSuccessfully'));
                 } else {
                     abp.message.error(response.error.message);

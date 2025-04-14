@@ -17297,6 +17297,9 @@ namespace GRC.Migrations
                     b.Property<int?>("SkillSetId")
                         .HasColumnType("int");
 
+                    b.Property<int?>("SkillSetResultId")
+                        .HasColumnType("int");
+
                     b.Property<int?>("TenantId")
                         .HasColumnType("int");
 
@@ -17309,6 +17312,8 @@ namespace GRC.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("SkillSetId");
+
+                    b.HasIndex("SkillSetResultId");
 
                     b.HasIndex("TenantId");
 
@@ -19766,6 +19771,10 @@ namespace GRC.Migrations
                     b.HasOne("GRC.TrainingManagement.SkillSet", "SkillSetFk")
                         .WithMany()
                         .HasForeignKey("SkillSetId");
+
+                    b.HasOne("GRC.TrainingManagement.SkillSetResult", "SkillSetResultFk")
+                        .WithMany()
+                        .HasForeignKey("SkillSetResultId");
 
                     b.HasOne("GRC.Authorization.Users.User", "UserFk")
                         .WithMany()

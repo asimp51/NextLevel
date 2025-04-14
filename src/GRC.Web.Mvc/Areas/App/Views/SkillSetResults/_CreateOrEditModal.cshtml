@@ -134,9 +134,9 @@
 						<div id="SkillSetResultList">
 
 							@{
-								int? SkillSetId = (Model.IsEditMode ? Model.SkillSetResult.SkillSetId : 0);
+								int? SkillSetResult = (Model.IsEditMode ? Model.SkillSetResult.Id : 0);
 							}
-							@await Component.InvokeAsync(typeof(TrainingRequiredViewComponent), new { SkillSetId = SkillSetId, UserId= @Model.SkillSetResult.UserId })
+							@await Component.InvokeAsync(typeof(TrainingRequiredViewComponent), new { SkillSetResult = SkillSetResult, UserId = @Model.SkillSetResult.UserId })
 
 						</div>
 

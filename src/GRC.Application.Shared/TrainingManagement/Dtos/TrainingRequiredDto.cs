@@ -9,6 +9,8 @@ namespace GRC.TrainingManagement.Dtos
 
         public string Description { get; set; }
         public virtual int? SkillSetId { get; set; }
+        public virtual int? SkillSetResultId { get; set; }
+
 
         public long? UserId { get; set; }
 		public string FileName { get; set; }
