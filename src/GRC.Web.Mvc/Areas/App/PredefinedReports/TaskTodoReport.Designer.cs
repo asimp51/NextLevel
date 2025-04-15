@@ -69,13 +69,13 @@
             this.xrTableCell22 = new DevExpress.XtraReports.UI.XRTableCell();
             this.xrTableCell17 = new DevExpress.XtraReports.UI.XRTableCell();
             this.xrTableCell18 = new DevExpress.XtraReports.UI.XRTableCell();
+            this.xrLabel11 = new DevExpress.XtraReports.UI.XRLabel();
             this.xrTableCell14 = new DevExpress.XtraReports.UI.XRTableCell();
             this.xrTableCell9 = new DevExpress.XtraReports.UI.XRTableCell();
-            this.xrLabel11 = new DevExpress.XtraReports.UI.XRLabel();
             this.xrTableCell8 = new DevExpress.XtraReports.UI.XRTableCell();
-            this.xrLabel12 = new DevExpress.XtraReports.UI.XRLabel();
             this.xrTableCell7 = new DevExpress.XtraReports.UI.XRTableCell();
             this.xrTableCell10 = new DevExpress.XtraReports.UI.XRTableCell();
+            this.xrLabel12 = new DevExpress.XtraReports.UI.XRLabel();
             this.xrTableCell24 = new DevExpress.XtraReports.UI.XRTableCell();
             this.TopMargin = new DevExpress.XtraReports.UI.TopMarginBand();
             this.BottomMargin = new DevExpress.XtraReports.UI.BottomMarginBand();
@@ -325,42 +325,23 @@
             // 
             this.xrTableCell17.BackColor = System.Drawing.Color.White;
             this.xrTableCell17.ExpressionBindings.AddRange(new DevExpress.XtraReports.UI.ExpressionBinding[] {
-            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Text", "[Company]")});
+            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Text", "[CreatedOn]")});
             this.xrTableCell17.Multiline = true;
             this.xrTableCell17.Name = "xrTableCell17";
             this.xrTableCell17.StylePriority.UseBackColor = false;
             this.xrTableCell17.Text = "xrTableCell17";
+            this.xrTableCell17.TextFormatString = "{0:MM/dd/yyyy}";
             this.xrTableCell17.Weight = 1.7689056693720902D;
             // 
             // xrTableCell18
             // 
             this.xrTableCell18.BackColor = System.Drawing.Color.White;
-            this.xrTableCell18.ExpressionBindings.AddRange(new DevExpress.XtraReports.UI.ExpressionBinding[] {
-            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Text", "[Department]")});
+            this.xrTableCell18.Controls.AddRange(new DevExpress.XtraReports.UI.XRControl[] {
+            this.xrLabel11});
             this.xrTableCell18.Multiline = true;
             this.xrTableCell18.Name = "xrTableCell18";
             this.xrTableCell18.StylePriority.UseBackColor = false;
             this.xrTableCell18.Weight = 1.2927621494051742D;
-            // 
-            // xrTableCell14
-            // 
-            this.xrTableCell14.BackColor = System.Drawing.Color.White;
-            this.xrTableCell14.ExpressionBindings.AddRange(new DevExpress.XtraReports.UI.ExpressionBinding[] {
-            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Text", "[AssigneeName]")});
-            this.xrTableCell14.Multiline = true;
-            this.xrTableCell14.Name = "xrTableCell14";
-            this.xrTableCell14.StylePriority.UseBackColor = false;
-            this.xrTableCell14.Weight = 1.3495037529452825D;
-            // 
-            // xrTableCell9
-            // 
-            this.xrTableCell9.BackColor = System.Drawing.Color.White;
-            this.xrTableCell9.Controls.AddRange(new DevExpress.XtraReports.UI.XRControl[] {
-            this.xrLabel11});
-            this.xrTableCell9.Multiline = true;
-            this.xrTableCell9.Name = "xrTableCell9";
-            this.xrTableCell9.StylePriority.UseBackColor = false;
-            this.xrTableCell9.Weight = 1.4271599039107297D;
             // 
             // xrLabel11
             // 
@@ -373,24 +354,67 @@
                     "== 3, \'#ffcc00\', \nIif([Priority] == 4, \'#f50003\', \'\'))))\n"),
             new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "ForeColor", "Iif([Priority] = 1, \'#236d38\', \nIif([Priority] = 2, \'#20448d\', \nIif([Priority] = " +
                     "3, \'#826012\', \nIif([Priority] = 4, \'#ffffff\', \'\'))))\n")});
-            this.xrLabel11.LocationFloat = new DevExpress.Utils.PointFloat(0F, 12.13888F);
+            this.xrLabel11.LocationFloat = new DevExpress.Utils.PointFloat(0F, 10.00002F);
             this.xrLabel11.Multiline = true;
             this.xrLabel11.Name = "xrLabel11";
             this.xrLabel11.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.xrLabel11.SizeF = new System.Drawing.SizeF(95.02283F, 23F);
+            this.xrLabel11.SizeF = new System.Drawing.SizeF(83.61951F, 23F);
             this.xrLabel11.StylePriority.UseTextAlignment = false;
             this.xrLabel11.Text = "xrLabel11";
             this.xrLabel11.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
             // 
+            // xrTableCell14
+            // 
+            this.xrTableCell14.BackColor = System.Drawing.Color.White;
+            this.xrTableCell14.ExpressionBindings.AddRange(new DevExpress.XtraReports.UI.ExpressionBinding[] {
+            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Text", "[DueDate]")});
+            this.xrTableCell14.Multiline = true;
+            this.xrTableCell14.Name = "xrTableCell14";
+            this.xrTableCell14.StylePriority.UseBackColor = false;
+            this.xrTableCell14.TextFormatString = "{0:MM/dd/yyyy}";
+            this.xrTableCell14.Weight = 1.3495037529452825D;
+            // 
+            // xrTableCell9
+            // 
+            this.xrTableCell9.BackColor = System.Drawing.Color.White;
+            this.xrTableCell9.ExpressionBindings.AddRange(new DevExpress.XtraReports.UI.ExpressionBinding[] {
+            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Text", "[AssigneeName]")});
+            this.xrTableCell9.Multiline = true;
+            this.xrTableCell9.Name = "xrTableCell9";
+            this.xrTableCell9.StylePriority.UseBackColor = false;
+            this.xrTableCell9.Weight = 1.4271599039107297D;
+            // 
             // xrTableCell8
             // 
             this.xrTableCell8.BackColor = System.Drawing.Color.White;
-            this.xrTableCell8.Controls.AddRange(new DevExpress.XtraReports.UI.XRControl[] {
-            this.xrLabel12});
+            this.xrTableCell8.ExpressionBindings.AddRange(new DevExpress.XtraReports.UI.ExpressionBinding[] {
+            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Text", "[Company]")});
             this.xrTableCell8.Multiline = true;
             this.xrTableCell8.Name = "xrTableCell8";
             this.xrTableCell8.StylePriority.UseBackColor = false;
             this.xrTableCell8.Weight = 1.2571183807588682D;
+            // 
+            // xrTableCell7
+            // 
+            this.xrTableCell7.BackColor = System.Drawing.Color.White;
+            this.xrTableCell7.ExpressionBindings.AddRange(new DevExpress.XtraReports.UI.ExpressionBinding[] {
+            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Text", "[Department]")});
+            this.xrTableCell7.Multiline = true;
+            this.xrTableCell7.Name = "xrTableCell7";
+            this.xrTableCell7.StylePriority.UseBackColor = false;
+            this.xrTableCell7.TextFormatString = "{0:yyyy-MM-dd}";
+            this.xrTableCell7.Weight = 1.2645861308059891D;
+            // 
+            // xrTableCell10
+            // 
+            this.xrTableCell10.BackColor = System.Drawing.Color.White;
+            this.xrTableCell10.Controls.AddRange(new DevExpress.XtraReports.UI.XRControl[] {
+            this.xrLabel12});
+            this.xrTableCell10.Multiline = true;
+            this.xrTableCell10.Name = "xrTableCell10";
+            this.xrTableCell10.StylePriority.UseBackColor = false;
+            this.xrTableCell10.TextFormatString = "{0:yyyy-MM-dd}";
+            this.xrTableCell10.Weight = 1.1282696880931637D;
             // 
             // xrLabel12
             // 
@@ -405,36 +429,14 @@
                     "81C32\', \nIif([Status] = 5, \'#F64E60\',\nIif([Status] = 4, \'#1BC5BD\', \'\')))))\n"),
             new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Text", "Iif([Status] = 1, \'New\', \nIif([Status] = 2, \'In Progress\', \nIif([Status] = 3, \'On" +
                     " Hold\', \nIif([Status] = 4, \'Completed\',\nIif([Status] = 5, \'Overdue\', \'\')))))\n")});
-            this.xrLabel12.LocationFloat = new DevExpress.Utils.PointFloat(6.103516E-05F, 12.13888F);
+            this.xrLabel12.LocationFloat = new DevExpress.Utils.PointFloat(0F, 10.00002F);
             this.xrLabel12.Multiline = true;
             this.xrLabel12.Name = "xrLabel12";
             this.xrLabel12.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.xrLabel12.SizeF = new System.Drawing.SizeF(83.70111F, 23F);
+            this.xrLabel12.SizeF = new System.Drawing.SizeF(72.97974F, 23F);
             this.xrLabel12.StylePriority.UseTextAlignment = false;
             this.xrLabel12.Text = "xrLabel11";
             this.xrLabel12.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
-            // 
-            // xrTableCell7
-            // 
-            this.xrTableCell7.BackColor = System.Drawing.Color.White;
-            this.xrTableCell7.ExpressionBindings.AddRange(new DevExpress.XtraReports.UI.ExpressionBinding[] {
-            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Text", "[Startdate]")});
-            this.xrTableCell7.Multiline = true;
-            this.xrTableCell7.Name = "xrTableCell7";
-            this.xrTableCell7.StylePriority.UseBackColor = false;
-            this.xrTableCell7.TextFormatString = "{0:yyyy-MM-dd}";
-            this.xrTableCell7.Weight = 1.2645861308059891D;
-            // 
-            // xrTableCell10
-            // 
-            this.xrTableCell10.BackColor = System.Drawing.Color.White;
-            this.xrTableCell10.ExpressionBindings.AddRange(new DevExpress.XtraReports.UI.ExpressionBinding[] {
-            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Text", "[DueDate]")});
-            this.xrTableCell10.Multiline = true;
-            this.xrTableCell10.Name = "xrTableCell10";
-            this.xrTableCell10.StylePriority.UseBackColor = false;
-            this.xrTableCell10.TextFormatString = "{0:yyyy-MM-dd}";
-            this.xrTableCell10.Weight = 1.1282696880931637D;
             // 
             // xrTableCell24
             // 
@@ -444,7 +446,7 @@
             this.xrTableCell24.Multiline = true;
             this.xrTableCell24.Name = "xrTableCell24";
             this.xrTableCell24.StylePriority.UseBackColor = false;
-            this.xrTableCell24.TextFormatString = "{0:yyyy-MM-dd}";
+            this.xrTableCell24.TextFormatString = "{0:MM/dd/yyyy}";
             this.xrTableCell24.Weight = 1.1282696880931637D;
             // 
             // TopMargin
@@ -470,7 +472,7 @@
             this.xrLabel1.Multiline = true;
             this.xrLabel1.Name = "xrLabel1";
             this.xrLabel1.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.xrLabel1.SizeF = new System.Drawing.SizeF(948.9999F, 52.8611F);
+            this.xrLabel1.SizeF = new System.Drawing.SizeF(1011F, 52.8611F);
             this.xrLabel1.StylePriority.UseBackColor = false;
             this.xrLabel1.StylePriority.UseFont = false;
             this.xrLabel1.StylePriority.UseForeColor = false;
@@ -635,7 +637,7 @@
             this.xrTableCell15.Multiline = true;
             this.xrTableCell15.Name = "xrTableCell15";
             this.xrTableCell15.StylePriority.UseFont = false;
-            this.xrTableCell15.Text = "Company Name";
+            this.xrTableCell15.Text = "Assigned On";
             this.xrTableCell15.Weight = 1.860751374554559D;
             // 
             // xrTableCell16
@@ -644,7 +646,7 @@
             this.xrTableCell16.Multiline = true;
             this.xrTableCell16.Name = "xrTableCell16";
             this.xrTableCell16.StylePriority.UseFont = false;
-            this.xrTableCell16.Text = "Department";
+            this.xrTableCell16.Text = "Priority";
             this.xrTableCell16.Weight = 1.359885379690791D;
             // 
             // xrTableCell12
@@ -653,7 +655,7 @@
             this.xrTableCell12.Multiline = true;
             this.xrTableCell12.Name = "xrTableCell12";
             this.xrTableCell12.StylePriority.UseFont = false;
-            this.xrTableCell12.Text = "Assigned To";
+            this.xrTableCell12.Text = "Due Date";
             this.xrTableCell12.Weight = 1.4195695012077749D;
             // 
             // xrTableCell3
@@ -662,7 +664,7 @@
             this.xrTableCell3.Multiline = true;
             this.xrTableCell3.Name = "xrTableCell3";
             this.xrTableCell3.StylePriority.UseFont = false;
-            this.xrTableCell3.Text = "Task Priority";
+            this.xrTableCell3.Text = "Assigned To";
             this.xrTableCell3.Weight = 1.5012661700549899D;
             // 
             // xrTableCell5
@@ -671,7 +673,7 @@
             this.xrTableCell5.Multiline = true;
             this.xrTableCell5.Name = "xrTableCell5";
             this.xrTableCell5.StylePriority.UseFont = false;
-            this.xrTableCell5.Text = "Task Status";
+            this.xrTableCell5.Text = "Company";
             this.xrTableCell5.Weight = 1.3223910148804385D;
             // 
             // xrTableCell1
@@ -680,7 +682,7 @@
             this.xrTableCell1.Multiline = true;
             this.xrTableCell1.Name = "xrTableCell1";
             this.xrTableCell1.StylePriority.UseFont = false;
-            this.xrTableCell1.Text = "Start Date ";
+            this.xrTableCell1.Text = "Department";
             this.xrTableCell1.Weight = 1.3302465083339361D;
             // 
             // xrTableCell2
@@ -689,7 +691,7 @@
             this.xrTableCell2.Multiline = true;
             this.xrTableCell2.Name = "xrTableCell2";
             this.xrTableCell2.StylePriority.UseFont = false;
-            this.xrTableCell2.Text = "Due Date";
+            this.xrTableCell2.Text = "Task Status";
             this.xrTableCell2.Weight = 1.1868503489148019D;
             // 
             // xrTableCell23
@@ -698,7 +700,7 @@
             this.xrTableCell23.Multiline = true;
             this.xrTableCell23.Name = "xrTableCell23";
             this.xrTableCell23.StylePriority.UseFont = false;
-            this.xrTableCell23.Text = "Completion Date";
+            this.xrTableCell23.Text = "Completed On";
             this.xrTableCell23.Weight = 1.1868523956383041D;
             // 
             // xrLabel9
@@ -920,7 +922,7 @@
             // 
             // xrPageBreak3
             // 
-            this.xrPageBreak3.LocationFloat = new DevExpress.Utils.PointFloat(0F, 1151.944F);
+            this.xrPageBreak3.LocationFloat = new DevExpress.Utils.PointFloat(0F, 1149.861F);
             this.xrPageBreak3.Name = "xrPageBreak3";
             // 
             // xrPictureBox1
@@ -930,7 +932,7 @@
             this.xrPictureBox1.ImageSource = new DevExpress.XtraPrinting.Drawing.ImageSource("img", resources.GetString("xrPictureBox1.ImageSource"));
             this.xrPictureBox1.LocationFloat = new DevExpress.Utils.PointFloat(248.2652F, 50.38889F);
             this.xrPictureBox1.Name = "xrPictureBox1";
-            this.xrPictureBox1.SizeF = new System.Drawing.SizeF(450.7349F, 75.69444F);
+            this.xrPictureBox1.SizeF = new System.Drawing.SizeF(502.1239F, 75.69444F);
             this.xrPictureBox1.Sizing = DevExpress.XtraPrinting.ImageSizeMode.ZoomImage;
             // 
             // xrPageBreak1
@@ -941,9 +943,9 @@
             // xrPictureBox3
             // 
             this.xrPictureBox3.ImageSource = new DevExpress.XtraPrinting.Drawing.ImageSource("img", resources.GetString("xrPictureBox3.ImageSource"));
-            this.xrPictureBox3.LocationFloat = new DevExpress.Utils.PointFloat(21.71669F, 211.5834F);
+            this.xrPictureBox3.LocationFloat = new DevExpress.Utils.PointFloat(46.478F, 211.5834F);
             this.xrPictureBox3.Name = "xrPictureBox3";
-            this.xrPictureBox3.SizeF = new System.Drawing.SizeF(906.9444F, 475.6945F);
+            this.xrPictureBox3.SizeF = new System.Drawing.SizeF(917.3611F, 475.6945F);
             this.xrPictureBox3.Sizing = DevExpress.XtraPrinting.ImageSizeMode.StretchImage;
             // 
             // PageFooter
@@ -957,7 +959,7 @@
             // xrPageInfo2
             // 
             this.xrPageInfo2.Font = new System.Drawing.Font("Calibri", 12F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.xrPageInfo2.LocationFloat = new DevExpress.Utils.PointFloat(869.6333F, 25.30501F);
+            this.xrPageInfo2.LocationFloat = new DevExpress.Utils.PointFloat(925.8833F, 25.30501F);
             this.xrPageInfo2.Name = "xrPageInfo2";
             this.xrPageInfo2.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
             this.xrPageInfo2.SizeF = new System.Drawing.SizeF(59.02777F, 36.19444F);

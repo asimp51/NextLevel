@@ -17,13 +17,7 @@ namespace GRC.Web.Areas.App.DataSources
     [HighlightedClass]
     public class TodoDataSource
     {
-        //public TodolistDto Todolist { get; set; }
-        //public List<long?> UserIds { get; set; }
-        //public List<UserListDto> Assignees { get; set; }
-        //public int SubTaskCount { get; set; }
-        //public int FileAttachedCount { get; set; }
-        //public int CommentCount { get; set; }
-        //public string UserName { get; set; }
+        
         public string Title { get; set; }
         public string AutoCode { get; set; }
         public int? TenantId { get; set; }
@@ -83,5 +77,8 @@ namespace GRC.Web.Areas.App.DataSources
         public virtual string AssignedByTypeName { get; set; }
         public virtual string DateRange { get; set; }
         public virtual string AssignedByName { get; set; }
+        public  DateTime? StartDate { get; set; }
+        public virtual string AssignedOn { get; set; }
+
     }
 }

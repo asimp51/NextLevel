@@ -73,6 +73,9 @@ namespace GRC.MRM.Dtos
 
         public virtual string DateRange { get; set; }
         public virtual string AssignedByName { get; set; }
+        public  DateTime? StartDate { get; set; }
+        public virtual string AssignedOn { get; set; }
+
 
 
     }

@@ -7,13 +7,6 @@ namespace GRC.Web.Areas.App.Models
 {
     public class TodoDataSource
     {
-        //public TodolistDto Todolist { get; set; }
-        //public List<long?> UserIds { get; set; }
-        //public List<UserListDto> Assignees { get; set; }
-        //public int SubTaskCount { get; set; }
-        //public int FileAttachedCount { get; set; }
-        //public int CommentCount { get; set; }
-        //public string UserName { get; set; }
         public string Title { get; set; }
         public string AutoCode { get; set; }
         public int? TenantId { get; set; }
@@ -62,7 +55,24 @@ namespace GRC.Web.Areas.App.Models
 
         public virtual bool IsArchieve { get; set; }
 
+
+        public virtual bool Favorite { get; set; }
+
         public List<ChartDataDev> StatusCounts { get; set; }
+        public virtual string Company { get; set; }
+        public virtual string RICompany { get; set; }
+        public virtual string RIDepartment { get; set; }
+
+        public virtual string Department { get; set; }
+        public virtual string StautusTypeName { get; set; }
+        public virtual string PriorityTypeName { get; set; }
+        public virtual string AsigneeToName { get; set; }
+        public virtual string AssignedByTypeName { get; set; }
+
+        public virtual string DateRange { get; set; }
+        public virtual string AssignedByName { get; set; }
+        public virtual DateTime? StartDate { get; set; }
+
 
     }
 }

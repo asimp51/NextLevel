@@ -181,6 +181,7 @@
                 _modalManager.close();
                 //  abp.event.trigger('app.createOrEditBIProcessModalSaved');
                // abp.event.trigger('app.UpdateActivity', { id: $("#id").val() });
+                location.reload();
 
             }).always(function () {
                 _modalManager.setBusy(false);

@@ -1,0 +1,194 @@
+﻿@using GRC.Authorization
+@using GRC.Web.Areas.App.Models.Todolists
+@using GRC.Web.Areas.App.Startup
+@using GRC.Web.Areas.App.Views.Shared.Components.TodoStats
+@using DevExpress.AspNetCore
+@using GRC.Web.Areas.App.DataSources
+@model GRC.Web.Areas.App.PredefinedReports.TodoTaskReport;
+@using DevExpress.AspNetCore.Reporting
+
+@{
+    ViewBag.CurrentPageName = AppPageNames.Common.Todolists;
+}
+
+@section Scripts
+{
+    <script src="/lib/kanban/kanban.js" asp-append-version="true"></script>
+
+    <script abp-src="/view-resources/Areas/App/Views/Todolists/Index.js" asp-append-version="true"></script>
+    <script src="/lib/ion.rangeSlider/js/ion.rangeSlider.js" asp-append-version="true"></script>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/3.1.2/rollups/aes.js"></script>
+
+
+}
+@section Styles
+{
+    <link href="~/SmartAdmin1/css/dx-reporting-skeleton-screen.css" rel="stylesheet" />
+    <link rel="stylesheet" abp-href="/view-resources/Areas/App/Views/_Bundles/sample-report.css" asp-append-version="true" />
+
+    <style>
+        .custom-image-item {
+            background-image: url(data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0idXRmLTgiPz48c3ZnIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIgeG1sbnM6eGxpbms9Imh0dHA6Ly93d3cudzMub3JnLzE5OTkveGxpbmsiIHg9IjBweCIgeT0iMHB4IiB2aWV3Qm94PSIwIDAgMjYgMjYiIHN0eWxlPSJlbmFibGUtYmFja2dyb3VuZDpuZXcgMCAwIDI2IDI2OyIgeG1sOnNwYWNlPSJwcmVzZXJ2ZSI+PHN0eWxlIHR5cGU9InRleHQvY3NzIj4uc3Qwe2ZpbGw6IzNEM0QzRDt9PC9zdHlsZT48Zz48cGF0aCBjbGFzcz0ic3QwIiBkPSJNMjUsN2MwLTAuMi0wLjEtMC42LTAuMy0wLjdDMjQuNiw2LjEsMjQuNCw2LDI0LjIsNkgxNnY1LjdsMS45LDEuN0wyNSw3eiIvPjxwYXRoIGNsYXNzPSJzdDAiIGQ9Ik0xLDIybDE0LDNWMUwxLDRWMjJ6IE04LDEwYzEuNywwLDMsMS44LDMsNGMwLDIuMi0xLjMsNC0zLDRzLTMtMS44LTMtNEM1LDExLjgsNi4zLDEwLDgsMTB6Ii8+PHBhdGggY2xhc3M9InN0MCIgZD0iTTE4LDE1bC0yLTJsMCw4bDguMiwwYzAuMiwwLDAuNC0wLjEsMC42LTAuM2MwLjItMC4yLDAuMi0wLjQsMC4yLTAuNkwyNSw5TDE4LDE1TDE4LDE1eiIvPjxlbGxpcHNlIGNsYXNzPSJzdDAiIGN4PSI4IiBjeT0iMTQiIHJ4PSIyIiByeT0iMyIvPjwvZz48L3N2Zz4NCg==);
+            background-repeat: no-repeat;
+        }
+
+        .weekDays-selector input {
+            display: none !important;
+        }
+
+        .kanban-item {
+            padding: .5rem .5rem
+        }
+
+        .kanban-board {
+            padding: 0px !important
+        }
+
+        .kanban-board-header {
+            border: none;
+            border-top: none
+        }
+
+        .weekDays-selector input[type=radio] + label {
+            display: inline-block;
+            border-radius: 6px;
+            background: #dddddd;
+            padding-right: 10px;
+            padding-left: 10px;
+            margin-right: 3px;
+            line-height: 40px;
+            text-align: center;
+            cursor: pointer;
+        }
+
+        .weekDays-selector input[type=radio]:checked + label {
+            background: #341F97;
+            color: #ffffff;
+        }
+
+        .full-height {
+            min-height: 100%;
+            height: 100%;
+            max-height: 100%;
+        }
+
+        .board-full-height {
+            min-height: 100%;
+            /*             height: 100%;
+                 */ max-height: 100%;
+            overflow-y: hidden;
+        }
+
+        .drag-full-height {
+            min-height: 100%;
+            height: 100%;
+            max-height: 100%;
+            overflow-y: auto;
+        }
+    </style>
+}
+@section HeaderScripts
+{
+    <script src="~/SmartAdmin1/js/vendors.bundle.js" asp-append-version="true"></script>
+    <script abp-src="/view-resources/Areas/App/Views/_Bundles/sample-report.js" asp-append-version="true"></script>
+    <script abp-src="/view-resources/Areas/App/Views/Todolists/Index.js" asp-append-version="true"></script>
+    <script>
+
+        function CustomizeMenuActions(s, e) {
+            var itemDisabled = ko.observable(true);
+            // Access the report preview directly
+            var reportPreview = s.GetReportPreview();
+
+            // Subscribe to the exportDisabled observable
+            if (reportPreview) {
+                reportPreview.exportDisabled.subscribe(function (newValue) {
+                    itemDisabled(newValue);
+                });
+
+                // Initialize the itemDisabled observable
+                itemDisabled(reportPreview.exportDisabled());
+
+                var sendViaEmailItem = {
+                    id: 'sendEmail',
+                    imageClassName: 'custom-image-item',
+                    text: 'Send via Email',
+                    visible: true,
+                    disabled: itemDisabled,
+                    clickAction: function () {
+                        abp.event.trigger('app.SendEmail');
+
+                        // debugger
+                        // s.PerformCustomDocumentOperation('someone@test.com')
+                        //     .done((arg) => alert('Document ' + arg.documentId + " : " + arg.message));
+                    }
+                };
+                e.Actions.push(sendViaEmailItem);
+            }
+        }
+
+    </script>
+
+}
+
+
+
+
+
+
+<div class="content d-flex flex-column flex-column-fluid">
+
+    <div class="@(await GetContainerClass())">
+        <div class="card card-custom gutter-b">
+            <div class="card-body">
+
+
+
+                @{
+                    var documentViewer = Html.DevExpress().WebDocumentViewer("DocumentViewer")
+                    .Height("1000px")
+                    .Bind(Model)
+                    .ClientSideEvents(configure => { configure.CustomizeMenuActions("CustomizeMenuActions"); });
+                }
+                @documentViewer
+
+
+            </div>
+        </div>
+    </div>
+</div>
+
+<script type="module">
+
+    async function main() {
+
+       
+        $(document).on('click', '#sendBtn', function () {
+            debugger
+
+            var dropDownTreeInstance = ej.base.getComponent(document.getElementById('UserIds'), 'dropdowntree');
+
+            var selectedIds = dropDownTreeInstance.value;
+            var transformedValues = selectedIds.map(function (val) {
+                var parts = val.split('-');
+                return parts.length > 1 ? parts[1] : null;
+            }).filter(function (val) {
+                return val !== null;
+            });
+            var currentUrl = window.location.href;
+            var segments = currentUrl.split('/');
+            var id = segments.pop();
+            var Customdata = {
+                UserIds: transformedValues,
+                Type: "TaskReport",
+                Body: CKEDITOR.instances.description.getData(),
+        //         //Id: id
+            }
+            DocumentViewer.PerformCustomDocumentOperation(JSON.stringify(Customdata));
+
+        });
+    
+    main();
+</script>
+
+

@@ -1006,6 +1006,18 @@ namespace GRC.Web.Areas.App.Controllers
 
             return View();
         }
+
+        public async Task<ActionResult> TodoTaskInnerFilterReport()
+        {
+            var report = new TodoTaskReport();
+            report.Parameters["TenantId"].Value = AbpSession.TenantId ?? 0;
+            
+           // report.DataSource = viewModel;
+            return View(report);
+        }
+
+
+
         [HttpPost]
         public async Task<PartialViewResult> FilterTodoTaskReport(string? Assignedby, string? assignedTo1, string? Status, string? Priority,
                                        DateTime? From, DateTime? To, string? Title, string? companyID, string? departmentID)

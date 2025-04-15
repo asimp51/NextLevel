@@ -267,7 +267,7 @@
         //    }
         //});
 
-        $('a[data-toggle="pill"]').on('shown.bs.tab', function (e) {
+        $(document).on('shown.bs.tab', 'a[data-toggle="pill"]', function (e) {
             var target = $(e.target).attr("id");// activated tab
             var title = $(e.target).data("title"); // activated tab
             $('#saveDiv1').data('id', target); //setter
