@@ -667,7 +667,7 @@
         public const string Pages_Todolists_Create = "Pages.Todolists.Create";
         public const string Pages_Todolists_Edit = "Pages.Todolists.Edit";
         public const string Pages_Todolists_Delete = "Pages.Todolists.Delete";
-
+        public const string Pages_TodoTaskReport = "Pages.TodoTaskReport";
         //public const string Pages_MeetingAttendees = "Pages.MeetingAttendees";
         //public const string Pages_MeetingAttendees_Create = "Pages.MeetingAttendees.Create";
         //public const string Pages_MeetingAttendees_Edit = "Pages.MeetingAttendees.Edit";
