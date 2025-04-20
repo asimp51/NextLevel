@@ -1032,6 +1032,7 @@ namespace GRC.MRM
                 await _riskMitigationRepository.UpdateAsync(mitigation);
 
             }
+            if(todolist.ParentId!=null)
             await _todolistRepository.DeleteAsync(c => c.ParentId == input.Id);
 
             await _todolistRepository.DeleteAsync(input.Id);
