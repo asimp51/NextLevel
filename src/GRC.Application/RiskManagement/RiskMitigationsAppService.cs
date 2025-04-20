@@ -17,6 +17,7 @@ using GRC.Authorization;
 using Abp.Extensions;
 using Abp.Authorization;
 using Microsoft.EntityFrameworkCore;
+using GRC.MRM;
 
 namespace GRC.RiskManagement
 {
@@ -134,11 +135,19 @@ namespace GRC.RiskManagement
 
          public async Task Delete(EntityDto input)
          {
+            //var mitigation = (from h in _riskHazardRepository.GetAll()
+            //                  join m in _riskMitigationRepository.GetAll() on h.Id equals m.RiskHazardId
+            //where h.Id == todolist.MasterRecordId && (string.Equals(m.Description, todolist.Description, StringComparison.OrdinalIgnoreCase) || string.Equals(m.Description, todolist.Title, StringComparison.OrdinalIgnoreCase))
+            //select m).FirstOrDefault();
+            //if (mitigation != null)
+            //{
+            //    mitigation.TaskAssigned = false;
+            //    await _riskMitigationRepository.UpdateAsync(mitigation);
+            //}
             await _riskMitigationRepository.DeleteAsync(input.Id);
-         } 
-
-		public async Task<FileDto> GetRiskMitigationsToExcel(GetAllRiskMitigationsForExcelInput input)
-         {
+        }
+        public async Task<FileDto> GetRiskMitigationsToExcel(GetAllRiskMitigationsForExcelInput input)
+        {
 			
 			var filteredRiskMitigations = _riskMitigationRepository.GetAll()
 						.Include( e => e.RiskHazardFk)

@@ -2731,6 +2731,14 @@ else
 
              <script>
 
+                             $('.modal').on('shown.bs.modal', function () {
+                var currentModalId = $(this).attr('id'); // Get the current modal's ID
+                $(document).off('focusin.modal');
+
+                // Example usage: Log the current modal ID
+                console.log("Current Modal ID: " + currentModalId);
+            });
+
             var editor = CKEDITOR.replace("existingControls", { removePlugins: 'toolbar', height: 100 });
 
             $(document).ready(function () {

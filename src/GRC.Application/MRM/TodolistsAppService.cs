@@ -44,6 +44,7 @@ using PayPalCheckoutSdk.Orders;
 using GRC.Inspection;
 using Abp.Organizations;
 using GRC.InternalAudit.Dtos;
+using NUglify.Helpers;
 
 namespace GRC.MRM
 {
@@ -108,10 +109,10 @@ namespace GRC.MRM
                         .WhereIf(!string.IsNullOrWhiteSpace(input.Title), e => false || e.Title.Contains(input.Title))
                         .WhereIf(!string.IsNullOrWhiteSpace(input.TitleFilter), e => e.Title == input.TitleFilter)
                         .WhereIf(!string.IsNullOrWhiteSpace(input.DescriptionFilter), e => e.Description == input.DescriptionFilter)
-                        .WhereIf(input.DueFrom != null, e => e.DueDate >= input.DueFrom)
-                        .WhereIf(input.DueTo != null, e => e.DueDate <= input.DueTo)
-                        .WhereIf(input.From != null, e => e.CreationTime >= input.From)
-                        .WhereIf(input.To != null, e => e.CreationTime <= input.To)
+                        .WhereIf(!string.IsNullOrWhiteSpace(input.DueFrom), e => e.DueDate >= DateTime.Parse(input.DueFrom))
+                        .WhereIf(!string.IsNullOrWhiteSpace(input.DueTo), e => e.DueDate <= DateTime.Parse(input.DueTo))
+                        .WhereIf(!string.IsNullOrWhiteSpace(input.From), e => e.CreationTime >= DateTime.Parse(input.From))
+                        .WhereIf(!string.IsNullOrWhiteSpace(input.To), e => e.CreationTime <= DateTime.Parse(input.To))
                          .WhereIf(input.Status != null, e => e.Status == input.Status)
                         .WhereIf(input.Priority != null, e => e.Priority == input.Priority)
                         .WhereIf(input.Assignedto != null, e => e.TodoAssignees.Any(d => d.UserId == input.Assignedto))
@@ -175,10 +176,10 @@ namespace GRC.MRM
                         .WhereIf(!string.IsNullOrWhiteSpace(input.Title), e => false || e.Title.Contains(input.Title))
                         .WhereIf(!string.IsNullOrWhiteSpace(input.TitleFilter), e => e.Title == input.TitleFilter)
                         .WhereIf(!string.IsNullOrWhiteSpace(input.DescriptionFilter), e => e.Description == input.DescriptionFilter)
-                        .WhereIf(input.DueFrom != null, e => e.DueDate >= input.DueFrom)
-                        .WhereIf(input.DueTo != null, e => e.DueDate <= input.DueTo)
-                        .WhereIf(input.From != null, e => e.CreationTime >= input.From)
-                        .WhereIf(input.To != null, e => e.CreationTime <= input.To)
+                       .WhereIf(!string.IsNullOrWhiteSpace(input.DueFrom), e => e.DueDate >= DateTime.Parse(input.DueFrom))
+                        .WhereIf(!string.IsNullOrWhiteSpace(input.DueTo), e => e.DueDate <= DateTime.Parse(input.DueTo))
+                        .WhereIf(!string.IsNullOrWhiteSpace(input.From), e => e.CreationTime >= DateTime.Parse(input.From))
+                        .WhereIf(!string.IsNullOrWhiteSpace(input.To), e => e.CreationTime <= DateTime.Parse(input.To))
                          .WhereIf(input.Status != null, e => e.Status == input.Status)
                         .WhereIf(input.Priority != null, e => e.Priority == input.Priority)
                         .WhereIf(input.Assignedto != null, e => e.TodoAssignees.Any(d => d.UserId == input.Assignedto))
@@ -252,10 +253,10 @@ namespace GRC.MRM
                         .WhereIf(!string.IsNullOrWhiteSpace(input.Title), e => false || e.Title.Contains(input.Title))
                         .WhereIf(!string.IsNullOrWhiteSpace(input.TitleFilter), e => e.Title == input.TitleFilter)
                         .WhereIf(!string.IsNullOrWhiteSpace(input.DescriptionFilter), e => e.Description == input.DescriptionFilter)
-                        .WhereIf(input.DueFrom != null, e => e.DueDate >= input.DueFrom)
-                        .WhereIf(input.DueTo != null, e => e.DueDate <= input.DueTo)
-                        .WhereIf(input.From != null, e => e.CreationTime >= input.From)
-                        .WhereIf(input.To != null, e => e.CreationTime <= input.To)
+                        .WhereIf(!string.IsNullOrWhiteSpace(input.DueFrom), e => e.DueDate >= DateTime.Parse(input.DueFrom))
+                        .WhereIf(!string.IsNullOrWhiteSpace(input.DueTo), e => e.DueDate <= DateTime.Parse(input.DueTo))
+                        .WhereIf(!string.IsNullOrWhiteSpace(input.From), e => e.CreationTime >= DateTime.Parse(input.From))
+                        .WhereIf(!string.IsNullOrWhiteSpace(input.To), e => e.CreationTime <= DateTime.Parse(input.To))
                          .WhereIf(input.Status != null, e => e.Status == input.Status)
                         .WhereIf(input.Priority != null, e => e.Priority == input.Priority)
                         .WhereIf(input.Assignedto != null, e => e.TodoAssignees.Any(d => d.UserId == input.Assignedto))
@@ -1024,13 +1025,26 @@ namespace GRC.MRM
             var todolist = await _todolistRepository.FirstOrDefaultAsync((int)input.Id);
             if (todolist.ModuleId == (int)GRC.Status.ModuleStatusNames.ChatModuleName.Risk)
             {
-                var mitigation = (from h in _riskHazardRepository.GetAll()
-                                  join m in _riskMitigationRepository.GetAll() on h.Id equals m.RiskHazardId
-                                  where h.Id == todolist.MasterRecordId && m.Description.Equals(todolist.Description)
-                                  select m).FirstOrDefault();
-                mitigation.TaskAssigned = false;
-                await _riskMitigationRepository.UpdateAsync(mitigation);
+                using (_unitOfWorkManager.Current.DisableFilter(AbpDataFilters.SoftDelete))
+                {
 
+                    //var mitigation = _riskMitigationRepository.GetAll()
+                    //    .Where(m => _riskHazardRepository.GetAll().Any(h => h.Id == todolist.MasterRecordId && h.Id == m.RiskHazardId) &&
+                    //                (Fuzz.Ratio(m.Description, "Environmental Monitoring") > 80 ||
+                    //                 Fuzz.Ratio(m.Description, "Regular environmental monitoring to be conducted to identify any signs of contamination and take immediate corrective action in distillation plant") > 80))
+                    //    .FirstOrDefault();
+                    var mitigation = (from h in _riskHazardRepository.GetAll()
+                                      join m in _riskMitigationRepository.GetAll() on h.Id equals m.RiskHazardId
+                                      where h.Id == todolist.MasterRecordId && (m.Description.Contains(todolist.Description) || m.Description.Contains(todolist.Title))
+                                      select m).FirstOrDefault();
+                    if (mitigation != null)
+                    {
+                        mitigation.TaskAssigned = false;
+                        await _riskMitigationRepository.UpdateAsync(mitigation);
+                    }
+                }
+               
+                
             }
             if(todolist.ParentId!=null)
             await _todolistRepository.DeleteAsync(c => c.ParentId == input.Id);

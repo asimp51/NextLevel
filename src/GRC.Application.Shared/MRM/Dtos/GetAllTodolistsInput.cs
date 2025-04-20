@@ -40,11 +40,11 @@ namespace GRC.MRM.Dtos
 
 
 
-        public DateTime? From { get; set; }
-        public DateTime? To { get; set; }
+        public string From { get; set; }
+        public string To { get; set; }
 
-        public DateTime? DueTo { get; set; }
-        public DateTime? DueFrom { get; set; }
+        public string DueTo { get; set; }
+        public string DueFrom { get; set; }
 
         public string Title { get; set; }
 
