@@ -17,6 +17,7 @@ namespace GRC.RiskManagement.Dtos
 		public  DateTime? NextRiskDate { get; set; }
 
         public long? TenantId { get; set; }
+        public long? UserId { get; set; }
 
         public int? RiskType { get; set; }
         public string RiskTypeName { get; set; }

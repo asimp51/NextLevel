@@ -511,6 +511,7 @@ namespace GRC.InternalAudit
                 {
                     AuditType = data.o.AuditTypeId == 1 ? "Internal Audit" : data.o.AuditTypeId == 2 ? "Operational Audit" : "Financial Audit",
                     TenantId = data.o.TenantId,
+                    UserId=AbpSession.UserId,
                     AuditLocation = data.o.AuditLocation,
                     AuditPurpose = data.o.AuditPurpose,
                     CustomerId = data.o.CustomerId,

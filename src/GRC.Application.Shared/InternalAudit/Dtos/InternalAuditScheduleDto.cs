@@ -12,6 +12,8 @@ namespace GRC.InternalAudit.Dtos
     {
 		public int AuditTypeId { get; set; }
         public long? TenantId { get; set; }
+        public long? UserId { get; set; }
+
 
         public string AuditType { get; set; }
 		public bool? isAuditor { get; set; }
