@@ -1010,8 +1010,8 @@
             // 
             this.duedate.Description = "Due Date";
             this.duedate.Name = "duedate";
-            this.duedate.Type = typeof(int);
-            this.duedate.ValueInfo = "0";
+            this.duedate.Type = typeof(bool);
+            this.duedate.ValueInfo = "True";
             // 
             // T
             // 
