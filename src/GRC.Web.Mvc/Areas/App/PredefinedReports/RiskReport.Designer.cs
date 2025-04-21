@@ -348,6 +348,7 @@
             // 
             this.pictureBox1.ExpressionBindings.AddRange(new DevExpress.XtraReports.UI.ExpressionBinding[] {
             new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "ImageUrl", "\'https://mynextlevel.online/TenantCustomization/GetLogo?tenantId=\'+[TenantId]")});
+            this.pictureBox1.ImageUrl = "\'https://mynextlevel.online/TenantCustomization/GetLogo?tenantId=\'+[TenantId]";
             this.pictureBox1.LocationFloat = new DevExpress.Utils.PointFloat(166.667F, 39.583F);
             this.pictureBox1.Name = "pictureBox1";
             this.pictureBox1.SizeF = new System.Drawing.SizeF(316.667F, 78.125F);
