@@ -13,7 +13,8 @@ namespace GRC.InternalAudit.Dtos
         public string TenantName { get; set; }
         public string MR { get; set; }
 
-
+        public long? TenantId { get; set; }
+        public long? UserId { get; set; }
         public string OrganizationUnit { get; set; }
 		public  Task<List<string>> AuditCriterias { get; set; }
 

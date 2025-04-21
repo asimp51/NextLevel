@@ -452,7 +452,8 @@
             // xrPictureBox3
             // 
             this.xrPictureBox3.ExpressionBindings.AddRange(new DevExpress.XtraReports.UI.ExpressionBinding[] {
-            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "ImageUrl", "\'https://mynextlevel.online/TenantCustomization/GetLogo?tenantId=\'+[TestLogo]\n")});
+            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "ImageUrl", "\'https://mynextlevel.online/TenantCustomization/GetLogo?tenantId=\'+[TenantId]\n+ \'" +
+                    "&UserId=\' + [UserId]\n")});
             this.xrPictureBox3.LocationFloat = new DevExpress.Utils.PointFloat(483.8889F, 961.8055F);
             this.xrPictureBox3.Name = "xrPictureBox3";
             this.xrPictureBox3.SizeF = new System.Drawing.SizeF(157.133F, 57.99518F);
@@ -516,7 +517,8 @@
             // pictureBox1
             // 
             this.pictureBox1.ExpressionBindings.AddRange(new DevExpress.XtraReports.UI.ExpressionBinding[] {
-            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "ImageUrl", "\'https://mynextlevel.online/TenantCustomization/GetLogo?tenantId=\'+[TestLogo]\n")});
+            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "ImageUrl", "\'https://mynextlevel.online/TenantCustomization/GetLogo?tenantId=\'+[TenantId]\n+ \'" +
+                    "&UserId=\' + [UserId]\n")});
             this.pictureBox1.LocationFloat = new DevExpress.Utils.PointFloat(162.917F, 30.55556F);
             this.pictureBox1.Name = "pictureBox1";
             this.pictureBox1.SizeF = new System.Drawing.SizeF(325.6948F, 69.79166F);
@@ -736,7 +738,8 @@
             // xrPictureBox2
             // 
             this.xrPictureBox2.ExpressionBindings.AddRange(new DevExpress.XtraReports.UI.ExpressionBinding[] {
-            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "ImageUrl", "\'https://mynextlevel.online/TenantCustomization/GetLogo?tenantId=\'+[TestLogo]\n")});
+            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "ImageUrl", "\'https://mynextlevel.online/TenantCustomization/GetLogo?tenantId=\'+[TenantId]\n+ \'" +
+                    "&UserId=\' + [UserId]\n")});
             this.xrPictureBox2.LocationFloat = new DevExpress.Utils.PointFloat(480.867F, 23.95893F);
             this.xrPictureBox2.Name = "xrPictureBox2";
             this.xrPictureBox2.SizeF = new System.Drawing.SizeF(157.133F, 57.99518F);
@@ -2193,7 +2196,8 @@
             // xrPictureBox1
             // 
             this.xrPictureBox1.ExpressionBindings.AddRange(new DevExpress.XtraReports.UI.ExpressionBinding[] {
-            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "ImageUrl", "\'https://mynextlevel.online/TenantCustomization/GetLogo?tenantId=\'+[TestLogo]")});
+            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "ImageUrl", "\'https://mynextlevel.online/TenantCustomization/GetLogo?tenantId=\'+[TenantId]\n+ \'" +
+                    "&UserId=\' + [UserId]\n")});
             this.xrPictureBox1.LocationFloat = new DevExpress.Utils.PointFloat(480.8671F, 25.71954F);
             this.xrPictureBox1.Name = "xrPictureBox1";
             this.xrPictureBox1.SizeF = new System.Drawing.SizeF(157.133F, 57.99518F);
@@ -2907,7 +2911,8 @@
             // xrPictureBox7
             // 
             this.xrPictureBox7.ExpressionBindings.AddRange(new DevExpress.XtraReports.UI.ExpressionBinding[] {
-            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "ImageUrl", "\'https://mynextlevel.online/TenantCustomization/GetLogo?tenantId=\'+[TestLogo]")});
+            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "ImageUrl", "\'https://mynextlevel.online/TenantCustomization/GetLogo?tenantId=\'+[TenantId]\n+ \'" +
+                    "&UserId=\' + [UserId]\n")});
             this.xrPictureBox7.LocationFloat = new DevExpress.Utils.PointFloat(481.8746F, 23.6986F);
             this.xrPictureBox7.Name = "xrPictureBox7";
             this.xrPictureBox7.SizeF = new System.Drawing.SizeF(157.133F, 57.99518F);
@@ -3069,7 +3074,8 @@
             // xrPictureBox9
             // 
             this.xrPictureBox9.ExpressionBindings.AddRange(new DevExpress.XtraReports.UI.ExpressionBinding[] {
-            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "ImageUrl", "\'https://mynextlevel.online/TenantCustomization/GetLogo?tenantId=\'+[TestLogo]")});
+            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "ImageUrl", "\'https://mynextlevel.online/TenantCustomization/GetLogo?tenantId=\'+[TenantId]\n+ \'" +
+                    "&UserId=\' + [UserId]\n")});
             this.xrPictureBox9.LocationFloat = new DevExpress.Utils.PointFloat(480.8673F, 25.99352F);
             this.xrPictureBox9.Name = "xrPictureBox9";
             this.xrPictureBox9.SizeF = new System.Drawing.SizeF(157.133F, 57.99518F);
@@ -3741,7 +3747,8 @@
             // xrPictureBox11
             // 
             this.xrPictureBox11.ExpressionBindings.AddRange(new DevExpress.XtraReports.UI.ExpressionBinding[] {
-            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "ImageUrl", "\'https://mynextlevel.online/TenantCustomization/GetLogo?tenantId=\'+[TestLogo]")});
+            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "ImageUrl", "\'https://mynextlevel.online/TenantCustomization/GetLogo?tenantId=\'+[TenantId]\n+ \'" +
+                    "&UserId=\' + [UserId]\n")});
             this.xrPictureBox11.LocationFloat = new DevExpress.Utils.PointFloat(480.867F, 24.94236F);
             this.xrPictureBox11.Name = "xrPictureBox11";
             this.xrPictureBox11.SizeF = new System.Drawing.SizeF(157.133F, 57.99518F);
@@ -3863,7 +3870,8 @@
             // xrPictureBox14
             // 
             this.xrPictureBox14.ExpressionBindings.AddRange(new DevExpress.XtraReports.UI.ExpressionBinding[] {
-            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "ImageUrl", "\'https://mynextlevel.online/TenantCustomization/GetLogo?tenantId=\'+[TestLogo]")});
+            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "ImageUrl", "\'https://mynextlevel.online/TenantCustomization/GetLogo?tenantId=\'+[TenantId]\n+ \'" +
+                    "&UserId=\' + [UserId]\n")});
             this.xrPictureBox14.LocationFloat = new DevExpress.Utils.PointFloat(480.867F, 26.62896F);
             this.xrPictureBox14.Name = "xrPictureBox14";
             this.xrPictureBox14.SizeF = new System.Drawing.SizeF(157.133F, 57.99518F);

@@ -42,6 +42,7 @@ using System.IO;
 using GRC.FileStorage;
 using static Abp.Zero.Configuration.AbpZeroSettingNames;
 using Newtonsoft.Json;
+using GRC.MultiTenancy;
 
 namespace GRC.CAR
 {
@@ -3010,6 +3011,8 @@ namespace GRC.CAR
             //int totalCount = output.check.Count;
 
             output.TestLogo = correctiveAction.TenantId;
+            output.TenantId = correctiveAction.TenantId;
+            output.UserId = AbpSession.UserId;
             if (output.CorrectiveAction.NCSourceId != null)
             {
                 var _lookupNCSource = await _lookup_ncSourceRepository.FirstOrDefaultAsync((int)output.CorrectiveAction.NCSourceId);

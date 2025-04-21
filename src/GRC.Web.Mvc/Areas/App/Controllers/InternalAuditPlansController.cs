@@ -1835,7 +1835,10 @@ namespace GRC.Web.Areas.App.Controllers
                                                   Observation = o.Observation,
                                                   AutoCode= o.AutoCode,
                                                   TenantId= o.TenantId,
+
                                               },
+                                              TenantId = o.TenantId,
+                                              UserId= AbpSession.UserId,
                                               InternalAuditPlan = InternalAuditPlans,
                                           }).FirstOrDefault();
 

@@ -347,8 +347,8 @@
             // pictureBox1
             // 
             this.pictureBox1.ExpressionBindings.AddRange(new DevExpress.XtraReports.UI.ExpressionBinding[] {
-            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "ImageUrl", "\'https://localhost:44302/TenantCustomization/GetLogo?tenantId=\'+[TenantId]\n+ \'&Us" +
-                    "erId=\' + [UserId]")});
+            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "ImageUrl", "\'https://mynextlevel.online/TenantCustomization/GetLogo?tenantId=\'+[TenantId]\n+ \'" +
+                    "&UserId=\' + [UserId]")});
             this.pictureBox1.LocationFloat = new DevExpress.Utils.PointFloat(166.667F, 39.583F);
             this.pictureBox1.Name = "pictureBox1";
             this.pictureBox1.SizeF = new System.Drawing.SizeF(316.667F, 78.125F);
@@ -412,7 +412,8 @@
             // pictureBox3
             // 
             this.pictureBox3.ExpressionBindings.AddRange(new DevExpress.XtraReports.UI.ExpressionBinding[] {
-            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "ImageUrl", "\'https://mynextlevel.online/TenantCustomization/GetLogo?tenantId=\'+[TenantId]")});
+            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "ImageUrl", "\'https://mynextlevel.online/TenantCustomization/GetLogo?tenantId=\'+[TenantId]\n+ \'" +
+                    "&UserId=\' + [UserId]\n")});
             this.pictureBox3.LocationFloat = new DevExpress.Utils.PointFloat(483.333F, 0F);
             this.pictureBox3.Name = "pictureBox3";
             this.pictureBox3.SizeF = new System.Drawing.SizeF(166.667F, 64.583F);
@@ -1268,7 +1269,7 @@
             this.shape7.LocationFloat = new DevExpress.Utils.PointFloat(0.7980029F, 0F);
             this.shape7.Name = "shape7";
             this.shape7.Shape = shapeRectangle4;
-            this.shape7.SizeF = new System.Drawing.SizeF(45.89695F, 56.283F);
+            this.shape7.SizeF = new System.Drawing.SizeF(24.97643F, 56.283F);
             this.shape7.StylePriority.UseForeColor = false;
             // 
             // label13
@@ -1279,11 +1280,11 @@
             this.label13.ExpressionBindings.AddRange(new DevExpress.XtraReports.UI.ExpressionBinding[] {
             new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Text", "    [Description]")});
             this.label13.Font = new System.Drawing.Font("Calibri", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.label13.LocationFloat = new DevExpress.Utils.PointFloat(46.69495F, 0F);
+            this.label13.LocationFloat = new DevExpress.Utils.PointFloat(25.77443F, 0F);
             this.label13.Multiline = true;
             this.label13.Name = "label13";
             this.label13.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.label13.SizeF = new System.Drawing.SizeF(600.758F, 56.283F);
+            this.label13.SizeF = new System.Drawing.SizeF(621.6785F, 56.283F);
             this.label13.StylePriority.UseBorderColor = false;
             this.label13.StylePriority.UseBorders = false;
             this.label13.StylePriority.UseFont = false;

@@ -38,9 +38,10 @@ namespace GRC.MRM.Dtos
 			//id parameter is used to prevent caching only.
 			return appPath + "TenantCustomization/GetLogo?tenantId=" + LoginInformations?.Tenant?.Id;
 		}
+        public long? TenantId { get; set; }
+        public long? UserId { get; set; }
 
-
-	}
+    }
 
 
     public class GetManagementReview

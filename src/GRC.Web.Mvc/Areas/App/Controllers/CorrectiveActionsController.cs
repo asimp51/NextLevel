@@ -927,6 +927,8 @@ namespace GRC.Web.Areas.App.Controllers
          {
             GetCorrectiveActionReportDto getCorrectiveActionReportOutput;
             getCorrectiveActionReportOutput = await _correctiveActionsAppService.GetCorrectiveActionForReport(new EntityDto { Id = (int)id });           
+            
+            
             var report = new PredefinedReports.CorrectiveActionsReport();
             report.DataSource = new List<GetCorrectiveActionReportDto> { getCorrectiveActionReportOutput };
            

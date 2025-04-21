@@ -1011,6 +1011,8 @@ namespace GRC.Web.Areas.App.Controllers
         {
             var report = new TodoTaskReport();
             report.Parameters["TenantId"].Value = AbpSession.TenantId ?? 0;
+            report.Parameters["UserId"].Value = AbpSession.UserId ?? 0;
+
             
            // report.DataSource = viewModel;
             return View(report);
@@ -1034,23 +1036,8 @@ namespace GRC.Web.Areas.App.Controllers
 
             return PartialView("_ReportPartial");
         }
-        public ActionResult ReportIndex()
-        {
-            var model = new ReportViewModel
-            {
-                FilterItems = GetDataSource(),
-                Report = CreateReport(GetDataSource())
-            };
-            return View(model);
-        }
-        [HttpPost]
-        public async Task<PartialViewResult> FilterReport(List<int> selectedIds)
-        {
-            var filteredData = GetDataSource().Where(x => selectedIds.Contains(x.Id)).ToList();
-            var report = CreateReport(filteredData);
-
-            return PartialView("_ReportPartial", report);
-        }
+       
+       
        
         private List<ReportData> GetDataSource()
         {
@@ -1061,31 +1048,7 @@ namespace GRC.Web.Areas.App.Controllers
             // ... more items
             };
         }
-        private XtraReport CreateReport(List<ReportData> data)
-        {
-            var report = new TestMultiSelectReport();
-            report.DataSource = data;
-
-           // DetailBand detail = report.Bands[BandKind.Detail] as DetailBand;
-           //if (detail == null)
-           // {
-           //     detail = new DetailBand { HeightF = 40F };
-           //     report.Bands.Add(detail);
-           // }
-
-            //XRLabel label = new XRLabel
-            //{
-            //    LocationF = new System.Drawing.PointF(0F, 0F),  // Correct property
-            //    WidthF = 200F,  
-            //    ExpressionBindings = {
-            //    new ExpressionBinding("Text", "[Name]")
-            //  }
-            //};
-
-           // detail.Controls.Add(label);
-            return report;
-
-        }
+       
 
         [HttpGet]
         public async Task<JsonResult> GetDataCompanyofDeparment(string? companyId)

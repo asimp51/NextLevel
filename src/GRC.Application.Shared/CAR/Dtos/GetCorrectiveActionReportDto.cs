@@ -70,6 +70,8 @@ namespace GRC.CAR.Dtos
         public string FileName4 { get; set; }
         public string FileName5 { get; set; }
         public string FileName6 { get; set; }
+        public long? TenantId { get; set; }
+        public long? UserId { get; set; }
 
     }
 }

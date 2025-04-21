@@ -673,7 +673,9 @@ namespace GRC.Web.Areas.App.Controllers
                                  },
                                  Agenda = ObjectMapper.Map<List<ManagementReviewAgendaDto>>(Agenda),
                                  Participant = ObjectMapper.Map<List<UserLoginInfoDto>>(Participant),
-                                 Task = ObjectMapper.Map<List<TodolistDto>>(Task)
+                                 Task = ObjectMapper.Map<List<TodolistDto>>(Task),
+                                 TenantId = o.TenantId,
+                                 UserId = AbpSession.UserId
                              }).ToList();
             var report = new MeetingReport();
             report.DataSource = ViewModel;
@@ -717,7 +719,8 @@ namespace GRC.Web.Areas.App.Controllers
                                  },
                                  Agenda = ObjectMapper.Map<List<ManagementReviewAgendaDto>>(Agenda),
                                  Invitee = ObjectMapper.Map<List<UserLoginInfoDto>>(Invitees),
-                                 
+                                 TenantId = o.TenantId,
+                                 UserId = AbpSession.UserId,
                              }).ToList();
             var report = new MeetingNotificationReport();
             report.DataSource = viewModel;
