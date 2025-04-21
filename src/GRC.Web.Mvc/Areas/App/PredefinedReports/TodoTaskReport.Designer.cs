@@ -135,7 +135,8 @@
             queryParameter1.Value = new DevExpress.DataAccess.Expression("?TenantId", typeof(int));
             customSqlQuery1.Parameters.AddRange(new DevExpress.DataAccess.Sql.QueryParameter[] {
             queryParameter1});
-            customSqlQuery1.Sql = "Select Id  ,Name+\' \'+Surname as FullName from dbo.AbpUsers where TenantId=2";
+            customSqlQuery1.Sql = "Select Id  ,Name+\' \'+Surname as FullName from dbo.AbpUsers where TenantId=@Tenant" +
+    "Id";
             this.sqlDataSource1.Queries.AddRange(new DevExpress.DataAccess.Sql.SqlQuery[] {
             customSqlQuery1});
             this.sqlDataSource1.ResultSchemaSerializable = "PERhdGFTZXQgTmFtZT0ic3FsRGF0YVNvdXJjZTEiPjxWaWV3IE5hbWU9IlF1ZXJ5Ij48RmllbGQgTmFtZ" +
@@ -162,7 +163,6 @@
             this.xrTable2.Borders = ((DevExpress.XtraPrinting.BorderSide)((((DevExpress.XtraPrinting.BorderSide.Left | DevExpress.XtraPrinting.BorderSide.Top) 
             | DevExpress.XtraPrinting.BorderSide.Right) 
             | DevExpress.XtraPrinting.BorderSide.Bottom)));
-            this.xrTable2.EvenStyleName = "even";
             this.xrTable2.Font = new System.Drawing.Font("Calibri", 12F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.xrTable2.LocationFloat = new DevExpress.Utils.PointFloat(0F, 0F);
             this.xrTable2.Name = "xrTable2";
@@ -194,9 +194,7 @@
             this.xrTableCell7,
             this.xrTableCell10,
             this.xrTableCell24});
-            this.xrTableRow2.EvenStyleName = "even";
             this.xrTableRow2.Name = "xrTableRow2";
-            this.xrTableRow2.OddStyleName = "odd";
             this.xrTableRow2.Weight = 1D;
             // 
             // xrTableCell20
@@ -836,8 +834,8 @@
             // xrPictureBox1
             // 
             this.xrPictureBox1.ExpressionBindings.AddRange(new DevExpress.XtraReports.UI.ExpressionBinding[] {
-            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "ImageUrl", "\'https://mynextlevel.online/TenantCustomization/GetLogo?tenantId=\'+ ?TenantId\n+ \'" +
-                    "&UserId=\' + ?UserId\n\n")});
+            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "ImageUrl", "\'https://localhost:44302/TenantCustomization/GetLogo?tenantId=\'+ ?TenantId\n+ \'&Us" +
+                    "erId=\' + ?UserId\n\n")});
             this.xrPictureBox1.ImageSource = new DevExpress.XtraPrinting.Drawing.ImageSource("img", resources.GetString("xrPictureBox1.ImageSource"));
             this.xrPictureBox1.LocationFloat = new DevExpress.Utils.PointFloat(420.9373F, 40F);
             this.xrPictureBox1.Name = "xrPictureBox1";
@@ -930,7 +928,7 @@
             queryParameter5.Value = new DevExpress.DataAccess.Expression("?title", typeof(string));
             queryParameter6.Name = "@TenantId";
             queryParameter6.Type = typeof(DevExpress.DataAccess.Expression);
-            queryParameter6.Value = new DevExpress.DataAccess.Expression("2", typeof(int));
+            queryParameter6.Value = new DevExpress.DataAccess.Expression("?TenantId", typeof(int));
             queryParameter7.Name = "@StartDate";
             queryParameter7.Type = typeof(DevExpress.DataAccess.Expression);
             queryParameter7.Value = new DevExpress.DataAccess.Expression("?daterange_Start", typeof(System.DateTime));
@@ -1060,7 +1058,9 @@
             new DevExpress.XtraReports.Parameters.ParameterLayoutItem(this.seeassignedBy, DevExpress.XtraReports.Parameters.Orientation.Horizontal),
             new DevExpress.XtraReports.Parameters.ParameterLayoutItem(this.seepriority, DevExpress.XtraReports.Parameters.Orientation.Horizontal),
             new DevExpress.XtraReports.Parameters.ParameterLayoutItem(this.seeassignedTo, DevExpress.XtraReports.Parameters.Orientation.Horizontal),
-            new DevExpress.XtraReports.Parameters.ParameterLayoutItem(this.seeStatus, DevExpress.XtraReports.Parameters.Orientation.Horizontal)});
+            new DevExpress.XtraReports.Parameters.ParameterLayoutItem(this.seeStatus, DevExpress.XtraReports.Parameters.Orientation.Horizontal),
+            new DevExpress.XtraReports.Parameters.ParameterLayoutItem(this.duedate, DevExpress.XtraReports.Parameters.Orientation.Horizontal),
+            new DevExpress.XtraReports.Parameters.ParameterLayoutItem(this.UserId, DevExpress.XtraReports.Parameters.Orientation.Horizontal)});
             this.Parameters.AddRange(new DevExpress.XtraReports.Parameters.Parameter[] {
             this.assignedTo,
             this.status,
