@@ -391,9 +391,13 @@ namespace GRC.MRM
             var todolists = from o in _todolistRepository.GetAll()
                             join o1 in _lookup_userRepository.GetAll() on o.CreatorUserId equals o1.Id into j1
                             from s1 in j1.DefaultIfEmpty()
-                            where ((o.ParentId == null && o.TodoAssignees.All(c => c.UserId != null)) || (o.DueDate != null && o.TodoAssignees.Any(d => d.UserId != o.CreatorUserId))) /*|| (o.ParentId != null && o.TodoAssignees.Any(d => d.UserId != o.CreatorUserId)*/
+                                                   // Temparay comment khubaib  04/21/2025
+                                                   // where ((o.ParentId == null && o.TodoAssignees.All(c => c.UserId != null)) || (o.DueDate != null && o.TodoAssignees.Any(d => d.UserId != o.CreatorUserId))) /*|| (o.ParentId != null && o.TodoAssignees.Any(d => d.UserId != o.CreatorUserId)*/
+                           where (o.TodoAssignees.Count() != 0 &&
+                           ((o.ParentId == null && o.TodoAssignees.All(c => c.UserId != null)) ||
+                           (o.DueDate != null && o.TodoAssignees.Any(d => d.UserId != o.CreatorUserId))))
 
-                            let Assignees = (from o7 in _todoAssigneeRepository.GetAll()
+            let Assignees = (from o7 in _todoAssigneeRepository.GetAll()
                                              join o51 in _lookup_userRepository.GetAll() on o7.UserId equals o51.Id
                                              where o.Id == o7.TodolistId
                                              select o51).ToList()
@@ -425,8 +429,8 @@ namespace GRC.MRM
                                 CommentCount = _applicationCommentsRepository.GetAll().Where(c => (c.MasterRecordId == o.Id || c.MasterRecordId == o.MasterRecordId) && c.ModuleId == o.ModuleId).Count(),
                                 SubTaskCount = o == null ? 0 : subTaskCounts.ContainsKey(o.Id) ? subTaskCounts[o.Id] : 0
                             };
-
-            return await todolists.ToListAsync(); ;
+            var ddd = await todolists.CountAsync();
+            return await todolists.ToListAsync(); 
         }
 
 
