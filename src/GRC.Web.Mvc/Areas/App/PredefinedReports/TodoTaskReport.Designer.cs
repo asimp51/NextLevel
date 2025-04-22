@@ -125,8 +125,7 @@
             queryParameter1.Value = new DevExpress.DataAccess.Expression("?TenantId", typeof(int));
             customSqlQuery1.Parameters.AddRange(new DevExpress.DataAccess.Sql.QueryParameter[] {
             queryParameter1});
-            customSqlQuery1.Sql = "Select Id  ,Name+\' \'+Surname as FullName from dbo.AbpUsers where TenantId=@Tenant" +
-    "Id";
+            customSqlQuery1.Sql = "Select Id  ,Name+\' \'+Surname as FullName from dbo.AbpUsers where TenantId=2";
             this.sqlDataSource1.Queries.AddRange(new DevExpress.DataAccess.Sql.SqlQuery[] {
             customSqlQuery1});
             this.sqlDataSource1.ResultSchemaSerializable = "PERhdGFTZXQgTmFtZT0ic3FsRGF0YVNvdXJjZTEiPjxWaWV3IE5hbWU9IlF1ZXJ5Ij48RmllbGQgTmFtZ" +
@@ -149,14 +148,11 @@
             // xrTable2
             // 
             this.xrTable2.BackColor = System.Drawing.Color.White;
-            this.xrTable2.BorderColor = System.Drawing.Color.LightGray;
-            this.xrTable2.Borders = ((DevExpress.XtraPrinting.BorderSide)((((DevExpress.XtraPrinting.BorderSide.Left | DevExpress.XtraPrinting.BorderSide.Top) 
-            | DevExpress.XtraPrinting.BorderSide.Right) 
-            | DevExpress.XtraPrinting.BorderSide.Bottom)));
+            this.xrTable2.BorderColor = System.Drawing.Color.Transparent;
+            this.xrTable2.Borders = DevExpress.XtraPrinting.BorderSide.None;
             this.xrTable2.Font = new System.Drawing.Font("Calibri", 12F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.xrTable2.LocationFloat = new DevExpress.Utils.PointFloat(7.629395E-06F, 0F);
             this.xrTable2.Name = "xrTable2";
-            this.xrTable2.OddStyleName = "odd";
             this.xrTable2.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 96F);
             this.xrTable2.ProcessHiddenCellMode = DevExpress.XtraReports.UI.ProcessHiddenCellMode.ResizeCellsEqually;
             this.xrTable2.Rows.AddRange(new DevExpress.XtraReports.UI.XRTableRow[] {
@@ -185,54 +181,54 @@
             // 
             // xrTableCell6
             // 
-            this.xrTableCell6.BackColor = System.Drawing.Color.White;
+            this.xrTableCell6.BackColor = System.Drawing.Color.Transparent;
             this.xrTableCell6.ExpressionBindings.AddRange(new DevExpress.XtraReports.UI.ExpressionBinding[] {
             new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Text", "[Title]"),
             new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Visible", "Iif(?seeTitle = 1,true,false)\n")});
             this.xrTableCell6.Multiline = true;
             this.xrTableCell6.Name = "xrTableCell6";
-            this.xrTableCell6.StylePriority.UseBackColor = false;
+            this.xrTableCell6.OddStyleName = "odd";
             this.xrTableCell6.Weight = 2.0646656992774322D;
             // 
             // xrTableCell26
             // 
-            this.xrTableCell26.BackColor = System.Drawing.Color.White;
+            this.xrTableCell26.BackColor = System.Drawing.Color.Transparent;
             this.xrTableCell26.ExpressionBindings.AddRange(new DevExpress.XtraReports.UI.ExpressionBinding[] {
             new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Text", "[Description]"),
             new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Visible", "Iif(?seeDescription= 1,true,false)\n")});
             this.xrTableCell26.Multiline = true;
             this.xrTableCell26.Name = "xrTableCell26";
-            this.xrTableCell26.StylePriority.UseBackColor = false;
+            this.xrTableCell26.OddStyleName = "odd";
             this.xrTableCell26.Weight = 2.5200410999188856D;
             // 
             // xrTableCell22
             // 
-            this.xrTableCell22.BackColor = System.Drawing.Color.White;
+            this.xrTableCell22.BackColor = System.Drawing.Color.Transparent;
             this.xrTableCell22.ExpressionBindings.AddRange(new DevExpress.XtraReports.UI.ExpressionBinding[] {
             new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Text", "[FullNameAssignedBy]"),
             new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Visible", "Iif(?seeassignedBy = 1,true,false)\n")});
             this.xrTableCell22.Multiline = true;
             this.xrTableCell22.Name = "xrTableCell22";
-            this.xrTableCell22.StylePriority.UseBackColor = false;
+            this.xrTableCell22.OddStyleName = "odd";
             this.xrTableCell22.Text = "xrTableCell22";
             this.xrTableCell22.Weight = 2.0473723031465063D;
             // 
             // xrTableCell17
             // 
-            this.xrTableCell17.BackColor = System.Drawing.Color.White;
+            this.xrTableCell17.BackColor = System.Drawing.Color.Transparent;
             this.xrTableCell17.ExpressionBindings.AddRange(new DevExpress.XtraReports.UI.ExpressionBinding[] {
             new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Text", "[CreationTime]"),
             new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Visible", "Iif(?seeassignedBy = 1,true,false)\n")});
             this.xrTableCell17.Multiline = true;
             this.xrTableCell17.Name = "xrTableCell17";
-            this.xrTableCell17.StylePriority.UseBackColor = false;
+            this.xrTableCell17.OddStyleName = "odd";
             this.xrTableCell17.Text = "xrTableCell17";
             this.xrTableCell17.TextFormatString = "{0:MM/dd/yyyy}";
             this.xrTableCell17.Weight = 1.6437587572081367D;
             // 
             // xrTableCell18
             // 
-            this.xrTableCell18.BackColor = System.Drawing.Color.White;
+            this.xrTableCell18.BackColor = System.Drawing.Color.Transparent;
             this.xrTableCell18.ExpressionBindings.AddRange(new DevExpress.XtraReports.UI.ExpressionBinding[] {
             new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Visible", "Iif(?seepriority = 1,true,false)\n"),
             new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "ForeColor", "Iif([Priority] = 1, rgb(216, 216, 216), \nIif([Priority] = 2, rgb(111, 221, 255), " +
@@ -243,36 +239,36 @@
             this.xrTableCell18.Font = new System.Drawing.Font("Calibri", 12F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.xrTableCell18.Multiline = true;
             this.xrTableCell18.Name = "xrTableCell18";
-            this.xrTableCell18.StylePriority.UseBackColor = false;
+            this.xrTableCell18.OddStyleName = "odd";
             this.xrTableCell18.StylePriority.UseFont = false;
             this.xrTableCell18.Weight = 1.3928802090383992D;
             // 
             // xrTableCell14
             // 
-            this.xrTableCell14.BackColor = System.Drawing.Color.White;
+            this.xrTableCell14.BackColor = System.Drawing.Color.Transparent;
             this.xrTableCell14.ExpressionBindings.AddRange(new DevExpress.XtraReports.UI.ExpressionBinding[] {
             new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Text", "[DueDate]"),
             new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Visible", "Iif(?duedate = 1,true,false)\n")});
             this.xrTableCell14.Multiline = true;
             this.xrTableCell14.Name = "xrTableCell14";
-            this.xrTableCell14.StylePriority.UseBackColor = false;
+            this.xrTableCell14.OddStyleName = "odd";
             this.xrTableCell14.TextFormatString = "{0:MM/dd/yyyy}";
             this.xrTableCell14.Weight = 1.5330450248066754D;
             // 
             // xrTableCell9
             // 
-            this.xrTableCell9.BackColor = System.Drawing.Color.White;
+            this.xrTableCell9.BackColor = System.Drawing.Color.Transparent;
             this.xrTableCell9.ExpressionBindings.AddRange(new DevExpress.XtraReports.UI.ExpressionBinding[] {
             new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Text", "[AssignedToFullName]"),
             new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Visible", "Iif(?seeassignedTo = 1,true,false)\n")});
             this.xrTableCell9.Multiline = true;
             this.xrTableCell9.Name = "xrTableCell9";
-            this.xrTableCell9.StylePriority.UseBackColor = false;
+            this.xrTableCell9.OddStyleName = "odd";
             this.xrTableCell9.Weight = 2.6223346808858548D;
             // 
             // xrTableCell10
             // 
-            this.xrTableCell10.BackColor = System.Drawing.Color.White;
+            this.xrTableCell10.BackColor = System.Drawing.Color.Transparent;
             this.xrTableCell10.ExpressionBindings.AddRange(new DevExpress.XtraReports.UI.ExpressionBinding[] {
             new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Visible", "Iif(?seeStatus = 1,true,false)\n"),
             new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "ForeColor", "Iif([Status] = 1, \'#3699FF\', \nIif([Status] = 2, \'#FFA800\', \nIif([Status] = 3, \'#1" +
@@ -282,7 +278,7 @@
             this.xrTableCell10.Font = new System.Drawing.Font("Calibri", 12F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.xrTableCell10.Multiline = true;
             this.xrTableCell10.Name = "xrTableCell10";
-            this.xrTableCell10.StylePriority.UseBackColor = false;
+            this.xrTableCell10.OddStyleName = "odd";
             this.xrTableCell10.StylePriority.UseFont = false;
             this.xrTableCell10.TextFormatString = "{0:yyyy-MM-dd}";
             this.xrTableCell10.Weight = 1.8060143787355183D;
@@ -382,10 +378,8 @@
             // xrTable4
             // 
             this.xrTable4.BackColor = System.Drawing.Color.LightGray;
-            this.xrTable4.BorderColor = System.Drawing.Color.LightGray;
-            this.xrTable4.Borders = ((DevExpress.XtraPrinting.BorderSide)((((DevExpress.XtraPrinting.BorderSide.Left | DevExpress.XtraPrinting.BorderSide.Top) 
-            | DevExpress.XtraPrinting.BorderSide.Right) 
-            | DevExpress.XtraPrinting.BorderSide.Bottom)));
+            this.xrTable4.BorderColor = System.Drawing.Color.Transparent;
+            this.xrTable4.Borders = DevExpress.XtraPrinting.BorderSide.None;
             this.xrTable4.EvenStyleName = "even";
             this.xrTable4.Font = new System.Drawing.Font("Calibri", 12F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.xrTable4.ForeColor = System.Drawing.Color.Black;
@@ -792,7 +786,7 @@
             queryParameter5.Value = new DevExpress.DataAccess.Expression("?title", typeof(string));
             queryParameter6.Name = "@TenantId";
             queryParameter6.Type = typeof(DevExpress.DataAccess.Expression);
-            queryParameter6.Value = new DevExpress.DataAccess.Expression("?TenantId", typeof(int));
+            queryParameter6.Value = new DevExpress.DataAccess.Expression("2", typeof(int));
             queryParameter7.Name = "@StartDate";
             queryParameter7.Type = typeof(DevExpress.DataAccess.Expression);
             queryParameter7.Value = new DevExpress.DataAccess.Expression("?daterange_Start", typeof(System.DateTime));
@@ -856,17 +850,18 @@
             // 
             // even
             // 
-            this.even.BackColor = System.Drawing.Color.IndianRed;
-            this.even.Borders = DevExpress.XtraPrinting.BorderSide.None;
-            this.even.ForeColor = System.Drawing.Color.Black;
+            this.even.BackColor = System.Drawing.Color.LightGray;
+            this.even.Borders = ((DevExpress.XtraPrinting.BorderSide)((((DevExpress.XtraPrinting.BorderSide.Left | DevExpress.XtraPrinting.BorderSide.Top) 
+            | DevExpress.XtraPrinting.BorderSide.Right) 
+            | DevExpress.XtraPrinting.BorderSide.Bottom)));
             this.even.Name = "even";
             this.even.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
+            this.even.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleLeft;
             // 
             // odd
             // 
-            this.odd.BackColor = System.Drawing.Color.DimGray;
+            this.odd.BackColor = System.Drawing.Color.LightGray;
             this.odd.Borders = DevExpress.XtraPrinting.BorderSide.None;
-            this.odd.ForeColor = System.Drawing.Color.Black;
             this.odd.Name = "odd";
             this.odd.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
             // 
