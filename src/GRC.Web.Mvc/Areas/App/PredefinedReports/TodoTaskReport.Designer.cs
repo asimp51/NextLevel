@@ -125,7 +125,8 @@
             queryParameter1.Value = new DevExpress.DataAccess.Expression("?TenantId", typeof(int));
             customSqlQuery1.Parameters.AddRange(new DevExpress.DataAccess.Sql.QueryParameter[] {
             queryParameter1});
-            customSqlQuery1.Sql = "Select Id  ,Name+\' \'+Surname as FullName from dbo.AbpUsers where TenantId=2";
+            customSqlQuery1.Sql = "Select Id  ,Name+\' \'+Surname as FullName from dbo.AbpUsers where TenantId=@Tenant" +
+    "Id";
             this.sqlDataSource1.Queries.AddRange(new DevExpress.DataAccess.Sql.SqlQuery[] {
             customSqlQuery1});
             this.sqlDataSource1.ResultSchemaSerializable = "PERhdGFTZXQgTmFtZT0ic3FsRGF0YVNvdXJjZTEiPjxWaWV3IE5hbWU9IlF1ZXJ5Ij48RmllbGQgTmFtZ" +
@@ -786,7 +787,7 @@
             queryParameter5.Value = new DevExpress.DataAccess.Expression("?title", typeof(string));
             queryParameter6.Name = "@TenantId";
             queryParameter6.Type = typeof(DevExpress.DataAccess.Expression);
-            queryParameter6.Value = new DevExpress.DataAccess.Expression("2", typeof(int));
+            queryParameter6.Value = new DevExpress.DataAccess.Expression("?TenantId", typeof(int));
             queryParameter7.Name = "@StartDate";
             queryParameter7.Type = typeof(DevExpress.DataAccess.Expression);
             queryParameter7.Value = new DevExpress.DataAccess.Expression("?daterange_Start", typeof(System.DateTime));
