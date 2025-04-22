@@ -52,11 +52,9 @@
             this.xrTableCell22 = new DevExpress.XtraReports.UI.XRTableCell();
             this.xrTableCell17 = new DevExpress.XtraReports.UI.XRTableCell();
             this.xrTableCell18 = new DevExpress.XtraReports.UI.XRTableCell();
-            this.xrLabel11 = new DevExpress.XtraReports.UI.XRLabel();
             this.xrTableCell14 = new DevExpress.XtraReports.UI.XRTableCell();
             this.xrTableCell9 = new DevExpress.XtraReports.UI.XRTableCell();
             this.xrTableCell10 = new DevExpress.XtraReports.UI.XRTableCell();
-            this.xrLabel12 = new DevExpress.XtraReports.UI.XRLabel();
             this.TopMargin = new DevExpress.XtraReports.UI.TopMarginBand();
             this.BottomMargin = new DevExpress.XtraReports.UI.BottomMarginBand();
             this.assignedTo = new DevExpress.XtraReports.Parameters.Parameter();
@@ -235,34 +233,19 @@
             // xrTableCell18
             // 
             this.xrTableCell18.BackColor = System.Drawing.Color.White;
-            this.xrTableCell18.Controls.AddRange(new DevExpress.XtraReports.UI.XRControl[] {
-            this.xrLabel11});
             this.xrTableCell18.ExpressionBindings.AddRange(new DevExpress.XtraReports.UI.ExpressionBinding[] {
-            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Visible", "Iif(?seepriority = 1,true,false)\n")});
+            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Visible", "Iif(?seepriority = 1,true,false)\n"),
+            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "ForeColor", "Iif([Priority] = 1, rgb(216, 216, 216), \nIif([Priority] = 2, rgb(111, 221, 255), " +
+                    "\nIif([Priority] = 3, rgb(255, 204, 0), \nIif([Priority] = 4, rgb(245, 0, 0), \'\'))" +
+                    "))"),
+            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Text", "Iif([Priority] = 1, \'Low\', \nIif([Priority] = 2, \'Medium\', \nIif([Priority] = 3, \'H" +
+                    "igh\', \nIif([Priority] = 4, \'Urgent\', \'\'))))")});
+            this.xrTableCell18.Font = new System.Drawing.Font("Calibri", 12F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.xrTableCell18.Multiline = true;
             this.xrTableCell18.Name = "xrTableCell18";
             this.xrTableCell18.StylePriority.UseBackColor = false;
+            this.xrTableCell18.StylePriority.UseFont = false;
             this.xrTableCell18.Weight = 1.3928802090383992D;
-            // 
-            // xrLabel11
-            // 
-            this.xrLabel11.ExpressionBindings.AddRange(new DevExpress.XtraReports.UI.ExpressionBinding[] {
-            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Text", "Iif([Priority] = 1, \'Low\', \nIif([Priority] = 2, \'Medium\', \nIif([Priority] = 3, \'H" +
-                    "igh\', \nIif([Priority] = 4, \'Urgent\', \'\'))))"),
-            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "BackColor", "Iif([Priority] == 1, \'#d8d8d8\', \nIif([Priority] == 2, \'#6fddff\', \nIif([Priority] " +
-                    "== 3, \'#ffcc00\', \nIif([Priority] == 4, \'#f50003\', \'\'))))"),
-            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "BorderColor", "Iif([Priority] == 1, \'#d8d8d8\', \nIif([Priority] == 2, \'#6fddff\', \nIif([Priority] " +
-                    "== 3, \'#ffcc00\', \nIif([Priority] == 4, \'#f50003\', \'\'))))\n"),
-            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "ForeColor", "Iif([Priority] = 1, \'#236d38\', \nIif([Priority] = 2, \'#20448d\', \nIif([Priority] = " +
-                    "3, \'#826012\', \nIif([Priority] = 4, \'#ffffff\', \'\'))))\n")});
-            this.xrLabel11.LocationFloat = new DevExpress.Utils.PointFloat(25.69446F, 10.00002F);
-            this.xrLabel11.Multiline = true;
-            this.xrLabel11.Name = "xrLabel11";
-            this.xrLabel11.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.xrLabel11.SizeF = new System.Drawing.SizeF(85.38312F, 23F);
-            this.xrLabel11.StylePriority.UseTextAlignment = false;
-            this.xrLabel11.Text = "xrLabel11";
-            this.xrLabel11.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
             // 
             // xrTableCell14
             // 
@@ -290,38 +273,17 @@
             // xrTableCell10
             // 
             this.xrTableCell10.BackColor = System.Drawing.Color.White;
-            this.xrTableCell10.Controls.AddRange(new DevExpress.XtraReports.UI.XRControl[] {
-            this.xrLabel12});
             this.xrTableCell10.ExpressionBindings.AddRange(new DevExpress.XtraReports.UI.ExpressionBinding[] {
-            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Visible", "Iif(?seeStatus = 1,true,false)\n")});
+            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Visible", "Iif(?seeStatus = 1,true,false)\n"),
+            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "ForeColor", "Iif([Status] = 1, \'#3699FF\', \nIif([Status] = 2, \'#FFA800\', \nIif([Status] = 3, \'#1" +
+                    "81C32\', \nIif([Status] = 5, \'#F64E60\',\nIif([Status] = 4, \'#1BC5BD\', \'\')))))"),
+            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Text", "Iif([Status] = 1, \'New\', \nIif([Status] = 2, \'In Progress\', \nIif([Status] = 3, \'On" +
+                    " Hold\', \nIif([Status] = 4, \'Completed\',\nIif([Status] = 5, \'Overdue\', \'\')))))")});
             this.xrTableCell10.Multiline = true;
             this.xrTableCell10.Name = "xrTableCell10";
             this.xrTableCell10.StylePriority.UseBackColor = false;
             this.xrTableCell10.TextFormatString = "{0:yyyy-MM-dd}";
             this.xrTableCell10.Weight = 1.8060143787355183D;
-            // 
-            // xrLabel12
-            // 
-            this.xrLabel12.ExpressionBindings.AddRange(new DevExpress.XtraReports.UI.ExpressionBinding[] {
-            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "BackColor", "Iif([Status] == 1, \'#3699ff1a\', \nIif([Status] == 2, \'#ffa8001a\', \nIif([Status] ==" +
-                    " 3, \'#181c321a\', \nIif([Status] == 5, \'#1bc5bd1a\',\nIif([Status] == 4, \'#1bc5bd6b\'" +
-                    ", \'\')))))\n"),
-            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "BorderColor", "Iif([Status] == 1, \'#3699ff1a\', \nIif([Status] == 2, \'#ffa8001a\', \nIif([Status] ==" +
-                    " 3, \'#181c321a\', \nIif([Status] == 5, \'#1bc5bd1a\',\nIif([Status] == 4, \'#1bc5bd6b\'" +
-                    ", \'\')))))\n"),
-            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "ForeColor", "Iif([Status] = 1, \'#3699FF\', \nIif([Status] = 2, \'#FFA800\', \nIif([Status] = 3, \'#1" +
-                    "81C32\', \nIif([Status] = 5, \'#F64E60\',\nIif([Status] = 4, \'#1BC5BD\', \'\')))))\n"),
-            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Text", "Iif([Status] = 1, \'🆕 New\', \nIif([Status] = 2, \'🏃‍ In Progress\', \nIif([Status] =" +
-                    " 3, \'🚩 On Hold\', \nIif([Status] = 4, \' Completed\',\nIif([Status] = 5, \' Overdue\'," +
-                    " \'\')))))")});
-            this.xrLabel12.LocationFloat = new DevExpress.Utils.PointFloat(34.02783F, 10.00002F);
-            this.xrLabel12.Multiline = true;
-            this.xrLabel12.Name = "xrLabel12";
-            this.xrLabel12.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.xrLabel12.SizeF = new System.Drawing.SizeF(82.80237F, 23F);
-            this.xrLabel12.StylePriority.UseTextAlignment = false;
-            this.xrLabel12.Text = "xrLabel11";
-            this.xrLabel12.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
             // 
             // TopMargin
             // 
@@ -1023,11 +985,9 @@
         private DevExpress.XtraReports.UI.XRTableCell xrTableCell22;
         private DevExpress.XtraReports.UI.XRTableCell xrTableCell17;
         private DevExpress.XtraReports.UI.XRTableCell xrTableCell18;
-        private DevExpress.XtraReports.UI.XRLabel xrLabel11;
         private DevExpress.XtraReports.UI.XRTableCell xrTableCell14;
         private DevExpress.XtraReports.UI.XRTableCell xrTableCell9;
         private DevExpress.XtraReports.UI.XRTableCell xrTableCell10;
-        private DevExpress.XtraReports.UI.XRLabel xrLabel12;
         private DevExpress.XtraReports.UI.PageFooterBand PageFooter;
         private DevExpress.XtraReports.UI.XRLabel xrLabel2;
         private DevExpress.XtraReports.UI.XRPageInfo xrPageInfo1;
