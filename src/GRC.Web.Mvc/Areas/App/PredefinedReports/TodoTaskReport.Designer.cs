@@ -189,6 +189,8 @@
             this.xrTableCell6.Multiline = true;
             this.xrTableCell6.Name = "xrTableCell6";
             this.xrTableCell6.OddStyleName = "odd";
+            this.xrTableCell6.Padding = new DevExpress.XtraPrinting.PaddingInfo(4, 2, 0, 0, 100F);
+            this.xrTableCell6.StylePriority.UsePadding = false;
             this.xrTableCell6.Weight = 2.0646656992774322D;
             // 
             // xrTableCell26
