@@ -69,6 +69,7 @@ namespace GRC.RiskManagement.Dtos
         public virtual List<RiskHazardResponsibiltyDto> RiskHazardResponsibilties { get; set; }
 
 		public virtual List<TodolistDto> Todolists { get; set; }
+       
 
-	}
+    }
 }

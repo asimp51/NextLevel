@@ -473,22 +473,30 @@ namespace GRC.Web.Areas.App.Controllers
             return PartialView("_SendEmail");
 
         }
+        public async Task<ActionResult> InnerfilterReport(int? id)
+        {
+            var risk = await _risksAppService.GetNewRiskReport(id);
+            var report = new TestReport2();
+            report.Parameters["TenantId"].Value = AbpSession.TenantId ?? 0;
+            report.DataSource = risk;
+            return View(report);
+        }
     }
+     
 
+        //public class MyReport : XtraReport
+        //{
+        //    public MyReport(RisksAppService reportDataSource)
+        //    {
+        //        var objectDataSource = new ObjectDataSource();
+        //        objectDataSource.Name = "ObjectDataSource1";
+        //        objectDataSource.DataSource = reportDataSource;
+        //        objectDataSource.DataMember = "GetRiskReport";
 
-    //public class MyReport : XtraReport
-    //{
-    //    public MyReport(RisksAppService reportDataSource)
-    //    {
-    //        var objectDataSource = new ObjectDataSource();
-    //        objectDataSource.Name = "ObjectDataSource1";
-    //        objectDataSource.DataSource = reportDataSource;
-    //        objectDataSource.DataMember = "GetRiskReport";
+        //        this.DataSource = objectDataSource;
 
-    //        this.DataSource = objectDataSource;
-
-    //        // Define report layout here  
-    //        // You can add bands, labels, and other report controls as needed  
-    //    }
-    //}
-}
+        //        // Define report layout here  
+        //        // You can add bands, labels, and other report controls as needed  
+        //    }
+        //}
+    }
