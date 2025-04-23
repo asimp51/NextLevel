@@ -941,6 +941,7 @@
     <None Include="Areas\App\Views\ContextOfOrganizations\Setup.cshtml" />
     <None Include="Areas\App\Views\ContextOfOrganizations\ViewContextOfOrganization.cshtml" />
     <None Include="Areas\App\Views\ContextOfOrganizations\_ContextBook.cshtml" />
+    <None Include="Areas\App\Views\ContextOfOrganizations\_GetCompanyInfo.cshtml" />
     <None Include="Areas\App\Views\ContextOfOrganizations\_GetDepartments.cshtml" />
     <None Include="Areas\App\Views\CorporateObjectives\CreateOrEdit.cshtml" />
     <None Include="Areas\App\Views\CorporateObjectives\Index.cshtml" />
