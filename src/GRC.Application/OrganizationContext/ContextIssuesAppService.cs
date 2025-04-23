@@ -23,6 +23,7 @@ using GRC.DocumentControl.Dtos;
 using Newtonsoft.Json;
 using Microsoft.AspNetCore.Http;
 using GRC.BCM;
+using GRC.BCM.Dtos;
 
 namespace GRC.OrganizationContext
 {
@@ -35,11 +36,13 @@ namespace GRC.OrganizationContext
         private readonly IRepository<OrganizationUnit, long> _lookup_organizationUnitRepository;
         private readonly IHttpContextAccessor _httpContextAccessor;
         private readonly IRepository<BIProcess> _biProcessRepository;
+        private readonly IRepository<BIGeneral> _biGeneralRepository;
 
         private readonly IRepository<ContextImpact> _contextImpactRepository;
 
-        public ContextIssuesAppService(IRepository<BIProcess> biProcessRepository,IHttpContextAccessor httpContextAccessor,IRepository<OrganizationUnit, long> lookup_organizationUnitRepository,IRepository<ContextImpact> contextImpactRepository, IRepository<ContextIssue> contextIssueRepository, IContextIssuesExcelExporter contextIssuesExcelExporter, IRepository<IssueType, int> lookup_issueTypeRepository, IRepository<IssueCategory, int> lookup_issueCategoryRepository)
+        public ContextIssuesAppService(IRepository<BIGeneral> biGeneralRepository,IRepository<BIProcess> biProcessRepository,IHttpContextAccessor httpContextAccessor,IRepository<OrganizationUnit, long> lookup_organizationUnitRepository,IRepository<ContextImpact> contextImpactRepository, IRepository<ContextIssue> contextIssueRepository, IContextIssuesExcelExporter contextIssuesExcelExporter, IRepository<IssueType, int> lookup_issueTypeRepository, IRepository<IssueCategory, int> lookup_issueCategoryRepository)
         {
+            _biGeneralRepository = biGeneralRepository;
             _httpContextAccessor = httpContextAccessor;
             _biProcessRepository = biProcessRepository;
             _contextIssueRepository = contextIssueRepository;
@@ -210,6 +213,28 @@ namespace GRC.OrganizationContext
                 var _lookupIssueCategory = await _lookup_issueCategoryRepository.FirstOrDefaultAsync((int)output.ContextIssue.IssueCategoryId);
                 output.IssueCategoryIssueCategoryName = _lookupIssueCategory?.IssueCategoryName?.ToString();
             }
+
+            return output;
+        }
+
+
+
+        public async Task<GetBIProcessForEditOutput> GetAllBIProcess(long? id)
+        {
+            var riskHazard = (from rh in _biProcessRepository.GetAll()
+                              join Bg in _biGeneralRepository.GetAll() on rh.Id equals Bg.BIProcessId into j1
+                              from s1 in j1.DefaultIfEmpty()
+                              where rh.OrganizationUnitId==id
+                              select new CreateOrEditBIProcessDto
+                              {
+                                  Id = rh.Id,
+                                  Title = rh.Title,
+                                  RTO = s1.RTO
+                              }).ToList();
+
+
+            var output = new GetBIProcessForEditOutput { BIProcesses = ObjectMapper.Map<List<CreateOrEditBIProcessDto>>(riskHazard) };
+
 
             return output;
         }

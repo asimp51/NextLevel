@@ -5,7 +5,8 @@
 
         var _$contextOfOrganizationsTable = $('#ContextOfOrganizationsTable');
         var _contextOfOrganizationsService = abp.services.app.contextOfOrganizations;
-
+        var _biProcessesService = abp.services.app.bIProcesses;
+        var _$biProcessInformationForm = null;
         $('.date-picker').datetimepicker({
             locale: abp.localization.currentLanguage.name,
             format: 'L'
@@ -68,8 +69,10 @@
             });
         }
 
+
         function GetContext(target, title) {
             debugger;
+            //   var previousTabId = $(e.relatedTarget).attr('id');
             $('#saveDiv1').data('id', target); //setter
             $('#saveDiv1').data('title', title); //setter
             $.ajax({
@@ -81,15 +84,105 @@
                 success: function (data) {
                     //debugger
                     abp.ui.clearBusy();
+                    //    $("#v-pills-home" + previousTabId).html("");
 
                     $("#v-pills-home" + target).html("");
                     $("#v-pills-home" + target).html(data);
-                    // record= data;
-                    $("#flipbook").turn({
-                        width: 400,
-                        height: 300,
-                        autoCenter: true
+
+                    _$biProcessInformationForm = $('form[name=BIProcessInformationsForm]');
+                    _$biProcessInformationForm.validate();
+
+                    $('#kt_repeater_2').repeater({
+                        initEmpty: false,
+
+                        defaultValues: {
+                            'text-input': 'foo'
+                        },
+
+                        show: function () {
+                            debugger;
+                            $(this).find("div[id='ion'").hide();
+
+                            var repeaterItems = $('span[id="incrementH"]').length;
+                            $(this).find("span[id='incrementH'").text(repeaterItems);
+                            $(this).slideDown();
+                        },
+
+                        hide: function (deleteElement) {
+                            var params = [this];
+                            debugger
+                            var id = "";
+                            if ($(this).find("input").length != 0) {
+                                id = $(this).find("input").val();
+                            }
+                            if (id != "") {
+                                abp.message.confirm(
+                                    '',
+                                    app.localize('AreYouSure'),
+                                    function (isConfirmed) {
+                                        if (isConfirmed) {
+                                            _biProcessesService.delete({
+                                                id: id
+                                            }).done(function () {
+                                                $(this).slideUp(deleteElement);
+                                                abp.notify.success(app.localize('SuccessfullyDeleted'));
+                                                abp.event.trigger('app.UpdateActivity', { id: $("#id").val() });
+
+                                                var repeaterItems = $(".repeat").find('span[id="incrementH"]').length;
+
+                                                for (let i = 0; i < repeaterItems; i++) {
+                                                    if ((parseInt(this.innerText) - 1) == i) {
+                                                        //   $(".repeat").find("span[name='Repeated[" + i + "][increment]'").text(i);
+
+                                                    }
+                                                    else if ((parseInt(this.innerText) - 1) < i) {
+                                                        $(".repeat").find("span[name='Repeated[" + i + "][incrementH]'").text("");
+                                                        $(".repeat").find("span[name='Repeated[" + i + "][incrementH]'").text(i);
+
+                                                    }
+                                                    else {
+                                                        $(".repeat").find("span[name='Repeated[" + i + "][incrementH]'").text("");
+                                                        $(".repeat").find("span[name='Repeated[" + i + "][incrementH]'").text(i + 1);
+
+                                                    }
+                                                    // $(".repeat").find("span[name='Repeated[" + i + "][increment]'").text("");
+                                                }
+                                            });
+                                        }
+                                    }
+                                );
+                            }
+                            else {
+                                $(this).slideUp(deleteElement);
+                                var repeaterItems = $(".repeat").find('span[id="incrementH"]').length;
+
+                                for (let i = 0; i < repeaterItems; i++) {
+                                    if ((parseInt(this.innerText) - 1) == i) {
+                                        //   $(".repeat").find("span[name='Repeated[" + i + "][increment]'").text(i);
+
+                                    }
+                                    else if ((parseInt(this.innerText) - 1) < i) {
+                                        $(".repeat").find("span[name='Repeated[" + i + "][incrementH]'").text("");
+                                        $(".repeat").find("span[name='Repeated[" + i + "][incrementH]'").text(i);
+
+                                    }
+                                    else {
+                                        $(".repeat").find("span[name='Repeated[" + i + "][incrementH]'").text("");
+                                        $(".repeat").find("span[name='Repeated[" + i + "][incrementH]'").text(i + 1);
+
+                                    }
+                                }
+                            }
+                        }
                     });
+
+
+                    // record= data;
+                    //$("#flipbook").turn({
+                    //    width: 400,
+                    //    height: 300,
+                    //    autoCenter: true
+                    //});
 
                 },
                 error: function (data) {
@@ -98,6 +191,182 @@
             });
         }
 
+
+
+        $(document).on('shown.bs.tab', 'a[data-toggle="pill"]', function (e) {
+            var previousTabId = $(e.relatedTarget).attr('id');
+            var target = $(e.target).attr("id");// activated tab
+            var title = $(e.target).data("title"); // activated tab
+            $('#saveDiv1').data('id', target); //setter
+            $('#saveDiv1').data('title', title); //setter
+
+            debugger;
+
+            abp.ui.setBusy();
+
+            $.ajax({
+                type: "POST",
+                url: abp.appPath + 'App/ContextOfOrganizations/ContextBook',
+                dataType: "html",
+                data: { id: target },
+                async: false,
+                success: function (data) {
+                    //debugger
+                    abp.ui.clearBusy();
+
+                    $("#v-pills-home" + previousTabId).html("");
+
+                    $("#v-pills-home" + target).html("");
+                    $("#v-pills-home" + target).html(data);
+
+
+                    _$biProcessInformationForm = $('form[name=BIProcessInformationsForm]');
+                    _$biProcessInformationForm.validate();
+
+                    $('#kt_repeater_2').repeater({
+                        initEmpty: false,
+
+                        defaultValues: {
+                            'text-input': 'foo'
+                        },
+
+                        show: function () {
+                            debugger;
+                            $(this).find("div[id='ion'").hide();
+
+                            var repeaterItems = $('span[id="incrementH"]').length;
+                            $(this).find("span[id='incrementH'").text(repeaterItems);
+                            $(this).slideDown();
+                        },
+
+                        hide: function (deleteElement) {
+                            var params = [this];
+                            debugger
+                            var id = "";
+                            if ($(this).find("input").length != 0) {
+                                id = $(this).find("input").val();
+                            }
+                            if (id != "") {
+                                abp.message.confirm(
+                                    '',
+                                    app.localize('AreYouSure'),
+                                    function (isConfirmed) {
+                                        if (isConfirmed) {
+                                            _biProcessesService.delete({
+                                                id: id
+                                            }).done(function () {
+                                                $(this).slideUp(deleteElement);
+                                                abp.notify.success(app.localize('SuccessfullyDeleted'));
+                                                abp.event.trigger('app.UpdateActivity', { id: $("#id").val() });
+
+                                                var repeaterItems = $(".repeat").find('span[id="incrementH"]').length;
+
+                                                for (let i = 0; i < repeaterItems; i++) {
+                                                    if ((parseInt(this.innerText) - 1) == i) {
+                                                        //   $(".repeat").find("span[name='Repeated[" + i + "][increment]'").text(i);
+
+                                                    }
+                                                    else if ((parseInt(this.innerText) - 1) < i) {
+                                                        $(".repeat").find("span[name='Repeated[" + i + "][incrementH]'").text("");
+                                                        $(".repeat").find("span[name='Repeated[" + i + "][incrementH]'").text(i);
+
+                                                    }
+                                                    else {
+                                                        $(".repeat").find("span[name='Repeated[" + i + "][incrementH]'").text("");
+                                                        $(".repeat").find("span[name='Repeated[" + i + "][incrementH]'").text(i + 1);
+
+                                                    }
+                                                    // $(".repeat").find("span[name='Repeated[" + i + "][increment]'").text("");
+                                                }
+                                            });
+                                        }
+                                    }
+                                );
+                            }
+                            else {
+                                $(this).slideUp(deleteElement);
+                                var repeaterItems = $(".repeat").find('span[id="incrementH"]').length;
+
+                                for (let i = 0; i < repeaterItems; i++) {
+                                    if ((parseInt(this.innerText) - 1) == i) {
+                                        //   $(".repeat").find("span[name='Repeated[" + i + "][increment]'").text(i);
+
+                                    }
+                                    else if ((parseInt(this.innerText) - 1) < i) {
+                                        $(".repeat").find("span[name='Repeated[" + i + "][incrementH]'").text("");
+                                        $(".repeat").find("span[name='Repeated[" + i + "][incrementH]'").text(i);
+
+                                    }
+                                    else {
+                                        $(".repeat").find("span[name='Repeated[" + i + "][incrementH]'").text("");
+                                        $(".repeat").find("span[name='Repeated[" + i + "][incrementH]'").text(i + 1);
+
+                                    }
+                                }
+                            }
+                        }
+                    });
+
+                    // record= data;
+                    //$("#flipbook").turn({
+                    //    width: 400,
+                    //    height: 300,
+                    //    autoCenter: true
+                    //});
+
+                },
+                error: function (data) {
+
+                },
+            });
+
+
+
+
+        });
+
+        $(document).on("click", ".save-button", function () {
+
+            if (!_$biProcessInformationForm.valid()) {
+                return;
+            }
+            if ($('#BIProcess_BIDepartmentId').prop('required') && $('#BIProcess_BIDepartmentId').val() == '') {
+                abp.message.error(app.localize('{0}IsRequired', app.localize('BIDepartment')));
+                return;
+            }
+
+
+
+            var biProcess = _$biProcessInformationForm.serializeFormToObject();
+
+            Processes = [];
+            for (i in biProcess.Repeated) {
+                debugger;
+                var json = {};
+                json["Id"] = biProcess.Repeated[i].BIProcessId || '0';
+                json["Title"] = biProcess.Repeated[i].Title || '';
+
+                Processes.push(json);
+            }
+
+            biProcess.BIProcesses = Processes;
+
+
+            abp.ui.setBusy();
+            _biProcessesService.createOrEdit(
+                biProcess
+            ).done(function () {
+                abp.notify.info(app.localize('SavedSuccessfully'));
+                //  GetDepartments($('#organizationUnitId').val());
+                // _modalManager.close();
+                //  abp.event.trigger('app.createOrEditBIProcessModalSaved');
+                // abp.event.trigger('app.UpdateActivity', { id: $("#id").val() });
+                // location.reload();
+
+            }).always(function () {
+                abp.ui.clearBusy();
+            });
+        })
         var getDateFilter = function (element) {
             if (element.data("DateTimePicker").date() == null) {
                 return null;
@@ -266,46 +535,6 @@
         //        }
         //    }
         //});
-
-        $(document).on('shown.bs.tab', 'a[data-toggle="pill"]', function (e) {
-            var target = $(e.target).attr("id");// activated tab
-            var title = $(e.target).data("title"); // activated tab
-            $('#saveDiv1').data('id', target); //setter
-            $('#saveDiv1').data('title', title); //setter
-
-            debugger;
-
-            abp.ui.setBusy();
-
-            $.ajax({
-                type: "POST",
-                url: abp.appPath + 'App/ContextOfOrganizations/ContextBook',
-                dataType: "html",
-                data: { id: target },
-                async: false,
-                success: function (data) {
-                    //debugger
-                    abp.ui.clearBusy();
-
-                    $("#v-pills-home" + target).html("");
-                    $("#v-pills-home" + target).html(data);
-                    // record= data;
-                    $("#flipbook").turn({
-                        width: 400,
-                        height: 300,
-                        autoCenter: true
-                    });
-
-                },
-                error: function (data) {
-
-                },
-            });
-
-
-
-
-        });
 
 
         function save(successCallback) {

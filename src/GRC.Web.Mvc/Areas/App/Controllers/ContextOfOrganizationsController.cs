@@ -15,6 +15,8 @@ using Abp.Organizations;
 using System.Linq;
 using GRC.Web.Areas.App.Models.RiskAppetites;
 using DocumentFormat.OpenXml.Office2010.Excel;
+using GRC.BCM.Dtos;
+using GRC.Web.Areas.App.Models.BIProcesses;
 
 namespace GRC.Web.Areas.App.Controllers
 {
@@ -63,42 +65,64 @@ namespace GRC.Web.Areas.App.Controllers
 
             return PartialView("_GetDepartments", viewModel);
         }
+
+        public async Task<PartialViewResult> GetCompanyInfo(long Id)
+        {
+            var viewModel = new CreateOrEditContextOfOrganizationViewModel()
+            {
+                //ContextOfOrganization = ContextOfOrganization,
+                ContextOrganizationUnitList = await _contextIssuesAppService.GetAllOrganizationUnitDepartmentsForTableDropdown(Id),
+            };
+
+            return PartialView("_GetCompanyInfo", viewModel);
+        }
         public async Task<PartialViewResult> ContextBook(int? id)
         {
-            ViewBag.Issue = (from ci in  _contextIssueRepository.GetAll()
-                         where ci.OrganizationUnitId == id
-                         let Impact =(from cm in  _contextImpactRepository.GetAll() where cm.ContextIssueId==ci.Id select cm).ToList()
-                         select new CreateOrEditContextIssueDto
-                         { 
-                         IssueTypeId=ci.IssueTypeId,
-                         ContextImpactList= ObjectMapper.Map<List<ContextImpactDto>>(Impact)
+            //ViewBag.Issue = (from ci in  _contextIssueRepository.GetAll()
+            //             where ci.OrganizationUnitId == id
+            //             let Impact =(from cm in  _contextImpactRepository.GetAll() where cm.ContextIssueId==ci.Id select cm).ToList()
+            //             select new CreateOrEditContextIssueDto
+            //             { 
+            //             IssueTypeId=ci.IssueTypeId,
+            //             ContextImpactList= ObjectMapper.Map<List<ContextImpactDto>>(Impact)
 
-                         }).ToList();
-            ViewBag.Parties = (from ci in _interestedPartyRepository.GetAll()
-                           where ci.OrganizationUnitId == id
+            //             }).ToList();
+            //ViewBag.Parties = (from ci in _interestedPartyRepository.GetAll()
+            //               where ci.OrganizationUnitId == id
 
-                         let Impact = (from cm in _interestedPartyIssueRepository.GetAll() where cm.InterestedPartyId == ci.Id select cm).ToList()
-                           select new CreateOrEditInterestedPartyDto
-                         {
-                             InterestedPartyName = ci.InterestedPartyName,
-                             InterestedPartyIssueList = ObjectMapper.Map<List<InterestedPartyIssueDto>>(Impact)
+            //             let Impact = (from cm in _interestedPartyIssueRepository.GetAll() where cm.InterestedPartyId == ci.Id select cm).ToList()
+            //               select new CreateOrEditInterestedPartyDto
+            //             {
+            //                 InterestedPartyName = ci.InterestedPartyName,
+            //                 InterestedPartyIssueList = ObjectMapper.Map<List<InterestedPartyIssueDto>>(Impact)
 
-                         }).ToList();
-                           if(ViewBag.Parties.Count==0)
+            //             }).ToList();
+            //               if(ViewBag.Parties.Count==0)
+            //{
+            //    ViewBag.Parties = (from ci in _interestedPartyRepository.GetAll()
+
+            //     let Impact = (from cm in _interestedPartyIssueRepository.GetAll() where cm.InterestedPartyId == ci.Id select cm).ToList()
+            //     select new CreateOrEditInterestedPartyDto
+            //     {
+            //         InterestedPartyName = ci.InterestedPartyName,
+            //         InterestedPartyIssueList = ObjectMapper.Map<List<InterestedPartyIssueDto>>(Impact)
+
+            //     }).ToList();
+            //}
+
+            GetBIProcessForEditOutput getBIProcessForEditOutput;
+
+            getBIProcessForEditOutput = await _contextIssuesAppService.GetAllBIProcess(id);
+
+            var viewModel = new CreateOrEditBIProcessModalViewModel()
             {
-                ViewBag.Parties = (from ci in _interestedPartyRepository.GetAll()
-
-                 let Impact = (from cm in _interestedPartyIssueRepository.GetAll() where cm.InterestedPartyId == ci.Id select cm).ToList()
-                 select new CreateOrEditInterestedPartyDto
-                 {
-                     InterestedPartyName = ci.InterestedPartyName,
-                     InterestedPartyIssueList = ObjectMapper.Map<List<InterestedPartyIssueDto>>(Impact)
-
-                 }).ToList();
-            }
+                BIProcesses = getBIProcessForEditOutput.BIProcesses,
+                RiskActivityId = id,
+             //   RiskActivityActivity = Activityname,
+            };
 
 
-            return PartialView("_ContextBook");
+            return PartialView("_ContextBook", viewModel);
         }
 
         public ActionResult Setup()

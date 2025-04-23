@@ -141,8 +141,10 @@
             this.Detail.BorderColor = System.Drawing.Color.White;
             this.Detail.Controls.AddRange(new DevExpress.XtraReports.UI.XRControl[] {
             this.xrTable2});
+            this.Detail.EvenStyleName = "even";
             this.Detail.HeightF = 45.13889F;
             this.Detail.Name = "Detail";
+            this.Detail.OddStyleName = "odd";
             this.Detail.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
             this.Detail.StylePriority.UseBackColor = false;
             this.Detail.StylePriority.UseBorderColor = false;
@@ -163,6 +165,7 @@
             this.xrTable2.ProcessHiddenCellMode = DevExpress.XtraReports.UI.ProcessHiddenCellMode.ResizeCellsEqually;
             this.xrTable2.Rows.AddRange(new DevExpress.XtraReports.UI.XRTableRow[] {
             this.xrTableRow2});
+            this.xrTable2.Scripts.OnBeforePrint = "xrTable2_BeforePrint";
             this.xrTable2.SizeF = new System.Drawing.SizeF(1301F, 45.13889F);
             this.xrTable2.StylePriority.UseBackColor = false;
             this.xrTable2.StylePriority.UseBorderColor = false;
@@ -311,9 +314,8 @@
                     ", \'\')))))\n"),
             new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "ForeColor", "Iif([Status] = 1, \'#3699FF\', \nIif([Status] = 2, \'#FFA800\', \nIif([Status] = 3, \'#1" +
                     "81C32\', \nIif([Status] = 5, \'#F64E60\',\nIif([Status] = 4, \'#1BC5BD\', \'\')))))\n"),
-            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Text", "Iif([Status] = 1, \'🆕 New\', \nIif([Status] = 2, \'🏃‍ In Progress\', \nIif([Status] =" +
-                    " 3, \'🚩 On Hold\', \nIif([Status] = 4, \' Completed\',\nIif([Status] = 5, \' Overdue\'," +
-                    " \'\')))))")});
+            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Text", "Iif([Status] = 1, \'New\', \nIif([Status] = 2, \'In Progress\', \nIif([Status] = 3, \'On" +
+                    " Hold\', \nIif([Status] = 4, \'Completed\',\nIif([Status] = 5, \'Overdue\', \'\')))))")});
             this.xrLabel12.LocationFloat = new DevExpress.Utils.PointFloat(34.02783F, 10.00002F);
             this.xrLabel12.Multiline = true;
             this.xrLabel12.Name = "xrLabel12";
@@ -332,7 +334,7 @@
             // 
             // BottomMargin
             // 
-            this.BottomMargin.HeightF = 16.66667F;
+            this.BottomMargin.HeightF = 17F;
             this.BottomMargin.Name = "BottomMargin";
             this.BottomMargin.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
             this.BottomMargin.TextAlignment = DevExpress.XtraPrinting.TextAlignment.TopLeft;
@@ -407,6 +409,7 @@
             this.xrLabel13,
             this.xrPictureBox3,
             this.xrPictureBox1});
+            this.ReportHeader.Expanded = false;
             this.ReportHeader.HeightF = 1122.417F;
             this.ReportHeader.Name = "ReportHeader";
             // 
@@ -900,7 +903,7 @@
             // 
             // odd
             // 
-            this.odd.BackColor = System.Drawing.Color.DimGray;
+            this.odd.BackColor = System.Drawing.Color.Gainsboro;
             this.odd.Borders = DevExpress.XtraPrinting.BorderSide.None;
             this.odd.ForeColor = System.Drawing.Color.Black;
             this.odd.Name = "odd";
@@ -976,6 +979,7 @@
             this.seeStatus,
             this.duedate,
             this.UserId});
+            this.ScriptsSource = resources.GetString("$this.ScriptsSource");
             this.StyleSheet.AddRange(new DevExpress.XtraReports.UI.XRControlStyle[] {
             this.even,
             this.odd,
