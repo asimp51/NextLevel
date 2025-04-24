@@ -1119,9 +1119,6 @@ namespace GRC.RiskManagement
                 return viewModel;
 
         //    }
-
-
-
         }
 
         public async Task <GetRiskForViewDto> RiskRegister(int[] id)

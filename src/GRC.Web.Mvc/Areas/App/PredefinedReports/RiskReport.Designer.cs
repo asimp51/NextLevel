@@ -442,6 +442,7 @@
             this.Detail2.Controls.AddRange(new DevExpress.XtraReports.UI.XRControl[] {
             this.xrLabel2,
             this.label3});
+            this.Detail2.Expanded = false;
             this.Detail2.HeightF = 72.58224F;
             this.Detail2.Name = "Detail2";
             // 
@@ -510,6 +511,7 @@
             this.label32,
             this.pictureBox4,
             this.label4});
+            this.Detail3.Expanded = false;
             this.Detail3.Font = new System.Drawing.Font("Calibri Light", 10F);
             this.Detail3.HeightF = 318.6161F;
             this.Detail3.Name = "Detail3";
@@ -1056,7 +1058,6 @@
             this.GroupFooter3});
             this.DetailReport4.DataMember = "RiskActivities.RiskHazards.RiskPostMitigations";
             this.DetailReport4.DataSource = this.objectDataSource3;
-            this.DetailReport4.Expanded = false;
             this.DetailReport4.ExpressionBindings.AddRange(new DevExpress.XtraReports.UI.ExpressionBinding[] {
             new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Visible", "Iif([RiskPostMitigations].Count()==0,false ,\nIif([RiskPostMitigations.Type]==2,fa" +
                     "lse,\nIif([RiskPostMitigations.Type]==3,false,true)))")});
@@ -1145,6 +1146,7 @@
             this.Detail6});
             this.DetailReport5.DataMember = "RiskActivities.RiskHazards.RiskPostMitigations";
             this.DetailReport5.DataSource = this.objectDataSource3;
+            this.DetailReport5.Expanded = false;
             this.DetailReport5.ExpressionBindings.AddRange(new DevExpress.XtraReports.UI.ExpressionBinding[] {
             new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Visible", "Iif([RiskPostMitigations].Count()==0,false ,\nIif([RiskPostMitigations.Type]==1,fa" +
                     "lse,\nIif([RiskPostMitigations.Type]==3,false,true)))")});
