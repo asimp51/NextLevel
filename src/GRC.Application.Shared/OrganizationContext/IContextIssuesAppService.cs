@@ -8,13 +8,15 @@ using System.Collections.Generic;
 using System.Collections.Generic;
 using GRC.RiskManagement.Dtos;
 using GRC.BCM.Dtos;
+using GRC.Organizations.Dto;
 
 namespace GRC.OrganizationContext
 {
     public interface IContextIssuesAppService : IApplicationService 
     {
+		Task<List<RiskHazardRiskTypeLookupTableDto>> GetAllSector();
         Task<GetBIProcessForEditOutput> GetAllBIProcess(long? id);
-
+		Task<GetOrganizationUnitForEditOutput> GetContextOfOrganization(long? id);
         Task<PagedResultDto<GetContextIssueForViewDto>> GetAll(GetAllContextIssuesInput input);
 		Task<List<RiskOrganizationUnitLookupTableDto>> GetAllOrganizationUnitDepartmentsForTableDropdown(long Id);
         Task<List<RiskOrganizationUnitLookupTableDto>> GetAllOrganizationUnitForTableDropdown();

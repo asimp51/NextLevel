@@ -24,6 +24,10 @@ using Newtonsoft.Json;
 using Microsoft.AspNetCore.Http;
 using GRC.BCM;
 using GRC.BCM.Dtos;
+using GRC.Organizations.Dto;
+using GRC.Organizations;
+using GRC.Storage;
+using GRC.Common;
 
 namespace GRC.OrganizationContext
 {
@@ -37,11 +41,14 @@ namespace GRC.OrganizationContext
         private readonly IHttpContextAccessor _httpContextAccessor;
         private readonly IRepository<BIProcess> _biProcessRepository;
         private readonly IRepository<BIGeneral> _biGeneralRepository;
-
+        private readonly IRepository<BinaryObject, Guid> _binaryObjectRepository;
+        private readonly IRepository<Sector> _sectorRepository;
         private readonly IRepository<ContextImpact> _contextImpactRepository;
 
-        public ContextIssuesAppService(IRepository<BIGeneral> biGeneralRepository,IRepository<BIProcess> biProcessRepository,IHttpContextAccessor httpContextAccessor,IRepository<OrganizationUnit, long> lookup_organizationUnitRepository,IRepository<ContextImpact> contextImpactRepository, IRepository<ContextIssue> contextIssueRepository, IContextIssuesExcelExporter contextIssuesExcelExporter, IRepository<IssueType, int> lookup_issueTypeRepository, IRepository<IssueCategory, int> lookup_issueCategoryRepository)
+        public ContextIssuesAppService(IRepository<Sector> sectorRepository,IRepository<BinaryObject, Guid> binaryObjectRepository,IRepository<BIGeneral> biGeneralRepository,IRepository<BIProcess> biProcessRepository,IHttpContextAccessor httpContextAccessor,IRepository<OrganizationUnit, long> lookup_organizationUnitRepository,IRepository<ContextImpact> contextImpactRepository, IRepository<ContextIssue> contextIssueRepository, IContextIssuesExcelExporter contextIssuesExcelExporter, IRepository<IssueType, int> lookup_issueTypeRepository, IRepository<IssueCategory, int> lookup_issueCategoryRepository)
         {
+            _sectorRepository = sectorRepository;
+            _binaryObjectRepository = binaryObjectRepository;
             _biGeneralRepository = biGeneralRepository;
             _httpContextAccessor = httpContextAccessor;
             _biProcessRepository = biProcessRepository;
@@ -217,7 +224,88 @@ namespace GRC.OrganizationContext
             return output;
         }
 
+        public async Task<GetOrganizationUnitForEditOutput> GetContextOfOrganization(long? id)
+        {
 
+            //var organizationUnits = await (
+            //    from ou in _organizationUnitRepository.GetAll()
+            //    let extendedOu = ou as OrganizationUnitExtended
+            //    select new OrganizationUnitDto
+            //    {
+            //        Id = ou.Id,
+            //        DisplayName = ou.DisplayName,
+            //        ParentId = ou.ParentId,
+            //        LogoId = extendedOu?.LogoId,
+            //        LogoFileType = extendedOu?.LogoFileType,
+            //        Image = extendedOu?.Bytes != null ? Convert.ToBase64String(extendedOu.Bytes) : null,
+            //        Bytes = extendedOu?.Bytes,
+            //        Code = ou.Code
+            //    }).ToListAsync();
+
+            //var data = (from ouUser in _userOrganizationUnitRepository.GetAll()
+            //            join ou in _organizationUnitRepository.GetAll() on ouUser.OrganizationUnitId equals ou.Id
+            //            //  join user in UserManager.Users on ouUser.UserId equals user.Id
+            //            where ou.ParentId == null
+            //            select ou.Id).ToList();
+
+
+
+            //var organizationUnitMemberCounts = await _userOrganizationUnitRepository.GetAll()
+            //  .GroupBy(x => x.OrganizationUnitId)
+            //  .Select(groupedUsers => new
+            //  {
+            //      organizationUnitId = groupedUsers.Key,
+            //      count = groupedUsers.Count()
+            //  }).ToDictionaryAsync(x => x.organizationUnitId, y => y.count);
+
+            //var organizationUnitRoleCounts = await _organizationUnitRoleRepository.GetAll()
+            //    .GroupBy(x => x.OrganizationUnitId)
+            //    .Select(groupedRoles => new
+            //    {
+            //        organizationUnitId = groupedRoles.Key,
+            //        count = groupedRoles.Count()
+            //    }).ToDictionaryAsync(x => x.organizationUnitId, y => y.count);
+
+            var organizationUnits = await (
+from ou in _lookup_organizationUnitRepository.GetAll()
+join bo in _binaryObjectRepository.GetAll() on ou is OrganizationUnitExtended ? ((OrganizationUnitExtended)ou).LogoId : null equals bo.Id into oubo
+from s1 in oubo.DefaultIfEmpty() // Left join to include organization units without binary objects   
+where ou.Id==id
+select new OrganizationUnitDto
+{
+    Id = ou.Id,
+    DisplayName = ou.DisplayName,
+    ParentId = ou.ParentId,
+    LogoId = ou is OrganizationUnitExtended ? ((OrganizationUnitExtended)ou).LogoId : null,
+    LogoFileType = ou is OrganizationUnitExtended ? ((OrganizationUnitExtended)ou).LogoFileType : null,
+    Image = s1.Bytes == null ? null : Convert.ToBase64String(s1.Bytes),
+    Bytes = s1.Bytes,
+    Code = ou.Code,
+    SWOT= ou is OrganizationUnitExtended ? ((OrganizationUnitExtended)ou).SWOT : null,
+    PESTEL= ou is OrganizationUnitExtended ? ((OrganizationUnitExtended)ou).PESTEL : null,
+    Standards= ou is OrganizationUnitExtended ? ((OrganizationUnitExtended)ou).Standards : null,
+    Stakeholders= ou is OrganizationUnitExtended ? ((OrganizationUnitExtended)ou).Standards : null,
+    Sections = ou is OrganizationUnitExtended ? ((OrganizationUnitExtended)ou).Sections : null,
+    OrganizationalChart = ou is OrganizationUnitExtended ? ((OrganizationUnitExtended)ou).OrganizationalChart : null,
+    Locations = ou is OrganizationUnitExtended ? ((OrganizationUnitExtended)ou).Locations : null,
+    Address = ou is OrganizationUnitExtended ? ((OrganizationUnitExtended)ou).Address : null,
+    CountryId = ou is OrganizationUnitExtended ? ((OrganizationUnitExtended)ou).CountryId : null,
+    CompanySize = ou is OrganizationUnitExtended ? ((OrganizationUnitExtended)ou).CompanySize : null,
+    Products = ou is OrganizationUnitExtended ? ((OrganizationUnitExtended)ou).Products : null,
+    Scope = ou is OrganizationUnitExtended ? ((OrganizationUnitExtended)ou).Scope : null,
+    Vision = ou is OrganizationUnitExtended ? ((OrganizationUnitExtended)ou).Vision : null,
+    Mission = ou is OrganizationUnitExtended ? ((OrganizationUnitExtended)ou).Mission : null,
+    Values = ou is OrganizationUnitExtended ? ((OrganizationUnitExtended)ou).Values : null,
+    QualityPolicy = ou is OrganizationUnitExtended ? ((OrganizationUnitExtended)ou).QualityPolicy : null,
+    Sector = ou is OrganizationUnitExtended ? ((OrganizationUnitExtended)ou).Sector : null,
+    Sectors = ou is OrganizationUnitExtended ? ((OrganizationUnitExtended)ou).Sectors : null,
+
+}).ToListAsync();
+
+            var output = new GetOrganizationUnitForEditOutput { ContextOfOrganization = ObjectMapper.Map<OrganizationUnitDto>(organizationUnits) };
+
+            return output;
+        }
 
         public async Task<GetBIProcessForEditOutput> GetAllBIProcess(long? id)
         {
@@ -304,6 +392,15 @@ namespace GRC.OrganizationContext
             await _contextIssueRepository.DeleteAsync(input.Id);
         }
 
+        public async Task<List<RiskHazardRiskTypeLookupTableDto>> GetAllSector()
+        {
+            return await _sectorRepository.GetAll()
+                .Select(analyticReport => new RiskHazardRiskTypeLookupTableDto
+                {
+                    Id = analyticReport.Id,
+                    DisplayName = analyticReport == null || analyticReport.Title == null ? "" : analyticReport.Title.ToString()
+                }).ToListAsync();
+        }
         public async Task<FileDto> GetContextIssuesToExcel(GetAllContextIssuesForExcelInput input)
         {
 

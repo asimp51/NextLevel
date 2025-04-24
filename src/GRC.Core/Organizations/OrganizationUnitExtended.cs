@@ -30,9 +30,35 @@ namespace GRC.Organizations
         public virtual string Mission { get; set; }
         [MaxLength(MaxDescriptionLength)]
         public virtual string Values { get; set; }
+        public virtual string Sectors { get; set; }
+        public virtual int? Sector { get; set; }
 
         [MaxLength(MaxDescriptionLength)]
         public virtual string QualityPolicy { get; set; }
+
+        [MaxLength(MaxDescriptionLength)]
+        public virtual string Scope { get; set; }
+
+        [MaxLength(MaxDescriptionLength)]
+        public virtual string Products { get; set; }
+
+        public virtual int? CompanySize { get; set; }
+        public virtual int? CountryId { get; set; }
+        public virtual string Address { get; set; }
+
+        public virtual string Locations { get; set; }
+        public virtual string OrganizationalChart { get; set; }
+        public virtual string Sections { get; set; }
+        public virtual string Stakeholders { get; set; }
+
+        public virtual string Standards { get; set; }
+
+        public virtual string PESTEL { get; set; }
+        public virtual string SWOT { get; set; }
+
+        
+
+
         [NotMapped]
         public virtual string Discriminator { get; set; }
 

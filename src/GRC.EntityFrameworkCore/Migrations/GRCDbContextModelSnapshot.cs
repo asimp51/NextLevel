@@ -18023,6 +18023,18 @@ namespace GRC.Migrations
                 {
                     b.HasBaseType("Abp.Organizations.OrganizationUnit");
 
+                    b.Property<string>("Address")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("CompanySize")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("CountryId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Locations")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("LogoFileType")
                         .HasColumnType("nvarchar(64)")
                         .HasMaxLength(64);
@@ -18034,9 +18046,41 @@ namespace GRC.Migrations
                         .HasColumnType("nvarchar(max)")
                         .HasMaxLength(65536);
 
+                    b.Property<string>("OrganizationalChart")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("PESTEL")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Products")
+                        .HasColumnType("nvarchar(max)")
+                        .HasMaxLength(65536);
+
                     b.Property<string>("QualityPolicy")
                         .HasColumnType("nvarchar(max)")
                         .HasMaxLength(65536);
+
+                    b.Property<string>("SWOT")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Scope")
+                        .HasColumnType("nvarchar(max)")
+                        .HasMaxLength(65536);
+
+                    b.Property<string>("Sections")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("Sector")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Sectors")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Stakeholders")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Standards")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("Values")
                         .HasColumnType("nvarchar(max)")
