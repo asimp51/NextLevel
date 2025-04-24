@@ -87,6 +87,7 @@ namespace GRC.Web.Areas.App.Views.InternalAuditSchedules.Components.AuditReport
             List<AuditReport> Ar = new List<AuditReport>();
             ViewBag.Type = Type;
             ViewBag.IsReport = IsReport;
+            ViewBag.auditPlanId = auditPlanId;
 
             var internalAuditSchedules = (from o in await _internalAuditScheduleRepository.GetAllListAsync()
                                           join ia in await _internalAuditPlanRepository.GetAllListAsync() on o.Id equals ia.InternalAuditScheduleId
@@ -141,7 +142,6 @@ namespace GRC.Web.Areas.App.Views.InternalAuditSchedules.Components.AuditReport
             internalAuditSchedules.AuditTeam = GetAuditTeams(auditPlanId).Result;
             internalAuditSchedules.LoginInformations = await _sessionCache.GetCurrentLoginInformationsAsync();
             ViewData["Detail"] = internalAuditSchedules;
-            ViewBag.auditPlanId = auditPlanId;
 
 
 

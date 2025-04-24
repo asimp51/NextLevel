@@ -35,6 +35,7 @@ using Abp.Runtime.Session;
 using GRC.RiskManagement.RiskTypeSeedingJob;
 using GRC.Storage;
 using System;
+using GRC.RiskManagement.Dtos;
 
 namespace GRC.Organizations
 {
@@ -112,6 +113,7 @@ namespace GRC.Organizations
 
         }
 
+    
 
         public async Task<ListResultDto<OrganizationUnitDto>> GetOrganizationUnits()
         {
@@ -134,11 +136,11 @@ namespace GRC.Organizations
         Code = ou.Code
     }).ToListAsync();
 
-            var data = (from ouUser in _userOrganizationUnitRepository.GetAll()
-                                               join ou in _organizationUnitRepository.GetAll() on ouUser.OrganizationUnitId equals ou.Id
-                                             //  join user in UserManager.Users on ouUser.UserId equals user.Id
-                                               where ou.ParentId == null
-                                               select ou.Id).ToList();
+            //var data = (from ouUser in _userOrganizationUnitRepository.GetAll()
+            //                                   join ou in _organizationUnitRepository.GetAll() on ouUser.OrganizationUnitId equals ou.Id
+            //                                 //  join user in UserManager.Users on ouUser.UserId equals user.Id
+            //                                   where ou.ParentId == null
+            //                                   select ou.Id).ToList();
 
             //var OrganizationUnitUserCount= organizationUnits.Where(c => data.Contains((long)c.ParentId)).ToList()
             //  .GroupBy(x => x.ParentId)

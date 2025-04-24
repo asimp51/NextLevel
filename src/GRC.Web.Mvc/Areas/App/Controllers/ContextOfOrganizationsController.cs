@@ -17,6 +17,9 @@ using GRC.Web.Areas.App.Models.RiskAppetites;
 using DocumentFormat.OpenXml.Office2010.Excel;
 using GRC.BCM.Dtos;
 using GRC.Web.Areas.App.Models.BIProcesses;
+using GRC.Web.Areas.App.Models.OrganizationUnits;
+using GRC.Organizations.Dto;
+using GRC.Common;
 
 namespace GRC.Web.Areas.App.Controllers
 {
@@ -31,9 +34,11 @@ namespace GRC.Web.Areas.App.Controllers
         private readonly IRepository<ContextIssue> _contextIssueRepository;
         private readonly IRepository<ContextImpact> _contextImpactRepository;
         private readonly IContextIssuesAppService _contextIssuesAppService;
+        private readonly ISectorsAppService _sectorsAppService;
 
-        public ContextOfOrganizationsController(IRepository<ContextImpact> contextImpactRepository,IRepository<ContextIssue> contextIssueRepository,IRepository<InterestedPartyIssue> interestedPartyIssueRepository,IRepository<InterestedParty> interestedPartyRepository,IContextIssuesAppService contextIssuesAppService,IRepository<OrganizationUnit, long> lookup_organizationUnitRepository,IRepository<ContextOfOrganization> contextOfOrganizationRepository)
+        public ContextOfOrganizationsController(ISectorsAppService sectorsAppService,IRepository<ContextImpact> contextImpactRepository,IRepository<ContextIssue> contextIssueRepository,IRepository<InterestedPartyIssue> interestedPartyIssueRepository,IRepository<InterestedParty> interestedPartyRepository,IContextIssuesAppService contextIssuesAppService,IRepository<OrganizationUnit, long> lookup_organizationUnitRepository,IRepository<ContextOfOrganization> contextOfOrganizationRepository)
         {
+            _sectorsAppService = sectorsAppService;
             _contextOfOrganizationRepository = contextOfOrganizationRepository;
             _lookup_organizationUnitRepository = lookup_organizationUnitRepository;
             _contextIssuesAppService = contextIssuesAppService;
@@ -68,10 +73,12 @@ namespace GRC.Web.Areas.App.Controllers
 
         public async Task<PartialViewResult> GetCompanyInfo(long Id)
         {
-            var viewModel = new CreateOrEditContextOfOrganizationViewModel()
+            GetOrganizationUnitForEditOutput getOrganizationUnitForEditOutput;
+            getOrganizationUnitForEditOutput = await _contextIssuesAppService.GetContextOfOrganization(Id);
+            var viewModel = new CreateOrEditOrganizationUnitViewModel()
             {
-                //ContextOfOrganization = ContextOfOrganization,
-                ContextOrganizationUnitList = await _contextIssuesAppService.GetAllOrganizationUnitDepartmentsForTableDropdown(Id),
+                ContextOfOrganization = getOrganizationUnitForEditOutput.ContextOfOrganization,
+                SectorsList= await _contextIssuesAppService.GetAllSector(),
             };
 
             return PartialView("_GetCompanyInfo", viewModel);

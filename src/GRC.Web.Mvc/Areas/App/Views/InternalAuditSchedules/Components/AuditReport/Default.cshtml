@@ -9,10 +9,10 @@
     var MainClause = ViewBag.MainClause;
     var MainClausePer = ViewBag.MainClausePer;
     int MainCount = MainClause.Count;
-    int auditPlanId = ViewBag.auditPlanId;
+    var auditPlanId = ViewBag.auditPlanId;
     int scheduleId = AuditDetail.InternalAuditSchedule.Id;
     IEnumerable<dynamic> finding = ViewBag.findings;
-    int Type = ViewBag.Type;
+    var Type = ViewBag.Type;
     var finding1 = ViewBag.findingCount1;
     var finding2 = ViewBag.findingCount2;
     var finding3 = ViewBag.findingCount3;
@@ -1919,7 +1919,7 @@ else
     $(document).on("click", "#generatereport", function (e) {
         debugger;
         e.stopImmediatePropagation();
-var url = "/App/InternalAuditSchedules/Report/?id=" + '@(auditPlanId)' + "&Type=" + '@(Type)';
+    var url = "/App/InternalAuditSchedules/Report/?id=" + $("#planIdf").val() + "&Type=" + $("#typef").val();
     window.open(url, '_blank');
 
      @*    $.ajax({

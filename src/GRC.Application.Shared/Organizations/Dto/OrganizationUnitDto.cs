@@ -24,6 +24,33 @@ namespace GRC.Organizations.Dto
         public int MemberCount { get; set; }
         
         public int RoleCount { get; set; }
+
+        public virtual string Vision { get; set; }
+
+        public virtual string Mission { get; set; }
+        public virtual string Values { get; set; }
+        public virtual string Sectors { get; set; }
+        public virtual int? Sector { get; set; }
+
+        public virtual string QualityPolicy { get; set; }
+
+        public virtual string Scope { get; set; }
+
+        public virtual string Products { get; set; }
+
+        public virtual int? CompanySize { get; set; }
+        public virtual int? CountryId { get; set; }
+        public virtual string Address { get; set; }
+
+        public virtual string Locations { get; set; }
+        public virtual string OrganizationalChart { get; set; }
+        public virtual string Sections { get; set; }
+        public virtual string Stakeholders { get; set; }
+
+        public virtual string Standards { get; set; }
+
+        public virtual string PESTEL { get; set; }
+        public virtual string SWOT { get; set; }
     }
 
     public class OUListItem
@@ -42,5 +69,11 @@ namespace GRC.Organizations.Dto
     public class OUListGroup
     {
          public string Name { get; set; }
+    }
+
+    public class GetOrganizationUnitForEditOutput
+    {
+        public OrganizationUnitDto ContextOfOrganization { get; set; }
+
     }
 }
