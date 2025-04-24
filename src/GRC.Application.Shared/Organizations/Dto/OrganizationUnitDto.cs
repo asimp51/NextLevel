@@ -2,6 +2,7 @@
 using Microsoft.AspNetCore.Mvc.Rendering;
 using System.ComponentModel.DataAnnotations;
 using System;
+using System.Collections.Generic;
 
 namespace GRC.Organizations.Dto
 {
@@ -51,8 +52,26 @@ namespace GRC.Organizations.Dto
 
         public virtual string PESTEL { get; set; }
         public virtual string SWOT { get; set; }
-    }
+        public List<Locations> LocationsList { get; set; }
+        public List<Standards> StandardsList { get; set; }
 
+    }
+    public class Standards
+    {
+        public string Name { get; set; }
+        public string Scope { get; set; }
+        public string Applicability { get; set; }
+        public string IntendedResult { get; set; }
+
+    }
+    public class Locations
+    {
+        public string Name { get; set; }
+        public string Type { get; set; }
+        public string Country { get; set; }
+        public string Address { get; set; }
+
+    }
     public class OUListItem
     {
      
@@ -74,6 +93,8 @@ namespace GRC.Organizations.Dto
     public class GetOrganizationUnitForEditOutput
     {
         public OrganizationUnitDto ContextOfOrganization { get; set; }
+        public List<Locations> LocationsList { get; set; }
+        public List<Standards> StandardsList { get; set; }
 
     }
 }

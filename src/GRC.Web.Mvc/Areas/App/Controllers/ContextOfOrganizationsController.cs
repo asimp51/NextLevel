@@ -20,6 +20,14 @@ using GRC.Web.Areas.App.Models.BIProcesses;
 using GRC.Web.Areas.App.Models.OrganizationUnits;
 using GRC.Organizations.Dto;
 using GRC.Common;
+using Azure.AI.OpenAI;
+using Azure;
+using Microsoft.AspNetCore.Http;
+using OpenAI.Chat;
+using System.ClientModel;
+using Microsoft.Extensions.Configuration;
+using GRC.Configuration;
+using Microsoft.Rest.Azure;
 
 namespace GRC.Web.Areas.App.Controllers
 {
@@ -35,8 +43,9 @@ namespace GRC.Web.Areas.App.Controllers
         private readonly IRepository<ContextImpact> _contextImpactRepository;
         private readonly IContextIssuesAppService _contextIssuesAppService;
         private readonly ISectorsAppService _sectorsAppService;
+        private readonly IConfigurationRoot _appConfiguration;
 
-        public ContextOfOrganizationsController(ISectorsAppService sectorsAppService,IRepository<ContextImpact> contextImpactRepository,IRepository<ContextIssue> contextIssueRepository,IRepository<InterestedPartyIssue> interestedPartyIssueRepository,IRepository<InterestedParty> interestedPartyRepository,IContextIssuesAppService contextIssuesAppService,IRepository<OrganizationUnit, long> lookup_organizationUnitRepository,IRepository<ContextOfOrganization> contextOfOrganizationRepository)
+        public ContextOfOrganizationsController(IAppConfigurationAccessor configurationAccessor,ISectorsAppService sectorsAppService,IRepository<ContextImpact> contextImpactRepository,IRepository<ContextIssue> contextIssueRepository,IRepository<InterestedPartyIssue> interestedPartyIssueRepository,IRepository<InterestedParty> interestedPartyRepository,IContextIssuesAppService contextIssuesAppService,IRepository<OrganizationUnit, long> lookup_organizationUnitRepository,IRepository<ContextOfOrganization> contextOfOrganizationRepository)
         {
             _sectorsAppService = sectorsAppService;
             _contextOfOrganizationRepository = contextOfOrganizationRepository;
@@ -46,6 +55,8 @@ namespace GRC.Web.Areas.App.Controllers
             _interestedPartyIssueRepository = interestedPartyIssueRepository;
             _contextIssueRepository = contextIssueRepository;
             _contextImpactRepository = contextImpactRepository;
+            _appConfiguration = configurationAccessor.Configuration;
+
         }
         [AbpMvcAuthorize(AppPermissions.Pages_ContextOfOrganizations_Create, AppPermissions.Pages_ContextOfOrganizations_Edit)]
         public async Task<ActionResult> Index()
@@ -77,7 +88,10 @@ namespace GRC.Web.Areas.App.Controllers
             getOrganizationUnitForEditOutput = await _contextIssuesAppService.GetContextOfOrganization(Id);
             var viewModel = new CreateOrEditOrganizationUnitViewModel()
             {
+                //ContextOrganizationUnitList = await _contextIssuesAppService.GetAllOrganizationUnitDepartmentsForTableDropdown(Id),
                 ContextOfOrganization = getOrganizationUnitForEditOutput.ContextOfOrganization,
+                LocationList=getOrganizationUnitForEditOutput.LocationsList,
+                StandardList= getOrganizationUnitForEditOutput.StandardsList,
                 SectorsList= await _contextIssuesAppService.GetAllSector(),
             };
 
@@ -130,6 +144,80 @@ namespace GRC.Web.Areas.App.Controllers
 
 
             return PartialView("_ContextBook", viewModel);
+        }
+
+
+
+        public async Task GetResult(string Company, string Scope, string Country)
+        {
+            var response = Response;
+            response.Headers.Add("Content-Type", "text/event-stream");
+
+            string endpoint = _appConfiguration["AzureOpenAI:EndPoint"];
+            string apiKey = _appConfiguration["AzureOpenAI:Key"];
+            AzureOpenAIClient azureClient;
+
+            try
+            {
+                azureClient = new AzureOpenAIClient(new Uri(endpoint), new AzureKeyCredential(apiKey));
+            }
+            catch (Exception ex)
+            {
+                await response.WriteAsync($"data: Error initializing AzureOpenAIClient: {ex.Message}\n\n");
+                await response.Body.FlushAsync();
+                return;
+            }
+
+            ChatClient chatClient = azureClient.GetChatClient("MyNextLevelAIDeployment");
+
+            try
+            {
+                var completionUpdates = chatClient.CompleteChatStreaming(
+                    new UserChatMessage($"You are a Management Consultant assisting an organization named {Company}. " +
+                                        $"The organization is primarily involved in the business of {Scope} in the {Country}. " +
+                                        $"Please identify their interested parties (individual or group of people) who could impact the organization, " +
+                                        $"or the organization can impact them in both positive and negative terms. " +
+                                        $"Also list the needs and expectations of each interested party and the possible risks when the organization fails to meet their needs and expectations " +
+                                        $"and opportunities when the needs and expectations are met. " +
+                                        $"Your answer must be in an HTML format with five columns (S/No, Interested Parties, Needs and Expectations, Risks, Opportunities).start with tbody")
+                );
+
+                // Write the opening table tag once
+                await response.WriteAsync("data: <table border='1'><thead><tr><th>S/No</th><th><img width='35px' src=\"/Images/engagement.png\" alt=\"Interested Parties\" />Interested Parties</th><th><img width='35px' src=\"/Images/needs.png\" alt=\"Needs and Expectations\" />Needs and Expectations</th><th><img width='35px' src=\"/Images/risk.png\" alt=\"Risks\" />Risks</th><th><img width='35px' src=\"/Images/opportunity.png\" alt=\"Opportunities\" />Opportunities</th></tr></thead><tbody>\n\n");
+                await response.Body.FlushAsync();
+               
+                foreach (var completionUpdate in completionUpdates)
+                {
+                    if (completionUpdate.FinishReason == ChatFinishReason.Stop)
+                    {
+                        // Write the closing table tag
+                        await response.WriteAsync("data: </tbody></table>\n\n");
+                        await response.Body.FlushAsync();
+                        return;
+                    }
+
+                    foreach (var contentPart in completionUpdate.ContentUpdate)
+                    {
+                        if (!string.IsNullOrWhiteSpace(contentPart.Text))
+                        {
+                            // Stream the rows incrementally
+                            await response.WriteAsync($"data: {contentPart.Text}\n\n");
+                            await response.Body.FlushAsync();
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                await response.WriteAsync($"data: Error processing OpenAI response: {ex.Message}\n\n");
+                await response.Body.FlushAsync();
+            }
+        }        
+
+        private async Task WriteStreamError(HttpResponse response, string errorMessage)
+        {
+            await response.WriteAsync($"data: {errorMessage}\n\n");
+            await response.Body.FlushAsync();
         }
 
         public ActionResult Setup()

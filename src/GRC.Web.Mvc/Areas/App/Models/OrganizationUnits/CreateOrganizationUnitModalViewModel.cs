@@ -1,4 +1,5 @@
-﻿using GRC.RiskManagement.Dtos;
+﻿using GRC.Inspection.Dtos;
+using GRC.RiskManagement.Dtos;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using System.Collections.Generic;
 
@@ -16,10 +17,14 @@ namespace GRC.Web.Areas.App.Models.OrganizationUnits
 
     public class CreateOrEditOrganizationUnitViewModel
     {
+        public List<RiskOrganizationUnitLookupTableDto> ContextOrganizationUnitList { get; set; }
+
         public Organizations.Dto.OrganizationUnitDto ContextOfOrganization { get; set; }
         public List<RiskHazardRiskTypeLookupTableDto> SectorsList { get; set; }
+        public List<Organizations.Dto.Locations> LocationList { get; set; }
+        public List<Organizations.Dto.Standards> StandardList { get; set; }
 
-        
+
         public List<SelectListItem> CompanySize { get; private set; } = new List<SelectListItem>
     {
         new SelectListItem { Value = "1", Text = "1-10" },

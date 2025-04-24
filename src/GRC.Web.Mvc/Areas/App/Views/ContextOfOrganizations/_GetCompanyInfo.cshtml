@@ -1,4 +1,13 @@
-﻿<div class="row">
+﻿@using System.Globalization
+@using GRC.Authorization
+@using GRC.Web.Areas.App.Models.OrganizationUnits
+@using GRC.Web.Areas.App.Startup
+@model CreateOrEditOrganizationUnitViewModel
+
+
+<form name="OrganizationUnitForm" role="form" novalidate class="form-validation">
+
+<div class="row">
     <div class="col-auto">
         <div id="myTab" class="nav flex-column nav-pills" id="v-pills-tab" role="tablist" aria-orientation="vertical">
 
@@ -68,89 +77,2051 @@
          
                     <div class="tab-pane fade show active" id="v-pills-home-1" role="tabpanel" aria-labelledby="v-pills-home-tab">
 
-                <div class="accordion accordion-outline" id="js_demo_accordion-3">
-                    <div class="card">
-                        <div class="card-header">
-                            <a href="javascript:void(0);" class="card-title collapsed" data-toggle="collapse" data-target="#js_demo_accordion-3a" aria-expanded="false">
-                                <i class="fal fa-file-medical-alt width-2 fs-xl"></i>
-                                Medical Records
-                                <span class="ml-auto">
-                                    <span class="collapsed-reveal">
-                                        <i class="fal fa-minus fs-xl"></i>
-                                    </span>
-                                    <span class="collapsed-hidden">
-                                        <i class="fal fa-plus fs-xl"></i>
-                                    </span>
-                                </span>
-                            </a>
-                        </div>
-                        <div id="js_demo_accordion-3a" class="collapse" data-parent="#js_demo_accordion-3" style="">
-                            <div class="card-body">
-                                Anim pariatur cliche reprehenderit, enim eiusmod high life accusamus terry richardson ad squid. 3 wolf moon officia aute, non cupidatat skateboard dolor brunch. Food truck quinoa nesciunt laborum eiusmod. Brunch 3 wolf moon tempor, sunt aliqua put a bird on it squid single-origin coffee nulla assumenda shoreditch et. Nihil anim keffiyeh helvetica, craft beer labore wes anderson cred nesciunt sapiente ea proident. Ad vegan excepteur butcher vice lomo. Leggings occaecat craft beer farm-to-table, raw denim aesthetic synth nesciunt you probably haven't heard of them accusamus labore sustainable VHS.
+                    <div class="form-row">
+                        <div class="col-md-1 mt-3"><img width="75px" src="data:image/png;base64,@Model.ContextOfOrganization.Image"></div>
+                        <div class="col-md-11 mb-3 ">
+                            <div class="form-group">
+                                <label class="form-label" for="objectiveLevelId">Organization's Name</label>
+
+                                <input class="form-control" id="OUName" readonly="" type="text">
+
                             </div>
+
+
                         </div>
                     </div>
-                    <div class="card">
-                        <div class="card-header">
-                            <a href="javascript:void(0);" class="card-title collapsed" data-toggle="collapse" data-target="#js_demo_accordion-3b" aria-expanded="false">
-                                <i class="fal fa-video width-2 fs-xl"></i>
-                                Video logs
-                                <span class="ml-auto">
-                                    <span class="collapsed-reveal">
-                                        <i class="fal fa-minus fs-xl"></i>
-                                    </span>
-                                    <span class="collapsed-hidden">
-                                        <i class="fal fa-plus fs-xl"></i>
-                                    </span>
-                                </span>
-                            </a>
-                        </div>
-                        <div id="js_demo_accordion-3b" class="collapse" data-parent="#js_demo_accordion-3" style="">
-                            <div class="card-body">
-                                Anim pariatur cliche reprehenderit, enim eiusmod high life accusamus terry richardson ad squid. 3 wolf moon officia aute, non cupidatat skateboard dolor brunch. Food truck quinoa nesciunt laborum eiusmod. Brunch 3 wolf moon tempor, sunt aliqua put a bird on it squid single-origin coffee nulla assumenda shoreditch et. Nihil anim keffiyeh helvetica, craft beer labore wes anderson cred nesciunt sapiente ea proident. Ad vegan excepteur butcher vice lomo. Leggings occaecat craft beer farm-to-table, raw denim aesthetic synth nesciunt you probably haven't heard of them accusamus labore sustainable VHS.
+                    <div class="form-row">
+                        <div class="col-md-1 mt-3"><img width="35px" src="/Images/sector.png"></div>
+                        <div class="col-md-11 mb-3 ">
+                            <div class="form-group">
+                                <label class="form-label" for="objectiveLevelId">Sector</label>
+
+                                @Html.DropDownList("sector", new SelectList(Model.SectorsList, "Id", "DisplayName", Model.ContextOfOrganization.Sector.ToString()), new { @class = "form-control" })
+
                             </div>
+
+
                         </div>
                     </div>
-                    <div class="card">
-                        <div class="card-header">
-                            <a href="javascript:void(0);" class="card-title collapsed" data-toggle="collapse" data-target="#js_demo_accordion-3c" aria-expanded="false">
-                                <i class="fal fa-first-aid width-2 fs-xl"></i>
-                                Medical history
-                                <span class="ml-auto">
-                                    <span class="collapsed-reveal">
-                                        <i class="fal fa-minus fs-xl"></i>
-                                    </span>
-                                    <span class="collapsed-hidden">
-                                        <i class="fal fa-plus fs-xl"></i>
-                                    </span>
-                                </span>
-                            </a>
-                        </div>
-                        <div id="js_demo_accordion-3c" class="collapse" data-parent="#js_demo_accordion-3" style="">
-                            <div class="card-body">
-                                Anim pariatur cliche reprehenderit, enim eiusmod high life accusamus terry richardson ad squid. 3 wolf moon officia aute, non cupidatat skateboard dolor brunch. Food truck quinoa nesciunt laborum eiusmod. Brunch 3 wolf moon tempor, sunt aliqua put a bird on it squid single-origin coffee nulla assumenda shoreditch et. Nihil anim keffiyeh helvetica, craft beer labore wes anderson cred nesciunt sapiente ea proident. Ad vegan excepteur butcher vice lomo. Leggings occaecat craft beer farm-to-table, raw denim aesthetic synth nesciunt you probably haven't heard of them accusamus labore sustainable VHS.
+
+                    <div class="form-row">
+                        <div class="col-md-1 mt-3"><img width="35px" src="/Images/list-to-do.png"></div>
+                        <div class="col-md-11 mb-3 ">
+                            <div class="form-group">
+                                <label class="form-label" for="objectiveLevelId">Activity Scope</label>
+
+                                <textarea rows="6" class="form-control" id="Scope" name="Scope">@Model.ContextOfOrganization.Scope</textarea>
                             </div>
+
+
                         </div>
                     </div>
-                </div>
+                    <div class="form-row">
+                        <div class="col-md-1 mt-3"><img width="35px" src="/Images/mechanic.png"></div>
+                        <div class="col-md-11 mb-3 ">
+                            <div class="form-group">
+                                <label class="form-label" for="objectiveLevelId">Products & Services</label>
+
+                                <textarea rows="6" class="form-control" id="Products" name="Products">@Model.ContextOfOrganization.Products</textarea>
+                            </div>
+
+
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="col-md-1 mt-3"><img width="35px" src="/Images/team.png"></div>
+                        <div class="col-md-11 mb-3 ">
+                            <div class="form-group">
+                                <label class="form-label" for="objectiveLevelId">Company Size</label>
+
+                                @Html.DropDownList("CompanySize", new SelectList(Model.CompanySize, "Value", "Text", Model.ContextOfOrganization.CompanySize.ToString()), new { @class = "form-control" })
+
+                            </div>
+
+
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="col-md-1 mt-3"><img width="35px" src="/Images/location-pin.png"></div>
+                        <div class="col-md-3 mb-3 ">
+                            <div class="form-group">
+                                <label class="form-label" for="objectiveLevelId">Main Address</label>
+
+                                @Html.DropDownList("CountryId", new SelectList(Model.Countries, "Value", "Text", Model.ContextOfOrganization.CountryId.ToString()), new { @class = "form-control" })
+
+                            </div>
+
+
+                        </div>
+                        <div class="col-md-8 mt-4">
+                            <div class="form-group">
+
+                                <textarea rows="2" class="form-control" id="Address" name="Address">@Model.ContextOfOrganization.Address</textarea>
+
+                            </div>
+
+
+                        </div>
+                    </div>
+                    <div class="form-row mt-3">
+                        <div class="col-md-1 mt-3"><img width="35px" src="/Images/multiple.png"></div>
+                        <div class="col-md-11 mb-3">
+                            <label class="form-label" for="objectiveLevelId">Additional Locations (if any)</label>
+
+                            <div id="kt_repeater_12">
+
+                                <div data-repeater-list="Repeated" class="repeat">
+
+
+                                    @if (Model.LocationList.Count > 0)
+
+                                    {
+                                        int i = 1;
+
+                                        @foreach (var itm in Model.LocationList)
+                                        {
+                                            <div data-repeater-item="">
+                                                <div class="form-row">
+                                                    <div class="col-md-3 mb-3">
+                                                        <div class="form-group">
+                                                            <input class="form-control" id="Name" name="Name" type="text" placeholder="Location Name" value="@itm.Name"/>
+
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-md-2 mb-3">
+                                                        <div class="form-group">
+                                                            <input class="form-control" id="Type" name="Type" type="text" placeholder="LocationType" value="@itm.Type" />
+
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-md-2 mb-3">
+                                                        <div class="form-group">
+                                                            <input class="form-control" id="Country" name="Country" placeholder="Country" type="text" value="@itm.Country" />
+
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-md-3 mb-3">
+                                                        <div class="form-group">
+                                                            <input class="form-control" id="Address" name="Address" placeholder="Address" type="text" value="@itm.Address" />
+
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-md-1 mb-3" data-repeater-delete="">
+                                                            <span>
+                                                                <i class="fal fa-trash mt-3"></i>
+                                                            </span>
+                                                        </div>
+
+                                                </div>
+                                            </div>
+
+                                        }
+                                    }
+                                    else
+                                    {
+                                        <div data-repeater-item="">
+
+                                            <div class="form-row">
+                                                <div class="col-md-12 mb-3">
+                                                    <div class="row">
+                                                        <div class="col-md-3 mb-3">
+                                                            <div class="form-group">
+                                                                <input class="form-control" id="Name" placeholder="Location Name" name="Name" type="text" value="" />
+
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-md-2 mb-3">
+                                                            <div class="form-group">
+                                                                <input class="form-control" id="Type" placeholder="Location Type" name="Type" type="text" value="" />
+
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-md-2 mb-3">
+                                                            <div class="form-group">
+                                                                <input class="form-control" id="Country" placeholder="Country" name="Country" type="text" value="" />
+
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-md-4 mb-3">
+                                                            <div class="form-group">
+                                                                <input class="form-control" id="Address" name="Address" placeholder="Address" type="text" value="" />
+
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-md-1 mb-3" data-repeater-delete="">
+                                                            <span >
+                                                                <i class="fal fa-trash mt-3"></i>
+                                                            </span>
+                                                        </div>
+                                                    </div>
+                                                </div>
+
+                                                @*<div class="col-md-1 mb-3">
+                                                <div class="form-group">
+                                                    <a class="btn btn-outline-default waves-effect waves-themed" href="javascript:void(0);" data-repeater-delete="" rel="tooltip" title="" data-placement="bottom" data-original-title="Delete">
+                                                        <strong><i class="fal fa-trash-alt"></i></strong>
+                                                    </a>
+                                                </div>
+                                            </div>*@
+
+                                            </div>
+                                        </div>
+
+                                    }
+                                </div>
+
+                                <div class="row">
+                                    <div class="col-lg-3">
+                                        <div data-repeater-create="" id="addHazard10" class="deletebutton btn-sm btn-primary">
+                                            <i class="la la-plus"></i>@L("Add")
+                                        </div>
+
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+
+                        </div>
+                    </div>
+                       
                     </div>
                
                     <div class="tab-pane fade" id="v-pills-home-2" role="tabpanel" aria-labelledby="v-pills-home-tab">
                     </div>
 
                <div class="tab-pane fade" id="v-pills-home-3" role="tabpanel" aria-labelledby="v-pills-home-tab">
+                    <div class="form-row">
+                        <div class="col-md-1 mt-3"><img width="35px" src="/Images/vision.png"></div>
+                        <div class="col-md-11 mb-3 ">
+                            <div class="form-group">
+                                <label class="form-label" for="objectiveLevelId">Vision</label>
+
+                                <textarea rows="6" class="form-control" id="Vision" name="Vision">@Model.ContextOfOrganization.Vision</textarea>
+                            </div>
+
+
+                        </div>
+                    </div>
+                     <div class="form-row">
+                        <div class="col-md-1 mt-3"><img width="35px" src="/Images/company.png"></div>
+                        <div class="col-md-11 mb-3 ">
+                            <div class="form-group">
+                                <label class="form-label" for="objectiveLevelId">Mission</label>
+
+                                <textarea rows="6" class="form-control" id="Mission" name="Mission">@Model.ContextOfOrganization.Mission</textarea>
+                            </div>
+
+
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="col-md-1 mt-3"><img width="35px" src="/Images/values.png"></div>
+                        <div class="col-md-11 mb-3 ">
+                            <div class="form-group">
+                                <label class="form-label" for="objectiveLevelId">Values</label>
+
+                                <textarea rows="6" class="form-control" id="Values" name="Values">@Model.ContextOfOrganization.Values</textarea>
+                            </div>
+
+
+                        </div>
+                    </div>
+
                     </div>
 
                      <div class="tab-pane fade" id="v-pills-home-4" role="tabpanel" aria-labelledby="v-pills-home-tab">
+                    <div  class="AIbutton10 btn btn-sm  btn-pills waves-effect waves-themed">
+                        <span><img height="50px" src="~/Images/robot2.gif" /></span> <b><u>@L("AskZaki")</u></b>
+                    </div>
+                    <div class="d-none" id="tableContainerHidden"></div>
+                    <div id="tableContainer"></div>
                     </div>
 
                      <div class="tab-pane fade" id="v-pills-home-5" role="tabpanel" aria-labelledby="v-pills-home-tab">
+
+                    <div class="form-row">
+                        <div class="col-md-1 mt-3"><img width="35px" src="/Images/learning.png"></div>
+                        <div class="col-md-11 mb-3">
+
+                            <div id="kt_repeater_13">
+
+                                <div data-repeater-list="Repeated" class="repeat">
+
+
+                                    @if (Model.StandardList.Count > 0)
+
+                                    {
+                                        int i = 1;
+
+                                        @foreach (var itm in Model.StandardList)
+                                        {
+                                            <div data-repeater-item="">
+                                                <div class="row">
+                                                    <div class="col-md-12 mb-3">
+                                                        <div class="form-group">
+                                                            <label class="form-label" for="objectiveLevelId">Standard</label>
+
+                                                            <input class="form-control" id="Name" name="Name" placeholder="Name" type="text" value="@itm.Name" />
+
+                                                          
+                                                        </div>
+                                                    </div>
+
+
+                                                </div>
+                                                <div class="row">
+                                                    <div class="col-md-12 mb-3">
+                                                        <div class="form-group">
+                                                            <label class="form-label" for="objectiveLevelId">Determined Scope</label>
+
+                                                            <textarea rows="6" class="form-control" id="Scope" name="Scope">@itm.Scope</textarea>
+
+
+                                                        </div>
+                                                    </div>
+
+
+                                                </div>
+                                                   <div class="row">
+                                                    <div class="col-md-12 mb-3">
+                                                        <div class="form-group">
+                                                            <label class="form-label" for="objectiveLevelId">Applicability</label>
+
+                                                            <textarea rows="6" class="form-control" id="Applicability" name="Applicability">@itm.Applicability</textarea>
+
+                                                        </div>
+                                                    </div>
+
+
+                                                </div>
+                                                <div class="row">
+                                                    <div class="col-md-12 mb-3">
+                                                        <div class="form-group">
+                                                            <label class="form-label" for="objectiveLevelId">Intended Results</label>
+
+                                                            <textarea rows="6" class="form-control" id="IntendedResult" name="IntendedResult">@itm.IntendedResult</textarea>
+
+                                                        </div>
+                                                    </div>
+
+
+                                                </div>
+                                                <div class="row">
+                                                    <div class="col-md-12 mb-3">
+
+
+                                                            <div data-repeater-delete="">
+                                                                <span>
+                                                                    <i class="fal fa-trash"></i>
+                                                                </span>
+                                                            </div>
+
+                                                    </div>
+
+
+                                                </div>
+                                            </div>
+
+                                        }
+                                    }
+                                    else
+                                    {
+                                        <div data-repeater-item="">
+
+                                            <div class="row">
+                                                <div class="col-md-12 mb-3">
+                                                    <div class="form-group">
+                                                        <label class="form-label" for="objectiveLevelId">Standard</label>
+
+                                                        <input class="form-control" id="Name" name="Name" placeholder="Name" type="text" value="" />
+
+                                                       
+                                                    </div>
+                                                </div>
+
+
+                                            </div>
+                                            <div class="row">
+                                                <div class="col-md-12 mb-3">
+                                                    <div class="form-group">
+                                                        <label class="form-label" for="objectiveLevelId">Determined Scope</label>
+
+                                                        <textarea rows="6" class="form-control" id="Scope" name="Scope"></textarea>
+
+
+                                                    </div>
+                                                </div>
+
+
+                                            </div>
+                                            <div class="row">
+                                                <div class="col-md-12 mb-3">
+                                                    <div class="form-group">
+                                                        <label class="form-label" for="objectiveLevelId">Applicability</label>
+
+                                                        <textarea rows="6" class="form-control" id="Applicability" name="Applicability"></textarea>
+
+                                                    </div>
+                                                </div>
+
+
+                                            </div>
+                                            <div class="row">
+                                                <div class="col-md-12 mb-3">
+                                                    <div class="form-group">
+                                                        <label class="form-label" for="objectiveLevelId">Intended Results</label>
+
+                                                        <textarea rows="6" class="form-control" id="IntendedResult" name="IntendedResult"></textarea>
+
+                                                    </div>
+                                                </div>
+
+
+                                            </div>
+                                            <div class="row">
+                                                <div class="col-md-12 mb-3">
+
+
+                                                    <div data-repeater-delete="">
+                                                        <span>
+                                                            <i class="fal fa-trash"></i>
+                                                        </span>
+                                                    </div>
+
+                                                </div>
+
+
+                                            </div>
+                                        </div>
+
+                                    }
+                                </div>
+
+                                <div class="row">
+                                    <div class="col-lg-3">
+                                        <div data-repeater-create="" id="addHazard10" class="deletebutton btn-sm btn-primary">
+                                            <i class="la la-plus"></i>@L("Add")
+                                        </div>
+
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+
+                        </div>
+                    </div>
                     </div>
 
                      <div class="tab-pane fade" id="v-pills-home-6" role="tabpanel" aria-labelledby="v-pills-home-tab">
+                    <!DOCTYPE html>
+                    <html lang="en">
+                    <head>
+                        <meta charset="UTF-8">
+                        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+                        <title>Advanced PESTEL Analysis with AI Assistant</title>
+                        <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+                        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+                        <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+                       
+                    </head>
+                    <body>
+                        <div class="container">
+                            <header class="header1">
+                                <h1>Advanced PESTEL Analysis</h1>
+                                <p class="subtitle">Strategic environmental scanning with AI-powered insights</p>
+                            </header>
+
+                            <input type="text" id="topic" class="topic-input" placeholder="Enter your company, product, or project name...">
+
+                            <div class="">
+                                <div>
+                                    <!-- AI Assistant Section -->
+                                    <div class="ai-assistant">
+                                        <div class="ai-header">
+                                            <div class="ai-avatar">P</div>
+                                            <div>
+                                                <div class="ai-title">PESTEL AI Assistant</div>
+                                                <div class="ai-subtitle">I'll help you analyze external factors affecting your business</div>
+                                            </div>
+                                        </div>
+
+                                        <div class="chat-container" id="chatContainer">
+                                            <div class="message message-bot">
+                                                <div class="message-content bot-message">
+                                                    Hello! I'm your PESTEL analysis assistant. Let me ask you a few questions to help analyze external factors affecting your business.
+                                                </div>
+                                                <div class="message-time">Just now</div>
+                                            </div>
+                                        </div>
+
+                                        <div class="typing-indicator" id="typingIndicator">
+                                            <span class="typing-dot"></span>
+                                            <span class="typing-dot"></span>
+                                            <span class="typing-dot"></span>
+                                        </div>
+
+                                        <div class="chat-input-container">
+                                            <input type="text" class="chat-input" id="userInput" placeholder="Type your answer here...">
+                                            <button class="send-btn" id="sendBtn">
+                                                <i class="fas fa-paper-plane"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+
+
+                                    <div>
+                                        <!-- PESTEL Analysis Section -->
+                                        <div class="controls">
+                                            <button id="generateAI" class="btn ai-btn">
+                                                <i class="fas fa-robot"></i> Generate with AI
+                                            </button>
+                                            <div style="display: flex; gap: 10px;">
+                                                <button id="saveBtn" class="btn save-btn">
+                                                    <i class="fas fa-save"></i> Save Analysis
+                                                </button>
+                                                <button id="resetBtn" class="btn reset-btn">
+                                                    <i class="fas fa-trash"></i> Reset All
+                                                </button>
+                                            </div>
+                                        </div>
+
+                                        <div class="pestel-container">
+                                            <!-- Political -->
+                                            <div class="pestel-box political">
+                                                <div class="pestel-header">
+                                                    <div class="pestel-icon">
+                                                        <i class="fas fa-landmark"></i>
+                                                    </div>
+                                                    <h3 class="pestel-title">Political</h3>
+                                                </div>
+                                                <p class="pestel-description">Government policies, regulations, and political stability</p>
+
+                                                <div class="item-list" id="politicalList">
+                                                    <!-- Items will be added here -->
+                                                </div>
+
+                                                <div class="input-group">
+                                                    <input type="text" class="item-input" id="newPolitical" placeholder="Add a political factor...">
+                                                    <button class="add-btn" id="addPoliticalBtn">
+                                                        <i class="fas fa-plus"></i>
+                                                    </button>
+                                                </div>
+                                            </div>
+
+                                            <!-- Economic -->
+                                            <div class="pestel-box economic">
+                                                <div class="pestel-header">
+                                                    <div class="pestel-icon">
+                                                        <i class="fas fa-chart-line"></i>
+                                                    </div>
+                                                    <h3 class="pestel-title">Economic</h3>
+                                                </div>
+                                                <p class="pestel-description">Economic growth, interest rates, exchange rates</p>
+
+                                                <div class="item-list" id="economicList">
+                                                    <!-- Items will be added here -->
+                                                </div>
+
+                                                <div class="input-group">
+                                                    <input type="text" class="item-input" id="newEconomic" placeholder="Add an economic factor...">
+                                                    <button class="add-btn" id="addEconomicBtn">
+                                                        <i class="fas fa-plus"></i>
+                                                    </button>
+                                                </div>
+                                            </div>
+
+                                            <!-- Social -->
+                                            <div class="pestel-box social">
+                                                <div class="pestel-header">
+                                                    <div class="pestel-icon">
+                                                        <i class="fas fa-users"></i>
+                                                    </div>
+                                                    <h3 class="pestel-title">Social</h3>
+                                                </div>
+                                                <p class="pestel-description">Cultural trends, demographics, consumer behavior</p>
+
+                                                <div class="item-list" id="socialList">
+                                                    <!-- Items will be added here -->
+                                                </div>
+
+                                                <div class="input-group">
+                                                    <input type="text" class="item-input" id="newSocial" placeholder="Add a social factor...">
+                                                    <button class="add-btn" id="addSocialBtn">
+                                                        <i class="fas fa-plus"></i>
+                                                    </button>
+                                                </div>
+                                            </div>
+
+                                            <!-- Technological -->
+                                            <div class="pestel-box technological">
+                                                <div class="pestel-header">
+                                                    <div class="pestel-icon">
+                                                        <i class="fas fa-microchip"></i>
+                                                    </div>
+                                                    <h3 class="pestel-title">Technological</h3>
+                                                </div>
+                                                <p class="pestel-description">Innovations, automation, R&D activity</p>
+
+                                                <div class="item-list" id="technologicalList">
+                                                    <!-- Items will be added here -->
+                                                </div>
+
+                                                <div class="input-group">
+                                                    <input type="text" class="item-input" id="newTechnological" placeholder="Add a technological factor...">
+                                                    <button class="add-btn" id="addTechnologicalBtn">
+                                                        <i class="fas fa-plus"></i>
+                                                    </button>
+                                                </div>
+                                            </div>
+
+                                            <!-- Environmental -->
+                                            <div class="pestel-box environmental">
+                                                <div class="pestel-header">
+                                                    <div class="pestel-icon">
+                                                        <i class="fas fa-leaf"></i>
+                                                    </div>
+                                                    <h3 class="pestel-title">Environmental</h3>
+                                                </div>
+                                                <p class="pestel-description">Climate change, sustainability, environmental regulations</p>
+
+                                                <div class="item-list" id="environmentalList">
+                                                    <!-- Items will be added here -->
+                                                </div>
+
+                                                <div class="input-group">
+                                                    <input type="text" class="item-input" id="newEnvironmental" placeholder="Add an environmental factor...">
+                                                    <button class="add-btn" id="addEnvironmentalBtn">
+                                                        <i class="fas fa-plus"></i>
+                                                    </button>
+                                                </div>
+                                            </div>
+
+                                            <!-- Legal -->
+                                            <div class="pestel-box legal">
+                                                <div class="pestel-header">
+                                                    <div class="pestel-icon">
+                                                        <i class="fas fa-gavel"></i>
+                                                    </div>
+                                                    <h3 class="pestel-title">Legal</h3>
+                                                </div>
+                                                <p class="pestel-description">Legislation, consumer laws, employment laws</p>
+
+                                                <div class="item-list" id="legalList">
+                                                    <!-- Items will be added here -->
+                                                </div>
+
+                                                <div class="input-group">
+                                                    <input type="text" class="item-input" id="newLegal" placeholder="Add a legal factor...">
+                                                    <button class="add-btn" id="addLegalBtn">
+                                                        <i class="fas fa-plus"></i>
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                    <!-- Impact Assessment Section -->
+                                    <div class="infographics">
+                                        <div class="infographics-header">
+                                            <div class="infographics-icon">
+                                                <i class="fas fa-chart-bar"></i>
+                                            </div>
+                                            <h3 class="infographics-title">Factor Impact Assessment</h3>
+                                        </div>
+
+                                        <div class="factor-impact" id="factorImpact">
+                                            <div class="impact-item">
+                                                <div class="impact-label">Political</div>
+                                                <div class="impact-bar">
+                                                    <div class="impact-fill political-fill" style="width: 0%; background-color: var(--political);"></div>
+                                                </div>
+                                                <div class="impact-value">0</div>
+                                            </div>
+                                            <div class="impact-item">
+                                                <div class="impact-label">Economic</div>
+                                                <div class="impact-bar">
+                                                    <div class="impact-fill economic-fill" style="width: 0%; background-color: var(--economic);"></div>
+                                                </div>
+                                                <div class="impact-value">0</div>
+                                            </div>
+                                            <div class="impact-item">
+                                                <div class="impact-label">Social</div>
+                                                <div class="impact-bar">
+                                                    <div class="impact-fill social-fill" style="width: 0%; background-color: var(--social);"></div>
+                                                </div>
+                                                <div class="impact-value">0</div>
+                                            </div>
+                                            <div class="impact-item">
+                                                <div class="impact-label">Technological</div>
+                                                <div class="impact-bar">
+                                                    <div class="impact-fill technological-fill" style="width: 0%; background-color: var(--technological);"></div>
+                                                </div>
+                                                <div class="impact-value">0</div>
+                                            </div>
+                                            <div class="impact-item">
+                                                <div class="impact-label">Environmental</div>
+                                                <div class="impact-bar">
+                                                    <div class="impact-fill environmental-fill" style="width: 0%; background-color: var(--environmental);"></div>
+                                                </div>
+                                                <div class="impact-value">0</div>
+                                            </div>
+                                            <div class="impact-item">
+                                                <div class="impact-label">Legal</div>
+                                                <div class="impact-bar">
+                                                    <div class="impact-fill legal-fill" style="width: 0%; background-color: var(--legal);"></div>
+                                                </div>
+                                                <div class="impact-value">0</div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                              
+
+                                    <!-- Infographics Section -->
+                                    <div class="infographics">
+                                        <div class="infographics-header">
+                                            <div class="infographics-icon">
+                                                <i class="fas fa-chart-pie"></i>
+                                            </div>
+                                            <h3 class="infographics-title">PESTEL Distribution</h3>
+                                        </div>
+
+                                        <div class="chart-container">
+                                            <canvas id="pestelChart"></canvas>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <script>
+                            // AI Assistant functionality
+                            const pestelQuestions = [
+                                "What political factors (government policies, regulations) might affect your business?",
+                                "What economic trends (inflation, exchange rates) could impact your operations?",
+                                "What social or cultural changes are affecting your customers' behavior?",
+                                "What technological innovations could disrupt or benefit your industry?",
+                                "What environmental concerns or regulations are relevant to your business?",
+                                "What legal changes (employment laws, consumer protection) should you consider?"
+                            ];
+
+                            let currentQuestion = 0;
+                            let userResponses = [];
+                            let pestelData = {
+                                political: [],
+                                economic: [],
+                                social: [],
+                                technological: [],
+                                environmental: [],
+                                legal: []
+                            };
+
+                            // DOM Elements
+                            const chatContainer = document.getElementById('chatContainer');
+                            const userInput = document.getElementById('userInput');
+                            const sendBtn = document.getElementById('sendBtn');
+                            const typingIndicator = document.getElementById('typingIndicator');
+
+                            // PESTEL Input Elements
+                            const addPoliticalBtn = document.getElementById('addPoliticalBtn');
+                            const addEconomicBtn = document.getElementById('addEconomicBtn');
+                            const addSocialBtn = document.getElementById('addSocialBtn');
+                            const addTechnologicalBtn = document.getElementById('addTechnologicalBtn');
+                            const addEnvironmentalBtn = document.getElementById('addEnvironmentalBtn');
+                            const addLegalBtn = document.getElementById('addLegalBtn');
+
+                            // Initialize chat
+                            function initChat() {
+                                setTimeout(() => {
+                                    askQuestion(currentQuestion);
+                                }, 1500);
+                            }
+
+                            // Ask a question from AI Assistant
+                            function askQuestion(index) {
+                                if (index >= pestelQuestions.length) {
+                                    addBotMessage("Thank you for your answers! Now I can help generate a more comprehensive PESTEL analysis. Click 'Generate with AI' when you're ready.");
+                                    return;
+                                }
+
+                                addBotMessage(pestelQuestions[index]);
+                                currentQuestion = index;
+
+                                // Scroll to bottom of chat
+                                chatContainer.scrollTop = chatContainer.scrollHeight;
+                            }
+
+                            // Add bot message to chat
+                            function addBotMessage(text) {
+                                const messageDiv = document.createElement('div');
+                                messageDiv.className = 'message message-bot';
+
+                                const now = new Date();
+                                const timeString = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+                                messageDiv.innerHTML = `
+                                    <div class="message-content bot-message">${text}</div>
+                                    <div class="message-time">${timeString}</div>
+                                `;
+
+                                chatContainer.appendChild(messageDiv);
+
+                                // Show typing indicator
+                                typingIndicator.style.display = 'block';
+
+                                // Hide typing indicator after delay
+                                setTimeout(() => {
+                                    typingIndicator.style.display = 'none';
+
+                                    // Scroll to bottom of chat
+                                    chatContainer.scrollTop = chatContainer.scrollHeight;
+                                }, 1000);
+                            }
+
+                            // Add user message to chat
+                            function addUserMessage(text) {
+                                const messageDiv = document.createElement('div');
+                                messageDiv.className = 'message message-user';
+
+                                const now = new Date();
+                                const timeString = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+                                messageDiv.innerHTML = `
+                                    <div class="message-content user-message">${text}</div>
+                                    <div class="message-time">${timeString}</div>
+                                `;
+
+                                chatContainer.appendChild(messageDiv);
+
+                                // Store user response
+                                userResponses.push(text);
+
+                                // Scroll to bottom of chat
+                                chatContainer.scrollTop = chatContainer.scrollHeight;
+                            }
+
+                            // Handle send button click
+                            sendBtn.addEventListener('click', sendMessage);
+
+                            // Handle Enter key in chat input
+                            userInput.addEventListener('keypress', function(e) {
+                                if (e.key === 'Enter') {
+                                    sendMessage();
+                                }
+                            });
+
+                            // Send message function
+                            function sendMessage() {
+                                const message = userInput.value.trim();
+
+                                if (message) {
+                                    addUserMessage(message);
+                                    userInput.value = '';
+
+                                    // Ask next question after delay
+                                    setTimeout(() => {
+                                        askQuestion(currentQuestion + 1);
+                                    }, 1000);
+                                }
+                            }
+
+                            // Initialize chat when page loads
+                            window.addEventListener('DOMContentLoaded', initChat);
+
+                            // PESTEL Analysis Functionality
+                            // Add item to a PESTEL category
+                            function addItem(category) {
+                                const input = document.getElementById(`new${capitalizeFirstLetter(category)}`);
+                                const text = input.value.trim();
+
+                                if (text) {
+                                    const list = document.getElementById(`${category}List`);
+                                    const itemId = Date.now(); // Unique ID for the item
+
+                                    const itemDiv = document.createElement('div');
+                                    itemDiv.className = 'item';
+                                    itemDiv.id = `item-${itemId}`;
+                                    itemDiv.innerHTML = `
+                                        <div class="item-text">${text}</div>
+                                        <div class="item-actions">
+                                            <button class="item-btn edit-btn" onclick="editItem('${category}', ${itemId})">
+                                                <i class="fas fa-edit"></i>
+                                            </button>
+                                            <button class="item-btn delete-btn" onclick="removeItem('${category}', ${itemId})">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                        </div>
+                                    `;
+
+                                    list.appendChild(itemDiv);
+                                    input.value = ''; // Clear the input
+
+                                    // Add to pestelData
+                                    pestelData[category].push({
+                                        id: itemId,
+                                        text: text
+                                    });
+
+                                    // Update infographics
+                                    updateInfographics();
+                                }
+                            }
+
+                            // Remove item from a PESTEL category
+                            function removeItem(category, itemId) {
+                                const item = document.getElementById(`item-${itemId}`);
+                                if (item) {
+                                    item.remove();
+
+                                    // Remove from pestelData
+                                    pestelData[category] = pestelData[category].filter(item => item.id !== itemId);
+
+                                    // Update infographics
+                                    updateInfographics();
+                                }
+                            }
+
+                            // Edit item in a PESTEL category
+                            function editItem(category, itemId) {
+                                const item = document.getElementById(`item-${itemId}`);
+                                if (item) {
+                                    const textElement = item.querySelector('.item-text');
+                                    const currentText = textElement.textContent;
+                                    const newText = prompt('Edit item:', currentText);
+
+                                    if (newText !== null && newText.trim() !== '') {
+                                        textElement.textContent = newText.trim();
+
+                                        // Update pestelData
+                                        const itemIndex = pestelData[category].findIndex(item => item.id === itemId);
+                                        if (itemIndex !== -1) {
+                                            pestelData[category][itemIndex].text = newText.trim();
+                                        }
+
+                                        // Update infographics
+                                        updateInfographics();
+                                    }
+                                }
+                            }
+
+                            // Capitalize first letter of a string
+                            function capitalizeFirstLetter(string) {
+                                return string.charAt(0).toUpperCase() + string.slice(1);
+                            }
+
+                            // Generate AI analysis based on user responses
+                            document.getElementById('generateAI').addEventListener('click', function() {
+                                const topic = document.getElementById('topic').value.trim();
+
+                                if (!topic) {
+                                    alert('Please enter a topic first.');
+                                    return;
+                                }
+
+                                if (userResponses.length < pestelQuestions.length) {
+                                    alert('Please complete the conversation with the AI assistant first to get the best analysis.');
+                                    return;
+                                }
+
+                                // Show loading in the button
+                                const btn = this;
+                                const originalText = btn.innerHTML;
+                                btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Analyzing...';
+                                btn.disabled = true;
+
+                                // Simulate API call delay
+                                setTimeout(() => {
+                                    // Generate AI responses based on user input
+                                    const aiPolitical = generateAIResponse('political', userResponses);
+                                    const aiEconomic = generateAIResponse('economic', userResponses);
+                                    const aiSocial = generateAIResponse('social', userResponses);
+                                    const aiTechnological = generateAIResponse('technological', userResponses);
+                                    const aiEnvironmental = generateAIResponse('environmental', userResponses);
+                                    const aiLegal = generateAIResponse('legal', userResponses);
+
+                                    // Clear existing items and pestelData
+                                    document.getElementById('politicalList').innerHTML = '';
+                                    document.getElementById('economicList').innerHTML = '';
+                                    document.getElementById('socialList').innerHTML = '';
+                                    document.getElementById('technologicalList').innerHTML = '';
+                                    document.getElementById('environmentalList').innerHTML = '';
+                                    document.getElementById('legalList').innerHTML = '';
+                                    pestelData = {
+                                        political: [],
+                                        economic: [],
+                                        social: [],
+                                        technological: [],
+                                        environmental: [],
+                                        legal: []
+                                    };
+
+                                    // Add AI-generated items
+                                    aiPolitical.forEach(item => {
+                                        addAIItem('political', item);
+                                    });
+
+                                    aiEconomic.forEach(item => {
+                                        addAIItem('economic', item);
+                                    });
+
+                                    aiSocial.forEach(item => {
+                                        addAIItem('social', item);
+                                    });
+
+                                    aiTechnological.forEach(item => {
+                                        addAIItem('technological', item);
+                                    });
+
+                                    aiEnvironmental.forEach(item => {
+                                        addAIItem('environmental', item);
+                                    });
+
+                                    aiLegal.forEach(item => {
+                                        addAIItem('legal', item);
+                                    });
+
+                                    // Reset button
+                                    btn.innerHTML = originalText;
+                                    btn.disabled = false;
+
+                                    // Add message to chat
+                                    addBotMessage("I've generated a PESTEL analysis based on our conversation. Feel free to edit or add more items!");
+
+                                    // Update infographics
+                                    updateInfographics();
+
+                                }, 2000);
+                            });
+
+                            // Generate AI response based on category and user input
+                            function generateAIResponse(category, userInputs) {
+                                // In a real app, this would call an actual AI API
+                                // Here we simulate responses based on the category
+
+                                const responses = {
+                                    political: [
+                                        userInputs[0] || "Government stability and policy changes",
+                                        "Tax policy and trade regulations",
+                                        "Political stability in key markets",
+                                        "Government's position on corporate responsibility"
+                                    ],
+                                    economic: [
+                                        userInputs[1] || "Economic growth trends",
+                                        "Inflation and interest rates",
+                                        "Exchange rate fluctuations",
+                                        "Unemployment and labor costs"
+                                    ],
+                                    social: [
+                                        userInputs[2] || "Demographic changes",
+                                        "Cultural attitudes and lifestyle trends",
+                                        "Consumer buying patterns",
+                                        "Health consciousness and welfare"
+                                    ],
+                                    technological: [
+                                        userInputs[3] || "Emerging technologies",
+                                        "Automation and AI developments",
+                                        "R&D activity in your industry",
+                                        "Technology infrastructure"
+                                    ],
+                                    environmental: [
+                                        userInputs[4] || "Climate change regulations",
+                                        "Sustainability initiatives",
+                                        "Waste management policies",
+                                        "Energy consumption trends"
+                                    ],
+                                    legal: [
+                                        userInputs[5] || "Employment laws",
+                                        "Consumer protection regulations",
+                                        "Health and safety requirements",
+                                        "Industry-specific regulations"
+                                    ]
+                                };
+
+                                return responses[category];
+                            }
+
+                            // Helper function to add AI-generated items
+                            function addAIItem(category, text) {
+                                const list = document.getElementById(`${category}List`);
+                                const itemId = Date.now(); // Unique ID for the item
+
+                                const itemDiv = document.createElement('div');
+                                itemDiv.className = 'item';
+                                itemDiv.id = `item-${itemId}`;
+                                itemDiv.innerHTML = `
+                                    <div class="item-text">${text}</div>
+                                    <div class="item-actions">
+                                        <button class="item-btn edit-btn" onclick="editItem('${category}', ${itemId})">
+                                            <i class="fas fa-edit"></i>
+                                        </button>
+                                        <button class="item-btn delete-btn" onclick="removeItem('${category}', ${itemId})">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    </div>
+                                `;
+
+                                list.appendChild(itemDiv);
+
+                                // Add to pestelData
+                                pestelData[category].push({
+                                    id: itemId,
+                                    text: text
+                                });
+                            }
+
+                            // Save analysis
+                            document.getElementById('saveBtn').addEventListener('click', function() {
+                                const topic = document.getElementById('topic').value.trim();
+
+                                if (!topic) {
+                                    alert('Please enter a topic first.');
+                                    return;
+                                }
+
+                                const analysis = {
+                                    topic,
+                                    ...pestelData,
+                                    userResponses,
+                                    date: new Date().toISOString()
+                                };
+
+                                // In a real app, you would save this to a database or localStorage
+                                console.log('Analysis to save:', analysis);
+                                alert(`PESTEL analysis for "${topic}" has been saved to console. In a real app, this would be saved to your database.`);
+
+                                // Add message to chat
+                                addBotMessage("Your analysis has been saved! Would you like me to help with strategic recommendations based on this PESTEL analysis?");
+                            });
+
+                            // Reset all
+                            document.getElementById('resetBtn').addEventListener('click', function() {
+                                if (confirm('Are you sure you want to reset the entire analysis? This will clear all your inputs and the chat history.')) {
+                                    document.getElementById('topic').value = '';
+                                    document.getElementById('newPolitical').value = '';
+                                    document.getElementById('newEconomic').value = '';
+                                    document.getElementById('newSocial').value = '';
+                                    document.getElementById('newTechnological').value = '';
+                                    document.getElementById('newEnvironmental').value = '';
+                                    document.getElementById('newLegal').value = '';
+
+                                    document.getElementById('politicalList').innerHTML = '';
+                                    document.getElementById('economicList').innerHTML = '';
+                                    document.getElementById('socialList').innerHTML = '';
+                                    document.getElementById('technologicalList').innerHTML = '';
+                                    document.getElementById('environmentalList').innerHTML = '';
+                                    document.getElementById('legalList').innerHTML = '';
+
+                                    // Reset pestelData
+                                    pestelData = {
+                                        political: [],
+                                        economic: [],
+                                        social: [],
+                                        technological: [],
+                                        environmental: [],
+                                        legal: []
+                                    };
+
+                                    // Reset chat
+                                    document.getElementById('chatContainer').innerHTML = `
+                                        <div class="message message-bot">
+                                            <div class="message-content bot-message">
+                                                Hello! I'm your PESTEL analysis assistant. Let me ask you a few questions to help analyze external factors affecting your business.
+                                            </div>
+                                            <div class="message-time">Just now</div>
+                                        </div>
+                                    `;
+
+                                    currentQuestion = 0;
+                                    userResponses = [];
+
+                                    // Restart questions
+                                    setTimeout(() => {
+                                        askQuestion(currentQuestion);
+                                    }, 1500);
+
+                                    // Update infographics
+                                    updateInfographics();
+                                }
+                            });
+
+                            // Add event listeners for PESTEL item buttons
+                            addPoliticalBtn.addEventListener('click', () => addItem('political'));
+                            addEconomicBtn.addEventListener('click', () => addItem('economic'));
+                            addSocialBtn.addEventListener('click', () => addItem('social'));
+                            addTechnologicalBtn.addEventListener('click', () => addItem('technological'));
+                            addEnvironmentalBtn.addEventListener('click', () => addItem('environmental'));
+                            addLegalBtn.addEventListener('click', () => addItem('legal'));
+
+                            // Allow pressing Enter in inputs to add items
+                            document.querySelectorAll('.item-input').forEach(input => {
+                                input.addEventListener('keypress', function(e) {
+                                    if (e.key === 'Enter') {
+                                        const category = this.id.replace('new', '').toLowerCase();
+                                        addItem(category);
+                                    }
+                                });
+                            });
+
+                            // Chart and Infographics
+                            let pestelChart;
+
+                            function updateInfographics() {
+                                // Update Impact Assessment
+                                updateImpactAssessment();
+
+                                // Update Chart
+                                updateChart();
+                            }
+
+                            function updateImpactAssessment() {
+                                // Calculate impact scores (in a real app, this might be more sophisticated)
+                                const maxItems = Math.max(
+                                    pestelData.political.length,
+                                    pestelData.economic.length,
+                                    pestelData.social.length,
+                                    pestelData.technological.length,
+                                    pestelData.environmental.length,
+                                    pestelData.legal.length
+                                ) || 1; // Avoid division by zero
+
+                                // Update each factor's impact visualization
+                                updateImpactBar('political', pestelData.political.length, maxItems);
+                                updateImpactBar('economic', pestelData.economic.length, maxItems);
+                                updateImpactBar('social', pestelData.social.length, maxItems);
+                                updateImpactBar('technological', pestelData.technological.length, maxItems);
+                                updateImpactBar('environmental', pestelData.environmental.length, maxItems);
+                                updateImpactBar('legal', pestelData.legal.length, maxItems);
+                            }
+
+                            function updateImpactBar(factor, count, max) {
+                                const percentage = Math.round((count / max) * 100);
+                                document.querySelector(`.${factor}-fill`).style.width = `${percentage}%`;
+                                document.querySelector(`.${factor}-fill`).parentElement.nextElementSibling.textContent = count;
+                            }
+
+                            function updateChart() {
+                                const ctx = document.getElementById('pestelChart').getContext('2d');
+                                const data = {
+                                    labels: ['Political', 'Economic', 'Social', 'Technological', 'Environmental', 'Legal'],
+                                    datasets: [{
+                                        data: [
+                                            pestelData.political.length,
+                                            pestelData.economic.length,
+                                            pestelData.social.length,
+                                            pestelData.technological.length,
+                                            pestelData.environmental.length,
+                                            pestelData.legal.length
+                                        ],
+                                        backgroundColor: [
+                                            'var(--political)',
+                                            'var(--economic)',
+                                            'var(--social)',
+                                            'var(--technological)',
+                                            'var(--environmental)',
+                                            'var(--legal)'
+                                        ],
+                                        borderWidth: 1
+                                    }]
+                                };
+
+                                // Destroy previous chart if it exists
+                                if (pestelChart) {
+                                    pestelChart.destroy();
+                                }
+
+                                // Create new chart
+                                pestelChart = new Chart(ctx, {
+                                    type: 'doughnut',
+                                    data: data,
+                                    options: {
+                                        responsive: true,
+                                        maintainAspectRatio: false,
+                                        plugins: {
+                                            legend: {
+                                                position: 'bottom',
+                                            },
+                                            tooltip: {
+                                                callbacks: {
+                                                    label: function(context) {
+                                                        return `${context.label}: ${context.raw} items`;
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                });
+                            }
+
+                            // Initialize chart on page load
+                            window.addEventListener('load', function() {
+                                updateInfographics();
+                            });
+                        </script>
+                    </body>
+                </html>
                     </div>
 
             <div class="tab-pane fade" id="v-pills-home-7" role="tabpanel" aria-labelledby="v-pills-home-tab">
+                <!DOCTYPE html>
+                <html lang="en">
+                <head>
+                    <meta charset="UTF-8">
+                    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+                    <title>Advanced SWOT Analysis with AI Assistant</title>
+                    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+                    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+                    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+                   
+                </head>
+                <body>
+                    <div class="container">
+                        <header class="header1">
+                            <h1>Advanced SWOT Analysis</h1>
+                            <p class="subtitle">Strategic planning with AI-powered insights and visual analytics</p>
+                        </header>
+
+                        <input type="text" id="topic" class="topic-input" placeholder="Enter your company, product, or project name...">
+
+                        <div class="">
+                            <div>
+                                <!-- AI Assistant Section -->
+                                <div class="ai-assistant">
+                                    <div class="ai-header">
+                                        <div class="ai-avatar">Z</div>
+                                        <div>
+                                            <div class="ai-title">Zaki - Your AI Strategy Assistant</div>
+                                            <div class="ai-subtitle">I'll help you brainstorm SWOT factors by asking key questions</div>
+                                        </div>
+                                    </div>
+
+                                    <div class="chat-container" id="chatContainer">
+                                        <div class="message message-bot">
+                                            <div class="message-content bot-message">
+                                                Hello! I'm Zaki, your AI strategy assistant. Let me ask you a few questions to help generate a comprehensive SWOT analysis.
+                                            </div>
+                                            <div class="message-time">Just now</div>
+                                        </div>
+                                    </div>
+
+                                    <div class="typing-indicator" id="typingIndicator">
+                                        <span class="typing-dot"></span>
+                                        <span class="typing-dot"></span>
+                                        <span class="typing-dot"></span>
+                                    </div>
+
+                                    <div class="chat-input-container">
+                                        <input type="text" class="chat-input" id="userInput" placeholder="Type your answer here...">
+                                        <button class="send-btn" id="sendBtn">
+                                            <i class="fas fa-paper-plane"></i>
+                                        </button>
+                                    </div>
+                                </div>
+
+
+                                <div>
+                                    <!-- SWOT Analysis Section -->
+                                    <div class="controls">
+                                        <button id="generateAI" class="btn ai-btn">
+                                            <i class="fas fa-robot"></i> Generate with AI
+                                        </button>
+                                        <div style="display: flex; gap: 10px;">
+                                            <button id="saveBtn" class="btn save-btn">
+                                                <i class="fas fa-save"></i> Save Analysis
+                                            </button>
+                                            <button id="resetBtn" class="btn reset-btn">
+                                                <i class="fas fa-trash"></i> Reset All
+                                            </button>
+                                        </div>
+                                    </div>
+
+                                    <div class="swot-container">
+                                        <!-- Strengths -->
+                                        <div class="swot-box strengths">
+                                            <div class="swot-header">
+                                                <div class="swot-icon">
+                                                    <i class="fas fa-thumbs-up"></i>
+                                                </div>
+                                                <h3 class="swot-title">Strengths</h3>
+                                            </div>
+                                            <p class="swot-description">Internal positive attributes and resources</p>
+
+                                            <div class="item-list" id="strengthsList">
+                                                <!-- Items will be added here -->
+                                            </div>
+
+                                            <div class="input-group">
+                                                <input type="text" class="item-input" id="newStrength" placeholder="Add a strength...">
+                                                <button class="add-btn" id="addStrengthBtn">
+                                                    <i class="fas fa-plus"></i>
+                                                </button>
+                                            </div>
+                                        </div>
+
+                                        <!-- Weaknesses -->
+                                        <div class="swot-box weaknesses">
+                                            <div class="swot-header">
+                                                <div class="swot-icon">
+                                                    <i class="fas fa-thumbs-down"></i>
+                                                </div>
+                                                <h3 class="swot-title">Weaknesses</h3>
+                                            </div>
+                                            <p class="swot-description">Internal limitations and negative factors</p>
+
+                                            <div class="item-list" id="weaknessesList">
+                                                <!-- Items will be added here -->
+                                            </div>
+
+                                            <div class="input-group">
+                                                <input type="text" class="item-input" id="newWeakness" placeholder="Add a weakness...">
+                                                <button class="add-btn" id="addWeaknessBtn">
+                                                    <i class="fas fa-plus"></i>
+                                                </button>
+                                            </div>
+                                        </div>
+
+                                        <!-- Opportunities -->
+                                        <div class="swot-box opportunities">
+                                            <div class="swot-header">
+                                                <div class="swot-icon">
+                                                    <i class="fas fa-bullseye"></i>
+                                                </div>
+                                                <h3 class="swot-title">Opportunities</h3>
+                                            </div>
+                                            <p class="swot-description">External favorable conditions to exploit</p>
+
+                                            <div class="item-list" id="opportunitiesList">
+                                                <!-- Items will be added here -->
+                                            </div>
+
+                                            <div class="input-group">
+                                                <input type="text" class="item-input" id="newOpportunity" placeholder="Add an opportunity...">
+                                                <button class="add-btn" id="addOpportunityBtn">
+                                                    <i class="fas fa-plus"></i>
+                                                </button>
+                                            </div>
+                                        </div>
+
+                                        <!-- Threats -->
+                                        <div class="swot-box threats">
+                                            <div class="swot-header">
+                                                <div class="swot-icon">
+                                                    <i class="fas fa-exclamation-triangle"></i>
+                                                </div>
+                                                <h3 class="swot-title">Threats</h3>
+                                            </div>
+                                            <p class="swot-description">External challenges and risks</p>
+
+                                            <div class="item-list" id="threatsList">
+                                                <!-- Items will be added here -->
+                                            </div>
+
+                                            <div class="input-group">
+                                                <input type="text" class="item-input" id="newThreat" placeholder="Add a threat...">
+                                                <button class="add-btn" id="addThreatBtn">
+                                                    <i class="fas fa-plus"></i>
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+
+
+                                <!-- SWOT Matrix Section -->
+                                <div class="infographics">
+                                    <div class="infographics-header">
+                                        <div class="infographics-icon">
+                                            <i class="fas fa-project-diagram"></i>
+                                        </div>
+                                        <h3 class="infographics-title">SWOT Matrix</h3>
+                                    </div>
+
+                                    <div class="swot-matrix" id="swotMatrix">
+                                        <div class="matrix-cell">
+                                            <div class="matrix-title">Strengths-Opportunities (SO)</div>
+                                            <div id="soStrategies"></div>
+                                        </div>
+                                        <div class="matrix-cell">
+                                            <div class="matrix-title">Strengths-Threats (ST)</div>
+                                            <div id="stStrategies"></div>
+                                        </div>
+                                        <div class="matrix-cell">
+                                            <div class="matrix-title">Weaknesses-Opportunities (WO)</div>
+                                            <div id="woStrategies"></div>
+                                        </div>
+                                        <div class="matrix-cell">
+                                            <div class="matrix-title">Weaknesses-Threats (WT)</div>
+                                            <div id="wtStrategies"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                           
+                                <!-- Infographics Section -->
+                                <div class="infographics">
+                                    <div class="infographics-header">
+                                        <div class="infographics-icon">
+                                            <i class="fas fa-chart-pie"></i>
+                                        </div>
+                                        <h3 class="infographics-title">SWOT Distribution</h3>
+                                    </div>
+
+                                    <div class="chart-container">
+                                        <canvas id="swotChart"></canvas>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <script>
+                        // AI Assistant Zaki functionality
+                        const zakiQuestions = [
+                            "What is your company's main competitive advantage?",
+                            "What resources or capabilities do you have that competitors don't?",
+                            "Are there any areas where your company is underperforming?",
+                            "What external trends could create new opportunities for your business?",
+                            "What are the biggest challenges in your industry right now?"
+                        ];
+
+                        let currentQuestion = 0;
+                        let userResponses = [];
+                        let swotData = {
+                            strengths: [],
+                            weaknesses: [],
+                            opportunities: [],
+                            threats: []
+                        };
+
+                        // DOM Elements
+                        const chatContainer = document.getElementById('chatContainer');
+                        const userInput = document.getElementById('userInput');
+                        const sendBtn = document.getElementById('sendBtn');
+                        const typingIndicator = document.getElementById('typingIndicator');
+
+                        // SWOT Input Elements
+                        const addStrengthBtn = document.getElementById('addStrengthBtn');
+                        const addWeaknessBtn = document.getElementById('addWeaknessBtn');
+                        const addOpportunityBtn = document.getElementById('addOpportunityBtn');
+                        const addThreatBtn = document.getElementById('addThreatBtn');
+
+                        // Initialize chat
+                        function initChat() {
+                            setTimeout(() => {
+                                askQuestion(currentQuestion);
+                            }, 1500);
+                        }
+
+                        // Ask a question from Zaki
+                        function askQuestion(index) {
+                            if (index >= zakiQuestions.length) {
+                                addBotMessage("Thank you for your answers! Now I can help generate a more accurate SWOT analysis. Click 'Generate with AI' when you're ready.");
+                                return;
+                            }
+
+                            addBotMessage(zakiQuestions[index]);
+                            currentQuestion = index;
+
+                            // Scroll to bottom of chat
+                            chatContainer.scrollTop = chatContainer.scrollHeight;
+                        }
+
+                        // Add bot message to chat
+                        function addBotMessage(text) {
+                            const messageDiv = document.createElement('div');
+                            messageDiv.className = 'message message-bot';
+
+                            const now = new Date();
+                            const timeString = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+                            messageDiv.innerHTML = `
+                                <div class="message-content bot-message">${text}</div>
+                                <div class="message-time">${timeString}</div>
+                            `;
+
+                            chatContainer.appendChild(messageDiv);
+
+                            // Show typing indicator
+                            typingIndicator.style.display = 'block';
+
+                            // Hide typing indicator after delay
+                            setTimeout(() => {
+                                typingIndicator.style.display = 'none';
+
+                                // Scroll to bottom of chat
+                                chatContainer.scrollTop = chatContainer.scrollHeight;
+                            }, 1000);
+                        }
+
+                        // Add user message to chat
+                        function addUserMessage(text) {
+                            const messageDiv = document.createElement('div');
+                            messageDiv.className = 'message message-user';
+
+                            const now = new Date();
+                            const timeString = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+                            messageDiv.innerHTML = `
+                                <div class="message-content user-message">${text}</div>
+                                <div class="message-time">${timeString}</div>
+                            `;
+
+                            chatContainer.appendChild(messageDiv);
+
+                            // Store user response
+                            userResponses.push(text);
+
+                            // Scroll to bottom of chat
+                            chatContainer.scrollTop = chatContainer.scrollHeight;
+                        }
+
+                        // Handle send button click
+                        sendBtn.addEventListener('click', sendMessage);
+
+                        // Handle Enter key in chat input
+                        userInput.addEventListener('keypress', function(e) {
+                            if (e.key === 'Enter') {
+                                sendMessage();
+                            }
+                        });
+
+                        // Send message function
+                        function sendMessage() {
+                            const message = userInput.value.trim();
+
+                            if (message) {
+                                addUserMessage(message);
+                                userInput.value = '';
+
+                                // Ask next question after delay
+                                setTimeout(() => {
+                                    askQuestion(currentQuestion + 1);
+                                }, 1000);
+                            }
+                        }
+
+                        // Initialize chat when page loads
+                        window.addEventListener('DOMContentLoaded', initChat);
+
+                        // SWOT Analysis Functionality
+                        // Add item to a SWOT category
+                        function addItem(category) {
+                            const input = document.getElementById(`new${capitalizeFirstLetter(category)}`);
+                            const text = input.value.trim();
+
+                            if (text) {
+                                const list = document.getElementById(`${category}List`);
+                                const itemId = Date.now(); // Unique ID for the item
+
+                                const itemDiv = document.createElement('div');
+                                itemDiv.className = 'item';
+                                itemDiv.id = `item-${itemId}`;
+                                itemDiv.innerHTML = `
+                                    <div class="item-text">${text}</div>
+                                    <div class="item-actions">
+                                        <button class="item-btn edit-btn" onclick="editItem('${category}', ${itemId})">
+                                            <i class="fas fa-edit"></i>
+                                        </button>
+                                        <button class="item-btn delete-btn" onclick="removeItem('${category}', ${itemId})">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    </div>
+                                `;
+
+                                list.appendChild(itemDiv);
+                                input.value = ''; // Clear the input
+
+                                // Add to swotData
+                                swotData[category].push({
+                                    id: itemId,
+                                    text: text
+                                });
+
+                                // Update infographics
+                                updateInfographics();
+                            }
+                        }
+
+                        // Remove item from a SWOT category
+                        function removeItem(category, itemId) {
+                            const item = document.getElementById(`item-${itemId}`);
+                            if (item) {
+                                item.remove();
+
+                                // Remove from swotData
+                                swotData[category] = swotData[category].filter(item => item.id !== itemId);
+
+                                // Update infographics
+                                updateInfographics();
+                            }
+                        }
+
+                        // Edit item in a SWOT category
+                        function editItem(category, itemId) {
+                            const item = document.getElementById(`item-${itemId}`);
+                            if (item) {
+                                const textElement = item.querySelector('.item-text');
+                                const currentText = textElement.textContent;
+                                const newText = prompt('Edit item:', currentText);
+
+                                if (newText !== null && newText.trim() !== '') {
+                                    textElement.textContent = newText.trim();
+
+                                    // Update swotData
+                                    const itemIndex = swotData[category].findIndex(item => item.id === itemId);
+                                    if (itemIndex !== -1) {
+                                        swotData[category][itemIndex].text = newText.trim();
+                                    }
+
+                                    // Update infographics
+                                    updateInfographics();
+                                }
+                            }
+                        }
+
+                        // Capitalize first letter of a string
+                        function capitalizeFirstLetter(string) {
+                            return string.charAt(0).toUpperCase() + string.slice(1);
+                        }
+
+                        // Generate AI analysis based on user responses
+                        document.getElementById('generateAI').addEventListener('click', function() {
+                            const topic = document.getElementById('topic').value.trim();
+
+                            if (!topic) {
+                                alert('Please enter a topic first.');
+                                return;
+                            }
+
+                            if (userResponses.length < zakiQuestions.length) {
+                                alert('Please complete the conversation with Zaki first to get the best AI-generated analysis.');
+                                return;
+                            }
+
+                            // Show loading in the button
+                            const btn = this;
+                            const originalText = btn.innerHTML;
+                            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Analyzing...';
+                            btn.disabled = true;
+
+                            // Simulate API call delay
+                            setTimeout(() => {
+                                // Generate AI responses based on user input
+                                const aiStrengths = generateAIResponse('strengths', userResponses);
+                                const aiWeaknesses = generateAIResponse('weaknesses', userResponses);
+                                const aiOpportunities = generateAIResponse('opportunities', userResponses);
+                                const aiThreats = generateAIResponse('threats', userResponses);
+
+                                // Clear existing items and swotData
+                                document.getElementById('strengthsList').innerHTML = '';
+                                document.getElementById('weaknessesList').innerHTML = '';
+                                document.getElementById('opportunitiesList').innerHTML = '';
+                                document.getElementById('threatsList').innerHTML = '';
+                                swotData = {
+                                    strengths: [],
+                                    weaknesses: [],
+                                    opportunities: [],
+                                    threats: []
+                                };
+
+                                // Add AI-generated items
+                                aiStrengths.forEach(item => {
+                                    addAIItem('strengths', item);
+                                });
+
+                                aiWeaknesses.forEach(item => {
+                                    addAIItem('weaknesses', item);
+                                });
+
+                                aiOpportunities.forEach(item => {
+                                    addAIItem('opportunities', item);
+                                });
+
+                                aiThreats.forEach(item => {
+                                    addAIItem('threats', item);
+                                });
+
+                                // Reset button
+                                btn.innerHTML = originalText;
+                                btn.disabled = false;
+
+                                // Add message to chat
+                                addBotMessage("I've generated a SWOT analysis based on our conversation. Feel free to edit or add more items!");
+
+                                // Update infographics
+                                updateInfographics();
+
+                            }, 2000);
+                        });
+
+                        // Generate AI response based on category and user input
+                        function generateAIResponse(category, userInputs) {
+                            // In a real app, this would call an actual AI API
+                            // Here we simulate responses based on the category
+
+                            const responses = {
+                                strengths: [
+                                    `Strong ${userInputs[0] || 'competitive advantage'} in the market`,
+                                    `Unique ${userInputs[1] || 'resources/capabilities'} that differentiate from competitors`,
+                                    "Highly skilled and motivated team",
+                                    "Strong brand recognition and reputation",
+                                    "Efficient operational processes"
+                                ],
+                                weaknesses: [
+                                    userInputs[2] ? `Underperformance in ${userInputs[2]}` : "Limited financial resources",
+                                    "Dependence on a few key clients or suppliers",
+                                    "Outdated technology infrastructure",
+                                    "Lack of diversification in product/service offerings",
+                                    "Limited marketing reach compared to competitors"
+                                ],
+                                opportunities: [
+                                    userInputs[3] || "Emerging market trends creating new possibilities",
+                                    "Technological advancements that can be leveraged",
+                                    "Changes in regulations that favor your business model",
+                                    "Potential partnerships or collaborations",
+                                    "Growing demand in specific customer segments"
+                                ],
+                                threats: [
+                                    userInputs[4] || "Increasing competition in the industry",
+                                    "Economic downturn affecting customer spending",
+                                    "Disruptive technologies changing the market landscape",
+                                    "Supply chain vulnerabilities",
+                                    "Changing consumer preferences and behaviors"
+                                ]
+                            };
+
+                            return responses[category];
+                        }
+
+                        // Helper function to add AI-generated items
+                        function addAIItem(category, text) {
+                            const list = document.getElementById(`${category}List`);
+                            const itemId = Date.now(); // Unique ID for the item
+
+                            const itemDiv = document.createElement('div');
+                            itemDiv.className = 'item';
+                            itemDiv.id = `item-${itemId}`;
+                            itemDiv.innerHTML = `
+                                <div class="item-text">${text}</div>
+                                <div class="item-actions">
+                                    <button class="item-btn edit-btn" onclick="editItem('${category}', ${itemId})">
+                                        <i class="fas fa-edit"></i>
+                                    </button>
+                                    <button class="item-btn delete-btn" onclick="removeItem('${category}', ${itemId})">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </div>
+                            `;
+
+                            list.appendChild(itemDiv);
+
+                            // Add to swotData
+                            swotData[category].push({
+                                id: itemId,
+                                text: text
+                            });
+                        }
+
+                        // Save analysis
+                        document.getElementById('saveBtn').addEventListener('click', function() {
+                            const topic = document.getElementById('topic').value.trim();
+
+                            if (!topic) {
+                                alert('Please enter a topic first.');
+                                return;
+                            }
+
+                            const analysis = {
+                                topic,
+                                ...swotData,
+                                userResponses,
+                                date: new Date().toISOString()
+                            };
+
+                            // In a real app, you would save this to a database or localStorage
+                            console.log('Analysis to save:', analysis);
+                            alert(`SWOT analysis for "${topic}" has been saved to console. In a real app, this would be saved to your database.`);
+
+                            // Add message to chat
+                            addBotMessage("Your analysis has been saved! Would you like me to help with strategy recommendations based on this SWOT?");
+                        });
+
+                        // Reset all
+                        document.getElementById('resetBtn').addEventListener('click', function() {
+                            if (confirm('Are you sure you want to reset the entire analysis? This will clear all your inputs and the chat history.')) {
+                                document.getElementById('topic').value = '';
+                                document.getElementById('newStrength').value = '';
+                                document.getElementById('newWeakness').value = '';
+                                document.getElementById('newOpportunity').value = '';
+                                document.getElementById('newThreat').value = '';
+
+                                document.getElementById('strengthsList').innerHTML = '';
+                                document.getElementById('weaknessesList').innerHTML = '';
+                                document.getElementById('opportunitiesList').innerHTML = '';
+                                document.getElementById('threatsList').innerHTML = '';
+
+                                // Reset swotData
+                                swotData = {
+                                    strengths: [],
+                                    weaknesses: [],
+                                    opportunities: [],
+                                    threats: []
+                                };
+
+                                // Reset chat
+                                document.getElementById('chatContainer').innerHTML = `
+                                    <div class="message message-bot">
+                                        <div class="message-content bot-message">
+                                            Hello! I'm Zaki, your AI strategy assistant. Let me ask you a few questions to help generate a comprehensive SWOT analysis.
+                                        </div>
+                                        <div class="message-time">Just now</div>
+                                    </div>
+                                `;
+
+                                currentQuestion = 0;
+                                userResponses = [];
+
+                                // Restart questions
+                                setTimeout(() => {
+                                    askQuestion(currentQuestion);
+                                }, 1500);
+
+                                // Update infographics
+                                updateInfographics();
+                            }
+                        });
+
+                        // Add event listeners for SWOT item buttons
+                        addStrengthBtn.addEventListener('click', () => addItem('strengths'));
+                        addWeaknessBtn.addEventListener('click', () => addItem('weaknesses'));
+                        addOpportunityBtn.addEventListener('click', () => addItem('opportunities'));
+                        addThreatBtn.addEventListener('click', () => addItem('threats'));
+
+                        // Allow pressing Enter in inputs to add items
+                        document.querySelectorAll('.item-input').forEach(input => {
+                            input.addEventListener('keypress', function(e) {
+                                if (e.key === 'Enter') {
+                                    const category = this.id.replace('new', '').toLowerCase();
+                                    addItem(category);
+                                }
+                            });
+                        });
+
+                        // Chart and Infographics
+                        let swotChart;
+
+                        function updateInfographics() {
+                            // Update SWOT Matrix
+                            updateSwotMatrix();
+
+                            // Update Chart
+                            updateChart();
+                        }
+
+                        function updateSwotMatrix() {
+                            // Generate SO Strategies (Strengths + Opportunities)
+                            const soStrategies = generateStrategies(swotData.strengths, swotData.opportunities);
+                            document.getElementById('soStrategies').innerHTML = soStrategies.map(item =>
+                                `<div class="matrix-item">${item}</div>`
+                            ).join('');
+
+                            // Generate ST Strategies (Strengths + Threats)
+                            const stStrategies = generateStrategies(swotData.strengths, swotData.threats);
+                            document.getElementById('stStrategies').innerHTML = stStrategies.map(item =>
+                                `<div class="matrix-item">${item}</div>`
+                            ).join('');
+
+                            // Generate WO Strategies (Weaknesses + Opportunities)
+                            const woStrategies = generateStrategies(swotData.weaknesses, swotData.opportunities);
+                            document.getElementById('woStrategies').innerHTML = woStrategies.map(item =>
+                                `<div class="matrix-item">${item}</div>`
+                            ).join('');
+
+                            // Generate WT Strategies (Weaknesses + Threats)
+                            const wtStrategies = generateStrategies(swotData.weaknesses, swotData.threats);
+                            document.getElementById('wtStrategies').innerHTML = wtStrategies.map(item =>
+                                `<div class="matrix-item">${item}</div>`
+                            ).join('');
+                        }
+
+                        function generateStrategies(items1, items2) {
+                            const strategies = [];
+
+                            if (items1.length === 0 || items2.length === 0) {
+                                return ["Add more items to generate strategies"];
+                            }
+
+                            // Generate up to 3 strategies
+                            for (let i = 0; i < Math.min(3, items1.length); i++) {
+                                for (let j = 0; j < Math.min(3, items2.length); j++) {
+                                    if (strategies.length >= 3) break;
+                                    strategies.push(`Leverage ${items1[i].text.toLowerCase()} to address ${items2[j].text.toLowerCase()}`);
+                                }
+                            }
+
+                            return strategies.length > 0 ? strategies : ["No strategies generated"];
+                        }
+
+                        function updateChart() {
+                            const ctx = document.getElementById('swotChart').getContext('2d');
+                            const data = {
+                                labels: ['Strengths', 'Weaknesses', 'Opportunities', 'Threats'],
+                                datasets: [{
+                                    data: [
+                                        swotData.strengths.length,
+                                        swotData.weaknesses.length,
+                                        swotData.opportunities.length,
+                                        swotData.threats.length
+                                    ],
+                                    backgroundColor: [
+                                        '#4cc9f0',
+                                        '#f72585',
+                                        '#4895ef',
+                                        '#f8961e'
+                                    ],
+                                    borderWidth: 1
+                                }]
+                            };
+
+                            // Destroy previous chart if it exists
+                            if (swotChart) {
+                                swotChart.destroy();
+                            }
+
+                            // Create new chart
+                            swotChart = new Chart(ctx, {
+                                type: 'doughnut',
+                                data: data,
+                                options: {
+                                    responsive: true,
+                                    maintainAspectRatio: false,
+                                    plugins: {
+                                        legend: {
+                                            position: 'bottom',
+                                        },
+                                        tooltip: {
+                                            callbacks: {
+                                                label: function(context) {
+                                                    return `${context.label}: ${context.raw} items`;
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            });
+                        }
+
+                        // Initialize chart on page load
+                        window.addEventListener('load', function() {
+                            updateInfographics();
+                        });
+                    </script>
+                </body>
+            </html>
             </div>
             
 
@@ -161,3 +2132,4 @@
 
 
 </div>
+</form>

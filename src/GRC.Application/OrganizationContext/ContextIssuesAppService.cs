@@ -28,6 +28,8 @@ using GRC.Organizations.Dto;
 using GRC.Organizations;
 using GRC.Storage;
 using GRC.Common;
+using System.Collections.Immutable;
+using GRC.Inspection.Dtos;
 
 namespace GRC.OrganizationContext
 {
@@ -300,10 +302,29 @@ select new OrganizationUnitDto
     Sector = ou is OrganizationUnitExtended ? ((OrganizationUnitExtended)ou).Sector : null,
     Sectors = ou is OrganizationUnitExtended ? ((OrganizationUnitExtended)ou).Sectors : null,
 
-}).ToListAsync();
+}).FirstOrDefaultAsync();
 
             var output = new GetOrganizationUnitForEditOutput { ContextOfOrganization = ObjectMapper.Map<OrganizationUnitDto>(organizationUnits) };
+           if(output.ContextOfOrganization.Locations == null)
+            {
+                output.LocationsList = new List<Locations>();
 
+            }
+            else
+            {
+                output.LocationsList = JsonConvert.DeserializeObject<List<Locations>>(output.ContextOfOrganization.Locations);
+
+            }
+            if (output.ContextOfOrganization.Standards == null)
+            {
+                output.StandardsList = new List<Standards>();
+
+            }
+            else
+            {
+                output.StandardsList = JsonConvert.DeserializeObject<List<Standards>>(output.ContextOfOrganization.Standards);
+
+            }
             return output;
         }
 

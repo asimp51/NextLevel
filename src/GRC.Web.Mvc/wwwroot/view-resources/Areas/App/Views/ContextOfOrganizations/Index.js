@@ -2,6 +2,7 @@
     $(function () {
 
         GetDepartments($('#organizationUnitId').val())
+        GetCompanyInfo($('#organizationUnitId').val())
 
         var _$contextOfOrganizationsTable = $('#ContextOfOrganizationsTable');
         var _contextOfOrganizationsService = abp.services.app.contextOfOrganizations;
@@ -39,13 +40,14 @@
         });
 
         $('#organizationUnitId').on('change', function (e) {
-            var id = this.value;
 
             GetDepartments(id);
+            GetCompanyInfo(id)
 
         });
         function GetDepartments(id) {
-            debugger;
+
+
             abp.ui.setBusy();
             $.ajax({
                 type: "POST",
@@ -69,7 +71,158 @@
             });
         }
 
+        function GetCompanyInfo(id) {
+            debugger;
+            abp.ui.setBusy();
+            $.ajax({
+                type: "POST",
+                url: abp.appPath + 'App/ContextOfOrganizations/GetCompanyInfo',
+                dataType: "html",
+                data: { Id: id },
+                async: false,
+                success: function (data) {
+                    debugger
+                    abp.ui.clearBusy();
+                    $("#CompanyInfo").html("");
+                    $("#CompanyInfo").html(data);
+                    var text = $("#organizationUnitId option:selected").text();
+                    $("#OUName").val(text);
 
+                    $('#kt_repeater_12').repeater({
+                        initEmpty: false,
+
+                        defaultValues: {
+                            'text-input': 'foo'
+                        },
+
+                        show: function () {
+
+                            $(this).slideDown();
+                        },
+
+                        hide: function (deleteElement) {
+                            $(this).slideUp(deleteElement);
+
+
+                        }
+                    });
+
+                    $('#kt_repeater_13').repeater({
+                        initEmpty: false,
+
+                        defaultValues: {
+                            'text-input': 'foo'
+                        },
+
+                        show: function () {
+
+                            $(this).slideDown();
+                        },
+
+                        hide: function (deleteElement) {
+                            $(this).slideUp(deleteElement);
+
+
+                        }
+                    });
+                },
+                error: function (data) {
+
+                },
+            });
+        }
+
+
+        $(document).on("click", ".AIbutton10", function (e) {
+            e.preventDefault();
+
+            abp.ui.setBusy();
+
+            const company = $("#organizationUnitId option:selected").text();
+            const country = $("#CountryId option:selected").text();
+            const scope = $("#Scope").val();
+
+            const source = new EventSource(abp.appPath + `App/ContextOfOrganizations/GetResult?Company=${company}&Scope=${scope}&Country=${country}`);
+
+            source.onmessage = function (event) {
+                if (event.data === "stop") {
+                    abp.ui.clearBusy();
+                    source.close(); // Stop the event source connection
+                    return;
+                }
+
+                // Update DOM incrementally
+                $("#tableContainerHidden").text($("#tableContainerHidden").text() + event.data);
+
+                if (event.data.includes("</table>")) {
+                    processCompleteTable();
+                }
+            };
+
+
+            source.onerror = function (error) {
+                console.error("Stream error occurred: ", error);
+                abp.ui.clearBusy();
+                source.close();
+            };
+        });
+
+        function processCompleteTable() {
+            debugger;
+            // Get the encoded HTML from hidden container
+            var encodedHtml = $('#tableContainerHidden').html();
+
+            // Decode HTML entities
+            var decodedHtml = $('<div>').html(encodedHtml).text();
+
+            // Clean up the content - remove markdown code blocks and text
+            var tableContent = decodedHtml.replace(/```html/g, '')
+                .replace(/```/g, '')
+                .replace(/^[^<]*/, ''); // Remove any text before first <
+
+            // Create a temporary container for parsing
+            var $tempContainer = $('<div>').html(tableContent);
+
+            // Find the first (outer) table - this has your custom header with images
+            var $firstTable = $tempContainer.find('table').first();
+
+            // Extract the second table from the first table's tbody content
+            //   var secondTableHtml = $tempContainer.find('table').eq(1);
+            var $secondTable = $tempContainer.find('table').eq(1);
+
+            if ($secondTable.length) {
+                // Get all rows from second table's tbody
+                var $secondTableRows = $secondTable.find('tbody tr');
+
+                // Clear the first table's tbody (removing the nested table)
+                $firstTable.find('tbody').empty();
+
+                // Append rows to first table's tbody
+                $firstTable.find('tbody').append($secondTableRows);
+
+                // Update the target container with the merged table
+                $('#tableContainer').empty().append($firstTable.clone());
+            } else {
+                console.error("No valid second table found in the content");
+                // Fallback to original behavior if no nested table found
+                var tables = $(tableContent).filter('table');
+                if (tables.length > 0) {
+                    $('#tableContainer').empty().append(tables.first().clone());
+                }
+            }
+            $('#tableContainer table tbody')
+                .attr('contenteditable', 'true')
+                .css('min-height', '100px');
+
+            // Optional: Add cell styling
+            $('#tableContainer table td').css({
+                'padding': '8px',
+                'border': '1px solid #eee',
+                'background-color': '#fff'
+            });
+            // Clean up
+            $tempContainer.remove();
+        }
         function GetContext(target, title) {
             debugger;
             //   var previousTabId = $(e.relatedTarget).attr('id');
