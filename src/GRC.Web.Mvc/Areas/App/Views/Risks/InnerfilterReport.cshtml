@@ -1,0 +1,132 @@
+﻿@using GRC.Authorization
+@using GRC.Web.Areas.App.Models.Todolists
+@using GRC.Web.Areas.App.Startup
+@using GRC.Web.Areas.App.Views.Shared.Components.TodoStats
+@using DevExpress.AspNetCore
+@using GRC.Web.Areas.App.DataSources
+@model GRC.Web.Areas.App.PredefinedReports.TestReport2;
+@using DevExpress.AspNetCore.Reporting
+
+@{
+    ViewBag.CurrentPageName = AppPageNames.Common.TodoTaskReport;
+}
+
+@section Scripts
+{
+
+    <script abp-src="/view-resources/Areas/App/Views/Todolists/Index.js" asp-append-version="true"></script>
+
+
+
+}
+@section Styles
+{
+    <link href="~/SmartAdmin1/css/dx-reporting-skeleton-screen.css" rel="stylesheet" />
+    <link rel="stylesheet" abp-href="/view-resources/Areas/App/Views/_Bundles/sample-report.css" asp-append-version="true" />
+
+  
+}
+@section HeaderScripts
+{
+    <script src="~/SmartAdmin1/js/vendors.bundle.js" asp-append-version="true"></script>
+    <script abp-src="/view-resources/Areas/App/Views/_Bundles/sample-report.js" asp-append-version="true"></script>
+    <script abp-src="/view-resources/Areas/App/Views/Risks/Index.js" asp-append-version="true"></script>
+    <script>
+
+        function CustomizeMenuActions(s, e) {
+            var itemDisabled = ko.observable(true);
+            // Access the report preview directly
+            var reportPreview = s.GetReportPreview();
+
+            // Subscribe to the exportDisabled observable
+            if (reportPreview) {
+                reportPreview.exportDisabled.subscribe(function (newValue) {
+                    itemDisabled(newValue);
+                });
+
+                // Initialize the itemDisabled observable
+                itemDisabled(reportPreview.exportDisabled());
+
+                var sendViaEmailItem = {
+                    id: 'sendEmail',
+                    imageClassName: 'custom-image-item',
+                    text: 'Send via Email',
+                    visible: true,
+                    disabled: itemDisabled,
+                    clickAction: function () {
+                        abp.event.trigger('app.SendEmail');
+
+                        // debugger
+                        // s.PerformCustomDocumentOperation('someone@test.com')
+                        //     .done((arg) => alert('Document ' + arg.documentId + " : " + arg.message));
+                    }
+                };
+                e.Actions.push(sendViaEmailItem);
+            }
+        }
+
+    </script>
+
+}
+
+
+
+
+
+
+<div class="content d-flex flex-column flex-column-fluid">
+
+    <div class="@(await GetContainerClass())">
+        <div class="card card-custom gutter-b">
+            <div class="card-body">
+
+
+
+                @{
+                    var documentViewer = Html.DevExpress().WebDocumentViewer("DocumentViewer")
+                    .Height("1000px")
+                    .Bind(Model)
+                    .ClientSideEvents(configure => { configure.CustomizeMenuActions("CustomizeMenuActions"); });
+                }
+                @documentViewer
+
+
+            </div>
+        </div>
+    </div>
+</div>
+
+<script type="module">
+
+    async function main() {
+
+       
+        $(document).on('click', '#sendBtn', function () {
+            debugger
+
+            var dropDownTreeInstance = ej.base.getComponent(document.getElementById('UserIds'), 'dropdowntree');
+
+            var selectedIds = dropDownTreeInstance.value;
+            var transformedValues = selectedIds.map(function (val) {
+                var parts = val.split('-');
+                return parts.length > 1 ? parts[1] : null;
+            }).filter(function (val) {
+                return val !== null;
+            });
+            var currentUrl = window.location.href;
+            var segments = currentUrl.split('/');
+            var id = segments.pop();
+            var Customdata = {
+                UserIds: transformedValues,
+                Type: "TaskReport",
+                Body: CKEDITOR.instances.description.getData(),
+        //         //Id: id
+            }
+            DocumentViewer.PerformCustomDocumentOperation(JSON.stringify(Customdata));
+
+        });
+    
+    main();
+</script>
+
+

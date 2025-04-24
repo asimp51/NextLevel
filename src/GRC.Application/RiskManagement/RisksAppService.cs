@@ -1011,6 +1011,7 @@ namespace GRC.RiskManagement
                                               Assignees = ObjectMapper.Map<List<UserListDto>>(t.TodoAssignees.Select(c => c.UserFk)),
                                               AssigneeName = string.Join(", ", t.TodoAssignees.Select(c => c.UserFk.FullName))
                                           }).ToList()
+                                     
                                   }).ToList()
                               }).ToList()
       //                            let LegendKeys = _legendKeyRepository.GetAll()

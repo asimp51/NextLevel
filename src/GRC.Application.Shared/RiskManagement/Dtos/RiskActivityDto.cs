@@ -21,10 +21,10 @@ namespace GRC.RiskManagement.Dtos
         public virtual string AutoCode { get; set; }
 
         public List<RiskHazardDto> RiskHazards { get; set; }
+     
 
 
-
-	}
+    }
 
     public class RiskProjectType
     {
