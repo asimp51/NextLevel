@@ -476,7 +476,7 @@ namespace GRC.Web.Areas.App.Controllers
         public async Task<ActionResult> InnerfilterReport(int? id)
         {
             var risk = await _risksAppService.GetNewRiskReport(id);
-            var report = new TestReport2();
+            var report = new FilterRiskReport();
             report.Parameters["TenantId"].Value = AbpSession.TenantId ?? 0;
             report.DataSource = risk;
             return View(report);
