@@ -6,9 +6,9 @@ using DevExpress.XtraReports.UI;
 
 namespace GRC.Web.Areas.App.PredefinedReports
 {
-    public partial class RiskActivityReport : DevExpress.XtraReports.UI.XtraReport
+    public partial class RiskActivitySubReport : DevExpress.XtraReports.UI.XtraReport
     {
-        public RiskActivityReport()
+        public RiskActivitySubReport()
         {
             InitializeComponent();
         }

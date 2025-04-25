@@ -1058,6 +1058,7 @@
             this.GroupFooter3});
             this.DetailReport4.DataMember = "RiskActivities.RiskHazards.RiskPostMitigations";
             this.DetailReport4.DataSource = this.objectDataSource3;
+            this.DetailReport4.Expanded = false;
             this.DetailReport4.ExpressionBindings.AddRange(new DevExpress.XtraReports.UI.ExpressionBinding[] {
             new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Visible", "Iif([RiskPostMitigations].Count()==0,false ,\nIif([RiskPostMitigations.Type]==2,fa" +
                     "lse,\nIif([RiskPostMitigations.Type]==3,false,true)))")});
