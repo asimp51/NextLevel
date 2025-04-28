@@ -1012,9 +1012,9 @@ namespace GRC.Web.Areas.App.Controllers
             var report = new TodoTaskReport();
             report.Parameters["TenantId"].Value = AbpSession.TenantId ?? 0;
             report.Parameters["UserId"].Value = AbpSession.UserId ?? 0;
+         //   report.Parameters["YourBooleanParam"].Value = checkBox1.Checked;
 
-            
-           // report.DataSource = viewModel;
+            // report.DataSource = viewModel;
             return View(report);
         }
 
