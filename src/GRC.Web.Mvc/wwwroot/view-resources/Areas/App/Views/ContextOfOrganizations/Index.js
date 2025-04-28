@@ -136,35 +136,37 @@
         $(document).on("click", ".AIbutton10", function (e) {
             e.preventDefault();
 
-            abp.ui.setBusy();
+
 
             const company = $("#organizationUnitId option:selected").text();
             const country = $("#CountryId option:selected").text();
             const scope = $("#Scope").val();
+            if (scope != "") {
+                abp.ui.setBusy();
+                const source = new EventSource(abp.appPath + `App/ContextOfOrganizations/GetResult?Company=${company}&Scope=${scope}&Country=${country}`);
 
-            const source = new EventSource(abp.appPath + `App/ContextOfOrganizations/GetResult?Company=${company}&Scope=${scope}&Country=${country}`);
+                source.onmessage = function (event) {
+                    if (event.data === "stop") {
+                        abp.ui.clearBusy();
+                        source.close(); // Stop the event source connection
+                        return;
+                    }
 
-            source.onmessage = function (event) {
-                if (event.data === "stop") {
+                    // Update DOM incrementally
+                    $("#tableContainerHidden").text($("#tableContainerHidden").text() + event.data);
+
+                    if (event.data.includes("</table>")) {
+                        processCompleteTable();
+                    }
+                };
+
+
+                source.onerror = function (error) {
+                    console.error("Stream error occurred: ", error);
                     abp.ui.clearBusy();
-                    source.close(); // Stop the event source connection
-                    return;
-                }
-
-                // Update DOM incrementally
-                $("#tableContainerHidden").text($("#tableContainerHidden").text() + event.data);
-
-                if (event.data.includes("</table>")) {
-                    processCompleteTable();
-                }
-            };
-
-
-            source.onerror = function (error) {
-                console.error("Stream error occurred: ", error);
-                abp.ui.clearBusy();
-                source.close();
-            };
+                    source.close();
+                };
+            }
         });
 
         function processCompleteTable() {
@@ -185,31 +187,38 @@
 
             // Find the first (outer) table - this has your custom header with images
             var $firstTable = $tempContainer.find('table').first();
+            var $firstTableRows = $firstTable.find('tbody tr');
+
+            // Remove the first <tr> element
+            $firstTable.find('tbody tr').first().remove();
+
+            // Append the remaining rows to the #tableContainer
+            $('#tableContainer tbody').append($firstTableRows);
 
             // Extract the second table from the first table's tbody content
             //   var secondTableHtml = $tempContainer.find('table').eq(1);
-            var $secondTable = $tempContainer.find('table').eq(1);
+            //   var $secondTable = $tempContainer.find('table').eq(1);
 
-            if ($secondTable.length) {
-                // Get all rows from second table's tbody
-                var $secondTableRows = $secondTable.find('tbody tr');
+            //if ($secondTable.length) {
+            //    // Get all rows from second table's tbody
+            //    var $secondTableRows = $secondTable.find('tbody tr');
 
-                // Clear the first table's tbody (removing the nested table)
-                $firstTable.find('tbody').empty();
+            //    // Clear the first table's tbody (removing the nested table)
+            //    $firstTable.find('tbody').empty();
 
-                // Append rows to first table's tbody
-                $firstTable.find('tbody').append($secondTableRows);
+            //    // Append rows to first table's tbody
+            //    $firstTable.find('tbody').append($secondTableRows);
 
-                // Update the target container with the merged table
-                $('#tableContainer').empty().append($firstTable.clone());
-            } else {
-                console.error("No valid second table found in the content");
-                // Fallback to original behavior if no nested table found
-                var tables = $(tableContent).filter('table');
-                if (tables.length > 0) {
-                    $('#tableContainer').empty().append(tables.first().clone());
-                }
-            }
+            //    // Update the target container with the merged table
+            //    $('#tableContainer').empty().append($firstTable.clone());
+            //} else {
+            //    console.error("No valid second table found in the content");
+            //    // Fallback to original behavior if no nested table found
+            //    var tables = $(tableContent).filter('table');
+            //    if (tables.length > 0) {
+            //        $('#tableContainer').empty().append(tables.first().clone());
+            //    }
+            //}
             $('#tableContainer table tbody')
                 .attr('contenteditable', 'true')
                 .css('min-height', '100px');
@@ -220,9 +229,51 @@
                 'border': '1px solid #eee',
                 'background-color': '#fff'
             });
+            $('#tableContainer').on('click', '.fal.fa-trash', function (event) {
+                event.preventDefault(); // Prevent default link behavior
+
+                // Remove the row containing the clicked delete icon
+                $(this).closest('tr').remove();
+            });
+
+
             // Clean up
             $tempContainer.remove();
         }
+
+        // Add click event to "Add New Row" button
+        $('#addRowButton').on('click', function (event) {
+            event.preventDefault(); // Prevent default link behavior
+            // Find the number of existing rows to generate the next row number
+            var rowCount = $('#tableContainer tbody tr').length + 1;
+
+            // Create a new row with editable content
+            var newRow = `
+        <tr>
+            <td style="padding: 8px; border: 1px solid rgb(238, 238, 238); background-color: rgb(255, 255, 255);">${rowCount}</td>
+            <td style="padding: 8px; border: 1px solid rgb(238, 238, 238); background-color: rgb(255, 255, 255);">New Name</td>
+            <td style="padding: 8px; border: 1px solid rgb(238, 238, 238); background-color: rgb(255, 255, 255);">New Description</td>
+            <td style="padding: 8px; border: 1px solid rgb(238, 238, 238); background-color: rgb(255, 255, 255);">New Impact</td>
+            <td style="padding: 8px; border: 1px solid rgb(238, 238, 238); background-color: rgb(255, 255, 255);">New Opportunities</td>
+            <td style="padding: 8px; border: 1px solid rgb(238, 238, 238); background-color: rgb(255, 255, 255);"><a class="fal fa-trash" href="#"></a></td>
+        </tr>
+    `;
+
+            // Append the new row to the table body
+            $('#tableContainer tbody').append(newRow);
+            //}
+            $('#tableContainer table tbody')
+                .attr('contenteditable', 'true')
+                .css('min-height', '100px');
+        });
+
+        // Add click event to delete icons
+        $('#tableContainer').on('click', '.fal.fa-trash', function (event) {
+            event.preventDefault(); // Prevent default link behavior
+
+            // Remove the row containing the clicked delete icon
+            $(this).closest('tr').remove();
+        });
         function GetContext(target, title) {
             debugger;
             //   var previousTabId = $(e.relatedTarget).attr('id');

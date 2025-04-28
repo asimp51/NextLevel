@@ -179,12 +179,12 @@ namespace GRC.Web.Areas.App.Controllers
                                         $"or the organization can impact them in both positive and negative terms. " +
                                         $"Also list the needs and expectations of each interested party and the possible risks when the organization fails to meet their needs and expectations " +
                                         $"and opportunities when the needs and expectations are met. " +
-                                        $"Your answer must be in an HTML format with five columns (S/No, Interested Parties, Needs and Expectations, Risks, Opportunities).start with tbody")
+                                        $"Your answer must be in an HTML table with thead and tbody format with six columns (S/No, Interested Parties, Needs and Expectations, Risks, Opportunities,Action).In action column give me delete <a> tag with i tag class fal fa-trash for every row")
                 );
 
                 // Write the opening table tag once
-                await response.WriteAsync("data: <table border='1'><thead><tr><th>S/No</th><th><img width='35px' src=\"/Images/engagement.png\" alt=\"Interested Parties\" />Interested Parties</th><th><img width='35px' src=\"/Images/needs.png\" alt=\"Needs and Expectations\" />Needs and Expectations</th><th><img width='35px' src=\"/Images/risk.png\" alt=\"Risks\" />Risks</th><th><img width='35px' src=\"/Images/opportunity.png\" alt=\"Opportunities\" />Opportunities</th></tr></thead><tbody>\n\n");
-                await response.Body.FlushAsync();
+             //   await response.WriteAsync("data: <table border='1'><thead><tr><th>S/No</th><th><img width='35px' src=\"/Images/engagement.png\" alt=\"Interested Parties\" />Interested Parties</th><th><img width='35px' src=\"/Images/needs.png\" alt=\"Needs and Expectations\" />Needs and Expectations</th><th><img width='35px' src=\"/Images/risk.png\" alt=\"Risks\" />Risks</th><th><img width='35px' src=\"/Images/opportunity.png\" alt=\"Opportunities\" />Opportunities</th></tr></thead><tbody>\n\n");
+             //   await response.Body.FlushAsync();
                
                 foreach (var completionUpdate in completionUpdates)
                 {

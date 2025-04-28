@@ -113,7 +113,7 @@
                         </div>
 
                         <div class="row">
-                            <div class="col-lg-3">
+                            <div class="col-md-2">
                                 <div data-repeater-create="" id="addHazard10" class="deletebutton btn-sm btn-primary">
                                     <i class="la la-plus"></i>@L("Add")
                                 </div>
@@ -136,8 +136,12 @@
     </div>
 </div>
 
-@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithSaveAndCancel.cshtml")
+<div class="modal-footer">
+    <button type="button" class="btn btn-sm btn-success save-button"><i class="fa fa-save"></i> <span>Save</span></button>
+</div>
 
+@* @await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithSaveAndCancel.cshtml")
+ *@
 
 
 @* <div class="row">

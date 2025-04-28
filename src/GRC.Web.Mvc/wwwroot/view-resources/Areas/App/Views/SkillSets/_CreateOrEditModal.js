@@ -284,6 +284,11 @@
             _$skillSetInformationForm = _modalManager.getModal().find('form[name=SkillSetInformationsForm]');
             _$skillSetInformationForm.validate();
 
+            modal.find('#organization_UnitIds').select2({
+                placeholder: "Select Company",
+                allowClear: false,
+                width: 'resolve'
+            });
               modal.find('#kt_repeater_1').repeater({
                 initEmpty: false,
 
@@ -452,11 +457,7 @@
                _modalManager.setBusy(false);
 			});
         };
-        $('#organization_UnitIds').select2({
-            placeholder: "Select Company",
-            allowClear: false,
-            width: 'resolve'
-        });
+      
          $(document).on('change', '#organization_UnitIds', function (e) {
             debugger
             var selectedValues = $(this).val();

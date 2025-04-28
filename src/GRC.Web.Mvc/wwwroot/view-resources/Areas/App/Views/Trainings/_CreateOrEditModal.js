@@ -12,17 +12,14 @@
 
         this.init = function (modalManager) {
             _modalManager = modalManager;
-            $('#organization_UnitIds').select2({
-                placeholder: "Select Company",
-                allowClear: false,
-                width: 'resolve'
-            });
+           
 			var modal = _modalManager.getModal();
             modal.find('.date-picker').datetimepicker({
                 locale: abp.localization.currentLanguage.name,
                 format: 'L'
             });
 
+           
             _$trainingInformationForm = _modalManager.getModal().find('form[name=TrainingInformationsForm]');
             _$trainingInformationForm.validate();
         };
