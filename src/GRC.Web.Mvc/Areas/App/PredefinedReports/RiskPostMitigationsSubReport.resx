@@ -118,12 +118,49 @@
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
   <data name="customSqlQuery1.Sql" xml:space="preserve">
-    <value>select tl.id,tl.title,tl.Description ,tl.CreationTime,tl.DueDate,tl.Priority,tl.Status,uB.Name+' '+uB.Surname as AssignedBy, u.Name+' '+u.Surname as fullName, ta.UserId,tl.ParentId  from Todolists as tl
-	inner join TodoAssignees as ta on tl.Id=ta.TodolistId 
-	inner join abpusers as u on  ta.userid = u.Id
-	INNER JOIN dbo.AbpUsers AS uB ON uB.Id = tl.CreatorUserId where  tl.IsDeleted &lt;&gt; 1 and tl.AssignedTo is null and  ta.TodolistId=@TodolistId</value>
+    <value>SELECT 
+      u.Name +' '+u.Surname as AssignedToName,
+	ub.Name +' '+ub.Surname as AssignedByName,
+      tl.AssignedTo,
+	tl.CreatorUserId,
+	tl.CreationTime,
+	tl.Title,
+	tl.Description,
+	tl.DueDate,
+	tl.Priority,
+	tl.Status,
+	tl.Id,
+	tl.ParentId,
+      COUNT(*) OVER() AS TaskCount
+	
+FROM 
+    Todolists as tl
+	left join AbpUsers as u on tl.AssignedTo=u.Id
+	left join AbpUsers as uB on tl.CreatorUserId=uB.Id
+WHERE 
+    tl.ParentId IS NOT NULL
+    AND EXISTS (
+        SELECT 1 
+        FROM TodoAssignees 
+        WHERE TodoAssignees.TodolistId = tl.Id
+        AND TodoAssignees.UserId != tl.CreatorUserId
+    ) and  tl.ParentId = @TodolistId and tl.IsDeleted &lt;&gt;1
+GROUP BY 
+    tl.Id,
+	tl.ParentId,
+	u.Name +' '+u.Surname ,
+	ub.Name +' '+ub.Surname ,
+	tl.AssignedTo,
+	tl.CreatorUserId,
+	tl.CreationTime,
+	tl.Title,
+	tl.Description,
+	tl.DueDate,
+	tl.Priority,
+	tl.Status
+	;</value>
   </data>
   <data name="sqlDataSource2.ResultSchemaSerializable" xml:space="preserve">
-    <value>PERhdGFTZXQgTmFtZT0ic3FsRGF0YVNvdXJjZTIiPjxWaWV3IE5hbWU9IlF1ZXJ5Ij48RmllbGQgTmFtZT0iaWQiIFR5cGU9IkludDMyIiAvPjxGaWVsZCBOYW1lPSJ0aXRsZSIgVHlwZT0iU3RyaW5nIiAvPjxGaWVsZCBOYW1lPSJEZXNjcmlwdGlvbiIgVHlwZT0iU3RyaW5nIiAvPjxGaWVsZCBOYW1lPSJDcmVhdGlvblRpbWUiIFR5cGU9IkRhdGVUaW1lIiAvPjxGaWVsZCBOYW1lPSJEdWVEYXRlIiBUeXBlPSJEYXRlVGltZSIgLz48RmllbGQgTmFtZT0iUHJpb3JpdHkiIFR5cGU9IkludDMyIiAvPjxGaWVsZCBOYW1lPSJTdGF0dXMiIFR5cGU9IkludDMyIiAvPjxGaWVsZCBOYW1lPSJBc3NpZ25lZEJ5IiBUeXBlPSJTdHJpbmciIC8+PEZpZWxkIE5hbWU9ImZ1bGxOYW1lIiBUeXBlPSJTdHJpbmciIC8+PEZpZWxkIE5hbWU9IlVzZXJJZCIgVHlwZT0iSW50NjQiIC8+PEZpZWxkIE5hbWU9IlBhcmVudElkIiBUeXBlPSJJbnQzMiIgLz48L1ZpZXc+PC9EYXRhU2V0Pg==</value>
+    <value>PERhdGFTZXQgTmFtZT0ic3FsRGF0YVNvdXJjZTIiPjxWaWV3IE5hbWU9IlF1ZXJ5Ij48RmllbGQgTmFtZT0iQXNzaWduZWRUb05hbWUiIFR5cGU9IlN0cmluZyIgLz48RmllbGQgTmFtZT0iQXNzaWduZWRCeU5hbWUiIFR5cGU9IlN0cmluZyIgLz48RmllbGQgTmFtZT0iQXNzaWduZWRUbyIgVHlwZT0iSW50NjQiIC8+PEZpZWxkIE5hbWU9IkNyZWF0b3JVc2VySWQiIFR5cGU9IkludDY0IiAvPjxGaWVsZCBOYW1lPSJDcmVhdGlvblRpbWUiIFR5cGU9IkRhdGVUaW1lIiAvPjxGaWVsZCBOYW1lPSJUaXRsZSIgVHlwZT0iU3RyaW5nIiAvPjxGaWVsZCBOYW1lPSJEZXNjcmlwdGlvbiIgVHlwZT0iU3RyaW5nIiAvPjxGaWVsZCBOYW1lPSJEdWVEYXRlIiBUeXBlPSJEYXRlVGltZSIgLz48RmllbGQgTmFtZT0iUHJpb3JpdHkiIFR5cGU9IkludDMyIiAvPjxGaWVsZCBOYW1lPSJTdGF0dXMiIFR5cGU9IkludDMyIiAvPjxGaWVsZCBOYW1lPSJJZCIgVHlwZT0iSW50MzIiIC8+PEZpZWxkIE5hbWU9IlBhcmVudElkIiBUeXBlPSJJbnQzMiIgLz48RmllbGQgTmFtZT0iVGFza0NvdW50IiBUeXBlPSJJbnQzMiIgLz48L1ZpZXc+PC9EYXRhU2V0Pg==</value>
   </data>
 </root>
