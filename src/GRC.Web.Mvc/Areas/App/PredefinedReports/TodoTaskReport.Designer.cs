@@ -43,6 +43,7 @@
             DevExpress.DataAccess.Sql.QueryParameter queryParameter6 = new DevExpress.DataAccess.Sql.QueryParameter();
             DevExpress.DataAccess.Sql.QueryParameter queryParameter7 = new DevExpress.DataAccess.Sql.QueryParameter();
             DevExpress.DataAccess.Sql.QueryParameter queryParameter8 = new DevExpress.DataAccess.Sql.QueryParameter();
+            DevExpress.XtraReports.Parameters.SeparatorLayoutItem separatorLayoutItem1 = new DevExpress.XtraReports.Parameters.SeparatorLayoutItem();
             this.sqlDataSource1 = new DevExpress.DataAccess.Sql.SqlDataSource(this.components);
             this.Detail = new DevExpress.XtraReports.UI.DetailBand();
             this.xrTable2 = new DevExpress.XtraReports.UI.XRTable();
@@ -116,7 +117,6 @@
             this.T = new DevExpress.XtraReports.UI.XRControlStyle();
             this.UserId = new DevExpress.XtraReports.Parameters.Parameter();
             this.calculatedField1 = new DevExpress.XtraReports.UI.CalculatedField();
-            this.IsExpanded = new DevExpress.XtraReports.Parameters.Parameter();
             this.DetailReport = new DevExpress.XtraReports.UI.DetailReportBand();
             this.Detail1 = new DevExpress.XtraReports.UI.DetailBand();
             ((System.ComponentModel.ISupportInitialize)(this.xrTable2)).BeginInit();
@@ -959,14 +959,6 @@
             this.calculatedField1.Name = "calculatedField1";
             this.calculatedField1.Scripts.OnGetValue = "calculatedField1_GetValue";
             // 
-            // IsExpanded
-            // 
-            this.IsExpanded.Description = "expanded";
-            this.IsExpanded.Name = "IsExpanded";
-            this.IsExpanded.Type = typeof(bool);
-            this.IsExpanded.ValueInfo = "False";
-            this.IsExpanded.Visible = false;
-            // 
             // DetailReport
             // 
             this.DetailReport.Bands.AddRange(new DevExpress.XtraReports.UI.Band[] {
@@ -1012,6 +1004,7 @@
             new DevExpress.XtraReports.Parameters.ParameterLayoutItem(this.TenantId, DevExpress.XtraReports.Parameters.Orientation.Horizontal),
             new DevExpress.XtraReports.Parameters.ParameterLayoutItem(this.title, DevExpress.XtraReports.Parameters.Orientation.Horizontal),
             new DevExpress.XtraReports.Parameters.ParameterLayoutItem(this.daterange, DevExpress.XtraReports.Parameters.Orientation.Horizontal),
+            separatorLayoutItem1,
             new DevExpress.XtraReports.Parameters.ParameterLayoutItem(this.seeTitle, DevExpress.XtraReports.Parameters.Orientation.Horizontal),
             new DevExpress.XtraReports.Parameters.ParameterLayoutItem(this.seeDescription, DevExpress.XtraReports.Parameters.Orientation.Horizontal),
             new DevExpress.XtraReports.Parameters.ParameterLayoutItem(this.seeassignedBy, DevExpress.XtraReports.Parameters.Orientation.Horizontal),
@@ -1034,8 +1027,7 @@
             this.seeassignedTo,
             this.seeStatus,
             this.duedate,
-            this.UserId,
-            this.IsExpanded});
+            this.UserId});
             this.StyleSheet.AddRange(new DevExpress.XtraReports.UI.XRControlStyle[] {
             this.even,
             this.odd,
@@ -1120,7 +1112,6 @@
         private DevExpress.XtraReports.UI.XRTableCell xrTableCell2;
         private DevExpress.XtraReports.UI.XRTableCell xrTableCell1;
         private DevExpress.XtraReports.UI.CalculatedField calculatedField1;
-        private DevExpress.XtraReports.Parameters.Parameter IsExpanded;
         private DevExpress.XtraReports.UI.XRSubreport xrSubreport1;
         private DevExpress.XtraReports.UI.DetailReportBand DetailReport;
         private DevExpress.XtraReports.UI.DetailBand Detail1;
