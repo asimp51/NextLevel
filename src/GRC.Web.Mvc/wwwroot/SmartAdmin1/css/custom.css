@@ -40831,11 +40831,11 @@ textarea.form-control {
         background-color: rgba(239, 83, 80, 0.1);
     }
 
-.input-group {
+/*.input-group {
     margin-top: 20px;
     display: flex;
     gap: 10px;
-}
+}*/
 
 .item-input {
     flex-grow: 1;
@@ -41230,7 +41230,7 @@ textarea.form-control {
 }
 
 /* Modal Styles */
-.modal {
+.modal2 {
     display: none;
     position: fixed;
     top: 0;
@@ -41245,12 +41245,12 @@ textarea.form-control {
     transition: opacity 0.3s ease;
 }
 
-    .modal.show {
+    .modal2.show {
         display: flex;
         opacity: 1;
     }
 
-.modal-content {
+.modal2-content {
     background-color: white;
     border-radius: 15px;
     width: 90%;
@@ -41262,11 +41262,11 @@ textarea.form-control {
     transition: transform 0.3s ease;
 }
 
-.modal.show .modal-content {
+.modal2.show .modal-content {
     transform: translateY(0);
 }
 
-.modal-header {
+.modal2-header {
     padding: 20px;
     border-bottom: 1px solid #eee;
     display: flex;
@@ -41278,7 +41278,7 @@ textarea.form-control {
     z-index: 10;
 }
 
-.modal-title {
+.modal2-title {
     font-size: 1.5rem;
     font-weight: 600;
     color: var(--primary);
@@ -41298,11 +41298,11 @@ textarea.form-control {
         transform: rotate(90deg);
     }
 
-.modal-body {
+.modal2-body {
     padding: 20px;
 }
 
-.modal-footer {
+.modal2-footer {
     padding: 20px;
     border-top: 1px solid #eee;
     display: flex;
@@ -41863,9 +41863,9 @@ textarea.form-control {
     gap: 8px;
 }*/
 
-    .btn i {
+  /*  .btn i {
         font-size: 1rem;
-    }
+    }*/
 
 .ai-btn {
     background: linear-gradient(135deg, var(--political), #6a1b9a);
@@ -42201,7 +42201,7 @@ textarea.form-control {
 }
 
 /* Modal Styles */
-.modal {
+.modal1 {
     display: none;
     position: fixed;
     top: 0;
@@ -42216,12 +42216,12 @@ textarea.form-control {
     transition: opacity 0.3s ease;
 }
 
-    .modal.show {
+    .modal1.show {
         display: flex;
         opacity: 1;
     }
 
-.modal-content {
+.modal1-content {
     background-color: white;
     border-radius: 15px;
     width: 90%;
@@ -42233,11 +42233,11 @@ textarea.form-control {
     transition: transform 0.3s ease;
 }
 
-.modal.show .modal-content {
+.modal1.show .modal-content {
     transform: translateY(0);
 }
 
-.modal-header {
+.modal1-header {
     padding: 20px;
     border-bottom: 1px solid #eee;
     display: flex;
@@ -42249,7 +42249,7 @@ textarea.form-control {
     z-index: 10;
 }
 
-.modal-title {
+.modal1-title {
     font-size: 1.5rem;
     font-weight: 600;
     color: var(--primary);
@@ -42269,11 +42269,11 @@ textarea.form-control {
         transform: rotate(90deg);
     }
 
-.modal-body {
+.modal1-body {
     padding: 20px;
 }
 
-.modal-footer {
+.modal1-footer {
     padding: 20px;
     border-top: 1px solid #eee;
     display: flex;

@@ -6,8 +6,10 @@
 
         var _$contextOfOrganizationsTable = $('#ContextOfOrganizationsTable');
         var _contextOfOrganizationsService = abp.services.app.contextOfOrganizations;
-        var _biProcessesService = abp.services.app.bIProcesses;
-        var _$biProcessInformationForm = null;
+
+    //    var _$biProcessInformationForm = null;
+    //    var _$organizationUnitForm = null;
+
         $('.date-picker').datetimepicker({
             locale: abp.localization.currentLanguage.name,
             format: 'L'
@@ -40,13 +42,14 @@
         });
 
         $('#organizationUnitId').on('change', function (e) {
+                       var id = this.value;
 
             GetDepartments(id);
             GetCompanyInfo(id)
 
         });
         function GetDepartments(id) {
-
+         
 
             abp.ui.setBusy();
             $.ajax({
@@ -88,6 +91,8 @@
                     var text = $("#organizationUnitId option:selected").text();
                     $("#OUName").val(text);
 
+                 
+
                     $('#kt_repeater_12').repeater({
                         initEmpty: false,
 
@@ -96,14 +101,14 @@
                         },
 
                         show: function () {
-
+                         
                             $(this).slideDown();
                         },
 
                         hide: function (deleteElement) {
                             $(this).slideUp(deleteElement);
 
-
+                          
                         }
                     });
 
@@ -136,7 +141,7 @@
         $(document).on("click", ".AIbutton10", function (e) {
             e.preventDefault();
 
-
+            
 
             const company = $("#organizationUnitId option:selected").text();
             const country = $("#CountryId option:selected").text();
@@ -196,8 +201,8 @@
             $('#tableContainer tbody').append($firstTableRows);
 
             // Extract the second table from the first table's tbody content
-            //   var secondTableHtml = $tempContainer.find('table').eq(1);
-            //   var $secondTable = $tempContainer.find('table').eq(1);
+         //   var secondTableHtml = $tempContainer.find('table').eq(1);
+         //   var $secondTable = $tempContainer.find('table').eq(1);
 
             //if ($secondTable.length) {
             //    // Get all rows from second table's tbody
@@ -276,7 +281,7 @@
         });
         function GetContext(target, title) {
             debugger;
-            //   var previousTabId = $(e.relatedTarget).attr('id');
+         //   var previousTabId = $(e.relatedTarget).attr('id');
             $('#saveDiv1').data('id', target); //setter
             $('#saveDiv1').data('title', title); //setter
             $.ajax({
@@ -288,13 +293,13 @@
                 success: function (data) {
                     //debugger
                     abp.ui.clearBusy();
-                    //    $("#v-pills-home" + previousTabId).html("");
+                //    $("#v-pills-home" + previousTabId).html("");
 
                     $("#v-pills-home" + target).html("");
                     $("#v-pills-home" + target).html(data);
 
-                    _$biProcessInformationForm = $('form[name=BIProcessInformationsForm]');
-                    _$biProcessInformationForm.validate();
+                    // _$biProcessInformationForm = $('form[name=BIProcessInformationsForm]');
+                    //_$biProcessInformationForm.validate();
 
                     $('#kt_repeater_2').repeater({
                         initEmpty: false,
@@ -380,7 +385,7 @@
                         }
                     });
 
-
+                  
                     // record= data;
                     //$("#flipbook").turn({
                     //    width: 400,
@@ -423,9 +428,6 @@
                     $("#v-pills-home" + target).html("");
                     $("#v-pills-home" + target).html(data);
 
-
-                    _$biProcessInformationForm = $('form[name=BIProcessInformationsForm]');
-                    _$biProcessInformationForm.validate();
 
                     $('#kt_repeater_2').repeater({
                         initEmpty: false,
@@ -529,48 +531,8 @@
 
         });
 
-        $(document).on("click", ".save-button", function () {
-
-            if (!_$biProcessInformationForm.valid()) {
-                return;
-            }
-            if ($('#BIProcess_BIDepartmentId').prop('required') && $('#BIProcess_BIDepartmentId').val() == '') {
-                abp.message.error(app.localize('{0}IsRequired', app.localize('BIDepartment')));
-                return;
-            }
 
 
-
-            var biProcess = _$biProcessInformationForm.serializeFormToObject();
-
-            Processes = [];
-            for (i in biProcess.Repeated) {
-                debugger;
-                var json = {};
-                json["Id"] = biProcess.Repeated[i].BIProcessId || '0';
-                json["Title"] = biProcess.Repeated[i].Title || '';
-
-                Processes.push(json);
-            }
-
-            biProcess.BIProcesses = Processes;
-
-
-            abp.ui.setBusy();
-            _biProcessesService.createOrEdit(
-                biProcess
-            ).done(function () {
-                abp.notify.info(app.localize('SavedSuccessfully'));
-                //  GetDepartments($('#organizationUnitId').val());
-                // _modalManager.close();
-                //  abp.event.trigger('app.createOrEditBIProcessModalSaved');
-                // abp.event.trigger('app.UpdateActivity', { id: $("#id").val() });
-                // location.reload();
-
-            }).always(function () {
-                abp.ui.clearBusy();
-            });
-        })
         var getDateFilter = function (element) {
             if (element.data("DateTimePicker").date() == null) {
                 return null;
@@ -740,7 +702,7 @@
         //    }
         //});
 
-
+       
         function save(successCallback) {
             if (!_$contextOfOrganizationInformationForm.valid()) {
                 return;
@@ -775,11 +737,11 @@
             _$contextOfOrganizationInformationForm[0].reset();
         }
 
-        $('#saveBtn').click(function () {
-            save(function () {
-                window.location = "/App/ContextOfOrganizations";
-            });
-        });
+        //$('#saveBtn').click(function () {
+        //    save(function () {
+        //        window.location = "/App/ContextOfOrganizations";
+        //    });
+        //});
 
         $('#saveAndNewBtn').click(function () {
             save(function () {

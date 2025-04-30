@@ -286,7 +286,7 @@ select new OrganizationUnitDto
     SWOT= ou is OrganizationUnitExtended ? ((OrganizationUnitExtended)ou).SWOT : null,
     PESTEL= ou is OrganizationUnitExtended ? ((OrganizationUnitExtended)ou).PESTEL : null,
     Standards= ou is OrganizationUnitExtended ? ((OrganizationUnitExtended)ou).Standards : null,
-    Stakeholders= ou is OrganizationUnitExtended ? ((OrganizationUnitExtended)ou).Standards : null,
+    Stakeholders= ou is OrganizationUnitExtended ? ((OrganizationUnitExtended)ou).Stakeholders : null,
     Sections = ou is OrganizationUnitExtended ? ((OrganizationUnitExtended)ou).Sections : null,
     OrganizationalChart = ou is OrganizationUnitExtended ? ((OrganizationUnitExtended)ou).OrganizationalChart : null,
     Locations = ou is OrganizationUnitExtended ? ((OrganizationUnitExtended)ou).Locations : null,
@@ -325,6 +325,16 @@ select new OrganizationUnitDto
                 output.StandardsList = JsonConvert.DeserializeObject<List<Standards>>(output.ContextOfOrganization.Standards);
 
             }
+            if (output.ContextOfOrganization.Stakeholders != null)
+            {
+             output.ContextOfOrganization.Stakeholders = JsonConvert.DeserializeObject<string>(output.ContextOfOrganization.Stakeholders);
+
+            }
+            if (output.ContextOfOrganization.PESTEL != null)
+            {
+                output.ContextOfOrganization.PESTEL = JsonConvert.DeserializeObject<string>(output.ContextOfOrganization.PESTEL);
+
+            }
             return output;
         }
 
@@ -348,6 +358,57 @@ select new OrganizationUnitDto
             return output;
         }
 
+        public async Task UpdateContextofOrganization(OrganizationUnitDto input)
+        {
+            var organizationUnit = (OrganizationUnitExtended) await _lookup_organizationUnitRepository.GetAsync(input.Id);
+
+            if (input.LocationsList.Count > 0)
+            {
+                //var repeaterValues = new List<Locations>();
+                //foreach (var itm in input.LocationsList)
+                //{
+                //    var name = itm.Name;
+                //    var country = itm.Country;
+                //    var type = itm.Type;
+                //    var address = itm.Address;
+
+                //    repeaterValues.Add(new Locations { Name = name, Country = country, Type = type, Address = address });
+
+                //}
+                organizationUnit.Locations = JsonConvert.SerializeObject(input.LocationsList, Formatting.Indented);
+            }
+
+            if (input.StandardsList.Count >0)
+            {
+                //var repeaterValues = new List<Standards>();
+                //foreach (var itm in input.StandardsList)
+                //{
+                //    var name = itm.Name;
+                //    var applicability = itm.Applicability;
+                //    var intendedResult = itm.IntendedResult;
+                //    var scope = itm.Scope;
+
+                //    repeaterValues.Add(new Standards { Name = name, Applicability = applicability, IntendedResult = intendedResult, Scope = scope });
+
+                //}
+                organizationUnit.Standards = JsonConvert.SerializeObject(input.StandardsList, Formatting.Indented);
+            }
+            organizationUnit.Scope = input.Scope;
+            organizationUnit.Sector = input.Sector;
+            organizationUnit.Vision = input.Vision;
+            organizationUnit.Mission = input.Mission;
+            organizationUnit.Values = input.Values;
+            organizationUnit.Address = input.Address;
+            organizationUnit.CountryId = input.CountryId;
+            organizationUnit.Products = input.Products;
+
+            organizationUnit.PESTEL = JsonConvert.SerializeObject(input.PESTEL, Formatting.Indented);
+            organizationUnit.Stakeholders = JsonConvert.SerializeObject(input.Stakeholders, Formatting.Indented);
+
+            await _lookup_organizationUnitRepository.UpdateAsync(organizationUnit);
+
+
+        }
         public async Task CreateOrEdit(CreateOrEditContextIssueDto input)
         {
             //         if(input.Id == null){

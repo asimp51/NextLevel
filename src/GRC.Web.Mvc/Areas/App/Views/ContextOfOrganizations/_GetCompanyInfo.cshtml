@@ -7,12 +7,13 @@
 
 <form name="OrganizationUnitForm" role="form" novalidate class="form-validation">
 
-   
-        <div class="accordion accordion-outline" id="js_demo_accordion-3">
+    <input type="hidden" name="id" id="OU" value="@Model.ContextOfOrganization.Id">
+
+    <div class="accordion accordion-outline" id="js_demo_accordion-3">
         <div class="card">
             <div class="card-header">
                 <a href="javascript:void(0);" class="card-title" data-toggle="collapse" data-target="#js_demo_accordion-3a" aria-expanded="false">
-                        <img class="width-2 fs-xl mr-2" width="35px" src="/Images/enterprise.png" />  General Info
+                    <img class="width-2 fs-xl mr-2" width="35px" src="/Images/enterprise.png" />  General Info
                     <span class="ml-auto">
                         <span class="collapsed-reveal">
                             <i class="fal fa-minus fs-xl"></i>
@@ -119,7 +120,7 @@
 
                             <div id="kt_repeater_12">
 
-                                <div data-repeater-list="Repeated" class="repeat">
+                                <div data-repeater-list="LocationsList" class="repeat">
 
 
                                     @if (Model.LocationList.Count > 0)
@@ -220,7 +221,7 @@
                                 </div>
 
                                 <div class="row">
-                                    <div class="col-lg-2">
+                                    <div class="col-md-1">
                                         <div data-repeater-create="" id="addHazard10" class="deletebutton btn-sm btn-primary">
                                             <i class="la la-plus"></i>@L("Add")
                                         </div>
@@ -240,7 +241,7 @@
         <div class="card">
             <div class="card-header">
                 <a href="javascript:void(0);" class="card-title collapsed" data-toggle="collapse" data-target="#js_demo_accordion-3b" aria-expanded="false">
-                        <img class="width-2 fs-xl mr-2" width="35px" src="/Images/organization-structure.png" />
+                    <img class="width-2 fs-xl mr-2" width="35px" src="/Images/organization-structure.png" />
                     Organizational Chart
                     <span class="ml-auto">
                         <span class="collapsed-reveal">
@@ -261,8 +262,8 @@
         <div class="card">
             <div class="card-header">
                 <a href="javascript:void(0);" class="card-title collapsed" data-toggle="collapse" data-target="#js_demo_accordion-3c" aria-expanded="false">
-                        <img class="width-2 fs-xl mr-2" width="35px" src="/Images/vmv.png" />
-                        Vision, Mission, Values
+                    <img class="width-2 fs-xl mr-2" width="35px" src="/Images/vmv.png" />
+                    Vision, Mission, Values
                     <span class="ml-auto">
                         <span class="collapsed-reveal">
                             <i class="fal fa-minus fs-xl"></i>
@@ -317,7 +318,7 @@
         <div class="card">
             <div class="card-header">
                 <a href="javascript:void(0);" class="card-title collapsed" data-toggle="collapse" data-target="#js_demo_accordion-3d" aria-expanded="false">
-                        <img class="width-2 fs-xl mr-2" width="35px" src="/Images/stakeholder-management.png" />
+                    <img class="width-2 fs-xl mr-2" width="35px" src="/Images/stakeholder-management.png" />
                     Interested Parties/ Stakeholders
                     <span class="ml-auto">
                         <span class="collapsed-reveal">
@@ -331,15 +332,25 @@
             </div>
             <div id="js_demo_accordion-3d" class="collapse" data-parent="#js_demo_accordion-3" style="">
                 <div class="card-body">
-                    <div class="AIbutton10 btn btn-sm  btn-pills waves-effect waves-themed">
-                        <span><img height="50px" src="~/Images/robot2.gif" /></span> <b><u>@L("AskZaki")</u></b>
-                    </div>
-                    <a href="#" class="btn-sm btn-primary" id="addRowButton" style="margin-bottom: 10px;"><i class="la la-plus"></i>Add New Row</a>
+                    @if(Model.ContextOfOrganization.Stakeholders==null)
+                    {
+                        <div class="AIbutton10 btn btn-sm  btn-pills waves-effect waves-themed">
+                            <span><img height="50px" src="~/Images/robot2.gif" /></span> <b><u>@L("AskZaki")</u></b>
+                        </div>
+                        <a href="#" class="btn-sm btn-primary" id="addRowButton" style="margin-bottom: 10px;"><i class="la la-plus"></i>Add New Row</a>
 
-                    <div class="d-none" id="tableContainerHidden"></div>
-                    <div id="tableContainer">
-                        <table class="table table-bordered m-0" width="100%"><thead><tr><th>S/No</th><th><img width='35px' src="/Images/engagement.png" alt=\"Interested Parties\" />Interested Parties</th><th><img width='35px' src="/Images/needs.png" alt=\"Needs and Expectations\" />Needs and Expectations</th><th><img width='35px' src="/Images/risk.png" alt=\"Risks\" />Risks</th><th><img width='35px' src="/Images/opportunity.png" alt=\"Opportunities\" />Opportunities</th><th>Action</th></tr></thead><tbody></tbody></table>
-                    </div>
+                        <div class="d-none" id="tableContainerHidden"></div>
+                        <div id="tableContainer">
+                            <table class="table table-bordered m-0" width="100%"><thead><tr><th>S/No</th><th><img width='35px' src="/Images/engagement.png" alt=\"Interested Parties\" />Interested Parties</th><th><img width='35px' src="/Images/needs.png" alt=\"Needs and Expectations\" />Needs and Expectations</th><th><img width='35px' src="/Images/risk.png" alt=\"Risks\" />Risks</th><th><img width='35px' src="/Images/opportunity.png" alt=\"Opportunities\" />Opportunities</th><th>Action</th></tr></thead><tbody></tbody></table>
+                        </div>
+                    }
+                    else
+                    {
+                        <a href="#" class="btn-sm btn-primary" id="addRowButton" style="margin-bottom: 10px;"><i class="la la-plus"></i>Add New Row</a>
+                        <div id="tableContainer">
+                            @Html.Raw(Model.ContextOfOrganization.Stakeholders)
+                        </div>
+                    }
                 </div>
             </div>
         </div>
@@ -365,7 +376,7 @@
 
                             <div id="kt_repeater_13">
 
-                                <div data-repeater-list="Repeated" class="repeat">
+                                <div data-repeater-list="StandardsList" class="repeat">
 
 
                                     @if (Model.StandardList.Count > 0)
@@ -518,7 +529,7 @@
                                 </div>
 
                                 <div class="row">
-                                    <div class="col-lg-2">
+                                    <div class="col-md-1">
                                         <div data-repeater-create="" id="addHazard10" class="deletebutton btn-sm btn-primary">
                                             <i class="la la-plus"></i>@L("Add")
                                         </div>
@@ -969,7 +980,7 @@
                                     industry: '',
                                     date: '',
                                     team: '',
-                                    description: ''
+                               //     description: ''
                                 },
                                 factors: {
                                     political: [],
@@ -1007,11 +1018,11 @@
                         const typingIndicator = document.getElementById('typingIndicator');
 
                         // Context fields
-                        const orgNameInput = document.getElementById('org-name');
+                                const orgNameInput = $("#organizationUnitId option:selected").text();
                         const industryInput = document.getElementById('org-industry');
                         const dateInput = document.getElementById('analysis-date');
                         const teamInput = document.getElementById('analysis-team');
-                        const descriptionInput = document.getElementById('org-description');
+                      //  const descriptionInput = document.getElementById('org-description');
 
                         // Dashboard elements
                         const totalFactorsEl = document.getElementById('totalFactors');
@@ -1024,7 +1035,8 @@
                         dateInput.valueAsDate = new Date();
 
                         // Initialize on page load
-                        window.addEventListener('DOMContentLoaded', function() {
+                                $(function() {
+                            debugger
                             loadAnalyses();
                             initChat();
                             updateDashboard();
@@ -1034,11 +1046,12 @@
                             industryInput.addEventListener('change', saveContext);
                             dateInput.addEventListener('change', saveContext);
                             teamInput.addEventListener('change', saveContext);
-                            descriptionInput.addEventListener('change', saveContext);
+                          //  descriptionInput.addEventListener('change', saveContext);
                         });
 
                         // Load analyses from localStorage
                         function loadAnalyses() {
+                            debugger;
                             const savedAnalyses = localStorage.getItem('pestelAnalyses');
                             if (savedAnalyses) {
                                 appState.analyses = JSON.parse(savedAnalyses);
@@ -1074,7 +1087,7 @@
                                     industry: '',
                                     date: dateInput.value,
                                     team: '',
-                                    description: ''
+                                //    description: ''
                                 },
                                 factors: {
                                     political: [],
@@ -1168,11 +1181,11 @@
                             const analysis = appState.currentAnalysis;
 
                             // Update context fields
-                            orgNameInput.value = analysis.context.orgName || '';
-                            industryInput.value = analysis.context.industry || '';
+                          //  orgNameInput.value = analysis.context.orgName || '';
+                          //  industryInput.value = analysis.context.industry || '';
                             dateInput.value = analysis.context.date || '';
                             teamInput.value = analysis.context.team || '';
-                            descriptionInput.value = analysis.context.description || '';
+                          //  descriptionInput.value = analysis.context.description || '';
 
                             // Update factors
                             renderFactors('political');
@@ -1204,11 +1217,11 @@
                         // Reset UI
                         function resetUI() {
                             // Clear context fields
-                            orgNameInput.value = '';
-                            industryInput.value = '';
+                        //    orgNameInput.value = '';
+                         //   industryInput.value = '';
                             dateInput.value = new Date().toISOString().split('T')[0];
                             teamInput.value = '';
-                            descriptionInput.value = '';
+                          //  descriptionInput.value = '';
 
                             // Clear factors
                             document.getElementById('politicalList').innerHTML = '';
@@ -1241,11 +1254,11 @@
                         // Save context from form fields
                         function saveContext() {
                             appState.currentAnalysis.context = {
-                                orgName: orgNameInput.value.trim(),
-                                industry: industryInput.value.trim(),
+                                orgName: $("#organizationUnitId option:selected").text(),
+                                        industry: $("#sector option:selected").text(),
                                 date: dateInput.value,
                                 team: teamInput.value.trim(),
-                                description: descriptionInput.value.trim()
+                             //   description: descriptionInput.value.trim()
                             };
 
                             saveCurrentAnalysis();
@@ -1733,12 +1746,12 @@
 
                         // Save analysis
                         document.getElementById('saveBtn').addEventListener('click', function() {
-                            const topic = orgNameInput.value.trim();
-
-                            if (!topic) {
-                                alert('Please enter an organization name first.');
-                                return;
-                            }
+                           // const topic = orgNameInput.value.trim();
+                           debugger
+                            // if (!topic) {
+                            //     alert('Please enter an organization name first.');
+                            //     return;
+                            // }
 
                             // Save context first
                             saveContext();
@@ -1756,7 +1769,7 @@
                                 btn.innerHTML = originalText;
 
                                 // Add message to chat
-                                addBotMessage(`Your analysis for "${analysis.context.orgName}" has been saved! Would you like me to help with strategic recommendations?`);
+                             //   addBotMessage(`Your analysis for "${analysis.context.orgName}" has been saved! Would you like me to help with strategic recommendations?`);
                             }, 1000);
                         });
 
@@ -2106,7 +2119,7 @@
                     }
                     else
                     {
-
+                            @Html.Raw(Model.ContextOfOrganization.PESTEL)
                     }
                     </div>
             </div>
@@ -2544,6 +2557,7 @@
 
                         // Initialize on page load
                         window.addEventListener('DOMContentLoaded', function() {
+                        debugger
                             loadAnalyses();
                             initChat();
                             updateDashboard();
@@ -2558,6 +2572,7 @@
 
                         // Load analyses from localStorage
                         function loadAnalyses() {
+                        debugger
                             const savedAnalyses = localStorage.getItem('swotAnalyses');
                             if (savedAnalyses) {
                                 appState1.analyses = JSON.parse(savedAnalyses);
@@ -3580,6 +3595,69 @@
     </div>
 
 
-<button type="button" id="saveBtn" class="btn btn-success mt-4 mr-3 float-right"><i class="fa fa-save"></i> @L("Save")</button>
+<button type="button" id="saveButton" class="btn btn-success mt-4 mr-3 float-right"><i class="fa fa-save"></i> @L("Save")</button>
 
 </form>
+
+
+                            <script>
+
+                                        var _organizationUnitService = abp.services.app.organizationUnit;
+        var _contextIssuesService = abp.services.app.contextIssues;
+
+                                   _$organizationUnitForm = $('form[name=OrganizationUnitForm]');
+                    _$organizationUnitForm.validate();
+
+                                    $(document).on("click", "#saveButton", function () {
+
+        if (!_$organizationUnitForm.valid()) {
+            return;
+        }
+
+        debugger
+        var organizationUnit = _$organizationUnitForm.serializeFormToObject();
+
+       StandardsList = [];
+            for (i in organizationUnit.StandardsList) {
+                debugger;
+                var json = {};
+                json["Name"] = organizationUnit.StandardsList[i].Name || '';
+                json["Scope"] = organizationUnit.StandardsList[i].Scope || '';
+                 json["Applicability"] = organizationUnit.StandardsList[i].Applicability || '';
+                json["IntendedResult"] = organizationUnit.StandardsList[i].IntendedResult || '';
+                StandardsList.push(json);
+            }
+
+            LocationsList = [];
+            for (i in organizationUnit.LocationsList) {
+                debugger;
+                var json = {};
+                json["Name"] = organizationUnit.LocationsList[i].Name || '';
+                json["Country"] = organizationUnit.LocationsList[i].Country || '';
+                 json["Type"] = organizationUnit.LocationsList[i].Type || '';
+                json["Address"] = organizationUnit.LocationsList[i].Address || '';
+                LocationsList.push(json);
+            }
+        organizationUnit.StandardsList =StandardsList
+        organizationUnit.LocationsList =LocationsList;
+        organizationUnit.Stakeholders = document.querySelector('#tableContainer').innerHTML;
+        organizationUnit.PESTEL = document.querySelector('#pestelData').innerHTML;
+
+
+        abp.ui.setBusy();
+        _contextIssuesService.updateContextofOrganization(
+            organizationUnit
+        ).done(function () {
+            abp.notify.info(app.localize('SavedSuccessfully'));
+            //  GetDepartments($('#organizationUnitId').val());
+            // _modalManager.close();
+            //  abp.event.trigger('app.createOrEditBIProcessModalSaved');
+            // abp.event.trigger('app.UpdateActivity', { id: $("#id").val() });
+            // location.reload();
+
+        }).always(function () {
+            abp.ui.clearBusy();
+        });
+    })
+
+</script>

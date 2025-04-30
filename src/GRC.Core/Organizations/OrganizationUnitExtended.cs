@@ -54,9 +54,13 @@ namespace GRC.Organizations
         public virtual string Standards { get; set; }
 
         public virtual string PESTEL { get; set; }
-        public virtual string SWOT { get; set; }
+        public virtual string PESTELAnalyses { get; set; }
 
-        
+        public virtual string SWOT { get; set; }
+        public virtual string SWOTAnalyses { get; set; }
+
+
+
 
 
         [NotMapped]

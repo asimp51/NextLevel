@@ -656,12 +656,12 @@ namespace GRC.Web.Areas.App.Controllers
                                 }
                                 else
                                 {
-                                    html += "<div class='user-avatar sm bg-info'><span>" + string.Join(" ", itm.FullName.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries).Where(word => !string.IsNullOrWhiteSpace(word)).Select(word => word[0].ToString().ToUpper())) + "</span></div>";
+                                    html += "<div class='user-avatar sm bg-info'><span>" + string.Join("", itm.FullName.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries).Where(word => !string.IsNullOrWhiteSpace(word)).Select(word => word[0].ToString().ToUpper())) + "</span></div>";
 
                                     html1 += "      <li>" +
                                          "         <div class='user-card'>" +
                                           "            <div class='user-avatar sm bg-success'>" +
-                                           "               <span>" + string.Join(" ", itm.FullName.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries).Where(word => !string.IsNullOrWhiteSpace(word)).Select(word => word[0].ToString().ToUpper())) + "</span>" +
+                                           "               <span>" + string.Join("", itm.FullName.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries).Where(word => !string.IsNullOrWhiteSpace(word)).Select(word => word[0].ToString().ToUpper())) + "</span>" +
                                             "          </div>" +
                                              "         <div class='user-name'>" +
                                               "            <span class='tb-lead'>" + itm.FullName + "</span>" +
@@ -675,7 +675,7 @@ namespace GRC.Web.Areas.App.Controllers
                                 if (itm.ProfilePictureId != null)
                                 {
                                     var profilePicture1 = "/Profile/GetProfilePictureByUser?userId=" + itm.Id;
-                                    html += "<div class='user-avatar sm'><span data-hasmore='" + (i) + "+' class='rounded-circle profile-image-sm'><img src = '" + profilePicture1 + "' class='profile-image-sm rounded-circle'></span></div>";
+                                    html += "<div class='user-avatar sm'><span class='rounded-circle profile-image-sm'><img src = '" + profilePicture1 + "' class='profile-image-sm rounded-circle'></span></div>";
                                     html1 += "      <li>" +
                                          "         <div class='user-card'>" +
                                           "            <div class='user-avatar sm'>" +
@@ -690,12 +690,12 @@ namespace GRC.Web.Areas.App.Controllers
                                 }
                                 else
                                 {
-                                    html += "<div class='user-avatar sm bg-success'><span data-hasmore='" + (i) + "+' class='rounded-circle profile-image-sm'>" + string.Join(" ", itm.FullName.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries).Where(word => !string.IsNullOrWhiteSpace(word)).Select(word => word[0].ToString().ToUpper())) + "</span></div>";
+                                    html += "<div class='user-avatar sm bg-success'><span  class='rounded-circle profile-image-sm'>" + string.Join("", itm.FullName.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries).Where(word => !string.IsNullOrWhiteSpace(word)).Select(word => word[0].ToString().ToUpper())) + "</span></div>";
 
                                     html1 += "      <li>" +
                                               "         <div class='user-card'>" +
                                                "            <div class='user-avatar sm bg-success'>" +
-                                                "               <span>" + string.Join(" ", itm.FullName.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries).Where(word => !string.IsNullOrWhiteSpace(word)).Select(word => word[0].ToString().ToUpper())) + "</span>" +
+                                                "               <span>" + string.Join("", itm.FullName.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries).Where(word => !string.IsNullOrWhiteSpace(word)).Select(word => word[0].ToString().ToUpper())) + "</span>" +
                                                  "          </div>" +
                                                   "         <div class='user-name'>" +
                                                    "            <span class='tb-lead'>" + itm.FullName + "</span>" +
@@ -728,7 +728,7 @@ namespace GRC.Web.Areas.App.Controllers
                                     html1 += "      <li>" +
                                            "         <div class='user-card'>" +
                                             "            <div class='user-avatar sm bg-success'>" +
-                                             "               <span>" + string.Join(" ", itm.FullName.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries).Where(word => !string.IsNullOrWhiteSpace(word)).Select(word => word[0].ToString().ToUpper())) + "</span>" +
+                                             "               <span>" + string.Join("", itm.FullName.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries).Where(word => !string.IsNullOrWhiteSpace(word)).Select(word => word[0].ToString().ToUpper())) + "</span>" +
                                               "          </div>" +
                                                "         <div class='user-name'>" +
                                                 "            <span class='tb-lead'>" + itm.FullName + "</span>" +

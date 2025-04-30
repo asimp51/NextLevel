@@ -113,7 +113,7 @@
                         </div>
 
                         <div class="row">
-                            <div class="col-md-2">
+                            <div class="col-md-1">
                                 <div data-repeater-create="" id="addHazard10" class="deletebutton btn-sm btn-primary">
                                     <i class="la la-plus"></i>@L("Add")
                                 </div>
@@ -139,6 +139,57 @@
 <div class="modal-footer">
     <button type="button" class="btn btn-sm btn-success save-button"><i class="fa fa-save"></i> <span>Save</span></button>
 </div>
+
+<script>
+            var _biProcessesService = abp.services.app.bIProcesses;
+
+    _$biProcessInformationForm = $('form[name=BIProcessInformationsForm]');
+                  _$biProcessInformationForm.validate();
+
+                          $(document).on("click", ".save-button", function () {
+
+            if (!_$biProcessInformationForm.valid()) {
+                return;
+            }
+            if ($('#BIProcess_BIDepartmentId').prop('required') && $('#BIProcess_BIDepartmentId').val() == '') {
+                abp.message.error(app.localize('{0}IsRequired', app.localize('BIDepartment')));
+                return;
+            }
+
+
+
+            var biProcess = _$biProcessInformationForm.serializeFormToObject();
+
+            Processes = [];
+            for (i in biProcess.Repeated) {
+                debugger;
+                var json = {};
+                json["Id"] = biProcess.Repeated[i].BIProcessId || '0';
+                json["Title"] = biProcess.Repeated[i].Title || '';
+
+                Processes.push(json);
+            }
+
+            biProcess.BIProcesses = Processes;
+
+
+            abp.ui.setBusy();
+            _biProcessesService.createOrEdit(
+                biProcess
+            ).done(function () {
+                abp.notify.info(app.localize('SavedSuccessfully'));
+              //  GetDepartments($('#organizationUnitId').val());
+                // _modalManager.close();
+                //  abp.event.trigger('app.createOrEditBIProcessModalSaved');
+                // abp.event.trigger('app.UpdateActivity', { id: $("#id").val() });
+                // location.reload();
+
+            }).always(function () {
+                abp.ui.clearBusy();
+            });
+        })
+
+</script>
 
 @* @await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithSaveAndCancel.cshtml")
  *@

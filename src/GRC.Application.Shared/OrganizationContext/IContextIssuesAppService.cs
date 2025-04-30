@@ -24,8 +24,9 @@ namespace GRC.OrganizationContext
         Task<GetContextIssueForViewDto> GetContextIssueForView(int id);
 
 		Task<GetContextIssueForEditOutput> GetContextIssueForEdit(EntityDto input);
+        Task UpdateContextofOrganization(OrganizationUnitDto input);
 
-		Task CreateOrEdit(CreateOrEditContextIssueDto input);
+        Task CreateOrEdit(CreateOrEditContextIssueDto input);
 
 		Task Delete(EntityDto input);
 
