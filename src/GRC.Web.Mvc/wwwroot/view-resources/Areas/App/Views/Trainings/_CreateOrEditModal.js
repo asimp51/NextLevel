@@ -22,6 +22,11 @@
            
             _$trainingInformationForm = _modalManager.getModal().find('form[name=TrainingInformationsForm]');
             _$trainingInformationForm.validate();
+              modal.find('#organization_UnitIds').select2({
+                placeholder: "Select Company",
+                allowClear: false,
+                width: 'resolve'
+            });
         };
 
 		  
