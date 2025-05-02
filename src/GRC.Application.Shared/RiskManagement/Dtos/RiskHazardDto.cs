@@ -61,8 +61,11 @@ namespace GRC.RiskManagement.Dtos
 
         public UserEditDto UserFk { get; set; }
         public RiskImpactDto RiskImpactFk { get; set; }
+        public virtual int? RiskMitigationCount { get; set; }
+        public virtual int? RiskControlCount { get; set; }
+        public virtual int? TodolistCount { get; set; }
 
-		public virtual List<RiskMitigationDto> RiskMitigations { get; set; }
+        public virtual List<RiskMitigationDto> RiskMitigations { get; set; }
 		public virtual List<RiskControlDto> RiskControls { get; set; }
         public virtual List<RiskPostMitigationDto> RiskPostMitigations { get; set; }
 
