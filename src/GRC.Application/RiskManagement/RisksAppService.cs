@@ -242,7 +242,8 @@ namespace GRC.RiskManagement
                             .Select(u => new UserListDto
                             {
                                 Id = u.Id,
-                                Name = u.FullName
+                                Name = u.Name,
+                                Surname = u.Surname
                                 // Include other needed user fields
                             })
                             .ToList()
@@ -417,7 +418,8 @@ namespace GRC.RiskManagement
                             .Select(u => new UserListDto
                             {
                                 Id = u.Id,
-                                Name = u.FullName
+                                Name = u.Name,
+                                Surname=u.Surname
                                 // Include other needed user fields
                             })
                             .ToList()
