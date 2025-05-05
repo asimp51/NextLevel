@@ -150,8 +150,8 @@ namespace GRC.TrainingManagement
         {
 
             var filteredTrainings = _trainingRepository.GetAll()
-                         .Include(c=>c.SkillSetTrainings)
-                         .ThenInclude(c=>c.SkillSetFk).ThenInclude(c=>c.SkillSetRoles)
+                        // .Include(c=>c.SkillSetTrainings)
+                      //   .ThenInclude(c=>c.SkillSetFk).ThenInclude(c=>c.SkillSetRoles)
                         .WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false || e.Title.Contains(input.Filter) || e.Description.Contains(input.Filter))
                         .WhereIf(!string.IsNullOrWhiteSpace(input.TitleFilter), e => e.Title == input.TitleFilter)
                         .WhereIf(!string.IsNullOrWhiteSpace(input.DescriptionFilter), e => e.Description == input.DescriptionFilter)
@@ -166,9 +166,21 @@ namespace GRC.TrainingManagement
                             from s1 in j1.DefaultIfEmpty()
                             join sr in _skillSetRoleRepository.GetAll() on s1.SkillSetId equals sr.SkillSetId into j2
                             from s2 in j2.DefaultIfEmpty()
-                            join tr in _trainingRegisterRepository.GetAll() on new { P1=(int?)o.Id, P2=s2.UserId } equals new { P1=tr.TrainingId, P2=tr.UserId }  into j3
-                            from s3 in j3.DefaultIfEmpty()
-                            where s2.UserId == input.UserId && s3.ParentId == null
+                            //join tr in _trainingRegisterRepository.GetAll() on new { P1=(int?)o.Id, P2=s2.UserId } equals new { P1=tr.TrainingId, P2=tr.UserId }  into j3
+                            //from s3 in j3.DefaultIfEmpty()
+
+                                // Subquery to get the latest skill set result for each user and skill set
+                            let latestTrainingRegister = _trainingRegisterRepository.GetAll()
+                                .Where(tr => tr.TrainingId == o.Id && tr.UserId == s2.UserId)
+                                .OrderByDescending(tr => tr.Id)
+                                .FirstOrDefault()
+
+                            let PreviousTrainingRegister = ObjectMapper.Map<List<TrainingRegisterDto>>(_trainingRegisterRepository.GetAll()
+                            .Where(tr => tr.TrainingId == o.Id && tr.UserId == s2.UserId && tr.Id != latestTrainingRegister.Id)
+                            .OrderByDescending(tr => tr.Id)
+                            .ToList())
+
+                            where s2.UserId == input.UserId 
                             let UserTrainingCount = (from st in _trainingRegisterRepository.GetAll()
                                              where st.UserId == input.UserId && st.TrainingId == o.Id
 													 select st).Count()
@@ -183,14 +195,16 @@ namespace GRC.TrainingManagement
                                 o.Description,
                                 Id = o.Id,
                                 s1.IsRequired,
-								s3.TrainingProvider,
-								s3.Expiry,
-								s3.BookingDate,
-								s3.Notes,
-								s3.ParentId,
+                                latestTrainingRegister.TrainingProvider,
+                                latestTrainingRegister.Expiry,
+                                latestTrainingRegister.BookingDate,
+                                latestTrainingRegister.Notes,
+                                latestTrainingRegister.ParentId,
                                 UserId=input.UserId,
-                                RegisterId= s3.Id,
+                                RegisterId= latestTrainingRegister.Id,
                                 o.ExpiryFrequency,
+                                PreviousTrainingRegister = PreviousTrainingRegister,
+
                                 UserTrainingCount = UserTrainingCount,// DataCount.DistinctBy(c=>c.LTDesignationId).Count(),
                                 PersonnelCount = 0,// DataCount.Select(c=>c.UserId).Count(),
                             };
@@ -219,7 +233,7 @@ namespace GRC.TrainingManagement
                         Notes = o.Notes,
                         UserId=input.UserId.Value,
                         IsRequired=o.IsRequired,
-
+                        TrainingRegisters = o.PreviousTrainingRegister,
                     },
                     UserTrainingCount = o.UserTrainingCount,//o.SkillSetRole.GroupBy(c => new { c.LTDesignationId }).Count(),
                     PersonnelCount = o.PersonnelCount,
@@ -253,11 +267,12 @@ namespace GRC.TrainingManagement
                 var userListDtos = ObjectMapper.Map<List<UserListDto>>(users);
             //   await FillRoleNames(userListDtos);
             userListDtos = (from u in userListDtos
-                            join ss in _skillSetRoleRepository.GetAll() on u.Id equals ss.UserId into j1
-                            from s1 in j1.DefaultIfEmpty()
+                          //  join ss in _skillSetRoleRepository.GetAll() on u.Id equals ss.UserId into j1
+                          //  from s1 in j1.DefaultIfEmpty()
 
                             let TrainingCount = (from sr in _skillSetRoleRepository.GetAll()
-                                                 join st in _skillSetTrainingRepository.GetAll() on sr.SkillSetId equals st.SkillSetId //into j8
+                                                 join st in _skillSetTrainingRepository.GetAll() on sr.SkillSetId equals st.SkillSetId
+                                                 join t in _trainingRepository.GetAll() on st.TrainingId equals t.Id//into j8
                                             //     from s8 in j8.DefaultIfEmpty()
                                                  where sr.UserId == u.Id
                                                  select st).Count() //remvoce the distinct for testing purpose
@@ -608,8 +623,8 @@ namespace GRC.TrainingManagement
             var query = UserManager.Users
                 .Include(e => e.LTDesignationFk)
                 .Include(e => e.OrganizationUnitFK)
-                .WhereIf(input.Role.HasValue, u => u.Roles.Any(r => r.RoleId == input.Role.Value))
-                .WhereIf(input.OnlyLockedUsers, u => u.LockoutEndDateUtc.HasValue && u.LockoutEndDateUtc.Value > DateTime.UtcNow)
+              //  .WhereIf(input.Role.HasValue, u => u.Roles.Any(r => r.RoleId == input.Role.Value))
+              //  .WhereIf(input.OnlyLockedUsers, u => u.LockoutEndDateUtc.HasValue && u.LockoutEndDateUtc.Value > DateTime.UtcNow)
                 .WhereIf(
                     !string.IsNullOrWhiteSpace(input.Filter),
                     u =>

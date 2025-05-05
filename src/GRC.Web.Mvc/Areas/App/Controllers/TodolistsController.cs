@@ -690,7 +690,7 @@ namespace GRC.Web.Areas.App.Controllers
                                 }
                                 else
                                 {
-                                    html += "<div class='user-avatar sm bg-success'><span  class='rounded-circle profile-image-sm'>" + string.Join("", itm.FullName.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries).Where(word => !string.IsNullOrWhiteSpace(word)).Select(word => word[0].ToString().ToUpper())) + "</span></div>";
+                                    html += "<div class='user-avatar sm bg-success'><span  class='rounded-circle'>" + string.Join("", itm.FullName.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries).Where(word => !string.IsNullOrWhiteSpace(word)).Select(word => word[0].ToString().ToUpper())) + "</span></div>";
 
                                     html1 += "      <li>" +
                                               "         <div class='user-card'>" +

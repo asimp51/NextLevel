@@ -50,7 +50,7 @@
                 serverSide: true,
                 processing: true,
                 bFilter: false,
-                order: [[1, 'asc']],
+                order: [[2, 'asc']],
                 listAction: {
                     ajaxFunction: _skillSetsService.getAllUserSkillSets,
                     inputFilter: function () {
@@ -390,16 +390,7 @@
                 }
             });
 
-            function getCompetencyTitle(level) {
-                const levels = {
-                    1: '0 - No Experience',
-                    2: '1 - Basic Knowledge',
-                    3: '2 - Limited Experience',
-                    4: '3 - Practically Applied',
-                    5: '4 - Expert'
-                };
-                return levels[level] || 'Not Rated';
-            }
+           
             function format(rowData) {
                 debugger;
             
@@ -496,6 +487,16 @@
 
             }
 
+            function getCompetencyTitle(level) {
+                const levels = {
+                    1: '0 - No Experience',
+                    2: '1 - Basic Knowledge',
+                    3: '2 - Limited Experience',
+                    4: '3 - Practically Applied',
+                    5: '4 - Expert'
+                };
+                return levels[level] || 'Not Rated';
+            }
 
             var dataTable = _$trainingsTable.DataTable({
                 paging: true,
@@ -522,7 +523,7 @@
 
                     {
                         //width: 120,
-                        targets: 4,
+                        targets: 5,
                         data: null,
                         orderable: false,
                         autoWidth: false,
@@ -577,7 +578,15 @@
                         }
                     },
                     {
-                        targets: 0,
+                        'targets': 0,
+                        "class": 'details-control',
+                        "orderable": false,
+                        "data": null,
+                        "defaultContent": ''
+
+                    },
+                    {
+                        targets: 1,
                         data: "training.title",
                         name: "title",
                         render: function (userName, type, row, meta) {
@@ -591,7 +600,7 @@
                         }
                     },
                     {
-                        targets: 1,
+                        targets: 2,
                         data: "training.expiry",
                         render: function (expiry) {
                             if (expiry)
@@ -601,12 +610,12 @@
                         }
                     },
                     {
-                        targets: 2,
+                        targets: 3,
                         data: "training.notes",
                         name: "notes"
                     },
                     {
-                        targets: 3,
+                        targets: 4,
                         data: "training.booking",
                         name: "booking",
                        
@@ -614,6 +623,116 @@
 
                 ]
             });
+
+
+            $('#TrainingsTable tbody').on('click', 'td.details-control', function () {
+                var tr = $(this).closest('tr');
+                var row = dataTable.row(tr);
+
+                if (row.child.isShown()) {
+                    row.child.hide();
+                    tr.removeClass('shown');
+                }
+                else {
+                    if (dataTable1.row('.shown').length) {
+                        $('.details-control', dataTable.row('.shown').node()).click();
+                    }
+
+                    row.child(format1(row.data())).show();
+                    tr.addClass('shown');
+
+                }
+            });
+
+
+            function format1(rowData) {
+                debugger;
+
+                var div = $('<div/>')
+                    .addClass('loading')
+                    .text('Loading...');
+                //   abp.ui.setBusy();
+               
+                // Helper function to render assessment values
+                
+                debugger
+                var $table = $("<table/>", {
+                    id: "RiskList1",
+                    class: "table m-0 table-sm table-striped table-light table-bordered table-hover w-100 table-responsive-sm table-responsive-ms table-responsive-lg table-responsive-xl"
+                });
+
+
+                $.each(rowData.training.trainingRegisters, function (j, trainingRegisters) {
+
+
+
+                    var $row = $("<tr/>", {
+                        id: trainingRegisters.id
+                    });
+
+
+                    $row.append($("<td/>", {
+                        id: trainingRegisters.id,
+                        style: "padding: 8px; border: 1px solid #ddd; width: 33%;"
+                    }).html(rowData.training.title));
+
+
+                    if (trainingRegisters.expiry) { 
+                    $row.append($("<td/>", {
+                        id: trainingRegisters.id,
+                        style: "padding: 8px; border: 1px solid #ddd; font-weight: bold; width: 20%;"
+                    }).html(moment.utc(trainingRegisters.expiry).local().format('L LT')));
+                }                
+                    else
+                    {
+                        return "";
+                        $row.append($("<td/>", {
+                            id: trainingRegisters.id,
+                            style: "padding: 8px; border: 1px solid #ddd; font-weight: bold; width: 20%;"
+                        }).html(""));
+                    }
+                    $row.append($("<td/>", {
+                        id: trainingRegisters.id,
+                        style: "padding: 8px; border: 1px solid #ddd; font-weight: bold; width: 20%;"
+                    }).html(trainingRegisters.notes));
+
+                    $row.append($("<td/>", {
+                        id: trainingRegisters.id,
+                        style: "padding: 8px; border: 1px solid #ddd; font-weight: bold; width: 20%;"
+                    }).html(trainingRegisters.booking));
+
+
+                    $row.append(
+                        $("<td/>", {
+                            id: trainingRegisters.id,
+                            style: "padding: 8px; border: 1px solid #ddd; width: 20%; text-align: center;"
+                        }).append(
+                            $("<a/>", {
+                                href: "javascript: void(0); ",
+                                class: "btn btn-sm  btn-icon btn-inline-block",
+                                html: '<i class="fas fa-eye"></i>',
+                                click: function () {
+                                    _createOrEditModal.open({ id: trainingRegisters.id, trainingId: rowData.training.id, userId: rowData.training.userId });
+
+                                }
+                            })
+                        )
+                    );
+
+
+                    $table.append($row);
+
+                });
+
+
+
+
+                div.html($table).removeClass('loading');
+                div.addClass('detaildata')
+
+                return div;
+
+            }
 
             var dataTable2 = _$trainingRequiredsTable.DataTable({
                 paging: true,

@@ -879,8 +879,8 @@ _todolistsService.createList(data).done(function () {
                 $("#TaskH").show();
                  var currentUrl = window.location.href;
 
-            // Check if "Incident" is present in the URL  
-            if (!currentUrl.includes("Incidents")) {
+            // Check if "Incident" is not present in the URL  
+                if (!currentUrl.includes("Incidents") && !currentUrl.includes("Risks")) {
                 abp.event.trigger('app.UpdateKanbanBoard');
                 abp.event.trigger('app.createOrEditTodoModalSaved');
                 abp.event.trigger('app.createOrEditTodolistModalSaved');

@@ -76,9 +76,9 @@ namespace GRC.TrainingManagement
         {
 
             var filteredSkillSets = _skillSetRepository.GetAll()
-                            .Include(e => e.SkillSetRoles)
-                            .Include(e => e.SkillSetTrainings)
-                            .Include(c => c.SkillsetCategoryFk)
+                         //   .Include(e => e.SkillSetRoles)
+                         //   .Include(e => e.SkillSetTrainings)
+                         //   .Include(c => c.SkillsetCategoryFk)
 
                         .WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false || e.Title.Contains(input.Filter) || e.SkillsetCategoryFk.Title.Contains(input.Filter))
                         .WhereIf(!string.IsNullOrWhiteSpace(input.TitleFilter), e => e.Title == input.TitleFilter)
@@ -169,8 +169,8 @@ namespace GRC.TrainingManagement
         {
 
             var filteredSkillSets = _skillSetRepository.GetAll()
-                            .Include(e => e.SkillSetRoles)
-                            .Include(e => e.SkillSetTrainings)
+                           // .Include(e => e.SkillSetRoles)
+                       //     .Include(e => e.SkillSetTrainings)
                         .WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false || e.Title.Contains(input.Filter))
                         .WhereIf(!string.IsNullOrWhiteSpace(input.TitleFilter), e => e.Title == input.TitleFilter)
                         .WhereIf(input.MinTargetFilter != null, e => e.Target >= input.MinTargetFilter)

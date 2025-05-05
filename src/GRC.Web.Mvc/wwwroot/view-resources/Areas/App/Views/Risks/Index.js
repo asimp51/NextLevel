@@ -43,7 +43,7 @@
             modalClass: 'ViewAppetiteSummary'
         });
         var _sendEmailModal = new app.ModalManager({
-            viewUrl: abp.appPath + 'App/Risks/SendEmail',
+            viewUrl: abp.appPath + 'App/ManagementReviews/SendEmail',
             scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/ManagementReviews/MinutesView.js',
             modalClass: 'SendEmailModal'
         });
@@ -431,7 +431,7 @@
                                     }
                                     else {
                                         html3 += '<div class="user-avatar sm bg-primary">' +
-                                            '<span>"' + assignees[i].name.charAt(0).toUpperCase() + ' " "' + assignees[i].surname.charAt(0).toUpperCase() + '"</span>' +
+                                            '<span>' + assignees[i].name.charAt(0).toUpperCase() + '' + assignees[i].surname.charAt(0).toUpperCase() + '</span>' +
                                             '</div>';
                                     }
 
@@ -578,7 +578,7 @@
                         "data-rId": hazard.id
                     }).html(hazard.description + ' <span style="font-size: 1em; color: #f10909; display: none" id="RS' + hazard.id + '"><i class="fas fa-flag"></i></span>'));
 
-                    var controlCount = hazard.riskControls.length + hazard.riskMitigations.length;
+                    var controlCount = hazard.riskControlCount + hazard.riskMitigationCount;
                     var $controlTd = $("<td/>", {
                         align: "center",
                         class: "demo",
@@ -630,7 +630,7 @@
 
                     var ctrlScore = 0;
                     var TotalctrlScore = 0;
-                    var TaskCount = hazard.todolists == null ? 0 : hazard.todolists.length;
+                    var TaskCount = hazard.todolistCount //== null ? 0 : hazard.todolists.length;
                     var progress = hazard.progress == null ? 0 : hazard.progress;
 
                     $row.append($("<td/>", {
@@ -644,7 +644,7 @@
                     if (TaskCount > 0) {
                         $row.find("#RS" + hazard.id).css("display", "inline");
                     }
-                    if (hazard.riskControls.length > 0) {
+                    if (hazard.riskControlCount > 0) {
                         debugger
                         if (abp.features.isEnabled("App.AIFeature")) {
                             $row.append($("<td/>").html('<a href="#" data-row="' + j + '" id="' + hazard.id + '" class="ml-3 badge1 border border-secondary text-secondary AIbutton"><i class="fas fa-book-reader"></i></a>'));

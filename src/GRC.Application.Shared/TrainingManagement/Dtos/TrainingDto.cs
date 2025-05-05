@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using Abp.Application.Services.Dto;
 
 namespace GRC.TrainingManagement.Dtos
@@ -34,6 +35,7 @@ namespace GRC.TrainingManagement.Dtos
 
         public virtual string Designation { get; set; }
         public virtual string Role { get; set; }
+        public List<TrainingRegisterDto> TrainingRegisters { get; set; }
 
 
     }
