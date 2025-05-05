@@ -54,6 +54,7 @@ using Syncfusion.EJ2.Linq;
 using DevExpress.XtraReports.UI;
 using System.Drawing;
 using Formatting = Newtonsoft.Json.Formatting;
+using Abp.Json;
 
 
 namespace GRC.Web.Areas.App.Controllers
@@ -1012,9 +1013,19 @@ namespace GRC.Web.Areas.App.Controllers
             var report = new TodoTaskReport();
             report.Parameters["TenantId"].Value = AbpSession.TenantId ?? 0;
             report.Parameters["UserId"].Value = AbpSession.UserId ?? 0;
-         //   report.Parameters["YourBooleanParam"].Value = checkBox1.Checked;
-
+            
             // report.DataSource = viewModel;
+            return View(report);
+        }
+        public async Task<ActionResult> TestssReport()
+        {
+
+            var report = new RiskHazardSubReport();
+            report.Parameters["TenantId"].Value = AbpSession.TenantId ?? 0;
+            
+            report.Parameters["Start"].AllowNull = true;
+            report.Parameters["End"].AllowNull = true;
+            report.Parameters["date"].AllowNull = true;
             return View(report);
         }
 

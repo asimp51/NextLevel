@@ -34,25 +34,27 @@
             DevExpress.DataAccess.Sql.QueryParameter queryParameter2 = new DevExpress.DataAccess.Sql.QueryParameter();
             DevExpress.DataAccess.Sql.QueryParameter queryParameter3 = new DevExpress.DataAccess.Sql.QueryParameter();
             System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(TodoTaskReport));
+            DevExpress.DataAccess.Sql.CustomSqlQuery customSqlQuery2 = new DevExpress.DataAccess.Sql.CustomSqlQuery();
+            DevExpress.DataAccess.Sql.QueryParameter queryParameter4 = new DevExpress.DataAccess.Sql.QueryParameter();
+            DevExpress.DataAccess.Sql.CustomSqlQuery customSqlQuery3 = new DevExpress.DataAccess.Sql.CustomSqlQuery();
+            DevExpress.DataAccess.Sql.QueryParameter queryParameter5 = new DevExpress.DataAccess.Sql.QueryParameter();
             DevExpress.XtraReports.Parameters.DynamicListLookUpSettings dynamicListLookUpSettings1 = new DevExpress.XtraReports.Parameters.DynamicListLookUpSettings();
             DevExpress.XtraReports.Parameters.StaticListLookUpSettings staticListLookUpSettings1 = new DevExpress.XtraReports.Parameters.StaticListLookUpSettings();
             DevExpress.XtraReports.Parameters.StaticListLookUpSettings staticListLookUpSettings2 = new DevExpress.XtraReports.Parameters.StaticListLookUpSettings();
             DevExpress.DataAccess.Sql.StoredProcQuery storedProcQuery1 = new DevExpress.DataAccess.Sql.StoredProcQuery();
-            DevExpress.DataAccess.Sql.QueryParameter queryParameter4 = new DevExpress.DataAccess.Sql.QueryParameter();
-            DevExpress.DataAccess.Sql.QueryParameter queryParameter5 = new DevExpress.DataAccess.Sql.QueryParameter();
             DevExpress.DataAccess.Sql.QueryParameter queryParameter6 = new DevExpress.DataAccess.Sql.QueryParameter();
             DevExpress.DataAccess.Sql.QueryParameter queryParameter7 = new DevExpress.DataAccess.Sql.QueryParameter();
             DevExpress.DataAccess.Sql.QueryParameter queryParameter8 = new DevExpress.DataAccess.Sql.QueryParameter();
             DevExpress.DataAccess.Sql.QueryParameter queryParameter9 = new DevExpress.DataAccess.Sql.QueryParameter();
             DevExpress.DataAccess.Sql.QueryParameter queryParameter10 = new DevExpress.DataAccess.Sql.QueryParameter();
+            DevExpress.DataAccess.Sql.QueryParameter queryParameter11 = new DevExpress.DataAccess.Sql.QueryParameter();
+            DevExpress.DataAccess.Sql.QueryParameter queryParameter12 = new DevExpress.DataAccess.Sql.QueryParameter();
             DevExpress.XtraReports.Parameters.DynamicListLookUpSettings dynamicListLookUpSettings2 = new DevExpress.XtraReports.Parameters.DynamicListLookUpSettings();
             DevExpress.XtraReports.Parameters.DynamicListLookUpSettings dynamicListLookUpSettings3 = new DevExpress.XtraReports.Parameters.DynamicListLookUpSettings();
-            DevExpress.DataAccess.Sql.CustomSqlQuery customSqlQuery2 = new DevExpress.DataAccess.Sql.CustomSqlQuery();
-            DevExpress.DataAccess.Sql.QueryParameter queryParameter11 = new DevExpress.DataAccess.Sql.QueryParameter();
-            DevExpress.DataAccess.Sql.CustomSqlQuery customSqlQuery3 = new DevExpress.DataAccess.Sql.CustomSqlQuery();
-            DevExpress.DataAccess.Sql.QueryParameter queryParameter12 = new DevExpress.DataAccess.Sql.QueryParameter();
             DevExpress.XtraReports.Parameters.SeparatorLayoutItem separatorLayoutItem1 = new DevExpress.XtraReports.Parameters.SeparatorLayoutItem();
             this.sqlDataSource1 = new DevExpress.DataAccess.Sql.SqlDataSource(this.components);
+            this.sqlDataSource2 = new DevExpress.DataAccess.Sql.SqlDataSource(this.components);
+            this.sqlDataSource4 = new DevExpress.DataAccess.Sql.SqlDataSource(this.components);
             this.Detail = new DevExpress.XtraReports.UI.DetailBand();
             this.xrTable2 = new DevExpress.XtraReports.UI.XRTable();
             this.xrTableRow2 = new DevExpress.XtraReports.UI.XRTableRow();
@@ -108,9 +110,6 @@
             this.xrLabel2 = new DevExpress.XtraReports.UI.XRLabel();
             this.xrPageInfo1 = new DevExpress.XtraReports.UI.XRPageInfo();
             this.xrPageInfo2 = new DevExpress.XtraReports.UI.XRPageInfo();
-            this.daterange_Start = new DevExpress.XtraReports.Parameters.RangeStartParameter();
-            this.daterange_End = new DevExpress.XtraReports.Parameters.RangeEndParameter();
-            this.daterange = new DevExpress.XtraReports.Parameters.Parameter();
             this.sqlDataSource3 = new DevExpress.DataAccess.Sql.SqlDataSource(this.components);
             this.seeTitle = new DevExpress.XtraReports.Parameters.Parameter();
             this.seeDescription = new DevExpress.XtraReports.Parameters.Parameter();
@@ -128,8 +127,9 @@
             this.Detail1 = new DevExpress.XtraReports.UI.DetailBand();
             this.companyId = new DevExpress.XtraReports.Parameters.Parameter();
             this.departmentId = new DevExpress.XtraReports.Parameters.Parameter();
-            this.sqlDataSource2 = new DevExpress.DataAccess.Sql.SqlDataSource(this.components);
-            this.sqlDataSource4 = new DevExpress.DataAccess.Sql.SqlDataSource(this.components);
+            this.dateRange_Start = new DevExpress.XtraReports.Parameters.RangeStartParameter();
+            this.dateRange_End = new DevExpress.XtraReports.Parameters.RangeEndParameter();
+            this.dateRange = new DevExpress.XtraReports.Parameters.Parameter();
             ((System.ComponentModel.ISupportInitialize)(this.xrTable2)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.xrTable4)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.xrTable3)).BeginInit();
@@ -157,6 +157,40 @@
             this.sqlDataSource1.Queries.AddRange(new DevExpress.DataAccess.Sql.SqlQuery[] {
             customSqlQuery1});
             this.sqlDataSource1.ResultSchemaSerializable = resources.GetString("sqlDataSource1.ResultSchemaSerializable");
+            // 
+            // sqlDataSource2
+            // 
+            this.sqlDataSource2.ConnectionName = "Default";
+            this.sqlDataSource2.Name = "sqlDataSource2";
+            customSqlQuery2.Name = "Query";
+            queryParameter4.Name = "tenantId";
+            queryParameter4.Type = typeof(DevExpress.DataAccess.Expression);
+            queryParameter4.Value = new DevExpress.DataAccess.Expression("?TenantId", typeof(int));
+            customSqlQuery2.Parameters.AddRange(new DevExpress.DataAccess.Sql.QueryParameter[] {
+            queryParameter4});
+            customSqlQuery2.Sql = "select  CAST(Id AS bigint) as CompanyId ,DisplayName from AbpOrganizationUnits \r\n" +
+    "where ParentId is null and TenantId=2 and IsDeleted <> 1";
+            this.sqlDataSource2.Queries.AddRange(new DevExpress.DataAccess.Sql.SqlQuery[] {
+            customSqlQuery2});
+            this.sqlDataSource2.ResultSchemaSerializable = "PERhdGFTZXQgTmFtZT0ic3FsRGF0YVNvdXJjZTIiPjxWaWV3IE5hbWU9IlF1ZXJ5Ij48RmllbGQgTmFtZ" +
+    "T0iQ29tcGFueUlkIiBUeXBlPSJJbnQ2NCIgLz48RmllbGQgTmFtZT0iRGlzcGxheU5hbWUiIFR5cGU9I" +
+    "lN0cmluZyIgLz48L1ZpZXc+PC9EYXRhU2V0Pg==";
+            // 
+            // sqlDataSource4
+            // 
+            this.sqlDataSource4.ConnectionName = "Default";
+            this.sqlDataSource4.Name = "sqlDataSource4";
+            customSqlQuery3.Name = "Query";
+            queryParameter5.Name = "companyid";
+            queryParameter5.Type = typeof(DevExpress.DataAccess.Expression);
+            queryParameter5.Value = new DevExpress.DataAccess.Expression("?companyId", typeof(long));
+            customSqlQuery3.Parameters.AddRange(new DevExpress.DataAccess.Sql.QueryParameter[] {
+            queryParameter5});
+            customSqlQuery3.Sql = "select Id as DepartmentId,ParentId,DisplayName from AbpOrganizationUnits \r\nwhere " +
+    "ParentId is not  null and ParentId=@companyid";
+            this.sqlDataSource4.Queries.AddRange(new DevExpress.DataAccess.Sql.SqlQuery[] {
+            customSqlQuery3});
+            this.sqlDataSource4.ResultSchemaSerializable = resources.GetString("sqlDataSource4.ResultSchemaSerializable");
             // 
             // Detail
             // 
@@ -815,61 +849,40 @@
             this.xrPageInfo2.StylePriority.UseTextAlignment = false;
             this.xrPageInfo2.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
             // 
-            // daterange_Start
-            // 
-            this.daterange_Start.ExpressionBindings.AddRange(new DevExpress.XtraReports.Expressions.BasicExpressionBinding[] {
-            new DevExpress.XtraReports.Expressions.BasicExpressionBinding("Value", "Today()")});
-            this.daterange_Start.Name = "daterange_Start";
-            this.daterange_Start.ValueInfo = "04/09/2025 02:28:28";
-            // 
-            // daterange_End
-            // 
-            this.daterange_End.ExpressionBindings.AddRange(new DevExpress.XtraReports.Expressions.BasicExpressionBinding[] {
-            new DevExpress.XtraReports.Expressions.BasicExpressionBinding("Value", "Today()\n")});
-            this.daterange_End.Name = "daterange_End";
-            this.daterange_End.ValueInfo = "2025-04-16";
-            // 
-            // daterange
-            // 
-            this.daterange.Description = "Select Date :";
-            this.daterange.Name = "daterange";
-            this.daterange.Type = typeof(System.DateTime);
-            this.daterange.ValueSourceSettings = new DevExpress.XtraReports.Parameters.RangeParametersSettings(this.daterange_Start, this.daterange_End);
-            // 
             // sqlDataSource3
             // 
             this.sqlDataSource3.ConnectionName = "Default";
             this.sqlDataSource3.Name = "sqlDataSource3";
             storedProcQuery1.Name = "GetFilteredTodoTaskReport";
-            queryParameter4.Name = "@Priority";
-            queryParameter4.Type = typeof(DevExpress.DataAccess.Expression);
-            queryParameter4.Value = new DevExpress.DataAccess.Expression("JOIN(?priority)", typeof(string));
-            queryParameter5.Name = "@Status";
-            queryParameter5.Type = typeof(DevExpress.DataAccess.Expression);
-            queryParameter5.Value = new DevExpress.DataAccess.Expression("JOIN(?status)\n", typeof(string));
-            queryParameter6.Name = "@AssignedTo";
+            queryParameter6.Name = "@Priority";
             queryParameter6.Type = typeof(DevExpress.DataAccess.Expression);
-            queryParameter6.Value = new DevExpress.DataAccess.Expression("JOIN(?assignedTo)\n", typeof(string));
-            queryParameter7.Name = "@SearchText";
+            queryParameter6.Value = new DevExpress.DataAccess.Expression("JOIN(?priority)", typeof(string));
+            queryParameter7.Name = "@Status";
             queryParameter7.Type = typeof(DevExpress.DataAccess.Expression);
-            queryParameter7.Value = new DevExpress.DataAccess.Expression("?title", typeof(string));
-            queryParameter8.Name = "@TenantId";
+            queryParameter7.Value = new DevExpress.DataAccess.Expression("JOIN(?status)", typeof(string));
+            queryParameter8.Name = "@AssignedTo";
             queryParameter8.Type = typeof(DevExpress.DataAccess.Expression);
-            queryParameter8.Value = new DevExpress.DataAccess.Expression("?TenantId", typeof(int));
-            queryParameter9.Name = "@StartDate";
+            queryParameter8.Value = new DevExpress.DataAccess.Expression("JOIN(?assignedTo)", typeof(string));
+            queryParameter9.Name = "@SearchText";
             queryParameter9.Type = typeof(DevExpress.DataAccess.Expression);
-            queryParameter9.Value = new DevExpress.DataAccess.Expression("?daterange_Start", typeof(System.DateTime));
-            queryParameter10.Name = "@EndDate";
+            queryParameter9.Value = new DevExpress.DataAccess.Expression("?title", typeof(string));
+            queryParameter10.Name = "@TenantId";
             queryParameter10.Type = typeof(DevExpress.DataAccess.Expression);
-            queryParameter10.Value = new DevExpress.DataAccess.Expression("?daterange_End", typeof(System.DateTime));
+            queryParameter10.Value = new DevExpress.DataAccess.Expression("?TenantId", typeof(int));
+            queryParameter11.Name = "@StartDate";
+            queryParameter11.Type = typeof(DevExpress.DataAccess.Expression);
+            queryParameter11.Value = new DevExpress.DataAccess.Expression("?dateRange_Start", typeof(System.DateTime));
+            queryParameter12.Name = "@EndDate";
+            queryParameter12.Type = typeof(DevExpress.DataAccess.Expression);
+            queryParameter12.Value = new DevExpress.DataAccess.Expression("?dateRange_End", typeof(System.DateTime));
             storedProcQuery1.Parameters.AddRange(new DevExpress.DataAccess.Sql.QueryParameter[] {
-            queryParameter4,
-            queryParameter5,
             queryParameter6,
             queryParameter7,
             queryParameter8,
             queryParameter9,
-            queryParameter10});
+            queryParameter10,
+            queryParameter11,
+            queryParameter12});
             storedProcQuery1.StoredProcName = "GetFilteredTodoTaskReport";
             this.sqlDataSource3.Queries.AddRange(new DevExpress.DataAccess.Sql.SqlQuery[] {
             storedProcQuery1});
@@ -983,7 +996,7 @@
             // companyId
             // 
             this.companyId.AllowNull = true;
-            this.companyId.Description = "Select Company";
+            this.companyId.Description = "Select Company :";
             this.companyId.Name = "companyId";
             this.companyId.Type = typeof(long);
             this.companyId.ValueInfo = "0";
@@ -999,7 +1012,7 @@
             // departmentId
             // 
             this.departmentId.AllowNull = true;
-            this.departmentId.Description = "Select Department";
+            this.departmentId.Description = "Select Department :";
             this.departmentId.Name = "departmentId";
             this.departmentId.Type = typeof(long);
             this.departmentId.ValueInfo = "0";
@@ -1008,42 +1021,30 @@
             dynamicListLookUpSettings3.DisplayMember = "DisplayName";
             dynamicListLookUpSettings3.FilterString = "[ParentId] = ?companyId";
             dynamicListLookUpSettings3.SortMember = "DepartmentId";
+            dynamicListLookUpSettings3.SortOrder = DevExpress.Data.ColumnSortOrder.Ascending;
             dynamicListLookUpSettings3.ValueMember = "DepartmentId";
             this.departmentId.ValueSourceSettings = dynamicListLookUpSettings3;
             // 
-            // sqlDataSource2
+            // dateRange_Start
             // 
-            this.sqlDataSource2.ConnectionName = "Default";
-            this.sqlDataSource2.Name = "sqlDataSource2";
-            customSqlQuery2.Name = "Query";
-            queryParameter11.Name = "tenantId";
-            queryParameter11.Type = typeof(DevExpress.DataAccess.Expression);
-            queryParameter11.Value = new DevExpress.DataAccess.Expression("?TenantId", typeof(int));
-            customSqlQuery2.Parameters.AddRange(new DevExpress.DataAccess.Sql.QueryParameter[] {
-            queryParameter11});
-            customSqlQuery2.Sql = "select  CAST(Id AS bigint) as CompanyId ,DisplayName from AbpOrganizationUnits \r\n" +
-    "where ParentId is null and TenantId=@tenantId";
-            this.sqlDataSource2.Queries.AddRange(new DevExpress.DataAccess.Sql.SqlQuery[] {
-            customSqlQuery2});
-            this.sqlDataSource2.ResultSchemaSerializable = "PERhdGFTZXQgTmFtZT0ic3FsRGF0YVNvdXJjZTIiPjxWaWV3IE5hbWU9IlF1ZXJ5Ij48RmllbGQgTmFtZ" +
-    "T0iQ29tcGFueUlkIiBUeXBlPSJJbnQ2NCIgLz48RmllbGQgTmFtZT0iRGlzcGxheU5hbWUiIFR5cGU9I" +
-    "lN0cmluZyIgLz48L1ZpZXc+PC9EYXRhU2V0Pg==";
+            this.dateRange_Start.ExpressionBindings.AddRange(new DevExpress.XtraReports.Expressions.BasicExpressionBinding[] {
+            new DevExpress.XtraReports.Expressions.BasicExpressionBinding("Value", "AddDays(Today(),-27)")});
+            this.dateRange_Start.Name = "dateRange_Start";
+            this.dateRange_Start.ValueInfo = "2025-05-05";
             // 
-            // sqlDataSource4
+            // dateRange_End
             // 
-            this.sqlDataSource4.ConnectionName = "Default";
-            this.sqlDataSource4.Name = "sqlDataSource4";
-            customSqlQuery3.Name = "Query";
-            queryParameter12.Name = "companyid";
-            queryParameter12.Type = typeof(DevExpress.DataAccess.Expression);
-            queryParameter12.Value = new DevExpress.DataAccess.Expression("?companyId", typeof(long));
-            customSqlQuery3.Parameters.AddRange(new DevExpress.DataAccess.Sql.QueryParameter[] {
-            queryParameter12});
-            customSqlQuery3.Sql = "select Id as DepartmentId,ParentId,DisplayName from AbpOrganizationUnits \r\nwhere " +
-    "ParentId is not  null and ParentId=@companyid";
-            this.sqlDataSource4.Queries.AddRange(new DevExpress.DataAccess.Sql.SqlQuery[] {
-            customSqlQuery3});
-            this.sqlDataSource4.ResultSchemaSerializable = resources.GetString("sqlDataSource4.ResultSchemaSerializable");
+            this.dateRange_End.ExpressionBindings.AddRange(new DevExpress.XtraReports.Expressions.BasicExpressionBinding[] {
+            new DevExpress.XtraReports.Expressions.BasicExpressionBinding("Value", "AddDays(Today(),-7)\n")});
+            this.dateRange_End.Name = "dateRange_End";
+            this.dateRange_End.ValueInfo = "2025-05-05";
+            // 
+            // dateRange
+            // 
+            this.dateRange.Description = "Select Date Range :";
+            this.dateRange.Name = "dateRange";
+            this.dateRange.Type = typeof(System.DateTime);
+            this.dateRange.ValueSourceSettings = new DevExpress.XtraReports.Parameters.RangeParametersSettings(this.dateRange_Start, this.dateRange_End);
             // 
             // TodoTaskReport
             // 
@@ -1077,7 +1078,7 @@
             new DevExpress.XtraReports.Parameters.ParameterLayoutItem(this.priority, DevExpress.XtraReports.Parameters.Orientation.Horizontal),
             new DevExpress.XtraReports.Parameters.ParameterLayoutItem(this.TenantId, DevExpress.XtraReports.Parameters.Orientation.Horizontal),
             new DevExpress.XtraReports.Parameters.ParameterLayoutItem(this.title, DevExpress.XtraReports.Parameters.Orientation.Horizontal),
-            new DevExpress.XtraReports.Parameters.ParameterLayoutItem(this.daterange, DevExpress.XtraReports.Parameters.Orientation.Horizontal),
+            new DevExpress.XtraReports.Parameters.ParameterLayoutItem(this.dateRange, DevExpress.XtraReports.Parameters.Orientation.Horizontal),
             separatorLayoutItem1,
             new DevExpress.XtraReports.Parameters.ParameterLayoutItem(this.seeTitle, DevExpress.XtraReports.Parameters.Orientation.Horizontal),
             new DevExpress.XtraReports.Parameters.ParameterLayoutItem(this.seeDescription, DevExpress.XtraReports.Parameters.Orientation.Horizontal),
@@ -1095,7 +1096,7 @@
             this.priority,
             this.TenantId,
             this.title,
-            this.daterange,
+            this.dateRange,
             this.seeTitle,
             this.seeDescription,
             this.seeassignedBy,
@@ -1104,6 +1105,9 @@
             this.seeStatus,
             this.duedate,
             this.UserId});
+            this.Scripts.OnParametersRequestBeforeShow = "TodoTaskReport_ParametersRequestBeforeShow";
+            this.Scripts.OnParametersRequestValueChanged = "TodoTaskReport_ParametersRequestValueChanged";
+            this.ScriptsSource = resources.GetString("$this.ScriptsSource");
             this.StyleSheet.AddRange(new DevExpress.XtraReports.UI.XRControlStyle[] {
             this.even,
             this.odd,
@@ -1158,9 +1162,6 @@
         private DevExpress.XtraReports.UI.XRLabel xrLabel2;
         private DevExpress.XtraReports.UI.XRPageInfo xrPageInfo1;
         private DevExpress.XtraReports.UI.XRPageInfo xrPageInfo2;
-        private DevExpress.XtraReports.Parameters.RangeStartParameter daterange_Start;
-        private DevExpress.XtraReports.Parameters.RangeEndParameter daterange_End;
-        private DevExpress.XtraReports.Parameters.Parameter daterange;
         private DevExpress.DataAccess.Sql.SqlDataSource sqlDataSource3;
         private DevExpress.XtraReports.UI.XRLabel xrLabel4;
         private DevExpress.XtraReports.UI.XRLabel xrLabel6;
@@ -1196,5 +1197,8 @@
         private DevExpress.XtraReports.Parameters.Parameter departmentId;
         private DevExpress.DataAccess.Sql.SqlDataSource sqlDataSource2;
         private DevExpress.DataAccess.Sql.SqlDataSource sqlDataSource4;
+        private DevExpress.XtraReports.Parameters.RangeStartParameter dateRange_Start;
+        private DevExpress.XtraReports.Parameters.RangeEndParameter dateRange_End;
+        private DevExpress.XtraReports.Parameters.Parameter dateRange;
     }
 }
