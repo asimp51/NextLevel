@@ -30,6 +30,9 @@ using GRC.Storage;
 using GRC.Common;
 using System.Collections.Immutable;
 using GRC.Inspection.Dtos;
+using GRC.MRM.Dtos;
+using Microsoft.Data.SqlClient;
+using GRC.StoreProcedure;
 
 namespace GRC.OrganizationContext
 {
@@ -46,8 +49,9 @@ namespace GRC.OrganizationContext
         private readonly IRepository<BinaryObject, Guid> _binaryObjectRepository;
         private readonly IRepository<Sector> _sectorRepository;
         private readonly IRepository<ContextImpact> _contextImpactRepository;
+        private readonly IStoreProcedureRepository _storeProcedureRepository;
 
-        public ContextIssuesAppService(IRepository<Sector> sectorRepository,IRepository<BinaryObject, Guid> binaryObjectRepository,IRepository<BIGeneral> biGeneralRepository,IRepository<BIProcess> biProcessRepository,IHttpContextAccessor httpContextAccessor,IRepository<OrganizationUnit, long> lookup_organizationUnitRepository,IRepository<ContextImpact> contextImpactRepository, IRepository<ContextIssue> contextIssueRepository, IContextIssuesExcelExporter contextIssuesExcelExporter, IRepository<IssueType, int> lookup_issueTypeRepository, IRepository<IssueCategory, int> lookup_issueCategoryRepository)
+        public ContextIssuesAppService(IRepository<Sector> sectorRepository,IRepository<BinaryObject, Guid> binaryObjectRepository,IRepository<BIGeneral> biGeneralRepository,IRepository<BIProcess> biProcessRepository,IHttpContextAccessor httpContextAccessor,IRepository<OrganizationUnit, long> lookup_organizationUnitRepository,IRepository<ContextImpact> contextImpactRepository, IRepository<ContextIssue> contextIssueRepository, IContextIssuesExcelExporter contextIssuesExcelExporter, IRepository<IssueType, int> lookup_issueTypeRepository, IRepository<IssueCategory, int> lookup_issueCategoryRepository, IStoreProcedureRepository storeProcedureRepository)
         {
             _sectorRepository = sectorRepository;
             _binaryObjectRepository = binaryObjectRepository;
@@ -60,6 +64,7 @@ namespace GRC.OrganizationContext
             _lookup_issueCategoryRepository = lookup_issueCategoryRepository;
             _contextImpactRepository = contextImpactRepository;
             _lookup_organizationUnitRepository = lookup_organizationUnitRepository;
+            _storeProcedureRepository = storeProcedureRepository;
 
         }
 
@@ -541,6 +546,53 @@ select new OrganizationUnitDto
                     Id = issueCategory.Id,
                     DisplayName = issueCategory == null || issueCategory.IssueCategoryName == null ? "" : issueCategory.IssueCategoryName.ToString()
                 }).ToListAsync();
+        }
+        public async Task<IEnumerable<Employee>> UserListWithDepartment()
+        {
+            var parameters = new SqlParameter[] {
+                new  SqlParameter("@TenantId", AbpSession.TenantId ?? 0)
+            };
+            var data = ObjectMapper.Map<List<Employee>>(await _storeProcedureRepository.GetStoreProcedureService("GetAllUserWithDepartment", parameters));
+            var groupedData = data.GroupBy(c => new { c.DisplayName, c.Id, c.ParentId }).ToList();
+            List<Employee> result = new List<Employee>();
+
+            foreach (var group in groupedData)
+            {
+                var parentNode = new Employee
+                {
+                    Id = group.Key.Id,
+                    ParentId = group.Key.ParentId,
+                    Fullname = group.Key.DisplayName,
+                    Icon = "home",
+                    Expanded = false,
+                    HasTeam = true,
+                    selectable = false,
+                };
+                result.Add(parentNode);
+                if (group.Key.ParentId != null)
+                {
+                    foreach (var itm in group)
+                    {
+                        var childNode = new Employee
+                        {
+                            Id = (itm.Id + "-" + itm.UserId),
+                            ParentId = group.Key.Id,
+                            UserId = itm.UserId,
+                            Fullname = itm.Fullname,
+                            DesignationTitle = itm.DesignationTitle,
+                            Expanded = false,
+                            HasTeam = true,
+                            selectable = true,
+                        };
+                        result.Add(childNode);
+                    }
+                }
+              
+            }
+            return result;
+           
+
+
         }
 
     }

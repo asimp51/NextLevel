@@ -9,6 +9,7 @@ using System.Collections.Generic;
 using GRC.RiskManagement.Dtos;
 using GRC.BCM.Dtos;
 using GRC.Organizations.Dto;
+using GRC.MRM.Dtos;
 
 namespace GRC.OrganizationContext
 {
@@ -38,6 +39,6 @@ namespace GRC.OrganizationContext
 		Task<List<ContextIssueIssueCategoryLookupTableDto>> GetAllIssueCategoryForTableDropdown();
 		Task<List<ContextImpactDto>> GetAllContextImpact(int id);
 
-
-	}
+        Task<IEnumerable<Employee>> UserListWithDepartment();
+    }
 }

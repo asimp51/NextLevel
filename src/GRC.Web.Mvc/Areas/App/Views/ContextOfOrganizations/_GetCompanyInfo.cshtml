@@ -4,6 +4,13 @@
 @using GRC.Web.Areas.App.Startup
 @model CreateOrEditOrganizationUnitViewModel
 
+<!-- Syncfusion Essential JS 2 Styles -->
+<link rel="stylesheet" href="https://cdn.syncfusion.com/ej2/material.css" />
+
+<!-- Syncfusion Essential JS 2 Scripts -->
+<script src="https://cdn.syncfusion.com/ej2/dist/ej2.min.js"></script>
+
+
 
 <form name="OrganizationUnitForm" role="form" novalidate class="form-validation">
 
@@ -589,10 +596,21 @@
                                             <label for="analysis-date">Analysis Date</label>
                                             <input type="date" id="analysis-date" class="form-control">
                                         </div>
-                                        <div class="form-group">
+                                                   <div class="form-group">
                                             <label for="analysis-team">Team Members</label>
-                                            <input type="text" id="analysis-team" class="form-control" placeholder="Enter team members (comma separated)">
-                                        </div>
+                                          @*   <input type="text" id="analysis-team" class="form-control" placeholder="Enter team members (comma separated)">
+                                        *@
+     <div id="analysis-team"></div> 
+                                    
+</div>  
+                                               @*  <div class="dropdown-tree-container" id="userTreeContainer">
+                                                    <label for="analysis-team">Team Members</label>
+                                                    <input type="text" id="selectedUsersInput" placeholder="Select users" style=" background-color: #fff" readonly class="form-control" />
+                                                    <div class="tree-dropdown">
+                                                        <div id="analysis-tree"></div>
+                                                    </div>
+                                                </div> *@
+
                                     </div>
 
                                   @*   <div class="form-group">
@@ -971,6 +989,48 @@
                     </div>
 
                     <script>
+                                                                
+                                var contextUserList = @Html.Raw(Json.Serialize(Model.ContextUserList));
+                                                                // Define your template functions first
+                                                                debugger
+                              
+                                var dropDownTree = new ej.dropdowns.DropDownTree({
+                                        showCheckBox: true,
+                                        
+                                        id: "assigned",
+                                        name: "assigned[]",
+                                        width: '100%',
+                                        popupHeight: '350px',
+                                        allowFiltering: true,
+                                        cssClass: 'ddt-template',
+                                        placeholder: 'Select an employee',
+                                        headerTemplate: '<div class="head">Employee List</div>',
+                                        itemTemplate: function(data) {
+                                            return conditionalTemplate(data);
+                                        },
+                                        valueTemplate: function(data) {
+                                            return valueTemplate(data);
+                                        },
+                                        fields: {
+                                            dataSource: contextUserList, // Replace with your data source
+                                            value: 'Id',
+                                            parentValue: 'ParentId',
+                                            text: 'Fullname',
+                                            hasChildren: 'HasTeam',
+                                            expanded: 'Expanded',
+                                            selected: 'selected',
+                                            selectable: 'selectable',
+                                            imageUrl: '/Profile/GetProfilePictureByUser?userId=${UserId}'
+                                        },
+                                        treeSettings: {
+                                            autoCheck: true
+                                        }
+                                    });
+
+                                    // Append the control to your container
+                                              dropDownTree.appendTo('#analysis-team');
+
+
                         // Main application state
                         const appState = {
                             currentAnalysis: {
@@ -2120,6 +2180,46 @@
                     else
                     {
                             @Html.Raw(Model.ContextOfOrganization.PESTEL)
+                            <script>
+                                     
+                                var contextUserList = @Html.Raw(Json.Serialize(Model.ContextUserList));
+                                                              var dropDownTree = new ej.dropdowns.DropDownTree({
+                                    showCheckBox: true,
+                                   
+                                    id: "assigned",
+                                    name: "assigned[]",
+                                    width: '100%',
+                                    popupHeight: '350px',
+                                    allowFiltering: true,
+                                    cssClass: 'ddt-template',
+                                    placeholder: 'Select an employee',
+                                    headerTemplate: '<div class="head">Employee List</div>',
+                                    itemTemplate: function(data) {
+                                        return conditionalTemplate(data);
+                                    },
+                                    valueTemplate: function(data) {
+                                        return valueTemplate(data);
+                                    },
+                                    fields: {
+                                        dataSource: contextUserList, // Replace with your data source
+                                        value: 'Id',
+                                        parentValue: 'ParentId',
+                                        text: 'Fullname',
+                                        hasChildren: 'HasTeam',
+                                        expanded: 'Expanded',
+                                        selected: 'selected',
+                                        selectable: 'selectable',
+                                        imageUrl: '/Profile/GetProfilePictureByUser?userId=${UserId}'
+                                    },
+                                    treeSettings: {
+                                        autoCheck: true
+                                    }
+                                });
+
+                                // Append the control to your container
+                                dropDownTree.appendTo('#analysis-team');
+ 
+                            </script>
                     }
                     </div>
             </div>
