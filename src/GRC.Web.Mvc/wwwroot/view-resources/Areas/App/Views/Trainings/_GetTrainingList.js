@@ -1,7 +1,6 @@
 ﻿(function ($) {
     app.modals.CreateOrEditTrainingModal = function () {
 
-        var _trainingsService = abp.services.app.trainings;
 
         var _modalManager;
                  var _$trainingsTable = $('#TrainingsTable');

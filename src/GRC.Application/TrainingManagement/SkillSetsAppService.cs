@@ -76,19 +76,12 @@ namespace GRC.TrainingManagement
         {
 
             var filteredSkillSets = _skillSetRepository.GetAll()
-                         //   .Include(e => e.SkillSetRoles)
-                         //   .Include(e => e.SkillSetTrainings)
-                         //   .Include(c => c.SkillsetCategoryFk)
+                        //   .Include(e => e.SkillSetRoles)
+                        //   .Include(e => e.SkillSetTrainings)
+                        //   .Include(c => c.SkillsetCategoryFk)
 
-                        .WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false || e.Title.Contains(input.Filter) || e.SkillsetCategoryFk.Title.Contains(input.Filter))
-                        .WhereIf(!string.IsNullOrWhiteSpace(input.TitleFilter), e => e.Title == input.TitleFilter)
-                        .WhereIf(input.MinTargetFilter != null, e => e.Target >= input.MinTargetFilter)
-                        .WhereIf(input.MaxTargetFilter != null, e => e.Target <= input.MaxTargetFilter)
-                        .WhereIf(input.MinTrainToFilter != null, e => e.TrainTo >= input.MinTrainToFilter)
-                        .WhereIf(input.MaxTrainToFilter != null, e => e.TrainTo <= input.MaxTrainToFilter)
-                        .WhereIf(input.categoryName != null, e => e.SkillsetCategoryFk.Title == input.categoryName);
-
-
+                        .WhereIf(!string.IsNullOrWhiteSpace(input.TitleFilter), e => false || e.Title.Contains(input.TitleFilter) || e.SkillsetCategoryFk.Title.Contains(input.TitleFilter))
+.WhereIf(input.CompanyFilter != null && input.CompanyFilter.Any(), e => input.CompanyFilter.Any(id => ("," + e.SkillSetOrganizationUnitIds + ",").Contains("," + id + ",")));
             var pagedAndFilteredSkillSets = filteredSkillSets
                 .OrderBy(input.Sorting ?? "id asc")
                 .PageBy(input);

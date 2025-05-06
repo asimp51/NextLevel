@@ -33,6 +33,7 @@ using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.Data.SqlClient;
 using GRC.StoreProcedure;
 using GRC.EntityFrameworkCore.StoreProcedure;
+using GRC.InternalAudit.Dtos;
 
 namespace GRC.TrainingManagement
 {
@@ -249,6 +250,212 @@ namespace GRC.TrainingManagement
 
         }
 
+        public async Task<PagedResultDto<GetTrainingForViewDto>> GetAllDesignationTraining(GetAllTrainingsInput input)
+        {
+
+            var filteredTrainings = _trainingRepository.GetAll()
+                        // .Include(c=>c.SkillSetTrainings)
+                        //   .ThenInclude(c=>c.SkillSetFk).ThenInclude(c=>c.SkillSetRoles)
+                        .WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false || e.Title.Contains(input.Filter) || e.Description.Contains(input.Filter))
+                        .WhereIf(!string.IsNullOrWhiteSpace(input.TitleFilter), e => e.Title == input.TitleFilter)
+                        .WhereIf(!string.IsNullOrWhiteSpace(input.DescriptionFilter), e => e.Description == input.DescriptionFilter)
+                        .Where(e => e.SkillSetTrainings.Any(c => c.SkillSetFk.SkillSetRoles.Any(c => c.LTDesignationId == input.UserId)));
+
+            var pagedAndFilteredTrainings = filteredTrainings
+                .OrderBy(input.Sorting ?? "id asc")
+                .PageBy(input);
+
+            var trainings = from o in pagedAndFilteredTrainings
+                            join st in _skillSetTrainingRepository.GetAll() on o.Id equals st.TrainingId into j1
+                            from s1 in j1.DefaultIfEmpty()
+                            join sr in _skillSetRoleRepository.GetAll() on s1.SkillSetId equals sr.SkillSetId into j2
+                            from s2 in j2.DefaultIfEmpty()
+                                //join tr in _trainingRegisterRepository.GetAll() on new { P1=(int?)o.Id, P2=s2.UserId } equals new { P1=tr.TrainingId, P2=tr.UserId }  into j3
+                                //from s3 in j3.DefaultIfEmpty()
+
+                                // Subquery to get the latest skill set result for each user and skill set
+                            let latestTrainingRegister = _trainingRegisterRepository.GetAll()
+                                .Where(tr => tr.TrainingId == o.Id && tr.UserId == s2.UserId)
+                                .OrderByDescending(tr => tr.Id)
+                                .FirstOrDefault()
+
+                            let PreviousTrainingRegister = ObjectMapper.Map<List<TrainingRegisterDto>>(_trainingRegisterRepository.GetAll()
+                            .Where(tr => tr.TrainingId == o.Id && tr.UserId == s2.UserId && tr.Id != latestTrainingRegister.Id)
+                            .OrderByDescending(tr => tr.Id)
+                            .ToList())
+
+                            where s2.UserId == input.UserId
+                            let UserTrainingCount = (from st in _trainingRegisterRepository.GetAll()
+                                                     where st.UserId == input.UserId && st.TrainingId == o.Id
+                                                     select st).Count()
+                            //let PersonnelCount = (from sr in _skillSetRoleRepository.GetAll()
+                            //                      join st in _skillSetTrainingRepository.GetAll() on sr.SkillSetId equals st.SkillSetId
+                            //                      where st.TrainingId == o.Id
+                            //                      select sr.UserId).Count()
+                            select new
+                            {
+
+                                o.Title,
+                                o.Description,
+                                Id = o.Id,
+                                s1.IsRequired,
+                                latestTrainingRegister.TrainingProvider,
+                                latestTrainingRegister.Expiry,
+                                latestTrainingRegister.BookingDate,
+                                latestTrainingRegister.Notes,
+                                latestTrainingRegister.ParentId,
+                                UserId = input.UserId,
+                                RegisterId = latestTrainingRegister.Id,
+                                o.ExpiryFrequency,
+                                PreviousTrainingRegister = PreviousTrainingRegister,
+
+                                UserTrainingCount = UserTrainingCount,// DataCount.DistinctBy(c=>c.LTDesignationId).Count(),
+                                PersonnelCount = 0,// DataCount.Select(c=>c.UserId).Count(),
+                            };
+
+            var totalCount = await filteredTrainings.CountAsync();
+
+            var dbList = await trainings.ToListAsync();
+            var results = new List<GetTrainingForViewDto>();
+
+            foreach (var o in dbList)
+            {
+                var res = new GetTrainingForViewDto()
+                {
+                    Training = new TrainingDto
+                    {
+
+                        Title = o.Title,
+                        Description = o.Description,
+                        Id = o.Id,
+                        RegisterId = o.RegisterId,
+                        TrainingProvider = o.TrainingProvider,
+                        ExpiryFrequency = o.ExpiryFrequency,
+                        Expiry = o.Expiry,
+                        ParentId = o.ParentId,
+                        Booking = o.BookingDate,
+                        Notes = o.Notes,
+                        UserId = input.UserId.Value,
+                        IsRequired = o.IsRequired,
+                        TrainingRegisters = o.PreviousTrainingRegister,
+                    },
+                    UserTrainingCount = o.UserTrainingCount,//o.SkillSetRole.GroupBy(c => new { c.LTDesignationId }).Count(),
+                    PersonnelCount = o.PersonnelCount,
+                };
+
+                results.Add(res);
+            }
+
+            return new PagedResultDto<GetTrainingForViewDto>(
+                totalCount,
+                results
+            );
+
+        }
+
+        public async Task<PagedResultDto<GetTrainingForViewDto>> GetAllDepartmentTraining(GetAllTrainingsInput input)
+        {
+
+            var filteredTrainings = _trainingRepository.GetAll()
+                        // .Include(c=>c.SkillSetTrainings)
+                        //   .ThenInclude(c=>c.SkillSetFk).ThenInclude(c=>c.SkillSetRoles)
+                        .WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false || e.Title.Contains(input.Filter) || e.Description.Contains(input.Filter))
+                        .WhereIf(!string.IsNullOrWhiteSpace(input.TitleFilter), e => e.Title == input.TitleFilter)
+                        .WhereIf(!string.IsNullOrWhiteSpace(input.DescriptionFilter), e => e.Description == input.DescriptionFilter)
+                        .Where(e => e.SkillSetTrainings.Any(c => c.SkillSetFk.SkillSetRoles.Any(c => c.OrganizationUnitId == input.UserId)));
+
+            var pagedAndFilteredTrainings = filteredTrainings
+                .OrderBy(input.Sorting ?? "id asc")
+                .PageBy(input);
+
+            var trainings = from o in pagedAndFilteredTrainings
+                            join st in _skillSetTrainingRepository.GetAll() on o.Id equals st.TrainingId into j1
+                            from s1 in j1.DefaultIfEmpty()
+                            join sr in _skillSetRoleRepository.GetAll() on s1.SkillSetId equals sr.SkillSetId into j2
+                            from s2 in j2.DefaultIfEmpty()
+                                //join tr in _trainingRegisterRepository.GetAll() on new { P1=(int?)o.Id, P2=s2.UserId } equals new { P1=tr.TrainingId, P2=tr.UserId }  into j3
+                                //from s3 in j3.DefaultIfEmpty()
+
+                                // Subquery to get the latest skill set result for each user and skill set
+                            let latestTrainingRegister = _trainingRegisterRepository.GetAll()
+                                .Where(tr => tr.TrainingId == o.Id && tr.UserId == s2.UserId)
+                                .OrderByDescending(tr => tr.Id)
+                                .FirstOrDefault()
+
+                            let PreviousTrainingRegister = ObjectMapper.Map<List<TrainingRegisterDto>>(_trainingRegisterRepository.GetAll()
+                            .Where(tr => tr.TrainingId == o.Id && tr.UserId == s2.UserId && tr.Id != latestTrainingRegister.Id)
+                            .OrderByDescending(tr => tr.Id)
+                            .ToList())
+
+                            where s2.UserId == input.UserId
+                            let UserTrainingCount = (from st in _trainingRegisterRepository.GetAll()
+                                                     where st.UserId == input.UserId && st.TrainingId == o.Id
+                                                     select st).Count()
+                            //let PersonnelCount = (from sr in _skillSetRoleRepository.GetAll()
+                            //                      join st in _skillSetTrainingRepository.GetAll() on sr.SkillSetId equals st.SkillSetId
+                            //                      where st.TrainingId == o.Id
+                            //                      select sr.UserId).Count()
+                            select new
+                            {
+
+                                o.Title,
+                                o.Description,
+                                Id = o.Id,
+                                s1.IsRequired,
+                                latestTrainingRegister.TrainingProvider,
+                                latestTrainingRegister.Expiry,
+                                latestTrainingRegister.BookingDate,
+                                latestTrainingRegister.Notes,
+                                latestTrainingRegister.ParentId,
+                                UserId = input.UserId,
+                                RegisterId = latestTrainingRegister.Id,
+                                o.ExpiryFrequency,
+                                PreviousTrainingRegister = PreviousTrainingRegister,
+
+                                UserTrainingCount = UserTrainingCount,// DataCount.DistinctBy(c=>c.LTDesignationId).Count(),
+                                PersonnelCount = 0,// DataCount.Select(c=>c.UserId).Count(),
+                            };
+
+            var totalCount = await filteredTrainings.CountAsync();
+
+            var dbList = await trainings.ToListAsync();
+            var results = new List<GetTrainingForViewDto>();
+
+            foreach (var o in dbList)
+            {
+                var res = new GetTrainingForViewDto()
+                {
+                    Training = new TrainingDto
+                    {
+
+                        Title = o.Title,
+                        Description = o.Description,
+                        Id = o.Id,
+                        RegisterId = o.RegisterId,
+                        TrainingProvider = o.TrainingProvider,
+                        ExpiryFrequency = o.ExpiryFrequency,
+                        Expiry = o.Expiry,
+                        ParentId = o.ParentId,
+                        Booking = o.BookingDate,
+                        Notes = o.Notes,
+                        UserId = input.UserId.Value,
+                        IsRequired = o.IsRequired,
+                        TrainingRegisters = o.PreviousTrainingRegister,
+                    },
+                    UserTrainingCount = o.UserTrainingCount,//o.SkillSetRole.GroupBy(c => new { c.LTDesignationId }).Count(),
+                    PersonnelCount = o.PersonnelCount,
+                };
+
+                results.Add(res);
+            }
+
+            return new PagedResultDto<GetTrainingForViewDto>(
+                totalCount,
+                results
+            );
+
+        }
+
         public async Task<PagedResultDto<UserListDto>> GetAllPersonnel(GetUsersInput input)
         {
 
@@ -422,7 +629,47 @@ namespace GRC.TrainingManagement
 
         }
 
-		public async Task<List<SkillSetDto>> GetTrainingMatrix(long?[] UserIds, int?[] SkillSetIds, long?[] DepartmentIds)
+        public async Task<dynamic> GetDesignationTrainingList(int id)
+        {
+            var DesignationDetails = (from o7 in _ltDesignationRepository.GetAll() 
+                               where o7.Id == id
+                               select new LTDesignationDto
+                               {
+                                   DesignationTitle = o7.DesignationTitle,
+                                   Id = o7.Id,
+                                 
+                               }).FirstOrDefault();
+
+
+
+
+            return DesignationDetails;
+
+
+        }
+
+        public async Task<dynamic> GetDepartmentTrainingList(int id)
+        {
+            var DepartmentDetails = (from o3  in _organizationUnitRepository.GetAll() 
+                               where o3.Id == id
+                               select new DepartmentDto
+                               {
+                                   DisplayName = o3.DisplayName,
+                                  
+                                   Id = o3.Id,
+                                   
+                               }).FirstOrDefault();
+
+
+
+
+            return DepartmentDetails;
+
+
+        }
+
+
+        public async Task<List<SkillSetDto>> GetTrainingMatrix(long?[] UserIds, int?[] SkillSetIds, long?[] DepartmentIds)
 		{
             //var skillSets = from o0 in _skillsetCategoryRepository.GetAll()
 

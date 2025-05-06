@@ -157,11 +157,13 @@
 </style>
 @* <input id="SkillsId" name="SkillsId[]" type="hidden" value="String.Join(",", @Model.SkillSetData.Select(x => x.Title).ToArray())"/>
  *@
-<input id="rowId"  type="hidden"/>
+<input id="UId"  type="hidden"/>
+<input id="OId"  type="hidden"/>
+<input id="DId" type="hidden" />
 
 <div class="modal-body" id="AuditReportScroll">
     <div id="SkillSetInformationsTab" >
-        <div id="AdvacedAuditFiltersArea" style="display: none" class="mb-4">
+        <div id="AdvacedAuditFiltersArea1" style="display: none" class="mb-4">
             <div class="row ">
                 <div class="col-md-2 mb-3">
                     <label class="form-label" for="ManagementReview_StartTime">@L("OrganizationUnits")</label>
@@ -224,8 +226,8 @@
         </div>
         <div class="row mb-4">
             <div class="col-xl-12">
-                <span id="ShowAdvancedFiltersSpan" class="text-muted clickable-item"><i class="fa fa-angle-down"></i> @L("ShowAdvancedFilters")</span>
-                <span id="HideAdvancedFiltersSpan" class="text-muted clickable-item" style="display: none"><i class="fa fa-angle-up"></i> @L("HideAdvancedFilters")</span>
+                <span id="ShowAdvancedFiltersSpan1" class="text-muted clickable-item"><i class="fa fa-angle-down"></i> @L("ShowAdvancedFilters")</span>
+                <span id="HideAdvancedFiltersSpan1" class="text-muted clickable-item" style="display: none"><i class="fa fa-angle-up"></i> @L("HideAdvancedFilters")</span>
 
             </div>
 
@@ -423,7 +425,10 @@
                                              }).length;
                                                 if(matchingElements == 0) {
                                                   //  alert(i)
-                                                  $("#rowId").after("<input name='rowId[]' type='hidden' value='R@(itm2.UserFk.Id)' />");
+                                                  $("#UId").after("<input name='UId[]' type='hidden' value='R@(itm2.UserFk.Id)' />");
+                                                  $("#OId").after("<input name='OId[]' type='hidden' value='R@(itm2.OrganizationUnitFk.Id)' />");
+                                                  $("#DId").after("<input name='DId[]' type='hidden' value='R@(itm2.LTDesignationFk.Id)' />");
+
                                                          //     $("#rowId").val("R@(itm2.UserFk.Id)");
                                              //   $("#rowId").after("<input name='row1Id[]' type='hidden' value='@(itm1.Title)' />");
 

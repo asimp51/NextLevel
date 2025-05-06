@@ -570,7 +570,7 @@
                         $row.append($("<td/>", {
                             id: "a" + j,
                             rowspan: activity.riskHazards.length
-                        }).text(activity.activity));
+                        }).html(activity.activity));
                     }
 
                     $row.append($("<td/>", {

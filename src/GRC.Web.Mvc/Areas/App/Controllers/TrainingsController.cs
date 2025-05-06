@@ -63,7 +63,7 @@ namespace GRC.Web.Areas.App.Controllers
             return View(model);
         }
         
-             public async Task<PartialViewResult> GetTrainigsList(int Id)
+             public async Task<PartialViewResult> GetTrainingsList(int Id)
              {
             var data = await _trainingsAppService.GetTrainingList(Id);
             //var model = new TrainingsViewModel
@@ -74,7 +74,21 @@ namespace GRC.Web.Areas.App.Controllers
             return PartialView("GetTrainigsList", data);
         }
 
-		public async Task<PartialViewResult> GetTrainigsMatrix(long?[] UserIds, int?[] SkillSetIds, long?[] DepartmentIds, DateTime? From, DateTime? To, bool IsSelf=true)
+        public async Task<PartialViewResult> GetDesignationTrainingsList(int Id)
+        {
+            var data = await _trainingsAppService.GetDesignationTrainingList(Id);
+
+            return PartialView("_GetDesignationTrainigsList",data);
+        }
+
+        public async Task<PartialViewResult> GetDepartmentTrainingsList(int Id)
+        {
+            var data = await _trainingsAppService.GetDepartmentTrainingList(Id);
+
+            return PartialView("_GetDepartmentTrainigsList", data);
+        }
+
+        public async Task<PartialViewResult> GetTrainigsMatrix(long?[] UserIds, int?[] SkillSetIds, long?[] DepartmentIds, DateTime? From, DateTime? To, bool IsSelf=true)
 		{
 			var data = await _trainingsAppService.GetTrainingMatrix(UserIds, SkillSetIds, DepartmentIds);
             var model = new TrainingsViewModel

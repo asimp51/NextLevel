@@ -27,7 +27,7 @@
             modalClass: 'ViewSkillSetModal'
         });
 
-        $('#organization_UnitIds').select2({
+        $('#organizationUnitIds').select2({
             placeholder: "Select Company",
             allowClear: false,
             width: 'resolve'
