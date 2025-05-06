@@ -1,4 +1,5 @@
 ﻿using GRC.Inspection.Dtos;
+using GRC.MRM.Dtos;
 using GRC.RiskManagement.Dtos;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using System.Collections.Generic;
@@ -23,6 +24,7 @@ namespace GRC.Web.Areas.App.Models.OrganizationUnits
         public List<RiskHazardRiskTypeLookupTableDto> SectorsList { get; set; }
         public List<Organizations.Dto.Locations> LocationList { get; set; }
         public List<Organizations.Dto.Standards> StandardList { get; set; }
+        public IEnumerable<Employee> ContextUserList { get; set; }
 
 
         public List<SelectListItem> CompanySize { get; private set; } = new List<SelectListItem>

@@ -65,6 +65,7 @@ namespace GRC.Web.Areas.App.Controllers
             {
                 //ContextOfOrganization = ContextOfOrganization,
                 ContextOrganizationUnitList = await _contextIssuesAppService.GetAllOrganizationUnitForTableDropdown(),
+                ContextUserList = await _contextIssuesAppService.UserListWithDepartment(),
             };
 
 
@@ -93,6 +94,8 @@ namespace GRC.Web.Areas.App.Controllers
                 LocationList=getOrganizationUnitForEditOutput.LocationsList,
                 StandardList= getOrganizationUnitForEditOutput.StandardsList,
                 SectorsList= await _contextIssuesAppService.GetAllSector(),
+                ContextUserList = await _contextIssuesAppService.UserListWithDepartment(),
+
             };
 
             return PartialView("_GetCompanyInfo", viewModel);

@@ -562,6 +562,16 @@
                             return markup;
                         }
                     });
+                    $("#SkillSetDepartmentUserID").select2({
+                        templateResult: formatState3,
+                        templateSelection: formatState3
+
+                    });
+                    $("#SkillSetDesignationUserID").select2({
+                        templateResult: formatState,
+                        templateSelection: formatState
+
+                    });
                     //$listBox.select2();
                     //$listBoxDepartment.select2();
                     //$listBoxUser.select2();

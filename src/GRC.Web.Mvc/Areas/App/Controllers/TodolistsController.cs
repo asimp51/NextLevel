@@ -1021,15 +1021,13 @@ namespace GRC.Web.Areas.App.Controllers
         {
 
             var report = new RiskHazardSubReport();
-            report.Parameters["TenantId"].Value = AbpSession.TenantId ?? 0;
-            
+            report.Parameters["TenantId"].Value = AbpSession.TenantId ?? 0;            
             report.Parameters["Start"].AllowNull = true;
             report.Parameters["End"].AllowNull = true;
             report.Parameters["date"].AllowNull = true;
-            return View(report);
+            
+                return View(report);
         }
-
-
 
         [HttpPost]
         public async Task<PartialViewResult> FilterTodoTaskReport(string? Assignedby, string? assignedTo1, string? Status, string? Priority,
