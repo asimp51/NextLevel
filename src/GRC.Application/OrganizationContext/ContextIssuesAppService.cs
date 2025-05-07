@@ -340,6 +340,11 @@ select new OrganizationUnitDto
                 output.ContextOfOrganization.PESTEL = JsonConvert.DeserializeObject<string>(output.ContextOfOrganization.PESTEL);
 
             }
+            if (output.ContextOfOrganization.SWOT != null)
+            {
+                output.ContextOfOrganization.SWOT = JsonConvert.DeserializeObject<string>(output.ContextOfOrganization.SWOT);
+
+            }
             return output;
         }
 

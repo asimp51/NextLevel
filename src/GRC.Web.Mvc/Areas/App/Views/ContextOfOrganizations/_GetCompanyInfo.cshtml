@@ -15,6 +15,7 @@
 <form name="OrganizationUnitForm" role="form" novalidate class="form-validation">
 
     <input type="hidden" name="id" id="OU" value="@Model.ContextOfOrganization.Id">
+    <input type="hidden" id="pestelselectedUserIds" name="pestelselectedUserIds" />
 
     <div class="accordion accordion-outline" id="js_demo_accordion-3">
         <div class="card">
@@ -990,144 +991,7 @@
 
                     <script>
 
-                                                                  // Serialize the model data
-                                var contextUserList = @Html.Raw(Json.Serialize(Model.ContextUserList));
-                                debugger
-                                // Debug: Verify the data structure
-                                console.log("User List Data:", contextUserList);
-
-                                // Prepare the data - ensure all required fields exist
-                                contextUserList.forEach(item => {
-                                    // Set hasTeam if not defined (check childNodes or assume false)
-                                    item.hasTeam = item.hasTeam !== undefined ? item.hasTeam : (item.childNodes && item.childNodes.length > 0);
-
-                                    // Ensure selectable is set (default to true if not specified)
-                                    item.selectable = item.selectable !== undefined ? item.selectable : true;
-
-                                    // Set expanded if not defined (default to false)
-                                    item.expanded = item.expanded !== undefined ? item.expanded : false;
-                                });
-
-                               // Template functions
-                                
-
-                                function valueTemplate(data) {
-                                    if (data.userId != null) {
-                                        return `<span class='ml-2'><img src='/Profile/GetProfilePictureByUser?userId=${data.userId}' class="profile-image-sm rounded-circle mr-1" alt='${data.fullname}'/>${data.fullname}</span>
-
-                                                                `;
-                                    }
-
-                                }
-                                function itemTemplate(data) {
-                                    if (!data) return "";
-                                    var imageUrl = "";
-                                    // Determine image URL - use default for group nodes (no userId)
-                                    if(data.icon=== "home" && data.userId === null && data.parentId === null){
-                                          imageUrl = `https://cdn-icons-png.flaticon.com/512/1570/1570970.png`
-                                    }
-                                    else if(data.userId)
-                                    {
-                                        imageUrl = `/Profile/GetProfilePictureByUser?userId=${data.userId}`
-                                    }
-                                    else if(data.icon=== "home" && data.parentId != null && data.userId === null){
-                                                       imageUrl = `https://cdn-icons-png.flaticon.com/512/5838/5838911.png`
-
-                                    }else
-                                    {
-
-                                    }
-                                    
-                                    const displayText = data.fullname || data.displayName || data.id;
-
-                                    return `
-                                        <div class='template-wrap'>
-                                            <img class="ddt-image" src="${imageUrl}" alt="${displayText}" />
-                                            <div class='ddt-text'>${displayText}</div>
-                                            ${data.designationTitle ? `<div class='ddt-designation'>${data.designationTitle}</div>` : ''}
-                                        </div>`;
-                                }
-                                
-                                
-
-                                // Initialize DropDownTree
-                                var dropDownTree = new ej.dropdowns.DropDownTree({
-                                    // Basic configuration
-                                    showCheckBox: true,
-                                    id: "assigned",
-                                    name: "assigned[]",
-                                    width: '100%',
-                                    popupHeight: '350px',
-                                    allowFiltering: true,
-                                    cssClass: 'ddt-custom',
-                                    placeholder: 'Select an employee',
-                                    headerTemplate: '<div class="ddt-header">Employee List</div>',
-
-                                    // Templates
-                                                        itemTemplate: itemTemplate,
-                                    valueTemplate: valueTemplate,
-
-                                    // Data source configuration
-                                    fields: {
-                                        dataSource: contextUserList,
-                                        value: 'id',          // Match your lowercase 'id'
-                                        parentValue: 'parentId', // Match your lowercase 'parentId'
-                                        text: 'fullname',     // Primary display field
-                                        hasChildren: 'hasTeam', // Determines if node has children
-                                        expanded: 'expanded',  // Nodes that should be expanded by default
-                                        selected: 'selected',  // Pre-selected nodes
-                                        selectable: 'selectable' // Whether node can be selected
-                                    },
-
-                                    // Tree-specific settings
-                                    treeSettings: {
-                                        autoCheck: true       // Checking a node checks all its children
-                                    },
-
-                                    // Event handlers (optional)
-                                    created: function() {
-                                        console.log("DropDownTree created");
-                                    },
-                                    actionFailure: function(e) {
-                                        console.error("Action failed:", e);
-                                    }
-                                });
-
-                                // Append to DOM
-                                dropDownTree.appendTo('#analysis-team');
-
-                                // Optional: Add some CSS
-                                document.head.insertAdjacentHTML('beforeend', `
-                                <style>
-                                    .ddt-custom .ddt-image {
-                                        width: 24px;
-                                        height: 24px;
-                                        border-radius: 50%;
-                                        margin-right: 8px;
-                                        vertical-align: middle;
-                                    }
-                                    .ddt-custom .template-wrap {
-                                        display: flex;
-                                        align-items: center;
-                                        padding: 4px 0;
-                                    }
-                                    .ddt-custom .ddt-text {
-                                        font-weight: 500;
-                                    }
-                                    .ddt-custom .ddt-designation {
-                                        font-size: 0.8em;
-                                        color: #666;
-                                        margin-left: 8px;
-                                    }
-                                    .ddt-header {
-                                        padding: 8px 12px;
-                                        font-weight: bold;
-                                        border-bottom: 1px solid #e0e0e0;
-                                    }
-                                </style>
-                                `);
-                             
-
+                              
                         // Main application state
                         const appState = {
                             currentAnalysis: {
@@ -1228,12 +1092,14 @@
 
                         // Save analyses to localStorage
                         function saveAnalyses() {
+                            debugger
                             localStorage.setItem('pestelAnalyses', JSON.stringify(appState.analyses));
                             updateDashboard();
                         }
 
                         // Create a new analysis
                         function newAnalysis() {
+                            debugger
                             const newId = Date.now().toString();
                             const now = new Date().toISOString();
 
@@ -1310,7 +1176,14 @@
 
                             return appState.currentAnalysis;
                         }
-
+                                                        document.addEventListener("click", function(event) {
+                                                            debugger
+                                              if (event.target.closest(".delete-btn")) {
+                                        event.preventDefault();
+                                        const id = event.target.closest(".delete-btn").getAttribute("data-id");
+                                        deleteAnalysis(id);
+                                    }
+                                });
                         // Delete an analysis
                         function deleteAnalysis(analysisId) {
                             appState.analyses = appState.analyses.filter(a => a.id !== analysisId);
@@ -1423,6 +1296,7 @@
 
                         // Update dashboard metrics
                         function updateDashboard() {
+                            debugger
                             // Total factors across all categories
                             const totalFactors = Object.values(appState.currentAnalysis.factors).reduce((sum, arr) => sum + arr.length, 0);
                             totalFactorsEl.textContent = totalFactors;
@@ -1447,6 +1321,7 @@
 
                         // Update history list in dashboard
                         function updateHistoryList() {
+                            debugger
                             historyListEl.innerHTML = '';
 
                             // Show only the most recent 3 analyses in the dashboard
@@ -1460,7 +1335,7 @@
                                         <div class="history-name">${analysis.context.orgName || 'Unnamed Analysis'}</div>
                                         <div class="history-date">${new Date(analysis.createdAt).toLocaleDateString()}</div>
                                     </div>
-                                    <a class="item-btn delete-btn" onclick="deleteAnalysis('${analysis.id}')">
+                                                        <a class="item-btn delete-btn " data-id="${analysis.id}">
                                         <i class="fas fa-trash"></i>
                                     </a>
                                 `;
@@ -1503,7 +1378,7 @@
                                         <div class="history-name">${analysis.context.orgName || 'Unnamed Analysis'}</div>
                                         <div class="history-date">${new Date(analysis.createdAt).toLocaleDateString()}</div>
                                     </div>
-                                    <a class="item-btn delete-btn" onclick="deleteAnalysis('${analysis.id}')">
+                                                        <a class="item-btn delete-btn" data-id="${analysis.id}">
                                         <i class="fas fa-trash"></i>
                                     </a>
                                 `;
@@ -2277,156 +2152,13 @@
                     else
                     {
                             @Html.Raw(Model.ContextOfOrganization.PESTEL)
-                            <script>
-
-                                                                      // Serialize the model data
-                                 var contextUserList = @Html.Raw(Json.Serialize(Model.ContextUserList));
-                                 debugger
-                                 // Debug: Verify the data structure
-                                 console.log("User List Data:", contextUserList);
-
-                                 // Prepare the data - ensure all required fields exist
-                                 contextUserList.forEach(item => {
-                                     // Set hasTeam if not defined (check childNodes or assume false)
-                                     item.hasTeam = item.hasTeam !== undefined ? item.hasTeam : (item.childNodes && item.childNodes.length > 0);
-
-                                     // Ensure selectable is set (default to true if not specified)
-                                     item.selectable = item.selectable !== undefined ? item.selectable : true;
-
-                                     // Set expanded if not defined (default to false)
-                                     item.expanded = item.expanded !== undefined ? item.expanded : false;
-                                 });
-
-                                // Template functions
-
-
-                                 function valueTemplate(data) {
-                                     if (data.userId != null) {
-                                         return `<span class='ml-2'><img src='/Profile/GetProfilePictureByUser?userId=${data.userId}' class="profile-image-sm rounded-circle mr-1" alt='${data.fullname}'/>${data.fullname}</span>
-
-                                                                 `;
-                                     }
-
-                                 }
-                                 function itemTemplate(data) {
-                                     if (!data) return "";
-                                     var imageUrl = "";
-                                    
-                                     // Determine image URL - use default for group nodes (no userId)
-                                     if(data.icon=== "home" && data.userId === null && data.parentId === null){
-                                           imageUrl = `https://cdn-icons-png.flaticon.com/512/1570/1570970.png`;
-                                           
-                                     }
-                                     else if(data.userId)
-                                     {
-                                         imageUrl = `/Profile/GetProfilePictureByUser?userId=${data.userId}`
-                                        
-                                     }
-                                     else if(data.icon=== "home" && data.parentId != null && data.userId === null){
-                                                        imageUrl = `https://cdn-icons-png.flaticon.com/512/5838/5838911.png`
-                                                        
-                                     }else
-                                     {
-
-                                     }
-
-                                     const displayText = data.fullname || data.displayName || data.id;
-
-                                     return `
-                                         <div class='template-wrap'>
-                                             <img class="ddt-image" src="${imageUrl}" alt="${displayText}" />
-                                             <div class='ddt-text'>${displayText}</div>
-                                             ${data.designationTitle ? `<div class='ddt-designation'>${data.designationTitle}</div>` : ''}
-                                         </div>`;
-                                 }
-
-
-
-                                 // Initialize DropDownTree
-                                 var dropDownTree = new ej.dropdowns.DropDownTree({
-                                     // Basic configuration
-                                     showCheckBox: true,
-                                     id: "assigned",
-                                     name: "assigned[]",
-                                     width: '100%',
-                                     popupHeight: '350px',
-                                     allowFiltering: true,
-                                     cssClass: 'ddt-custom',
-                                     placeholder: 'Select an employee',
-                                     headerTemplate: '<div class="ddt-header">Employee List</div>',
-
-                                     // Templates
-                                                         itemTemplate: itemTemplate,
-                                     valueTemplate: valueTemplate,
-
-                                     // Data source configuration
-                                     fields: {
-                                         dataSource: contextUserList,
-                                         value: 'id',          // Match your lowercase 'id'
-                                         parentValue: 'parentId', // Match your lowercase 'parentId'
-                                         text: 'fullname',     // Primary display field
-                                         hasChildren: 'hasTeam', // Determines if node has children
-                                         expanded: 'expanded',  // Nodes that should be expanded by default
-                                         selected: 'selected',  // Pre-selected nodes
-                                         selectable: 'selectable' // Whether node can be selected
-                                     },
-
-                                     // Tree-specific settings
-                                     treeSettings: {
-                                         autoCheck: true       // Checking a node checks all its children
-                                     },
-
-                                     // Event handlers (optional)
-                                     created: function() {
-                                         console.log("DropDownTree created");
-                                     },
-                                     actionFailure: function(e) {
-                                         console.error("Action failed:", e);
-                                     }
-                                 });
-
-                                 // Append to DOM
-                                 dropDownTree.appendTo('#analysis-team');
-
-                                 // Optional: Add some CSS
-                                 document.head.insertAdjacentHTML('beforeend', `
-                                 <style>
-                                     .ddt-custom .ddt-image {
-                                         width: 24px;
-                                         height: 24px;
-                                         border-radius: 0%;
-                                         margin-right: 8px;
-                                         vertical-align: middle;
-                                     }
-                                    
-                                     .ddt-custom .template-wrap {
-                                         display: flex;
-                                         align-items: center;
-                                         padding: 4px 0;
-                                     }
-                                     .ddt-custom .ddt-text {
-                                         font-weight: 500;
-                                     }
-                                     .ddt-custom .ddt-designation {
-                                         font-size: 0.8em;
-                                         color: #666;
-                                         margin-left: 8px;
-                                     }
-                                     .ddt-header {
-                                         padding: 8px 12px;
-                                         font-weight: bold;
-                                         border-bottom: 1px solid #e0e0e0;
-                                     }
-                                 </style>
-                                 `);
-
-                            </script>
+                            
                     }
                     </div>
             </div>
             </div>
         </div>
-       @*  <div class="card">
+         <div class="card">
             <div class="card-header">
                 <a href="javascript:void(0);" class="card-title collapsed" data-toggle="collapse" data-target="#js_demo_accordion-3g" aria-expanded="false">
                     <img class="width-2 fs-xl mr-2" width="35px" src="/Images/swot-analysis.png" />
@@ -2443,6 +2175,9 @@
             </div>
             <div id="js_demo_accordion-3g" class="collapse" data-parent="#js_demo_accordion-3">
                 <div class="card-body">
+                    <div id="swotData">
+                         @if(Model.ContextOfOrganization.SWOT == null)
+                        {
                     <div class="container">
                         <header class="header1">
                             <h1>Advanced SWOT Analysis</h1>addOpportunitiesBtn
@@ -2451,44 +2186,7 @@
 
                         <div class="">
                             <div>
-                                <!-- Dashboard Section -->
-                                <div class="dashboard">
-                                    <div class="dashboard-header">
-                                        <h2 class="dashboard-title">Analysis Dashboard</h2>
-                                        <div class="dashboard-actions">
-                                            <a class="btn visualize-btn" id="visualizeBtn">
-                                                <i class="fas fa-chart-pie"></i> Visualize
-                                            </a>
-                                            <a class="btn export-btn" id="exportBtn">
-                                                <i class="fas fa-file-export"></i> Export
-                                            </a>
-                                        </div>
-                                    </div>
-
-                                    <div class="analytics-grid">
-                                        <div class="metric-card">
-                                            <div class="metric-value" id="totalFactors">0</div>
-                                            <div class="metric-label">Total Factors</div>
-                                        </div>
-                                        <div class="metric-card">
-                                            <div class="metric-value" id="activeAnalysis">-</div>
-                                            <div class="metric-label">Active Analysis</div>
-                                        </div>
-                                        <div class="metric-card">
-                                            <div class="metric-value" id="savedCount">0</div>
-                                            <div class="metric-label">Saved Analyses</div>
-                                        </div>
-                                        <div class="metric-card">
-                                            <div class="metric-value" id="lastUpdated">-</div>
-                                            <div class="metric-label">Last Updated</div>
-                                        </div>
-                                    </div>
-
-                                    <h3 style="margin: 20px 0 10px; color: var(--primary);">Previous Analyses</h3>
-                                    <div class="history-list" id="historyList">
-                                        <!-- History items will be added here -->
-                                    </div>
-                                </div>
+                               
 
                                 <!-- Context Panel -->
                                 <div class="context-panel">
@@ -2500,25 +2198,27 @@
                                     </div>
 
                                     <div class="form-grid">
-                                        <div class="form-group">
+                                        @* <div class="form-group">
                                             <label for="org-name">Organization Name</label>
                                             <input type="text" id="org-name" class="form-control" placeholder="Enter organization name">
-                                        </div>
-                                        <div class="form-group">
+                                        </div> *@
+                                       @*  <div class="form-group">
                                             <label for="org-industry">Industry</label>
                                             <input type="text" id="org-industry" class="form-control" placeholder="Enter industry">
-                                        </div>
+                                        </div> *@
                                         <div class="form-group">
                                             <label for="analysis-date">Analysis Date</label>
                                             <input type="date" id="analysis-date" class="form-control">
                                         </div>
                                         <div class="form-group">
                                             <label for="analysis-team">Team Members</label>
-                                            <input type="text" id="analysis-team" class="form-control" placeholder="Enter team members (comma separated)">
-                                        </div>
+@*                                             <input type="text" id="" class="form-control" placeholder="Enter team members (comma separated)">
+ *@                                                 
+ <div id="swotanalysisteam"></div>
+                                                </div>
                                     </div>
 
-                                    <div class="form-group">
+                                    <div class="form-group mt-2">
                                         <label for="org-description">Organization Description</label>
                                         <textarea id="org-description" class="form-control" placeholder="Briefly describe your organization and its objectives"></textarea>
                                     </div>
@@ -2712,6 +2412,44 @@
                                         </div>
                                     </div>
                                 </div>
+                                        <!-- Dashboard Section -->
+                                        <div class="dashboard">
+                                            <div class="dashboard-header">
+                                                <h2 class="dashboard-title">Analysis Dashboard</h2>
+                                                <div class="dashboard-actions">
+                                                    <a class="btn visualize-btn" id="visualizeBtn">
+                                                        <i class="fas fa-chart-pie"></i> Visualize
+                                                    </a>
+                                                    <a class="btn export-btn" id="exportBtn">
+                                                        <i class="fas fa-file-export"></i> Export
+                                                    </a>
+                                                </div>
+                                            </div>
+
+                                            <div class="analytics-grid">
+                                                <div class="metric-card">
+                                                    <div class="metric-value" id="totalFactors">0</div>
+                                                    <div class="metric-label">Total Factors</div>
+                                                </div>
+                                                <div class="metric-card">
+                                                    <div class="metric-value" id="activeAnalysis">-</div>
+                                                    <div class="metric-label">Active Analysis</div>
+                                                </div>
+                                                <div class="metric-card">
+                                                    <div class="metric-value" id="savedCount">0</div>
+                                                    <div class="metric-label">Saved Analyses</div>
+                                                </div>
+                                                <div class="metric-card">
+                                                    <div class="metric-value" id="lastUpdated">-</div>
+                                                    <div class="metric-label">Last Updated</div>
+                                                </div>
+                                            </div>
+
+                                            <h3 style="margin: 20px 0 10px; color: var(--primary);">Previous Analyses</h3>
+                                            <div class="history-list" id="historyList">
+                                                <!-- History items will be added here -->
+                                            </div>
+                                        </div>
                             </div>
                         </div>
                     </div>
@@ -2797,6 +2535,8 @@
                     </div>
 
                     <script>
+
+                                
                         // Main application state
                         const appState1 = {
                             currentAnalysis: {
@@ -2973,9 +2713,10 @@
 
                             return appState1.currentAnalysis;
                         }
-
+                                       
                         // Delete an analysis
                         function deleteAnalysis(analysisId) {
+                            debugger
                             appState1.analyses = appState1.analyses.filter(a => a.id !== analysisId);
 
                             // If we're deleting the current analysis, create a new one
@@ -3117,7 +2858,7 @@
                                         <div class="history-name">${analysis.context.orgName || 'Unnamed Analysis'}</div>
                                         <div class="history-date">${new Date(analysis.createdAt).toLocaleDateString()}</div>
                                     </div>
-                                    <a class="item-btn delete-btn" onclick="deleteAnalysis('${analysis.id}')">
+                                                    <a class="item-btn delete-btn"  onclick="deleteAnalysis('${analysis.id}')" >
                                         <i class="fas fa-trash"></i>
                                     </a>
                                 `;
@@ -3160,7 +2901,7 @@
                                         <div class="history-name">${analysis.context.orgName || 'Unnamed Analysis'}</div>
                                         <div class="history-date">${new Date(analysis.createdAt).toLocaleDateString()}</div>
                                     </div>
-                                    <a class="item-btn delete-btn" onclick="deleteAnalysis('${analysis.id}')">
+                                            <a class="item-btn delete-btn" data-id="${analysis.id}">
                                         <i class="fas fa-trash"></i>
                                     </a>
                                 `;
@@ -3890,9 +3631,158 @@
                             updateInfographics();
                         });
                     </script>
-        </div>
+                }
+                else{
+                            @Html.Raw(Model.ContextOfOrganization.SWOT)
+                            <script>
+
+                                                                      // Serialize the model data
+                                 var contextUserList = @Html.Raw(Json.Serialize(Model.ContextUserList));
+                                 debugger
+                                 // Debug: Verify the data structure
+                                 console.log("User List Data:", contextUserList);
+
+                                 // Prepare the data - ensure all required fields exist
+                                 contextUserList.forEach(item => {
+                                     // Set hasTeam if not defined (check childNodes or assume false)
+                                     item.hasTeam = item.hasTeam !== undefined ? item.hasTeam : (item.childNodes && item.childNodes.length > 0);
+
+                                     // Ensure selectable is set (default to true if not specified)
+                                     item.selectable = item.selectable !== undefined ? item.selectable : true;
+
+                                     // Set expanded if not defined (default to false)
+                                     item.expanded = item.expanded !== undefined ? item.expanded : false;
+                                 });
+
+                                // Template functions
+
+
+                                 function valueTemplate(data) {
+                                     if (data.userId != null) {
+                                         return `<span class='ml-2'><img src='/Profile/GetProfilePictureByUser?userId=${data.userId}' class="profile-image-sm rounded-circle mr-1" alt='${data.fullname}'/>${data.fullname}</span>
+
+                                                                 `;
+                                     }
+
+                                 }
+                                 function itemTemplate(data) {
+                                     if (!data) return "";
+                                     var imageUrl = "";
+
+                                     // Determine image URL - use default for group nodes (no userId)
+                                     if(data.icon=== "home" && data.userId === null && data.parentId === null){
+                                           imageUrl = `https://cdn-icons-png.flaticon.com/512/1570/1570970.png`;
+
+                                     }
+                                     else if(data.userId)
+                                     {
+                                         imageUrl = `/Profile/GetProfilePictureByUser?userId=${data.userId}`
+
+                                     }
+                                     else if(data.icon=== "home" && data.parentId != null && data.userId === null){
+                                                        imageUrl = `https://cdn-icons-png.flaticon.com/512/5838/5838911.png`
+
+                                     }else
+                                     {
+
+                                     }
+
+                                     const displayText = data.fullname || data.displayName || data.id;
+
+                                     return `
+                                         <div class='template-wrap'>
+                                             <img class="ddt-image" src="${imageUrl}" alt="${displayText}" />
+                                             <div class='ddt-text'>${displayText}</div>
+                                             ${data.designationTitle ? `<div class='ddt-designation'>${data.designationTitle}</div>` : ''}
+                                         </div>`;
+                                 }
+
+
+
+                                 // Initialize DropDownTree
+                                 var dropDownTree = new ej.dropdowns.DropDownTree({
+                                     // Basic configuration
+                                     showCheckBox: true,
+                                     id: "assigned",
+                                     name: "assigned[]",
+                                     width: '100%',
+                                     popupHeight: '350px',
+                                     allowFiltering: true,
+                                     cssClass: 'ddt-custom',
+                                     placeholder: 'Select an employee',
+                                     headerTemplate: '<div class="ddt-header">Employee List</div>',
+
+                                     // Templates
+                                                         itemTemplate: itemTemplate,
+                                     valueTemplate: valueTemplate,
+
+                                     // Data source configuration
+                                     fields: {
+                                         dataSource: contextUserList,
+                                         value: 'id',          // Match your lowercase 'id'
+                                         parentValue: 'parentId', // Match your lowercase 'parentId'
+                                         text: 'fullname',     // Primary display field
+                                         hasChildren: 'hasTeam', // Determines if node has children
+                                         expanded: 'expanded',  // Nodes that should be expanded by default
+                                         selected: 'selected',  // Pre-selected nodes
+                                         selectable: 'selectable' // Whether node can be selected
+                                     },
+
+                                     // Tree-specific settings
+                                     treeSettings: {
+                                         autoCheck: true       // Checking a node checks all its children
+                                     },
+
+                                     // Event handlers (optional)
+                                     created: function() {
+                                         console.log("DropDownTree created");
+                                     },
+                                     actionFailure: function(e) {
+                                         console.error("Action failed:", e);
+                                     }
+                                 });
+
+                                 // Append to DOM
+                                 dropDownTree.appendTo('#swotanalysisteam');
+
+                                 // Optional: Add some CSS
+                                 document.head.insertAdjacentHTML('beforeend', `
+                                 <style>
+                                     .ddt-custom .ddt-image {
+                                         width: 24px;
+                                         height: 24px;
+                                         border-radius: 0%;
+                                         margin-right: 8px;
+                                         vertical-align: middle;
+                                     }
+
+                                     .ddt-custom .template-wrap {
+                                         display: flex;
+                                         align-items: center;
+                                         padding: 4px 0;
+                                     }
+                                     .ddt-custom .ddt-text {
+                                         font-weight: 500;
+                                     }
+                                     .ddt-custom .ddt-designation {
+                                         font-size: 0.8em;
+                                         color: #666;
+                                         margin-left: 8px;
+                                     }
+                                     .ddt-header {
+                                         padding: 8px 12px;
+                                         font-weight: bold;
+                                         border-bottom: 1px solid #e0e0e0;
+                                     }
+                                 </style>
+                                 `);
+
+                            </script>
+                }
+                </div>
+                </div>
             </div>
-        </div> *@
+        </div> 
     </div>
 
 
@@ -3943,6 +3833,7 @@
         organizationUnit.LocationsList =LocationsList;
         organizationUnit.Stakeholders = document.querySelector('#tableContainer').innerHTML;
         organizationUnit.PESTEL = document.querySelector('#pestelData').innerHTML;
+        organizationUnit.SWOT = document.querySelector('#pestelData').innerHTML;
 
 
         abp.ui.setBusy();
@@ -3960,5 +3851,292 @@
             abp.ui.clearBusy();
         });
     })
+    var swotcontextUserList = @Html.Raw(Json.Serialize(Model.ContextUserList));
+                                         debugger
+                                         // Debug: Verify the data structure
+                                         console.log("User List Data:", swotcontextUserList);
+
+                                         // Prepare the data - ensure all required fields exist
+                                                 swotcontextUserList.forEach(item => {
+                                             // Set hasTeam if not defined (check childNodes or assume false)
+                                             item.hasTeam = item.hasTeam !== undefined ? item.hasTeam : (item.childNodes && item.childNodes.length > 0);
+
+                                             // Ensure selectable is set (default to true if not specified)
+                                             item.selectable = item.selectable !== undefined ? item.selectable : true;
+
+                                             // Set expanded if not defined (default to false)
+                                             item.expanded = item.expanded !== undefined ? item.expanded : false;
+                                         });
+
+                                        // Template functions
+
+
+                                         function valueTemplate1(data) {
+                                             if (data.userId != null) {
+                                                 return `<span class='ml-2'><img src='/Profile/GetProfilePictureByUser?userId=${data.userId}' class="profile-image-sm rounded-circle mr-1" alt='${data.fullname}'/>${data.fullname}</span>
+
+                                                                         `;
+                                             }
+
+                                         }
+                                         function itemTemplate1(data) {
+                                             if (!data) return "";
+                                             var imageUrl = "";
+
+                                             // Determine image URL - use default for group nodes (no userId)
+                                             if(data.icon=== "home" && data.userId === null && data.parentId === null){
+                                                   imageUrl = `https://cdn-icons-png.flaticon.com/512/1570/1570970.png`;
+
+                                             }
+                                             else if(data.userId)
+                                             {
+                                                 imageUrl = `/Profile/GetProfilePictureByUser?userId=${data.userId}`
+
+                                             }
+                                             else if(data.icon=== "home" && data.parentId != null && data.userId === null){
+                                                                imageUrl = `https://cdn-icons-png.flaticon.com/512/5838/5838911.png`
+
+                                             }else
+                                             {
+
+                                             }
+
+                                             const displayText = data.fullname || data.displayName || data.id;
+
+                                             return `
+                                                 <div class='template-wrap'>
+                                                     <img class="ddt-image" src="${imageUrl}" alt="${displayText}" />
+                                                     <div class='ddt-text'>${displayText}</div>
+                                                     ${data.designationTitle ? `<div class='ddt-designation'>${data.designationTitle}</div>` : ''}
+                                                 </div>`;
+                                         }
+
+
+
+                                         // Initialize DropDownTree
+                                         var dropDownTree1 = new ej.dropdowns.DropDownTree({
+                                             // Basic configuration
+                                             showCheckBox: true,
+                                             id: "assigned",
+                                             name: "assigned[]",
+                                             width: '100%',
+                                             popupHeight: '350px',
+                                             allowFiltering: true,
+                                             cssClass: 'ddt-custom',
+                                             placeholder: 'Select an employee',
+                                             headerTemplate: '<div class="ddt-header">Employee List</div>',
+
+                                             // Templates
+                                                                 itemTemplate: itemTemplate1,
+                                             valueTemplate: valueTemplate1,
+
+                                             // Data source configuration
+                                             fields: {
+                                                         dataSource: swotcontextUserList,
+                                                 value: 'id',          // Match your lowercase 'id'
+                                                 parentValue: 'parentId', // Match your lowercase 'parentId'
+                                                 text: 'fullname',     // Primary display field
+                                                 hasChildren: 'hasTeam', // Determines if node has children
+                                                 expanded: 'expanded',  // Nodes that should be expanded by default
+                                                 selected: 'selected',  // Pre-selected nodes
+                                                 selectable: 'selectable' // Whether node can be selected
+                                             },
+
+                                             // Tree-specific settings
+                                             treeSettings: {
+                                                 autoCheck: true       // Checking a node checks all its children
+                                             },
+
+                                             // Event handlers (optional)
+                                             created: function() {
+                                                 console.log("DropDownTree created");
+                                             },
+                                             actionFailure: function(e) {
+                                                 console.error("Action failed:", e);
+                                             }
+                                         });
+
+                                         // Append to DOM
+                                                 dropDownTree1.appendTo('#swotanalysisteam');
+
+                                         // Optional: Add some CSS
+                                         document.head.insertAdjacentHTML('beforeend', `
+                                         <style>
+                                             .ddt-custom .ddt-image {
+                                                 width: 24px;
+                                                 height: 24px;
+                                                 border-radius: 0%;
+                                                 margin-right: 8px;
+                                                 vertical-align: middle;
+                                             }
+
+                                             .ddt-custom .template-wrap {
+                                                 display: flex;
+                                                 align-items: center;
+                                                 padding: 4px 0;
+                                             }
+                                             .ddt-custom .ddt-text {
+                                                 font-weight: 500;
+                                             }
+                                             .ddt-custom .ddt-designation {
+                                                 font-size: 0.8em;
+                                                 color: #666;
+                                                 margin-left: 8px;
+                                             }
+                                             .ddt-header {
+                                                 padding: 8px 12px;
+                                                 font-weight: bold;
+                                                 border-bottom: 1px solid #e0e0e0;
+                                             }
+                                         </style>
+                                         `);
+                                    // Serialize the model data
+                                var contextUserList = @Html.Raw(Json.Serialize(Model.ContextUserList));
+                                debugger
+                                // Debug: Verify the data structure
+                                console.log("User List Data:", contextUserList);
+
+                                // Prepare the data - ensure all required fields exist
+                                contextUserList.forEach(item => {
+                                    // Set hasTeam if not defined (check childNodes or assume false)
+                                    item.hasTeam = item.hasTeam !== undefined ? item.hasTeam : (item.childNodes && item.childNodes.length > 0);
+
+                                    // Ensure selectable is set (default to true if not specified)
+                                    item.selectable = item.selectable !== undefined ? item.selectable : true;
+
+                                    // Set expanded if not defined (default to false)
+                                    item.expanded = item.expanded !== undefined ? item.expanded : false;
+                                });
+
+                               // Template functions
+
+
+                                function valueTemplate(data) {
+                                    if (data.userId != null) {
+                                        return `<span class='ml-2'><img src='/Profile/GetProfilePictureByUser?userId=${data.userId}' class="profile-image-sm rounded-circle mr-1" alt='${data.fullname}'/>${data.fullname}</span>
+
+                                                                `;
+                                    }
+
+                                }
+                                function itemTemplate(data) {
+                                    if (!data) return "";
+                                    var imageUrl = "";
+                                    // Determine image URL - use default for group nodes (no userId)
+                                    if(data.icon=== "home" && data.userId === null && data.parentId === null){
+                                          imageUrl = `https://cdn-icons-png.flaticon.com/512/1570/1570970.png`
+                                    }
+                                    else if(data.userId)
+                                    {
+                                        imageUrl = `/Profile/GetProfilePictureByUser?userId=${data.userId}`
+                                    }
+                                    else if(data.icon=== "home" && data.parentId != null && data.userId === null){
+                                                       imageUrl = `https://cdn-icons-png.flaticon.com/512/5838/5838911.png`
+
+                                    }else
+                                    {
+
+                                    }
+
+                                    const displayText = data.fullname || data.displayName || data.id;
+
+                                    return `
+                                        <div class='template-wrap'>
+                                            <img class="ddt-image" src="${imageUrl}" alt="${displayText}" />
+                                            <div class='ddt-text'>${displayText}</div>
+                                            ${data.designationTitle ? `<div class='ddt-designation'>${data.designationTitle}</div>` : ''}
+                                        </div>`;
+                                }
+
+
+
+                                // Initialize DropDownTree
+                                var dropDownTree = new ej.dropdowns.DropDownTree({
+                                    // Basic configuration
+                                    showCheckBox: true,
+                                    id: "assigned",
+                                    name: "assigned[]",
+                                    width: '100%',
+                                    popupHeight: '350px',
+                                    allowFiltering: true,
+                                    cssClass: 'ddt-custom',
+                                    placeholder: 'Select an employee',
+                                    headerTemplate: '<div class="ddt-header">Employee List</div>',
+
+                                    // Templates
+                                                        itemTemplate: itemTemplate,
+                                    valueTemplate: valueTemplate,
+
+                                    // Data source configuration
+                                    fields: {
+                                        dataSource: contextUserList,
+                                        value: 'id',          // Match your lowercase 'id'
+                                        parentValue: 'parentId', // Match your lowercase 'parentId'
+                                        text: 'fullname',     // Primary display field
+                                        hasChildren: 'hasTeam', // Determines if node has children
+                                        expanded: 'expanded',  // Nodes that should be expanded by default
+                                        selected: 'selected',  // Pre-selected nodes
+                                        selectable: 'selectable' // Whether node can be selected
+                                    },
+
+                                    // Tree-specific settings
+                                    treeSettings: {
+                                        autoCheck: true       // Checking a node checks all its children
+                                    },
+
+                                    // Event handlers (optional)
+                                    created: function() {
+                                        console.log("DropDownTree created");
+                                    },
+                                    actionFailure: function(e) {
+                                        console.error("Action failed:", e);
+                                    },
+                                     change: function (args) {
+                                         
+            console.log("Selected node IDs:", args.value);
+
+            const selectedUsers = contextUserList.filter(user => args.value.includes(user.id) && user.userId != null);
+            const userIds = selectedUsers.map(u => u.userId);
+            document.getElementById("pestelselectedUserIds").value = userIds.join(',');
+            console.log("Selected userIds:", userIds);
+            console.log("Selected pesteluserIds:", pestelselectedUserIds);
+
+        }
+                                });
+
+                                // Append to DOM
+                                dropDownTree.appendTo('#analysis-team');
+
+                                // Optional: Add some CSS
+                                document.head.insertAdjacentHTML('beforeend', `
+                                <style>
+                                    .ddt-custom .ddt-image {
+                                        width: 24px;
+                                        height: 24px;
+                                        border-radius: 50%;
+                                        margin-right: 8px;
+                                        vertical-align: middle;
+                                    }
+                                    .ddt-custom .template-wrap {
+                                        display: flex;
+                                        align-items: center;
+                                        padding: 4px 0;
+                                    }
+                                    .ddt-custom .ddt-text {
+                                        font-weight: 500;
+                                    }
+                                    .ddt-custom .ddt-designation {
+                                        font-size: 0.8em;
+                                        color: #666;
+                                        margin-left: 8px;
+                                    }
+                                    .ddt-header {
+                                        padding: 8px 12px;
+                                        font-weight: bold;
+                                        border-bottom: 1px solid #e0e0e0;
+                                    }
+                                </style>
+                                `);
+
 
 </script>

@@ -35,6 +35,7 @@ using GRC.DocumentControl.Dtos;
 using Newtonsoft.Json;
 using static Microsoft.EntityFrameworkCore.DbLoggerCategory;
 using System.ComponentModel.Design;
+using Abp.Collections.Extensions;
 
 namespace GRC.TrainingManagement
 {
@@ -76,20 +77,23 @@ namespace GRC.TrainingManagement
 
         public async Task<PagedResultDto<GetSkillSetForViewDto>> GetAll(GetAllSkillSetsInput input)
         {
-           
+            var filterIds = input.CompanyFilter?
+        .Split(',', StringSplitOptions.RemoveEmptyEntries)
+        .Select(x => x.Trim())
+        .ToList() ?? new List<string>();
             var filteredSkillSets = _skillSetRepository.GetAll()
 
-
                         .WhereIf(!string.IsNullOrWhiteSpace(input.TitleFilter), e => false || e.Title.Contains(input.TitleFilter) || e.SkillsetCategoryFk.Title.Contains(input.TitleFilter))
-.WhereIf(
-    input.CompanyFilter != null && input.CompanyFilter.Any(),
-    e => input.CompanyFilter.Any(cf =>
-        EF.Functions.Like(
-            "," + (e.SkillSetOrganizationUnitIds ?? "") + ",",
-            "%," + cf.ToString() + ",%"
-        )
-    )
-);
+                         .WhereIf(filterIds.Any(), s => filterIds.Any(id => ("," + s.SkillSetOrganizationUnitIds + ",").Contains("," + id + ",")));
+
+
+            //.WhereIf(
+            //    input.CompanyFilter != null && input.CompanyFilter.Any(),
+            //    e => input.CompanyFilter.Any(cf =>
+            //        EF.Functions.Like( "," + (e.SkillSetOrganizationUnitIds ?? "") + ",", "%," + cf.ToString() + ",%"
+            //        )
+            //    )
+            //);
 
             var pagedAndFilteredSkillSets = filteredSkillSets
                 .OrderBy(input.Sorting ?? "id asc")
