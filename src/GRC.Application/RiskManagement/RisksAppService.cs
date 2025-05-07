@@ -127,7 +127,7 @@ namespace GRC.RiskManagement
             e => e.OrganizationUnitFk != null && e.OrganizationUnitFk.DisplayName == input.OrganizationUnitDisplayNameFilter).AsNoTracking();
 
 
-                var pagedAndFilteredRisks = result
+                var pagedAndFilteredRisks = await result
                                                .OrderBy(input.Sorting ?? "id asc")
                                             .PageBy(input).Select(o => new
                                             {
@@ -185,7 +185,9 @@ namespace GRC.RiskManagement
                                                           .Count(t => t.MasterRecordId == rh.Id && t.ModuleId == 9)
                                                     })
                                                 })
-                                            });
+                                            }).AsNoTracking()
+                                            .ToListAsync();
+                
 
 
                 // Transform to final DTO
@@ -304,7 +306,7 @@ namespace GRC.RiskManagement
        .Where(c => organizationUnitIds.Contains((long)c.OrganizationUnitId)).AsNoTracking();
               
                 
-                var pagedAndFilteredRisks = result
+                var pagedAndFilteredRisks = await result
                                             .OrderBy(input.Sorting ?? "id asc")
                                          .PageBy(input).Select(o => new
                                          {
@@ -362,11 +364,12 @@ namespace GRC.RiskManagement
                                                        .Count(t => t.MasterRecordId == rh.Id && t.ModuleId == 9)
                                                  })
                                              })
-                                         });
+                                         }).AsNoTracking()
+                                            .ToListAsync();
 
 
-                // Transform to final DTO
-                var finalResult = pagedAndFilteredRisks.Select(r => new GetRiskForViewDto
+            // Transform to final DTO
+            var finalResult = pagedAndFilteredRisks.Select(r => new GetRiskForViewDto
                 {
                     Risk = new RiskDto
                     {
