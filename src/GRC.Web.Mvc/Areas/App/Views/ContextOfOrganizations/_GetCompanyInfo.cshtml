@@ -989,47 +989,144 @@
                     </div>
 
                     <script>
-                                                                
+
+                                                                  // Serialize the model data
                                 var contextUserList = @Html.Raw(Json.Serialize(Model.ContextUserList));
-                                                                // Define your template functions first
-                                                                debugger
-                              
+                                debugger
+                                // Debug: Verify the data structure
+                                console.log("User List Data:", contextUserList);
+
+                                // Prepare the data - ensure all required fields exist
+                                contextUserList.forEach(item => {
+                                    // Set hasTeam if not defined (check childNodes or assume false)
+                                    item.hasTeam = item.hasTeam !== undefined ? item.hasTeam : (item.childNodes && item.childNodes.length > 0);
+
+                                    // Ensure selectable is set (default to true if not specified)
+                                    item.selectable = item.selectable !== undefined ? item.selectable : true;
+
+                                    // Set expanded if not defined (default to false)
+                                    item.expanded = item.expanded !== undefined ? item.expanded : false;
+                                });
+
+                               // Template functions
+                                
+
+                                function valueTemplate(data) {
+                                    if (data.userId != null) {
+                                        return `<span class='ml-2'><img src='/Profile/GetProfilePictureByUser?userId=${data.userId}' class="profile-image-sm rounded-circle mr-1" alt='${data.fullname}'/>${data.fullname}</span>
+
+                                                                `;
+                                    }
+
+                                }
+                                function itemTemplate(data) {
+                                    if (!data) return "";
+                                    var imageUrl = "";
+                                    // Determine image URL - use default for group nodes (no userId)
+                                    if(data.icon=== "home" && data.userId === null && data.parentId === null){
+                                          imageUrl = `https://cdn-icons-png.flaticon.com/512/1570/1570970.png`
+                                    }
+                                    else if(data.userId)
+                                    {
+                                        imageUrl = `/Profile/GetProfilePictureByUser?userId=${data.userId}`
+                                    }
+                                    else if(data.icon=== "home" && data.parentId != null && data.userId === null){
+                                                       imageUrl = `https://cdn-icons-png.flaticon.com/512/5838/5838911.png`
+
+                                    }else
+                                    {
+
+                                    }
+                                    
+                                    const displayText = data.fullname || data.displayName || data.id;
+
+                                    return `
+                                        <div class='template-wrap'>
+                                            <img class="ddt-image" src="${imageUrl}" alt="${displayText}" />
+                                            <div class='ddt-text'>${displayText}</div>
+                                            ${data.designationTitle ? `<div class='ddt-designation'>${data.designationTitle}</div>` : ''}
+                                        </div>`;
+                                }
+                                
+                                
+
+                                // Initialize DropDownTree
                                 var dropDownTree = new ej.dropdowns.DropDownTree({
-                                        showCheckBox: true,
-                                        
-                                        id: "assigned",
-                                        name: "assigned[]",
-                                        width: '100%',
-                                        popupHeight: '350px',
-                                        allowFiltering: true,
-                                        cssClass: 'ddt-template',
-                                        placeholder: 'Select an employee',
-                                        headerTemplate: '<div class="head">Employee List</div>',
-                                        itemTemplate: function(data) {
-                                            return conditionalTemplate(data);
-                                        },
-                                        valueTemplate: function(data) {
-                                            return valueTemplate(data);
-                                        },
-                                        fields: {
-                                            dataSource: contextUserList, // Replace with your data source
-                                            value: 'Id',
-                                            parentValue: 'ParentId',
-                                            text: 'Fullname',
-                                            hasChildren: 'HasTeam',
-                                            expanded: 'Expanded',
-                                            selected: 'selected',
-                                            selectable: 'selectable',
-                                            imageUrl: '/Profile/GetProfilePictureByUser?userId=${UserId}'
-                                        },
-                                        treeSettings: {
-                                            autoCheck: true
-                                        }
-                                    });
+                                    // Basic configuration
+                                    showCheckBox: true,
+                                    id: "assigned",
+                                    name: "assigned[]",
+                                    width: '100%',
+                                    popupHeight: '350px',
+                                    allowFiltering: true,
+                                    cssClass: 'ddt-custom',
+                                    placeholder: 'Select an employee',
+                                    headerTemplate: '<div class="ddt-header">Employee List</div>',
 
-                                    // Append the control to your container
-                                              dropDownTree.appendTo('#analysis-team');
+                                    // Templates
+                                                        itemTemplate: itemTemplate,
+                                    valueTemplate: valueTemplate,
 
+                                    // Data source configuration
+                                    fields: {
+                                        dataSource: contextUserList,
+                                        value: 'id',          // Match your lowercase 'id'
+                                        parentValue: 'parentId', // Match your lowercase 'parentId'
+                                        text: 'fullname',     // Primary display field
+                                        hasChildren: 'hasTeam', // Determines if node has children
+                                        expanded: 'expanded',  // Nodes that should be expanded by default
+                                        selected: 'selected',  // Pre-selected nodes
+                                        selectable: 'selectable' // Whether node can be selected
+                                    },
+
+                                    // Tree-specific settings
+                                    treeSettings: {
+                                        autoCheck: true       // Checking a node checks all its children
+                                    },
+
+                                    // Event handlers (optional)
+                                    created: function() {
+                                        console.log("DropDownTree created");
+                                    },
+                                    actionFailure: function(e) {
+                                        console.error("Action failed:", e);
+                                    }
+                                });
+
+                                // Append to DOM
+                                dropDownTree.appendTo('#analysis-team');
+
+                                // Optional: Add some CSS
+                                document.head.insertAdjacentHTML('beforeend', `
+                                <style>
+                                    .ddt-custom .ddt-image {
+                                        width: 24px;
+                                        height: 24px;
+                                        border-radius: 50%;
+                                        margin-right: 8px;
+                                        vertical-align: middle;
+                                    }
+                                    .ddt-custom .template-wrap {
+                                        display: flex;
+                                        align-items: center;
+                                        padding: 4px 0;
+                                    }
+                                    .ddt-custom .ddt-text {
+                                        font-weight: 500;
+                                    }
+                                    .ddt-custom .ddt-designation {
+                                        font-size: 0.8em;
+                                        color: #666;
+                                        margin-left: 8px;
+                                    }
+                                    .ddt-header {
+                                        padding: 8px 12px;
+                                        font-weight: bold;
+                                        border-bottom: 1px solid #e0e0e0;
+                                    }
+                                </style>
+                                `);
+                             
 
                         // Main application state
                         const appState = {
@@ -2181,44 +2278,148 @@
                     {
                             @Html.Raw(Model.ContextOfOrganization.PESTEL)
                             <script>
-                                     
-                                var contextUserList = @Html.Raw(Json.Serialize(Model.ContextUserList));
-                                                              var dropDownTree = new ej.dropdowns.DropDownTree({
-                                    showCheckBox: true,
-                                   
-                                    id: "assigned",
-                                    name: "assigned[]",
-                                    width: '100%',
-                                    popupHeight: '350px',
-                                    allowFiltering: true,
-                                    cssClass: 'ddt-template',
-                                    placeholder: 'Select an employee',
-                                    headerTemplate: '<div class="head">Employee List</div>',
-                                    itemTemplate: function(data) {
-                                        return conditionalTemplate(data);
-                                    },
-                                    valueTemplate: function(data) {
-                                        return valueTemplate(data);
-                                    },
-                                    fields: {
-                                        dataSource: contextUserList, // Replace with your data source
-                                        value: 'Id',
-                                        parentValue: 'ParentId',
-                                        text: 'Fullname',
-                                        hasChildren: 'HasTeam',
-                                        expanded: 'Expanded',
-                                        selected: 'selected',
-                                        selectable: 'selectable',
-                                        imageUrl: '/Profile/GetProfilePictureByUser?userId=${UserId}'
-                                    },
-                                    treeSettings: {
-                                        autoCheck: true
-                                    }
-                                });
 
-                                // Append the control to your container
-                                dropDownTree.appendTo('#analysis-team');
- 
+                                                                      // Serialize the model data
+                                 var contextUserList = @Html.Raw(Json.Serialize(Model.ContextUserList));
+                                 debugger
+                                 // Debug: Verify the data structure
+                                 console.log("User List Data:", contextUserList);
+
+                                 // Prepare the data - ensure all required fields exist
+                                 contextUserList.forEach(item => {
+                                     // Set hasTeam if not defined (check childNodes or assume false)
+                                     item.hasTeam = item.hasTeam !== undefined ? item.hasTeam : (item.childNodes && item.childNodes.length > 0);
+
+                                     // Ensure selectable is set (default to true if not specified)
+                                     item.selectable = item.selectable !== undefined ? item.selectable : true;
+
+                                     // Set expanded if not defined (default to false)
+                                     item.expanded = item.expanded !== undefined ? item.expanded : false;
+                                 });
+
+                                // Template functions
+
+
+                                 function valueTemplate(data) {
+                                     if (data.userId != null) {
+                                         return `<span class='ml-2'><img src='/Profile/GetProfilePictureByUser?userId=${data.userId}' class="profile-image-sm rounded-circle mr-1" alt='${data.fullname}'/>${data.fullname}</span>
+
+                                                                 `;
+                                     }
+
+                                 }
+                                 function itemTemplate(data) {
+                                     if (!data) return "";
+                                     var imageUrl = "";
+                                    
+                                     // Determine image URL - use default for group nodes (no userId)
+                                     if(data.icon=== "home" && data.userId === null && data.parentId === null){
+                                           imageUrl = `https://cdn-icons-png.flaticon.com/512/1570/1570970.png`;
+                                           
+                                     }
+                                     else if(data.userId)
+                                     {
+                                         imageUrl = `/Profile/GetProfilePictureByUser?userId=${data.userId}`
+                                        
+                                     }
+                                     else if(data.icon=== "home" && data.parentId != null && data.userId === null){
+                                                        imageUrl = `https://cdn-icons-png.flaticon.com/512/5838/5838911.png`
+                                                        
+                                     }else
+                                     {
+
+                                     }
+
+                                     const displayText = data.fullname || data.displayName || data.id;
+
+                                     return `
+                                         <div class='template-wrap'>
+                                             <img class="ddt-image" src="${imageUrl}" alt="${displayText}" />
+                                             <div class='ddt-text'>${displayText}</div>
+                                             ${data.designationTitle ? `<div class='ddt-designation'>${data.designationTitle}</div>` : ''}
+                                         </div>`;
+                                 }
+
+
+
+                                 // Initialize DropDownTree
+                                 var dropDownTree = new ej.dropdowns.DropDownTree({
+                                     // Basic configuration
+                                     showCheckBox: true,
+                                     id: "assigned",
+                                     name: "assigned[]",
+                                     width: '100%',
+                                     popupHeight: '350px',
+                                     allowFiltering: true,
+                                     cssClass: 'ddt-custom',
+                                     placeholder: 'Select an employee',
+                                     headerTemplate: '<div class="ddt-header">Employee List</div>',
+
+                                     // Templates
+                                                         itemTemplate: itemTemplate,
+                                     valueTemplate: valueTemplate,
+
+                                     // Data source configuration
+                                     fields: {
+                                         dataSource: contextUserList,
+                                         value: 'id',          // Match your lowercase 'id'
+                                         parentValue: 'parentId', // Match your lowercase 'parentId'
+                                         text: 'fullname',     // Primary display field
+                                         hasChildren: 'hasTeam', // Determines if node has children
+                                         expanded: 'expanded',  // Nodes that should be expanded by default
+                                         selected: 'selected',  // Pre-selected nodes
+                                         selectable: 'selectable' // Whether node can be selected
+                                     },
+
+                                     // Tree-specific settings
+                                     treeSettings: {
+                                         autoCheck: true       // Checking a node checks all its children
+                                     },
+
+                                     // Event handlers (optional)
+                                     created: function() {
+                                         console.log("DropDownTree created");
+                                     },
+                                     actionFailure: function(e) {
+                                         console.error("Action failed:", e);
+                                     }
+                                 });
+
+                                 // Append to DOM
+                                 dropDownTree.appendTo('#analysis-team');
+
+                                 // Optional: Add some CSS
+                                 document.head.insertAdjacentHTML('beforeend', `
+                                 <style>
+                                     .ddt-custom .ddt-image {
+                                         width: 24px;
+                                         height: 24px;
+                                         border-radius: 0%;
+                                         margin-right: 8px;
+                                         vertical-align: middle;
+                                     }
+                                    
+                                     .ddt-custom .template-wrap {
+                                         display: flex;
+                                         align-items: center;
+                                         padding: 4px 0;
+                                     }
+                                     .ddt-custom .ddt-text {
+                                         font-weight: 500;
+                                     }
+                                     .ddt-custom .ddt-designation {
+                                         font-size: 0.8em;
+                                         color: #666;
+                                         margin-left: 8px;
+                                     }
+                                     .ddt-header {
+                                         padding: 8px 12px;
+                                         font-weight: bold;
+                                         border-bottom: 1px solid #e0e0e0;
+                                     }
+                                 </style>
+                                 `);
+
                             </script>
                     }
                     </div>
