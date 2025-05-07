@@ -111,9 +111,9 @@ namespace GRC.RiskManagement
 
 			if (await UserManager.IsInRoleAsync(await UserManager.FindByIdAsync(AbpSession.UserId.ToString()), "Admin"))
 			{
-             
+
                 // 2. Build the main query with optimized includes and filtering
-                var result = await _riskRepository.GetAll()
+                var result = _riskRepository.GetAll()
         .WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => e.Title.Contains(input.Filter) || e.Description.Contains(input.Filter))
         .WhereIf(!string.IsNullOrWhiteSpace(input.TitleFilter), e => e.Title == input.TitleFilter)
         .WhereIf(!string.IsNullOrWhiteSpace(input.DescriptionFilter), e => e.Description == input.DescriptionFilter)
@@ -124,119 +124,64 @@ namespace GRC.RiskManagement
         .WhereIf(input.MinDueDateFilter != null, e => e.NextRiskDate >= input.MinDueDateFilter)
         .WhereIf(input.MaxDueDateFilter != null, e => e.NextRiskDate <= input.MaxDueDateFilter)
         .WhereIf(!string.IsNullOrWhiteSpace(input.OrganizationUnitDisplayNameFilter),
-            e => e.OrganizationUnitFk != null && e.OrganizationUnitFk.DisplayName == input.OrganizationUnitDisplayNameFilter)
-        .OrderBy(input.Sorting ?? "id asc")
-        .PageBy(input)
-        .Select(o => new
-        {
-            // Risk fields
-            Risk = new
-            {
-                o.Id,
-                o.AutoCode,
-                o.Title,
-                o.Description,
-                o.RiskType,
-                o.RiskScope,
-                o.DueDate,
-                o.NextRiskDate,
-                o.CreationTime,
-                o.ApprovalId,
-                o.RiskMatrixToolId,
-                OrganizationUnitId = o.OrganizationUnitFk.Id,
-                OrganizationUnitName = o.OrganizationUnitFk.DisplayName,
-                o.RiskTeam
-            },
-            // Activities with hazards
-            RiskActivities = o.RiskActivities.Select(ra => new
-            {
-                Activity = new
-                {
-                    ra.Id,
-                    ra.Activity
-                },
-                RiskHazards = ra.RiskHazards.Select(rh => new
-                {
-                    Hazard = new
-                    {
-                        rh.Id,
-                        rh.Description,
-                        rh.BaseMatrixScore,
-                        rh.BaseRiskRatingColor,
-                        rh.BaseRiskRatingName,
-                        rh.ContigencyPlan,
-                        rh.ExistingControls,
-                        rh.IsBaseRiskAcceptable,
-                        rh.IsResidualRiskAcceptable,
-                        rh.NextRiskDate,
-                        rh.Progress,
-                        rh.ResidualMatrixScore,
-                        rh.ResidualRiskRatingColor,
-                        rh.ResidualRiskRatingName,
-                        rh.CurrentMatrixScore,
-                        rh.CurrentRiskRatingColor,
-                        rh.CurrentRiskRatingName
-                    },
-                    RiskMitigationCount = rh.RiskMitigations.Count,
-                    RiskControlCount = rh.RiskControls.Count,
-                    TodoCount = _todolistRepository.GetAll()
-                      .Count(t => t.MasterRecordId == rh.Id && t.ModuleId == 9)
-                })
-            })
-        })
-        .AsNoTracking()
-        .ToListAsync();
+            e => e.OrganizationUnitFk != null && e.OrganizationUnitFk.DisplayName == input.OrganizationUnitDisplayNameFilter).AsNoTracking();
+
+
+                var pagedAndFilteredRisks = result
+                                   .OrderBy(input.Sorting ?? "id asc")
+                                .PageBy(input);
+       
 
                 // Transform to final DTO
-                var finalResult = result.Select(r => new GetRiskForViewDto
+                var finalResult = pagedAndFilteredRisks.Select(r => new GetRiskForViewDto
                 {
                     Risk = new RiskDto
                     {
-                        Id = r.Risk.Id,
-                        AutoCode = r.Risk.AutoCode,
-                        Title = r.Risk.Title,
-                        Description = r.Risk.Description,
-                        RiskType = r.Risk.RiskType,
-                        RiskScope = r.Risk.RiskScope,
-                        DueDate = r.Risk.DueDate,
-                        NextRiskDate = r.Risk.NextRiskDate,
-                        CreationTime = r.Risk.CreationTime,
-                        ApprovalId = r.Risk.ApprovalId,
-                        RiskMatrixToolId = r.Risk.RiskMatrixToolId
+                        Id = r.Id,
+                        AutoCode = r.AutoCode,
+                        Title = r.Title,
+                        Description = r.Description,
+                        RiskType = r.RiskType,
+                        RiskScope = r.RiskScope,
+                        DueDate = r.DueDate,
+                        NextRiskDate = r.NextRiskDate,
+                        CreationTime = r.CreationTime,
+                        ApprovalId = r.ApprovalId,
+                        RiskMatrixToolId = r.RiskMatrixToolId
                     },
-                    OrganizationUnitDisplayName = r.Risk.OrganizationUnitName,
+                    OrganizationUnitDisplayName = r.OrganizationUnitFk.DisplayName,
                     RiskActivities = r.RiskActivities.Select(a => new RiskActivityDto
                     {
-                        Id = a.Activity.Id,
-                        Activity = a.Activity.Activity,
+                        Id = a.Id,
+                        Activity = a.Activity,
                         RiskHazards = a.RiskHazards.Select(h => new RiskHazardDto
                         {
-                            Id = h.Hazard.Id,
-                            Description = h.Hazard.Description,
-                            BaseMatrixScore = h.Hazard.BaseMatrixScore,
-                            BaseRiskRatingColor = h.Hazard.BaseRiskRatingColor,
-                            BaseRiskRatingName = h.Hazard.BaseRiskRatingName,
-                            ContigencyPlan = h.Hazard.ContigencyPlan,
-                            ExistingControls = h.Hazard.ExistingControls,
-                            IsBaseRiskAcceptable = h.Hazard.IsBaseRiskAcceptable,
-                            IsResidualRiskAcceptable = h.Hazard.IsResidualRiskAcceptable,
-                            NextRiskDate = h.Hazard.NextRiskDate,
-                            Progress = h.Hazard.Progress,
-                            ResidualMatrixScore = h.Hazard.ResidualMatrixScore,
-                            ResidualRiskRatingColor = h.Hazard.ResidualRiskRatingColor,
-                            ResidualRiskRatingName = h.Hazard.ResidualRiskRatingName,
-                            CurrentMatrixScore = h.Hazard.CurrentMatrixScore,
-                            CurrentRiskRatingColor = h.Hazard.CurrentRiskRatingColor,
-                            CurrentRiskRatingName = h.Hazard.CurrentRiskRatingName,
-                            RiskMitigationCount = h.RiskMitigationCount,
-                            RiskControlCount = h.RiskControlCount,
+                            Id = h.Id,
+                            Description = h.Description,
+                            BaseMatrixScore = h.BaseMatrixScore,
+                            BaseRiskRatingColor = h.BaseRiskRatingColor,
+                            BaseRiskRatingName = h.BaseRiskRatingName,
+                            ContigencyPlan = h.ContigencyPlan,
+                            ExistingControls = h.ExistingControls,
+                            IsBaseRiskAcceptable = h.IsBaseRiskAcceptable,
+                            IsResidualRiskAcceptable = h.IsResidualRiskAcceptable,
+                            NextRiskDate = h.NextRiskDate,
+                            Progress = h.Progress,
+                            ResidualMatrixScore = h.ResidualMatrixScore,
+                            ResidualRiskRatingColor = h.ResidualRiskRatingColor,
+                            ResidualRiskRatingName = h.ResidualRiskRatingName,
+                            CurrentMatrixScore = h.CurrentMatrixScore,
+                            CurrentRiskRatingColor = h.CurrentRiskRatingColor,
+                            CurrentRiskRatingName = h.CurrentRiskRatingName,
+                            RiskMitigationCount = h.RiskMitigations.Count,
+                            RiskControlCount = h.RiskControls.Count,
                             TodolistCount = _todolistRepository.GetAll()
-                                .Count(t => t.MasterRecordId == h.Hazard.Id && t.ModuleId == 9)
+                                .Count(t => t.MasterRecordId == h.Id && t.ModuleId == 9)
                         }).ToList()
                     }).ToList(),
-                    Team = r.Risk.RiskTeam != null
+                    Team = r.RiskTeam != null
                         ? _lookup_userRepository.GetAll()
-                            .Where(u => r.Risk.RiskTeam.Split(',', StringSplitOptions.RemoveEmptyEntries)
+                            .Where(u => r.RiskTeam.Split(',', StringSplitOptions.RemoveEmptyEntries)
                                 .Select(long.Parse)
                                 .Contains(u.Id))
                             .Select(u => new UserListDto
@@ -289,7 +234,7 @@ namespace GRC.RiskManagement
                 var orgUnitIdHashSet = new HashSet<long>(organizationUnitIds);
 
 
-                var result = await _riskRepository.GetAll()
+                var result = _riskRepository.GetAll()
       .WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => e.Title.Contains(input.Filter) || e.Description.Contains(input.Filter))
       .WhereIf(!string.IsNullOrWhiteSpace(input.TitleFilter), e => e.Title == input.TitleFilter)
       .WhereIf(!string.IsNullOrWhiteSpace(input.DescriptionFilter), e => e.Description == input.DescriptionFilter)
@@ -300,126 +245,69 @@ namespace GRC.RiskManagement
       .WhereIf(input.MinDueDateFilter != null, e => e.NextRiskDate >= input.MinDueDateFilter)
       .WhereIf(input.MaxDueDateFilter != null, e => e.NextRiskDate <= input.MaxDueDateFilter)
       .WhereIf(!string.IsNullOrWhiteSpace(input.OrganizationUnitDisplayNameFilter), e => e.OrganizationUnitFk != null && e.OrganizationUnitFk.DisplayName == input.OrganizationUnitDisplayNameFilter)
-       .Where(c => organizationUnitIds.Contains((long)c.OrganizationUnitId))
-      .OrderBy(input.Sorting ?? "id asc")
-      .PageBy(input)
-      .Select(o => new
-      {
-          // Risk fields
-          Risk = new
-          {
-              o.Id,
-              o.AutoCode,
-              o.Title,
-              o.Description,
-              o.RiskType,
-              o.RiskScope,
-              o.DueDate,
-              o.NextRiskDate,
-              o.CreationTime,
-              o.ApprovalId,
-              o.RiskMatrixToolId,
-              OrganizationUnitId = o.OrganizationUnitFk.Id,
-              OrganizationUnitName = o.OrganizationUnitFk.DisplayName,
-              o.RiskTeam
-          },
-          // Activities with hazards
-          RiskActivities = o.RiskActivities.Select(ra => new
-          {
-              Activity = new
-              {
-                  ra.Id,
-                  ra.Activity
-              },
-              RiskHazards = ra.RiskHazards.Select(rh => new
-              {
-                  Hazard = new
-                  {
-                      rh.Id,
-                      rh.Description,
-                      rh.BaseMatrixScore,
-                      rh.BaseRiskRatingColor,
-                      rh.BaseRiskRatingName,
-                      rh.ContigencyPlan,
-                      rh.ExistingControls,
-                      rh.IsBaseRiskAcceptable,
-                      rh.IsResidualRiskAcceptable,
-                      rh.NextRiskDate,
-                      rh.Progress,
-                      rh.ResidualMatrixScore,
-                      rh.ResidualRiskRatingColor,
-                      rh.ResidualRiskRatingName,
-                      rh.CurrentMatrixScore,
-                      rh.CurrentRiskRatingColor,
-                      rh.CurrentRiskRatingName
-                  },
-                  RiskMitigationCount = rh.RiskMitigations.Count,
-                  RiskControlCount = rh.RiskControls.Count,
-                  TodoCount = _todolistRepository.GetAll()
-                    .Count(t => t.MasterRecordId == rh.Id && t.ModuleId == 9)
-              })
-          })
-      })
-      .AsNoTracking()
-      .ToListAsync();
+       .Where(c => organizationUnitIds.Contains((long)c.OrganizationUnitId)).AsNoTracking();
+                var pagedAndFilteredRisks = result
+                                            .OrderBy(input.Sorting ?? "id asc")
+                                         .PageBy(input);
+
 
                 // Transform to final DTO
-                var finalResult = result.Select(r => new GetRiskForViewDto
+                var finalResult = pagedAndFilteredRisks.Select(r => new GetRiskForViewDto
                 {
                     Risk = new RiskDto
                     {
-                        Id = r.Risk.Id,
-                        AutoCode = r.Risk.AutoCode,
-                        Title = r.Risk.Title,
-                        Description = r.Risk.Description,
-                        RiskType = r.Risk.RiskType,
-                        RiskScope = r.Risk.RiskScope,
-                        DueDate = r.Risk.DueDate,
-                        NextRiskDate = r.Risk.NextRiskDate,
-                        CreationTime = r.Risk.CreationTime,
-                        ApprovalId = r.Risk.ApprovalId,
-                        RiskMatrixToolId = r.Risk.RiskMatrixToolId
+                        Id = r.Id,
+                        AutoCode = r.AutoCode,
+                        Title = r.Title,
+                        Description = r.Description,
+                        RiskType = r.RiskType,
+                        RiskScope = r.RiskScope,
+                        DueDate = r.DueDate,
+                        NextRiskDate = r.NextRiskDate,
+                        CreationTime = r.CreationTime,
+                        ApprovalId = r.ApprovalId,
+                        RiskMatrixToolId = r.RiskMatrixToolId
                     },
-                    OrganizationUnitDisplayName = r.Risk.OrganizationUnitName,
+                    OrganizationUnitDisplayName = r.OrganizationUnitFk.DisplayName,
                     RiskActivities = r.RiskActivities.Select(a => new RiskActivityDto
                     {
-                        Id = a.Activity.Id,
-                        Activity = a.Activity.Activity,
+                        Id = a.Id,
+                        Activity = a.Activity,
                         RiskHazards = a.RiskHazards.Select(h => new RiskHazardDto
                         {
-                            Id = h.Hazard.Id,
-                            Description = h.Hazard.Description,
-                            BaseMatrixScore = h.Hazard.BaseMatrixScore,
-                            BaseRiskRatingColor = h.Hazard.BaseRiskRatingColor,
-                            BaseRiskRatingName = h.Hazard.BaseRiskRatingName,
-                            ContigencyPlan = h.Hazard.ContigencyPlan,
-                            ExistingControls = h.Hazard.ExistingControls,
-                            IsBaseRiskAcceptable = h.Hazard.IsBaseRiskAcceptable,
-                            IsResidualRiskAcceptable = h.Hazard.IsResidualRiskAcceptable,
-                            NextRiskDate = h.Hazard.NextRiskDate,
-                            Progress = h.Hazard.Progress,
-                            ResidualMatrixScore = h.Hazard.ResidualMatrixScore,
-                            ResidualRiskRatingColor = h.Hazard.ResidualRiskRatingColor,
-                            ResidualRiskRatingName = h.Hazard.ResidualRiskRatingName,
-                            CurrentMatrixScore = h.Hazard.CurrentMatrixScore,
-                            CurrentRiskRatingColor = h.Hazard.CurrentRiskRatingColor,
-                            CurrentRiskRatingName = h.Hazard.CurrentRiskRatingName,
-                            RiskMitigationCount = h.RiskMitigationCount,
-                            RiskControlCount = h.RiskControlCount,
+                            Id = h.Id,
+                            Description = h.Description,
+                            BaseMatrixScore = h.BaseMatrixScore,
+                            BaseRiskRatingColor = h.BaseRiskRatingColor,
+                            BaseRiskRatingName = h.BaseRiskRatingName,
+                            ContigencyPlan = h.ContigencyPlan,
+                            ExistingControls = h.ExistingControls,
+                            IsBaseRiskAcceptable = h.IsBaseRiskAcceptable,
+                            IsResidualRiskAcceptable = h.IsResidualRiskAcceptable,
+                            NextRiskDate = h.NextRiskDate,
+                            Progress = h.Progress,
+                            ResidualMatrixScore = h.ResidualMatrixScore,
+                            ResidualRiskRatingColor = h.ResidualRiskRatingColor,
+                            ResidualRiskRatingName = h.ResidualRiskRatingName,
+                            CurrentMatrixScore = h.CurrentMatrixScore,
+                            CurrentRiskRatingColor = h.CurrentRiskRatingColor,
+                            CurrentRiskRatingName = h.CurrentRiskRatingName,
+                            RiskMitigationCount = h.RiskMitigations.Count,
+                            RiskControlCount = h.RiskControls.Count,
                             TodolistCount = _todolistRepository.GetAll()
-                                .Count(t => t.MasterRecordId == h.Hazard.Id && t.ModuleId == 9)
+                                .Count(t => t.MasterRecordId == h.Id && t.ModuleId == 9)
                         }).ToList()
                     }).ToList(),
-                    Team = r.Risk.RiskTeam != null
-                        ?  _lookup_userRepository.GetAll()
-                            .Where(u => r.Risk.RiskTeam.Split(',', StringSplitOptions.RemoveEmptyEntries)
+                    Team = r.RiskTeam != null
+                        ? _lookup_userRepository.GetAll()
+                            .Where(u => r.RiskTeam.Split(',', StringSplitOptions.RemoveEmptyEntries)
                                 .Select(long.Parse)
                                 .Contains(u.Id))
                             .Select(u => new UserListDto
                             {
                                 Id = u.Id,
                                 Name = u.Name,
-                                Surname=u.Surname
+                                Surname = u.Surname
                                 // Include other needed user fields
                             })
                             .ToList()
@@ -428,7 +316,7 @@ namespace GRC.RiskManagement
 
 
 
-                var totalCount =  result.Count();
+                var totalCount = result.Count();
 
                 return new PagedResultDto<GetRiskForViewDto>(
                     totalCount,
