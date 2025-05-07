@@ -61,6 +61,7 @@
             listAction: {
                 ajaxFunction: _skillSetsService.getAll,
                 inputFilter: function () {
+                    debugger
                     return {
                         filter: $('#SkillSetsTableFilter').val(),
                         titleFilter: $('#TitleFilterId').val(),
@@ -68,7 +69,11 @@
                         maxTargetFilter: $('#MaxTargetFilterId').val(),
                         minTrainToFilter: $('#MinTrainToFilterId').val(),
                         maxTrainToFilter: $('#MaxTrainToFilterId').val(),
-                        // companyFilter: $('#organization_UnitIds').val()
+
+                        companyFilter: $("#organizationUnitIds option:selected").map(function () {
+                            return $(this).val();
+                        }).get().join(',')
+
 
                     };
                 },
