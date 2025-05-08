@@ -203,7 +203,7 @@ namespace GRC.TrainingManagement
                                 o.Description,
                                 Id = o.Id,
                                 s1.IsRequired,
-                                s3.Title,
+                                Skillset=s3.Title,
                                 latestTrainingRegister.TrainingProvider,
                                 latestTrainingRegister.Expiry,
                                 latestTrainingRegister.BookingDate,
@@ -244,7 +244,7 @@ namespace GRC.TrainingManagement
                         IsRequired=o.IsRequired,
                         TrainingRegisters = o.PreviousTrainingRegister
                     },
-                    SkillSet= o.Title,
+                    SkillSet= o.Skillset,
                     UserTrainingCount = o.UserTrainingCount,//o.SkillSetRole.GroupBy(c => new { c.LTDesignationId }).Count(),
                     PersonnelCount = o.PersonnelCount,
                 };
