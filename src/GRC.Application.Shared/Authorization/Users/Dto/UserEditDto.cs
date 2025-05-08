@@ -1,8 +1,10 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using Abp.Auditing;
 using Abp.Authorization.Users;
 using Abp.Domain.Entities;
+using GRC.MRM.Dtos;
 
 namespace GRC.Authorization.Users.Dto
 {
@@ -23,6 +25,7 @@ namespace GRC.Authorization.Users.Dto
         public string DesignationName { get; set; }
         public string OrganizationUnitName{ get; set; }
         public string ManagerName { get; set; }
+        public List<TodolistDto> UserDocTask { get; set; }
 
         public string FullName { get; set; }
 
