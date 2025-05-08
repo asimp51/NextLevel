@@ -502,6 +502,7 @@
                 serverSide: true,
                 processing: true,
                 bFilter: false,
+                order: [[2, 'asc']],
 
                 listAction: {
                     ajaxFunction: _trainingsService.getAllUserTraining,
@@ -516,6 +517,31 @@
                             userId: $('#userId').val()
 
                         };
+                    }
+                },
+                "fnCreatedRow": function (nRow, aData, iDataIndex) {
+                    $(nRow).attr('id', "t" + aData.training.id);
+                },
+                rowGroup: {
+                    // Uses the 'row group' plugin
+                    dataSrc: "skillSet",
+                    startRender: function (rows, group) {
+                        var collapsed = !!collapsedGroups[group];
+                        debugger;
+                        rows.nodes().each(function (r) {
+                            r.style.display = collapsed ? 'none' : '';
+
+                            //r.style.display = 'none';
+                            //if (collapsed) {
+                            //    r.style.display = '';
+                            //}
+                        });
+
+                        // Add category name to the <tr>. NOTE: Hardcoded colspan
+                        return $('<tr/>')
+                            .append('<td colspan="5" style="font-weight:700;color:#000">' + (group == "" ? "No Category" : group) + ' (' + rows.count() + ')</td>')
+                            .attr('data-name', group)
+                            .toggleClass('collapsed', collapsed);
                     }
                 },
                 columnDefs: [
@@ -600,6 +626,18 @@
                     },
                     {
                         targets: 2,
+                        data: "skillSet",
+                        name: "skillSet",
+                        visible: false
+
+                    },
+                    {
+                        targets: 6,
+                        data: null,
+                        "defaultContent": ''
+                    },
+                    {
+                        targets: 3,
                         data: "training.expiry",
                         render: function (expiry) {
                             if (expiry)
@@ -609,12 +647,12 @@
                         }
                     },
                     {
-                        targets: 3,
+                        targets: 4,
                         data: "training.notes",
                         name: "notes"
                     },
                     {
-                        targets: 4,
+                        targets: 5,
                         data: "training.booking",
                         name: "booking",
                        

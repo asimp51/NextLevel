@@ -34,6 +34,9 @@ using Microsoft.Data.SqlClient;
 using GRC.StoreProcedure;
 using GRC.EntityFrameworkCore.StoreProcedure;
 using GRC.InternalAudit.Dtos;
+using System.Security.Cryptography;
+using GRC.MRM;
+using GRC.MRM.Dtos;
 
 namespace GRC.TrainingManagement
 {
@@ -54,8 +57,10 @@ namespace GRC.TrainingManagement
 		private readonly IRepository<SkillsetCategory> _skillsetCategoryRepository;
         private readonly IStoreProcedureRepository _storeProcedureRepository;
         private readonly IRepository<SkillSetResult> _skillSetResultRepository;
+        private readonly IRepository<Todolist> _todolistRepository;
+        private readonly IRepository<TodoAssignee> _todoAssigneeRepository;
 
-        public TrainingsAppService(IRepository<SkillSetResult> skillSetResultRepository,IStoreProcedureRepository storeProcedureRepository,IRepository<SkillsetCategory> skillsetCategoryRepository,IRepository<TrainingRegister> trainingRegisterRepository,IRepository<UserRole, long> userRoleRepository,IRepository<LTDesignation> ltDesignationRepository,IRepository<SkillSetTraining> skillSetTrainingRepository, IRepository<Role> roleRepository, IRepository<OrganizationUnit, long> organizationUnitRepository,IRepository<User, long> lookup_userRepository,IRepository<SkillSet> skillSetRepository,IRepository<SkillSetRole> skillSetRoleRepository,IRepository<Training> trainingRepository, ITrainingsExcelExporter trainingsExcelExporter)
+        public TrainingsAppService(IRepository<TodoAssignee> todoAssigneeRepository,IRepository<Todolist> todolistRepository,IRepository<SkillSetResult> skillSetResultRepository,IStoreProcedureRepository storeProcedureRepository,IRepository<SkillsetCategory> skillsetCategoryRepository,IRepository<TrainingRegister> trainingRegisterRepository,IRepository<UserRole, long> userRoleRepository,IRepository<LTDesignation> ltDesignationRepository,IRepository<SkillSetTraining> skillSetTrainingRepository, IRepository<Role> roleRepository, IRepository<OrganizationUnit, long> organizationUnitRepository,IRepository<User, long> lookup_userRepository,IRepository<SkillSet> skillSetRepository,IRepository<SkillSetRole> skillSetRoleRepository,IRepository<Training> trainingRepository, ITrainingsExcelExporter trainingsExcelExporter)
         {
             _skillSetResultRepository = skillSetResultRepository;
             _trainingRepository = trainingRepository;
@@ -71,8 +76,10 @@ namespace GRC.TrainingManagement
             _userRoleRepository = userRoleRepository;
             _trainingRegisterRepository = trainingRegisterRepository;
             _skillsetCategoryRepository = skillsetCategoryRepository;
+            _todolistRepository = todolistRepository;
+            _todoAssigneeRepository = todoAssigneeRepository;
 
-		}
+        }
 
         public async Task<PagedResultDto<GetTrainingForViewDto>> GetAll(GetAllTrainingsInput input)
         {
@@ -167,8 +174,8 @@ namespace GRC.TrainingManagement
                             from s1 in j1.DefaultIfEmpty()
                             join sr in _skillSetRoleRepository.GetAll() on s1.SkillSetId equals sr.SkillSetId into j2
                             from s2 in j2.DefaultIfEmpty()
-                            //join tr in _trainingRegisterRepository.GetAll() on new { P1=(int?)o.Id, P2=s2.UserId } equals new { P1=tr.TrainingId, P2=tr.UserId }  into j3
-                            //from s3 in j3.DefaultIfEmpty()
+                            join ss in _skillSetRepository.GetAll() on s2.SkillSetId equals ss.Id  into j3
+                            from s3 in j3.DefaultIfEmpty()
 
                                 // Subquery to get the latest skill set result for each user and skill set
                             let latestTrainingRegister = _trainingRegisterRepository.GetAll()
@@ -196,6 +203,7 @@ namespace GRC.TrainingManagement
                                 o.Description,
                                 Id = o.Id,
                                 s1.IsRequired,
+                                s3.Title,
                                 latestTrainingRegister.TrainingProvider,
                                 latestTrainingRegister.Expiry,
                                 latestTrainingRegister.BookingDate,
@@ -234,8 +242,9 @@ namespace GRC.TrainingManagement
                         Notes = o.Notes,
                         UserId=input.UserId.Value,
                         IsRequired=o.IsRequired,
-                        TrainingRegisters = o.PreviousTrainingRegister,
+                        TrainingRegisters = o.PreviousTrainingRegister
                     },
+                    SkillSet= o.Title,
                     UserTrainingCount = o.UserTrainingCount,//o.SkillSetRole.GroupBy(c => new { c.LTDesignationId }).Count(),
                     PersonnelCount = o.PersonnelCount,
                 };
@@ -608,8 +617,13 @@ namespace GRC.TrainingManagement
             var UserDetails = (from o3 in _lookup_userRepository.GetAll() 
                             join o6 in _organizationUnitRepository.GetAll() on o3.OrganizationUnitId equals o6.Id
                             join o7 in _ltDesignationRepository.GetAll() on o3.DesignationId equals o7.Id
-                            //let UserRole=  RoleManager.GetRoleByIdAsync(o3.Id)
-            where o3.Id== id
+                           
+                            let UserDocTask= (from t in _todolistRepository.GetAll()
+                                            join ta in _todoAssigneeRepository.GetAll() on t.Id equals ta.TodolistId
+                                            where t.ModuleId== (int)GRC.Status.ModuleStatusNames.ChatModuleName.Document && ta.UserId==id
+                                            select t).ToList()
+
+                               where o3.Id== id
                             select new UserEditDto
                             {
                                FullName= o3.FullName,
@@ -617,7 +631,8 @@ namespace GRC.TrainingManagement
                                DesignationName= o7.DesignationTitle,
                                Id = o3.Id,
                                ManagerId=o3.ManagerId,
-                               EmailAddress=o3.EmailAddress
+                               EmailAddress=o3.EmailAddress,
+                               UserDocTask = ObjectMapper.Map<List<TodolistDto>>(UserDocTask),
 
                             }).FirstOrDefault();
 
