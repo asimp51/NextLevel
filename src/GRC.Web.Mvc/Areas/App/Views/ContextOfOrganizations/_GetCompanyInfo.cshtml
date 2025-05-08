@@ -16,6 +16,7 @@
 
     <input type="hidden" name="id" id="OU" value="@Model.ContextOfOrganization.Id">
     <input type="hidden" id="pestelselectedUserIds" name="pestelselectedUserIds" />
+    <input type="hidden" id="swotselectedUserIds" name="swotselectedUserIds" />
 
     <div class="accordion accordion-outline" id="js_demo_accordion-3">
         <div class="card">
@@ -3953,7 +3954,17 @@
                                              },
                                              actionFailure: function(e) {
                                                  console.error("Action failed:", e);
-                                             }
+                                             },
+                                             change: function (args) {
+                                         
+                                                const selectedUsers = swotcontextUserList.filter(user => args.value.includes(user.id) && user.userId != null);
+                                                const userIds = selectedUsers.map(u => u.userId);
+                                                document.getElementById("swotselectedUserIds").value = userIds.join(',');
+                                                console.log("Selected userIds:", userIds);
+                                                console.log("Selected pesteluserIds:", swotselectedUserIds);
+
+                                              }
+                                             
                                          });
 
                                          // Append to DOM
@@ -4092,16 +4103,14 @@
                                         console.error("Action failed:", e);
                                     },
                                      change: function (args) {
-                                         
-            console.log("Selected node IDs:", args.value);
+                                       
+                                         const selectedUsers = contextUserList.filter(user => args.value.includes(user.id) && user.userId != null);
+                                         const userIds = selectedUsers.map(u => u.userId);
+                                         document.getElementById("pestelselectedUserIds").value = userIds.join(',');
+                                         console.log("Selected userIds:", userIds);
+                                         console.log("Selected pesteluserIds:", pestelselectedUserIds);
 
-            const selectedUsers = contextUserList.filter(user => args.value.includes(user.id) && user.userId != null);
-            const userIds = selectedUsers.map(u => u.userId);
-            document.getElementById("pestelselectedUserIds").value = userIds.join(',');
-            console.log("Selected userIds:", userIds);
-            console.log("Selected pesteluserIds:", pestelselectedUserIds);
-
-        }
+                                     }
                                 });
 
                                 // Append to DOM
