@@ -37,6 +37,7 @@ using GRC.InternalAudit.Dtos;
 using System.Security.Cryptography;
 using GRC.MRM;
 using GRC.MRM.Dtos;
+using GRC.WorkManagement;
 
 namespace GRC.TrainingManagement
 {
@@ -59,8 +60,9 @@ namespace GRC.TrainingManagement
         private readonly IRepository<SkillSetResult> _skillSetResultRepository;
         private readonly IRepository<Todolist> _todolistRepository;
         private readonly IRepository<TodoAssignee> _todoAssigneeRepository;
+        private readonly IRepository<ProjectFile> _projectFileRepository;
 
-        public TrainingsAppService(IRepository<TodoAssignee> todoAssigneeRepository,IRepository<Todolist> todolistRepository,IRepository<SkillSetResult> skillSetResultRepository,IStoreProcedureRepository storeProcedureRepository,IRepository<SkillsetCategory> skillsetCategoryRepository,IRepository<TrainingRegister> trainingRegisterRepository,IRepository<UserRole, long> userRoleRepository,IRepository<LTDesignation> ltDesignationRepository,IRepository<SkillSetTraining> skillSetTrainingRepository, IRepository<Role> roleRepository, IRepository<OrganizationUnit, long> organizationUnitRepository,IRepository<User, long> lookup_userRepository,IRepository<SkillSet> skillSetRepository,IRepository<SkillSetRole> skillSetRoleRepository,IRepository<Training> trainingRepository, ITrainingsExcelExporter trainingsExcelExporter)
+        public TrainingsAppService(IRepository<ProjectFile> projectFileRepository,IRepository<TodoAssignee> todoAssigneeRepository,IRepository<Todolist> todolistRepository,IRepository<SkillSetResult> skillSetResultRepository,IStoreProcedureRepository storeProcedureRepository,IRepository<SkillsetCategory> skillsetCategoryRepository,IRepository<TrainingRegister> trainingRegisterRepository,IRepository<UserRole, long> userRoleRepository,IRepository<LTDesignation> ltDesignationRepository,IRepository<SkillSetTraining> skillSetTrainingRepository, IRepository<Role> roleRepository, IRepository<OrganizationUnit, long> organizationUnitRepository,IRepository<User, long> lookup_userRepository,IRepository<SkillSet> skillSetRepository,IRepository<SkillSetRole> skillSetRoleRepository,IRepository<Training> trainingRepository, ITrainingsExcelExporter trainingsExcelExporter)
         {
             _skillSetResultRepository = skillSetResultRepository;
             _trainingRepository = trainingRepository;
@@ -78,7 +80,7 @@ namespace GRC.TrainingManagement
             _skillsetCategoryRepository = skillsetCategoryRepository;
             _todolistRepository = todolistRepository;
             _todoAssigneeRepository = todoAssigneeRepository;
-
+            _projectFileRepository = projectFileRepository;
         }
 
         public async Task<PagedResultDto<GetTrainingForViewDto>> GetAll(GetAllTrainingsInput input)
@@ -157,22 +159,22 @@ namespace GRC.TrainingManagement
         public async Task<PagedResultDto<GetTrainingForViewDto>> GetAllUserTraining(GetAllTrainingsInput input)
         {
 
-            var filteredTrainings = _trainingRepository.GetAll()
+            var filteredTrainings = _skillSetTrainingRepository.GetAll()
                         // .Include(c=>c.SkillSetTrainings)
                       //   .ThenInclude(c=>c.SkillSetFk).ThenInclude(c=>c.SkillSetRoles)
-                        .WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false || e.Title.Contains(input.Filter) || e.Description.Contains(input.Filter))
-                        .WhereIf(!string.IsNullOrWhiteSpace(input.TitleFilter), e => e.Title == input.TitleFilter)
-                        .WhereIf(!string.IsNullOrWhiteSpace(input.DescriptionFilter), e => e.Description == input.DescriptionFilter)
-                        .Where(e => e.SkillSetTrainings.Any(c=>c.SkillSetFk.SkillSetRoles.Any(c => c.UserId == input.UserId)));
+                  //      .WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false || e.Title.Contains(input.Filter) || e.Description.Contains(input.Filter))
+                  //      .WhereIf(!string.IsNullOrWhiteSpace(input.TitleFilter), e => e.Title == input.TitleFilter)
+                   //     .WhereIf(!string.IsNullOrWhiteSpace(input.DescriptionFilter), e => e.Description == input.DescriptionFilter)
+                        .Where(c=>c.SkillSetFk.SkillSetRoles.Any(c => c.UserId == input.UserId));
 
             var pagedAndFilteredTrainings = filteredTrainings
                 .OrderBy(input.Sorting ?? "id asc")
                 .PageBy(input);
 
             var trainings = from o in pagedAndFilteredTrainings
-                            join st in _skillSetTrainingRepository.GetAll() on o.Id equals st.TrainingId into j1
+                            join st in _trainingRepository.GetAll() on o.TrainingId equals st.Id into j1
                             from s1 in j1.DefaultIfEmpty()
-                            join sr in _skillSetRoleRepository.GetAll() on s1.SkillSetId equals sr.SkillSetId into j2
+                            join sr in _skillSetRoleRepository.GetAll() on o.SkillSetId equals sr.SkillSetId into j2
                             from s2 in j2.DefaultIfEmpty()
                             join ss in _skillSetRepository.GetAll() on s2.SkillSetId equals ss.Id  into j3
                             from s3 in j3.DefaultIfEmpty()
@@ -199,10 +201,10 @@ namespace GRC.TrainingManagement
                             select new
                             {
 
-                                o.Title,
-                                o.Description,
+                                s1.Title,
+                                s1.Description,
                                 Id = o.Id,
-                                s1.IsRequired,
+                                o.IsRequired,
                                 Skillset=s3.Title,
                                 latestTrainingRegister.TrainingProvider,
                                 latestTrainingRegister.Expiry,
@@ -211,7 +213,7 @@ namespace GRC.TrainingManagement
                                 latestTrainingRegister.ParentId,
                                 UserId=input.UserId,
                                 RegisterId= latestTrainingRegister.Id,
-                                o.ExpiryFrequency,
+                                s1.ExpiryFrequency,
                                 PreviousTrainingRegister = PreviousTrainingRegister,
 
                                 UserTrainingCount = UserTrainingCount,// DataCount.DistinctBy(c=>c.LTDesignationId).Count(),
@@ -620,8 +622,16 @@ namespace GRC.TrainingManagement
                            
                             let UserDocTask= (from t in _todolistRepository.GetAll()
                                             join ta in _todoAssigneeRepository.GetAll() on t.Id equals ta.TodolistId
-                                            where t.ModuleId== (int)GRC.Status.ModuleStatusNames.ChatModuleName.Document && ta.UserId==id
-                                            select t).ToList()
+                                            join pf in _projectFileRepository.GetAll() on new { P1 = (int?)t.MasterRecordId, P2 = t.ModuleId } equals new { P1 = pf.RecordId, P2 = pf.ModuleId } into j3
+                                            from s3 in j3.DefaultIfEmpty()
+                                              where t.ModuleId== (int)GRC.Status.ModuleStatusNames.ChatModuleName.Document && ta.UserId==id
+                                            select new
+                                            {
+                                                s3.FileName,
+                                                s3.FileExtension,
+                                                t.MasterRecordId
+
+                                            }).ToList()
 
                                where o3.Id== id
                             select new UserEditDto

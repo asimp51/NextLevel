@@ -14,6 +14,12 @@ using DevExpress.DashboardWeb;
 using Microsoft.AspNetCore.Http;
 using System.Collections;
 using System.Linq;
+using Abp.Runtime.Session;
+using GRC.MultiTenancy;
+using GRC.DocumentControl;
+using GRC.WorkManagement;
+using Microsoft.Extensions.Hosting;
+using System.IO;
 
 
 namespace GRC.Web.Areas.App.Controllers
@@ -23,10 +29,15 @@ namespace GRC.Web.Areas.App.Controllers
     public class TrainingsController : GRCControllerBase
     {
         private readonly ITrainingsAppService _trainingsAppService;
-
-        public TrainingsController(ITrainingsAppService trainingsAppService)
+        private readonly IProjectFilesAppService _projectFilesAppService;
+        private readonly IHostEnvironment _env;
+        private readonly TenantManager _tenantManager;
+        public TrainingsController(TenantManager tenantManager, IHostEnvironment env,IProjectFilesAppService projectFilesAppService,ITrainingsAppService trainingsAppService)
         {
             _trainingsAppService = trainingsAppService;
+            _projectFilesAppService = projectFilesAppService;
+            _env = env;
+            _tenantManager = tenantManager;
 
         }
 
@@ -73,6 +84,40 @@ namespace GRC.Web.Areas.App.Controllers
 
             return PartialView("GetTrainigsList", data);
         }
+
+
+        public async Task<IActionResult> ViewFile(int id)
+        {
+            var getProjectFileForEditOutput = await _projectFilesAppService.GetProjectFileForEdit(new EntityDto { Id = (int)id });
+
+            if (getProjectFileForEditOutput.ProjectFile.FileExtension == ".docx" || getProjectFileForEditOutput.ProjectFile.FileExtension == ".xlsx" || getProjectFileForEditOutput.ProjectFile.FileExtension == ".pptx")
+            {
+                string tenant = "Next Level";
+
+                if (AbpSession.TenantId != null)
+                {
+                    tenant = _tenantManager.GetByIdAsync(AbpSession.GetTenantId()).Result.TenancyName;
+                }
+                var dir = Path.Combine(_env.ContentRootPath + "\\wwwroot\\Clients\\" + tenant);
+                if (!Directory.Exists(dir))
+                {
+                    Directory.CreateDirectory(dir);
+                }
+                string filePath = Path.Combine(dir, (getProjectFileForEditOutput.ProjectFile.FileName + getProjectFileForEditOutput.ProjectFile.FileExtension));
+                using var stream = System.IO.File.Create(filePath);
+                stream.Write(getProjectFileForEditOutput.ProjectFile.Bytes, 0, getProjectFileForEditOutput.ProjectFile.Bytes.Length);
+                //Uri siteUri = new Uri("http://www.contoso.com/");
+
+                string url = "https://mynextlevel.online/Clients/" + $"{tenant}/{getProjectFileForEditOutput.ProjectFile.FileName + getProjectFileForEditOutput.ProjectFile.FileExtension}";
+                return View(model: url);
+            }
+            else
+            {
+                return File(getProjectFileForEditOutput.ProjectFile.Bytes, getProjectFileForEditOutput.ProjectFile.ContentType);
+
+            }
+        }
+
 
         public async Task<PartialViewResult> GetDesignationTrainingsList(int Id)
         {

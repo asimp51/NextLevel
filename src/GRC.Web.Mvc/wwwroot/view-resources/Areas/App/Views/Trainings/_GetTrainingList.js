@@ -75,7 +75,6 @@
                     dataSrc: "categoryName",
                     startRender: function (rows, group) {
                         var collapsed = !!collapsedGroups[group];
-                        debugger;
                         rows.nodes().each(function (r) {
                             r.style.display = collapsed ? 'none' : '';
 
@@ -208,7 +207,6 @@
                         data: "skillSet.competencyMatrixId",
                         name: "competencyMatrixId",
                         render: (data, type, row, meta) => {
-                            debugger
                             var Type = {
                                 1:
                                 {
@@ -283,7 +281,6 @@
 
 
                             };
-                            debugger;
                             if (row.skillSet.managerAssessmentId == null) { 
                                 if (typeof Type[row.skillSet.selfAssessmentId] === 'undefined') {
                                     return '';
@@ -391,7 +388,6 @@
 
            
             function format(rowData) {
-                debugger;
             
                 var div = $('<div/>')
                     .addClass('loading')
@@ -430,29 +426,29 @@
 
                         $row.append($("<td/>", {
                             id: skillSetResults.id,
-                            style :"padding: 8px; border: 1px solid #ddd; width: 33%;"
+                            style :"padding: 8px; width: 33%;"
                         }).html(rowData.skillSet.title));
 
                     $row.append($("<td/>", {
                         id: skillSetResults.id,
-                        style: "padding: 8px; border: 1px solid #ddd; font-weight: bold; width: 20%;"
+                        style: "padding: 8px; font-weight: bold; width: 20%;"
                     }).html(renderAssessment(rowData.skillSet.competencyMatrixId)));
 
                     $row.append($("<td/>", {
                         id: skillSetResults.id,
-                        style: "padding: 8px; border: 1px solid #ddd; font-weight: bold; width: 20%;"
+                        style: "padding: 8px; font-weight: bold; width: 20%;"
                     }).html(renderAssessment(showAssessment)));
 
                     $row.append($("<td/>", {
                         id: skillSetResults.id,
-                        style: "padding: 8px; border: 1px solid #ddd; font-weight: bold; width: 20%;"
+                        style: "padding: 8px; font-weight: bold; width: 20%;"
                     }).html(""));
 
 
                     $row.append(
                         $("<td/>", {
                             id: skillSetResults.id,
-                            style: "padding: 8px; border: 1px solid #ddd; width: 20%; text-align: center;"
+                            style: "padding: 8px; width: 20%; text-align: center;"
                         }).append(
                             $("<a/>", {
                                 href:"javascript: void(0); ",
@@ -627,7 +623,7 @@
                     {
                         targets: 2,
                         data: "skillSet",
-                        name: "skillSet",
+                        name: "skillSetId",
                         visible: false
 
                     },
@@ -710,14 +706,14 @@
 
                     $row.append($("<td/>", {
                         id: trainingRegisters.id,
-                        style: "padding: 8px; border: 1px solid #ddd; width: 33%;"
+                        style: "padding: 8px; width: 33%;"
                     }).html(rowData.training.title));
 
 
                     if (trainingRegisters.expiry) { 
                     $row.append($("<td/>", {
                         id: trainingRegisters.id,
-                        style: "padding: 8px; border: 1px solid #ddd; font-weight: bold; width: 20%;"
+                        style: "padding: 8px; font-weight: bold; width: 20%;"
                     }).html(moment.utc(trainingRegisters.expiry).local().format('L LT')));
                 }                
                     else
@@ -725,24 +721,24 @@
                         return "";
                         $row.append($("<td/>", {
                             id: trainingRegisters.id,
-                            style: "padding: 8px; border: 1px solid #ddd; font-weight: bold; width: 20%;"
+                            style: "padding: 8px; font-weight: bold; width: 20%;"
                         }).html(""));
                     }
                     $row.append($("<td/>", {
                         id: trainingRegisters.id,
-                        style: "padding: 8px; border: 1px solid #ddd; font-weight: bold; width: 20%;"
+                        style: "padding: 8px; font-weight: bold; width: 20%;"
                     }).html(trainingRegisters.notes));
 
                     $row.append($("<td/>", {
                         id: trainingRegisters.id,
-                        style: "padding: 8px; border: 1px solid #ddd; font-weight: bold; width: 20%;"
+                        style: "padding: 8px; font-weight: bold; width: 20%;"
                     }).html(trainingRegisters.booking));
 
 
                     $row.append(
                         $("<td/>", {
                             id: trainingRegisters.id,
-                            style: "padding: 8px; border: 1px solid #ddd; width: 20%; text-align: center;"
+                            style: "padding: 8px; width: 20%; text-align: center;"
                         }).append(
                             $("<a/>", {
                                 href: "javascript: void(0); ",

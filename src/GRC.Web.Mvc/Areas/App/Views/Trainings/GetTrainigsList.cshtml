@@ -355,17 +355,75 @@
                                 <div id="panel-2" class="" data-panel-collapsed data-panel-fullscreen data-panel-close>
 
                                     <div class="panel-content">
-                                        <table id="DocumentsTrainingTable" class="table m-0 table-sm table-striped table-light table-bordered table-hover w-100 dt-responsive nowrap">
+                                        <table id="FileHistoryVersion" class="table m-0 table-sm table-striped table-light table-bordered table-hover w-100 dt-responsive nowrap">
                                             <thead>
                                                 <tr>
-                                                    <th>Name</th>
-                                                    <th>Name</th>
+                                                    <th>@L("FileName")</th>
 
-                                                    <th>Action</th>
+                                                    <th>@L("Actions")</th>
 
                                                 </tr>
-                                            <thead>
+                                            </thead>
+                                            <tbody class="fw-bold text-gray-600" id="fileExplorer">
+                                                @if (Model.UserDocTask.Count > 0)
+                                                {
+                                                    @foreach (var itm in Model.UserDocTask)
+                                                    {
+                                                        <tr>
+                                                            <td>
+
+                                                                @if (itm.FileExtension == ".docx")
+                                                                {
+
+                                                                    <span><img width="20px" src="/images/docx.png" />@itm.FileName</span>
+
+                                                                }
+                                                                else if (itm.FileExtension == ".xlsx")
+                                                                {
+                                                                    <span><img width="20px" src="/images/xlsx.png" />@itm.FileName</span>
+
+                                                                }
+                                                                else if (itm.FileExtension == ".pptx")
+                                                                {
+
+                                                                    <span><img width="20px" src="/images/pptx.png" />@itm.FileName</span>
+
+                                                                }
+                                                                else if (itm.FileExtension == ".pdf")
+                                                                {
+
+                                                                    <span><img width="20px" src="/images/pdf.png" />@itm.FileName</span>
+
+                                                                }
+                                                                else
+                                                                {
+
+                                                                    <span><img width="20px" src="@itm.URL" />@itm.FileName</span>
+
+                                                                }
+
+                                                            </td>
+
+
+                                                            <td>
+                                                                <a asp-controller="Trainings" asp-action="ViewFile" asp-route-id="@itm.MasterRecordId" target="_blank" title="@itm.FileName" class="download mr-2"><i class="fas fa-eye"></i></a>
+
+
+                                                            </td>
+                                                            <!--end::Actions-->
+                                                        </tr>
+
+                                                    }
+
+                                                }
+                                                else
+                                                {
+                                                    <tr><td colspan="4" style="text-align:center">No record found</td></tr>
+                                                }
+                                            </tbody>
+
                                         </table>
+
 
 
                                     </div>
