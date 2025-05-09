@@ -5,10 +5,9 @@
 @model CreateOrEditOrganizationUnitViewModel
 
 
+
 <link rel="stylesheet" href="https://cdn.syncfusion.com/ej2/material.css" />
 <script src="https://cdn.syncfusion.com/ej2/dist/ej2.min.js"></script>
-
-
 
 <form name="OrganizationUnitForm" role="form" novalidate class="form-validation">
 
@@ -1222,8 +1221,8 @@
                             dateInput.value = analysis.context.date || '';
                             //teamInput.value = analysis.pesteluser || '';
                             //khub
-                           initializeDropDownTreeSelection(analysis.pesteluser);    
 
+                                        initializeDropDownTreeSelection(analysis.pesteluser);
 
                           //  descriptionInput.value = analysis.context.description || '';
 
@@ -1253,33 +1252,34 @@
                             // Update infographics
                             updateInfographics();
                         }
-                         function initializeDropDownTreeSelection(pestelUserArray) {
-                            debugger
-                                    var contextUList = @Html.Raw(Json.Serialize(Model.ContextUserList));
-                                      
-                                        let str_array = [];
-if(pestelUserArray ! ==  ""){
 
-                                     if (Array.isArray(pestelUserArray)) {
-                                                                        str_array = pestelUserArray.map(String); // already an array
-                                                                    } else if (typeof pestelUserArray === 'string') {
-                                                                        str_array = pestelUserArray.split(',').map(s => s.trim());
-                                                                    } else {
-                                                                        console.warn('Invalid pestelUserValue:', pestelUserArray);
-                                                                        return;
-                                                                    }
-                                                                                        // Assuming 'data' is your DropDownTree's data source and it contains `userId` and `id`
-                                                                                                    var selectedIds = contextUList.filter(item => str_array.includes(item.userId))
-                                                                                .map(item => item.id);
+                    }
+                            function initializeDropDownTreeSelection(pestelUserArray) {
+                                                            debugger
+                                     var contextUList = @Html.Raw(Json.Serialize(Model.ContextUserList));
 
-                                                                     if (selectedIds) {
+                                         let str_array = [];
+                                   if(pestelUserArray !==  "")
+                                      {
 
-                                                                                dropDownTreeInstance.value = selectedIds;
-                                                                                           dropDownTreeInstance.dataBind();
-                                                                       }
-}
-                                   
-                                    } 
+                                          if (Array.isArray(pestelUserArray)) {
+                                                 str_array = pestelUserArray.map(String);
+                                          } else if (typeof pestelUserArray === 'string') {
+                                              str_array = pestelUserArray.split(',').map(s => s.trim());
+                                          } else {
+                                               console.warn('Invalid pestelUserValue:', pestelUserArray);
+                                               return;
+                                          }
+                                
+                                           var selectedIds = contextUList.filter(item => str_array.includes(item.userId)).map(item => item.id);
+
+                                           if (selectedIds) {
+
+                                                    dropDownTreeInstance.value = selectedIds;
+                                                                dropDownTreeInstance.dataBind();
+                                           }
+                                   }
+                            }
                         // Reset UI
                         function resetUI() {
                             // Clear context fields
@@ -1646,6 +1646,7 @@ if(pestelUserArray ! ==  ""){
 
                         // Render factors for a category
                         function renderFactors(category) {
+                            debugger
                             const listElement = document.getElementById(`${category}List`);
                             listElement.innerHTML = '';
 
@@ -2196,6 +2197,7 @@ if(pestelUserArray ! ==  ""){
             </div>
             </div>
         </div>
+
          <div class="card">
             <div class="card-header">
                 <a href="javascript:void(0);" class="card-title collapsed" data-toggle="collapse" data-target="#js_demo_accordion-3g" aria-expanded="false">
@@ -3685,10 +3687,14 @@ if(pestelUserArray ! ==  ""){
 
 </form>
 
+
 <script>
     var dropDownTreeInstance;
-    </script>
+
+</script>
+
                             <script>
+                                $(document).ready(function() {
 
                                         var _organizationUnitService = abp.services.app.organizationUnit;
         var _contextIssuesService = abp.services.app.contextIssues;
@@ -3770,6 +3776,7 @@ if(pestelUserArray ! ==  ""){
 
                                          function valueTemplate1(data) {
                                              if (data.userId != null) {
+                                                 
                                                  return `<span class='ml-2'><img src='/Profile/GetProfilePictureByUser?userId=${data.userId}' class="profile-image-sm rounded-circle mr-1" alt='${data.fullname}'/>${data.fullname}</span>
 
                                                                          `;
@@ -3900,9 +3907,7 @@ if(pestelUserArray ! ==  ""){
                                     // Serialize the model data
                                 var contextUserList = @Html.Raw(Json.Serialize(Model.ContextUserList));
                                 debugger
-                                // Debug: Verify the data structure
-                                console.log("User List Data:", contextUserList);
-
+                               
                                 // Prepare the data - ensure all required fields exist
                                 contextUserList.forEach(item => {
                                     // Set hasTeam if not defined (check childNodes or assume false)
@@ -3946,7 +3951,9 @@ if(pestelUserArray ! ==  ""){
                                 }
                                 // Template functions
                                 function valueTemplatePestel(data) {
+                                    
                                     if (data.userId != null) {
+                                        
                                         return `<span class='ml-2'><img src='/Profile/GetProfilePictureByUser?userId=${data.userId}' class="profile-image-sm rounded-circle mr-1" alt='${data.fullname}'/>${data.fullname}</span>
 
                                                                 `;
@@ -3955,7 +3962,7 @@ if(pestelUserArray ! ==  ""){
 
                                    
                                 // Initialize DropDownTree
-                                dropDownTreeInstance = new ej.dropdowns.DropDownTree({
+                               dropDownTreeInstance = new ej.dropdowns.DropDownTree({
                                     // Basic configuration
                                     showCheckBox: true,
                                     id: "assigned",
@@ -4000,7 +4007,7 @@ if(pestelUserArray ! ==  ""){
                                          const selectedUsers = contextUserList.filter(user => args.value.includes(user.id) && user.userId != null);
                                          const userIds = selectedUsers.map(u => u.userId);
                                          document.getElementById("pestelselectedUserIds").value = userIds.join(',');
-                                         console.log("Selected userIds:", userIds);
+                                         
                                          console.log("Selected pesteluserIds:", pestelselectedUserIds);
                                      }
                                 });
@@ -4039,5 +4046,7 @@ if(pestelUserArray ! ==  ""){
                                 </style>
                                 `);  
  
+
+                                });
 
 </script>
