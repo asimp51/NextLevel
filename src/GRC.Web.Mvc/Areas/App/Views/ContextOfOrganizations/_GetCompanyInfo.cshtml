@@ -1043,7 +1043,7 @@
                         const industryInput = document.getElementById('org-industry');
                         const dateInput = document.getElementById('analysis-date');
                         const teamInput = document.getElementById('analysis-team');
-                        // const teamUserInput = document.getElementById('pestelselectedUserIds') ;
+                      //  const teamUserInput = document.getElementById('pestelselectedUserIds') ;
                       //  const descriptionInput = document.getElementById('org-description');
 
                         // Dashboard elements
@@ -1068,7 +1068,7 @@
                             industryInput.addEventListener('change', saveContext);
                             dateInput.addEventListener('change', saveContext);
                             teamInput.addEventListener('change', saveContext);
-                            // teamUserInput.addEventListener('change', saveContext);
+                           // teamUserInput.addEventListener('change', saveContext);
                           //  descriptionInput.addEventListener('change', saveContext);
                         });
 
@@ -1220,7 +1220,7 @@
                           //  orgNameInput.value = analysis.context.orgName || '';
                           //  industryInput.value = analysis.context.industry || '';
                             dateInput.value = analysis.context.date || '';
-                           // teamInput.value = analysis.pesteluser || '';
+                            //teamInput.value = analysis.pesteluser || '';
                             //khub
                            initializeDropDownTreeSelection(analysis.pesteluser);    
 
@@ -1255,27 +1255,30 @@
                         }
                          function initializeDropDownTreeSelection(pestelUserArray) {
                             debugger
-                                    var contextUserList = @Html.Raw(Json.Serialize(Model.ContextUserList));
+                                    var contextUList = @Html.Raw(Json.Serialize(Model.ContextUserList));
                                       
                                         let str_array = [];
+if(pestelUserArray ! ==  ""){
 
-                                    if (Array.isArray(pestelUserArray)) {
-                                        str_array = pestelUserArray.map(String); // already an array
-                                    } else if (typeof pestelUserArray === 'string') {
-                                        str_array = pestelUserArray.split(',').map(s => s.trim());
-                                    } else {
-                                        console.warn('Invalid pestelUserValue:', pestelUserArray);
-                                        return;
-                                    }
-                                                        // Assuming 'data' is your DropDownTree's data source and it contains `userId` and `id`
-                                    var selectedIds = contextUserList.filter(item => str_array.includes(item.userId))
-                                                .map(item => item.id);
+                                     if (Array.isArray(pestelUserArray)) {
+                                                                        str_array = pestelUserArray.map(String); // already an array
+                                                                    } else if (typeof pestelUserArray === 'string') {
+                                                                        str_array = pestelUserArray.split(',').map(s => s.trim());
+                                                                    } else {
+                                                                        console.warn('Invalid pestelUserValue:', pestelUserArray);
+                                                                        return;
+                                                                    }
+                                                                                        // Assuming 'data' is your DropDownTree's data source and it contains `userId` and `id`
+                                                                                                    var selectedIds = contextUList.filter(item => str_array.includes(item.userId))
+                                                                                .map(item => item.id);
 
-                                     if (selectedIds) {
-                                                
-                                                dropDownTreeInstance.value = selectedIds;
-                                                           dropDownTreeInstance.dataBind();
-                                       }
+                                                                     if (selectedIds) {
+
+                                                                                dropDownTreeInstance.value = selectedIds;
+                                                                                           dropDownTreeInstance.dataBind();
+                                                                       }
+}
+                                   
                                     } 
                         // Reset UI
                         function resetUI() {
@@ -3912,18 +3915,8 @@
                                     item.expanded = item.expanded !== undefined ? item.expanded : false;
                                 });
 
-                               // Template functions
-
-
-                                function valueTemplate(data) {
-                                    if (data.userId != null) {
-                                        return `<span class='ml-2'><img src='/Profile/GetProfilePictureByUser?userId=${data.userId}' class="profile-image-sm rounded-circle mr-1" alt='${data.fullname}'/>${data.fullname}</span>
-
-                                                                `;
-                                    }
-
-                                }
-                                function itemTemplate(data) {
+                               
+                                function itemTemplatePestel(data) {
                                     if (!data) return "";
                                     var imageUrl = "";
                                     // Determine image URL - use default for group nodes (no userId)
@@ -3951,9 +3944,16 @@
                                             ${data.designationTitle ? `<div class='ddt-designation'>${data.designationTitle}</div>` : ''}
                                         </div>`;
                                 }
+                                // Template functions
+                                function valueTemplatePestel(data) {
+                                    if (data.userId != null) {
+                                        return `<span class='ml-2'><img src='/Profile/GetProfilePictureByUser?userId=${data.userId}' class="profile-image-sm rounded-circle mr-1" alt='${data.fullname}'/>${data.fullname}</span>
 
+                                                                `;
+                                    }
+                                }
 
-
+                                   
                                 // Initialize DropDownTree
                                 dropDownTreeInstance = new ej.dropdowns.DropDownTree({
                                     // Basic configuration
@@ -3968,8 +3968,8 @@
                                     headerTemplate: '<div class="ddt-header">Employee List</div>',
 
                                     // Templates
-                                                        itemTemplate: itemTemplate,
-                                    valueTemplate: valueTemplate,
+                                                        itemTemplate: itemTemplatePestel,
+                                    valueTemplate: valueTemplatePestel,
 
                                     // Data source configuration
                                     fields: {
