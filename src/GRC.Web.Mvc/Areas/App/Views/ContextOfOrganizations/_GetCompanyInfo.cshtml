@@ -576,7 +576,7 @@
                         {
                     <div class="container">
                         <header class="header1">
-                            <h1>Advanced SWOT Analysis</h1>addOpportunitiesBtn
+                            <h1> SWOT Analysis</h1>
                             <p class="subtitle">Strategic planning with AI-powered insights</p>
                         </header>
 
@@ -603,8 +603,8 @@
                                             <input type="text" id="org-industry" class="form-control" placeholder="Enter industry">
                                         </div> *@
                                         <div class="form-group">
-                                            <label for="analysis-date">Analysis Date</label>
-                                            <input type="date" id="analysis-date" class="form-control">
+                                                    <label for="swanalysis-date">Analysis Date</label>
+                                            <input type="date" id="swanalysis-date" class="form-control">
                                         </div>
                                         <div class="form-group">
                                             <label for="analysis-team">Team Members</label>
@@ -615,8 +615,8 @@
                                     </div>
 
                                     <div class="form-group mt-2">
-                                        <label for="org-description">Organization Description</label>
-                                        <textarea id="org-description" class="form-control" placeholder="Briefly describe your organization and its objectives"></textarea>
+                                        <label for="org-description1">Organization Description</label>
+                                        <textarea id="org-description1" class="form-control" placeholder="Briefly describe your organization and its objectives"></textarea>
                                     </div>
                                 </div>
 
@@ -630,7 +630,7 @@
                                         </div>
                                     </div>
 
-                                    <div class="chat-container" id="chatContainer">
+                                    <div class="chat-container" id="chatContainer1">
                                         <div class="message message-bot">
                                             <div class="message-content bot-message">
                                                 Hello! I'm your SWOT analysis assistant. Let me ask you a few questions to help analyze your organization's strategic position.
@@ -639,15 +639,15 @@
                                         </div>
                                     </div>
 
-                                    <div class="typing-indicator" id="typingIndicator">
+                                    <div class="typing-indicator" id="typingIndicator1">
                                         <span class="typing-dot"></span>
                                         <span class="typing-dot"></span>
                                         <span class="typing-dot"></span>
                                     </div>
 
                                     <div class="chat-input-container">
-                                        <input type="text" class="chat-input" id="userInput" placeholder="Type your answer here...">
-                                        <a class="send-btn" id="sendBtn">
+                                        <input type="text" class="chat-input" id="userInput1" placeholder="Type your answer here...">
+                                        <a class="send-btn" id="sendBtn1">
                                             <i class="fas fa-paper-plane"></i>
                                         </a>
                                     </div>
@@ -661,10 +661,10 @@
                                         <i class="fas fa-robot"></i> Generate with AI
                                     </a>
                                     <div style="display: flex; gap: 10px;">
-                                        <a id="saveBtn" class="btn save-btn">
+                                        <a id="saveBtn1" class="btn save-btn">
                                             <i class="fas fa-save"></i> Save
                                         </a>
-                                        <a id="newAnalysisBtn" class="btn" style="background: var(--opportunities); color: white;">
+                                        <a id="newAnalysisBtn1" class="btn" style="background: var(--opportunities); color: white;">
                                             <i class="fas fa-plus"></i> New
                                         </a>
                                         <a id="resetBtn" class="btn reset-btn">
@@ -691,7 +691,7 @@
 
                                         <div class="input-group">
                                             <input type="text" class="item-input" id="newStrengths" placeholder="Add a strength...">
-                                            <a class="add-btn" id="addStrengthsBtn">
+                                            <a class="add-btn" id="addStrengthsBtn1">
                                                 <i class="fas fa-plus"></i>
                                             </a>
                                         </div>
@@ -713,7 +713,7 @@
 
                                         <div class="input-group">
                                             <input type="text" class="item-input" id="newWeaknesses" placeholder="Add a weakness...">
-                                            <a class="add-btn" id="addWeaknessesBtn">
+                                            <a class="add-btn" id="addWeaknessesBtn1">
                                                 <i class="fas fa-plus"></i>
                                             </a>
                                         </div>
@@ -735,7 +735,7 @@
 
                                         <div class="input-group">
                                             <input type="text" class="item-input" id="newOpportunities" placeholder="Add an opportunity...">
-                                            <a class="add-btn" id="addOpportunitiesBtn">
+                                            <a class="add-btn" id="addOpportunitiesBtn1">
                                                 <i class="fas fa-plus"></i>
                                             </a>
                                         </div>
@@ -757,7 +757,7 @@
 
                                         <div class="input-group">
                                             <input type="text" class="item-input" id="newThreats" placeholder="Add a threat...">
-                                            <a class="add-btn" id="addThreatsBtn">
+                                            <a class="add-btn" id="addThreatsBtn1">
                                                 <i class="fas fa-plus"></i>
                                             </a>
                                         </div>
@@ -774,7 +774,7 @@
                                     </div>
 
                                     <div class="chart-container">
-                                        <canvas id="swotChart"></canvas>
+                                        <canvas id="swotChart1"></canvas>
                                     </div>
 
                                     <div class="factor-impact" id="factorImpact">
@@ -813,7 +813,7 @@
                                             <div class="dashboard-header">
                                                 <h2 class="dashboard-title">Analysis Dashboard</h2>
                                                 <div class="dashboard-actions">
-                                                    <a class="btn visualize-btn" id="visualizeBtn">
+                                                    <a class="btn visualize-btn" id="visualizeBtn1">
                                                         <i class="fas fa-chart-pie"></i> Visualize
                                                     </a>
                                                     <a class="btn export-btn" id="exportBtn">
@@ -824,25 +824,25 @@
 
                                             <div class="analytics-grid">
                                                 <div class="metric-card">
-                                                    <div class="metric-value" id="totalFactors">0</div>
+                                                    <div class="metric-value" id="totalFactors1">0</div>
                                                     <div class="metric-label">Total Factors</div>
                                                 </div>
                                                 <div class="metric-card">
-                                                    <div class="metric-value" id="activeAnalysis">-</div>
+                                                    <div class="metric-value" id="activeAnalysis1">-</div>
                                                     <div class="metric-label">Active Analysis</div>
                                                 </div>
                                                 <div class="metric-card">
-                                                    <div class="metric-value" id="savedCount">0</div>
+                                                    <div class="metric-value" id="savedCount1">0</div>
                                                     <div class="metric-label">Saved Analyses</div>
                                                 </div>
                                                 <div class="metric-card">
-                                                    <div class="metric-value" id="lastUpdated">-</div>
+                                                    <div class="metric-value" id="lastUpdated1">-</div>
                                                     <div class="metric-label">Last Updated</div>
                                                 </div>
                                             </div>
 
                                             <h3 style="margin: 20px 0 10px; color: var(--primary);">Previous Analyses</h3>
-                                            <div class="history-list" id="historyList">
+                                            <div class="history-list" id="historyList1">
                                                 <!-- History items will be added here -->
                                             </div>
                                         </div>
@@ -970,45 +970,58 @@
                         let userResponses1 = [];
 
                         // DOM Elements
-                        const chatContainer1 = document.getElementById('chatContainer');
-                        const userInput = document.getElementById('userInput');
-                        const sendBtn = document.getElementById('sendBtn');
-                        const typingIndicator = document.getElementById('typingIndicator');
+                        const chatContainer1 = document.getElementById('chatContainer1');
+                        const userInput1 = document.getElementById('userInput1');
+                        const sendBtn1 = document.getElementById('sendBtn1');
+                        const typingIndicator1 = document.getElementById('typingIndicator1');
 
                         // Context fields
-                        const orgNameInput = document.getElementById('org-name');
-                        const industryInput = document.getElementById('org-industry');
-                        const dateInput = document.getElementById('analysis-date');
-                        const teamInput = document.getElementById('analysis-team');
-                        const descriptionInput = document.getElementById('org-description');
-
+                        // const orgNameInput = document.getElementById('org-name');
+                        // const industryInput = document.getElementById('org-industry');
+                                 const dateInput1 = document.getElementById('swanalysis-date');
+                       // const teamInput = document.getElementById('analysis-team');
+                        const descriptionInput1 = document.getElementById('org-description1');
+                        //tot
                         // Dashboard elements
-                        const totalFactorsEl = document.getElementById('totalFactors');
-                        const activeAnalysisEl = document.getElementById('activeAnalysis');
-                        const savedCountEl = document.getElementById('savedCount');
-                        const lastUpdatedEl = document.getElementById('lastUpdated');
-                        const historyListEl = document.getElementById('historyList');
+                        const totalFactorsEl1 = document.getElementById('totalFactors1');
+                        const activeAnalysisEl1 = document.getElementById('activeAnalysis1');
+                        const savedCountEl1 = document.getElementById('savedCount1');
+                        const lastUpdatedEl1 = document.getElementById('lastUpdated1');
+                        const historyListEl1 = document.getElementById('historyList1');
 
                         // Initialize date to today
-                        dateInput.valueAsDate = new Date();
+                        dateInput1.valueAsDate = new Date();
 
                         // Initialize on page load
-                        window.addEventListener('DOMContentLoaded', function() {
-                        debugger
-                            loadAnalyses();
-                            initChat();
-                            updateDashboard();
+                        // window.addEventListener('DOMContentLoaded', function() {
+                        // debugger
+                        //     loadAnalyses1();
+                        //     initChat1();
+                        //     updateDashboard1();
 
-                            // Set up event listeners for context fields
-                            orgNameInput.addEventListener('change', saveContext);
-                            industryInput.addEventListener('change', saveContext);
-                            dateInput.addEventListener('change', saveContext);
-                            teamInput.addEventListener('change', saveContext);
-                            descriptionInput.addEventListener('change', saveContext);
-                        });
+                        //     // Set up event listeners for context fields
+                        //     orgNameInput.addEventListener('change', saveContext);
+                        //     industryInput.addEventListener('change', saveContext);
+                        //     dateInput.addEventListener('change', saveContext);
+                        //     teamInput.addEventListener('change', saveContext);
+                        //     descriptionInput.addEventListener('change', saveContext);
+                        // });
+                                    $(function() {
+                                       debugger
+                                       loadAnalyses1();
+                                       initChat1();
+                                       updateDashboard1();
 
+                                       // Set up event listeners for context fields
+                                                               
+                                       orgNameInput.addEventListener('change', saveContext);
+                                       industryInput.addEventListener('change', saveContext);
+                                       dateInput1.addEventListener('change', saveContext);
+                                       // teamInput.addEventListener('change', saveContext);
+                                       descriptionInput1.addEventListener('change', saveContext);
+                                  });
                         // Load analyses from localStorage
-                        function loadAnalyses() {
+                        function loadAnalyses1() {
                         debugger
                             const savedAnalyses = localStorage.getItem('swotAnalyses');
                             if (savedAnalyses) {
@@ -1016,34 +1029,38 @@
 
                                 // If there are saved analyses, load the most recent one
                                 if (appState1.analyses.length > 0) {
-                                    loadAnalysis(appState1.analyses[0].id);
+                                    loadAnalysis1(appState1.analyses[0].id);
                                 } else {
                                     // Initialize a new analysis
-                                    newAnalysis();
+                                    newAnalysis1();
                                 }
                             } else {
                                 // Initialize a new analysis
-                                newAnalysis();
+                                newAnalysis1();
                             }
                         }
-
+                                //swsaveAnalyses
                         // Save analyses to localStorage
-                        function saveAnalyses() {
-                            localStorage.setItem('swotAnalyses', JSON.stringify(appState1.analyses));
-                            updateDashboard();
+                        function saveAnalyses1() {
+                            debugger
+                           
+                                 localStorage.setItem('swotAnalyses', JSON.stringify(appState1.analyses));
+                                 updateDashboard1();
+                            
                         }
-
+                                //swnewAnalysis
                         // Create a new analysis
-                        function newAnalysis() {
+                        function newAnalysis1() {
+                            debugger
                             const newId = Date.now().toString();
                             const now = new Date().toISOString();
 
                             appState1.currentAnalysis = {
                                 id: newId,
                                 context: {
-                                    orgName: '',
+                                    orgName: $("#organizationUnitId option:selected").text(),
                                     industry: '',
-                                    date: dateInput.value,
+                                    date: dateInput1.value,
                                     team: '',
                                     description: ''
                                 },
@@ -1061,122 +1078,133 @@
                             appState1.activeAnalysisId = newId;
 
                             // Reset UI
-                            resetUI();
+                            resetUI1();
 
                             // Add to analyses array if it's a brand new analysis
                             if (!appState1.analyses.some(a => a.id === newId)) {
                                 appState1.analyses.unshift(appState1.currentAnalysis);
                             }
 
-                            saveAnalyses();
-                            updateDashboard();
+                            saveAnalyses1();
+                            updateDashboard1();
 
                             // Add message to chat
-                            addBotMessage("I've created a new SWOT analysis for you. Let's get started!");
+                            addBotMessage1("I've created a new SWOT analysis for you. Let's get started!");
                         }
 
                         // Load an existing analysis
-                        function loadAnalysis(analysisId) {
+                        function loadAnalysis1(analysisId) {
+                            debugger
                             const analysis = appState1.analyses.find(a => a.id === analysisId);
                             if (analysis) {
                                 appState1.currentAnalysis = JSON.parse(JSON.stringify(analysis));
                                 appState1.activeAnalysisId = analysisId;
 
                                 // Update UI
-                                updateUIFromCurrentAnalysis();
-                                updateDashboard();
+                                updateUIFromCurrentAnalysis1();
+                                updateDashboard1();
 
                                 // Add message to chat
-                            addBotMessage(`I've loaded the analysis for "${analysis.context.orgName || 'your organization'}". Where would you like to continue?`);
+                            addBotMessage1(`I've loaded the analysis for "${analysis.context.orgName || 'your organization'}". Where would you like to continue?`);
                             }
                         }
-
+                        //swsaveCurrentAnalysis
                         // Save the current analysis
-                        function saveCurrentAnalysis() {
-                            // Update timestamp
-                            appState1.currentAnalysis.updatedAt = new Date().toISOString();
+                        function saveCurrentAnalysis1() {
+                                    debugger
 
-                            // Find and replace in analyses array
-                            const index = appState1.analyses.findIndex(a => a.id === appState1.currentAnalysis.id);
+                               
+                         //   Update timestamp
+                            appState1.currentAnalysis.updatedAt = new Date().toISOString();
+                             if(appState1.currentAnalysis.id=== null)
+                               {
+                                         const newId = Date.now().toString();
+                                         appState1.currentAnalysis.id = newId;
+                                                
+                                }
+                         //   Find and replace in analyses array
+                          
+                           const index = appState1.analyses.findIndex(a => a.id === appState1.currentAnalysis.id);
                             if (index !== -1) {
                                 appState1.analyses[index] = JSON.parse(JSON.stringify(appState1.currentAnalysis));
                             } else {
                                 appState1.analyses.unshift(JSON.parse(JSON.stringify(appState1.currentAnalysis)));
                             }
-
-                            saveAnalyses();
-                            updateDashboard();
+                           
+                            saveAnalyses1();
+                            updateDashboard1();
 
                             return appState1.currentAnalysis;
                         }
                                        
                         // Delete an analysis
-                        function deleteAnalysis(analysisId) {
+                        function deleteAnalysis1(analysisId) {
                             debugger
                             appState1.analyses = appState1.analyses.filter(a => a.id !== analysisId);
 
                             // If we're deleting the current analysis, create a new one
                             if (appState1.activeAnalysisId === analysisId) {
-                                newAnalysis();
+                                newAnalysis1();
                             }
 
-                            saveAnalyses();
+                            saveAnalyses1();
                         }
 
                         // Delete all analyses
-                        function deleteAllAnalyses() {
+                        function deleteAllAnalyses1() {
                             if (confirm('Are you sure you want to delete all saved analyses? This cannot be undone.')) {
                                 appState1.analyses = [];
-                                newAnalysis();
-                                saveAnalyses();
+                                newAnalysis1();
+                                saveAnalyses1();
                                 document.getElementById('historyModal').classList.remove('show');
                             }
                         }
 
                         // Update UI from current analysis
-                        function updateUIFromCurrentAnalysis() {
+                        function updateUIFromCurrentAnalysis1() {
                             const analysis = appState1.currentAnalysis;
-
+                            debugger
                             // Update context fields
-                            orgNameInput.value = analysis.context.orgName || '';
-                            industryInput.value = analysis.context.industry || '';
-                            dateInput.value = analysis.context.date || '';
-                            teamInput.value = analysis.context.team || '';
-                            descriptionInput.value = analysis.context.description || '';
+                            // orgNameInput.value = analysis.context.orgName || '';
+                            // industryInput.value = analysis.context.industry || '';
+                            dateInput1.value = analysis.context.date || '';
+                            // teamInput.value = analysis.context.team || '';
+                            descriptionInput1.value = analysis.context.description || '';
 
                             // Update factors
-                            renderFactors('strengths');
-                            renderFactors('weaknesses');
-                            renderFactors('opportunities');
-                            renderFactors('threats');
+                            renderFactors1('strengths');
+                            renderFactors1('weaknesses');
+                            renderFactors1('opportunities');
+                            renderFactors1('threats');
 
                             // Update conversation
-                            chatContainer.innerHTML = '';
+                            chatContainer1.innerHTML = '';
                             if (analysis.conversation.length > 0) {
                                 analysis.conversation.forEach(msg => {
                                     if (msg.sender === 'user') {
-                                        addUserMessage(msg.text, msg.timestamp, false);
+                                        addUserMessage1(msg.text, msg.timestamp, false);
                                     } else {
-                                        addBotMessage(msg.text, msg.timestamp, false);
+                                        addBotMessage1(msg.text, msg.timestamp, false);
                                     }
                                 });
                             } else {
                                 // Initial bot message if no conversation
-                                addInitialBotMessage(false);
+                                addInitialBotMessage1(false);
                             }
 
                             // Update infographics
-                            updateInfographics();
+                            updateInfographics1();
                         }
 
                         // Reset UI
-                        function resetUI() {
+                        function resetUI1() {
+                            debugger
                             // Clear context fields
-                            orgNameInput.value = '';
-                            industryInput.value = '';
-                            dateInput.value = new Date().toISOString().split('T')[0];
-                            teamInput.value = '';
-                            descriptionInput.value = '';
+                            // orgNameInput.value = '';
+                            // industryInput.value = '';
+                            dateInput1.value = new Date().toISOString().split('T')[0];
+                          //  teamInput.value = '';
+                            descriptionInput1.value = '';
 
                             // Clear factors
                             document.getElementById('strengthsList').innerHTML = '';
@@ -1185,8 +1213,8 @@
                             document.getElementById('threatsList').innerHTML = '';
 
                             // Reset conversation
-                            chatContainer.innerHTML = '';
-                            addInitialBotMessage();
+                            chatContainer1.innerHTML = '';
+                            addInitialBotMessage1();
 
                             // Reset swot data
                             appState1.currentAnalysis.factors = {
@@ -1199,49 +1227,52 @@
                             appState1.currentAnalysis.conversation = [];
 
                             // Update infographics
-                            updateInfographics();
+                            updateInfographics1();
                         }
 
                         // Save context from form fields
-                        function saveContext() {
+                        function saveContext1() {
+                            debugger
                             appState1.currentAnalysis.context = {
-                                orgName: orgNameInput.value.trim(),
-                                industry: industryInput.value.trim(),
-                                date: dateInput.value,
-                                team: teamInput.value.trim(),
-                                description: descriptionInput.value.trim()
+                                orgName: $("#organizationUnitId option:selected").text(),
+                                // industry: industryInput.value.trim(),
+                                date: dateInput1.value,
+                                // team: teamInput1.value.trim(),
+                                description: descriptionInput1.value.trim()
                             };
 
-                            saveCurrentAnalysis();
+                            saveCurrentAnalysis1();
                         }
-
+                                //swupdateDashboard
                         // Update dashboard metrics
-                        function updateDashboard() {
+                        function updateDashboard1() {
+                                    debugger
                             // Total factors across all categories
                             const totalFactors = Object.values(appState1.currentAnalysis.factors).reduce((sum, arr) => sum + arr.length, 0);
-                            totalFactorsEl.textContent = totalFactors;
+                            totalFactorsEl1.textContent = totalFactors;
 
                             // Active analysis name
-                            activeAnalysisEl.textContent = appState1.currentAnalysis.context.orgName || 'New Analysis';
+                            activeAnalysisEl1.textContent = appState1.currentAnalysis.context.orgName || 'New Analysis';
 
                             // Number of saved analyses
-                            savedCountEl.textContent = appState1.analyses.length;
+                            savedCountEl1.textContent = appState1.analyses.length;
 
                             // Last updated time
                             if (appState1.currentAnalysis.updatedAt) {
                                 const date = new Date(appState1.currentAnalysis.updatedAt);
-                                lastUpdatedEl.textContent = date.toLocaleDateString() + ' ' + date.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+                                lastUpdatedEl1.textContent = date.toLocaleDateString() + ' ' + date.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
                             } else {
-                                lastUpdatedEl.textContent = 'Never';
+                                lastUpdatedEl1.textContent = 'Never';
                             }
 
                             // Update history list
-                            updateHistoryList();
+                            updateHistoryList1();
                         }
 
                         // Update history list in dashboard
-                        function updateHistoryList() {
-                            historyListEl.innerHTML = '';
+                        function updateHistoryList1() {
+                                    debugger
+                            historyListEl1.innerHTML = '';
 
                             // Show only the most recent 3 analyses in the dashboard
                             const recentAnalyses = appState1.analyses.slice(0, 3);
@@ -1254,7 +1285,7 @@
                                         <div class="history-name">${analysis.context.orgName || 'Unnamed Analysis'}</div>
                                         <div class="history-date">${new Date(analysis.createdAt).toLocaleDateString()}</div>
                                     </div>
-                                                    <a class="item-btn delete-btn"  onclick="deleteAnalysis('${analysis.id}')" >
+                                                    <a class="item-btn delete-btn"  onclick="deleteAnalysis1('${analysis.id}')" >
                                         <i class="fas fa-trash"></i>
                                     </a>
                                 `;
@@ -1263,11 +1294,11 @@
                                 historyItem.addEventListener('click', (e) => {
                                     // Don't load if clicking the delete a
                                     if (!e.target.closest('.delete-btn')) {
-                                        loadAnalysis(analysis.id);
+                                        loadAnalysis1(analysis.id);
                                     }
                                 });
 
-                                historyListEl.appendChild(historyItem);
+                                historyListEl1.appendChild(historyItem);
                             });
 
                             // Add "View All" a if there are more analyses
@@ -1279,13 +1310,13 @@
                                         View All Analyses (${appState1.analyses.length})
                                     </div>
                                 `;
-                                viewAllItem.addEventListener('click', showHistoryModal);
-                                historyListEl.appendChild(viewAllItem);
+                                viewAllItem.addEventListener('click', showHistoryModal1);
+                                historyListEl1.appendChild(viewAllItem);
                             }
                         }
 
                         // Show history modal with all analyses
-                        function showHistoryModal() {
+                        function showHistoryModal1() {
                             const modalHistoryList = document.getElementById('modalHistoryList');
                             modalHistoryList.innerHTML = '';
 
@@ -1306,7 +1337,7 @@
                                 historyItem.addEventListener('click', (e) => {
                                     // Don't load if clicking the delete a
                                     if (!e.target.closest('.delete-btn')) {
-                                        loadAnalysis(analysis.id);
+                                        loadAnalysis1(analysis.id);
                                         document.getElementById('historyModal').classList.remove('show');
                                     }
                                 });
@@ -1318,28 +1349,29 @@
                         }
 
                         // Initialize chat
-                        function initChat() {
+                        function initChat1() {
                             setTimeout(() => {
-                                askQuestion(currentQuestion1);
+                                askQuestion1(currentQuestion1);
                             }, 1500);
                         }
 
                         // Ask a question from AI Assistant
-                        function askQuestion(index) {
+                        function askQuestion1(index) {
+                            debugger
                             if (index >= swotQuestions.length) {
-                                addBotMessage("Thank you for your answers! Now I can help generate a more comprehensive SWOT analysis. Click 'Generate with AI' when you're ready.");
+                                addBotMessage1("Thank you for your answers! Now I can help generate a more comprehensive SWOT analysis. Click 'Generate with AI' when you're ready.");
                                 return;
                             }
 
-                            addBotMessage(swotQuestions[index]);
+                            addBotMessage1(swotQuestions[index]);
                             currentQuestion1 = index;
 
                             // Scroll to bottom of chat
-                            chatContainer.scrollTop = chatContainer.scrollHeight;
+                            chatContainer1.scrollTop = chatContainer1.scrollHeight;
                         }
 
                         // Add bot message to chat
-                        function addBotMessage(text, timestamp = null, saveToHistory = true) {
+                        function addBotMessage1(text, timestamp = null, saveToHistory = true) {
                             const messageDiv = document.createElement('div');
                             messageDiv.className = 'message message-bot';
 
@@ -1351,7 +1383,7 @@
                                 <div class="message-time">${timeString}</div>
                             `;
 
-                            chatContainer.appendChild(messageDiv);
+                            chatContainer1.appendChild(messageDiv);
 
                             // Save to conversation history
                             if (saveToHistory) {
@@ -1361,23 +1393,23 @@
                                     timestamp: now.toISOString()
                                 });
 
-                                saveCurrentAnalysis();
+                                saveCurrentAnalysis1();
                             }
 
                             // Show typing indicator
-                            typingIndicator.style.display = 'block';
+                            typingIndicator1.style.display = 'block';
 
                             // Hide typing indicator after delay
                             setTimeout(() => {
-                                typingIndicator.style.display = 'none';
+                                typingIndicator1.style.display = 'none';
 
                                 // Scroll to bottom of chat
-                                chatContainer.scrollTop = chatContainer.scrollHeight;
+                                chatContainer1.scrollTop = chatContainer1.scrollHeight;
                             }, 1000);
                         }
 
                         // Add user message to chat
-                        function addUserMessage(text, timestamp = null, saveToHistory = true) {
+                        function addUserMessage1(text, timestamp = null, saveToHistory = true) {
                             const messageDiv = document.createElement('div');
                             messageDiv.className = 'message message-user';
 
@@ -1389,7 +1421,7 @@
                                 <div class="message-time">${timeString}</div>
                             `;
 
-                            chatContainer.appendChild(messageDiv);
+                            chatContainer1.appendChild(messageDiv);
 
                             // Store user response
                             userResponses1.push(text);
@@ -1402,16 +1434,16 @@
                                     timestamp: now.toISOString()
                                 });
 
-                                saveCurrentAnalysis();
+                                saveCurrentAnalysis1();
                             }
 
                             // Scroll to bottom of chat
-                            chatContainer.scrollTop = chatContainer.scrollHeight;
+                            chatContainer1.scrollTop = chatContainer1.scrollHeight;
                         }
 
                         // Initial bot message
-                        function addInitialBotMessage(saveToHistory = true) {
-                            addBotMessage(`<strong>Welcome to your SWOT analysis!</strong> I'm your AI strategy assistant. I can help you:
+                        function addInitialBotMessage1(saveToHistory = true) {
+                            addBotMessage1(`<strong>Welcome to your SWOT analysis!</strong> I'm your AI strategy assistant. I can help you:
                                 <ul>
                                     <li>Identify key internal strengths and weaknesses</li>
                                     <li>Analyze external opportunities and threats</li>
@@ -1422,34 +1454,35 @@
                         }
 
                         // Handle send a click
-                        sendBtn.addEventListener('click', sendMessage);
+                        sendBtn1.addEventListener('click', sendMessage1);
 
                         // Handle Enter key in chat input
-                        userInput.addEventListener('keypress', function(e) {
+                        userInput1.addEventListener('keypress', function(e) {
                             if (e.key === 'Enter') {
-                                sendMessage();
+                                sendMessage1();
                             }
                         });
 
                         // Send message function
-                        function sendMessage() {
-                            const message = userInput.value.trim();
+                        function sendMessage1() {
+                            const message = userInput1.value.trim();
 
                             if (message) {
-                                addUserMessage(message);
-                                userInput.value = '';
+                                addUserMessage1(message);
+                                userInput1.value = '';
 
                                 // Ask next question after delay
                                 setTimeout(() => {
-                                    askQuestion(currentQuestion1 + 1);
+                                    askQuestion1(currentQuestion1 + 1);
                                 }, 1000);
                             }
                         }
 
                         // SWOT Analysis Functionality
                         // Add item to a SWOT category
-                        function addItem(category) {
-                            const input = document.getElementById(`new${capitalizeFirstLetter(category)}`);
+                        function addItem1(category) {
+                            debugger
+                            const input = document.getElementById(`new${capitalizeFirstLetter1(category)}`);
                             const text = input.value.trim();
 
                             if (text) {
@@ -1462,10 +1495,10 @@
                                 itemDiv.innerHTML = `
                                     <div class="item-text">${text}</div>
                                     <div class="item-actions">
-                                        <a class="item-btn edit-btn" onclick="editItem('${category}', '${itemId}')">
+                                        <a class="item-btn edit-btn" onclick="editItem1('${category}', '${itemId}')">
                                             <i class="fas fa-edit"></i>
                                         </a>
-                                        <a class="item-btn delete-btn" onclick="removeItem('${category}', '${itemId}')">
+                                        <a class="item-btn delete-btn" onclick="removeItem1('${category}', '${itemId}')">
                                             <i class="fas fa-trash"></i>
                                         </a>
                                     </div>
@@ -1479,15 +1512,15 @@
                                     id: itemId,
                                     text: text
                                 });
-
+                                // khubtest
                                 // Save and update
-                                saveCurrentAnalysis();
-                                updateInfographics();
+                              //  saveCurrentAnalysis1();
+                              //  updateInfographics1();
                             }
                         }
 
                         // Remove item from a SWOT category
-                        function removeItem(category, itemId) {
+                        function removeItem1(category, itemId) {
                             const item = document.getElementById(`item-${itemId}`);
                             if (item) {
                                 item.remove();
@@ -1496,13 +1529,13 @@
                                 appState1.currentAnalysis.factors[category] = appState1.currentAnalysis.factors[category].filter(item => item.id !== itemId);
 
                                 // Save and update
-                                saveCurrentAnalysis();
-                                updateInfographics();
+                                saveCurrentAnalysis1();
+                                updateInfographics1();
                             }
                         }
 
                         // Edit item in a SWOT category
-                        function editItem(category, itemId) {
+                        function editItem1(category, itemId) {
                             const item = document.getElementById(`item-${itemId}`);
                             if (item) {
                                 const textElement = item.querySelector('.item-text');
@@ -1519,14 +1552,14 @@
                                     }
 
                                     // Save and update
-                                    saveCurrentAnalysis();
-                                    updateInfographics();
+                                    saveCurrentAnalysis1();
+                                    updateInfographics1();
                                 }
                             }
                         }
 
                         // Render factors for a category
-                        function renderFactors(category) {
+                        function renderFactors1(category) {
                             const listElement = document.getElementById(`${category}List`);
                             listElement.innerHTML = '';
 
@@ -1540,7 +1573,7 @@
                                         <a class="item-btn edit-btn" onclick="editItem('${category}', '${item.id}')">
                                             <i class="fas fa-edit"></i>
                                         </a>
-                                        <a class="item-btn delete-btn" onclick="removeItem('${category}', '${item.id}')">
+                                        <a class="item-btn delete-btn" onclick="removeItem1('${category}', '${item.id}')">
                                             <i class="fas fa-trash"></i>
                                         </a>
                                     </div>
@@ -1551,7 +1584,7 @@
                         }
 
                         // Capitalize first letter of a string
-                        function capitalizeFirstLetter(string) {
+                        function capitalizeFirstLetter1(string) {
                             return string.charAt(0).toUpperCase() + string.slice(1);
                         }
 
@@ -1578,10 +1611,10 @@
                             // Simulate API call delay
                             setTimeout(() => {
                                 // Generate AI responses based on user input
-                                const aiStrengths = generateAIResponse('strengths', userResponses1);
-                                const aiWeaknesses = generateAIResponse('weaknesses', userResponses1);
-                                const aiOpportunities = generateAIResponse('opportunities', userResponses1);
-                                const aiThreats = generateAIResponse('threats', userResponses1);
+                                const aiStrengths = generateAIResponse1('strengths', userResponses1);
+                                const aiWeaknesses = generateAIResponse1('weaknesses', userResponses1);
+                                const aiOpportunities = generateAIResponse1('opportunities', userResponses1);
+                                const aiThreats = generateAIResponse1('threats', userResponses1);
 
                                 // Clear existing items
                                 appState1.currentAnalysis.factors = {
@@ -1593,19 +1626,19 @@
 
                                 // Add AI-generated items
                                 aiStrengths.forEach(item => {
-                                    addAIItem('strengths', item);
+                                    addAIItem1('strengths', item);
                                 });
 
                                 aiWeaknesses.forEach(item => {
-                                    addAIItem('weaknesses', item);
+                                    addAIItem1('weaknesses', item);
                                 });
 
                                 aiOpportunities.forEach(item => {
-                                    addAIItem('opportunities', item);
+                                    addAIItem1('opportunities', item);
                                 });
 
                                 aiThreats.forEach(item => {
-                                    addAIItem('threats', item);
+                                    addAIItem1('threats', item);
                                 });
 
                                 // Reset a
@@ -1613,17 +1646,17 @@
                                 btn.disabled = false;
 
                                 // Add message to chat
-                                addBotMessage("I've generated a SWOT analysis based on our conversation. Feel free to edit or add more items!");
+                                addBotMessage1("I've generated a SWOT analysis based on our conversation. Feel free to edit or add more items!");
 
                                 // Save and update
-                                saveCurrentAnalysis();
-                                updateInfographics();
+                                saveCurrentAnalysis1();
+                                updateInfographics1();
 
                             }, 2000);
                         });
 
                         // Helper function to add AI-generated items
-                        function addAIItem(category, text) {
+                        function addAIItem1(category, text) {
                             const itemId = Date.now().toString(); // Unique ID for the item
 
                             // Add to current analysis
@@ -1633,11 +1666,11 @@
                             });
 
                             // Render the item
-                            renderFactors(category);
+                            renderFactors1(category);
                         }
 
                         // Generate AI response based on category and user input
-                        function generateAIResponse(category, userInputs) {
+                        function generateAIResponse1(category, userInputs) {
                             // In a real app, this would call an actual AI API
                             // Here we simulate responses based on the category
 
@@ -1672,8 +1705,10 @@
                         }
 
                         // Save analysis
-                        document.getElementById('saveBtn').addEventListener('click', function() {
-                            const topic = orgNameInput.value.trim();
+                        document.getElementById('saveBtn1').addEventListener('click', function() {
+
+                            debugger
+                            const topic = $("#organizationUnitId option:selected").text();
 
                             if (!topic) {
                                 alert('Please enter an organization name first.');
@@ -1681,8 +1716,8 @@
                             }
 
                             // Save context first
-                            saveContext();
-
+                            saveContext1();
+                                    
                             // Show loading in the a
                             const btn = this;
                             const originalText = btn.innerHTML;
@@ -1690,24 +1725,28 @@
 
                             // Simulate save delay
                             setTimeout(() => {
-                                const analysis = saveCurrentAnalysis();
+                                const analysis = saveCurrentAnalysis1();
 
                                 // Reset a
                                 btn.innerHTML = originalText;
-
+                                
                                 // Add message to chat
-                                addBotMessage(`Your analysis for "${analysis.context.orgName}" has been saved! Would you like me to help with strategic recommendations?`);
+                                addBotMessage1(`Your analysis for "${analysis.context.orgName}" has been saved! Would you like me to help with strategic recommendations?`);
                             }, 1000);
-                        });
+                                       newAnalysis1();
+                                                  updateInfographics1();
+                     });
 
                         // New analysis a
-                        document.getElementById('newAnalysisBtn').addEventListener('click', function() {
+                        document.getElementById('newAnalysisBtn1').addEventListener('click', function() {
+                            debugger
                             if (confirm('Create a new analysis? Your current analysis will be saved automatically.')) {
                                 // Save current analysis first
-                                saveCurrentAnalysis();
-
+                                         newAnalysis1();
+                               // saveCurrentAnalysis1();
+                                       updateInfographics1();
                                 // Create new analysis
-                                newAnalysis();
+                               
                             }
                         });
 
@@ -1727,14 +1766,14 @@
                                 currentQuestion1 = 0;
 
                                 // Reset UI
-                                resetUI();
+                                resetUI1();
 
                                 // Save
-                                saveCurrentAnalysis();
+                                saveCurrentAnalysis1();
 
                                 // Restart questions
                                 setTimeout(() => {
-                                    askQuestion(currentQuestion1);
+                                    askQuestion1(currentQuestion1);
                                 }, 1500);
                             }
                         });
@@ -1742,7 +1781,7 @@
                         // Export analysis
                         document.getElementById('exportBtn').addEventListener('click', function() {
                             // Ensure we have the latest data
-                            saveContext();
+                            saveContext1();
 
                             const analysis = appState1.currentAnalysis;
                             const dataStr = JSON.stringify(analysis, null, 2);
@@ -1757,18 +1796,18 @@
                             document.body.removeChild(a);
                             URL.revokeObjectURL(url);
 
-                            addBotMessage("Your analysis has been exported as a JSON file. You can import it later to continue working.");
+                            addBotMessage1("Your analysis has been exported as a JSON file. You can import it later to continue working.");
                         });
 
                         // Visualize analysis
-                        document.getElementById('visualizeBtn').addEventListener('click', function() {
-                            showVisualization();
+                        document.getElementById('visualizeBtn1').addEventListener('click', function() {
+                            showVisualization1();
                         });
 
                         // Show visualization modal
-                        function showVisualization() {
+                        function showVisualization1() {
                             // Update data first
-                            saveContext();
+                            saveContext1();
 
                             const analysis = appState1.currentAnalysis;
 
@@ -1781,7 +1820,7 @@
                             document.getElementById('vizTeam').textContent = analysis.context.team || 'Not specified';
 
                             // Update chart
-                            updateVizChart();
+                            updateVizChart1();
 
                             // Update impact assessment
                             const vizImpactAssessment = document.getElementById('vizImpactAssessment');
@@ -1823,10 +1862,10 @@
                         }
 
                         // Visualization chart instance
-                        let vizChart = null;
+                        let vizChart1 = null;
 
                         // Update or create visualization chart
-                        function updateVizChart() {
+                        function updateVizChart1() {
                             const ctx = document.getElementById('vizChart').getContext('2d');
                             const analysis = appState1.currentAnalysis;
 
@@ -1852,12 +1891,12 @@
                             };
 
                             // Destroy previous chart if it exists
-                            if (vizChart) {
-                                vizChart.destroy();
+                            if (vizChart1) {
+                                vizChart1.destroy();
                             }
 
                             // Create new chart
-                            vizChart = new Chart(ctx, {
+                            vizChart1 = new Chart(ctx, {
                                 type: 'bar',
                                 data: data,
                                 options: {
@@ -1915,39 +1954,39 @@
                         });
 
                         // Delete all analyses a
-                        document.getElementById('deleteAllBtn').addEventListener('click', deleteAllAnalyses);
+                        document.getElementById('deleteAllBtn').addEventListener('click', deleteAllAnalyses1);
 
                         // Add event listeners for SWOT item as
-                        document.getElementById('addStrengthsBtn').addEventListener('click', () => addItem('strengths'));
-                        document.getElementById('addWeaknessesBtn').addEventListener('click', () => addItem('weaknesses'));
-                        document.getElementById('addOpportunitiesBtn').addEventListener('click', () => addItem('opportunities'));
-                        document.getElementById('addThreatsBtn').addEventListener('click', () => addItem('threats'));
+                        document.getElementById('addStrengthsBtn1').addEventListener('click', () => addItem1('strengths'));
+                        document.getElementById('addWeaknessesBtn1').addEventListener('click', () => addItem1('weaknesses'));
+                        document.getElementById('addOpportunitiesBtn1').addEventListener('click', () => addItem1('opportunities'));
+                        document.getElementById('addThreatsBtn1').addEventListener('click', () => addItem1('threats'));
 
                         // Allow pressing Enter in inputs to add items
                         document.querySelectorAll('.item-input').forEach(input => {
                             input.addEventListener('keypress', function(e) {
                                 if (e.key === 'Enter') {
                                     const category = this.id.replace('new', '').toLowerCase();
-                                    addItem(category);
+                                    addItem1(category);
                                 }
                             });
                         });
 
                         // Chart and Infographics
-                        let swotChart;
+                        let swotChart1;
 
-                        function updateInfographics() {
+                        function updateInfographics1() {
                             // Update Impact Assessment
-                            updateImpactAssessment();
+                            updateImpactAssessment1();
 
                             // Update Chart
-                            updateChart();
+                            updateChart1();
 
                             // Update dashboard metrics
-                            updateDashboard();
+                            updateDashboard1();
                         }
 
-                        function updateImpactAssessment() {
+                        function updateImpactAssessment1() {
                             const analysis = appState1.currentAnalysis;
 
                             // Calculate impact scores
@@ -1959,20 +1998,21 @@
                             ) || 1; // Avoid division by zero
 
                             // Update each factor's impact visualization
-                            updateImpactBar('strengths', analysis.factors.strengths.length, maxItems);
-                            updateImpactBar('weaknesses', analysis.factors.weaknesses.length, maxItems);
-                            updateImpactBar('opportunities', analysis.factors.opportunities.length, maxItems);
-                            updateImpactBar('threats', analysis.factors.threats.length, maxItems);
+                            updateImpactBar1('strengths', analysis.factors.strengths.length, maxItems);
+                            updateImpactBar1('weaknesses', analysis.factors.weaknesses.length, maxItems);
+                            updateImpactBar1('opportunities', analysis.factors.opportunities.length, maxItems);
+                            updateImpactBar1('threats', analysis.factors.threats.length, maxItems);
                         }
 
-                        function updateImpactBar(factor, count, max) {
+                        function updateImpactBar1(factor, count, max) {
                             const percentage = Math.round((count / max) * 100);
                             document.querySelector(`.${factor}-fill`).style.width = `${percentage}%`;
                             document.querySelector(`.${factor}-fill`).parentElement.nextElementSibling.textContent = count;
                         }
 
-                        function updateChart() {
-                            const ctx = document.getElementById('swotChart').getContext('2d');
+                        function updateChart1() {
+                            debugger
+                            const ctx = document.getElementById('swotChart1').getContext('2d');
                             const analysis = appState1.currentAnalysis;
 
                             const data = {
@@ -1995,12 +2035,12 @@
                             };
 
                             // Destroy previous chart if it exists
-                            if (swotChart) {
-                                swotChart.destroy();
+                            if (swotChart1) {
+                                swotChart1.destroy();
                             }
 
                             // Create new chart
-                            swotChart = new Chart(ctx, {
+                            swotChart1 = new Chart(ctx, {
                                 type: 'doughnut',
                                 data: data,
                                 options: {
@@ -2024,7 +2064,7 @@
 
                         // Initialize chart on page load
                         window.addEventListener('load', function() {
-                            updateInfographics();
+                            updateInfographics1();
                         });
                     </script>
                 }
@@ -2541,7 +2581,7 @@
                                     dateInput.valueAsDate = new Date();
 
                                     // Initialize on page load
-                                            $(function() {
+                                       $(function() {
                                         debugger
                                         loadAnalyses();
                                         initChat();
@@ -2575,7 +2615,7 @@
                                             newAnalysis();
                                         }
                                     }
-
+                                    //psaveAnalyses
                                     // Save analyses to localStorage
                                     function saveAnalyses() {
                                         debugger
@@ -2583,7 +2623,7 @@
 
                                         updateDashboard();
                                     }
-
+                                  //  pnewAnalysis
                                     // Create a new analysis
                                     function newAnalysis() {
                                         debugger
@@ -2646,9 +2686,10 @@
                                             addBotMessage(`I've loaded the analysis for "${analysis.context.orgName || 'your organization'}". Where would you like to continue?`);
                                         }
                                     }
-
+                                    //psaveCurrentAnalysis
                                     // Save the current analysis
                                     function saveCurrentAnalysis() {
+                                        debugger
                                         // Update timestamp
                                         appState.currentAnalysis.updatedAt = new Date().toISOString();
 
@@ -2738,7 +2779,7 @@
                                         updateInfographics();
                                     }
 
-                                }
+                                
                                         function initializeDropDownTreeSelection(pestelUserArray) {
                                                                         debugger
                                                  var contextUList = @Html.Raw(Json.Serialize(Model.ContextUserList));
@@ -2814,7 +2855,7 @@
 
                                         saveCurrentAnalysis();
                                     }
-
+                                    //pupdateDashboard
                                     // Update dashboard metrics
                                     function updateDashboard() {
                                         debugger
@@ -2839,7 +2880,7 @@
                                         // Update history list
                                         updateHistoryList();
                                     }
-
+                                    //pupdateHistoryList
                                     // Update history list in dashboard
                                     function updateHistoryList() {
                                         debugger
@@ -3052,6 +3093,7 @@
                                     // PESTEL Analysis Functionality
                                     // Add item to a PESTEL category
                                     function addItem(category) {
+                                        debugger
                                         const input = document.getElementById(`new${capitalizeFirstLetter(category)}`);
                                         const text = input.value.trim();
 
@@ -3084,7 +3126,7 @@
                                             });
 
                                             // Save and update
-                                            saveCurrentAnalysis();
+                                        //    saveCurrentAnalysis();
                                             updateInfographics();
                                         }
                                     }
@@ -3331,6 +3373,7 @@
 
                                     // New analysis a
                                     document.getElementById('newAnalysisBtn').addEventListener('click', function() {
+                                        debugger
                                         if (confirm('Create a new analysis? Your current analysis will be saved automatically.')) {
                                             // Save current analysis first
                                             saveCurrentAnalysis();
@@ -3572,7 +3615,7 @@
 
                                     // Chart and Infographics
                                     let pestelChart;
-
+                                    /// pupdateinfo
                                     function updateInfographics() {
                                         // Update Impact Assessment
                                         updateImpactAssessment();
