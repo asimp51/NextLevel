@@ -413,6 +413,7 @@ select new OrganizationUnitDto
             organizationUnit.Products = input.Products;
 
             organizationUnit.PESTEL = JsonConvert.SerializeObject(input.PESTEL, Formatting.Indented);
+            organizationUnit.SWOT = JsonConvert.SerializeObject(input.SWOT, Formatting.Indented);
             organizationUnit.Stakeholders = JsonConvert.SerializeObject(input.Stakeholders, Formatting.Indented);
 
             await _lookup_organizationUnitRepository.UpdateAsync(organizationUnit);

@@ -992,20 +992,7 @@
                         // Initialize date to today
                         dateInput1.valueAsDate = new Date();
 
-                        // Initialize on page load
-                        // window.addEventListener('DOMContentLoaded', function() {
-                        // debugger
-                        //     loadAnalyses1();
-                        //     initChat1();
-                        //     updateDashboard1();
-
-                        //     // Set up event listeners for context fields
-                        //     orgNameInput.addEventListener('change', saveContext);
-                        //     industryInput.addEventListener('change', saveContext);
-                        //     dateInput.addEventListener('change', saveContext);
-                        //     teamInput.addEventListener('change', saveContext);
-                        //     descriptionInput.addEventListener('change', saveContext);
-                        // });
+                        
                                     $(function() {
                                        debugger
                                        loadAnalyses1();
@@ -1014,11 +1001,11 @@
 
                                        // Set up event listeners for context fields
                                                                
-                                       orgNameInput.addEventListener('change', saveContext);
-                                       industryInput.addEventListener('change', saveContext);
-                                       dateInput1.addEventListener('change', saveContext);
+                                       // orgNameInput.addEventListener('change', saveContext);
+                                       // industryInput.addEventListener('change', saveContext);
+                                       dateInput1.addEventListener('change', saveContext1);
                                        // teamInput.addEventListener('change', saveContext);
-                                       descriptionInput1.addEventListener('change', saveContext);
+                                       descriptionInput1.addEventListener('change', saveContext1);
                                   });
                         // Load analyses from localStorage
                         function loadAnalyses1() {
@@ -1081,15 +1068,15 @@
                             resetUI1();
 
                             // Add to analyses array if it's a brand new analysis
-                            if (!appState1.analyses.some(a => a.id === newId)) {
-                                appState1.analyses.unshift(appState1.currentAnalysis);
-                            }
+                            // if (!appState1.analyses.some(a => a.id === newId)) {
+                            //     appState1.analyses.unshift(appState1.currentAnalysis);
+                            // }
 
-                            saveAnalyses1();
-                            updateDashboard1();
+                            // saveAnalyses1();
+                            // updateDashboard1();
 
-                            // Add message to chat
-                            addBotMessage1("I've created a new SWOT analysis for you. Let's get started!");
+                            // // Add message to chat
+                            // addBotMessage1("I've created a new SWOT analysis for you. Let's get started!");
                         }
 
                         // Load an existing analysis
@@ -1214,7 +1201,7 @@
 
                             // Reset conversation
                             chatContainer1.innerHTML = '';
-                            addInitialBotMessage1();
+                          //  addInitialBotMessage1();
 
                             // Reset swot data
                             appState1.currentAnalysis.factors = {
@@ -1515,7 +1502,7 @@
                                 // khubtest
                                 // Save and update
                               //  saveCurrentAnalysis1();
-                              //  updateInfographics1();
+                                updateInfographics1();
                             }
                         }
 
@@ -1734,7 +1721,7 @@
                                 addBotMessage1(`Your analysis for "${analysis.context.orgName}" has been saved! Would you like me to help with strategic recommendations?`);
                             }, 1000);
                                        newAnalysis1();
-                                                  updateInfographics1();
+                                       updateInfographics1();
                      });
 
                         // New analysis a
@@ -2566,7 +2553,7 @@
                                             const orgNameInput = $("#organizationUnitId option:selected").text();
                                     const industryInput = document.getElementById('org-industry');
                                     const dateInput = document.getElementById('analysis-date');
-                                    const teamInput = document.getElementById('analysis-team');
+                                    // const teamInput = document.getElementById('analysis-team');
                                   //  const teamUserInput = document.getElementById('pestelselectedUserIds') ;
                                   //  const descriptionInput = document.getElementById('org-description');
 
@@ -2589,9 +2576,9 @@
 
                                         // Set up event listeners for context fields
                                         orgNameInput.addEventListener('change', saveContext);
-                                        industryInput.addEventListener('change', saveContext);
+                                        // industryInput.addEventListener('change', saveContext);
                                         dateInput.addEventListener('change', saveContext);
-                                        teamInput.addEventListener('change', saveContext);
+                                        // teamInput.addEventListener('change', saveContext);
                                        // teamUserInput.addEventListener('change', saveContext);
                                       //  descriptionInput.addEventListener('change', saveContext);
                                     });
@@ -2629,7 +2616,7 @@
                                         debugger
                                         const newId = Date.now().toString();
                                         const now = new Date().toISOString();
-                                                  const pestelUserId = pestelselectedUserIds.defaultValue;
+                                        
                                         appState.currentAnalysis = {
                                             id: newId,
                                             context: {
@@ -2650,7 +2637,7 @@
                                             conversation: [],
                                             createdAt: now,
                                             updatedAt: now,
-                                                      pesteluser:pestelUserId
+                                            pesteluser:''
                                         };
 
                                         appState.activeAnalysisId = newId;
@@ -2659,15 +2646,15 @@
                                         resetUI();
 
                                         // Add to analyses array if it's a brand new analysis
-                                        if (!appState.analyses.some(a => a.id === newId)) {
-                                            appState.analyses.unshift(appState.currentAnalysis);
-                                        }
+                                        // if (!appState.analyses.some(a => a.id === newId)) {
+                                        //     appState.analyses.unshift(appState.currentAnalysis);
+                                        // }
 
-                                        saveAnalyses();
-                                        updateDashboard();
+                                       // saveAnalyses();
+                                       // updateDashboard();
 
                                         // Add message to chat
-                                        addBotMessage("I've created a new PESTEL analysis for you. Let's get started!");
+                                      //  addBotMessage("I've created a new PESTEL analysis for you. Let's get started!");
                                     }
 
                                     // Load an existing analysis
@@ -2692,7 +2679,7 @@
                                         debugger
                                         // Update timestamp
                                         appState.currentAnalysis.updatedAt = new Date().toISOString();
-
+                                        appState.currentAnalysis.pesteluser =  pestelselectedUserIds.defaultValue;
                                         // Find and replace in analyses array
                                         const index = appState.analyses.findIndex(a => a.id === appState.currentAnalysis.id);
                                         if (index !== -1) {
@@ -2706,14 +2693,14 @@
 
                                         return appState.currentAnalysis;
                                     }
-                                                                    document.addEventListener("click", function(event) {
-                                                                        debugger
-                                                          if (event.target.closest(".delete-btn")) {
-                                                    event.preventDefault();
-                                                    const id = event.target.closest(".delete-btn").getAttribute("data-id");
-                                                    deleteAnalysis(id);
-                                                }
-                                            });
+                              document.addEventListener("click", function(event) {
+                                               debugger
+                                 if (event.target.closest(".delete-btn")) {
+                                          event.preventDefault();
+                                          const id = event.target.closest(".delete-btn").getAttribute("data-id");
+                                          deleteAnalysis(id);
+                                 }
+                              });
                                     // Delete an analysis
                                     function deleteAnalysis(analysisId) {
                                         appState.analyses = appState.analyses.filter(a => a.id !== analysisId);
@@ -2808,11 +2795,12 @@
                                         }
                                     // Reset UI
                                     function resetUI() {
+                                        debugger
                                         // Clear context fields
                                     //    orgNameInput.value = '';
                                      //   industryInput.value = '';
                                         dateInput.value = new Date().toISOString().split('T')[0];
-                                        teamInput.value = '';
+                                        // teamInput.value = '';
                                       //  descriptionInput.value = '';
 
                                         // Clear factors
@@ -2825,7 +2813,7 @@
 
                                         // Reset conversation
                                         chatContainer.innerHTML = '';
-                                        addInitialBotMessage();
+                                       // addInitialBotMessage();
 
                                         // Reset pestel data
                                         appState.currentAnalysis.factors = {
@@ -2847,9 +2835,9 @@
                                     function saveContext() {
                                         appState.currentAnalysis.context = {
                                             orgName: $("#organizationUnitId option:selected").text(),
-                                                    industry: $("#sector option:selected").text(),
+                                            // industry: $("#sector option:selected").text(),
                                             date: dateInput.value,
-                                            team: teamInput.value.trim(),
+                                            // team: teamInput.value.trim(),
                                          //   description: descriptionInput.value.trim()
                                         };
 
@@ -2984,6 +2972,7 @@
 
                                     // Add bot message to chat
                                     function addBotMessage(text, timestamp = null, saveToHistory = true) {
+                                          debugger
                                         const messageDiv = document.createElement('div');
                                         messageDiv.className = 'message message-bot';
 
@@ -3004,7 +2993,7 @@
                                                 text: text,
                                                 timestamp: now.toISOString()
                                             });
-
+                                            //lk
                                             saveCurrentAnalysis();
                                         }
 
@@ -3022,6 +3011,7 @@
 
                                     // Add user message to chat
                                     function addUserMessage(text, timestamp = null, saveToHistory = true) {
+                                          debugger
                                         const messageDiv = document.createElement('div');
                                         messageDiv.className = 'message message-user';
 
@@ -3045,7 +3035,7 @@
                                                 text: text,
                                                 timestamp: now.toISOString()
                                             });
-
+                                            debugger
                                             saveCurrentAnalysis();
                                         }
 
@@ -3077,6 +3067,7 @@
 
                                     // Send message function
                                     function sendMessage() {
+                                        debugger
                                         const message = userInput.value.trim();
 
                                         if (message) {
@@ -3369,6 +3360,8 @@
                                             // Add message to chat
                                          //   addBotMessage(`Your analysis for "${analysis.context.orgName}" has been saved! Would you like me to help with strategic recommendations?`);
                                         }, 1000);
+                                       newAnalysis();
+                                       updateInfographics();
                                     });
 
                                     // New analysis a
@@ -3376,7 +3369,7 @@
                                         debugger
                                         if (confirm('Create a new analysis? Your current analysis will be saved automatically.')) {
                                             // Save current analysis first
-                                            saveCurrentAnalysis();
+                                           // saveCurrentAnalysis();
 
                                             // Create new analysis
                                             newAnalysis();
@@ -3402,7 +3395,7 @@
 
                                             // Reset UI
                                             resetUI();
-
+                                            debugger
                                             // Save
                                             saveCurrentAnalysis();
 
@@ -3783,7 +3776,7 @@
         organizationUnit.LocationsList =LocationsList;
         organizationUnit.Stakeholders = document.querySelector('#tableContainer').innerHTML;
         organizationUnit.PESTEL = document.querySelector('#pestelData').innerHTML;
-        organizationUnit.SWOT = document.querySelector('#pestelData').innerHTML;
+        organizationUnit.SWOT = document.querySelector('#swotData').innerHTML;
 
 
         abp.ui.setBusy();
