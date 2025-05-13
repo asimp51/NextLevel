@@ -1912,6 +1912,7 @@
     <None Include="Areas\App\Views\Trainings\_CreateOrEditModal.cshtml" />
     <None Include="Areas\App\Views\Trainings\_GetDepartmentTrainigsList.cshtml" />
     <None Include="Areas\App\Views\Trainings\_GetDesignationTrainigsList.cshtml" />
+    <None Include="Areas\App\Views\Trainings\_QuizModal.cshtml" />
     <None Include="Areas\App\Views\Trainings\_ViewTrainingModal.cshtml" />
     <None Include="Areas\App\Views\TypeOfChanges\CreateOrEdit.cshtml" />
     <None Include="Areas\App\Views\TypeOfChanges\Index.cshtml" />

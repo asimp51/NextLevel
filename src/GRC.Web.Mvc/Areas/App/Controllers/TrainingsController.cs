@@ -20,6 +20,13 @@ using GRC.DocumentControl;
 using GRC.WorkManagement;
 using Microsoft.Extensions.Hosting;
 using System.IO;
+using Azure.AI.OpenAI;
+using Azure;
+using OpenAI.Chat;
+using Microsoft.Extensions.Configuration;
+using GRC.Configuration;
+using System.Reflection.Metadata;
+using Azure.Storage.Blobs;
 
 
 namespace GRC.Web.Areas.App.Controllers
@@ -32,12 +39,16 @@ namespace GRC.Web.Areas.App.Controllers
         private readonly IProjectFilesAppService _projectFilesAppService;
         private readonly IHostEnvironment _env;
         private readonly TenantManager _tenantManager;
-        public TrainingsController(TenantManager tenantManager, IHostEnvironment env,IProjectFilesAppService projectFilesAppService,ITrainingsAppService trainingsAppService)
+        private readonly IConfigurationRoot _appConfiguration;
+
+        public TrainingsController(IAppConfigurationAccessor configurationAccessor, TenantManager tenantManager, IHostEnvironment env,IProjectFilesAppService projectFilesAppService,ITrainingsAppService trainingsAppService)
         {
             _trainingsAppService = trainingsAppService;
             _projectFilesAppService = projectFilesAppService;
             _env = env;
             _tenantManager = tenantManager;
+            _appConfiguration = configurationAccessor.Configuration;
+
 
         }
 
@@ -118,6 +129,66 @@ namespace GRC.Web.Areas.App.Controllers
             }
         }
 
+
+        public async Task<PartialViewResult> Quiz(string Path,string Title)
+        {
+            ViewBag.Title = Title;
+
+            string blobContent;
+                     
+                blobContent = await ReadBlobFromUrlAsync(Path);
+            string prompt = @"Analyze the following document and generate 10 questions in the following format:
+
+{
+    id: ""q1-base"",
+    text: ""What is the primary purpose of ISO 19011?"",
+    options: [
+        { id: ""q1o1"", text: ""To certify management systems"" },
+        { id: ""q1o2"", text: ""To provide guidelines for auditing management systems"", isCorrect: true },
+        { id: ""q1o3"", text: ""To replace all other ISO standards"" },
+        { id: ""q1o4"", text: ""To create new management systems"" }
+    ],
+    explanation: ""ISO 19011 provides guidelines for auditing management systems, not for certification or creating new systems."",
+    documentReference: ""Page 10""
+}";
+
+            string endpoint = _appConfiguration["AzureOpenAI:EndPoint"];
+            string key = _appConfiguration["AzureOpenAI:Key"];
+            AzureOpenAIClient azureClient = null;
+
+            try
+            {
+                azureClient = new AzureOpenAIClient(new Uri(endpoint), new AzureKeyCredential(key));
+            }
+            catch (Exception ex)
+            {
+
+            }
+            ChatClient chatClient = azureClient.GetChatClient("MyNextLevelAIDeployment");
+            ChatMessage[] messages =
+               {
+                new UserChatMessage($"{prompt}\n\n{blobContent}")
+                };
+
+            ChatCompletion completion = chatClient.CompleteChat(messages);
+
+            var result = completion.Content[0].Text;
+            return PartialView("_QuizModal", result);
+
+        }
+
+
+        public async Task<string> ReadBlobFromUrlAsync(string blobUrl)
+        {
+            // Create BlobClient directly from URL
+            var blobClient = new BlobClient(new Uri(blobUrl));
+
+            // Download blob content
+            var response = await blobClient.DownloadContentAsync();
+
+            // Return content as string
+            return response.Value.Content.ToString();
+        }
 
         public async Task<PartialViewResult> GetDesignationTrainingsList(int Id)
         {

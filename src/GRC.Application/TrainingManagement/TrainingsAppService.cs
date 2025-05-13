@@ -39,6 +39,8 @@ using GRC.MRM;
 using GRC.MRM.Dtos;
 using GRC.WorkManagement;
 using GRC.DocumentControl;
+using Abp.Runtime.Security;
+using System.Security.Policy;
 
 namespace GRC.TrainingManagement
 {
@@ -620,25 +622,35 @@ namespace GRC.TrainingManagement
 
         public async Task<dynamic> GetTrainingList(int id)
         {
-            int test= 6;
+            var userDocTasks = (from t in _todolistRepository.GetAll()
+                                join ta in _todoAssigneeRepository.GetAll() on t.Id equals ta.TodolistId
+                                join pf in _projectFileRepository.GetAll() on new { P1 = (int)t.MasterRecordId, P2 = t.ModuleId }
+                                equals new { P1 = pf.Id, P2 = pf.ModuleId }
+                                where ta.UserId == id
+                                select new TodolistDto
+                                {
+                                    FileName = pf.FileName,
+                                    FileExtension = pf.FileExtension,
+                                    MasterRecordId = t.MasterRecordId,
+                                    FilePath = pf.FilePath
+                                }).ToList();
+
+            var UserDocTask = userDocTasks
+     .Select(x => new TodolistDto
+     {
+         FilePath = SimpleStringCipher.Instance.Decrypt(x.FilePath),
+         FileName = x.FileName,
+         FileExtension = x.FileExtension,
+         MasterRecordId = x.MasterRecordId
+     })
+     .ToList();
+
+
+
             var UserDetails = (from o3 in _lookup_userRepository.GetAll() 
                             join o6 in _organizationUnitRepository.GetAll() on o3.OrganizationUnitId equals o6.Id
                             join o7 in _ltDesignationRepository.GetAll() on o3.DesignationId equals o7.Id
-                           
-                            let UserDocTask= (from t in _todolistRepository.GetAll()
-                                            join ta in _todoAssigneeRepository.GetAll() on t.Id equals ta.TodolistId
-                                             join pf in _projectFileRepository.GetAll() on new { P1 = (int)t.MasterRecordId, P2 = t.ModuleId } equals new { P1 = pf.Id, P2 = pf.ModuleId }// into j3
-                                            where ta.UserId == id
-                                            
-                                              select new TodolistDto()
-                                            {
-                                               FileName= pf.FileName,
-                                              FileExtension=  pf.FileExtension,
-                                              MasterRecordId=  t.MasterRecordId
-
-                                            }).ToList()
-
-                               where o3.Id== id
+                             where o3.Id== id
                             select new UserEditDto
                             {
                                FullName= o3.FullName,
@@ -647,7 +659,7 @@ namespace GRC.TrainingManagement
                                Id = o3.Id,
                                ManagerId=o3.ManagerId,
                                EmailAddress=o3.EmailAddress,
-                               UserDocTask = ObjectMapper.Map<List<TodolistDto>>(UserDocTask),
+                               UserDocTask = UserDocTask,
 
                             }).FirstOrDefault();
 
