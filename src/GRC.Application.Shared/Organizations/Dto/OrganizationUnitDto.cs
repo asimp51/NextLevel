@@ -58,6 +58,8 @@ namespace GRC.Organizations.Dto
 
         public List<Locations> LocationsList { get; set; }
         public List<Standards> StandardsList { get; set; }
+        public virtual string PESTELData { get; set; }
+        public virtual string SWOTData { get; set; }
 
     }
     public class Standards

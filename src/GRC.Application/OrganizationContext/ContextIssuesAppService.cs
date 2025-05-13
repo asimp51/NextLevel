@@ -306,7 +306,8 @@ select new OrganizationUnitDto
     QualityPolicy = ou is OrganizationUnitExtended ? ((OrganizationUnitExtended)ou).QualityPolicy : null,
     Sector = ou is OrganizationUnitExtended ? ((OrganizationUnitExtended)ou).Sector : null,
     Sectors = ou is OrganizationUnitExtended ? ((OrganizationUnitExtended)ou).Sectors : null,
-
+    SWOTData = ou is OrganizationUnitExtended ? ((OrganizationUnitExtended)ou).SWOTData : null,
+    PESTELData = ou is OrganizationUnitExtended ? ((OrganizationUnitExtended)ou).PESTELData : null,
 }).FirstOrDefaultAsync();
 
             var output = new GetOrganizationUnitForEditOutput { ContextOfOrganization = ObjectMapper.Map<OrganizationUnitDto>(organizationUnits) };
@@ -343,6 +344,16 @@ select new OrganizationUnitDto
             if (output.ContextOfOrganization.SWOT != null)
             {
                 output.ContextOfOrganization.SWOT = JsonConvert.DeserializeObject<string>(output.ContextOfOrganization.SWOT);
+
+            }
+            if (output.ContextOfOrganization.SWOTData != null)
+            {
+                output.ContextOfOrganization.SWOTData = output.ContextOfOrganization.SWOTData;
+
+            }
+            if (output.ContextOfOrganization.PESTELData != null)
+            {
+                output.ContextOfOrganization.PESTELData = output.ContextOfOrganization.PESTELData;
 
             }
             return output;
@@ -415,7 +426,8 @@ select new OrganizationUnitDto
             organizationUnit.PESTEL = JsonConvert.SerializeObject(input.PESTEL, Formatting.Indented);
             organizationUnit.SWOT = JsonConvert.SerializeObject(input.SWOT, Formatting.Indented);
             organizationUnit.Stakeholders = JsonConvert.SerializeObject(input.Stakeholders, Formatting.Indented);
-
+            organizationUnit.SWOTData = input.SWOTData;
+            organizationUnit.PESTELData = input.PESTELData;          
             await _lookup_organizationUnitRepository.UpdateAsync(organizationUnit);
 
 
