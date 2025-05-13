@@ -47,11 +47,11 @@ namespace GRC.TrainingManagement
         {
 
             var filteredSkillSetRoles = _skillSetRoleRepository.GetAll()
-                        .Include(e => e.SkillSetFk)
-                        .Include(e => e.UserFk)
+                     //   .Include(e => e.SkillSetFk)
+                     //   .Include(e => e.UserFk)
                         .WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false)
                         .WhereIf(!string.IsNullOrWhiteSpace(input.SkillSetTitleFilter), e => e.SkillSetFk != null && e.SkillSetFk.Title == input.SkillSetTitleFilter)
-                        .WhereIf(!string.IsNullOrWhiteSpace(input.UserNameFilter), e => e.UserFk != null && e.UserFk.Name == input.UserNameFilter);
+                        .Where(c=>c.SkillSetId==input.skillset);
 
             var pagedAndFilteredSkillSetRoles = filteredSkillSetRoles
                 .OrderBy(input.Sorting ?? "id asc")
@@ -70,8 +70,11 @@ namespace GRC.TrainingManagement
                                 {
 
                                     Id = o.Id,
+                                    o.Target,
+                                    s1.CompetencyMatrixId,
+                                    o.UserId,
                                     SkillSetTitle = s1 == null || s1.Title == null ? "" : s1.Title.ToString(),
-                                    UserName = s4 == null || s4.Name == null ? "" : s4.Name.ToString()
+                                    UserName = s4 == null || s4.FullName == null ? "" : s4.FullName.ToString()
                                 };
 
             var totalCount = await filteredSkillSetRoles.CountAsync();
@@ -87,6 +90,8 @@ namespace GRC.TrainingManagement
                     {
 
                         Id = o.Id,
+                        Target  = o.CompetencyMatrixId,
+                        UserId = o.UserId,
                     },
                     SkillSetTitle = o.SkillSetTitle,
                     UserName = o.UserName

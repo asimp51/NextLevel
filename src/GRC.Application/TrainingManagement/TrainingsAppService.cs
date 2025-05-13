@@ -38,6 +38,7 @@ using System.Security.Cryptography;
 using GRC.MRM;
 using GRC.MRM.Dtos;
 using GRC.WorkManagement;
+using GRC.DocumentControl;
 
 namespace GRC.TrainingManagement
 {
@@ -61,8 +62,9 @@ namespace GRC.TrainingManagement
         private readonly IRepository<Todolist> _todolistRepository;
         private readonly IRepository<TodoAssignee> _todoAssigneeRepository;
         private readonly IRepository<ProjectFile> _projectFileRepository;
+        private readonly IRepository<DocumentManagement> _documentManagementRepository;
 
-        public TrainingsAppService(IRepository<ProjectFile> projectFileRepository,IRepository<TodoAssignee> todoAssigneeRepository,IRepository<Todolist> todolistRepository,IRepository<SkillSetResult> skillSetResultRepository,IStoreProcedureRepository storeProcedureRepository,IRepository<SkillsetCategory> skillsetCategoryRepository,IRepository<TrainingRegister> trainingRegisterRepository,IRepository<UserRole, long> userRoleRepository,IRepository<LTDesignation> ltDesignationRepository,IRepository<SkillSetTraining> skillSetTrainingRepository, IRepository<Role> roleRepository, IRepository<OrganizationUnit, long> organizationUnitRepository,IRepository<User, long> lookup_userRepository,IRepository<SkillSet> skillSetRepository,IRepository<SkillSetRole> skillSetRoleRepository,IRepository<Training> trainingRepository, ITrainingsExcelExporter trainingsExcelExporter)
+        public TrainingsAppService(IRepository<DocumentManagement> documentManagementRepository,IRepository<ProjectFile> projectFileRepository,IRepository<TodoAssignee> todoAssigneeRepository,IRepository<Todolist> todolistRepository,IRepository<SkillSetResult> skillSetResultRepository,IStoreProcedureRepository storeProcedureRepository,IRepository<SkillsetCategory> skillsetCategoryRepository,IRepository<TrainingRegister> trainingRegisterRepository,IRepository<UserRole, long> userRoleRepository,IRepository<LTDesignation> ltDesignationRepository,IRepository<SkillSetTraining> skillSetTrainingRepository, IRepository<Role> roleRepository, IRepository<OrganizationUnit, long> organizationUnitRepository,IRepository<User, long> lookup_userRepository,IRepository<SkillSet> skillSetRepository,IRepository<SkillSetRole> skillSetRoleRepository,IRepository<Training> trainingRepository, ITrainingsExcelExporter trainingsExcelExporter)
         {
             _skillSetResultRepository = skillSetResultRepository;
             _trainingRepository = trainingRepository;
@@ -81,6 +83,8 @@ namespace GRC.TrainingManagement
             _todolistRepository = todolistRepository;
             _todoAssigneeRepository = todoAssigneeRepository;
             _projectFileRepository = projectFileRepository;
+            _documentManagementRepository = documentManagementRepository;
+
         }
 
         public async Task<PagedResultDto<GetTrainingForViewDto>> GetAll(GetAllTrainingsInput input)
@@ -616,20 +620,21 @@ namespace GRC.TrainingManagement
 
         public async Task<dynamic> GetTrainingList(int id)
         {
+            int test= 6;
             var UserDetails = (from o3 in _lookup_userRepository.GetAll() 
                             join o6 in _organizationUnitRepository.GetAll() on o3.OrganizationUnitId equals o6.Id
                             join o7 in _ltDesignationRepository.GetAll() on o3.DesignationId equals o7.Id
                            
                             let UserDocTask= (from t in _todolistRepository.GetAll()
                                             join ta in _todoAssigneeRepository.GetAll() on t.Id equals ta.TodolistId
-                                            join pf in _projectFileRepository.GetAll() on new { P1 = (int?)t.MasterRecordId, P2 = t.ModuleId } equals new { P1 = pf.RecordId, P2 = pf.ModuleId } into j3
-                                            from s3 in j3.DefaultIfEmpty()
-                                              where t.ModuleId== (int)GRC.Status.ModuleStatusNames.ChatModuleName.Document && ta.UserId==id
-                                            select new
+                                             join pf in _projectFileRepository.GetAll() on new { P1 = (int)t.MasterRecordId, P2 = t.ModuleId } equals new { P1 = pf.Id, P2 = pf.ModuleId }// into j3
+                                            where ta.UserId == id
+                                            
+                                              select new TodolistDto()
                                             {
-                                                s3.FileName,
-                                                s3.FileExtension,
-                                                t.MasterRecordId
+                                               FileName= pf.FileName,
+                                              FileExtension=  pf.FileExtension,
+                                              MasterRecordId=  t.MasterRecordId
 
                                             }).ToList()
 

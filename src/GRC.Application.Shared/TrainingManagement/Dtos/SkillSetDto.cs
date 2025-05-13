@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using Abp.Application.Services.Dto;
 using GRC.Authorization.Users.Dto;
 using GRC.DocumentControl.Dtos;
+using GRC.LookUps.Dtos;
 using GRC.Organizations.Dto;
 
 namespace GRC.TrainingManagement.Dtos
@@ -43,9 +44,19 @@ namespace GRC.TrainingManagement.Dtos
 
         public List<SkillSetRoleDto> SkillSetRoleList { get; set; }
         public List<SkillSetResultDto> SkillSetResults { get; set; }
+        public List<SkillSetTrainingDto> SkillSetTrainings { get; set; }
+
+        
+        public string OrganizationUnits { get; set; }
+        public string Designations { get; set; }
+
+        public string Trainings { get; set; }
+        public string Users { get; set; }
 
 
         public List<OrganizationUnitDto> OrganizationUnitList { get; set; }
+        public List<LTDesignationDto> DesignationList { get; set; }
+
 
         public List<TrainingDto> TrainingList { get; set; }
 

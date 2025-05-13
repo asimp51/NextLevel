@@ -988,1204 +988,1151 @@
                     </div>
 
                     <script>
-                                 
-                              
-                        // Main application state
-                        const appState = {
-                            currentAnalysis: {
-                                id: null,
-                                context: {
-                                    orgName: '',
-                                    industry: '',
-                                    date: '',
-                                    team: '',
-                               //     description: ''
-                                },
-                                factors: {
-                                    political: [],
-                                    economic: [],
-                                    social: [],
-                                    technological: [],
-                                    environmental: [],
-                                    legal: []
-                                },
-                                conversation: [],
-                                createdAt: null,
-                                updatedAt: null,
-                                pesteluser:null
-                            },
-                            analyses: [],
-                            activeAnalysisId: null
-                        };
 
-                        // AI Assistant functionality
-                        const pestelQuestions = [
-                            "What political factors (government policies, regulations) might affect your business?",
-                            "What economic trends (inflation, exchange rates) could impact your operations?",
-                            "What social or cultural changes are affecting your customers' behavior?",
-                            "What technological innovations could disrupt or benefit your industry?",
-                            "What environmental concerns or regulations are relevant to your business?",
-                            "What legal changes (employment laws, consumer protection) should you consider?"
-                        ];
+                                                         $(function() {
+                                    // Main application state
+                                    const appState = {
+                                        currentAnalysis: {
+                                            id: null,
+                                            context: {
+                                                orgName: '',
+                                                industry: '',
+                                                date: '',
+                                                team: '',
+                                            },
+                                            factors: {
+                                                political: [],
+                                                economic: [],
+                                                social: [],
+                                                technological: [],
+                                                environmental: [],
+                                                legal: []
+                                            },
+                                            conversation: [],
+                                            createdAt: null,
+                                            updatedAt: null,
+                                            pesteluser: null
+                                        },
+                                        analyses: [],
+                                        activeAnalysisId: null
+                                    };
 
-                        let currentQuestion = 0;
-                        let userResponses = [];
+                                    // AI Assistant functionality
+                                    const pestelQuestions = [
+                                        "What political factors (government policies, regulations) might affect your business?",
+                                        "What economic trends (inflation, exchange rates) could impact your operations?",
+                                        "What social or cultural changes are affecting your customers' behavior?",
+                                        "What technological innovations could disrupt or benefit your industry?",
+                                        "What environmental concerns or regulations are relevant to your business?",
+                                        "What legal changes (employment laws, consumer protection) should you consider?"
+                                    ];
 
-                        // DOM Elements
-                        const chatContainer = document.getElementById('chatContainer');
-                        const userInput = document.getElementById('userInput');
-                        const sendBtn = document.getElementById('sendBtn');
-                        const typingIndicator = document.getElementById('typingIndicator');
-                                             //khu
-                        // Context fields 
-                                const orgNameInput = $("#organizationUnitId option:selected").text();
-                        const industryInput = document.getElementById('org-industry');
-                        const dateInput = document.getElementById('analysis-date');
-                        const teamInput = document.getElementById('analysis-team');
-                      //  const teamUserInput = document.getElementById('pestelselectedUserIds') ;
-                      //  const descriptionInput = document.getElementById('org-description');
+                                    let currentQuestion = 0;
+                                    let userResponses = [];
 
-                        // Dashboard elements
-                        const totalFactorsEl = document.getElementById('totalFactors');
-                        const activeAnalysisEl = document.getElementById('activeAnalysis');
-                        const savedCountEl = document.getElementById('savedCount');
-                        const lastUpdatedEl = document.getElementById('lastUpdated');
-                        const historyListEl = document.getElementById('historyList');
+                                    // DOM Elements
+                                    const chatContainer = $('#chatContainer');
+                                    const userInput = $('#userInput');
+                                    const sendBtn = $('#sendBtn');
+                                    const typingIndicator = $('#typingIndicator');
 
-                        // Initialize date to today
-                        dateInput.valueAsDate = new Date();
+                                    // Context fields
+                                    const orgNameInput = $("#organizationUnitId option:selected").text();
+                                    const industryInput = $('#org-industry');
+                                    const dateInput = $('#analysis-date');
+                                    const teamInput = $('#analysis-team');
 
-                        // Initialize on page load
-                                $(function() {
-                            debugger
-                            loadAnalyses();
-                            initChat();
-                            updateDashboard();
+                                    // Dashboard elements
+                                    const totalFactorsEl = $('#totalFactors');
+                                    const activeAnalysisEl = $('#activeAnalysis');
+                                    const savedCountEl = $('#savedCount');
+                                    const lastUpdatedEl = $('#lastUpdated');
+                                    const historyListEl = $('#historyList');
 
-                            // Set up event listeners for context fields
-                            orgNameInput.addEventListener('change', saveContext);
-                            industryInput.addEventListener('change', saveContext);
-                            dateInput.addEventListener('change', saveContext);
-                            teamInput.addEventListener('change', saveContext);
-                           // teamUserInput.addEventListener('change', saveContext);
-                          //  descriptionInput.addEventListener('change', saveContext);
-                        });
+                                    // Initialize date to today
+                                    dateInput.val(new Date().toISOString().split('T')[0]);
 
-                        // Load analyses from localStorage
-                        function loadAnalyses() {
-                            debugger;
-                            const savedAnalyses = localStorage.getItem('pestelAnalyses');
-                            if (savedAnalyses) {
-                                appState.analyses = JSON.parse(savedAnalyses);
+                                    // Initialize on page load
+                                    loadAnalyses();
+                                    initChat();
+                                    updateDashboard();
 
-                                // If there are saved analyses, load the most recent one
-                                if (appState.analyses.length > 0) {
-                                    loadAnalysis(appState.analyses[0].id);
-                                } else {
-                                    // Initialize a new analysis
-                                    newAnalysis();
-                                }
-                            } else {
-                                // Initialize a new analysis
-                                newAnalysis();
-                            }
-                        }
+                                    // Set up event listeners for context fields
+                                    $('#organizationUnitId').on('change', saveContext);
+                                    industryInput.on('change', saveContext);
+                                    dateInput.on('change', saveContext);
+                                    teamInput.on('change', saveContext);
 
-                        // Save analyses to localStorage
-                        function saveAnalyses() {
-                            debugger
-                            localStorage.setItem('pestelAnalyses', JSON.stringify(appState.analyses));
-                           
-                            updateDashboard();
-                        }
+                                    // Load analyses from localStorage
+                                    function loadAnalyses() {
+                                        const savedAnalyses = localStorage.getItem('pestelAnalyses');
+                                        if (savedAnalyses) {
+                                            appState.analyses = JSON.parse(savedAnalyses);
 
-                        // Create a new analysis
-                        function newAnalysis() {
-                            debugger
-                            const newId = Date.now().toString();
-                            const now = new Date().toISOString();
-                                      const pestelUserId = pestelselectedUserIds.defaultValue;
-                            appState.currentAnalysis = {
-                                id: newId,
-                                context: {
-                                    orgName: '',
-                                    industry: '',
-                                    date: dateInput.value,
-                                    team: '',
-                                //    description: ''
-                                },
-                                factors: {
-                                    political: [],
-                                    economic: [],
-                                    social: [],
-                                    technological: [],
-                                    environmental: [],
-                                    legal: []
-                                },
-                                conversation: [],
-                                createdAt: now,
-                                updatedAt: now,
-                                          pesteluser:pestelUserId
-                            };
-
-                            appState.activeAnalysisId = newId;
-
-                            // Reset UI
-                            resetUI();
-
-                            // Add to analyses array if it's a brand new analysis
-                            if (!appState.analyses.some(a => a.id === newId)) {
-                                appState.analyses.unshift(appState.currentAnalysis);
-                            }
-
-                            saveAnalyses();
-                            updateDashboard();
-
-                            // Add message to chat
-                            addBotMessage("I've created a new PESTEL analysis for you. Let's get started!");
-                        }
-
-                        // Load an existing analysis
-                        function loadAnalysis(analysisId) {
-                            debugger
-                            const analysis = appState.analyses.find(a => a.id === analysisId);
-                            if (analysis) {
-                                appState.currentAnalysis = JSON.parse(JSON.stringify(analysis));
-                                appState.activeAnalysisId = analysisId;
-
-                                // Update UI
-                                updateUIFromCurrentAnalysis();
-                                updateDashboard();
-
-                                // Add message to chat
-                                addBotMessage(`I've loaded the analysis for "${analysis.context.orgName || 'your organization'}". Where would you like to continue?`);
-                            }
-                        }
-
-                        // Save the current analysis
-                        function saveCurrentAnalysis() {
-                            // Update timestamp
-                            appState.currentAnalysis.updatedAt = new Date().toISOString();
-
-                            // Find and replace in analyses array
-                            const index = appState.analyses.findIndex(a => a.id === appState.currentAnalysis.id);
-                            if (index !== -1) {
-                                appState.analyses[index] = JSON.parse(JSON.stringify(appState.currentAnalysis));
-                            } else {
-                                appState.analyses.unshift(JSON.parse(JSON.stringify(appState.currentAnalysis)));
-                            }
-
-                            saveAnalyses();
-                            updateDashboard();
-
-                            return appState.currentAnalysis;
-                        }
-                                                        document.addEventListener("click", function(event) {
-                                                            debugger
-                                              if (event.target.closest(".delete-btn")) {
-                                        event.preventDefault();
-                                        const id = event.target.closest(".delete-btn").getAttribute("data-id");
-                                        deleteAnalysis(id);
+                                            // If there are saved analyses, load the most recent one
+                                            if (appState.analyses.length > 0) {
+                                                loadAnalysis(appState.analyses[0].id);
+                                            } else {
+                                                // Initialize a new analysis
+                                                newAnalysis();
+                                            }
+                                        } else {
+                                            // Initialize a new analysis
+                                            newAnalysis();
+                                        }
                                     }
-                                });
-                        // Delete an analysis
-                        function deleteAnalysis(analysisId) {
-                            appState.analyses = appState.analyses.filter(a => a.id !== analysisId);
 
-                            // If we're deleting the current analysis, create a new one
-                            if (appState.activeAnalysisId === analysisId) {
-                                newAnalysis();
-                            }
+                                    // Save analyses to localStorage
+                                    function saveAnalyses() {
+                                        localStorage.setItem('pestelAnalyses', JSON.stringify(appState.analyses));
+                                        updateDashboard();
+                                    }
 
-                            saveAnalyses();
-                        }
+                                    // Create a new analysis
+                                    function newAnalysis() {
+                                        const newId = Date.now().toString();
+                                        const now = new Date().toISOString();
+                                        const pestelUserId = pestelselectedUserIds.defaultValue;
 
-                        // Delete all analyses
-                        function deleteAllAnalyses() {
-                            if (confirm('Are you sure you want to delete all saved analyses? This cannot be undone.')) {
-                                appState.analyses = [];
-                                newAnalysis();
-                                saveAnalyses();
-                                document.getElementById('historyModal').classList.remove('show');
-                            }
-                        }
+                                        appState.currentAnalysis = {
+                                            id: newId,
+                                            context: {
+                                                orgName: '',
+                                                industry: '',
+                                                date: dateInput.val(),
+                                                team: '',
+                                            },
+                                            factors: {
+                                                political: [],
+                                                economic: [],
+                                                social: [],
+                                                technological: [],
+                                                environmental: [],
+                                                legal: []
+                                            },
+                                            conversation: [],
+                                            createdAt: now,
+                                            updatedAt: now,
+                                            pesteluser: pestelUserId
+                                        };
 
-                        // Update UI from current analysis
-                        function updateUIFromCurrentAnalysis() {
-                            debugger
-                            const analysis = appState.currentAnalysis;
+                                        appState.activeAnalysisId = newId;
 
-                            // Update context fields
-                          //  orgNameInput.value = analysis.context.orgName || '';
-                          //  industryInput.value = analysis.context.industry || '';
-                            dateInput.value = analysis.context.date || '';
-                            //teamInput.value = analysis.pesteluser || '';
-                            //khub
+                                        // Reset UI
+                                        resetUI();
 
+                                        // Add to analyses array if it's a brand new analysis
+                                        if (!appState.analyses.some(a => a.id === newId)) {
+                                            appState.analyses.unshift(appState.currentAnalysis);
+                                        }
+
+                                        saveAnalyses();
+                                        updateDashboard();
+
+                                        // Add message to chat
+                                        addBotMessage("I've created a new PESTEL analysis for you. Let's get started!");
+                                    }
+
+                                    // Load an existing analysis
+                                    function loadAnalysis(analysisId) {
+                                        const analysis = appState.analyses.find(a => a.id === analysisId);
+                                        if (analysis) {
+                                            appState.currentAnalysis = JSON.parse(JSON.stringify(analysis));
+                                            appState.activeAnalysisId = analysisId;
+
+                                            // Update UI
+                                            updateUIFromCurrentAnalysis();
+                                            updateDashboard();
+
+                                            // Add message to chat
+                                            addBotMessage(`I've loaded the analysis for "${analysis.context.orgName || 'your organization'}". Where would you like to continue?`);
+                                        }
+                                    }
+
+                                    // Save the current analysis
+                                    function saveCurrentAnalysis() {
+                                        // Update timestamp
+                                        appState.currentAnalysis.updatedAt = new Date().toISOString();
+
+                                        // Find and replace in analyses array
+                                        const index = appState.analyses.findIndex(a => a.id === appState.currentAnalysis.id);
+                                        if (index !== -1) {
+                                            appState.analyses[index] = JSON.parse(JSON.stringify(appState.currentAnalysis));
+                                        } else {
+                                            appState.analyses.unshift(JSON.parse(JSON.stringify(appState.currentAnalysis)));
+                                        }
+
+                                        saveAnalyses();
+                                        updateDashboard();
+
+                                        return appState.currentAnalysis;
+                                    }
+
+                                    $(document).on("click", ".delete-btn", function(event) {
+                                        event.preventDefault();
+                                        const id = $(this).attr("data-id");
+                                        deleteAnalysis(id);
+                                    });
+
+                                    // Delete an analysis
+                                    function deleteAnalysis(analysisId) {
+                                        appState.analyses = appState.analyses.filter(a => a.id !== analysisId);
+
+                                        // If we're deleting the current analysis, create a new one
+                                        if (appState.activeAnalysisId === analysisId) {
+                                            newAnalysis();
+                                        }
+
+                                        saveAnalyses();
+                                    }
+
+                                    // Delete all analyses
+                                    function deleteAllAnalyses() {
+                                        if (confirm('Are you sure you want to delete all saved analyses? This cannot be undone.')) {
+                                            appState.analyses = [];
+                                            newAnalysis();
+                                            saveAnalyses();
+                                            $('#historyModal').removeClass('show');
+                                        }
+                                    }
+
+                                    // Update UI from current analysis
+                                    function updateUIFromCurrentAnalysis() {
+                                        const analysis = appState.currentAnalysis;
+
+                                        // Update context fields
+                                        dateInput.val(analysis.context.date || '');
+
+                                        // Initialize dropdown tree selection
                                         initializeDropDownTreeSelection(analysis.pesteluser);
 
-                          //  descriptionInput.value = analysis.context.description || '';
-
-                            // Update factors
-                            renderFactors('political');
-                            renderFactors('economic');
-                            renderFactors('social');
-                            renderFactors('technological');
-                            renderFactors('environmental');
-                            renderFactors('legal');
-
-                            // Update conversation
-                            chatContainer.innerHTML = '';
-                            if (analysis.conversation.length > 0) {
-                                analysis.conversation.forEach(msg => {
-                                    if (msg.sender === 'user') {
-                                        addUserMessage(msg.text, msg.timestamp, false);
-                                    } else {
-                                        addBotMessage(msg.text, msg.timestamp, false);
-                                    }
-                                });
-                            } else {
-                                // Initial bot message if no conversation
-                                addInitialBotMessage(false);
-                            }
-
-                            // Update infographics
-                            updateInfographics();
-                        }
-
-                    }
-                            function initializeDropDownTreeSelection(pestelUserArray) {
-                                                            debugger
-                                     var contextUList = @Html.Raw(Json.Serialize(Model.ContextUserList));
-
-                                         let str_array = [];
-                                   if(pestelUserArray !==  "")
-                                      {
-
-                                          if (Array.isArray(pestelUserArray)) {
-                                                 str_array = pestelUserArray.map(String);
-                                          } else if (typeof pestelUserArray === 'string') {
-                                              str_array = pestelUserArray.split(',').map(s => s.trim());
-                                          } else {
-                                               console.warn('Invalid pestelUserValue:', pestelUserArray);
-                                               return;
-                                          }
-                                
-                                           var selectedIds = contextUList.filter(item => str_array.includes(item.userId)).map(item => item.id);
-
-                                           if (selectedIds) {
-
-                                                    dropDownTreeInstance.value = selectedIds;
-                                                                dropDownTreeInstance.dataBind();
-                                           }
-                                   }
-                            }
-                        // Reset UI
-                        function resetUI() {
-                            // Clear context fields
-                        //    orgNameInput.value = '';
-                         //   industryInput.value = '';
-                            dateInput.value = new Date().toISOString().split('T')[0];
-                            teamInput.value = '';
-                          //  descriptionInput.value = '';
-
-                            // Clear factors
-                            document.getElementById('politicalList').innerHTML = '';
-                            document.getElementById('economicList').innerHTML = '';
-                            document.getElementById('socialList').innerHTML = '';
-                            document.getElementById('technologicalList').innerHTML = '';
-                            document.getElementById('environmentalList').innerHTML = '';
-                            document.getElementById('legalList').innerHTML = '';
-
-                            // Reset conversation
-                            chatContainer.innerHTML = '';
-                            addInitialBotMessage();
-
-                            // Reset pestel data
-                            appState.currentAnalysis.factors = {
-                                political: [],
-                                economic: [],
-                                social: [],
-                                technological: [],
-                                environmental: [],
-                                legal: []
-                            };
-
-                            appState.currentAnalysis.conversation = [];
-
-                            // Update infographics
-                            updateInfographics();
-                        }
-
-                        // Save context from form fields
-                        function saveContext() {
-                            appState.currentAnalysis.context = {
-                                orgName: $("#organizationUnitId option:selected").text(),
-                                        industry: $("#sector option:selected").text(),
-                                date: dateInput.value,
-                                team: teamInput.value.trim(),
-                             //   description: descriptionInput.value.trim()
-                            };
-
-                            saveCurrentAnalysis();
-                        }
-
-                        // Update dashboard metrics
-                        function updateDashboard() {
-                            debugger
-                            // Total factors across all categories
-                            const totalFactors = Object.values(appState.currentAnalysis.factors).reduce((sum, arr) => sum + arr.length, 0);
-                            totalFactorsEl.textContent = totalFactors;
-
-                            // Active analysis name
-                            activeAnalysisEl.textContent = appState.currentAnalysis.context.orgName || 'New Analysis';
-
-                            // Number of saved analyses
-                            savedCountEl.textContent = appState.analyses.length;
-
-                            // Last updated time
-                            if (appState.currentAnalysis.updatedAt) {
-                                const date = new Date(appState.currentAnalysis.updatedAt);
-                                lastUpdatedEl.textContent = date.toLocaleDateString() + ' ' + date.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
-                            } else {
-                                lastUpdatedEl.textContent = 'Never';
-                            }
-
-                            // Update history list
-                            updateHistoryList();
-                        }
-
-                        // Update history list in dashboard
-                        function updateHistoryList() {
-                            debugger
-                            historyListEl.innerHTML = '';
-
-                            // Show only the most recent 3 analyses in the dashboard
-                            const recentAnalyses = appState.analyses.slice(0, 3);
-
-                            recentAnalyses.forEach(analysis => {
-                                const historyItem = document.createElement('div');
-                                historyItem.className = `history-item ${analysis.id === appState.activeAnalysisId ? 'active' : ''}`;
-                                historyItem.innerHTML = `
-                                    <div>
-                                        <div class="history-name">${analysis.context.orgName || 'Unnamed Analysis'}</div>
-                                        <div class="history-date">${new Date(analysis.createdAt).toLocaleDateString()}</div>
-                                    </div>
-                                                        <a class="item-btn delete-btn " data-id="${analysis.id}">
-                                        <i class="fas fa-trash"></i>
-                                    </a>
-                                `;
-
-                                // Add click handler to load analysis
-                                historyItem.addEventListener('click', (e) => {
-                                    debugger
-                                    // Don't load if clicking the delete a
-                                    if (!e.target.closest('.delete-btn')) {
-                                        loadAnalysis(analysis.id);
-                                    }
-                                });
-
-                                historyListEl.appendChild(historyItem);
-                            });
-
-                            // Add "View All" a if there are more analyses
-                            if (appState.analyses.length > 3) {
-                                const viewAllItem = document.createElement('div');
-                                viewAllItem.className = 'history-item';
-                                viewAllItem.innerHTML = `
-                                    <div style="text-align: center; width: 100%; color: var(--primary); font-weight: 500;">
-                                        View All Analyses (${appState.analyses.length})
-                                    </div>
-                                `;
-                                viewAllItem.addEventListener('click', showHistoryModal);
-                                historyListEl.appendChild(viewAllItem);
-                            }
-                        }
-
-                        // Show history modal with all analyses
-                        function showHistoryModal() {
-                            const modalHistoryList = document.getElementById('modalHistoryList');
-                            modalHistoryList.innerHTML = '';
-
-                            appState.analyses.forEach(analysis => {
-                                const historyItem = document.createElement('div');
-                                historyItem.className = `history-item ${analysis.id === appState.activeAnalysisId ? 'active' : ''}`;
-                                historyItem.innerHTML = `
-                                    <div>
-                                        <div class="history-name">${analysis.context.orgName || 'Unnamed Analysis'}</div>
-                                        <div class="history-date">${new Date(analysis.createdAt).toLocaleDateString()}</div>
-                                    </div>
-                                                        <a class="item-btn delete-btn" data-id="${analysis.id}">
-                                        <i class="fas fa-trash"></i>
-                                    </a>
-                                `;
-
-                                // Add click handler to load analysis
-                                historyItem.addEventListener('click', (e) => {
-                                    // Don't load if clicking the delete a
-                                    if (!e.target.closest('.delete-btn')) {
-                                        loadAnalysis(analysis.id);
-                                        document.getElementById('historyModal').classList.remove('show');
-                                    }
-                                });
-
-                                modalHistoryList.appendChild(historyItem);
-                            });
-
-                            document.getElementById('historyModal').classList.add('show');
-                        }
-
-                        // Initialize chat
-                        function initChat() {
-                            setTimeout(() => {
-                                askQuestion(currentQuestion);
-                            }, 1500);
-                        }
-
-                        // Ask a question from AI Assistant
-                        function askQuestion(index) {
-                            if (index >= pestelQuestions.length) {
-                                addBotMessage("Thank you for your answers! Now I can help generate a more comprehensive PESTEL analysis. Click 'Generate with AI' when you're ready.");
-                                return;
-                            }
-
-                            addBotMessage(pestelQuestions[index]);
-                            currentQuestion = index;
-
-                            // Scroll to bottom of chat
-                            chatContainer.scrollTop = chatContainer.scrollHeight;
-                        }
-
-                        // Add bot message to chat
-                        function addBotMessage(text, timestamp = null, saveToHistory = true) {
-                            const messageDiv = document.createElement('div');
-                            messageDiv.className = 'message message-bot';
-
-                            const now = new Date();
-                            const timeString = timestamp ? new Date(timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-
-                            messageDiv.innerHTML = `
-                                <div class="message-content bot-message">${text}</div>
-                                <div class="message-time">${timeString}</div>
-                            `;
-
-                            chatContainer.appendChild(messageDiv);
-
-                            // Save to conversation history
-                            if (saveToHistory) {
-                                appState.currentAnalysis.conversation.push({
-                                    sender: 'bot',
-                                    text: text,
-                                    timestamp: now.toISOString()
-                                });
-
-                                saveCurrentAnalysis();
-                            }
-
-                            // Show typing indicator
-                            typingIndicator.style.display = 'block';
-
-                            // Hide typing indicator after delay
-                            setTimeout(() => {
-                                typingIndicator.style.display = 'none';
-
-                                // Scroll to bottom of chat
-                                chatContainer.scrollTop = chatContainer.scrollHeight;
-                            }, 1000);
-                        }
-
-                        // Add user message to chat
-                        function addUserMessage(text, timestamp = null, saveToHistory = true) {
-                            const messageDiv = document.createElement('div');
-                            messageDiv.className = 'message message-user';
-
-                            const now = new Date();
-                            const timeString = timestamp ? new Date(timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-
-                            messageDiv.innerHTML = `
-                                <div class="message-content user-message">${text}</div>
-                                <div class="message-time">${timeString}</div>
-                            `;
-
-                            chatContainer.appendChild(messageDiv);
-
-                            // Store user response
-                            userResponses.push(text);
-
-                            // Save to conversation history
-                            if (saveToHistory) {
-                                appState.currentAnalysis.conversation.push({
-                                    sender: 'user',
-                                    text: text,
-                                    timestamp: now.toISOString()
-                                });
-
-                                saveCurrentAnalysis();
-                            }
-
-                            // Scroll to bottom of chat
-                            chatContainer.scrollTop = chatContainer.scrollHeight;
-                        }
-
-                        // Initial bot message
-                        function addInitialBotMessage(saveToHistory = true) {
-                            addBotMessage(`<strong>Welcome to your PESTEL analysis!</strong> I'm your AI strategy assistant. I can help you:
-                                <ul>
-                                    <li>Identify key factors for each PESTEL category</li>
-                                    <li>Analyze organizational impact</li>
-                                    <li>Generate strategic recommendations</li>
-                                    <li>Create professional visualizations</li>
-                                </ul>
-                                Start by adding your organizational context or ask me anything about your analysis.`, null, saveToHistory);
-                        }
-
-                        // Handle send a click
-                        sendBtn.addEventListener('click', sendMessage);
-
-                        // Handle Enter key in chat input
-                        userInput.addEventListener('keypress', function(e) {
-                            if (e.key === 'Enter') {
-                                sendMessage();
-                            }
-                        });
-
-                        // Send message function
-                        function sendMessage() {
-                            const message = userInput.value.trim();
-
-                            if (message) {
-                                addUserMessage(message);
-                                userInput.value = '';
-
-                                // Ask next question after delay
-                                setTimeout(() => {
-                                    askQuestion(currentQuestion + 1);
-                                }, 1000);
-                            }
-                        }
-
-                        // PESTEL Analysis Functionality
-                        // Add item to a PESTEL category
-                        function addItem(category) {
-                            const input = document.getElementById(`new${capitalizeFirstLetter(category)}`);
-                            const text = input.value.trim();
-
-                            if (text) {
-                                const list = document.getElementById(`${category}List`);
-                                const itemId = Date.now().toString(); // Unique ID for the item
-
-                                const itemDiv = document.createElement('div');
-                                itemDiv.className = 'item';
-                                itemDiv.id = `item-${itemId}`;
-                                itemDiv.innerHTML = `
-                                    <div class="item-text">${text}</div>
-                                    <div class="item-actions">
-                                        <a class="item-btn edit-btn" onclick="editItem('${category}', '${itemId}')">
-                                            <i class="fas fa-edit"></i>
-                                        </a>
-                                        <a class="item-btn delete-btn" onclick="removeItem('${category}', '${itemId}')">
-                                            <i class="fas fa-trash"></i>
-                                        </a>
-                                    </div>
-                                `;
-
-                                list.appendChild(itemDiv);
-                                input.value = ''; // Clear the input
-
-                                // Add to current analysis
-                                appState.currentAnalysis.factors[category].push({
-                                    id: itemId,
-                                    text: text
-                                });
-
-                                // Save and update
-                                saveCurrentAnalysis();
-                                updateInfographics();
-                            }
-                        }
-
-                        // Remove item from a PESTEL category
-                        function removeItem(category, itemId) {
-                            const item = document.getElementById(`item-${itemId}`);
-                            if (item) {
-                                item.remove();
-
-                                // Remove from current analysis
-                                appState.currentAnalysis.factors[category] = appState.currentAnalysis.factors[category].filter(item => item.id !== itemId);
-
-                                // Save and update
-                                saveCurrentAnalysis();
-                                updateInfographics();
-                            }
-                        }
-
-                        // Edit item in a PESTEL category
-                        function editItem(category, itemId) {
-                            debugger
-                            const item = document.getElementById(`item-${itemId}`);
-                            if (item) {
-                                const textElement = item.querySelector('.item-text');
-                                const currentText = textElement.textContent;
-                                const newText = prompt('Edit item:', currentText);
-
-                                if (newText !== null && newText.trim() !== '') {
-                                    textElement.textContent = newText.trim();
-
-                                    // Update current analysis
-                                    const itemIndex = appState.currentAnalysis.factors[category].findIndex(item => item.id === itemId);
-                                    if (itemIndex !== -1) {
-                                        appState.currentAnalysis.factors[category][itemIndex].text = newText.trim();
+                                        // Update factors
+                                        renderFactors('political');
+                                        renderFactors('economic');
+                                        renderFactors('social');
+                                        renderFactors('technological');
+                                        renderFactors('environmental');
+                                        renderFactors('legal');
+
+                                        // Update conversation
+                                        chatContainer.html('');
+                                        if (analysis.conversation.length > 0) {
+                                            analysis.conversation.forEach(msg => {
+                                                if (msg.sender === 'user') {
+                                                    addUserMessage(msg.text, msg.timestamp, false);
+                                                } else {
+                                                    addBotMessage(msg.text, msg.timestamp, false);
+                                                }
+                                            });
+                                        } else {
+                                            // Initial bot message if no conversation
+                                            addInitialBotMessage(false);
+                                        }
+
+                                        // Update infographics
+                                        updateInfographics();
                                     }
 
-                                    // Save and update
-                                    saveCurrentAnalysis();
-                                    updateInfographics();
-                                }
-                            }
-                        }
+                                    function initializeDropDownTreeSelection(pestelUserArray) {
+                                        var contextUList = @Html.Raw(Json.Serialize(Model.ContextUserList));
 
-                        // Render factors for a category
-                        function renderFactors(category) {
-                            debugger
-                            const listElement = document.getElementById(`${category}List`);
-                            listElement.innerHTML = '';
+                                        let str_array = [];
+                                        if (pestelUserArray !== "") {
+                                            if (Array.isArray(pestelUserArray)) {
+                                                str_array = pestelUserArray.map(String);
+                                            } else if (typeof pestelUserArray === 'string') {
+                                                str_array = pestelUserArray.split(',').map(s => s.trim());
+                                            } else {
+                                                console.warn('Invalid pestelUserValue:', pestelUserArray);
+                                                return;
+                                            }
 
-                            appState.currentAnalysis.factors[category].forEach((item) => {
-                                const itemDiv = document.createElement('div');
-                                itemDiv.className = 'item';
-                                itemDiv.id = `item-${item.id}`;
-                                itemDiv.innerHTML = `
-                                    <div class="item-text">${item.text}</div>
-                                    <div class="item-actions">
-                                        <a class="item-btn edit-btn" onclick="editItem('${category}', '${item.id}')">
-                                            <i class="fas fa-edit"></i>
-                                        </a>
-                                        <a class="item-btn delete-btn" onclick="removeItem('${category}', '${item.id}')">
-                                            <i class="fas fa-trash"></i>
-                                        </a>
-                                    </div>
-                                `;
+                                            var selectedIds = contextUList.filter(item => str_array.includes(item.userId)).map(item => item.id);
 
-                                listElement.appendChild(itemDiv);
-                            });
-                        }
+                                            if (selectedIds) {
+                                                dropDownTreeInstance.value = selectedIds;
+                                                dropDownTreeInstance.dataBind();
+                                            }
+                                        }
+                                    }
 
-                        // Capitalize first letter of a string
-                        function capitalizeFirstLetter(string) {
-                            return string.charAt(0).toUpperCase() + string.slice(1);
-                        }
+                                    // Reset UI
+                                    function resetUI() {
+                                        // Clear context fields
+                                        dateInput.val(new Date().toISOString().split('T')[0]);
+                                        teamInput.val('');
 
-                        // Generate AI analysis based on user responses
-                        document.getElementById('generateAI').addEventListener('click', function() {
-                            const topic = orgNameInput.value.trim();
+                                        // Clear factors
+                                        $('#politicalList').html('');
+                                        $('#economicList').html('');
+                                        $('#socialList').html('');
+                                        $('#technologicalList').html('');
+                                        $('#environmentalList').html('');
+                                        $('#legalList').html('');
 
-                            if (!topic) {
-                                alert('Please enter an organization name first.');
-                                return;
-                            }
+                                        // Reset conversation
+                                        chatContainer.html('');
+                                        addInitialBotMessage();
 
-                            if (userResponses.length < pestelQuestions.length) {
-                                alert('Please complete the conversation with the AI assistant first to get the best analysis.');
-                                return;
-                            }
+                                        // Reset pestel data
+                                        appState.currentAnalysis.factors = {
+                                            political: [],
+                                            economic: [],
+                                            social: [],
+                                            technological: [],
+                                            environmental: [],
+                                            legal: []
+                                        };
 
-                            // Show loading in the a
-                            const btn = this;
-                            const originalText = btn.innerHTML;
-                            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Analyzing...';
-                            btn.disabled = true;
+                                        appState.currentAnalysis.conversation = [];
 
-                            // Simulate API call delay
-                            setTimeout(() => {
-                                // Generate AI responses based on user input
-                                const aiPolitical = generateAIResponse('political', userResponses);
-                                const aiEconomic = generateAIResponse('economic', userResponses);
-                                const aiSocial = generateAIResponse('social', userResponses);
-                                const aiTechnological = generateAIResponse('technological', userResponses);
-                                const aiEnvironmental = generateAIResponse('environmental', userResponses);
-                                const aiLegal = generateAIResponse('legal', userResponses);
+                                        // Update infographics
+                                        updateInfographics();
+                                    }
 
-                                // Clear existing items
-                                appState.currentAnalysis.factors = {
-                                    political: [],
-                                    economic: [],
-                                    social: [],
-                                    technological: [],
-                                    environmental: [],
-                                    legal: []
-                                };
+                                    // Save context from form fields
+                                    function saveContext() {
+                                        appState.currentAnalysis.context = {
+                                            orgName: $("#organizationUnitId option:selected").text(),
+                                            industry: $("#sector option:selected").text(),
+                                            date: dateInput.val(),
+                                            team: teamInput.val().trim(),
+                                        };
 
-                                // Add AI-generated items
-                                aiPolitical.forEach(item => {
-                                    addAIItem('political', item);
-                                });
-                                debugger
-                                aiEconomic.forEach(item => {
-                                    addAIItem('economic', item);
-                                });
+                                        saveCurrentAnalysis();
+                                    }
 
-                                aiSocial.forEach(item => {
-                                    addAIItem('social', item);
-                                });
+                                    // Update dashboard metrics
+                                    function updateDashboard() {
+                                        // Total factors across all categories
+                                        const totalFactors = Object.values(appState.currentAnalysis.factors).reduce((sum, arr) => sum + arr.length, 0);
+                                        totalFactorsEl.text(totalFactors);
 
-                                aiTechnological.forEach(item => {
-                                    addAIItem('technological', item);
-                                });
+                                        // Active analysis name
+                                        activeAnalysisEl.text(appState.currentAnalysis.context.orgName || 'New Analysis');
 
-                                aiEnvironmental.forEach(item => {
-                                    addAIItem('environmental', item);
-                                });
+                                        // Number of saved analyses
+                                        savedCountEl.text(appState.analyses.length);
 
-                                aiLegal.forEach(item => {
-                                    addAIItem('legal', item);
-                                });
+                                        // Last updated time
+                                        if (appState.currentAnalysis.updatedAt) {
+                                            const date = new Date(appState.currentAnalysis.updatedAt);
+                                            lastUpdatedEl.text(date.toLocaleDateString() + ' ' + date.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'}));
+                                        } else {
+                                            lastUpdatedEl.text('Never');
+                                        }
 
-                                // Reset a
-                                btn.innerHTML = originalText;
-                                btn.disabled = false;
+                                        // Update history list
+                                        updateHistoryList();
+                                    }
 
-                                // Add message to chat
-                                addBotMessage("I've generated a PESTEL analysis based on our conversation. Feel free to edit or add more items!");
+                                    // Update history list in dashboard
+                                    function updateHistoryList() {
+                                        historyListEl.html('');
 
-                                // Save and update
-                                saveCurrentAnalysis();
-                                updateInfographics();
+                                        // Show only the most recent 3 analyses in the dashboard
+                                        const recentAnalyses = appState.analyses.slice(0, 3);
 
-                            }, 2000);
-                        });
+                                        recentAnalyses.forEach(analysis => {
+                                            const historyItem = $(`
+                                                <div class="history-item ${analysis.id === appState.activeAnalysisId ? 'active' : ''}">
+                                                    <div>
+                                                        <div class="history-name">${analysis.context.orgName || 'Unnamed Analysis'}</div>
+                                                        <div class="history-date">${new Date(analysis.createdAt).toLocaleDateString()}</div>
+                                                    </div>
+                                                    <a class="item-btn delete-btn" data-id="${analysis.id}">
+                                                        <i class="fas fa-trash"></i>
+                                                    </a>
+                                                </div>
+                                            `);
 
-                        // Helper function to add AI-generated items
-                        function addAIItem(category, text) {
-                            const itemId = Date.now().toString(); // Unique ID for the item
+                                            // Add click handler to load analysis
+                                            historyItem.on('click', function(e) {
+                                                // Don't load if clicking the delete a
+                                                if (!$(e.target).closest('.delete-btn').length) {
+                                                    loadAnalysis(analysis.id);
+                                                }
+                                            });
 
-                            // Add to current analysis
-                            appState.currentAnalysis.factors[category].push({
-                                id: itemId,
-                                text: text
-                            });
+                                            historyListEl.append(historyItem);
+                                        });
 
-                            // Render the item
-                            renderFactors(category);
-                        }
+                                        // Add "View All" a if there are more analyses
+                                        if (appState.analyses.length > 3) {
+                                            const viewAllItem = $(`
+                                                <div class="history-item">
+                                                    <div style="text-align: center; width: 100%; color: var(--primary); font-weight: 500;">
+                                                        View All Analyses (${appState.analyses.length})
+                                                    </div>
+                                                </div>
+                                            `);
+                                            viewAllItem.on('click', showHistoryModal);
+                                            historyListEl.append(viewAllItem);
+                                        }
+                                    }
 
-                        // Generate AI response based on category and user input
-                        function generateAIResponse(category, userInputs) {
-                            // In a real app, this would call an actual AI API
-                            // Here we simulate responses based on the category
+                                    // Show history modal with all analyses
+                                    function showHistoryModal() {
+                                        const modalHistoryList = $('#modalHistoryList');
+                                        modalHistoryList.html('');
 
-                            const responses = {
-                                political: [
-                                    userInputs[0] || "Government stability and policy changes",
-                                    "Tax policy and trade regulations",
-                                    "Political stability in key markets",
-                                    "Government's position on corporate responsibility"
-                                ],
-                                economic: [
-                                    userInputs[1] || "Economic growth trends",
-                                    "Inflation and interest rates",
-                                    "Exchange rate fluctuations",
-                                    "Unemployment and labor costs"
-                                ],
-                                social: [
-                                    userInputs[2] || "Demographic changes",
-                                    "Cultural attitudes and lifestyle trends",
-                                    "Consumer buying patterns",
-                                    "Health consciousness and welfare"
-                                ],
-                                technological: [
-                                    userInputs[3] || "Emerging technologies",
-                                    "Automation and AI developments",
-                                    "R&D activity in your industry",
-                                    "Technology infrastructure"
-                                ],
-                                environmental: [
-                                    userInputs[4] || "Climate change regulations",
-                                    "Sustainability initiatives",
-                                    "Waste management policies",
-                                    "Energy consumption trends"
-                                ],
-                                legal: [
-                                    userInputs[5] || "Employment laws",
-                                    "Consumer protection regulations",
-                                    "Health and safety requirements",
-                                    "Industry-specific regulations"
-                                ]
-                            };
+                                        appState.analyses.forEach(analysis => {
+                                            const historyItem = $(`
+                                                <div class="history-item ${analysis.id === appState.activeAnalysisId ? 'active' : ''}">
+                                                    <div>
+                                                        <div class="history-name">${analysis.context.orgName || 'Unnamed Analysis'}</div>
+                                                        <div class="history-date">${new Date(analysis.createdAt).toLocaleDateString()}</div>
+                                                    </div>
+                                                    <a class="item-btn delete-btn" data-id="${analysis.id}">
+                                                        <i class="fas fa-trash"></i>
+                                                    </a>
+                                                </div>
+                                            `);
 
-                            return responses[category];
-                        }
+                                            // Add click handler to load analysis
+                                            historyItem.on('click', function(e) {
+                                                // Don't load if clicking the delete a
+                                                if (!$(e.target).closest('.delete-btn').length) {
+                                                    loadAnalysis(analysis.id);
+                                                    $('#historyModal').removeClass('show');
+                                                }
+                                            });
 
-                        // Save analysis
-                        document.getElementById('saveBtn').addEventListener('click', function() {
-                           // const topic = orgNameInput.value.trim();
-                           debugger
-                            // if (!topic) {
-                            //     alert('Please enter an organization name first.');
-                            //     return;
-                            // }
+                                            modalHistoryList.append(historyItem);
+                                        });
 
-                            // Save context first
-                            saveContext();
+                                        $('#historyModal').addClass('show');
+                                    }
 
-                            // Show loading in the a
-                            const btn = this;
-                            const originalText = btn.innerHTML;
-                            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Saving...';
+                                    // Initialize chat
+                                    function initChat() {
+                                        setTimeout(() => {
+                                            askQuestion(currentQuestion);
+                                        }, 1500);
+                                    }
 
-                            // Simulate save delay
-                            setTimeout(() => {
-                                const analysis = saveCurrentAnalysis();
+                                    // Ask a question from AI Assistant
+                                    function askQuestion(index) {
+                                        if (index >= pestelQuestions.length) {
+                                            addBotMessage("Thank you for your answers! Now I can help generate a more comprehensive PESTEL analysis. Click 'Generate with AI' when you're ready.");
+                                            return;
+                                        }
 
-                                // Reset a
-                                btn.innerHTML = originalText;
+                                        addBotMessage(pestelQuestions[index]);
+                                        currentQuestion = index;
 
-                                // Add message to chat
-                             //   addBotMessage(`Your analysis for "${analysis.context.orgName}" has been saved! Would you like me to help with strategic recommendations?`);
-                            }, 1000);
-                        });
+                                        // Scroll to bottom of chat
+                                        chatContainer.scrollTop(chatContainer[0].scrollHeight);
+                                    }
 
-                        // New analysis a
-                        document.getElementById('newAnalysisBtn').addEventListener('click', function() {
-                            if (confirm('Create a new analysis? Your current analysis will be saved automatically.')) {
-                                // Save current analysis first
-                                saveCurrentAnalysis();
+                                    // Add bot message to chat
+                                    function addBotMessage(text, timestamp = null, saveToHistory = true) {
+                                        const now = new Date();
+                                        const timeString = timestamp ? new Date(timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 
-                                // Create new analysis
-                                newAnalysis();
-                            }
-                        });
+                                        const messageDiv = $(`
+                                            <div class="message message-bot">
+                                                <div class="message-content bot-message">${text}</div>
+                                                <div class="message-time">${timeString}</div>
+                                            </div>
+                                        `);
 
-                        // Reset all
-                        document.getElementById('resetBtn').addEventListener('click', function() {
-                            if (confirm('Are you sure you want to reset the current analysis? This will clear all your inputs and the chat history.')) {
-                                // Reset the current analysis
-                                appState.currentAnalysis.factors = {
-                                    political: [],
-                                    economic: [],
-                                    social: [],
-                                    technological: [],
-                                    environmental: [],
-                                    legal: []
-                                };
+                                        chatContainer.append(messageDiv);
 
-                                appState.currentAnalysis.conversation = [];
-                                userResponses = [];
-                                currentQuestion = 0;
+                                        // Save to conversation history
+                                        if (saveToHistory) {
+                                            appState.currentAnalysis.conversation.push({
+                                                sender: 'bot',
+                                                text: text,
+                                                timestamp: now.toISOString()
+                                            });
 
-                                // Reset UI
-                                resetUI();
+                                            saveCurrentAnalysis();
+                                        }
 
-                                // Save
-                                saveCurrentAnalysis();
+                                        // Show typing indicator
+                                        typingIndicator.show();
 
-                                // Restart questions
-                                setTimeout(() => {
-                                    askQuestion(currentQuestion);
-                                }, 1500);
-                            }
-                        });
+                                        // Hide typing indicator after delay
+                                        setTimeout(() => {
+                                            typingIndicator.hide();
+                                            // Scroll to bottom of chat
+                                            chatContainer.scrollTop(chatContainer[0].scrollHeight);
+                                        }, 1000);
+                                    }
 
-                        // Export analysis
-                        document.getElementById('exportBtn').addEventListener('click', function() {
-                            // Ensure we have the latest data
-                            saveContext();
+                                    // Add user message to chat
+                                    function addUserMessage(text, timestamp = null, saveToHistory = true) {
+                                        const now = new Date();
+                                        const timeString = timestamp ? new Date(timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 
-                            const analysis = appState.currentAnalysis;
-                            const dataStr = JSON.stringify(analysis, null, 2);
-                            const blob = new Blob([dataStr], { type: 'application/json' });
-                            const url = URL.createObjectURL(blob);
+                                        const messageDiv = $(`
+                                            <div class="message message-user">
+                                                <div class="message-content user-message">${text}</div>
+                                                <div class="message-time">${timeString}</div>
+                                            </div>
+                                        `);
 
-                            const a = document.createElement('a');
-                            a.href = url;
-                            a.download = `pestel-analysis-${analysis.context.orgName || 'analysis'}-${new Date().toISOString().split('T')[0]}.json`;
-                            document.body.appendChild(a);
-                            a.click();
-                            document.body.removeChild(a);
-                            URL.revokeObjectURL(url);
+                                        chatContainer.append(messageDiv);
 
-                            addBotMessage("Your analysis has been exported as a JSON file. You can import it later to continue working.");
-                        });
+                                        // Store user response
+                                        userResponses.push(text);
 
-                        // Visualize analysis
-                        document.getElementById('visualizeBtn').addEventListener('click', function() {
-                            showVisualization();
-                        });
+                                        // Save to conversation history
+                                        if (saveToHistory) {
+                                            appState.currentAnalysis.conversation.push({
+                                                sender: 'user',
+                                                text: text,
+                                                timestamp: now.toISOString()
+                                            });
 
-                        // Show visualization modal
-                        function showVisualization() {
-                            // Update data first
-                            saveContext();
+                                            saveCurrentAnalysis();
+                                        }
 
-                            const analysis = appState.currentAnalysis;
+                                        // Scroll to bottom of chat
+                                        chatContainer.scrollTop(chatContainer[0].scrollHeight);
+                                    }
 
-                            // Update visualization content
-                            document.getElementById('vizTitle').textContent = `PESTEL Analysis: ${analysis.context.orgName || 'Your Organization'}`;
-                            document.getElementById('vizSubtitle').textContent = analysis.context.industry ? `Industry: ${analysis.context.industry}` : 'Comprehensive strategic environmental scanning';
-                            document.getElementById('vizOrgName').textContent = analysis.context.orgName || 'Not specified';
-                            document.getElementById('vizIndustry').textContent = analysis.context.industry || 'Not specified';
-                            document.getElementById('vizDate').textContent = analysis.context.date ? new Date(analysis.context.date).toLocaleDateString() : 'Not specified';
-                            document.getElementById('vizTeam').textContent = analysis.context.team || 'Not specified';
+                                    // Initial bot message
+                                    function addInitialBotMessage(saveToHistory = true) {
+                                        addBotMessage(`<strong>Welcome to your PESTEL analysis!</strong> I'm your AI strategy assistant. I can help you:
+                                            <ul>
+                                                <li>Identify key factors for each PESTEL category</li>
+                                                <li>Analyze organizational impact</li>
+                                                <li>Generate strategic recommendations</li>
+                                                <li>Create professional visualizations</li>
+                                            </ul>
+                                            Start by adding your organizational context or ask me anything about your analysis.`, null, saveToHistory);
+                                    }
 
-                            // Update chart
-                            updateVizChart();
+                                    // Handle send button click
+                                    sendBtn.on('click', sendMessage);
 
-                            // Update impact assessment
-                            const vizImpactAssessment = document.getElementById('vizImpactAssessment');
-                            vizImpactAssessment.innerHTML = '';
+                                    // Handle Enter key in chat input
+                                    userInput.on('keypress', function(e) {
+                                        if (e.key === 'Enter') {
+                                            sendMessage();
+                                        }
+                                    });
 
-                            Object.entries(analysis.factors).forEach(([category, items]) => {
-                                const impactItem = document.createElement('div');
-                                impactItem.className = 'impact-item';
-                                impactItem.innerHTML = `
-                                    <div class="impact-label">${capitalizeFirstLetter(category)}</div>
-                                    <div class="impact-bar">
-                                        <div class="impact-fill" style="width: ${(items.length / Math.max(1, ...Object.values(analysis.factors).map(arr => arr.length))) * 100}%; background: var(--${category});"></div>
-                                    </div>
-                                    <div class="impact-value">${items.length}</div>
-                                `;
-                                vizImpactAssessment.appendChild(impactItem);
-                            });
+                                    // Send message function
+                                    function sendMessage() {
+                                        const message = userInput.val().trim();
 
-                            // Update key factors
-                            const vizKeyFactors = document.getElementById('vizKeyFactors');
-                            vizKeyFactors.innerHTML = '';
+                                        if (message) {
+                                            addUserMessage(message);
+                                            userInput.val('');
 
-                            Object.entries(analysis.factors).forEach(([category, items]) => {
-                                items.forEach(item => {
-                                    const factorEl = document.createElement('div');
-                                    factorEl.className = 'cloud-item';
-                                    factorEl.style.backgroundColor = `var(--${category})`;
-                                    factorEl.style.color = 'white';
-                                    factorEl.style.padding = '6px 12px';
-                                    factorEl.style.borderRadius = '20px';
-                                    factorEl.style.fontSize = '0.9rem';
-                                    factorEl.textContent = item.text;
-                                    vizKeyFactors.appendChild(factorEl);
-                                });
-                            });
+                                            // Ask next question after delay
+                                            setTimeout(() => {
+                                                askQuestion(currentQuestion + 1);
+                                            }, 1000);
+                                        }
+                                    }
 
-                            // Show modal
-                            document.getElementById('visualizationModal').classList.add('show');
-                        }
+                                    // PESTEL Analysis Functionality
+                                    // Add item to a PESTEL category
+                                    function addItem(category) {
+                                        const input = $(`#new${capitalizeFirstLetter(category)}`);
+                                        const text = input.val().trim();
 
-                        // Visualization chart instance
-                        let vizChart = null;
+                                        if (text) {
+                                            const list = $(`#${category}List`);
+                                            const itemId = Date.now().toString(); // Unique ID for the item
 
-                        // Update or create visualization chart
-                        function updateVizChart() {
-                            const ctx = document.getElementById('vizChart').getContext('2d');
-                            const analysis = appState.currentAnalysis;
+                                            const itemDiv = $(`
+                                                <div class="item" id="item-${itemId}">
+                                                    <div class="item-text">${text}</div>
+                                                    <div class="item-actions">
+                                                        <a class="item-btn edit-btn" onclick="editItem('${category}', '${itemId}')">
+                                                            <i class="fas fa-edit"></i>
+                                                        </a>
+                                                        <a class="item-btn delete-btn" onclick="removeItem('${category}', '${itemId}')">
+                                                            <i class="fas fa-trash"></i>
+                                                        </a>
+                                                    </div>
+                                                </div>
+                                            `);
 
-                            // Calculate factor counts for each category
-                            const data = {
-                                labels: ['Political', 'Economic', 'Social', 'Technological', 'Environmental', 'Legal'],
-                                datasets: [{
-                                    label: 'Factor Count',
-                                    data: [
-                                        analysis.factors.political.length,
-                                        analysis.factors.economic.length,
-                                        analysis.factors.social.length,
-                                        analysis.factors.technological.length,
-                                        analysis.factors.environmental.length,
-                                        analysis.factors.legal.length
-                                    ],
-                                    backgroundColor: [
-                                        'var(--political)',
-                                        'var(--economic)',
-                                        'var(--social)',
-                                        'var(--technological)',
-                                        'var(--environmental)',
-                                        'var(--legal)'
-                                    ],
-                                    borderWidth: 1
-                                }]
-                            };
+                                            list.append(itemDiv);
+                                            input.val(''); // Clear the input
 
-                            // Destroy previous chart if it exists
-                            if (vizChart) {
-                                vizChart.destroy();
-                            }
+                                            // Add to current analysis
+                                            appState.currentAnalysis.factors[category].push({
+                                                id: itemId,
+                                                text: text
+                                            });
 
-                            // Create new chart
-                            vizChart = new Chart(ctx, {
-                                type: 'bar',
-                                data: data,
-                                options: {
-                                    responsive: true,
-                                    maintainAspectRatio: false,
-                                    plugins: {
-                                        legend: {
-                                            display: false
-                                        },
-                                        tooltip: {
-                                            callbacks: {
-                                                label: function(context) {
-                                                    return `${context.label}: ${context.raw} items`;
+                                            // Save and update
+                                            saveCurrentAnalysis();
+                                            updateInfographics();
+                                        }
+                                    }
+
+                                    // Remove item from a PESTEL category
+                                    function removeItem(category, itemId) {
+                                        const item = $(`#item-${itemId}`);
+                                        if (item.length) {
+                                            item.remove();
+
+                                            // Remove from current analysis
+                                            appState.currentAnalysis.factors[category] = appState.currentAnalysis.factors[category].filter(item => item.id !== itemId);
+
+                                            // Save and update
+                                            saveCurrentAnalysis();
+                                            updateInfographics();
+                                        }
+                                    }
+
+                                    // Edit item in a PESTEL category
+                                    function editItem(category, itemId) {
+                                        const item = $(`#item-${itemId}`);
+                                        if (item.length) {
+                                            const textElement = item.find('.item-text');
+                                            const currentText = textElement.text();
+                                            const newText = prompt('Edit item:', currentText);
+
+                                            if (newText !== null && newText.trim() !== '') {
+                                                textElement.text(newText.trim());
+
+                                                // Update current analysis
+                                                const itemIndex = appState.currentAnalysis.factors[category].findIndex(item => item.id === itemId);
+                                                if (itemIndex !== -1) {
+                                                    appState.currentAnalysis.factors[category][itemIndex].text = newText.trim();
+                                                }
+
+                                                // Save and update
+                                                saveCurrentAnalysis();
+                                                updateInfographics();
+                                            }
+                                        }
+                                    }
+
+                                    // Render factors for a category
+                                    function renderFactors(category) {
+                                        const listElement = $(`#${category}List`);
+                                        listElement.html('');
+
+                                        appState.currentAnalysis.factors[category].forEach((item) => {
+                                            const itemDiv = $(`
+                                                <div class="item" id="item-${item.id}">
+                                                    <div class="item-text">${item.text}</div>
+                                                    <div class="item-actions">
+                                                        <a class="item-btn edit-btn" onclick="editItem('${category}', '${item.id}')">
+                                                            <i class="fas fa-edit"></i>
+                                                        </a>
+                                                        <a class="item-btn delete-btn" onclick="removeItem('${category}', '${item.id}')">
+                                                            <i class="fas fa-trash"></i>
+                                                        </a>
+                                                    </div>
+                                                </div>
+                                            `);
+
+                                            listElement.append(itemDiv);
+                                        });
+                                    }
+
+                                    // Capitalize first letter of a string
+                                    function capitalizeFirstLetter(string) {
+                                        return string.charAt(0).toUpperCase() + string.slice(1);
+                                    }
+
+                                    // Generate AI analysis based on user responses
+                                    $('#generateAI').on('click', function() {
+                                        const topic = orgNameInput.trim();
+
+                                        if (!topic) {
+                                            alert('Please enter an organization name first.');
+                                            return;
+                                        }
+
+                                        if (userResponses.length < pestelQuestions.length) {
+                                            alert('Please complete the conversation with the AI assistant first to get the best analysis.');
+                                            return;
+                                        }
+
+                                        // Show loading in the button
+                                        const btn = $(this);
+                                        const originalText = btn.html();
+                                        btn.html('<i class="fas fa-spinner fa-spin"></i> Analyzing...');
+                                        btn.prop('disabled', true);
+
+                                        // Simulate API call delay
+                                        setTimeout(() => {
+                                            // Generate AI responses based on user input
+                                            const aiPolitical = generateAIResponse('political', userResponses);
+                                            const aiEconomic = generateAIResponse('economic', userResponses);
+                                            const aiSocial = generateAIResponse('social', userResponses);
+                                            const aiTechnological = generateAIResponse('technological', userResponses);
+                                            const aiEnvironmental = generateAIResponse('environmental', userResponses);
+                                            const aiLegal = generateAIResponse('legal', userResponses);
+
+                                            // Clear existing items
+                                            appState.currentAnalysis.factors = {
+                                                political: [],
+                                                economic: [],
+                                                social: [],
+                                                technological: [],
+                                                environmental: [],
+                                                legal: []
+                                            };
+
+                                            // Add AI-generated items
+                                            aiPolitical.forEach(item => {
+                                                addAIItem('political', item);
+                                            });
+
+                                            aiEconomic.forEach(item => {
+                                                addAIItem('economic', item);
+                                            });
+
+                                            aiSocial.forEach(item => {
+                                                addAIItem('social', item);
+                                            });
+
+                                            aiTechnological.forEach(item => {
+                                                addAIItem('technological', item);
+                                            });
+
+                                            aiEnvironmental.forEach(item => {
+                                                addAIItem('environmental', item);
+                                            });
+
+                                            aiLegal.forEach(item => {
+                                                addAIItem('legal', item);
+                                            });
+
+                                            // Reset button
+                                            btn.html(originalText);
+                                            btn.prop('disabled', false);
+
+                                            // Add message to chat
+                                            addBotMessage("I've generated a PESTEL analysis based on our conversation. Feel free to edit or add more items!");
+
+                                            // Save and update
+                                            saveCurrentAnalysis();
+                                            updateInfographics();
+                                        }, 2000);
+                                    });
+
+                                    // Helper function to add AI-generated items
+                                    function addAIItem(category, text) {
+                                        const itemId = Date.now().toString(); // Unique ID for the item
+
+                                        // Add to current analysis
+                                        appState.currentAnalysis.factors[category].push({
+                                            id: itemId,
+                                            text: text
+                                        });
+
+                                        // Render the item
+                                        renderFactors(category);
+                                    }
+
+                                    // Generate AI response based on category and user input
+                                    function generateAIResponse(category, userInputs) {
+                                        // In a real app, this would call an actual AI API
+                                        // Here we simulate responses based on the category
+
+                                        const responses = {
+                                            political: [
+                                                userInputs[0] || "Government stability and policy changes",
+                                                "Tax policy and trade regulations",
+                                                "Political stability in key markets",
+                                                "Government's position on corporate responsibility"
+                                            ],
+                                            economic: [
+                                                userInputs[1] || "Economic growth trends",
+                                                "Inflation and interest rates",
+                                                "Exchange rate fluctuations",
+                                                "Unemployment and labor costs"
+                                            ],
+                                            social: [
+                                                userInputs[2] || "Demographic changes",
+                                                "Cultural attitudes and lifestyle trends",
+                                                "Consumer buying patterns",
+                                                "Health consciousness and welfare"
+                                            ],
+                                            technological: [
+                                                userInputs[3] || "Emerging technologies",
+                                                "Automation and AI developments",
+                                                "R&D activity in your industry",
+                                                "Technology infrastructure"
+                                            ],
+                                            environmental: [
+                                                userInputs[4] || "Climate change regulations",
+                                                "Sustainability initiatives",
+                                                "Waste management policies",
+                                                "Energy consumption trends"
+                                            ],
+                                            legal: [
+                                                userInputs[5] || "Employment laws",
+                                                "Consumer protection regulations",
+                                                "Health and safety requirements",
+                                                "Industry-specific regulations"
+                                            ]
+                                        };
+
+                                        return responses[category];
+                                    }
+
+                                    // Save analysis
+                                    $('#saveBtn').on('click', function() {
+                                        // Save context first
+                                        saveContext();
+
+                                        // Show loading in the button
+                                        const btn = $(this);
+                                        const originalText = btn.html();
+                                        btn.html('<i class="fas fa-spinner fa-spin"></i> Saving...');
+
+                                        // Simulate save delay
+                                        setTimeout(() => {
+                                            const analysis = saveCurrentAnalysis();
+
+                                            // Reset button
+                                            btn.html(originalText);
+                                        }, 1000);
+                                    });
+
+                                    // New analysis button
+                                    $('#newAnalysisBtn').on('click', function() {
+                                        if (confirm('Create a new analysis? Your current analysis will be saved automatically.')) {
+                                            // Save current analysis first
+                                            saveCurrentAnalysis();
+
+                                            // Create new analysis
+                                            newAnalysis();
+                                        }
+                                    });
+
+                                    // Reset all
+                                    $('#resetBtn').on('click', function() {
+                                        if (confirm('Are you sure you want to reset the current analysis? This will clear all your inputs and the chat history.')) {
+                                            // Reset the current analysis
+                                            appState.currentAnalysis.factors = {
+                                                political: [],
+                                                economic: [],
+                                                social: [],
+                                                technological: [],
+                                                environmental: [],
+                                                legal: []
+                                            };
+
+                                            appState.currentAnalysis.conversation = [];
+                                            userResponses = [];
+                                            currentQuestion = 0;
+
+                                            // Reset UI
+                                            resetUI();
+
+                                            // Save
+                                            saveCurrentAnalysis();
+
+                                            // Restart questions
+                                            setTimeout(() => {
+                                                askQuestion(currentQuestion);
+                                            }, 1500);
+                                        }
+                                    });
+
+                                    // Export analysis
+                                    $('#exportBtn').on('click', function() {
+                                        // Ensure we have the latest data
+                                        saveContext();
+
+                                        const analysis = appState.currentAnalysis;
+                                        const dataStr = JSON.stringify(analysis, null, 2);
+                                        const blob = new Blob([dataStr], { type: 'application/json' });
+                                        const url = URL.createObjectURL(blob);
+
+                                        const a = document.createElement('a');
+                                        a.href = url;
+                                        a.download = `pestel-analysis-${analysis.context.orgName || 'analysis'}-${new Date().toISOString().split('T')[0]}.json`;
+                                        document.body.appendChild(a);
+                                        a.click();
+                                        document.body.removeChild(a);
+                                        URL.revokeObjectURL(url);
+
+                                        addBotMessage("Your analysis has been exported as a JSON file. You can import it later to continue working.");
+                                    });
+
+                                    // Visualize analysis
+                                    $('#visualizeBtn').on('click', function() {
+                                        showVisualization();
+                                    });
+
+                                    // Show visualization modal
+                                    function showVisualization() {
+                                        // Update data first
+                                        saveContext();
+
+                                        const analysis = appState.currentAnalysis;
+
+                                        // Update visualization content
+                                        $('#vizTitle').text(`PESTEL Analysis: ${analysis.context.orgName || 'Your Organization'}`);
+                                        $('#vizSubtitle').text(analysis.context.industry ? `Industry: ${analysis.context.industry}` : 'Comprehensive strategic environmental scanning');
+                                        $('#vizOrgName').text(analysis.context.orgName || 'Not specified');
+                                        $('#vizIndustry').text(analysis.context.industry || 'Not specified');
+                                        $('#vizDate').text(analysis.context.date ? new Date(analysis.context.date).toLocaleDateString() : 'Not specified');
+                                        $('#vizTeam').text(analysis.context.team || 'Not specified');
+
+                                        // Update chart
+                                        updateVizChart();
+
+                                        // Update impact assessment
+                                        const vizImpactAssessment = $('#vizImpactAssessment');
+                                        vizImpactAssessment.html('');
+
+                                        Object.entries(analysis.factors).forEach(([category, items]) => {
+                                            const impactItem = $(`
+                                                <div class="impact-item">
+                                                    <div class="impact-label">${capitalizeFirstLetter(category)}</div>
+                                                    <div class="impact-bar">
+                                                        <div class="impact-fill" style="width: ${(items.length / Math.max(1, ...Object.values(analysis.factors).map(arr => arr.length))) * 100}%; background: var(--${category});"></div>
+                                                    </div>
+                                                    <div class="impact-value">${items.length}</div>
+                                                </div>
+                                            `);
+                                            vizImpactAssessment.append(impactItem);
+                                        });
+
+                                        // Update key factors
+                                        const vizKeyFactors = $('#vizKeyFactors');
+                                        vizKeyFactors.html('');
+
+                                        Object.entries(analysis.factors).forEach(([category, items]) => {
+                                            items.forEach(item => {
+                                                const factorEl = $(`
+                                                    <div class="cloud-item" style="background-color: var(--${category}); color: white; padding: 6px 12px; border-radius: 20px; font-size: 0.9rem;">
+                                                        ${item.text}
+                                                    </div>
+                                                `);
+                                                vizKeyFactors.append(factorEl);
+                                            });
+                                        });
+
+                                        // Show modal
+                                        $('#visualizationModal').addClass('show');
+                                    }
+
+                                    // Visualization chart instance
+                                    let vizChart = null;
+
+                                    // Update or create visualization chart
+                                    function updateVizChart() {
+                                        const ctx = $('#vizChart')[0].getContext('2d');
+                                        const analysis = appState.currentAnalysis;
+
+                                        // Calculate factor counts for each category
+                                        const data = {
+                                            labels: ['Political', 'Economic', 'Social', 'Technological', 'Environmental', 'Legal'],
+                                            datasets: [{
+                                                label: 'Factor Count',
+                                                data: [
+                                                    analysis.factors.political.length,
+                                                    analysis.factors.economic.length,
+                                                    analysis.factors.social.length,
+                                                    analysis.factors.technological.length,
+                                                    analysis.factors.environmental.length,
+                                                    analysis.factors.legal.length
+                                                ],
+                                                backgroundColor: [
+                                                    'var(--political)',
+                                                    'var(--economic)',
+                                                    'var(--social)',
+                                                    'var(--technological)',
+                                                    'var(--environmental)',
+                                                    'var(--legal)'
+                                                ],
+                                                borderWidth: 1
+                                            }]
+                                        };
+
+                                        // Destroy previous chart if it exists
+                                        if (vizChart) {
+                                            vizChart.destroy();
+                                        }
+
+                                        // Create new chart
+                                        vizChart = new Chart(ctx, {
+                                            type: 'bar',
+                                            data: data,
+                                            options: {
+                                                responsive: true,
+                                                maintainAspectRatio: false,
+                                                plugins: {
+                                                    legend: {
+                                                        display: false
+                                                    },
+                                                    tooltip: {
+                                                        callbacks: {
+                                                            label: function(context) {
+                                                                return `${context.label}: ${context.raw} items`;
+                                                            }
+                                                        }
+                                                    }
+                                                },
+                                                scales: {
+                                                    y: {
+                                                        beginAtZero: true,
+                                                        ticks: {
+                                                            precision: 0
+                                                        }
+                                                    }
                                                 }
                                             }
-                                        }
-                                    },
-                                    scales: {
-                                        y: {
-                                            beginAtZero: true,
-                                            ticks: {
-                                                precision: 0
-                                            }
-                                        }
+                                        });
                                     }
-                                }
-                            });
-                        }
 
-                        // Download visualization as image
-                        document.getElementById('downloadVizBtn').addEventListener('click', function() {
-                            const element = document.getElementById('visualizationContent');
+                                    // Download visualization as image
+                                    $('#downloadVizBtn').on('click', function() {
+                                        const element = $('#visualizationContent')[0];
 
-                            html2canvas(element, {
-                                scale: 2,
-                                logging: false,
-                                useCORS: true,
-                                allowTaint: true,
-                                scrollY: 0
-                            }).then(canvas => {
-                                const link = document.createElement('a');
-                                link.download = `pestel-analysis-${appState.currentAnalysis.context.orgName || 'analysis'}-${new Date().toISOString().split('T')[0]}.png`;
-                                link.href = canvas.toDataURL('image/png');
-                                link.click();
-                            });
-                        });
+                                        html2canvas(element, {
+                                            scale: 2,
+                                            logging: false,
+                                            useCORS: true,
+                                            allowTaint: true,
+                                            scrollY: 0
+                                        }).then(canvas => {
+                                            const link = document.createElement('a');
+                                            link.download = `pestel-analysis-${appState.currentAnalysis.context.orgName || 'analysis'}-${new Date().toISOString().split('T')[0]}.png`;
+                                            link.href = canvas.toDataURL('image/png');
+                                            link.click();
+                                        });
+                                    });
 
-                        // Close modals
-                        document.getElementById('closeHistoryModal').addEventListener('click', function() {
-                            document.getElementById('historyModal').classList.remove('show');
-                        });
+                                    // Close modals
+                                    $('#closeHistoryModal').on('click', function() {
+                                        $('#historyModal').removeClass('show');
+                                    });
 
-                        document.getElementById('closeVisualizationModal').addEventListener('click', function() {
-                            document.getElementById('visualizationModal').classList.remove('show');
-                        });
+                                    $('#closeVisualizationModal').on('click', function() {
+                                        $('#visualizationModal').removeClass('show');
+                                    });
 
-                        // Delete all analyses a
-                        document.getElementById('deleteAllBtn').addEventListener('click', deleteAllAnalyses);
+                                    // Delete all analyses button
+                                    $('#deleteAllBtn').on('click', deleteAllAnalyses);
 
-                        // Add event listeners for PESTEL item as
-                        document.getElementById('addPoliticalBtn').addEventListener('click', () => addItem('political'));
-                        document.getElementById('addEconomicBtn').addEventListener('click', () => addItem('economic'));
-                        document.getElementById('addSocialBtn').addEventListener('click', () => addItem('social'));
-                        document.getElementById('addTechnologicalBtn').addEventListener('click', () => addItem('technological'));
-                        document.getElementById('addEnvironmentalBtn').addEventListener('click', () => addItem('environmental'));
-                        document.getElementById('addLegalBtn').addEventListener('click', () => addItem('legal'));
+                                    // Add event listeners for PESTEL item buttons
+                                    $('#addPoliticalBtn').on('click', () => addItem('political'));
+                                    $('#addEconomicBtn').on('click', () => addItem('economic'));
+                                    $('#addSocialBtn').on('click', () => addItem('social'));
+                                    $('#addTechnologicalBtn').on('click', () => addItem('technological'));
+                                    $('#addEnvironmentalBtn').on('click', () => addItem('environmental'));
+                                    $('#addLegalBtn').on('click', () => addItem('legal'));
 
-                        // Allow pressing Enter in inputs to add items
-                        document.querySelectorAll('.item-input').forEach(input => {
-                            input.addEventListener('keypress', function(e) {
-                                if (e.key === 'Enter') {
-                                    const category = this.id.replace('new', '').toLowerCase();
-                                    addItem(category);
-                                }
-                            });
-                        });
+                                    // Allow pressing Enter in inputs to add items
+                                    $('.item-input').on('keypress', function(e) {
+                                        if (e.key === 'Enter') {
+                                            const category = this.id.replace('new', '').toLowerCase();
+                                            addItem(category);
+                                        }
+                                    });
 
-                        // Chart and Infographics
-                        let pestelChart;
+                                    // Chart and Infographics
+                                    let pestelChart;
 
-                        function updateInfographics() {
-                            // Update Impact Assessment
-                            updateImpactAssessment();
+                                    function updateInfographics() {
+                                        // Update Impact Assessment
+                                        updateImpactAssessment();
 
-                            // Update Chart
-                            updateChart();
+                                        // Update Chart
+                                        updateChart();
 
-                            // Update dashboard metrics
-                            updateDashboard();
-                        }
+                                        // Update dashboard metrics
+                                        updateDashboard();
+                                    }
 
-                        function updateImpactAssessment() {
-                            const analysis = appState.currentAnalysis;
+                                    function updateImpactAssessment() {
+                                        const analysis = appState.currentAnalysis;
 
-                            // Calculate impact scores
-                            const maxItems = Math.max(
-                                analysis.factors.political.length,
-                                analysis.factors.economic.length,
-                                analysis.factors.social.length,
-                                analysis.factors.technological.length,
-                                analysis.factors.environmental.length,
-                                analysis.factors.legal.length
-                            ) || 1; // Avoid division by zero
-                            debugger
-                            // Update each factor's impact visualization
-                            updateImpactBar('political', analysis.factors.political.length, maxItems);
-                            updateImpactBar('economic', analysis.factors.economic.length, maxItems);
-                            updateImpactBar('social', analysis.factors.social.length, maxItems);
-                            updateImpactBar('technological', analysis.factors.technological.length, maxItems);
-                            updateImpactBar('environmental', analysis.factors.environmental.length, maxItems);
-                            updateImpactBar('legal', analysis.factors.legal.length, maxItems);
-                        }
+                                        // Calculate impact scores
+                                        const maxItems = Math.max(
+                                            analysis.factors.political.length,
+                                            analysis.factors.economic.length,
+                                            analysis.factors.social.length,
+                                            analysis.factors.technological.length,
+                                            analysis.factors.environmental.length,
+                                            analysis.factors.legal.length
+                                        ) || 1; // Avoid division by zero
 
-                        function updateImpactBar(factor, count, max) {
-                            const percentage = Math.round((count / max) * 100);
-                            document.querySelector(`.${factor}-fill`).style.width = `${percentage}%`;
-                            document.querySelector(`.${factor}-fill`).parentElement.nextElementSibling.textContent = count;
-                        }
+                                        // Update each factor's impact visualization
+                                        updateImpactBar('political', analysis.factors.political.length, maxItems);
+                                        updateImpactBar('economic', analysis.factors.economic.length, maxItems);
+                                        updateImpactBar('social', analysis.factors.social.length, maxItems);
+                                        updateImpactBar('technological', analysis.factors.technological.length, maxItems);
+                                        updateImpactBar('environmental', analysis.factors.environmental.length, maxItems);
+                                        updateImpactBar('legal', analysis.factors.legal.length, maxItems);
+                                    }
 
-                        function updateChart() {
-                            const ctx = document.getElementById('pestelChart').getContext('2d');
-                            const analysis = appState.currentAnalysis;
+                                    function updateImpactBar(factor, count, max) {
+                                        const percentage = Math.round((count / max) * 100);
+                                        $(`.${factor}-fill`).css('width', `${percentage}%`);
+                                        $(`.${factor}-fill`).parent().next().text(count);
+                                    }
 
-                            const data = {
-                                labels: ['Political', 'Economic', 'Social', 'Technological', 'Environmental', 'Legal'],
-                                datasets: [{
-                                    data: [
-                                        analysis.factors.political.length,
-                                        analysis.factors.economic.length,
-                                        analysis.factors.social.length,
-                                        analysis.factors.technological.length,
-                                        analysis.factors.environmental.length,
-                                        analysis.factors.legal.length
-                                    ],
-                                    backgroundColor: [
-                                        'var(--political)',
-                                        'var(--economic)',
-                                        'var(--social)',
-                                        'var(--technological)',
-                                        'var(--environmental)',
-                                        'var(--legal)'
-                                    ],
-                                    borderWidth: 1
-                                }]
-                            };
+                                    function updateChart() {
+                                        const ctx = $('#pestelChart')[0].getContext('2d');
+                                        const analysis = appState.currentAnalysis;
 
-                            // Destroy previous chart if it exists
-                            if (pestelChart) {
-                                pestelChart.destroy();
-                            }
+                                        const data = {
+                                            labels: ['Political', 'Economic', 'Social', 'Technological', 'Environmental', 'Legal'],
+                                            datasets: [{
+                                                data: [
+                                                    analysis.factors.political.length,
+                                                    analysis.factors.economic.length,
+                                                    analysis.factors.social.length,
+                                                    analysis.factors.technological.length,
+                                                    analysis.factors.environmental.length,
+                                                    analysis.factors.legal.length
+                                                ],
+                                                backgroundColor: [
+                                                    'var(--political)',
+                                                    'var(--economic)',
+                                                    'var(--social)',
+                                                    'var(--technological)',
+                                                    'var(--environmental)',
+                                                    'var(--legal)'
+                                                ],
+                                                borderWidth: 1
+                                            }]
+                                        };
 
-                            // Create new chart
-                            pestelChart = new Chart(ctx, {
-                                type: 'doughnut',
-                                data: data,
-                                options: {
-                                    responsive: true,
-                                    maintainAspectRatio: false,
-                                    plugins: {
-                                        legend: {
-                                            position: 'bottom',
-                                        },
-                                        tooltip: {
-                                            callbacks: {
-                                                label: function(context) {
-                                                    return `${context.label}: ${context.raw} items`;
+                                        // Destroy previous chart if it exists
+                                        if (pestelChart) {
+                                            pestelChart.destroy();
+                                        }
+
+                                        // Create new chart
+                                        pestelChart = new Chart(ctx, {
+                                            type: 'doughnut',
+                                            data: data,
+                                            options: {
+                                                responsive: true,
+                                                maintainAspectRatio: false,
+                                                plugins: {
+                                                    legend: {
+                                                        position: 'bottom',
+                                                    },
+                                                    tooltip: {
+                                                        callbacks: {
+                                                            label: function(context) {
+                                                                return `${context.label}: ${context.raw} items`;
+                                                            }
+                                                        }
+                                                    }
                                                 }
                                             }
-                                        }
+                                        });
                                     }
-                                }
-                            });
-                        }
 
-                        // Initialize chart on page load
-                        window.addEventListener('load', function() {
-                            updateInfographics();
-                        });
+                                    // Initialize chart on page load
+                                    $(window).on('load', function() {
+                                        updateInfographics();
+                                    });
+                                });
                     </script>
                     }
                     else

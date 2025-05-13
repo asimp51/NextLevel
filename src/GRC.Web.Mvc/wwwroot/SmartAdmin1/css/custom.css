@@ -42315,3 +42315,158 @@ textarea.form-control {
         grid-template-columns: 1fr;
     }
 }
+
+/*   Quiz Css*/
+
+
+.quiz-popup {
+    display: none;
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 80%;
+    max-width: 800px;
+    background: white;
+    border-radius: 10px;
+    box-shadow: 0 5px 30px rgba(0,0,0,0.3);
+    z-index: 1000;
+    padding: 20px;
+    max-height: 90vh;
+    overflow-y: auto;
+}
+
+.quiz-overlay {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0,0,0,0.7);
+    z-index: 999;
+}
+
+/*.tab-container {
+    display: flex;
+    border-bottom: 1px solid #ddd;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+}
+
+.tab {
+    padding: 10px 20px;
+    cursor: pointer;
+    border: 1px solid transparent;
+    border-bottom: none;
+    border-radius: 5px 5px 0 0;
+    margin-right: 5px;
+    background: #f8f9fa;
+    white-space: nowrap;
+}
+
+    .tab.active {
+        background: white;
+        border-color: #ddd;
+        border-bottom-color: white;
+        margin-bottom: -1px;
+        font-weight: bold;
+    }*/
+
+/*.tab-content {
+    display: none;
+}
+
+    .tab-content.active {
+        display: block;
+    }*/
+
+.question-container {
+    margin-bottom: 20px;
+    padding: 15px;
+    border: 1px solid #eee;
+    border-radius: 5px;
+}
+
+.option-label {
+    display: block;
+    padding: 8px 15px;
+    margin: 5px 0;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: all 0.3s;
+}
+
+    .option-label:hover {
+        background: #f8f9fa;
+    }
+
+.option-input:checked + .option-label {
+    background: #e7f4ff;
+    border-color: #86b7fe;
+}
+
+.result-graph {
+    height: 300px;
+    margin: 20px 0;
+}
+
+.retake-btn {
+    margin-top: 20px;
+}
+
+.close-btn {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    background: none;
+    border: none;
+    font-size: 20px;
+    cursor: pointer;
+}
+
+.attempt-log {
+    max-height: 200px;
+    overflow-y: auto;
+    margin: 20px 0;
+    border: 1px solid #eee;
+    padding: 10px;
+    border-radius: 5px;
+}
+
+.attempt-item {
+    padding: 8px;
+    border-bottom: 1px solid #eee;
+}
+
+    .attempt-item:last-child {
+        border-bottom: none;
+    }
+
+.attempt-pass {
+    color: #28a745;
+    font-weight: bold;
+}
+
+.attempt-fail {
+    color: #dc3545;
+    font-weight: bold;
+}
+
+.attempt-date {
+    font-size: 0.9em;
+    color: #6c757d;
+}
+
+.highlight-current {
+    background-color: #fff8e1;
+    border-left: 3px solid #ffc107;
+}
+
+.no-quiz-available {
+    text-align: center;
+    padding: 20px;
+    color: #dc3545;
+    font-weight: bold;
+}

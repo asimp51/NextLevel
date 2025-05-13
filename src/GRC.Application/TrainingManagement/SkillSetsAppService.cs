@@ -36,6 +36,9 @@ using Newtonsoft.Json;
 using static Microsoft.EntityFrameworkCore.DbLoggerCategory;
 using System.ComponentModel.Design;
 using Abp.Collections.Extensions;
+using GRC.Organizations.Dto;
+using GRC.LookUps.Dtos;
+using GRC.Authorization.Users.Dto;
 
 namespace GRC.TrainingManagement
 {
@@ -56,8 +59,11 @@ namespace GRC.TrainingManagement
         private readonly IRepository<User, long> _userRepository;
         private readonly IRepository<OrganizationUnit, long> _lookup_organizationUnitRepository;
         private readonly IHttpContextAccessor _httpContextAccessor;
-        public SkillSetsAppService(IRepository<Todolist> todolistRepository ,IUnitOfWorkManager unitOfWorkManager,IRepository<SkillSetResult> skillSetResultRepository,IRepository<User, long> lookup_userRepository,IRepository<SkillsetCategory> skillsetCategoryRepository,IRepository<SkillSetTraining> skillSetTrainingRepository,IRepository<SkillSetRole> skillSetRoleRepository,IStoreProcedureRepository storeProcedureRepository, IRepository<SkillSet> skillSetRepository, ISkillSetsExcelExporter skillSetsExcelExporter, IRepository<LTDesignation> ltdesignationRepository, IRepository<User, long> userRepository, IHttpContextAccessor httpContextAccessor, IRepository<OrganizationUnit, long> lookup_organizationUnitRepository)
+        private readonly IRepository<Training> _trainingRepository;
+
+        public SkillSetsAppService(IRepository<Training> trainingRepository,IRepository<Todolist> todolistRepository ,IUnitOfWorkManager unitOfWorkManager,IRepository<SkillSetResult> skillSetResultRepository,IRepository<User, long> lookup_userRepository,IRepository<SkillsetCategory> skillsetCategoryRepository,IRepository<SkillSetTraining> skillSetTrainingRepository,IRepository<SkillSetRole> skillSetRoleRepository,IStoreProcedureRepository storeProcedureRepository, IRepository<SkillSet> skillSetRepository, ISkillSetsExcelExporter skillSetsExcelExporter, IRepository<LTDesignation> ltdesignationRepository, IRepository<User, long> userRepository, IHttpContextAccessor httpContextAccessor, IRepository<OrganizationUnit, long> lookup_organizationUnitRepository)
         {
+            _trainingRepository = trainingRepository;
             _todolistRepository = todolistRepository;
             _skillSetRepository = skillSetRepository;
             _skillSetsExcelExporter = skillSetsExcelExporter;
@@ -78,6 +84,8 @@ namespace GRC.TrainingManagement
         public async Task<PagedResultDto<GetSkillSetForViewDto>> GetAll(GetAllSkillSetsInput input)
         {
            
+           
+            
             var filteredSkillSets = _skillSetRepository.GetAll()
 
 
@@ -99,11 +107,20 @@ namespace GRC.TrainingManagement
             var skillSets = from o in pagedAndFilteredSkillSets
                             join o1 in _skillsetCategoryRepository.GetAll() on o.SkillsetCategoryId equals o1.Id into j1
                             from s1 in j1.DefaultIfEmpty()
-                          
+
                             join o3 in _lookup_userRepository.GetAll() on o.CreatorUserId equals o3.Id into j3
                             from s3 in j3.DefaultIfEmpty()
-                            join o4 in _lookup_userRepository.GetAll() on o.LastModifierUserId equals o4.Id into j4
-                            from s4 in j4.DefaultIfEmpty()
+                            //join o4 in _lookup_userRepository.GetAll() on o.LastModifierUserId equals o4.Id into j4
+                            //from s4 in j4.DefaultIfEmpty()
+
+                           let Trainings = _trainingRepository.GetAll().Where(c=> o.SkillSetTrainings.Where(e=>e.SkillSetId==o.Id).Select(d => d.TrainingId).Contains(c.Id)).ToList()
+
+                            let Departments = _lookup_organizationUnitRepository.GetAll().Where(c => o.SkillSetRoles.Where(e=>e.SkillSetId== o.Id).Select(d=>d.OrganizationUnitId).Contains(c.Id)).ToList()
+
+                            let Designations = _ltdesignationRepository.GetAll().Where(c => o.SkillSetRoles.Where(e => e.SkillSetId == o.Id).Select(d => d.LTDesignationId).Contains(c.Id)).ToList()
+
+                            let Users = _lookup_userRepository.GetAll().Where(c => o.SkillSetRoles.Where(e => e.SkillSetId == o.Id).Select(d => d.UserId).Contains(c.Id)).ToList()
+
                             select new
                             {
 
@@ -120,8 +137,11 @@ namespace GRC.TrainingManagement
                                 o.LastModificationTime,
                                 o.LastModifierUserId,
                                 CreatorName = s3 == null || s3.FullName == null ? "" : s3.FullName.ToString(),
-                                ModifierName = s4 == null || s4.FullName == null ? "" : s4.FullName.ToString(),
-
+                             //   ModifierName = s4 == null || s4.FullName == null ? "" : s4.FullName.ToString(),
+                                Trainings= Trainings,
+                                Departments = Departments, //string.Join(", ", Departments.Select(t => t.DisplayName)),
+                                Designations = Designations,//string.Join(", ", Designations.Select(t => t.DesignationTitle)),
+                                Users = Users //string.Join(", ", Users.Select(t => t.FullName))
 
                             };
 
@@ -149,10 +169,14 @@ namespace GRC.TrainingManagement
                         LastModifierUserId = o.LastModifierUserId,
                         CreatorName=o.CreatorName,
                         CategoryName = o.CategoryName,
-                        ModifierName = o.ModifierName,
+                      //  ModifierName = o.ModifierName,
                         DesignationCount= o.SkillSetRoles.GroupBy(c => c.LTDesignationId).Count(),
                         DepartmentCount= o.SkillSetRoles.GroupBy(c => c.OrganizationUnitId).Count(),
                         PersonnelCount = o.SkillSetRoles.Select(c=>c.UserId).Count(),
+                        Trainings = string.Join(", ", o.Trainings.Select(t => t.Title)),
+                        OrganizationUnits = string.Join(", ", o.Departments.Select(t => t.DisplayName)),
+                        Designations= string.Join(", ", o.Designations.Select(t => t.DesignationTitle)),
+                        Users= string.Join(", ", o.Users.Select(t => t.FullName))
                     },
                          CategoryName = o.CategoryName,
 
@@ -385,7 +409,7 @@ namespace GRC.TrainingManagement
 
             using (var unitOfWork = _unitOfWorkManager.Begin())
             {
-                await _skillSetRoleRepository.DeleteAsync(c => c.SkillSetId == input.Id);
+             //   await _skillSetRoleRepository.DeleteAsync(c => c.SkillSetId == input.Id);
                 await _unitOfWorkManager.Current.SaveChangesAsync();
 
                 unitOfWork.Complete();
@@ -437,6 +461,35 @@ namespace GRC.TrainingManagement
 
 
         }
+
+        public  async Task UpdateSkillSet(CreateOrEditSkillSetDto input)
+        {
+
+            using (var unitOfWork = _unitOfWorkManager.Begin())
+            {
+                foreach (var itm in input.User)
+                {
+                    var user = await UserManager.GetUserByIdAsync((long)itm);
+                    SkillSetRole Skillsetrole = new SkillSetRole();
+                    Skillsetrole.SkillSetId = (int)input.Id;
+                    Skillsetrole.UserId = itm;
+                    Skillsetrole.LTDesignationId = user.DesignationId;
+                    Skillsetrole.OrganizationUnitId = user.OrganizationUnitId;
+                    Skillsetrole.Target = input.Target;
+                    if (AbpSession.TenantId != null)
+                    {
+                        Skillsetrole.TenantId = (int?)AbpSession.TenantId;
+                    }
+                    await _skillSetRoleRepository.InsertOrUpdateAsync(Skillsetrole);
+                    await _unitOfWorkManager.Current.SaveChangesAsync();
+
+                    unitOfWork.Complete();
+                }
+
+             }
+
+        }
+
 
         [AbpAuthorize(AppPermissions.Pages_SkillSets_Delete)]
         public async Task Delete(EntityDto input)

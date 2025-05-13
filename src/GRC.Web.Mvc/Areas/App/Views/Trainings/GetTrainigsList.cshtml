@@ -335,16 +335,8 @@
                                 <div id="panel-2" class="" data-panel-collapsed data-panel-fullscreen data-panel-close>
 
                                     <div class="panel-content">
-                                        <table id="TrainingRequiredsTable" class="table m-0 table-sm table-striped table-light table-bordered table-hover w-100 dt-responsive nowrap">
-                                            <thead>
-                                                <tr>
-                                                    <th>Name</th>
+                                        <div id="calendar"></div>
 
-                                                    <th>Action</th>
-
-                                                </tr>
-                                            <thead>
-                                        </table>
 
 
                                     </div>
@@ -359,6 +351,7 @@
                                             <thead>
                                                 <tr>
                                                     <th>@L("FileName")</th>
+                                                    <th>@L("Status")</th>
 
                                                     <th>@L("Actions")</th>
 
@@ -395,18 +388,21 @@
                                                                     <span><img width="20px" src="/images/pdf.png" />@itm.FileName</span>
 
                                                                 }
-                                                                else
+                                                              @*   else
                                                                 {
 
                                                                     <span><img width="20px" src="@itm.URL" />@itm.FileName</span>
 
-                                                                }
+                                                                } *@
+
+                                                            </td>
+                                                            <td>
 
                                                             </td>
 
-
                                                             <td>
-                                                                <a asp-controller="Trainings" asp-action="ViewFile" asp-route-id="@itm.MasterRecordId" target="_blank" title="@itm.FileName" class="download mr-2"><i class="fas fa-eye"></i></a>
+                                                                <a asp-controller="Trainings" asp-action="ViewFile" asp-route-id="@itm.MasterRecordId" target="_blank" title="@itm.FileName" class="download mr-2">View</a>
+                                                                <a asp-controller="Trainings" asp-action="ViewFile" asp-route-id="@itm.MasterRecordId" target="_blank" title="@itm.FileName" class="download mr-2">Quiz</a>
 
 
                                                             </td>

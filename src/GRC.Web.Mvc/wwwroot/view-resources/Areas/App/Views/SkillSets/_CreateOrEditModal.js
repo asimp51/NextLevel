@@ -56,7 +56,28 @@
             }
          });
 
-       
+        $(document).on('change', '#competencyMatrixId1', function (e) {
+            $("#SkillSet_Target1").val((this.value - 1));
+            debugger;
+
+            if (this.value == 1) {
+                $("#SkillSet_Target1").css({ "background": "rgb(167,166,167)", "color": "white" });
+            }
+            else if (this.value == 2) {
+                $("#SkillSet_Target1").css({ "background": "rgb(181,7,7)", "color": "white" });
+            }
+            else if (this.value == 3) {
+                $("#SkillSet_Target1").css({ "background": "rgb(233,144,19)", "color": "white" });
+            }
+            else if (this.value == 4) {
+                $("#SkillSet_Target1").css({ "background": "rgb(98,195,46)", "color": "white" });
+            }
+            else {
+                $("#SkillSet_Target1").css({ "background": "rgb(106,50,156)", "color": "white" });
+
+            }
+        });
+
 		
         function formatState(item) {
             if (typeof item.children != 'undefined') {
@@ -207,7 +228,11 @@
             templateSelection: formatState4
 
         });
-        
+        $("#competencyMatrixId1").select2({
+            templateResult: formatState2,
+            templateSelection: formatState2
+
+        });
          $("#competencyMatrixId").select2({
             templateResult: formatState2,
             templateSelection: formatState2
