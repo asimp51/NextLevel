@@ -18055,6 +18055,9 @@ namespace GRC.Migrations
                     b.Property<string>("PESTELAnalyses")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("PESTELData")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("Products")
                         .HasColumnType("nvarchar(max)")
                         .HasMaxLength(65536);
@@ -18067,6 +18070,9 @@ namespace GRC.Migrations
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("SWOTAnalyses")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("SWOTData")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("Scope")
