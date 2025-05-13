@@ -117,48 +117,6 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
-  <data name="customSqlQuery1.Sql" xml:space="preserve">
-    <value>SELECT 
-    Id, 
-    u.Name + ' ' + u.Surname AS FullName,
-    u.ParentOrganizationUnitId ,
-    u.OrganizationUnitId,
-    u.IsDeleted,
-    u.TenantId
-FROM 
-    dbo.AbpUsers AS u
-WHERE 
-    u.IsDeleted &lt;&gt; 1 
-    AND u.ParentOrganizationUnitId IS NOT NULL
-    AND (
-        (
-            @companyId IS NOT NULL AND @companyId &lt;&gt; '' AND
-            @departmentId IS NOT NULL AND @departmentId &lt;&gt; '' AND
-            u.ParentOrganizationUnitId = @companyId AND u.OrganizationUnitId = @departmentId
-        )
-        OR (
-            @companyId IS NOT NULL AND @companyId &lt;&gt; '' AND
-            (@departmentId IS NULL OR @departmentId = '') AND
-            u.ParentOrganizationUnitId = @companyId
-        )
-        OR (
-            (@companyId IS NULL OR @companyId = '') AND
-            @departmentId IS NOT NULL AND @departmentId &lt;&gt; '' AND
-            u.OrganizationUnitId = @departmentId
-        )
-        OR (
-            (@companyId IS NULL OR @companyId = '') AND
-            (@departmentId IS NULL OR @departmentId = '') AND
-            u.TenantId = @TenantId    
-        )
-    );</value>
-  </data>
-  <data name="sqlDataSource1.ResultSchemaSerializable" xml:space="preserve">
-    <value>PERhdGFTZXQgTmFtZT0ic3FsRGF0YVNvdXJjZTEiPjxWaWV3IE5hbWU9IlF1ZXJ5Ij48RmllbGQgTmFtZT0iSWQiIFR5cGU9IkludDY0IiAvPjxGaWVsZCBOYW1lPSJGdWxsTmFtZSIgVHlwZT0iU3RyaW5nIiAvPjxGaWVsZCBOYW1lPSJQYXJlbnRPcmdhbml6YXRpb25Vbml0SWQiIFR5cGU9IkludDY0IiAvPjxGaWVsZCBOYW1lPSJPcmdhbml6YXRpb25Vbml0SWQiIFR5cGU9IkludDY0IiAvPjxGaWVsZCBOYW1lPSJJc0RlbGV0ZWQiIFR5cGU9IkJvb2xlYW4iIC8+PEZpZWxkIE5hbWU9IlRlbmFudElkIiBUeXBlPSJJbnQzMiIgLz48L1ZpZXc+PC9EYXRhU2V0Pg==</value>
-  </data>
-  <data name="sqlDataSource4.ResultSchemaSerializable" xml:space="preserve">
-    <value>PERhdGFTZXQgTmFtZT0ic3FsRGF0YVNvdXJjZTQiPjxWaWV3IE5hbWU9IlF1ZXJ5Ij48RmllbGQgTmFtZT0iRGVwYXJ0bWVudElkIiBUeXBlPSJJbnQ2NCIgLz48RmllbGQgTmFtZT0iUGFyZW50SWQiIFR5cGU9IkludDY0IiAvPjxGaWVsZCBOYW1lPSJEaXNwbGF5TmFtZSIgVHlwZT0iU3RyaW5nIiAvPjwvVmlldz48L0RhdGFTZXQ+</value>
-  </data>
   <data name="xrPictureBox5.ExpressionBindings" xml:space="preserve">
     <value>IIf([ReportItems.DetailReport.DrillDownExpanded],
 'https://raw.githubusercontent.com/DataTables/DataTables/1.10.7/examples/resources/details_close.png', 'https://raw.githubusercontent.com/DataTables/DataTables/1.10.7/examples/resources/details_open.png')
