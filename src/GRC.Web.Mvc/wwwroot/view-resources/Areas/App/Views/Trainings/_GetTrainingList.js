@@ -36,6 +36,12 @@
                 modalClass: 'CreateOrEditSkillSetResultModal'
             });
 
+            var _QuizModal = new app.ModalManager({
+                viewUrl: abp.appPath + 'App/Trainings/Quiz',
+             //   scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/SkillSetResults/_CreateOrEditModal.js',
+                modalClass: 'QuizModal'
+            });
+
             var _createOrEditModal = new app.ModalManager({
                 viewUrl: abp.appPath + 'App/TrainingRegisters/CreateOrEditModal',
                 scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/TrainingRegisters/_CreateOrEditModal.js',
@@ -961,6 +967,13 @@
             function getTrainingRegisters() {
                 dataTable.ajax.reload();
             }
+
+            $(document).on("click", ".quiz", function () {
+                debugger
+                var path = this.id;
+                var title = this.title;
+                _QuizModal.open({ Path: path, Title: title });
+            }); 
             $('#CreateNewTrainingRequiredButton').click(function () {
                 _createOrEditModal2.open();
             });    
