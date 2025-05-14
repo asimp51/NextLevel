@@ -16,6 +16,7 @@
     <input type="hidden" id="swotselectedUserIds" name="swotselectedUserIds" />
     <input type="hidden" id="savedswotAnalyses" name="savedswotAnalyses" />
     <input type="hidden" id="swotDataAnalyses" name="swotDataAnalyses" value="@Model.ContextOfOrganization.SWOTData" />
+    <input type="hidden" id="pestelDataAnalyses" name="pestelDataAnalyses" value="@Model.ContextOfOrganization.PESTELData" />
 
    
     <div class="accordion accordion-outline" id="js_demo_accordion-3">
@@ -575,8 +576,8 @@
             <div id="js_demo_accordion-3g" class="collapse" data-parent="#js_demo_accordion-3">
                 <div class="card-body">
                     <div id="swotData">
-                         @if(Model.ContextOfOrganization.SWOT == null)
-                        {
+                    @*      @if(Model.ContextOfOrganization.SWOT == null)
+                        { *@
                     <div class="container">
                         <header class="header1">
                             <h1> SWOT Analysis</h1>
@@ -667,9 +668,9 @@
                                         <a id="saveBtn1" class="btn save-btn">
                                             <i class="fas fa-save"></i> Save
                                         </a>
-                                        <a id="newAnalysisBtn1" class="btn" style="background: var(--opportunities); color: white;">
+                                       @*  <a id="newAnalysisBtn1" class="btn" style="background: var(--opportunities); color: white;">
                                             <i class="fas fa-plus"></i> New
-                                        </a>
+                                        </a> *@
                                         <a id="resetBtn" class="btn reset-btn">
                                             <i class="fas fa-trash"></i> Reset
                                         </a>
@@ -955,7 +956,8 @@
                                 },
                                 conversation: [],
                                 createdAt: null,
-                                updatedAt: null
+                                updatedAt: null,
+                                swotuser: ''
                             },
                             analyses: [],
                             activeAnalysisId: null
@@ -977,7 +979,8 @@
                         const userInput1 = document.getElementById('userInput1');
                         const sendBtn1 = document.getElementById('sendBtn1');
                         const typingIndicator1 = document.getElementById('typingIndicator1');
-
+                        const swotDataAnalysis1 = document.getElementById('swotDataAnalyses');
+                        
                         // Context fields
                         // const orgNameInput = document.getElementById('org-name');
                         // const industryInput = document.getElementById('org-industry');
@@ -1014,37 +1017,40 @@
                         function loadAnalyses1() {
                         debugger
                                        
-                            const swotanaData = document.getElementById('swotDataAnalyses');
-                            if(swotanaData.defaultValue === null){
-                                       const savedAnalyses = localStorage.getItem('swotAnalyses');
-                                       if (savedAnalyses) {
-                                           appState1.analyses = JSON.parse(savedAnalyses);
+                                       if(swotDataAnalysis1.value === ""){
+                                         const savedAnalyses = localStorage.getItem('swotAnalyses');
+                                                if (savedAnalyses) {
+                                                  appState1.analyses = JSON.parse(savedAnalyses);
 
-                                           // If there are saved analyses, load the most recent one
-                                           if (appState1.analyses.length > 0) {
-                                               loadAnalysis1(appState1.analyses[0].id);
-                                           } else {
-                                               // Initialize a new analysis
-                                               newAnalysis1();
-                                           }
-                                       } else {
-                                           // Initialize a new analysis
-                                           newAnalysis1();
+                                                  // If there are saved analyses, load the most recent one
+                                                  if (appState1.analyses.length > 0) {
+                                                      loadAnalysis1(appState1.analyses[0].id);
+                                                  } else {
+                                                      // Initialize a new analysis
+                                                     // newAnalysis1();
+                                                  }
+                                              } else {
+                                                  // Initialize a new analysis
+                                                 // newAnalysis1();
+                                              }
+                                       }else{
+                                         
+                                                  if (swotDataAnalysis1.defaultValue) {
+                                                      appState1.analyses = JSON.parse(swotDataAnalysis1.defaultValue);
+                                                 
+                                                  if (appState1.analyses.length > 0) {
+                                                      loadAnalysis1(appState1.analyses[0].id);
+                                                  } else {
+                                                      // Initialize a new analysis
+                                                     // newAnalysis1();
+                                                  }
+                                              } else {
+                                                  // Initialize a new analysis
+                                                 // newAnalysis1();
+                                              }
                                        }
-                            }else{
-                                debugger
-                                    // loadAnalysis1(swotanaData.defaultValue[0].id);
-                                   const parsedValue = typeof swotanaData.defaultValue === 'string'? JSON.parse(swotanaData.defaultValue) : swotanaData.defaultValue;
-
-                                // Check if it's an array with at least one element that has an id
-                                if (Array.isArray(parsedValue) && parsedValue.length > 0 && parsedValue[0].id) {
-                                    loadAnalysis1(parsedValue[0].id);
-                                } else {
-                                    console.error('Invalid defaultValue format', swotanaData.defaultValue);
-                                   
-                                }
-                            }
-
+                                       
+                                       
                            
                         }
                                 //swsaveAnalyses
@@ -1062,7 +1068,6 @@
                             debugger
                             const newId = Date.now().toString();
                             const now = new Date().toISOString();
-
                             appState1.currentAnalysis = {
                                 id: newId,
                                 context: {
@@ -1080,7 +1085,8 @@
                                 },
                                 conversation: [],
                                 createdAt: now,
-                                updatedAt: now
+                                updatedAt: now,
+                                swotuser:''
                             };
 
                             appState1.activeAnalysisId = newId;
@@ -1103,9 +1109,7 @@
                         // Load an existing analysis
                         function loadAnalysis1(analysisId) {
                             debugger
-                            const swotanaData = document.getElementById('swotDataAnalyses');
-                            if(swotanaData.defaultValue === null)
-                            {
+                            
                               const analysis = appState1.analyses.find(a => a.id === analysisId);
                               if (analysis) {
                                 appState1.currentAnalysis = JSON.parse(JSON.stringify(analysis));
@@ -1118,20 +1122,6 @@
                                 // Add message to chat
                                 addBotMessage1(`I've loaded the analysis for "${analysis.context.orgName || 'your organization'}". Where would you like to continue?`);
                                }
-                            }else{
-                                          const analysis = swotanaData.defaultValue.analyses.find(a => a.id === analysisId);
-                                         if (analysis) {
-                                            appState1.currentAnalysis = JSON.parse(JSON.stringify(analysis));
-                                            appState1.activeAnalysisId = analysisId;
-
-                                           // Update UI
-                                           updateUIFromCurrentAnalysis1();
-                                           updateDashboard1();
-
-                                           // Add message to chat
-                                           addBotMessage1(`I've loaded the analysis for "${analysis.context.orgName || 'your organization'}". Where would you like to continue?`);
-                                          }
-                                       }
                             
                         }
                         //swsaveCurrentAnalysis
@@ -1142,6 +1132,7 @@
                                
                          //   Update timestamp
                             appState1.currentAnalysis.updatedAt = new Date().toISOString();
+                            appState1.currentAnalysis.swotuser = swotselectedUserIds.defaultValue;
                              if(appState1.currentAnalysis.id=== null)
                                {
                                          const newId = Date.now().toString();
@@ -1197,7 +1188,7 @@
                             dateInput1.value = analysis.context.date || '';
                             // teamInput.value = analysis.context.team || '';
                             descriptionInput1.value = analysis.context.description || '';
-
+                                   initializeSwotDropDownTreeSelection(analysis.swotuser);
                             // Update factors
                             renderFactors1('strengths');
                             renderFactors1('weaknesses');
@@ -1223,6 +1214,32 @@
                             updateInfographics1();
                         }
 
+                                                      function initializeSwotDropDownTreeSelection(swotUserArray) {
+                                                                               debugger
+                                                        var contextSwotUserList = @Html.Raw(Json.Serialize(Model.ContextUserList));
+
+                                                            let str_array = [];
+                                                      if(swotUserArray !=  "" || swotUserArray != 'undefined')
+                                                         {
+
+                                                             if (Array.isArray(swotUserArray)) {
+                                                                    str_array = swotUserArray.map(String);
+                                                             } else if (typeof swotUserArray === 'string') {
+                                                                        str_array = swotUserArray.split(',').map(s => s.trim());
+                                                             } else {
+
+                                                                  return;
+                                                             }
+
+                                                               var selectedIds = contextSwotUserList.filter(item => str_array.includes(item.userId)).map(item => item.id);
+
+                                                              if (selectedIds) {
+
+                                                                   dropDownTree1.value = selectedIds;
+                                                                          dropDownTree1.dataBind();
+                                                              }
+                                                      }
+                                               }
                         // Reset UI
                         function resetUI1() {
                             debugger
@@ -1238,7 +1255,7 @@
                             document.getElementById('weaknessesList').innerHTML = '';
                             document.getElementById('opportunitiesList').innerHTML = '';
                             document.getElementById('threatsList').innerHTML = '';
-
+                                    document.getElementById('swotselectedUserIds').innerHTML = '';
                             // Reset conversation
                             chatContainer1.innerHTML = '';
                           //  addInitialBotMessage1();
@@ -1252,7 +1269,7 @@
                             };
 
                             appState1.currentAnalysis.conversation = [];
-
+                            
                             // Update infographics
                             updateInfographics1();
                         }
@@ -1300,11 +1317,12 @@
                         function updateHistoryList1() {
                                     debugger
                             historyListEl1.innerHTML = '';
-
+                                   debugger
                             // Show only the most recent 3 analyses in the dashboard
                             const recentAnalyses = appState1.analyses.slice(0, 3);
-
+                            debugger
                             recentAnalyses.forEach(analysis => {
+                                       debugger
                                 const historyItem = document.createElement('div');
                                 historyItem.className = `history-item ${analysis.id === appState1.activeAnalysisId ? 'active' : ''}`;
                                 historyItem.innerHTML = `
@@ -1765,17 +1783,17 @@
                      });
 
                         // New analysis a
-                        document.getElementById('newAnalysisBtn1').addEventListener('click', function() {
-                            debugger
-                            if (confirm('Create a new analysis? Your current analysis will be saved automatically.')) {
-                                // Save current analysis first
-                                         newAnalysis1();
-                               // saveCurrentAnalysis1();
-                                       updateInfographics1();
-                                // Create new analysis
+                        // document.getElementById('newAnalysisBtn1').addEventListener('click', function() {
+                        //     debugger
+                        //     if (confirm('Create a new analysis? Your current analysis will be saved automatically.')) {
                                
-                            }
-                        });
+                        //           newAnalysis1();
+                        //        // saveCurrentAnalysis1();
+                        //           updateInfographics1();
+                                
+                               
+                        //     }
+                        // });
 
                         // Reset all
                         document.getElementById('resetBtn').addEventListener('click', function() {
@@ -2094,13 +2112,13 @@
                             updateInfographics1();
                         });
                     </script>
-                }
+              @*   }
                 else{
                             @Html.Raw(Model.ContextOfOrganization.SWOT)
 
 
                             
-                }
+                } *@
                 </div>
                 </div>
             </div>
@@ -2124,8 +2142,8 @@
             <div id="js_demo_accordion-3f" class="collapse" data-parent="#js_demo_accordion-3">
                 <div class="card-body">
                     <div id="pestelData">
-                        @if (Model.ContextOfOrganization.PESTEL == null)
-                        {
+                       @*  @if (Model.ContextOfOrganization.PESTEL == null)
+                        { *@
                             <div class="container">
                                 <header class="header1">
                                     <h1>PESTEL Analysis</h1>
@@ -2216,9 +2234,9 @@
                                                 <a id="saveBtn" class="btn save-btn">
                                                     <i class="fas fa-save"></i> Save
                                                 </a>
-                                                <a id="newAnalysisBtn" class="btn" style="background: var(--environmental); color: white;">
+                                                @* <a id="newAnalysisBtn" class="btn" style="background: var(--environmental); color: white;">
                                                     <i class="fas fa-plus"></i> New
-                                                </a>
+                                                </a> *@
                                                 <a id="resetBtn" class="btn reset-btn">
                                                     <i class="fas fa-trash"></i> Reset
                                                 </a>
@@ -2595,6 +2613,8 @@
                                             const orgNameInput = $("#organizationUnitId option:selected").text();
                                     const industryInput = document.getElementById('org-industry');
                                     const dateInput = document.getElementById('analysis-date');
+                                  const pestelDataAnalysis = document.getElementById('pestelDataAnalyses');
+
                                     // const teamInput = document.getElementById('analysis-team');
                                   //  const teamUserInput = document.getElementById('pestelselectedUserIds') ;
                                   //  const descriptionInput = document.getElementById('org-description');
@@ -2628,23 +2648,42 @@
                                     // Load analyses from localStorage
                                     function loadAnalyses() {
                                         debugger;
-                                        
-                                        const savedAnalyses = localStorage.getItem('pestelAnalyses');
-                                        if (savedAnalyses) {
-                                            appState.analyses = JSON.parse(savedAnalyses);
 
-                                            // If there are saved analyses, load the most recent one
-                                            if (appState.analyses.length > 0) {
-                                                loadAnalysis(appState.analyses[0].id);
-                                            } else {
-                                                // Initialize a new analysis
-                                                newAnalysis();
-                                            }
-                                        } else {
-                                            // Initialize a new analysis
-                                            newAnalysis();
-                                        }
-                                    }
+                                         if(pestelDataAnalysis.value === ""){
+                                             const savedAnalyses = localStorage.getItem('pestelAnalyses');
+                                                  if (savedAnalyses) {
+                                                    appState.analyses = JSON.parse(savedAnalyses);
+
+                                                    // If there are saved analyses, load the most recent one
+                                                    if (appState.analyses.length > 0) {
+                                                        loadAnalysis(appState.analyses[0].id);
+                                                    } else {
+                                                        // Initialize a new analysis
+                                                       // newAnalysis();
+                                                    }
+                                                } else {
+                                                    // Initialize a new analysis
+                                                   // newAnalysis();
+                                                }
+                                         }else{
+
+                                                  if (pestelDataAnalysis.defaultValue) {
+                                                      appState.analyses = JSON.parse(pestelDataAnalysis.defaultValue);
+
+                                                    if (appState.analyses.length > 0) {
+                                                        loadAnalysis(appState.analyses[0].id);
+                                                    } else {
+                                                        // Initialize a new analysis
+                                                      //  newAnalysis();
+                                                    }
+                                                } else {
+                                                    // Initialize a new analysis
+                                                  //  newAnalysis();
+                                                }
+                                         }
+
+
+                                      }
                                     //psaveAnalyses
                                     // Save analyses to localStorage
                                     function saveAnalyses() {
@@ -2659,7 +2698,6 @@
                                         debugger
                                         const newId = Date.now().toString();
                                         const now = new Date().toISOString();
-                                        
                                         appState.currentAnalysis = {
                                             id: newId,
                                             context: {
@@ -2680,7 +2718,7 @@
                                             conversation: [],
                                             createdAt: now,
                                             updatedAt: now,
-                                            pesteluser:''
+                                          pesteluser:''
                                         };
 
                                         appState.activeAnalysisId = newId;
@@ -2699,7 +2737,7 @@
                                         // Add message to chat
                                       //  addBotMessage("I've created a new PESTEL analysis for you. Let's get started!");
                                     }
-
+                                 
                                     // Load an existing analysis
                                     function loadAnalysis(analysisId) {
                                         debugger
@@ -2722,7 +2760,14 @@
                                         debugger
                                         // Update timestamp
                                         appState.currentAnalysis.updatedAt = new Date().toISOString();
-                                        appState.currentAnalysis.pesteluser =  pestelselectedUserIds.defaultValue;
+                                        appState.currentAnalysis.pesteluser = pestelselectedUserIds.defaultValue;
+                                         if(appState.currentAnalysis.id=== null)
+                                             {
+                                                         const newId = Date.now().toString();
+                                                         appState.currentAnalysis.id = newId;
+                    
+                                             }
+                                        
                                         // Find and replace in analyses array
                                         const index = appState.analyses.findIndex(a => a.id === appState.currentAnalysis.id);
                                         if (index !== -1) {
@@ -2778,7 +2823,7 @@
                                         //teamInput.value = analysis.pesteluser || '';
                                         //khub
 
-                                                    initializeDropDownTreeSelection(analysis.pesteluser);
+                                        initializeDropDownTreeSelection(analysis.pesteluser);
 
                                       //  descriptionInput.value = analysis.context.description || '';
 
@@ -2815,7 +2860,7 @@
                                                  var contextUList = @Html.Raw(Json.Serialize(Model.ContextUserList));
 
                                                      let str_array = [];
-                                               if(pestelUserArray !==  "")
+                                               if(pestelUserArray !==  "" || pestelUserArray !== 'undefined')
                                                   {
 
                                                       if (Array.isArray(pestelUserArray)) {
@@ -2823,7 +2868,7 @@
                                                       } else if (typeof pestelUserArray === 'string') {
                                                           str_array = pestelUserArray.split(',').map(s => s.trim());
                                                       } else {
-                                                           console.warn('Invalid pestelUserValue:', pestelUserArray);
+                                                          
                                                            return;
                                                       }
 
@@ -2853,7 +2898,8 @@
                                         document.getElementById('technologicalList').innerHTML = '';
                                         document.getElementById('environmentalList').innerHTML = '';
                                         document.getElementById('legalList').innerHTML = '';
-
+                                      document.getElementById('pestelselectedUserIds').innerHTML = '';
+                                      
                                         // Reset conversation
                                         chatContainer.innerHTML = '';
                                        // addInitialBotMessage();
@@ -2869,7 +2915,7 @@
                                         };
 
                                         appState.currentAnalysis.conversation = [];
-
+                                      
                                         // Update infographics
                                         updateInfographics();
                                     }
@@ -3403,21 +3449,20 @@
                                             // Add message to chat
                                          //   addBotMessage(`Your analysis for "${analysis.context.orgName}" has been saved! Would you like me to help with strategic recommendations?`);
                                         }, 1000);
-                                       newAnalysis();
-                                       updateInfographics();
+                                        newAnalysis();
+                                        updateInfographics();
                                     });
 
                                     // New analysis a
-                                    document.getElementById('newAnalysisBtn').addEventListener('click', function() {
-                                        debugger
-                                        if (confirm('Create a new analysis? Your current analysis will be saved automatically.')) {
-                                            // Save current analysis first
-                                           // saveCurrentAnalysis();
+                                    // document.getElementById('newAnalysisBtn').addEventListener('click', function() {
+                                    //     debugger
+                                    //     if (confirm('Create a new analysis? Your current analysis will be saved automatically.')) {
+                                            
+                                    //        // saveCurrentAnalysis();
 
-                                            // Create new analysis
-                                            newAnalysis();
-                                        }
-                                    });
+                                    //         newAnalysis();
+                                    //     }
+                                    // });
 
                                     // Reset all
                                     document.getElementById('resetBtn').addEventListener('click', function() {
@@ -3664,6 +3709,7 @@
                                     }
 
                                     function updateImpactAssessment() {
+                                        debugger
                                         const analysis = appState.currentAnalysis;
 
                                         // Calculate impact scores
@@ -3751,12 +3797,12 @@
                                         updateInfographics();
                                     });
                             </script>
-                        }
+                        @* }
                         else
                         {
                             @Html.Raw(Model.ContextOfOrganization.PESTEL)
 
-                        }
+                        } *@
                     </div>
                 </div>
             </div>
@@ -3773,7 +3819,7 @@
 
 <script>
     var dropDownTreeInstance;
-
+    var dropDownTree1;
 </script>
 
                             <script>
@@ -3910,7 +3956,7 @@
 
 
                                          // Initialize DropDownTree
-                                         var dropDownTree1 = new ej.dropdowns.DropDownTree({
+                                          dropDownTree1 = new ej.dropdowns.DropDownTree({
                                              // Basic configuration
                                              showCheckBox: true,
                                              id: "assigned",
