@@ -25,7 +25,8 @@ using Azure;
 using OpenAI.Chat;
 using Microsoft.Extensions.Configuration;
 using GRC.Configuration;
-using System.Reflection.Metadata;
+using System.Collections.Generic;
+using System.Text.Json;
 using Azure.Storage.Blobs;
 
 
@@ -41,7 +42,7 @@ namespace GRC.Web.Areas.App.Controllers
         private readonly TenantManager _tenantManager;
         private readonly IConfigurationRoot _appConfiguration;
 
-        public TrainingsController(IAppConfigurationAccessor configurationAccessor, TenantManager tenantManager, IHostEnvironment env,IProjectFilesAppService projectFilesAppService,ITrainingsAppService trainingsAppService)
+        public TrainingsController(IAppConfigurationAccessor configurationAccessor, TenantManager tenantManager, IHostEnvironment env, IProjectFilesAppService projectFilesAppService, ITrainingsAppService trainingsAppService)
         {
             _trainingsAppService = trainingsAppService;
             _projectFilesAppService = projectFilesAppService;
@@ -84,9 +85,9 @@ namespace GRC.Web.Areas.App.Controllers
 
             return View(model);
         }
-        
-             public async Task<PartialViewResult> GetTrainingsList(int Id)
-             {
+
+        public async Task<PartialViewResult> GetTrainingsList(int Id)
+        {
             var data = await _trainingsAppService.GetTrainingList(Id);
             //var model = new TrainingsViewModel
             //{
@@ -130,51 +131,114 @@ namespace GRC.Web.Areas.App.Controllers
         }
 
 
-        public async Task<PartialViewResult> Quiz(string Path,string Title)
+        public async Task<PartialViewResult> Quiz(string Path, string Title)
         {
             ViewBag.Title = Title;
+            ViewBag.Path = Path;
 
-            string blobContent;
-                     
-                blobContent = await ReadBlobFromUrlAsync(Path);
-            string prompt = @"Analyze the following document and generate 10 questions in the following format:
+            return PartialView("_QuizModal");
 
-{
-    id: ""q1-base"",
-    text: ""What is the primary purpose of ISO 19011?"",
-    options: [
-        { id: ""q1o1"", text: ""To certify management systems"" },
-        { id: ""q1o2"", text: ""To provide guidelines for auditing management systems"", isCorrect: true },
-        { id: ""q1o3"", text: ""To replace all other ISO standards"" },
-        { id: ""q1o4"", text: ""To create new management systems"" }
-    ],
-    explanation: ""ISO 19011 provides guidelines for auditing management systems, not for certification or creating new systems."",
-    documentReference: ""Page 10""
-}";
+        }
 
-            string endpoint = _appConfiguration["AzureOpenAI:EndPoint"];
-            string key = _appConfiguration["AzureOpenAI:Key"];
-            AzureOpenAIClient azureClient = null;
-
+        public async Task<List<Question>> GenerateQuestionsFromDocumentAsync(string blobPath)
+        {
             try
             {
-                azureClient = new AzureOpenAIClient(new Uri(endpoint), new AzureKeyCredential(key));
+                // 1. Read document content from blob
+                string blobContent = await ReadBlobFromUrlAsync(blobPath);
+
+                // 2. Prepare the prompt with clear instructions
+                string prompt = @"
+        Analyze the following document and generate 10-15 multiple-choice questions in JSON array format.
+        Each question should follow this EXACT structure:
+        
+        [
+            {
+                ""id"": ""q1-base"",
+                ""text"": ""Question text here"",
+                ""options"": [
+                    { ""id"": ""q1o1"", ""text"": ""Option 1"" },
+                    { ""id"": ""q1o2"", ""text"": ""Option 2"", ""isCorrect"": true },
+                    { ""id"": ""q1o3"", ""text"": ""Option 3"" },
+                    { ""id"": ""q1o4"", ""text"": ""Option 4"" }
+                ],
+                ""explanation"": ""Clear explanation why the correct answer is right"",
+                ""documentReference"": ""Page or section reference""
+            }
+            // 9 more questions in the same format
+        ]
+        
+        Important requirements:
+        - Return ONLY the JSON array, no additional text or explanations
+        - Ensure all questions are relevant to the document content
+        - Include exactly 4 options per question
+        - Mark only one correct answer per question
+        - Provide specific document references
+        
+        Document content:
+        " + blobContent;
+
+                // 3. Initialize Azure OpenAI client
+                string endpoint = _appConfiguration["AzureOpenAI:EndPoint"];
+                string key = _appConfiguration["AzureOpenAI:Key"];
+
+                var azureClient = new AzureOpenAIClient(new Uri(endpoint), new AzureKeyCredential(key));
+                var chatClient = azureClient.GetChatClient("MyNextLevelAIDeployment");
+
+                // 4. Create chat messages
+                ChatMessage[] messages =
+                {
+            new SystemChatMessage("You are a helpful assistant that generates quiz questions in perfect JSON format."),
+            new UserChatMessage(prompt)
+        };
+
+                // 5. Get completion from Azure OpenAI
+                ChatCompletion completion = chatClient.CompleteChat(messages);
+                string jsonResponse = completion.Content[0].Text;
+
+                // 6. Clean and parse the JSON response
+                jsonResponse = jsonResponse.Trim();
+
+                // Sometimes the response might include markdown code blocks
+                if (jsonResponse.StartsWith("```json"))
+                {
+                    jsonResponse = jsonResponse.Substring(7);
+                }
+                if (jsonResponse.EndsWith("```"))
+                {
+                    jsonResponse = jsonResponse.Substring(0, jsonResponse.Length - 3);
+                }
+
+                // 7. Deserialize to strongly-typed objects
+                var questions = JsonSerializer.Deserialize<List<Question>>(jsonResponse);
+
+                // 8. Validate we got the expected number of questions
+                //if (questions == null || questions.Count != 10)
+                //{
+                //    throw new Exception("Did not receive the expected 10 questions");
+                //}
+
+                return questions;
             }
             catch (Exception ex)
             {
-
+                // Log error and rethrow or handle appropriately
+                //  _logger.LogError(ex, "Error generating questions from document");
+                throw;
             }
-            ChatClient chatClient = azureClient.GetChatClient("MyNextLevelAIDeployment");
-            ChatMessage[] messages =
-               {
-                new UserChatMessage($"{prompt}\n\n{blobContent}")
-                };
+        }
 
-            ChatCompletion completion = chatClient.CompleteChat(messages);
-
-            var result = completion.Content[0].Text;
-            return PartialView("_QuizModal", result);
-
+        public async Task<IActionResult> PostGenerateQuestions(string Path)
+        {
+            try
+            {
+                var questions = await GenerateQuestionsFromDocumentAsync(Path);
+                return new JsonResult(questions);
+            }
+            catch (Exception ex)
+            {
+                return BadRequest($"Error generating questions: {ex.Message}");
+            }
         }
 
 
@@ -189,12 +253,28 @@ namespace GRC.Web.Areas.App.Controllers
             // Return content as string
             return response.Value.Content.ToString();
         }
+        // Model classes
+        public class Question
+        {
+            public string id { get; set; }
+            public string text { get; set; }
+            public List<Option> options { get; set; }
+            public string explanation { get; set; }
+            public string documentReference { get; set; }
+        }
+
+        public class Option
+        {
+            public string id { get; set; }
+            public string text { get; set; }
+            public bool isCorrect { get; set; }
+        }
 
         public async Task<PartialViewResult> GetDesignationTrainingsList(int Id)
         {
             var data = await _trainingsAppService.GetDesignationTrainingList(Id);
 
-            return PartialView("_GetDesignationTrainigsList",data);
+            return PartialView("_GetDesignationTrainigsList", data);
         }
 
         public async Task<PartialViewResult> GetDepartmentTrainingsList(int Id)
@@ -204,17 +284,17 @@ namespace GRC.Web.Areas.App.Controllers
             return PartialView("_GetDepartmentTrainigsList", data);
         }
 
-        public async Task<PartialViewResult> GetTrainigsMatrix(long?[] UserIds, int?[] SkillSetIds, long?[] DepartmentIds, DateTime? From, DateTime? To, bool IsSelf=true)
-		{
-			var data = await _trainingsAppService.GetTrainingMatrix(UserIds, SkillSetIds, DepartmentIds);
+        public async Task<PartialViewResult> GetTrainigsMatrix(long?[] UserIds, int?[] SkillSetIds, long?[] DepartmentIds, DateTime? From, DateTime? To, bool IsSelf = true)
+        {
+            var data = await _trainingsAppService.GetTrainingMatrix(UserIds, SkillSetIds, DepartmentIds);
             var model = new TrainingsViewModel
             {
                 FilterText = "",
                 SkillSetData = data,
-                IsSelf=IsSelf,
+                IsSelf = IsSelf,
                 OrganizationUnitList = await _trainingsAppService.GetAllOrganizationUnitForTableDropdown(),
                 SkillSetList = await _trainingsAppService.GetAllSkillSetForTableDropdown(),
-         //       TrainingList = await _trainingsAppService.GetAllTrainingForTableDropdown(),
+                //       TrainingList = await _trainingsAppService.GetAllTrainingForTableDropdown(),
                 UserList = await _trainingsAppService.UserListWithDepartment(),
             };
             //var data1= data.Select(c => c.SkillSetRoleList);
@@ -226,10 +306,10 @@ namespace GRC.Web.Areas.App.Controllers
             //    }
             //}
             return PartialView("GetTrainigsMatrix", model);
-		}
+        }
 
 
-		[AbpMvcAuthorize(AppPermissions.Pages_Trainings_Create, AppPermissions.Pages_Trainings_Edit)]
+        [AbpMvcAuthorize(AppPermissions.Pages_Trainings_Create, AppPermissions.Pages_Trainings_Edit)]
         public async Task<PartialViewResult> CreateOrEditModal(int? id)
         {
             GetTrainingForEditOutput getTrainingForEditOutput;

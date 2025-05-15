@@ -9,54 +9,53 @@
 <div class="modal-body">
     <div id="SkillSetInformationsTab">
   
-            <button id="takeQuizBtn" class="btn btn-primary">Take Quiz</button>
 
-            <div class="quiz-overlay" id="quizOverlay"></div>
+            <ul class="nav nav-tabs" role="tablist">
+                <li class="nav-item"><a class="nav-link active" data-toggle="tab" href="#instructions" role="tab">Instructions</a></li>
+                <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#quiz" role="tab">Quiz</a></li>
+                <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#results" role="tab">Results</a></li>
+                <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#history" role="tab">Attempt History</a></li>
 
-            <div class="quiz-popup" id="quizPopup">
-                <button class="close-btn" id="closeQuizBtn">&times;</button>
+            </ul>
+               
 
-            <h3 id="documentTitle" class="text-center mb-4">@ViewBag.Title</h3>
-
-                <div class="tab-container">
-                    <div class="tab active" data-tab="instructions">Instructions</div>
-                    <div class="tab" data-tab="quiz">Quiz</div>
-                    <div class="tab" data-tab="results">Results</div>
-                    <div class="tab" data-tab="history">Attempt History</div>
-                </div>
-
-                <div class="tab-content active" id="instructionsTab">
+            <div class="tab-content p-3">
+                <!-- Instructions Tab -->
+                <div class="tab-pane fade show active" id="instructions" role="tabpanel">
                     <div id="aiInstructions">
                         <p>This quiz is generated based on the document content. To pass, you must score at least 80%.</p>
                         <p>Read each question carefully and select the best answer. You will see your results immediately after submission.</p>
                         <p>You can retake the quiz to improve your score even after passing.</p>
                     </div>
-                    <div id="noQuizAvailable" class="no-quiz-available" style="display: none;">
+                    <div id="noQuizAvailable" class="alert alert-warning" style="display: none;">
                         No Quiz available for this document
                     </div>
                     <button class="btn btn-primary mt-3" id="startQuizBtn">Start Quiz</button>
                 </div>
 
-                <div class="tab-content" id="quizTab">
+                <!-- Quiz Tab -->
+                <div class="tab-pane fade" id="quiz" role="tabpanel">
                     <form id="quizForm">
                         <div id="questionsContainer">
                             <!-- Questions will be dynamically inserted here -->
                         </div>
-                        <button type="submit" class="btn btn-success" id="submitQuizBtn">Submit Quiz</button>
+                        <button type="submit" class="btn btn-success mt-3" id="submitQuizBtn">Submit Quiz</button>
                     </form>
                 </div>
 
-                <div class="tab-content" id="resultsTab">
+                <!-- Results Tab -->
+                <div class="tab-pane fade" id="results" role="tabpanel">
                     <h4>Your Results</h4>
                     <div class="result-graph">
                         <canvas id="resultsChart"></canvas>
                     </div>
                     <div id="resultsDetails"></div>
-                    <button class="btn btn-primary retake-btn" id="retakeQuizBtn">Retake Quiz</button>
-                    <button class="btn btn-outline-secondary retake-btn" id="viewHistoryBtn">View Attempt History</button>
+                    <button class="btn btn-primary retake-btn mt-3" id="retakeQuizBtn">Retake Quiz</button>
+                    <button class="btn btn-outline-secondary mt-3" id="viewHistoryBtn">View Attempt History</button>
                 </div>
 
-                <div class="tab-content" id="historyTab">
+                <!-- History Tab -->
+                <div class="tab-pane fade" id="history" role="tabpanel">
                     <h4>Your Quiz Attempt History</h4>
                     <div class="attempt-log" id="attemptLog">
                         <!-- Attempt history will be displayed here -->
@@ -64,602 +63,352 @@
                     <button class="btn btn-primary mt-3" id="startNewQuizBtn">Start New Quiz</button>
                 </div>
             </div>
+    </div>
 
-            <script>
-                    // DOM Elements
-                    const takeQuizBtn = document.getElementById('takeQuizBtn');
-                    const quizOverlay = document.getElementById('quizOverlay');
-                    const quizPopup = document.getElementById('quizPopup');
-                    const closeQuizBtn = document.getElementById('closeQuizBtn');
-                    const documentTitle = document.getElementById('documentTitle');
-                    const startQuizBtn = document.getElementById('startQuizBtn');
-                    const quizForm = document.getElementById('quizForm');
-                    const questionsContainer = document.getElementById('questionsContainer');
-                    const submitQuizBtn = document.getElementById('submitQuizBtn');
-                    const retakeQuizBtn = document.getElementById('retakeQuizBtn');
-                    const viewHistoryBtn = document.getElementById('viewHistoryBtn');
-                    const startNewQuizBtn = document.getElementById('startNewQuizBtn');
-                    const resultsDetails = document.getElementById('resultsDetails');
-                    const attemptLog = document.getElementById('attemptLog');
-                    const noQuizAvailable = document.getElementById('noQuizAvailable');
-                    const tabs = document.querySelectorAll('.tab');
-                    const tabContents = document.querySelectorAll('.tab-content');
+            </div>
 
-                    // Quiz state
-                    let currentQuestions = [];
-                    let questionPool = []; // Pool of 15-20 questions
-                    let attemptHistory = [];
-                    let currentAttempt = 0;
-                    const passingPercentage = 80;
-                    let resultsChart = null;
-                    const questionsPerAttempt = 5;
+         <script>
+    debugger;
+    generateQuestionPool();
 
-                    // Event Listeners
-                    takeQuizBtn.addEventListener('click', openQuizPopup);
-                    closeQuizBtn.addEventListener('click', closeQuizPopup);
-                    startQuizBtn.addEventListener('click', startQuiz);
-                    quizForm.addEventListener('submit', submitQuiz);
-                    retakeQuizBtn.addEventListener('click', retakeQuiz);
-                    viewHistoryBtn.addEventListener('click', () => switchToTab('history'));
-                    startNewQuizBtn.addEventListener('click', startQuiz);
+    // DOM Elements - now using ASP.NET Zero modal selectors
+    var quizForm = $('#quizForm');
+    var questionsContainer = $('#questionsContainer');
+    var submitQuizBtn = $('#submitQuizBtn');
+    var retakeQuizBtn = $('#retakeQuizBtn');
+    var viewHistoryBtn = $('#viewHistoryBtn');
+    var startNewQuizBtn = $('#startNewQuizBtn');
+    var resultsDetails = $('#resultsDetails');
+    var attemptLog = $('#attemptLog');
+    var noQuizAvailable = $('#noQuizAvailable');
+    var tabs = $('.nav-tabs .nav-link');
+    var tabContents = $('.tab-pane');
 
-                    tabs.forEach(tab => {
-                        tab.addEventListener('click', switchTab);
-                    });
+    // Quiz state
+    let currentQuestions = [];
+    let questionPool = []; // Pool of 15-20 questions
+    let attemptHistory = [];
+    let currentAttempt = 0;
+    const passingPercentage = 80;
+    let resultsChart = null;
+    const questionsPerAttempt = 5;
 
-                    // Initialize with mock history for demonstration
-                    //initializeMockHistory();
+    // Event Listeners - using jQuery for ASP.NET Zero compatibility
 
-                    // Functions
-                    function openQuizPopup() {
-                        // Fetch document title from backend
-                      //  fetchDocumentTitle();
+    $(document).on('click', '#startQuizBtn', startQuiz);
+    quizForm.on('submit', submitQuiz);
+    retakeQuizBtn.on('click', retakeQuiz);
+    viewHistoryBtn.on('click', () => switchToTab('history'));
+    startNewQuizBtn.on('click', startQuiz);
 
-                        // Show popup
-                        quizOverlay.style.display = 'block';
-                        quizPopup.style.display = 'block';
-                    }
+    // tabs.on('click', function(e) {
+    //     e.preventDefault();
+    //     $(this).tab('show');
+    // });
 
-                    function closeQuizPopup() {
-                        quizOverlay.style.display = 'none';
-                        quizPopup.style.display = 'none';
-                    }
+        tabs.on('click', function(e) {
+            debugger
+        e.preventDefault();
+        const tabId = $(this).attr('href'); // Get the href attribute to target the tab
+        $(tabId).tab('show'); // Activate the tab using Bootstrap's tab method
+        if (tabId == "#history") {
+                renderAttemptLog()
+            }
+    });
+      // $('a[data-toggle="pill"]').on('shown.bs.tab', function (e) {
+      //       var target = $(e.target).attr("href") // activated tab
+      //       debugger;
+      //       if (target == "#history") {
+      //           renderAttemptLog()
+      //       }
+      //            });
+    async function initializeQuestionPool() {
+        try {
+            questionPool = await generateQuestionPool();
+            debugger;
 
-                    function switchTab(e) {
-                        const tabId = e.target.getAttribute('data-tab');
+            if (questionPool.length < 5) {
+                noQuizAvailable.show();
+                $('#startQuizBtn').hide();
+                return false;
+            }
 
-                        // Update active tab
-                        tabs.forEach(tab => tab.classList.remove('active'));
-                        e.target.classList.add('active');
+            return true;
+        } catch (error) {
+            console.error('Error initializing question pool:', error);
+            noQuizAvailable.show();
+            $('#startQuizBtn').hide();
+            return false;
+        }
+    }
 
-                        // Show corresponding content
-                        tabContents.forEach(content => {
-                            content.classList.remove('active');
-                            if (content.id === `${tabId}Tab`) {
-                                content.classList.add('active');
-                            }
-                        });
+    async function generateQuestionPool() {
+        debugger;
+        const quizquestions = localStorage.getItem('questions');
+        if (quizquestions) {
+            return JSON.parse(quizquestions);
+        }
 
-                        // If history tab is selected, render the attempt log
-                        if (tabId === 'history') {
-                            renderAttemptLog();
-                        }
-                    }
-
-                    // function initializeMockHistory() {
-                    //     // For demonstration, add some mock history
-                    //     const mockHistory = [
-                    //         {
-                    //             attemptNumber: 1,
-                    //             date: new Date(Date.now() - 86400000 * 2), // 2 days ago
-                    //             score: 60,
-                    //             passed: false,
-                    //             questions: []
-                    //         },
-                    //         {
-                    //             attemptNumber: 2,
-                    //             date: new Date(Date.now() - 86400000), // 1 day ago
-                    //             score: 85,
-                    //             passed: true,
-                    //             questions: []
-                    //         }
-                    //     ];
-
-                    //     attemptHistory = mockHistory;
-                    //     currentAttempt = mockHistory.length;
-                    // }
-
-                    // async function fetchDocumentTitle() {
-                    //     // Simulate API call to backend to get document title
-                    //     try {
-                    //         // Mock response for demonstration
-                    //         const mockResponse = {
-                    //             title: "Company Security Policy v2.1",
-                    //             canGenerateQuiz: true // This would come from backend based on document processing
-                    //         };
-
-                    //         documentTitle.textContent = mockResponse.title;
-
-                    //         // Show/hide quiz availability message
-                    //         noQuizAvailable.style.display = mockResponse.canGenerateQuiz ? 'none' : 'block';
-                    //         startQuizBtn.style.display = mockResponse.canGenerateQuiz ? 'block' : 'none';
-
-                    //         // If quiz can be generated, initialize the question pool
-                    //         if (mockResponse.canGenerateQuiz) {
-                    //             await initializeQuestionPool();
-                    //         }
-                    //     } catch (error) {
-                    //         console.error('Error fetching document title:', error);
-                    //         documentTitle.textContent = "Company Policy Quiz";
-                    //         noQuizAvailable.style.display = 'block';
-                    //         startQuizBtn.style.display = 'none';
-                    //     }
-                    // }
-
-                    async function initializeQuestionPool() {
-                        // In a real implementation, this would call your backend to generate the question pool
-                        try {
-                            // Generate a pool of 15-20 questions
-                            questionPool = generateQuestionPool();
-
-                            // If we couldn't generate enough questions, show the no quiz available message
-                            if (questionPool.length < 5) {
-                                noQuizAvailable.style.display = 'block';
-                                startQuizBtn.style.display = 'none';
-                                return false;
-                            }
-
-                            return true;
-                        } catch (error) {
-                            console.error('Error initializing question pool:', error);
-                            noQuizAvailable.style.display = 'block';
-                            startQuizBtn.style.display = 'none';
-                            return false;
-                        }
-                    }
-
-                    function generateQuestionPool() {
-                    const questions = [
-                        {
-                            id: "q1-base",
-                            text: "What is the primary purpose of ISO 19011?",
-                            options: [
-                                { id: "q1o1", text: "To certify management systems" },
-                                { id: "q1o2", text: "To provide guidelines for auditing management systems", isCorrect: true },
-                                { id: "q1o3", text: "To replace all other ISO standards" },
-                                { id: "q1o4", text: "To create new management systems" }
-                            ],
-                            explanation: "ISO 19011 provides guidelines for auditing management systems, not for certification or creating new systems.",
-                            documentReference: "Page 10"
-                        },
-                        {
-                            id: "q2-base",
-                            text: "Which of these is NOT one of the seven audit principles in ISO 19011?",
-                            options: [
-                                { id: "q2o1", text: "Integrity" },
-                                { id: "q2o2", text: "Fair presentation" },
-                                { id: "q2o3", text: "Profitability", isCorrect: true },
-                                { id: "q2o4", text: "Confidentiality" }
-                            ],
-                            explanation: "The seven principles are integrity, fair presentation, due professional care, confidentiality, independence, evidence-based approach, and risk-based approach.",
-                            documentReference: "Page 17-18"
-                        },
-                        {
-                            id: "q3-base",
-                            text: "What is the purpose of an opening meeting in an audit?",
-                            options: [
-                                { id: "q3o1", text: "To present the audit findings" },
-                                { id: "q3o2", text: "To set the tone and establish communication", isCorrect: true },
-                                { id: "q3o3", text: "To discuss corrective actions" },
-                                { id: "q3o4", text: "To finalize the audit report" }
-                            ],
-                            explanation: "The opening meeting marks the official start of the audit and sets the tone for communication.",
-                            documentReference: "Page 36"
-                        },
-                        {
-                            id: "q4-base",
-                            text: "Which type of audit is conducted by an organization to assess its own management systems?",
-                            options: [
-                                { id: "q4o1", text: "External audit" },
-                                { id: "q4o2", text: "Second-party audit" },
-                                { id: "q4o3", text: "Internal audit", isCorrect: true },
-                                { id: "q4o4", text: "Certification audit" }
-                            ],
-                            explanation: "Internal audits (first-party audits) are conducted by the organization itself.",
-                            documentReference: "Page 19"
-                        },
-                        {
-                            id: "q5-base",
-                            text: "What is the main objective of a compliance assessment audit?",
-                            options: [
-                                { id: "q5o1", text: "To evaluate employee performance" },
-                                { id: "q5o2", text: "To determine conformity with requirements", isCorrect: true },
-                                { id: "q5o3", text: "To identify cost-saving opportunities" },
-                                { id: "q5o4", text: "To develop new policies" }
-                            ],
-                            explanation: "Compliance assessment audits determine the extent to which requirements are met.",
-                            documentReference: "Page 21"
-                        },
-                        {
-                            id: "q6-base",
-                            text: "Which technique involves selecting items from a population where each has an equal chance of being selected?",
-                            options: [
-                                { id: "q6o1", text: "Stratified sampling" },
-                                { id: "q6o2", text: "Judgmental sampling" },
-                                { id: "q6o3", text: "Random sampling", isCorrect: true },
-                                { id: "q6o4", text: "Haphazard sampling" }
-                            ],
-                            explanation: "Random sampling ensures each item has an equal chance of selection.",
-                            documentReference: "Page 48"
-                        },
-                        {
-                            id: "q7-base",
-                            text: "What should be included in a nonconformity report?",
-                            options: [
-                                { id: "q7o1", text: "Only the nonconformity description" },
-                                { id: "q7o2", text: "Description, evidence, impact, and recommendation", isCorrect: true },
-                                { id: "q7o3", text: "Just the corrective actions needed" },
-                                { id: "q7o4", text: "Only the audit criteria" }
-                            ],
-                            explanation: "A complete NCR includes description, evidence, impact, and recommendation.",
-                            documentReference: "Page 94"
-                        },
-                        {
-                            id: "q8-base",
-                            text: "What is the purpose of surveillance audits?",
-                            options: [
-                                { id: "q8o1", text: "To replace certification audits" },
-                                { id: "q8o2", text: "To assess ongoing conformity between certification audits", isCorrect: true },
-                                { id: "q8o3", text: "To train new auditors" },
-                                { id: "q8o4", text: "To develop new audit criteria" }
-                            ],
-                            explanation: "Surveillance audits verify ongoing conformity between certification audits.",
-                            documentReference: "Page 68"
-                        },
-                        {
-                            id: "q9-base",
-                            text: "Which of these is a key benefit of implementing ISO 19011?",
-                            options: [
-                                { id: "q9o1", text: "Increased sales revenue" },
-                                { id: "q9o2", text: "Improved risk management", isCorrect: true },
-                                { id: "q9o3", text: "Reduced employee count" },
-                                { id: "q9o4", text: "Automatic certification" }
-                            ],
-                            explanation: "Improved risk management is one of the key benefits mentioned in the document.",
-                            documentReference: "Page 15"
-                        },
-                        {
-                            id: "q10-base",
-                            text: "What is the role of a lead auditor?",
-                            options: [
-                                { id: "q10o1", text: "To take notes during the audit" },
-                                { id: "q10o2", text: "To provide leadership and direction to the audit team", isCorrect: true },
-                                { id: "q10o3", text: "To represent the auditee" },
-                                { id: "q10o4", text: "To develop the management system" }
-                            ],
-                            explanation: "The lead auditor provides leadership and direction to the audit team.",
-                            documentReference: "Page 23"
-                        },
-                        {
-                            id: "q11-base",
-                            text: "What should be determined during audit planning?",
-                            options: [
-                                { id: "q11o1", text: "Only the audit schedule" },
-                                { id: "q11o2", text: "Objectives, criteria, scope, team, and resources", isCorrect: true },
-                                { id: "q11o3", text: "Just the audit location" },
-                                { id: "q11o4", text: "Only the types of interviews to conduct" }
-                            ],
-                            explanation: "Audit planning involves determining multiple elements including objectives, criteria, scope, team, and resources.",
-                            documentReference: "Page 25"
-                        },
-                        {
-                            id: "q12-base",
-                            text: "What is the purpose of document review in an audit?",
-                            options: [
-                                { id: "q12o1", text: "To assess implementation and effectiveness of documented processes", isCorrect: true },
-                                { id: "q12o2", text: "To rewrite the organization's documents" },
-                                { id: "q12o3", text: "To eliminate all documentation" },
-                                { id: "q12o4", text: "To create new policies" }
-                            ],
-                            explanation: "Document review assesses the adequacy and effectiveness of documented processes.",
-                            documentReference: "Page 40"
-                        },
-                        {
-                            id: "q13-base",
-                            text: "What should be verified during audit follow-up?",
-                            options: [
-                                { id: "q13o1", text: "Only that corrective actions were completed" },
-                                { id: "q13o2", text: "The effectiveness and sustained resolution of corrective actions", isCorrect: true },
-                                { id: "q13o3", text: "The auditor's travel expenses" },
-                                { id: "q13o4", text: "The auditee's financial statements" }
-                            ],
-                            explanation: "Follow-up verifies both completion and effectiveness of corrective actions.",
-                            documentReference: "Page 62"
-                        },
-                        {
-                            id: "q14-base",
-                            text: "What is the final step in the audit process?",
-                            options: [
-                                { id: "q14o1", text: "Audit planning" },
-                                { id: "q14o2", text: "Gathering evidence" },
-                                { id: "q14o3", text: "Audit closure", isCorrect: true },
-                                { id: "q14o4", text: "Selecting the audit team" }
-                            ],
-                            explanation: "Audit closure is the final step where results are communicated and the audit is concluded.",
-                            documentReference: "Page 65"
-                        },
-                        {
-                            id: "q15-base",
-                            text: "What is essential for auditor competence according to ISO 19011?",
-                            options: [
-                                { id: "q15o1", text: "Only industry experience" },
-                                { id: "q15o2", text: "Knowledge of auditing principles and the management system", isCorrect: true },
-                                { id: "q15o3", text: "Ability to speak multiple languages" },
-                                { id: "q15o4", text: "Ownership of auditing tools" }
-                            ],
-                            explanation: "Auditor competence requires knowledge of auditing principles and the specific management system.",
-                            documentReference: "Page 34"
-                        }
-                    ];
-
-                    return questions;
+        return new Promise((resolve, reject) => {
+            $.ajax({
+                type: "POST",
+                dataType: 'json',
+                url: abp.appPath + 'App/Trainings/PostGenerateQuestions',
+                data: { Path: "@ViewBag.Path" },
+                success: function (questions) {
+                    debugger;
+                    localStorage.setItem('questions', JSON.stringify(questions.result));
+                    resolve(questions.result);
+                },
+                error: function (xhr, status, error) {
+                    console.error('Error generating questions:', error);
+                    alert('Error generating questions: ' + xhr.responseText);
+                    reject(error);
                 }
+            });
+        });
+    }
 
-                    function selectQuestionsForAttempt() {
-                        // For first 3 attempts, use mostly new questions with max 1 repeat
-                        if (currentAttempt <= 3) {
-                            return selectNewQuestionsWithMaxRepeat();
-                        }
-                        // After 3 attempts, reshuffle the entire pool
-                        else {
-                            return selectQuestionsFromFullPool();
-                        }
-                    }
+    function selectQuestionsForAttempt() {
+        if (currentAttempt <= 3) {
+            return selectNewQuestionsWithMaxRepeat();
+        } else {
+            return selectQuestionsFromFullPool();
+        }
+    }
 
-                    function selectNewQuestionsWithMaxRepeat() {
-                        const selectedQuestions = [];
-                        const availableQuestions = [...questionPool];
+    function selectNewQuestionsWithMaxRepeat() {
+        const selectedQuestions = [];
+        const availableQuestions = [...questionPool];
 
-                        // Sort by least used first
-                        availableQuestions.sort((a, b) => a.timesUsed - b.timesUsed);
+        availableQuestions.sort((a, b) => a.timesUsed - b.timesUsed);
 
-                        // Select 4 new questions (or as many as available)
-                        const newQuestionsCount = Math.min(4, availableQuestions.filter(q => q.timesUsed === 0).length);
-                        for (let i = 0; i < newQuestionsCount; i++) {
-                            const question = availableQuestions.find(q => q.timesUsed === 0);
-                            if (question) {
-                                selectedQuestions.push({...question});
-                                question.timesUsed++;
-                                availableQuestions.splice(availableQuestions.indexOf(question), 1);
-                            }
-                        }
+        const newQuestionsCount = Math.min(4, availableQuestions.filter(q => q.timesUsed === 0).length);
+        for (let i = 0; i < newQuestionsCount; i++) {
+            const question = availableQuestions.find(q => q.timesUsed === 0);
+            if (question) {
+                selectedQuestions.push({...question});
+                question.timesUsed++;
+                availableQuestions.splice(availableQuestions.indexOf(question), 1);
+            }
+        }
 
-                        // If we need more questions, select from least used (max 1 repeat)
-                        while (selectedQuestions.length < questionsPerAttempt && availableQuestions.length > 0) {
-                            const question = availableQuestions[0];
-                            selectedQuestions.push({...question});
-                            question.timesUsed++;
-                            availableQuestions.splice(0, 1);
-                        }
+        while (selectedQuestions.length < questionsPerAttempt && availableQuestions.length > 0) {
+            const question = availableQuestions[0];
+            selectedQuestions.push({...question});
+            question.timesUsed++;
+            availableQuestions.splice(0, 1);
+        }
 
-                        // Shuffle the selected questions
-                        return selectedQuestions.sort(() => 0.5 - Math.random());
-                    }
+        return selectedQuestions.sort(() => 0.5 - Math.random());
+    }
 
-                    function selectQuestionsFromFullPool() {
-                        // After 3 attempts, just shuffle the entire pool
-                        const shuffledPool = [...questionPool].sort(() => 0.5 - Math.random());
-                        return shuffledPool.slice(0, questionsPerAttempt).map(q => {
-                            q.timesUsed++;
-                            return {...q};
-                        });
-                    }
+    function selectQuestionsFromFullPool() {
+        const shuffledPool = [...questionPool].sort(() => 0.5 - Math.random());
+        return shuffledPool.slice(0, questionsPerAttempt).map(q => {
+            q.timesUsed++;
+            return {...q};
+        });
+    }
 
-                    async function startQuiz() {
-                        // If we don't have a question pool yet, initialize it
-                        if (questionPool.length === 0) {
-                            const success = await initializeQuestionPool();
-                            if (!success) return;
-                        }
+    async function startQuiz() {
+        if (questionPool.length === 0) {
+            const success = await initializeQuestionPool();
+            if (!success) return;
+        }
 
-                        currentAttempt++;
-                        currentQuestions = selectQuestionsForAttempt();
-                        renderQuestions();
-                        switchToTab('quiz');
-                    }
+        currentAttempt++;
+        currentQuestions = selectQuestionsForAttempt();
+        renderQuestions();
+        switchToTab('quiz');
+    }
 
-                    function renderQuestions() {
-                        questionsContainer.innerHTML = '';
+    function renderQuestions() {
+        debugger;
+        questionsContainer.empty();
 
-                        currentQuestions.forEach((question, index) => {
-                            // Create a unique ID for this question instance
-                            const instanceId = `${question.id}-${Date.now()}`;
+        currentQuestions.forEach((question, index) => {
+            const instanceId = `${question.id}-${Date.now()}`;
 
-                            const questionHtml = `
-                                <div class="question-container" data-question-id="${instanceId}">
-                                    <h5>Question ${index + 1}: ${question.text}</h5>
-                                    ${question.options.map(option => `
-                                        <div class="form-check">
-                                            <input class="form-check-input option-input" type="radio"
-                                                   name="question-${instanceId}"
-                                                   id="${option.id}"
-                                                   value="${option.id}">
-                                            <label class="form-check-label option-label" for="${option.id}">
-                                                ${option.text}
-                                            </label>
-                                        </div>
-                                    `).join('')}
-                                    <input type="hidden" class="correct-answer" value="${question.options.find(o => o.isCorrect)?.id || ''}">
-                                    <input type="hidden" class="explanation" value="${question.explanation}">
-                                    <input type="hidden" class="document-reference" value="${question.documentReference}">
-                                </div>
-                            `;
+            const questionHtml = `
+                <div class="question-container" data-question-id="${instanceId}">
+                    <h5>Question ${index + 1}: ${question.text}</h5>
+                    ${question.options.map(option => `
+                        <div class="form-check">
+                            <input class="form-check-input option-input" type="radio"
+                                   name="question-${instanceId}"
+                                   id="${option.id}"
+                                   value="${option.id}">
+                            <label class="form-check-label option-label" for="${option.id}">
+                                ${option.text}
+                            </label>
+                        </div>
+                    `).join('')}
+                    <input type="hidden" class="correct-answer" value="${question.options.find(o => o.isCorrect)?.id || ''}">
+                    <input type="hidden" class="explanation" value="${question.explanation}">
+                    <input type="hidden" class="document-reference" value="${question.documentReference}">
+                </div>
+            `;
 
-                            questionsContainer.insertAdjacentHTML('beforeend', questionHtml);
-                        });
-                    }
+            questionsContainer.append(questionHtml);
+        });
+    }
 
-                    function submitQuiz(e) {
-                        e.preventDefault();
+    function submitQuiz(e) {
+        debugger
+        e.preventDefault();
 
-                        const results = calculateResults();
-                        const attemptRecord = {
-                            attemptNumber: currentAttempt,
-                            date: new Date(),
-                            questions: currentQuestions,
-                            score: results.score,
-                            passed: results.score >= passingPercentage,
-                            details: results.details
-                        };
+        const results = calculateResults();
+        const attemptRecord = {
+            attemptNumber: currentAttempt,
+            date: new Date(),
+            questions: currentQuestions,
+            score: results.score,
+            passed: results.score >= passingPercentage,
+            details: results.details
+        };
+        debugger
+        attemptHistory.push(attemptRecord);
+        displayResults(results);
+        switchToTab('results');
+    }
 
-                        attemptHistory.push(attemptRecord);
+    function calculateResults() {
+        const questionContainers = $('.question-container');
+        let correctCount = 0;
+        const details = [];
 
-                        // In a real implementation, you would save this to the backend here
-                        // saveAttemptToBackend(attemptRecord);
+        questionContainers.each(function() {
+            const container = $(this);
+            const questionId = container.attr('data-question-id');
+            const selectedOption = container.find('input[type="radio"]:checked');
+            const correctAnswerId = container.find('.correct-answer').val();
+            const explanation = container.find('.explanation').val();
+            const documentReference = container.find('.document-reference').val();
 
-                        displayResults(results);
-                        switchToTab('results');
-                    }
+            const isCorrect = selectedOption.length && selectedOption.val() === correctAnswerId;
+            if (isCorrect) correctCount++;
 
-                    function calculateResults() {
-                        const questionContainers = document.querySelectorAll('.question-container');
-                        let correctCount = 0;
-                        const details = [];
+            details.push({
+                questionId,
+                questionText: currentQuestions.find(q => `${q.id}-${Date.now()}` === questionId)?.text || '',
+                selectedOption: selectedOption.length ? selectedOption.val() : '',
+                correctAnswer: correctAnswerId,
+                isCorrect,
+                explanation,
+                documentReference
+            });
+        });
 
-                        questionContainers.forEach(container => {
-                            const questionId = container.getAttribute('data-question-id');
-                            const selectedOption = container.querySelector('input[type="radio"]:checked');
-                            const correctAnswerId = container.querySelector('.correct-answer').value;
-                            const explanation = container.querySelector('.explanation').value;
-                            const documentReference = container.querySelector('.document-reference').value;
+        const score = Math.round((correctCount / questionContainers.length) * 100);
+        const passed = score >= passingPercentage;
 
-                            const isCorrect = selectedOption && selectedOption.value === correctAnswerId;
-                            if (isCorrect) correctCount++;
+        return {
+            score,
+            passed,
+            correctCount,
+            totalQuestions: questionContainers.length,
+            details
+        };
+    }
 
-                            details.push({
-                                questionId,
-                                questionText: currentQuestions.find(q => `${q.id}-${Date.now()}` === questionId)?.text || '',
-                                selectedOption: selectedOption?.value || '',
-                                correctAnswer: correctAnswerId,
-                                isCorrect,
-                                explanation,
-                                documentReference
-                            });
-                        });
+    function displayResults(results) {
+        retakeQuizBtn.show();
 
-                        const score = Math.round((correctCount / questionContainers.length) * 100);
-                        const passed = score >= passingPercentage;
+        resultsDetails.html(`
+            <div class="alert ${results.passed ? 'alert-success' : 'alert-danger'}">
+                <h5>You scored ${results.score}% (${results.correctCount}/${results.totalQuestions} correct)</h5>
+                <p>${results.passed ? 'Congratulations! You passed the quiz.' : `You need ${passingPercentage}% to pass.`}</p>
+                <p>You can retake the quiz to improve your score.</p>
+            </div>
 
-                        return {
-                            score,
-                            passed,
-                            correctCount,
-                            totalQuestions: questionContainers.length,
-                            details
-                        };
-                    }
+            <h5 class="mt-4">Question Review:</h5>
+            ${results.details.map(detail => `
+                <div class="card mb-3 ${detail.isCorrect ? 'border-success' : 'border-danger'}">
+                    <div class="card-body">
+                        <h6 class="card-title">${detail.questionText}</h6>
+                        <p class="card-text">
+                            <strong>Your answer:</strong> ${getOptionText(detail.questionId, detail.selectedOption)}<br>
+                            <strong>Correct answer:</strong> ${getOptionText(detail.questionId, detail.correctAnswer)}<br>
+                            <strong>Explanation:</strong> ${detail.explanation}
+                        </p>
+                    </div>
+                </div>
+            `).join('')}
+        `);
 
-                    function displayResults(results) {
-                        // Always show retake button
-                        retakeQuizBtn.style.display = 'block';
+        renderResultsChart(results);
+    }
 
-                        // Update results details
-                        resultsDetails.innerHTML = `
-                            <div class="alert ${results.passed ? 'alert-success' : 'alert-danger'}">
-                                <h5>You scored ${results.score}% (${results.correctCount}/${results.totalQuestions} correct)</h5>
-                                <p>${results.passed ? 'Congratulations! You passed the quiz.' : `You need ${passingPercentage}% to pass.`}</p>
-                                <p>You can retake the quiz to improve your score.</p>
-                            </div>
+    function renderAttemptLog() {
+        debugger
+        if (attemptHistory.length === 0) {
+            attemptLog.html('<p>No quiz attempts recorded yet.</p>');
+            return;
+        }
 
-                            <h5 class="mt-4">Question Review:</h5>
-                            ${results.details.map(detail => `
-                                <div class="card mb-3 ${detail.isCorrect ? 'border-success' : 'border-danger'}">
-                                    <div class="card-body">
-                                        <h6 class="card-title">${detail.questionText}</h6>
-                                        <p class="card-text">
-                                            <strong>Your answer:</strong> ${getOptionText(detail.questionId, detail.selectedOption)}<br>
-                                            <strong>Correct answer:</strong> ${getOptionText(detail.questionId, detail.correctAnswer)}<br>
-                                            <strong>Explanation:</strong> ${detail.explanation}
-                                        </p>
-                                    </div>
-                                </div>
-                            `).join('')}
-                        `;
+        attemptLog.html(attemptHistory.map(attempt => `
+            <div class="attempt-item ${attempt.attemptNumber === currentAttempt ? 'highlight-current' : ''}">
+                <div class="d-flex justify-content-between">
+                    <span><strong>Attempt #${attempt.attemptNumber}</strong></span>
+                    <span class="${attempt.passed ? 'text-success' : 'text-danger'}">
+                        ${attempt.score}% - ${attempt.passed ? 'Passed' : 'Failed'}
+                    </span>
+                </div>
+                <div class="attempt-date text-muted">
+                    ${formatDate(attempt.date)}
+                </div>
+            </div>
+        `).join(''));
+    }
 
-                        // Render chart
-                        renderResultsChart(results);
-                    }
+    function formatDate(date) {
+        return new Date(date).toLocaleString('en-US', {
+            year: 'numeric',
+            month: 'short',
+            day: 'numeric',
+            hour: '2-digit',
+            minute: '2-digit'
+        });
+    }
 
-                    function renderAttemptLog() {
-                        if (attemptHistory.length === 0) {
-                            attemptLog.innerHTML = '<p>No quiz attempts recorded yet.</p>';
-                            return;
-                        }
+    function getOptionText(questionId, optionId) {
+        if (!optionId) return "No answer selected";
 
-                        attemptLog.innerHTML = attemptHistory.map(attempt => `
-                            <div class="attempt-item ${attempt.attemptNumber === currentAttempt ? 'highlight-current' : ''}">
-                                <div class="d-flex justify-content-between">
-                                    <span><strong>Attempt #${attempt.attemptNumber}</strong></span>
-                                    <span class="${attempt.passed ? 'attempt-pass' : 'attempt-fail'}">
-                                        ${attempt.score}% - ${attempt.passed ? 'Passed' : 'Failed'}
-                                    </span>
-                                </div>
-                                <div class="attempt-date">
-                                    ${formatDate(attempt.date)}
-                                </div>
-                            </div>
-                        `).join('');
-                    }
+        const baseQuestionId = questionId.split('-').slice(0, -1).join('-');
+        const question = currentQuestions.find(q => q.id === baseQuestionId);
 
-                    function formatDate(date) {
-                        return new Date(date).toLocaleString('en-US', {
-                            year: 'numeric',
-                            month: 'short',
-                            day: 'numeric',
-                            hour: '2-digit',
-                            minute: '2-digit'
-                        });
-                    }
+        if (!question) return optionId;
+        const option = question.options.find(o => o.id === optionId);
+        return option ? option.text : optionId;
+    }
 
-                    function getOptionText(questionId, optionId) {
-                        if (!optionId) return "No answer selected";
+    function renderResultsChart(results) {
+        const ctx = document.getElementById('resultsChart').getContext('2d');
 
-                        // Find the base question ID (without the timestamp)
-                        const baseQuestionId = questionId.split('-').slice(0, -1).join('-');
-                        const question = currentQuestions.find(q => q.id === baseQuestionId);
+        if (resultsChart) {
+            resultsChart.destroy();
+        }
 
-                        if (!question) return optionId;
-                        const option = question.options.find(o => o.id === optionId);
-                        return option ? option.text : optionId;
-                    }
-
-                    function renderResultsChart(results) {
-                        const ctx = document.getElementById('resultsChart').getContext('2d');
-
-                        // Destroy previous chart if exists
-                        if (resultsChart) {
-                            resultsChart.destroy();
-                        }
-
-                        resultsChart = new Chart(ctx, {
-                            type: 'doughnut',
-                            data: {
-                                labels: ['Correct', 'Incorrect'],
-                                datasets: [{
-                                    data: [results.correctCount, results.totalQuestions - results.correctCount],
-                                    backgroundColor: ['#4CAF50', '#F44336'],
-                                    borderWidth: 1
-                                }]
-                            },
-                            options: {
-                                responsive: true,
-                                maintainAspectRatio: false,
-                                plugins: {
-                                    legend: {
-                                        position: 'bottom'
-                                    },
-                                    tooltip: {
-                                        callbacks: {
+        resultsChart = new Chart(ctx, {
+            type: 'doughnut',
+            data: {
+                labels: ['Correct', 'Incorrect'],
+                datasets: [{
+                    data: [results.correctCount, results.totalQuestions - results.correctCount],
+                    backgroundColor: ['#4CAF50', '#F44336'],
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'bottom'
+                    },
+                    tooltip: {
+                        callbacks: {
                                             label: function(context) {
                                                 const label = context.label || '';
                                                 const value = context.raw || 0;
@@ -676,33 +425,29 @@
                     function retakeQuiz() {
                         startQuiz();
                     }
+    //                     function switchTab(e) {
+    //     e.preventDefault();
+    //     const tabId = e.target.getAttribute('data-tab');
+
+    //     // Use Bootstrap's tab method to activate the tab
+    //     $(`[href="#${tabId}"]`).tab('show');
+
+    //     // If the history tab is selected, render the attempt log
+    //     if (tabId === 'history') {
+    //         renderAttemptLog();
+    //     }
+    // }
 
                     function switchToTab(tabName) {
-                        tabs.forEach(tab => {
-                            if (tab.getAttribute('data-tab') === tabName) {
-                                tab.click();
-                            }
-                        });
-                    }
+                    //   $(`[data-bs-target="#${tabName}"]`).tab('show');
+                      $(`.nav-link[href="#${tabName}"]`).tab('show');
+                      if (tabName === 'history') {
+            renderattemptlog();
+        }
 
-                    // In a real implementation, this would save to your backend
-                    async function saveAttemptToBackend(attemptRecord) {
-                        try {
-                            // const response = await fetch('/api/quiz/save-attempt', {
-                            //     method: 'POST',
-                            //     headers: { 'Content-Type': 'application/json' },
-                            //     body: JSON.stringify(attemptRecord)
-                            // });
-                            // return await response.json();
-                            console.log('Attempt saved (simulated):', attemptRecord);
-                            return { success: true };
-                        } catch (error) {
-                            console.error('Error saving attempt:', error);
-                            return { success: false };
-                        }
                     }
+</script>
                 
-            </script>
       
     </div>
 </div>
