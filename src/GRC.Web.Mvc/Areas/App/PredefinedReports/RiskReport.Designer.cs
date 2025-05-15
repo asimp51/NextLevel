@@ -442,7 +442,6 @@
             this.Detail2.Controls.AddRange(new DevExpress.XtraReports.UI.XRControl[] {
             this.xrLabel2,
             this.label3});
-            this.Detail2.Expanded = false;
             this.Detail2.HeightF = 72.58224F;
             this.Detail2.Name = "Detail2";
             // 
