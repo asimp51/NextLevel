@@ -944,14 +944,14 @@
             // dateRange_Start
             // 
             this.dateRange_Start.ExpressionBindings.AddRange(new DevExpress.XtraReports.Expressions.BasicExpressionBinding[] {
-            new DevExpress.XtraReports.Expressions.BasicExpressionBinding("Value", "AddDays(Today(),-27)")});
+            new DevExpress.XtraReports.Expressions.BasicExpressionBinding("Value", "Today()")});
             this.dateRange_Start.Name = "dateRange_Start";
             this.dateRange_Start.ValueInfo = "2025-05-05";
             // 
             // dateRange_End
             // 
             this.dateRange_End.ExpressionBindings.AddRange(new DevExpress.XtraReports.Expressions.BasicExpressionBinding[] {
-            new DevExpress.XtraReports.Expressions.BasicExpressionBinding("Value", "AddDays(Today(),-7)\n")});
+            new DevExpress.XtraReports.Expressions.BasicExpressionBinding("Value", "Today()\n")});
             this.dateRange_End.Name = "dateRange_End";
             this.dateRange_End.ValueInfo = "2025-05-05";
             // 

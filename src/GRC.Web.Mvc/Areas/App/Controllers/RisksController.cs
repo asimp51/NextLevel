@@ -486,7 +486,8 @@ namespace GRC.Web.Areas.App.Controllers
            
             var report = new RiskRegisterReport();
             report.Parameters["TenantId"].Value = AbpSession.TenantId ?? 0;
-            
+            report.Parameters["UserId"].Value = AbpSession.UserId ?? 0;
+
             return View(report);
         }
     }
