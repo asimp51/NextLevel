@@ -18,6 +18,8 @@ namespace GRC.WorkManagement
 		Task<PagedResultDto<GetProjectFileForViewDto>> MyApprovalHistory(GetAllProjectFilesInput input);
 		Task<PagedResultDto<GetManagementOfChangeForViewDto>> MyMOCApproval(GetAllManagementOfChangesInput input);
 		Task<string> GetUri();
+		Task<ProjectFileDto> LoadFileQuiz(int Id);
+		Task SaveFileQuiz(int Id, string quiz);
         Task<GetProjectFileForViewDto> CurrentFile(int id);
 
         Task<GetProjectFileForViewDto> GetProjectFileForView(int id);

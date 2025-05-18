@@ -1082,6 +1082,27 @@ namespace GRC.WorkManagement
             
         }
 
+        public async Task<ProjectFileDto> LoadFileQuiz(int Id)
+        {
+
+
+            var projectFile = ObjectMapper.Map<ProjectFileDto>(await _projectFileRepository.FirstOrDefaultAsync(Id));
+            return projectFile;
+
+        }
+
+        public async Task SaveFileQuiz(int Id,string quiz)
+        {
+
+
+            var projectFile = await _projectFileRepository.FirstOrDefaultAsync((int)Id);
+            projectFile.Quiz = quiz;
+          await  _projectFileRepository.UpdateAsync(projectFile);
+
+        }
+
+
+
         public async Task Delete(EntityDto input)
         {
 

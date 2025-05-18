@@ -262,6 +262,13 @@ namespace GRC.WorkManagement.Dtos
 
 	}
 
+    public class QuizProjectFileDto : EntityDto<int?>
+    {
+
+        public string QuizFile { get; set; }
+
+
+    }
     public class CurrentProjectFileDto : EntityDto<int?>
     {
 

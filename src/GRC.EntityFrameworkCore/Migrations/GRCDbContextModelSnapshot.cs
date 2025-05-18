@@ -12862,6 +12862,9 @@ namespace GRC.Migrations
                     b.Property<long?>("LastModifierUserId")
                         .HasColumnType("bigint");
 
+                    b.Property<string>("QuizHistory")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<int?>("TenantId")
                         .HasColumnType("int");
 
@@ -17755,6 +17758,9 @@ namespace GRC.Migrations
                         .HasColumnType("int");
 
                     b.Property<string>("Purpose")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Quiz")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<int?>("RecordId")

@@ -629,6 +629,7 @@ namespace GRC.TrainingManagement
                                 where ta.UserId == id
                                 select new TodolistDto
                                 {
+                                    Id=pf.Id,
                                     FileName = pf.FileName,
                                     FileExtension = pf.FileExtension,
                                     MasterRecordId = t.MasterRecordId,
@@ -638,6 +639,7 @@ namespace GRC.TrainingManagement
             var UserDocTask = userDocTasks
      .Select(x => new TodolistDto
      {
+         Id=x.Id,
          FilePath = SimpleStringCipher.Instance.Decrypt(x.FilePath),
          FileName = x.FileName,
          FileExtension = x.FileExtension,

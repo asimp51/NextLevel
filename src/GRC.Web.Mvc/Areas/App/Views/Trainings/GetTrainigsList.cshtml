@@ -402,7 +402,7 @@
 
                                                             <td>
                                                                 <a asp-controller="Trainings" asp-action="ViewFile" asp-route-id="@itm.MasterRecordId" target="_blank" title="@itm.FileName" class="btn btn-primary mr-2">View</a>
-                                                                <a  id="@itm.FilePath" title="@itm.FileName" class="btn btn-primary quiz mr-2">Quiz</a>
+                                                                <a  id="@itm.FilePath" title="@itm.FileName" data-id="@itm.Id" class="btn btn-primary quiz mr-2">Quiz</a>
 
 
                                                             </td>

@@ -28,6 +28,14 @@ using GRC.Configuration;
 using System.Collections.Generic;
 using System.Text.Json;
 using Azure.Storage.Blobs;
+using static Org.BouncyCastle.Math.EC.ECCurve;
+using OpenAI;
+using DocumentFormat.OpenXml.Packaging;
+using Microsoft.Extensions.Logging;
+using System.Text;
+using UglyToad.PdfPig;
+using DocumentFormat.OpenXml.Wordprocessing;
+using Azure.Identity;
 
 
 namespace GRC.Web.Areas.App.Controllers
@@ -41,6 +49,7 @@ namespace GRC.Web.Areas.App.Controllers
         private readonly IHostEnvironment _env;
         private readonly TenantManager _tenantManager;
         private readonly IConfigurationRoot _appConfiguration;
+        private readonly int _chunkSizeTokens;
 
         public TrainingsController(IAppConfigurationAccessor configurationAccessor, TenantManager tenantManager, IHostEnvironment env, IProjectFilesAppService projectFilesAppService, ITrainingsAppService trainingsAppService)
         {
@@ -50,6 +59,7 @@ namespace GRC.Web.Areas.App.Controllers
             _tenantManager = tenantManager;
             _appConfiguration = configurationAccessor.Configuration;
 
+            _chunkSizeTokens = 100000;
 
         }
 
@@ -131,108 +141,443 @@ namespace GRC.Web.Areas.App.Controllers
         }
 
 
-        public async Task<PartialViewResult> Quiz(string Path, string Title)
+        public async Task<PartialViewResult> Quiz(int Id,string Path, string Title)
         {
             ViewBag.Title = Title;
             ViewBag.Path = Path;
+            ViewBag.Id = Id;
+
+            var quizdata =await _projectFilesAppService.LoadFileQuiz(Id);
+            ViewBag.Quiz = quizdata.Quiz;
 
             return PartialView("_QuizModal");
 
         }
 
-        public async Task<List<Question>> GenerateQuestionsFromDocumentAsync(string blobPath)
+        //public async Task<List<Question>> GenerateQuestionsFromDocumentAsync(string blobPath)
+        //{
+        //    try
+        //    {
+        //        // 1. Read document content from blob
+        //        string blobContent = await ReadBlobFromUrlAsync(blobPath);
+
+        //        // 2. Prepare the prompt with clear instructions
+        //        string prompt = @"
+        //Analyze the following document and generate 10-15 multiple-choice questions in JSON array format.
+        //Each question should follow this EXACT structure:
+
+        //[
+        //    {
+        //        ""id"": ""q1-base"",
+        //        ""text"": ""Question text here"",
+        //        ""options"": [
+        //            { ""id"": ""q1o1"", ""text"": ""Option 1"" },
+        //            { ""id"": ""q1o2"", ""text"": ""Option 2"", ""isCorrect"": true },
+        //            { ""id"": ""q1o3"", ""text"": ""Option 3"" },
+        //            { ""id"": ""q1o4"", ""text"": ""Option 4"" }
+        //        ],
+        //        ""explanation"": ""Clear explanation why the correct answer is right"",
+        //        ""documentReference"": ""Page or section reference""
+        //    }
+        //    // 9 more questions in the same format
+        //]
+
+        //Important requirements:
+        //- Return ONLY the JSON array, no additional text or explanations
+        //- Ensure all questions are relevant to the document content
+        //- Include exactly 4 options per question
+        //- Mark only one correct answer per question
+        //- Provide specific document references
+
+        //Document content:
+        //" + blobContent;
+
+        //        // 3. Initialize Azure OpenAI client
+        //        string endpoint = _appConfiguration["AzureOpenAI:EndPoint"];
+        //        string key = _appConfiguration["AzureOpenAI:Key"];
+
+        //        var azureClient = new AzureOpenAIClient(new Uri(endpoint), new AzureKeyCredential(key));
+        //        var chatClient = azureClient.GetChatClient("MyNextLevelAIDeployment");
+
+        //        // 4. Create chat messages
+        //        ChatMessage[] messages =
+        //        {
+        //    new SystemChatMessage("You are a helpful assistant that generates quiz questions in perfect JSON format."),
+        //    new UserChatMessage(prompt)
+        //};
+
+        //        // 5. Get completion from Azure OpenAI
+        //        ChatCompletion completion = chatClient.CompleteChat(messages);
+        //        string jsonResponse = completion.Content[0].Text;
+
+        //        // 6. Clean and parse the JSON response
+        //        jsonResponse = jsonResponse.Trim();
+
+        //        // Sometimes the response might include markdown code blocks
+        //        if (jsonResponse.StartsWith("```json"))
+        //        {
+        //            jsonResponse = jsonResponse.Substring(7);
+        //        }
+        //        if (jsonResponse.EndsWith("```"))
+        //        {
+        //            jsonResponse = jsonResponse.Substring(0, jsonResponse.Length - 3);
+        //        }
+
+        //        // 7. Deserialize to strongly-typed objects
+        //        var questions = JsonSerializer.Deserialize<List<Question>>(jsonResponse);
+
+        //        // 8. Validate we got the expected number of questions
+        //        //if (questions == null || questions.Count != 10)
+        //        //{
+        //        //    throw new Exception("Did not receive the expected 10 questions");
+        //        //}
+
+        //        return questions;
+        //    }
+        //    catch (Exception ex)
+        //    {
+        //        // Log error and rethrow or handle appropriately
+        //        //  _logger.LogError(ex, "Error generating questions from document");
+        //        throw;
+        //    }
+        //}
+
+        public async Task<List<Question>> GenerateQuestionsFromChunks(string documentPath)
         {
             try
             {
-                // 1. Read document content from blob
-                string blobContent = await ReadBlobFromUrlAsync(blobPath);
+                var chunks = await ExtractDocumentChunks(documentPath);
+                var allQuestions = new List<Question>();
 
-                // 2. Prepare the prompt with clear instructions
-                string prompt = @"
-        Analyze the following document and generate 10-15 multiple-choice questions in JSON array format.
-        Each question should follow this EXACT structure:
-        
-        [
-            {
-                ""id"": ""q1-base"",
-                ""text"": ""Question text here"",
-                ""options"": [
-                    { ""id"": ""q1o1"", ""text"": ""Option 1"" },
-                    { ""id"": ""q1o2"", ""text"": ""Option 2"", ""isCorrect"": true },
-                    { ""id"": ""q1o3"", ""text"": ""Option 3"" },
-                    { ""id"": ""q1o4"", ""text"": ""Option 4"" }
-                ],
-                ""explanation"": ""Clear explanation why the correct answer is right"",
-                ""documentReference"": ""Page or section reference""
+                foreach (var chunk in chunks)
+                {
+                    var chunkQuestions = await ProcessChunk(chunk);
+                    allQuestions.AddRange(chunkQuestions);
+
+                    if (allQuestions.Count >= 20)
+                        break;
+
+                    await Task.Delay(1000);
+                }
+
+                return FormatQuestions(allQuestions.Take(20).ToList());
             }
-            // 9 more questions in the same format
-        ]
-        
-        Important requirements:
-        - Return ONLY the JSON array, no additional text or explanations
-        - Ensure all questions are relevant to the document content
-        - Include exactly 4 options per question
-        - Mark only one correct answer per question
-        - Provide specific document references
-        
-        Document content:
-        " + blobContent;
+            catch (Exception ex)
+            {
+                //  _logger.LogError(ex, "Error generating questions from chunks");
+                throw;
+            }
+        }
 
-                // 3. Initialize Azure OpenAI client
-                string endpoint = _appConfiguration["AzureOpenAI:EndPoint"];
-                string key = _appConfiguration["AzureOpenAI:Key"];
+        private async Task<List<DocumentChunk>> ExtractDocumentChunks(string filePath)
+        {
+            var extension = Path.GetExtension(filePath).ToLower();
+            return extension switch
+            {
+                ".pdf" => await ExtractPdfChunks(filePath),
+                ".docx" => await ExtractWordChunks(filePath),
+                ".pptx" => await ExtractWordChunks(filePath),
+                //  ".docx" => await ExtractWordChunks(filePath),
 
-                var azureClient = new AzureOpenAIClient(new Uri(endpoint), new AzureKeyCredential(key));
-                var chatClient = azureClient.GetChatClient("MyNextLevelAIDeployment");
+                //   ".txt" => await ExtractTextChunks(filePath),
+                _ => throw new NotSupportedException($"File type {extension} not supported")
+            };
+        }
 
-                // 4. Create chat messages
-                ChatMessage[] messages =
+        private async Task<List<DocumentChunk>> ExtractPdfChunks(string filePath)
+        {
+            var chunks = new List<DocumentChunk>();
+            int chunkIndex = 0;
+            StringBuilder currentChunk = new StringBuilder();
+            int currentTokenCount = 0;
+            int currentPosition = 0;
+            var blobClient = new BlobClient(new Uri(filePath));
+
+
+
+            using (MemoryStream stream = new MemoryStream())
+            {
+                blobClient.DownloadTo(stream);
+                stream.Position = 0; // Reset stream position
+                using (var document = PdfDocument.Open(stream, new ParsingOptions()))
                 {
-            new SystemChatMessage("You are a helpful assistant that generates quiz questions in perfect JSON format."),
-            new UserChatMessage(prompt)
-        };
 
-                // 5. Get completion from Azure OpenAI
-                ChatCompletion completion = chatClient.CompleteChat(messages);
-                string jsonResponse = completion.Content[0].Text;
+                    foreach (var page in document.GetPages())
+                    {
+                        var pageText = string.Join(" ", page.GetWords().Select(w => w.Text));
+                        var pageTokens = EstimateTokenCount(pageText);
 
-                // 6. Clean and parse the JSON response
-                jsonResponse = jsonResponse.Trim();
+                        if (currentTokenCount + pageTokens > _chunkSizeTokens && currentChunk.Length > 0)
+                        {
+                            chunks.Add(new DocumentChunk(
+                                chunkIndex++,
+                                currentChunk.ToString(),
+                                currentPosition - currentChunk.Length,
+                                currentPosition - 1
+                            ));
+                            currentChunk.Clear();
+                            currentTokenCount = 0;
+                        }
 
-                // Sometimes the response might include markdown code blocks
-                if (jsonResponse.StartsWith("```json"))
-                {
-                    jsonResponse = jsonResponse.Substring(7);
+                        currentChunk.AppendLine(pageText);
+                        currentTokenCount += pageTokens;
+                        currentPosition += pageText.Length + Environment.NewLine.Length;
+                    }
                 }
-                if (jsonResponse.EndsWith("```"))
+            }
+
+            if (currentChunk.Length > 0)
+            {
+                chunks.Add(new DocumentChunk(
+                    chunkIndex,
+                    currentChunk.ToString(),
+                    currentPosition - currentChunk.Length,
+                    currentPosition - 1
+                ));
+            }
+
+            return chunks;
+        }
+
+        private async Task<List<DocumentChunk>> ExtractWordChunks(string filePath)
+        {
+            var chunks = new List<DocumentChunk>();
+            int chunkIndex = 0;
+            StringBuilder currentChunk = new StringBuilder();
+            int currentTokenCount = 0;
+            int currentPosition = 0;
+            var blobClient = new BlobClient(new Uri(filePath));
+
+
+
+            using (MemoryStream stream = new MemoryStream())
+            {
+                blobClient.DownloadTo(stream);
+                stream.Position = 0; // Reset stream position
+
+                // Open the Word document from the stream
+                using (WordprocessingDocument doc = WordprocessingDocument.Open(stream, false))
                 {
-                    jsonResponse = jsonResponse.Substring(0, jsonResponse.Length - 3);
+                    var paragraphs = doc.MainDocumentPart.Document.Body.Elements<Paragraph>().ToList();
+
+                    foreach (var para in paragraphs)
+                    {
+                        var paraText = para.InnerText;
+                        var paraTokens = EstimateTokenCount(paraText);
+
+                        if (currentTokenCount + paraTokens > _chunkSizeTokens && currentChunk.Length > 0)
+                        {
+                            chunks.Add(new DocumentChunk(
+                                chunkIndex++,
+                                currentChunk.ToString(),
+                                currentPosition - currentChunk.Length,
+                                currentPosition - 1
+                            ));
+                            currentChunk.Clear();
+                            currentTokenCount = 0;
+                        }
+
+                        currentChunk.AppendLine(paraText);
+                        currentTokenCount += paraTokens;
+                        currentPosition += paraText.Length + Environment.NewLine.Length;
+                    }
                 }
 
-                // 7. Deserialize to strongly-typed objects
-                var questions = JsonSerializer.Deserialize<List<Question>>(jsonResponse);
+            }
 
-                // 8. Validate we got the expected number of questions
-                //if (questions == null || questions.Count != 10)
-                //{
-                //    throw new Exception("Did not receive the expected 10 questions");
-                //}
+
+            if (currentChunk.Length > 0)
+            {
+                chunks.Add(new DocumentChunk(
+                    chunkIndex,
+                    currentChunk.ToString(),
+                    currentPosition - currentChunk.Length,
+                    currentPosition - 1
+                ));
+            }
+
+            return chunks;
+        }
+
+        //private async Task<List<DocumentChunk>> ExtractTextChunks(string filePath)
+        //{
+        //    var chunks = new List<DocumentChunk>();
+        //    int chunkIndex = 0;
+        //    StringBuilder currentChunk = new StringBuilder();
+        //    int currentTokenCount = 0;
+        //    int currentPosition = 0;
+
+        //    foreach (var line in await File.ReadAllLinesAsync(filePath))
+        //    {
+        //        var lineTokens = EstimateTokenCount(line);
+
+        //        if (currentTokenCount + lineTokens > _chunkSizeTokens && currentChunk.Length > 0)
+        //        {
+        //            chunks.Add(new DocumentChunk(
+        //                chunkIndex++,
+        //                currentChunk.ToString(),
+        //                currentPosition - currentChunk.Length,
+        //                currentPosition - 1
+        //            ));
+        //            currentChunk.Clear();
+        //            currentTokenCount = 0;
+        //        }
+
+        //        currentChunk.AppendLine(line);
+        //        currentTokenCount += lineTokens;
+        //        currentPosition += line.Length + Environment.NewLine.Length;
+        //    }
+
+        //    if (currentChunk.Length > 0)
+        //    {
+        //        chunks.Add(new DocumentChunk(
+        //            chunkIndex,
+        //            currentChunk.ToString(),
+        //            currentPosition - currentChunk.Length,
+        //            currentPosition - 1
+        //        ));
+        //    }
+
+        //    return chunks;
+        //}
+
+        private async Task<List<Question>> ProcessChunk(DocumentChunk chunk)
+        {
+            try
+            {
+                string prompt = BuildChunkPrompt(chunk);
+                string jsonResponse = await GetAzureOpenAIResponse(prompt);// _useDeepSeek
+                                                                           //  ? await GetDeepSeekResponse(prompt)
+                                                                           //  : await GetAzureOpenAIResponse(prompt);
+
+                var questions = ParseQuestions(jsonResponse);
+                questions.ForEach(q => q.documentReference = $"Chunk {chunk.index} (Pos: {chunk.startPosition}-{chunk.endPosition})");
 
                 return questions;
             }
             catch (Exception ex)
             {
-                // Log error and rethrow or handle appropriately
-                //  _logger.LogError(ex, "Error generating questions from document");
+                //   _logger.LogError(ex, "Error processing chunk {ChunkIndex}", chunk.Index);
+                return new List<Question>();
+            }
+        }
+
+        private async Task<string> GetAzureOpenAIResponse(string prompt)
+        {
+            // 3. Initialize Azure OpenAI client
+            string endpoint = _appConfiguration["AzureOpenAI:EndPoint"];
+            string key = _appConfiguration["AzureOpenAI:Key"];
+
+            var azureClient = new AzureOpenAIClient(new Uri(endpoint), new AzureKeyCredential(key));
+            var chatClient = azureClient.GetChatClient("MyNextLevelAIDeployment");
+
+            // 4. Create chat messages
+            ChatMessage[] messages =
+            {
+                new SystemChatMessage("You are a helpful assistant that generates quiz questions in perfect JSON format."),
+                new UserChatMessage(prompt)
+            };
+            // 5. Get completion from Azure OpenAI
+            ChatCompletion completion = chatClient.CompleteChat(messages);
+            string jsonResponse = completion.Content[0].Text;
+
+
+            return jsonResponse;
+        }
+
+        //private async Task<string> GetDeepSeekResponse(string prompt)
+        //{
+        //    using var client = new HttpClient();
+
+        //    var request = new
+        //    {
+        //        model = _config["DeepSeek:Model"],
+        //        messages = new[]
+        //        {
+        //        new { role = "system", content = "You are a helpful assistant that generates educational questions in JSON format." },
+        //        new { role = "user", content = prompt }
+        //    },
+        //        temperature = 0.7,
+        //        max_tokens = 4000,
+        //        response_format = new { type = "json_object" }
+        //    };
+
+        //    client.DefaultRequestHeaders.Add("Authorization", $"Bearer {_config["DeepSeek:ApiKey"]}");
+        //    var response = await client.PostAsJsonAsync(_config["DeepSeek:Endpoint"], request);
+
+        //    if (!response.IsSuccessStatusCode)
+        //    {
+        //        throw new Exception($"DeepSeek API error: {await response.Content.ReadAsStringAsync()}");
+        //    }
+
+        //    var result = await response.Content.ReadFromJsonAsync<DeepSeekResponse>();
+        //    return result.choices[0].message.content;
+        //}
+
+        private string BuildChunkPrompt(DocumentChunk chunk)
+        {
+            return $@"Analyze this document section and generate 15-20 multiple-choice questions in JSON format.
+        Return ONLY a JSON array following this structure:
+[
+    {{
+        ""id"": ""q1-base"",
+        ""text"": ""Question text here"",
+        ""options"": [
+            {{ ""id"": ""q1o1"", ""text"": ""Option 1"" }},
+            {{ ""id"": ""q1o2"", ""text"": ""Option 2"", ""isCorrect"": true }},
+            {{ ""id"": ""q1o3"", ""text"": ""Option 3"" }},
+            {{ ""id"": ""q1o4"", ""text"": ""Option 4"" }}
+        ],
+        ""explanation"": ""Clear explanation why the correct answer is right"",
+        ""documentReference"": ""Page reference of the question""
+    }}
+]
+
+        
+        Document section:
+        {chunk.content}";
+        }
+
+        private List<Question> ParseQuestions(string jsonResponse)
+        {
+            try
+            {
+                if (jsonResponse.StartsWith("```json")) jsonResponse = jsonResponse[7..^3];
+                return JsonSerializer.Deserialize<List<Question>>(jsonResponse)
+                    ?? throw new Exception("Invalid question format");
+            }
+            catch (Exception ex)
+            {
+                //  _logger.LogError(ex, "Failed to parse questions: {Response}", jsonResponse);
                 throw;
             }
         }
 
-        public async Task<IActionResult> PostGenerateQuestions(string Path)
+        private List<Question> FormatQuestions(List<Question> questions)
+        {
+            for (int i = 0; i < questions.Count; i++)
+            {
+                questions[i].id = $"q{i + 1}";
+                for (int j = 0; j < questions[i].options.Count; j++)
+                {
+                    questions[i].options[j].id = $"{questions[i].id}o{j + 1}";
+                }
+            }
+            return questions;
+        }
+
+        private int EstimateTokenCount(string text) => (int)Math.Ceiling(text.Length / 4.0);
+
+
+
+        public async Task<IActionResult> PostGenerateQuestions(int Id,string Path)
         {
             try
             {
-                var questions = await GenerateQuestionsFromDocumentAsync(Path);
+                var questions = await GenerateQuestionsFromChunks(Path); //GenerateQuestionsFromDocumentAsync(Path);
+
+                await _projectFilesAppService.SaveFileQuiz(Id, JsonSerializer.Serialize(questions));
+
                 return new JsonResult(questions);
             }
             catch (Exception ex)
@@ -270,84 +615,20 @@ namespace GRC.Web.Areas.App.Controllers
             public bool isCorrect { get; set; }
         }
 
-        public async Task<PartialViewResult> GetDesignationTrainingsList(int Id)
+        public class DocumentChunk
         {
-            var data = await _trainingsAppService.GetDesignationTrainingList(Id);
+            public int index { get; }
+            public string content { get; }
+            public int startPosition { get; }
+            public int endPosition { get; }
 
-            return PartialView("_GetDesignationTrainigsList", data);
-        }
-
-        public async Task<PartialViewResult> GetDepartmentTrainingsList(int Id)
-        {
-            var data = await _trainingsAppService.GetDepartmentTrainingList(Id);
-
-            return PartialView("_GetDepartmentTrainigsList", data);
-        }
-
-        public async Task<PartialViewResult> GetTrainigsMatrix(long?[] UserIds, int?[] SkillSetIds, long?[] DepartmentIds, DateTime? From, DateTime? To, bool IsSelf = true)
-        {
-            var data = await _trainingsAppService.GetTrainingMatrix(UserIds, SkillSetIds, DepartmentIds);
-            var model = new TrainingsViewModel
+            public DocumentChunk(int Index, string Content, int StartPosition, int EndPosition)
             {
-                FilterText = "",
-                SkillSetData = data,
-                IsSelf = IsSelf,
-                OrganizationUnitList = await _trainingsAppService.GetAllOrganizationUnitForTableDropdown(),
-                SkillSetList = await _trainingsAppService.GetAllSkillSetForTableDropdown(),
-                //       TrainingList = await _trainingsAppService.GetAllTrainingForTableDropdown(),
-                UserList = await _trainingsAppService.UserListWithDepartment(),
-            };
-            //var data1= data.Select(c => c.SkillSetRoleList);
-            //foreach (var item in data1.Select(c=>c.Key).GroupBy(c=>c.))
-            //{
-            //    foreach (var item1 in item.GroupBy(c=>c.SkillSetRoleList.g))
-            //    {
-            //        item1.Key;
-            //    }
-            //}
-            return PartialView("GetTrainigsMatrix", model);
-        }
-
-
-        [AbpMvcAuthorize(AppPermissions.Pages_Trainings_Create, AppPermissions.Pages_Trainings_Edit)]
-        public async Task<PartialViewResult> CreateOrEditModal(int? id)
-        {
-            GetTrainingForEditOutput getTrainingForEditOutput;
-
-            if (id.HasValue)
-            {
-                getTrainingForEditOutput = await _trainingsAppService.GetTrainingForEdit(new EntityDto { Id = (int)id });
+                index = Index;
+                content = Content;
+                startPosition = StartPosition;
+                endPosition = EndPosition;
             }
-            else
-            {
-                getTrainingForEditOutput = new GetTrainingForEditOutput
-                {
-                    Training = new CreateOrEditTrainingDto()
-                };
-            }
-
-            var viewModel = new CreateOrEditTrainingModalViewModel()
-            {
-                Training = getTrainingForEditOutput.Training,
-                OrganizationUnitList = await _trainingsAppService.GetAllCompaniesForTableDropdown(),
-                CompaniesList = getTrainingForEditOutput.Training.Companies != null ? getTrainingForEditOutput.Training.Companies.Split(',').Select(item => item.Trim().ToString()).ToArray() : null,
-
-            };
-
-            return PartialView("_CreateOrEditModal", viewModel);
         }
-
-        public async Task<PartialViewResult> ViewTrainingModal(int id)
-        {
-            var getTrainingForViewDto = await _trainingsAppService.GetTrainingForView(id);
-
-            var model = new TrainingViewModel()
-            {
-                Training = getTrainingForViewDto.Training
-            };
-
-            return PartialView("_ViewTrainingModal", model);
-        }
-
     }
 }

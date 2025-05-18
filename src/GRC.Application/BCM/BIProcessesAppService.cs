@@ -23,7 +23,6 @@ using Newtonsoft.Json;
 
 namespace GRC.BCM
 {
-    [AbpAuthorize(AppPermissions.Pages_BIProcesses)]
     public class BIProcessesAppService : GRCAppServiceBase, IBIProcessesAppService
     {
         private readonly IRepository<BIProcess> _biProcessRepository;
