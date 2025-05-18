@@ -510,7 +510,6 @@
             this.label32,
             this.pictureBox4,
             this.label4});
-            this.Detail3.Expanded = false;
             this.Detail3.Font = new System.Drawing.Font("Calibri Light", 10F);
             this.Detail3.HeightF = 318.6161F;
             this.Detail3.Name = "Detail3";
