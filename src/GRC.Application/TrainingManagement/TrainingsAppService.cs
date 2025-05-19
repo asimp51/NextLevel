@@ -41,6 +41,10 @@ using GRC.WorkManagement;
 using GRC.DocumentControl;
 using Abp.Runtime.Security;
 using System.Security.Policy;
+using GRC.Inspection.Dtos;
+using Microsoft.WindowsAzure.Storage.Blob;
+using System.IO;
+using GRC.FileStorage;
 
 namespace GRC.TrainingManagement
 {
@@ -65,8 +69,9 @@ namespace GRC.TrainingManagement
         private readonly IRepository<TodoAssignee> _todoAssigneeRepository;
         private readonly IRepository<ProjectFile> _projectFileRepository;
         private readonly IRepository<DocumentManagement> _documentManagementRepository;
+        private readonly IBlobMethods _blobMethods;
 
-        public TrainingsAppService(IRepository<DocumentManagement> documentManagementRepository,IRepository<ProjectFile> projectFileRepository,IRepository<TodoAssignee> todoAssigneeRepository,IRepository<Todolist> todolistRepository,IRepository<SkillSetResult> skillSetResultRepository,IStoreProcedureRepository storeProcedureRepository,IRepository<SkillsetCategory> skillsetCategoryRepository,IRepository<TrainingRegister> trainingRegisterRepository,IRepository<UserRole, long> userRoleRepository,IRepository<LTDesignation> ltDesignationRepository,IRepository<SkillSetTraining> skillSetTrainingRepository, IRepository<Role> roleRepository, IRepository<OrganizationUnit, long> organizationUnitRepository,IRepository<User, long> lookup_userRepository,IRepository<SkillSet> skillSetRepository,IRepository<SkillSetRole> skillSetRoleRepository,IRepository<Training> trainingRepository, ITrainingsExcelExporter trainingsExcelExporter)
+        public TrainingsAppService(IBlobMethods blobMethods,IRepository<DocumentManagement> documentManagementRepository,IRepository<ProjectFile> projectFileRepository,IRepository<TodoAssignee> todoAssigneeRepository,IRepository<Todolist> todolistRepository,IRepository<SkillSetResult> skillSetResultRepository,IStoreProcedureRepository storeProcedureRepository,IRepository<SkillsetCategory> skillsetCategoryRepository,IRepository<TrainingRegister> trainingRegisterRepository,IRepository<UserRole, long> userRoleRepository,IRepository<LTDesignation> ltDesignationRepository,IRepository<SkillSetTraining> skillSetTrainingRepository, IRepository<Role> roleRepository, IRepository<OrganizationUnit, long> organizationUnitRepository,IRepository<User, long> lookup_userRepository,IRepository<SkillSet> skillSetRepository,IRepository<SkillSetRole> skillSetRoleRepository,IRepository<Training> trainingRepository, ITrainingsExcelExporter trainingsExcelExporter)
         {
             _skillSetResultRepository = skillSetResultRepository;
             _trainingRepository = trainingRepository;
@@ -86,7 +91,7 @@ namespace GRC.TrainingManagement
             _todoAssigneeRepository = todoAssigneeRepository;
             _projectFileRepository = projectFileRepository;
             _documentManagementRepository = documentManagementRepository;
-
+            _blobMethods = blobMethods;
         }
 
         public async Task<PagedResultDto<GetTrainingForViewDto>> GetAll(GetAllTrainingsInput input)
@@ -666,12 +671,42 @@ namespace GRC.TrainingManagement
                             }).FirstOrDefault();
 
 
-        
+            if (UserDetails != null)
+            {
+                UserDetails.MyFiles = await GetFilesInSubfolder("SkillSetResult/"+ id);
+            }
 
             return UserDetails;
 
 
         }
+
+        public async Task<List<IncidentFileDto>> GetFilesInSubfolder(string directoryName)
+        {
+
+            //https://developer.telerik.com/products/kendo-ui/file-uploads-azure-asp-angular/
+            // Connect to Azure
+            var container = await _blobMethods.SetUpContainer();
+
+            var blobs = await _blobMethods.GetFilesInSubfolder(directoryName);
+            var model = new List<IncidentFileDto>();
+
+            foreach (IListBlobItem blobItem in blobs)
+            {
+                CloudBlockBlob blob = (CloudBlockBlob)blobItem;
+                await blob.FetchAttributesAsync();
+                var obj = new IncidentFileDto();
+
+                obj.URL = blob.Uri.ToString();
+                obj.FileName = Path.GetFileNameWithoutExtension(blob.Name);
+                obj.FileExtension = Path.GetExtension(blob.Name);
+                model.Add(obj);
+
+            }
+
+            return model;
+        }
+
 
         public async Task<dynamic> GetDesignationTrainingList(int id)
         {

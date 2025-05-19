@@ -13,7 +13,20 @@
     <script abp-src="/view-resources/Areas/App/Views/SkillSets/Index.js" asp-append-version="true"></script>
 
 }
+<style>
+    td.details-control {
+        background: url('https://raw.githubusercontent.com/DataTables/DataTables/1.10.7/examples/resources/details_open.png') no-repeat center center;
+        cursor: pointer;
+    }
 
+    tr.shown td.details-control {
+        background: url('https://raw.githubusercontent.com/DataTables/DataTables/1.10.7/examples/resources/details_close.png') no-repeat center center;
+    }
+
+    .detaildata {
+        margin-left: unset
+    }
+</style>
 
 <div class="subheader">
     <h1 class="subheader-title">
@@ -84,7 +97,8 @@
                         <table id="SkillSetsTable" class="table m-0 table-sm table-striped table-light table-bordered table-hover w-100 dt-responsive nowrap">
                     <thead>
             <tr>
-                
+                      <th></th>
+
 					<th>@L("Title")</th>
 					<th>@L("SkillsetCategory")</th>
 					<th>@L("RequiredBy")</th>  

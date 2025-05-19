@@ -148,8 +148,10 @@ namespace GRC.Web.Areas.App.Controllers
             ViewBag.Id = Id;
 
             var quizdata =await _projectFilesAppService.LoadFileQuiz(Id);
+            if(quizdata.Quiz!=null)
             ViewBag.Quiz = quizdata.Quiz;
-
+            else
+                ViewBag.Quiz = null;
             return PartialView("_QuizModal");
 
         }

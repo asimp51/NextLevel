@@ -808,7 +808,7 @@
                     tr.removeClass('shown');
                 }
                 else {
-                    if (dataTable1.row('.shown').length) {
+                    if (dataTable.row('.shown').length) {
                         $('.details-control', dataTable.row('.shown').node()).click();
                     }
 
@@ -991,6 +991,32 @@
                 dataTable.ajax.reload();
             }
 
+            //table = document.querySelector('#FileHistoryVersion1');
+
+            //const filesListOptions = {
+            //    "info": false,
+            //    'order': [],
+            //    serverSide: false,
+            //    "deferLoading": [57, 100],
+            //    'pageLength': 5,
+            //    "lengthChange": false,
+            //    'ordering': false,
+            //    bFilter: false,
+            //    'columns': [
+            //        { data: 'filename' },
+
+            //        { data: 'action' },
+            //    ],
+            //    'language': {
+            //        emptyTable: `<div class="d-flex flex-column flex-center">
+            //                                                                                                                                                                                                                                                                                                                                                                                                                                                        <img src="${abp.appPath}wwwroot/Images/5.png" class="mw-400px" />
+            //                                                                                                                                                                                                                                                                                                                                                                                                                                                        <div class="fs-1 fw-bolder text-dark mb-4">No items found.</div>
+            //                                                                                                                                                                                                                                                                                                                                                                                                                                                        <div class="fs-6">Start creating new folders or uploading a new file!</div>
+            //                                                                                                                                                                                                                                                                                                                                                                                                                                                    </div>`
+            //    },
+            //    conditionalPaging: true
+            //};
+            //$(table).dataTable(filesListOptions);
             $(document).on("click", ".quiz", function () {
                 debugger
                 var path = this.id;

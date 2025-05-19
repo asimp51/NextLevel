@@ -94,7 +94,7 @@ namespace GRC.Web.Areas.App.Controllers
 
 
 		[HttpPost]
-		public async Task<PartialViewResult> UploadMyEvidence(int? Id)
+		public async Task<PartialViewResult> UploadMyEvidence(int? Id,int userId)
 		{
             var model = new List<SkillSetResultDto>();
 
@@ -106,9 +106,9 @@ namespace GRC.Web.Areas.App.Controllers
                    // var obj = new SkillSetResultDto();
 
 					if (Id == null)
-					 URL = await _skillSetResultsAppService.UploadDocument(file, "SkillSetResult/MyEvidence");
+					 URL = await _skillSetResultsAppService.UploadDocument(file, "SkillSetResult/"+ userId + "/MyEvidence");
                     else
-				     URL = await _skillSetResultsAppService.UploadDocument(file, "SkillSetResult/" +Id+"/MyEvidence");
+				     URL = await _skillSetResultsAppService.UploadDocument(file, "SkillSetResult/" + userId + "/" + Id+ "/MyEvidence");
 
      //               obj.URL = URL;
 					//obj.FileName = Path.GetFileNameWithoutExtension(file.FileName);
@@ -121,15 +121,15 @@ namespace GRC.Web.Areas.App.Controllers
 				
 			}
 			if (Id == null)
-				model = await _skillSetResultsAppService.GetFilesInSubfolder("SkillSetResult/MyEvidence");
+				model = await _skillSetResultsAppService.GetFilesInSubfolder("SkillSetResult/"+ userId + "/MyEvidence");
 			else
-				model = await _skillSetResultsAppService.GetFilesInSubfolder("SkillSetResult/" + Id + "/MyEvidence");
+				model = await _skillSetResultsAppService.GetFilesInSubfolder("SkillSetResult/"+ userId + "/" + Id + "/MyEvidence");
 
 			return PartialView("_UploadMyEvidence", model);
 		}
 
 		[HttpPost]
-		public async Task<PartialViewResult> UploadManagerEvidence(int? Id)
+		public async Task<PartialViewResult> UploadManagerEvidence(int? Id, int userId)
 		{
 			var model = new List<SkillSetResultDto>();
 
@@ -141,10 +141,10 @@ namespace GRC.Web.Areas.App.Controllers
 				{
 					//var obj = new SkillSetResultDto();
                     if (Id == null)
-                        URL = await _skillSetResultsAppService.UploadDocument(file, "SkillSetResult/ManagerEvidence");
+                        URL = await _skillSetResultsAppService.UploadDocument(file, "SkillSetResult/"+ userId + "/ManagerEvidence");
                     else
                     {
-                        URL = await _skillSetResultsAppService.UploadDocument(file, "SkillSetResult/" +Id+"/ManagerEvidence");
+                        URL = await _skillSetResultsAppService.UploadDocument(file, "SkillSetResult/"+ userId + "/" + Id+ "/ManagerEvidence");
 						
 
 					}
@@ -156,9 +156,9 @@ namespace GRC.Web.Areas.App.Controllers
 			}
 
 			if (Id == null)
-				model = await _skillSetResultsAppService.GetFilesInSubfolder("SkillSetResult/ManagerEvidence");
+				model = await _skillSetResultsAppService.GetFilesInSubfolder("SkillSetResult/"+ userId + "/ManagerEvidence");
 			else
-				model = await _skillSetResultsAppService.GetFilesInSubfolder("SkillSetResult/" + Id + "/ManagerEvidence");
+				model = await _skillSetResultsAppService.GetFilesInSubfolder("SkillSetResult/"+ userId + "/" + Id + "/ManagerEvidence");
 
 			return PartialView("_UploadManagerEvidence", model);
 		}

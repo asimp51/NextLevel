@@ -7,7 +7,7 @@
 @await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(ViewBag.Title))
 
 <div class="modal-body">
-    <div id="SkillSetInformationsTab">
+    <div id="SkillSetQuizTab">
   
 
             <ul class="nav nav-tabs" role="tablist">
@@ -19,7 +19,7 @@
             </ul>
                
 
-            <div class="tab-content p-3">
+            <div class="tab-content p-3" id="QuizTab">
                 <!-- Instructions Tab -->
                 <div class="tab-pane fade show active" id="instructions" role="tabpanel">
                     <div id="aiInstructions">
@@ -128,7 +128,7 @@
 
         async function generateQuestionPool() {
             debugger;
-        const quizQuestions = "@ViewBag.Quiz" !== "" ? "@ViewBag.Quiz" : localStorage.getItem('questions');
+        const quizquestions = localStorage.getItem('questions')!=null ? localStorage.getItem('questions') : JSON.stringify(@Html.Raw(ViewBag.Quiz)) ;
         if (quizquestions) {
                 return JSON.parse(quizquestions);
             }
@@ -410,23 +410,44 @@
             startQuiz();
         }
 
-        function switchToTab(tabName) {
-            // Hide all tab contents
-            $('.tab-pane').removeClass('show active');
+                function switchToTab(tabName) {
+                    debugger
+            let container = $("#SkillSetQuizTab");
 
-            // Deactivate all tabs
-            $('.nav-link').removeClass('active');
+            // Hide all tab contents within the container
+            container.find('.tab-pane').removeClass('show active');
 
-            // Activate the selected tab
-            $(`.nav-link[href="#${tabName}"]`).addClass('active');
+            // Deactivate all tabs within the container
+            container.find('.nav-link').removeClass('active');
 
-            // Show the selected tab content
-            $(`#${tabName}`).addClass('show active');
+            // Activate the selected tab within the container
+            container.find(`.nav-link[href="#${tabName}"]`).addClass('active');
+
+            // Show the selected tab content within the container
+            container.find(`#${tabName}`).addClass('show active');
 
             if (tabName === 'history') {
                 renderAttemptLog();
             }
         }
+
+        // function switchToTab(tabName) {
+        //     // Hide all tab contents
+        //     $('.tab-pane').removeClass('show active');
+
+        //     // Deactivate all tabs
+        //     $('.nav-link').removeClass('active');
+
+        //     // Activate the selected tab
+        //     $(`.nav-link[href="#${tabName}"]`).addClass('active');
+
+        //     // Show the selected tab content
+        //     $(`#${tabName}`).addClass('show active');
+
+        //     if (tabName === 'history') {
+        //         renderAttemptLog();
+        //     }
+        // }
     </script>
                 
       

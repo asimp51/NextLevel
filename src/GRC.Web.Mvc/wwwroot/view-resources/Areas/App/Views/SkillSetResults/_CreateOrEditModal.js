@@ -145,8 +145,10 @@
             $('#customFile').on('change', function () {
                 debugger;
                 var id = $(this).data("id");
+                var userId = $("#userId").val();
 
-                UploadMyEviddence(id)
+                
+                UploadMyEviddence(id, userId)
             })
 
             $(document).on('click', '.delFile', function () {
@@ -183,11 +185,13 @@
             });
 
 
-            function UploadMyEviddence(id) {
+            function UploadMyEviddence(id, userId) {
                 abp.ui.setBusy();
 
 
                 var fdata = new FormData();
+                fdata.append("userId", userId);
+
                 if (id != "")
                     fdata.append("id", id);
 
@@ -233,15 +237,19 @@
             $('#customFile1').on('change', function () {
                 debugger
                 var id = $(this).data("id");
-                UploadManagerEviddence(id);
+                var userId = $("#userId").val();
+
+                UploadManagerEviddence(id, userId);
             })
 
-            function UploadManagerEviddence(id)
+            function UploadManagerEviddence(id, userId)
             {
                 abp.ui.setBusy();
 
 
                 var fdata = new FormData();
+                fdata.append("userId", userId);
+
                 if (id != "")
                     fdata.append("id", id);
                 var fileUpload = $("#customFile1").get(0);
