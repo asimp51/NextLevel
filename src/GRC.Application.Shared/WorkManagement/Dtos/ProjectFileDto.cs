@@ -9,7 +9,8 @@ namespace GRC.WorkManagement.Dtos
     {
 			public  byte[] Bytes { get; set; }
         //     Creation date of this entity.
-        
+        public string Quiz { get; set; }
+
 
         public string ContentType { get; set; }
 

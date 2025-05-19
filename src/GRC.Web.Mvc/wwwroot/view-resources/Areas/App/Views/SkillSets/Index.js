@@ -56,7 +56,25 @@
             serverSide: true,
             processing: true,
             bFilter: false,
-            order: [[1, 'asc']],
+            order: [[2, 'asc']],
+            responsive:
+            {
+                details:
+                {
+                    display: $.fn.dataTable.Responsive.display.modal(
+                        {
+                            header: function (row) {
+                                debugger
+                                var data = row.data();
+                                return 'Details for ';//+ data[0] + ' ' + data[1];
+                            }
+                        }),
+                    renderer: $.fn.dataTable.Responsive.renderer.tableAll(
+                        {
+                            tableClass: 'table table-responsive'
+                        })
+                }
+            },
 
             listAction: {
                 ajaxFunction: _skillSetsService.getAll,
@@ -91,10 +109,7 @@
                     rows.nodes().each(function (r) {
                         r.style.display = collapsed ? 'none' : '';
 
-                        //r.style.display = 'none';
-                        //if (collapsed) {
-                        //    r.style.display = '';
-                        //}
+
                     });
 
                     // Add category name to the <tr>. NOTE: Hardcoded colspan
@@ -104,76 +119,7 @@
                         .toggleClass('collapsed', collapsed);
                 }
             },
-            //dom:
-            //    /*	--- Layout Structure 
-            //        --- Options
-            //        l	-	length changing input control
-            //        f	-	filtering input
-            //        t	-	The table!
-            //        i	-	Table information summary
-            //        p	-	pagination control
-            //        r	-	processing display element
-            //        B	-	buttons
-            //        R	-	ColReorder
-            //        S	-	Select
 
-            //        --- Markup
-            //        < and >				- div element
-            //        <"class" and >		- div with a class
-            //        <"#id" and >		- div with an ID
-            //        <"#id.class" and >	- div with an ID and a class
-
-            //        --- Further reading
-            //        https://datatables.net/reference/option/dom
-            //        --------------------------------------
-            //     */
-            //    "<'row mb-3'<'col-sm-12 col-md-6 d-flex align-items-center justify-content-start'f><'col-sm-12 col-md-6 d-flex align-items-center justify-content-end'B>>" +
-            //    "<'row'<'col-sm-12'tr>>" +
-            //    "<'row'<'col-sm-12 col-md-5'i><'col-sm-12 col-md-7'p>>",
-            //buttons: [
-            //    //{
-            //    //    text: app.localize('CreateNewDocument'),
-            //    //    titleAttr: app.localize('CreateNewDocument'),
-            //    //    className: 'btn btn-success btn-sm mr-1 create'
-            //    //},
-            //    {
-            //        extend: 'colvis',
-            //        text: 'Column Visibility',
-            //        titleAttr: 'Col visibility',
-            //        className: 'btn-outline-default'
-            //    },
-            //    {
-            //        extend: 'pdfHtml5',
-            //        text: 'PDF',
-            //        titleAttr: 'Generate PDF',
-            //        className: 'btn-outline-danger btn-sm mr-1'
-            //    },
-            //    {
-            //        extend: 'excelHtml5',
-            //        text: 'Excel',
-            //        titleAttr: 'Generate Excel',
-            //        className: 'btn-outline-success btn-sm mr-1'
-            //    },
-            //    //{
-            //    //    extend: 'csvHtml5',
-            //    //    text: 'CSV',
-            //    //    titleAttr: 'Generate CSV',
-            //    //    className: 'btn-outline-primary btn-sm mr-1'
-            //    //},
-            //    //{
-            //    //    extend: 'copyHtml5',
-            //    //    text: 'Copy',
-            //    //    titleAttr: 'Copy to clipboard',
-            //    //    className: 'btn-outline-primary btn-sm mr-1'
-            //    //},
-            //    {
-            //        extend: 'print',
-            //        text: 'Print',
-            //        titleAttr: 'Print Table',
-            //        className: 'btn-outline-primary btn-sm'
-            //    }
-
-            //],
             columnDefs: [
 
                 {
@@ -196,52 +142,29 @@
                 ';
                     },
 
-                    //              rowAction: {
-                    //                  cssClass: '',
-                    //                  text: '<i class="fal fa-ellipsis-v btnfont"></i> <span class="caret"></span>',
-                    //                  items: [
-                    ////{
-                    ////                          text: app.localize('View'),
-                    ////                          iconStyle: 'far fa-eye mr-2',
-                    ////                          action: function (data) {
-                    ////                              _viewSkillSetModal.open({ id: data.record.skillSet.id });
-                    ////                          }
-                    ////                  },
-                    //{
-                    //                      text: app.localize('Edit'),
-                    //                      iconStyle: 'far fa-edit mr-2',
-                    //                      visible: function () {
-                    //                          return _permissions.edit;
-                    //                      },
-                    //                      action: function (data) {
-                    //                      _createOrEditModal1.open({ id: data.record.skillSet.id });                                
-                    //                      }
-                    //                  }, 
-                    //{
-                    //                      text: app.localize('Delete'),
-                    //                      iconStyle: 'far fa-trash-alt mr-2',
-                    //                      visible: function () {
-                    //                          return _permissions.delete;
-                    //                      },
-                    //                      action: function (data) {
-                    //                          deleteSkillSet(data.record.skillSet);
-                    //                      }
-                    //                  }]
-                    //              }
+
                 },
                 {
-                    targets: 0,
+                    'targets': 0,
+                    "class": 'details-control',
+                    "orderable": false,
+                    "data": null,
+                    "defaultContent": ''
+
+                },
+                {
+                    targets: 1,
                     data: "skillSet.title",
                     name: "title"
                 },
                 {
-                    targets: 1,
+                    targets: 2,
                     data: "skillSet.categoryName",
                     name: "skillsetCategoryFk.title",
                     visible: false
                 },
                 {
-                    targets: 2,
+                    targets: 3,
                     data: "skillSet.trainTo",
                     name: "trainTo",
                     render: (data, type, row, meta) => {
@@ -276,22 +199,45 @@
                     }
                 },
                 {
-                    targets: 3,
-                    data: "skillSet.trainingCount",
-                    name: "trainingCount"
-                },
-                {
                     targets: 4,
-                    data: "skillSet.designationCount",
-                    name: "designationCount"
+                    data: "skillSet.trainingCount",
+                    name: "trainings",
+                    render: (data, type, row, meta) => {
+
+                        return '<div class=".has-tooltip" data-title="' + row.skillSet.trainings + '">' + row.skillSet.trainingCount + '</div>';
+                        $('.has-tooltip').tooltip();
+
+                    }
                 },
                 {
                     targets: 5,
-                    data: "skillSet.personnelCount",
-                    name: "personnelCount"
+                    data: "skillSet.designationCount",
+                    name: "designations",
+                    render: (data, type, row, meta) => {
+
+                        return '<div class=".has-tooltip" data-title="' + row.skillSet.designations + '">' + row.skillSet.designationCount + '</div>';
+                    }
                 },
                 {
                     targets: 6,
+                    data: "skillSet.personnelCount",
+                    name: "users",
+                    render: (data, type, row, meta) => {
+
+                        return '<div class=".has-tooltip" data-title="' + row.skillSet.users + '">' + row.skillSet.personnelCount + '</div>';
+                    }
+                },
+                {
+                    targets: 7,
+                    data: "skillSet.departmentCount",
+                    name: "organizationUnits",
+                    render: (data, type, row, meta) => {
+
+                        return '<div class=".has-tooltip" data-title="' + row.skillSet.organizationUnits + '">' + row.skillSet.departmentCount + '</div>';
+                    }
+                },
+                {
+                    targets: 8,
                     data: "skillSet.creatorUserId",
                     name: "creatorUserId",
                     render: function (userName2, type, row, meta) {
@@ -314,57 +260,126 @@
 
                 },
                 {
-                    targets: 7,
+                    targets: 9,
                     data: "skillSet.creationTime",
                     name: "creationTime",
                     render: function (creationTime) {
                         return moment(creationTime).format('L');
                     }
                 },
-                {
-                    targets: 8,
-                    data: "skillSet.lastModifierUserId",
-                    name: "lastModifierUserId",
-                    render: function (userName2, type, row, meta) {
-                        if (row.skillSet.lastModifierUserId != null) {
-                            var $container = $("<span/>");
-                            var profilePicture = "/Profile/GetProfilePictureByUser?userId=" + row.skillSet.lastModifierUserId;
+                //{
+                //    targets: 8,
+                //    data: "skillSet.lastModifierUserId",
+                //    name: "lastModifierUserId",
+                //    render: function (userName2, type, row, meta) {
+                //        if (row.skillSet.lastModifierUserId != null) {
+                //            var $container = $("<span/>");
+                //            var profilePicture = "/Profile/GetProfilePictureByUser?userId=" + row.skillSet.lastModifierUserId;
 
-                            if (profilePicture) {
-                                var $link = $("<a/>").attr("href", profilePicture).attr("target", "_blank");
-                                var $img = $("<img/>")
-                                    .addClass("profile-image-sm rounded-circle mr-2")
-                                    .attr("src", profilePicture);
+                //            if (profilePicture) {
+                //                var $link = $("<a/>").attr("href", profilePicture).attr("target", "_blank");
+                //                var $img = $("<img/>")
+                //                    .addClass("profile-image-sm rounded-circle mr-2")
+                //                    .attr("src", profilePicture);
 
-                                $link.append($img);
-                                $container.append($link);
-                            }
+                //                $link.append($img);
+                //                $container.append($link);
+                //            }
 
-                            $container.append(row.skillSet.modifierName);
-                            return $container[0].outerHTML;
-                        }
-                        else {
-                            return ""
-                        }
-                    }
+                //            $container.append(row.skillSet.modifierName);
+                //            return $container[0].outerHTML;
+                //        }
+                //        else {
+                //            return ""
+                //        }
+                //    }
 
-                },
-                {
-                    targets: 9,
-                    data: "skillSet.lastModificationTime",
-                    name: "lastModificationTime",
-                    render: function (lastModificationTime) {
-                        if (lastModificationTime != null) {
-                            return moment(lastModificationTime).format('L');
-                        }
-                        else {
-                            return ""
-                        }
-                    }
-                },
+                //},
+                //{
+                //    targets: 9,
+                //    data: "skillSet.lastModificationTime",
+                //    name: "lastModificationTime",
+                //    render: function (lastModificationTime) {
+                //        if (lastModificationTime != null) {
+                //            return moment(lastModificationTime).format('L');
+                //        }
+                //        else {
+                //            return ""
+                //        }
+                //    }
+                //},
 
             ]
         });
+
+        $('#SkillSetsTable tbody').on('click', 'td.details-control', function () {
+            var tr = $(this).closest('tr');
+            var row = dataTable1.row(tr);
+
+            if (row.child.isShown()) {
+                row.child.hide();
+                tr.removeClass('shown');
+            }
+            else {
+                if (dataTable1.row('.shown').length) {
+                    $('.details-control', dataTable1.row('.shown').node()).click();
+                }
+
+                row.child(format1(row.data())).show();
+                tr.addClass('shown');
+
+            }
+        });
+
+
+        function format1(rowData) {
+            debugger;
+
+            var div = $('<div/>')
+                .addClass('loading')
+                .text('Loading...');
+            //   abp.ui.setBusy();
+
+            // Helper function to render assessment values
+
+            var $table = $("<table/>", {
+                id: "RiskList",
+                class: "table table-clean table-sm align-self-end"
+            });
+
+
+
+
+            var $row = $("<tr/>");
+
+            $row.append($("<td/>").html("<strong>" + app.localize("LinkedTrainings") + "</strong> :  " + rowData.skillSet.trainings));
+
+            var $row1 = $("<tr/>");
+
+            $row1.append($("<td/>").html("<strong>" + app.localize("Designation") + "</strong> :  " + rowData.skillSet.designations));
+
+            var $row2 = $("<tr/>");
+
+            $row2.append($("<td/>").html("<strong>" + app.localize("Personnel") + "</strong> :  " + rowData.skillSet.users));
+
+            var $row3 = $("<tr/>");
+
+            $row3.append($("<td/>").html("<strong>" + app.localize("Department") + "</strong> :  " + rowData.skillSet.organizationUnits));
+
+
+
+
+            $table.append($row);
+            $table.append($row1);
+            $table.append($row2);
+            $table.append($row3);
+
+            div.html($table).removeClass('loading');
+            div.addClass('detaildata')
+
+            return div;
+
+        }
         $('#SkillSetsTable tbody').on('click', 'tr.dtrg-start', function () {
             var name = $(this).data('name');
             collapsedGroups[name] = !collapsedGroups[name];

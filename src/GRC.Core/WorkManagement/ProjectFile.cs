@@ -26,8 +26,9 @@ namespace GRC.WorkManagement
 		public virtual string ProcessOwner { get; set; }
 		public int? Progress { get; set; }
 
+        public  string Quiz { get; set; }
 
-		public virtual int? DisposalMethodId { get; set; }
+        public virtual int? DisposalMethodId { get; set; }
 
 		[ForeignKey("DisposalMethodId")]
 		public DisposalMethod DisposalMethodFk { get; set; }

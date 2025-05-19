@@ -31,7 +31,17 @@
             scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/Objectives/_ViewObjectiveModal.js',
             modalClass: 'ViewObjectiveModal'
         });
+        var _EditModal = new app.ModalManager({
+            viewUrl: abp.appPath + 'App/Todolists/EditModal',
+            scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/Todolists/_EditModal.js',
+            modalClass: 'EditTaskModal'
+        });
 
+        $(document).on("click", ".edittask", function (e) {
+            $("#keyresultId").val($(this).attr('data-id'))
+            _EditModal.open({ id: this.id });
+
+        });
         $('.addobjective').click(function (e) {
             e.preventDefault();
             _createOrEditModal.open();
@@ -598,7 +608,7 @@
 
                 abp.notify.success(app.localize('SavedSuccessfully'));
                 $("#Ob" + $("#MasterRecordId").val()).find("td:first").trigger("click");
-                //   $("#Ob" + $("#MasterRecordId").val()).find("td:first").trigger("click");
+                $("#Ob" + $("#MasterRecordId").val()).find("td:first").trigger("click");
 
 
             }).always(function () {

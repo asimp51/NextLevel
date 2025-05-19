@@ -21,8 +21,9 @@ namespace GRC.MRM
 		
         [ForeignKey("TodolistId")]
 		public Todolist TodolistFk { get; set; }
-		
-		public virtual long? UserId { get; set; }
+        public string QuizHistory { get; set; }
+
+        public virtual long? UserId { get; set; }
 		
         [ForeignKey("UserId")]
 		public User UserFk { get; set; }

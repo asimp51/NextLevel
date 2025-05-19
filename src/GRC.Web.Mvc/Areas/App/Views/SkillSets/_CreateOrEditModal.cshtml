@@ -10,8 +10,10 @@
 <div class="modal-body">
     <ul class="nav nav-tabs" role="tablist">
         <li class="nav-item"><a class="nav-link active" data-toggle="tab" href="#tab_default-1" role="tab">SkillSet</a></li>
-       
-        <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#tab_default-3" role="tab">SkillSet Level</a></li>
+        @if(Model.IsEditMode)
+                    {
+            <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#tab_default-3" role="tab">SkillSet Level</a></li>
+        }
     </ul>
     <div class="tab-content p-3">
         <div class="tab-pane fade show active" id="tab_default-1" role="tabpanel">
@@ -148,6 +150,8 @@
         </div>
        
         <div class="tab-pane fade" id="tab_default-3" role="tabpanel">
+ @if(Model.IsEditMode)
+                    {
             <div class="row mt-3">
 
                 <div class="col-md-4 ">
@@ -160,7 +164,7 @@
                 <div class="col-md-1">
                     <div class="form-group">
                         <label for="SkillSet_Target" class="form-label">@L("Target")</label>
-                        <input class="form-control m-input" id="SkillSet_Target1" readonly  type="number" name="target1" />
+                        <input class="form-control m-input" id="SkillSet_Target1" readonly value="0" type="number" name="target1" />
                     </div>
                 </div>
             </div>
@@ -183,6 +187,8 @@
                     <script>
                                 var _$skillSetRolesTable = $('#SkillSetRolesTable');
                         var _skillSetRolesService = abp.services.app.skillSetRoles;
+                                    var _skillSetsService = abp.services.app.skillSets;
+
                                         var rows_selected = [];
 
                         var dataTable1 = _$skillSetRolesTable.DataTable({
@@ -380,15 +386,17 @@
                             if (this.checked) {
                                 $row.addClass('selected');
                                 var User = rows_selected;
-                                   _skillSetsService.createOrEdit(
-                                                        { Id: true, User: IdsObj, Target:null}
+                                       _skillSetsService.updateSkillSet(
+                                                                            {Title:$("#SkillSet_Title").val(), Id: $("#id").val(), User: User, Target:$("#SkillSet_Target1").val()}
 
                          ).done(function () {
                            abp.notify.info(app.localize('SavedSuccessfully'));
-                           _modalManager.close();
-                           abp.event.trigger('app.createOrEditSkillSetModalSaved');
+                             //              dataTable1.ajax.reload();
+
+                         //  _modalManager.close();
+                          // abp.event.trigger('app.createOrEditSkillSetModalSaved');
                          }).always(function () {
-                           _modalManager.setBusy(false);
+                         //  _modalManager.setBusy(false);
                         });
 
 
@@ -493,7 +501,7 @@
 
                 </div>
             </div>
-
+            }
 
         </div>
     </div>

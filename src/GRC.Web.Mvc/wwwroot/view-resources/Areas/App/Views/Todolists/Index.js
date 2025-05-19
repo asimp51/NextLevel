@@ -16,7 +16,19 @@
             viewUrl: abp.appPath + 'App/Todolists/SendEmail',
             scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/ManagementReviews/MinutesView.js',
             modalClass: 'SendEmailModal'
-        }); 
+        });
+
+        var _EditModal = new app.ModalManager({
+            viewUrl: abp.appPath + 'App/Todolists/EditModal',
+            scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/Todolists/_EditModal.js',
+            modalClass: 'EditTaskModal'
+        });
+
+        $(document).on("click", ".edittask", function (e) {
+            $("#keyresultId").val($(this).attr('data-id'))
+            _EditModal.open({ id: this.id });
+
+        });
         abp.event.on('app.SendEmail', function () {
             debugger
             _sendEmailModal.open();

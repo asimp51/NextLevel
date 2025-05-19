@@ -4,6 +4,7 @@ using System.ComponentModel.DataAnnotations;
 using Abp.Auditing;
 using Abp.Authorization.Users;
 using Abp.Domain.Entities;
+using GRC.Inspection.Dtos;
 using GRC.MRM.Dtos;
 
 namespace GRC.Authorization.Users.Dto
@@ -14,6 +15,8 @@ namespace GRC.Authorization.Users.Dto
         /// <summary>
         /// Set null to create a new user. Set user's Id to update a user
         /// </summary>
+            public List<IncidentFileDto> MyFiles { get; set; } = new List<IncidentFileDto>();
+
         public long? Id { get; set; }
 
         public int? DesignationId { get; set; }

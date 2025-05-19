@@ -48,117 +48,140 @@
                 modalClass: 'CreateOrEditTrainingRegisterModal'
             });
 
-            var todayDate = moment().startOf('day');
-            var YM = todayDate.format('YYYY-MM');
-            var YESTERDAY = todayDate.clone().subtract(1, 'day').format('YYYY-MM-DD');
-            var TODAY = todayDate.format('YYYY-MM-DD');
-            var TOMORROW = todayDate.clone().add(1, 'day').format('YYYY-MM-DD');
-            debugger;
-                var calendarEl = document.getElementById('calendar');
-            debugger;
+      
 
-                var calendar = new FullCalendar.Calendar(calendarEl,
-                    {
-                        plugins: ['dayGrid', 'list', 'timeGrid', 'interaction', 'bootstrap'],
-                        themeSystem: 'bootstrap',
-                        timeZone: 'UTC',
-                        //dateAlignment: "month", //week, month
-                        buttonText:
+
+            $('a[data-toggle="tab"]').on('shown.bs.tab', function (e) {
+                var target = $(e.target).attr("href") // activated tab
+                debugger;
+                if (target == "#tab_direction-5") {
+                    var todayDate = moment().startOf('day');
+                    var YM = todayDate.format('YYYY-MM');
+                    var YESTERDAY = todayDate.clone().subtract(1, 'day').format('YYYY-MM-DD');
+                    var TODAY = todayDate.format('YYYY-MM-DD');
+                    var TOMORROW = todayDate.clone().add(1, 'day').format('YYYY-MM-DD');
+                    debugger;
+                    var calendarEl = document.getElementById('calendar');
+                    debugger;
+
+                    var calendar = new FullCalendar.Calendar(calendarEl,
                         {
-                            today: 'today',
-                            month: 'month',
-                            week: 'week',
-                            day: 'day',
-                            list: 'list'
-                        },
-                        eventTimeFormat:
-                        {
-                            hour: 'numeric',
-                            minute: '2-digit',
-                            meridiem: 'short'
-                        },
-                        navLinks: true,
-                        header:
-                        {
-                            left: 'prev,next today addEventButton',
-                            center: 'title',
-                            right: 'dayGridMonth,timeGridWeek,timeGridDay,listWeek'
-                        },
-                        footer:
-                        {
-                            left: '',
-                            center: '',
-                            right: ''
-                        },
-                        customButtons:
-                        {
-                            addEventButton:
+                            plugins: ['dayGrid', 'list', 'timeGrid', 'interaction', 'bootstrap'],
+                            themeSystem: 'bootstrap',
+                            timeZone: 'UTC',
+                            //dateAlignment: "month", //week, month
+                            buttonText:
                             {
-                                text: '+',
-                                click: function () {
-                                    var dateStr = prompt('Enter a date in YYYY-MM-DD format');
-                                    var date = new Date(dateStr + 'T00:00:00'); // will be in local time
+                                today: 'today',
+                                month: 'month',
+                                week: 'week',
+                                day: 'day',
+                                list: 'list'
+                            },
+                            eventTimeFormat:
+                            {
+                                hour: 'numeric',
+                                minute: '2-digit',
+                                meridiem: 'short'
+                            },
+                            navLinks: true,
+                            header:
+                            {
+                                left: 'prev,next today addEventButton',
+                                center: 'title',
+                                right: 'dayGridMonth,timeGridWeek,timeGridDay,listWeek'
+                            },
+                            footer:
+                            {
+                                left: '',
+                                center: '',
+                                right: ''
+                            },
+                            customButtons:
+                            {
+                                addEventButton:
+                                {
+                                    text: '+',
+                                    click: function () {
+                                        var dateStr = prompt('Enter a date in YYYY-MM-DD format');
+                                        var date = new Date(dateStr + 'T00:00:00'); // will be in local time
 
-                                    if (!isNaN(date.valueOf())) { // valid?
-                                        calendar.addEvent(
-                                            {
-                                                title: 'dynamic event',
-                                                start: date,
-                                                allDay: true
-                                            });
-                                        alert('Great. Now, update your database...');
-                                    }
-                                    else {
-                                        alert('Invalid date.');
+                                        if (!isNaN(date.valueOf())) { // valid?
+                                            calendar.addEvent(
+                                                {
+                                                    title: 'dynamic event',
+                                                    start: date,
+                                                    allDay: true
+                                                });
+                                            alert('Great. Now, update your database...');
+                                        }
+                                        else {
+                                            alert('Invalid date.');
+                                        }
                                     }
                                 }
-                            }
-                        },
-                        //height: 700,
-                        editable: true,
-                        eventLimit: true, // allow "more" link when too many events
-                        views:
-                        {
-                            sevenDays:
+                            },
+                            //height: 700,
+                            editable: true,
+                            eventLimit: true, // allow "more" link when too many events
+                            views:
                             {
-                                type: 'agenda',
-                                buttonText: '7 Days',
-                                visibleRange: function (currentDate) {
-                                    return {
-                                        start: currentDate.clone().subtract(2, 'days'),
-                                        end: currentDate.clone().add(5, 'days'),
-                                    };
-                                },
-                                duration:
+                                sevenDays:
                                 {
-                                    days: 7
-                                },
-                                dateIncrement:
-                                {
-                                    days: 1
+                                    type: 'agenda',
+                                    buttonText: '7 Days',
+                                    visibleRange: function (currentDate) {
+                                        return {
+                                            start: currentDate.clone().subtract(2, 'days'),
+                                            end: currentDate.clone().add(5, 'days'),
+                                        };
+                                    },
+                                    duration:
+                                    {
+                                        days: 7
+                                    },
+                                    dateIncrement:
+                                    {
+                                        days: 1
+                                    },
                                 },
                             },
-                        },
-                        events: [],
-                        /*eventClick:  function(info) {
-                            $('#calendarModal .modal-title .js-event-title').text(info.event.title);
-                            $('#calendarModal .js-event-description').text(info.event.description);
-                            $('#calendarModal .js-event-url').attr('href',info.event.url);
-                            $('#calendarModal').modal();
-                            console.log(info.event.className);
-                            console.log(info.event.title);
-                            console.log(info.event.description);
-                            console.log(info.event.url);
-                        },*/
-                        /*viewRender: function(view) {
-                            localStorage.setItem('calendarDefaultView',view.name);
-                            $('.fc-toolbar .btn-primary').removeClass('btn-primary').addClass('btn-outline-secondary');
-                        },*/
+                            events: [],
+                            /*eventClick:  function(info) {
+                                $('#calendarModal .modal-title .js-event-title').text(info.event.title);
+                                $('#calendarModal .js-event-description').text(info.event.description);
+                                $('#calendarModal .js-event-url').attr('href',info.event.url);
+                                $('#calendarModal').modal();
+                                console.log(info.event.className);
+                                console.log(info.event.title);
+                                console.log(info.event.description);
+                                console.log(info.event.url);
+                            },*/
+                            /*viewRender: function(view) {
+                                localStorage.setItem('calendarDefaultView',view.name);
+                                $('.fc-toolbar .btn-primary').removeClass('btn-primary').addClass('btn-outline-secondary');
+                            },*/
 
-                    });
-            debugger;
+                        });
+                    debugger;
 
-                calendar.render();
+                    calendar.render();
+                    //$.ajax({
+                    //    url: abp.appPath + "App/FiveWhies/ViewFiveWhy",
+                    //    type: 'POST',
+                    //    datatype: 'html',
+                    //    async: false,
+                    //    data: { id: $("#FiveId").val(), Type: $("#rcaMethod").val() },
+                    //    success: function (data) {
+
+                    //        $("#WhysTables").html("");
+                    //        $("#WhysTables").html(data);
+                    //    }
+
+                    //});
+
+                }
+            });
 
             var collapsedGroups = {};
 
@@ -785,7 +808,7 @@
                     tr.removeClass('shown');
                 }
                 else {
-                    if (dataTable1.row('.shown').length) {
+                    if (dataTable.row('.shown').length) {
                         $('.details-control', dataTable.row('.shown').node()).click();
                     }
 
@@ -968,11 +991,39 @@
                 dataTable.ajax.reload();
             }
 
+            //table = document.querySelector('#FileHistoryVersion1');
+
+            //const filesListOptions = {
+            //    "info": false,
+            //    'order': [],
+            //    serverSide: false,
+            //    "deferLoading": [57, 100],
+            //    'pageLength': 5,
+            //    "lengthChange": false,
+            //    'ordering': false,
+            //    bFilter: false,
+            //    'columns': [
+            //        { data: 'filename' },
+
+            //        { data: 'action' },
+            //    ],
+            //    'language': {
+            //        emptyTable: `<div class="d-flex flex-column flex-center">
+            //                                                                                                                                                                                                                                                                                                                                                                                                                                                        <img src="${abp.appPath}wwwroot/Images/5.png" class="mw-400px" />
+            //                                                                                                                                                                                                                                                                                                                                                                                                                                                        <div class="fs-1 fw-bolder text-dark mb-4">No items found.</div>
+            //                                                                                                                                                                                                                                                                                                                                                                                                                                                        <div class="fs-6">Start creating new folders or uploading a new file!</div>
+            //                                                                                                                                                                                                                                                                                                                                                                                                                                                    </div>`
+            //    },
+            //    conditionalPaging: true
+            //};
+            //$(table).dataTable(filesListOptions);
             $(document).on("click", ".quiz", function () {
                 debugger
                 var path = this.id;
                 var title = this.title;
-                _QuizModal.open({ Path: path, Title: title });
+                var id = $(this).data("id");
+
+                _QuizModal.open({Id:id, Path: path, Title: title });
             }); 
             $('#CreateNewTrainingRequiredButton').click(function () {
                 _createOrEditModal2.open();
