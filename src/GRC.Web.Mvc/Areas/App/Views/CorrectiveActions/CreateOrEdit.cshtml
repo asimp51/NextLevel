@@ -32,8 +32,17 @@
 @section Styles
 {
     <link rel="stylesheet" href="/lib/signature-pad-master/assets/jquery.signaturepad.css" asp-append-version="true" />
-
+      
 }
+<style>
+    .accordion .card .card-header .card-title {
+        color: #fff !important;
+    }
+
+    .accordion .card .card-header {
+        background-color: #1DD1A1 !important;
+    }
+</style>
 
 
 <div class="subheader">
@@ -82,7 +91,7 @@
             
             <div class="accordion accordion-outline" id="js_demo_accordion-3">
                 <div class="card">
-                    <div class="card-header">
+                    <div class="card-header" >
                         <a href="javascript:void(0);" class="card-title" data-toggle="collapse" data-target="#js_pill_border_icon-1" aria-expanded="false">
                             <img class="width-2 fs-xl mr-2" width="35px" src="/Images/edit-info.png" />  @L("NonConformityProblem")
                             <span class="ml-auto">
@@ -392,7 +401,7 @@
                                                         <div class="card-header py-2 pr-2 d-flex align-items-center flex-wrap">
                                                             <!-- we wrap header title inside a span tag with utility padding -->
                                                             <div class="card-title">
-                                                                <i class="fal fa-file-alt"></i>
+                                                                <i class="fal fa-file-alt mr-2"></i>
                                                                 @L("ProblemIdentification")
                                                             </div>
 
@@ -533,7 +542,7 @@
                                         <div class="card-header  py-2 pr-2 d-flex align-items-center flex-wrap">
                                             <!-- we wrap header title inside a span tag with utility padding -->
                                             <div class="card-title">
-                                                <i class="fal fa-file-alt"></i>
+                                                <i class="fal fa-file-alt mr-2"></i>
                                                 @L("ReviewAndAssignment")
                                             </div>
 
@@ -838,7 +847,7 @@
                                         <div class="card-header  py-2 pr-2 d-flex align-items-center flex-wrap">
                                             <!-- we wrap header title inside a span tag with utility padding -->
                                             <div class="card-title">
-                                                <i class="fal fa-file-alt"></i>
+                                                <i class="fal fa-file-alt mr-2"></i>
                                                 @L("CARContainment")
                                             </div>
 
@@ -1858,7 +1867,7 @@
                 <div class="card">
 
                     <div class="card-header">
-                        <a href="javascript:void(0);" class="card-title" data-toggle="collapse" data-target="#js_pill_border_icon-7" aria-expanded="false">
+                        <a href="javascript:void(0);" class="card-title" data-toggle="collapse" data-target="#js_pill_border_icon-8" aria-expanded="false">
                             <img class="width-2 fs-xl mr-2" width="35px" src="~/Images/conversation.png" /> @L("CommunicationPanel")
                             <span class="ml-auto">
                                 <span class="collapsed-reveal">
