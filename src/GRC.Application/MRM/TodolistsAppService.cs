@@ -915,20 +915,22 @@ namespace GRC.MRM
 
                         await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), input.Title, NotificationSeverity.Info);
 
-                        await BackgroundJobManager.EnqueueAsync<TaskNotificationJob, TaskNotificationJobArgs>(new TaskNotificationJobArgs
-                        {
-                            TenantId = (int?)AbpSession.TenantId,
-                            Task = input,
-                            UserId = itm,
-                            NotificationType = 1,
-                            SenderId = AbpSession.UserId
-                        });
+                       
 
 
                         //   }
                         unitOfWork.Complete();
 
                     }
+
+                    await BackgroundJobManager.EnqueueAsync<TaskNotificationJob, TaskNotificationJobArgs>(new TaskNotificationJobArgs
+                    {
+                        TenantId = (int?)AbpSession.TenantId,
+                        Task = input,
+                        UserId = itm,
+                        NotificationType = 1,
+                        SenderId = AbpSession.UserId
+                    });
                 }
 
             }

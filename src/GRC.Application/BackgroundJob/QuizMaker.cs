@@ -1,373 +1,374 @@
-﻿//using Abp.BackgroundJobs;
-//using Abp.Dependency;
-//using Abp.Domain.Repositories;
-//using Abp.Domain.Uow;
-//using Abp.ObjectMapping;
-//using Abp.Runtime.Security;
-//using Abp.Runtime.Session;
-//using Abp.Threading.BackgroundWorkers;
-//using Abp.Threading.Timers;
-//using Abp.Timing;
-//using Azure;
-//using Azure.AI.OpenAI;
-//using Azure.Storage.Blobs;
-//using DocumentFormat.OpenXml.Packaging;
-//using DocumentFormat.OpenXml.Wordprocessing;
-//using GRC.Authorization.Users.Dto;
-//using GRC.Authorization.Users.Importing;
-//using GRC.Configuration;
-//using GRC.MRM;
-//using GRC.MRM.Dtos;
-//using GRC.MultiTenancy;
-//using GRC.TrainingManagement;
-//using GRC.WorkManagement;
-//using Microsoft.Extensions.Configuration;
-//using Microsoft.Extensions.Hosting;
-//using OpenAI.Chat;
-//using System;
-//using System.Collections.Generic;
-//using System.IO;
-//using System.Linq;
-//using System.Text;
-//using System.Text.Json;
-//using System.Threading.Tasks;
-//using UglyToad.PdfPig;
+﻿using Abp.BackgroundJobs;
+using Abp.Dependency;
+using Abp.Domain.Repositories;
+using Abp.Domain.Uow;
+using Abp.ObjectMapping;
+using Abp.Runtime.Security;
+using Abp.Runtime.Session;
+using Abp.Threading.BackgroundWorkers;
+using Abp.Threading.Timers;
+using Abp.Timing;
+using Azure;
+using Azure.AI.OpenAI;
+using Azure.Storage.Blobs;
+using DocumentFormat.OpenXml.Packaging;
+using DocumentFormat.OpenXml.Wordprocessing;
+using GRC.Authorization.Users.Dto;
+using GRC.Authorization.Users.Importing;
+using GRC.Configuration;
+using GRC.MRM;
+using GRC.MRM.Dtos;
+using GRC.MultiTenancy;
+using GRC.TrainingManagement;
+using GRC.WorkManagement;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Hosting;
+using OpenAI.Chat;
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Text;
+using System.Text.Json;
+using System.Threading.Tasks;
+using UglyToad.PdfPig;
 
-//namespace GRC.BackgroundJob
-//{
-//    public class QuizMaker : PeriodicBackgroundWorkerBase, ITransientDependency
-//    {
-//        private readonly IRepository<Todolist> _todolistRepository;
-//        private readonly IRepository<ProjectFile> _projectFileRepository;
-//        protected readonly IBackgroundJobManager BackgroundJobManager;
-//        private readonly IObjectMapper _objectMapper;
-//        private readonly ITrainingsAppService _trainingsAppService;
-//        private readonly IConfigurationRoot _appConfiguration;
-//        private readonly int _chunkSizeTokens;
+namespace GRC.BackgroundJob
+{
+    public class QuizMaker : PeriodicBackgroundWorkerBase, ITransientDependency
+    {
+        private readonly IRepository<Todolist> _todolistRepository;
+        private readonly IRepository<ProjectFile> _projectFileRepository;
+        protected readonly IBackgroundJobManager BackgroundJobManager;
+        private readonly IObjectMapper _objectMapper;
+        private readonly ITrainingsAppService _trainingsAppService;
+        private readonly IConfigurationRoot _appConfiguration;
+        private readonly int _chunkSizeTokens;
 
-//        public QuizMaker(
-//            IAppConfigurationAccessor configurationAccessor,
-//            IObjectMapper objectMapper,
-//            IBackgroundJobManager backgroundJobManager,
-//            AbpTimer timer,
-//            IRepository<Todolist> todolistRepository,
-//            IRepository<ProjectFile> projectFileRepository,
-//            ITrainingsAppService trainingsAppService)
-//            : base(timer)
-//        {
-//            _todolistRepository = todolistRepository;
-//            _projectFileRepository = projectFileRepository;
-//            BackgroundJobManager = backgroundJobManager;
-//            _objectMapper = objectMapper;
-//            _trainingsAppService = trainingsAppService;
-//            _appConfiguration = configurationAccessor.Configuration;
+        public QuizMaker(
+            IAppConfigurationAccessor configurationAccessor,
+            IObjectMapper objectMapper,
+            IBackgroundJobManager backgroundJobManager,
+            AbpTimer timer,
+            IRepository<Todolist> todolistRepository,
+            IRepository<ProjectFile> projectFileRepository,
+            ITrainingsAppService trainingsAppService)
+            : base(timer)
+        {
+            _todolistRepository = todolistRepository;
+            _projectFileRepository = projectFileRepository;
+            BackgroundJobManager = backgroundJobManager;
+            _objectMapper = objectMapper;
+            _trainingsAppService = trainingsAppService;
+            _appConfiguration = configurationAccessor.Configuration;
 
-//            _chunkSizeTokens = 100000;
-//            Timer.Period = 3600000; // 1 hour
-//        }
+            _chunkSizeTokens = 100000;
+            Timer.Period = 900000; //3600000; // 1 hour
+        }
 
-//        [UnitOfWork]
-//        protected override async void DoWork()
-//        {
-//            using (CurrentUnitOfWork.DisableFilter(AbpDataFilters.MayHaveTenant))
-//            {
-//                var quizCheck = await _projectFileRepository.GetAllListAsync(c => c.Quiz == null && c.IsApproved);
+        [UnitOfWork]
+        protected override async void DoWork()
+        {
+            using (CurrentUnitOfWork.DisableFilter(AbpDataFilters.MayHaveTenant))
+            {
+                var quizCheck = await _projectFileRepository.GetAllListAsync(c => c.Quiz == null && (c.FileExtension==".docx"||c.FileExtension==".pptx"||c.FileExtension=="pdf") && c.IsApproved);
 
-//                foreach (var quiz in quizCheck)
-//                {
-//                    try
-//                    {
-//                        string path = SimpleStringCipher.Instance.Decrypt(quiz.FilePath);
-//                        var questions = await GenerateQuestionsFromChunksAsync(path);
-//                        quiz.Quiz = JsonSerializer.Serialize(questions);
-//                    }
-//                    catch (Exception ex)
-//                    {
-//                        // Log error
-//                        continue;
-//                    }
-//                }
+                foreach (var quiz in quizCheck)
+                {
+                    try
+                    {
+                        string path = SimpleStringCipher.Instance.Decrypt(quiz.FilePath);
+                        var questions = await GenerateQuestionsFromChunksAsync(path);
+                        quiz.Quiz = JsonSerializer.Serialize(questions);
+                        await CurrentUnitOfWork.SaveChangesAsync();
 
-//                await CurrentUnitOfWork.SaveChangesAsync();
-//            }
-//        }
+                    }
+                    catch (Exception ex)
+                    {
+                        // Log error
+                        continue;
+                    }
+                }
 
-//        public async Task<List<Question>> GenerateQuestionsFromChunksAsync(string documentPath)
-//        {
-//            try
-//            {
-//                var chunks = ExtractDocumentChunks(documentPath);
-//                var allQuestions = new List<Question>();
+            }
+        }
 
-//                foreach (var chunk in chunks)
-//                {
-//                    var chunkQuestions = await ProcessChunkAsync(chunk);
-//                    allQuestions.AddRange(chunkQuestions);
+        public async Task<List<Question>> GenerateQuestionsFromChunksAsync(string documentPath)
+        {
+            try
+            {
+                var chunks = ExtractDocumentChunks(documentPath);
+                var allQuestions = new List<Question>();
 
-//                    if (allQuestions.Count >= 20)
-//                        break;
+                foreach (var chunk in chunks)
+                {
+                    var chunkQuestions = await ProcessChunkAsync(chunk);
+                    allQuestions.AddRange(chunkQuestions);
 
-//                    await Task.Delay(1000);
-//                }
+                    if (allQuestions.Count >= 20)
+                        break;
 
-//                return FormatQuestions(allQuestions.Take(20).ToList());
-//            }
-//            catch (Exception ex)
-//            {
-//                // Log error
-//                throw;
-//            }
-//        }
+                    await Task.Delay(1000);
+                }
 
-//        private List<DocumentChunk> ExtractDocumentChunks(string filePath)
-//        {
-//            var extension = Path.GetExtension(filePath).ToLower();
-//            return extension switch
-//            {
-//                ".pdf" => ExtractPdfChunks(filePath),
-//                ".docx" => ExtractWordChunks(filePath),
-//                ".pptx" => ExtractWordChunks(filePath),
-//                _ => throw new NotSupportedException($"File type {extension} not supported")
-//            };
-//        }
+                return FormatQuestions(allQuestions.Take(20).ToList());
+            }
+            catch (Exception ex)
+            {
+                // Log error
+                throw;
+            }
+        }
 
-//        private List<DocumentChunk> ExtractPdfChunks(string filePath)
-//        {
-//            var chunks = new List<DocumentChunk>();
-//            int chunkIndex = 0;
-//            StringBuilder currentChunk = new StringBuilder();
-//            int currentTokenCount = 0;
-//            int currentPosition = 0;
-//            var blobClient = new BlobClient(new Uri(filePath));
+        private List<DocumentChunk> ExtractDocumentChunks(string filePath)
+        {
+            var extension = Path.GetExtension(filePath).ToLower();
+            return extension switch
+            {
+                ".pdf" => ExtractPdfChunks(filePath),
+                ".docx" => ExtractWordChunks(filePath),
+                ".pptx" => ExtractWordChunks(filePath),
+                _ => throw new NotSupportedException($"File type {extension} not supported")
+            };
+        }
 
-//            using (MemoryStream stream = new MemoryStream())
-//            {
-//                blobClient.DownloadTo(stream);
-//                stream.Position = 0;
+        private List<DocumentChunk> ExtractPdfChunks(string filePath)
+        {
+            var chunks = new List<DocumentChunk>();
+            int chunkIndex = 0;
+            StringBuilder currentChunk = new StringBuilder();
+            int currentTokenCount = 0;
+            int currentPosition = 0;
+            var blobClient = new BlobClient(new Uri(filePath));
 
-//                using (var document = PdfDocument.Open(stream, new ParsingOptions()))
-//                {
-//                    foreach (var page in document.GetPages())
-//                    {
-//                        var pageText = string.Join(" ", page.GetWords().Select(w => w.Text));
-//                        var pageTokens = EstimateTokenCount(pageText);
+            using (MemoryStream stream = new MemoryStream())
+            {
+                blobClient.DownloadTo(stream);
+                stream.Position = 0;
 
-//                        if (currentTokenCount + pageTokens > _chunkSizeTokens && currentChunk.Length > 0)
-//                        {
-//                            chunks.Add(new DocumentChunk(
-//                                chunkIndex++,
-//                                currentChunk.ToString(),
-//                                currentPosition - currentChunk.Length,
-//                                currentPosition - 1
-//                            ));
-//                            currentChunk.Clear();
-//                            currentTokenCount = 0;
-//                        }
+                using (var document = PdfDocument.Open(stream, new ParsingOptions()))
+                {
+                    foreach (var page in document.GetPages())
+                    {
+                        var pageText = string.Join(" ", page.GetWords().Select(w => w.Text));
+                        var pageTokens = EstimateTokenCount(pageText);
 
-//                        currentChunk.AppendLine(pageText);
-//                        currentTokenCount += pageTokens;
-//                        currentPosition += pageText.Length + Environment.NewLine.Length;
-//                    }
-//                }
-//            }
+                        if (currentTokenCount + pageTokens > _chunkSizeTokens && currentChunk.Length > 0)
+                        {
+                            chunks.Add(new DocumentChunk(
+                                chunkIndex++,
+                                currentChunk.ToString(),
+                                currentPosition - currentChunk.Length,
+                                currentPosition - 1
+                            ));
+                            currentChunk.Clear();
+                            currentTokenCount = 0;
+                        }
 
-//            if (currentChunk.Length > 0)
-//            {
-//                chunks.Add(new DocumentChunk(
-//                    chunkIndex,
-//                    currentChunk.ToString(),
-//                    currentPosition - currentChunk.Length,
-//                    currentPosition - 1
-//                ));
-//            }
+                        currentChunk.AppendLine(pageText);
+                        currentTokenCount += pageTokens;
+                        currentPosition += pageText.Length + Environment.NewLine.Length;
+                    }
+                }
+            }
 
-//            return chunks;
-//        }
+            if (currentChunk.Length > 0)
+            {
+                chunks.Add(new DocumentChunk(
+                    chunkIndex,
+                    currentChunk.ToString(),
+                    currentPosition - currentChunk.Length,
+                    currentPosition - 1
+                ));
+            }
 
-//        private List<DocumentChunk> ExtractWordChunks(string filePath)
-//        {
-//            var chunks = new List<DocumentChunk>();
-//            int chunkIndex = 0;
-//            StringBuilder currentChunk = new StringBuilder();
-//            int currentTokenCount = 0;
-//            int currentPosition = 0;
-//            var blobClient = new BlobClient(new Uri(filePath));
+            return chunks;
+        }
 
-//            using (MemoryStream stream = new MemoryStream())
-//            {
-//                blobClient.DownloadTo(stream);
-//                stream.Position = 0;
+        private List<DocumentChunk> ExtractWordChunks(string filePath)
+        {
+            var chunks = new List<DocumentChunk>();
+            int chunkIndex = 0;
+            StringBuilder currentChunk = new StringBuilder();
+            int currentTokenCount = 0;
+            int currentPosition = 0;
+            var blobClient = new BlobClient(new Uri(filePath));
 
-//                using (WordprocessingDocument doc = WordprocessingDocument.Open(stream, false))
-//                {
-//                    var paragraphs = doc.MainDocumentPart.Document.Body.Elements<Paragraph>().ToList();
+            using (MemoryStream stream = new MemoryStream())
+            {
+                blobClient.DownloadTo(stream);
+                stream.Position = 0;
 
-//                    foreach (var para in paragraphs)
-//                    {
-//                        var paraText = para.InnerText;
-//                        var paraTokens = EstimateTokenCount(paraText);
+                using (WordprocessingDocument doc = WordprocessingDocument.Open(stream, false))
+                {
+                    var paragraphs = doc.MainDocumentPart.Document.Body.Elements<Paragraph>().ToList();
 
-//                        if (currentTokenCount + paraTokens > _chunkSizeTokens && currentChunk.Length > 0)
-//                        {
-//                            chunks.Add(new DocumentChunk(
-//                                chunkIndex++,
-//                                currentChunk.ToString(),
-//                                currentPosition - currentChunk.Length,
-//                                currentPosition - 1
-//                            ));
-//                            currentChunk.Clear();
-//                            currentTokenCount = 0;
-//                        }
+                    foreach (var para in paragraphs)
+                    {
+                        var paraText = para.InnerText;
+                        var paraTokens = EstimateTokenCount(paraText);
 
-//                        currentChunk.AppendLine(paraText);
-//                        currentTokenCount += paraTokens;
-//                        currentPosition += paraText.Length + Environment.NewLine.Length;
-//                    }
-//                }
-//            }
+                        if (currentTokenCount + paraTokens > _chunkSizeTokens && currentChunk.Length > 0)
+                        {
+                            chunks.Add(new DocumentChunk(
+                                chunkIndex++,
+                                currentChunk.ToString(),
+                                currentPosition - currentChunk.Length,
+                                currentPosition - 1
+                            ));
+                            currentChunk.Clear();
+                            currentTokenCount = 0;
+                        }
 
-//            if (currentChunk.Length > 0)
-//            {
-//                chunks.Add(new DocumentChunk(
-//                    chunkIndex,
-//                    currentChunk.ToString(),
-//                    currentPosition - currentChunk.Length,
-//                    currentPosition - 1
-//                ));
-//            }
+                        currentChunk.AppendLine(paraText);
+                        currentTokenCount += paraTokens;
+                        currentPosition += paraText.Length + Environment.NewLine.Length;
+                    }
+                }
+            }
 
-//            return chunks;
-//        }
+            if (currentChunk.Length > 0)
+            {
+                chunks.Add(new DocumentChunk(
+                    chunkIndex,
+                    currentChunk.ToString(),
+                    currentPosition - currentChunk.Length,
+                    currentPosition - 1
+                ));
+            }
 
-//        private async Task<List<Question>> ProcessChunkAsync(DocumentChunk chunk)
-//        {
-//            try
-//            {
-//                string prompt = BuildChunkPrompt(chunk);
-//                string jsonResponse = await GetAzureOpenAIResponseAsync(prompt);
+            return chunks;
+        }
 
-//                var questions = ParseQuestions(jsonResponse);
-//                questions.ForEach(q => q.DocumentReference = $"Chunk {chunk.Index} (Pos: {chunk.StartPosition}-{chunk.EndPosition})");
+        private async Task<List<Question>> ProcessChunkAsync(DocumentChunk chunk)
+        {
+            try
+            {
+                string prompt = BuildChunkPrompt(chunk);
+                string jsonResponse = await GetAzureOpenAIResponseAsync(prompt);
 
-//                return questions;
-//            }
-//            catch (Exception ex)
-//            {
-//                // Log error
-//                return new List<Question>();
-//            }
-//        }
+                var questions = ParseQuestions(jsonResponse);
+                questions.ForEach(q => q.DocumentReference = $"Chunk {chunk.Index} (Pos: {chunk.StartPosition}-{chunk.EndPosition})");
 
-//        private async Task<string> GetAzureOpenAIResponseAsync(string prompt)
-//        {
-//            string endpoint = _appConfiguration["AzureOpenAI:EndPoint"];
-//            string key = _appConfiguration["AzureOpenAI:Key"];
+                return questions;
+            }
+            catch (Exception ex)
+            {
+                // Log error
+                return new List<Question>();
+            }
+        }
 
-//            if (string.IsNullOrEmpty(endpoint) || string.IsNullOrEmpty(key))
-//            {
-//                throw new InvalidOperationException("Azure OpenAI configuration is missing");
-//            }
+        private async Task<string> GetAzureOpenAIResponseAsync(string prompt)
+        {
+            string endpoint = _appConfiguration["AzureOpenAI:EndPoint"];
+            string key = _appConfiguration["AzureOpenAI:Key"];
 
-//            var azureClient = new AzureOpenAIClient(new Uri(endpoint), new AzureKeyCredential(key));
-//            var chatClient = azureClient.GetChatClient("MyNextLevelAIDeployment");
+            if (string.IsNullOrEmpty(endpoint) || string.IsNullOrEmpty(key))
+            {
+                throw new InvalidOperationException("Azure OpenAI configuration is missing");
+            }
 
-//            ChatMessage[] messages =
-//            {
-//                new SystemChatMessage("You are a helpful assistant that generates quiz questions in perfect JSON format."),
-//                new UserChatMessage(prompt)
-//            };
+            var azureClient = new AzureOpenAIClient(new Uri(endpoint), new AzureKeyCredential(key));
+            var chatClient = azureClient.GetChatClient("MyNextLevelAIDeployment");
 
-//            ChatCompletion completion = await chatClient.CompleteChatAsync(messages);
-//            return completion.Content[0].Text;
-//        }
+            ChatMessage[] messages =
+            {
+                new SystemChatMessage("You are a helpful assistant that generates quiz questions in perfect JSON format."),
+                new UserChatMessage(prompt)
+            };
 
-//        private string BuildChunkPrompt(DocumentChunk chunk)
-//        {
-//            return $@"Analyze this document section and generate 15-20 multiple-choice questions in JSON format.
-//Return ONLY a JSON array following this structure:
-//[
-//    {{
-//        ""Id"": ""q1-base"",
-//        ""Text"": ""Question text here"",
-//        ""Options"": [
-//            {{ ""Id"": ""q1o1"", ""Text"": ""Option 1"" }},
-//            {{ ""Id"": ""q1o2"", ""Text"": ""Option 2"", ""IsCorrect"": true }},
-//            {{ ""Id"": ""q1o3"", ""Text"": ""Option 3"" }},
-//            {{ ""Id"": ""q1o4"", ""Text"": ""Option 4"" }}
-//        ],
-//        ""Explanation"": ""Clear explanation why the correct answer is right"",
-//        ""DocumentReference"": ""Page reference of the question""
-//    }}
-//]
+            ChatCompletion completion = await chatClient.CompleteChatAsync(messages);
+            return completion.Content[0].Text;
+        }
 
-//Document section:
-//{chunk.Content}";
-//        }
+        private string BuildChunkPrompt(DocumentChunk chunk)
+        {
+            return $@"Analyze this document section and generate 15-20 multiple-choice questions in JSON format.if the document is a Template type or Form type or Format type then no need to generate question or read document.
+Return ONLY a JSON array following this structure:
+[
+    {{
+        ""Id"": ""q1-base"",
+        ""Text"": ""Question text here"",
+        ""Options"": [
+            {{ ""Id"": ""q1o1"", ""Text"": ""Option 1"" }},
+            {{ ""Id"": ""q1o2"", ""Text"": ""Option 2"", ""IsCorrect"": true }},
+            {{ ""Id"": ""q1o3"", ""Text"": ""Option 3"" }},
+            {{ ""Id"": ""q1o4"", ""Text"": ""Option 4"" }}
+        ],
+        ""Explanation"": ""Clear explanation why the correct answer is right"",
+        ""DocumentReference"": ""Page reference of the question""
+    }}
+]
 
-//        private List<Question> ParseQuestions(string jsonResponse)
-//        {
-//            try
-//            {
-//                if (jsonResponse.StartsWith("```json"))
-//                {
-//                    jsonResponse = jsonResponse[7..^3];
-//                }
+Document section:
+{chunk.Content}";
+        }
 
-//                return JsonSerializer.Deserialize<List<Question>>(jsonResponse)
-//                    ?? throw new Exception("Invalid question format");
-//            }
-//            catch (Exception ex)
-//            {
-//                // Log error
-//                throw;
-//            }
-//        }
+        private List<Question> ParseQuestions(string jsonResponse)
+        {
+            try
+            {
+                if (jsonResponse.StartsWith("```json"))
+                {
+                    jsonResponse = jsonResponse[7..^3];
+                }
 
-//        private List<Question> FormatQuestions(List<Question> questions)
-//        {
-//            for (int i = 0; i < questions.Count; i++)
-//            {
-//                questions[i].Id = $"q{i + 1}";
-//                for (int j = 0; j < questions[i].Options.Count; j++)
-//                {
-//                    questions[i].Options[j].Id = $"{questions[i].Id}o{j + 1}";
-//                }
-//            }
-//            return questions;
-//        }
+                return JsonSerializer.Deserialize<List<Question>>(jsonResponse)
+                    ?? throw new Exception("Invalid question format");
+            }
+            catch (Exception ex)
+            {
+                // Log error
+                throw;
+            }
+        }
 
-//        private int EstimateTokenCount(string text) => (int)Math.Ceiling(text.Length / 4.0);
+        private List<Question> FormatQuestions(List<Question> questions)
+        {
+            for (int i = 0; i < questions.Count; i++)
+            {
+                questions[i].Id = $"q{i + 1}";
+                for (int j = 0; j < questions[i].Options.Count; j++)
+                {
+                    questions[i].Options[j].Id = $"{questions[i].Id}o{j + 1}";
+                }
+            }
+            return questions;
+        }
 
-//        public class Question
-//        {
-//            public string Id { get; set; }
-//            public string Text { get; set; }
-//            public List<Option> Options { get; set; }
-//            public string Explanation { get; set; }
-//            public string DocumentReference { get; set; }
-//        }
+        private int EstimateTokenCount(string text) => (int)Math.Ceiling(text.Length / 4.0);
 
-//        public class Option
-//        {
-//            public string Id { get; set; }
-//            public string Text { get; set; }
-//            public bool IsCorrect { get; set; }
-//        }
+        public class Question
+        {
+            public string Id { get; set; }
+            public string Text { get; set; }
+            public List<Option> Options { get; set; }
+            public string Explanation { get; set; }
+            public string DocumentReference { get; set; }
+        }
 
-//        public class DocumentChunk
-//        {
-//            public int Index { get; }
-//            public string Content { get; }
-//            public int StartPosition { get; }
-//            public int EndPosition { get; }
+        public class Option
+        {
+            public string Id { get; set; }
+            public string Text { get; set; }
+            public bool IsCorrect { get; set; }
+        }
 
-//            public DocumentChunk(int index, string content, int startPosition, int endPosition)
-//            {
-//                Index = index;
-//                Content = content;
-//                StartPosition = startPosition;
-//                EndPosition = endPosition;
-//            }
-//        }
-//    }
-//}
+        public class DocumentChunk
+        {
+            public int Index { get; }
+            public string Content { get; }
+            public int StartPosition { get; }
+            public int EndPosition { get; }
+
+            public DocumentChunk(int index, string content, int startPosition, int endPosition)
+            {
+                Index = index;
+                Content = content;
+                StartPosition = startPosition;
+                EndPosition = endPosition;
+            }
+        }
+    }
+}

@@ -83,6 +83,85 @@ namespace GRC.Web.Areas.App.Controllers
             return View(model);
         }
 
+
+        public async Task<PartialViewResult> GetDesignationTrainingsList(int Id)
+        {
+            var data = await _trainingsAppService.GetDesignationTrainingList(Id);
+
+            return PartialView("_GetDesignationTrainigsList", data);
+        }
+
+        public async Task<PartialViewResult> GetDepartmentTrainingsList(int Id)
+        {
+            var data = await _trainingsAppService.GetDepartmentTrainingList(Id);
+
+            return PartialView("_GetDepartmentTrainigsList", data);
+        }
+
+        public async Task<PartialViewResult> GetTrainigsMatrix(long?[] UserIds, int?[] SkillSetIds, long?[] DepartmentIds, DateTime? From, DateTime? To, bool IsSelf = true)
+        {
+            var data = await _trainingsAppService.GetTrainingMatrix(UserIds, SkillSetIds, DepartmentIds);
+            var model = new TrainingsViewModel
+            {
+                FilterText = "",
+                SkillSetData = data,
+                IsSelf = IsSelf,
+                OrganizationUnitList = await _trainingsAppService.GetAllOrganizationUnitForTableDropdown(),
+                SkillSetList = await _trainingsAppService.GetAllSkillSetForTableDropdown(),
+                //       TrainingList = await _trainingsAppService.GetAllTrainingForTableDropdown(),
+                UserList = await _trainingsAppService.UserListWithDepartment(),
+            };
+            //var data1= data.Select(c => c.SkillSetRoleList);
+            //foreach (var item in data1.Select(c=>c.Key).GroupBy(c=>c.))
+            //{
+            //    foreach (var item1 in item.GroupBy(c=>c.SkillSetRoleList.g))
+            //    {
+            //        item1.Key;
+            //    }
+            //}
+            return PartialView("GetTrainigsMatrix", model);
+        }
+
+
+        [AbpMvcAuthorize(AppPermissions.Pages_Trainings_Create, AppPermissions.Pages_Trainings_Edit)]
+        public async Task<PartialViewResult> CreateOrEditModal(int? id)
+        {
+            GetTrainingForEditOutput getTrainingForEditOutput;
+
+            if (id.HasValue)
+            {
+                getTrainingForEditOutput = await _trainingsAppService.GetTrainingForEdit(new EntityDto { Id = (int)id });
+            }
+            else
+            {
+                getTrainingForEditOutput = new GetTrainingForEditOutput
+                {
+                    Training = new CreateOrEditTrainingDto()
+                };
+            }
+
+            var viewModel = new CreateOrEditTrainingModalViewModel()
+            {
+                Training = getTrainingForEditOutput.Training,
+                OrganizationUnitList = await _trainingsAppService.GetAllCompaniesForTableDropdown(),
+                CompaniesList = getTrainingForEditOutput.Training.Companies != null ? getTrainingForEditOutput.Training.Companies.Split(',').Select(item => item.Trim().ToString()).ToArray() : null,
+
+            };
+
+            return PartialView("_CreateOrEditModal", viewModel);
+        }
+
+        public async Task<PartialViewResult> ViewTrainingModal(int id)
+        {
+            var getTrainingForViewDto = await _trainingsAppService.GetTrainingForView(id);
+
+            var model = new TrainingViewModel()
+            {
+                Training = getTrainingForViewDto.Training
+            };
+
+            return PartialView("_ViewTrainingModal", model);
+        }
         public async Task<ActionResult> Setup()
         {
 
