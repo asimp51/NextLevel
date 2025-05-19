@@ -263,7 +263,7 @@ namespace GRC.MRM
                         .WhereIf(input.Assignedby != null, e => e.CreatorUserId == input.Assignedby)
                         .WhereIf(input.MaxMasterRecordIdFilter != null, e => e.MasterRecordId == input.MaxMasterRecordIdFilter)
                         .WhereIf(input.MaxModuleIdFilter != null, e => e.ModuleId == input.MaxModuleIdFilter)
-                        .Where(e => e.TodoAssignees.Count() != 0 && ((e.ParentId == null && e.TodoAssignees.All(c => c.UserId != null)) || (e.DueDate != null && e.TodoAssignees.Any(d => d.UserId != e.CreatorUserId))));
+                        .Where(e =>  ((e.ParentId == null && (e.DueDate==null && e.ModuleId==6) && e.TodoAssignees.All(c => c.UserId != null)) || (e.DueDate != null && e.TodoAssignees.Any(d => d.UserId != e.CreatorUserId))));
 
             var pagedAndFilteredTodolists = filteredTodolists
                 .OrderBy(input.Sorting ?? "id desc")
@@ -392,10 +392,11 @@ namespace GRC.MRM
                             join o1 in _lookup_userRepository.GetAll() on o.CreatorUserId equals o1.Id into j1
                             from s1 in j1.DefaultIfEmpty()
                                                    // Temparay comment khubaib  04/21/2025
-                                                   // where ((o.ParentId == null && o.TodoAssignees.All(c => c.UserId != null)) || (o.DueDate != null && o.TodoAssignees.Any(d => d.UserId != o.CreatorUserId))) /*|| (o.ParentId != null && o.TodoAssignees.Any(d => d.UserId != o.CreatorUserId)*/
-                           where (o.TodoAssignees.Count() != 0 &&
-                           ((o.ParentId == null && o.TodoAssignees.All(c => c.UserId != null)) ||
-                           (o.DueDate != null && o.TodoAssignees.Any(d => d.UserId != o.CreatorUserId))))
+                            where ((o.ParentId == null && (o.DueDate==null && o.ModuleId==6 )  && o.TodoAssignees.All(c => c.UserId != null))
+                            || (o.DueDate != null && o.TodoAssignees.Any(d => d.UserId != o.CreatorUserId))) /*|| (o.ParentId != null && o.TodoAssignees.Any(d => d.UserId != o.CreatorUserId)*/
+                           //where (o.TodoAssignees.Count() != 0 &&
+                           //((o.ParentId == null && o.TodoAssignees.All(c => c.UserId != null)) ||
+                           //(o.DueDate != null && o.TodoAssignees.Any(d => d.UserId != o.CreatorUserId))))
 
             let Assignees = (from o7 in _todoAssigneeRepository.GetAll()
                                              join o51 in _lookup_userRepository.GetAll() on o7.UserId equals o51.Id

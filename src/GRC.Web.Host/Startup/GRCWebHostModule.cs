@@ -72,7 +72,7 @@ namespace GRC.Web.Startup
             }
             workManager.Add(IocManager.Resolve<PasswordExpirationBackgroundWorker>());
             workManager.Add(IocManager.Resolve<OverdueTaskStatus>());
-            workManager.Add(IocManager.Resolve<QuizMaker>());
+          //  workManager.Add(IocManager.Resolve<QuizMaker>());
 
             ConfigureExternalAuthProviders();
         }

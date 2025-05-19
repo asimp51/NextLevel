@@ -121,22 +121,14 @@ else
 
             var _todolistsService = abp.services.app.todolists;
 
-             var _EditModal = new app.ModalManager({
-            viewUrl: abp.appPath + 'App/Todolists/EditModal',
-            scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/Todolists/_EditModal.js',
-            modalClass: 'EditTaskModal'
-        });
+          
         $(document).on("click", ".deletetask", function (e) {
             debugger;
 
             deleteTodolist(this.id, $(this).attr('data-id'))
         });
 
-         $(document).on("click", ".edittask", function (e) {
-              $("#keyresultId").val($(this).attr('data-id'))
-                           _EditModal.open({ id: this.id });
-
-        });
+        
         function deleteTodolist(id, parentId) {
             abp.message.confirm(
                 '',
