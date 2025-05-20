@@ -1910,6 +1910,9 @@ namespace GRC.Migrations
                     b.Property<long?>("ManagerId")
                         .HasColumnType("bigint");
 
+                    b.Property<string>("ManagerIds")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasColumnType("nvarchar(64)")

@@ -31,6 +31,7 @@ using System.Linq;
 using System.Text;
 using System.Text.Json;
 using System.Threading.Tasks;
+using System.Transactions;
 using UglyToad.PdfPig;
 
 namespace GRC.BackgroundJob
@@ -66,37 +67,45 @@ namespace GRC.BackgroundJob
             _appConfiguration = configurationAccessor.Configuration;
             _unitOfWorkManager = unitOfWorkManager;
             _chunkSizeTokens = 100000;
-            Timer.Period = 600000; //3600000; // 1 hour
+            Timer.Period = 3600000; // 1 hour
         }
 
         [UnitOfWork]
         protected override async void DoWork()
         {
 
-            using (var uow = _unitOfWorkManager.Begin())
-            using (CurrentUnitOfWork.DisableFilter(AbpDataFilters.MayHaveTenant))
+            using (var uow = _unitOfWorkManager.Begin(TransactionScopeOption.RequiresNew))
             {
-                var quizCheck = await _projectFileRepository.GetAllListAsync(c => c.Quiz == null && (c.FileExtension == ".docx" || c.FileExtension == ".pptx" || c.FileExtension == "pdf") && c.IsApproved);
-
-                foreach (var quiz in quizCheck)
+                try
                 {
-                    try
-                    {
-                        string path = SimpleStringCipher.Instance.Decrypt(quiz.FilePath);
-                        var questions = await GenerateQuestionsFromChunksAsync(path);
-                        quiz.Quiz = JsonSerializer.Serialize(questions);
-                        if (CurrentUnitOfWork == null)
+                    using (CurrentUnitOfWork.DisableFilter(AbpDataFilters.MayHaveTenant))
+                    { 
+                        var quizCheck = await _projectFileRepository.GetAllListAsync(c => c.Quiz == null && (c.FileExtension == ".docx" || c.FileExtension == ".pptx" || c.FileExtension == "pdf") && c.IsApproved);
+
+                        foreach (var quiz in quizCheck)
                         {
-                            await uow.CompleteAsync();
+                            try
+                            {
+                                string path = SimpleStringCipher.Instance.Decrypt(quiz.FilePath);
+                                var questions = await GenerateQuestionsFromChunksAsync(path);
+                                quiz.Quiz = JsonSerializer.Serialize(questions);
+                                await _projectFileRepository.UpdateAsync(quiz);
 
+
+                            }
+                            catch (Exception ex)
+                            {
+                                continue;
+                            }
                         }
-
                     }
-                    catch (Exception ex)
-                    {
-                        // Log error
-                        continue;
-                    }
+                    await uow.CompleteAsync();
+                    Logger.Info("Unit of work completed successfully");
+                }
+                catch (Exception ex)
+                {
+                    Logger.Error("QuizMaker job failed", ex);
+                    throw;
                 }
 
             }
@@ -293,7 +302,7 @@ namespace GRC.BackgroundJob
 
         private string BuildChunkPrompt(DocumentChunk chunk)
         {
-            return $@"Analyze this document section and generate 15-20 multiple-choice questions in JSON format.if the document is a Template type or Form type or Format type then no need to generate question or read document.
+            return $@"Analyze this document section and generate 15-20 multiple-choice questions in JSON format.if the document is a Template type or Form type or Format type then no need to generate question in JSON format or read document, just return empty string.
 Return ONLY a JSON array following this structure:
 [
     {{

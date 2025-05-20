@@ -47,7 +47,7 @@
      <div class="row mt-3">
         <div class="col-lg-12">
 
-            <textarea placeholder="Type your description here....." class="form-control" name="description" id="description">@ViewBag.Description</textarea>
+            <textarea placeholder="Type your description here....." class="form-control" name="description" id="description"></textarea>
 
         </div>
     </div>
@@ -119,8 +119,11 @@
 
         if (selectedIds) {
             // Set the selected value based on the id of the matched item
+                        dropDownTreeInstance.refresh();
+
             dropDownTreeInstance.value = selectedIds;
             dropDownTreeInstance.dataBind();
+
         }
     });
 
