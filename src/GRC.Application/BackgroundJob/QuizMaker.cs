@@ -44,12 +44,15 @@ namespace GRC.BackgroundJob
         private readonly ITrainingsAppService _trainingsAppService;
         private readonly IConfigurationRoot _appConfiguration;
         private readonly int _chunkSizeTokens;
+        private readonly IUnitOfWorkManager _unitOfWorkManager;
+
 
         public QuizMaker(
             IAppConfigurationAccessor configurationAccessor,
             IObjectMapper objectMapper,
             IBackgroundJobManager backgroundJobManager,
             AbpTimer timer,
+            IUnitOfWorkManager unitOfWorkManager,
             IRepository<Todolist> todolistRepository,
             IRepository<ProjectFile> projectFileRepository,
             ITrainingsAppService trainingsAppService)
@@ -61,17 +64,19 @@ namespace GRC.BackgroundJob
             _objectMapper = objectMapper;
             _trainingsAppService = trainingsAppService;
             _appConfiguration = configurationAccessor.Configuration;
-
+            _unitOfWorkManager = unitOfWorkManager;
             _chunkSizeTokens = 100000;
-            Timer.Period = 900000; //3600000; // 1 hour
+            Timer.Period = 600000; //3600000; // 1 hour
         }
 
         [UnitOfWork]
         protected override async void DoWork()
         {
+
+            using (var uow = _unitOfWorkManager.Begin())
             using (CurrentUnitOfWork.DisableFilter(AbpDataFilters.MayHaveTenant))
             {
-                var quizCheck = await _projectFileRepository.GetAllListAsync(c => c.Quiz == null && (c.FileExtension==".docx"||c.FileExtension==".pptx"||c.FileExtension=="pdf") && c.IsApproved);
+                var quizCheck = await _projectFileRepository.GetAllListAsync(c => c.Quiz == null && (c.FileExtension == ".docx" || c.FileExtension == ".pptx" || c.FileExtension == "pdf") && c.IsApproved);
 
                 foreach (var quiz in quizCheck)
                 {
@@ -80,7 +85,11 @@ namespace GRC.BackgroundJob
                         string path = SimpleStringCipher.Instance.Decrypt(quiz.FilePath);
                         var questions = await GenerateQuestionsFromChunksAsync(path);
                         quiz.Quiz = JsonSerializer.Serialize(questions);
-                        await CurrentUnitOfWork.SaveChangesAsync();
+                        if (CurrentUnitOfWork == null)
+                        {
+                            await uow.CompleteAsync();
+
+                        }
 
                     }
                     catch (Exception ex)
