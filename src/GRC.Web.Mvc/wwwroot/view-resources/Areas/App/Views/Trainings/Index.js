@@ -63,7 +63,7 @@
                 .toArray().map(item => item.value);
 
             if (Users.length != 0) {
-                var movies = $('input[name="rowId[]"]').map(function () {
+                var movies = $('input[name="UId[]"]').map(function () {
                     return this.value;
                 }).get();
                 $.each(movies, function (index, value) {
@@ -89,6 +89,62 @@
                     //  });
                 });
             }
+
+            if (Departments.length != 0) {
+                var movies = $('input[name="OId[]"]').map(function () {
+                    return this.value;
+                }).get();
+                $.each(movies, function (index, value) {
+                    debugger;
+                    var d = value.substring(1);
+
+                    if (jQuery.inArray(d, Departments) != -1) {
+                        //     console.log("is in array");
+                        if ($("tr#" + value).is(':hidden')) {
+                            $("tr#" + value).show();
+
+                        }
+                    }
+                    else {
+                        $("tr#" + value).hide();
+                        //     console.log("is NOT in array");
+                    }
+
+                    //$("tr#R" + value).each(function () {
+                    //   if (!$(this).is(':hidden')) {
+                    //    alert('visible');
+                    //    }
+                    //  });
+                });
+            }
+
+            //if (Users.length != 0) {
+            //    var movies = $('input[name="rowId[]"]').map(function () {
+            //        return this.value;
+            //    }).get();
+            //    $.each(movies, function (index, value) {
+            //        debugger;
+            //        var d = value.substring(1);
+
+            //        if (jQuery.inArray(d, Users) != -1) {
+            //            //     console.log("is in array");
+            //            if ($("tr#" + value).is(':hidden')) {
+            //                $("tr#" + value).show();
+
+            //            }
+            //        }
+            //        else {
+            //            $("tr#" + value).hide();
+            //            //     console.log("is NOT in array");
+            //        }
+
+            //        //$("tr#R" + value).each(function () {
+            //        //   if (!$(this).is(':hidden')) {
+            //        //    alert('visible');
+            //        //    }
+            //        //  });
+            //    });
+            //}
             //$.each(SkillSets, function (index, value) {
             //    debugger;
             //    $('th:nth-child(5), td:nth-child(5)').hide();
@@ -164,7 +220,7 @@
                 //},
                 {
                     width: 120,
-                    targets: 4,
+                    targets: 5,
                     data: null,
                     orderable: false,
                     autoWidth: false,
@@ -197,9 +253,16 @@
                             }]
                     }
                 },
-
                 {
-                    targets: 0,
+                    'targets': 0,
+                    "class": 'details-control',
+                    "orderable": false,
+                    "data": null,
+                    "defaultContent": ''
+
+                },
+                {
+                    targets: 1,
                     data: "fullName",
                     name: "userName",
                     render: function (userName, type, row, meta) {
@@ -222,7 +285,7 @@
                 },
 
                 {
-                    targets: 1,
+                    targets: 2,
                     data: "department",
                     render: function (department) {
                         if (department == undefined)
@@ -232,7 +295,7 @@
                     }
                 },
                 {
-                    targets: 2,
+                    targets: 3,
                     data: "designation",
                     render: function (designation) {
                         if (designation == undefined)
@@ -259,20 +322,78 @@
                 //    }
                 //},
                 {
-                    targets: 3,
-                    data: "trainingCount"
+                    targets: 4,
+                    data: "trainingList",
+                    render: function (training) {
+                        debugger
+                        if (training != undefined)
+                            return training.length
+                        else
+                            return 0;
+                    }
                 },
             ]
         });
 
 
-        //$('#PersonnelTable').on('click', 'tbody tr', function () {
-        //    debugger
-        //    var row = dataTable.row($(this)).data();
-        //    if (row.id == abp.session.userId || _permissions.edit == true || _permissions.create == true)
-        //    _createOrEditModal.open({ Id: row.id });
+        $('#PersonnelTable tbody').on('click', 'td.details-control', function () {
+            var tr = $(this).closest('tr');
+            var row = dataTable.row(tr);
 
-        //});
+            if (row.child.isShown()) {
+                row.child.hide();
+                tr.removeClass('shown');
+            }
+            else {
+                if (dataTable.row('.shown').length) {
+                    $('.details-control', dataTable.row('.shown').node()).click();
+                }
+
+                row.child(format(row.data())).show();
+                tr.addClass('shown');
+
+            }
+        });
+
+
+        function format(rowData) {
+            debugger;
+            var id = rowData.id;
+
+            var record;
+            debugger
+            var div = $('<div/>')
+                .addClass('loading')
+                .text('Loading...');
+            //   abp.ui.setBusy();
+
+            var $table = $("<table/>", {
+                id: "RiskList",
+                class: "table table-clean table-sm align-self-end"
+            });
+
+
+
+            var $row = $("<tr/>");
+
+            $row.append($("<td/>").html("<strong>" + app.localize("Trainings") + "</strong> :  " + rowData.trainingList.map(obj => obj.title).join(',')));
+
+            $table.append($row);
+
+
+            div.html($table).removeClass('loading');
+            div.addClass('detaildata')
+            //        // record= data;
+
+
+            //    },
+            //    error: function (data) {
+
+            //    },
+            //});
+            return div;
+
+        }
 
 
         var dataTable1 = _$designationTable.DataTable({
@@ -299,68 +420,152 @@
                 //    },
                 //    targets: 0
                 //},
+                //{
+                //    width: 120,
+                //    targets: 4,
+                //    data: null,
+                //    orderable: false,
+                //    autoWidth: false,
+                //    defaultContent: '',
+                //    rowAction: {
+                //        cssClass: '',
+                //        text: '<i class="fal fa-ellipsis-v btnfont"></i> <span class="caret"></span>',
+                //        items: [
+                //            {
+                //                text: app.localize('View'),
+                //                iconStyle: 'far fa-eye mr-2',
+                //                visible: function () {
+                //                    return _permissions.edit;
+                //                },
+                //                action: function (data) {
+                //                 //   _createOrEditModal.open({ Id: data.record.id });
+
+                //                }
+                //            },
+
+                //            {
+                //                text: app.localize('Delete'),
+                //                iconStyle: 'far fa-trash-alt mr-2',
+                //                visible: function () {
+                //                    return false;
+                //                },
+                //                action: function (data) {
+                //                    deleteTraining(data.record.training);
+                //                }
+                //            }]
+                //    }
+                //},
+
                 {
-                    width: 120,
-                    targets: 3,
-                    data: null,
-                    orderable: false,
-                    autoWidth: false,
-                    defaultContent: '',
-                    rowAction: {
-                        cssClass: '',
-                        text: '<i class="fal fa-ellipsis-v btnfont"></i> <span class="caret"></span>',
-                        items: [
-                            {
-                                text: app.localize('View'),
-                                iconStyle: 'far fa-eye mr-2',
-                                visible: function () {
-                                    return _permissions.edit;
-                                },
-                                action: function (data) {
-                                    //   _createOrEditModal.open({ Id: data.record.id });
+                    'targets': 0,
+                    "class": 'details-control',
+                    "orderable": false,
+                    "data": null,
+                    "defaultContent": ''
 
-                                }
-                            },
-
-                            {
-                                text: app.localize('Delete'),
-                                iconStyle: 'far fa-trash-alt mr-2',
-                                visible: function () {
-                                    return false;
-                                },
-                                action: function (data) {
-                                    deleteTraining(data.record.training);
-                                }
-                            }]
-                    }
                 },
                 {
-                    targets: 0,
+                    targets: 1,
                     data: "ltDesignation.designationTitle",
                     name: "designationTitle"
                 },
                 {
-                    targets: 1,
-                    data: "personnelCount",
+                    targets: 2,
+                    data: "userList",
+                    render: function (user) {
+                        debugger
+                        if (user != undefined)
+                            return user.length
+                        else
+                            return 0;
+                    }
 
                 },
 
                 {
-                    targets: 2,
-                    data: "trainingCount"
+                    targets: 3,
+                    data: "trainingList",
+                    render: function (training) {
+                        debugger
+                        if (training != undefined)
+                            return training.length
+                        else
+                            return 0;
+                    }
                 },
             ]
         });
 
 
-        $('#DesignationTable').on('click', 'tbody tr', function () {
-            debugger
-            var row = dataTable1.row($(this)).data();
-            _createOrEditModal1.open({ Id: row.id });
+        //$('#DesignationTable').on('click', 'tbody tr', function () {
+        //    debugger
+        //    var row = dataTable1.row($(this)).data();
+        //    _createOrEditModal1.open({ Id: row.id });
 
+        //});
+
+        $('#DesignationTable tbody').on('click', 'td.details-control', function () {
+            var tr = $(this).closest('tr');
+            var row = dataTable1.row(tr);
+
+            if (row.child.isShown()) {
+                row.child.hide();
+                tr.removeClass('shown');
+            }
+            else {
+                if (dataTable1.row('.shown').length) {
+                    $('.details-control', dataTable1.row('.shown').node()).click();
+                }
+
+                row.child(format1(row.data())).show();
+                tr.addClass('shown');
+
+            }
         });
 
 
+        function format1(rowData) {
+            debugger;
+            var id = rowData.id;
+
+            var record;
+            debugger
+            var div = $('<div/>')
+                .addClass('loading')
+                .text('Loading...');
+            //   abp.ui.setBusy();
+
+            var $table = $("<table/>", {
+                id: "RiskList",
+                class: "table table-clean table-sm align-self-end"
+            });
+
+
+
+            var $row = $("<tr/>");
+
+            $row.append($("<td/>").html("<strong>" + app.localize("Trainings") + "</strong> :  " + rowData.trainingList.map(obj => obj.title).join(',')));
+            var $row1 = $("<tr/>");
+
+            $row1.append($("<td/>").html("<strong>" + app.localize("Personnel") + "</strong> :  " + rowData.userList.map(obj => obj.fullName).join(',')));
+
+            $table.append($row);
+            $table.append($row1);
+
+
+            div.html($table).removeClass('loading');
+            div.addClass('detaildata')
+            //        // record= data;
+
+
+            //    },
+            //    error: function (data) {
+
+            //    },
+            //});
+            return div;
+
+        }
 
 
         var dataTable2 = _$departmentTable.DataTable({
@@ -387,66 +592,155 @@
                 //    },
                 //    targets: 0
                 //},
+                //{
+                //    width: 120,
+                //    targets: 4,
+                //    data: null,
+                //    orderable: false,
+                //    autoWidth: false,
+                //    defaultContent: '',
+                //    rowAction: {
+                //        cssClass: '',
+                //        text: '<i class="fal fa-ellipsis-v btnfont"></i> <span class="caret"></span>',
+                //        items: [
+                //            {
+                //                text: app.localize('View'),
+                //                iconStyle: 'far fa-eye mr-2',
+                //                visible: function () {
+                //                    return _permissions.edit;
+                //                },
+                //                action: function (data) {
+                //                //    _createOrEditModal.open({ Id: data.record.id });
+
+                //                }
+                //            },
+
+                //            {
+                //                text: app.localize('Delete'),
+                //                iconStyle: 'far fa-trash-alt mr-2',
+                //                visible: function () {
+                //                    return false;
+                //                },
+                //                action: function (data) {
+                //                    deleteTraining(data.record.training);
+                //                }
+                //            }]
+                //    }
+                //},
+
                 {
-                    width: 120,
-                    targets: 3,
-                    data: null,
-                    orderable: false,
-                    autoWidth: false,
-                    defaultContent: '',
-                    rowAction: {
-                        cssClass: '',
-                        text: '<i class="fal fa-ellipsis-v btnfont"></i> <span class="caret"></span>',
-                        items: [
-                            {
-                                text: app.localize('View'),
-                                iconStyle: 'far fa-eye mr-2',
-                                visible: function () {
-                                    return _permissions.edit;
-                                },
-                                action: function (data) {
-                                    //    _createOrEditModal.open({ Id: data.record.id });
+                    'targets': 0,
+                    "class": 'details-control',
+                    "orderable": false,
+                    "data": null,
+                    "defaultContent": ''
 
-                                }
-                            },
-
-                            {
-                                text: app.localize('Delete'),
-                                iconStyle: 'far fa-trash-alt mr-2',
-                                visible: function () {
-                                    return false;
-                                },
-                                action: function (data) {
-                                    deleteTraining(data.record.training);
-                                }
-                            }]
-                    }
                 },
                 {
-                    targets: 0,
+                    targets: 1,
                     data: "department.displayName",
                     name: "displayName"
                 },
                 {
-                    targets: 1,
-                    data: "personnelCount",
+                    targets: 2,
+                    data: "userList",
+                    render: function (user) {
+                        debugger
+                        if (user != undefined)
+                            return user.length
+                        else
+                            return 0;
+                    }
 
                 },
 
                 {
-                    targets: 2,
-                    data: "trainingCount"
+                    targets: 3,
+                    data: "trainingList",
+                    render: function (training) {
+                        debugger
+                        if (training != undefined)
+                            return training.length
+                        else
+                            return 0;
+                    }
                 },
             ]
         });
 
 
-        $('#DepartmentTable').on('click', 'tbody tr', function () {
-            debugger
-            var row = dataTable2.row($(this)).data();
-            //    _createOrEditModal2.open({ Id: row.id });
+        //$('#DepartmentTable').on('click', 'tbody tr', function () {
+        //    debugger
+        //    var row = dataTable2.row($(this)).data();
+        ////    _createOrEditModal2.open({ Id: row.id });
 
+        //});
+
+
+        $('#DepartmentTable tbody').on('click', 'td.details-control', function () {
+            var tr = $(this).closest('tr');
+            var row = dataTable2.row(tr);
+
+            if (row.child.isShown()) {
+                row.child.hide();
+                tr.removeClass('shown');
+            }
+            else {
+                if (dataTable2.row('.shown').length) {
+                    $('.details-control', dataTable2.row('.shown').node()).click();
+                }
+
+                row.child(format2(row.data())).show();
+                tr.addClass('shown');
+
+            }
         });
+
+
+        function format2(rowData) {
+            debugger;
+            var id = rowData.id;
+
+            var record;
+            debugger
+            var div = $('<div/>')
+                .addClass('loading')
+                .text('Loading...');
+            //   abp.ui.setBusy();
+
+            var $table = $("<table/>", {
+                id: "RiskList",
+                class: "table table-clean table-sm align-self-end"
+            });
+
+
+
+            var $row = $("<tr/>");
+
+            var $row = $("<tr/>");
+
+            $row.append($("<td/>").html("<strong>" + app.localize("Trainings") + "</strong> :  " + rowData.trainingList.map(obj => obj.title).join(',')));
+            var $row1 = $("<tr/>");
+
+            $row1.append($("<td/>").html("<strong>" + app.localize("Personnel") + "</strong> :  " + rowData.userList.map(obj => obj.fullName).join(',')));
+
+            $table.append($row);
+            $table.append($row1);
+
+
+            div.html($table).removeClass('loading');
+            div.addClass('detaildata')
+            //        // record= data;
+
+
+            //    },
+            //    error: function (data) {
+
+            //    },
+            //});
+            return div;
+
+        }
         function getTrainings() {
             dataTable.ajax.rel
             oad();

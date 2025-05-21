@@ -17,6 +17,7 @@ using GRC.Web.Controllers;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using GRC.MRM.Dtos;
+using GRC.Inspection.Dtos;
 
 namespace GRC.Web.Areas.App.Controllers
 {
@@ -81,7 +82,7 @@ namespace GRC.Web.Areas.App.Controllers
             viewModel.DepartmentList = await _userAppService.GetAllDepartmentForTableDropdown();
             viewModel.PasswordComplexitySetting = await _passwordComplexitySettingStore.GetSettingsAsync();
             viewModel.Manager = await _userAppService.UserListWithDepartment();
-
+            viewModel.Managers = output.User.ManagerIds != null ? output.User.ManagerIds.Split(',').Select(item => item.Trim().ToString()).ToArray() : null;
             return PartialView("_CreateOrEditModal", viewModel);
         }
 

@@ -354,6 +354,8 @@
     <text name="GRC.TrainingManagement.Training">Training</text>
     <text name="TrainingsHeaderInfo">Trainings header info</text>
 	  <text name="DocumentsTraining">Documents Training</text>
+	  <text name="ReportingTo">Reporting To</text>
+	  <text name="OtherManagers">Other Manager(s)</text>
 
 	  <text name="CreateNewTraining">Create new training</text>
     <text name="EditTraining">Edit training</text>

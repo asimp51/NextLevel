@@ -18,8 +18,9 @@ namespace GRC.Web.Areas.App.Models.Users
         public IEnumerable<SelectListItem> DepartmentList { get; set; }
 
 		public IEnumerable<Employee> Manager { get; set; }
+        public string[] Managers { get; set; }
 
-		public int AssignedRoleCount
+        public int AssignedRoleCount
         {
             get { return Roles.Count(r => r.IsAssigned); }
         }

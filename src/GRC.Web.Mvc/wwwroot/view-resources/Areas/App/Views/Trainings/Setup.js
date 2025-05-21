@@ -67,7 +67,7 @@
                         filter: $('#TrainingsTableFilter').val(),
                         titleFilter: $('#TitleFilterId').val(),
                         descriptionFilter: $('#DescriptionFilterId').val(),
-                        companyFilter: $('#organization_UnitIds').val()
+                        // companyFilter: $('#organization_UnitIds').val()
 
                     };
                 }
@@ -83,7 +83,7 @@
                 },
                 {
                     //width: 120,
-                    targets: 6,
+                    targets: 7,
                     data: null,
                     orderable: false,
                     autoWidth: false,
@@ -194,12 +194,17 @@
                 },
                 {
                     targets: 4,
+                    data: "departmentCount",
+                    name: "departmentCount"
+                },
+                {
+                    targets: 5,
                     data: "designationCount",
                     name: "designationCount"
                 },
 
                 {
-                    targets: 5,
+                    targets: 6,
                     data: "personnelCount",
                     name: "personnelCount"
                 },
@@ -262,12 +267,25 @@
 
             $row.append($("<td/>").html("<strong>" + app.localize("Description") + "</strong> :  " + rowData.training.description));
 
-            //	$row.append($("<td/>").text(rowData.correctiveAction.ncDescription));
+            var $row1 = $("<tr/>");
+
+            $row1.append($("<td/>").html("<strong>" + app.localize("Designation") + "</strong> :  " + rowData.designations));
+
+            var $row2 = $("<tr/>");
+
+            $row2.append($("<td/>").html("<strong>" + app.localize("Personnel") + "</strong> :  " + rowData.users));
+
+            var $row3 = $("<tr/>");
+
+            $row3.append($("<td/>").html("<strong>" + app.localize("Department") + "</strong> :  " + rowData.organizationUnits));
 
 
 
 
             $table.append($row);
+            $table.append($row1);
+            $table.append($row2);
+            $table.append($row3);
 
             div.html($table).removeClass('loading');
             div.addClass('detaildata')

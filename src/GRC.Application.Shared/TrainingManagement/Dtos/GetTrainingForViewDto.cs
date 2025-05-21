@@ -1,4 +1,7 @@
-﻿using System.Collections.Generic;
+﻿using GRC.Authorization.Users.Dto;
+using GRC.LookUps.Dtos;
+using GRC.Organizations.Dto;
+using System.Collections.Generic;
 
 namespace GRC.TrainingManagement.Dtos
 {
@@ -13,7 +16,16 @@ namespace GRC.TrainingManagement.Dtos
         public virtual int DepartmentCount { get; set; }
         public virtual int UserTrainingCount { get; set; }
         public virtual int SkillSetCount { get; set; }
+        public List<OrganizationUnitDto> OrganizationUnitList { get; set; }
+        public List<LTDesignationDto> DesignationList { get; set; }
+        public string OrganizationUnits { get; set; }
+        public string Designations { get; set; }
 
+        public string Users { get; set; }
+
+        public List<TrainingDto> TrainingList { get; set; }
+
+        public List<UserEditDto> UserList { get; set; }
 
         public virtual int TrainingCount { get; set; }
 

@@ -5,6 +5,7 @@ using Abp.Domain.Entities;
 using Abp.Domain.Entities.Auditing;
 using Abp.Organizations;
 using GRC.LookUps.Dtos;
+using GRC.TrainingManagement.Dtos;
 
 namespace GRC.Authorization.Users.Dto
 {
@@ -33,6 +34,7 @@ namespace GRC.Authorization.Users.Dto
 
         public virtual int RoleCount { get; set; }
         public virtual int? TrainingCount { get; set; }
+        public List<TrainingDto> TrainingList { get; set; }
 
         public virtual int? PersonnelCount { get; set; }
         public bool IsActive { get; set; }

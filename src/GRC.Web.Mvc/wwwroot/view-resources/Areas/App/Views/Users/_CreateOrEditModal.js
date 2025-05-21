@@ -110,6 +110,23 @@
                 var selectedItem = data.find(item => item.id == dropDownTreeInstance.value).id.split("-");
                 user.managerId = selectedItem[1];
             }
+            var element = document.getElementById('assigned');
+            if (element) {
+                var dropDownTreeInstance1 = ej.base.getComponent(document.getElementById('assigned'), 'dropdowntree');
+                if (dropDownTreeInstance1.value != null) {
+                    var selectedIds = dropDownTreeInstance1.value;
+                    var transformedValues = selectedIds.map(function (val) {
+                        var parts = val.split('-');
+                        return parts.length > 1 ? parts[1] : null;
+                    }).filter(function (val) {
+                        return val !== null;
+                    }).join(',');
+
+
+                    //todolist.assignedTo = $("#assignedTo").val()
+                    user.ManagerIds = transformedValues
+                }
+            }
             user.organizationUnitId = $("#organizationUnitId").val();
             //var dropdownTreeInstance = $('#managerId')[0].ej2_instances[0]; // Get instance using ej2_instances  
             //var selectedItems = dropdownTreeInstance.value;  
