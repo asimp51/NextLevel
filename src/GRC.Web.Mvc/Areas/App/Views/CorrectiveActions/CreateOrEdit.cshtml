@@ -34,6 +34,16 @@
     <link rel="stylesheet" href="/lib/signature-pad-master/assets/jquery.signaturepad.css" asp-append-version="true" />
       
 }
+<style>
+     .accordion .card .custcard .card-title {
+        color: #fff !important;
+    } 
+
+    .accordion .card .custcard {
+        background-color: #1ab3a3 !important;
+        color: #fff !important;
+    }
+</style>
 
 
 <div class="subheader">
@@ -83,7 +93,7 @@
             <div class="accordion accordion-outline" id="js_demo_accordion-3">
                 <div class="card">
                     <div class="card-header" >
-                        <a href="javascript:void(0);" class="card-title" data-toggle="collapse" data-target="#js_pill_border_icon-1" aria-expanded="false">
+                        <a href="javascript:void(0);" class="card-title" data-toggle="collapse" data-target="#js_pill_border_icon-1" aria-expanded="true">
                             <img class="width-2 fs-xl mr-2" width="35px" src="/Images/edit-info.png" />  @L("NonConformityProblem")
                             <span class="ml-auto">
                                 <span class="collapsed-reveal">
@@ -389,9 +399,9 @@
                                                 <div class="panel-content">
                                                     <div class="card border mb-g">
                                                         <!-- notice the additions of utility paddings and display properties on .card-header -->
-                                                        <div class="card-header py-2 pr-2 d-flex align-items-center flex-wrap">
+                                                        <div class="card-header custcard  pr-2 d-flex align-items-center flex-wrap">
                                                             <!-- we wrap header title inside a span tag with utility padding -->
-                                                            <div class="card-title">
+                                                            <div class="card-title py-2 px-3 text-white">
                                                                 <i class="fal fa-file-alt mr-2"></i>
                                                                 @L("ProblemIdentification")
                                                             </div>
@@ -480,7 +490,7 @@
                 </div>
                 <div class="card">
                     <div class="card-header">
-                        <a href="javascript:void(0);" class="card-title" data-toggle="collapse" data-target="#js_pill_border_icon-2" aria-expanded="false">
+                        <a href="javascript:void(0);" class="card-title collapsed" data-toggle="collapse" data-target="#js_pill_border_icon-2" aria-expanded="false">
                             <img class="width-2 fs-xl mr-2" width="35px" src="/Images/workflow.png" /> @L("WorkflowAndAssignement")
                             <span class="ml-auto">
                                 <span class="collapsed-reveal">
@@ -492,7 +502,7 @@
                             </span>
                         </a>
                     </div>
-                    <div id="js_pill_border_icon-2" class="collapse show" data-parent="#js_demo_accordion-3" style="">
+                    <div id="js_pill_border_icon-2" class="collapse " data-parent="#js_demo_accordion-3" style="">
                         <div class="card-body">
 
                             <table align="center" class="radio-btn mt-4">
@@ -530,9 +540,9 @@
                                 <div class="col-md-12 mb-3">
                                     <div class="card border mb-g">
                                         <!-- notice the additions of utility paddings and display properties on .card-header -->
-                                        <div class="card-header  py-2 pr-2 d-flex align-items-center flex-wrap">
+                                        <div class="card-header custcard   pr-2 d-flex align-items-center flex-wrap">
                                             <!-- we wrap header title inside a span tag with utility padding -->
-                                            <div class="card-title">
+                                            <div class="card-title px-3 py-2 text-white">
                                                 <i class="fal fa-file-alt mr-2"></i>
                                                 @L("ReviewAndAssignment")
                                             </div>
@@ -750,9 +760,9 @@
                                     <div class="col-md-12 mb-3">
                                         <div class="card border mb-g">
                                             <!-- notice the additions of utility paddings and display properties on .card-header -->
-                                            <div class="card-header  py-2 pr-2 d-flex align-items-center flex-wrap">
+                                            <div class="card-header custcard   pr-2 d-flex align-items-center flex-wrap">
                                                 <!-- we wrap header title inside a span tag with utility padding -->
-                                                <div class="card-title">
+                                                <div class="card-title px-3 py-2 text-white">
                                                     <i class="fal fa-file-alt"></i>
                                                     @L("IsAcceptedReason")
                                                 </div>
@@ -817,7 +827,7 @@
                 <div class="card">
 
                     <div class="card-header">
-                        <a href="javascript:void(0);" class="card-title" data-toggle="collapse" data-target="#js_pill_border_icon-3" aria-expanded="false">
+                        <a href="javascript:void(0);" class="card-title collapsed" data-toggle="collapse" data-target="#js_pill_border_icon-3" aria-expanded="false">
                             <img class="width-2 fs-xl mr-2" width="35px" src="/Images/verified.png" /> @L("ContainmentCorrection")
                             <span class="ml-auto">
                                 <span class="collapsed-reveal">
@@ -829,15 +839,15 @@
                             </span>
                         </a>
                     </div>
-                    <div id="js_pill_border_icon-3" class="collapse show" data-parent="#js_demo_accordion-3" style="">
+                    <div id="js_pill_border_icon-3" class="collapse " data-parent="#js_demo_accordion-3" style="">
                         <div class="card-body">
                             <div class="form-row">
                                 <div class="col-md-12">
                                     <div class="card border mb-g">
                                         <!-- notice the additions of utility paddings and display properties on .card-header -->
-                                        <div class="card-header  py-2 pr-2 d-flex align-items-center flex-wrap">
+                                        <div class="card-header  custcard  pr-2 d-flex align-items-center flex-wrap">
                                             <!-- we wrap header title inside a span tag with utility padding -->
-                                            <div class="card-title">
+                                            <div class="card-title px-3 py-2 text-white">
                                                 <i class="fal fa-file-alt mr-2"></i>
                                                 @L("CARContainment")
                                             </div>
@@ -1073,7 +1083,7 @@
                             </span>
                         </a>
                     </div>
-                    <div id="js_pill_border_icon-4" class="collapse show" data-parent="#js_demo_accordion-3" style="">
+                    <div id="js_pill_border_icon-4" class="collapse collapsed" data-parent="#js_demo_accordion-3" style="">
                         <div class="card-body" @(Model.CorrectiveAction.Status >= 4 ? " " : "style=display:none")>
                             <div class="form-row mb-3">
                                 <div class="col-md-3">
@@ -1490,7 +1500,7 @@
                 </div>
                 <div class="card">
                     <div class="card-header">
-                        <a href="javascript:void(0);" class="card-title" data-toggle="collapse" data-target="#js_pill_border_icon-6" aria-expanded="false">
+                        <a href="javascript:void(0);" class="card-title collapsed" data-toggle="collapse" data-target="#js_pill_border_icon-6" aria-expanded="false">
                             <img class="width-2 fs-xl mr-2" width="35px" src="/Images/control-system.png" /> @L("ImplementationandVerfication")
                             <span class="ml-auto">
                                 <span class="collapsed-reveal">
@@ -1502,7 +1512,7 @@
                             </span>
                         </a>
                     </div>
-                    <div id="js_pill_border_icon-6" class="collapse show" data-parent="#js_demo_accordion-3" style="">
+                    <div id="js_pill_border_icon-6" class="collapse " data-parent="#js_demo_accordion-3" style="">
                         <div class="card-body">
 
                             <div class="form-row" @(Model.CorrectiveAction.Status <= 7 ? "style=display:none" : " ")>
@@ -1752,16 +1762,16 @@
                             </span>
                         </a>
                     </div>
-                    <div id="js_pill_border_icon-7" class="collapse show" data-parent="#js_demo_accordion-3" style="">
+                    <div id="js_pill_border_icon-7" class="collapse collapsed" data-parent="#js_demo_accordion-3" style="">
                         <div class="card-body">
                             <div class="form-row">
                                 <div class="col-md-12 mb-3">
                                     <div class="card border mb-g">
                                         <!-- notice the additions of utility paddings and display properties on .card-header -->
-                                        <div class="card-header  py-2 pr-2 d-flex align-items-center flex-wrap">
+                                        <div class="card-header custcard   pr-2 d-flex align-items-center flex-wrap">
                                             <!-- we wrap header title inside a span tag with utility padding -->
-                                            <div class="card-title">
-                                                <i class="fal fa-file-alt"></i>
+                                            <div class="card-title px-3 py-2 text-white">
+                                                <i class="fal fa-file-alt mr-2"></i>
                                                 @L("DocumentVault")
                                             </div>
                                         </div>
