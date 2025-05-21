@@ -42,6 +42,7 @@ namespace GRC.Authorization.Users
         [ForeignKey("DesignationId")]
         public LTDesignation LTDesignationFk { get; set; }
         public virtual long? ManagerId { get; set; }
+        public virtual string ManagerIds { get; set; }
 
         public virtual int? Status { get; set; }
 

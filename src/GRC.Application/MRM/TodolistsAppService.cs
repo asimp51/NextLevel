@@ -263,7 +263,7 @@ namespace GRC.MRM
                         .WhereIf(input.Assignedby != null, e => e.CreatorUserId == input.Assignedby)
                         .WhereIf(input.MaxMasterRecordIdFilter != null, e => e.MasterRecordId == input.MaxMasterRecordIdFilter)
                         .WhereIf(input.MaxModuleIdFilter != null, e => e.ModuleId == input.MaxModuleIdFilter)
-                        .Where(e =>  ((e.ParentId == null && (e.DueDate==null && e.ModuleId==6) && e.TodoAssignees.All(c => c.UserId != null)) || (e.DueDate != null && e.TodoAssignees.Any(d => d.UserId != e.CreatorUserId))));
+                        .Where(e =>  ((e.ParentId == null && (e.DueDate==null && e.ModuleId==6) && e.TodoAssignees.All(c => c.UserId != null)) || e.DueDate != null ));
 
             var pagedAndFilteredTodolists = filteredTodolists
                 .OrderBy(input.Sorting ?? "id desc")
@@ -393,7 +393,7 @@ namespace GRC.MRM
                             from s1 in j1.DefaultIfEmpty()
                                                    // Temparay comment khubaib  04/21/2025
                             where ((o.ParentId == null && (o.DueDate==null && o.ModuleId==6 )  && o.TodoAssignees.All(c => c.UserId != null))
-                            || (o.DueDate != null && o.TodoAssignees.Any(d => d.UserId != o.CreatorUserId))) /*|| (o.ParentId != null && o.TodoAssignees.Any(d => d.UserId != o.CreatorUserId)*/
+                            || o.DueDate != null) /*|| (o.ParentId != null && o.TodoAssignees.Any(d => d.UserId != o.CreatorUserId)*/
                            //where (o.TodoAssignees.Count() != 0 &&
                            //((o.ParentId == null && o.TodoAssignees.All(c => c.UserId != null)) ||
                            //(o.DueDate != null && o.TodoAssignees.Any(d => d.UserId != o.CreatorUserId))))
@@ -915,20 +915,22 @@ namespace GRC.MRM
 
                         await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), input.Title, NotificationSeverity.Info);
 
-                        await BackgroundJobManager.EnqueueAsync<TaskNotificationJob, TaskNotificationJobArgs>(new TaskNotificationJobArgs
-                        {
-                            TenantId = (int?)AbpSession.TenantId,
-                            Task = input,
-                            UserId = itm,
-                            NotificationType = 1,
-                            SenderId = AbpSession.UserId
-                        });
+                       
 
 
                         //   }
                         unitOfWork.Complete();
 
                     }
+
+                    await BackgroundJobManager.EnqueueAsync<TaskNotificationJob, TaskNotificationJobArgs>(new TaskNotificationJobArgs
+                    {
+                        TenantId = (int?)AbpSession.TenantId,
+                        Task = input,
+                        UserId = itm,
+                        NotificationType = 1,
+                        SenderId = AbpSession.UserId
+                    });
                 }
 
             }

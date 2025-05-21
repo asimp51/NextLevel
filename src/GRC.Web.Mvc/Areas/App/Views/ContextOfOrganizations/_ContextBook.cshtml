@@ -147,7 +147,8 @@
     _$biProcessInformationForm = $('form[name=BIProcessInformationsForm]');
                   _$biProcessInformationForm.validate();
 
-                          $(document).on("click", ".save-button", function () {
+                          $(document).on("click", ".save-button", function (event) {
+                                event.stopImmediatePropagation();
 
             if (!_$biProcessInformationForm.valid()) {
                 return;

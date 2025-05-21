@@ -3831,7 +3831,8 @@
                                    _$organizationUnitForm = $('form[name=OrganizationUnitForm]');
                     _$organizationUnitForm.validate();
 
-                                    $(document).on("click", "#saveButton", function () {
+                                    $(document).on("click", "#saveButton", function (event) {
+                                event.stopImmediatePropagation();
 
         if (!_$organizationUnitForm.valid()) {
             return;
