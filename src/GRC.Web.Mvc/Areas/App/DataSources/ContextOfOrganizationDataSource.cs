@@ -1,0 +1,32 @@
+﻿using GRC.RiskManagement.Dtos;
+using GRC.RiskManagement;
+using Microsoft.AspNetCore.Http;
+using System.Collections.Generic;
+using System.Threading.Tasks;
+using System;
+using GRC.InternalAudit;
+using DevExpress.DataAccess.ObjectBinding;
+using System.ComponentModel;
+using GRC.InternalAudit.Dtos;
+using GRC.Authorization.Users.Dto;
+using GRC.Organizations.Dto;
+using Microsoft.AspNetCore.Mvc.Rendering;
+using GRC.MRM.Dtos;
+
+namespace GRC.Web.Areas.App.DataSources
+{
+    [DisplayName("ContextOfOrganization")]
+    [HighlightedClass]
+    public class ContextOfOrganizationDataSource
+    {
+        public List<RiskOrganizationUnitLookupTableDto> ContextOrganizationUnitList { get; set; }
+
+        public Organizations.Dto.OrganizationUnitDto ContextOfOrganization { get; set; }
+        public List<RiskHazardRiskTypeLookupTableDto> SectorsList { get; set; }
+        public List<Organizations.Dto.Locations> LocationList { get; set; }
+        public List<Organizations.Dto.Standards> StandardList { get; set; }
+        public IEnumerable<Employee> ContextUserList { get; set; }
+
+        public Factors FactorsList { get; set; }
+    }
+}

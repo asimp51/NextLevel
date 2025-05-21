@@ -28,6 +28,10 @@ using System.ClientModel;
 using Microsoft.Extensions.Configuration;
 using GRC.Configuration;
 using Microsoft.Rest.Azure;
+using GRC.Web.Areas.App.PredefinedReports;
+using GRC.RiskManagement;
+using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
 
 namespace GRC.Web.Areas.App.Controllers
 {
@@ -233,7 +237,92 @@ namespace GRC.Web.Areas.App.Controllers
 
             return View(model);
         }
+        public async Task<ActionResult> Report(long? Id)
+        {
 
+            var report = new OrganizationalContextReport();
+            GetOrganizationUnitForEditOutput getOrganizationUnitForEditOutput;
+            getOrganizationUnitForEditOutput = await _contextIssuesAppService.GetContextOfOrganizationReport(Id);
+
+            if(getOrganizationUnitForEditOutput != null)
+            {
+                var json = getOrganizationUnitForEditOutput.ContextOfOrganization.SWOTData;
+                var token = JToken.Parse(json);
+                var swotData = token is JArray array ? array[1] as JObject : token as JObject;
+
+                var factors = new Factors
+                {
+                    Strengths = swotData["factors"]["strengths"]?.Select(s => new FactorItem
+                    {
+                        Id = s["id"]?.ToString(),
+                        Text = s["text"]?.ToString()
+                    }).ToList(),
+                    Weaknesses = swotData["factors"]["weaknesses"]?.Select(d => new FactorItem
+                    {
+                        Id = d["id"]?.ToString(),
+                        Text = d["text"]?.ToString()
+                    }).ToList(),
+                    Opportunities = swotData["factors"]["opportunities"]?.Select(f => new FactorItem
+                    {
+                        Id = f["id"]?.ToString(),
+                        Text = f["text"]?.ToString()
+                    }).ToList(),
+                    Threats = swotData["factors"]["threats"]?.Select(w => new FactorItem
+                    {
+                        Id = w["id"]?.ToString(),
+                        Text = w["text"]?.ToString()
+                    }).ToList(),
+                };
+                //var swotData = JsonConvert.DeserializeObject<dynamic>(getOrganizationUnitForEditOutput.ContextOfOrganization.SWOTData);
+                //var factors = new Factors
+                //{
+                //    Strengths = ((IEnumerable<dynamic>)swotData.factors.strengths)?.Select(s => new FactorItem 
+                //    {
+                //        Id = s.id.ToString(), 
+                //        Text = s.text.ToString() 
+                //    }).ToList(),
+
+                //    Weaknesses = ((IEnumerable<dynamic>)swotData.factors.weaknesses) ?.Select(w => new FactorItem 
+                //    { 
+                //        Id = w.id.ToString(), 
+                //        Text = w.text.ToString() 
+                //    }).ToList(),
+                //    Opportunities = ((IEnumerable<dynamic>)swotData.factors.opportunities)?.Select(o => new FactorItem
+                //    { 
+                //        Id = o.id.ToString(),
+                //        Text = o.text.ToString()
+                //    }).ToList(),
+                //    Threats = ((IEnumerable<dynamic>)swotData.factors.threats)?.Select(t => new FactorItem 
+                //    {
+                //        Id = t.id.ToString(),
+                //        Text = t.text.ToString()
+                //    }).ToList()
+                //};
+
+                var viewModel = new GetContextOrganizationReportDto()
+                {
+                    //ContextOrganizationUnitList = await _contextIssuesAppService.GetAllOrganizationUnitDepartmentsForTableDropdown(Id),
+                    ContextOfOrganization = getOrganizationUnitForEditOutput.ContextOfOrganization,
+                    LocationList = getOrganizationUnitForEditOutput.LocationsList,
+                    StandardList = getOrganizationUnitForEditOutput.StandardsList,
+                    SectorsList = await _contextIssuesAppService.GetAllSector(),
+                    ContextUserList = await _contextIssuesAppService.UserListWithDepartment(),
+                    FactorsList = factors,
+                };
+                //report.Parameters["TenantId"].Value = AbpSession.TenantId ?? 0;
+                //report.Parameters["UserId"].Value = AbpSession.UserId ?? 0;
+                report.DataSource = viewModel;
+                return View(report);
+            }
+            else
+            {
+                //report.Parameters["TenantId"].Value = AbpSession.TenantId ?? 0;
+                //report.Parameters["UserId"].Value = AbpSession.UserId ?? 0;                
+                return View(report);
+            }
+
+            
+        }
         //[AbpMvcAuthorize(AppPermissions.Pages_ContextOfOrganizations_Create, AppPermissions.Pages_ContextOfOrganizations_Edit)]
         //			public async Task<ActionResult> CreateOrEdit(int? id)
         //			{

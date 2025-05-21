@@ -40,5 +40,6 @@ namespace GRC.OrganizationContext
 		Task<List<ContextImpactDto>> GetAllContextImpact(int id);
 
         Task<IEnumerable<Employee>> UserListWithDepartment();
+        Task<GetOrganizationUnitForEditOutput> GetContextOfOrganizationReport(long? id);
     }
 }
