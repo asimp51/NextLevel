@@ -46,6 +46,7 @@ using GRC.MultiTenancy;
 using Abp.BackgroundJobs;
 using GRC.Authorization.Users.Dto;
 using GRC.Authorization.Users.Importing;
+using GRC.CAR.CorrectiveActionNotification;
 
 namespace GRC.CAR
 {

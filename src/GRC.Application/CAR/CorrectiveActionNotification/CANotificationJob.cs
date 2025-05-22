@@ -11,18 +11,16 @@ using Abp.Localization;
 using Abp.Net.Mail;
 using Abp.Notifications;
 using Abp.ObjectMapping;
-using Abp.Threading;
 using Abp.UI;
 using GRC.Authorization.Roles;
 using GRC.Authorization.Users;
-using GRC.Authorization.Users.Dto;
 using GRC.Authorization.Users.Importing;
-using GRC.Authorization.Users.Importing.Dto;
+using GRC.CAR.Dtos;
 using GRC.Notifications;
 using GRC.Storage;
 using Microsoft.AspNetCore.Identity;
 
-namespace GRC.CAR
+namespace GRC.CAR.CorrectiveActionNotification
 {
     public class CANotificationJob : AsyncBackgroundJob<CANotificationJobArgs>, ITransientDependency
     {
@@ -75,28 +73,6 @@ namespace GRC.CAR
             SendEmailNotification(args);
         }
 
-        //private List<ImportUserDto> GetUserListFromExcelOrNull(ImportUsersFromExcelJobArgs args)
-        //{
-        //    using (var uow = _unitOfWorkManager.Begin())
-        //    {
-        //        using (CurrentUnitOfWork.SetTenantId(args.TenantId))
-        //        {
-        //            try
-        //            {
-        //                var file = AsyncHelper.RunSync(() => _binaryObjectManager.GetOrNullAsync(args.BinaryObjectId));
-        //                return _userListExcelDataReader.GetUsersFromExcel(file.Bytes);
-        //            }
-        //            catch (Exception)
-        //            {
-        //                return null;
-        //            }
-        //            finally
-        //            {
-        //                uow.Complete();
-        //            }
-        //        }
-        //    }
-        //}
 
         private async void SendEmailNotification(CANotificationJobArgs args)
         {
@@ -114,7 +90,7 @@ namespace GRC.CAR
                     catch (UserFriendlyException exception)
                     {
                         // user.Exception = exception.Message;
-                        //   invalidUsers.Add(user);
+                        // invalidUsers.Add(user);
                     }
                     catch (Exception exception)
                     {
@@ -124,12 +100,7 @@ namespace GRC.CAR
 
                 }
                 uow.Complete();
-
             }
-
-
-
-
         }
 
         private async Task SendNotificationAsync(CANotificationJobArgs args)
@@ -137,7 +108,7 @@ namespace GRC.CAR
             //   var tenantId = CurrentUnitOfWork.GetTenantId();
 
             //   await UserManager.InitializeOptionsAsync(tenantId);
-            GRC.Authorization.Users.User usermain = new User();
+            User usermain = new User();
             List<Attendee> Attendees = new List<Attendee>();
             using (var uow = _unitOfWorkManager.Begin())
             {
@@ -180,45 +151,7 @@ namespace GRC.CAR
 
             }
         }
-        //private async Task ProcessImportUsersResultAsync(ImportUsersFromExcelJobArgs args, List<ImportUserDto> invalidUsers)
-        //{
-        //    if (invalidUsers.Any())
-        //    {
-        //        var file = _invalidUserExporter.ExportToFile(invalidUsers);
-        //        await _appNotifier.SomeUsersCouldntBeImported(args.User, file.FileToken, file.FileType, file.FileName);
-        //    }
-        //    else
-        //    {
-        //        await _appNotifier.SendMessageAsync(
-        //            args.User,
-        //            new LocalizableString("AllUsersSuccessfullyImportedFromExcel", GRCConsts.LocalizationSourceName),
-        //            null,
-        //            Abp.Notifications.NotificationSeverity.Success);
-        //    }
-        //}
-
-        //private void SendInvalidExcelNotification(ImportUsersFromExcelJobArgs args)
-        //{
-        //    using (var uow = _unitOfWorkManager.Begin())
-        //    {
-        //        using (CurrentUnitOfWork.SetTenantId(args.TenantId))
-        //        {
-        //            AsyncHelper.RunSync(() => _appNotifier.SendMessageAsync(
-        //                args.User,
-        //                new LocalizableString("FileCantBeConvertedToUserList", GRCConsts.LocalizationSourceName),
-        //                null,
-        //                Abp.Notifications.NotificationSeverity.Warn));
-        //        }
-        //        uow.Complete();
-        //    }
-        //}
-
-        private string GetRoleNameFromDisplayName(string displayName, List<Role> roleList)
-        {
-            return roleList.FirstOrDefault(
-                r => r.DisplayName?.ToLowerInvariant() == displayName?.ToLowerInvariant()
-            )?.Name;
-        }
+        
     }
 
 }
