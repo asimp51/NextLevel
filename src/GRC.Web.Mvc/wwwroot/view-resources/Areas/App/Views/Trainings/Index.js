@@ -49,7 +49,8 @@
             scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/Trainings/_GetDepartmentTrainigsList.js',
             modalClass: 'CreateOrEditDepartmentModal'
         });
-
+        DepartmentChart();
+        DesignationChart();
         $(document).on("click", "#Search", function (e) {
             debugger
             var Users = $('#Users option:selected')
@@ -471,27 +472,13 @@
                 },
                 {
                     targets: 2,
-                    data: "userList",
-                    render: function (user) {
-                        debugger
-                        if (user != undefined)
-                            return user.length
-                        else
-                            return 0;
-                    }
-
+                    data: "personnelCount",
                 },
 
                 {
                     targets: 3,
-                    data: "trainingList",
-                    render: function (training) {
-                        debugger
-                        if (training != undefined)
-                            return training.length
-                        else
-                            return 0;
-                    }
+                    data: "trainingCount",
+
                 },
             ]
         });
@@ -544,10 +531,10 @@
 
             var $row = $("<tr/>");
 
-            $row.append($("<td/>").html("<strong>" + app.localize("Trainings") + "</strong> :  " + rowData.trainingList.map(obj => obj.title).join(',')));
+            $row.append($("<td/>").html("<strong>" + app.localize("Trainings") + "</strong> :  " + rowData.trainings));
             var $row1 = $("<tr/>");
 
-            $row1.append($("<td/>").html("<strong>" + app.localize("Personnel") + "</strong> :  " + rowData.userList.map(obj => obj.fullName).join(',')));
+            $row1.append($("<td/>").html("<strong>" + app.localize("Personnel") + "</strong> :  " + rowData.users));
 
             $table.append($row);
             $table.append($row1);
@@ -643,27 +630,13 @@
                 },
                 {
                     targets: 2,
-                    data: "userList",
-                    render: function (user) {
-                        debugger
-                        if (user != undefined)
-                            return user.length
-                        else
-                            return 0;
-                    }
-
+                    data: "personnelCount",
                 },
 
                 {
                     targets: 3,
-                    data: "trainingList",
-                    render: function (training) {
-                        debugger
-                        if (training != undefined)
-                            return training.length
-                        else
-                            return 0;
-                    }
+                    data: "trainingCount",
+
                 },
             ]
         });
@@ -717,12 +690,10 @@
 
             var $row = $("<tr/>");
 
-            var $row = $("<tr/>");
-
-            $row.append($("<td/>").html("<strong>" + app.localize("Trainings") + "</strong> :  " + rowData.trainingList.map(obj => obj.title).join(',')));
+            $row.append($("<td/>").html("<strong>" + app.localize("Trainings") + "</strong> :  " + rowData.trainings));
             var $row1 = $("<tr/>");
 
-            $row1.append($("<td/>").html("<strong>" + app.localize("Personnel") + "</strong> :  " + rowData.userList.map(obj => obj.fullName).join(',')));
+            $row1.append($("<td/>").html("<strong>" + app.localize("Personnel") + "</strong> :  " + rowData.users));
 
             $table.append($row);
             $table.append($row1);
@@ -819,6 +790,39 @@
             }
         });
 
+
+        function DepartmentChart() {
+            $.ajax({
+                url: abp.appPath + "App/Trainings/loadDepartmentChart",
+                type: 'post',
+                datatype: 'html',
+
+                success: function (data) {
+                    $("#Departmentchart").html("")
+
+                    $("#Departmentchart").html(data)
+                },
+                error: function () {
+                }
+            });
+        }
+
+
+        function DesignationChart() {
+            $.ajax({
+                url: abp.appPath + "App/Trainings/loadDesignationChart",
+                type: 'post',
+                datatype: 'html',
+
+                success: function (data) {
+                    $("#Designationchart").html("")
+
+                    $("#Designationchart").html(data)
+                },
+                error: function () {
+                }
+            });
+        }
 
 
     });

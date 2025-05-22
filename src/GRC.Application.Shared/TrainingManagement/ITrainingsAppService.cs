@@ -14,7 +14,9 @@ namespace GRC.TrainingManagement
 {
     public interface ITrainingsAppService : IApplicationService
     {
-        
+        Task<DepartmentChartData> GetDepartmentChartData();
+        Task<DepartmentChartData> GetDesignationChartData();
+
         Task<PagedResultDto<GetTrainingForViewDto>> GetAll(GetAllTrainingsInput input);
         Task<PagedResultDto<GetTrainingForViewDto>> GetAllUserTraining(GetAllTrainingsInput input);
 

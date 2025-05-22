@@ -64,6 +64,7 @@
             <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#tab_direction-3" role="tab" aria-selected="false">@L("StrategyHub")</a></li>
                                             <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#tab_direction-5" role="tab" aria-selected="false">@L("RiskAppetiteStatement")</a></li>
                                                                   <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#tab_direction-4" role="tab" aria-selected="false">@L("RiskFramework")</a></li>
+            <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#tab_direction-7" role="tab" aria-selected="false">@L("ERMCapabilityAssessment")</a></li>
 
         </ul>
         <div class="tab-content p-3">
@@ -288,6 +289,19 @@
                     <div class="panel-container show">
 
                         <div class="panel-content" id="Statement">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+                        <div class="tab-pane fade" id="tab_direction-7" role="tabpanel">
+                <div id="panel-2" class="" data-panel-collapsed data-panel-fullscreen data-panel-close>
+
+                    <div class="panel-container show">
+
+                        <div class="panel-content">
+                            @await Html.PartialAsync("_ERMCapabilityAssessment")
+
                         </div>
                     </div>
                 </div>

@@ -50,6 +50,12 @@ namespace GRC.Web.Areas.App.Controllers
             return PartialView("_RiskType", model);
         }
 
+        public async Task<PartialViewResult> ERMCapabilityAssessment()
+        {
+
+            return PartialView("_ERMCapabilityAssessment");
+
+        }
         public async Task<PartialViewResult> CreateOrEditModal(int? id)
         {
             GetRiskAppetiteForEditOutput getRiskAppetiteForEditOutput;

@@ -1660,6 +1660,7 @@
     <None Include="Areas\App\Views\RiskActivities\ViewRiskActivity.cshtml" />
     <None Include="Areas\App\Views\RiskAppetites\Index.cshtml" />
     <None Include="Areas\App\Views\RiskAppetites\_CreateOrEditModal.cshtml" />
+    <None Include="Areas\App\Views\RiskAppetites\_ERMCapabilityAssessment.cshtml" />
     <None Include="Areas\App\Views\RiskAppetites\_GetRiskAppetite.cshtml" />
     <None Include="Areas\App\Views\RiskAppetites\_GetRiskType.cshtml" />
     <None Include="Areas\App\Views\RiskAppetites\_GetSingleStrategyHub.cshtml" />
@@ -1690,6 +1691,7 @@
     <None Include="Areas\App\Views\RiskHazards\_BowTieModel.cshtml" />
     <None Include="Areas\App\Views\RiskHazards\_CreateOrEditModal.cshtml" />
     <None Include="Areas\App\Views\RiskHazards\_ELVModal.cshtml" />
+    <None Include="Areas\App\Views\RiskHazards\_ERMCapabilityAssessment.cshtml" />
     <None Include="Areas\App\Views\RiskHazards\_GetControlSuggestionsModal.cshtml" />
     <None Include="Areas\App\Views\RiskHazards\_GetSuggestions.cshtml" />
     <None Include="Areas\App\Views\RiskHazards\_MakeChart.cshtml" />
@@ -1729,6 +1731,7 @@
     <None Include="Areas\App\Views\Risks\Report.cshtml" />
     <None Include="Areas\App\Views\Risks\RiskRegisterReport.cshtml" />
     <None Include="Areas\App\Views\Risks\_Dashbaord.cshtml" />
+    <None Include="Areas\App\Views\Risks\_ERMCapabilityAssessment.cshtml" />
     <None Include="Areas\App\Views\Risks\_SendEmail.cshtml" />
     <None Include="Areas\App\Views\Risks\_GetSummaryModal.cshtml" />
     <None Include="Areas\App\Views\Risks\_LinkedProjectModal.cshtml" />
@@ -1912,6 +1915,8 @@
     <None Include="Areas\App\Views\Trainings\Index.cshtml" />
     <None Include="Areas\App\Views\Trainings\Setup.cshtml" />
     <None Include="Areas\App\Views\Trainings\_CreateOrEditModal.cshtml" />
+    <None Include="Areas\App\Views\Trainings\_DepartmentChart.cshtml" />
+    <None Include="Areas\App\Views\Trainings\_DesignationChart.cshtml" />
     <None Include="Areas\App\Views\Trainings\_GetDepartmentTrainigsList.cshtml" />
     <None Include="Areas\App\Views\Trainings\_GetDesignationTrainigsList.cshtml" />
     <None Include="Areas\App\Views\Trainings\_QuizModal.cshtml" />

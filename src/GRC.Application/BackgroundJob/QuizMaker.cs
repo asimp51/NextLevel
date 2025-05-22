@@ -80,7 +80,7 @@ namespace GRC.BackgroundJob
                 {
                     using (CurrentUnitOfWork.DisableFilter(AbpDataFilters.MayHaveTenant))
                     { 
-                        var quizCheck = await _projectFileRepository.GetAllListAsync(c => c.Quiz == null && c.FilePath!=null && (c.FileExtension == ".docx" || c.FileExtension == ".pptx" || c.FileExtension == "pdf") && c.IsApproved);
+                        var quizCheck = await _projectFileRepository.GetAllListAsync(c => c.Quiz == null && c.ModuleId==6 && c.FilePath!=null && (c.FileExtension == ".docx" || c.FileExtension == ".pptx" || c.FileExtension == "pdf") && c.IsApproved);
 
                         foreach (var quiz in quizCheck)
                         {
