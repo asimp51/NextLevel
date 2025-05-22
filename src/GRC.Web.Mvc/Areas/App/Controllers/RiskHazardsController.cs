@@ -226,6 +226,13 @@ namespace GRC.Web.Areas.App.Controllers
 
             return PartialView("AddOrEdit", viewModel);
         }
+        public async Task<PartialViewResult> ERMCapabilityAssessment()
+        {
+            //ViewBag.UserList = await _risksAppService.UserListWithDepartment();
+
+            return PartialView("_ERMCapabilityAssessment");
+
+        }
         public async Task GetSuggestions(string Activityname)
         {
             var response = Response;

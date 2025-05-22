@@ -20,6 +20,12 @@ namespace GRC.LookUps.Dtos
 
     }
 
+    public class DepartmentChartData
+    {
+        public List<string> Departments { get; set; }
+        public List<int> Personnel { get; set; }
+        public List<int> Trainings { get; set; }
+    }
     public class GetDepartmentForViewDto
     {
         public OrganizationUnitDto Department { get; set; }

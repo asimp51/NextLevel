@@ -47,6 +47,7 @@ using System.IO;
 using GRC.FileStorage;
 using DocumentFormat.OpenXml.Bibliography;
 using DocumentFormat.OpenXml.Spreadsheet;
+using Newtonsoft.Json.Linq;
 
 namespace GRC.TrainingManagement
 {
@@ -560,42 +561,98 @@ namespace GRC.TrainingManagement
 
             var DesignationListDtos = ObjectMapper.Map<List<LTDesignationDto>>(pagedAndFilteredLTDesignations);
 
-            var ltDesignations = (from o in DesignationListDtos
+            var ltDesignations = from o in DesignationListDtos
                                   join ss in _skillSetRoleRepository.GetAll() on o.Id equals ss.LTDesignationId into j2
-                                 from s2 in j2.DefaultIfEmpty()
-                                
-                                 let DCount = (from sr in _skillSetRoleRepository.GetAll()
-                                             //  join st in _skillSetTrainingRepository.GetAll() on sr.SkillSetId equals st.SkillSetId
-                                              where sr.LTDesignationId == o.Id
-                                              select sr).DistinctBy(c=>c.UserId).ToList()
+                                  from s2 in j2.DefaultIfEmpty()
+
+                                  let DCount = (from sr in _skillSetRoleRepository.GetAll()
+                                                join u in _lookup_userRepository.GetAll() on sr.UserId equals u.Id
+                                                where sr.LTDesignationId == o.Id
+                                                select u).DistinctBy(c => c.Id).ToList()
                                   let TrainingCount = (from sr in _skillSetRoleRepository.GetAll()
-                                                       join st in _skillSetTrainingRepository.GetAll() on sr.SkillSetId equals st.SkillSetId //into j8
-                                                       //from s8 in j8.DefaultIfEmpty()
+                                                       join st in _skillSetTrainingRepository.GetAll() on sr.SkillSetId equals st.SkillSetId into j8
+                                                       from s8 in j8.DefaultIfEmpty()
+                                                       join t in _trainingRepository.GetAll() on  s8.TrainingId equals t.Id
                                                        where sr.LTDesignationId == o.Id
-                                                       select st).ToList()
-                                  select new GetLTDesignationForViewDto()
-                                 {
-                                     LTDesignation = new LTDesignationDto
-                                     {
-                                         DesignationTitle = o.DesignationTitle,
-                                         Id = o.Id
-                                     },
-                                //     SkillSetRoles = ObjectMapper.Map<List<SkillSetRoleDto>>(DCount),
-                                             PersonnelCount= DCount.Count,
-                                             TrainingCount=TrainingCount.Count,
-                                     Users = string.Join(", ", DCount.Where(c => c.UserFk != null).Select(t => t.UserFk.FullName) ?? Enumerable.Empty<string>()),
+                                                       select t).ToList()
+                                  select new
+                                  {
+                                      o.DesignationTitle,
+                                      Id = o.Id,
+                                      DCount,
+                                      TrainingCount
+                                  };
 
-                                     Trainings = string.Join(", ", TrainingCount.Where(c => c.TrainingFk != null).Select(t => t.TrainingFk.Title) ?? Enumerable.Empty<string>()),
-                                  }).ToList();
+              var totalCount = await filteredLTDesignations.CountAsync();
 
-            var totalCount = await filteredLTDesignations.CountAsync();
+            var dbList = ltDesignations.DistinctBy(c => c.Id).ToList();
+            var results = new List<GetLTDesignationForViewDto>();
+
+            foreach (var o in dbList)
+            {
+                var res = new GetLTDesignationForViewDto()
+                {
+                    LTDesignation = new LTDesignationDto
+                    {
+                        DesignationTitle = o.DesignationTitle,
+                        Id = o.Id
+                    },
+                    //     SkillSetRoles = ObjectMapper.Map<List<SkillSetRoleDto>>(DCount),
+                    PersonnelCount = o.DCount.Count,
+                    TrainingCount = o.TrainingCount.Count,
+                    Users = string.Join(", ", o.DCount.Select(t => t.FullName) ?? Enumerable.Empty<string>()),
+
+                    Trainings = string.Join(", ", o.TrainingCount.Select(t => t.Title) ?? Enumerable.Empty<string>()),
+
+                };
+
+                results.Add(res);
+            }
 
             return new PagedResultDto<GetLTDesignationForViewDto>(
                 totalCount,
-                 ltDesignations.DistinctBy(c => c.LTDesignation.Id).ToList()
+                 results.ToList()
             );
 
         }
+
+        public async Task<DepartmentChartData> GetDesignationChartData()
+        {
+            var filteredDepartments = _ltDesignationRepository.GetAll();
+            var DesignationListDtos = ObjectMapper.Map<List<LTDesignationDto>>(filteredDepartments);
+
+
+            var departments = from o in DesignationListDtos
+                              join ss in _skillSetRoleRepository.GetAll() on o.Id equals ss.OrganizationUnitId into j2
+                              from s2 in j2.DefaultIfEmpty()
+
+                              let DCount = (from sr in _skillSetRoleRepository.GetAll()
+                                            join u in _lookup_userRepository.GetAll() on sr.UserId equals u.Id
+                                            where sr.LTDesignationId == o.Id
+                                            select u).DistinctBy(c => c.Id).ToList()
+                              let TrainingCount = (from sr in _skillSetRoleRepository.GetAll()
+                                                   join st in _skillSetTrainingRepository.GetAll() on sr.SkillSetId equals st.SkillSetId into j8
+                                                   from s8 in j8.DefaultIfEmpty()
+                                                   join t in _trainingRepository.GetAll() on s8.TrainingId equals t.Id
+                                                   where sr.LTDesignationId == o.Id
+                                                   select t).ToList()
+                              select new
+                              {
+                                  o.DesignationTitle,
+                                  PersonnelCount = DCount.Count,
+                                  TrainingCount = TrainingCount.Count
+                              };
+
+            var dbList = departments.DistinctBy(c => c.DesignationTitle).ToList();
+
+            return new DepartmentChartData
+            {
+                Departments = dbList.Select(d => d.DesignationTitle).ToList(),
+                Personnel = dbList.Select(d => d.PersonnelCount).ToList(),
+                Trainings = dbList.Select(d => d.TrainingCount).ToList()
+            };
+        }
+
 
         public async Task<PagedResultDto<GetDepartmentForViewDto>> GetAllDepartment(GetAllDepartmentInput input)
         {
@@ -610,59 +667,116 @@ namespace GRC.TrainingManagement
 
             var DeparmentListDtos = ObjectMapper.Map<List<OrganizationUnitDto>>(pagedAndFilteredLTDepartments);
 
-            var departments = (from o in DeparmentListDtos
+            var departments = from o in DeparmentListDtos
                                   join ss in _skillSetRoleRepository.GetAll() on o.Id equals ss.OrganizationUnitId into j2
                                   from s2 in j2.DefaultIfEmpty()
 
                                   let DCount = (from sr in _skillSetRoleRepository.GetAll()
-                                                    // join u in _lookup_userRepository.GetAll() on sr.UserId equals u.Id
+                                                join u in _lookup_userRepository.GetAll() on sr.UserId equals u.Id
                                                 where sr.OrganizationUnitId == o.Id
-                                                select sr).DistinctBy(c => c.UserId).ToList()
+                                                select u).DistinctBy(c => c.Id).ToList()
                                let TrainingCount = (from sr in _skillSetRoleRepository.GetAll()
-                                                   join st in _skillSetTrainingRepository.GetAll() on sr.SkillSetId equals st.SkillSetId //into j8
-                                                  //  from s8 in j8.DefaultIfEmpty()
+                                                   join st in _skillSetTrainingRepository.GetAll() on sr.SkillSetId equals st.SkillSetId into j8
+                                                   from s8 in j8.DefaultIfEmpty()
+                                                    join t in _trainingRepository.GetAll() on s8.TrainingId equals t.Id
                                                     where sr.OrganizationUnitId == o.Id
-                                                    select st).ToList()
-                               select new GetDepartmentForViewDto()
-                                  {
-                                      Department = new OrganizationUnitDto
-                                      {
-                                          DisplayName = o.DisplayName,
-                                          Id = o.Id
-                                      },
-                                   // SkillSetRoles = ObjectMapper.Map<List<SkillSetRoleDto>>(DCount),
-
-                                   PersonnelCount = DCount.Count,
-                                   TrainingCount = TrainingCount.Count,
-                                   Users = string.Join(", ", DCount.Where(c => c.UserFk != null).Select(t => t.UserFk.FullName) ?? Enumerable.Empty<string>()),
-
-                                   Trainings = string.Join(", ", TrainingCount.Where(c => c.TrainingFk != null).Select(t => t.TrainingFk.Title) ?? Enumerable.Empty<string>()),
-                               }).ToList();
+                                                    select t).ToList()
+                               select new
+                               {
+                                   o.DisplayName,
+                                   Id = o.Id,
+                                   DCount,
+                                   TrainingCount
+                               };
+           
 
             var totalCount = await filteredDepartments.CountAsync();
 
+            var dbList = departments.DistinctBy(c => c.Id).ToList();
+            var results = new List<GetDepartmentForViewDto>();
+
+            foreach (var o in dbList)
+            {
+                var res = new GetDepartmentForViewDto()
+                {
+                    Department = new OrganizationUnitDto
+                    {
+                        DisplayName = o.DisplayName,
+                        Id = o.Id
+                    },
+                    // SkillSetRoles = ObjectMapper.Map<List<SkillSetRoleDto>>(DCount),
+
+                    PersonnelCount = o.DCount.Count,
+                    TrainingCount = o.TrainingCount.Count,
+                    Users = string.Join(", ", o.DCount.Select(t => t.FullName) ?? Enumerable.Empty<string>()),
+
+                    Trainings = string.Join(", ", o.TrainingCount.Select(t => t.Title) ?? Enumerable.Empty<string>()),
+
+                };
+
+                results.Add(res);
+            }
+
             return new PagedResultDto<GetDepartmentForViewDto>(
                 totalCount,
-                 departments.DistinctBy(c => c.Department.Id).ToList()
+                 results.ToList()
             );
-        
-      }
+
+        }
+
+        public async Task<DepartmentChartData> GetDepartmentChartData()
+        {
+            var filteredDepartments = _organizationUnitRepository.GetAll();
+            var DeparmentListDtos = ObjectMapper.Map<List<OrganizationUnitDto>>(filteredDepartments);
 
 
+            var departments = from o in DeparmentListDtos
+                              join ss in _skillSetRoleRepository.GetAll() on o.Id equals ss.OrganizationUnitId into j2
+                              from s2 in j2.DefaultIfEmpty()
+
+                              let DCount = (from sr in _skillSetRoleRepository.GetAll()
+                                            join u in _lookup_userRepository.GetAll() on sr.UserId equals u.Id
+                                            where sr.OrganizationUnitId == o.Id
+                                            select u).DistinctBy(c => c.Id).ToList()
+                              let TrainingCount = (from sr in _skillSetRoleRepository.GetAll()
+                                                   join st in _skillSetTrainingRepository.GetAll() on sr.SkillSetId equals st.SkillSetId into j8
+                                                   from s8 in j8.DefaultIfEmpty()
+                                                   join t in _trainingRepository.GetAll() on s8.TrainingId equals t.Id
+                                                   where sr.OrganizationUnitId == o.Id
+                                                   select t).ToList()
+                              select new
+                              {
+                                  o.DisplayName,
+                                  PersonnelCount = DCount.Count,
+                                  TrainingCount = TrainingCount.Count
+                              };
+
+            var dbList =  departments.DistinctBy(c => c.DisplayName).ToList();
+
+            return new DepartmentChartData
+            {
+                Departments = dbList.Select(d => d.DisplayName).ToList(),
+                Personnel = dbList.Select(d => d.PersonnelCount).ToList(),
+                Trainings = dbList.Select(d => d.TrainingCount).ToList()
+            };
+        }
         public async Task<dynamic> GetTrainingList(int id)
         {
             var userDocTasks = (from t in _todolistRepository.GetAll()
                                 join ta in _todoAssigneeRepository.GetAll() on t.Id equals ta.TodolistId
                                 join pf in _projectFileRepository.GetAll() on new { P1 = (int)t.MasterRecordId, P2 = t.ModuleId }
                                 equals new { P1 = pf.Id, P2 = pf.ModuleId }
-                                where ta.UserId == id
+                                where ta.UserId == id && pf.FilePath!=null 
+                              //  (pf.FileExtension==".docx" || pf.FileExtension == ".pdf" || pf.FileExtension == ".pptx")
+                              //  && IsValidJson(pf.Quiz)
                                 select new TodolistDto
                                 {
                                     Id=pf.Id,
                                     FileName = pf.FileName,
                                     FileExtension = pf.FileExtension,
                                     MasterRecordId = t.MasterRecordId,
-                                    FilePath = pf.FilePath
+                                    FilePath = pf.FilePath,
+                                    Quiz=pf.Quiz
                                 }).ToList();
 
             var UserDocTask = userDocTasks
@@ -672,7 +786,8 @@ namespace GRC.TrainingManagement
          FilePath = SimpleStringCipher.Instance.Decrypt(x.FilePath),
          FileName = x.FileName,
          FileExtension = x.FileExtension,
-         MasterRecordId = x.MasterRecordId
+         MasterRecordId = x.MasterRecordId,
+         IsValidJson= IsValidJson(x.Quiz)
      })
      .ToList();
 
@@ -703,6 +818,28 @@ namespace GRC.TrainingManagement
             return UserDetails;
 
 
+        }
+        public static bool IsValidJson(string strInput)
+        {
+            if (string.IsNullOrWhiteSpace(strInput) || strInput=="[]")
+                return false;
+
+            strInput = strInput.Trim();
+
+            if ((strInput.StartsWith("{") && strInput.EndsWith("}")) ||
+                (strInput.StartsWith("[") && strInput.EndsWith("]")))
+            {
+                try
+                {
+                    JToken.Parse(strInput);
+                    return true;
+                }
+                catch
+                {
+                    return false;
+                }
+            }
+            return false;
         }
 
         public async Task<List<IncidentFileDto>> GetFilesInSubfolder(string directoryName)

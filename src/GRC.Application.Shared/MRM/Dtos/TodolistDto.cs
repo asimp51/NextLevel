@@ -10,8 +10,11 @@ namespace GRC.MRM.Dtos
     public class TodolistDto : AuditedEntityDto
     {
         public string Title { get; set; }
+        public string Quiz { get; set; }
+
         public string AutoCode { get; set; }
         public int? TenantId { get; set; }
+        public bool IsValidJson { get; set; }
 
         public virtual DateTime? Completiondate { get; set; }
         public int? ParentId { get; set; }

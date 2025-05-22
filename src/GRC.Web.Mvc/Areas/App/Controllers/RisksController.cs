@@ -33,6 +33,7 @@ using GRC.Web.Areas.App.PredefinedReports;
 using GRC.Inspection.Dtos;
 using Abp.Runtime.Caching;
 using DocumentFormat.OpenXml.Office2010.Excel;
+using Stripe;
 
 namespace GRC.Web.Areas.App.Controllers
 {
@@ -465,6 +466,14 @@ namespace GRC.Web.Areas.App.Controllers
         {
 
             return ViewComponent("RiskMatrixTool");
+        }
+
+        public async Task<PartialViewResult> ERMCapabilityAssessment()
+        {
+            ViewBag.UserList = await _risksAppService.UserListWithDepartment();
+
+            return PartialView("_ERMCapabilityAssessment");
+
         }
         public async Task<PartialViewResult> SendEmail()
         {

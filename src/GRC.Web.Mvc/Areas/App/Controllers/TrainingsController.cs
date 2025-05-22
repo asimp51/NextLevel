@@ -36,6 +36,7 @@ using System.Text;
 using UglyToad.PdfPig;
 using DocumentFormat.OpenXml.Wordprocessing;
 using Azure.Identity;
+using Newtonsoft.Json.Linq;
 
 
 namespace GRC.Web.Areas.App.Controllers
@@ -227,12 +228,46 @@ namespace GRC.Web.Areas.App.Controllers
             ViewBag.Id = Id;
 
             var quizdata =await _projectFilesAppService.LoadFileQuiz(Id);
-            if(quizdata.Quiz!=null)
+            if(IsValidJson(quizdata.Quiz))
             ViewBag.Quiz = quizdata.Quiz;
             else
                 ViewBag.Quiz = null;
             return PartialView("_QuizModal");
 
+        }
+        public static bool IsValidJson(string strInput)
+        {
+            if (string.IsNullOrWhiteSpace(strInput))
+                return false;
+
+            strInput = strInput.Trim();
+
+            if ((strInput.StartsWith("{") && strInput.EndsWith("}")) ||
+                (strInput.StartsWith("[") && strInput.EndsWith("]")))
+            {
+                try
+                {
+                    JToken.Parse(strInput);
+                    return true;
+                }
+                catch
+                {
+                    return false;
+                }
+            }
+            return false;
+        }
+
+        public async Task<ActionResult> DepartmentChart()
+        {
+            var chartData = await _trainingsAppService.GetDepartmentChartData();
+            return PartialView("_DepartmentChart", chartData);
+        }
+
+        public async Task<ActionResult> DesignationChart()
+        {
+            var chartData = await _trainingsAppService.GetDesignationChartData();
+            return PartialView("_DesignationChart", chartData);
         }
 
         //public async Task<List<Question>> GenerateQuestionsFromDocumentAsync(string blobPath)
