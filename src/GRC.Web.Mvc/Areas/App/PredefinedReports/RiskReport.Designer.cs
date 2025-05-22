@@ -1056,7 +1056,6 @@
             this.GroupFooter3});
             this.DetailReport4.DataMember = "RiskActivities.RiskHazards.RiskPostMitigations";
             this.DetailReport4.DataSource = this.objectDataSource3;
-            this.DetailReport4.Expanded = false;
             this.DetailReport4.ExpressionBindings.AddRange(new DevExpress.XtraReports.UI.ExpressionBinding[] {
             new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Visible", "Iif([RiskPostMitigations].Count()==0,false ,\nIif([RiskPostMitigations.Type]==2,fa" +
                     "lse,\nIif([RiskPostMitigations.Type]==3,false,true)))")});
@@ -1145,7 +1144,6 @@
             this.Detail6});
             this.DetailReport5.DataMember = "RiskActivities.RiskHazards.RiskPostMitigations";
             this.DetailReport5.DataSource = this.objectDataSource3;
-            this.DetailReport5.Expanded = false;
             this.DetailReport5.ExpressionBindings.AddRange(new DevExpress.XtraReports.UI.ExpressionBinding[] {
             new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Visible", "Iif([RiskPostMitigations].Count()==0,false ,\nIif([RiskPostMitigations.Type]==1,fa" +
                     "lse,\nIif([RiskPostMitigations.Type]==3,false,true)))")});
@@ -1214,7 +1212,6 @@
             this.Detail7});
             this.DetailReport6.DataMember = "RiskActivities.RiskHazards.RiskControls";
             this.DetailReport6.DataSource = this.objectDataSource3;
-            this.DetailReport6.Expanded = false;
             this.DetailReport6.ExpressionBindings.AddRange(new DevExpress.XtraReports.UI.ExpressionBinding[] {
             new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Visible", "Iif([RiskControls].Count()==0,false ,true )")});
             this.DetailReport6.Level = 2;
@@ -1336,7 +1333,6 @@
             this.GroupFooter2});
             this.DetailReport7.DataMember = "RiskActivities.RiskHazards.RiskMitigations";
             this.DetailReport7.DataSource = this.objectDataSource3;
-            this.DetailReport7.Expanded = false;
             this.DetailReport7.ExpressionBindings.AddRange(new DevExpress.XtraReports.UI.ExpressionBinding[] {
             new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Visible", "Iif([RiskControls].Count()==0,false , true)")});
             this.DetailReport7.Level = 3;

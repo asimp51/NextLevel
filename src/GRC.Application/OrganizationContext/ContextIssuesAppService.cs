@@ -358,6 +358,103 @@ select new OrganizationUnitDto
             }
             return output;
         }
+        public async Task<GetOrganizationUnitForEditOutput> GetContextOfOrganizationReport(long? id)
+        {
+
+
+            if (id == null)
+            {
+                return null;
+            }
+            else
+            {
+                var organizationUnits = await (
+                  from ou in _lookup_organizationUnitRepository.GetAll()
+                  join bo in _binaryObjectRepository.GetAll() on ou is OrganizationUnitExtended ? ((OrganizationUnitExtended)ou).LogoId : null equals bo.Id into oubo
+                  from s1 in oubo.DefaultIfEmpty() // Left join to include organization units without binary objects   
+                  where ou.Id == id
+                  select new OrganizationUnitDto
+                  {
+                      Id = ou.Id,
+                      DisplayName = ou.DisplayName,
+                      ParentId = ou.ParentId,
+                      LogoId = ou is OrganizationUnitExtended ? ((OrganizationUnitExtended)ou).LogoId : null,
+                      LogoFileType = ou is OrganizationUnitExtended ? ((OrganizationUnitExtended)ou).LogoFileType : null,
+                      Image = s1.Bytes == null ? null : Convert.ToBase64String(s1.Bytes),
+                      Bytes = s1.Bytes,
+                      Code = ou.Code,
+                      SWOT = ou is OrganizationUnitExtended ? ((OrganizationUnitExtended)ou).SWOT : null,
+                      PESTEL = ou is OrganizationUnitExtended ? ((OrganizationUnitExtended)ou).PESTEL : null,
+                      Standards = ou is OrganizationUnitExtended ? ((OrganizationUnitExtended)ou).Standards : null,
+                      Stakeholders = ou is OrganizationUnitExtended ? ((OrganizationUnitExtended)ou).Stakeholders : null,
+                      Sections = ou is OrganizationUnitExtended ? ((OrganizationUnitExtended)ou).Sections : null,
+                      OrganizationalChart = ou is OrganizationUnitExtended ? ((OrganizationUnitExtended)ou).OrganizationalChart : null,
+                      Locations = ou is OrganizationUnitExtended ? ((OrganizationUnitExtended)ou).Locations : null,
+                      Address = ou is OrganizationUnitExtended ? ((OrganizationUnitExtended)ou).Address : null,
+                      CountryId = ou is OrganizationUnitExtended ? ((OrganizationUnitExtended)ou).CountryId : null,
+                      CompanySize = ou is OrganizationUnitExtended ? ((OrganizationUnitExtended)ou).CompanySize : null,
+                      Products = ou is OrganizationUnitExtended ? ((OrganizationUnitExtended)ou).Products : null,
+                      Scope = ou is OrganizationUnitExtended ? ((OrganizationUnitExtended)ou).Scope : null,
+                      Vision = ou is OrganizationUnitExtended ? ((OrganizationUnitExtended)ou).Vision : null,
+                      Mission = ou is OrganizationUnitExtended ? ((OrganizationUnitExtended)ou).Mission : null,
+                      Values = ou is OrganizationUnitExtended ? ((OrganizationUnitExtended)ou).Values : null,
+                      QualityPolicy = ou is OrganizationUnitExtended ? ((OrganizationUnitExtended)ou).QualityPolicy : null,
+                      Sector = ou is OrganizationUnitExtended ? ((OrganizationUnitExtended)ou).Sector : null,
+                      Sectors = ou is OrganizationUnitExtended ? ((OrganizationUnitExtended)ou).Sectors : null,
+                      SWOTData = ou is OrganizationUnitExtended ? ((OrganizationUnitExtended)ou).SWOTData : null,
+                      PESTELData = ou is OrganizationUnitExtended ? ((OrganizationUnitExtended)ou).PESTELData : null,
+                  }).FirstOrDefaultAsync();
+
+                var output = new GetOrganizationUnitForEditOutput { ContextOfOrganization = ObjectMapper.Map<OrganizationUnitDto>(organizationUnits) };
+                if (output.ContextOfOrganization.Locations == null)
+                {
+                    output.LocationsList = new List<Locations>();
+
+                }
+                else
+                {
+                    output.LocationsList = JsonConvert.DeserializeObject<List<Locations>>(output.ContextOfOrganization.Locations);
+
+                }
+                if (output.ContextOfOrganization.Standards == null)
+                {
+                    output.StandardsList = new List<Standards>();
+
+                }
+                else
+                {
+                    output.StandardsList = JsonConvert.DeserializeObject<List<Standards>>(output.ContextOfOrganization.Standards);
+
+                }
+                if (output.ContextOfOrganization.Stakeholders != null)
+                {
+                    output.ContextOfOrganization.Stakeholders = JsonConvert.DeserializeObject<string>(output.ContextOfOrganization.Stakeholders);
+
+                }
+                if (output.ContextOfOrganization.PESTEL != null)
+                {
+                    output.ContextOfOrganization.PESTEL = JsonConvert.DeserializeObject<string>(output.ContextOfOrganization.PESTEL);
+
+                }
+                if (output.ContextOfOrganization.SWOT != null)
+                {
+                    output.ContextOfOrganization.SWOT = JsonConvert.DeserializeObject<string>(output.ContextOfOrganization.SWOT);
+
+                }
+                if (output.ContextOfOrganization.SWOTData != null)
+                {
+                    output.ContextOfOrganization.SWOTData = output.ContextOfOrganization.SWOTData;
+
+                }
+                if (output.ContextOfOrganization.PESTELData != null)
+                {
+                    output.ContextOfOrganization.PESTELData = output.ContextOfOrganization.PESTELData;
+
+                }
+                return output;
+            }
+              
+        }
 
         public async Task<GetBIProcessForEditOutput> GetAllBIProcess(long? id)
         {
