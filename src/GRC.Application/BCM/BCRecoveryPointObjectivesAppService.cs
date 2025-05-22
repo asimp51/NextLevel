@@ -17,7 +17,6 @@ using GRC.Storage;
 
 namespace GRC.BCM
 {
-    [AbpAuthorize(AppPermissions.Pages_BCRecoveryPointObjectives)]
     public class BCRecoveryPointObjectivesAppService : GRCAppServiceBase, IBCRecoveryPointObjectivesAppService
     {
         private readonly IRepository<BCRecoveryPointObjective> _bcRecoveryPointObjectiveRepository;
@@ -89,7 +88,6 @@ namespace GRC.BCM
 
         }
 
-        [AbpAuthorize(AppPermissions.Pages_BCRecoveryPointObjectives_Edit)]
         public async Task<GetBCRecoveryPointObjectiveForEditOutput> GetBCRecoveryPointObjectiveForEdit(EntityDto input)
         {
             var bcRecoveryPointObjective = await _bcRecoveryPointObjectiveRepository.FirstOrDefaultAsync(input.Id);
@@ -111,7 +109,6 @@ namespace GRC.BCM
             }
         }
 
-        [AbpAuthorize(AppPermissions.Pages_BCRecoveryPointObjectives_Create)]
         protected virtual async Task Create(CreateOrEditBCRecoveryPointObjectiveDto input)
         {
             var bcRecoveryPointObjective = ObjectMapper.Map<BCRecoveryPointObjective>(input);
@@ -125,7 +122,6 @@ namespace GRC.BCM
 
         }
 
-        [AbpAuthorize(AppPermissions.Pages_BCRecoveryPointObjectives_Edit)]
         protected virtual async Task Update(CreateOrEditBCRecoveryPointObjectiveDto input)
         {
             var bcRecoveryPointObjective = await _bcRecoveryPointObjectiveRepository.FirstOrDefaultAsync((int)input.Id);
@@ -133,7 +129,6 @@ namespace GRC.BCM
 
         }
 
-        [AbpAuthorize(AppPermissions.Pages_BCRecoveryPointObjectives_Delete)]
         public async Task Delete(EntityDto input)
         {
             await _bcRecoveryPointObjectiveRepository.DeleteAsync(input.Id);

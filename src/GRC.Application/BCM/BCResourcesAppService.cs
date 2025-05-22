@@ -18,7 +18,6 @@ using Abp.Domain.Uow;
 
 namespace GRC.BCM
 {
-    [AbpAuthorize(AppPermissions.Pages_BCResources)]
     public class BCResourcesAppService : GRCAppServiceBase, IBCResourcesAppService
     {
         private readonly IRepository<BCResource> _bcResourceRepository;
@@ -141,7 +140,6 @@ namespace GRC.BCM
            
         }
 
-        [AbpAuthorize(AppPermissions.Pages_BCResources_Edit)]
         public async Task<GetBCResourceForEditOutput> GetBCResourceForEdit(EntityDto input)
         {
             var bcResource = await _bcResourceRepository.FirstOrDefaultAsync(input.Id);
@@ -163,7 +161,6 @@ namespace GRC.BCM
             }
         }
 
-        [AbpAuthorize(AppPermissions.Pages_BCResources_Create)]
         protected virtual async Task Create(CreateOrEditBCResourceDto input)
         {
             var bcResource = ObjectMapper.Map<BCResource>(input);
@@ -177,7 +174,6 @@ namespace GRC.BCM
 
         }
 
-        [AbpAuthorize(AppPermissions.Pages_BCResources_Edit)]
         protected virtual async Task Update(CreateOrEditBCResourceDto input)
         {
             var bcResource = await _bcResourceRepository.FirstOrDefaultAsync((int)input.Id);
@@ -185,7 +181,6 @@ namespace GRC.BCM
 
         }
 
-        [AbpAuthorize(AppPermissions.Pages_BCResources_Delete)]
         public async Task Delete(EntityDto input)
         {
             await _bcResourceRepository.DeleteAsync(input.Id);

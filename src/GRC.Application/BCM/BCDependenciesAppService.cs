@@ -19,7 +19,6 @@ using GRC.Storage;
 
 namespace GRC.BCM
 {
-    [AbpAuthorize(AppPermissions.Pages_BCDependencies)]
     public class BCDependenciesAppService : GRCAppServiceBase, IBCDependenciesAppService
     {
         private readonly IRepository<BCDependency> _bcDependencyRepository;
@@ -124,7 +123,6 @@ namespace GRC.BCM
 
         }
 
-        [AbpAuthorize(AppPermissions.Pages_BCDependencies_Edit)]
         public async Task<GetBCDependencyForEditOutput> GetBCDependencyForEdit(EntityDto input)
         {
             var bcDependency = await _bcDependencyRepository.FirstOrDefaultAsync(input.Id);
@@ -152,7 +150,6 @@ namespace GRC.BCM
             }
         }
 
-        [AbpAuthorize(AppPermissions.Pages_BCDependencies_Create)]
         protected virtual async Task Create(CreateOrEditBCDependencyDto input)
         {
             var bcDependency = ObjectMapper.Map<BCDependency>(input);
@@ -166,7 +163,6 @@ namespace GRC.BCM
 
         }
 
-        [AbpAuthorize(AppPermissions.Pages_BCDependencies_Edit)]
         protected virtual async Task Update(CreateOrEditBCDependencyDto input)
         {
             var bcDependency = await _bcDependencyRepository.FirstOrDefaultAsync((int)input.Id);
@@ -174,12 +170,10 @@ namespace GRC.BCM
 
         }
 
-        [AbpAuthorize(AppPermissions.Pages_BCDependencies_Delete)]
         public async Task Delete(EntityDto input)
         {
             await _bcDependencyRepository.DeleteAsync(input.Id);
         }
-        [AbpAuthorize(AppPermissions.Pages_BCDependencies)]
         public async Task<List<BCDependencyBIProcessLookupTableDto>> GetAllBIProcessForTableDropdown()
         {
             return await _lookup_biProcessRepository.GetAll()

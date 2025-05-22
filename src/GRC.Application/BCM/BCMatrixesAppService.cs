@@ -17,7 +17,6 @@ using GRC.Storage;
 
 namespace GRC.BCM
 {
-    [AbpAuthorize(AppPermissions.Pages_BCMatrixes)]
     public class BCMatrixesAppService : GRCAppServiceBase, IBCMatrixesAppService
     {
         private readonly IRepository<BCMatrix> _bcMatrixRepository;
@@ -77,7 +76,6 @@ namespace GRC.BCM
 
         }
 
-        [AbpAuthorize(AppPermissions.Pages_BCMatrixes_Edit)]
         public async Task<GetBCMatrixForEditOutput> GetBCMatrixForEdit(EntityDto input)
         {
             var bcMatrix = await _bcMatrixRepository.FirstOrDefaultAsync(input.Id);
@@ -99,7 +97,6 @@ namespace GRC.BCM
             }
         }
 
-        [AbpAuthorize(AppPermissions.Pages_BCMatrixes_Create)]
         protected virtual async Task Create(CreateOrEditBCMatrixDto input)
         {
             var bcMatrix = ObjectMapper.Map<BCMatrix>(input);
@@ -113,7 +110,6 @@ namespace GRC.BCM
 
         }
 
-        [AbpAuthorize(AppPermissions.Pages_BCMatrixes_Edit)]
         protected virtual async Task Update(CreateOrEditBCMatrixDto input)
         {
             var bcMatrix = await _bcMatrixRepository.FirstOrDefaultAsync((int)input.Id);
@@ -121,7 +117,6 @@ namespace GRC.BCM
 
         }
 
-        [AbpAuthorize(AppPermissions.Pages_BCMatrixes_Delete)]
         public async Task Delete(EntityDto input)
         {
             await _bcMatrixRepository.DeleteAsync(input.Id);

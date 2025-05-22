@@ -122,7 +122,6 @@ namespace GRC.BCM
 
         }
 
-        [AbpAuthorize(AppPermissions.Pages_BIDepartments_Edit)]
         public async Task<GetBIDepartmentForEditOutput> GetBIDepartmentForEdit(int id,int ImpactId)
         {
             var biDepartment = await _biDepartmentRepository.FirstOrDefaultAsync(c=>c.OrganizationUnitId==id && c.BusinessImpactId==ImpactId);
@@ -169,7 +168,6 @@ namespace GRC.BCM
             }
         }
 
-        [AbpAuthorize(AppPermissions.Pages_BIDepartments_Create)]
         protected virtual async Task Create(CreateOrEditBIDepartmentDto input)
         {
             var biDepartment = ObjectMapper.Map<BIDepartment>(input);
@@ -183,7 +181,6 @@ namespace GRC.BCM
 
         }
 
-        [AbpAuthorize(AppPermissions.Pages_BIDepartments_Edit)]
         protected virtual async Task Update(CreateOrEditBIDepartmentDto input)
         {
             var biDepartment = await _biDepartmentRepository.FirstOrDefaultAsync((int)input.Id);
@@ -191,12 +188,10 @@ namespace GRC.BCM
 
         }
 
-        [AbpAuthorize(AppPermissions.Pages_BIDepartments_Delete)]
         public async Task Delete(EntityDto input)
         {
             await _biDepartmentRepository.DeleteAsync(input.Id);
         }
-        [AbpAuthorize(AppPermissions.Pages_BIDepartments)]
         public async Task<List<BIDepartmentBusinessImpactLookupTableDto>> GetAllBusinessImpactForTableDropdown()
         {
             return await _lookup_businessImpactRepository.GetAll()
@@ -207,7 +202,6 @@ namespace GRC.BCM
                 }).ToListAsync();
         }
 
-        [AbpAuthorize(AppPermissions.Pages_BIDepartments)]
         public async Task<List<BIDepartmentOrganizationUnitLookupTableDto>> GetAllOrganizationUnitForTableDropdown()
         {
             return await _lookup_organizationUnitRepository.GetAll()
