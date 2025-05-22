@@ -246,58 +246,37 @@ namespace GRC.Web.Areas.App.Controllers
 
             if(getOrganizationUnitForEditOutput != null)
             {
-                var json = getOrganizationUnitForEditOutput.ContextOfOrganization.SWOTData;
-                var token = JToken.Parse(json);
-                var swotData = token is JArray array ? array[1] as JObject : token as JObject;
+                var analyses = JsonConvert.DeserializeObject<List<AnalysisModel>>(getOrganizationUnitForEditOutput.ContextOfOrganization.SWOTData);
+                //var collection = new GetContextOrganizationReportDto { Analyses = JsonConvert.DeserializeObject<List<AnalysisModel>>(getOrganizationUnitForEditOutput.ContextOfOrganization.SWOTData) };
 
-                var factors = new Factors
-                {
-                    Strengths = swotData["factors"]["strengths"]?.Select(s => new FactorItem
-                    {
-                        Id = s["id"]?.ToString(),
-                        Text = s["text"]?.ToString()
-                    }).ToList(),
-                    Weaknesses = swotData["factors"]["weaknesses"]?.Select(d => new FactorItem
-                    {
-                        Id = d["id"]?.ToString(),
-                        Text = d["text"]?.ToString()
-                    }).ToList(),
-                    Opportunities = swotData["factors"]["opportunities"]?.Select(f => new FactorItem
-                    {
-                        Id = f["id"]?.ToString(),
-                        Text = f["text"]?.ToString()
-                    }).ToList(),
-                    Threats = swotData["factors"]["threats"]?.Select(w => new FactorItem
-                    {
-                        Id = w["id"]?.ToString(),
-                        Text = w["text"]?.ToString()
-                    }).ToList(),
-                };
-                //var swotData = JsonConvert.DeserializeObject<dynamic>(getOrganizationUnitForEditOutput.ContextOfOrganization.SWOTData);
+                //var json = getOrganizationUnitForEditOutput.ContextOfOrganization.SWOTData;
+                //var token = JToken.Parse(json);
+                //var swotData = token is JArray array ? array[1] as JObject : token as JObject;
+
                 //var factors = new Factors
                 //{
-                //    Strengths = ((IEnumerable<dynamic>)swotData.factors.strengths)?.Select(s => new FactorItem 
+                //    Strengths = swotData["factors"]["strengths"]?.Select(s => new FactorItem
                 //    {
-                //        Id = s.id.ToString(), 
-                //        Text = s.text.ToString() 
+                //        Id = s["id"]?.ToString(),
+                //        Text = s["text"]?.ToString()
                 //    }).ToList(),
-
-                //    Weaknesses = ((IEnumerable<dynamic>)swotData.factors.weaknesses) ?.Select(w => new FactorItem 
-                //    { 
-                //        Id = w.id.ToString(), 
-                //        Text = w.text.ToString() 
-                //    }).ToList(),
-                //    Opportunities = ((IEnumerable<dynamic>)swotData.factors.opportunities)?.Select(o => new FactorItem
-                //    { 
-                //        Id = o.id.ToString(),
-                //        Text = o.text.ToString()
-                //    }).ToList(),
-                //    Threats = ((IEnumerable<dynamic>)swotData.factors.threats)?.Select(t => new FactorItem 
+                //    Weaknesses = swotData["factors"]["weaknesses"]?.Select(d => new FactorItem
                 //    {
-                //        Id = t.id.ToString(),
-                //        Text = t.text.ToString()
-                //    }).ToList()
+                //        Id = d["id"]?.ToString(),
+                //        Text = d["text"]?.ToString()
+                //    }).ToList(),
+                //    Opportunities = swotData["factors"]["opportunities"]?.Select(f => new FactorItem
+                //    {
+                //        Id = f["id"]?.ToString(),
+                //        Text = f["text"]?.ToString()
+                //    }).ToList(),
+                //    Threats = swotData["factors"]["threats"]?.Select(w => new FactorItem
+                //    {
+                //        Id = w["id"]?.ToString(),
+                //        Text = w["text"]?.ToString()
+                //    }).ToList(),
                 //};
+
 
                 var viewModel = new GetContextOrganizationReportDto()
                 {
@@ -307,7 +286,7 @@ namespace GRC.Web.Areas.App.Controllers
                     StandardList = getOrganizationUnitForEditOutput.StandardsList,
                     SectorsList = await _contextIssuesAppService.GetAllSector(),
                     ContextUserList = await _contextIssuesAppService.UserListWithDepartment(),
-                    FactorsList = factors,
+                    Analyses = analyses,
                 };
                 //report.Parameters["TenantId"].Value = AbpSession.TenantId ?? 0;
                 //report.Parameters["UserId"].Value = AbpSession.UserId ?? 0;
