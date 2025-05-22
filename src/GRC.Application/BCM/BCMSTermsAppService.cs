@@ -17,7 +17,6 @@ using GRC.Storage;
 
 namespace GRC.BCM
 {
-    [AbpAuthorize(AppPermissions.Pages_BCMSTerms)]
     public class BCMSTermsAppService : GRCAppServiceBase, IBCMSTermsAppService
     {
         private readonly IRepository<BCMSTerm> _bcmsTermRepository;
@@ -80,7 +79,6 @@ namespace GRC.BCM
 
         }
 
-        [AbpAuthorize(AppPermissions.Pages_BCMSTerms_Edit)]
         public async Task<GetBCMSTermForEditOutput> GetBCMSTermForEdit(EntityDto input)
         {
             var bcmsTerm = await _bcmsTermRepository.FirstOrDefaultAsync(input.Id);
@@ -102,7 +100,6 @@ namespace GRC.BCM
             }
         }
 
-        [AbpAuthorize(AppPermissions.Pages_BCMSTerms_Create)]
         protected virtual async Task Create(CreateOrEditBCMSTermDto input)
         {
             var bcmsTerm = ObjectMapper.Map<BCMSTerm>(input);
@@ -116,7 +113,6 @@ namespace GRC.BCM
 
         }
 
-        [AbpAuthorize(AppPermissions.Pages_BCMSTerms_Edit)]
         protected virtual async Task Update(CreateOrEditBCMSTermDto input)
         {
             var bcmsTerm = await _bcmsTermRepository.FirstOrDefaultAsync((int)input.Id);
@@ -124,7 +120,6 @@ namespace GRC.BCM
 
         }
 
-        [AbpAuthorize(AppPermissions.Pages_BCMSTerms_Delete)]
         public async Task Delete(EntityDto input)
         {
             await _bcmsTermRepository.DeleteAsync(input.Id);

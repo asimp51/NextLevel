@@ -19,7 +19,6 @@ using GRC.Storage;
 
 namespace GRC.BCM
 {
-    [AbpAuthorize(AppPermissions.Pages_BIVendors)]
     public class BIVendorsAppService : GRCAppServiceBase, IBIVendorsAppService
     {
         private readonly IRepository<BIVendor> _biVendorRepository;
@@ -105,7 +104,6 @@ namespace GRC.BCM
 
         }
 
-        [AbpAuthorize(AppPermissions.Pages_BIVendors_Edit)]
         public async Task<GetBIVendorForEditOutput> GetBIVendorForEdit(EntityDto input)
         {
             var biVendor = await _biVendorRepository.FirstOrDefaultAsync(input.Id);
@@ -145,7 +143,6 @@ namespace GRC.BCM
             }
         }
 
-        [AbpAuthorize(AppPermissions.Pages_BIVendors_Create)]
         protected virtual async Task Create(CreateOrEditBIVendorDto input)
         {
             var biVendor = ObjectMapper.Map<BIVendor>(input);
@@ -159,7 +156,6 @@ namespace GRC.BCM
 
         }
 
-        [AbpAuthorize(AppPermissions.Pages_BIVendors_Edit)]
         protected virtual async Task Update(CreateOrEditBIVendorDto input)
         {
             var biVendor = await _biVendorRepository.FirstOrDefaultAsync((int)input.Id);
@@ -167,12 +163,10 @@ namespace GRC.BCM
 
         }
 
-        [AbpAuthorize(AppPermissions.Pages_BIVendors_Delete)]
         public async Task Delete(EntityDto input)
         {
             await _biVendorRepository.DeleteAsync(input.Id);
         }
-        [AbpAuthorize(AppPermissions.Pages_BIVendors)]
         public async Task<List<BIVendorBIProcessLookupTableDto>> GetAllBIProcessForTableDropdown()
         {
             return await _lookup_biProcessRepository.GetAll()
@@ -183,7 +177,6 @@ namespace GRC.BCM
                 }).ToListAsync();
         }
 
-        [AbpAuthorize(AppPermissions.Pages_BIVendors)]
         public async Task<List<BIVendorVendorLookupTableDto>> GetAllVendorForTableDropdown()
         {
             return await _lookup_vendorRepository.GetAll()

@@ -17,7 +17,6 @@ using GRC.Storage;
 
 namespace GRC.BCM
 {
-    [AbpAuthorize(AppPermissions.Pages_Vendors)]
     public class VendorsAppService : GRCAppServiceBase, IVendorsAppService
     {
         private readonly IRepository<Vendor> _vendorRepository;
@@ -112,7 +111,6 @@ namespace GRC.BCM
 
         }
 
-        [AbpAuthorize(AppPermissions.Pages_Vendors_Edit)]
         public async Task<GetVendorForEditOutput> GetVendorForEdit(EntityDto input)
         {
             var vendor = await _vendorRepository.FirstOrDefaultAsync(input.Id);
@@ -134,7 +132,6 @@ namespace GRC.BCM
             }
         }
 
-        [AbpAuthorize(AppPermissions.Pages_Vendors_Create)]
         protected virtual async Task Create(CreateOrEditVendorDto input)
         {
             var vendor = ObjectMapper.Map<Vendor>(input);
@@ -148,7 +145,6 @@ namespace GRC.BCM
 
         }
 
-        [AbpAuthorize(AppPermissions.Pages_Vendors_Edit)]
         protected virtual async Task Update(CreateOrEditVendorDto input)
         {
             var vendor = await _vendorRepository.FirstOrDefaultAsync((int)input.Id);
@@ -156,7 +152,6 @@ namespace GRC.BCM
 
         }
 
-        [AbpAuthorize(AppPermissions.Pages_Vendors_Delete)]
         public async Task Delete(EntityDto input)
         {
             await _vendorRepository.DeleteAsync(input.Id);

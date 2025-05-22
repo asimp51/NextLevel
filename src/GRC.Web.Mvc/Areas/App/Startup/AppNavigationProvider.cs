@@ -296,9 +296,9 @@ namespace GRC.Web.Areas.App.Startup
 
                                        .AddItem(new MenuItemDefinition(AppPageNames.Common.ContextOfOrganizations, L("ContextOfOrganization"), icon: "fas fa-building", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_ContextOfOrganizations), featureDependency: new SimpleFeatureDependency(AppFeatures.OrganizationalContext))
 
-                          .AddItem(new MenuItemDefinition(AppPageNames.Common.ContextOfOrganizations, L("Home"), url: "App/ContextOfOrganizations", icon: "fas fa-home", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_ContextOfOrganizations)))
+                          .AddItem(new MenuItemDefinition(AppPageNames.Common.ContextOfOrganizations, L("Home"), url: "App/ContextOfOrganizations", icon: "fas fa-home", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_ContextOfOrganizations))))
 
-                          .AddItem(new MenuItemDefinition(AppPageNames.Common.ContextOfOrganizationsSetup, L("Setup"), url: "App/ContextOfOrganizations/Setup", icon: "fa fa-wrench", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_ContextOfOrganizations))))
+                          //.AddItem(new MenuItemDefinition(AppPageNames.Common.ContextOfOrganizationsSetup, L("Setup"), url: "App/ContextOfOrganizations/Setup", icon: "fa fa-wrench", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_ContextOfOrganizations))))
 
                                       .AddItem(new MenuItemDefinition(AppPageNames.Common.Todolists, L("TaskManagement"), icon: "fas fa-tasks", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Todolists), featureDependency: new SimpleFeatureDependency(AppFeatures.TaskManagement))
                                        .AddItem(new MenuItemDefinition(AppPageNames.Common.Todolists, L("Home"), url: "App/Todolists", icon: "fas fa-home", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Todolists)))

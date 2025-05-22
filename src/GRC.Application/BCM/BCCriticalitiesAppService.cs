@@ -17,7 +17,6 @@ using GRC.Storage;
 
 namespace GRC.BCM
 {
-    [AbpAuthorize(AppPermissions.Pages_BCCriticalities)]
     public class BCCriticalitiesAppService : GRCAppServiceBase, IBCCriticalitiesAppService
     {
         private readonly IRepository<BCCriticality> _bcCriticalityRepository;
@@ -87,7 +86,6 @@ namespace GRC.BCM
             return output;
         }
 
-        [AbpAuthorize(AppPermissions.Pages_BCCriticalities_Edit)]
         public async Task<GetBCCriticalityForEditOutput> GetBCCriticalityForEdit(EntityDto input)
         {
             var bcCriticality = await _bcCriticalityRepository.FirstOrDefaultAsync(input.Id);
@@ -109,7 +107,6 @@ namespace GRC.BCM
             }
         }
 
-        [AbpAuthorize(AppPermissions.Pages_BCCriticalities_Create)]
         protected virtual async Task Create(CreateOrEditBCCriticalityDto input)
         {
             var bcCriticality = ObjectMapper.Map<BCCriticality>(input);
@@ -123,7 +120,6 @@ namespace GRC.BCM
 
         }
 
-        [AbpAuthorize(AppPermissions.Pages_BCCriticalities_Edit)]
         protected virtual async Task Update(CreateOrEditBCCriticalityDto input)
         {
             var bcCriticality = await _bcCriticalityRepository.FirstOrDefaultAsync((int)input.Id);
@@ -158,7 +154,6 @@ namespace GRC.BCM
 
         }
 
-        [AbpAuthorize(AppPermissions.Pages_BCCriticalities_Delete)]
         public async Task Delete(EntityDto input)
         {
             await _bcCriticalityRepository.DeleteAsync(input.Id);

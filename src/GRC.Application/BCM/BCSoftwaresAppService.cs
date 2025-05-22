@@ -19,7 +19,6 @@ using GRC.Storage;
 
 namespace GRC.BCM
 {
-    [AbpAuthorize(AppPermissions.Pages_BCSoftwares)]
     public class BCSoftwaresAppService : GRCAppServiceBase, IBCSoftwaresAppService
     {
         private readonly IRepository<BCSoftware> _bcSoftwareRepository;
@@ -89,7 +88,6 @@ namespace GRC.BCM
 
         }
 
-        [AbpAuthorize(AppPermissions.Pages_BCSoftwares_Edit)]
         public async Task<GetBCSoftwareForEditOutput> GetBCSoftwareForEdit(EntityDto input)
         {
             var bcSoftware = await _bcSoftwareRepository.FirstOrDefaultAsync(input.Id);
@@ -117,7 +115,6 @@ namespace GRC.BCM
             }
         }
 
-        [AbpAuthorize(AppPermissions.Pages_BCSoftwares_Create)]
         protected virtual async Task Create(CreateOrEditBCSoftwareDto input)
         {
             var bcSoftware = ObjectMapper.Map<BCSoftware>(input);
@@ -131,7 +128,6 @@ namespace GRC.BCM
 
         }
 
-        [AbpAuthorize(AppPermissions.Pages_BCSoftwares_Edit)]
         protected virtual async Task Update(CreateOrEditBCSoftwareDto input)
         {
             var bcSoftware = await _bcSoftwareRepository.FirstOrDefaultAsync((int)input.Id);
@@ -139,12 +135,10 @@ namespace GRC.BCM
 
         }
 
-        [AbpAuthorize(AppPermissions.Pages_BCSoftwares_Delete)]
         public async Task Delete(EntityDto input)
         {
             await _bcSoftwareRepository.DeleteAsync(input.Id);
         }
-        [AbpAuthorize(AppPermissions.Pages_BCSoftwares)]
         public async Task<List<BCSoftwareVendorLookupTableDto>> GetAllVendorForTableDropdown()
         {
             return await _lookup_vendorRepository.GetAll()

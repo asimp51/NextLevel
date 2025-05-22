@@ -218,7 +218,6 @@ namespace GRC.BCM
             }
         }
 
-        [AbpAuthorize(AppPermissions.Pages_BIGenerals_Create)]
         protected virtual async Task Create(CreateOrEditBIGeneralDto input)
         {
             var biGeneral = ObjectMapper.Map<BIGeneral>(input);
@@ -232,7 +231,6 @@ namespace GRC.BCM
 
         }
 
-        [AbpAuthorize(AppPermissions.Pages_BIGenerals_Edit)]
         protected virtual async Task Update(CreateOrEditBIGeneralDto input)
         {
             var biGeneral = await _biGeneralRepository.FirstOrDefaultAsync((int)input.Id);
@@ -256,12 +254,10 @@ namespace GRC.BCM
                 }).ToListAsync();
         }
 
-        [AbpAuthorize(AppPermissions.Pages_BIGenerals_Delete)]
         public async Task Delete(EntityDto input)
         {
             await _biGeneralRepository.DeleteAsync(input.Id);
         }
-        [AbpAuthorize(AppPermissions.Pages_BIGenerals)]
         public async Task<IEnumerable<Employee>> GetAllUserForTableDropdown()
         {
             var parameters = new SqlParameter[] {
@@ -368,7 +364,6 @@ namespace GRC.BCM
             CreateOrEditBCCriticalityDto data = new CreateOrEditBCCriticalityDto();
             return data.Number.FirstOrDefault(n => n.Id == id)?.DisplayName ?? string.Empty;
         }
-        [AbpAuthorize(AppPermissions.Pages_BIGenerals)]
         public async Task<List<BIGeneralBIProcessLookupTableDto>> GetAllBIProcessForTableDropdown()
         {
             return await _lookup_biProcessRepository.GetAll()
