@@ -149,22 +149,22 @@ namespace GRC.CAR
 
 
                     var userInfo = await UserManager.GetUserByIdAsync(args.UserId.Value);
-                    await _appNotifier.SendMessageAsync(userInfo.ToUserIdentifier(), "A New task '" + args.Corrective.Title + "' has been assigned to you by " + usermain.FullName, NotificationSeverity.Info);
+                    await _appNotifier.SendMessageAsync(userInfo.ToUserIdentifier(), "A New Corrective Action '" + args.Corrective.CorrectionDescription + "' has been assigned to you by " + usermain.FullName, NotificationSeverity.Info);
 
                     var mailMessage = new StringBuilder();
 
                     mailMessage = await _userEmailer.RepalceNotificationBody(args.NotificationType, args.TenantId);
-                    mailMessage.Replace("{EMAIL_TITLE}", "NEW TASK NOTIFICATION");
+                    mailMessage.Replace("{EMAIL_TITLE}", "NEW CORRECTIVE ACTION NOTIFICATION");
                     mailMessage.Replace("{FullName}", userInfo.FullName);
-                    mailMessage.Replace("{Priority}", (args.Corrective.Priority == 1 ? "low priority" : args.Corrective.Priority == 2 ? "medium priority" : args.Corrective.Priority == 3 ? "high priority" : "urgent priority"));
+                    //mailMessage.Replace("{Priority}", (args.Corrective.Priority == 1 ? "low priority" : args.Corrective.Priority == 2 ? "medium priority" : args.Corrective.Priority == 3 ? "high priority" : "urgent priority"));
                     mailMessage.Replace("{Sender}", usermain.FullName);
-                    mailMessage.Replace("{Date}", args.Corrective.DueDate.Value.ToString("dd/MM/yyyy"));
-                    mailMessage.Replace("{Task_Title}", args.Corrective.Title);
+                    mailMessage.Replace("{Date}", args.Corrective.CorrectionDueDate.Value.ToString("dd/MM/yyyy"));
+                    mailMessage.Replace("{Task_Title}", args.Corrective.CorrectionDescription);
                     mailMessage.Replace("{THIS_YEAR}", DateTime.Now.Year.ToString());
 
                     MailMessage mail = new MailMessage
                     {
-                        Subject = "NEW CORRECTIVE NOTIFICATION",
+                        Subject = "NEW CORRECTIVE ACTION NOTIFICATION",
                         Body = mailMessage.ToString(),
                         IsBodyHtml = true,
                         To = { userInfo.EmailAddress },
@@ -180,38 +180,38 @@ namespace GRC.CAR
 
             }
         }
-        private async Task ProcessImportUsersResultAsync(ImportUsersFromExcelJobArgs args, List<ImportUserDto> invalidUsers)
-        {
-            if (invalidUsers.Any())
-            {
-                var file = _invalidUserExporter.ExportToFile(invalidUsers);
-                await _appNotifier.SomeUsersCouldntBeImported(args.User, file.FileToken, file.FileType, file.FileName);
-            }
-            else
-            {
-                await _appNotifier.SendMessageAsync(
-                    args.User,
-                    new LocalizableString("AllUsersSuccessfullyImportedFromExcel", GRCConsts.LocalizationSourceName),
-                    null,
-                    Abp.Notifications.NotificationSeverity.Success);
-            }
-        }
+        //private async Task ProcessImportUsersResultAsync(ImportUsersFromExcelJobArgs args, List<ImportUserDto> invalidUsers)
+        //{
+        //    if (invalidUsers.Any())
+        //    {
+        //        var file = _invalidUserExporter.ExportToFile(invalidUsers);
+        //        await _appNotifier.SomeUsersCouldntBeImported(args.User, file.FileToken, file.FileType, file.FileName);
+        //    }
+        //    else
+        //    {
+        //        await _appNotifier.SendMessageAsync(
+        //            args.User,
+        //            new LocalizableString("AllUsersSuccessfullyImportedFromExcel", GRCConsts.LocalizationSourceName),
+        //            null,
+        //            Abp.Notifications.NotificationSeverity.Success);
+        //    }
+        //}
 
-        private void SendInvalidExcelNotification(ImportUsersFromExcelJobArgs args)
-        {
-            using (var uow = _unitOfWorkManager.Begin())
-            {
-                using (CurrentUnitOfWork.SetTenantId(args.TenantId))
-                {
-                    AsyncHelper.RunSync(() => _appNotifier.SendMessageAsync(
-                        args.User,
-                        new LocalizableString("FileCantBeConvertedToUserList", GRCConsts.LocalizationSourceName),
-                        null,
-                        Abp.Notifications.NotificationSeverity.Warn));
-                }
-                uow.Complete();
-            }
-        }
+        //private void SendInvalidExcelNotification(ImportUsersFromExcelJobArgs args)
+        //{
+        //    using (var uow = _unitOfWorkManager.Begin())
+        //    {
+        //        using (CurrentUnitOfWork.SetTenantId(args.TenantId))
+        //        {
+        //            AsyncHelper.RunSync(() => _appNotifier.SendMessageAsync(
+        //                args.User,
+        //                new LocalizableString("FileCantBeConvertedToUserList", GRCConsts.LocalizationSourceName),
+        //                null,
+        //                Abp.Notifications.NotificationSeverity.Warn));
+        //        }
+        //        uow.Complete();
+        //    }
+        //}
 
         private string GetRoleNameFromDisplayName(string displayName, List<Role> roleList)
         {

@@ -43,6 +43,9 @@ using GRC.FileStorage;
 using static Abp.Zero.Configuration.AbpZeroSettingNames;
 using Newtonsoft.Json;
 using GRC.MultiTenancy;
+using Abp.BackgroundJobs;
+using GRC.Authorization.Users.Dto;
+using GRC.Authorization.Users.Importing;
 
 namespace GRC.CAR
 {
@@ -70,14 +73,14 @@ namespace GRC.CAR
         private readonly IRepository<Project> _projectRepository;
         private readonly IBlobMethods _blobMethods;
         private readonly IHttpContextAccessor _httpContextAccessor;
-
+        protected readonly IBackgroundJobManager BackgroundJobManager;
         public IAsyncQueryableExecuter AsyncQueryableExecuter
         {
             get;
             set;
         }
 
-        public CorrectiveActionsAppService(IHttpContextAccessor httpContextAccessor,IBlobMethods blobMethods,IRepository<Project> projectRepository,IUnitOfWorkManager unitOfWorkManager, IEmailSender emailSender,IStoreProcedureRepository storeProcedureRepository,IRepository<UserOrganizationUnit, long> userOrganizationUnitRepository,IRepository<AuditFinding> auditFindingRepository,IAppNotifier appNotifier,IUserEmailer userEmailer,IRepository<Role> roleRepository,IRepository<UserRole, long> userRoleRepository,IRepository<CorrectiveAction> correctiveActionRepository, ICorrectiveActionsExcelExporter correctiveActionsExcelExporter , IRepository<NCSource, int> lookup_ncSourceRepository, IRepository<InternalAuditSchedule, int> lookup_internalAuditScheduleRepository, IRepository<OrganizationUnit, long> lookup_organizationUnitRepository, IRepository<GRC.DocumentControl.DocumentManagement, int> lookup_documentManagementRepository, IRepository<User, long> lookup_userRepository) 
+        public CorrectiveActionsAppService(IHttpContextAccessor httpContextAccessor,IBlobMethods blobMethods,IRepository<Project> projectRepository,IUnitOfWorkManager unitOfWorkManager, IEmailSender emailSender,IStoreProcedureRepository storeProcedureRepository,IRepository<UserOrganizationUnit, long> userOrganizationUnitRepository,IRepository<AuditFinding> auditFindingRepository,IAppNotifier appNotifier,IUserEmailer userEmailer,IRepository<Role> roleRepository,IRepository<UserRole, long> userRoleRepository,IRepository<CorrectiveAction> correctiveActionRepository, ICorrectiveActionsExcelExporter correctiveActionsExcelExporter , IRepository<NCSource, int> lookup_ncSourceRepository, IRepository<InternalAuditSchedule, int> lookup_internalAuditScheduleRepository, IRepository<OrganizationUnit, long> lookup_organizationUnitRepository, IRepository<GRC.DocumentControl.DocumentManagement, int> lookup_documentManagementRepository, IRepository<User, long> lookup_userRepository, IBackgroundJobManager backgroundJobManager) 
 		  {
             _httpContextAccessor = httpContextAccessor;
             _blobMethods = blobMethods;
@@ -98,7 +101,7 @@ namespace GRC.CAR
             _userOrganizationUnitRepository = userOrganizationUnitRepository;
             _storeProcedureRepository = storeProcedureRepository;
             _unitOfWorkManager = unitOfWorkManager;
-
+            BackgroundJobManager = backgroundJobManager;
         }
 
         public async Task<PagedResultDto<GetCorrectiveActionForViewDto>> GetAll(GetAllCorrectiveActionsInput input)
@@ -1747,17 +1750,25 @@ namespace GRC.CAR
             {
                 foreach (var itm in MR)
                 {
-                    var user = await UserManager.GetUserByIdAsync(itm.Id);
-                    var usermain = await UserManager.GetUserByIdAsync(AbpSession.UserId.Value);
-                    await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), "A corrective action has been submitted and assigned to you for review and further assignments", NotificationSeverity.Info);
-                    MailMessage mail = new MailMessage
+              //      var user = await UserManager.GetUserByIdAsync(itm.Id);
+              //      var usermain = await UserManager.GetUserByIdAsync(AbpSession.UserId.Value);
+                    //await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), "A corrective action has been submitted and assigned to you for review and further assignments", NotificationSeverity.Info);
+                    //MailMessage mail = new MailMessage
+                    //{
+                    //    Subject = "A Corective action is created",
+                    //    Body = "Find the following Information",
+                    //    IsBodyHtml = true,
+                    //    To = { user.EmailAddress },
+                    //    From = new MailAddress(usermain.EmailAddress)
+                    //};
+                    await BackgroundJobManager.EnqueueAsync<CANotificationJob, CANotificationJobArgs>(new CANotificationJobArgs
                     {
-                        Subject = "A Corective action is created",
-                        Body = "Find the following Information",
-                        IsBodyHtml = true,
-                        To = { user.EmailAddress },
-                        From = new MailAddress(usermain.EmailAddress)
-                    };
+                        TenantId = (int?)AbpSession.TenantId,
+                        Corrective = input,
+                        UserId = itm.Id,
+                        NotificationType = 1,
+                        SenderId = AbpSession.UserId
+                    });
 
                 }
                
