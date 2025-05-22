@@ -4,6 +4,7 @@ using System.IO;
 using System.Net.Mail;
 using Abp;
 using DevExpress.XtraPrinting;
+using GRC.CAR.Dtos;
 using GRC.InternalAudit.Dtos;
 using GRC.MRM.Dtos;
 using GRC.WorkManagement.Dtos;
@@ -82,7 +83,7 @@ namespace GRC.Authorization.Users.Dto
         public long? SenderId { get; set; }
         public string HostEmail { get; set; }
 
-        public CreateOrEditTodolistDto1 Corrective { get; set; }
+        public CreateOrEditCorrectiveActionDto Corrective { get; set; }
         public CreateProjectFileDto DocumentApproval { get; set; }
         public EditProjectFileDto Approval { get; set; }
         public CreateOrEditProjectFileWorkflowDto WorkFlowApproval { get; set; }
