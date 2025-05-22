@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Net.Mail;
 using System.Text;
+using System.Threading.Tasks;
 using Abp.BackgroundJobs;
 using Abp.Dependency;
 using Abp.Domain.Uow;
@@ -67,7 +68,7 @@ namespace GRC.CAR
             _emailSender = emailSender;
         }
 
-        protected override async CorrectiveAction ExecuteAsync(TaskNotificationJobArgs args)
+        protected override async Task ExecuteAsync(CANotificationJobArgs args)
         {
             // var users = GetUserListFromExcelOrNull(args);
 
@@ -97,7 +98,7 @@ namespace GRC.CAR
         //    }
         //}
 
-        private async void SendEmailNotification(TaskNotificationJobArgs args)
+        private async void SendEmailNotification(CANotificationJobArgs args)
         {
 
 
@@ -108,7 +109,7 @@ namespace GRC.CAR
 
                     try
                     {
-                        await SendNotificationAsync(args);
+                         SendNotificationAsync(args);
                     }
                     catch (UserFriendlyException exception)
                     {
@@ -131,7 +132,7 @@ namespace GRC.CAR
 
         }
 
-        private async CorrectiveAction SendNotificationAsync(TaskNotificationJobArgs args)
+        private async Task SendNotificationAsync(CANotificationJobArgs args)
         {
             //   var tenantId = CurrentUnitOfWork.GetTenantId();
 
@@ -148,22 +149,22 @@ namespace GRC.CAR
 
 
                     var userInfo = await UserManager.GetUserByIdAsync(args.UserId.Value);
-                    await _appNotifier.SendMessageAsync(userInfo.ToUserIdentifier(), "A New task '" + args.Task.Title + "' has been assigned to you by " + usermain.FullName, NotificationSeverity.Info);
+                    await _appNotifier.SendMessageAsync(userInfo.ToUserIdentifier(), "A New task '" + args.Corrective.Title + "' has been assigned to you by " + usermain.FullName, NotificationSeverity.Info);
 
                     var mailMessage = new StringBuilder();
 
                     mailMessage = await _userEmailer.RepalceNotificationBody(args.NotificationType, args.TenantId);
                     mailMessage.Replace("{EMAIL_TITLE}", "NEW TASK NOTIFICATION");
                     mailMessage.Replace("{FullName}", userInfo.FullName);
-                    mailMessage.Replace("{Priority}", (args.Task.Priority == 1 ? "low priority" : args.Task.Priority == 2 ? "medium priority" : args.Task.Priority == 3 ? "high priority" : "urgent priority"));
+                    mailMessage.Replace("{Priority}", (args.Corrective.Priority == 1 ? "low priority" : args.Corrective.Priority == 2 ? "medium priority" : args.Corrective.Priority == 3 ? "high priority" : "urgent priority"));
                     mailMessage.Replace("{Sender}", usermain.FullName);
-                    mailMessage.Replace("{Date}", args.Task.DueDate.Value.ToString("dd/MM/yyyy"));
-                    mailMessage.Replace("{Task_Title}", args.Task.Title);
+                    mailMessage.Replace("{Date}", args.Corrective.DueDate.Value.ToString("dd/MM/yyyy"));
+                    mailMessage.Replace("{Task_Title}", args.Corrective.Title);
                     mailMessage.Replace("{THIS_YEAR}", DateTime.Now.Year.ToString());
 
                     MailMessage mail = new MailMessage
                     {
-                        Subject = "NEW TASK NOTIFICATION",
+                        Subject = "NEW CORRECTIVE NOTIFICATION",
                         Body = mailMessage.ToString(),
                         IsBodyHtml = true,
                         To = { userInfo.EmailAddress },
@@ -179,7 +180,7 @@ namespace GRC.CAR
 
             }
         }
-        private async CorrectiveAction ProcessImportUsersResultAsync(ImportUsersFromExcelJobArgs args, List<ImportUserDto> invalidUsers)
+        private async Task ProcessImportUsersResultAsync(ImportUsersFromExcelJobArgs args, List<ImportUserDto> invalidUsers)
         {
             if (invalidUsers.Any())
             {
