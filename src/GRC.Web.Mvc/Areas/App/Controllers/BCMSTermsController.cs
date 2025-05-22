@@ -13,7 +13,6 @@ using Abp.Extensions;
 namespace GRC.Web.Areas.App.Controllers
 {
     [Area("App")]
-    [AbpMvcAuthorize(AppPermissions.Pages_BCMSTerms)]
     public class BCMSTermsController : GRCControllerBase
     {
         private readonly IBCMSTermsAppService _bcmsTermsAppService;
@@ -34,7 +33,6 @@ namespace GRC.Web.Areas.App.Controllers
             return View(model);
         }
 
-        [AbpMvcAuthorize(AppPermissions.Pages_BCMSTerms_Create, AppPermissions.Pages_BCMSTerms_Edit)]
         public async Task<PartialViewResult> CreateOrEditModal(int? id)
         {
             GetBCMSTermForEditOutput getBCMSTermForEditOutput;

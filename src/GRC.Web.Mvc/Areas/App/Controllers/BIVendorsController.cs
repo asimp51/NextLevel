@@ -13,7 +13,6 @@ using Abp.Extensions;
 namespace GRC.Web.Areas.App.Controllers
 {
     [Area("App")]
-    [AbpMvcAuthorize(AppPermissions.Pages_BIVendors)]
     public class BIVendorsController : GRCControllerBase
     {
         private readonly IBIVendorsAppService _biVendorsAppService;
@@ -34,7 +33,6 @@ namespace GRC.Web.Areas.App.Controllers
             return View(model);
         }
 
-        [AbpMvcAuthorize(AppPermissions.Pages_BIVendors_Create, AppPermissions.Pages_BIVendors_Edit)]
         public async Task<PartialViewResult> CreateOrEditModal(int? id)
         {
             GetBIVendorForEditOutput getBIVendorForEditOutput;

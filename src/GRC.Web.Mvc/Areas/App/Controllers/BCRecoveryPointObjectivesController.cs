@@ -13,7 +13,6 @@ using Abp.Extensions;
 namespace GRC.Web.Areas.App.Controllers
 {
     [Area("App")]
-    [AbpMvcAuthorize(AppPermissions.Pages_BCRecoveryPointObjectives)]
     public class BCRecoveryPointObjectivesController : GRCControllerBase
     {
         private readonly IBCRecoveryPointObjectivesAppService _bcRecoveryPointObjectivesAppService;
@@ -34,7 +33,6 @@ namespace GRC.Web.Areas.App.Controllers
             return View(model);
         }
 
-        [AbpMvcAuthorize(AppPermissions.Pages_BCRecoveryPointObjectives_Create, AppPermissions.Pages_BCRecoveryPointObjectives_Edit)]
         public async Task<PartialViewResult> CreateOrEditModal(int? id)
         {
             GetBCRecoveryPointObjectiveForEditOutput getBCRecoveryPointObjectiveForEditOutput;

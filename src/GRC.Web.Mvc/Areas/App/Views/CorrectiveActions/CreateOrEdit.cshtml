@@ -40,7 +40,7 @@
     } 
 
     .accordion .card .custcard {
-        background-color: #1ab3a3 !important;
+        background-color: #1DD1A1 !important;
         color: #fff !important;
     }
 </style>
@@ -53,7 +53,11 @@
             @(Model.IsEditMode ? (L("EditCorrectiveAction")) : L("CreateNewCorrectiveAction"))
         </small>
     </h1>
-    <a href="\App\CorrectiveActions\Index" class="btn btn-danger btn-sm mt-3 waves-effect waves-themed"><i class="fal fa-arrow-left"></i> @L("Home")</a>
+    <a href="javascript:void(0);" class="btn btn-outline-secondary btn-sm waves-effect waves-themed mt-3 chatp">
+        <img width="24px" src="/Images/conversation.png"> Communication Panel
+
+    </a>
+    <a href="\App\CorrectiveActions\Index" class="btn btn-danger btn-sm mt-3 ml-3 waves-effect waves-themed"><i class="fal fa-arrow-left"></i> @L("Home")</a>
 
 </div>
 
@@ -105,9 +109,8 @@
                             </span>
                         </a>
                     </div>
-                    <div id="js_pill_border_icon-1" class="collapse show" data-parent="#js_demo_accordion-3" style="">
+                    <div id="js_pill_border_icon-1" class="collapse show">
                         <div class="card-body">
-                            <div class="tab-pane fade active show" id="js_pill_border_icon-1" role="tabpanel" aria-labelledby="v-pills-home-tab">
                                 <div class="row mb-3">
                                     <div class="col-md-3">
                                         <label class="form-label"> @L("CARCode")* </label>
@@ -482,7 +485,6 @@
 
                                 </div>
 
-                            </div>
 
                             <!--ccc-->
                         </div>
@@ -502,7 +504,7 @@
                             </span>
                         </a>
                     </div>
-                    <div id="js_pill_border_icon-2" class="collapse " data-parent="#js_demo_accordion-3" style="">
+                    <div id="js_pill_border_icon-2" class="collapse" >
                         <div class="card-body">
 
                             <table align="center" class="radio-btn mt-4">
@@ -839,7 +841,7 @@
                             </span>
                         </a>
                     </div>
-                    <div id="js_pill_border_icon-3" class="collapse " data-parent="#js_demo_accordion-3" style="">
+                    <div id="js_pill_border_icon-3" class="collapse" >
                         <div class="card-body">
                             <div class="form-row">
                                 <div class="col-md-12">
@@ -1083,7 +1085,7 @@
                             </span>
                         </a>
                     </div>
-                    <div id="js_pill_border_icon-4" class="collapse collapsed" data-parent="#js_demo_accordion-3" style="">
+                    <div id="js_pill_border_icon-4" class="collapse">
                         <div class="card-body" @(Model.CorrectiveAction.Status >= 4 ? " " : "style=display:none")>
                             <div class="form-row mb-3">
                                 <div class="col-md-3">
@@ -1512,7 +1514,7 @@
                             </span>
                         </a>
                     </div>
-                    <div id="js_pill_border_icon-6" class="collapse " data-parent="#js_demo_accordion-3" style="">
+                    <div id="js_pill_border_icon-6" class="collapse">
                         <div class="card-body">
 
                             <div class="form-row" @(Model.CorrectiveAction.Status <= 7 ? "style=display:none" : " ")>
@@ -1762,7 +1764,7 @@
                             </span>
                         </a>
                     </div>
-                    <div id="js_pill_border_icon-7" class="collapse collapsed" data-parent="#js_demo_accordion-3" style="">
+                    <div id="js_pill_border_icon-7" class="collapse collapsed" >
                         <div class="card-body">
                             <div class="form-row">
                                 <div class="col-md-12 mb-3">

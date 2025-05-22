@@ -1017,7 +1017,9 @@
             //    conditionalPaging: true
             //};
             //$(table).dataTable(filesListOptions);
-            $(document).on("click", ".quiz", function () {
+            $(document).on("click", ".quiz", function (event) {
+                event.stopImmediatePropagation();
+
                 debugger
                 var path = this.id;
                 var title = this.title;

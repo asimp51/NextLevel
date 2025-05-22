@@ -24,7 +24,6 @@ using GraphQL;
 namespace GRC.Web.Areas.App.Controllers
 {
     [Area("App")]
-    [AbpMvcAuthorize(AppPermissions.Pages_BIProcesses)]
     public class BIProcessesController : GRCControllerBase
     {
         private readonly IBIProcessesAppService _biProcessesAppService;

@@ -428,24 +428,24 @@
                                                                 @if (itm.FileExtension == ".docx")
                                                                 {
 
-                                                                    <span><img width="20px" src="/images/docx.png" />@itm.FileName</span>
+                                                                    <span><img width="20px" class="mr-2" src="/images/docx.png" />@itm.FileName</span>
 
                                                                 }
                                                                 else if (itm.FileExtension == ".xlsx")
                                                                 {
-                                                                    <span><img width="20px" src="/images/xlsx.png" />@itm.FileName</span>
+                                                                    <span><img width="20px" class="mr-2" src="/images/xlsx.png" />@itm.FileName</span>
 
                                                                 }
                                                                 else if (itm.FileExtension == ".pptx")
                                                                 {
 
-                                                                    <span><img width="20px" src="/images/pptx.png" />@itm.FileName</span>
+                                                                    <span><img width="20px" class="mr-2" src="/images/pptx.png" />@itm.FileName</span>
 
                                                                 }
                                                                 else if (itm.FileExtension == ".pdf")
                                                                 {
 
-                                                                    <span><img width="20px" src="/images/pdf.png" />@itm.FileName</span>
+                                                                    <span><img width="20px" class="mr-2" src="/images/pdf.png" />@itm.FileName</span>
 
                                                                 }
                                                               @*   else
@@ -461,10 +461,10 @@
                                                             </td>
 
                                                             <td>
-                                                                <a asp-controller="Trainings" asp-action="ViewFile" asp-route-id="@itm.MasterRecordId" target="_blank" title="@itm.FileName" class="btn btn-primary mr-2">View</a>
+                                                                <a asp-controller="Trainings" asp-action="ViewFile" asp-route-id="@itm.MasterRecordId" target="_blank" title="@itm.FileName" class="btn btn-outline-dark waves-effect waves-themed quiz mr-2">View</a>
                                                                 @if(itm.IsValidJson)
                                                                 {
-                                                                <a id="@itm.FilePath" title="@itm.FileName" data-id="@itm.Id" class="btn btn-outline-dark waves-effect waves-themed quiz mr-2">Quiz</a>
+                                                                    <button id="@itm.FilePath" title="@itm.FileName" data-id="@itm.Id" class="btn btn-primary quiz mr-2">Quiz</button>
                                                                 }
 
                                                             </td>

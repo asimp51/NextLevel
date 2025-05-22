@@ -16,7 +16,6 @@ using System.Linq;
 namespace GRC.Web.Areas.App.Controllers
 {
     [Area("App")]
-    [AbpMvcAuthorize(AppPermissions.Pages_BCResources)]
     public class BCResourcesController : GRCControllerBase
     {
         private readonly IBCResourcesAppService _bcResourcesAppService;
@@ -62,7 +61,6 @@ namespace GRC.Web.Areas.App.Controllers
         }
         
 
-        [AbpMvcAuthorize(AppPermissions.Pages_BCResources_Create, AppPermissions.Pages_BCResources_Edit)]
         public async Task<PartialViewResult> CreateOrEditModal(int? id)
         {
             GetBCResourceForEditOutput getBCResourceForEditOutput;

@@ -13,7 +13,6 @@ using Abp.Extensions;
 namespace GRC.Web.Areas.App.Controllers
 {
     [Area("App")]
-    [AbpMvcAuthorize(AppPermissions.Pages_BCSoftwares)]
     public class BCSoftwaresController : GRCControllerBase
     {
         private readonly IBCSoftwaresAppService _bcSoftwaresAppService;
@@ -34,7 +33,6 @@ namespace GRC.Web.Areas.App.Controllers
             return View(model);
         }
 
-        [AbpMvcAuthorize(AppPermissions.Pages_BCSoftwares_Create, AppPermissions.Pages_BCSoftwares_Edit)]
         public async Task<PartialViewResult> CreateOrEditModal(int? id)
         {
             GetBCSoftwareForEditOutput getBCSoftwareForEditOutput;

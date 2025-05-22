@@ -13,7 +13,6 @@ using Abp.Extensions;
 namespace GRC.Web.Areas.App.Controllers
 {
     [Area("App")]
-    [AbpMvcAuthorize(AppPermissions.Pages_BCCriticalities)]
     public class BCCriticalitiesController : GRCControllerBase
     {
         private readonly IBCCriticalitiesAppService _bcCriticalitiesAppService;
@@ -34,7 +33,6 @@ namespace GRC.Web.Areas.App.Controllers
             return View(model);
         }
 
-        [AbpMvcAuthorize(AppPermissions.Pages_BCCriticalities_Create, AppPermissions.Pages_BCCriticalities_Edit)]
         public async Task<PartialViewResult> CreateOrEditModal(int? id)
         {
             GetBCCriticalityForEditOutput getBCCriticalityForEditOutput;

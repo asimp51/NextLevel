@@ -15,7 +15,6 @@ using System.Collections.Generic;
 namespace GRC.Web.Areas.App.Controllers
 {
     [Area("App")]
-    [AbpMvcAuthorize(AppPermissions.Pages_BCMatrixes)]
     public class BCMatrixesController : GRCControllerBase
     {
         private readonly IBCMatrixesAppService _bcMatrixesAppService;
@@ -36,7 +35,6 @@ namespace GRC.Web.Areas.App.Controllers
             return View(model);
         }
 
-        [AbpMvcAuthorize(AppPermissions.Pages_BCMatrixes_Create, AppPermissions.Pages_BCMatrixes_Edit)]
         public async Task<PartialViewResult> CreateOrEditModal(int? id)
         {
             GetBCMatrixForEditOutput getBCMatrixForEditOutput;

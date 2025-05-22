@@ -13,7 +13,6 @@ using Abp.Extensions;
 namespace GRC.Web.Areas.App.Controllers
 {
     [Area("App")]
-    [AbpMvcAuthorize(AppPermissions.Pages_Vendors)]
     public class VendorsController : GRCControllerBase
     {
         private readonly IVendorsAppService _vendorsAppService;
@@ -34,7 +33,6 @@ namespace GRC.Web.Areas.App.Controllers
             return View(model);
         }
 
-        [AbpMvcAuthorize(AppPermissions.Pages_Vendors_Create, AppPermissions.Pages_Vendors_Edit)]
         public async Task<PartialViewResult> CreateOrEditModal(int? id)
         {
             GetVendorForEditOutput getVendorForEditOutput;

@@ -212,25 +212,25 @@
             questionsContainer.empty();
 
             currentQuestions.forEach((question, index) => {
-                const instanceId = `${question.id}-${Date.now()}`;
+                const instanceId = `${question.Id}-${Date.now()}`;
 
                 const questionHtml = `
                     <div class="question-container" data-question-id="${instanceId}">
-                        <h5>Question ${index + 1}: ${question.text}</h5>
-                        ${question.options.map(option => `
+                        <h5>Question ${index + 1}: ${question.Text}</h5>
+                        ${question.Options.map(option => `
                             <div class="form-check">
                                 <input class="form-check-input option-input" type="radio"
                                        name="question-${instanceId}"
-                                       id="${option.id}"
-                                       value="${option.id}">
-                                <label class="form-check-label option-label" for="${option.id}">
-                                    ${option.text}
+                                       id="${option.Id}"
+                                       value="${option.Text}">
+                                <label class="form-check-label option-label" for="${option.Id}">
+                                    ${option.Text}
                                 </label>
                             </div>
                         `).join('')}
-                        <input type="hidden" class="correct-answer" value="${question.options.find(o => o.isCorrect)?.id || ''}">
-                        <input type="hidden" class="explanation" value="${question.explanation}">
-                        <input type="hidden" class="document-reference" value="${question.documentReference}">
+                        <input type="hidden" class="correct-answer" value="${question.Options.find(o => o.IsCorrect)?.Text || ''}">
+                        <input type="hidden" class="explanation" value="${question.Explanation}">
+                        <input type="hidden" class="document-reference" value="${question.DocumentReference}">
                     </div>
                 `;
 
