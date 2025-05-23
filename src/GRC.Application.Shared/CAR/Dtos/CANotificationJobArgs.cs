@@ -16,7 +16,7 @@ namespace GRC.CAR.Dtos
         public long? UserId { get; set; }
         public long? SenderId { get; set; }
         public string HostEmail { get; set; }
-
+        public int? Status { get; set; }
         public CreateOrEditCorrectiveActionDto Corrective { get; set; }
         
 
