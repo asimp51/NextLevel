@@ -1767,7 +1767,7 @@ namespace GRC.CAR
                         TenantId = (int?)AbpSession.TenantId,
                         Corrective = input,
                         UserId = itm.Id,
-                        NotificationType = 1,
+                        NotificationType = 4,
                         SenderId = AbpSession.UserId
                     });
 

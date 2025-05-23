@@ -16,6 +16,7 @@ using GRC.Authorization.Roles;
 using GRC.Authorization.Users;
 using GRC.Authorization.Users.Importing;
 using GRC.CAR.Dtos;
+using GRC.HSE;
 using GRC.Notifications;
 using GRC.Storage;
 using Microsoft.AspNetCore.Identity;
@@ -68,90 +69,63 @@ namespace GRC.CAR.CorrectiveActionNotification
 
         protected override async Task ExecuteAsync(CANotificationJobArgs args)
         {
-            // var users = GetUserListFromExcelOrNull(args);
-
-            SendEmailNotification(args);
+            await SendEmailNotification(args); // properly awaited
         }
 
-
-        private async void SendEmailNotification(CANotificationJobArgs args)
+        private async Task SendEmailNotification(CANotificationJobArgs args)
         {
-
-
             using (var uow = _unitOfWorkManager.Begin())
             {
                 using (CurrentUnitOfWork.SetTenantId(args.TenantId))
                 {
-
                     try
                     {
-                         SendNotificationAsync(args);
+                        await SendNotificationAsync(args); // properly awaited
                     }
-                    catch (UserFriendlyException exception)
+                    catch (Exception ex)
                     {
-                        // user.Exception = exception.Message;
-                        // invalidUsers.Add(user);
+                        Logger.Error("Notification failed", ex);
                     }
-                    catch (Exception exception)
-                    {
-                        //  user.Exception = exception.ToString();
-                        //  invalidUsers.Add(user);
-                    }
-
                 }
-                uow.Complete();
+
+                await uow.CompleteAsync(); // only called after all awaits complete
             }
         }
 
         private async Task SendNotificationAsync(CANotificationJobArgs args)
         {
-            //   var tenantId = CurrentUnitOfWork.GetTenantId();
+            var sender = await UserManager.GetUserByIdAsync(args.SenderId.Value);
+            var receiver = await UserManager.GetUserByIdAsync(args.UserId.Value);
 
-            //   await UserManager.InitializeOptionsAsync(tenantId);
-            User usermain = new User();
-            List<Attendee> Attendees = new List<Attendee>();
-            using (var uow = _unitOfWorkManager.Begin())
+            // In-app notification
+            await _appNotifier.SendMessageAsync(
+                receiver.ToUserIdentifier(),
+                $"A New Corrective Action '{args.Corrective.AutoCode}' has been assigned to you by {sender.FullName}",
+                NotificationSeverity.Info
+            );
+
+            //  Email preparation
+            var mailMessage = new StringBuilder();
+
+            mailMessage = await _userEmailer.RepalceNotificationBody(args.NotificationType, args.TenantId);
+            mailMessage.Replace("{EMAIL_TITLE}", "NEW CORRECTIVE ACTION");
+            mailMessage.Replace("{FullName}", receiver.FullName);
+            mailMessage.Replace("{Sender}", sender.FullName);
+           // mailMessage.Replace("{Date}", args.Corrective.CorrectionDueDate.Value.ToString("dd/MM/yyyy"));
+            mailMessage.Replace("{Task_Title}", args.Corrective.CorrectiveDescription);
+            mailMessage.Replace("{THIS_YEAR}", DateTime.Now.Year.ToString());
+
+            MailMessage mail = new MailMessage
             {
-                using (CurrentUnitOfWork.SetTenantId(args.TenantId))
-                {
-
-                    usermain = await UserManager.GetUserByIdAsync(args.SenderId.Value);
-
-
-
-                    var userInfo = await UserManager.GetUserByIdAsync(args.UserId.Value);
-                    await _appNotifier.SendMessageAsync(userInfo.ToUserIdentifier(), "A New Corrective Action '" + args.Corrective.CorrectionDescription + "' has been assigned to you by " + usermain.FullName, NotificationSeverity.Info);
-
-                    var mailMessage = new StringBuilder();
-
-                    mailMessage = await _userEmailer.RepalceNotificationBody(args.NotificationType, args.TenantId);
-                    mailMessage.Replace("{EMAIL_TITLE}", "NEW CORRECTIVE ACTION NOTIFICATION");
-                    mailMessage.Replace("{FullName}", userInfo.FullName);
-                    //mailMessage.Replace("{Priority}", (args.Corrective.Priority == 1 ? "low priority" : args.Corrective.Priority == 2 ? "medium priority" : args.Corrective.Priority == 3 ? "high priority" : "urgent priority"));
-                    mailMessage.Replace("{Sender}", usermain.FullName);
-                    mailMessage.Replace("{Date}", args.Corrective.CorrectionDueDate.Value.ToString("dd/MM/yyyy"));
-                    mailMessage.Replace("{Task_Title}", args.Corrective.CorrectionDescription);
-                    mailMessage.Replace("{THIS_YEAR}", DateTime.Now.Year.ToString());
-
-                    MailMessage mail = new MailMessage
-                    {
-                        Subject = "NEW CORRECTIVE ACTION NOTIFICATION",
-                        Body = mailMessage.ToString(),
-                        IsBodyHtml = true,
-                        To = { userInfo.EmailAddress },
-                        From = new MailAddress(usermain.EmailAddress)
-                    };
-
-
-                    await _emailSender.SendAsync(mail);
-
-
-                }
-                uow.Complete();
-
-            }
+                Subject = "NEW CORRECTIVE ACTION",
+                Body = mailMessage.ToString(),
+                IsBodyHtml = true,
+                To = { receiver.EmailAddress },
+                From = new MailAddress(sender.EmailAddress)
+            };
+            await _emailSender.SendAsync(mail);
         }
-        
+
     }
 
 }
