@@ -32,6 +32,9 @@ using GRC.Web.Areas.App.PredefinedReports;
 using GRC.RiskManagement;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
+using Microsoft.EntityFrameworkCore;
+using GRC.Inspection.Dtos;
+using DevExpress.XtraReports.UI;
 
 namespace GRC.Web.Areas.App.Controllers
 {
@@ -48,8 +51,8 @@ namespace GRC.Web.Areas.App.Controllers
         private readonly IContextIssuesAppService _contextIssuesAppService;
         private readonly ISectorsAppService _sectorsAppService;
         private readonly IConfigurationRoot _appConfiguration;
-
-        public ContextOfOrganizationsController(IAppConfigurationAccessor configurationAccessor,ISectorsAppService sectorsAppService,IRepository<ContextImpact> contextImpactRepository,IRepository<ContextIssue> contextIssueRepository,IRepository<InterestedPartyIssue> interestedPartyIssueRepository,IRepository<InterestedParty> interestedPartyRepository,IContextIssuesAppService contextIssuesAppService,IRepository<OrganizationUnit, long> lookup_organizationUnitRepository,IRepository<ContextOfOrganization> contextOfOrganizationRepository)
+        private readonly IRepository<Sector> _sectorRepository;
+        public ContextOfOrganizationsController(IAppConfigurationAccessor configurationAccessor,ISectorsAppService sectorsAppService,IRepository<ContextImpact> contextImpactRepository,IRepository<ContextIssue> contextIssueRepository,IRepository<InterestedPartyIssue> interestedPartyIssueRepository,IRepository<InterestedParty> interestedPartyRepository,IContextIssuesAppService contextIssuesAppService,IRepository<OrganizationUnit, long> lookup_organizationUnitRepository,IRepository<ContextOfOrganization> contextOfOrganizationRepository, IRepository<Sector> sectorRepository)
         {
             _sectorsAppService = sectorsAppService;
             _contextOfOrganizationRepository = contextOfOrganizationRepository;
@@ -60,7 +63,7 @@ namespace GRC.Web.Areas.App.Controllers
             _contextIssueRepository = contextIssueRepository;
             _contextImpactRepository = contextImpactRepository;
             _appConfiguration = configurationAccessor.Configuration;
-
+            _sectorRepository = sectorRepository;
         }
         [AbpMvcAuthorize(AppPermissions.Pages_ContextOfOrganizations_Create, AppPermissions.Pages_ContextOfOrganizations_Edit)]
         public async Task<ActionResult> Index()
@@ -242,41 +245,11 @@ namespace GRC.Web.Areas.App.Controllers
 
             var report = new OrganizationalContextReport();
             GetOrganizationUnitForEditOutput getOrganizationUnitForEditOutput;
-            getOrganizationUnitForEditOutput = await _contextIssuesAppService.GetContextOfOrganizationReport(Id);
-
-            if(getOrganizationUnitForEditOutput != null)
+            getOrganizationUnitForEditOutput = await _contextIssuesAppService.GetContextOfOrganizationReport(Id);            
+            if (getOrganizationUnitForEditOutput != null)
             {
                 var analyses = JsonConvert.DeserializeObject<List<AnalysisModel>>(getOrganizationUnitForEditOutput.ContextOfOrganization.SWOTData);
-                //var collection = new GetContextOrganizationReportDto { Analyses = JsonConvert.DeserializeObject<List<AnalysisModel>>(getOrganizationUnitForEditOutput.ContextOfOrganization.SWOTData) };
-
-                //var json = getOrganizationUnitForEditOutput.ContextOfOrganization.SWOTData;
-                //var token = JToken.Parse(json);
-                //var swotData = token is JArray array ? array[1] as JObject : token as JObject;
-
-                //var factors = new Factors
-                //{
-                //    Strengths = swotData["factors"]["strengths"]?.Select(s => new FactorItem
-                //    {
-                //        Id = s["id"]?.ToString(),
-                //        Text = s["text"]?.ToString()
-                //    }).ToList(),
-                //    Weaknesses = swotData["factors"]["weaknesses"]?.Select(d => new FactorItem
-                //    {
-                //        Id = d["id"]?.ToString(),
-                //        Text = d["text"]?.ToString()
-                //    }).ToList(),
-                //    Opportunities = swotData["factors"]["opportunities"]?.Select(f => new FactorItem
-                //    {
-                //        Id = f["id"]?.ToString(),
-                //        Text = f["text"]?.ToString()
-                //    }).ToList(),
-                //    Threats = swotData["factors"]["threats"]?.Select(w => new FactorItem
-                //    {
-                //        Id = w["id"]?.ToString(),
-                //        Text = w["text"]?.ToString()
-                //    }).ToList(),
-                //};
-
+                var pestelAnalyses = JsonConvert.DeserializeObject<List<PestelAnalysisModel>>(getOrganizationUnitForEditOutput.ContextOfOrganization.PESTELData);
 
                 var viewModel = new GetContextOrganizationReportDto()
                 {
@@ -287,10 +260,28 @@ namespace GRC.Web.Areas.App.Controllers
                     SectorsList = await _contextIssuesAppService.GetAllSector(),
                     ContextUserList = await _contextIssuesAppService.UserListWithDepartment(),
                     Analyses = analyses,
+                    PestelAnalyses = pestelAnalyses,
+                    SectorName = await _sectorRepository.GetAll().Where(x=>x.Id == (int)getOrganizationUnitForEditOutput.ContextOfOrganization.Sector).Select(x=>x.Title).FirstOrDefaultAsync(),
+                    SwotStrength = analyses.SelectMany(a => a.Factors.Strengths).ToList(),
+                    SwotThreats = analyses.SelectMany(a => a.Factors.Threats).ToList(),
+                    SwotWeakness = analyses.SelectMany(a => a.Factors.Weaknesses).ToList(),
+                    SwotOpportunites = analyses.SelectMany(a => a.Factors.Opportunities).ToList(),
+                    PestelEconomic = pestelAnalyses.SelectMany(a => a.Factors.Economic).ToList(),
+                    PestelLegal = pestelAnalyses.SelectMany(a => a.Factors.Legal).ToList(),
+                    PestelSocial = pestelAnalyses.SelectMany(a => a.Factors.Social).ToList(),
+                    PestelEnvironmental = pestelAnalyses.SelectMany(a => a.Factors.Environmental).ToList(),
+                    PestelPolitical = pestelAnalyses.SelectMany(a => a.Factors.Political).ToList(),
+                    PestelTechnological = pestelAnalyses.SelectMany(a => a.Factors.Technological).ToList(),
+
                 };
-                //report.Parameters["TenantId"].Value = AbpSession.TenantId ?? 0;
-                //report.Parameters["UserId"].Value = AbpSession.UserId ?? 0;
-                report.DataSource = viewModel;
+                report.Parameters["TenantId"].Value = AbpSession.TenantId ?? 0;
+                report.Parameters["UserId"].Value = AbpSession.UserId ?? 0;
+
+                report.DataSource = new List<GetContextOrganizationReportDto> { viewModel };
+
+                //var swotSubreport = new SwotSubReport();
+                //swotSubreport.DataSource = viewModel.Analyses;               
+
                 return View(report);
             }
             else

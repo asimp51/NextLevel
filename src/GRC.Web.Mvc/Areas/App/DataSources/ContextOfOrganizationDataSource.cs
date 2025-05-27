@@ -27,6 +27,18 @@ namespace GRC.Web.Areas.App.DataSources
         public List<Organizations.Dto.Standards> StandardList { get; set; }
         public IEnumerable<Employee> ContextUserList { get; set; }
 
-        public Factors FactorsList { get; set; }
+        public List<AnalysisModel> Analyses { get; set; } = new List<AnalysisModel>();
+        public List<PestelAnalysisModel> PestelAnalyses { get; set; } = new List<PestelAnalysisModel>();
+        public string SectorName { get; set; }
+        public List<FactorItem> SwotStrength { get; set; }
+        public List<FactorItem> SwotWeakness { get; set; }
+        public List<FactorItem> SwotOpportunites { get; set; }
+        public List<FactorItem> SwotThreats { get; set; }
+        public List<PestelFactorItem> PestelPolitical { get; set; }
+        public List<PestelFactorItem> PestelEconomic { get; set; }
+        public List<PestelFactorItem> PestelSocial { get; set; }
+        public List<PestelFactorItem> PestelTechnological { get; set; }
+        public List<PestelFactorItem> PestelEnvironmental { get; set; }
+        public List<PestelFactorItem> PestelLegal { get; set; }
     }
 }
