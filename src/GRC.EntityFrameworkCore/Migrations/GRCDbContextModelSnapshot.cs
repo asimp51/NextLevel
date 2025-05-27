@@ -13101,6 +13101,9 @@ namespace GRC.Migrations
                     b.Property<int?>("Type")
                         .HasColumnType("int");
 
+                    b.Property<int?>("Weightage")
+                        .HasColumnType("int");
+
                     b.HasKey("Id");
 
                     b.HasIndex("AssignedTo");
@@ -13868,6 +13871,9 @@ namespace GRC.Migrations
 
                     b.Property<long?>("UserId")
                         .HasColumnType("bigint");
+
+                    b.Property<int?>("Weightage")
+                        .HasColumnType("int");
 
                     b.HasKey("Id");
 
