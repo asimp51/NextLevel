@@ -12,14 +12,19 @@ using Abp.Net.Mail;
 using Abp.Notifications;
 using Abp.ObjectMapping;
 using Abp.UI;
+using DocumentFormat.OpenXml.Bibliography;
+using DocumentFormat.OpenXml.Office2010.Excel;
+using DocumentFormat.OpenXml.Spreadsheet;
 using GRC.Authorization.Roles;
 using GRC.Authorization.Users;
 using GRC.Authorization.Users.Importing;
 using GRC.CAR.Dtos;
+using GRC.Common;
 using GRC.HSE;
 using GRC.Notifications;
 using GRC.Storage;
 using Microsoft.AspNetCore.Identity;
+using NPOI.SS.Formula.Functions;
 
 namespace GRC.CAR.CorrectiveActionNotification
 {
@@ -94,36 +99,441 @@ namespace GRC.CAR.CorrectiveActionNotification
 
         private async Task SendNotificationAsync(CANotificationJobArgs args)
         {
-            var sender = await UserManager.GetUserByIdAsync(args.SenderId.Value);
-            var receiver = await UserManager.GetUserByIdAsync(args.UserId.Value);
-
-            // In-app notification
-            await _appNotifier.SendMessageAsync(
-                receiver.ToUserIdentifier(),
-                $"A New Corrective Action '{args.Corrective.AutoCode}' has been assigned to you by {sender.FullName}",
-                NotificationSeverity.Info
-            );
-
-            //  Email preparation
-            var mailMessage = new StringBuilder();
-
-            mailMessage = await _userEmailer.RepalceNotificationBody(args.NotificationType, args.TenantId);
-            mailMessage.Replace("{EMAIL_TITLE}", "NEW CORRECTIVE ACTION");
-            mailMessage.Replace("{FullName}", receiver.FullName);
-            mailMessage.Replace("{Sender}", sender.FullName);
-           // mailMessage.Replace("{Date}", args.Corrective.CorrectionDueDate.Value.ToString("dd/MM/yyyy"));
-            mailMessage.Replace("{Task_Title}", args.Corrective.CorrectiveDescription);
-            mailMessage.Replace("{THIS_YEAR}", DateTime.Now.Year.ToString());
-
-            MailMessage mail = new MailMessage
+            
+            if(args.Status.Value==10)
             {
-                Subject = "NEW CORRECTIVE ACTION",
-                Body = mailMessage.ToString(),
-                IsBodyHtml = true,
-                To = { receiver.EmailAddress },
-                From = new MailAddress(sender.EmailAddress)
-            };
-            await _emailSender.SendAsync(mail);
+                var sender = await UserManager.GetUserByIdAsync(args.SenderId.Value);
+                var receiver = await UserManager.GetUserByIdAsync(args.Corrective.CreatorUserId.Value);
+                await _appNotifier.SendMessageAsync(
+                receiver.ToUserIdentifier(),
+                $"The Corrective Action {args.Corrective.AutoCode} you submitted has been rejected by the {sender.FullName} .",NotificationSeverity.Info );
+
+                var rejectedMessage = $"Corrective Action ({args.Corrective.AutoCode}) you submitted has been rejected by the reviewer.";
+                //  Email preparation
+                var mailMessageRejection = new StringBuilder();
+
+                mailMessageRejection = await _userEmailer.RepalceNotificationBody(args.NotificationType, args.TenantId);
+                mailMessageRejection.Replace("{EMAIL_TITLE}", "CORRECTIVE ACTION REJECTED – " + args.Corrective.AutoCode );
+                mailMessageRejection.Replace("{FullName}", receiver.FullName);
+                mailMessageRejection.Replace("{Sender}", sender.FullName);
+                // mailMessage.Replace("{Date}", args.Corrective.CorrectionDueDate.Value.ToString("dd/MM/yyyy"));
+                mailMessageRejection.Replace("{Coorective_Title}", rejectedMessage);
+                mailMessageRejection.Replace("{THIS_YEAR}", DateTime.Now.Year.ToString());
+
+                MailMessage mailRejection = new MailMessage
+                {
+                    Subject = "CORRECTIVE ACTION REJECTED – " + args.Corrective.AutoCode,
+                    Body = mailMessageRejection.ToString(),
+                    IsBodyHtml = true,
+                    To = { receiver.EmailAddress },
+                    From = new MailAddress(sender.EmailAddress)
+                };
+                await _emailSender.SendAsync(mailRejection);
+            }
+            else if(args.Status.Value == 2)
+            {
+                var sender = await UserManager.GetUserByIdAsync(args.SenderId.Value);
+                var receiver = await UserManager.GetUserByIdAsync(args.Corrective.CreatorUserId.Value);
+                await _appNotifier.SendMessageAsync(
+                receiver.ToUserIdentifier(),
+                $"The Corrective Action {args.Corrective.AutoCode} you submitted has been reassigned by the {sender.FullName} .", NotificationSeverity.Info);
+
+                var reviewedAndReasignedMessage = $"Corrective Action ({args.Corrective.AutoCode}) has been reassigned to you for your review, analysis, and further action.";
+                //  Email preparation
+                var mailMessageReviewedAndReasigned = new StringBuilder();
+
+                mailMessageReviewedAndReasigned = await _userEmailer.RepalceNotificationBody(args.NotificationType, args.TenantId);
+                mailMessageReviewedAndReasigned.Replace("{EMAIL_TITLE}", "CORRECTIVE ACTION REASSIGNED –" + args.Corrective.AutoCode);
+                mailMessageReviewedAndReasigned.Replace("{FullName}", receiver.FullName);
+                mailMessageReviewedAndReasigned.Replace("{Sender}", sender.FullName);
+                // mailMessage.Replace("{Date}", args.Corrective.CorrectionDueDate.Value.ToString("dd/MM/yyyy"));
+                mailMessageReviewedAndReasigned.Replace("{Coorective_Title}", reviewedAndReasignedMessage);
+                mailMessageReviewedAndReasigned.Replace("{THIS_YEAR}", DateTime.Now.Year.ToString());
+
+                MailMessage mailReviewedAndReasigned = new MailMessage
+                {
+                    Subject = "CORRECTIVE ACTION REASSIGNED –" + args.Corrective.AutoCode,
+                    Body = mailMessageReviewedAndReasigned.ToString(),
+                    IsBodyHtml = true,
+                    To = { receiver.EmailAddress },
+                    From = new MailAddress(sender.EmailAddress)
+                };
+                await _emailSender.SendAsync(mailReviewedAndReasigned);
+            }
+            else if (args.Status.Value == 3)
+            {
+                var sender = await UserManager.GetUserByIdAsync(args.SenderId.Value);
+                var receiver = await UserManager.GetUserByIdAsync(args.UserId.Value);
+                await _appNotifier.SendMessageAsync(receiver.ToUserIdentifier(), $"You have been assigned the role of administrator for a corrective action.", NotificationSeverity.Info);
+
+                var ReasignedMessage = $"Corrective Action ({args.Corrective.AutoCode}) has been reassigned to you for your review, analysis, and further action.";
+                //  Email preparation
+                var mailMessageReasigned = new StringBuilder();
+
+                mailMessageReasigned = await _userEmailer.RepalceNotificationBody(args.NotificationType, args.TenantId);
+                mailMessageReasigned.Replace("{EMAIL_TITLE}", "CORRECTIVE ACTION REASSIGNED – " + args.Corrective.AutoCode);
+                mailMessageReasigned.Replace("{FullName}", receiver.FullName);
+                mailMessageReasigned.Replace("{Sender}", sender.FullName);
+                // mailMessage.Replace("{Date}", args.Corrective.CorrectionDueDate.Value.ToString("dd/MM/yyyy"));
+                mailMessageReasigned.Replace("{Coorective_Title}", ReasignedMessage);
+                mailMessageReasigned.Replace("{THIS_YEAR}", DateTime.Now.Year.ToString());
+
+                MailMessage mailReasigned = new MailMessage
+                {
+                    Subject = "CORRECTIVE ACTION REASSIGNED –" + args.Corrective.AutoCode,
+                    Body = mailMessageReasigned.ToString(),
+                    IsBodyHtml = true,
+                    To = { receiver.EmailAddress },
+                    From = new MailAddress(sender.EmailAddress)
+                };
+                await _emailSender.SendAsync(mailReasigned);
+            }
+            else if (args.Status.Value == 4)
+            {
+                var sender = await UserManager.GetUserByIdAsync(args.SenderId.Value);
+                var receiver = await UserManager.GetUserByIdAsync(args.UserId.Value);
+                await _appNotifier.SendMessageAsync(receiver.ToUserIdentifier(), $"You have been assigned to take containment / correction actions for Corrective Action ID {args.Corrective.AutoCode} You have until  23/05/2025 to complete it.Please report any issues or questions to the task assignor", NotificationSeverity.Info);
+                
+                var ReasignedMessage = $"You have been assigned to take containment / correction actions for Corrective Action ID ({args.Corrective.AutoCode}) You have until  23/05/2025 to complete it.Please report any issues or questions to the task assignor";
+                //  Email preparation
+                var mailMessageReasigned = new StringBuilder();
+
+                mailMessageReasigned = await _userEmailer.RepalceNotificationBody(args.NotificationType, args.TenantId);
+                mailMessageReasigned.Replace("{EMAIL_TITLE}", "CORRECTIVE ACTION ASSIGNED" + args.Corrective.AutoCode + "FOR CORRECTION");
+                mailMessageReasigned.Replace("{FullName}", receiver.FullName);
+                mailMessageReasigned.Replace("{Sender}", sender.FullName);
+                // mailMessage.Replace("{Date}", args.Corrective.CorrectionDueDate.Value.ToString("dd/MM/yyyy"));
+                mailMessageReasigned.Replace("{Coorective_Title}", ReasignedMessage);
+                mailMessageReasigned.Replace("{THIS_YEAR}", DateTime.Now.Year.ToString());
+
+                MailMessage mailReasigned = new MailMessage
+                {
+                    Subject = "CORRECTIVE ACTION ASSIGNED" + args.Corrective.AutoCode + "FOR CORRECTION",
+                    Body = mailMessageReasigned.ToString(),
+                    IsBodyHtml = true,
+                    To = { receiver.EmailAddress },
+                    From = new MailAddress(sender.EmailAddress)
+                };
+                await _emailSender.SendAsync(mailReasigned);
+            } 
+             else if (args.Status.Value == 5)
+            {
+                var sender = await UserManager.GetUserByIdAsync(args.SenderId.Value);
+                var receiver = await UserManager.GetUserByIdAsync(args.UserId.Value);
+                await _appNotifier.SendMessageAsync(receiver.ToUserIdentifier(), $"You have been assigned to review and verify the containment / correction actions for Corrective Action ID {args.Corrective.AutoCode} You have until  23/05/2025 to complete it.Please report any issues or questions to the task assignor.", NotificationSeverity.Info);
+                
+                var ReasignedMessage = $"You have been assigned to review and verify the containment/ correction for Corrective Action ID ({args.Corrective.AutoCode}) You have until  23/05/2025 to complete it.Please report any issues or questions to the task assignor.";
+                //  Email preparation
+                var mailMessageReasigned = new StringBuilder();
+
+                mailMessageReasigned = await _userEmailer.RepalceNotificationBody(args.NotificationType, args.TenantId);
+                mailMessageReasigned.Replace("{EMAIL_TITLE}", "CORRECTIVE ACTION ASSIGNED " + args.Corrective.AutoCode + "FOR VERIFICATION OF CORRECTION");
+                mailMessageReasigned.Replace("{FullName}", receiver.FullName);
+                mailMessageReasigned.Replace("{Sender}", sender.FullName);
+                // mailMessage.Replace("{Date}", args.Corrective.CorrectionDueDate.Value.ToString("dd/MM/yyyy"));
+                mailMessageReasigned.Replace("{Coorective_Title}", ReasignedMessage);
+                mailMessageReasigned.Replace("{THIS_YEAR}", DateTime.Now.Year.ToString());
+
+                MailMessage mailReasigned = new MailMessage
+                {
+                    Subject = "CORRECTIVE ACTION ASSIGNED " + args.Corrective.AutoCode + "FOR VERIFICATION OF CORRECTION",
+                    Body = mailMessageReasigned.ToString(),
+                    IsBodyHtml = true,
+                    To = { receiver.EmailAddress },
+                    From = new MailAddress(sender.EmailAddress)
+                };
+                await _emailSender.SendAsync(mailReasigned);
+            }
+            else if (args.Status.Value == 6)
+            {
+                var sender = await UserManager.GetUserByIdAsync(args.SenderId.Value);
+                var receiver = await UserManager.GetUserByIdAsync(args.UserId.Value);
+                await _appNotifier.SendMessageAsync(receiver.ToUserIdentifier(), $"Investigate and determine the root cause for Corrective Action ID {args.Corrective.AutoCode}. You have until  23/05/2025 to complete it.Please report any issues or questions to the task assignor.", NotificationSeverity.Info);
+                
+                var ReasignedMessage = $"Investigate and determine the root cause for Corrective Action ID ({args.Corrective.AutoCode}). You have until  23/05/2025 to complete it.Please report any issues or questions to the task assignor.";
+                //  Email preparation
+                var mailMessageReasigned = new StringBuilder();
+
+                mailMessageReasigned = await _userEmailer.RepalceNotificationBody(args.NotificationType, args.TenantId);
+                mailMessageReasigned.Replace("{EMAIL_TITLE}", "CORRECTIVE ACTION ASSIGNED " + args.Corrective.AutoCode + "FOR INVESTIGATION");
+                mailMessageReasigned.Replace("{FullName}", receiver.FullName);
+                mailMessageReasigned.Replace("{Sender}", sender.FullName);
+                // mailMessage.Replace("{Date}", args.Corrective.CorrectionDueDate.Value.ToString("dd/MM/yyyy"));
+                mailMessageReasigned.Replace("{Coorective_Title}", ReasignedMessage);
+                mailMessageReasigned.Replace("{THIS_YEAR}", DateTime.Now.Year.ToString());
+
+                MailMessage mailReasigned = new MailMessage
+                {
+                    Subject = "CORRECTIVE ACTION ASSIGNED " + args.Corrective.AutoCode + "FOR INVESTIGATION",
+                    Body = mailMessageReasigned.ToString(),
+                    IsBodyHtml = true,
+                    To = { receiver.EmailAddress },
+                    From = new MailAddress(sender.EmailAddress)
+                };
+                await _emailSender.SendAsync(mailReasigned);
+            }
+            else if (args.Status.Value == 8)
+            {
+                var sender = await UserManager.GetUserByIdAsync(args.SenderId.Value);
+                var receiver = await UserManager.GetUserByIdAsync(args.UserId.Value);
+                await _appNotifier.SendMessageAsync(receiver.ToUserIdentifier(), $"You have been assigned to review and approve the proposed corrective actions for Corrective Action ID  {args.Corrective.AutoCode}. You have until  23/05/2025 to complete it.Please report any issues or questions to the task assignor.", NotificationSeverity.Info);
+
+                var ReasignedMessage = $"You have been assigned to review and approve the proposed corrective actions for Corrective Action ID  ({args.Corrective.AutoCode}). You have until  23/05/2025 to complete it.Please report any issues or questions to the task assignor.";
+                //  Email preparation
+                var mailMessageReasigned = new StringBuilder();
+
+                mailMessageReasigned = await _userEmailer.RepalceNotificationBody(args.NotificationType, args.TenantId);
+                mailMessageReasigned.Replace("{EMAIL_TITLE}", "CORRECTIVE ACTION ASSIGNED " + args.Corrective.AutoCode + "FOR APPROVAL OF PROPOSED ACTIONS");
+                mailMessageReasigned.Replace("{FullName}", receiver.FullName);
+                mailMessageReasigned.Replace("{Sender}", sender.FullName);
+                // mailMessage.Replace("{Date}", args.Corrective.CorrectionDueDate.Value.ToString("dd/MM/yyyy"));
+                mailMessageReasigned.Replace("{Coorective_Title}", ReasignedMessage);
+                mailMessageReasigned.Replace("{THIS_YEAR}", DateTime.Now.Year.ToString());
+
+                MailMessage mailReasigned = new MailMessage
+                {
+                    Subject = "CORRECTIVE ACTION ASSIGNED " + args.Corrective.AutoCode + "FOR APPROVAL OF PROPOSED ACTIONS",
+                    Body = mailMessageReasigned.ToString(),
+                    IsBodyHtml = true,
+                    To = { receiver.EmailAddress },
+                    From = new MailAddress(sender.EmailAddress)
+                };
+                await _emailSender.SendAsync(mailReasigned);
+            }
+            else if (args.Status.Value == 9)
+            {
+                var sender = await UserManager.GetUserByIdAsync(args.SenderId.Value);
+                var receiver = await UserManager.GetUserByIdAsync(args.UserId.Value);
+                await _appNotifier.SendMessageAsync(receiver.ToUserIdentifier(), $"You have been assigned to implement the approved corrective actions related to Corrective Action ID {args.Corrective.AutoCode}. You have until  23/05/2025 to complete it.Please report any issues or questions to the task assignor.", NotificationSeverity.Info);
+
+                var implementationMessage = $"You have been assigned to implement the approved corrective actions related to Corrective Action ID ({args.Corrective.AutoCode}). You have until  23/05/2025 to complete it.Please report any issues or questions to the task assignor.";
+                //  Email preparation
+                var mailMessageReasigned = new StringBuilder();
+
+                mailMessageReasigned = await _userEmailer.RepalceNotificationBody(args.NotificationType, args.TenantId);
+                mailMessageReasigned.Replace("{EMAIL_TITLE}", "CORRECTIVE ACTION ASSIGNED " + args.Corrective.AutoCode + "FOR IMPLEMENTATION");
+                mailMessageReasigned.Replace("{FullName}", receiver.FullName);
+                mailMessageReasigned.Replace("{Sender}", sender.FullName);
+                // mailMessage.Replace("{Date}", args.Corrective.CorrectionDueDate.Value.ToString("dd/MM/yyyy"));
+                mailMessageReasigned.Replace("{Corrective_Title}", implementationMessage);
+                mailMessageReasigned.Replace("{THIS_YEAR}", DateTime.Now.Year.ToString());
+
+                MailMessage mailReasigned = new MailMessage
+                {
+                    Subject = "CORRECTIVE ACTION ASSIGNED " + args.Corrective.AutoCode + "FOR IMPLEMENTATION",
+                    Body = mailMessageReasigned.ToString(),
+                    IsBodyHtml = true,
+                    To = { receiver.EmailAddress },
+                    From = new MailAddress(sender.EmailAddress)
+                };
+                await _emailSender.SendAsync(mailReasigned);
+            }
+            else if (args.Status.Value == 38)
+            {
+                var sender = await UserManager.GetUserByIdAsync(args.SenderId.Value);
+                var receiver = await UserManager.GetUserByIdAsync(args.UserId.Value);
+                await _appNotifier.SendMessageAsync(receiver.ToUserIdentifier(), $"You have been assigned to review and verify the effectiveness of Corrective Action ID {args.Corrective.AutoCode}.Confirm completion in the system. You have until  23/05/2025 to complete it.Please report any issues or questions to the task assignor.", NotificationSeverity.Info);
+
+                var ReasignedMessage = $"You have been assigned to review and verify the effectiveness of Corrective Action ID ({args.Corrective.AutoCode}). You have until  23/05/2025 to complete it.Please report any issues or questions to the task assignor.";
+                //  Email preparation
+                var mailMessageReasigned = new StringBuilder();
+
+                mailMessageReasigned = await _userEmailer.RepalceNotificationBody(args.NotificationType, args.TenantId);
+                mailMessageReasigned.Replace("{EMAIL_TITLE}", "CORRECTIVE ACTION ASSIGNED " + args.Corrective.AutoCode + ") FOR VERIFICATION");
+                mailMessageReasigned.Replace("{FullName}", receiver.FullName);
+                mailMessageReasigned.Replace("{Sender}", sender.FullName);
+                // mailMessage.Replace("{Date}", args.Corrective.CorrectionDueDate.Value.ToString("dd/MM/yyyy"));
+                mailMessageReasigned.Replace("{Coorective_Title}", ReasignedMessage);
+                mailMessageReasigned.Replace("{THIS_YEAR}", DateTime.Now.Year.ToString());
+
+                MailMessage mailReasigned = new MailMessage
+                {
+                    Subject = "CORRECTIVE ACTION ASSIGNED " + args.Corrective.AutoCode + ") FOR VERIFICATION",
+                    Body = mailMessageReasigned.ToString(),
+                    IsBodyHtml = true,
+                    To = { receiver.EmailAddress },
+                    From = new MailAddress(sender.EmailAddress)
+                };
+                await _emailSender.SendAsync(mailReasigned);
+            }
+            else if (args.Status.Value == 39)
+            {
+                var sender = await UserManager.GetUserByIdAsync(args.SenderId.Value);
+                var receiver = await UserManager.GetUserByIdAsync(args.UserId.Value);
+                await _appNotifier.SendMessageAsync(receiver.ToUserIdentifier(), $"The target date for Corrective Action ID ({args.Corrective.AutoCode}) is in 3 days.Please ensure timely completion to avoid delays or request an extension if needed.", NotificationSeverity.Info);
+
+                var ReasignedMessage = $"The target date for Corrective Action ID ({args.Corrective.AutoCode}) is in 3 days. Please ensure timely completion to avoid delays or request an extension if needed.";
+                //  Email preparation
+                var mailMessageReasigned = new StringBuilder();
+
+                mailMessageReasigned = await _userEmailer.RepalceNotificationBody(args.NotificationType, args.TenantId);
+                mailMessageReasigned.Replace("{EMAIL_TITLE}", "CORRECTIVE ACTION NEARING DEADLINE " + args.Corrective.AutoCode );
+                mailMessageReasigned.Replace("{FullName}", receiver.FullName);
+                mailMessageReasigned.Replace("{Sender}", sender.FullName);
+                // mailMessage.Replace("{Date}", args.Corrective.CorrectionDueDate.Value.ToString("dd/MM/yyyy"));
+                mailMessageReasigned.Replace("{Coorective_Title}", ReasignedMessage);
+                mailMessageReasigned.Replace("{THIS_YEAR}", DateTime.Now.Year.ToString());
+
+                MailMessage mailReasigned = new MailMessage
+                {
+                    Subject = "CORRECTIVE ACTION NEARING DEADLINE "+ args.Corrective.AutoCode,
+                    Body = mailMessageReasigned.ToString(),
+                    IsBodyHtml = true,
+                    To = { receiver.EmailAddress },
+                    From = new MailAddress(sender.EmailAddress)
+                };
+                await _emailSender.SendAsync(mailReasigned);
+            }
+            else if (args.Status.Value == 40)
+            {
+                var sender = await UserManager.GetUserByIdAsync(args.SenderId.Value);
+                var receiver = await UserManager.GetUserByIdAsync(args.UserId.Value);
+                await _appNotifier.SendMessageAsync(receiver.ToUserIdentifier(), $"Today is the target date for Corrective Action ID ({args.Corrective.AutoCode}).Please prioritize this task to ensure timely completion or request an extension if needed.", NotificationSeverity.Info);
+
+                var ReasignedMessage = $"Today is the target date for Corrective Action ID ('{args.Corrective.AutoCode}').Please prioritize this task to ensure timely completion or request an extension if needed.";
+                //  Email preparation
+                var mailMessageReasigned = new StringBuilder();
+
+                mailMessageReasigned = await _userEmailer.RepalceNotificationBody(args.NotificationType, args.TenantId);
+                mailMessageReasigned.Replace("{EMAIL_TITLE}", "CORRECTIVE ACTION " + args.Corrective.AutoCode + "DUE TODAY"); 
+                mailMessageReasigned.Replace("{FullName}", receiver.FullName);
+                mailMessageReasigned.Replace("{Sender}", sender.FullName);
+                // mailMessage.Replace("{Date}", args.Corrective.CorrectionDueDate.Value.ToString("dd/MM/yyyy"));
+                mailMessageReasigned.Replace("{Coorective_Title}", ReasignedMessage);
+                mailMessageReasigned.Replace("{THIS_YEAR}", DateTime.Now.Year.ToString());
+
+                MailMessage mailReasigned = new MailMessage
+                {
+                    
+                    Subject = "CORRECTIVE ACTION " + args.Corrective.AutoCode + "DUE TODAY",
+                    Body = mailMessageReasigned.ToString(),
+                    IsBodyHtml = true,
+                    To = { receiver.EmailAddress },
+                    From = new MailAddress(sender.EmailAddress)
+                };
+                await _emailSender.SendAsync(mailReasigned);
+            }
+            else if (args.Status.Value == 41)
+            {
+                var sender = await UserManager.GetUserByIdAsync(args.SenderId.Value);
+                var receiver = await UserManager.GetUserByIdAsync(args.UserId.Value);
+                await _appNotifier.SendMessageAsync(receiver.ToUserIdentifier(), $"Corrective Action ID ({args.Corrective.AutoCode}) is past its due date. Immediate action is required. Update the status or request an extension if needed.", NotificationSeverity.Info);
+
+                var ReasignedMessage = $"Corrective Action ID ({args.Corrective.AutoCode}) is past its due date. Immediate action is required. Update the status or request an extension if needed.";
+                //  Email preparation
+                var mailMessageReasigned = new StringBuilder();
+
+                mailMessageReasigned = await _userEmailer.RepalceNotificationBody(args.NotificationType, args.TenantId);
+                mailMessageReasigned.Replace("{EMAIL_TITLE}", "URGENT: CORRECTIVE ACTION OVERDUE" + args.Corrective.AutoCode);
+                mailMessageReasigned.Replace("{FullName}", receiver.FullName);
+                mailMessageReasigned.Replace("{Sender}", sender.FullName);
+                // mailMessage.Replace("{Date}", args.Corrective.CorrectionDueDate.Value.ToString("dd/MM/yyyy"));
+                mailMessageReasigned.Replace("{Coorective_Title}", ReasignedMessage);
+                mailMessageReasigned.Replace("{THIS_YEAR}", DateTime.Now.Year.ToString());
+
+                MailMessage mailReasigned = new MailMessage
+                {
+
+                    Subject = "URGENT: CORRECTIVE ACTION OVERDUE" + args.Corrective.AutoCode,
+                    Body = mailMessageReasigned.ToString(),
+                    IsBodyHtml = true,
+                    To = { receiver.EmailAddress },
+                    From = new MailAddress(sender.EmailAddress)
+                };
+                await _emailSender.SendAsync(mailReasigned);
+            }
+            else if (args.Status.Value == 42)
+            {
+                var sender = await UserManager.GetUserByIdAsync(args.SenderId.Value);
+                var receiver = await UserManager.GetUserByIdAsync(args.UserId.Value);
+                await _appNotifier.SendMessageAsync(receiver.ToUserIdentifier(), $"You have been tagged in a communication related to Corrective Action ({args.Corrective.AutoCode}).", NotificationSeverity.Info);
+
+                var ReasignedMessage = $"You have been tagged in a communication related to Corrective Action ({args.Corrective.AutoCode}).";
+                //  Email preparation
+                var mailMessageReasigned = new StringBuilder();
+
+                mailMessageReasigned = await _userEmailer.RepalceNotificationBody(args.NotificationType, args.TenantId);
+                mailMessageReasigned.Replace("{EMAIL_TITLE}", "YOU’VE BEEN TAGGED IN A COMMUNICATION " + args.Corrective.AutoCode);
+                mailMessageReasigned.Replace("{FullName}", receiver.FullName);
+                mailMessageReasigned.Replace("{Sender}", sender.FullName);
+                // mailMessage.Replace("{Date}", args.Corrective.CorrectionDueDate.Value.ToString("dd/MM/yyyy"));
+                mailMessageReasigned.Replace("{Coorective_Title}", ReasignedMessage);
+                mailMessageReasigned.Replace("{THIS_YEAR}", DateTime.Now.Year.ToString());
+
+                MailMessage mailReasigned = new MailMessage
+                {
+
+                    Subject = "YOU’VE BEEN TAGGED IN A COMMUNICATION " + args.Corrective.AutoCode,
+                    Body = mailMessageReasigned.ToString(),
+                    IsBodyHtml = true,
+                    To = { receiver.EmailAddress },
+                    From = new MailAddress(sender.EmailAddress)
+                };
+                await _emailSender.SendAsync(mailReasigned);
+            }
+            else if (args.Status.Value == 43)
+            {
+                var sender = await UserManager.GetUserByIdAsync(args.SenderId.Value);
+                var receiver = await UserManager.GetUserByIdAsync(args.UserId.Value);
+                await _appNotifier.SendMessageAsync(receiver.ToUserIdentifier(), $"One of the assigned tasks related to Corrective Action ({args.Corrective.AutoCode}) has been marked as completed by {sender.FullName}. The task will proceed with the next phase of the CA process.", NotificationSeverity.Info);
+
+                var ReasignedMessage = $"One of the assigned tasks related to Corrective Action ({args.Corrective.AutoCode}) has been marked as completed by {sender.FullName}. The task will proceed with the next phase of the CA process.";
+                //  Email preparation
+                var mailMessageReasigned = new StringBuilder();
+
+                mailMessageReasigned = await _userEmailer.RepalceNotificationBody(args.NotificationType, args.TenantId);
+                mailMessageReasigned.Replace("{EMAIL_TITLE}", "TASK COMPLETION NOTIFICATION " + args.Corrective.AutoCode);
+                mailMessageReasigned.Replace("{FullName}", receiver.FullName);
+                mailMessageReasigned.Replace("{Sender}", sender.FullName);
+                // mailMessage.Replace("{Date}", args.Corrective.CorrectionDueDate.Value.ToString("dd/MM/yyyy"));
+                mailMessageReasigned.Replace("{Coorective_Title}", ReasignedMessage);
+                mailMessageReasigned.Replace("{THIS_YEAR}", DateTime.Now.Year.ToString());
+
+                MailMessage mailReasigned = new MailMessage
+                {
+
+                    Subject = "TASK COMPLETION NOTIFICATION " + args.Corrective.AutoCode,
+                    Body = mailMessageReasigned.ToString(),
+                    IsBodyHtml = true,
+                    To = { receiver.EmailAddress },
+                    From = new MailAddress(sender.EmailAddress)
+                };
+                await _emailSender.SendAsync(mailReasigned);
+            }
+            else
+            {
+                var sender = await UserManager.GetUserByIdAsync(args.SenderId.Value);
+                var receiver = await UserManager.GetUserByIdAsync(args.UserId.Value);
+                // In-app notification
+                await _appNotifier.SendMessageAsync(
+                    receiver.ToUserIdentifier(),
+                    $"A New Corrective Action {args.Corrective.AutoCode} has been assigned to you by {sender.FullName}",
+                    NotificationSeverity.Info
+                );
+                                //  Email preparation
+                var receiveMessage = $"Corrective Action ({args.Corrective.AutoCode}) has been submitted for your review, analysis, and further action.";
+
+                var mailMessage = new StringBuilder();
+
+                mailMessage = await _userEmailer.RepalceNotificationBody(args.NotificationType, args.TenantId);
+                mailMessage.Replace("{EMAIL_TITLE}", "NEW CORRECTIVE ACTION");
+                mailMessage.Replace("{FullName}", receiver.FullName);
+                mailMessage.Replace("{Sender}", sender.FullName);
+                // mailMessage.Replace("{Date}", args.Corrective.CorrectionDueDate.Value.ToString("dd/MM/yyyy"));
+                mailMessage.Replace("{Corrective_Title}", receiveMessage);
+                mailMessage.Replace("{THIS_YEAR}", DateTime.Now.Year.ToString());
+
+                MailMessage mail = new MailMessage
+                {
+                    Subject = "NEW CORRECTIVE ACTION",
+                    Body = mailMessage.ToString(),
+                    IsBodyHtml = true,
+                    To = { receiver.EmailAddress },
+                    From = new MailAddress(sender.EmailAddress)
+                };
+                await _emailSender.SendAsync(mail);
+            }
+           
         }
 
     }
