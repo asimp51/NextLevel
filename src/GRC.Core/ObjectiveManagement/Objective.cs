@@ -23,8 +23,9 @@ namespace GRC.ObjectiveManagement
         public virtual string AutoCode { get; set; }
         public int? LocationId { get; set; }
         public virtual string Description { get; set; }
-		
-		public virtual bool IsArchieve { get; set; }
+        public virtual int? Weightage { get; set; }
+
+        public virtual bool IsArchieve { get; set; }
 		public virtual bool IsLinked { get; set; }
         public virtual bool IsLinkedToStrategy { get; set; }
         public virtual bool IsLinkedToUN { get; set; }

@@ -1134,10 +1134,10 @@
                                 <div class="col-md-12">
                                     <div class="card border mb-g">
                                         <!-- notice the additions of utility paddings and display properties on .card-header -->
-                                        <div class="card-header  py-2 pr-2 d-flex align-items-center flex-wrap">
+                                        <div class="card-header custcard  pr-2 d-flex align-items-center flex-wrap">
                                             <!-- we wrap header title inside a span tag with utility padding -->
-                                            <div class="card-title">
-                                                <i class="fal fa-file-alt"></i>
+                                            <div class="card-title py-2 px-3 text-white">
+                                                <i class="fal fa-file-alt mr-2"></i>
                                                 @L("CARInvestigationReason")
                                             </div>
 
@@ -1192,10 +1192,10 @@
                                         <div class="col-md-12 mb-3">
                                             <div class="card border mb-g">
                                                 <!-- notice the additions of utility paddings and display properties on .card-header -->
-                                                <div class="card-header py-2 pr-2 d-flex align-items-center flex-wrap">
+                                                <div class="card-header custcard  pr-2 d-flex align-items-center flex-wrap">
                                                     <!-- we wrap header title inside a span tag with utility padding -->
-                                                    <div class="card-title">
-                                                        <i class="fal fa-file-alt"></i>
+                                                    <div class="card-title py-2 px-3 text-white">
+                                                        <i class="fal fa-file-alt mr-2"></i>
                                                         @L("ConclusionReason")
                                                     </div>
 
@@ -1262,10 +1262,10 @@
                                 <div class="col-md-12 mb-3">
                                     <div class="card border mb-g">
                                         <!-- notice the additions of utility paddings and display properties on .card-header -->
-                                        <div class="card-header py-2 pr-2 d-flex align-items-center flex-wrap">
+                                       <div class="card-header custcard  pr-2 d-flex align-items-center flex-wrap">
                                             <!-- we wrap header title inside a span tag with utility padding -->
-                                            <div class="card-title">
-                                                <i class="fal fa-file-alt"></i>
+                                            <div class="card-title py-2 px-3 text-white">
+                                                <i class="fal fa-file-alt mr-2"></i>
                                                 @L("CorectiveAction")
                                             </div>
 
@@ -1521,10 +1521,10 @@
                                 <div class="col-md-12 mb-3">
                                     <div class="card border mb-g">
                                         <!-- notice the additions of utility paddings and display properties on .card-header -->
-                                        <div class="card-header  py-2 pr-2 d-flex align-items-center flex-wrap">
+                                        <div class="card-header custcard  pr-2 d-flex align-items-center flex-wrap">
                                             <!-- we wrap header title inside a span tag with utility padding -->
-                                            <div class="card-title">
-                                                <i class="fal fa-file-alt"></i>
+                                            <div class="card-title py-2 px-3 text-white">
+                                                <i class="fal fa-file-alt mr-2"></i>
                                                 @L("CorrectiveActionImplementation")
                                             </div>
 
@@ -1624,10 +1624,10 @@
                                 <div class="col-md-12 mb-3">
                                     <div class="card border mb-g">
                                         <!-- notice the additions of utility paddings and display properties on .card-header -->
-                                        <div class="card-header py-2 pr-2 d-flex align-items-center flex-wrap">
+                                        <div class="card-header custcard  pr-2 d-flex align-items-center flex-wrap">
                                             <!-- we wrap header title inside a span tag with utility padding -->
-                                            <div class="card-title">
-                                                <i class="fal fa-file-alt"></i>
+                                            <div class="card-title py-2 px-3 text-white">
+                                                <i class="fal fa-file-alt mr-2"></i>
                                                 @L("ReviewAndVerificationAction")
                                             </div>
 
@@ -1867,7 +1867,7 @@
                         </div>
                     </div>
                 </div>
-                <div class="card">
+@*                 <div class="card">
 
                     <div class="card-header">
                         <a href="javascript:void(0);" class="card-title" data-toggle="collapse" data-target="#js_pill_border_icon-8" aria-expanded="false">
@@ -1884,7 +1884,7 @@
                     </div>
 
                 </div>
-            </div>
+ *@            </div>
             @* //Khubaib End *@
             @if ((Model.CorrectiveAction.Status == (int?)GRC.Status.ModuleStatusNames.CAR.WaitingForApproval && !Model.IsEditMode)
 || (Model.CorrectiveAction.IsMR)

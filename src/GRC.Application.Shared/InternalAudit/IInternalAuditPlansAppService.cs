@@ -17,8 +17,13 @@ namespace GRC.InternalAudit
         Task<GetInternalAuditPlanForViewDto> GetInternalAuditPlanForView(int id);
 
 		Task<GetInternalAuditPlanForEditOutput> GetInternalAuditPlanForEdit(EntityDto input);
+        Task<GetChecklistQuestionForEditOutput> AddEditQuestion(int id, int ChecklistSubClauseId, int PlanId,
+     int InternalAuditPlanChecklistId, string flow = "", int CLC = 1);
 
-		Task<object> CreateOrEdit(CreateOrEditInternalAuditPlanDto input);
+        Task<GetChecklistQuestionForEditOutput> AddEditQuestionByProcess(int id, int OrganizationProcessId, int PlanId,
+            int ChecklistSubClauseId, int InternalAuditPlanChecklistId, string flow = "", int CLC = 1);
+
+        Task<object> CreateOrEdit(CreateOrEditInternalAuditPlanDto input);
         Task SendAndNotify(EntityDto input);
 
 

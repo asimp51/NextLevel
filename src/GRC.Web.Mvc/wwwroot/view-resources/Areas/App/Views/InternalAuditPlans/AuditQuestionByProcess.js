@@ -50,7 +50,7 @@
             });
         });
 
-        function GetQuestionPartial(Qid, OrganizationProcessId,PlanId, ChecklistSubClauseId, InternalAuditPlanChecklistId) {
+        function GetQuestionPartial(Qid, OrganizationProcessId, PlanId, ChecklistSubClauseId, InternalAuditPlanChecklistId) {
             debugger;
             abp.ui.setBusy();
             $.ajax({
@@ -197,6 +197,8 @@
                     "ChecklistSubClauseId": ChecklistSubClauseId, //== 0 ? $("#typeId").val() : auditTypeId
                     "InternalAuditPlanChecklistId": $("#InternalAuditPlanChecklistId1").val(),
                     "PlanId": $("#InternalAuditPlanId").val()
+
+
                 },
                 success: function (data) {
                     abp.ui.clearBusy();

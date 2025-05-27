@@ -23,7 +23,9 @@ namespace GRC.MRM
         public virtual int? ParentId { get; set; }
         public virtual int? Type { get; set; }
         public virtual int? Category { get; set; }
+        public virtual int? Weightage { get; set; }
 
+        
 
         [Required]
 		public virtual string Title { get; set; }

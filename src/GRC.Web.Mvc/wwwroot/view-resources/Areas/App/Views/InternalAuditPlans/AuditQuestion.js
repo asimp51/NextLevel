@@ -166,6 +166,7 @@
                     "id": 0,
                     "ChecklistSubClauseId": data, //== 0 ? $("#typeId").val() : auditTypeId,
                     "InternalAuditPlanChecklistId": $("#InternalAuditPlanChecklistId1").val(),
+                    "PlanId": $("#InternalAuditPlanId").val()
 
                     // "CLC": CLC
                 },
@@ -207,6 +208,7 @@
                     "id": 0,
                     "ChecklistSubClauseId": ChecklistSubClauseId, //== 0 ? $("#typeId").val() : auditTypeId
                     "InternalAuditPlanChecklistId": $("#InternalAuditPlanChecklistId1").val(),
+                    "PlanId": $("#InternalAuditPlanId").val()
 
                     //    "ChecklistMasterClauseId": ChecklistMasterClauseId
                 },

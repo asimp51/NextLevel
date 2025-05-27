@@ -38,6 +38,21 @@
             $('#' + modalId).on('shown.bs.modal', function () {
                 $(document).off('focusin.modal');
             });
+            //$(".js-range-slider").ionRangeSlider({
+            //    type: "single",
+            //    min: 0,
+            //    max: 100,
+            //    from: 65,
+            //    grid: true,
+            //    step:1,
+            //   // hide_min_max: true,
+            //  //  hide_from_to: true,
+            //    skin: "flat",
+
+            //    onFinish: function (data) {
+            //        $('#progress-percentage').text(data.from + '% Complete');
+            //    }
+            //});
 
             $("#toggle_fullscreen").click(function (e) {
                 debugger;

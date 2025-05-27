@@ -865,53 +865,46 @@
                 _$correctiveActionInformationForm.find('input[name=correctionAssignedTo]').val(data.id);
             });
         });
+        $('#js_pill_border_icon-4').on('show.bs.collapse', function (e) {
+            var target = $(e.target).attr("id"); // Get the expanded accordion panel I
+            if (target == "js_pill_border_icon-4" && $("#FiveId").val() != "") {
+                $.ajax({
+                    url: abp.appPath + "App/FiveWhies/ViewFiveWhy",
+                    type: 'POST',
+                    datatype: 'html',
+                    async: false,
+                    data: { id: $("#FiveId").val(), Type: $("#rcaMethod").val() },
+                    success: function (data) {
+                        $("#WhysTables").html("");
+                        $("#WhysTables").html(data);
+                    }
+                });
+            }
+        });
 
         //$(document).on("click", '#treemain',function() {
         //    screenfull.toggle($('#treemain')[0]);
         //});
-        $('a[data-toggle="pill"]').on('shown.bs.tab', function (e) {
-            var target = $(e.target).attr("href") // activated tab
-            debugger;
-            if (target == "#js_pill_border_icon-4" && $("#FiveId").val() != "") {
-                $.ajax({
-                    url: abp.appPath + "App/FiveWhies/ViewFiveWhy",
-                    type: 'POST',
-                    datatype: 'html',
-                    async: false,
-                    data: { id: $("#FiveId").val(), Type: $("#rcaMethod").val() },
-                    success: function (data) {
+        //$('a[data-toggle="pill"]').on('shown.bs.tab', function (e) {
+        //    var target = $(e.target).attr("href") // activated tab
+        //    debugger;
+        //    if (target == "#js_pill_border_icon-4" && $("#FiveId").val() != "") {
+        //        $.ajax({
+        //            url: abp.appPath + "App/FiveWhies/ViewFiveWhy",
+        //            type: 'POST',
+        //            datatype: 'html',
+        //            async: false,
+        //            data: { id: $("#FiveId").val(), Type: $("#rcaMethod").val() },
+        //            success: function (data) {
 
-                        $("#WhysTables").html("");
-                        $("#WhysTables").html(data);
-                    }
+        //                $("#WhysTables").html("");
+        //                $("#WhysTables").html(data);
+        //            }
 
-                });
+        //        });
 
-            }
-        });
-        $('.card-header a[data-toggle="collapse"]').on('click', function () {
-
-            debugger
-          
-            var target = $(this).data("target"); // activated tab
-            debugger;
-            if (target == "#js_pill_border_icon-4" && $("#FiveId").val() != "") {
-                $.ajax({
-                    url: abp.appPath + "App/FiveWhies/ViewFiveWhy",
-                    type: 'POST',
-                    datatype: 'html',
-                    async: false,
-                    data: { id: $("#FiveId").val(), Type: $("#rcaMethod").val() },
-                    success: function (data) {
-
-                        $("#WhysTables").html("");
-                        $("#WhysTables").html(data);
-                    }
-
-                });
-
-            }
-        });
+        //    }
+        //});
 
 
         $('#ClearUserName3Button').click(function () {
