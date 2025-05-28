@@ -35,6 +35,7 @@ using Newtonsoft.Json.Linq;
 using Microsoft.EntityFrameworkCore;
 using GRC.Inspection.Dtos;
 using DevExpress.XtraReports.UI;
+using DevExpress.Web.Internal.Dialogs;
 
 namespace GRC.Web.Areas.App.Controllers
 {
@@ -250,6 +251,80 @@ namespace GRC.Web.Areas.App.Controllers
             {
                 var analyses = JsonConvert.DeserializeObject<List<AnalysisModel>>(getOrganizationUnitForEditOutput.ContextOfOrganization.SWOTData);
                 var pestelAnalyses = JsonConvert.DeserializeObject<List<PestelAnalysisModel>>(getOrganizationUnitForEditOutput.ContextOfOrganization.PESTELData);
+              
+                var strengths = analyses.SelectMany(a => a.Factors.Strengths).ToList();
+                var weaknesses = analyses.SelectMany(a => a.Factors.Weaknesses).ToList();
+
+                int maxLength = Math.Max(strengths.Count, weaknesses.Count);
+                var swotPairs = new List<SwotPairSWDto>();
+
+                for (int i = 0; i < maxLength; i++)
+                {
+                    swotPairs.Add(new SwotPairSWDto
+                    {
+                        Strength = i < strengths.Count ? strengths[i].Text : string.Empty,
+                        Weakness = i < weaknesses.Count ? weaknesses[i].Text : string.Empty
+                    });
+                }
+                var opportunities = analyses.SelectMany(a => a.Factors.Opportunities).ToList();
+                var threats = analyses.SelectMany(a => a.Factors.Threats).ToList();
+
+                int maxLength1 = Math.Max(opportunities.Count, threats.Count);
+                var swotOTPairs = new List<SwotPairOTDto>();
+
+                for (int i = 0; i < maxLength1; i++)
+                {
+                    swotOTPairs.Add(new SwotPairOTDto
+                    {
+                        Opportunites = i < strengths.Count ? opportunities[i].Text : string.Empty,
+                        Threats = i < threats.Count ? threats[i].Text : string.Empty
+                    });
+                }
+                // PestelPE
+                var political = pestelAnalyses.SelectMany(a => a.Factors.Political).ToList();
+                var economic = pestelAnalyses.SelectMany(a => a.Factors.Economic).ToList();
+
+                int maxLengthpe = Math.Max(political.Count, economic.Count);
+                var pestelPairPE = new List<PestelPairPEDto>();
+
+                for (int i = 0; i < maxLengthpe; i++)
+                {
+                    pestelPairPE.Add(new PestelPairPEDto
+                    {
+                        Political = i < political.Count ? political[i].Text : string.Empty,
+                        Economic = i < economic.Count ? economic[i].Text : string.Empty
+                    });
+                }
+                // PestelST
+                var social = pestelAnalyses.SelectMany(a => a.Factors.Social).ToList();
+                var technological = pestelAnalyses.SelectMany(a => a.Factors.Technological).ToList();
+
+                int maxLengthst = Math.Max(social.Count, technological.Count);
+                var pestelPairST = new List<PestelPairSTDto>();
+
+                for (int i = 0; i < maxLengthst; i++)
+                {
+                    pestelPairST.Add(new PestelPairSTDto
+                    {
+                        Social = i < social.Count ? social[i].Text : string.Empty,
+                        Technological = i < technological.Count ? technological[i].Text : string.Empty
+                    });
+                }
+                // PestelEL
+                var environment = pestelAnalyses.SelectMany(a => a.Factors.Environmental).ToList();
+                var legel = pestelAnalyses.SelectMany(a => a.Factors.Legal).ToList();
+
+                int maxLengthel = Math.Max(environment.Count, legel.Count);
+                var pestelPairEL = new List<PestelPairELDto>();
+
+                for (int i = 0; i < maxLengthel; i++)
+                {
+                    pestelPairEL.Add(new PestelPairELDto
+                    {
+                        Environmental = i < environment.Count ? environment[i].Text : string.Empty,
+                        Legel = i < legel.Count ? legel[i].Text : string.Empty
+                    });
+                }
 
                 var viewModel = new GetContextOrganizationReportDto()
                 {
@@ -262,30 +337,36 @@ namespace GRC.Web.Areas.App.Controllers
                     Analyses = analyses,
                     PestelAnalyses = pestelAnalyses,
                     SectorName = await _sectorRepository.GetAll().Where(x=>x.Id == (int)getOrganizationUnitForEditOutput.ContextOfOrganization.Sector).Select(x=>x.Title).FirstOrDefaultAsync(),
-                    SwotStrength = analyses.SelectMany(a => a.Factors.Strengths).ToList(),
-                    SwotThreats = analyses.SelectMany(a => a.Factors.Threats).ToList(),
-                    SwotWeakness = analyses.SelectMany(a => a.Factors.Weaknesses).ToList(),
-                    SwotOpportunites = analyses.SelectMany(a => a.Factors.Opportunities).ToList(),
-                    SwotFactorsList = new List<SwotfactorsList>()
-                    {
+                    //SwotStrength = analyses.SelectMany(a => a.Factors.Strengths).ToList(),
+                    //SwotThreats = analyses.SelectMany(a => a.Factors.Threats).ToList(),
+                    //SwotWeakness = analyses.SelectMany(a => a.Factors.Weaknesses).ToList(),
+                    //SwotOpportunites = analyses.SelectMany(a => a.Factors.Opportunities).ToList(),
+                    //SwotFactorsList = new List<SwotfactorsList>()
+                    //{
                        
-                        new SwotfactorsList()
-                        {
-                             SwotStrength = analyses.SelectMany(a => a.Factors.Strengths).ToList(),
-                             SwotThreats = analyses.SelectMany(a => a.Factors.Threats).ToList(),
-                             SwotWeakness = analyses.SelectMany(a => a.Factors.Weaknesses).ToList(),
-                             SwotOpportunites = analyses.SelectMany(a => a.Factors.Opportunities).ToList(),
-                        }
+                    //    new SwotfactorsList()
+                    //    {
+                    //         SwotStrength = analyses.SelectMany(a => a.Factors.Strengths).ToList(),
+                    //         SwotThreats = analyses.SelectMany(a => a.Factors.Threats).ToList(),
+                    //         SwotWeakness = analyses.SelectMany(a => a.Factors.Weaknesses).ToList(),
+                    //         SwotOpportunites = analyses.SelectMany(a => a.Factors.Opportunities).ToList(),
+                    //    }
 
-                    },
-                    PestelEconomic = pestelAnalyses.SelectMany(a => a.Factors.Economic).ToList(),
-                    PestelLegal = pestelAnalyses.SelectMany(a => a.Factors.Legal).ToList(),
-                    PestelSocial = pestelAnalyses.SelectMany(a => a.Factors.Social).ToList(),
-                    PestelEnvironmental = pestelAnalyses.SelectMany(a => a.Factors.Environmental).ToList(),
-                    PestelPolitical = pestelAnalyses.SelectMany(a => a.Factors.Political).ToList(),
-                    PestelTechnological = pestelAnalyses.SelectMany(a => a.Factors.Technological).ToList(),
+                    //},
+                    //PestelEconomic = pestelAnalyses.SelectMany(a => a.Factors.Economic).ToList(),
+                    //PestelLegal = pestelAnalyses.SelectMany(a => a.Factors.Legal).ToList(),
+                    //PestelSocial = pestelAnalyses.SelectMany(a => a.Factors.Social).ToList(),
+                    //PestelEnvironmental = pestelAnalyses.SelectMany(a => a.Factors.Environmental).ToList(),
+                    //PestelPolitical = pestelAnalyses.SelectMany(a => a.Factors.Political).ToList(),
+                    //PestelTechnological = pestelAnalyses.SelectMany(a => a.Factors.Technological).ToList(),
 
                 };
+                // viewModel.SwotItems = swotItems;
+                viewModel.SwotSWPairs = swotPairs;
+                viewModel.SwotOTPairs = swotOTPairs;
+                viewModel.PestelPairPE = pestelPairPE;
+                viewModel.PestelPairST = pestelPairST;
+                viewModel.PestelPairEL = pestelPairEL;
                 report.Parameters["TenantId"].Value = AbpSession.TenantId ?? 0;
                 report.Parameters["UserId"].Value = AbpSession.UserId ?? 0;
 

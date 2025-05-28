@@ -19,18 +19,14 @@ namespace GRC.Organizations.Dto
         
         public List<AnalysisModel> Analyses { get; set; } = new List<AnalysisModel>();
         public List<PestelAnalysisModel> PestelAnalyses { get; set; } = new List<PestelAnalysisModel>();
-        public string SectorName { get; set; }
-        public List<FactorItem> SwotStrength { get; set; }
-        public List<FactorItem> SwotWeakness { get; set; }
-        public List<FactorItem> SwotOpportunites { get; set; }
-        public List<FactorItem> SwotThreats { get; set; }
-        public List<SwotfactorsList> SwotFactorsList { get; set; } = new List<SwotfactorsList>();
-        public List<PestelFactorItem> PestelPolitical { get; set; }
-        public List<PestelFactorItem> PestelEconomic { get; set; }
-        public List<PestelFactorItem> PestelSocial { get; set; } 
-        public List<PestelFactorItem> PestelTechnological { get; set; } 
-        public List<PestelFactorItem> PestelEnvironmental { get; set; } 
-        public List<PestelFactorItem> PestelLegal { get; set; } 
+        public string SectorName { get; set; }      
+       
+        public List<SwotPairSWDto> SwotSWPairs { get; set; }
+        public List<SwotPairOTDto> SwotOTPairs { get; set; }
+        public List<PestelPairPEDto> PestelPairPE { get; set; }
+        public List<PestelPairSTDto> PestelPairST { get; set; }
+        public List<PestelPairELDto> PestelPairEL { get; set; }
+
     }
    
     public class Context
@@ -125,5 +121,30 @@ namespace GRC.Organizations.Dto
         public List<FactorItem> SwotOpportunites { get; set; }
         public List<FactorItem> SwotThreats { get; set; }
     }
-
+   
+    public class SwotPairSWDto
+    {
+        public string Strength { get; set; }
+        public string Weakness { get; set; }
+    }
+    public class SwotPairOTDto
+    {
+        public string Opportunites { get; set; }
+        public string Threats { get; set; }
+    }
+    public class PestelPairPEDto
+    {
+        public string Political { get; set; }
+        public string Economic { get; set; }
+    }
+    public class PestelPairSTDto
+    {
+        public string Social { get; set; }
+        public string Technological { get; set; }
+    }
+    public class PestelPairELDto
+    {
+        public string Environmental { get; set; }
+        public string Legel { get; set; }
+    }
 }
