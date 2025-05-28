@@ -256,18 +256,7 @@
                 _$auditQuestionInformationForm[0].reset();
             }
 
-     @*        CKEDITOR.instances.description.on("blur", function (e) {
-                if (!e) var e = window.event
-                e.cancelBubble = true;
-                if (e.stopImmediatePropagation) e.stopImmediatePropagation();
-                var id = $("input[name='findingId']:checked").val();
-                if (id != undefined) {
-                    save@(Model.QuestionId)(id);
 
-                }
-
-
-            }); *@
             var _createOrEditModal = new app.ModalManager({
                 viewUrl: abp.appPath + 'App/AuditFindings/CreateOrEditModal',
                 scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/AuditFindings/_CreateOrEditModal.js',
@@ -337,7 +326,7 @@
 
 
 
-          @*   $('#saveAndNewBtn').click(function () {
+    @*   $('#saveAndNewBtn').click(function () {
                 save@(Model.QuestionId)(function () {
                     if (!$('input[name=id]').val()) {//if it is create page
                         clearForm();
@@ -372,6 +361,8 @@
                     type: "POST",
                     url: abp.appPath + "App/InternalAuditPlans/AddEditQuestion",
                     dataType: "html",
+                                    async:true,
+
                     //contentType: "application/json; charset=utf-8",
                     data: {
                         "id": this.id,//$("#QuestionId").val(),
@@ -498,6 +489,8 @@
                     type: "POST",
                     url: abp.appPath + "App/InternalAuditPlans/AddEditQuestion",
                     dataType: "html",
+                                    async:true,
+
                     //contentType: "application/json; charset=utf-8",
                     data: {
                         "id": this.id,// $("#QuestionId").val(),
@@ -553,6 +546,8 @@
                 type: "POST",
                 url: abp.appPath + "App/InternalAuditPlans/AddEditQuestion",
                 dataType: "html",
+                                async:true,
+
                 //contentType: "application/json; charset=utf-8",
                 data: {
                     "id": this.id,//$("#QuestionId").val(),
@@ -618,6 +613,8 @@
                 type: "POST",
                 url: abp.appPath + "App/InternalAuditPlans/AddEditQuestion",
                 dataType: "html",
+                                async:true,
+
                 //contentType: "application/json; charset=utf-8",
                 data: {
                     "id": this.id,// $("#QuestionId").val(),
@@ -652,62 +649,3 @@
 
 
 
-@*<div class="@(await GetContainerClass()) kt-grid__item kt-grid__item--fluid">
-        <div class="kt-portlet kt-portlet--mobile">
-            <form name="AuditQuestionInformationsForm" role="form" novalidate class="form-validation">
-                <div class="kt-portlet__body">
-                    <div class="kt-form">
-                        <div id="AuditQuestionInformationsTab">
-                            @if (Model.IsEditMode)
-                            {
-                                <input type="hidden" name="id" value="@Model.AuditQuestion.Id" />
-                            }
-
-
-
-
-                            <div class="form-group">
-                                <label for="AuditQuestion_QuestionId">@L("QuestionId")</label>
-                                <input class="form-control m-input" id="AuditQuestion_QuestionId" value="@Model.AuditQuestion.QuestionId.ToString(CultureInfo.InvariantCulture)" type="number" name="questionId" />
-                            </div>
-
-                            <div class="form-group">
-                                <label for="AuditQuestion_FindingId">@L("FindingId")</label>
-                                <input class="form-control m-input" id="AuditQuestion_FindingId" value="@Model.AuditQuestion.FindingId.ToString(CultureInfo.InvariantCulture)" type="number" name="findingId" />
-                            </div>
-
-                            <div class="form-group">
-                                <label for="AuditQuestion_Description">@L("Description")</label>
-                                <input class="form-control" id="AuditQuestion_Description" value="@Model.AuditQuestion.Description" type="text" name="description" />
-                            </div>
-
-                            <div class="form-group">
-                                <label for="AuditQuestion_FilePath">@L("FilePath")</label>
-                                <input class="form-control" id="AuditQuestion_FilePath" value="@Model.AuditQuestion.FilePath" type="text" name="filePath" />
-                            </div>
-
-                            <div class="kt-checkbox-list">
-                                <label for="AuditQuestion_ReportFinding" class="kt-checkbox">
-                                    <input id="AuditQuestion_ReportFinding" type="checkbox" name="reportFinding" value="true" @Html.Raw(Model.AuditQuestion.ReportFinding ? "checked=\"checked\"" : "") />
-                                    @L("ReportFinding")
-                                    <span></span>
-                                </label>
-                            </div>
-
-                        </div>
-                    </div>
-                </div>
-                <div class="kt-portlet__foot">
-                    <div class="row align-items-center">
-                        <div class="col-lg-12">
-                            <button type="button" id="saveBtn" class="btn btn-success float-right"><i class="fa fa-save"></i> @L("Save")</button>
-                            @if (!Model.IsEditMode)
-                            {
-                                <button type="button" id="saveAndNewBtn" class="btn btn-success float-right"><i class="fa fa-save"></i> @L("SaveAndNew")</button>
-                            }
-                        </div>
-                    </div>
-                </div>
-            </form>
-        </div>
-    </div>*@
