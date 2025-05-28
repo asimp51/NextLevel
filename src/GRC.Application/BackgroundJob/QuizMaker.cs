@@ -21,6 +21,7 @@ using GRC.MRM.Dtos;
 using GRC.MultiTenancy;
 using GRC.TrainingManagement;
 using GRC.WorkManagement;
+using GRC.WorkManagement.Dtos;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Hosting;
 using OpenAI.Chat;
@@ -46,6 +47,8 @@ namespace GRC.BackgroundJob
         private readonly IConfigurationRoot _appConfiguration;
         private readonly int _chunkSizeTokens;
         private readonly IUnitOfWorkManager _unitOfWorkManager;
+        private readonly IHostEnvironment _env;
+        private readonly TenantManager _tenantManager;
 
 
         public QuizMaker(
@@ -56,7 +59,9 @@ namespace GRC.BackgroundJob
             IUnitOfWorkManager unitOfWorkManager,
             IRepository<Todolist> todolistRepository,
             IRepository<ProjectFile> projectFileRepository,
-            ITrainingsAppService trainingsAppService)
+            ITrainingsAppService trainingsAppService,
+            IHostEnvironment env,
+            TenantManager tenantManager)
             : base(timer)
         {
             _todolistRepository = todolistRepository;
@@ -66,6 +71,9 @@ namespace GRC.BackgroundJob
             _trainingsAppService = trainingsAppService;
             _appConfiguration = configurationAccessor.Configuration;
             _unitOfWorkManager = unitOfWorkManager;
+            _env = env;
+            _tenantManager = tenantManager;
+
             _chunkSizeTokens = 100000;
             Timer.Period = 3600000; // 1 hour
         }
@@ -80,17 +88,48 @@ namespace GRC.BackgroundJob
                 {
                     using (CurrentUnitOfWork.DisableFilter(AbpDataFilters.MayHaveTenant))
                     { 
-                        var quizCheck = await _projectFileRepository.GetAllListAsync(c => c.Quiz == null && c.ModuleId==6 && c.FilePath!=null && (c.FileExtension == ".docx" || c.FileExtension == ".pptx" || c.FileExtension == "pdf") && c.IsApproved);
+                        var quizCheck = await _projectFileRepository.GetAllListAsync(c => c.Quiz == null && c.ModuleId==6 && (c.FileExtension == ".docx" || c.FileExtension == ".pptx" || c.FileExtension == "pdf") && c.IsApproved);
 
                         foreach (var quiz in quizCheck)
                         {
                             try
                             {
-                                string path = SimpleStringCipher.Instance.Decrypt(quiz.FilePath);
-                                var questions = await GenerateQuestionsFromChunksAsync(path);
-                                quiz.Quiz = JsonSerializer.Serialize(questions);
-                                await _projectFileRepository.UpdateAsync(quiz);
+                                if (quiz.FilePath==null && quiz.FileExtension == ".docx" || quiz.FileExtension == ".xlsx" || quiz.FileExtension == ".pptx")
+                                {
+                                    string tenant = "Next Level";
 
+                                    if (quiz.TenantId != null)
+                                    {
+                                        tenant = _tenantManager.GetByIdAsync((int)quiz.TenantId).Result.TenancyName;
+                                    }
+                                    var dir = Path.Combine(_env.ContentRootPath + "\\wwwroot\\Clients\\" + tenant);
+                                    if (!Directory.Exists(dir))
+                                    {
+                                        Directory.CreateDirectory(dir);
+                                    }
+                                    string filePath = Path.Combine(dir, (quiz.FileName + quiz.FileExtension));
+                                  //  using var stream = System.IO.File.Create(filePath);
+                                    using (var stream = System.IO.File.Create(filePath))
+                                    {
+                                        stream.Write(quiz.Bytes, 0, quiz.Bytes.Length);
+                                    }
+                                //    stream.Write(quiz.Bytes, 0, quiz.Bytes.Length);
+                                    //Uri siteUri = new Uri("http://www.contoso.com/");
+
+                                    string url = "https://mynextlevel.online/Clients/" + $"{tenant}/{quiz.FileName + quiz.FileExtension}";
+                                
+                                    var questions = await GenerateQuestionsFromChunksAsync(url);
+                                    quiz.Quiz = JsonSerializer.Serialize(questions);
+                                    await _projectFileRepository.UpdateAsync(quiz);
+                                }
+                                else
+                                {
+                                    string path = SimpleStringCipher.Instance.Decrypt(quiz.FilePath);
+
+                                    var questions = await GenerateQuestionsFromChunksAsync(path);
+                                    quiz.Quiz = JsonSerializer.Serialize(questions);
+                                    await _projectFileRepository.UpdateAsync(quiz);
+                                }
 
                             }
                             catch (Exception ex)

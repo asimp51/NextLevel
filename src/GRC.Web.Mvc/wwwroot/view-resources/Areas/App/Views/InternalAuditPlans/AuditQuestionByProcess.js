@@ -57,6 +57,8 @@
                 type: "POST",
                 url: abp.appPath + "App/InternalAuditPlans/AddEditQuestionByProcess",
                 dataType: "html",
+                async: true,
+
                 //contentType: "application/json; charset=utf-8",
                 data: {
                     "id": Qid,//id == 0 ? $("#id").val() : id,
@@ -145,6 +147,8 @@
                 type: "POST",
                 url: abp.appPath + "App/InternalAuditPlans/AddEditQuestionByProcess",
                 dataType: "html",
+                async: true,
+
                 //contentType: "application/json; charset=utf-8",
                 data: {
                     "id": 0,
@@ -190,6 +194,8 @@
                 type: "POST",
                 url: abp.appPath + "App/InternalAuditPlans/AddEditQuestionByProcess",
                 dataType: "html",
+                async: true,
+
                 //contentType: "application/json; charset=utf-8",
                 data: {
                     "id": 0,

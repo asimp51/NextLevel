@@ -326,7 +326,7 @@ namespace GRC.Web.Areas.App.Controllers
             return View(viewModel);
         }
 
-        public async Task<PartialViewResult> GetPlan(int id)
+        public async Task<ActionResult> GetPlan(int id)
         {
 
             var data = (from a in _internalAuditActivityRepository.GetAll()
@@ -518,7 +518,7 @@ namespace GRC.Web.Areas.App.Controllers
             return Json(new { CLQ = CLQ, AQ = AQ, isFinish = isFinish });
         }
 
-        public async Task<PartialViewResult> ViewAuditPlanChecklistModel(int? checklistId, int chklistType, string Title, string Description)
+        public async Task<ActionResult> ViewAuditPlanChecklistModel(int? checklistId, int chklistType, string Title, string Description)
         {
 
 
@@ -693,7 +693,7 @@ namespace GRC.Web.Areas.App.Controllers
             return PartialView("_ViewAuditPlanChecklistModel");
         }
 
-        public async Task<PartialViewResult> GetProcecces(int? checklistId, int chklistType, string Title, string Description)
+        public async Task<ActionResult> GetProcecces(int? checklistId, int chklistType, string Title, string Description)
         {
 
 
@@ -881,7 +881,7 @@ namespace GRC.Web.Areas.App.Controllers
             return View(viewModel);
         }
         [HttpPost]
-        public async Task<PartialViewResult> AddEditQuestion(int id, int ChecklistSubClauseId, int PlanId,
+        public async Task<ActionResult> AddEditQuestion(int id, int ChecklistSubClauseId, int PlanId,
     int ChecklistMasterClauseId, int InternalAuditPlanChecklistId, string flow = "", int CLC = 1)
         {
             // Initialize variables
@@ -1057,10 +1057,11 @@ namespace GRC.Web.Areas.App.Controllers
 
         //}
         [HttpPost]
-        public async Task<ViewComponentResult> AddEditQuestionClauseVC(int id, int ChecklistSubClauseId, int ChecklistMasterClauseId, int InternalAuditPlanChecklistId, string flow = "", int CLC = 1)
+        public async Task<ViewComponentResult> AddEditQuestionClauseVC(int id, int ChecklistSubClauseId, int PlanId,
+    int ChecklistMasterClauseId, int InternalAuditPlanChecklistId, string flow = "", int CLC = 1)
         {
 
-            return ViewComponent("AddEditQuestionClause", new { id = id, ChecklistSubClauseId, ChecklistMasterClauseId, InternalAuditPlanChecklistId });
+            return ViewComponent("AddEditQuestionClause", new { id, ChecklistSubClauseId, PlanId, ChecklistMasterClauseId, InternalAuditPlanChecklistId, flow, CLC });
 
 
         }
@@ -1397,7 +1398,7 @@ namespace GRC.Web.Areas.App.Controllers
         }
 
         [HttpPost]
-        public async Task<PartialViewResult> AddEditQuestionByProcess(int id, int OrganizationProcessId, int PlanId,
+        public async Task<ActionResult> AddEditQuestionByProcess(int id, int OrganizationProcessId, int PlanId,
     int ChecklistSubClauseId, int InternalAuditPlanChecklistId, string flow = "", int CLC = 1)
         {
             // Initialize common variables
@@ -1678,10 +1679,11 @@ namespace GRC.Web.Areas.App.Controllers
 
 
         [HttpPost]
-        public async Task<ViewComponentResult> AddEditQuestionProcessVC(int id, int ChecklistSubClauseId, int ChecklistMasterClauseId, int InternalAuditPlanChecklistId, string flow = "", int CLC = 1)
+        public async Task<ViewComponentResult> AddEditQuestionProcessVC(int id, int OrganizationProcessId, int PlanId,
+    int ChecklistSubClauseId, int InternalAuditPlanChecklistId, string flow = "", int CLC = 1)
         {
 
-            return ViewComponent("AddEditQuestionProcess", new { id = id, ChecklistSubClauseId, ChecklistMasterClauseId, InternalAuditPlanChecklistId });
+            return ViewComponent("AddEditQuestionProcess", new { id, OrganizationProcessId, PlanId, ChecklistSubClauseId, InternalAuditPlanChecklistId, flow , CLC });
 
 
         }
@@ -1922,7 +1924,7 @@ namespace GRC.Web.Areas.App.Controllers
                                                  select $"{o2.Name} {o2.Surname}").ToList();
             return string.Join(", ",userAuditour);
         }
-        public async Task<PartialViewResult> SendEmail()
+        public async Task<ActionResult> SendEmail()
         {
             ViewBag.UserList = await _internalAuditPlansAppService.UserListWithDepartmentEmail();
 

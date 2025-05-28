@@ -704,8 +704,8 @@
     <Compile Include="Areas\App\Views\Incidents\Components\Injury\InjuryViewComponent.cs" />
     <Compile Include="Areas\App\Views\Incidents\Components\Transportation\TransportationViewComponent.cs" />
     <Compile Include="Areas\App\Views\InternalAuditActivities\Components\AddEditActivity\AddEditActivityViewComponent.cs" />
-    <Compile Include="Areas\App\Views\InternalAuditPlans\Components\AddEditQuestionClause\ChecklistProgressViewComponent.cs" />
-    <Compile Include="Areas\App\Views\InternalAuditPlans\Components\AddEditQuestionProcess\ChecklistProgressViewComponent.cs" />
+    <Compile Include="Areas\App\Views\InternalAuditPlans\Components\AddEditQuestionClause\AddEditQuestionClauseViewComponent.cs" />
+    <Compile Include="Areas\App\Views\InternalAuditPlans\Components\AddEditQuestionProcess\AddEditQuestionProcessViewComponent.cs" />
     <Compile Include="Areas\App\Views\InternalAuditPlans\Components\AuditQuestionProfile\AuditQuestionProfile.cs" />
     <Compile Include="Areas\App\Views\InternalAuditPlans\Components\ChecklistProfile\ChecklistProfileViewComponent.cs" />
     <Compile Include="Areas\App\Views\InternalAuditPlans\Components\ChecklistProgress\ChecklistProgressViewComponent.cs" />
@@ -1914,6 +1914,7 @@
     <None Include="Areas\App\Views\Trainings\GetTrainigsMatrix.cshtml" />
     <None Include="Areas\App\Views\Trainings\Index.cshtml" />
     <None Include="Areas\App\Views\Trainings\Setup.cshtml" />
+    <None Include="Areas\App\Views\Trainings\ViewFile.cshtml" />
     <None Include="Areas\App\Views\Trainings\_CreateOrEditModal.cshtml" />
     <None Include="Areas\App\Views\Trainings\_DepartmentChart.cshtml" />
     <None Include="Areas\App\Views\Trainings\_DesignationChart.cshtml" />
