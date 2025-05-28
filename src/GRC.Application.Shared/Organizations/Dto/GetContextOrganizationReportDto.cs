@@ -24,6 +24,7 @@ namespace GRC.Organizations.Dto
         public List<FactorItem> SwotWeakness { get; set; }
         public List<FactorItem> SwotOpportunites { get; set; }
         public List<FactorItem> SwotThreats { get; set; }
+        public List<SwotfactorsList> SwotFactorsList { get; set; } = new List<SwotfactorsList>();
         public List<PestelFactorItem> PestelPolitical { get; set; }
         public List<PestelFactorItem> PestelEconomic { get; set; }
         public List<PestelFactorItem> PestelSocial { get; set; } 
@@ -114,6 +115,15 @@ namespace GRC.Organizations.Dto
         public string CreatedAt { get; set; }
         public string UpdatedAt { get; set; }
         public string pesteluser { get; set; }
+    }
+
+
+    public class SwotfactorsList
+    {
+        public List<FactorItem> SwotStrength { get; set; }
+        public List<FactorItem> SwotWeakness { get; set; }
+        public List<FactorItem> SwotOpportunites { get; set; }
+        public List<FactorItem> SwotThreats { get; set; }
     }
 
 }

@@ -266,6 +266,18 @@ namespace GRC.Web.Areas.App.Controllers
                     SwotThreats = analyses.SelectMany(a => a.Factors.Threats).ToList(),
                     SwotWeakness = analyses.SelectMany(a => a.Factors.Weaknesses).ToList(),
                     SwotOpportunites = analyses.SelectMany(a => a.Factors.Opportunities).ToList(),
+                    SwotFactorsList = new List<SwotfactorsList>()
+                    {
+                       
+                        new SwotfactorsList()
+                        {
+                             SwotStrength = analyses.SelectMany(a => a.Factors.Strengths).ToList(),
+                             SwotThreats = analyses.SelectMany(a => a.Factors.Threats).ToList(),
+                             SwotWeakness = analyses.SelectMany(a => a.Factors.Weaknesses).ToList(),
+                             SwotOpportunites = analyses.SelectMany(a => a.Factors.Opportunities).ToList(),
+                        }
+
+                    },
                     PestelEconomic = pestelAnalyses.SelectMany(a => a.Factors.Economic).ToList(),
                     PestelLegal = pestelAnalyses.SelectMany(a => a.Factors.Legal).ToList(),
                     PestelSocial = pestelAnalyses.SelectMany(a => a.Factors.Social).ToList(),

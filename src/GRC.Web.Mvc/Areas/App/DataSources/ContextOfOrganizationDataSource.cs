@@ -34,6 +34,7 @@ namespace GRC.Web.Areas.App.DataSources
         public List<FactorItem> SwotWeakness { get; set; }
         public List<FactorItem> SwotOpportunites { get; set; }
         public List<FactorItem> SwotThreats { get; set; }
+        public List<SwotfactorsList> SwotFactorsList { get; set; } = new List<SwotfactorsList>();
         public List<PestelFactorItem> PestelPolitical { get; set; }
         public List<PestelFactorItem> PestelEconomic { get; set; }
         public List<PestelFactorItem> PestelSocial { get; set; }
