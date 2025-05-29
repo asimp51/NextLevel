@@ -136,7 +136,10 @@
                 },
             });
         }
-
+        $(document).on("click", "#report", function (e) {
+            const company = $("#organizationUnitId").val();
+            window.open("ContextOfOrganizations/Report/" + company, "_blank");
+        });
 
         $(document).on("click", ".AIbutton10", function (e) {
             e.preventDefault();
