@@ -7,6 +7,7 @@ using GRC.Dto;
 using System.Collections.Generic;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using GRC.MRM.Dtos;
+using GRC.QMS.InternalAudit.Question.Dtos;
 
 namespace GRC.InternalAudit
 {
@@ -22,6 +23,10 @@ namespace GRC.InternalAudit
 
         Task<GetChecklistQuestionForEditOutput> AddEditQuestionByProcess(int id, int OrganizationProcessId, int PlanId,
             int ChecklistSubClauseId, int InternalAuditPlanChecklistId, string flow = "", int CLC = 1);
+
+        Task<AuditQuestionCountsDto> ChecklistProgress(int? ChecklistSubClauseId, int? InternalAuditPlanChecklistId, bool isProcess, bool isOverall, int? OrganizationProcessId);
+
+        Task<CreateOrEditAuditQuestionDto> AuditQuestionProfile(int? Id, int? ChecklistSubClauseId, int? InternalAuditPlanChecklistId, bool IsProcess, int? OrganizationProcessId);
 
         Task<object> CreateOrEdit(CreateOrEditInternalAuditPlanDto input);
         Task SendAndNotify(EntityDto input);

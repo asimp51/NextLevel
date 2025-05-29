@@ -13,6 +13,12 @@ namespace GRC.InternalAudit.Dtos
 
 
     }
+    public class AuditQuestionCountsDto
+    {
+        public int CLQ { get; set; }
+        public int AQ { get; set; }
+        public bool IsOverall { get; set; }
+    }
 
     public class SpQuestionResultDto
     {

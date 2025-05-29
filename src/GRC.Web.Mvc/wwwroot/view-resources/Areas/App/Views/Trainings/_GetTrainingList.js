@@ -38,7 +38,7 @@
 
             var _QuizModal = new app.ModalManager({
                 viewUrl: abp.appPath + 'App/Trainings/Quiz',
-             //   scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/SkillSetResults/_CreateOrEditModal.js',
+                scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/Trainings/_QuizModal.js',
                 modalClass: 'QuizModal'
             });
 
