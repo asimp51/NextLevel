@@ -26,6 +26,7 @@ namespace GRC.Organizations.Dto
         public List<PestelPairPEDto> PestelPairPE { get; set; }
         public List<PestelPairSTDto> PestelPairST { get; set; }
         public List<PestelPairELDto> PestelPairEL { get; set; }
+        public virtual string Stakeholders { get; set; }
 
     }
    
