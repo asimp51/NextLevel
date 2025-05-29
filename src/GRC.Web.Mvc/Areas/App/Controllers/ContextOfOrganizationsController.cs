@@ -251,7 +251,10 @@ namespace GRC.Web.Areas.App.Controllers
             {
                 var analyses = JsonConvert.DeserializeObject<List<AnalysisModel>>(getOrganizationUnitForEditOutput.ContextOfOrganization.SWOTData);
                 var pestelAnalyses = JsonConvert.DeserializeObject<List<PestelAnalysisModel>>(getOrganizationUnitForEditOutput.ContextOfOrganization.PESTELData);
-              
+                string Stakeholdershtml = getOrganizationUnitForEditOutput.ContextOfOrganization.Stakeholders;
+                Stakeholdershtml = System.Text.RegularExpressions.Regex.Replace(Stakeholdershtml, @"<th>Action</th>\s*</tr>","</tr>",System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+                Stakeholdershtml = System.Text.RegularExpressions.Regex.Replace(Stakeholdershtml, @"<td[^>]*>\s*<a[^>]*>.*?</a>\s*</td>\s*</tr>", "</tr>",System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+
                 var strengths = analyses.SelectMany(a => a.Factors.Strengths).ToList();
                 var weaknesses = analyses.SelectMany(a => a.Factors.Weaknesses).ToList();
 
@@ -325,10 +328,8 @@ namespace GRC.Web.Areas.App.Controllers
                         Legel = i < legel.Count ? legel[i].Text : string.Empty
                     });
                 }
-
                 var viewModel = new GetContextOrganizationReportDto()
                 {
-                    //ContextOrganizationUnitList = await _contextIssuesAppService.GetAllOrganizationUnitDepartmentsForTableDropdown(Id),
                     ContextOfOrganization = getOrganizationUnitForEditOutput.ContextOfOrganization,
                     LocationList = getOrganizationUnitForEditOutput.LocationsList,
                     StandardList = getOrganizationUnitForEditOutput.StandardsList,
@@ -337,50 +338,21 @@ namespace GRC.Web.Areas.App.Controllers
                     Analyses = analyses,
                     PestelAnalyses = pestelAnalyses,
                     SectorName = await _sectorRepository.GetAll().Where(x=>x.Id == (int)getOrganizationUnitForEditOutput.ContextOfOrganization.Sector).Select(x=>x.Title).FirstOrDefaultAsync(),
-                    //SwotStrength = analyses.SelectMany(a => a.Factors.Strengths).ToList(),
-                    //SwotThreats = analyses.SelectMany(a => a.Factors.Threats).ToList(),
-                    //SwotWeakness = analyses.SelectMany(a => a.Factors.Weaknesses).ToList(),
-                    //SwotOpportunites = analyses.SelectMany(a => a.Factors.Opportunities).ToList(),
-                    //SwotFactorsList = new List<SwotfactorsList>()
-                    //{
-                       
-                    //    new SwotfactorsList()
-                    //    {
-                    //         SwotStrength = analyses.SelectMany(a => a.Factors.Strengths).ToList(),
-                    //         SwotThreats = analyses.SelectMany(a => a.Factors.Threats).ToList(),
-                    //         SwotWeakness = analyses.SelectMany(a => a.Factors.Weaknesses).ToList(),
-                    //         SwotOpportunites = analyses.SelectMany(a => a.Factors.Opportunities).ToList(),
-                    //    }
-
-                    //},
-                    //PestelEconomic = pestelAnalyses.SelectMany(a => a.Factors.Economic).ToList(),
-                    //PestelLegal = pestelAnalyses.SelectMany(a => a.Factors.Legal).ToList(),
-                    //PestelSocial = pestelAnalyses.SelectMany(a => a.Factors.Social).ToList(),
-                    //PestelEnvironmental = pestelAnalyses.SelectMany(a => a.Factors.Environmental).ToList(),
-                    //PestelPolitical = pestelAnalyses.SelectMany(a => a.Factors.Political).ToList(),
-                    //PestelTechnological = pestelAnalyses.SelectMany(a => a.Factors.Technological).ToList(),
-
+                    
                 };
-                // viewModel.SwotItems = swotItems;
                 viewModel.SwotSWPairs = swotPairs;
                 viewModel.SwotOTPairs = swotOTPairs;
                 viewModel.PestelPairPE = pestelPairPE;
                 viewModel.PestelPairST = pestelPairST;
                 viewModel.PestelPairEL = pestelPairEL;
+                viewModel.Stakeholders = Stakeholdershtml;
                 report.Parameters["TenantId"].Value = AbpSession.TenantId ?? 0;
                 report.Parameters["UserId"].Value = AbpSession.UserId ?? 0;
-
                 report.DataSource = new List<GetContextOrganizationReportDto> { viewModel };
-
-                //var swotSubreport = new SwotSubReport();
-                //swotSubreport.DataSource = viewModel.Analyses;               
-
                 return View(report);
             }
             else
-            {
-                //report.Parameters["TenantId"].Value = AbpSession.TenantId ?? 0;
-                //report.Parameters["UserId"].Value = AbpSession.UserId ?? 0;                
+            {                            
                 return View(report);
             }
 
