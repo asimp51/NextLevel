@@ -341,7 +341,7 @@ namespace GRC.BackgroundJob
 
         private string BuildChunkPrompt(DocumentChunk chunk)
         {
-            return $@"Analyze this document section and generate 15-20 multiple-choice questions in JSON format.if the document is a Template type or Form type or Format type then no need to generate question in JSON format or read document, just return empty string.
+            return $@"Analyze this document section and atleast 15 multiple-choice questions in JSON format.if the document is a Template type or Form type or Format type then no need to generate question in JSON format or read document, just return empty string.
 Return ONLY a JSON array following this structure:
 [
     {{
@@ -353,8 +353,10 @@ Return ONLY a JSON array following this structure:
             {{ ""Id"": ""q1o3"", ""Text"": ""Option 3"" }},
             {{ ""Id"": ""q1o4"", ""Text"": ""Option 4"" }}
         ],
-        ""Explanation"": ""Clear explanation why the correct answer is right"",
-        ""DocumentReference"": ""Page reference of the question""
+        ""Explanation"": ""Clear explanation why the correct answer is right with page number"",
+        ""DocumentReference"": ""page number with reference of the question"",
+        ""TimesUsed: 0 // Track how many times this question has been used default is 0""
+
     }}
 ]
 
@@ -403,6 +405,8 @@ Document section:
             public List<Option> Options { get; set; }
             public string Explanation { get; set; }
             public string DocumentReference { get; set; }
+            public int? TimesUsed { get; set; }
+
         }
 
         public class Option

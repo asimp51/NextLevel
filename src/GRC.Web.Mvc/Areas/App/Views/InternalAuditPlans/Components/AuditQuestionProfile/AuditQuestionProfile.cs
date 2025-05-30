@@ -17,44 +17,48 @@ namespace GRC.Web.Areas.App.Views.InternalAuditPlans.Components.AuditQuestionPro
 {
     public class AuditQuestionProfileViewComponent : GRCViewComponent
     {
-        private readonly IRepository<AuditQuestion> _auditQuestionRepository;
+        private readonly IInternalAuditPlansAppService _internalAuditPlansAppService;
 
-        public AuditQuestionProfileViewComponent(IRepository<AuditQuestion> auditQuestionRepository)
+        public AuditQuestionProfileViewComponent(IInternalAuditPlansAppService internalAuditPlansAppService)
         {
-            _auditQuestionRepository = auditQuestionRepository;
+            _internalAuditPlansAppService = internalAuditPlansAppService;
         }
+
 
         public async Task<IViewComponentResult> InvokeAsync(int? Id,int? ChecklistSubClauseId, int? InternalAuditPlanChecklistId, bool IsProcess , int? OrganizationProcessId)
         {
             CreateOrEditAuditQuestionDto AuditQ = new CreateOrEditAuditQuestionDto();
-            if (!IsProcess)
-            {
-                 AuditQ = ObjectMapper.Map<CreateOrEditAuditQuestionDto>(( from aq in await _auditQuestionRepository.GetAllListAsync()
-                                                                             where aq.Id == Id && aq.ChecklistSubClauseId == ChecklistSubClauseId && aq.InternalAuditPlanChecklistId == InternalAuditPlanChecklistId
-                                                                             select aq).FirstOrDefault()) ?? new CreateOrEditAuditQuestionDto();
-            }
-            else
-            {
-                AuditQ = (from aq in await _auditQuestionRepository.GetAllListAsync()
-                          where aq.Id == Id
-                          && aq.ChecklistSubClauseId == ChecklistSubClauseId
-                         && aq.OrganizationProessId == OrganizationProcessId
-                         && aq.InternalAuditPlanChecklistId == InternalAuditPlanChecklistId
-                          select new CreateOrEditAuditQuestionDto
-                          {
-                              Id = aq.Id,
-                              Description = aq.Description,
-                              FindingId = aq.FindingId,
-                              ReportFinding = aq.ReportFinding,
-                              FilePath = aq.FilePath,
-                              QuestionId = aq.QuestionId,
-                              InternalAuditPlanChecklistId = aq.InternalAuditPlanChecklistId,
-                              ChecklistSubClauseId = aq.ChecklistSubClauseId,
-                              OrganizationProessId = aq.OrganizationProessId,
-                              CreatorUserId = aq.CreatorUserId,
-                              LastModifierUserId = aq.LastModifierUserId
-                          }).FirstOrDefault() ;
-            }
+            AuditQ = await _internalAuditPlansAppService.AuditQuestionProfile(Id,ChecklistSubClauseId, InternalAuditPlanChecklistId, IsProcess, OrganizationProcessId);
+
+
+            //if (!IsProcess)
+            //{
+            //     AuditQ = ObjectMapper.Map<CreateOrEditAuditQuestionDto>(( from aq in await _auditQuestionRepository.GetAllListAsync()
+            //                                                                 where aq.Id == Id && aq.ChecklistSubClauseId == ChecklistSubClauseId && aq.InternalAuditPlanChecklistId == InternalAuditPlanChecklistId
+            //                                                                 select aq).FirstOrDefault()) ?? new CreateOrEditAuditQuestionDto();
+            //}
+            //else
+            //{
+            //    AuditQ = (from aq in await _auditQuestionRepository.GetAllListAsync()
+            //              where aq.Id == Id
+            //              && aq.ChecklistSubClauseId == ChecklistSubClauseId
+            //             && aq.OrganizationProessId == OrganizationProcessId
+            //             && aq.InternalAuditPlanChecklistId == InternalAuditPlanChecklistId
+            //              select new CreateOrEditAuditQuestionDto
+            //              {
+            //                  Id = aq.Id,
+            //                  Description = aq.Description,
+            //                  FindingId = aq.FindingId,
+            //                  ReportFinding = aq.ReportFinding,
+            //                  FilePath = aq.FilePath,
+            //                  QuestionId = aq.QuestionId,
+            //                  InternalAuditPlanChecklistId = aq.InternalAuditPlanChecklistId,
+            //                  ChecklistSubClauseId = aq.ChecklistSubClauseId,
+            //                  OrganizationProessId = aq.OrganizationProessId,
+            //                  CreatorUserId = aq.CreatorUserId,
+            //                  LastModifierUserId = aq.LastModifierUserId
+            //              }).FirstOrDefault() ;
+            //}
             return View(AuditQ);
             
 

@@ -1162,43 +1162,6 @@ namespace GRC.Web.Areas.App.Controllers
             }
 
 
-
-            //var data = _checklistDetailRepository.GetAll()
-            //              .Include(c => c.ChecklistMasters)
-            //              .ThenInclude(d => d.ChecklistSubClauses)
-            //              .ThenInclude(e => e.ChecklistQuestions).Where(c => c.Id == checklistId.Value).ToList();
-            // .ThenInclude(e => e.ChecklistQuestionOrganizationProcesses)
-            //  .ThenInclude(e => e.OrganizationProcessFk)
-            //   ViewBag.Data = data;
-            //var getInternalAuditPlanForViewDto = await _internalAuditPlansAppService.GetInternalAuditPlanForView(id);
-
-            //ChecklistDetail = ObjectMapper.Map<CreateOrEditChecklistDetailDto>(_checklistDetailRepository.Get(checklistId.Value));
-            //ChecklistMaster = ObjectMapper.Map<List<ChecklistMasterDto>>((from o in _checklistMastersRepository.GetAllList()
-            //                                                              where o.ChecklistDetailId == checklistId
-            //                                                              select o).ToList());
-            //ChecklistDetail.ChecklistMasterList = new List<ChecklistMasterDto>();
-            //ChecklistDetail.ChecklistMasterList.AddRange(ChecklistMaster);
-            //for (int i = 0; i < ChecklistMaster.Count; i++)
-            //{
-
-            //    ChecklistSubClause = ObjectMapper.Map<List<ChecklistSubClauseDto>>((from o in _checklistSubClauseRepository.GetAllList()
-            //                                                                        where o.ChecklistMasterId == ChecklistMaster[i].Id
-            //                                                                        select o).ToList());
-
-            //    ChecklistMaster[i].ChecklistSubClause = new List<ChecklistSubClauseDto>();
-            //    ChecklistSubClauses.AddRange(ChecklistSubClause);
-            //    ChecklistMaster[i].ChecklistSubClause.AddRange(ChecklistSubClause);
-            //    for (int j = 0; j < ChecklistMaster[i].ChecklistSubClause.Count; j++)
-            //    {
-
-            //        ChecklistQuestion = ObjectMapper.Map<List<ChecklistQuestionDto>>((from o in _checklistQuestionRepository.GetAllList()
-            //                              where o.ChecklistSubClauseId == ChecklistMaster[i].ChecklistSubClause[j].Id
-            //                              select o).ToList());
-            //        ChecklistQuestions.AddRange(ChecklistQuestion);
-            //        ChecklistMaster[i].ChecklistSubClause[j].ChecklistQuestion = new List<ChecklistQuestionDto>();
-            //        ChecklistMaster[i].ChecklistSubClause[j].ChecklistQuestion.AddRange(ChecklistQuestion);
-            //    }
-            //}
             if (integers != null)
             {
                 var OP = (from op in _organizationProcessRepository.GetAll()
@@ -1722,17 +1685,7 @@ namespace GRC.Web.Areas.App.Controllers
         }
 
 
-        //public static IEnumerable<TSource> DistinctBy<TSource, TKey>(this IEnumerable<TSource> source, Func<TSource, TKey> keySelector)
-        //{
-        //    HashSet<TKey> seenKeys = new HashSet<TKey>();
-        //    foreach (TSource element in source)
-        //    {
-        //        if (seenKeys.Add(keySelector(element)))
-        //        {
-        //            yield return element;
-        //        }
-        //    }
-        //}
+     
 
         public class Masters
         {
@@ -1829,11 +1782,7 @@ namespace GRC.Web.Areas.App.Controllers
                                           where ad.InternalAuditActivityId == a.Id
                                           select ou.DisplayName).ToList()
 
-                        //let Team = ObjectMapper.Map<List<UserListDto>>((from o1 in _internalAuditActivityAuditTeamRepository.GetAll()
-                        //                                                join o2 in _userRepository.GetAll() on o1.AuditTeamId equals o2.Id
-                        //                                                where o1.InternalAuditActivityId == a.Id
-                        //                                                select o2).ToList())
-
+                     
                         let AuditTeamsNames = (from o1 in _internalAuditActivityAuditTeamRepository.GetAll()
                                                   join o2 in _userRepository.GetAll()
                                                  on o1.AuditTeamId equals o2.Id

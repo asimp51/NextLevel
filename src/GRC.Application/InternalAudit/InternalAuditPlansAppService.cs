@@ -405,6 +405,79 @@ namespace GRC.InternalAudit
                 CLC = item.CLC
             };
         }
+
+
+        public async Task<AuditQuestionCountsDto> ChecklistProgress(int? ChecklistSubClauseId, int? InternalAuditPlanChecklistId, bool isProcess, bool isOverall, int? OrganizationProcessId)
+        {
+
+            var parameters = new SqlParameter[] {
+                                 new  SqlParameter("@ChecklistSubClauseId",ChecklistSubClauseId ),
+               new  SqlParameter("@OrganizationProcessId", OrganizationProcessId),
+                new  SqlParameter("@InternalAuditPlanChecklistId", InternalAuditPlanChecklistId),
+                new  SqlParameter("@IsProcess", isProcess),
+                 new  SqlParameter("@IsOverall", isOverall),
+
+            };
+
+            var data = await _storeProcedureRepository.GetStoreProcedureService("sp_ChecklistProgress", parameters);
+
+            var output = MapProgressToOutput(data);
+            return output;
+        }
+
+        private AuditQuestionCountsDto MapProgressToOutput(List<dynamic> result)
+        {
+            var item = result?.FirstOrDefault(); // Get first item safely
+
+           
+            return new AuditQuestionCountsDto
+            {
+              CLQ = item.CLQ,
+              AQ = item.AQ,
+              IsOverall=item.IsOverall,
+            };
+        }
+
+        public async Task<CreateOrEditAuditQuestionDto> AuditQuestionProfile(int? Id, int? ChecklistSubClauseId, int? InternalAuditPlanChecklistId, bool IsProcess, int? OrganizationProcessId)
+        {
+
+            var parameters = new SqlParameter[] {
+                                                 new  SqlParameter("@Id",Id ),
+                                 new  SqlParameter("@ChecklistSubClauseId",ChecklistSubClauseId ),
+               new  SqlParameter("@OrganizationProcessId", OrganizationProcessId),
+                new  SqlParameter("@InternalAuditPlanChecklistId", InternalAuditPlanChecklistId),
+                new  SqlParameter("@IsProcess", IsProcess),
+
+            };
+
+            var data = await _storeProcedureRepository.GetStoreProcedureService("sp_AuditQuestionProfile", parameters);
+
+            var output = MapProfileToOutput(data);
+            return output;
+        }
+
+        private CreateOrEditAuditQuestionDto MapProfileToOutput(List<dynamic> result)
+        {
+            var item = result?.FirstOrDefault(); // Get first item safely
+            if (item == null)
+                return new CreateOrEditAuditQuestionDto();
+            else
+                return new CreateOrEditAuditQuestionDto
+                {
+                    Id = item.Id,
+                    Description = item.Description,
+                    FindingId = item.FindingId,
+                    ReportFinding = item.ReportFinding,
+                    FilePath = item.FilePath,
+                    QuestionId = item.QuestionId,
+                    InternalAuditPlanChecklistId = item.InternalAuditPlanChecklistId,
+                    ChecklistSubClauseId = item.ChecklistSubClauseId,
+                    OrganizationProessId = item.OrganizationProessId,
+                    CreatorUserId = item.CreatorUserId,
+                    LastModifierUserId = item.LastModifierUserId
+                };
+        }
+
         public async Task<GetInternalAuditPlanForEditOutput> GetInternalAuditPlanForEdit(EntityDto input)
          {
 				var internalAuditPlan = await _internalAuditPlanRepository.FirstOrDefaultAsync(input.Id);
