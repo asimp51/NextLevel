@@ -3650,5 +3650,11 @@ namespace GRC.CAR
 
         }
 
+        public async Task<CorrectiveActionDto> GetCorrectiveAction(int id)
+        {
+            var correctiveAction = await _correctiveActionRepository.FirstOrDefaultAsync(x => x.Id == id);
+            return ObjectMapper.Map<CorrectiveActionDto>(correctiveAction);
+        }
+
     }
 }

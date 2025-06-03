@@ -44,6 +44,14 @@ using Abp.Organizations;
 using Abp.Runtime.Security;
 using GRC.Inspection;
 using GRC.Inspection.Dtos;
+using GRC.MRM.Dtos;
+using Abp.BackgroundJobs;
+using GRC.CAR.CorrectiveActionNotification;
+using Microsoft.VisualBasic;
+using System.Net.Mail;
+using Twilio.TwiML.Fax;
+using System.Text;
+using Abp.Net.Mail;
 
 namespace GRC.Web.Areas.App.Controllers
 {
@@ -66,8 +74,9 @@ namespace GRC.Web.Areas.App.Controllers
         private readonly IRepository<ProjectFile> _projectFileRepository;
 
         private readonly IRepository<OrganizationUnit, long> _lookup_organizationUnitRepository;
-
-        public CorrectiveActionsController(IRepository<ProjectFile> projectFileRepository,IRepository<OrganizationUnit, long> lookup_organizationUnitRepository,IRepository<Project> projectRepository,IAppConfigurationAccessor configurationAccessor, IRepository<CorrectiveActionFile> correctiveActionFileRepository, IRepository<AuditFinding> auditFindingRepository, IRepository<InternalAuditPlan> internalAuditPlanRepository, ICorrectiveActionFilesAppService correctiveActionFilesAppService, TenantManager tenantManager, UserManager userManager, IHostEnvironment env, IRCAProposedPersonsAppService rcaProposedPersonsAppService, IProposedActionCommunicatesAppService proposedActionCommunicatesAppService, ICorrectiveActionsAppService correctiveActionsAppService)
+        private readonly IUserEmailer _userEmailer;
+        private readonly IEmailSender _emailSender;
+        public CorrectiveActionsController(IRepository<ProjectFile> projectFileRepository, IRepository<OrganizationUnit, long> lookup_organizationUnitRepository, IRepository<Project> projectRepository, IAppConfigurationAccessor configurationAccessor, IRepository<CorrectiveActionFile> correctiveActionFileRepository, IRepository<AuditFinding> auditFindingRepository, IRepository<InternalAuditPlan> internalAuditPlanRepository, ICorrectiveActionFilesAppService correctiveActionFilesAppService, TenantManager tenantManager, UserManager userManager, IHostEnvironment env, IRCAProposedPersonsAppService rcaProposedPersonsAppService, IProposedActionCommunicatesAppService proposedActionCommunicatesAppService, ICorrectiveActionsAppService correctiveActionsAppService, IUserEmailer userEmailer, IEmailSender emailSender)
         {
             _projectFileRepository = projectFileRepository;
             _lookup_organizationUnitRepository = lookup_organizationUnitRepository;
@@ -83,7 +92,8 @@ namespace GRC.Web.Areas.App.Controllers
             _auditFindingRepository = auditFindingRepository;
             _correctiveActionFileRepository = correctiveActionFileRepository;
             _appConfiguration = configurationAccessor.Configuration;
-
+            _userEmailer = userEmailer;
+            _emailSender = emailSender;
         }
 
         public ActionResult Index()
@@ -204,13 +214,13 @@ namespace GRC.Web.Areas.App.Controllers
                 CorrectiveActionUserWithoutDepartmentList = await _correctiveActionsAppService.GetAllUserWithoutForTableDropdown(),
                 CorrectiveActionUserList = await _correctiveActionsAppService.UserListWithDepartments(),
                 CorrectionActionTakenByUsers = getCorrectiveActionForEditOutput.CorrectiveAction.CorrectionActionTakekBy != null ? getCorrectiveActionForEditOutput.CorrectiveAction.CorrectionActionTakekBy.Split(',').Select(item => item.Trim().ToString()).ToArray() : null,
-                ChangesCommunicatedList = getCorrectiveActionForEditOutput.CorrectiveAction.ChangesCommunicated!=null?getCorrectiveActionForEditOutput.CorrectiveAction.ChangesCommunicated.Split(',').Select(item => item.Trim().ToString()).ToArray() : null,
+                ChangesCommunicatedList = getCorrectiveActionForEditOutput.CorrectiveAction.ChangesCommunicated != null ? getCorrectiveActionForEditOutput.CorrectiveAction.ChangesCommunicated.Split(',').Select(item => item.Trim().ToString()).ToArray() : null,
                 RCAUserList = getCorrectiveActionForEditOutput.CorrectiveAction.RCAUsers != null ? getCorrectiveActionForEditOutput.CorrectiveAction.RCAUsers.Split(',').Select(item => item.Trim().ToString()).ToArray() : null,
                 CorrectiveActionImplementedUserList = getCorrectiveActionForEditOutput.CorrectiveAction.CorrectiveActionImplementedUsers != null ? getCorrectiveActionForEditOutput.CorrectiveAction.CorrectiveActionImplementedUsers.Split(',').Select(item => item.Trim().ToString()).ToArray() : null,
                 ActionVerfiedUsersList = getCorrectiveActionForEditOutput.CorrectiveAction.ActionVerfiedUsers != null ? getCorrectiveActionForEditOutput.CorrectiveAction.ActionVerfiedUsers.Split(',').Select(item => item.Trim().ToString()).ToArray() : null,
                 CorrectionActionTakekByList = getCorrectiveActionForEditOutput.CorrectiveAction.CorrectionActionTakenByIds != null ? getCorrectiveActionForEditOutput.CorrectiveAction.CorrectionActionTakenByIds.Split(',').Select(item => item.Trim().ToString()).ToArray() : null,
                 ReviewAndVerficationUserList = getCorrectiveActionForEditOutput.CorrectiveAction.ReviewAndVerficationUsers != null ? getCorrectiveActionForEditOutput.CorrectiveAction.ReviewAndVerficationUsers.Split(',').Select(item => item.Trim().ToString()).ToArray() : null,
-          
+
             };
 
 
@@ -393,13 +403,13 @@ namespace GRC.Web.Areas.App.Controllers
             new UserChatMessage("Can you only list 10 possible causes of the following problem in lisitng : " + CAname)
             );
 
-           
+
 
             var result = completion.Content[0].Text;
-           
+
             data = result.Split("\n").ToList();
 
-         
+
             data.RemoveAll(s => s == "" || s == " ");
 
 
@@ -454,12 +464,12 @@ namespace GRC.Web.Areas.App.Controllers
             var id = await _correctiveActionsAppService.CreateOrEdit(obj);
             int projectId;
 
-           
+
             var ou = _lookup_organizationUnitRepository.FirstOrDefault(c => c.Id == obj.NCOrganizationUnitId);
             var projectOU = (from pf in _projectRepository.GetAll()
-                            where pf.OrganizationUnitId == obj.NCOrganizationUnitId
-                            select pf).FirstOrDefault();
-           
+                             where pf.OrganizationUnitId == obj.NCOrganizationUnitId
+                             select pf).FirstOrDefault();
+
             projectId = await _correctiveActionsAppService.MakeFolder(projectOU.Id);
 
             if (Request.Form.Files.Count > 0)
@@ -480,7 +490,7 @@ namespace GRC.Web.Areas.App.Controllers
                         throw new UserFriendlyException(L("File_SizeLimit_Error"));
                     }
 
-                    var URL = await _correctiveActionsAppService.UploadDocument(file, ou.DisplayName+"/CorrectiveAction/"  + id);
+                    var URL = await _correctiveActionsAppService.UploadDocument(file, ou.DisplayName + "/CorrectiveAction/" + id);
 
                     Pf.FileExtension = Path.GetExtension(file.FileName);
                     Pf.FilePath = SimpleStringCipher.Instance.Encrypt(URL); ;
@@ -924,18 +934,283 @@ namespace GRC.Web.Areas.App.Controllers
 
         }
         public async Task<ActionResult> CorrectiveActionReport(int id)
-         {
+        {
             GetCorrectiveActionReportDto getCorrectiveActionReportOutput;
-            getCorrectiveActionReportOutput = await _correctiveActionsAppService.GetCorrectiveActionForReport(new EntityDto { Id = (int)id });           
-            
-            
+            getCorrectiveActionReportOutput = await _correctiveActionsAppService.GetCorrectiveActionForReport(new EntityDto { Id = (int)id });
+
+
             var report = new PredefinedReports.CorrectiveActionsReport();
             report.DataSource = new List<GetCorrectiveActionReportDto> { getCorrectiveActionReportOutput };
-           
+
             return View(report);
         }
+        //public async Task<List<TodolistUserLookupTableDto>> SendContainmentEmail(string containmentcorrectionAssignedTo, string containmentcorrectionDueDate)
+        //{
+        //    var sd = new CreateOrEditCorrectiveActionDto();
+        //    await BackgroundJobManager.EnqueueAsync<CANotificationJob, CANotificationJobArgs>(new CANotificationJobArgs
+        //    {
+        //        TenantId = (int?)AbpSession.TenantId,
+        //        Corrective = sd,
+        //        CADate = DateTime.Parse(containmentcorrectionDueDate),
+        //        UserId = int.Parse(containmentcorrectionAssignedTo),
+        //        NotificationType = 4,
+        //        Status = (int?)Status.ModuleStatusNames.CAR.Containment,
+        //        SenderId = AbpSession.UserId,
+
+        //    });
+        //    return null;
+
+        //}
+        [HttpPost]
+        public async  Task<JsonResult> SendContainmentEmail(string containmentcorrectionAssignedTo, string containmentcorrectionDueDate,string caId)
+        {
+            try
+            {
+                var correctiveAction = await _correctiveActionsAppService.GetCorrectiveAction(int.Parse(caId));
+                int NotificationType = 4;
+                var sender =  _userManager.Users.Where(x=>x.Id==AbpSession.UserId).FirstOrDefault();
+                
+                
+                var receiver = _userManager.Users.FirstOrDefault(y => y.Id.ToString() == containmentcorrectionAssignedTo);
+                var receiver1 = _userManager.Users.FirstOrDefault(x => x.Id == int.Parse(containmentcorrectionAssignedTo));
+                var ReasignedMessage = $"You have been assigned to take containment / correction actions for Corrective Action ID ({correctiveAction.AutoCode}) You have until  23/05/2025 to complete it.Please report any issues or questions to the task assignor";
+
+                var mailMessageReasigned = new StringBuilder();
+
+                mailMessageReasigned = await _userEmailer.RepalceNotificationBody(NotificationType, AbpSession.TenantId);
+                mailMessageReasigned.Replace("{EMAIL_TITLE}", "CORRECTIVE ACTION ASSIGNED " + correctiveAction.AutoCode + " FOR CORRECTION");
+                mailMessageReasigned.Replace("{FullName}", receiver.FullName);
+                mailMessageReasigned.Replace("{Sender}", sender.FullName);
+                // mailMessage.Replace("{Date}", args.Corrective.CorrectionDueDate.Value.ToString("dd/MM/yyyy"));
+                mailMessageReasigned.Replace("{Corrective_Title}", ReasignedMessage);
+                mailMessageReasigned.Replace("{THIS_YEAR}", DateTime.Now.Year.ToString());
+
+                MailMessage mailReasigned = new MailMessage
+                {
+                    Subject = "CORRECTIVE ACTION ASSIGNED " + correctiveAction.AutoCode + " FOR CORRECTION",
+                    Body = mailMessageReasigned.ToString(),
+                    IsBodyHtml = true,
+                    To = { receiver.EmailAddress },
+                    From = new MailAddress(sender.EmailAddress)
+                };
+                await _emailSender.SendAsync(mailReasigned);
+                return Json(new { success = true });
+            }
+            catch (Exception ex)
+            {
+                Logger.Error(ex.Message, ex);
+                return Json(new { success = false, error = ex.Message });
+            }
+        }
+        
+        // Containment Verification
+        [HttpPost]
+        public async Task<JsonResult> SendContainmentVerficationEmail(string containmentcorrectionVerificationUserID, string containmentVerificationDuration, string containmentVerificationFrequency, string caId)
+        {
+            try
+            {
+                var correctiveAction = await _correctiveActionsAppService.GetCorrectiveAction(int.Parse(caId));
+                int NotificationType = 4;
+                var sender = _userManager.Users.Where(x => x.Id == AbpSession.UserId).FirstOrDefault();
+
+
+                var receiver = _userManager.Users.FirstOrDefault(y => y.Id.ToString() == containmentcorrectionVerificationUserID);
+                var ContainmentCorrectionVerificationMessage = $"You have been assigned to review and verify the containment/ correction for Corrective Action ID ({correctiveAction.AutoCode}) You have until  23/05/2025 to complete it.Please report any issues or questions to the task assignor.";
+                //  Email preparation
+                var mailMessageContainmentVerification = new StringBuilder();
+
+                mailMessageContainmentVerification = await _userEmailer.RepalceNotificationBody(NotificationType, AbpSession.TenantId);
+                mailMessageContainmentVerification.Replace("{EMAIL_TITLE}", "CORRECTIVE ACTION ASSIGNED " + correctiveAction.AutoCode + " FOR VERIFICATION OF CORRECTION");
+                mailMessageContainmentVerification.Replace("{FullName}", receiver.FullName);
+                mailMessageContainmentVerification.Replace("{Sender}", sender.FullName);
+                // mailMessage.Replace("{Date}", args.Corrective.CorrectionDueDate.Value.ToString("dd/MM/yyyy"));
+                mailMessageContainmentVerification.Replace("{Corrective_Title}", ContainmentCorrectionVerificationMessage);
+                mailMessageContainmentVerification.Replace("{THIS_YEAR}", DateTime.Now.Year.ToString());
+
+                MailMessage mailContainmentVerification = new MailMessage
+                {
+                    Subject = "CORRECTIVE ACTION ASSIGNED " + correctiveAction.AutoCode + " FOR VERIFICATION OF CORRECTION",
+                    Body = mailMessageContainmentVerification.ToString(),
+                    IsBodyHtml = true,
+                    To = { receiver.EmailAddress },
+                    From = new MailAddress(sender.EmailAddress)
+                };
+                await _emailSender.SendAsync(mailContainmentVerification);
+                return Json(new { success = true });
+            }
+            catch (Exception ex)
+            {
+                Logger.Error(ex.Message, ex);
+                return Json(new { success = false, error = ex.Message });
+            }
+        }
+
+
+        //InvetigationEmail
+        [HttpPost]
+        public async Task<JsonResult> SendInvestigationEmail(string investigationCorrectionUserId, string investigationcorrectionDueDate, string caId)
+        {
+            try
+            {
+                var correctiveAction = await _correctiveActionsAppService.GetCorrectiveAction(int.Parse(caId));
+                int NotificationType = 4;
+                var sender = _userManager.Users.Where(x => x.Id == AbpSession.UserId).FirstOrDefault();
+
+
+                var receiver = _userManager.Users.FirstOrDefault(y => y.Id.ToString() == investigationCorrectionUserId);
+                var InvestigationMessage = $"Investigate and determine the root cause for Corrective Action ID ({correctiveAction.AutoCode}). You have until  23/05/2025 to complete it.Please report any issues or questions to the task assignor.";
+                //  Email preparation
+                var mailMessageInvestigation = new StringBuilder();
+
+                mailMessageInvestigation = await _userEmailer.RepalceNotificationBody(NotificationType, AbpSession.TenantId);
+                mailMessageInvestigation.Replace("{EMAIL_TITLE}", "CORRECTIVE ACTION ASSIGNED " + correctiveAction.AutoCode + " FOR INVESTIGATION");
+                mailMessageInvestigation.Replace("{FullName}", receiver.FullName);
+                mailMessageInvestigation.Replace("{Sender}", sender.FullName);
+                // mailMessage.Replace("{Date}", args.Corrective.CorrectionDueDate.Value.ToString("dd/MM/yyyy"));
+                mailMessageInvestigation.Replace("{Corrective_Title}", InvestigationMessage);
+                mailMessageInvestigation.Replace("{THIS_YEAR}", DateTime.Now.Year.ToString());
+
+                MailMessage mailReasigned = new MailMessage
+                {
+                    Subject = "CORRECTIVE ACTION ASSIGNED " + correctiveAction.AutoCode + " FOR INVESTIGATION",
+                    Body = mailMessageInvestigation.ToString(),
+                    IsBodyHtml = true,
+                    To = { receiver.EmailAddress },
+                    From = new MailAddress(sender.EmailAddress)
+                };
+                await _emailSender.SendAsync(mailReasigned);
+                return Json(new { success = true });
+            }
+            catch (Exception ex)
+            {
+                Logger.Error(ex.Message, ex);
+                return Json(new { success = false, error = ex.Message });
+            }
+        }
+        //Proposed Email
+        [HttpPost]
+        public async Task<JsonResult> SendProposedEmail(string proposedreviewAndApproveUserId, string proposedReviewAndApprovedDate, string caId)
+        {
+            try
+            {
+                var correctiveAction = await _correctiveActionsAppService.GetCorrectiveAction(int.Parse(caId));
+                int NotificationType = 4;
+                var sender = _userManager.Users.Where(x => x.Id == AbpSession.UserId).FirstOrDefault();
+
+
+                var receiver = _userManager.Users.FirstOrDefault(y => y.Id.ToString() == proposedreviewAndApproveUserId);
+                var ProposedMessage = $"You have been assigned to review and approve the proposed corrective actions for Corrective Action ID  ({correctiveAction.AutoCode}). You have until  23/05/2025 to complete it.Please report any issues or questions to the task assignor.";
+
+                var mailMessageProposed = new StringBuilder();
+
+                mailMessageProposed = await _userEmailer.RepalceNotificationBody(NotificationType, AbpSession.TenantId);
+                mailMessageProposed.Replace("{EMAIL_TITLE}", "CORRECTIVE ACTION ASSIGNED " + correctiveAction.AutoCode + " FOR APPROVAL OF PROPOSED ACTIONS");
+                mailMessageProposed.Replace("{FullName}", receiver.FullName);
+                mailMessageProposed.Replace("{Sender}", sender.FullName);
+                // mailMessage.Replace("{Date}", args.Corrective.CorrectionDueDate.Value.ToString("dd/MM/yyyy"));
+                mailMessageProposed.Replace("{Corrective_Title}", ProposedMessage);
+                mailMessageProposed.Replace("{THIS_YEAR}", DateTime.Now.Year.ToString());
+
+                MailMessage mailProposed = new MailMessage
+                {
+                    Subject = "CORRECTIVE ACTION ASSIGNED " + correctiveAction.AutoCode + " FOR APPROVAL OF PROPOSED ACTIONS",
+                    Body = mailMessageProposed.ToString(),
+                    IsBodyHtml = true,
+                    To = { receiver.EmailAddress },
+                    From = new MailAddress(sender.EmailAddress)
+                };
+                await _emailSender.SendAsync(mailProposed);
+                return Json(new { success = true });
+            }
+            catch (Exception ex)
+            {
+                Logger.Error(ex.Message, ex);
+                return Json(new { success = false, error = ex.Message });
+            }
+        }
+        //Implementation Email
+        [HttpPost]
+        public async Task<JsonResult> SendImplementationEmail(string implementationcorrectiveUserId, string implementationDuration,string implementationFrequency, string caId)
+        {
+            try
+            {
+                var correctiveAction = await _correctiveActionsAppService.GetCorrectiveAction(int.Parse(caId));
+                int NotificationType = 4;
+                var sender = _userManager.Users.Where(x => x.Id == AbpSession.UserId).FirstOrDefault();
+                var receiver = _userManager.Users.FirstOrDefault(y => y.Id.ToString() == implementationcorrectiveUserId);
+                var implementationMessage = $"You have been assigned to implement the approved corrective actions related to Corrective Action ID ({correctiveAction.AutoCode}). You have until  23/05/2025 to complete it.Please report any issues or questions to the task assignor.";
+                //  Email preparation
+                var mailMessageimplementation = new StringBuilder();
+                mailMessageimplementation = await _userEmailer.RepalceNotificationBody(NotificationType, AbpSession.TenantId);
+                mailMessageimplementation.Replace("{EMAIL_TITLE}", "CORRECTIVE ACTION ASSIGNED " + correctiveAction.AutoCode + " FOR IMPLEMENTATION");
+                mailMessageimplementation.Replace("{FullName}", receiver.FullName);
+                mailMessageimplementation.Replace("{Sender}", sender.FullName);
+                // mailMessage.Replace("{Date}", args.Corrective.CorrectionDueDate.Value.ToString("dd/MM/yyyy"));
+                mailMessageimplementation.Replace("{Corrective_Title}", implementationMessage);
+                mailMessageimplementation.Replace("{THIS_YEAR}", DateTime.Now.Year.ToString());
+
+                MailMessage mailReasigned = new MailMessage
+                {
+                    Subject = "CORRECTIVE ACTION ASSIGNED " + correctiveAction.AutoCode + " FOR IMPLEMENTATION",
+                    Body = mailMessageimplementation.ToString(),
+                    IsBodyHtml = true,
+                    To = { receiver.EmailAddress },
+                    From = new MailAddress(sender.EmailAddress)
+                };
+                await _emailSender.SendAsync(mailReasigned);
+                return Json(new { success = true });
+            }
+            catch (Exception ex)
+            {
+                Logger.Error(ex.Message, ex);
+                return Json(new { success = false, error = ex.Message });
+            }
+        }
+       
+        
+        //Effectiveness Email
+        [HttpPost]
+        public async Task<JsonResult> SendEffectivenessEmail(string effectivereviewAndVerificationUserId, string effectiveDuration, string effectiveFrequency, string caId)
+        {
+            try
+            {
+                var correctiveAction = await _correctiveActionsAppService.GetCorrectiveAction(int.Parse(caId));
+                int NotificationType = 4;
+                var sender = _userManager.Users.Where(x => x.Id == AbpSession.UserId).FirstOrDefault();
+                var receiver = _userManager.Users.FirstOrDefault(y => y.Id.ToString() == effectivereviewAndVerificationUserId);
+                var ReasignedMessage = $"You have been assigned to review and verify the effectiveness of Corrective Action ID ({correctiveAction.AutoCode}). You have until  23/05/2025 to complete it.Please report any issues or questions to the task assignor.";
+                //  Email preparation
+                var mailMessageEffective = new StringBuilder();
+
+                mailMessageEffective = await _userEmailer.RepalceNotificationBody(NotificationType, AbpSession.TenantId);
+                mailMessageEffective.Replace("{EMAIL_TITLE}", "CORRECTIVE ACTION ASSIGNED " + correctiveAction.AutoCode + ") FOR VERIFICATION");
+                mailMessageEffective.Replace("{FullName}", receiver.FullName);
+                mailMessageEffective.Replace("{Sender}", sender.FullName);
+                // mailMessage.Replace("{Date}", args.Corrective.CorrectionDueDate.Value.ToString("dd/MM/yyyy"));
+                mailMessageEffective.Replace("{Corrective_Title}", ReasignedMessage);
+                mailMessageEffective.Replace("{THIS_YEAR}", DateTime.Now.Year.ToString());
+
+                MailMessage mailEffective = new MailMessage
+                {
+                    Subject = "CORRECTIVE ACTION ASSIGNED " + correctiveAction.AutoCode + ") FOR VERIFICATION",
+                    Body = mailMessageEffective.ToString(),
+                    IsBodyHtml = true,
+                    To = { receiver.EmailAddress },
+                    From = new MailAddress(sender.EmailAddress)
+                };
+                await _emailSender.SendAsync(mailEffective);
+                return Json(new { success = true });
+            }
+            catch (Exception ex)
+            {
+                Logger.Error(ex.Message, ex);
+                return Json(new { success = false, error = ex.Message });
+            }
+        }
+
 
     }
+
     public class AttachmentsModel
     {
         public long AttachmentID { get; set; }
