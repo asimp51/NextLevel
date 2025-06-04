@@ -117,7 +117,7 @@ namespace GRC.CAR.CorrectiveActionNotification
                 mailMessageRejection.Replace("{FullName}", receiver.FullName);
                 mailMessageRejection.Replace("{Sender}", sender.FullName);
                 // mailMessage.Replace("{Date}", args.Corrective.CorrectionDueDate.Value.ToString("dd/MM/yyyy"));
-                mailMessageRejection.Replace("{Coorective_Title}", rejectedMessage);
+                mailMessageRejection.Replace("{Corrective_Title}", rejectedMessage);
                 mailMessageRejection.Replace("{THIS_YEAR}", DateTime.Now.Year.ToString());
 
                 MailMessage mailRejection = new MailMessage
@@ -147,7 +147,7 @@ namespace GRC.CAR.CorrectiveActionNotification
                 mailMessageReviewedAndReasigned.Replace("{FullName}", receiver.FullName);
                 mailMessageReviewedAndReasigned.Replace("{Sender}", sender.FullName);
                 // mailMessage.Replace("{Date}", args.Corrective.CorrectionDueDate.Value.ToString("dd/MM/yyyy"));
-                mailMessageReviewedAndReasigned.Replace("{Coorective_Title}", reviewedAndReasignedMessage);
+                mailMessageReviewedAndReasigned.Replace("{Corrective_Title}", reviewedAndReasignedMessage);
                 mailMessageReviewedAndReasigned.Replace("{THIS_YEAR}", DateTime.Now.Year.ToString());
 
                 MailMessage mailReviewedAndReasigned = new MailMessage
@@ -175,7 +175,7 @@ namespace GRC.CAR.CorrectiveActionNotification
                 mailMessageReasigned.Replace("{FullName}", receiver.FullName);
                 mailMessageReasigned.Replace("{Sender}", sender.FullName);
                 // mailMessage.Replace("{Date}", args.Corrective.CorrectionDueDate.Value.ToString("dd/MM/yyyy"));
-                mailMessageReasigned.Replace("{Coorective_Title}", ReasignedMessage);
+                mailMessageReasigned.Replace("{Corrective_Title}", ReasignedMessage);
                 mailMessageReasigned.Replace("{THIS_YEAR}", DateTime.Now.Year.ToString());
 
                 MailMessage mailReasigned = new MailMessage
@@ -203,7 +203,7 @@ namespace GRC.CAR.CorrectiveActionNotification
                 mailMessageReasigned.Replace("{FullName}", receiver.FullName);
                 mailMessageReasigned.Replace("{Sender}", sender.FullName);
                 // mailMessage.Replace("{Date}", args.Corrective.CorrectionDueDate.Value.ToString("dd/MM/yyyy"));
-                mailMessageReasigned.Replace("{Coorective_Title}", ReasignedMessage);
+                mailMessageReasigned.Replace("{Corrective_Title}", ReasignedMessage);
                 mailMessageReasigned.Replace("{THIS_YEAR}", DateTime.Now.Year.ToString());
 
                 MailMessage mailReasigned = new MailMessage
@@ -233,7 +233,7 @@ namespace GRC.CAR.CorrectiveActionNotification
                 mailMessageReasigned.Replace("{FullName}", receiver.FullName);
                 mailMessageReasigned.Replace("{Sender}", sender.FullName);
                 // mailMessage.Replace("{Date}", args.Corrective.CorrectionDueDate.Value.ToString("dd/MM/yyyy"));
-                mailMessageReasigned.Replace("{Coorective_Title}", ContainmentVerificationMessage);
+                mailMessageReasigned.Replace("{Corrective_Title}", ContainmentVerificationMessage);
                 mailMessageReasigned.Replace("{THIS_YEAR}", DateTime.Now.Year.ToString());
 
                 MailMessage mailReasigned = new MailMessage
@@ -261,7 +261,7 @@ namespace GRC.CAR.CorrectiveActionNotification
                 mailMessageReasigned.Replace("{FullName}", receiver.FullName);
                 mailMessageReasigned.Replace("{Sender}", sender.FullName);
                 // mailMessage.Replace("{Date}", args.Corrective.CorrectionDueDate.Value.ToString("dd/MM/yyyy"));
-                mailMessageReasigned.Replace("{Coorective_Title}", ReasignedMessage);
+                mailMessageReasigned.Replace("{Corrective_Title}", ReasignedMessage);
                 mailMessageReasigned.Replace("{THIS_YEAR}", DateTime.Now.Year.ToString());
 
                 MailMessage mailReasigned = new MailMessage
@@ -291,7 +291,7 @@ namespace GRC.CAR.CorrectiveActionNotification
                 mailMessageReasigned.Replace("{FullName}", receiver.FullName);
                 mailMessageReasigned.Replace("{Sender}", sender.FullName);
                 // mailMessage.Replace("{Date}", args.Corrective.CorrectionDueDate.Value.ToString("dd/MM/yyyy"));
-                mailMessageReasigned.Replace("{Coorective_Title}", ReasignedMessage);
+                mailMessageReasigned.Replace("{Corrective_Title}", ReasignedMessage);
                 mailMessageReasigned.Replace("{THIS_YEAR}", DateTime.Now.Year.ToString());
 
                 MailMessage mailReasigned = new MailMessage
@@ -321,7 +321,7 @@ namespace GRC.CAR.CorrectiveActionNotification
                 mailMessageReasigned.Replace("{FullName}", receiver.FullName);
                 mailMessageReasigned.Replace("{Sender}", sender.FullName);
                 // mailMessage.Replace("{Date}", args.Corrective.CorrectionDueDate.Value.ToString("dd/MM/yyyy"));
-                mailMessageReasigned.Replace("{Coorective_Title}", ReasignedMessage);
+                mailMessageReasigned.Replace("{Corrective_Title}", ReasignedMessage);
                 mailMessageReasigned.Replace("{THIS_YEAR}", DateTime.Now.Year.ToString());
 
                 MailMessage mailReasigned = new MailMessage
@@ -381,7 +381,7 @@ namespace GRC.CAR.CorrectiveActionNotification
                 mailMessageReasigned.Replace("{FullName}", receiver.FullName);
                 mailMessageReasigned.Replace("{Sender}", sender.FullName);
                 // mailMessage.Replace("{Date}", args.Corrective.CorrectionDueDate.Value.ToString("dd/MM/yyyy"));
-                mailMessageReasigned.Replace("{Coorective_Title}", ReasignedMessage);
+                mailMessageReasigned.Replace("{Corrective_Title}", ReasignedMessage);
                 mailMessageReasigned.Replace("{THIS_YEAR}", DateTime.Now.Year.ToString());
 
                 MailMessage mailReasigned = new MailMessage
@@ -409,7 +409,7 @@ namespace GRC.CAR.CorrectiveActionNotification
                 mailMessageReasigned.Replace("{FullName}", receiver.FullName);
                 mailMessageReasigned.Replace("{Sender}", sender.FullName);
                 // mailMessage.Replace("{Date}", args.Corrective.CorrectionDueDate.Value.ToString("dd/MM/yyyy"));
-                mailMessageReasigned.Replace("{Coorective_Title}", ReasignedMessage);
+                mailMessageReasigned.Replace("{Corrective_Title}", ReasignedMessage);
                 mailMessageReasigned.Replace("{THIS_YEAR}", DateTime.Now.Year.ToString());
 
                 MailMessage mailReasigned = new MailMessage
@@ -437,7 +437,7 @@ namespace GRC.CAR.CorrectiveActionNotification
                 mailMessageReasigned.Replace("{FullName}", receiver.FullName);
                 mailMessageReasigned.Replace("{Sender}", sender.FullName);
                 // mailMessage.Replace("{Date}", args.Corrective.CorrectionDueDate.Value.ToString("dd/MM/yyyy"));
-                mailMessageReasigned.Replace("{Coorective_Title}", ReasignedMessage);
+                mailMessageReasigned.Replace("{Corrective_Title}", ReasignedMessage);
                 mailMessageReasigned.Replace("{THIS_YEAR}", DateTime.Now.Year.ToString());
 
                 MailMessage mailReasigned = new MailMessage
@@ -466,7 +466,7 @@ namespace GRC.CAR.CorrectiveActionNotification
                 mailMessageReasigned.Replace("{FullName}", receiver.FullName);
                 mailMessageReasigned.Replace("{Sender}", sender.FullName);
                 // mailMessage.Replace("{Date}", args.Corrective.CorrectionDueDate.Value.ToString("dd/MM/yyyy"));
-                mailMessageReasigned.Replace("{Coorective_Title}", ReasignedMessage);
+                mailMessageReasigned.Replace("{Corrective_Title}", ReasignedMessage);
                 mailMessageReasigned.Replace("{THIS_YEAR}", DateTime.Now.Year.ToString());
 
                 MailMessage mailReasigned = new MailMessage
@@ -495,7 +495,7 @@ namespace GRC.CAR.CorrectiveActionNotification
                 mailMessageReasigned.Replace("{FullName}", receiver.FullName);
                 mailMessageReasigned.Replace("{Sender}", sender.FullName);
                 // mailMessage.Replace("{Date}", args.Corrective.CorrectionDueDate.Value.ToString("dd/MM/yyyy"));
-                mailMessageReasigned.Replace("{Coorective_Title}", ReasignedMessage);
+                mailMessageReasigned.Replace("{Corrective_Title}", ReasignedMessage);
                 mailMessageReasigned.Replace("{THIS_YEAR}", DateTime.Now.Year.ToString());
 
                 MailMessage mailReasigned = new MailMessage
@@ -524,7 +524,7 @@ namespace GRC.CAR.CorrectiveActionNotification
                 mailMessageReasigned.Replace("{FullName}", receiver.FullName);
                 mailMessageReasigned.Replace("{Sender}", sender.FullName);
                 // mailMessage.Replace("{Date}", args.Corrective.CorrectionDueDate.Value.ToString("dd/MM/yyyy"));
-                mailMessageReasigned.Replace("{Coorective_Title}", ReasignedMessage);
+                mailMessageReasigned.Replace("{Corrective_Title}", ReasignedMessage);
                 mailMessageReasigned.Replace("{THIS_YEAR}", DateTime.Now.Year.ToString());
 
                 MailMessage mailReasigned = new MailMessage
