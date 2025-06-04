@@ -580,6 +580,14 @@
                                                         <input class="form-control m-input date-picker" id="CorrectiveAction_CorrectionDueDate" type="text" name="correctionDueDate" value="@Model.CorrectiveAction.CorrectionDueDate" />
                                                     </div>
                                                 </div>
+                                                <div class="col-md-1">
+                                                    <label class="form-label">  </label>
+                                                    <div class="form-group position-relative mt-3" id="ContainmentEmail">
+                                                        <span><i class="fas fa-envelope"></i></span>
+                                                  @*       <button class="btn btn-primary float-right ml-auto waves-effect waves-themed mb-3" type="button">@L("Email")</button>
+                                                  @L("Email") 
+                                                  *@ </div>
+                                                </div>
                                             </div>
 
                                             <div class="row mt-3">
@@ -616,6 +624,12 @@
                                                         </div>
                                                     </div>
                                                 </div>
+                                                <div class="col-md-1">
+                                                    <label class="form-label">  </label>
+                                                    <div class="form-group position-relative mt-3" id="containmentVerification">
+                                                        <span><i class="fas fa-envelope"></i></span>                                                
+                                                    </div>
+                                                </div>
                                             </div>
 
                                             <div class="row mt-3">
@@ -638,6 +652,12 @@
                                                     <label class="form-label"> @L("InvestigationDueDate") </label>
                                                     <div class="form-group position-relative">
                                                         <input class="form-control m-input date-picker" id="CorrectiveAction_InvestigationDueDate" type="text" name="investigationDueDate" value="@Model.CorrectiveAction.InvestigationDueDate" />
+                                                    </div>
+                                                </div>
+                                                <div class="col-md-1">
+                                                    <label class="form-label">  </label>
+                                                    <div class="form-group position-relative mt-3" id="investigationEmail">
+                                                        <span><i class="fas fa-envelope"></i></span>
                                                     </div>
                                                 </div>
                                             </div>
@@ -675,6 +695,12 @@
                                                         </div>
                                                     </div>
                                                 </div>
+                                                <div class="col-md-1">
+                                                    <label class="form-label">  </label>
+                                                    <div class="form-group position-relative mt-3" id="proposedEmail">
+                                                        <span><i class="fas fa-envelope"></i></span>
+                                                    </div>
+                                                </div>
                                             </div>
 
                                             <div class="row mt-3">
@@ -707,6 +733,12 @@
                                                             @Html.DropDownList("correctiveFrequency", new SelectList(Model.Frequency, "Value", "Text", (Model.IsEditMode ? Model.CorrectiveAction.CorrectiveFrequency.ToString() : "")), @L("SelectPlease"), new { @class = "custom-select" })
 
                                                         </div>
+                                                    </div>
+                                                </div>
+                                                <div class="col-md-1">
+                                                    <label class="form-label">  </label>
+                                                    <div class="form-group position-relative mt-3" id="implementationEmail">
+                                                        <span><i class="fas fa-envelope"></i></span>
                                                     </div>
                                                 </div>
                                             </div>
@@ -743,6 +775,12 @@
                                                             @Html.DropDownList("reviewVerificationFrequency", new SelectList(Model.Frequency, "Value", "Text", (Model.IsEditMode ? Model.CorrectiveAction.ReviewVerificationFrequency.ToString() : "")), @L("SelectPlease"), new { @class = "custom-select" })
 
                                                         </div>
+                                                    </div>
+                                                </div>
+                                                <div class="col-md-1">
+                                                    <label class="form-label">  </label>
+                                                    <div class="form-group position-relative mt-3" id="effectivenessEmail">
+                                                        <span><i class="fas fa-envelope"></i></span>
                                                     </div>
                                                 </div>
                                             </div>
