@@ -969,11 +969,11 @@ namespace GRC.Web.Areas.App.Controllers
                 var correctiveAction = await _correctiveActionsAppService.GetCorrectiveAction(int.Parse(caId));
                 int NotificationType = 4;
                 var sender =  _userManager.Users.Where(x=>x.Id==AbpSession.UserId).FirstOrDefault();
-                
-                
+                var containmentCorrectionDueDate = DateTime.Parse(containmentcorrectionDueDate);
+
+
                 var receiver = _userManager.Users.FirstOrDefault(y => y.Id.ToString() == containmentcorrectionAssignedTo);
-                var receiver1 = _userManager.Users.FirstOrDefault(x => x.Id == int.Parse(containmentcorrectionAssignedTo));
-                var ReasignedMessage = $"You have been assigned to take containment / correction actions for Corrective Action ID ({correctiveAction.AutoCode}) You have until  23/05/2025 to complete it.Please report any issues or questions to the task assignor";
+                var ReasignedMessage = $"You have been assigned to take containment / correction actions for Corrective Action ID ({correctiveAction.AutoCode}) You have until  {containmentCorrectionDueDate.ToString("MM/dd/yyyy")} to complete it.Please report any issues or questions to the task assignor";
 
                 var mailMessageReasigned = new StringBuilder();
 
@@ -1012,10 +1012,10 @@ namespace GRC.Web.Areas.App.Controllers
                 var correctiveAction = await _correctiveActionsAppService.GetCorrectiveAction(int.Parse(caId));
                 int NotificationType = 4;
                 var sender = _userManager.Users.Where(x => x.Id == AbpSession.UserId).FirstOrDefault();
-
-
+                correctiveAction.CorrectionVerificationDueDate = (correctiveAction.CorrectionVerificationFrequency == 1 ? correctiveAction.CorrectionActionTakekByLastModifiedTime.Value.AddDays(correctiveAction.CorrectionVerificationDuration.Value) : correctiveAction.CorrectionVerificationFrequency == 2 ? correctiveAction.CorrectionActionTakekByLastModifiedTime.Value.AddDays(7 * correctiveAction.CorrectionVerificationDuration.Value) : correctiveAction.CorrectionActionTakekByLastModifiedTime.Value.AddMonths(correctiveAction.CorrectionVerificationDuration.Value));
+      
                 var receiver = _userManager.Users.FirstOrDefault(y => y.Id.ToString() == containmentcorrectionVerificationUserID);
-                var ContainmentCorrectionVerificationMessage = $"You have been assigned to review and verify the containment/ correction for Corrective Action ID ({correctiveAction.AutoCode}) You have until  23/05/2025 to complete it.Please report any issues or questions to the task assignor.";
+                var ContainmentCorrectionVerificationMessage = $"You have been assigned to review and verify the containment/ correction for Corrective Action ID ({correctiveAction.AutoCode}) You have until  {correctiveAction.CorrectionVerificationDueDate?.ToString("MM/dd/yyyy") ?? " "} to complete it.Please report any issues or questions to the task assignor.";
                 //  Email preparation
                 var mailMessageContainmentVerification = new StringBuilder();
 
@@ -1055,10 +1055,11 @@ namespace GRC.Web.Areas.App.Controllers
                 var correctiveAction = await _correctiveActionsAppService.GetCorrectiveAction(int.Parse(caId));
                 int NotificationType = 4;
                 var sender = _userManager.Users.Where(x => x.Id == AbpSession.UserId).FirstOrDefault();
-
+                var investigationDueDate = DateTime.Parse(investigationcorrectionDueDate);
+                //input.ReviewAndApproveDate = (input.ReviewApprovalFrequency == 1 ? input.RCALastModifeidDate.Value.AddDays(input.ReviewApprovalDuration.Value) : input.CorrectiveFrequency == 2 ? input.RCALastModifeidDate.Value.AddDays(7 * input.ReviewApprovalDuration.Value) : input.RCALastModifeidDate.Value.AddMonths(input.ReviewApprovalDuration.Value));
 
                 var receiver = _userManager.Users.FirstOrDefault(y => y.Id.ToString() == investigationCorrectionUserId);
-                var InvestigationMessage = $"Investigate and determine the root cause for Corrective Action ID ({correctiveAction.AutoCode}). You have until  23/05/2025 to complete it.Please report any issues or questions to the task assignor.";
+                var InvestigationMessage = $"Investigate and determine the root cause for Corrective Action ID ({correctiveAction.AutoCode}). You have until  {investigationDueDate.ToString("MM/dd/yyyy")} to complete it.Please report any issues or questions to the task assignor.";
                 //  Email preparation
                 var mailMessageInvestigation = new StringBuilder();
 
@@ -1096,10 +1097,11 @@ namespace GRC.Web.Areas.App.Controllers
                 var correctiveAction = await _correctiveActionsAppService.GetCorrectiveAction(int.Parse(caId));
                 int NotificationType = 4;
                 var sender = _userManager.Users.Where(x => x.Id == AbpSession.UserId).FirstOrDefault();
+                correctiveAction.ReviewAndApproveDate = (correctiveAction.ReviewApprovalFrequency == 1 ? correctiveAction.RCALastModifeidDate.Value.AddDays(correctiveAction.ReviewApprovalDuration.Value) : correctiveAction.CorrectiveFrequency == 2 ? correctiveAction.RCALastModifeidDate.Value.AddDays(7 * correctiveAction.ReviewApprovalDuration.Value) : correctiveAction.RCALastModifeidDate.Value.AddMonths(correctiveAction.ReviewApprovalDuration.Value));
 
 
                 var receiver = _userManager.Users.FirstOrDefault(y => y.Id.ToString() == proposedreviewAndApproveUserId);
-                var ProposedMessage = $"You have been assigned to review and approve the proposed corrective actions for Corrective Action ID  ({correctiveAction.AutoCode}). You have until  23/05/2025 to complete it.Please report any issues or questions to the task assignor.";
+                var ProposedMessage = $"You have been assigned to review and approve the proposed corrective actions for Corrective Action ID  ({correctiveAction.AutoCode}). You have until  {correctiveAction.ReviewAndApproveDate?.ToString("MM/dd/yyyy") ?? " "} to complete it.Please report any issues or questions to the task assignor.";
 
                 var mailMessageProposed = new StringBuilder();
 
@@ -1138,7 +1140,9 @@ namespace GRC.Web.Areas.App.Controllers
                 int NotificationType = 4;
                 var sender = _userManager.Users.Where(x => x.Id == AbpSession.UserId).FirstOrDefault();
                 var receiver = _userManager.Users.FirstOrDefault(y => y.Id.ToString() == implementationcorrectiveUserId);
-                var implementationMessage = $"You have been assigned to implement the approved corrective actions related to Corrective Action ID ({correctiveAction.AutoCode}). You have until  23/05/2025 to complete it.Please report any issues or questions to the task assignor.";
+                correctiveAction.CorrectiveDate = (correctiveAction.CorrectiveFrequency == 1 ? correctiveAction.ReviewAndApprovedLastModifiedTime.Value.AddDays(correctiveAction.CorrectiveDuration.Value) : correctiveAction.CorrectiveFrequency == 2 ? correctiveAction.ReviewAndApprovedLastModifiedTime.Value.AddDays(7 * correctiveAction.CorrectiveDuration.Value) : correctiveAction.ReviewAndApprovedLastModifiedTime.Value.AddMonths(correctiveAction.CorrectiveDuration.Value));
+
+                var implementationMessage = $"You have been assigned to implement the approved corrective actions related to Corrective Action ID ({correctiveAction.AutoCode}). You have until  {correctiveAction.CorrectiveDate?.ToString("MM/dd/yyyy") ?? " "} to complete it.Please report any issues or questions to the task assignor.";
                 //  Email preparation
                 var mailMessageimplementation = new StringBuilder();
                 mailMessageimplementation = await _userEmailer.RepalceNotificationBody(NotificationType, AbpSession.TenantId);
@@ -1178,7 +1182,9 @@ namespace GRC.Web.Areas.App.Controllers
                 int NotificationType = 4;
                 var sender = _userManager.Users.Where(x => x.Id == AbpSession.UserId).FirstOrDefault();
                 var receiver = _userManager.Users.FirstOrDefault(y => y.Id.ToString() == effectivereviewAndVerificationUserId);
-                var ReasignedMessage = $"You have been assigned to review and verify the effectiveness of Corrective Action ID ({correctiveAction.AutoCode}). You have until  23/05/2025 to complete it.Please report any issues or questions to the task assignor.";
+                correctiveAction.ReviewAndVerificationDate = (correctiveAction.ReviewVerificationFrequency == 1 ? correctiveAction.ImplementationModifiedDate.Value.AddDays(correctiveAction.ReviewVerificationDuration.Value) : correctiveAction.ReviewVerificationFrequency == 2 ? correctiveAction.ImplementationModifiedDate.Value.AddDays(7 * correctiveAction.ReviewVerificationDuration.Value) : correctiveAction.ImplementationModifiedDate.Value.AddMonths(correctiveAction.ReviewVerificationDuration.Value));
+
+                var ReasignedMessage = $"You have been assigned to review and verify the effectiveness of Corrective Action ID ({correctiveAction.AutoCode}). You have until  {correctiveAction.ReviewAndVerificationDate?.ToString("MM/dd/yyyy") ?? " "} to complete it.Please report any issues or questions to the task assignor.";
                 //  Email preparation
                 var mailMessageEffective = new StringBuilder();
 

@@ -2103,7 +2103,7 @@ namespace GRC.CAR
 
                 input.CorrectiveDate = (input.CorrectiveFrequency == 1 ? input.ReviewAndApprovedLastModifiedTime.Value.AddDays(input.CorrectiveDuration.Value) : input.CorrectiveFrequency == 2 ? input.ReviewAndApprovedLastModifiedTime.Value.AddDays(7 * input.CorrectiveDuration.Value) : input.ReviewAndApprovedLastModifiedTime.Value.AddMonths(input.CorrectiveDuration.Value));
 
-                await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), "A Corective action is Assigned for Approval of Corrective Action", NotificationSeverity.Info);
+                // khubaib1     await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), "A Corective action is Assigned for Approval of Corrective Action", NotificationSeverity.Info);
                 //MailMessage mail = new MailMessage
                 //{
                 //    Subject = "A Corective action is Assigned for Approval of Corrective Action",
@@ -2113,6 +2113,15 @@ namespace GRC.CAR
                 //    From = new MailAddress(usermain.EmailAddress)
                 //};
                 //await _emailSender.SendAsync(mail);
+                await BackgroundJobManager.EnqueueAsync<CANotificationJob, CANotificationJobArgs>(new CANotificationJobArgs
+                {
+                    TenantId = (int?)AbpSession.TenantId,
+                    Corrective = input,
+                    UserId = user.Id,
+                    NotificationType = 4,
+                    Status = (int?)Status.ModuleStatusNames.CAR.ProposedCorrectiveAction,
+                    SenderId = AbpSession.UserId
+                });
             }
 
             else if (input.Status == (int?)Status.ModuleStatusNames.CAR.ApprovalOfProposedAction && input.CorrectiveUserId != null)
@@ -3650,10 +3659,10 @@ namespace GRC.CAR
 
         }
 
-        public async Task<CorrectiveActionDto> GetCorrectiveAction(int id)
+        public async Task<CreateOrEditCorrectiveActionDto> GetCorrectiveAction(int id)
         {
             var correctiveAction = await _correctiveActionRepository.FirstOrDefaultAsync(x => x.Id == id);
-            return ObjectMapper.Map<CorrectiveActionDto>(correctiveAction);
+            return ObjectMapper.Map<CreateOrEditCorrectiveActionDto>(correctiveAction);
         }
 
     }
