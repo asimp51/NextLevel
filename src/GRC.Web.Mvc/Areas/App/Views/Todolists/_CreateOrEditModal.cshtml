@@ -350,11 +350,9 @@
             <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#TaskList" role="tab" aria-selected="false">Task List</a></li>
             <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#Comments" role="tab" aria-selected="false">Comments</a></li>
             <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#DocumentVault" role="tab" aria-selected="false">Document Vault</a></li>
-            <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#Timer" role="tab" aria-selected="false">Timer</a></li>
-            @if(Model.Todolist.Children.Count() != 0)
-            {
-                <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#Weight" role="tab" aria-selected="false">Subtask Weight Management</a></li>
-            }
+
+@*             <li class="nav-item" id="weightli" @(Model.Todolist.Children.Count() == 0 ? "style=display:none" : "")><a class="nav-link" data-toggle="tab" href="#Weight" role="tab" aria-selected="false">Subtask Weight Management</a></li>
+ *@            
         }
 
     </ul>
@@ -398,7 +396,7 @@
 
                                                 <div class="col-md-12 mb-3">
                                                     @*                                                     <label for="Todolist_Title">@(Model.Todolist.ModuleId != (int)GRC.Status.ModuleStatusNames.ChatModuleName.KeyResult ? @L("TaskTitle") : @L("ActionPlanTitle"))*</label>
- *@                                                    <input class="form-control task-title-input" id="Todolist_Title" placeholder="Enter task title here..." value="@Model.Todolist.Title" type="text" name="title" required maxlength="60" />
+ *@                                                    <input class="form-control task-title-input" id="Todolist_Title" placeholder="Enter task title here..." value="@Model.Todolist.Title" type="text" name="title" required maxlength="80" />
                                                     <div class="valid-feedback">
                                                         Looks good!
                                                     </div>
@@ -508,7 +506,7 @@
 
                                                 <div class="col-md-12 mb-3">
                                                     @*                                                     <label for="Todolist_Title">@(Model.Todolist.ModuleId != (int)GRC.Status.ModuleStatusNames.ChatModuleName.KeyResult ? @L("TaskTitle") : @L("ActionPlanTitle"))*</label>
- *@                                                    <input class="form-control task-title-input" id="Todolist_Title" placeholder="Enter task title here..." value="@Model.Todolist.Title" type="text" name="title" required maxlength="60" />
+ *@                                                    <input class="form-control task-title-input" id="Todolist_Title" placeholder="Enter task title here..." value="@Model.Todolist.Title" type="text" name="title" required maxlength="80" />
                                                     <div class="valid-feedback">
                                                         Looks good!
                                                     </div>
@@ -597,7 +595,7 @@
 
                                                 <div class="col-md-12 mb-3">
                                                     @*                                                     <label for="Todolist_Title">@(Model.Todolist.ModuleId != (int)GRC.Status.ModuleStatusNames.ChatModuleName.KeyResult ? @L("TaskTitle") : @L("ActionPlanTitle"))*</label>
- *@                                                    <input class="form-control task-title-input" id="Todolist_Title" placeholder="Enter task title here..." value="@Model.Todolist.Title" type="text" name="title" required maxlength="60" />
+ *@                                                    <input class="form-control task-title-input" id="Todolist_Title" placeholder="Enter task title here..." value="@Model.Todolist.Title" type="text" name="title" required maxlength="80" />
                                                     <div class="valid-feedback">
                                                         Looks good!
                                                     </div>
@@ -622,8 +620,8 @@
                                                         <label class="form-label" for="ManagementReview_StartTime">@L("AssignedTo")</label>
                                                         <div id="dropdownTree"></div>
                                                         <ejs-dropdowntree showCheckBox="true" select="AssigneeNodeChecked" id="assigned" name="assigned[]" width="100%" popupHeight="350px" AllowFiltering="true" cssClass="ddt-template" placeholder="Select an employee" headerTemplate="@Html.Raw("<div class=\"head\">Employee List</div>")"
-                                                                          itemTemplate="${conditionalTemplate(data)}"
-                                                                          valueTemplate="${valueTemplate(data)}">
+                                                        itemTemplate="${conditionalTemplate(data)}"
+                                                        valueTemplate="${valueTemplate(data)}">
                                                             <e-dropdowntree-treeSettings autoCheck="true"></e-dropdowntree-treeSettings>
                                                             <e-dropdowntree-fields imageURL="/Profile/GetProfilePictureByUser?userId=${UserId}" dataSource="@Model.TodolistUserList" value="Id" parentValue="ParentId" text="Fullname" hasChildren="HasTeam" expanded="Expanded" selected="selected" selectable="selectable"></e-dropdowntree-fields>
                                                         </ejs-dropdowntree>
@@ -685,111 +683,109 @@
         </div>
         @if (Model.IsEditMode && (@Model.Todolist.ModuleId != (int)GRC.Status.ModuleStatusNames.ChatModuleName.Document))
         {
-        <div class="tab-pane fade" id="ActionPlan" role="tabpanel">
+            <div class="tab-pane fade" id="ActionPlan" role="tabpanel">
                 <div class="form-group detail-card">
-                @*<label class="form-label" for="drop-w-action-left">Button from right</label>*@
-                <div class="input-group">
-                    <input type="text" class="form-control" aria-label="Text input with segmented dropdown button" id="TodoTitle">
-                    <div class="input-group-append">
-                        <button id="@Model.Todolist.Id" type="button" class="btn btn-secondary waves-effect waves-themed addKR">@L("AddtoMyTodolist")</button>
+                    @*<label class="form-label" for="drop-w-action-left">Button from right</label>*@
+                    <div class="input-group">
+                        <input type="text" class="form-control" aria-label="Text input with segmented dropdown button" id="TodoTitle">
+                        <div class="input-group-append">
+                            <button id="@Model.Todolist.Id" type="button" class="btn btn-secondary waves-effect waves-themed addKR">@L("AddtoMyTodolist")</button>
 
 
+                        </div>
                     </div>
                 </div>
-            </div>
-            @if (IsFeatureEnabled(AppFeatures.AIFeature))
-            {
-                <div id="@Model.Todolist.Title" data-id="@Model.Todolist.Id" class="btn btn-sm  btn-pills waves-effect waves-themed AIbutton">
-                    <span><img height="50px" src="~/Images/robot2.gif" /></span> <b><u>@L("AskZaki")</u></b>
+                @if (IsFeatureEnabled(AppFeatures.AIFeature))
+                {
+                    <div id="@Model.Todolist.Title" data-id="@Model.Todolist.Id" class="btn btn-sm  btn-pills waves-effect waves-themed AIbutton">
+                        <span><img height="50px" src="~/Images/robot2.gif" /></span> <b><u>@L("AskZaki")</u></b>
+                    </div>
+                }
+                <div id="taskManagement">
+                    @await Component.InvokeAsync(typeof(AppTodoViewComponent), new { TaskId = Model.Todolist.Id, ModuleId = Model.Todolist.ModuleId })
+
                 </div>
-            }
-            <div id="taskManagement">
-                @await Component.InvokeAsync(typeof(AppTodoViewComponent), new { TaskId = Model.Todolist.Id, ModuleId = Model.Todolist.ModuleId })
-
             </div>
-        </div>
-        <div class="tab-pane fade" id="TaskList" role="tabpanel">
-            <table id="SubTasklistsTable" class="table m-0 table-sm table-striped table-light table-bordered table-hover w-100">
-                <thead>
-                    <tr>
-                        <th>@L("TaskTitle")</th>
-                        <th>@L("TaskDescription")</th>
+            <div class="tab-pane fade" id="TaskList" role="tabpanel">
+                <table id="SubTasklistsTable" class="table m-0 table-sm table-striped table-light table-bordered table-hover w-100">
+                    <thead>
+                        <tr>
+                            <th>@L("TaskTitle")</th>
+                            <th>@L("TaskDescription")</th>
 
-                        <th>@L("DueDate")</th>
+                            <th>@L("DueDate")</th>
 
-                        <th>@L("Status")</th>
-                        <th>@L("Priority")</th>
+                            <th>@L("Status")</th>
+                            <th>@L("Priority")</th>
 
-                        <th>@L("AssignedTo")</th>
-                        <th>@L("Progress")</th>
+                            <th>@L("AssignedTo")</th>
+                            <th>@L("Progress")</th>
 
-                        @*  <th>@L("Actions")</th> *@
-                    </tr>
-                </thead>
-            </table>
-        </div>
-         <div class="tab-pane fade" id="Comments" role="tabpanel">
-            @await Component.InvokeAsync(typeof(AppCommentsViewComponent), new { MasterRecordId = ((@Model.Todolist.MasterRecordId == 0 || @Model.Todolist.MasterRecordId == null) ? @Model.Todolist.Id : @Model.Todolist.MasterRecordId), ModuleId = Model.Todolist.ModuleId })
-        </div>
-         <div class="tab-pane fade" id="DocumentVault" role="tabpanel">
-            <table id="Attachement" class="table m-0 table-sm table-striped table-light table-bordered table-hover w-100 table-responsive-sm table-responsive-ms table-responsive-lg table-responsive-xl">
-                <thead>
-                    <tr>
-                        <th>@L("FileName")</th>
-                        <th>@L("Action")</th>
+                            @*  <th>@L("Actions")</th> *@
+                        </tr>
+                    </thead>
+                </table>
+            </div>
+            <div class="tab-pane fade" id="Comments" role="tabpanel">
+                @await Component.InvokeAsync(typeof(AppCommentsViewComponent), new { MasterRecordId = ((@Model.Todolist.MasterRecordId == 0 || @Model.Todolist.MasterRecordId == null) ? @Model.Todolist.Id : @Model.Todolist.MasterRecordId), ModuleId = Model.Todolist.ModuleId })
+            </div>
+            <div class="tab-pane fade" id="DocumentVault" role="tabpanel">
+                <table id="Attachement" class="table m-0 table-sm table-striped table-light table-bordered table-hover w-100 table-responsive-sm table-responsive-ms table-responsive-lg table-responsive-xl">
+                    <thead>
+                        <tr>
+                            <th>@L("FileName")</th>
+                            <th>@L("Action")</th>
 
-                    </tr>
-                </thead>
-            </table>
-        </div>
-        <div class="tab-pane fade" id="Timer" role="tabpanel">
-            <section class="clock">
-                <div class="container">
-                    <div class="row">
-                        <div class="col-md-8 input-wrapper">
-                            <div class="input">
-                                <input type="number" id="num" class="form-control" min="0">
-                                <select id="measure" class="form-control">
-                                    <option value="0">Select Unit</option>
-                                    <option value="s">Seconds</option>
-                                    <option value="m">Minutes</option>
-                                    <option value="h">Hours</option>
-                                </select>
+                        </tr>
+                    </thead>
+                </table>
+            </div>
+            <div class="tab-pane fade" id="Timer" role="tabpanel">
+                <section class="clock">
+                    <div class="container">
+                        <div class="row">
+                            <div class="col-md-8 input-wrapper">
+                                <div class="input">
+                                    <input type="number" id="num" class="form-control" min="0">
+                                    <select id="measure" class="form-control">
+                                        <option value="0">Select Unit</option>
+                                        <option value="s">Seconds</option>
+                                        <option value="m">Minutes</option>
+                                        <option value="h">Hours</option>
+                                    </select>
+                                </div>
+                                <div class="buttons-wrapper">
+                                    <button class="btn" id="start-cronometer">@L("StartTimer")</button>
+                                    <button class="btn" id="start-countdown">@L("StartCountdown")</button>
+                                </div>
+                            </div>
+                            <div id="timer" class="col-12">
+                                <div class="clock-wrapper">
+                                    <span class="hours">00</span>
+                                    <span class="dots">:</span>
+                                    <span class="minutes">00</span>
+                                    <span class="dots">:</span>
+                                    <span class="seconds">00</span>
+                                </div>
                             </div>
                             <div class="buttons-wrapper">
-                                <button class="btn" id="start-cronometer">@L("StartTimer")</button>
-                                <button class="btn" id="start-countdown">@L("StartCountdown")</button>
+                                <button class="btn" id="resume-timer">Resume Timer</button>
+                                <button class="btn" id="stop-timer">Stop Timer</button>
+                                <button class="btn" id="reset-timer">Reset Timer</button>
                             </div>
-                        </div>
-                        <div id="timer" class="col-12">
-                            <div class="clock-wrapper">
-                                <span class="hours">00</span>
-                                <span class="dots">:</span>
-                                <span class="minutes">00</span>
-                                <span class="dots">:</span>
-                                <span class="seconds">00</span>
-                            </div>
-                        </div>
-                        <div class="buttons-wrapper">
-                            <button class="btn" id="resume-timer">Resume Timer</button>
-                            <button class="btn" id="stop-timer">Stop Timer</button>
-                            <button class="btn" id="reset-timer">Reset Timer</button>
                         </div>
                     </div>
-                </div>
-            </section>
-        </div>
+                </section>
+            </div>
 
             <div class="tab-pane fade" id="Weight" role="tabpanel">
+                <div id="SubTaskList">
                 <div class="container">
-                    <div class="header">
-                        <h1>Subtask Weight Management</h1>
-                        <div>Main Task: Website Redesign Project</div>
-                    </div>
+
 
                     <div class="task-info">
-                        <div class="task-title">Website Redesign Project</div>
-                        <div class="task-description">Complete the redesign of the company website homepage and product pages</div>
+                        <div class="task-title">@Model.Todolist.Title</div>
+                        <div class="task-description">@Model.Todolist.Description</div>
                     </div>
 
                     <div class="instructions">
@@ -800,69 +796,36 @@
                         <h2>Subtasks</h2>
 
                         <ul class="subtask-list">
-                            <li class="subtask-item">
-                                <div class="subtask-details">
-                                    <div class="subtask-title">Create wireframes for homepage</div>
-                                    <div class="subtask-assignee"><span class="badge self"></span> Self (To-do)</div>
-                                </div>
-                                <div class="weight-controls">
-                                    <div class="multiplier-buttons">
-                                        <button class="multiplier-btn" data-value="1">1x</button>
-                                        <button class="multiplier-btn active" data-value="2">2x</button>
-                                        <button class="multiplier-btn" data-value="3">3x</button>
-                                        <button class="multiplier-btn" data-value="4">4x</button>
-                                    </div>
-                                    <span class="weight-value">25%</span>
-                                </div>
-                            </li>
+                            @foreach(var itm in Model.Todolist.Children)
+                            {
 
-                            <li class="subtask-item">
-                                <div class="subtask-details">
-                                    <div class="subtask-title">Design mobile responsive layout</div>
-                                    <div class="subtask-assignee"><span class="badge self"></span> Self (To-do)</div>
-                                </div>
-                                <div class="weight-controls">
-                                    <div class="multiplier-buttons">
-                                        <button class="multiplier-btn active" data-value="1">1x</button>
-                                        <button class="multiplier-btn" data-value="2">2x</button>
-                                        <button class="multiplier-btn" data-value="3">3x</button>
-                                        <button class="multiplier-btn" data-value="4">4x</button>
-                                    </div>
-                                    <span class="weight-value">12.5%</span>
-                                </div>
-                            </li>
+                                <li class="subtask-item">
+                                    <div class="subtask-details">
+                                        <div class="subtask-title">@itm.Description</div>
+                                        @if(itm.TodoAssignees.Count == 1 && itm.TodoAssignees.Any(c => c.UserId == itm.CreatorUserId))
+                                        {
+                                            <div class="subtask-assignee"><span class="badge self"></span> Self (To-do)</div>
+                                        }
+                                        else
+                                        {
+                                            string commaSeparatedNames = string.Join(", ", itm.TodoAssignees.Select(ta => ta.UserFk?.FullName));
 
-                            <li class="subtask-item">
-                                <div class="subtask-details">
-                                    <div class="subtask-title">Create product page templates</div>
-                                    <div class="subtask-assignee"><span class="badge others"></span> Assigned to Jane D.</div>
-                                </div>
-                                <div class="weight-controls">
-                                    <div class="multiplier-buttons">
-                                        <button class="multiplier-btn" data-value="1">1x</button>
-                                        <button class="multiplier-btn active" data-value="2">2x</button>
-                                        <button class="multiplier-btn" data-value="3">3x</button>
-                                        <button class="multiplier-btn" data-value="4">4x</button>
-                                    </div>
-                                    <span class="weight-value">25%</span>
-                                </div>
-                            </li>
+                                        <div class="subtask-assignee"><span class="badge others"></span> Assigned to @commaSeparatedNames</div>
 
-                            <li class="subtask-item">
-                                <div class="subtask-details">
-                                    <div class="subtask-title">Review and approve designs</div>
-                                    <div class="subtask-assignee"><span class="badge others"></span> Assigned to Mark T.</div>
-                                </div>
+                                        }
+                                    </div>
                                 <div class="weight-controls">
                                     <div class="multiplier-buttons">
-                                        <button class="multiplier-btn" data-value="1">1x</button>
-                                        <button class="multiplier-btn" data-value="2">2x</button>
-                                        <button class="multiplier-btn active" data-value="3">3x</button>
-                                        <button class="multiplier-btn" data-value="4">4x</button>
+                                                <button data-id="@itm.Id" class="multiplier-btn @(itm.Weightage == 1 ? "active" : "" )" data-value="1">1x</button>
+                                                <button data-id="@itm.Id" class="multiplier-btn @(itm.Weightage == 2 ? "active" : "" )" data-value="2">2x</button>
+                                                <button data-id="@itm.Id" class="multiplier-btn @(itm.Weightage == 3 ? "active" : "")" data-value="3">3x</button>
+                                                <button data-id="@itm.Id" class="multiplier-btn @(itm.Weightage == 4 ? "active" : "")" data-value="4">4x</button>
                                     </div>
-                                    <span class="weight-value">37.5%</span>
+                                    <span class="weight-value">0%</span>
                                 </div>
                             </li>
+                            }
+                          
                         </ul>
 
                         <div class="total-weight">
@@ -889,11 +852,11 @@
               @if(Model.Todolist.Children!=null)
               {
                   <script>
-                                        const multiplierBtns = document.querySelectorAll('.multiplier-btn');
-                        const weightValues = document.querySelectorAll('.weight-value');
-                        const totalWeightValue = document.querySelector('.total-weight-value');
-                        const progressFill = document.querySelector('.progress-fill');
-                        const progressPercent = document.querySelector('.progress-header span:last-child');
+                                        var multiplierBtns = document.querySelectorAll('.multiplier-btn');
+                        var weightValues = document.querySelectorAll('.weight-value');
+                        var totalWeightValue = document.querySelector('.total-weight-value');
+                        var progressFill = document.querySelector('.progress-fill');
+                        var progressPercent = document.querySelector('.progress-header span:last-child');
 
                         // Initialize multiplier buttons
                         multiplierBtns.forEach(btn => {
@@ -906,7 +869,13 @@
 
                                 // Add active class to clicked button
                                 this.classList.add('active');
+                                debugger
+                                const buttonId = this.dataset.id; // Gets the button's ID
+                            const buttonValue = this.dataset.value; // Gets the data-value attribut
 
+                                         abp.event.trigger('app.UpdateWeightage', { id: buttonId, weightage: buttonValue });
+
+                                debugger
                                 // Recalculate weights
                                 calculateWeights();
                             });
@@ -916,6 +885,7 @@
                         function calculateWeights() {
                             const subtaskItems = document.querySelectorAll('.subtask-item');
                             let totalMultipliers = 0;
+                                                                debugger
 
                             // Calculate total of all multipliers
                             subtaskItems.forEach(item => {
@@ -923,6 +893,7 @@
                                 const multiplier = parseInt(activeBtn.dataset.value);
                                 totalMultipliers += multiplier;
                             });
+                        
 
                             // Calculate and display weights
                             subtaskItems.forEach((item, index) => {
@@ -961,7 +932,7 @@
                                 totalWeightValue.classList.add('error');
                             }
                         }
-
+                        debugger
                         // Initialize with default weights
                         calculateWeights();
 
@@ -988,6 +959,8 @@
 
                     </script>
               }
+           
+          </div>
             </div>
         }
     </div>

@@ -15,8 +15,10 @@ namespace GRC.MRM.Dtos
         public virtual int? Type { get; set; }
         public virtual int? Category { get; set; }
         public int? ParentId { get; set; }
+        public virtual int? Weightage { get; set; }
+        public virtual decimal? WeightageProgress { get; set; }
 
-		public string Description { get; set; }
+        public string Description { get; set; }
 		 public  ICollection<CreateOrEditTodolistDto> Children {get; set;}
 		
 		public DateTime? DueDate { get; set; }
@@ -83,7 +85,8 @@ namespace GRC.MRM.Dtos
 
         public string Description { get; set; }
 
-
+        public virtual int? Weightage { get; set; }
+        public virtual decimal? WeightageProgress { get; set; }
         public DateTime? DueDate { get; set; }
 
 

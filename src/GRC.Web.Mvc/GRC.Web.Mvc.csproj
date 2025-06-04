@@ -1886,6 +1886,7 @@
     <None Include="Areas\App\Views\Todolists\_CreateInvestigationIncidentModal.cshtml" />
     <None Include="Areas\App\Views\Todolists\_CreateOrEdit.cshtml" />
     <None Include="Areas\App\Views\Todolists\_CreateOrEditModal.cshtml" />
+    <None Include="Areas\App\Views\Todolists\_GetSubTasks.cshtml" />
     <None Include="Areas\App\Views\Todolists\_ReportPartial.cshtml" />
     <None Include="Areas\App\Views\Todolists\_SendEmail.cshtml" />
     <None Include="Areas\App\Views\Todolists\_CreateRCAIncidentModal.cshtml" />

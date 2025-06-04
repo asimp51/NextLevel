@@ -954,6 +954,16 @@ namespace GRC.MRM
 
         }
 
+        public async Task UpdateWeightage(UpdateWeightage input)
+        {
+
+            var todolist = await _todolistRepository.FirstOrDefaultAsync((int)input.Id);
+            todolist.Weightage = input.Weightage;
+            await _todolistRepository.UpdateAsync(todolist);
+
+
+        }
+
         public async Task AddDocTask(CreateOrEditTodolistDto1 input)
         {
             foreach (var itm in input.UserIds)

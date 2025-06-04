@@ -39,5 +39,13 @@ namespace GRC.DocumentControl.Dtos
       
 
     }
+    public class UpdateWeightage : EntityDto<int?>
+    {
+
+        public int? Weightage { get; set; }
+
+
+
+    }
 
 }

@@ -22,6 +22,7 @@ namespace GRC.MRM
         Task CreateList(List<CreateOrEditTodolistDto1> input);
         Task<List<long?>> GetAllUserForTableDropdown(int taskId);
         Task<List<MyTodolistDto>> GetMyTasks();
+        Task UpdateWeightage(UpdateWeightage input);
         Task UpdateFavorite(UpdateFavorite input);
         Task<object> GetAllTodo(int TaskId, int ModuleId);
         Task<PagedResultDto<GetTodolistForViewDto>> GetModuleTodo(GetAllTodolistsInput input);

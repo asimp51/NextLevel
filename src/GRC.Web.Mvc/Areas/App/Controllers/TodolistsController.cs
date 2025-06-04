@@ -228,6 +228,24 @@ namespace GRC.Web.Areas.App.Controllers
             return PartialView("_CreateInvestigationIncidentModal", viewModel);
         }
 
+        public async Task<PartialViewResult> GetSubTasks(int? TaskId)
+        {
+            GetTodolistForEditOutput getTodolistForEditOutput;
+
+           
+           getTodolistForEditOutput = await _todolistsAppService.GetTodolistForEdit(new EntityDto { Id = (int)TaskId });
+         
+
+            var viewModel = new CreateOrEditTodolistViewModel()
+            {
+                Todolist = getTodolistForEditOutput.Todolist,
+             };
+
+
+    
+            return PartialView("_GetSubTasks", viewModel);
+        }
+
 
         [AbpMvcAuthorize(AppPermissions.Pages_Todolists_Create, AppPermissions.Pages_Todolists_Edit)]
         public async Task<PartialViewResult> CreateRCAIncidentModal(int? id, string Title, string Description, int MasterRecordId, int ModuleId, int? ParentId)

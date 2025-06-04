@@ -149,13 +149,14 @@
                     var currentRow=$(this).closest("div"); 
                     var col3=currentRow.find("label").text(); // get current row 3rd TD
                      let task = {
-                         ParentId: $("#MasterId").val(),
-                         MasterRecordId: $("#MasterId").val(),
-                         Title: "UnTitled",
-                             Description:col3, 
+                        ParentId: $("#MasterId").val(),
+                        MasterRecordId: $("#MasterId").val(),
+                        Title: "UnTitled",
+                        Description:col3, 
                         ModuleId: $('#ModuleId').val(),
-                         AssignedTo: abp.session.userId,
-                        Status: 1                     
+                        AssignedTo: abp.session.userId,
+                         Status: 1,
+                         Weightage:1
                      };
                     data.push(task)
             }
@@ -170,20 +171,29 @@
                          Description: col3,
                          ModuleId: $('#ModuleId').val(),
                          AssignedTo: abp.session.userId,
-                        Status: 1                     
+                         Status: 1,
+                         Weightage: 1
+
                      };
                     data.pop(task)
             }
           
         });
            $(document).on('click', ".save-plan", function (e) {
-                abp.ui.setBusy();
+               abp.ui.setBusy();
+               debugger
                e.stopImmediatePropagation();
                var TaskId = $("#MasterId").val();
 _todolistsService.createList(data).done(function () {
     _viewActionPlanModal.close();
-    abp.event.trigger('app.UpdateTodoVC', { TaskId: TaskId, ModuleId: $('#ModuleId').val() });
+    debugger
     abp.event.trigger('app.updateDatatable' + TaskId);
+    abp.event.trigger('app.UpdateSubtask',  { TaskId: TaskId });
+    abp.event.trigger('app.UpdateTodoVC', { TaskId: TaskId, ModuleId: $('#ModuleId').val() });
+   
+
+    $("#weightli").show();
+
                                              
 
                                             }).always(function () {
@@ -753,6 +763,12 @@ _todolistsService.createList(data).done(function () {
            UpdateTodoTVC(data);
        });
 
+        abp.event.on('app.UpdateSubtask', function (data) {
+            UpdateSubtask(data);
+        });
+        abp.event.on('app.UpdateWeightage', function (data) {
+            UpdateWeightage(data);
+        });
        function UpdateTodoTVC(data) {
             debugger;
            abp.ui.setBusy();
@@ -767,6 +783,8 @@ _todolistsService.createList(data).done(function () {
                     debugger;
                     $("#taskManagement").html("");
                     $("#taskManagement").html(data);
+
+
                     abp.ui.clearBusy();
 
                 },
@@ -778,6 +796,48 @@ _todolistsService.createList(data).done(function () {
 
         }
 
+        function UpdateSubtask(data) {
+            debugger;
+            abp.ui.setBusy();
+
+            $.ajax({
+                type: "POST",
+                url: abp.appPath + 'App/Todolists/GetSubTasks',
+                dataType: "html",
+                // contentType: "application/json; charset=utf-8",
+                data: { TaskId: data.TaskId},
+                success: function (data) {
+                    debugger;
+                    $("#SubTaskList").html("");
+                    $("#SubTaskList").html(data);
+
+
+                    abp.ui.clearBusy();
+
+                },
+                error: function (data) {
+                    abp.ui.clearBusy();
+
+                },
+            });
+
+        }
+
+
+        function UpdateWeightage(data) {
+            debugger;
+            _todolistsService.updateWeightage({
+                id: data.id,
+                weightage: data.weightage
+            }).done(function () {
+
+
+            }).always(function () {
+
+            });
+          
+
+        }
 
         $(document).on("change", '#Progress', function (e) {
             e.stopImmediatePropagation();
