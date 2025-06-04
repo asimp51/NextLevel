@@ -143,3 +143,6 @@ src/GRC.Web.Public/node_modules
 /src/GRC.Web.Mvc/appsettings.json
 /src/GRC.Web.Mvc/Areas/App/PredefinedReports/TodoTaskReport.cs
 /src/GRC.Web.Mvc/Areas/App/PredefinedReports/TodoTaskReport.Designer.cs
+/src/GRC.Web.Mvc/wwwroot/view-resources/Areas/App/Views/ChecklistDetails/_GetAuditPlanChecklistModel.min.js
+/src/GRC.Web.Mvc/wwwroot/view-resources/Areas/App/Views/ChecklistDetails/CreateOrEdit.min.js
+/src/GRC.Web.Mvc/wwwroot/view-resources/Areas/App/Views/ChecklistDetails/Index.min.js
