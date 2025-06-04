@@ -634,9 +634,11 @@ namespace GRC.Web.Areas.App.Controllers
                     var html2 = "";
                     if (sta.Assignees.Count > 0)
                     {
+                       
                         int i = 1;
                         foreach (var itm in sta.Assignees)
                         {
+                           
                             if (i < 2)
                             {
                                 if (itm.ProfilePictureId != null)
@@ -676,8 +678,16 @@ namespace GRC.Web.Areas.App.Controllers
                                 if (itm.ProfilePictureId != null)
                                 {
                                     var profilePicture1 = "/Profile/GetProfilePictureByUser?userId=" + itm.Id;
-                                    html += "<div class='user-avatar sm'><span class='rounded-circle profile-image-sm'><img src = '" + profilePicture1 + "' class='profile-image-sm rounded-circle'></span></div>";
-                                    html1 += "      <li>" +
+                                    if (sta.Assignees.Count > 2)
+                                    {
+                                        html += "<div class='user-avatar sm'><span data-hasmore='2+' class='rounded-circle profile-image-sm'><img src = '" + profilePicture1 + "' class='profile-image-sm rounded-circle'></span></div>";
+
+                                    }
+                                    else
+                                    {
+                                        html += "<div class='user-avatar sm'><span class='rounded-circle profile-image-sm'><img src = '" + profilePicture1 + "' class='profile-image-sm rounded-circle'></span></div>";
+                                    }
+                                        html1 += "      <li>" +
                                          "         <div class='user-card'>" +
                                           "            <div class='user-avatar sm'>" +
                                            "               <span><img src = '" + profilePicture1 + "' class='profile-image-sm rounded-circle'></span>" +
@@ -691,7 +701,16 @@ namespace GRC.Web.Areas.App.Controllers
                                 }
                                 else
                                 {
-                                    html += "<div class='user-avatar sm bg-success'><span  class='rounded-circle'>" + string.Join("", itm.FullName.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries).Where(word => !string.IsNullOrWhiteSpace(word)).Select(word => word[0].ToString().ToUpper())) + "</span></div>";
+                                    if (sta.Assignees.Count > 2)
+                                    {
+                                        html += "<div class='user-avatar sm bg-success'><span data-hasmore='2+'  class='rounded-circle'>" + string.Join("", itm.FullName.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries).Where(word => !string.IsNullOrWhiteSpace(word)).Select(word => word[0].ToString().ToUpper())) + "</span></div>";
+
+                                    }
+                                    
+                                    else
+                                    {
+                                        html += "<div class='user-avatar sm bg-success'><span  class='rounded-circle'>" + string.Join("", itm.FullName.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries).Where(word => !string.IsNullOrWhiteSpace(word)).Select(word => word[0].ToString().ToUpper())) + "</span></div>";
+                                    }
 
                                     html1 += "      <li>" +
                                               "         <div class='user-card'>" +
@@ -712,7 +731,6 @@ namespace GRC.Web.Areas.App.Controllers
                                 if (itm.ProfilePictureId != null)
                                 {
                                     var profilePicture1 = "/Profile/GetProfilePictureByUser?userId=" + itm.Id;
-                                //   html += "<div class='user-avatar sm'><span data-hasmore='" + (i) + "+' class='rounded-circle profile-image-sm'></span></div>";
 
                                     html1 += "      <li>" +
                                            "         <div class='user-card'>" +

@@ -42720,3 +42720,211 @@ header {
             min-width: 150px;
         }
 }
+
+
+/*Subtask weightage*/
+
+
+
+:root {
+    --primary: #341F97;
+    --primary-light: #5D34D9;
+    --primary-dark: #1A0F4A;
+    --text: #333333;
+    --text-light: #666666;
+    --border: #E0E0E0;
+    --background: #F8F9FA;
+    --success: #28A745;
+    --warning: #FFC107;
+    --error: #DC3545;
+}
+
+
+
+.task-info {
+    padding: 20px;
+    border-bottom: 1px solid var(--border);
+}
+
+.task-title {
+    font-size: 1.2rem;
+    font-weight: 600;
+    margin-bottom: 5px;
+}
+
+.task-description {
+    color: var(--text-light);
+    font-size: 0.9rem;
+}
+
+.subtasks-container {
+    padding: 20px;
+}
+
+.subtask-list {
+    list-style: none;
+    margin-bottom: 20px;
+}
+
+.subtask-item {
+    display: flex;
+    align-items: center;
+    padding: 15px 0;
+    border-bottom: 1px solid var(--border);
+}
+
+    .subtask-item:last-child {
+        border-bottom: none;
+    }
+
+.subtask-details {
+    flex-grow: 1;
+}
+
+.subtask-title {
+    font-weight: 500;
+    margin-bottom: 5px;
+}
+
+.subtask-assignee {
+    font-size: 0.8rem;
+    color: var(--text-light);
+    display: flex;
+    align-items: center;
+}
+
+    .subtask-assignee .badge {
+        display: inline-block;
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        margin-right: 5px;
+    }
+
+.self {
+    background-color: var(--primary);
+}
+
+.others {
+    background-color: var(--warning);
+}
+
+.weight-controls {
+    display: flex;
+    align-items: center;
+    min-width: 250px;
+    justify-content: flex-end;
+}
+
+.weight-value {
+    width: 60px;
+    text-align: center;
+    font-weight: 600;
+    margin-left: 10px;
+}
+
+.multiplier-buttons {
+    display: flex;
+    gap: 5px;
+}
+
+.multiplier-btn {
+    width: 40px;
+    height: 30px;
+    border-radius: 5px;
+    border: 1px solid var(--border);
+    background: white;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+    .multiplier-btn.active {
+        background-color: var(--primary);
+        color: white;
+        border-color: var(--primary);
+    }
+
+.total-weight {
+    padding: 15px 20px;
+    background-color: rgba(52, 31, 151, 0.1);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-weight: 500;
+    margin-bottom: 20px;
+}
+
+.total-weight-value {
+    font-weight: 600;
+    color: var(--primary);
+}
+
+.error {
+    color: var(--error);
+}
+
+.success {
+    color: var(--success);
+}
+
+.progress-container {
+    padding: 20px;
+    border-top: 1px solid var(--border);
+}
+
+.progress-header {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 10px;
+}
+
+.progress-bar {
+    height: 10px;
+    background-color: var(--border);
+    border-radius: 5px;
+    overflow: hidden;
+}
+
+.progress-fill {
+    height: 100%;
+    background-color: var(--primary);
+    width: 0%;
+    transition: width 0.3s ease;
+}
+
+.progress-explanation {
+    font-size: 0.8rem;
+    color: var(--text-light);
+    margin-top: 10px;
+}
+
+.actions {
+    padding: 20px;
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+}
+
+
+
+
+
+.instructions {
+    padding: 0 20px 20px;
+    color: var(--text-light);
+    font-size: 0.9rem;
+}
+
+@media (max-width: 768px) {
+    .subtask-item {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .weight-controls {
+        margin-top: 10px;
+        width: 100%;
+        justify-content: flex-start;
+    }
+}

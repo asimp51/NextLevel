@@ -69,6 +69,16 @@ namespace GRC.Web.Areas.App.Models.KPIs
 
 
     };
+
+        public List<SelectListItem> PerspectiveList { get; private set; } = new List<SelectListItem>
+    {
+        new SelectListItem { Value = "1", Text = "Financial" },
+        new SelectListItem { Value = "2", Text = "Customer" },
+        new SelectListItem { Value = "3", Text = "Internal Processes" },
+        new SelectListItem { Value = "4", Text = "Learning & Growth" },
+		
+
+    };
         public List<SelectListItem> ChartType { get; private set; } = new List<SelectListItem>
     {
         new SelectListItem { Value = "Widgets_KPI_ColumnStats", Text = "Column graph" },

@@ -401,7 +401,7 @@
             ]
         });
 
-        var _createOrEditModal = new app.ModalManager({
+        var _createOrEditModal = new app.XLModalManager({
             viewUrl: abp.appPath + 'App/Todolists/CreateOrEditModal',
             scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/Todolists/_CreateOrEditModal.js',
             modalClass: 'CreateOrEditTaskModal'

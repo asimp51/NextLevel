@@ -1,6 +1,7 @@
 ﻿
 using System;
 using Abp.Application.Services.Dto;
+using GRC.Authorization.Users.Dto;
 
 namespace GRC.MRM.Dtos
 {
@@ -10,7 +11,8 @@ namespace GRC.MRM.Dtos
 		 public int? TodolistId { get; set; }
 
 		 		 public long? UserId { get; set; }
+        public UserEditDto UserFk { get; set; }
 
-		 
+
     }
 }

@@ -10944,6 +10944,9 @@ namespace GRC.Migrations
                     b.Property<long?>("OrganizationUnitId")
                         .HasColumnType("bigint");
 
+                    b.Property<int?>("Perspective")
+                        .HasColumnType("int");
+
                     b.Property<decimal?>("RAG01")
                         .HasColumnType("decimal(18,2)");
 

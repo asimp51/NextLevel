@@ -26,6 +26,7 @@ namespace GRC.KPIManagement
         public virtual string Description { get; set; }
 
         public virtual int? Frequency { get; set; }
+        public virtual int? Perspective { get; set; }
 
         public virtual int? Metric { get; set; }
 		public virtual string MetricName { get; set; }

@@ -574,7 +574,7 @@ namespace GRC.TrainingManagement
                                                        from s8 in j8.DefaultIfEmpty()
                                                        join t in _trainingRepository.GetAll() on  s8.TrainingId equals t.Id
                                                        where sr.LTDesignationId == o.Id
-                                                       select t).ToList()
+                                                       select t.Title).Distinct().ToList()
                                   select new
                                   {
                                       o.DesignationTitle,
@@ -602,7 +602,7 @@ namespace GRC.TrainingManagement
                     TrainingCount = o.TrainingCount.Count,
                     Users = string.Join(", ", o.DCount.Select(t => t.FullName) ?? Enumerable.Empty<string>()),
 
-                    Trainings = string.Join(", ", o.TrainingCount.Select(t => t.Title) ?? Enumerable.Empty<string>()),
+                    Trainings = string.Join(", ", o.TrainingCount.Select(t => t) ?? Enumerable.Empty<string>()),
 
                 };
 
@@ -635,7 +635,7 @@ namespace GRC.TrainingManagement
                                                    from s8 in j8.DefaultIfEmpty()
                                                    join t in _trainingRepository.GetAll() on s8.TrainingId equals t.Id
                                                    where sr.LTDesignationId == o.Id
-                                                   select t).ToList()
+                                                   select t.Title).Distinct().ToList()
                               select new
                               {
                                   o.DesignationTitle,
@@ -680,7 +680,7 @@ namespace GRC.TrainingManagement
                                                    from s8 in j8.DefaultIfEmpty()
                                                     join t in _trainingRepository.GetAll() on s8.TrainingId equals t.Id
                                                     where sr.OrganizationUnitId == o.Id
-                                                    select t).ToList()
+                                                    select t.Title).Distinct().ToList()
                                select new
                                {
                                    o.DisplayName,
@@ -710,7 +710,7 @@ namespace GRC.TrainingManagement
                     TrainingCount = o.TrainingCount.Count,
                     Users = string.Join(", ", o.DCount.Select(t => t.FullName) ?? Enumerable.Empty<string>()),
 
-                    Trainings = string.Join(", ", o.TrainingCount.Select(t => t.Title) ?? Enumerable.Empty<string>()),
+                    Trainings = string.Join(", ", o.TrainingCount.Select(t => t) ?? Enumerable.Empty<string>()),
 
                 };
 
@@ -743,7 +743,7 @@ namespace GRC.TrainingManagement
                                                    from s8 in j8.DefaultIfEmpty()
                                                    join t in _trainingRepository.GetAll() on s8.TrainingId equals t.Id
                                                    where sr.OrganizationUnitId == o.Id
-                                                   select t).ToList()
+                                                   select t.Title).Distinct().ToList()
                               select new
                               {
                                   o.DisplayName,

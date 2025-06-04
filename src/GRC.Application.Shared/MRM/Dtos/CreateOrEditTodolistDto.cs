@@ -17,7 +17,7 @@ namespace GRC.MRM.Dtos
         public int? ParentId { get; set; }
 
 		public string Description { get; set; }
-		
+		 public  ICollection<CreateOrEditTodolistDto> Children {get; set;}
 		
 		public DateTime? DueDate { get; set; }
 		

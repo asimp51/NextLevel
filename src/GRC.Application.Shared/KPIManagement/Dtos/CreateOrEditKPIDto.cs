@@ -19,8 +19,9 @@ namespace GRC.KPIManagement.Dtos
         public int? Metric { get; set; }
 		public  string MetricName { get; set; }
 
+        public  int? Perspective { get; set; }
 
-		public int Visualization { get; set; }
+        public int Visualization { get; set; }
 
         public decimal? StartValue { get; set; }
 		public decimal? DataValue { get; set; }

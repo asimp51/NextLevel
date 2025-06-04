@@ -135,6 +135,39 @@ namespace GRC.EntityFrameworkCore.StoreProcedure
             }
         }
 
+        public async Task<dynamic> GetStoreProcedureService2(string query, SqlParameter[] Parameters)
+        {
+            await EnsureConnectionOpenAsync();
+            try
+            {
+                using (var command = CreateCommand(query, CommandType.StoredProcedure, Parameters))
+                {
+                    using (var dataReader = await command.ExecuteReaderAsync())
+                    {
+                        var result = new List<dynamic>();
+
+                        while (dataReader.Read())
+                        {
+                            result.Add(SqlDataReaderToExpando(dataReader));
+                        }
+                        dataReader.NextResult();
+
+                        while (dataReader.Read())
+                        {
+                            result.Add(SqlDataReaderToExpando(dataReader));
+                        }
+
+                        return result;
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                return null;
+            }
+        }
+
+
         public async Task SetStoreProcedureService(string query)
         {
             await EnsureConnectionOpenAsync();
@@ -170,6 +203,37 @@ namespace GRC.EntityFrameworkCore.StoreProcedure
                 using (var command = CreateCommand(query, CommandType.StoredProcedure, Parameters))
                 {
                     using (var dataReader =  command.ExecuteReader())
+                    {
+                        var result = new List<dynamic>();
+
+                        while (dataReader.Read())
+                        {
+                            result.Add(SqlDataReaderToExpando(dataReader));
+                        }
+                        dataReader.NextResult();
+
+                        while (dataReader.Read())
+                        {
+                            result.Add(SqlDataReaderToExpando(dataReader));
+                        }
+
+                        return result;
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                return null;
+            }
+        }
+        public dynamic GetStoreProcedureService3(string query, SqlParameter[] Parameters)
+        {
+            EnsureConnectionOpen();
+            try
+            {
+                using (var command = CreateCommand(query, CommandType.StoredProcedure, Parameters))
+                {
+                    using (var dataReader = command.ExecuteReader())
                     {
                         var result = new List<dynamic>();
 
