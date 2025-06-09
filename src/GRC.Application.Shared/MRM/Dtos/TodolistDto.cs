@@ -19,6 +19,7 @@ namespace GRC.MRM.Dtos
         public virtual DateTime? Completiondate { get; set; }
         public int? ParentId { get; set; }
         public string Description { get; set; }
+        public ICollection<TodolistDto> Children { get; set; }
 
         public DateTime? DueDate { get; set; }
 
@@ -40,6 +41,8 @@ namespace GRC.MRM.Dtos
         public virtual string FilePath { get; set; }
         public virtual string StatusName { get; set; }
         public int SubTaskCount { get; set; }
+        public virtual int? Weightage { get; set; }
+        public virtual decimal? WeightagePercentage { get; set; }
         public int FileAttachedCount { get; set; }
         public int CommentCount { get; set; }
         public string UserName { get; set; }

@@ -45,6 +45,8 @@
                                 <input type="hidden" name="Favorite" id="Favorite" value="@(Model.Todolist.Favorite ? "true" : "false")" />
 
                                 <input type="hidden" name="OldProgress" id="OldProgress" value="@Model.Todolist.Progress" />
+                                <input type="hidden" name="Weightage" id="Weightage" value="@Model.Todolist.Weightage" />
+                                <input type="hidden" name="WeightagePercentage" id="WeightagePercentage" value="@Model.Todolist.WeightagePercentage" />
 
                             }
                             <input type="hidden" name="ParentId" value="@Model.Todolist.ParentId" />
@@ -156,13 +158,23 @@
     <script>
     var data = @Html.Raw(Json.Serialize(Model.TodolistUserList));
     var _todoAssigneesService = abp.services.app.todoAssignees;
-    function OnNodeSelection(args) {
+       function AssigneeNodeChecked(args) {
+        debugger;
         var Id = $("#Id").val();
         var selectedItem = args.itemData.id.split("-");
-        if (args.itemData.isChecked == "false" && Id != undefined) {
-            deleteTodoAssignee(selectedItem[1], Id)
 
-        }
+                                                                    if (args.action === 'un-select') {
+
+                                                                          if ($("#IsEditMode").val() == "true") {
+                                                                                        deleteTodoAssignee(selectedItem[1], Id)
+
+                                                                        }
+                                                                    }
+                                                                    else if (args.action === 'select') {
+                                                                          if ($("#IsEditMode").val() == "true") {
+
+                                                                        }
+                                                                    }
 
     }
     function deleteTodoAssignee(Id, TodolistId) {
@@ -171,7 +183,7 @@
             userId: Id,
             todolistId: TodolistId
         }).done(function () {
-            getTodoAssignees(true);
+           // getTodoAssignees(true);
             abp.notify.success(app.localize('SuccessfullyDeleted'));
         });
 

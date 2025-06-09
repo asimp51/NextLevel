@@ -24,7 +24,7 @@ namespace GRC.ObjectiveManagement
         public int? LocationId { get; set; }
         public virtual string Description { get; set; }
         public virtual int? Weightage { get; set; }
-        public virtual decimal? WeightageProgress { get; set; }
+        public virtual decimal? WeightagePercentage { get; set; }
 
         public virtual bool IsArchieve { get; set; }
 		public virtual bool IsLinked { get; set; }

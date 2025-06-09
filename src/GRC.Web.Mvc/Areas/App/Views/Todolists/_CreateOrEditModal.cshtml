@@ -351,8 +351,9 @@
             <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#Comments" role="tab" aria-selected="false">Comments</a></li>
             <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#DocumentVault" role="tab" aria-selected="false">Document Vault</a></li>
 
-@*             <li class="nav-item" id="weightli" @(Model.Todolist.Children.Count() == 0 ? "style=display:none" : "")><a class="nav-link" data-toggle="tab" href="#Weight" role="tab" aria-selected="false">Subtask Weight Management</a></li>
- *@            
+            <li class="nav-item" id="weightli" @(Model.Todolist.Children.Count() == 0 ? "style=display:none" : "")><a class="nav-link" data-toggle="tab" href="#Weight" role="tab" aria-selected="false">Subtask Weight Management</a></li>
+            <li class="nav-item" id="treeview" @(Model.Todolist.Children.Count() == 0 ? "style=display:none" : "")><a class="nav-link" data-toggle="tab" href="#Tree" role="tab" aria-selected="false">Dependency Diagram</a></li>
+
         }
 
     </ul>
@@ -375,6 +376,8 @@
                                             <input type="hidden" name="Favorite" id="Favorite" value="@(Model.Todolist.Favorite ? "true" : "false")" />
 
                                             <input type="hidden" name="OldProgress" id="OldProgress" value="@Model.Todolist.Progress" />
+                                            <input type="hidden" name="Weightage" id="Weightage" value="@Model.Todolist.Weightage" />
+                                            <input type="hidden" name="WeightagePercentage" id="WeightagePercentage" value="@Model.Todolist.WeightagePercentage" />
 
                                         }
                                         <input type="hidden" name="ParentId" value="@Model.Todolist.ParentId" />
@@ -383,7 +386,7 @@
                                         <input type="hidden" id="MasterRecordId" name="MasterRecordId" value="@((Model.Todolist.MasterRecordId==0||Model.Todolist.MasterRecordId==null) ? Model.Todolist.Id: Model.Todolist.MasterRecordId)" />
                                         <input type="hidden" id="ModuleId" value="@(Model.Todolist.ModuleId==0 ? 10 : Model.Todolist.ModuleId)" name="ModuleId" />
                                         <div class="panel-content">
-                                            @if (Model.IsEditMode && @Model.Todolist.ModuleId != (int)GRC.Status.ModuleStatusNames.ChatModuleName.Document)
+                                            @if (Model.IsEditMode && Model.Todolist.Children.Count() == 0 && @Model.Todolist.ModuleId != (int)GRC.Status.ModuleStatusNames.ChatModuleName.Document)
                                             {
                                                 <div class="">
 
@@ -584,7 +587,7 @@
                                         <input type="hidden" id="MasterRecordId" name="MasterRecordId" value="@((Model.Todolist.MasterRecordId==0||Model.Todolist.MasterRecordId==null) ? Model.Todolist.Id: Model.Todolist.MasterRecordId)" />
                                         <input type="hidden" id="ModuleId" value="@(Model.Todolist.ModuleId==0 ? 10 : Model.Todolist.ModuleId)" name="ModuleId" />
                                         <div class="panel-content">
-                                            @if (Model.IsEditMode && @Model.Todolist.ModuleId != (int)GRC.Status.ModuleStatusNames.ChatModuleName.Document)
+                                            @if (Model.IsEditMode && Model.Todolist.Children.Count() == 0 && @Model.Todolist.ModuleId != (int)GRC.Status.ModuleStatusNames.ChatModuleName.Document)
                                             {
                                                 <div class="">
 
@@ -788,9 +791,9 @@
                         <div class="task-description">@Model.Todolist.Description</div>
                     </div>
 
-                    <div class="instructions">
+                   @*  <div class="instructions">
                         <p>Set importance multipliers for each subtask. The system will automatically calculate weights totaling 100%.</p>
-                    </div>
+                    </div> *@
 
                     <div class="subtasks-container">
                         <h2>Subtasks</h2>
@@ -816,12 +819,12 @@
                                     </div>
                                 <div class="weight-controls">
                                     <div class="multiplier-buttons">
-                                                <button data-id="@itm.Id" class="multiplier-btn @(itm.Weightage == 1 ? "active" : "" )" data-value="1">1x</button>
-                                                <button data-id="@itm.Id" class="multiplier-btn @(itm.Weightage == 2 ? "active" : "" )" data-value="2">2x</button>
-                                                <button data-id="@itm.Id" class="multiplier-btn @(itm.Weightage == 3 ? "active" : "")" data-value="3">3x</button>
-                                                <button data-id="@itm.Id" class="multiplier-btn @(itm.Weightage == 4 ? "active" : "")" data-value="4">4x</button>
+                                                <button data-id="@itm.Id" @(itm.IsCompleted ? "disabled" : "") class="multiplier-btn @(itm.Weightage == 1 ? "active" : "" )" data-value="1">1x</button>
+                                                <button data-id="@itm.Id" @(itm.IsCompleted ? "disabled" : "") class="multiplier-btn @(itm.Weightage == 2 ? "active" : "" )" data-value="2">2x</button>
+                                                <button data-id="@itm.Id" @(itm.IsCompleted ? "disabled" : "") class="multiplier-btn @(itm.Weightage == 3 ? "active" : "")" data-value="3">3x</button>
+                                                <button data-id="@itm.Id" @(itm.IsCompleted ? "disabled" : "") class="multiplier-btn @(itm.Weightage == 4 ? "active" : "")" data-value="4">4x</button>
                                     </div>
-                                    <span class="weight-value">0%</span>
+                                            <span data-id="@itm.Id" class="weight-value">0%</span>
                                 </div>
                             </li>
                             }
@@ -839,7 +842,7 @@
                             <span>Overall Progress</span>
                             <span>0%</span>
                         </div>
-                        <div class="progress-bar">
+                        <div class="progress-bar1">
                             <div class="progress-fill" style="width: 0%;"></div>
                         </div>
                         <div class="progress-explanation">
@@ -893,19 +896,29 @@
                                 const multiplier = parseInt(activeBtn.dataset.value);
                                 totalMultipliers += multiplier;
                             });
-                        
+
+                                let jsonData = [];
 
                             // Calculate and display weights
                             subtaskItems.forEach((item, index) => {
                                 const activeBtn = item.querySelector('.multiplier-btn.active');
                                 const multiplier = parseInt(activeBtn.dataset.value);
-                                const weight = (multiplier / totalMultipliers) * 100;
+                                 const id = activeBtn.dataset.id;
+                               const weight = (multiplier / totalMultipliers) * 100;
                                 const roundedWeight = Math.round(weight * 10) / 10; // Round to 1 decimal
 
                                 weightValues[index].textContent = roundedWeight + '%';
+
+                           @*   jsonData.push({
+                                    id: id,
+                                    Weightage: multiplier,
+                                    WeightageProgress: roundedWeight
+                            }); *@
+
                             });
 
-                            // Verify total is 100%
+@*                             abp.event.trigger('app.UpdateWeightage', jsonData);
+ *@                                                        // Verify total is 100%
                             verifyTotalWeight();
                         }
 
@@ -1054,7 +1067,7 @@
             userId: Id,
             todolistId: TodolistId
         }).done(function () {
-            getTodoAssignees(true);
+          //  getTodoAssignees(true);
             abp.notify.success(app.localize('SuccessfullyDeleted'));
         });
 

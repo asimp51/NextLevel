@@ -19,9 +19,9 @@
         <div class="task-description">@Model.Todolist.Description</div>
     </div>
 
-    <div class="instructions">
+    @* <div class="instructions">
         <p>Set importance multipliers for each subtask. The system will automatically calculate weights totaling 100%.</p>
-    </div>
+    </div> *@
 
     <div class="subtasks-container">
         <h2>Subtasks</h2>
@@ -47,10 +47,10 @@
                     </div>
                     <div class="weight-controls">
                         <div class="multiplier-buttons">
-                            <button data-id="@itm.Id" class="multiplier-btn @(itm.Weightage == 1 ? "active" : "" )" data-value="1">1x</button>
-                            <button data-id="@itm.Id" class="multiplier-btn @(itm.Weightage == 2 ? "active" : "" )" data-value="2">2x</button>
-                            <button data-id="@itm.Id" class="multiplier-btn @(itm.Weightage == 3 ? "active" : "")" data-value="3">3x</button>
-                            <button data-id="@itm.Id" class="multiplier-btn @(itm.Weightage == 4 ? "active" : "")" data-value="4">4x</button>
+                            <button data-id="@itm.Id" @(itm.IsCompleted ? "disabled" : "") class="multiplier-btn @(itm.Weightage == 1 ? "active" : "" )" data-value="1">1x</button>
+                            <button data-id="@itm.Id" @(itm.IsCompleted ? "disabled" : "") class="multiplier-btn @(itm.Weightage == 2 ? "active" : "" )" data-value="2">2x</button>
+                            <button data-id="@itm.Id" @(itm.IsCompleted ? "disabled" : "") class="multiplier-btn @(itm.Weightage == 3 ? "active" : "")" data-value="3">3x</button>
+                            <button data-id="@itm.Id" @(itm.IsCompleted ? "disabled" : "") class="multiplier-btn @(itm.Weightage == 4 ? "active" : "")" data-value="4">4x</button>
                         </div>
                         <span class="weight-value">0%</span>
                     </div>
@@ -70,7 +70,7 @@
             <span>Overall Progress</span>
             <span>0%</span>
         </div>
-        <div class="progress-bar">
+        <div class="progress-bar1">
             <div class="progress-fill" style="width: 0%;"></div>
         </div>
         <div class="progress-explanation">
@@ -122,7 +122,8 @@
                 const multiplier = parseInt(activeBtn.dataset.value);
                 totalMultipliers += multiplier;
             });
-            
+
+                                            let jsonData = [];
 
             // Calculate and display weights
             subtaskItems.forEach((item, index) => {
@@ -132,8 +133,16 @@
                 const roundedWeight = Math.round(weight * 10) / 10; // Round to 1 decimal
 
                 weightValues[index].textContent = roundedWeight + '%';
-            });
+          @*   jsonData.push({
+                                    id: id,
+                                    Weightage: multiplier,
+                                    WeightageProgress: roundedWeight
+                            }); *@
 
+                            });
+
+@*                                          abp.event.trigger('app.UpdateWeightage', jsonData);
+ *@
             // Verify total is 100%
             verifyTotalWeight();
         }

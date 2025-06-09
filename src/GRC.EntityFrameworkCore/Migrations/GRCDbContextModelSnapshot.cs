@@ -13107,7 +13107,7 @@ namespace GRC.Migrations
                     b.Property<int?>("Weightage")
                         .HasColumnType("int");
 
-                    b.Property<decimal?>("WeightageProgress")
+                    b.Property<decimal?>("WeightagePercentage")
                         .HasColumnType("decimal(18,2)");
 
                     b.HasKey("Id");
@@ -13881,7 +13881,7 @@ namespace GRC.Migrations
                     b.Property<int?>("Weightage")
                         .HasColumnType("int");
 
-                    b.Property<decimal?>("WeightageProgress")
+                    b.Property<decimal?>("WeightagePercentage")
                         .HasColumnType("decimal(18,2)");
 
                     b.HasKey("Id");

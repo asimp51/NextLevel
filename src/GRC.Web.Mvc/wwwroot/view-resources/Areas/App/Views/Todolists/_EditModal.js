@@ -181,23 +181,34 @@
                 _modalManager.close();
                 debugger;
                 $("#status").val("")
-                abp.event.trigger('app.UpdateKanbanBoard');
-                abp.event.trigger('app.createOrEditSubTodolistModalSaved');
-                abp.event.trigger('app.createOrEditTodolistModalSaved');
-                abp.event.trigger('app.UpdateSubTaskTodolistModalSaved');
+                $("#Incident_Status").val(3);
+                $("#Save-incident").val(3);
 
-                if ($('#ModuleId').val() == "3") {
-                    abp.event.trigger('app.updateDatatable' + $('#keyresultId').val());
-                    abp.event.trigger('app.UpdateTodoVC', { TaskId: $('#keyresultId').val(), ModuleId: ModuleId });
+                $("#TaskH").show();
+                var currentUrl = window.location.href;
 
+                // Check if "Incident" is not present in the URL  
+                if (!currentUrl.includes("Incidents") && !currentUrl.includes("Risks")) {
+                    abp.event.trigger('app.UpdateKanbanBoard');
+                    abp.event.trigger('app.createOrEditTodoModalSaved');
+                    abp.event.trigger('app.createOrEditTodolistModalSaved');
+
+                    if ($('#ModuleId').val() == "3") {
+                        abp.event.trigger('app.updateDatatable' + $('#keyresultId').val());
+                        abp.event.trigger('app.UpdateTodoVC', { TaskId: $('#keyresultId').val(), ModuleId: ModuleId });
+
+                    }
+                    else {
+                        if ($('#Id').val() != undefined)
+                            abp.event.trigger('app.UpdateTodoTVC', { TaskId: $('#Id').val(), ModuleId: ModuleId });
+
+                    }
+
+
+                    abp.event.trigger('app.createOrEditTodolist' + $('#hazardId').val());
                 }
-                else {
-                    if ($('#Id').val() != undefined)
-                        abp.event.trigger('app.UpdateTodoTVC', { TaskId: $('#Id').val(), ModuleId: ModuleId });
-
-                }
-
-               
+                abp.event.trigger('app.createOrEditTodolist');
+                abp.event.trigger('app.ShowHideClosure');
 
 
             }).always(function () {

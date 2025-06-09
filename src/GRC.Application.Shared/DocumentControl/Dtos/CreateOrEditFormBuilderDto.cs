@@ -43,6 +43,7 @@ namespace GRC.DocumentControl.Dtos
     {
 
         public int? Weightage { get; set; }
+        public decimal? WeightagePercentage { get; set; }
 
 
 

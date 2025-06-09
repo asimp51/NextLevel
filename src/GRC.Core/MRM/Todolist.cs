@@ -24,7 +24,7 @@ namespace GRC.MRM
         public virtual int? Type { get; set; }
         public virtual int? Category { get; set; }
         public virtual int? Weightage { get; set; }
-        public virtual decimal? WeightageProgress { get; set; }
+        public virtual decimal? WeightagePercentage { get; set; }
 
 
 

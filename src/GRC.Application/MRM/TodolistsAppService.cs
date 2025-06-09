@@ -379,146 +379,148 @@ namespace GRC.MRM
         {
 
 
-            // 1. Pre-fetch subTaskCounts with NoTracking
-            var subTaskCounts = await _todolistRepository.GetAll()
-                .AsNoTracking()
-                .Where(c => c.ParentId != null && c.TodoAssignees.Any(d => d.UserId != c.CreatorUserId))
-                .GroupBy(x => x.ParentId)
-                .Select(group => new
-                {
-                    ParentId = group.Key,
-                    Count = group.Count()
-                })
-                .ToDictionaryAsync(x => x.ParentId, y => y.Count);
+            //// 1. Pre-fetch subTaskCounts with NoTracking
+            //var subTaskCounts = await _todolistRepository.GetAll()
+            //    .AsNoTracking()
+            //    .Where(c => c.ParentId != null && c.TodoAssignees.Any(d => d.UserId != c.CreatorUserId))
+            //    .GroupBy(x => x.ParentId)
+            //    .Select(group => new
+            //    {
+            //        ParentId = group.Key,
+            //        Count = group.Count()
+            //    })
+            //    .ToDictionaryAsync(x => x.ParentId, y => y.Count);
 
-            // 2. Create base query with filtering and NoTracking
-            var baseQuery = _todolistRepository.GetAll()
-                .AsNoTracking()
-                .Where(o =>
-                    (o.ParentId == null && o.DueDate == null && o.ModuleId == 6 && o.TodoAssignees.All(c => c.UserId != null))
-                    || o.DueDate != null
-                );
+            //// 2. Create base query with filtering and NoTracking
+            //var baseQuery = _todolistRepository.GetAll()
+            //    .AsNoTracking()
+            //    .Where(o =>
+            //        (o.ParentId == null && o.DueDate == null && o.ModuleId == 6 && o.TodoAssignees.All(c => c.UserId != null))
+            //        || o.DueDate != null
+            //    );
 
-            // 3. Main query construction with all joins and NoTracking
-            var query = from o in baseQuery
-                        join s1 in _lookup_userRepository.GetAll().AsNoTracking()
-                            on o.CreatorUserId equals s1.Id into userJoin
-                        from user in userJoin.DefaultIfEmpty()
+            //// 3. Main query construction with all joins and NoTracking
+            //var query = from o in baseQuery
+            //            join s1 in _lookup_userRepository.GetAll().AsNoTracking()
+            //                on o.CreatorUserId equals s1.Id into userJoin
+            //            from user in userJoin.DefaultIfEmpty()
 
-                            // Pre-compute values used in the DTO
-                        let todoId = o.Id
-                        let masterRecordId = o.MasterRecordId
-                        let moduleId = o.ModuleId
+            //                // Pre-compute values used in the DTO
+            //            let todoId = o.Id
+            //            let masterRecordId = o.MasterRecordId
+            //            let moduleId = o.ModuleId
 
-                        // Get assignees with NoTracking
-                        let assignees = _todoAssigneeRepository.GetAll().AsNoTracking()
-                            .Where(a => a.TodolistId == todoId)
-                            .Join(
-                                _lookup_userRepository.GetAll().AsNoTracking(),
-                                a => a.UserId,
-                                u => u.Id,
-                                (a, u) => u
-                            )
-                            .ToList()
+            //            // Get assignees with NoTracking
+            //            let assignees = _todoAssigneeRepository.GetAll().AsNoTracking()
+            //                .Where(a => a.TodolistId == todoId)
+            //                .Join(
+            //                    _lookup_userRepository.GetAll().AsNoTracking(),
+            //                    a => a.UserId,
+            //                    u => u.Id,
+            //                    (a, u) => u
+            //                )
+            //                .ToList()
 
-                        // Comment-related queries with NoTracking
-                        let commentQuery = _applicationCommentsRepository.GetAll().AsNoTracking()
-                            .Where(c =>
-                                (c.MasterRecordId == todoId || c.MasterRecordId == masterRecordId)
-                                && c.ModuleId == moduleId
-                            )
+            //            // Comment-related queries with NoTracking
+            //            let commentQuery = _applicationCommentsRepository.GetAll().AsNoTracking()
+            //                .Where(c =>
+            //                    (c.MasterRecordId == todoId || c.MasterRecordId == masterRecordId)
+            //                    && c.ModuleId == moduleId
+            //                )
 
-                        let fileAttachedCount = commentQuery
-                            .Count(c => c.Comment.Contains("[file]") || c.Comment.Contains("[image]"))
+            //            let fileAttachedCount = commentQuery
+            //                .Count(c => c.Comment.Contains("[file]") || c.Comment.Contains("[image]"))
 
-                        let commentCount = commentQuery.Count()
+            //            let commentCount = commentQuery.Count()
 
-                        select new GetTodolistForViewDto()
-                        {
-                            Todolist = new TodolistDto
-                            {
-                                Status = o.Status,
-                                Priority = o.Priority,
-                                Description = o.Description,
-                                Title = o.Title,
-                                Favorite = o.Favorite,
-                                ModuleId = moduleId,
-                                Progress = o.Progress.Value,
-                                MasterRecordId = masterRecordId,
-                                Id = todoId,
-                                CreationTime = o.CreationTime,
-                                CreatorUserId = o.CreatorUserId,
-                                AssignedTo = o.AssignedTo,
-                                DueDate = o.DueDate,
-                                AutoCode = o.AutoCode,
-                                TenantId = o.TenantId,
-                                ParentId = o.ParentId
-                            },
-                            UserName = user == null || user.FullName == null ? "" : user.FullName.ToString(),
-                            Assignees = ObjectMapper.Map<List<UserListDto>>(assignees),
-                            FileAttachedCount = fileAttachedCount,
-                            CommentCount = commentCount,
-                            SubTaskCount = o == null ? 0 : subTaskCounts.ContainsKey(o.Id) ? subTaskCounts[o.Id] : 0
-                        };
-
-            // 4. Execute the final optimized query
-            return await query.ToListAsync();
-
-            //Dictionary<int?, int> subTaskCounts = new Dictionary<int?, int>();
-
-
-            //subTaskCounts = await _todolistRepository.GetAll().Where(c => c.ParentId != null && c.TodoAssignees.Any(d => d.UserId != c.CreatorUserId))
-            //  .GroupBy(x => x.ParentId)
-            //  .Select(groupedRoles => new
-            //  {
-            //      ParentId = groupedRoles.Key,
-            //      count = groupedRoles.Count()
-            //  }).ToDictionaryAsync(x => x.ParentId, y => y.count);
-
-            //var todolists = from o in _todolistRepository.GetAll()
-            //                join o1 in _lookup_userRepository.GetAll() on o.CreatorUserId equals o1.Id into j1
-            //                from s1 in j1.DefaultIfEmpty()
-            //                                       // Temparay comment khubaib  04/21/2025
-            //                where ((o.ParentId == null && (o.DueDate==null && o.ModuleId==6 )  && o.TodoAssignees.All(c => c.UserId != null))
-            //                || o.DueDate != null) /*|| (o.ParentId != null && o.TodoAssignees.Any(d => d.UserId != o.CreatorUserId)*/
-            //               //where (o.TodoAssignees.Count() != 0 &&
-            //               //((o.ParentId == null && o.TodoAssignees.All(c => c.UserId != null)) ||
-            //               //(o.DueDate != null && o.TodoAssignees.Any(d => d.UserId != o.CreatorUserId))))
-
-            //let Assignees = (from o7 in _todoAssigneeRepository.GetAll()
-            //                                 join o51 in _lookup_userRepository.GetAll() on o7.UserId equals o51.Id
-            //                                 where o.Id == o7.TodolistId
-            //                                 select o51).ToList()
-
-            //                select new GetTodolistForViewDto()
+            //            select new GetTodolistForViewDto()
+            //            {
+            //                Todolist = new TodolistDto
             //                {
-            //                    Todolist = new TodolistDto
-            //                    {
-            //                        Status = o.Status,
-            //                        Priority = o.Priority,
-            //                        Description = o.Description,
-            //                        Title = o.Title,
-            //                        Favorite = o.Favorite,
-            //                        ModuleId = o.ModuleId,
-            //                        Progress = o.Progress.Value,
-            //                        MasterRecordId = o.MasterRecordId,
-            //                        Id = o.Id,
-            //                        CreationTime = o.CreationTime,
-            //                        CreatorUserId = o.CreatorUserId,
-            //                        AssignedTo = o.AssignedTo,
-            //                        DueDate = o.DueDate,
-            //                        AutoCode = o.AutoCode,
-            //                        TenantId = o.TenantId,
-            //                        ParentId = o.ParentId
-            //                    },
-            //                    UserName = s1 == null || s1.FullName == null ? "" : s1.FullName.ToString(),
-            //                    Assignees = ObjectMapper.Map<List<UserListDto>>(Assignees),
-            //                    FileAttachedCount = _applicationCommentsRepository.GetAll().Where(c => (c.MasterRecordId == o.Id || c.MasterRecordId == o.MasterRecordId) && c.ModuleId == o.ModuleId && (c.Comment.Contains("[file]") || c.Comment.Contains("[image]"))).Count(),
-            //                    CommentCount = _applicationCommentsRepository.GetAll().Where(c => (c.MasterRecordId == o.Id || c.MasterRecordId == o.MasterRecordId) && c.ModuleId == o.ModuleId).Count(),
-            //                    SubTaskCount = o == null ? 0 : subTaskCounts.ContainsKey(o.Id) ? subTaskCounts[o.Id] : 0
-            //                };
-            //var ddd = await todolists.CountAsync();
-            //return await todolists.ToListAsync(); 
+            //                    Status = o.Status,
+            //                    Priority = o.Priority,
+            //                    Description = o.Description,
+            //                    Title = o.Title,
+            //                    Favorite = o.Favorite,
+            //                    ModuleId = moduleId,
+            //                    Progress = o.Progress.Value,
+            //                    MasterRecordId = masterRecordId,
+            //                    Id = todoId,
+            //                    CreationTime = o.CreationTime,
+            //                    CreatorUserId = o.CreatorUserId,
+            //                    AssignedTo = o.AssignedTo,
+            //                    DueDate = o.DueDate,
+            //                    AutoCode = o.AutoCode,
+            //                    TenantId = o.TenantId,
+            //                    ParentId = o.ParentId
+            //                },
+            //                UserName = user == null || user.FullName == null ? "" : user.FullName.ToString(),
+            //                Assignees = ObjectMapper.Map<List<UserListDto>>(assignees),
+            //                FileAttachedCount = fileAttachedCount,
+            //                CommentCount = commentCount,
+            //                SubTaskCount = o == null ? 0 : subTaskCounts.ContainsKey(o.Id) ? subTaskCounts[o.Id] : 0
+            //            };
+
+            //// 4. Execute the final optimized query
+            //return await query.ToListAsync();
+
+            Dictionary<int?, int> subTaskCounts = new Dictionary<int?, int>();
+
+
+            subTaskCounts = await _todolistRepository.GetAll().Where(c => c.ParentId != null && c.TodoAssignees.Any(d => d.UserId != c.CreatorUserId))
+              .GroupBy(x => x.ParentId)
+              .Select(groupedRoles => new
+              {
+                  ParentId = groupedRoles.Key,
+                  count = groupedRoles.Count()
+              }).ToDictionaryAsync(x => x.ParentId, y => y.count);
+
+            var todolists = from o in _todolistRepository.GetAll().Include(c=>c.Children)
+                            join o1 in _lookup_userRepository.GetAll() on o.CreatorUserId equals o1.Id into j1
+                            from s1 in j1.DefaultIfEmpty()
+                                // Temparay comment khubaib  04/21/2025
+                            where ((o.ParentId == null && (o.DueDate == null && o.ModuleId == 6) && o.TodoAssignees.All(c => c.UserId != null))
+                            || o.DueDate != null) /*|| (o.ParentId != null && o.TodoAssignees.Any(d => d.UserId != o.CreatorUserId)*/
+                            //where (o.TodoAssignees.Count() != 0 &&
+                            //((o.ParentId == null && o.TodoAssignees.All(c => c.UserId != null)) ||
+                            //(o.DueDate != null && o.TodoAssignees.Any(d => d.UserId != o.CreatorUserId))))
+
+                            let Assignees = (from o7 in _todoAssigneeRepository.GetAll()
+                                             join o51 in _lookup_userRepository.GetAll() on o7.UserId equals o51.Id
+                                             where o.Id == o7.TodolistId
+                                             select o51).ToList()
+
+                            select new GetTodolistForViewDto()
+                            {
+                                Todolist = new TodolistDto
+                                {
+                                    Status = o.Status,
+                                    Priority = o.Priority,
+                                    Description = o.Description,
+                                    Title = o.Title,
+                                    Favorite = o.Favorite,
+                                    ModuleId = o.ModuleId,
+                                    Progress = o.Progress.Value,
+                                    MasterRecordId = o.MasterRecordId,
+                                    Id = o.Id,
+                                    CreationTime = o.CreationTime,
+                                    CreatorUserId = o.CreatorUserId,
+                                    AssignedTo = o.AssignedTo,
+                                    DueDate = o.DueDate,
+                                    AutoCode = o.AutoCode,
+                                    TenantId = o.TenantId,
+                                    ParentId = o.ParentId,
+                                    Children=ObjectMapper.Map<List<TodolistDto>>(o.Children)
+                                    
+                                },
+                                UserName = s1 == null || s1.FullName == null ? "" : s1.FullName.ToString(),
+                                Assignees = ObjectMapper.Map<List<UserListDto>>(Assignees),
+                                FileAttachedCount = _applicationCommentsRepository.GetAll().Where(c => (c.MasterRecordId == o.Id || c.MasterRecordId == o.MasterRecordId) && c.ModuleId == o.ModuleId && (c.Comment.Contains("[file]") || c.Comment.Contains("[image]"))).Count(),
+                                CommentCount = _applicationCommentsRepository.GetAll().Where(c => (c.MasterRecordId == o.Id || c.MasterRecordId == o.MasterRecordId) && c.ModuleId == o.ModuleId).Count(),
+                                SubTaskCount = o == null ? 0 : subTaskCounts.ContainsKey(o.Id) ? subTaskCounts[o.Id] : 0
+                            };
+            var ddd = await todolists.CountAsync();
+            return await todolists.ToListAsync();
         }
 
 
@@ -705,6 +707,12 @@ namespace GRC.MRM
                 if (input.Status == 4)
                 {
                     input.Progress = 100;
+                    input.Completiondate = DateTime.Now;
+
+                }
+                if (input.Progress == 100)
+                {
+                    input.IsCompleted = true;
                     input.Completiondate = DateTime.Now;
 
                 }
@@ -1178,6 +1186,7 @@ namespace GRC.MRM
 
         public async Task CreateList(List<CreateOrEditTodolistDto1> input)
         {
+            var percentage = 100 / input.Count;
             foreach (var obj in input)
             {
                 var todolist = ObjectMapper.Map<Todolist>(obj);
@@ -1188,7 +1197,7 @@ namespace GRC.MRM
                     todolist.TenantId = (int?)AbpSession.TenantId;
                 }
                 todolist.Code = await GetNextChildCodeAsync(todolist.ParentId);
-
+                todolist.WeightagePercentage = percentage;
 
                 await _todolistRepository.InsertAsync(todolist);
 

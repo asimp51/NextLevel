@@ -724,7 +724,7 @@ _todolistsService.createList(data).done(function () {
                 ModuleId: $('#ModuleId').val(),
                 Description: $('#TodoTitle').val(),
                 Title: "UnTitled",
-
+                Weightage: 1,
                 User: transformedValues,
                 Status: 1
             }).done(function () {
