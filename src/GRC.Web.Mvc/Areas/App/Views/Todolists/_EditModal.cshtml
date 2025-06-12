@@ -161,12 +161,12 @@
        function AssigneeNodeChecked(args) {
         debugger;
         var Id = $("#Id").val();
-        var selectedItem = args.itemData.id.split("-");
+        var selectedItem1 = args.itemData.id.split("-");
 
                                                                     if (args.action === 'un-select') {
 
-                                                                          if ($("#IsEditMode").val() == "true") {
-                                                                                        deleteTodoAssignee(selectedItem[1], Id)
+                                                                          if ($("#IsEditMode").val() == "true" && selectedItem1.lenghth==2) {
+                                                                                        deleteTodoAssignee(selectedItem1[1], Id)
 
                                                                         }
                                                                     }

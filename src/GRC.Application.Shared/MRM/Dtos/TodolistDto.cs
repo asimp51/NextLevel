@@ -19,7 +19,7 @@ namespace GRC.MRM.Dtos
         public virtual DateTime? Completiondate { get; set; }
         public int? ParentId { get; set; }
         public string Description { get; set; }
-        public ICollection<TodolistDto> Children { get; set; }
+        public List<TodolistDto> Children { get; set; }
 
         public DateTime? DueDate { get; set; }
 

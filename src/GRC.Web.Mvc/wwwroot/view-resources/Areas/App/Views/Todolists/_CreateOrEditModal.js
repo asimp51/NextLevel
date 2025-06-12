@@ -60,15 +60,15 @@
                 debugger;
                 var $this = $(this);
                 var parentElement = $this.closest('.modal-dialog');
-                if (parentElement.hasClass('modal-lg')) {
+                if (parentElement.hasClass('modal-xl')) {
                     // Remove the class 'existing-class' from the parent element
-                    parentElement.removeClass('modal-lg');
+                    parentElement.removeClass('modal-xl');
                     parentElement.addClass('modal-fullscreen');
                 }
                 else if (parentElement.hasClass('modal-fullscreen')) {
 
                     parentElement.removeClass('modal-fullscreen');
-                    parentElement.addClass('modal-lg');
+                    parentElement.addClass('modal-xl');
                 }
 
             });
@@ -727,8 +727,10 @@ _todolistsService.createList(data).done(function () {
                 Weightage: 1,
                 User: transformedValues,
                 Status: 1
-            }).done(function () {
+            }).done(function (result) {
                 $("#TodoTitle").val("");
+                $(".progress-percentage").text(result.progress);
+
                 abp.notify.info(app.localize('SavedSuccessfully'));
                 abp.event.trigger('app.UpdateTodoVC', { TaskId: Id, ModuleId: ModuleId});
 
@@ -771,7 +773,7 @@ _todolistsService.createList(data).done(function () {
         });
        function UpdateTodoTVC(data) {
             debugger;
-           abp.ui.setBusy();
+           _modalManager.setBusy(true);
 
             $.ajax({
                 type: "POST",
@@ -785,7 +787,7 @@ _todolistsService.createList(data).done(function () {
                     $("#taskManagement").html(data);
 
 
-                    abp.ui.clearBusy();
+                    _modalManager.setBusy(false);
 
                 },
                 error: function (data) {
@@ -798,7 +800,7 @@ _todolistsService.createList(data).done(function () {
 
         function UpdateSubtask(data) {
             debugger;
-            abp.ui.setBusy();
+            _modalManager.setBusy(true);
 
             $.ajax({
                 type: "POST",
@@ -812,7 +814,7 @@ _todolistsService.createList(data).done(function () {
                     $("#SubTaskList").html(data);
 
 
-                    abp.ui.clearBusy();
+                    _modalManager.setBusy(false);
 
                 },
                 error: function (data) {
@@ -826,18 +828,398 @@ _todolistsService.createList(data).done(function () {
 
         function UpdateWeightage(data) {
             debugger;
+            _modalManager.setBusy(true);
+
             _todolistsService.updateWeightage({
                 id: data.id,
                 weightage: data.weightage
-            }).done(function () {
+            }).done(function (result) {
 
+                $(".progress-percentage").text(result.progress);
 
             }).always(function () {
+                _modalManager.setBusy(false);
 
             });
           
 
         }
+
+        $('a[data-toggle="tab"]').on('shown.bs.tab', function (e) {
+            var target = $(e.target).attr("href") // activated tab
+            debugger;
+
+            if (target == "#Tree") {
+                _modalManager.setBusy(true);
+
+                $.ajax({
+                    type: "POST",
+                    url: abp.appPath + 'App/Todolists/GetTodoTree',
+                    dataType: "html",
+                    data: { id: $("#Id").val() },
+                    async: false,
+                    success: function (response) {
+                        debugger
+                        _modalManager.setBusy(false);
+
+                        try {
+                            const json = JSON.parse(response);
+                            const tododata = json.result[0];
+                            const data = transformTodoItem(tododata);
+                            // Initialize ApexCharts
+                            //const data = {
+                            //    id: 'ms',
+                            //    data: {
+                            //        imageURL: 'https://i.pravatar.cc/300?img=68',
+                            //        name: 'Margret Swanson',
+                            //    },
+                            //    options: {
+                            //        nodeBGColor: '#cdb4db',
+                            //        nodeBGColorHover: '#cdb4db',
+                            //    },
+                            //    children: [
+                            //        {
+                            //            id: 'mh',
+                            //            data: {
+                            //                imageURL: 'https://i.pravatar.cc/300?img=69',
+                            //                name: 'Mark Hudson',
+                            //            },
+                            //            options: {
+                            //                nodeBGColor: '#ffafcc',
+                            //                nodeBGColorHover: '#ffafcc',
+                            //            },
+                            //            children: [
+                            //                {
+                            //                    id: 'kb',
+                            //                    data: {
+                            //                        imageURL: 'https://i.pravatar.cc/300?img=65',
+                            //                        name: 'Karyn Borbas',
+                            //                    },
+                            //                    options: {
+                            //                        nodeBGColor: '#f8ad9d',
+                            //                        nodeBGColorHover: '#f8ad9d',
+                            //                    },
+                            //                },
+                            //                {
+                            //                    id: 'cr',
+                            //                    data: {
+                            //                        imageURL: 'https://i.pravatar.cc/300?img=60',
+                            //                        name: 'Chris Rup',
+                            //                    },
+                            //                    options: {
+                            //                        nodeBGColor: '#c9cba3',
+                            //                        nodeBGColorHover: '#c9cba3',
+                            //                    },
+                            //                },
+                            //            ],
+                            //        },
+                            //        {
+                            //            id: 'cs',
+                            //            data: {
+                            //                imageURL: 'https://i.pravatar.cc/300?img=59',
+                            //                name: 'Chris Lysek',
+                            //            },
+                            //            options: {
+                            //                nodeBGColor: '#00afb9',
+                            //                nodeBGColorHover: '#00afb9',
+                            //            },
+                            //            children: [
+                            //                {
+                            //                    id: 'Noah_Chandler',
+                            //                    data: {
+                            //                        imageURL: 'https://i.pravatar.cc/300?img=57',
+                            //                        name: 'Noah Chandler',
+                            //                    },
+                            //                    options: {
+                            //                        nodeBGColor: '#84a59d',
+                            //                        nodeBGColorHover: '#84a59d',
+                            //                    },
+                            //                },
+                            //                {
+                            //                    id: 'Felix_Wagner',
+                            //                    data: {
+                            //                        imageURL: 'https://i.pravatar.cc/300?img=52',
+                            //                        name: 'Felix Wagner',
+                            //                    },
+                            //                    options: {
+                            //                        nodeBGColor: '#0081a7',
+                            //                        nodeBGColorHover: '#0081a7',
+                            //                    },
+                            //                },
+                            //            ],
+                            //        },
+                            //    ],
+                            //};
+
+                            // Initialize ApexTree with documentation-compliant configuration
+                            const options = {
+                                width: 1050,
+                                height: 700,
+                                direction: 'top',
+                                enableExpandCollapse: true,
+                                contentKey: 'data', // Changed to match your data's title property
+                                siblingSpacing: 30,
+                                childrenSpacing: 70,
+                                highlightOnHover: true,
+                                nodeWidth: 300,
+                                nodeHeight: 200,
+         //                       nodeTemplate: (content) =>
+         //                           `<div style='display: flex;flex-direction: column;gap: 10px;justify-content: center;align-items: center;height: 100%;'>
+         // <img style='width: 50px;height: 50px;border-radius: 50%;' src='${content.imageURL}' alt='' />
+         // <div style="font-weight: bold; font-family: Arial; font-size: 14px">${content.name}</div>
+         //</div>`,
+                                canvasStyle: 'background: #f6f6f6;',
+                                enableToolbar: true,
+                                nodeTemplate: (node) => {
+                                    // Format dates and status
+                                    const dueDate = node.dueDate ? new Date(node.dueDate).toLocaleDateString() : "No due date";
+                                    const status = node.isCompleted ? "Completed" : "In Progress";
+                                    const statusColor = node.isCompleted ? "#10B981" : (node.progress > 50 ? "#F59E0B" : "#EF4444");
+                                    const priorityColors = {
+                                        1: "#EF4444", // High - Red
+                                        2: "#F59E0B", // Medium - Orange
+                                        3: "#10B981", // Low - Green
+                                        4: "#3B82F6"  // Default - Blue
+                                    };
+                                    const priorityText = ["High", "Medium", "Low"][node.priority - 1] || "Not Set";
+                                    const priorityColor = priorityColors[node.priority] || priorityColors[4];
+
+                                    return `
+    <div style="
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        padding: 16px;
+        background: white;
+        border-radius: 10px;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        color: #374151;
+        border-left: 5px solid ${priorityColor};
+        transition: transform 0.2s ease-in-out;
+    ">
+        <!-- Title Row -->
+        <div style="
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        ">
+            <h3 style="
+                margin: 0;
+                font-size: 16px;
+                font-weight: 600;
+                color: #111827;
+            ">${node.title || 'Untitled Task'}</h3>
+            
+            <span style="
+                background: ${statusColor};
+                color: white;
+                padding: 4px 10px;
+                border-radius: 12px;
+                font-size: 12px;
+                font-weight: 500;
+            ">${status}</span>
+        </div>
+        
+        <!-- Description -->
+        ${node.description ? `
+        <div style="
+            font-size: 13px;
+            color: #6B7280;
+            margin-bottom: 12px;
+            line-height: 1.5;
+        ">${node.description}</div>
+        ` : ''}
+
+        <!-- Progress Bar -->
+        <div style="margin-bottom: 12px;">
+            <div style="
+                display: flex;
+                justify-content: space-between;
+                margin-bottom: 6px;
+                font-size: 12px;
+                font-weight: 500;
+            ">
+                <span>Progress</span>
+                <span>${node.progress || 0}%</span>
+            </div>
+            <div style="
+                height: 8px;
+                background: #E5E7EB;
+                border-radius: 4px;
+                overflow: hidden;
+            ">
+                <div style="
+                    height: 100%;
+                    width: ${node.progress || 0}%;
+                    background: ${statusColor};
+                    border-radius: 4px;
+                "></div>
+            </div>
+        </div>
+        
+        <!-- Metadata Row -->
+        <div style="
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            color: #6B7280;
+        ">
+            <!-- Left Column -->
+            <div>
+                <div style="margin-bottom: 6px;">
+                    <span style="display: inline-block; width: 70px; font-weight: 500;">Due:</span>
+                    <strong>${dueDate}</strong>
+                </div>
+                <div>
+                    <span style="display: inline-block; width: 70px; font-weight: 500;">Priority:</span>
+                    <strong style="color: ${priorityColor}">${priorityText}</strong>
+                </div>
+            </div>
+            
+            <!-- Right Column -->
+            <div style="text-align: right;">
+                ${node.assignedToName ? `
+                <div style="
+                    display: flex;
+                    align-items: center;
+                    justify-content: flex-end;
+                    margin-bottom: 6px;
+                ">
+                    <span style="margin-right: 8px;">Assigned to:</span>
+                    <div style="
+                        width: 24px;
+                        height: 24px;
+                        border-radius: 50%;
+                        background: #E5E7EB;
+                        display: flex;
+                        align-items: center;
+                        justify-content: center;
+                        color: #6B7280;
+                        font-size: 12px;
+                        font-weight: bold;
+                    ">${node.assignedToName.charAt(0).toUpperCase()}</div>
+                </div>
+                ` : ''}
+                
+                ${node.commentCount > 0 ? `
+                <div>
+                    <span>${node.commentCount} comment${node.commentCount !== 1 ? 's' : ''}</span>
+                </div>
+                ` : ''}
+            </div>
+        </div>
+    </div>
+    `;
+
+
+                                   
+                                },
+                                nodeBGColor: (nodeData) => {
+                                    return nodeData.isCompleted ? "#2ecc71" :
+                                        nodeData.progress > 50 ? "#f39c12" : "#e74c3c";
+                                },
+                                nodeBGColorHover: (nodeData) => {
+                                    return nodeData.isCompleted ? "#27ae60" :
+                                        nodeData.progress > 50 ? "#e67e22" : "#c0392b";
+                                },
+                                borderWidth: 1,
+                                borderStyle: 'solid',
+                                borderRadius: '5px',
+                                borderColor: '#ffffff',
+                                borderColorHover: '#ffffff',
+                                edgeColor: '#bdc3c7',
+                                edgeColorHover: '#95a5a6',
+                                enableTooltip: true,
+                                tooltipTemplate: (nodeData) => {
+                                    const dueDate = nodeData.dueDate ? new Date(nodeData.dueDate).toLocaleDateString() : "No due date";
+                                    const status = nodeData.isCompleted ? "Completed" :
+                                        nodeData.progress > 0 ? "In Progress" : "Not Started";
+
+                                    return `
+      <div style="padding: 10px; background: white; border-radius: 5px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); max-width: 250px">
+        <div style="font-weight: bold; margin-bottom: 5px; color: #2c3e50">${nodeData.title || 'Untitled'}</div>
+        ${nodeData.description ? `<div style="color: #7f8c8d; margin-bottom: 8px">${nodeData.description}</div>` : ''}
+        <div><strong>Status:</strong> <span style="color: ${status === "Completed" ? "#2ecc71" :
+                                            status === "In Progress" ? "#f39c12" : "#e74c3c"
+                                        }">${status}</span></div>
+        <div><strong>Progress:</strong> ${nodeData.progress || 0}%</div>
+        <div><strong>Due Date:</strong> ${dueDate}</div>
+        <div><strong>Priority:</strong> ${nodeData.priority || "N/A"}</div>
+        ${nodeData.weightage ? `<div><strong>Weightage:</strong> ${nodeData.weightage} (${nodeData.weightagePercentage}%)</div>` : ''}
+      </div>
+    `;
+                                },
+                                tooltipMaxWidth: 300,
+                                tooltipBorderColor: '#bdc3c7',
+                                tooltipBGColor: '#ffffff',
+                                fontSize: '14px',
+                                fontFamily: 'Segoe UI, Tahoma, Geneva, Verdana, sans-serif',
+                                fontWeight: 400,
+                                fontColor: '#ffffff'
+                            };
+
+                            const tree = new ApexTree(document.getElementById('chart'), options);
+                           // const transformedData = transformTodoItem(tododata);
+
+                            const graph = tree.render(data);
+                            document.getElementById('layoutTop').addEventListener('click', (e) => {
+                                graph.changeLayout('top');
+                            });
+                            document.getElementById('layoutBottom').addEventListener('click', (e) => {
+                                graph.changeLayout('bottom');
+                            });
+
+                            document.getElementById('layoutLeft').addEventListener('click', (e) => {
+                                graph.changeLayout('left');
+                            });
+                            document.getElementById('layoutRight').addEventListener('click', (e) => {
+                                graph.changeLayout('right');
+                            });
+
+                                // Center and fit the tree initially
+                                //setTimeout(() => {
+                                //    tree.zoomToFit();
+                                //}, 100);
+                            
+
+                        }
+                        catch (error) {
+                            console.error('Error loading todo tree:', error);
+                        }
+
+
+                    },
+                    error: function (data) {
+
+                    },
+                });
+
+
+            }
+        });
+
+        function transformTodoItem(item) {
+            return {
+                id: item.id,
+                data: {
+                    title: item.title,
+                    description: item.description,
+                    dueDate: item.dueDate,
+                    status: item.status,
+                    isCompleted: item.isCompleted,
+                    progress: item.progress,
+                    priority: item.priority,
+
+                },
+              //  assignee: item.assigneeToName,
+              //  comments: item.commentCount,
+                // other properties...
+                children: item.children ? item.children.map(transformTodoItem) : []
+            };
+        }
+
 
         $(document).on("change", '#Progress', function (e) {
             e.stopImmediatePropagation();

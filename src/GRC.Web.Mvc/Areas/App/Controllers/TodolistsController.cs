@@ -642,7 +642,7 @@ namespace GRC.Web.Areas.App.Controllers
                     var kanban1 = new TaskKanban();
                     kanban1.id = sta.Id.ToString();
                     kanban1.creatorid = sta.CreatorUserId.ToString();
-                    // kanban1.userid = sta.User.ToString();
+                    kanban1.subtaskcount = sta.SubTaskCount.ToString();
                     kanban1.createdon = sta.CreatedOn.ToString();
                     kanban1.userid = String.Join(",", sta.Assignees.Select(c => c.Id));
                     var user = _userManager.GetUserById(sta.CreatorUserId.Value);
@@ -989,6 +989,73 @@ namespace GRC.Web.Areas.App.Controllers
             return PartialView("_SendEmail");
 
         }
+        public async Task<ActionResult> GetTodoTree(int id)
+        {
+            var treeData = await _todolistsAppService.GetTodoTree(id);
+            var rootNodes = BuildTree(treeData);
+
+            // Convert to ApexCharts format
+          //  var apexSeries = ConvertToApexSeries(rootNodes);
+
+            return Json(rootNodes);
+        }
+
+        private List<TodolistDto> BuildTree(List<TodolistDto> flatNodes)
+        {
+            var nodeMap = flatNodes.ToDictionary(node => node.Id);
+            var rootNodes = new List<TodolistDto>();
+
+            foreach (var node in flatNodes)
+            {
+                if (node.ParentId.HasValue && nodeMap.TryGetValue(node.ParentId.Value, out var parent))
+                {
+                    parent.Children ??= new List<TodolistDto>();
+                    parent.Children.Add(node);
+                }
+                else
+                {
+                    rootNodes.Add(node);
+                }
+            }
+
+            return rootNodes;
+        }
+
+        private List<object> ConvertToApexSeries(List<TodolistDto> nodes)
+        {
+            var series = new List<object>();
+
+            foreach (var node in nodes)
+            {
+                series.Add(new
+                {
+                    x = node.Title,
+                    y = node.Progress,
+                    goals = new[]
+                    {
+                    new
+                    {
+                        name = "Status",
+                        value = node.IsCompleted ? "Completed" : "In Progress",
+                        strokeHeight = 5,
+                        strokeColor = node.IsCompleted ? "#00E396" : "#FF4560"
+                    },
+                    new
+                    {
+                        name = "Due Date",
+                        value = node.DueDate?.ToString("yyyy-MM-dd") ?? "No due date",
+                        strokeHeight = 5,
+                        strokeColor = "#775DD0"
+                    }
+                },
+                    children = node.Children?.Any() == true ? ConvertToApexSeries(node.Children) : null
+                });
+            }
+
+            return series;
+        }
+
+
 
         //public async Task<ActionResult> Report()
         //{
@@ -1162,6 +1229,8 @@ namespace GRC.Web.Areas.App.Controllers
             }
 
         }
+
+      
     }
 }
 //"<div class='panel-toolbar' style='float: right;'>" +

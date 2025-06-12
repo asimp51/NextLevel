@@ -212,8 +212,9 @@ namespace GRC.MRM.Dtos
 		public string @class { get; set; }
 
 		public string userid { get; set; }
+        public string subtaskcount { get; set; }
 
-		public string userimage { get; set; }
+        public string userimage { get; set; }
 		public string username { get; set; }
 
 		public string taskpriority { get; set; }

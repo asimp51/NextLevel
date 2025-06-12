@@ -18,11 +18,12 @@ namespace GRC.MRM
         Task<PagedResultDto<GetTodolistForViewDto>> GetAll(GetAllTodolistsInput input);
         Task<PagedResultDto<GetTodolistForViewDto>> GetAllModule(GetAllTodolistsInput input);
         Task<GetTodolistForViewDto> GetTodolistForView(int id);
+        Task<List<TodolistDto>> GetTodoTree(int Id);
         Task<List<GetTodolistForViewDto>> GetTasks();
         Task CreateList(List<CreateOrEditTodolistDto1> input);
         Task<List<long?>> GetAllUserForTableDropdown(int taskId);
         Task<List<MyTodolistDto>> GetMyTasks();
-        Task UpdateWeightage(UpdateWeightage input);
+        Task<object> UpdateWeightage(UpdateWeightage input);
         Task UpdateFavorite(UpdateFavorite input);
         Task<object> GetAllTodo(int TaskId, int ModuleId);
         Task<PagedResultDto<GetTodolistForViewDto>> GetModuleTodo(GetAllTodolistsInput input);
@@ -38,7 +39,9 @@ namespace GRC.MRM
 
 		Task Delete(EntityDto input);
 
-		Task Update(CreateOrEditTodolistDto1 input);
+        Task<object> Update(CreateOrEditTodolistDto1 input);
+        Task<object> UpdateTaskProgress(int Id);
+
         Task UpdateProgress(CreateOrEditTodolistDto1 input);
 
         Task AddDocTask(CreateOrEditTodolistDto1 input);

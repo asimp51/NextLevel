@@ -55,6 +55,24 @@
         abp.event.on('app.UpdateTodoVC', function (data) {
             UpdateTodoVC(data);
         });
+        abp.event.on('app.UpdateProgress', function (data) {
+            UpdateProgress(data);
+        });
+        function UpdateProgress(data) {
+            debugger;
+            abp.ui.setBusy();
+            _todolistsService.updateTaskProgress({
+                id: data.id
+            }).done(function (data) {
+                $(".progress-percentage").text(data.progress);
+
+                //getTodolists(true);
+                abp.ui.clearBusy();
+
+
+            });
+
+        }
 
         function UpdateTodoVC(data) {
             debugger;
@@ -743,12 +761,12 @@
                         //  when an item is dragging
                         document.addEventListener('mousemove', isDragging);
                         var sourceId = $(source).closest("div.kanban-board").attr("data-id");
-
+                        var subtaskcount = parseInt(el.getAttribute('data-subtaskcount'))
                         var str = el.getAttribute('data-userid').split(',');
                         var CreatorId = parseInt(el.getAttribute('data-creatorid'));
 
                         const toNumbers = str.map((i) => Number(i));
-                        if ((toNumbers.indexOf(abp.session.userId) == -1)) {
+                        if ((toNumbers.indexOf(abp.session.userId) == -1) || subtaskcount > 0) {
                             kanban.drake.cancel(true);
                         }
                     },
@@ -770,10 +788,11 @@
                         var data = parseInt(el.getAttribute('data-userid'));
                         var str = el.getAttribute('data-userid').split(',');
                         var CreatorId = parseInt(el.getAttribute('data-creatorid'));
+                        var subtaskcount = parseInt(el.getAttribute('data-subtaskcount'))
 
                         const toNumbers = str.map((i) => Number(i));
                         var id = el.getAttribute('data-eid');
-                        if (targetId == "5") {
+                        if (targetId == "5" || (targetId == "4" && subtaskcount > 0)) {
                             kanban.drake.cancel(true);
                         }
 
@@ -1207,7 +1226,15 @@
                     //        deleteTodolist(el.getAttribute('data-eid'))
 
                     //},
-
+                    connectionAdded: function (sourceId, targetId, type) {
+                        console.log(`Connection added: ${sourceId} -> ${targetId} (${type})`);
+                    },
+                    connectionRemoved: function (sourceId, targetId) {
+                        console.log(`Connection removed: ${sourceId} -> ${targetId}`);
+                    },
+                    connectionsShown: function (shown) {
+                        console.log(`Connections ${shown ? 'shown' : 'hidden'}`);
+                    },
                     dragEl: function (el, source) {
                         //  when an item is dragging
                         document.addEventListener('mousemove', isDragging);
@@ -2644,12 +2671,13 @@ var KTKanbanBoardDemo = function () {
                 //  when an item is dragging
                 document.addEventListener('mousemove', isDragging);
                 var sourceId = $(source).closest("div.kanban-board").attr("data-id");
+                var subtaskcount = parseInt(el.getAttribute('data-subtaskcount'))
 
                 var str = el.getAttribute('data-userid').split(',');
                 var CreatorId = parseInt(el.getAttribute('data-creatorid'));
 
                 const toNumbers = str.map((i) => Number(i));
-                if ((toNumbers.indexOf(abp.session.userId) == -1)) {
+                if ((toNumbers.indexOf(abp.session.userId) == -1) || subtaskcount > 0) {
                     kanban.drake.cancel(true);
                 }
             },
@@ -2674,7 +2702,9 @@ var KTKanbanBoardDemo = function () {
 
                 const toNumbers = str.map((i) => Number(i));
                 var id = el.getAttribute('data-eid');
-                if (targetId == "5") {
+                var subtaskcount = parseInt(el.getAttribute('data-subtaskcount'))
+
+                if (targetId == "5" || (targetId == "4" && subtaskcount > 0)) {
                     kanban.drake.cancel(true);
                 }
 

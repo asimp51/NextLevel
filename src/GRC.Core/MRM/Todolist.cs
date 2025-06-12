@@ -33,6 +33,7 @@ namespace GRC.MRM
 
         [DatabaseGenerated(DatabaseGeneratedOption.Computed)]
         public virtual string AutoCode { get; set; }
+        public virtual string TaskHistory { get; set; }
 
         public virtual string Description { get; set; }
         public virtual DateTime? Startdate { get; set; }
