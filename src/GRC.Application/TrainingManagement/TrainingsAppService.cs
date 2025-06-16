@@ -109,45 +109,24 @@ namespace GRC.TrainingManagement
                 .OrderBy(input.Sorting ?? "id asc")
                 .PageBy(input);
 
-            var trainings = from o in pagedAndFilteredTrainings
-
-                           join st in _skillSetTrainingRepository.GetAll() on o.Id equals st.TrainingId into j1
-                           from s1 in j1.DefaultIfEmpty()
-
-                           join sr in _skillSetRoleRepository.GetAll() on s1.SkillSetId equals sr.SkillSetId into j2
-                           from s2 in j2.DefaultIfEmpty()
-
-
-                 //           let Departments = _organizationUnitRepository.GetAll()
-                 //.Where(c => c.Id == (s2 != null ? s2.OrganizationUnitId : 0))
-                 //.Select(d => d).ToList()
-
-                 //           let Designations = _ltDesignationRepository.GetAll()
-                 //.Where(c => c.Id == (s2 != null ? s2.LTDesignationId : 0))
-                 //.Select(d => d).ToList()
-                 //           let Users = _lookup_userRepository.GetAll()
-                 //.Where(c => c.Id == (s2 != null ? s2.UserId : 0))
-                 //.Select(d => d).ToList()
-                            //                 where st.TrainingId == o.Id
-                            //                        select s8).ToList()
-                            //let PersonnelCount = (from sr in _skillSetRoleRepository.GetAll()
-                            //                      join st in _skillSetTrainingRepository.GetAll() on sr.SkillSetId equals st.SkillSetId
-                            //                      where st.TrainingId == o.Id
-                            //                      select sr.UserId).Count()
-                            select new
-                            {
-
-                                o.Title,
-                                o.Description,
-                                Id = o.Id,
-                                o.TrainingProvider,
-                                o.ExpiryNo,
-                                o.ExpiryFrequency,
-                                SkillSetRole= s2.SkillSetFk.SkillSetRoles,
-                                Departments =  s2.SkillSetFk.SkillSetRoles.Select(c=>c.OrganizationUnitFk),
-                                Designations = s2.SkillSetFk.SkillSetRoles.Select(c => c.LTDesignationFk),
-                                Users = s2.SkillSetFk.SkillSetRoles.Select(c => c.UserFk)
-                            };
+            var trainings = (from o in pagedAndFilteredTrainings.AsNoTracking()
+                             join st in _skillSetTrainingRepository.GetAll().AsNoTracking() on o.Id equals st.TrainingId into j1
+                             from s1 in j1.DefaultIfEmpty()
+                             join sr in _skillSetRoleRepository.GetAll().AsNoTracking() on s1.SkillSetId equals sr.SkillSetId into j2
+                             from s2 in j2.DefaultIfEmpty()
+                             select new
+                             {
+                                 o.Title,
+                                 o.Description,
+                                 Id = o.Id,
+                                 o.TrainingProvider,
+                                 o.ExpiryNo,
+                                 o.ExpiryFrequency,
+                                 SkillSetRole = s2.SkillSetFk.SkillSetRoles,
+                                 Departments = s2.SkillSetFk.SkillSetRoles.Select(c => c.OrganizationUnitFk),
+                                 Designations = s2.SkillSetFk.SkillSetRoles.Select(c => c.LTDesignationFk),
+                                 Users = s2.SkillSetFk.SkillSetRoles.Select(c => c.UserFk)
+                             });
 
             var totalCount = await filteredTrainings.CountAsync();
 

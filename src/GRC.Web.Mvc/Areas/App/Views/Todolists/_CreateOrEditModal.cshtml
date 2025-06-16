@@ -229,7 +229,7 @@
 
 <script src="https://code.jquery.com/ui/1.13.1/jquery-ui.js"></script>
 
-
+<input type="hidden" id="subTCount" value="@Model.Todolist.Children.Count()" />
 
 <div class="modal-header">
     <div class="ribbon ribbon-top">
@@ -383,6 +383,10 @@
         <button id="toggle_fullscreen" class="btn btn-panel bg-transparent fs-xl w-auto h-auto rounded-0 waves-effect waves-themed" data-action="panel-fullscreen" data-toggle="tooltip" data-original-title="Fullscreen"><i class="fal fa-expand"></i></button>
     </div>
 </div>
+@* <img src="~/Images/3d-stopwatch.png" id="timekeeper-trigger" alt="Description" class="modal-image" style=".modal-image:hover {
+            transform: scale(1.1);
+        };.modal-image {transition: transform 0.2s;cursor: pointer;position: absolute;top: 10px;right: 10px;width: 50px;height: auto;
+};width: 30px;height: auto;position: absolute;top: 4px;right: 233px;"> *@
 <div class="modal-body" id="AuditReportScroll">
     <ul class="nav nav-tabs" role="tablist">
         <li class="nav-item"><a class="nav-link active" data-toggle="tab" href="#Home" role="tab" aria-selected="true">Home</a></li>
@@ -395,6 +399,7 @@
 
             <li class="nav-item" id="weightli" @(Model.Todolist.Children.Count() == 0 ? "style=display:none" : "")><a class="nav-link" data-toggle="tab" href="#Weight" role="tab" aria-selected="false">Subtask Weight Management</a></li>
             <li class="nav-item" id="treeview" @(Model.Todolist.Children.Count() == 0 ? "style=display:none" : "")><a class="nav-link" data-toggle="tab" href="#Tree" role="tab" aria-selected="false">Dependency Diagram</a></li>
+            <li class="nav-item" id="timer" @(Model.Todolist.Children.Count() == 0 ? "style=display:none" : "")><a class="nav-link" data-toggle="tab" href="#Timer" role="tab" aria-selected="false"><img width="20px" src="~/Images/stopwatch.png"/></a></li>
 
         }
 
@@ -592,6 +597,29 @@
                                                 </div>
 
                                             </div>
+                                            <div class="row">
+                                                <div class="col-md-12">
+                                                    <div class="panel-tag">
+                                                        In order to submit the acknowledgement, your feedback is mandatory and will help us improve this document for all users.
+                                                        <div class="demo">
+                                                            <div class="custom-control custom-checkbox">
+                                                                <input type="checkbox" class="custom-control-input" id="defaultUnchecked">
+                                                                <label class="custom-control-label" for="defaultUnchecked">How clear and well-organized is this document?</label>
+                                                            </div>
+                                                            <div class="custom-control custom-checkbox">
+                                                                <input type="checkbox" class="custom-control-input" id="defaultChecked">
+                                                                <label class="custom-control-label" for="defaultChecked">How easy is to implement or follow this document in your work?</label>
+                                                            </div>
+                                                            <div class="custom-control custom-checkbox">
+                                                                <input type="checkbox" class="custom-control-input" id="defaultIndeterminate">
+                                                                <label class="custom-control-label" for="defaultIndeterminate">How relevant is this document to you daily tasks or role?</label>
+                                                            </div>
+                                                            
+                                                          
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
 
 
                                         </div>
@@ -786,43 +814,9 @@
                 </table>
             </div>
             <div class="tab-pane fade" id="Timer" role="tabpanel">
-                <section class="clock">
-                    <div class="container">
-                        <div class="row">
-                            <div class="col-md-8 input-wrapper">
-                                <div class="input">
-                                    <input type="number" id="num" class="form-control" min="0">
-                                    <select id="measure" class="form-control">
-                                        <option value="0">Select Unit</option>
-                                        <option value="s">Seconds</option>
-                                        <option value="m">Minutes</option>
-                                        <option value="h">Hours</option>
-                                    </select>
-                                </div>
-                                <div class="buttons-wrapper">
-                                    <button class="btn" id="start-cronometer">@L("StartTimer")</button>
-                                    <button class="btn" id="start-countdown">@L("StartCountdown")</button>
-                                </div>
-                            </div>
-                            <div id="timer" class="col-12">
-                                <div class="clock-wrapper">
-                                    <span class="hours">00</span>
-                                    <span class="dots">:</span>
-                                    <span class="minutes">00</span>
-                                    <span class="dots">:</span>
-                                    <span class="seconds">00</span>
-                                </div>
-                            </div>
-                            <div class="buttons-wrapper">
-                                <button class="btn" id="resume-timer">Resume Timer</button>
-                                <button class="btn" id="stop-timer">Stop Timer</button>
-                                <button class="btn" id="reset-timer">Reset Timer</button>
-                            </div>
-                        </div>
-                    </div>
-                </section>
+                <div id="TimerHistoryList">
+                </div>
             </div>
-
             <div class="tab-pane fade" id="Weight" role="tabpanel">
                 <div id="SubTaskList">
                 <div class="container">

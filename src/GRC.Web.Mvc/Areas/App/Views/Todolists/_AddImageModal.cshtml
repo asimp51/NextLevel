@@ -1,0 +1,36 @@
+﻿@using Abp.Configuration;
+@using GRC
+@using GRC.Configuration
+@using GRC.Web.Areas.App.Models.Common.Modals
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(L("AddImage")))
+
+<div class="modal-body">
+    <form id="ChangeProfilePictureModalForm" method="POST" action="@(ApplicationPath + "Todolist/UploadLogo")">
+
+        <div class="form-group">
+            @if (ViewBag.OULogoId != null)
+            {
+                <div class="form-group" style="background: url(/Common/Images/transparent_background.png); width: 50%; padding: 5px;">
+                    <a href="@Url.Action("GetLogo", "TenantCustomization", new { area = string.Empty, OrganizationId = ViewBag.OrganizationId })" target="_blank">
+                        <img class="kt-header__brand-logo-default" height="38" src="@Url.Action("GetLogo", "TenantCustomization", new { area = string.Empty, OrganizationId = ViewBag.OrganizationId })">
+                    </a>
+                </div>
+            }
+            <div class="form-group">
+                <img class="kt-header__brand-logo-default" height="38">
+
+                <input type="file" name="ProfilePicture" class="col-lg-12" />
+                <span class="form-text text-muted col-lg-12">@L("ProfilePicture_Change_Info", AppConsts.MaxProfilPictureBytesUserFriendlyValue)</span>
+            </div>
+
+        </div>
+
+
+    </form>
+    <img id="ProfilePictureResize" src="" />
+</div>
+
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithSaveAndCancel.cshtml")
+@*
+    For more information on enabling MVC for empty projects, visit http://go.microsoft.com/fwlink/?LinkID=397860
+*@

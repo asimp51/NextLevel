@@ -55,6 +55,17 @@ using DevExpress.XtraReports.UI;
 using System.Drawing;
 using Formatting = Newtonsoft.Json.Formatting;
 using Abp.Json;
+using DevExpress.XtraRichEdit.Import.Html;
+using GraphQL;
+using Abp.IO.Extensions;
+using GRC.Authorization.Users.Profile.Dto;
+using GRC.Dto;
+using GRC.Web.Helpers;
+using System.IO;
+using Abp.UI;
+using Abp.Web.Models;
+using System.Drawing.Imaging;
+using GRC.Storage;
 
 
 namespace GRC.Web.Areas.App.Controllers
@@ -74,9 +85,14 @@ namespace GRC.Web.Areas.App.Controllers
         private readonly IManagementReviewsAppService _managementReviewsAppService;
         private readonly IRepository<OrganizationUnit, long> _lookup_organizationUnitRepository;
         private readonly IRepository<User, long> _lookup_userRepository;
+        private readonly ITempFileCacheManager _tempFileCacheManager;
+        private const int MaxProfilePictureSize = 5242880; //5MB
 
-        public TodolistsController(IWebHostEnvironment hostingEnvironment, IAbpSession session, IHttpContextAccessor contextAccessor, IAppConfigurationAccessor configurationAccessor, IRepository<TodoStatus> todoStatusRepository, ITodolistsAppService todolistsAppService, UserManager userManager, IManagementReviewsAppService managementReviewsAppService, IRepository<OrganizationUnit, long> lookup_organizationUnitRepository, IRepository<User, long> lookup_userRepository)
+
+        public TodolistsController(ITempFileCacheManager tempFileCacheManager,
+IWebHostEnvironment hostingEnvironment, IAbpSession session, IHttpContextAccessor contextAccessor, IAppConfigurationAccessor configurationAccessor, IRepository<TodoStatus> todoStatusRepository, ITodolistsAppService todolistsAppService, UserManager userManager, IManagementReviewsAppService managementReviewsAppService, IRepository<OrganizationUnit, long> lookup_organizationUnitRepository, IRepository<User, long> lookup_userRepository)
         {
+            _tempFileCacheManager = tempFileCacheManager;
             _managementReviewsAppService = managementReviewsAppService;
             _appConfiguration = configurationAccessor.Configuration;
             _contextAccessor = contextAccessor;
@@ -557,6 +573,7 @@ namespace GRC.Web.Areas.App.Controllers
                                  Title = tl == null ? string.Empty : tl.Todolist.Title,
                                  Description = tl == null ? string.Empty : tl.Todolist.Description,
                                  AutoCode = tl == null ? string.Empty : tl.Todolist.AutoCode,
+                                 FilePath = tl == null ? string.Empty : tl.Todolist.FilePath,
                                  DueDate = tl == null ? null : tl.Todolist.DueDate,
                                  CreationTime = tl == null ? DateTime.Now : tl.Todolist.CreationTime,
                                  Id = tl == null ? 0 : tl.Todolist.Id,
@@ -564,13 +581,14 @@ namespace GRC.Web.Areas.App.Controllers
                                  CreatorUserId = tl == null ? null : tl.Todolist.CreatorUserId == null ? null : tl.Todolist.CreatorUserId,
                                  Assignees = tl == null ? null : tl.Assignees,
                                  Status = tl == null ? null : tl.Todolist.Status == null ? null : tl.Todolist.Status,
-                                 //  User = tl == null ? null : tl.Todolist.AssignedTo == null ? null : tl.Todolist.AssignedTo,
+                                 ModuleId = tl == null ? null : tl.Todolist.ModuleId == null ? null : tl.Todolist.ModuleId,
                                  StatusName = at?.StatusName ?? string.Empty,
                                  RId = at?.Id ?? null,
                                  Favorite= tl == null ? false : tl.Todolist.Favorite,
                                  FileAttachedCount = tl == null ? 0 : tl.FileAttachedCount,
                                  CommentCount= tl == null ? 0 : tl.CommentCount,
                                  SubTaskCount = tl == null ? 0 : tl.SubTaskCount,
+                                 Children = tl == null ? null: tl.Todolist.Children,
                                  Priority = tl == null ? null : tl.Todolist.Priority == null ? null : tl.Todolist.Priority,
                                  Progress = tl == null ? null : tl.Todolist.Progress == null ? null : tl.Todolist.Progress,
                                  CreatedOn = tl == null ? null : tl.Todolist.CreationTime.ToString("dd/MM/yyyy") == null ? null : tl.Todolist.CreationTime.ToString("dd/MM/yyyy"),
@@ -582,7 +600,7 @@ namespace GRC.Web.Areas.App.Controllers
             }
             if (Title != null)
             {
-                viewModel = viewModel.Where(c => c.Title.Contains(Title)).AsQueryable();
+                viewModel = viewModel.Where(c => (c.Title.Equals(Title, StringComparison.OrdinalIgnoreCase)|| c.Description.Equals(Title, StringComparison.OrdinalIgnoreCase))).AsQueryable();
             }
             if (Assignedby != null)
             {
@@ -650,6 +668,9 @@ namespace GRC.Web.Areas.App.Controllers
                     var html = "";
                     var html1 = "";
                     var html2 = "";
+                    var html4 = "";
+                    var html5 = "";
+                    var html6 = "";
                     if (sta.Assignees.Count > 0)
                     {
                        
@@ -783,6 +804,25 @@ namespace GRC.Web.Areas.App.Controllers
                         }
                     }
 
+                    if (sta.Children.Count > 0)
+                    {
+                        html4 = "<a class='collapsed' data-toggle='collapse' href='#collapseExample' aria-expanded='false' aria-controls='collapseExample'><i class='fas fa-folder-tree  mr-2 mt-2'></i>Subtasks</a>";
+
+                        foreach (var itm in sta.Children)
+                        {
+                            html5 += 
+                          "<div class='collapse' id='collapseExample'>" +
+                                                    "<div class='card card-body' style='background-color:#f3f3f3'>" +
+                                                    "<div class='kanban-item-title'> <a class='subT' href='#' id='" + itm.Id + "'><span>" + itm.Description +"</span></a></div>"+
+                                                    "</div>" +
+                                                "</div>" +
+                            "<div>";
+                        }
+                    }
+
+                    if (sta.FilePath != null) {
+                        html6 = "<div style='width: fit-content;'><img src='" + sta.FilePath + "' style='width: 212px;'></div>";
+                    }
                     // html;
                     //  var profilePicture = sta.User == null ? "/Profile/GetDefaultProfilePicture" : "/Profile/GetProfilePictureByUser?userId=" + sta.User;
                     //  var profilePicture1 = "/Profile/GetProfilePictureByUser?userId=" + sta.Creator;
@@ -836,6 +876,7 @@ namespace GRC.Web.Areas.App.Controllers
 
                       "  </div>" +
                      "       </div>" +
+                     html6+
                             //   "      <div class='kanban-item-text'>" +
                             ////   "<img class='img-fluid rounded mb-50' src='' height='32'>"+
                             //    "         <p>" + sta.Description + "</p>" +
@@ -843,8 +884,8 @@ namespace GRC.Web.Areas.App.Controllers
                             "   <ul class='kanban-item-tags'>" +
                            " <li>" + (sta.DueDate == null ? " " : "<span class='label label-inline label-light-primary font-weight-bold mb-1'>" + sta.DueDate.Value.ToString("dd/MM/yyyy") + "</span>") + "</li> " +
                                  "<li>" + (sta.Priority == null ? " " : sta.Priority == 1 ? "<span class='badge1 ml-2' style='background: rgb(216, 216, 216); color: rgb(35, 109, 56)'>Low</span>" : sta.Priority == 2 ? "<span class='badge1 ml-2' style='background: rgb(111, 221, 255); color: rgb(32, 68, 141)'>Medium</span>" : sta.Priority == 3 ? "<span class='badge1 ml-2' style='background: rgb(255, 204, 0); color: rgb(130, 96, 18)'>High</span>" : "<span class='badge1 ml-2' style='background: rgb(245, 0, 0); color: #fff'>Urgent</span>") + " </li>" +
-                              "<li><span class='badge1 border ml-2'>" + sta.SubTaskCount + "</span><a href='' class='mysub' id = '" + kanban1.id + "' ><i class='fas fa-folder-tree ml-1'></i></a></li>" +
-                              "<li><a href='' class='"+ (sta.ParentId == null ? "d-none " : "editdata") + "' id = '" + sta.ParentId + "' ><i class='fas fa-link ml-1'></i></a></li>"+
+                             $"<li> {(sta.FilePath == null ? $"<a href='#' class='myimg' id='{kanban1.id}'><i class='fas fa-image'></i></a>" : "")} <span class='badge1 border' style='display: {(sta.ModuleId == 6 ? "none" : "")};'>{sta.SubTaskCount}</span></li>"+
+                        "<li><a href='' class='" + (sta.ParentId == null ? "d-none " : "editdata") + "' id = '" + sta.ParentId + "' ><i class='fas fa-link'></i></a></li>"+
                            "</ul>" +
                           "   <ul class='kanban-item-tags'>" +
                            " <li><span style='white-space: nowrap;font-size: 12px;'>Assigned By:" + user.FullName + "</span></li> " +
@@ -877,8 +918,9 @@ namespace GRC.Web.Areas.App.Controllers
                                            "<i class='fal fa-pencil'></i></a>" +
                                            "<div class='progress mt-2 ml-1' style='width: -webkit-fill-available;'><div class='progress-bar' role='progressbar' style='width:" + sta.Progress + "%;' aria-valuenow='" + sta.Progress + "' aria-valuemin='0' aria-valuemax='100'>" + sta.Progress + "%</div></div>" +
                                         //"<small class='mb-1 d-block'>Completion with:" + sta.Progress + "%</small>"<input class='js-range-slider' id=''  name='progress' />" +
-                                        //   "<div class='js-easy-pie-chart color-info-500 position-relative d-inline-flex align-items-center justify-content-center' data-percent="+ sta.Progress + " ><span class='js-percent d-block text-dark'>"+ sta.Progress + "</span></div>" +
-                                        "</div>");
+                                          
+                                        "</div>" +
+                                          "<div>" + html4 + html5 + "</div>");
                     }
                     else
                     {
@@ -976,12 +1018,68 @@ namespace GRC.Web.Areas.App.Controllers
           
             return Json(json);
 
-
-          
-
-          
-
         }
+
+
+        public async Task<PartialViewResult> AddImageModal(int Id)
+        {
+            //var OU = await _todolistsAppService.UpdateDiscriminator(OUId);
+
+            //ViewBag.OULogoId = OU.LogoId;
+            //ViewBag.OrganizationId = OUId;
+            return PartialView("_AddImageModal");
+        }
+
+        public UploadProfilePictureOutput UploadLogo(FileDto input)
+        {
+            try
+            {
+                var profilePictureFile = Request.Form.Files.First();
+
+                //Check input
+                if (profilePictureFile == null)
+                {
+                    throw new UserFriendlyException(L("ProfilePicture_Change_Error"));
+                }
+
+                if (profilePictureFile.Length > MaxProfilePictureSize)
+                {
+                    throw new UserFriendlyException(L("ProfilePicture_Warn_SizeLimit", AppConsts.MaxProfilPictureBytesUserFriendlyValue));
+                }
+
+                byte[] fileBytes;
+                using (var stream = profilePictureFile.OpenReadStream())
+                {
+                    fileBytes = stream.GetAllBytes();
+                }
+
+                if (!ImageFormatHelper.GetRawImageFormat(fileBytes).IsIn(ImageFormat.Jpeg, ImageFormat.Png, ImageFormat.Gif))
+                {
+                    throw new Exception(L("IncorrectImageFormat"));
+                }
+
+                _tempFileCacheManager.SetFile(input.FileToken, fileBytes);
+
+                using (var bmpImage = new Bitmap(new MemoryStream(fileBytes)))
+                {
+                    return new UploadProfilePictureOutput
+                    {
+                        FileToken = input.FileToken,
+                        FileName = input.FileName,
+                        FileType = input.FileType,
+                        ContentType = profilePictureFile.ContentType,
+                        Width = bmpImage.Width,
+                        Height = bmpImage.Height,
+                        OrganizationUnitId = input.OrganizationUnitId
+                    };
+                }
+            }
+            catch (UserFriendlyException ex)
+            {
+                return new UploadProfilePictureOutput(new ErrorInfo(ex.Message));
+            }
+        }
+
         public async Task<PartialViewResult> SendEmail()
         {
             ViewBag.UserList = await _todolistsAppService.UserListWithDepartment();

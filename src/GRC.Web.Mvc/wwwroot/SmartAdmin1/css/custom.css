@@ -42928,3 +42928,404 @@ header {
         justify-content: flex-start;
     }
 }
+
+
+/*   Timer */
+
+
+:root {
+    --primary: #341F97;
+    --primary-light: #EAE7FF;
+    --primary-dark: #2A1A7C;
+    --secondary: #5F27CD;
+    --dark: #1A1A2E;
+    --light: #f8f9fa;
+    --gray: #6c757d;
+    --border-radius: 8px;
+    --box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+
+.floating-timekeeper {
+    position: fixed;
+    width: 320px;
+    background-color: white;
+    border-radius: var(--border-radius);
+    box-shadow: var(--box-shadow);
+    padding: 1rem;
+    z-index: 9999;
+    cursor: move;
+    resize: both;
+    overflow: hidden;
+    min-width: 300px;
+    min-height: 240px;
+    border: 1px solid #e0e0e0;
+}
+
+.timekeeper-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 0.75rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid #eee;
+    user-select: none;
+}
+
+.timekeeper-title {
+    color: var(--primary);
+    font-weight: 600;
+    font-size: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.timekeeper-status {
+    font-size: 0.8rem;
+    font-weight: 500;
+    color: var(--gray);
+}
+
+.close-btn {
+    background: none;
+    border: none;
+    color: var(--gray);
+    cursor: pointer;
+    font-size: 1rem;
+    margin-left: 0.5rem;
+}
+
+.timer-mode-toggle {
+    display: flex;
+    margin-bottom: 0.75rem;
+    border-radius: var(--border-radius);
+    overflow: hidden;
+    border: 1px solid var(--primary);
+}
+
+.mode-btn {
+    flex: 1;
+    padding: 0.5rem;
+    border: none;
+    background: none;
+    cursor: pointer;
+    font-size: 0.8rem;
+    font-weight: 500;
+    transition: all 0.2s ease;
+}
+
+    .mode-btn.active {
+        background-color: var(--primary);
+        color: white;
+    }
+
+.countdown-setup {
+    display: none;
+    margin-bottom: 0.75rem;
+    gap: 0.5rem;
+}
+
+    .countdown-setup.active {
+        display: flex;
+    }
+
+.countdown-input {
+    flex: 1;
+    padding: 0.5rem;
+    border: 1px solid #ddd;
+    border-radius: var(--border-radius);
+}
+
+.countdown-unit {
+    padding: 0.5rem;
+    border: 1px solid #ddd;
+    border-radius: var(--border-radius);
+}
+
+.current-agenda {
+    background-color: var(--primary-light);
+    color: var(--primary);
+    padding: 0.5rem;
+    border-radius: var(--border-radius);
+    margin-bottom: 0.75rem;
+    font-size: 0.85rem;
+    font-weight: 500;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.timer-display {
+    font-size: 1.8rem;
+    font-weight: 600;
+    text-align: center;
+    margin: 0.75rem 0;
+    color: var(--primary);
+    font-family: 'Courier New', monospace;
+}
+
+.timer-controls {
+    display: flex;
+    justify-content: center;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+    flex-wrap: wrap;
+}
+
+.timer-btn {
+    padding: 0.4rem 0.8rem;
+    border-radius: var(--border-radius);
+    border: none;
+    cursor: pointer;
+    font-weight: 500;
+    font-size: 0.8rem;
+    transition: all 0.2s ease;
+    display: flex;
+    align-items: center;
+    gap: 0.3rem;
+    min-width: 70px;
+    justify-content: center;
+}
+
+.timer-btn-primary {
+    background-color: var(--primary);
+    color: white;
+}
+
+    .timer-btn-primary:hover {
+        background-color: var(--primary-dark);
+    }
+
+.timer-btn-outline {
+    background-color: transparent;
+    border: 1px solid var(--primary);
+    color: var(--primary);
+}
+
+    .timer-btn-outline:hover {
+        background-color: var(--primary-light);
+    }
+
+.timer-btn svg {
+    width: 14px;
+    height: 14px;
+}
+
+.timekeeper-footer {
+    display: flex;
+    margin-top: 0.5rem;
+    border-top: 1px solid #eee;
+    padding-top: 0.5rem;
+    gap: 0.5rem;
+}
+
+.total-time-display {
+    flex: 1;
+}
+
+.total-time-label {
+    font-size: 0.8rem;
+    color: var(--gray);
+    margin-bottom: 0.2rem;
+}
+
+.total-time-value {
+    font-family: 'Courier New', monospace;
+    font-size: 0.9rem;
+    font-weight: bold;
+    color: var(--primary);
+}
+
+.history-btn {
+    background: none;
+    border: none;
+    color: var(--primary);
+    cursor: pointer;
+    font-size: 0.8rem;
+    text-decoration: underline;
+    align-self: flex-end;
+}
+
+.history-panel {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 250px;
+    height: 100%;
+    background-color: white;
+    border-left: 1px solid #eee;
+    padding: 1rem;
+    transform: translateX(100%);
+    transition: transform 0.3s ease;
+    overflow-y: auto;
+}
+
+    .history-panel.active {
+        transform: translateX(0);
+    }
+
+.history-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 0.75rem;
+}
+
+.history-title {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--primary);
+}
+
+.close-history {
+    background: none;
+    border: none;
+    color: var(--gray);
+    cursor: pointer;
+    font-size: 1rem;
+}
+
+.history-items {
+    max-height: calc(100% - 50px);
+    overflow-y: auto;
+}
+
+.history-item {
+    display: flex;
+    justify-content: space-between;
+    padding: 0.5rem 0;
+    border-bottom: 1px solid #f0f0f0;
+    font-size: 0.8rem;
+}
+
+    .history-item:last-child {
+        border-bottom: none;
+    }
+
+.history-item-time {
+    font-weight: 500;
+    color: var(--primary);
+}
+
+.history-item-duration {
+    font-family: 'Courier New', monospace;
+}
+
+/* Time edit modal */
+.modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgba(0, 0, 0, 0.5);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 10000;
+    opacity: 0;
+    visibility: hidden;
+    transition: all 0.3s ease;
+}
+
+    .modal-overlay.active {
+        opacity: 1;
+        visibility: visible;
+    }
+
+.modal2 {
+    background-color: white;
+    border-radius: var(--border-radius);
+    box-shadow: var(--box-shadow);
+    padding: 1.5rem;
+    width: 90%;
+    max-width: 400px;
+}
+
+.modal-header2 {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1rem;
+}
+
+.modal-title2 {
+    font-size: 1.2rem;
+    font-weight: 600;
+    color: var(--primary);
+}
+
+.close-modal {
+    background: none;
+    border: none;
+    font-size: 1.5rem;
+    cursor: pointer;
+    color: var(--gray);
+}
+
+.time-inputs {
+    display: flex;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+}
+
+.time-input-group {
+    flex: 1;
+}
+
+    .time-input-group label {
+        display: block;
+        font-size: 0.8rem;
+        margin-bottom: 0.25rem;
+        color: var(--gray);
+    }
+
+    .time-input-group input {
+        width: 100%;
+        padding: 0.5rem;
+        border: 1px solid #ddd;
+        border-radius: var(--border-radius);
+    }
+
+.modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.5rem;
+    margin-top: 1rem;
+}
+
+/* Alarm notification */
+.alarm-notification {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background-color: white;
+    padding: 1.5rem;
+    border-radius: var(--border-radius);
+    box-shadow: var(--box-shadow);
+    z-index: 10001;
+    text-align: center;
+    display: none;
+}
+
+.alarm-title {
+    font-size: 1.2rem;
+    font-weight: 600;
+    color: var(--primary);
+    margin-bottom: 1rem;
+}
+
+.alarm-message {
+    margin-bottom: 1.5rem;
+}
+
+.alarm-close {
+    padding: 0.5rem 1rem;
+    background-color: var(--primary);
+    color: white;
+    border: none;
+    border-radius: var(--border-radius);
+    cursor: pointer;
+}

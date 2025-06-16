@@ -45,6 +45,12 @@ using GRC.Inspection;
 using Abp.Organizations;
 using GRC.InternalAudit.Dtos;
 using NUglify.Helpers;
+using GRC.Authorization.Users.Profile.Dto;
+using GRC.Storage;
+using GRC.FileStorage;
+using Abp.Timing;
+using Microsoft.AspNetCore.Http;
+using Microsoft.WindowsAzure.Storage.Blob;
 
 namespace GRC.MRM
 {
@@ -71,19 +77,27 @@ namespace GRC.MRM
         private readonly IRepository<ApplicationComments> _applicationCommentsRepository;
         private readonly IRepository<IncidentCollaboration> _incidentCollaborationRepository;
         private readonly IRepository<OrganizationUnit, long> _organizationUnitRepository;
+        private readonly IRepository<ProjectFileWorkflow> _projectFileWorkflowRepository;
+        private const int MaxProfilePictureBytes = 5242880; //5MB
+        private readonly ITempFileCacheManager _tempFileCacheManager;
+        private readonly IBlobMethods _blobMethods;
 
         public IAsyncQueryableExecuter AsyncQueryableExecuter
         {
             get;
             set;
         }
-        public TodolistsAppService(IRepository<IncidentCollaboration> incidentCollaborationRepository, IRepository<ApplicationComments> applicationCommentsRepository, IRepository<TodoAssignee> todoAssigneeRepository, IBackgroundJobManager backgroundJobManager, IRepository<ManagementOfChange> managementOfChangeRepository, IRepository<ProjectFile> projectFileRepository, IRepository<RiskHazard> riskHazardRepository, IRepository<RiskMitigation> riskMitigationRepository, IRepository<GRC.DocumentControl.DocumentManagement> documentManagementRepository, IAppNotifier appNotifier, IUserEmailer userEmailer, IEmailSender emailSender, IStoreProcedureRepository storeProcedureRepository, IUnitOfWorkManager unitOfWorkManager, IHostEnvironment env, IRepository<Todolist> todolistRepository, ITodolistsExcelExporter todolistsExcelExporter, IRepository<User, long> lookup_userRepository, IRepository<OrganizationUnit, long> lookup_organizationUnitRepository)
+        public TodolistsAppService(IBlobMethods blobMethods,ITempFileCacheManager tempFileCacheManager,IRepository<ProjectFileWorkflow> projectFileWorkflowRepository,IRepository<IncidentCollaboration> incidentCollaborationRepository, IRepository<ApplicationComments> applicationCommentsRepository, IRepository<TodoAssignee> todoAssigneeRepository, IBackgroundJobManager backgroundJobManager, IRepository<ManagementOfChange> managementOfChangeRepository, IRepository<ProjectFile> projectFileRepository, IRepository<RiskHazard> riskHazardRepository, IRepository<RiskMitigation> riskMitigationRepository, IRepository<GRC.DocumentControl.DocumentManagement> documentManagementRepository, IAppNotifier appNotifier, IUserEmailer userEmailer, IEmailSender emailSender, IStoreProcedureRepository storeProcedureRepository, IUnitOfWorkManager unitOfWorkManager, IHostEnvironment env, IRepository<Todolist> todolistRepository, ITodolistsExcelExporter todolistsExcelExporter, IRepository<User, long> lookup_userRepository, IRepository<OrganizationUnit, long> lookup_organizationUnitRepository)
         {
+            _tempFileCacheManager = tempFileCacheManager;
+            _projectFileWorkflowRepository = projectFileWorkflowRepository;
             _incidentCollaborationRepository = incidentCollaborationRepository;
             _todolistRepository = todolistRepository;
             _todolistsExcelExporter = todolistsExcelExporter;
             _lookup_userRepository = lookup_userRepository;
             _env = env;
+            _blobMethods = blobMethods;
+
             BackgroundJobManager = backgroundJobManager;
             _unitOfWorkManager = unitOfWorkManager;
             _userEmailer = userEmailer;
@@ -106,9 +120,9 @@ namespace GRC.MRM
 
             var filteredTodolists = _todolistRepository.GetAll()
                          .Include(e => e.TodoAssignees)
-                        .WhereIf(!string.IsNullOrWhiteSpace(input.Title), e => false || e.Title.Contains(input.Title))
-                        .WhereIf(!string.IsNullOrWhiteSpace(input.TitleFilter), e => e.Title == input.TitleFilter)
-                        .WhereIf(!string.IsNullOrWhiteSpace(input.DescriptionFilter), e => e.Description == input.DescriptionFilter)
+                        .WhereIf(!string.IsNullOrWhiteSpace(input.Title), e => false || e.Description.Equals(input.Title, StringComparison.OrdinalIgnoreCase) || e.Title.Equals(input.TitleFilter, StringComparison.OrdinalIgnoreCase) || e.Title.Equals(input.Title, StringComparison.OrdinalIgnoreCase))
+                       // .WhereIf(!string.IsNullOrWhiteSpace(input.TitleFilter), e => e.Title == input.TitleFilter)
+                       // .WhereIf(!string.IsNullOrWhiteSpace(input.DescriptionFilter), e => e.Description == input.DescriptionFilter)
                         .WhereIf(!string.IsNullOrWhiteSpace(input.DueFrom), e => e.DueDate >= DateTime.Parse(input.DueFrom))
                         .WhereIf(!string.IsNullOrWhiteSpace(input.DueTo), e => e.DueDate <= DateTime.Parse(input.DueTo))
                         .WhereIf(!string.IsNullOrWhiteSpace(input.From), e => e.CreationTime >= DateTime.Parse(input.From))
@@ -392,7 +406,7 @@ namespace GRC.MRM
                 .ToDictionaryAsync(x => x.ParentId, y => y.Count);
 
             // 2. Create base query with filtering and NoTracking
-            var baseQuery = _todolistRepository.GetAll().Include(c=>c.Children)
+            var baseQuery = _todolistRepository.GetAll()//.Include(c=>c.Children).ThenInclude(c => c.TodoAssignees).ThenInclude(c => c.UserFk)
                 .AsNoTracking()
                 .Where(o =>
                     (o.ParentId == null && o.DueDate == null && o.ModuleId == 6 && o.TodoAssignees.All(c => c.UserId != null))
@@ -454,7 +468,7 @@ namespace GRC.MRM
                                 TenantId = o.TenantId,
                                 ParentId = o.ParentId,
                                 FilePath=o.FilePath,
-                                Children = ObjectMapper.Map<List<TodolistDto>>(o.Children)
+                                Children = ObjectMapper.Map<List<TodolistDto>>(o.Children.Where(c=>c.TodoAssignees.Any(d => d.UserId != c.CreatorUserId)))
 
                             },
                             UserName = user == null || user.FullName == null ? "" : user.FullName.ToString(),
@@ -817,6 +831,9 @@ namespace GRC.MRM
                                               select pf).FirstOrDefault();
                     documentManagement.Progress = progress;
                     await _projectFileRepository.UpdateAsync(documentManagement);
+
+                    var pfw = await _projectFileWorkflowRepository.FirstOrDefaultAsync(c => c.ProjectFileId == documentManagement.Id || c.UserId == AbpSession.UserId);
+                        
                 }
 
                 return todolist;
@@ -825,6 +842,90 @@ namespace GRC.MRM
 
         }
 
+        private async Task UploadImage(UpdateProfilePictureInput input)
+        {
+
+
+            byte[] byteArray;
+
+            var imageBytes = _tempFileCacheManager.GetFile(input.FileToken);
+
+            if (imageBytes == null)
+            {
+                throw new UserFriendlyException("There is no such image file with the token: " + input.FileToken);
+            }
+
+            byteArray = imageBytes;
+
+            if (byteArray.Length > MaxProfilePictureBytes)
+            {
+                throw new UserFriendlyException(L("ResizedProfilePicture_Warn_SizeLimit",
+                    AppConsts.ResizedMaxProfilePictureBytesUserFriendlyValue));
+            }
+
+            var OU = await _organizationUnitRepository.FirstOrDefaultAsync((int)input.OrganizationUnitId);
+
+            //if (OU.LogoId.HasValue)
+            //{
+            //    await _binaryObjectManager.DeleteAsync((Guid)OU.LogoId);
+            //}
+
+            //var storedFile = new BinaryObject(OU.TenantId, byteArray,
+            //   $"Company Logo of {OU.DisplayName}. {DateTime.UtcNow}");
+            //await _binaryObjectManager.SaveAsync(storedFile);
+
+            //OU.LogoId = storedFile.Id;
+            //OU.LogoFileType = input.ContentType;
+        }
+
+        public async Task<string> UploadDocument(IFormFile files,string documentFolder)
+        {
+            var URL = "";
+
+            //https://developer.telerik.com/products/kendo-ui/file-uploads-azure-asp-angular/
+            // Connect to Azure
+            var container = await _blobMethods.SetUpContainer();
+
+            if (files.Length > 0)
+            {
+                //process file
+                using (var ms = new MemoryStream())
+                {
+                    var FileName = files.FileName;
+                    //take out the timestamp
+                    //  var Timestamp = FindTextBetween(FileName, "[", "]");
+                    //   FileName = FileName.Replace("[" + Timestamp + "]", "");
+
+                    var FileNameWithoutExtension = Path.GetFileNameWithoutExtension(FileName);
+                    var Extension = Path.GetExtension(FileName);
+                    //put the timestamp back in
+                    //   FileName = documentFolder + "/" + FileNameWithoutExtension + "[" + GetTimestamp() + "]" + Extension;
+
+                    FileName = documentFolder + "/" + FileNameWithoutExtension + Extension;
+
+                    var DisplayString = L("DocumentUploadedBy", UserManager.GetUserById((long)AbpSession.UserId).FullName, Clock.Now.ToLocalTime().ToString("ddd d MMM yyyy H:mm"));
+                    var MediaType = files.ContentType;
+
+                    files.CopyTo(ms);
+                    var fileBytes = ms.ToArray();
+
+                    // post to BlobStorage
+                    var metaData = new Dictionary<string, string>();
+                    metaData.Add("MediaType", MediaType);
+                    metaData.Add("TenantId", AbpSession.TenantId.ToString());
+                    metaData.Add("UserId", AbpSession.UserId.ToString());
+                    metaData.Add("DisplayString", DisplayString);
+                    metaData.Add("DocumentFolder", documentFolder);
+
+                    var blob = await _blobMethods.UploadFromByteArray(fileBytes, FileName, MediaType, metaData, "no-cache");
+
+                    // Get a reference to a blob  
+                    CloudBlockBlob blockBlob = container.GetBlockBlobReference(files.FileName);
+                    URL = blob.Uri.ToString();
+                }
+            }
+            return URL;
+        }
 
         public async Task<GetApplicationCommentsForViewDto> GetApplicationCommentsForView(int id)
         {
@@ -1149,10 +1250,10 @@ namespace GRC.MRM
 
         }
 
-
-        public async Task<object> UpdateTaskProgress(int Id)
+        [UnitOfWork]
+        public async Task<object> UpdateTaskProgress(EntityDto input)
         {
-            return await _todolistRepository.FirstOrDefaultAsync(c => c.Id == (int)Id);
+            return await _todolistRepository.FirstOrDefaultAsync(c => c.Id == (int)input.Id);
         //    return await _todolistRepository.FirstOrDefaultAsync(c=>c.Id==todolist.ParentId);
          
         }

@@ -40,7 +40,7 @@ namespace GRC.MRM
 		Task Delete(EntityDto input);
 
         Task<object> Update(CreateOrEditTodolistDto1 input);
-        Task<object> UpdateTaskProgress(int Id);
+        Task<object> UpdateTaskProgress(EntityDto Id);
 
         Task UpdateProgress(CreateOrEditTodolistDto1 input);
 

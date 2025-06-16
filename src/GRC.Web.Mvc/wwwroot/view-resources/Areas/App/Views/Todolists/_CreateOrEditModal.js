@@ -19,6 +19,9 @@
         });
          var dropDownTreeObj;
         this.init = function (modalManager) {
+            //$(document).on("click" ,'#timekeeper-trigger',function () {
+            //    debugger
+            //});
             _modalManager = modalManager;
             modalId = _modalManager.getModalId();
             var modal = _modalManager.getModal();
@@ -729,7 +732,7 @@ _todolistsService.createList(data).done(function () {
                 Status: 1
             }).done(function (result) {
                 $("#TodoTitle").val("");
-                $(".progress-percentage").text(result.progress);
+                $(".progress-percentage").text(result.progress+ "%");
 
                 abp.notify.info(app.localize('SavedSuccessfully'));
                 abp.event.trigger('app.UpdateTodoVC', { TaskId: Id, ModuleId: ModuleId});
@@ -835,7 +838,7 @@ _todolistsService.createList(data).done(function () {
                 weightage: data.weightage
             }).done(function (result) {
 
-                $(".progress-percentage").text(result.progress);
+                $(".progress-percentage").text(result.progress+ "%");
 
             }).always(function () {
                 _modalManager.setBusy(false);
@@ -1198,6 +1201,10 @@ _todolistsService.createList(data).done(function () {
 
 
             }
+            if (target == "#Timer") {
+                $('#floating-timekeeper').show();
+
+            }
         });
 
         function transformTodoItem(item) {
@@ -1276,6 +1283,10 @@ _todolistsService.createList(data).done(function () {
 
             if (!_$todolistInformationForm.valid()) {
                 return;
+            }
+            if ($("#subTCount").val() > 0 && $("#status").val() == "4") {
+                abp.message.warn('You cannot complete this task manually!');
+
             }
             debugger;
             var IsEditMode = $('#IsEditMode').val();
