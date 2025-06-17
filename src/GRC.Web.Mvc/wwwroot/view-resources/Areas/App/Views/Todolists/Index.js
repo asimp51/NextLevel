@@ -505,7 +505,7 @@
         $(document).on('click', '.myimg', function () {
 
             $("#ImgTaskId").val(this.id);
-            _addImageModal.open({});
+            _addImageModal.open();
 
         });
 

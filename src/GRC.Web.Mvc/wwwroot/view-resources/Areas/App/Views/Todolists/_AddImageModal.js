@@ -6,6 +6,9 @@
         var uploadedFileToken = null;
         var contentType = null;
         var organizationUnitId = null;
+        var Id = null;
+        var fileExtention = null;
+        var fileName = null;
 
         var _todolistsService = abp.services.app.todolists;
 
@@ -27,10 +30,10 @@
                     }
 
                     var file = files[0];
-
+                    var type = '.'+file.type.slice(file.type.lastIndexOf('/') + 1);
                     //File type check
-                    var type = '|' + file.type.slice(file.type.lastIndexOf('/') + 1) + '|';
-                    if ('|jpg|jpeg|png|gif|'.indexOf(type) === -1) {
+                    var type1 = '|' + file.type.slice(file.type.lastIndexOf('/') + 1) + '|';
+                    if ('|jpg|jpeg|png|gif|'.indexOf(type1) === -1) {
                         abp.message.warn(app.localize('ProfilePicture_Warn_FileType'));
                         return false;
                     }
@@ -41,12 +44,13 @@
                         abp.message.warn(app.localize('ProfilePicture_Warn_SizeLimit', app.maxProfilPictureBytesUserFriendlyValue));
                         return false;
                     }
-
+                    type
                     var mimeType = _.filter(formData, {name: 'ProfilePicture'})[0].value.type;
                     formData.push({name: 'FileType', value: mimeType});
                     formData.push({name: 'FileName', value: 'ProfilePicture'});
                     formData.push({name: 'FileToken', value: app.guid()});
-                    formData.push({ name: 'OrganizationUnitId', value: $("#OrganizationUnitId").val() });
+                    formData.push({ name: 'Id', value: $("#ImgTaskId").val() });
+                    formData.push({ name: 'FileExtention', value: type });
 
                     return true;
                 },
@@ -57,7 +61,10 @@
                         var profileFilePath = abp.appPath + 'File/DownloadTempFile?fileToken=' + response.result.fileToken + '&fileName=' + response.result.fileName + '&fileType=' + response.result.fileType + '&v=' + new Date().valueOf();
                         uploadedFileToken = response.result.fileToken;
                         contentType = response.result.contentType;
-                        organizationUnitId = response.result.organizationUnitId
+                        fileName = response.result.fileName;
+                        fileType = response.result.fileType;
+                        fileExtention = response.result.fileExtention;
+                        Id = response.result.id;
                         if ($jcropApi) {
                             $jcropApi.destroy();
                         }
@@ -132,17 +139,21 @@
                     y: parseInt(resizeParams.y * heightRatio),
                     width: parseInt(resizeParams.w * widthRatio),
                     height: parseInt(resizeParams.h * heightRatio),
-                    organizationUnitId: organizationUnitId,
+                    Id: Id,
+                    fileName: fileName,
+                    fileType: fileType,
+                    fileExtention: fileExtention,
                     contentType: contentType,
                 };
             
             
-            _profileService.updateLogo(input).done(function () {
+            _todolistsService.uploadImage(input).done(function () {
                 if($jcropApi){
                     $jcropApi.destroy();
                     $jcropApi = null;
                 }
-                
+                abp.event.trigger('app.UpdateKanbanBoard');
+
                // $('.profile-image').attr('src', app.getLogoPicturePath());
                 _modalManager.close();
             });

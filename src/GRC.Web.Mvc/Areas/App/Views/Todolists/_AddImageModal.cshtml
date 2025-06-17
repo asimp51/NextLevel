@@ -5,7 +5,7 @@
 @await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(L("AddImage")))
 
 <div class="modal-body">
-    <form id="ChangeProfilePictureModalForm" method="POST" action="@(ApplicationPath + "Todolist/UploadLogo")">
+    <form id="ChangeProfilePictureModalForm" method="POST" action="@(ApplicationPath + "App/Todolists/UploadLogo")">
 
         <div class="form-group">
             @if (ViewBag.OULogoId != null)

@@ -597,27 +597,28 @@
                                                 </div>
 
                                             </div>
+                                            <div class="panel-tag">
+                                                In order to submit the acknowledgement, your feedback is mandatory and will help us improve this document for all users.
+                                            </div>
                                             <div class="row">
                                                 <div class="col-md-12">
-                                                    <div class="panel-tag">
-                                                        In order to submit the acknowledgement, your feedback is mandatory and will help us improve this document for all users.
-                                                        <div class="demo">
-                                                            <div class="custom-control custom-checkbox">
-                                                                <input type="checkbox" class="custom-control-input" id="defaultUnchecked">
-                                                                <label class="custom-control-label" for="defaultUnchecked">How clear and well-organized is this document?</label>
-                                                            </div>
-                                                            <div class="custom-control custom-checkbox">
-                                                                <input type="checkbox" class="custom-control-input" id="defaultChecked">
-                                                                <label class="custom-control-label" for="defaultChecked">How easy is to implement or follow this document in your work?</label>
-                                                            </div>
-                                                            <div class="custom-control custom-checkbox">
-                                                                <input type="checkbox" class="custom-control-input" id="defaultIndeterminate">
-                                                                <label class="custom-control-label" for="defaultIndeterminate">How relevant is this document to you daily tasks or role?</label>
-                                                            </div>
-                                                            
-                                                          
-                                                        </div>
-                                                    </div>
+                                                    <label class="custom-control-label" for="defaultUnchecked">How clear and well-organized is this document?</label>
+                                                    @Html.DropDownList("usability", new SelectList(Model.UsabilityList, "Value", "Text", (Model.IsEditMode ? Model.Todolist.Status.ToString() : "")), new { @class = "form-control status-input", @required = "required" })
+
+                                                </div>
+                                            </div>
+                                            <div class="row">
+                                                <div class="col-md-12">
+                                                    <label class="custom-control-label" for="defaultChecked">How easy is to implement or follow this document in your work?</label>
+                                                    @Html.DropDownList("practicality", new SelectList(Model.PracticalityList, "Value", "Text", (Model.IsEditMode ? Model.Todolist.Status.ToString() : "")), new { @class = "form-control status-input", @required = "required" })
+
+                                                </div>
+                                            </div>
+                                            <div class="row">
+                                                <div class="col-md-12">
+                                                    <label class="custom-control-label" for="defaultIndeterminate">How relevant is this document to you daily tasks or role?</label>
+                                                    @Html.DropDownList("purpose", new SelectList(Model.PurposeList, "Value", "Text", (Model.IsEditMode ? Model.Todolist.Status.ToString() : "")), new { @class = "form-control status-input", @required = "required" })
+
                                                 </div>
                                             </div>
 

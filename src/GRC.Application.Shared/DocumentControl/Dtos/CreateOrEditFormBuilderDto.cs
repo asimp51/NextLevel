@@ -1,6 +1,7 @@
 ﻿using System;
 using Abp.Application.Services.Dto;
 using System.ComponentModel.DataAnnotations;
+using System.Collections.Generic;
 
 namespace GRC.DocumentControl.Dtos
 {
@@ -33,11 +34,20 @@ namespace GRC.DocumentControl.Dtos
 
     public class UpdateFavorite : EntityDto<int?>
     {
+      public bool Favorite { get; set; }
 
-        public bool Favorite { get; set; }
+    }
 
-      
+    public class UpdateHistory : EntityDto<int?>
+    {
+        public List<HistoryItem> TaskHistory { get; set; }
 
+    }
+    public class HistoryItem
+    {
+        public string Time { get; set; }       // e.g., "1:28:27 PM"
+        public string Duration { get; set; }    // e.g., "00:00:15"
+        public string Description { get; set; } // e.g., "Check for accessibility compliance."
     }
     public class UpdateWeightage : EntityDto<int?>
     {

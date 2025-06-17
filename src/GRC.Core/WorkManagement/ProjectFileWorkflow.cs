@@ -27,9 +27,9 @@ namespace GRC.WorkManagement
 		public User UserFk { get; set; }
 		
 		public virtual int? ProjectFileId { get; set; }
-        public virtual int? OrganizedRating { get; set; }
-        public virtual int? EasyRating { get; set; }
-        public virtual int? RelevantRating { get; set; }
+        public virtual int? Usability { get; set; }
+        public virtual int? Practicality { get; set; }
+        public virtual int? Purpose { get; set; }
 
 
         [ForeignKey("ProjectFileId")]

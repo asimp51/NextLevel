@@ -51,6 +51,7 @@ using GRC.FileStorage;
 using Abp.Timing;
 using Microsoft.AspNetCore.Http;
 using Microsoft.WindowsAzure.Storage.Blob;
+using Newtonsoft.Json;
 
 namespace GRC.MRM
 {
@@ -842,7 +843,7 @@ namespace GRC.MRM
 
         }
 
-        private async Task UploadImage(UpdateProfilePictureInput input)
+        public async Task UploadImage(UpdateProfilePictureInput input)
         {
 
 
@@ -863,22 +864,16 @@ namespace GRC.MRM
                     AppConsts.ResizedMaxProfilePictureBytesUserFriendlyValue));
             }
 
-            var OU = await _organizationUnitRepository.FirstOrDefaultAsync((int)input.OrganizationUnitId);
+            var OU = await _todolistRepository.FirstOrDefaultAsync((int)input.Id);
 
-            //if (OU.LogoId.HasValue)
-            //{
-            //    await _binaryObjectManager.DeleteAsync((Guid)OU.LogoId);
-            //}
+            var URL = await UploadDocument(byteArray, "/Task/"+ OU.AutoCode,input.FileName,input.FileExtention,input.ContentType);
 
-            //var storedFile = new BinaryObject(OU.TenantId, byteArray,
-            //   $"Company Logo of {OU.DisplayName}. {DateTime.UtcNow}");
-            //await _binaryObjectManager.SaveAsync(storedFile);
+            OU.FilePath = URL;
+            await _todolistRepository.UpdateAsync(OU);
 
-            //OU.LogoId = storedFile.Id;
-            //OU.LogoFileType = input.ContentType;
         }
 
-        public async Task<string> UploadDocument(IFormFile files,string documentFolder)
+        public async Task<string> UploadDocument(byte[] files,string documentFolder,string FileName,string FileExtention,string ContentType)
         {
             var URL = "";
 
@@ -886,28 +881,11 @@ namespace GRC.MRM
             // Connect to Azure
             var container = await _blobMethods.SetUpContainer();
 
-            if (files.Length > 0)
-            {
-                //process file
-                using (var ms = new MemoryStream())
-                {
-                    var FileName = files.FileName;
-                    //take out the timestamp
-                    //  var Timestamp = FindTextBetween(FileName, "[", "]");
-                    //   FileName = FileName.Replace("[" + Timestamp + "]", "");
-
-                    var FileNameWithoutExtension = Path.GetFileNameWithoutExtension(FileName);
-                    var Extension = Path.GetExtension(FileName);
-                    //put the timestamp back in
-                    //   FileName = documentFolder + "/" + FileNameWithoutExtension + "[" + GetTimestamp() + "]" + Extension;
-
-                    FileName = documentFolder + "/" + FileNameWithoutExtension + Extension;
+                    FileName = documentFolder + "/" + FileName + FileExtention;
 
                     var DisplayString = L("DocumentUploadedBy", UserManager.GetUserById((long)AbpSession.UserId).FullName, Clock.Now.ToLocalTime().ToString("ddd d MMM yyyy H:mm"));
-                    var MediaType = files.ContentType;
+                    var MediaType = ContentType;
 
-                    files.CopyTo(ms);
-                    var fileBytes = ms.ToArray();
 
                     // post to BlobStorage
                     var metaData = new Dictionary<string, string>();
@@ -917,13 +895,12 @@ namespace GRC.MRM
                     metaData.Add("DisplayString", DisplayString);
                     metaData.Add("DocumentFolder", documentFolder);
 
-                    var blob = await _blobMethods.UploadFromByteArray(fileBytes, FileName, MediaType, metaData, "no-cache");
+                    var blob = await _blobMethods.UploadFromByteArray(files, FileName, MediaType, metaData, "no-cache");
 
-                    // Get a reference to a blob  
-                    CloudBlockBlob blockBlob = container.GetBlockBlobReference(files.FileName);
+                    // Get a reference to a blob 
+                    CloudBlockBlob blockBlob = container.GetBlockBlobReference(FileName);
                     URL = blob.Uri.ToString();
-                }
-            }
+              
             return URL;
         }
 
@@ -1257,6 +1234,33 @@ namespace GRC.MRM
         //    return await _todolistRepository.FirstOrDefaultAsync(c=>c.Id==todolist.ParentId);
          
         }
+
+        public async Task updateTaskHistory(UpdateHistory input)
+        {
+
+            var todolist = await _todolistRepository.FirstOrDefaultAsync((int)input.Id);
+            var taskHistory = todolist.TaskHistory != null
+       ? JsonConvert.DeserializeObject<List<HistoryItem>>(todolist.TaskHistory)
+       : new List<HistoryItem>();
+
+            // 3. Add the new history entry
+            foreach(var itm in input.TaskHistory)
+            { 
+                taskHistory.Add(new HistoryItem
+                {
+                    Time = itm.Time,
+                    Duration = itm.Duration,
+                    Description = itm.Description
+                });
+        }
+            todolist.TaskHistory = JsonConvert.SerializeObject(taskHistory);
+            await _todolistRepository.UpdateAsync(todolist);
+
+
+        }
+       
+
+
 
         [AbpAuthorize(AppPermissions.Pages_Todolists_Delete)]
         public async Task Delete(EntityDto input)

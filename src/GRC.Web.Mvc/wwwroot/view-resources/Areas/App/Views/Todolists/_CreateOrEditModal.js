@@ -1239,6 +1239,38 @@ _todolistsService.createList(data).done(function () {
             }).always(function () {
             });
         });
+
+        $(document).on("click", '#alarm-close', function (e) {
+            e.stopImmediatePropagation();
+            debugger
+            var historyItems = [];
+
+            // Loop through each history-item (assuming they are siblings or grouped)
+            $('.history-item').each(function () {
+                var time = $(this).find('.history-item-time').text().trim();
+                var duration = $(this).find('.history-item-duration').text().trim();
+                var agendaType = $(this).find('.history-agenda-type').text().trim() 
+                if (time && duration) {
+                    historyItems.push({
+                        time: time,
+                        duration: duration,
+                        description: agendaType
+                    });
+                }
+            });
+
+            // Convert to JSON
+            var jsonData = historyItems;
+            _todolistsService.updateTaskHistory({
+                TaskHistory: jsonData,
+                id: $("#Id").val()
+
+            }).done(function () {
+
+            }).always(function () {
+            });
+        });
+
         //$(document).on("change", '#consent', function () {
         //    if (this.checked) {
         //        if (!_$todolistInformationForm.valid()) {

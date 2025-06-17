@@ -8,8 +8,10 @@ namespace GRC.Authorization.Users.Profile.Dto
         public string ContentType { get; set; }
 
         public virtual long? OrganizationUnitId { get; set; }
+        public virtual int? Id { get; set; }
 
         public string FileType { get; set; }
+        public string FileExtention { get; set; }
 
         public string FileToken { get; set; }
 

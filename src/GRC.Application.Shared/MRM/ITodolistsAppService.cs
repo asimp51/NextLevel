@@ -10,11 +10,13 @@ using System.Linq;
 using GRC.DocumentControl.Dtos;
 using GRC.Common.Dtos;
 using GRC.InternalAudit.Dtos;
+using GRC.Authorization.Users.Profile.Dto;
 
 namespace GRC.MRM
 {
     public interface ITodolistsAppService : IApplicationService 
     {
+        Task UploadImage(UpdateProfilePictureInput input);
         Task<PagedResultDto<GetTodolistForViewDto>> GetAll(GetAllTodolistsInput input);
         Task<PagedResultDto<GetTodolistForViewDto>> GetAllModule(GetAllTodolistsInput input);
         Task<GetTodolistForViewDto> GetTodolistForView(int id);
@@ -22,6 +24,7 @@ namespace GRC.MRM
         Task<List<GetTodolistForViewDto>> GetTasks();
         Task CreateList(List<CreateOrEditTodolistDto1> input);
         Task<List<long?>> GetAllUserForTableDropdown(int taskId);
+        Task updateTaskHistory(UpdateHistory input);
         Task<List<MyTodolistDto>> GetMyTasks();
         Task<object> UpdateWeightage(UpdateWeightage input);
         Task UpdateFavorite(UpdateFavorite input);

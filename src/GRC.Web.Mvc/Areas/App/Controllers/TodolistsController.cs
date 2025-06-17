@@ -1065,12 +1065,13 @@ IWebHostEnvironment hostingEnvironment, IAbpSession session, IHttpContextAccesso
                     return new UploadProfilePictureOutput
                     {
                         FileToken = input.FileToken,
+                        FileExtention=input.FileExtention,
                         FileName = input.FileName,
                         FileType = input.FileType,
                         ContentType = profilePictureFile.ContentType,
                         Width = bmpImage.Width,
                         Height = bmpImage.Height,
-                        OrganizationUnitId = input.OrganizationUnitId
+                        Id = input.Id
                     };
                 }
             }

@@ -12,6 +12,9 @@ namespace GRC.Authorization.Users.Profile.Dto
 
         public string ContentType { get; set; }
         public string FileType { get; set; }
+        public string FileName { get; set; }
+        public string FileExtention { get; set; }
+
 
         public int X { get; set; }
 
@@ -23,6 +26,8 @@ namespace GRC.Authorization.Users.Profile.Dto
 
         public long? UserId { get; set; }
         public long? OrganizationUnitId { get; set; }
+        public int? Id { get; set; }
+
 
         public bool UseGravatarProfilePicture { get; set; }
         public void AddValidationErrors(CustomValidationContext context)
