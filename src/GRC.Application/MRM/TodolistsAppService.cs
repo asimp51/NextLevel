@@ -833,8 +833,11 @@ namespace GRC.MRM
                     documentManagement.Progress = progress;
                     await _projectFileRepository.UpdateAsync(documentManagement);
 
-                    var pfw = await _projectFileWorkflowRepository.FirstOrDefaultAsync(c => c.ProjectFileId == documentManagement.Id || c.UserId == AbpSession.UserId);
-                        
+                    var pfw = await _projectFileWorkflowRepository.FirstOrDefaultAsync(c => c.ProjectFileId == documentManagement.Id && c.UserId == AbpSession.UserId);
+                    pfw.Usability =input.Usability;
+                    pfw.Purpose = input.Purpose;
+                    pfw.Practicality= input.Practicality;
+                    await _projectFileWorkflowRepository.UpdateAsync(pfw);
                 }
 
                 return todolist;
@@ -1010,6 +1013,12 @@ namespace GRC.MRM
                 {
                     documentManagement.Progress = progress;
                     await _projectFileRepository.UpdateAsync(documentManagement);
+
+                    var pfw = await _projectFileWorkflowRepository.FirstOrDefaultAsync(c => c.ProjectFileId == documentManagement.Id && c.UserId == AbpSession.UserId);
+                    pfw.Usability = input.Usability;
+                    pfw.Purpose = input.Purpose;
+                    pfw.Practicality = input.Practicality;
+                    await _projectFileWorkflowRepository.UpdateAsync(pfw);
                 }
             }
 
