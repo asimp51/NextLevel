@@ -10,11 +10,6 @@
 @using Syncfusion.EJ2.DropDowns
 @model CreateOrEditTodolistViewModel
 
-@{
-    ViewBag.CurrentPageName = AppPageNames.Common.Todolists;
-    var treeSettings = new Syncfusion.EJ2.DropDowns.DropDownTreeTreeSettings { AutoCheck = true };  
-
-}
 
 <style>
 
@@ -229,7 +224,7 @@
 
 <script src="https://code.jquery.com/ui/1.13.1/jquery-ui.js"></script>
 
-<input type="hidden" id="subTCount" value="@Model.Todolist.Children.Count()" />
+<input type="hidden" id="subTCount" value="@(Model.Todolist.Children ==null ? 0 :Model.Todolist.Children.Count())" />
 
 <div class="modal-header">
     <div class="ribbon ribbon-top">
@@ -597,27 +592,31 @@
                                                 </div>
 
                                             </div>
+                                            <div class="row mb-3">
+                                                <div class="col-md-12">
                                             <div class="panel-tag">
                                                 In order to submit the acknowledgement, your feedback is mandatory and will help us improve this document for all users.
                                             </div>
-                                            <div class="row">
+                                             </div>
+                                            </div>
+                                            <div class="row mb-3">
                                                 <div class="col-md-12">
-                                                    <label class="custom-control-label" for="defaultUnchecked">How clear and well-organized is this document?</label>
-                                                    @Html.DropDownList("usability", new SelectList(Model.UsabilityList, "Value", "Text", (Model.IsEditMode ? Model.Todolist.Status.ToString() : "")), new { @class = "form-control status-input", @required = "required" })
+                                                    <label class="form-label">How clear and well-organized is this document?</label>
+                                                    @Html.DropDownList("usability", new SelectList(Model.UsabilityList, "Value", "Text", (Model.IsEditMode ? Model.Todolist.Usability.ToString() : "")), new { @class = "form-control", @required = "required" })
+
+                                                </div>
+                                            </div>
+                                            <div class="row mb-3">
+                                                <div class="col-md-12">
+                                                    <label class="form-label">How easy is to implement or follow this document in your work?</label>
+                                                    @Html.DropDownList("practicality", new SelectList(Model.PracticalityList, "Value", "Text", (Model.IsEditMode ? Model.Todolist.Practicality.ToString() : "")), new { @class = "form-control", @required = "required" })
 
                                                 </div>
                                             </div>
                                             <div class="row">
                                                 <div class="col-md-12">
-                                                    <label class="custom-control-label" for="defaultChecked">How easy is to implement or follow this document in your work?</label>
-                                                    @Html.DropDownList("practicality", new SelectList(Model.PracticalityList, "Value", "Text", (Model.IsEditMode ? Model.Todolist.Status.ToString() : "")), new { @class = "form-control status-input", @required = "required" })
-
-                                                </div>
-                                            </div>
-                                            <div class="row">
-                                                <div class="col-md-12">
-                                                    <label class="custom-control-label" for="defaultIndeterminate">How relevant is this document to you daily tasks or role?</label>
-                                                    @Html.DropDownList("purpose", new SelectList(Model.PurposeList, "Value", "Text", (Model.IsEditMode ? Model.Todolist.Status.ToString() : "")), new { @class = "form-control status-input", @required = "required" })
+                                                    <label class="form-label">How relevant is this document to you daily tasks or role?</label>
+                                                    @Html.DropDownList("purpose", new SelectList(Model.PurposeList, "Value", "Text", (Model.IsEditMode ? Model.Todolist.Purpose.ToString() : "")), new { @class = "form-control", @required = "required" })
 
                                                 </div>
                                             </div>
@@ -658,7 +657,7 @@
                                         <input type="hidden" id="MasterRecordId" name="MasterRecordId" value="@((Model.Todolist.MasterRecordId==0||Model.Todolist.MasterRecordId==null) ? Model.Todolist.Id: Model.Todolist.MasterRecordId)" />
                                         <input type="hidden" id="ModuleId" value="@(Model.Todolist.ModuleId==0 ? 10 : Model.Todolist.ModuleId)" name="ModuleId" />
                                         <div class="panel-content">
-                                            @if (Model.IsEditMode && Model.Todolist.Children.Count() == 0 && @Model.Todolist.ModuleId != (int)GRC.Status.ModuleStatusNames.ChatModuleName.Document)
+                                            @if (Model.IsEditMode && (Model.Todolist.Children !=null && Model.Todolist.Children.Count() == 0) && @Model.Todolist.ModuleId != (int)GRC.Status.ModuleStatusNames.ChatModuleName.Document)
                                             {
                                                 <div class="">
 
@@ -801,7 +800,7 @@
                 </table>
             </div>
             <div class="tab-pane fade" id="Comments" role="tabpanel">
-                @await Component.InvokeAsync(typeof(AppCommentsViewComponent), new { MasterRecordId = ((@Model.Todolist.MasterRecordId == 0 || @Model.Todolist.MasterRecordId == null) ? @Model.Todolist.Id : @Model.Todolist.MasterRecordId), ModuleId = Model.Todolist.ModuleId })
+                @await Component.InvokeAsync(typeof(AppCommentsViewComponent), new { MasterRecordId = ((@Model.Todolist.MasterRecordId == 0 || @Model.Todolist.MasterRecordId == null) ? @Model.Todolist.Id : @Model.Todolist.MasterRecordId), ModuleId = Model.Todolist.ModuleId ,DocController=(long)-1})
             </div>
             <div class="tab-pane fade" id="DocumentVault" role="tabpanel">
                 <table id="Attachement" class="table m-0 table-sm table-striped table-light table-bordered table-hover w-100 table-responsive-sm table-responsive-ms table-responsive-lg table-responsive-xl">
@@ -836,6 +835,8 @@
                         <h2>Subtasks</h2>
 
                         <ul class="subtask-list">
+                                @if(Model.Todolist.Children != null && Model.Todolist.Children.Count() > 0)
+                                {
                             @foreach(var itm in Model.Todolist.Children)
                             {
 
@@ -865,7 +866,7 @@
                                 </div>
                             </li>
                             }
-                          
+                          }
                         </ul>
 
                         <div class="total-weight">

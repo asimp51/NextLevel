@@ -52,6 +52,7 @@ using Abp.Timing;
 using Microsoft.AspNetCore.Http;
 using Microsoft.WindowsAzure.Storage.Blob;
 using Newtonsoft.Json;
+using DocumentFormat.OpenXml.Presentation;
 
 namespace GRC.MRM
 {
@@ -620,10 +621,22 @@ namespace GRC.MRM
         [AbpAuthorize(AppPermissions.Pages_Todolists_Edit)]
         public async Task<GetTodolistForEditOutput> GetTodolistForEdit(EntityDto input)
         {
-            var todolist = await _todolistRepository.GetAll().Include(c=>c.Children).ThenInclude(c=>c.TodoAssignees).ThenInclude(c=>c.UserFk).FirstOrDefaultAsync(c=>c.Id==input.Id);
-
+            var todolist = await _todolistRepository.GetAll().Include(c => c.Children).ThenInclude(c => c.TodoAssignees).ThenInclude(c => c.UserFk).FirstOrDefaultAsync(c => c.Id == input.Id);
+            
             var output = new GetTodolistForEditOutput { Todolist = ObjectMapper.Map<CreateOrEditTodolistDto>(todolist) };
 
+            if (todolist.ModuleId == (int)GRC.Status.ModuleStatusNames.ChatModuleName.Document)
+            {
+                var documentManagement = (from pf in _projectFileRepository.GetAll()
+                                          where pf.ModuleId == (int)GRC.Status.ModuleStatusNames.ChatModuleName.Document && pf.Id == (int)todolist.MasterRecordId
+                                          select pf).FirstOrDefault();
+
+
+                var pfw = await _projectFileWorkflowRepository.FirstOrDefaultAsync(c => c.ProjectFileId == documentManagement.Id && c.UserId == AbpSession.UserId);
+                output.Todolist.Usability = pfw.Usability;
+                output.Todolist.Purpose = pfw.Purpose;
+                output.Todolist.Practicality = pfw.Practicality;
+            }
             //if (output.Todolist.AssignedTo != null)
             //      {
             //          var _lookupUser = await _lookup_userRepository.FirstOrDefaultAsync((long)output.Todolist.AssignedTo);
@@ -944,6 +957,7 @@ namespace GRC.MRM
             await _todolistRepository.InsertAsync(todolist);
         }
 
+        [UnitOfWork]
         public async Task<object> Update(CreateOrEditTodolistDto1 input)
         {
             var todolist = await _todolistRepository.FirstOrDefaultAsync((int)input.Id);
@@ -1025,7 +1039,7 @@ namespace GRC.MRM
             return await _todolistRepository.FirstOrDefaultAsync(c=>c.Id==todolist.ParentId);
         }
 
-
+        [UnitOfWork]
         public async Task UpdateProgress(CreateOrEditTodolistDto1 input)
         {
             var todolist = await _todolistRepository.FirstOrDefaultAsync((int)input.Id);
@@ -1055,6 +1069,7 @@ namespace GRC.MRM
 
         }
 
+        [UnitOfWork]
         public async Task<object> UpdateWeightage(UpdateWeightage input)
         {
 

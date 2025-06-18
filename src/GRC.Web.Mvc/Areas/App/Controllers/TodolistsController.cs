@@ -600,7 +600,11 @@ IWebHostEnvironment hostingEnvironment, IAbpSession session, IHttpContextAccesso
             }
             if (Title != null)
             {
-                viewModel = viewModel.Where(c => (c.Title.Equals(Title, StringComparison.OrdinalIgnoreCase)|| c.Description.Equals(Title, StringComparison.OrdinalIgnoreCase))).AsQueryable();
+                viewModel = viewModel
+                        .Where(c =>
+                            (c.Title != null && c.Title.Contains(Title, StringComparison.OrdinalIgnoreCase)) ||
+                            (c.Description != null && c.Description.Contains(Title, StringComparison.OrdinalIgnoreCase)))
+                        .AsQueryable();
             }
             if (Assignedby != null)
             {
