@@ -335,7 +335,7 @@
 						if (typeof Type[data] === 'undefined') {
 							return '';
 						}
-						return '<span class="' + Type[data].class + '">' + Type[data].title + '</span>';
+						return '<span style="white-space: nowrap;" class="' + Type[data].class + '">' + Type[data].title + '</span>';
 
 
 					}

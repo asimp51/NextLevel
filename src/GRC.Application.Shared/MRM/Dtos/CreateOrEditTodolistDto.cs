@@ -17,7 +17,9 @@ namespace GRC.MRM.Dtos
         public int? ParentId { get; set; }
         public virtual int? Weightage { get; set; }
         public virtual decimal? WeightagePercentage { get; set; }
-
+        public virtual int? Usability { get; set; }
+        public virtual int? Practicality { get; set; }
+        public virtual int? Purpose { get; set; }
         public string Description { get; set; }
 		 public  ICollection<CreateOrEditTodolistDto> Children {get; set;}
 		
@@ -74,7 +76,9 @@ namespace GRC.MRM.Dtos
         public virtual int? Category { get; set; }
         public virtual bool IsArchieve { get; set; }
 
-
+        public virtual int? Usability { get; set; }
+        public virtual int? Practicality { get; set; }
+        public virtual int? Purpose { get; set; }
         public virtual bool Favorite { get; set; }
         public string Title { get; set; }
         public List<long?> User { get; set; } = new List<long?>();

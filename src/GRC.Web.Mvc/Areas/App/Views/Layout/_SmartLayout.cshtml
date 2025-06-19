@@ -122,6 +122,31 @@
 
 
     <style type="text/css">
+        #timekeeper-container {
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 10000;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 0 20px rgba(0,0,0,0.2);
+            width: 320px;
+            max-height: 80vh;
+            overflow: auto;
+        }
+        /* Overlay for modal effect */
+        .overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 9999;
+        }
         .jqstooltip {
             position: absolute;
             left: 0px;
@@ -1135,6 +1160,527 @@
     </div> <!-- end compose message -->
     <!-- END Page Settings -->
 
+    <!--Timer Modal-->
+
+    <div class="floating-timekeeper" id="floating-timekeeper" style="display:none">
+        <div class="timekeeper-header" id="timekeeper-header">
+            <div class="timekeeper-title">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M12 22C17.5228 22 22 17.5228 22 12C22 6.47715 17.5228 2 12 2C6.47715 2 2 6.47715 2 12C2 17.5228 6.47715 22 12 22Z" stroke="currentColor" stroke-width="2" />
+                    <path d="M12 6V12L16 14" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+                </svg>
+                Time Keeper
+            </div>
+            <div class="timekeeper-status" id="timer-status">Ready</div>
+            <button class="close-btn" id="close-btn">×</button>
+        </div>
+
+        <div class="timer-mode-toggle">
+            <button class="mode-btn active" id="countup-btn">Count Up</button>
+            <button class="mode-btn" id="countdown-btn">Count Down</button>
+        </div>
+
+        <div class="countdown-setup" id="countdown-setup">
+            <input type="number" class="countdown-input" id="countdown-time" min="1" value="5">
+            <select class="countdown-unit" id="countdown-unit">
+                <option value="seconds">Seconds</option>
+                <option value="minutes">Minutes</option>
+                <option value="hours">Hours</option>
+            </select>
+        </div>
+
+       @*  <div class="current-agenda" id="current-agenda-item">
+            Current agenda item
+        </div> *@
+
+        <div class="timer-display" id="timer-display">00:00:00</div>
+
+        <div class="timer-controls">
+            <button class="timer-btn timer-btn-primary" id="start-btn">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
+                </svg>
+                Start
+            </button>
+            <button class="timer-btn timer-btn-outline" id="pause-btn" disabled>
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 9v6m4-6v6m7-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+                Pause
+            </button>
+            <button class="timer-btn timer-btn-outline" id="stop-btn" disabled>
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 10a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1h-4a1 1 0 01-1-1v-4z" />
+                </svg>
+                Stop
+            </button>
+            <button class="timer-btn timer-btn-outline" id="reset-btn">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                </svg>
+                Reset
+            </button>
+            <button class="timer-btn timer-btn-outline" id="adjust-btn">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" />
+                </svg>
+                Adjust
+            </button>
+        </div>
+
+        <div class="timekeeper-footer">
+            <div class="total-time-display">
+                <div class="total-time-label">Total Time:</div>
+                <div class="total-time-value" id="total-time-value">00:00:00</div>
+            </div>
+            <button class="history-btn" id="show-history">History</button>
+        </div>
+
+        <div class="history-panel" id="history-panel">
+            <div class="history-header">
+                <div class="history-title">Session History</div>
+                <button class="close-history" id="close-history">×</button>
+            </div>
+            <div class="history-items" id="history-items">
+                <div style="color: var(--gray); text-align: center; font-size: 0.8rem;">No sessions recorded yet</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Time Edit Modal -->
+    <div class="modal-overlay" id="time-modal">
+        <div class="modal">
+            <div class="modal-header">
+                <div class="modal-title">Adjust Time</div>
+                <button class="close-modal" id="close-modal">×</button>
+            </div>
+            <div class="time-inputs">
+                <div class="time-input-group">
+                    <label>Hours</label>
+                    <input type="number" id="edit-hours" min="0" max="99" value="0">
+                </div>
+                <div class="time-input-group">
+                    <label>Minutes</label>
+                    <input type="number" id="edit-minutes" min="0" max="59" value="0">
+                </div>
+                <div class="time-input-group">
+                    <label>Seconds</label>
+                    <input type="number" id="edit-seconds" min="0" max="59" value="0">
+                </div>
+            </div>
+            <div class="modal-actions">
+                <button class="timer-btn timer-btn-outline" id="cancel-edit">Cancel</button>
+                <button class="timer-btn timer-btn-primary" id="save-edit">Save</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Alarm Notification -->
+    <div class="alarm-notification" id="alarm-notification">
+        <div class="alarm-title">Time's Up!</div>
+        <div class="alarm-message" id="alarm-message">Your countdown timer has completed</div>
+        <button class="alarm-close" id="alarm-close">OK</button>
+    </div>
+
+    <!-- Audio element for alarm sound -->
+    <audio id="alarm-sound" preload="auto">
+        <source src="https://assets.mixkit.co/sfx/preview/mixkit-alarm-digital-clock-beep-989.mp3" type="audio/mpeg">
+    </audio>
+
+    <script>
+        // Timer variables
+        let timerInterval;
+        let seconds = 0;
+        let totalSeconds = 0;
+        let isRunning = false;
+        let isPaused = false;
+        let isCountdown = false;
+        let countdownTarget = 0;
+        let history = [];
+
+        // DOM elements
+        const floatingTimekeeper = document.getElementById('floating-timekeeper');
+        const timerDisplay = document.getElementById('timer-display');
+        const totalTimeValue = document.getElementById('total-time-value');
+        const startBtn = document.getElementById('start-btn');
+        const pauseBtn = document.getElementById('pause-btn');
+        const stopBtn = document.getElementById('stop-btn');
+        const resetBtn = document.getElementById('reset-btn');
+        const adjustBtn = document.getElementById('adjust-btn');
+        const countupBtn = document.getElementById('countup-btn');
+        const countdownBtn = document.getElementById('countdown-btn');
+        const countdownSetup = document.getElementById('countdown-setup');
+        const countdownTime = document.getElementById('countdown-time');
+        const countdownUnit = document.getElementById('countdown-unit');
+        const historyItems = document.getElementById('history-items');
+        const timerStatus = document.getElementById('timer-status');
+        const currentAgendaItem = document.getElementById('currentAgendaItem');
+        const showHistoryBtn = document.getElementById('show-history');
+        const historyPanel = document.getElementById('history-panel');
+        const closeHistoryBtn = document.getElementById('close-history');
+        const closeBtn = document.getElementById('close-btn');
+        const header = document.getElementById('timekeeper-header');
+        const timeModal = document.getElementById('time-modal');
+        const closeModalBtn = document.getElementById('close-modal');
+        const cancelEditBtn = document.getElementById('cancel-edit');
+        const saveEditBtn = document.getElementById('save-edit');
+        const editHours = document.getElementById('edit-hours');
+        const editMinutes = document.getElementById('edit-minutes');
+        const editSeconds = document.getElementById('edit-seconds');
+        const alarmNotification = document.getElementById('alarm-notification');
+        const alarmMessage = document.getElementById('alarm-message');
+        const alarmClose = document.getElementById('alarm-close');
+        const alarmSound = document.getElementById('alarm-sound');
+
+        // Make the timekeeper draggable
+        let isDragging = false;
+        let offsetX, offsetY;
+
+        header.addEventListener('mousedown', (e) => {
+            if (e.target === header || e.target.closest('.timekeeper-title') || e.target.closest('.timekeeper-status')) {
+                isDragging = true;
+                offsetX = e.clientX - floatingTimekeeper.getBoundingClientRect().left;
+                offsetY = e.clientY - floatingTimekeeper.getBoundingClientRect().top;
+                floatingTimekeeper.style.cursor = 'grabbing';
+            }
+        });
+
+        document.addEventListener('mousemove', (e) => {
+            if (isDragging) {
+                floatingTimekeeper.style.left = (e.clientX - offsetX) + 'px';
+                floatingTimekeeper.style.top = (e.clientY - offsetY) + 'px';
+            }
+        });
+
+        document.addEventListener('mouseup', () => {
+            isDragging = false;
+            floatingTimekeeper.style.cursor = 'move';
+        });
+
+        // Close button functionality
+        closeBtn.addEventListener('click', () => {
+            floatingTimekeeper.style.display = 'none';
+        });
+
+        // History panel toggle
+        showHistoryBtn.addEventListener('click', () => {
+            historyPanel.classList.add('active');
+        });
+
+        closeHistoryBtn.addEventListener('click', () => {
+            historyPanel.classList.remove('active');
+        });
+
+        // Alarm close button
+        alarmClose.addEventListener('click', () => {
+            alarmNotification.style.display = 'none';
+            alarmSound.pause();
+            alarmSound.currentTime = 0;
+        });
+
+        // Toggle between count up and countdown modes
+        countupBtn.addEventListener('click', () => {
+            if (isCountdown) {
+                isCountdown = false;
+                countupBtn.classList.add('active');
+                countdownBtn.classList.remove('active');
+                countdownSetup.classList.remove('active');
+                resetTimer();
+            }
+        });
+
+        countdownBtn.addEventListener('click', () => {
+            if (!isCountdown) {
+                isCountdown = true;
+                countdownBtn.classList.add('active');
+                countupBtn.classList.remove('active');
+                countdownSetup.classList.add('active');
+                resetTimer();
+            }
+        });
+
+        // Format time as HH:MM:SS
+        function formatTime(totalSeconds) {
+            const hours = Math.floor(totalSeconds / 3600);
+            const minutes = Math.floor((totalSeconds % 3600) / 60);
+            const seconds = totalSeconds % 60;
+
+            return [
+                hours.toString().padStart(2, '0'),
+                minutes.toString().padStart(2, '0'),
+                seconds.toString().padStart(2, '0')
+            ].join(':');
+        }
+
+        // Update the timer display
+        function updateTimer() {
+            if (isCountdown) {
+                const remaining = Math.max(0, countdownTarget - seconds);
+                timerDisplay.textContent = formatTime(remaining);
+
+                // Check if countdown reached zero
+                if (remaining <= 0 && isRunning) {
+                    stopTimer();
+                    triggerAlarm();
+                }
+            } else {
+                timerDisplay.textContent = formatTime(seconds);
+            }
+            totalTimeValue.textContent = formatTime(totalSeconds + seconds);
+        }
+
+        // Trigger alarm when countdown completes
+        function triggerAlarm() {
+            alarmMessage.textContent = `Countdown completed for:` +$('#AgendaTask_TaskDetail').val();
+            alarmNotification.style.display = 'block';
+            alarmSound.play();
+        }
+
+        // Start the timer
+        function startTimer() {
+            if (isPaused) {
+                // Resume from paused state
+                isPaused = false;
+                isRunning = true;
+                timerStatus.textContent = isCountdown ? 'Counting Down' : 'Counting Up';
+                timerStatus.style.color = 'var(--primary)';
+
+                timerInterval = setInterval(() => {
+                    seconds++;
+                    updateTimer();
+                }, 1000);
+
+                pauseBtn.innerHTML = `
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 9v6m4-6v6m7-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                    Pause
+                `;
+                pauseBtn.disabled = false;
+                startBtn.disabled = true;
+            } else if (!isRunning) {
+                // Start fresh timer
+                if (isCountdown) {
+                    // Set countdown target based on input
+                    const timeValue = parseInt(countdownTime.value) || 1;
+                    switch(countdownUnit.value) {
+                        case 'seconds':
+                            countdownTarget = timeValue;
+                            break;
+                        case 'minutes':
+                            countdownTarget = timeValue * 60;
+                            break;
+                        case 'hours':
+                            countdownTarget = timeValue * 3600;
+                            break;
+                    }
+                    seconds = 0;
+                }
+
+                isRunning = true;
+                isPaused = false;
+                timerStatus.textContent = isCountdown ? 'Counting Down' : 'Counting Up';
+                timerStatus.style.color = 'var(--primary)';
+
+                timerInterval = setInterval(() => {
+                    seconds++;
+                    updateTimer();
+                }, 1000);
+
+                startBtn.disabled = true;
+                pauseBtn.disabled = false;
+                stopBtn.disabled = false;
+                resetBtn.disabled = false;
+            }
+        }
+
+        // Pause the timer
+        function pauseTimer() {
+            if (isRunning) {
+                clearInterval(timerInterval);
+                isRunning = false;
+                isPaused = true;
+                timerStatus.textContent = 'Paused';
+                timerStatus.style.color = 'var(--gray)';
+
+                pauseBtn.innerHTML = `
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
+                    </svg>
+                    Resume
+                `;
+                startBtn.disabled = false;
+            }
+        }
+
+        // Stop the timer (records the session)
+        function stopTimer() {
+            if (isRunning || isPaused) {
+                clearInterval(timerInterval);
+                isRunning = false;
+                isPaused = false;
+                timerStatus.textContent = 'Stopped';
+                timerStatus.style.color = '#e63946';
+
+                // Record the session if it has duration
+                if (seconds > 0) {
+                    const sessionTime = {
+                        time: new Date().toLocaleTimeString(),
+                        duration: formatTime(seconds),
+                        agendaItem: $('#AgendaTask_TaskDetail').val(),
+                        type: isCountdown ? 'Countdown' : 'Count Up'
+                    };
+
+                    history.unshift(sessionTime);
+                    if (!isCountdown) {
+                        totalSeconds += seconds;
+                    }
+                    renderHistory();
+                }
+
+                seconds = 0;
+                updateTimer();
+
+                startBtn.disabled = false;
+                pauseBtn.disabled = true;
+                stopBtn.disabled = true;
+                pauseBtn.innerHTML = `
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 9v6m4-6v6m7-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                    Pause
+                `;
+            }
+        }
+
+        // Reset the timer
+        function resetTimer() {
+            clearInterval(timerInterval);
+            isRunning = false;
+            isPaused = false;
+            seconds = 0;
+            timerStatus.textContent = 'Ready';
+            timerStatus.style.color = 'var(--gray)';
+
+            updateTimer();
+            startBtn.disabled = false;
+            pauseBtn.disabled = true;
+            stopBtn.disabled = true;
+            pauseBtn.innerHTML = `
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 9v6m4-6v6m7-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+                Pause
+            `;
+        }
+
+        // Open time adjustment modal
+        function openTimeAdjustment() {
+            const total = totalSeconds + seconds;
+            const hours = Math.floor(total / 3600);
+            const minutes = Math.floor((total % 3600) / 60);
+            const secs = total % 60;
+
+            editHours.value = hours;
+            editMinutes.value = minutes;
+            editSeconds.value = secs;
+
+            timeModal.classList.add('active');
+        }
+
+        // Close time adjustment modal
+        function closeTimeAdjustment() {
+            timeModal.classList.remove('active');
+        }
+
+        // Save adjusted time
+        function saveAdjustedTime() {
+            const hours = parseInt(editHours.value) || 0;
+            const minutes = parseInt(editMinutes.value) || 0;
+            const secs = parseInt(editSeconds.value) || 0;
+
+            const newTotalSeconds = hours * 3600 + minutes * 60 + secs;
+            const currentTotal = totalSeconds + seconds;
+
+            if (newTotalSeconds !== currentTotal) {
+                if (isRunning || isPaused) {
+                    // If timer is active, adjust the running time
+                    const diff = newTotalSeconds - currentTotal;
+                    seconds = Math.max(0, seconds + diff);
+                } else {
+                    // If timer is stopped, adjust total time
+                    totalSeconds = newTotalSeconds;
+                }
+                updateTimer();
+            }
+
+            closeTimeAdjustment();
+        }
+
+        // Render the history list
+        function renderHistory() {
+            historyItems.innerHTML = '';
+
+            if (history.length === 0) {
+                historyItems.innerHTML = '<div style="color: var(--gray); text-align: center; font-size: 0.8rem;">No sessions recorded yet</div>';
+                return;
+            }
+
+            history.forEach((item) => {
+                const historyItem = document.createElement('div');
+                historyItem.className = 'history-item';
+                historyItem.innerHTML = `
+                    <div>
+                        <span class="history-item-time">${item.time}</span>
+                        <span class="history-agenda-type"> - ${item.agendaItem} (${item.type})</span>
+                    </div>
+                    <div class="history-item-duration">${item.duration}</div>
+                `;
+                historyItems.appendChild(historyItem);
+            });
+        }
+
+        // Event listeners
+        startBtn.addEventListener('click', startTimer);
+        pauseBtn.addEventListener('click', pauseTimer);
+        stopBtn.addEventListener('click', stopTimer);
+        resetBtn.addEventListener('click', resetTimer);
+        adjustBtn.addEventListener('click', openTimeAdjustment);
+        showHistoryBtn.addEventListener('click', () => historyPanel.classList.add('active'));
+        closeHistoryBtn.addEventListener('click', () => historyPanel.classList.remove('active'));
+        closeBtn.addEventListener('click', () => floatingTimekeeper.style.display = 'none');
+        closeModalBtn.addEventListener('click', closeTimeAdjustment);
+        cancelEditBtn.addEventListener('click', closeTimeAdjustment);
+        saveEditBtn.addEventListener('click', saveAdjustedTime);
+
+        // Initialize
+        updateTimer();
+        renderHistory();
+
+        // For demo purposes - set initial position
+        floatingTimekeeper.style.left = '20px';
+        floatingTimekeeper.style.top = '20px';
+
+        // Demo agenda items
+        // const agendaItems = [
+        //     "1. Project kickoff meeting",
+        //     "2. Status update review",
+        //     "3. Technical discussion",
+        //     "4. Planning session"
+        // ];
+
+        // Rotate agenda items for demo
+        // let agendaIndex = 0;
+        // setInterval(() => {
+        //     currentAgendaItem.textContent = agendaItems[agendaIndex];
+        //     agendaIndex = (agendaIndex + 1) % agendaItems.length;
+        // }, 5000);
+    </script>
+   
+
+    <!--End Timer Modal-->
+
 
     <script>
         //(function (i, s, o, g, r, a, m) {
@@ -1260,7 +1806,7 @@
 
     @await RenderSectionAsync("Scripts", false)
   <ejs-scripts></ejs-scripts>
-
+  
     <script>
         app.supportsTenancyNameInUrl = @(WebUrlService.SupportsTenancyNameInUrl.ToString().ToLower());
     </script>

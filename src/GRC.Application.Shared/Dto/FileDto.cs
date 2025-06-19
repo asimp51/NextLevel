@@ -15,6 +15,8 @@ namespace GRC.Dto
 
         public virtual long? OrganizationUnitId { get; set; }
         public virtual long? UserId { get; set; }
+        public virtual int? Id { get; set; }
+        public string FileExtention { get; set; }
 
 
         public FileDto()

@@ -12,6 +12,14 @@
             scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/TodoStatuses/_CreateOrEditModal.js',
             modalClass: 'CreateOrEditTodoStatusModal'
         });
+
+        var _addImageModal = new app.ModalManager({
+            viewUrl: abp.appPath + 'App/Todolists/AddImageModal',
+            scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/Todolists/_AddImageModal.js',
+            modalClass: 'AddImageModal'
+        });
+
+
         var _sendEmailModal = new app.ModalManager({
             viewUrl: abp.appPath + 'App/Todolists/SendEmail',
             scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/ManagementReviews/MinutesView.js',
@@ -62,9 +70,9 @@
             debugger;
             abp.ui.setBusy();
             _todolistsService.updateTaskProgress({
-                id: data.id
+                Id: data.Id
             }).done(function (data) {
-                $(".progress-percentage").text(data.progress);
+                $(".progress-percentage").text(data.progress + "%");
 
                 //getTodolists(true);
                 abp.ui.clearBusy();
@@ -494,6 +502,14 @@
             _viewTodolistModal.open();
 
         });
+        $(document).on('click', '.myimg', function () {
+
+            $("#ImgTaskId").val(this.id);
+            _addImageModal.open();
+
+        });
+
+
 
 
         $(document).on('click', '.notfav', function () {
@@ -2451,6 +2467,13 @@
             if (data == abp.session.userId)
                 deleteTodolist(this.id)
         });
+
+        $(document).on("click", ".subT", function (e) {
+            debugger;
+            _createOrEditModal.open({ id: this.id });
+        });
+
+
         $(document).on("click", ".editdata", function (e) {
             debugger;
             var data1 = $(this).attr('data-userid');

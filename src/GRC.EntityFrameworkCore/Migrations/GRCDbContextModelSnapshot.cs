@@ -17894,13 +17894,22 @@ namespace GRC.Migrations
                     b.Property<long?>("LastModifierUserId")
                         .HasColumnType("bigint");
 
+                    b.Property<int?>("Practicality")
+                        .HasColumnType("int");
+
                     b.Property<int?>("ProjectFileId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("Purpose")
                         .HasColumnType("int");
 
                     b.Property<int?>("Status")
                         .HasColumnType("int");
 
                     b.Property<int?>("TenantId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("Usability")
                         .HasColumnType("int");
 
                     b.Property<long?>("UserId")

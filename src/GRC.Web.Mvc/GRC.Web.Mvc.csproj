@@ -1883,6 +1883,7 @@
     <None Include="Areas\App\Views\Todolists\TestssReport.cshtml" />
     <None Include="Areas\App\Views\Todolists\TodoTaskInnerFilterReport.cshtml" />
     <None Include="Areas\App\Views\Todolists\ViewTodolist.cshtml" />
+    <None Include="Areas\App\Views\Todolists\_AddImageModal.cshtml" />
     <None Include="Areas\App\Views\Todolists\_CreateInvestigationIncidentModal.cshtml" />
     <None Include="Areas\App\Views\Todolists\_CreateOrEdit.cshtml" />
     <None Include="Areas\App\Views\Todolists\_CreateOrEditModal.cshtml" />

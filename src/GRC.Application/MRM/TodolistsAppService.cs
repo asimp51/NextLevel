@@ -45,6 +45,14 @@ using GRC.Inspection;
 using Abp.Organizations;
 using GRC.InternalAudit.Dtos;
 using NUglify.Helpers;
+using GRC.Authorization.Users.Profile.Dto;
+using GRC.Storage;
+using GRC.FileStorage;
+using Abp.Timing;
+using Microsoft.AspNetCore.Http;
+using Microsoft.WindowsAzure.Storage.Blob;
+using Newtonsoft.Json;
+using DocumentFormat.OpenXml.Presentation;
 
 namespace GRC.MRM
 {
@@ -71,19 +79,27 @@ namespace GRC.MRM
         private readonly IRepository<ApplicationComments> _applicationCommentsRepository;
         private readonly IRepository<IncidentCollaboration> _incidentCollaborationRepository;
         private readonly IRepository<OrganizationUnit, long> _organizationUnitRepository;
+        private readonly IRepository<ProjectFileWorkflow> _projectFileWorkflowRepository;
+        private const int MaxProfilePictureBytes = 5242880; //5MB
+        private readonly ITempFileCacheManager _tempFileCacheManager;
+        private readonly IBlobMethods _blobMethods;
 
         public IAsyncQueryableExecuter AsyncQueryableExecuter
         {
             get;
             set;
         }
-        public TodolistsAppService(IRepository<IncidentCollaboration> incidentCollaborationRepository, IRepository<ApplicationComments> applicationCommentsRepository, IRepository<TodoAssignee> todoAssigneeRepository, IBackgroundJobManager backgroundJobManager, IRepository<ManagementOfChange> managementOfChangeRepository, IRepository<ProjectFile> projectFileRepository, IRepository<RiskHazard> riskHazardRepository, IRepository<RiskMitigation> riskMitigationRepository, IRepository<GRC.DocumentControl.DocumentManagement> documentManagementRepository, IAppNotifier appNotifier, IUserEmailer userEmailer, IEmailSender emailSender, IStoreProcedureRepository storeProcedureRepository, IUnitOfWorkManager unitOfWorkManager, IHostEnvironment env, IRepository<Todolist> todolistRepository, ITodolistsExcelExporter todolistsExcelExporter, IRepository<User, long> lookup_userRepository, IRepository<OrganizationUnit, long> lookup_organizationUnitRepository)
+        public TodolistsAppService(IBlobMethods blobMethods,ITempFileCacheManager tempFileCacheManager,IRepository<ProjectFileWorkflow> projectFileWorkflowRepository,IRepository<IncidentCollaboration> incidentCollaborationRepository, IRepository<ApplicationComments> applicationCommentsRepository, IRepository<TodoAssignee> todoAssigneeRepository, IBackgroundJobManager backgroundJobManager, IRepository<ManagementOfChange> managementOfChangeRepository, IRepository<ProjectFile> projectFileRepository, IRepository<RiskHazard> riskHazardRepository, IRepository<RiskMitigation> riskMitigationRepository, IRepository<GRC.DocumentControl.DocumentManagement> documentManagementRepository, IAppNotifier appNotifier, IUserEmailer userEmailer, IEmailSender emailSender, IStoreProcedureRepository storeProcedureRepository, IUnitOfWorkManager unitOfWorkManager, IHostEnvironment env, IRepository<Todolist> todolistRepository, ITodolistsExcelExporter todolistsExcelExporter, IRepository<User, long> lookup_userRepository, IRepository<OrganizationUnit, long> lookup_organizationUnitRepository)
         {
+            _tempFileCacheManager = tempFileCacheManager;
+            _projectFileWorkflowRepository = projectFileWorkflowRepository;
             _incidentCollaborationRepository = incidentCollaborationRepository;
             _todolistRepository = todolistRepository;
             _todolistsExcelExporter = todolistsExcelExporter;
             _lookup_userRepository = lookup_userRepository;
             _env = env;
+            _blobMethods = blobMethods;
+
             BackgroundJobManager = backgroundJobManager;
             _unitOfWorkManager = unitOfWorkManager;
             _userEmailer = userEmailer;
@@ -106,9 +122,9 @@ namespace GRC.MRM
 
             var filteredTodolists = _todolistRepository.GetAll()
                          .Include(e => e.TodoAssignees)
-                        .WhereIf(!string.IsNullOrWhiteSpace(input.Title), e => false || e.Title.Contains(input.Title))
-                        .WhereIf(!string.IsNullOrWhiteSpace(input.TitleFilter), e => e.Title == input.TitleFilter)
-                        .WhereIf(!string.IsNullOrWhiteSpace(input.DescriptionFilter), e => e.Description == input.DescriptionFilter)
+                        .WhereIf(!string.IsNullOrWhiteSpace(input.Title), e => false || e.Description.Equals(input.Title, StringComparison.OrdinalIgnoreCase) || e.Title.Equals(input.TitleFilter, StringComparison.OrdinalIgnoreCase) || e.Title.Equals(input.Title, StringComparison.OrdinalIgnoreCase))
+                       // .WhereIf(!string.IsNullOrWhiteSpace(input.TitleFilter), e => e.Title == input.TitleFilter)
+                       // .WhereIf(!string.IsNullOrWhiteSpace(input.DescriptionFilter), e => e.Description == input.DescriptionFilter)
                         .WhereIf(!string.IsNullOrWhiteSpace(input.DueFrom), e => e.DueDate >= DateTime.Parse(input.DueFrom))
                         .WhereIf(!string.IsNullOrWhiteSpace(input.DueTo), e => e.DueDate <= DateTime.Parse(input.DueTo))
                         .WhereIf(!string.IsNullOrWhiteSpace(input.From), e => e.CreationTime >= DateTime.Parse(input.From))
@@ -392,7 +408,7 @@ namespace GRC.MRM
                 .ToDictionaryAsync(x => x.ParentId, y => y.Count);
 
             // 2. Create base query with filtering and NoTracking
-            var baseQuery = _todolistRepository.GetAll().Include(c=>c.Children)
+            var baseQuery = _todolistRepository.GetAll()//.Include(c=>c.Children).ThenInclude(c => c.TodoAssignees).ThenInclude(c => c.UserFk)
                 .AsNoTracking()
                 .Where(o =>
                     (o.ParentId == null && o.DueDate == null && o.ModuleId == 6 && o.TodoAssignees.All(c => c.UserId != null))
@@ -454,7 +470,7 @@ namespace GRC.MRM
                                 TenantId = o.TenantId,
                                 ParentId = o.ParentId,
                                 FilePath=o.FilePath,
-                                Children = ObjectMapper.Map<List<TodolistDto>>(o.Children)
+                                Children = ObjectMapper.Map<List<TodolistDto>>(o.Children.Where(c=>c.TodoAssignees.Any(d => d.UserId != c.CreatorUserId)))
 
                             },
                             UserName = user == null || user.FullName == null ? "" : user.FullName.ToString(),
@@ -605,10 +621,22 @@ namespace GRC.MRM
         [AbpAuthorize(AppPermissions.Pages_Todolists_Edit)]
         public async Task<GetTodolistForEditOutput> GetTodolistForEdit(EntityDto input)
         {
-            var todolist = await _todolistRepository.GetAll().Include(c=>c.Children).ThenInclude(c=>c.TodoAssignees).ThenInclude(c=>c.UserFk).FirstOrDefaultAsync(c=>c.Id==input.Id);
-
+            var todolist = await _todolistRepository.GetAll().Include(c => c.Children).ThenInclude(c => c.TodoAssignees).ThenInclude(c => c.UserFk).FirstOrDefaultAsync(c => c.Id == input.Id);
+            
             var output = new GetTodolistForEditOutput { Todolist = ObjectMapper.Map<CreateOrEditTodolistDto>(todolist) };
 
+            if (todolist.ModuleId == (int)GRC.Status.ModuleStatusNames.ChatModuleName.Document)
+            {
+                var documentManagement = (from pf in _projectFileRepository.GetAll()
+                                          where pf.ModuleId == (int)GRC.Status.ModuleStatusNames.ChatModuleName.Document && pf.Id == (int)todolist.MasterRecordId
+                                          select pf).FirstOrDefault();
+
+
+                var pfw = await _projectFileWorkflowRepository.FirstOrDefaultAsync(c => c.ProjectFileId == documentManagement.Id && c.UserId == AbpSession.UserId);
+                output.Todolist.Usability = pfw.Usability;
+                output.Todolist.Purpose = pfw.Purpose;
+                output.Todolist.Practicality = pfw.Practicality;
+            }
             //if (output.Todolist.AssignedTo != null)
             //      {
             //          var _lookupUser = await _lookup_userRepository.FirstOrDefaultAsync((long)output.Todolist.AssignedTo);
@@ -817,6 +845,12 @@ namespace GRC.MRM
                                               select pf).FirstOrDefault();
                     documentManagement.Progress = progress;
                     await _projectFileRepository.UpdateAsync(documentManagement);
+
+                    var pfw = await _projectFileWorkflowRepository.FirstOrDefaultAsync(c => c.ProjectFileId == documentManagement.Id && c.UserId == AbpSession.UserId);
+                    pfw.Usability =input.Usability;
+                    pfw.Purpose = input.Purpose;
+                    pfw.Practicality= input.Practicality;
+                    await _projectFileWorkflowRepository.UpdateAsync(pfw);
                 }
 
                 return todolist;
@@ -825,6 +859,66 @@ namespace GRC.MRM
 
         }
 
+        public async Task UploadImage(UpdateProfilePictureInput input)
+        {
+
+
+            byte[] byteArray;
+
+            var imageBytes = _tempFileCacheManager.GetFile(input.FileToken);
+
+            if (imageBytes == null)
+            {
+                throw new UserFriendlyException("There is no such image file with the token: " + input.FileToken);
+            }
+
+            byteArray = imageBytes;
+
+            if (byteArray.Length > MaxProfilePictureBytes)
+            {
+                throw new UserFriendlyException(L("ResizedProfilePicture_Warn_SizeLimit",
+                    AppConsts.ResizedMaxProfilePictureBytesUserFriendlyValue));
+            }
+
+            var OU = await _todolistRepository.FirstOrDefaultAsync((int)input.Id);
+
+            var URL = await UploadDocument(byteArray, "/Task/"+ OU.AutoCode,input.FileName,input.FileExtention,input.ContentType);
+
+            OU.FilePath = URL;
+            await _todolistRepository.UpdateAsync(OU);
+
+        }
+
+        public async Task<string> UploadDocument(byte[] files,string documentFolder,string FileName,string FileExtention,string ContentType)
+        {
+            var URL = "";
+
+            //https://developer.telerik.com/products/kendo-ui/file-uploads-azure-asp-angular/
+            // Connect to Azure
+            var container = await _blobMethods.SetUpContainer();
+
+                    FileName = documentFolder + "/" + FileName + FileExtention;
+
+                    var DisplayString = L("DocumentUploadedBy", UserManager.GetUserById((long)AbpSession.UserId).FullName, Clock.Now.ToLocalTime().ToString("ddd d MMM yyyy H:mm"));
+                    var MediaType = ContentType;
+
+
+                    // post to BlobStorage
+                    var metaData = new Dictionary<string, string>();
+                    metaData.Add("MediaType", MediaType);
+                    metaData.Add("TenantId", AbpSession.TenantId.ToString());
+                    metaData.Add("UserId", AbpSession.UserId.ToString());
+                    metaData.Add("DisplayString", DisplayString);
+                    metaData.Add("DocumentFolder", documentFolder);
+
+                    var blob = await _blobMethods.UploadFromByteArray(files, FileName, MediaType, metaData, "no-cache");
+
+                    // Get a reference to a blob 
+                    CloudBlockBlob blockBlob = container.GetBlockBlobReference(FileName);
+                    URL = blob.Uri.ToString();
+              
+            return URL;
+        }
 
         public async Task<GetApplicationCommentsForViewDto> GetApplicationCommentsForView(int id)
         {
@@ -863,6 +957,7 @@ namespace GRC.MRM
             await _todolistRepository.InsertAsync(todolist);
         }
 
+        [UnitOfWork]
         public async Task<object> Update(CreateOrEditTodolistDto1 input)
         {
             var todolist = await _todolistRepository.FirstOrDefaultAsync((int)input.Id);
@@ -932,13 +1027,19 @@ namespace GRC.MRM
                 {
                     documentManagement.Progress = progress;
                     await _projectFileRepository.UpdateAsync(documentManagement);
+
+                    var pfw = await _projectFileWorkflowRepository.FirstOrDefaultAsync(c => c.ProjectFileId == documentManagement.Id && c.UserId == AbpSession.UserId);
+                    pfw.Usability = input.Usability;
+                    pfw.Purpose = input.Purpose;
+                    pfw.Practicality = input.Practicality;
+                    await _projectFileWorkflowRepository.UpdateAsync(pfw);
                 }
             }
 
             return await _todolistRepository.FirstOrDefaultAsync(c=>c.Id==todolist.ParentId);
         }
 
-
+        [UnitOfWork]
         public async Task UpdateProgress(CreateOrEditTodolistDto1 input)
         {
             var todolist = await _todolistRepository.FirstOrDefaultAsync((int)input.Id);
@@ -968,6 +1069,7 @@ namespace GRC.MRM
 
         }
 
+        [UnitOfWork]
         public async Task<object> UpdateWeightage(UpdateWeightage input)
         {
 
@@ -1149,13 +1251,40 @@ namespace GRC.MRM
 
         }
 
-
-        public async Task<object> UpdateTaskProgress(int Id)
+        [UnitOfWork]
+        public async Task<object> UpdateTaskProgress(EntityDto input)
         {
-            return await _todolistRepository.FirstOrDefaultAsync(c => c.Id == (int)Id);
+            return await _todolistRepository.FirstOrDefaultAsync(c => c.Id == (int)input.Id);
         //    return await _todolistRepository.FirstOrDefaultAsync(c=>c.Id==todolist.ParentId);
          
         }
+
+        public async Task updateTaskHistory(UpdateHistory input)
+        {
+
+            var todolist = await _todolistRepository.FirstOrDefaultAsync((int)input.Id);
+            var taskHistory = todolist.TaskHistory != null
+       ? JsonConvert.DeserializeObject<List<HistoryItem>>(todolist.TaskHistory)
+       : new List<HistoryItem>();
+
+            // 3. Add the new history entry
+            foreach(var itm in input.TaskHistory)
+            { 
+                taskHistory.Add(new HistoryItem
+                {
+                    Time = itm.Time,
+                    Duration = itm.Duration,
+                    Description = itm.Description
+                });
+        }
+            todolist.TaskHistory = JsonConvert.SerializeObject(taskHistory);
+            await _todolistRepository.UpdateAsync(todolist);
+
+
+        }
+       
+
+
 
         [AbpAuthorize(AppPermissions.Pages_Todolists_Delete)]
         public async Task Delete(EntityDto input)

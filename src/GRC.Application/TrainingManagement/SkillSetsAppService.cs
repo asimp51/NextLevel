@@ -104,87 +104,102 @@ namespace GRC.TrainingManagement
                 .OrderBy(input.Sorting ?? "id asc")
                 .PageBy(input);
 
-            var skillSets = from o in pagedAndFilteredSkillSets
-                            join o1 in _skillsetCategoryRepository.GetAll() on o.SkillsetCategoryId equals o1.Id into j1
-                            from s1 in j1.DefaultIfEmpty()
+            // First get just the paged skill set IDs (fast database query)
+            var skillSetIds = await pagedAndFilteredSkillSets
+                .Select(o => o.Id)
+                .ToListAsync();
 
-                            join o3 in _lookup_userRepository.GetAll() on o.CreatorUserId equals o3.Id into j3
-                            from s3 in j3.DefaultIfEmpty()
-                            //join o4 in _lookup_userRepository.GetAll() on o.LastModifierUserId equals o4.Id into j4
-                            //from s4 in j4.DefaultIfEmpty()
+            // Get all skill set base data in one query
+            var skillSetsData = await (from o in _skillSetRepository.GetAll()
+                                       where skillSetIds.Contains(o.Id)
+                                       join o1 in _skillsetCategoryRepository.GetAll() on o.SkillsetCategoryId equals o1.Id into j1
+                                       from s1 in j1.DefaultIfEmpty()
+                                       join o3 in _lookup_userRepository.GetAll() on o.CreatorUserId equals o3.Id into j3
+                                       from s3 in j3.DefaultIfEmpty()
+                                       select new
+                                       {
+                                           o.Id,
+                                           o.Title,
+                                           o.Target,
+                                           o.TrainTo,
+                                           o.CompetencyMatrixId,
+                                           o.CreationTime,
+                                           o.CreatorUserId,
+                                           o.LastModificationTime,
+                                           o.LastModifierUserId,
+                                           o.SkillSetTrainings,
+                                           o.SkillSetRoles,
+                                           CategoryName = s1 == null ? "" : s1.Title,
+                                           CreatorName = s3 == null ? "" : s3.FullName
+                                       }).ToListAsync();
 
-                           let Trainings = _trainingRepository.GetAll().Where(c=> o.SkillSetTrainings.Where(e=>e.SkillSetId==o.Id).Select(d => d.TrainingId).Contains(c.Id)).ToList()
+            // Get all related data in optimized queries
+            var trainingData = await (from st in _skillSetTrainingRepository.GetAll()
+                                      where skillSetIds.Contains((int)st.SkillSetId)
+                                      join t in _trainingRepository.GetAll() on st.TrainingId equals t.Id
+                                      select new { st.SkillSetId, t.Title })
+                                     .ToListAsync();
 
-                            let Departments = _lookup_organizationUnitRepository.GetAll().Where(c => o.SkillSetRoles.Where(e=>e.SkillSetId== o.Id).Select(d=>d.OrganizationUnitId).Contains(c.Id)).ToList()
+            var departmentData = await (from sr in _skillSetRoleRepository.GetAll()
+                                        where skillSetIds.Contains(sr.SkillSetId)
+                                        join ou in _lookup_organizationUnitRepository.GetAll() on sr.OrganizationUnitId equals ou.Id
+                                        select new { sr.SkillSetId, ou.DisplayName })
+                                       .ToListAsync();
 
-                            let Designations = _ltdesignationRepository.GetAll().Where(c => o.SkillSetRoles.Where(e => e.SkillSetId == o.Id).Select(d => d.LTDesignationId).Contains(c.Id)).ToList()
+            var designationData = await (from sr in _skillSetRoleRepository.GetAll()
+                                         where skillSetIds.Contains(sr.SkillSetId)
+                                         join ld in _ltdesignationRepository.GetAll() on sr.LTDesignationId equals ld.Id
+                                         select new { sr.SkillSetId, ld.DesignationTitle })
+                                        .ToListAsync();
 
-                            let Users = _lookup_userRepository.GetAll().Where(c => o.SkillSetRoles.Where(e => e.SkillSetId == o.Id).Select(d => d.UserId).Contains(c.Id)).ToList()
+            var userData = await (from sr in _skillSetRoleRepository.GetAll()
+                                  where skillSetIds.Contains(sr.SkillSetId)
+                                  join u in _lookup_userRepository.GetAll() on sr.UserId equals u.Id
+                                  select new { sr.SkillSetId, u.FullName })
+                                  .ToListAsync();
 
-                            select new
-                            {
-
-                                o.Title,
-                                o.Target,
-                                o.TrainTo,
-                                Id = o.Id,
-                                o.CompetencyMatrixId,
-                                CategoryName = s1 == null || s1.Title == null ? "" : s1.Title.ToString(),
-                                TrainingCount= o.SkillSetTrainings.Count,
-                                SkillSetRoles = o.SkillSetRoles,
-                                o.CreationTime,
-                                o.CreatorUserId,
-                                o.LastModificationTime,
-                                o.LastModifierUserId,
-                                CreatorName = s3 == null || s3.FullName == null ? "" : s3.FullName.ToString(),
-                             //   ModifierName = s4 == null || s4.FullName == null ? "" : s4.FullName.ToString(),
-                                Trainings= Trainings,
-                                Departments = Departments, //string.Join(", ", Departments.Select(t => t.DisplayName)),
-                                Designations = Designations,//string.Join(", ", Designations.Select(t => t.DesignationTitle)),
-                                Users = Users //string.Join(", ", Users.Select(t => t.FullName))
-
-                            };
-
-            var totalCount = await filteredSkillSets.CountAsync();
-
-            var dbList = await skillSets.ToListAsync();
+            // Process in memory
             var results = new List<GetSkillSetForViewDto>();
 
-            foreach (var o in dbList)
+            foreach (var o in skillSetsData)
             {
+                var trainings = trainingData.Where(x => x.SkillSetId == o.Id).ToList();
+                var departments = departmentData.Where(x => x.SkillSetId == o.Id).ToList();
+                var designations = designationData.Where(x => x.SkillSetId == o.Id).ToList();
+                var users = userData.Where(x => x.SkillSetId == o.Id).ToList();
+
                 var res = new GetSkillSetForViewDto()
                 {
                     SkillSet = new SkillSetDto
                     {
-
                         Title = o.Title,
                         Target = o.Target,
                         TrainTo = o.TrainTo,
                         Id = o.Id,
-                        TrainingCount= o.TrainingCount,
+                        TrainingCount = o.SkillSetTrainings.Count,
                         CompetencyMatrixId = o.CompetencyMatrixId,
                         CreationTime = o.CreationTime,
                         CreatorUserId = o.CreatorUserId,
                         LastModificationTime = o.LastModificationTime,
                         LastModifierUserId = o.LastModifierUserId,
-                        CreatorName=o.CreatorName,
+                        CreatorName = o.CreatorName,
                         CategoryName = o.CategoryName,
-                      //  ModifierName = o.ModifierName,
-                        DesignationCount= o.SkillSetRoles.GroupBy(c => c.LTDesignationId).Count(),
-                        DepartmentCount= o.SkillSetRoles.GroupBy(c => c.OrganizationUnitId).Count(),
-                        PersonnelCount = o.SkillSetRoles.Select(c=>c.UserId).Count(),
-                        Trainings = string.Join(", ", o.Trainings.Select(t => t.Title)),
-                        OrganizationUnits = string.Join(", ", o.Departments.Select(t => t.DisplayName)),
-                        Designations= string.Join(", ", o.Designations.Select(t => t.DesignationTitle)),
-                        Users= string.Join(", ", o.Users.Select(t => t.FullName))
+                        DesignationCount = o.SkillSetRoles.Select(r => r.LTDesignationId).Distinct().Count(),
+                        DepartmentCount = o.SkillSetRoles.Select(r => r.OrganizationUnitId).Distinct().Count(),
+                        PersonnelCount = o.SkillSetRoles.Select(r => r.UserId).Distinct().Count(),
+                        Trainings = string.Join(", ", trainings.Select(t => t.Title).Distinct()),
+                        OrganizationUnits = string.Join(", ", departments.Select(d => d.DisplayName).Distinct()),
+                        Designations = string.Join(", ", designations.Select(d => d.DesignationTitle).Distinct()),
+                        Users = string.Join(", ", users.Select(u => u.FullName).Distinct())
                     },
-                         CategoryName = o.CategoryName,
-
+                    CategoryName = o.CategoryName
                 };
 
                 results.Add(res);
             }
+            var totalCount = await filteredSkillSets.CountAsync();
 
+          
             return new PagedResultDto<GetSkillSetForViewDto>(
                 totalCount,
                 results
