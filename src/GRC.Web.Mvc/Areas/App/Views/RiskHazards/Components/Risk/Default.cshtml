@@ -2790,11 +2790,17 @@ else
                 var id = this.id;
                 var hazard = $("#Hdesc" + id).val();
                 var activity = $("#PId").val();
+                            var descriptions = $('textarea[name*="[description]"]').map(function() {
+                return $(this).val().trim();
+            }).get();
+
+            // Join them with commas
+            var csvDescriptions = descriptions.join(', ');
                 abp.ui.setBusy();
 
                 debugger
                 e.stopImmediatePropagation();
-                var source = new EventSource(abp.appPath + "App/RiskHazards/GetPostEventMitigation?Hazard=" + hazard + "&Activity=" + activity);
+                                        var source = new EventSource(abp.appPath + "App/RiskHazards/GetPostEventMitigation?Hazard=" + hazard + "&Activity=" + activity + "&Controls=" + csvDescriptions);
 
                 source.onmessage = function (event) {
                     if (event.data == "lengthC" || event.data == 'lengthC' || event.data == "stopC" || event.data == 'stopC') {

@@ -533,7 +533,7 @@ namespace GRC.Web.Areas.App.Controllers
 
  
             ResultCollection<StreamingChatCompletionUpdate> completionUpdates = chatClient.CompleteChatStreaming(
-                new SystemChatMessage("The Assistant is equipped as an expert in enterprise risk management, well-versed in a multitude of risk assessment models and methodologies. When instructed to draft a contingency plan, please present it in a structured list format, with headings emphasized in bold. Begin with the title 'Contingency Plan,' formatted in bold and enlarged text. Ensure the contingency plan is concise, ideally not surpassing 300 words."),
+                new SystemChatMessage("The Assistant is equipped as an expert in enterprise risk management, well-versed in a multitude of risk assessment models and methodologies."),
          new UserChatMessage("Define the most severe and adverse outcome that could reasonably occur from the risk of " + Hazard + " related to " + Activity + " activity in 2-3 lines, considering the highest impact and highest likelihood, to evaluate maximum potential damage and develop mitigation strategies")
      );
 
@@ -604,7 +604,7 @@ namespace GRC.Web.Areas.App.Controllers
 
 
             ResultCollection<StreamingChatCompletionUpdate> completionUpdates = chatClient.CompleteChatStreaming(
-                new SystemChatMessage("The Assistant is equipped as an expert in enterprise risk management, well-versed in a multitude of risk assessment models and methodologies. When instructed to draft a contingency plan, please present it in a structured list format, with headings emphasized in bold. Begin with the title 'Contingency Plan,' formatted in bold and enlarged text. Ensure the contingency plan is concise, ideally not surpassing 300 words."),
+                new SystemChatMessage("The Assistant is equipped as an expert in enterprise risk management, well-versed in a multitude of risk assessment models and methodologies. When instructed to draft a contingency plan, please present it in a structured list format, with headings. Begin with the title 'Contingency Plan,' formatted in Capital letters. Ensure the contingency plan is concise, ideally not surpassing 400 words."),
          new UserChatMessage("Please create a contingency plan to be implemented in the case of a " + Hazard + " hazard arising during the " + Activity + " process or activity.")
      );
 
@@ -675,7 +675,7 @@ namespace GRC.Web.Areas.App.Controllers
 
             ResultCollection<StreamingChatCompletionUpdate> completionUpdates = chatClient.CompleteChatStreaming(
 
-             new UserChatMessage("Create a bow tie analysis consisting of  top six Causes (Threats) where the hazard is " + Hazard + " and the top event is " + Activity + ". Please provide your response in a number list and do not provide any additional comments (including top event) besides the number list for Causes (Threats).")
+             new UserChatMessage("Create a list of top six Causes (Threats) where the hazard is " + Hazard + " and the top event is " + Activity + ". Please provide your response in a number list and do not provide any additional comments (including top event) besides the number list for Causes (Threats).")
          );
 
             foreach (StreamingChatCompletionUpdate completionUpdate in completionUpdates)
@@ -745,7 +745,7 @@ namespace GRC.Web.Areas.App.Controllers
 
             ResultCollection<StreamingChatCompletionUpdate> completionUpdates = chatClient.CompleteChatStreaming(
 
-             new UserChatMessage("Create a bow tie analysis consisting of top six Consequence Events (Consequences) where the hazard is " + Hazard + " and the top event is " + Activity + ". Please provide your response in a number list and do not provide any additional comments (including top event) besides the number list for Consequence Events (Consequences).")
+             new UserChatMessage("Create a list of top six Consequence Events (Consequences) where the hazard is " + Hazard + " and the top event is " + Activity + ". Please provide your response in a number list and do not provide any additional comments (including top event) besides the number list for Consequence Events (Consequences).")
          );
 
             foreach (StreamingChatCompletionUpdate completionUpdate in completionUpdates)
@@ -787,7 +787,7 @@ namespace GRC.Web.Areas.App.Controllers
          
         }
 
-        public async Task GetPostEventMitigation(string Hazard, string Activity)
+        public async Task GetPostEventMitigation(string Hazard, string Activity,string Controls)
         {
 
             List<string> apiresult = new List<string>();
@@ -815,7 +815,7 @@ namespace GRC.Web.Areas.App.Controllers
 
             ResultCollection<StreamingChatCompletionUpdate> completionUpdates = chatClient.CompleteChatStreaming(
 
-             new UserChatMessage("Create a bow tie analysis consisting of top six Mitigation Measures (Barriers after the Top Event) where the hazard is " + Hazard + " and the top event is " + Activity + ". Please provide your response in a number list and do not provide any additional comments (including top event) besides the number list for Mitigation Measures (Barriers after the Top Event).")
+             new UserChatMessage("Create a list of top six Mitigation Measures (Barriers after the Top Event) where the hazard is " + Hazard + " and the top event is " + Activity + ".When suggesting mitigation measures Donot include "+ Controls +" Please provide your response in a number list and do not provide any additional comments (including top event) besides the number list for Mitigation Measures (Barriers after the Top Event).")
          );
 
             foreach (StreamingChatCompletionUpdate completionUpdate in completionUpdates)
