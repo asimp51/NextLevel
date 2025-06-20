@@ -916,12 +916,15 @@ namespace GRC.Web.Areas.App.Controllers
 
         //	return PartialView("_GetKR", agendaComments);
         //}
-        public async Task<IActionResult> Report(int id)
+        public async Task<IActionResult> Report()
         {
-            var output = await _objectivesAppService.GetAllData();
+            
             var report = new StrategyReport();
-       //   report.DataSource = new List<DashboardStrategyDto> { output };
+            report.Parameters["TenantId"].Value = AbpSession.TenantId ?? 0;
+            report.Parameters["UserId"].Value = AbpSession.UserId ?? 0;
+
             return View(report);
         }
+       
     }
 }

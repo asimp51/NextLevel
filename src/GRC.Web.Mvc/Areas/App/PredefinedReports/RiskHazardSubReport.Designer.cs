@@ -31,6 +31,7 @@
             this.components = new System.ComponentModel.Container();
             DevExpress.DataAccess.Sql.StoredProcQuery storedProcQuery1 = new DevExpress.DataAccess.Sql.StoredProcQuery();
             System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(RiskHazardSubReport));
+            DevExpress.DataAccess.Sql.StoredProcQuery storedProcQuery2 = new DevExpress.DataAccess.Sql.StoredProcQuery();
             this.Detail = new DevExpress.XtraReports.UI.DetailBand();
             this.xrTable1 = new DevExpress.XtraReports.UI.XRTable();
             this.xrTableRow1 = new DevExpress.XtraReports.UI.XRTableRow();
@@ -45,10 +46,11 @@
             this.xrSubreport1 = new DevExpress.XtraReports.UI.XRSubreport();
             this.DetailReport1 = new DevExpress.XtraReports.UI.DetailReportBand();
             this.Detail2 = new DevExpress.XtraReports.UI.DetailBand();
+            this.xrSubreport2 = new DevExpress.XtraReports.UI.XRSubreport();
             this.DetailReport2 = new DevExpress.XtraReports.UI.DetailReportBand();
             this.Detail3 = new DevExpress.XtraReports.UI.DetailBand();
             this.xrSubreport3 = new DevExpress.XtraReports.UI.XRSubreport();
-            this.xrSubreport2 = new DevExpress.XtraReports.UI.XRSubreport();
+            this.sqlDataSource2 = new DevExpress.DataAccess.Sql.SqlDataSource(this.components);
             ((System.ComponentModel.ISupportInitialize)(this.xrTable1)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this)).BeginInit();
             // 
@@ -127,6 +129,7 @@
             // 
             this.DetailReport.Bands.AddRange(new DevExpress.XtraReports.UI.Band[] {
             this.Detail1});
+            this.DetailReport.DataSource = this.sqlDataSource2;
             this.DetailReport.Level = 0;
             this.DetailReport.Name = "DetailReport";
             // 
@@ -141,7 +144,7 @@
             // 
             this.xrSubreport1.LocationFloat = new DevExpress.Utils.PointFloat(0F, 0F);
             this.xrSubreport1.Name = "xrSubreport1";
-            this.xrSubreport1.ParameterBindings.Add(new DevExpress.XtraReports.UI.ParameterBinding("projectId", null, "GetStrategy.objectiveProjectId"));
+            this.xrSubreport1.ParameterBindings.Add(new DevExpress.XtraReports.UI.ParameterBinding("projectId", null, "GetObjective.objectiveProjectId"));
             this.xrSubreport1.ReportSource = new GRC.Web.Areas.App.PredefinedReports.ProjectStrategySubReport();
             this.xrSubreport1.SizeF = new System.Drawing.SizeF(650F, 23F);
             // 
@@ -149,6 +152,7 @@
             // 
             this.DetailReport1.Bands.AddRange(new DevExpress.XtraReports.UI.Band[] {
             this.Detail2});
+            this.DetailReport1.DataSource = this.sqlDataSource2;
             this.DetailReport1.Level = 1;
             this.DetailReport1.Name = "DetailReport1";
             // 
@@ -159,10 +163,19 @@
             this.Detail2.HeightF = 23F;
             this.Detail2.Name = "Detail2";
             // 
+            // xrSubreport2
+            // 
+            this.xrSubreport2.LocationFloat = new DevExpress.Utils.PointFloat(10.00002F, 0F);
+            this.xrSubreport2.Name = "xrSubreport2";
+            this.xrSubreport2.ParameterBindings.Add(new DevExpress.XtraReports.UI.ParameterBinding("parrentObjectiveId", null, "GetObjective.ParentObjectiveId"));
+            this.xrSubreport2.ReportSource = new GRC.Web.Areas.App.PredefinedReports.ParrentObjectiveSubReport();
+            this.xrSubreport2.SizeF = new System.Drawing.SizeF(595.5555F, 23F);
+            // 
             // DetailReport2
             // 
             this.DetailReport2.Bands.AddRange(new DevExpress.XtraReports.UI.Band[] {
             this.Detail3});
+            this.DetailReport2.DataSource = this.sqlDataSource2;
             this.DetailReport2.Level = 2;
             this.DetailReport2.Name = "DetailReport2";
             // 
@@ -177,17 +190,19 @@
             // 
             this.xrSubreport3.LocationFloat = new DevExpress.Utils.PointFloat(0F, 0F);
             this.xrSubreport3.Name = "xrSubreport3";
-            this.xrSubreport3.ParameterBindings.Add(new DevExpress.XtraReports.UI.ParameterBinding("childObjectiveId", null, "GetStrategy.ParentObjectiveId"));
+            this.xrSubreport3.ParameterBindings.Add(new DevExpress.XtraReports.UI.ParameterBinding("childObjectiveId", null, "GetObjective.ParentObjectiveId"));
             this.xrSubreport3.ReportSource = new GRC.Web.Areas.App.PredefinedReports.ObjectiveChildSubReport();
             this.xrSubreport3.SizeF = new System.Drawing.SizeF(650F, 23F);
             // 
-            // xrSubreport2
+            // sqlDataSource2
             // 
-            this.xrSubreport2.LocationFloat = new DevExpress.Utils.PointFloat(10.00002F, 0F);
-            this.xrSubreport2.Name = "xrSubreport2";
-            this.xrSubreport2.ParameterBindings.Add(new DevExpress.XtraReports.UI.ParameterBinding("parrentObjectiveId", null, "GetStrategy.ParentObjectiveId"));
-            this.xrSubreport2.ReportSource = new GRC.Web.Areas.App.PredefinedReports.ParrentObjectiveSubReport();
-            this.xrSubreport2.SizeF = new System.Drawing.SizeF(595.5555F, 23F);
+            this.sqlDataSource2.ConnectionName = "Default";
+            this.sqlDataSource2.Name = "sqlDataSource2";
+            storedProcQuery2.Name = "GetObjective";
+            storedProcQuery2.StoredProcName = "GetObjective";
+            this.sqlDataSource2.Queries.AddRange(new DevExpress.DataAccess.Sql.SqlQuery[] {
+            storedProcQuery2});
+            this.sqlDataSource2.ResultSchemaSerializable = resources.GetString("sqlDataSource2.ResultSchemaSerializable");
             // 
             // RiskHazardSubReport
             // 
@@ -199,9 +214,10 @@
             this.DetailReport1,
             this.DetailReport2});
             this.ComponentStorage.AddRange(new System.ComponentModel.IComponent[] {
-            this.sqlDataSource1});
-            this.DataMember = "GetStrategy";
-            this.DataSource = this.sqlDataSource1;
+            this.sqlDataSource1,
+            this.sqlDataSource2});
+            this.DataMember = "GetObjective";
+            this.DataSource = this.sqlDataSource2;
             this.Margins = new System.Drawing.Printing.Margins(100, 100, 0, 54);
             this.Scripts.OnParametersRequestValueChanged = "RiskHazardSubReport_ParametersRequestValueChanged";
             this.Version = "22.1";
@@ -230,5 +246,6 @@
         private DevExpress.XtraReports.UI.DetailBand Detail3;
         private DevExpress.XtraReports.UI.XRSubreport xrSubreport3;
         private DevExpress.XtraReports.UI.XRSubreport xrSubreport2;
+        private DevExpress.DataAccess.Sql.SqlDataSource sqlDataSource2;
     }
 }
