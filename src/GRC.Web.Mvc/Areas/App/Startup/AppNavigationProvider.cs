@@ -340,6 +340,7 @@ namespace GRC.Web.Areas.App.Startup
                                       .AddItem(new MenuItemDefinition(AppPageNames.Common.RiskDashboard, L("Dashboard"), url: "App/Risks/Dashboard", icon: "fas fa-tachometer-alt", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Risks)))
 
                           .AddItem(new MenuItemDefinition(AppPageNames.Common.RiskAppetites, L("StrategyHub"), url: "App/RiskAppetites", icon: "fas fa-table", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Risks)))
+                    //    .AddItem(new MenuItemDefinition(AppPageNames.Common.RiskAppetites, L("StrategyHub"), url: "App/RiskAppetites", icon: "fas fa-table", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Risks)))
 
                           .AddItem(new MenuItemDefinition(AppPageNames.Common.RisksSetup, L("Setup"), url: "App/Risks/Setup", icon: "fa fa-wrench")))
 

@@ -599,27 +599,24 @@
                                             </div>
                                              </div>
                                             </div>
-                                            <div class="row mb-3">
-                                                <div class="col-md-12">
+                                            <div class="row row-backgroud mb-3">
+                                                <div class="col-md-4">
                                                     <label class="form-label">How clear and well-organized is this document?</label>
                                                     @Html.DropDownList("usability", new SelectList(Model.UsabilityList, "Value", "Text", (Model.IsEditMode ? Model.Todolist.Usability.ToString() : "")), new { @class = "form-control", @required = "required" })
 
                                                 </div>
-                                            </div>
-                                            <div class="row mb-3">
-                                                <div class="col-md-12">
-                                                    <label class="form-label">How easy is to implement or follow this document in your work?</label>
+                                                <div class="col-md-4">
+                                                    <label class="form-label">How easy is this document to implement in your work?</label>
                                                     @Html.DropDownList("practicality", new SelectList(Model.PracticalityList, "Value", "Text", (Model.IsEditMode ? Model.Todolist.Practicality.ToString() : "")), new { @class = "form-control", @required = "required" })
 
                                                 </div>
-                                            </div>
-                                            <div class="row">
-                                                <div class="col-md-12">
+                                                <div class="col-md-4">
                                                     <label class="form-label">How relevant is this document to you daily tasks or role?</label>
                                                     @Html.DropDownList("purpose", new SelectList(Model.PurposeList, "Value", "Text", (Model.IsEditMode ? Model.Todolist.Purpose.ToString() : "")), new { @class = "form-control", @required = "required" })
 
                                                 </div>
                                             </div>
+                                           
 
 
                                         </div>

@@ -43541,7 +43541,11 @@ body {
     padding-bottom: 10px;
     margin-bottom: 20px;
 }
-
+.row-backgroud {
+    background-color: #f1f3ff;
+    padding-bottom: 10px;
+    border-radius: 8px;
+}
 /*h1, h2, h3, h4 {
     color: var(--primary);
     margin-top: 0;
