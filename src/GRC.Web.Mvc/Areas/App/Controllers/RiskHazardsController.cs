@@ -33,6 +33,7 @@ using OpenAI.Chat;
 using System.ClientModel;
 using Newtonsoft.Json;
 using DevExpress.Data.Linq.Helpers;
+using Newtonsoft.Json.Linq;
 
 namespace GRC.Web.Areas.App.Controllers
 {
@@ -47,8 +48,8 @@ namespace GRC.Web.Areas.App.Controllers
         private readonly IRiskTypeExamplesAppService _riskTypeExamplesAppService;
         private readonly IProjectRisksAppService _projectRisksAppService;
         private readonly IConfigurationRoot _appConfiguration;
-
-        public RiskHazardsController(IAppConfigurationAccessor configurationAccessor, IProjectRisksAppService projectRisksAppService, IRiskTypeExamplesAppService riskTypeExamplesAppService, IRiskAppetitesAppService riskAppetitesAppService, IRiskMatrixesAppService riskMatrixesAppService, IRepository<User, long> userRepository, IRiskHazardsAppService riskHazardsAppService)
+        private readonly IRepository<RiskMatrix> _riskMatrixRepository;
+        public RiskHazardsController(IAppConfigurationAccessor configurationAccessor, IProjectRisksAppService projectRisksAppService, IRiskTypeExamplesAppService riskTypeExamplesAppService, IRiskAppetitesAppService riskAppetitesAppService, IRiskMatrixesAppService riskMatrixesAppService, IRepository<User, long> userRepository, IRiskHazardsAppService riskHazardsAppService,IRepository<RiskMatrix> riskMatrixRepository)
         {
             _riskHazardsAppService = riskHazardsAppService;
             _userRepository = userRepository;
@@ -57,6 +58,7 @@ namespace GRC.Web.Areas.App.Controllers
             _riskTypeExamplesAppService = riskTypeExamplesAppService;
             _projectRisksAppService = projectRisksAppService;
             _appConfiguration = configurationAccessor.Configuration;
+            _riskMatrixRepository = riskMatrixRepository;
         }
 
         public ActionResult Index()
@@ -895,7 +897,59 @@ namespace GRC.Web.Areas.App.Controllers
 
             return ViewComponent("Risk", new { Id = Id ,Type =Type, IsRisk= IsRisk });
         }
+        [HttpGet]
+        
+        public async Task<JsonResult> GetMatrix(int? matrixIdInt)
+        {
+            var rm = await _riskMatrixRepository.GetAsync((int)matrixIdInt);
 
+            // Deserialize the JSON string to JArray
+           // var matrixData = JArray.Parse(rm.ToString()); // or however your data is stored
+            var matrixData = JArray.Parse(rm.JsonData);
+            var likelihoodNames = new List<string>();
+            var consequenceNames = new List<string>();
+
+            // First row contains headers (Likelihood and Consequences)
+            // Second row contains consequence names (CTName)
+            if (matrixData.Count > 1)
+            {
+                foreach (var item in matrixData[1])
+                {
+                    var hiddenInputs = item["hiddenInputs"];
+                    if (hiddenInputs != null)
+                    {
+                        var id = item["id"]?.ToString().Trim();
+                        var ctName = hiddenInputs["CTName" + id]?.ToString();
+                        if (!string.IsNullOrEmpty(ctName))
+                        {
+                            consequenceNames.Add(ctName);
+                        }
+                    }
+                }
+            }
+
+            // Subsequent rows contain likelihood names (LHTName)
+            for (int i = 2; i < matrixData.Count; i++)
+            {
+                var firstItem = matrixData[i][0];
+                var hiddenInputs = firstItem["hiddenInputs"];
+                if (hiddenInputs != null)
+                {
+                    var id = firstItem["id"]?.ToString().Trim();
+                    var lhtName = hiddenInputs["LHTName" + id]?.ToString();
+                    if (!string.IsNullOrEmpty(lhtName))
+                    {
+                        likelihoodNames.Add(lhtName);
+                    }
+                }
+            }
+
+            return Json(new
+            {
+                LikelihoodNames = likelihoodNames,
+                ConsequenceNames = consequenceNames
+            });
+        }
         //public async Task<PartialViewResult> ViewRiskHazardModal(int id)
         //{
         //    var getRiskHazardForViewDto = await _riskHazardsAppService.GetRiskHazardForView(id);
