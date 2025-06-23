@@ -63,12 +63,12 @@
             this.xrTable2.Borders = ((DevExpress.XtraPrinting.BorderSide)((((DevExpress.XtraPrinting.BorderSide.Left | DevExpress.XtraPrinting.BorderSide.Top) 
             | DevExpress.XtraPrinting.BorderSide.Right) 
             | DevExpress.XtraPrinting.BorderSide.Bottom)));
-            this.xrTable2.LocationFloat = new DevExpress.Utils.PointFloat(0.4166179F, 0F);
+            this.xrTable2.LocationFloat = new DevExpress.Utils.PointFloat(0.4166073F, 0F);
             this.xrTable2.Name = "xrTable2";
             this.xrTable2.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 96F);
             this.xrTable2.Rows.AddRange(new DevExpress.XtraReports.UI.XRTableRow[] {
             this.xrTableRow2});
-            this.xrTable2.SizeF = new System.Drawing.SizeF(599.5833F, 48.61111F);
+            this.xrTable2.SizeF = new System.Drawing.SizeF(597.5F, 48.61111F);
             this.xrTable2.StylePriority.UseBorderColor = false;
             // 
             // xrTableRow2
@@ -127,11 +127,11 @@
             this.xrTableCell9.StylePriority.UseFont = false;
             this.xrTableCell9.StylePriority.UseTextAlignment = false;
             this.xrTableCell9.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleLeft;
-            this.xrTableCell9.Weight = 1.6696125029991371D;
+            this.xrTableCell9.Weight = 1.6255777920295047D;
             // 
             // TopMargin
             // 
-            this.TopMargin.HeightF = 34.02778F;
+            this.TopMargin.HeightF = 71.52778F;
             this.TopMargin.Name = "TopMargin";
             this.TopMargin.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
             this.TopMargin.TextAlignment = DevExpress.XtraPrinting.TextAlignment.TopLeft;
@@ -184,7 +184,7 @@
             this.DataMember = "Query";
             this.DataSource = this.sqlDataSource2;
             this.FilterString = "[Id] = ?projectId";
-            this.Margins = new System.Drawing.Printing.Margins(100, 100, 34, 43);
+            this.Margins = new System.Drawing.Printing.Margins(100, 100, 72, 43);
             this.Parameters.AddRange(new DevExpress.XtraReports.Parameters.Parameter[] {
             this.projectId,
             this.parameter1});

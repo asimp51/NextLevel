@@ -70,7 +70,7 @@
             this.xrTable4.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 96F);
             this.xrTable4.Rows.AddRange(new DevExpress.XtraReports.UI.XRTableRow[] {
             this.xrTableRow4});
-            this.xrTable4.SizeF = new System.Drawing.SizeF(573.8492F, 49.30555F);
+            this.xrTable4.SizeF = new System.Drawing.SizeF(571.7659F, 49.30555F);
             this.xrTable4.StylePriority.UseBackColor = false;
             this.xrTable4.StylePriority.UseBorderColor = false;
             this.xrTable4.StylePriority.UseFont = false;
@@ -89,7 +89,7 @@
             // 
             this.xrTableCell15.Multiline = true;
             this.xrTableCell15.Name = "xrTableCell15";
-            this.xrTableCell15.Weight = 0.51751372702633147D;
+            this.xrTableCell15.Weight = 0.80345045179295083D;
             // 
             // xrTableCell16
             // 
@@ -101,7 +101,7 @@
             this.xrTableCell16.StylePriority.UseFont = false;
             this.xrTableCell16.StylePriority.UseTextAlignment = false;
             this.xrTableCell16.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleLeft;
-            this.xrTableCell16.Weight = 2.1713247433648566D;
+            this.xrTableCell16.Weight = 1.885388018598237D;
             // 
             // xrTableCell17
             // 
@@ -119,7 +119,7 @@
             this.xrTableCell18.Multiline = true;
             this.xrTableCell18.Name = "xrTableCell18";
             this.xrTableCell18.StylePriority.UseFont = false;
-            this.xrTableCell18.Weight = 1.3808039852104816D;
+            this.xrTableCell18.Weight = 1.3324796222985591D;
             // 
             // xrPictureBox7
             // 
@@ -131,14 +131,14 @@
             // 
             // TopMargin
             // 
-            this.TopMargin.HeightF = 41.66667F;
+            this.TopMargin.HeightF = 49.30556F;
             this.TopMargin.Name = "TopMargin";
             this.TopMargin.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
             this.TopMargin.TextAlignment = DevExpress.XtraPrinting.TextAlignment.TopLeft;
             // 
             // BottomMargin
             // 
-            this.BottomMargin.HeightF = 50.69444F;
+            this.BottomMargin.HeightF = 36.11111F;
             this.BottomMargin.Name = "BottomMargin";
             this.BottomMargin.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
             this.BottomMargin.TextAlignment = DevExpress.XtraPrinting.TextAlignment.TopLeft;
@@ -176,7 +176,7 @@
             this.DataMember = "Query";
             this.DataSource = this.sqlDataSource1;
             this.FilterString = "[Id] = ?parrentObjectiveId";
-            this.Margins = new System.Drawing.Printing.Margins(100, 100, 42, 51);
+            this.Margins = new System.Drawing.Printing.Margins(100, 100, 49, 36);
             this.Parameters.AddRange(new DevExpress.XtraReports.Parameters.Parameter[] {
             this.parrentObjectiveId});
             this.Version = "22.1";
