@@ -227,71 +227,71 @@ namespace GRC.Web.Areas.App.Controllers
 
 
 
-        public async Task SWOTChat(string Scope)
-        {
-            var response = Response;
-            response.Headers.Add("Content-Type", "text/event-stream");
+        //public async Task SWOTChat(string Scope)
+        //{
+        //    var response = Response;
+        //    response.Headers.Add("Content-Type", "text/event-stream");
 
-            string endpoint = _appConfiguration["AzureOpenAI:EndPoint"];
-            string apiKey = _appConfiguration["AzureOpenAI:Key"];
-            AzureOpenAIClient azureClient;
+        //    string endpoint = _appConfiguration["AzureOpenAI:EndPoint"];
+        //    string apiKey = _appConfiguration["AzureOpenAI:Key"];
+        //    AzureOpenAIClient azureClient;
 
-            try
-            {
-                azureClient = new AzureOpenAIClient(new Uri(endpoint), new AzureKeyCredential(apiKey));
-            }
-            catch (Exception ex)
-            {
-                await response.WriteAsync($"data: Error initializing AzureOpenAIClient: {ex.Message}\n\n");
-                await response.Body.FlushAsync();
-                return;
-            }
+        //    try
+        //    {
+        //        azureClient = new AzureOpenAIClient(new Uri(endpoint), new AzureKeyCredential(apiKey));
+        //    }
+        //    catch (Exception ex)
+        //    {
+        //        await response.WriteAsync($"data: Error initializing AzureOpenAIClient: {ex.Message}\n\n");
+        //        await response.Body.FlushAsync();
+        //        return;
+        //    }
 
-            ChatClient chatClient = azureClient.GetChatClient("MyNextLevelAIDeployment");
+        //    ChatClient chatClient = azureClient.GetChatClient("MyNextLevelAIDeployment");
 
-            try
-            {
-                var completionUpdates = chatClient.CompleteChatStreaming(
-                    new UserChatMessage($"You are a Management Consultant assisting an organization named {Company}. " +
-                                        $"The organization is primarily involved in the business of {Scope} in the {Country}. " +
-                                        $"Please identify their interested parties (individual or group of people) who could impact the organization, " +
-                                        $"or the organization can impact them in both positive and negative terms. " +
-                                        $"Also list the needs and expectations of each interested party and the possible risks when the organization fails to meet their needs and expectations " +
-                                        $"and opportunities when the needs and expectations are met. " +
-                                        $"Your answer must be in an HTML table with thead and tbody format with six columns (S/No, Interested Parties, Needs and Expectations, Risks, Opportunities,Action).In action column give me delete <a> tag with i tag class fal fa-trash for every row")
-                );
+        //    try
+        //    {
+        //        var completionUpdates = chatClient.CompleteChatStreaming(
+        //            new UserChatMessage($"You are a Management Consultant assisting an organization named {Company}. " +
+        //                                $"The organization is primarily involved in the business of {Scope} in the {Country}. " +
+        //                                $"Please identify their interested parties (individual or group of people) who could impact the organization, " +
+        //                                $"or the organization can impact them in both positive and negative terms. " +
+        //                                $"Also list the needs and expectations of each interested party and the possible risks when the organization fails to meet their needs and expectations " +
+        //                                $"and opportunities when the needs and expectations are met. " +
+        //                                $"Your answer must be in an HTML table with thead and tbody format with six columns (S/No, Interested Parties, Needs and Expectations, Risks, Opportunities,Action).In action column give me delete <a> tag with i tag class fal fa-trash for every row")
+        //        );
 
-                // Write the opening table tag once
-                //   await response.WriteAsync("data: <table border='1'><thead><tr><th>S/No</th><th><img width='35px' src=\"/Images/engagement.png\" alt=\"Interested Parties\" />Interested Parties</th><th><img width='35px' src=\"/Images/needs.png\" alt=\"Needs and Expectations\" />Needs and Expectations</th><th><img width='35px' src=\"/Images/risk.png\" alt=\"Risks\" />Risks</th><th><img width='35px' src=\"/Images/opportunity.png\" alt=\"Opportunities\" />Opportunities</th></tr></thead><tbody>\n\n");
-                //   await response.Body.FlushAsync();
+        //        // Write the opening table tag once
+        //        //   await response.WriteAsync("data: <table border='1'><thead><tr><th>S/No</th><th><img width='35px' src=\"/Images/engagement.png\" alt=\"Interested Parties\" />Interested Parties</th><th><img width='35px' src=\"/Images/needs.png\" alt=\"Needs and Expectations\" />Needs and Expectations</th><th><img width='35px' src=\"/Images/risk.png\" alt=\"Risks\" />Risks</th><th><img width='35px' src=\"/Images/opportunity.png\" alt=\"Opportunities\" />Opportunities</th></tr></thead><tbody>\n\n");
+        //        //   await response.Body.FlushAsync();
 
-                foreach (var completionUpdate in completionUpdates)
-                {
-                    if (completionUpdate.FinishReason == ChatFinishReason.Stop)
-                    {
-                        // Write the closing table tag
-                        await response.WriteAsync("data: </tbody></table>\n\n");
-                        await response.Body.FlushAsync();
-                        return;
-                    }
+        //        foreach (var completionUpdate in completionUpdates)
+        //        {
+        //            if (completionUpdate.FinishReason == ChatFinishReason.Stop)
+        //            {
+        //                // Write the closing table tag
+        //                await response.WriteAsync("data: </tbody></table>\n\n");
+        //                await response.Body.FlushAsync();
+        //                return;
+        //            }
 
-                    foreach (var contentPart in completionUpdate.ContentUpdate)
-                    {
-                        if (!string.IsNullOrWhiteSpace(contentPart.Text))
-                        {
-                            // Stream the rows incrementally
-                            await response.WriteAsync($"data: {contentPart.Text}\n\n");
-                            await response.Body.FlushAsync();
-                        }
-                    }
-                }
-            }
-            catch (Exception ex)
-            {
-                await response.WriteAsync($"data: Error processing OpenAI response: {ex.Message}\n\n");
-                await response.Body.FlushAsync();
-            }
-        }
+        //            foreach (var contentPart in completionUpdate.ContentUpdate)
+        //            {
+        //                if (!string.IsNullOrWhiteSpace(contentPart.Text))
+        //                {
+        //                    // Stream the rows incrementally
+        //                    await response.WriteAsync($"data: {contentPart.Text}\n\n");
+        //                    await response.Body.FlushAsync();
+        //                }
+        //            }
+        //        }
+        //    }
+        //    catch (Exception ex)
+        //    {
+        //        await response.WriteAsync($"data: Error processing OpenAI response: {ex.Message}\n\n");
+        //        await response.Body.FlushAsync();
+        //    }
+        //}
 
 
         private async Task WriteStreamError(HttpResponse response, string errorMessage)
