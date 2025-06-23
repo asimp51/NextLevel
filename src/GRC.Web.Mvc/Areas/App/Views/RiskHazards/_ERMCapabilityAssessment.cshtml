@@ -1,542 +1,516 @@
-﻿<header>
-    <div class="container">
-        <h1>Enterprise Risk Management Capability Assessment</h1>
-        <p>Evaluate and improve your organization's ERM maturity</p>
-    </div>
-</header>
+﻿<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-error-bars@1.0.4"></script>
+
 <div class="container">
-    <ul class="nav nav-tabs" role="tablist">
-        <li class="nav-item"><a class="nav-link active" onclick="openTab('dashboard')" data-toggle="tab" href="#dashboard" role="tab">Dashboard</a></li>
-        <li class="nav-item"><a class="nav-link" onclick="openTab('new-assessment')" data-toggle="tab" href="#new-assessment" role="tab">New Assessment</a></li>
-        <li class="nav-item"><a class="nav-link" onclick="openTab('history')" data-toggle="tab" href="#history" role="tab">Assessment History</a></li>
-    </ul>
-    <div class="tab-content p-3">
-        <div class="tab-pane fade show active" id="dashboard" role="tabpanel">
-                <h2>ERM Maturity Dashboard</h2>
+    <div class="card">
+        <div class="tool-header">
+<h2><img src="https://cdn-icons-png.flaticon.com/128/12907/12907876.png" style="width: 60px;"/>Smart Risk Simulator</h2>    
+<p class="subtitle">Predicts risk probabilities with confidence intervals</p>
+        </div>
 
-                <div class="dashboard">
-                    <div class="dashboard-card">
-                        <h3>Current Maturity Level</h3>
-                        <div class="progress-chart">
-                            <div class="overall-score">
-                                <div id="current-score">--</div>
-                                <div id="current-level">Not assessed</div>
-                            </div>
-                            <div class="progress-bar">
-                                <div class="progress-fill" id="progress-fill"></div>
-                            </div>
-                        </div>
-                    </div>
+        <div>
+            <div class="form-group">
+                <label for="riskName" class="form-label">Risk Name</label>
+                <input type="text" id="riskName" class="form-control" value="" readonly>
+            </div>
 
-                    <div class="dashboard-card">
-                        <h3>Recent Assessments</h3>
-                        <ul class="assessment-list" id="recent-assessments">
-                            <li class="assessment-item" onclick="loadAssessment('1')">
-                                <h4>Q3 2023 Assessment</h4>
-                                <div class="assessment-meta">Completed on Oct 15, 2023 by ERM Team</div>
-                            </li>
-                            <li class="assessment-item" onclick="loadAssessment('2')">
-                                <h4>Q2 2023 Assessment</h4>
-                                <div class="assessment-meta">Completed on Jul 10, 2023 by ERM Team</div>
-                            </li>
-                        </ul>
-                    </div>
-
-                    <div class="dashboard-card">
-                        <h3>Maturity Progress</h3>
-                        <div class="progress-chart">
-                            <canvas id="maturity-trend-chart"></canvas>
-                        </div>
-                    </div>
-
-                    <div class="dashboard-card">
-                        <h3>Characteristic Scores</h3>
-                        <div class="progress-chart">
-                            <canvas id="characteristic-chart"></canvas>
-                        </div>
-                    </div>
+            <div class="form-row">
+                <div class="col-md-6">
+                    <label for="frequencyType" class="form-label">Frequency Input Type</label>
+                    <select id="frequencyType" class="form-control" onchange="toggleFrequencyInput()">
+                        <option value="past">Past Incidents</option>
+                        <option value="prediction">Predicted Rate</option>
+                        <option value="likelihood">Likelihood Level</option>
+                    </select>
                 </div>
-        </div>
-        <div class="tab-pane fade" id="new-assessment" role="tabpanel">
-                <h2>New ERM Capability Assessment</h2>
 
-                <form id="assessment-form" class="assessment-form">
-                    <div class="form-group">
-                        <label for="assessment-name">Assessment Name</label>
-                        <input type="text" id="assessment-name" class="form-control" required placeholder="e.g., Q4 2023 ERM Assessment">
-                    </div>
-
-                    <div class="form-group">
-                        <label for="assessment-team">Conducted By (Team)</label>
-                        <input type="text" id="assessment-team" class="form-control" required placeholder="e.g., ERM Team">
-                    </div>
-
-                    <h3>Maturity Assessment</h3>
-                    <p>Click on the statement that best describes your organization's current state for each characteristic:</p>
-
-                    <table class="maturity-matrix">
-                        <thead>
-                            <tr>
-                                <th>Key Characteristics</th>
-                                <th>Immature<br>(1)</th>
-                                <th>Aware<br>(2)</th>
-                                <th>Performed<br>(3)</th>
-                                <th>Managed<br>(4)</th>
-                                <th>Optimized<br>(5)</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr>
-                                <td class="characteristic-header">Risk Culture</td>
-                                <td class="maturity-cell immature-cell" data-char="risk-culture" data-level="1" onclick="selectCell(this)">Reactive approach, no risk awareness</td>
-                                <td class="maturity-cell aware-cell" data-char="risk-culture" data-level="2" onclick="selectCell(this)">Basic awareness among leadership</td>
-                                <td class="maturity-cell performed-cell" data-char="risk-culture" data-level="3" onclick="selectCell(this)">Risk discussions in some departments</td>
-                                <td class="maturity-cell managed-cell" data-char="risk-culture" data-level="4" onclick="selectCell(this)">Organization-wide risk awareness</td>
-                                <td class="maturity-cell optimized-cell" data-char="risk-culture" data-level="5" onclick="selectCell(this)">Risk-aware decision-making at all levels</td>
-                            </tr>
-                            <tr>
-                                <td class="characteristic-header">Process Maturity</td>
-                                <td class="maturity-cell immature-cell" data-char="process-maturity" data-level="1" onclick="selectCell(this)">No formal processes</td>
-                                <td class="maturity-cell aware-cell" data-char="process-maturity" data-level="2" onclick="selectCell(this)">Ad hoc risk assessments</td>
-                                <td class="maturity-cell performed-cell" data-char="process-maturity" data-level="3" onclick="selectCell(this)">Standardized but siloed processes</td>
-                                <td class="maturity-cell managed-cell" data-char="process-maturity" data-level="4" onclick="selectCell(this)">Enterprise-wide integrated processes</td>
-                                <td class="maturity-cell optimized-cell" data-char="process-maturity" data-level="5" onclick="selectCell(this)">Continuous process optimization</td>
-                            </tr>
-                            <tr>
-                                <td class="characteristic-header">Technology Use</td>
-                                <td class="maturity-cell immature-cell" data-char="technology-use" data-level="1" onclick="selectCell(this)">Manual spreadsheets or no tools</td>
-                                <td class="maturity-cell aware-cell" data-char="technology-use" data-level="2" onclick="selectCell(this)">Basic risk registers</td>
-                                <td class="maturity-cell performed-cell" data-char="technology-use" data-level="3" onclick="selectCell(this)">Departmental risk tools</td>
-                                <td class="maturity-cell managed-cell" data-char="technology-use" data-level="4" onclick="selectCell(this)">Integrated ERM platform</td>
-                                <td class="maturity-cell optimized-cell" data-char="technology-use" data-level="5" onclick="selectCell(this)">Advanced analytics and automation</td>
-                            </tr>
-                            <tr>
-                                <td class="characteristic-header">Strategic Alignment</td>
-                                <td class="maturity-cell immature-cell" data-char="strategic-alignment" data-level="1" onclick="selectCell(this)">No connection to strategy</td>
-                                <td class="maturity-cell aware-cell" data-char="strategic-alignment" data-level="2" onclick="selectCell(this)">Recognized as important but not linked</td>
-                                <td class="maturity-cell performed-cell" data-char="strategic-alignment" data-level="3" onclick="selectCell(this)">Some strategic risk identification</td>
-                                <td class="maturity-cell managed-cell" data-char="strategic-alignment" data-level="4" onclick="selectCell(this)">Risk-informed strategic planning</td>
-                                <td class="maturity-cell optimized-cell" data-char="strategic-alignment" data-level="5" onclick="selectCell(this)">Risk drives competitive advantage</td>
-                            </tr>
-                        </tbody>
-                    </table>
-
-                    <div class="form-group">
-                        <label for="assessment-notes">Additional Notes</label>
-                        <textarea id="assessment-notes" class="form-control" placeholder="Add any additional comments or observations about your ERM capability..."></textarea>
-                    </div>
-
-                    <button type="button" class="btn" onclick="calculateScore()">Calculate Score</button>
-                    <button type="button" class="btn btn-secondary" onclick="resetForm()">Reset</button>
-
-                    <div id="results-section" class="results-summary" style="display: none;">
-                        <h3>Assessment Results</h3>
-
-                        <div class="overall-score">
-                            <div id="overall-score-text">Your overall ERM maturity score is: <span id="score-value">0</span>/20</div>
-                            <div id="maturity-level">Maturity Level: <span id="level-text">Not assessed</span></div>
-                        </div>
-
-                        <h4>Characteristic Scores:</h4>
-                        <div class="characteristic-score">
-                            <div class="characteristic-name">Risk Culture: <span id="risk-culture-score">0</span>/5</div>
-                            <div class="score-bar">
-                                <div class="score-fill" id="risk-culture-bar" style="width: 0%"></div>
-                            </div>
-                        </div>
-                        <div class="characteristic-score">
-                            <div class="characteristic-name">Process Maturity: <span id="process-maturity-score">0</span>/5</div>
-                            <div class="score-bar">
-                                <div class="score-fill" id="process-maturity-bar" style="width: 0%"></div>
-                            </div>
-                        </div>
-                        <div class="characteristic-score">
-                            <div class="characteristic-name">Technology Use: <span id="technology-use-score">0</span>/5</div>
-                            <div class="score-bar">
-                                <div class="score-fill" id="technology-use-bar" style="width: 0%"></div>
-                            </div>
-                        </div>
-                        <div class="characteristic-score">
-                            <div class="characteristic-name">Strategic Alignment: <span id="strategic-alignment-score">0</span>/5</div>
-                            <div class="score-bar">
-                                <div class="score-fill" id="strategic-alignment-bar" style="width: 0%"></div>
-                            </div>
-                        </div>
-
-                        <div class="recommendations">
-                            <h4>Recommendations for Improvement:</h4>
-                            <div class="recommendation" id="recommendation-1"></div>
-                            <div class="recommendation" id="recommendation-2"></div>
-                            <div class="recommendation" id="recommendation-3"></div>
-                        </div>
-
-                        <button type="button" class="btn" onclick="saveAssessment()">Save Assessment</button>
-                    </div>
-                </form>
-        </div>
-        <div class="tab-pane fade" id="history" role="tabpanel">
-                <h2>Assessment History</h2>
-
-                <div class="filters">
-                    <div class="form-group">
-                        <label for="date-filter">Filter by Date:</label>
-                        <select id="date-filter" class="form-control">
-                            <option value="all">All Assessments</option>
-                            <option value="last-year">Last 12 Months</option>
-                            <option value="last-quarter">Last Quarter</option>
-                            <option value="last-month">Last Month</option>
-                        </select>
+                <div class="col-md-6" id="pastIncidentsGroup">
+                    <label for="pastIncidents" class="form-label">Incident Count</label>
+                    <div class="input-combo">
+                        <input type="number" id="pastIncidents" class="form-control" value="5" min="0">
+                        <span class="input-suffix">over</span>
+                        <input type="number" id="timePeriod" class="form-control" value="2" min="0.1" step="0.1">
+                        <span class="input-suffix">years</span>
                     </div>
                 </div>
 
-                <table class="maturity-matrix">
-                    <thead>
-                        <tr>
-                            <th>Assessment Name</th>
-                            <th>Date</th>
-                            <th>Conducted By</th>
-                            <th>Score</th>
-                            <th>Level</th>
-                            <th>Actions</th>
-                        </tr>
-                    </thead>
-                    <tbody id="assessment-history">
-                        <tr>
-                            <td>Q3 2023 Assessment</td>
-                            <td>Oct 15, 2023</td>
-                            <td>ERM Team</td>
-                            <td>14/20</td>
-                            <td>Managed</td>
-                            <td>
-                                <button class="btn" onclick="viewAssessment('1')">View</button>
-                                <button class="btn btn-secondary" onclick="editAssessment('1')">Edit</button>
-                            </td>
-                        </tr>
-                        <tr>
-                            <td>Q2 2023 Assessment</td>
-                            <td>Jul 10, 2023</td>
-                            <td>ERM Team</td>
-                            <td>11/20</td>
-                            <td>Performed</td>
-                            <td>
-                                <button class="btn" onclick="viewAssessment('2')">View</button>
-                                <button class="btn btn-secondary" onclick="editAssessment('2')">Edit</button>
-                            </td>
-                        </tr>
-                    </tbody>
-                </table>
+                <div class="col-md-6" id="predictedRateGroup" style="display: none;">
+                    <label for="predictedRate" class="form-label">Expected Frequency</label>
+                    <div class="input-combo">
+                        <input type="number" id="predictedRate" class="form-control" value="2.5" min="0" step="0.1">
+                        <span class="input-suffix">times/year</span>
+                    </div>
+                </div>
+
+                <div class="col-md-6" id="likelihoodGroup" style="display: none;">
+                    <label for="likelihood-1" class="form-label">Likelihood Level</label>
+                    <select id="likelihood-1" class="form-control">
+                        <option value="1">1 - Rare</option>
+                        <option value="2">2 - Unlikely</option>
+                        <option value="3">3 - Possible</option>
+                        <option value="4">4 - Likely</option>
+                        <option value="5">5 - Almost Certain</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-row mt-2">
+                <div class="col-md-6">
+                    <label for="consequence-1" class="form-label">Consequence Level</label>
+                    <select id="consequence-1" class="form-control">
+                        <option value="1">1 - Minor (First aid)</option>
+                        <option value="2">2 - Low (Medical treatment)</option>
+                        <option value="3">3 - Moderate (Lost time injury)</option>
+                        <option value="4">4 - Major (Hospitalization)</option>
+                        <option value="5">5 - Severe (Permanent disability)</option>
+                    </select>
+                </div>
+
+                <div class="col-md-6">
+                    <label for="simulations" class="form-label">Simulation Runs</label>
+                    <div class="input-combo">
+                        <input type="number" id="simulations" class="form-control" value="10000" min="1000" step="1000">
+                        <button class="reset-btn reset" title="Reset to recommended value">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+                                <path d="M3 3v5h5" />
+                            </svg>
+                        </button>
+                        <button class="info-tooltip" title="More runs increase accuracy but take longer">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="12" cy="12" r="10" />
+                                <path d="M12 16v-4" />
+                                <path d="M12 8h.01" />
+                            </svg>
+                        </button>
+                    </div>
+                    <div id="simulationAccuracy" class="form-hint">High confidence (±2%)</div>
+                </div>
+            </div>
+
+            <a class="primary-btn run mt-2">
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="btn-icon">
+                    <polygon points="5 3 19 12 5 21 5 3" />
+                </svg>
+                Simulate Risk
+            </a>
         </div>
+
     </div>
 
-   
+    <div class="card" id="resultsCard">
+        <div class="tool-header">
+            <h2 id="resultTitle">Simulation Results</h2>
+            <p class="subtitle">Forecast for <span id="resultRiskName"></span></p>
+        </div>
 
- 
+        <div class="results-summary">
+            <h3>Key Insights</h3>
+            <p>• <span class="metric" id="avgImpact"></span> expected annually</p>
+            <p>• <span class="metric" id="p90Impact"></span> in worst 10% of years</p>
+            <p>• <span class="metric" id="p95Impact"></span> in worst 5% of years</p>
+            <p><strong id="actionStatement"></strong></p>
+        </div>
 
+        <div class="confidence-band">
+            <h4>Prediction Confidence</h4>
+            <p id="confidenceValue">Calculating...</p>
+            <p>
+                <span class="confidence-marker" style="background: var(--confidence-high);"></span>
+                <strong>High Confidence (±1-3%)</strong> for frequencies >1 event/year<br>
+                <span class="confidence-marker" style="background: var(--confidence-low);"></span>
+                <strong>Moderate Confidence (±5-10%)</strong> for rare events
+            </p>
+            <p id="confidenceWarning" class="warning" style="display: none;">
+                ⚠️ For more precise results, consider increasing simulations
+            </p>
+        </div>
+
+        <div style="margin: 20px 0;">
+            <h3>
+                Risk Rating: <span id="riskScoreValue"></span>
+                <span id="riskLevelBadge" class="risk-level"></span>
+            </h3>
+            <p>Calculated as: Likelihood (<span id="likelihoodValue"></span>) × Consequence (<span id="consequenceValue"></span>)</p>
+        </div>
+
+        <canvas id="riskChart" height="250"></canvas>
+
+        <h3>Probability Distribution</h3>
+        <div id="percentilesTable" style="overflow-x: auto;"></div>
+    </div>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script>
-    // Sample data for the dashboard charts
-    const maturityTrendData = {
-        labels: ['Q1 2022', 'Q2 2022', 'Q3 2022', 'Q4 2022', 'Q1 2023', 'Q2 2023', 'Q3 2023'],
-        datasets: [{
-            label: 'ERM Maturity Score',
-            data: [8, 9, 10, 11, 12, 11, 14],
-            borderColor: '#1a5276',
-            backgroundColor: '#2980b9',
-            tension: 0.3,
-            fill: true
-        }]
-    };
+    let riskChart = null;
+    let userModifiedSimulations = false;
 
-    const characteristicData = {
-        labels: ['Risk Culture', 'Process Maturity', 'Technology Use', 'Strategic Alignment'],
-        datasets: [{
-            label: 'Current Scores',
-            data: [4, 3, 4, 3],
-            backgroundColor: [
-                '#1a5276',
-                '#2980b9',
-                '#3498db',
-                '#5dade2'
-            ],
-            borderWidth: 1
-        }]
-    };
-
-    // Initialize charts when the page loads
+    // Initialize the page
     document.addEventListener('DOMContentLoaded', function() {
-        // Maturity Trend Chart
-        const trendCtx = document.getElementById('maturity-trend-chart').getContext('2d');
-        new Chart(trendCtx, {
-            type: 'line',
-            data: maturityTrendData,
-            options: {
-                responsive: true,
-                plugins: {
-                    legend: {
-                        position: 'top',
-                    },
-                    tooltip: {
-                        callbacks: {
-                            label: function(context) {
-                                return `${context.dataset.label}: ${context.raw}/20`;
-                            }
-                        }
-                    }
-                },
-                scales: {
-                    y: {
-                        beginAtZero: true,
-                        max: 20,
-                        ticks: {
-                            callback: function(value) {
-                                return value + '/20';
-                            }
-                        }
-                    }
-                }
-            }
-        });
+        toggleFrequencyInput();
 
-        // Characteristic Chart
-        const charCtx = document.getElementById('characteristic-chart').getContext('2d');
-        new Chart(charCtx, {
-            type: 'bar',
-            data: characteristicData,
-            options: {
-                responsive: true,
-                plugins: {
-                    legend: {
-                        display: false
-                    },
-                    tooltip: {
-                        callbacks: {
-                            label: function(context) {
-                                return `${context.raw}/5`;
-                            }
-                        }
-                    }
-                },
-                scales: {
-                    y: {
-                        beginAtZero: true,
-                        max: 5,
-                        ticks: {
-                            callback: function(value) {
-                                return value + '/5';
-                            }
-                        }
-                    }
-                }
-            }
+        // Track manual changes to simulations input
+        document.getElementById("simulations").addEventListener("change", function() {
+            userModifiedSimulations = true;
+            const simulations = parseInt(this.value);
+            const incidentsPerYear = getIncidentsPerYear();
+            updateAccuracyIndicator(simulations, incidentsPerYear);
         });
-
-        // Set current score for dashboard
-        document.getElementById('current-score').textContent = '14/20';
-        document.getElementById('current-level').textContent = 'Managed';
-        document.getElementById('progress-fill').style.width = '70%';
     });
 
-    // Tab navigation
-    function openTab(tabId) {
-        const tabs = document.querySelectorAll('.tab');
-        const tabContents = document.querySelectorAll('.tab-content');
+    function toggleFrequencyInput() {
+        const type = document.getElementById("frequencyType").value;
 
-        tabs.forEach(tab => tab.classList.remove('active'));
-        tabContents.forEach(content => content.classList.remove('active'));
+        document.getElementById("pastIncidentsGroup").style.display = "none";
+        document.getElementById("predictedRateGroup").style.display = "none";
+        document.getElementById("likelihoodGroup").style.display = "none";
 
-        document.querySelector(`.tab[onclick="openTab('${tabId}')"]`).classList.add('active');
-        document.getElementById(tabId).classList.add('active');
-    }
-
-    // Assessment matrix selection
-    function selectCell(cell) {
-        const characteristic = cell.getAttribute('data-char');
-        const level = cell.getAttribute('data-level');
-
-        // Remove selected class from all cells in this characteristic row
-        const rowCells = document.querySelectorAll(`[data-char="${characteristic}"]`);
-        rowCells.forEach(c => c.classList.remove('selected'));
-
-        // Add selected class to clicked cell
-        cell.classList.add('selected');
-
-        // Update the score display for this characteristic
-        document.getElementById(`${characteristic}-score`).textContent = level;
-        document.getElementById(`${characteristic}-bar`).style.width = `${(level / 5) * 100}%`;
-    }
-
-    // Calculate overall score
-    function calculateScore() {
-        const characteristics = ['risk-culture', 'process-maturity', 'technology-use', 'strategic-alignment'];
-        let totalScore = 0;
-        let allSelected = true;
-
-        characteristics.forEach(char => {
-            const selectedCell = document.querySelector(`[data-char="${char}"].selected`);
-            if (selectedCell) {
-                totalScore += parseInt(selectedCell.getAttribute('data-level'));
-            } else {
-                allSelected = false;
-            }
-        });
-
-        if (!allSelected) {
-            alert('Please select a maturity level for all characteristics before calculating the score.');
-            return;
-        }
-
-        // Display results
-        document.getElementById('score-value').textContent = totalScore;
-        document.getElementById('results-section').style.display = 'block';
-
-        // Determine maturity level
-        let maturityLevel = '';
-        let levelText = '';
-
-        if (totalScore <= 5) {
-            maturityLevel = 'Immature';
-            levelText = 'Immature (Ad Hoc)';
-        } else if (totalScore <= 10) {
-            maturityLevel = 'Aware';
-            levelText = 'Aware (Initial)';
-        } else if (totalScore <= 15) {
-            maturityLevel = 'Performed';
-            levelText = 'Performed (Repeatable)';
-        } else if (totalScore <= 19) {
-            maturityLevel = 'Managed';
-            levelText = 'Managed (Defined)';
+        if (type === "past") {
+            document.getElementById("pastIncidentsGroup").style.display = "";
+        } else if (type === "prediction") {
+            document.getElementById("predictedRateGroup").style.display = "";
         } else {
-            maturityLevel = 'Optimized';
-            levelText = 'Optimized (Advanced)';
+            document.getElementById("likelihoodGroup").style.display = "";
         }
-
-        document.getElementById('level-text').textContent = levelText;
-
-        // Generate recommendations based on lowest scores
-        generateRecommendations();
-
-        // Scroll to results
-        document.getElementById('results-section').scrollIntoView({ behavior: 'smooth' });
     }
 
-    // Generate improvement recommendations
-    function generateRecommendations() {
-        const characteristics = [
-            { id: 'risk-culture', name: 'Risk Culture' },
-            { id: 'process-maturity', name: 'Process Maturity' },
-            { id: 'technology-use', name: 'Technology Use' },
-            { id: 'strategic-alignment', name: 'Strategic Alignment' }
-        ];
+    $(document).on("click",".reset",function(e) {
+      e.preventDefault();
 
-        // Get scores for each characteristic
-        const scores = characteristics.map(char => {
-            const selectedCell = document.querySelector(`[data-char="${char.id}"].selected`);
-            return {
-                id: char.id,
-                name: char.name,
-                score: selectedCell ? parseInt(selectedCell.getAttribute('data-level')) : 0
-            };
-        });
+      resetToRecommended();
+    })
 
-        // Sort by lowest scores
-        scores.sort((a, b) => a.score - b.score);
+    function resetToRecommended() {
+        const riskScore = calculateRiskScore();
+        const recommended = getRecommendedSimulations(riskScore);
+        document.getElementById("simulations").value = recommended;
+        userModifiedSimulations = false;
 
-        // Generate recommendations for the 3 lowest scores
-        for (let i = 0; i < 3; i++) {
-            const char = scores[i];
-            const recElement = document.getElementById(`recommendation-${i+1}`);
+        const incidentsPerYear = getIncidentsPerYear();
+        updateAccuracyIndicator(recommended, incidentsPerYear);
+    }
 
-            if (char && recElement) {
-                let recommendation = '';
+    function calculateRiskScore() {
+        const consequence = parseInt(document.getElementById("consequence-1").value);
+        const incidentsPerYear = getIncidentsPerYear();
 
-                switch(char.id) {
-                    case 'risk-culture':
-                        if (char.score <= 2) {
-                            recommendation = 'Develop and implement a risk awareness program for all employees, starting with leadership training.';
-                        } else if (char.score <= 3) {
-                            recommendation = 'Expand risk culture initiatives to all departments with targeted communication and training.';
-                        } else {
-                            recommendation = 'Embed risk awareness into performance metrics and decision-making processes at all levels.';
-                        }
-                        break;
-                    case 'process-maturity':
-                        if (char.score <= 2) {
-                            recommendation = 'Document basic risk management processes and establish clear roles and responsibilities.';
-                        } else if (char.score <= 3) {
-                            recommendation = 'Standardize risk processes across the organization and ensure consistent application.';
-                        } else {
-                            recommendation = 'Implement continuous improvement processes for risk management with regular reviews.';
-                        }
-                        break;
-                    case 'technology-use':
-                        if (char.score <= 2) {
-                            recommendation = 'Implement a centralized risk register tool to replace manual spreadsheets.';
-                        } else if (char.score <= 3) {
-                            recommendation = 'Evaluate and implement an integrated ERM platform to replace departmental tools.';
-                        } else {
-                            recommendation = 'Explore advanced analytics and automation features to enhance risk monitoring.';
-                        }
-                        break;
-                    case 'strategic-alignment':
-                        if (char.score <= 2) {
-                            recommendation = 'Begin including risk considerations in strategic planning sessions.';
-                        } else if (char.score <= 3) {
-                            recommendation = 'Develop a process for identifying and assessing strategic risks regularly.';
-                        } else {
-                            recommendation = 'Integrate risk-adjusted performance metrics into strategic decision-making.';
-                        }
-                        break;
+        let likelihood;
+        if (incidentsPerYear >= 3.0) likelihood = 5;
+        else if (incidentsPerYear >= 1.0) likelihood = 4;
+        else if (incidentsPerYear >= 0.3) likelihood = 3;
+        else if (incidentsPerYear > 0.05) likelihood = 2;
+        else likelihood = 1;
+
+        return likelihood * consequence;
+    }
+
+    function getIncidentsPerYear() {
+        const inputType = document.getElementById("frequencyType").value;
+
+        if (inputType === "past") {
+            const incidents = parseFloat(document.getElementById("pastIncidents").value);
+            const years = parseFloat(document.getElementById("timePeriod").value);
+            return incidents / years;
+        }
+        else if (inputType === "prediction") {
+            return parseFloat(document.getElementById("predictedRate").value);
+        }
+        else {
+            const level = parseInt(document.getElementById("likelihood-1").value);
+            return convertLikelihoodToRate(level);
+        }
+    }
+
+    function convertLikelihoodToRate(level) {
+        const rates = [0.05, 0.2, 0.5, 1.5, 4.0];
+        return rates[level - 1];
+    }
+
+    function getRecommendedSimulations(riskScore) {
+        if (riskScore <= 6) return 5000;
+        if (riskScore <= 12) return 10000;
+        return 50000;
+    }
+
+    function updateAccuracyIndicator(simulations, incidentsPerYear) {
+        let accuracy, precision;
+
+        if (simulations >= 50000) {
+            accuracy = "Very high";
+            precision = "±1%";
+        } else if (simulations >= 10000) {
+            accuracy = "High";
+            precision = "±2%";
+        } else if (simulations >= 5000) {
+            accuracy = "Moderate";
+            precision = "±5%";
+        } else {
+            accuracy = "Low";
+            precision = "±10%";
+        }
+
+        const warningElement = document.getElementById("confidenceWarning");
+        if (incidentsPerYear < 0.5 || simulations < 10000) {
+            warningElement.style.display = "block";
+        } else {
+            warningElement.style.display = "none";
+        }
+
+        document.getElementById("simulationAccuracy").textContent =
+            `${accuracy} confidence (${precision})`;
+    }
+
+    function poissonRandom(lambda) {
+        const L = Math.exp(-lambda);
+        let k = 0;
+        let p = 1;
+
+        do {
+            k++;
+            p *= Math.random();
+        } while (p > L);
+
+        return k - 1;
+    }
+
+    function getLikelihoodLabel(likelihood) {
+        const labels = ["Rare", "Unlikely", "Possible", "Likely", "Almost Certain"];
+        return labels[likelihood - 1];
+    }
+
+    function getRiskLevel(score) {
+        if (score <= 3) return "low";
+        else if (score <= 6) return "moderate";
+        else if (score <= 12) return "high";
+        else return "extreme";
+    }
+
+    function calculateConfidenceInterval(p, n) {
+        return 1.96 * Math.sqrt(p * (1 - p) / n);
+    }
+
+    function updateChart(data, riskName, riskScore) {
+        const ctx = document.getElementById("riskChart").getContext("2d");
+
+        const maxImpact = Math.max(...data);
+        const binSize = Math.max(1, Math.ceil(maxImpact / 10));
+        const bins = Array.from({length: 11}, (_, i) => i * binSize);
+        const histogram = new Array(bins.length - 1).fill(0);
+
+        data.forEach(value => {
+            for (let i = 0; i < bins.length - 1; i++) {
+                if (value >= bins[i] && value < bins[i + 1]) {
+                    histogram[i]++;
+                    break;
                 }
-
-                recElement.innerHTML = `<strong>${char.name}:</strong> ${recommendation}`;
             }
-        }
-    }
-
-    // Reset form
-    function resetForm() {
-        document.querySelectorAll('.maturity-cell').forEach(cell => {
-            cell.classList.remove('selected');
         });
 
-        document.getElementById('results-section').style.display = 'none';
-        document.getElementById('assessment-form').reset();
+        const total = data.length;
+        const percentages = histogram.map(count => count / total * 100);
+        const confIntervals = histogram.map(count => {
+            const p = count / total;
+            return calculateConfidenceInterval(p, total) * 100;
+        });
+
+        const labels = bins.slice(0, -1).map((bin, i) => {
+            const incidents = Math.round(bin / riskScore);
+            const nextIncidents = Math.round(bins[i+1] / riskScore);
+            if (i === bins.length - 2) {
+                return `${incidents}+ incidents`;
+            }
+            return `${incidents}-${nextIncidents} incidents`;
+        });
+
+        if (riskChart) {
+            riskChart.destroy();
+        }
+
+        riskChart = new Chart(ctx, {
+            type: "bar",
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: "Probability (%)",
+                    data: percentages,
+                    backgroundColor: "#341F97",
+                    borderColor: "#5A45B2",
+                    borderWidth: 1,
+                    errorBars: {
+                        "Probability (%)": {
+                            color: "#5A45B2",
+                            absolute: confIntervals
+                        }
+                    }
+                }]
+            },
+            options: {
+                responsive: true,
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        title: {
+                            display: true,
+                            text: "Probability (%)"
+                        },
+                        max: 100
+                    },
+                    x: {
+                        title: {
+                            display: true,
+                            text: "Number of Incidents per Year"
+                        }
+                    }
+                },
+                plugins: {
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                const ci = confIntervals[context.dataIndex].toFixed(1);
+                                return `${context.parsed.y.toFixed(1)}% (±${ci}%)`;
+                            }
+                        }
+                    }
+                }
+            }
+        });
     }
 
-    // Save assessment (in a real app, this would save to a database)
-    function saveAssessment() {
-        const assessmentName = document.getElementById('assessment-name').value;
-        const team = document.getElementById('assessment-team').value;
-        const notes = document.getElementById('assessment-notes').value;
-        const score = document.getElementById('score-value').textContent;
-        const level = document.getElementById('level-text').textContent;
+    function updatePercentilesTable(data, riskScore) {
+        let html = `
+            <table style="width: 100%; border-collapse: collapse; margin-top: 15px;">
+                <thead>
+                    <tr style="background-color: #341F97; color: white;">
+                        <th style="padding: 10px; text-align: left;">Percentile</th>
+                        <th style="padding: 10px; text-align: left;">Annual Risk Points</th>
+                        <th style="padding: 10px; text-align: left;">Equivalent Incidents</th>
+                        <th style="padding: 10px; text-align: left;">Interpretation</th>
+                    </tr>
+                </thead>
+                <tbody>
+        `;
 
-        // In a real application, you would save this to a database
-        // For this demo, we'll just show an alert
-        alert(`Assessment "${assessmentName}" saved successfully!\n\nScore: ${score}\nLevel: ${level}\n\nThank you, ${team}!`);
+        const percentiles = [10, 25, 50, 75, 90, 95, 99];
 
-        // Reset the form
-        resetForm();
+        percentiles.forEach(p => {
+            const value = data[Math.floor(data.length * p / 100)];
+            const incidents = Math.round(value / riskScore);
 
-        // Return to dashboard
-        openTab('dashboard');
+            let interpretation = '';
+            if (p <= 25) interpretation = 'Better than average year';
+            else if (p <= 75) interpretation = 'Typical year';
+            else if (p <= 90) interpretation = 'Bad year';
+            else interpretation = 'Worst-case scenario';
+
+            html += `
+                <tr style="border-bottom: 1px solid #ddd;">
+                    <td style="padding: 10px;">P${p}</td>
+                    <td style="padding: 10px;">${value.toFixed(1)}</td>
+                    <td style="padding: 10px;">~${incidents}</td>
+                    <td style="padding: 10px;">${interpretation}</td>
+                </tr>
+            `;
+        });
+
+        html += `</tbody></table>`;
+        document.getElementById("percentilesTable").innerHTML = html;
     }
 
-    // View assessment (demo function)
-    function viewAssessment(id) {
-        alert(`Viewing assessment ${id}. In a real application, this would show detailed results.`);
-    }
+     $(document).on("click",".run",function(e) {
+      e.preventDefault();
 
-    // Edit assessment (demo function)
-    function editAssessment(id) {
-        alert(`Editing assessment ${id}. In a real application, this would load the assessment for editing.`);
-        openTab('new-assessment');
-    }
+      runAnalysis();
+    })
 
-    // Load assessment (demo function)
-    function loadAssessment(id) {
-        alert(`Loading assessment ${id}. In a real application, this would display the assessment details.`);
+    function runAnalysis() {
+        // Get simulation count - respect user input if modified
+        debugger
+        var simulations;
+        if (userModifiedSimulations) {
+            simulations = parseInt(document.getElementById("simulations").value);
+        } else {
+            const riskScore = calculateRiskScore();
+            simulations = getRecommendedSimulations(riskScore);
+            document.getElementById("simulations").value = simulations;
+        }
+
+        // Get other input values
+        const riskName = document.getElementById("Htitle").textContent;
+        const consequence = parseInt(document.getElementById("consequence-1").value);
+        const incidentsPerYear = getIncidentsPerYear();
+
+        // Convert to likelihood level (1-5) for display
+        let likelihood;
+        if (incidentsPerYear >= 3.0) likelihood = 5;
+        else if (incidentsPerYear >= 1.0) likelihood = 4;
+        else if (incidentsPerYear >= 0.3) likelihood = 3;
+        else if (incidentsPerYear > 0.05) likelihood = 2;
+        else likelihood = 1;
+
+        // Risk score and level
+        const riskScore = likelihood * consequence;
+        const riskLevel = getRiskLevel(riskScore);
+
+        // Update accuracy indicator
+        updateAccuracyIndicator(simulations, incidentsPerYear);
+
+        // Monte Carlo simulation
+        const lambda = incidentsPerYear;
+        const results = [];
+
+        for (let i = 0; i < simulations; i++) {
+            const occurrences = poissonRandom(lambda);
+            const annualImpact = occurrences * riskScore;
+            results.push(annualImpact);
+        }
+
+        // Calculate statistics
+        results.sort((a, b) => a - b);
+        const avgImpact = results.reduce((a, b) => a + b, 0) / simulations;
+        const p50 = results[Math.floor(simulations * 0.5)];
+        const p75 = results[Math.floor(simulations * 0.75)];
+        const p90 = results[Math.floor(simulations * 0.9)];
+        const p95 = results[Math.floor(simulations * 0.95)];
+
+        // Calculate confidence for average impact
+        const avgProbability = avgImpact / riskScore / simulations;
+        const marginOfError = calculateConfidenceInterval(avgProbability, simulations) * 100;
+
+        // Update UI
+        document.getElementById("resultsCard").style.display = "block";
+      //  document.getElementById("resultTitle").textContent = `Simulation Results`;
+        document.getElementById("resultRiskName").textContent = riskName;
+
+        document.getElementById("avgImpact").textContent =
+            `${avgImpact.toFixed(1)} risk points (${Math.round(avgImpact/riskScore)} expected incidents)`;
+        document.getElementById("p90Impact").textContent =
+            `${p90.toFixed(1)} points in bad years (${Math.round(p90/riskScore)} incidents)`;
+        document.getElementById("p95Impact").textContent =
+            `${p95.toFixed(1)} points in worst years (${Math.round(p95/riskScore)} incidents)`;
+
+        document.getElementById("confidenceValue").textContent =
+            `Average estimate has ±${marginOfError.toFixed(1)}% margin of error (95% confidence)`;
+
+        let actionText = '';
+        if (riskLevel === 'extreme') {
+            actionText = 'Immediate action required - this is an extreme risk level.';
+        } else if (riskLevel === 'high') {
+            actionText = 'Priority risk - needs mitigation planning.';
+        } else {
+            actionText = 'Monitor risk - consider cost-effective controls.';
+        }
+        document.getElementById("actionStatement").textContent = actionText;
+
+        document.getElementById("riskScoreValue").textContent = riskScore;
+        document.getElementById("likelihoodValue").textContent =
+            `${likelihood}/5 (${getLikelihoodLabel(likelihood)})`;
+        document.getElementById("consequenceValue").textContent = `${consequence}/5`;
+
+        const riskLevelBadge = document.getElementById("riskLevelBadge");
+        riskLevelBadge.textContent = riskLevel.toUpperCase();
+        riskLevelBadge.className = `risk-level ${riskLevel}`;
+
+        updateChart(results, riskName, riskScore);
+        updatePercentilesTable(results, riskScore);
     }
 </script>

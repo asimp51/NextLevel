@@ -2046,8 +2046,8 @@ else
                         }
     }
                         <li class="nav-item"><a class="nav-link" data-toggle="tab" id="js8@(Model.RiskHazard.Id)" data-id="8" href="#js_pill_border_icon-8@(Model.RiskHazard.Id)">@L("EstimatedLossValues")</a></li>
-@*                         <li class="nav-item"><a class="nav-link" data-toggle="tab" id="js9@(Model.RiskHazard.Id)" data-id="9" href="#js_pill_border_icon-9@(Model.RiskHazard.Id)">@L("ERMCapabilityAssessment")</a></li>
- *@
+                        <li class="nav-item"><a class="nav-link" data-toggle="tab" id="js9@(Model.RiskHazard.Id)" data-id="9" href="#js_pill_border_icon-9@(Model.RiskHazard.Id)">@L("RiskSimulator")</a></li>
+
                     </ul>
                     <form name="RiskHazardInformationsForm@(Model.RiskHazard.Id)" role="form" novalidate class="form">
                         <input type="hidden" name="id" id="RiskHazardId" value="@Model.RiskHazard.Id" />
@@ -2698,10 +2698,10 @@ else
 
 
                             </div>
-                            @* <div class="tab-pane fade" id="js_pill_border_icon-9@(Model.RiskHazard.Id)" role="tabpanel">
+                            <div class="tab-pane fade" id="js_pill_border_icon-9@(Model.RiskHazard.Id)" role="tabpanel">
                                 @await Html.PartialAsync("_ERMCapabilityAssessment")
 
-                            </div> *@
+                            </div>
                     </form>
 
                 </div>
@@ -2736,6 +2736,7 @@ else
         </div>
 
              <script>
+                                 $("#riskName").val(document.getElementById("Htitle").textContent);
 
                              $('.modal').on('shown.bs.modal', function () {
                 var currentModalId = $(this).attr('id'); // Get the current modal's ID
@@ -2790,11 +2791,17 @@ else
                 var id = this.id;
                 var hazard = $("#Hdesc" + id).val();
                 var activity = $("#PId").val();
+                            var descriptions = $('textarea[name*="[description]"]').map(function() {
+                return $(this).val().trim();
+            }).get();
+
+            // Join them with commas
+            var csvDescriptions = descriptions.join(', ');
                 abp.ui.setBusy();
 
                 debugger
                 e.stopImmediatePropagation();
-                var source = new EventSource(abp.appPath + "App/RiskHazards/GetPostEventMitigation?Hazard=" + hazard + "&Activity=" + activity);
+                                        var source = new EventSource(abp.appPath + "App/RiskHazards/GetPostEventMitigation?Hazard=" + hazard + "&Activity=" + activity + "&Controls=" + csvDescriptions);
 
                 source.onmessage = function (event) {
                     if (event.data == "lengthC" || event.data == 'lengthC' || event.data == "stopC" || event.data == 'stopC') {
