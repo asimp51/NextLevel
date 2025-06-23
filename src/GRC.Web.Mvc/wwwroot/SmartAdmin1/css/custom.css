@@ -43542,24 +43542,24 @@ body {
     margin-bottom: 20px;
 }
 
-h1, h2, h3, h4 {
+/*h1, h2, h3, h4 {
     color: var(--primary);
     margin-top: 0;
-}
+}*/
 
 .subtitle {
     color: var(--primary-light);
-    font-weight: 500;
+    font-weight: 400;
     margin-top: -10px;
 }
 
-.input-group {
+/*.input-group {
     margin: 20px 0;
     display: flex;
     align-items: center;
     flex-wrap: wrap;
     gap: 10px;
-}
+}*/
 
 /*label {
     display: inline-block;
@@ -43567,12 +43567,12 @@ h1, h2, h3, h4 {
     font-weight: 500;
 }*/
 
-input, select {
+/*input, select {
     padding: 10px;
     border: 1px solid var(--border);
     border-radius: 6px;
     min-width: 120px;
-}
+}*/
 
 a.button {
     padding: 12px 24px;
@@ -43690,7 +43690,7 @@ a.button {
 
 .reset-btn {
     background: var(--primary-light);
-    padding: 10px;
+    padding: px;
     min-width: auto;
     text-decoration: none;
     display: inline-block;
@@ -43698,3 +43698,67 @@ a.button {
     border-radius: 6px;
     font-weight: 600;
 }
+
+
+.input-combo {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+    .input-combo .form-input {
+        flex: 1;
+        min-width: 60px;
+    }
+
+.input-suffix {
+    font-size: 13px;
+    color: #666;
+    white-space: nowrap;
+}
+
+.primary-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    background-color: #341F97;
+    color: white !important;
+    border: none;
+    padding: 12px 20px;
+    border-radius: var(--border-radius);
+    font-weight: 600;
+    font-size: 14px;
+    cursor: pointer;
+    transition: var(--transition);
+    width: 100%;
+}
+
+   
+
+.icon-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: none;
+    border: none;
+    color: white !important;
+    cursor: pointer;
+    transition: var(--transition);
+}
+
+    .icon-btn:hover {
+        background-color: var(--light-gray);
+        color: var(--primary-color);
+    }
+
+.form-hint {
+    font-size: 12px;
+    color: #666;
+    margin-top: 6px;
+    font-style: italic;
+}
+

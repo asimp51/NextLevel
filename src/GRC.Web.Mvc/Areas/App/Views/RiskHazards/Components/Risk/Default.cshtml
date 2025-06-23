@@ -2046,7 +2046,7 @@ else
                         }
     }
                         <li class="nav-item"><a class="nav-link" data-toggle="tab" id="js8@(Model.RiskHazard.Id)" data-id="8" href="#js_pill_border_icon-8@(Model.RiskHazard.Id)">@L("EstimatedLossValues")</a></li>
-                        <li class="nav-item"><a class="nav-link" data-toggle="tab" id="js9@(Model.RiskHazard.Id)" data-id="9" href="#js_pill_border_icon-9@(Model.RiskHazard.Id)">@L("SmartRiskAnalyzer")</a></li>
+                        <li class="nav-item"><a class="nav-link" data-toggle="tab" id="js9@(Model.RiskHazard.Id)" data-id="9" href="#js_pill_border_icon-9@(Model.RiskHazard.Id)">@L("RiskSimulator")</a></li>
 
                     </ul>
                     <form name="RiskHazardInformationsForm@(Model.RiskHazard.Id)" role="form" novalidate class="form">
@@ -2736,6 +2736,7 @@ else
         </div>
 
              <script>
+                                 $("#riskName").val(document.getElementById("Htitle").textContent);
 
                              $('.modal').on('shown.bs.modal', function () {
                 var currentModalId = $(this).attr('id'); // Get the current modal's ID

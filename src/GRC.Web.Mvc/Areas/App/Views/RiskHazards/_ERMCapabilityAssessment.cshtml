@@ -1,74 +1,101 @@
 ﻿<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-error-bars@1.0.4"></script>
 
-<div>
+<div class="container">
     <div class="card">
         <div class="tool-header">
-            <h1>Smart Risk Simulator</h1>
-            <p class="subtitle">Predicts risk probabilities with confidence intervals</p>
+<h2><img src="https://cdn-icons-png.flaticon.com/128/12907/12907876.png" style="width: 60px;"/>Smart Risk Simulator</h2>    
+<p class="subtitle">Predicts risk probabilities with confidence intervals</p>
         </div>
 
-        <div class="input-group">
-            <label for="riskName">Risk Name:</label>
-            <input type="text" id="riskName" value="Worker falling from ladder">
-        </div>
-
-        <div class="input-group">
-            <label for="frequencyType">Input Type:</label>
-            <select id="frequencyType" onchange="toggleFrequencyInput()">
-                <option value="past">Past Incidents</option>
-                <option value="prediction">Predicted Rate</option>
-                <option value="likelihood">Likelihood Level</option>
-            </select>
-        </div>
-
-        <div class="input-group" id="pastIncidentsGroup">
-            <label for="pastIncidents">Incident Count:</label>
-            <input type="number" id="pastIncidents" value="5" min="0">
-            <span>over</span>
-            <input type="number" id="timePeriod" value="2" min="0.1" step="0.1">
-            <span>years</span>
-        </div>
-
-        <div class="input-group" id="predictedRateGroup" style="display: none;">
-            <label for="predictedRate">Expected Frequency:</label>
-            <input type="number" id="predictedRate" value="2.5" min="0" step="0.1">
-            <span>times/year</span>
-        </div>
-
-        <div class="input-group" id="likelihoodGroup" style="display: none;">
-            <label for="likelihood-1">Likelihood Level:</label>
-            <select id="likelihood-1">
-                <option value="1">1 - Rare</option>
-                <option value="2">2 - Unlikely</option>
-                <option value="3">3 - Possible</option>
-                <option value="4">4 - Likely</option>
-                <option value="5">5 - Almost Certain</option>
-            </select>
-        </div>
-
-        <div class="input-group">
-            <label for="consequence-1">consequence Level:</label>
-            <select id="consequence-1">
-                <option value="1">1 - Minor (First aid)</option>
-                <option value="2">2 - Low (Medical treatment)</option>
-                <option value="3">3 - Moderate (Lost time injury)</option>
-                <option value="4">4 - Major (Hospitalization)</option>
-                <option value="5">5 - Severe (Permanent disability)</option>
-            </select>
-        </div>
-
-        <div class="input-group">
-            <label for="simulations">Simulation Runs:</label>
-            <div class="simulation-control">
-                <input type="number" id="simulations" value="10000" min="1000" step="1000">
-                <a href="#" class="reset-btn reset"  title="Reset to recommended value">⟳</a>
-                <span class="info-tooltip" title="More runs increase accuracy but take longer">i</span>
+        <div>
+            <div class="form-group">
+                <label for="riskName" class="form-label">Risk Name</label>
+                <input type="text" id="riskName" class="form-control" value="" readonly>
             </div>
-            <div id="simulationAccuracy" class="input-hint">High confidence (±2%)</div>
+
+            <div class="form-row">
+                <div class="col-md-6">
+                    <label for="frequencyType" class="form-label">Frequency Input Type</label>
+                    <select id="frequencyType" class="form-control" onchange="toggleFrequencyInput()">
+                        <option value="past">Past Incidents</option>
+                        <option value="prediction">Predicted Rate</option>
+                        <option value="likelihood">Likelihood Level</option>
+                    </select>
+                </div>
+
+                <div class="col-md-6" id="pastIncidentsGroup">
+                    <label for="pastIncidents" class="form-label">Incident Count</label>
+                    <div class="input-combo">
+                        <input type="number" id="pastIncidents" class="form-control" value="5" min="0">
+                        <span class="input-suffix">over</span>
+                        <input type="number" id="timePeriod" class="form-control" value="2" min="0.1" step="0.1">
+                        <span class="input-suffix">years</span>
+                    </div>
+                </div>
+
+                <div class="col-md-6" id="predictedRateGroup" style="display: none;">
+                    <label for="predictedRate" class="form-label">Expected Frequency</label>
+                    <div class="input-combo">
+                        <input type="number" id="predictedRate" class="form-control" value="2.5" min="0" step="0.1">
+                        <span class="input-suffix">times/year</span>
+                    </div>
+                </div>
+
+                <div class="col-md-6" id="likelihoodGroup" style="display: none;">
+                    <label for="likelihood-1" class="form-label">Likelihood Level</label>
+                    <select id="likelihood-1" class="form-control">
+                        <option value="1">1 - Rare</option>
+                        <option value="2">2 - Unlikely</option>
+                        <option value="3">3 - Possible</option>
+                        <option value="4">4 - Likely</option>
+                        <option value="5">5 - Almost Certain</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-row mt-2">
+                <div class="col-md-6">
+                    <label for="consequence-1" class="form-label">Consequence Level</label>
+                    <select id="consequence-1" class="form-control">
+                        <option value="1">1 - Minor (First aid)</option>
+                        <option value="2">2 - Low (Medical treatment)</option>
+                        <option value="3">3 - Moderate (Lost time injury)</option>
+                        <option value="4">4 - Major (Hospitalization)</option>
+                        <option value="5">5 - Severe (Permanent disability)</option>
+                    </select>
+                </div>
+
+                <div class="col-md-6">
+                    <label for="simulations" class="form-label">Simulation Runs</label>
+                    <div class="input-combo">
+                        <input type="number" id="simulations" class="form-control" value="10000" min="1000" step="1000">
+                        <button class="reset-btn reset" title="Reset to recommended value">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+                                <path d="M3 3v5h5" />
+                            </svg>
+                        </button>
+                        <button class="info-tooltip" title="More runs increase accuracy but take longer">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="12" cy="12" r="10" />
+                                <path d="M12 16v-4" />
+                                <path d="M12 8h.01" />
+                            </svg>
+                        </button>
+                    </div>
+                    <div id="simulationAccuracy" class="form-hint">High confidence (±2%)</div>
+                </div>
+            </div>
+
+            <a class="primary-btn run mt-2">
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="btn-icon">
+                    <polygon points="5 3 19 12 5 21 5 3" />
+                </svg>
+                Simulate Risk
+            </a>
         </div>
 
-        <a href="#" class="button run">Simulate Risk</a>
     </div>
 
     <div class="card" id="resultsCard">
@@ -139,11 +166,11 @@
         document.getElementById("likelihoodGroup").style.display = "none";
 
         if (type === "past") {
-            document.getElementById("pastIncidentsGroup").style.display = "flex";
+            document.getElementById("pastIncidentsGroup").style.display = "";
         } else if (type === "prediction") {
-            document.getElementById("predictedRateGroup").style.display = "flex";
+            document.getElementById("predictedRateGroup").style.display = "";
         } else {
-            document.getElementById("likelihoodGroup").style.display = "flex";
+            document.getElementById("likelihoodGroup").style.display = "";
         }
     }
 
@@ -408,7 +435,7 @@
         }
 
         // Get other input values
-        const riskName = document.getElementById("riskName").value;
+        const riskName = document.getElementById("Htitle").textContent;
         const consequence = parseInt(document.getElementById("consequence-1").value);
         const incidentsPerYear = getIncidentsPerYear();
 
@@ -451,7 +478,7 @@
 
         // Update UI
         document.getElementById("resultsCard").style.display = "block";
-        document.getElementById("resultTitle").textContent = `Simulation Results: ${riskName}`;
+      //  document.getElementById("resultTitle").textContent = `Simulation Results`;
         document.getElementById("resultRiskName").textContent = riskName;
 
         document.getElementById("avgImpact").textContent =

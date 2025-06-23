@@ -357,7 +357,7 @@
 	  <text name="ReportingTo">Reporting To</text>
 	  <text name="OtherManagers">Other Manager(s)</text>
 	  <text name="ERMCapabilityAssessment">ERM Capability Assessment</text>
-	  <text name="SmartRiskAnalyzer">Smart Risk Analyzer</text>
+	  <text name="RiskSimulator">Risk Simulator</text>
 
 
 	  <text name="CreateNewTraining">Create new training</text>
