@@ -950,6 +950,7 @@ namespace GRC.Web.Areas.App.Controllers
                 ConsequenceNames = consequenceNames
             });
         }
+       
         //public async Task<PartialViewResult> ViewRiskHazardModal(int id)
         //{
         //    var getRiskHazardForViewDto = await _riskHazardsAppService.GetRiskHazardForView(id);

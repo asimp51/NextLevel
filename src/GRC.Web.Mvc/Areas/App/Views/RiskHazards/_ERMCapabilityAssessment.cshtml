@@ -46,11 +46,11 @@
                 <div class="col-md-6" id="likelihoodGroup" style="display: none;">
                     <label for="likelihood-1" class="form-label">Likelihood Level</label>
                     <select id="likelihood-1" class="form-control">
-                        <option value="1">1 - Rare</option>
+                      @*   <option value="1">1 - Rare</option>
                         <option value="2">2 - Unlikely</option>
                         <option value="3">3 - Possible</option>
                         <option value="4">4 - Likely</option>
-                        <option value="5">5 - Almost Certain</option>
+                        <option value="5">5 - Almost Certain</option> *@
                     </select>
                 </div>
             </div>
@@ -59,11 +59,11 @@
                 <div class="col-md-6">
                     <label for="consequence-1" class="form-label">Consequence Level</label>
                     <select id="consequence-1" class="form-control">
-                        <option value="1">1 - Minor (First aid)</option>
+                       @*  <option value="1">1 - Minor (First aid)</option>
                         <option value="2">2 - Low (Medical treatment)</option>
                         <option value="3">3 - Moderate (Lost time injury)</option>
                         <option value="4">4 - Major (Hospitalization)</option>
-                        <option value="5">5 - Severe (Permanent disability)</option>
+                        <option value="5">5 - Severe (Permanent disability)</option> *@
                     </select>
                 </div>
 
@@ -147,7 +147,10 @@
 <script>
     let riskChart = null;
     let userModifiedSimulations = false;
-
+    var matricxId = $("#riskMatrixToolId").val()
+            debugger
+            getMatrixConsequences(matricxId)
+    debugger
     // Initialize the page
     document.addEventListener('DOMContentLoaded', function() {
         toggleFrequencyInput();
@@ -158,11 +161,46 @@
             const simulations = parseInt(this.value);
             const incidentsPerYear = getIncidentsPerYear();
             updateAccuracyIndicator(simulations, incidentsPerYear);
+            
         });
-    });
-
-    function toggleFrequencyInput() {
+    });function getMatrixConsequences(matricxId)
+    {
         debugger
+        const matrixIdInt = parseInt(matricxId, 10);
+         $.ajax({
+
+                                    url: abp.appPath + 'App/RiskHazards/GetMatrix',
+                                    type: "GET",
+                                    data: { matrixIdInt: matrixIdInt },
+                                    contentType: 'application/json',
+                                    success: function (response) {
+                                        debugger
+                                        if (response && response.result && response.result.consequenceNames) {
+        populateConsequenceDropdown(response.result.consequenceNames);
+    } else {
+        console.error('Invalid response structure', response);
+        // Optional: Provide fallback empty array
+        populateConsequenceDropdown([]);
+    }
+
+                                    },
+                                    error: function (data) { $(".error").show().html('Oops! Something went wrong! The error has been registered into our system and will be solved as soon as possible.'); }
+                                });
+    }
+        function populateConsequenceDropdown(consequenceNames) {
+            debugger
+        const dropdown = document.getElementById("consequence-1");
+        dropdown.innerHTML = ''; // Clear existing options
+        const namesArray = Array.isArray(consequenceNames) ? consequenceNames : [];
+        consequenceNames.forEach((name, index) => {
+            const option = document.createElement("option");
+            option.value = index + 1;
+            option.text = `${name}`;
+            dropdown.appendChild(option);
+        });
+    }
+    function toggleFrequencyInput() {
+        
         const type = document.getElementById("frequencyType").value;
 
         document.getElementById("pastIncidentsGroup").style.display = "none";
@@ -212,7 +250,16 @@
         likelihoodNames.forEach((name, index) => {
             const option = document.createElement("option");
             option.value = index + 1;
-            option.text = `${name}`;
+            // Customize text based on ID
+        let displayText = name;
+        if (option.value == 1) {
+            displayText = "low";
+        } else if (option.value == 2) {
+            displayText = "high";
+        }
+
+        option.text = displayText;
+         //   option.text = `${name}`;
             dropdown.appendChild(option);
         });
     }
@@ -233,6 +280,7 @@
     }
 
     function calculateRiskScore() {
+        debugger
         const consequence = parseInt(document.getElementById("consequence-1").value);
         const incidentsPerYear = getIncidentsPerYear();
 
@@ -333,8 +381,9 @@
     }
 
     function updateChart(data, riskName, riskScore) {
+        debugger
         const ctx = document.getElementById("riskChart").getContext("2d");
-
+        debugger
         const maxImpact = Math.max(...data);
         const binSize = Math.max(1, Math.ceil(maxImpact / 10));
         const bins = Array.from({length: 11}, (_, i) => i * binSize);
@@ -552,7 +601,7 @@
         const riskLevelBadge = document.getElementById("riskLevelBadge");
         riskLevelBadge.textContent = riskLevel.toUpperCase();
         riskLevelBadge.className = `risk-level ${riskLevel}`;
-
+        debugger
         updateChart(results, riskName, riskScore);
         updatePercentilesTable(results, riskScore);
     }
