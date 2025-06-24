@@ -177,6 +177,7 @@
                                         debugger
                                         if (response && response.result && response.result.consequenceNames) {
         populateConsequenceDropdown(response.result.consequenceNames);
+        populateLikelihoodDropdown(response.result.likelihoodNames);
     } else {
         console.error('Invalid response structure', response);
         // Optional: Provide fallback empty array
@@ -213,36 +214,13 @@
             document.getElementById("predictedRateGroup").style.display = "";
         } else {
             document.getElementById("likelihoodGroup").style.display = "";
-            var matricxId = $("#riskMatrixToolId").val()
+         
             debugger
-            getMatrix(matricxId)
+          
         }
     }
-    function getMatrix(matricxId)
-    {
-        debugger
-        const matrixIdInt = parseInt(matricxId, 10);
-         $.ajax({
-                                   
-                                    url: abp.appPath + 'App/RiskHazards/GetMatrix',
-                                    type: "GET",
-                                    data: { matrixIdInt: matrixIdInt },
-                                    contentType: 'application/json',
-                                    success: function (response) {
-                                        debugger
-                                        if (response && response.result && response.result.likelihoodNames) {
-        populateLikelihoodDropdown(response.result.likelihoodNames);
-    } else {
-        console.error('Invalid response structure', response);
-        // Optional: Provide fallback empty array
-        populateLikelihoodDropdown([]);
-    }
-                                        
-                                    },
-                                    error: function (data) { $(".error").show().html('Oops! Something went wrong! The error has been registered into our system and will be solved as soon as possible.'); }
-                                });
-    }
-        function populateLikelihoodDropdown(likelihoodNames) {
+    
+    function populateLikelihoodDropdown(likelihoodNames) {
             debugger
         const dropdown = document.getElementById("likelihood-1");
         dropdown.innerHTML = ''; // Clear existing options

@@ -107,7 +107,7 @@
             this.xrTableCell6.StylePriority.UseFont = false;
             this.xrTableCell6.StylePriority.UseTextAlignment = false;
             this.xrTableCell6.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleLeft;
-            this.xrTableCell6.Weight = 2.9620723543410556D;
+            this.xrTableCell6.Weight = 2.9222573101552722D;
             // 
             // xrTableCell3
             // 
@@ -117,7 +117,7 @@
             this.xrTableCell3.StylePriority.UseFont = false;
             this.xrTableCell3.StylePriority.UseTextAlignment = false;
             this.xrTableCell3.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleLeft;
-            this.xrTableCell3.Weight = 1.1479713065197266D;
+            this.xrTableCell3.Weight = 1.1438276287933975D;
             // 
             // xrTableCell9
             // 
@@ -127,7 +127,7 @@
             this.xrTableCell9.StylePriority.UseFont = false;
             this.xrTableCell9.StylePriority.UseTextAlignment = false;
             this.xrTableCell9.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleLeft;
-            this.xrTableCell9.Weight = 1.6255777920295047D;
+            this.xrTableCell9.Weight = 1.6695365139416174D;
             // 
             // TopMargin
             // 
