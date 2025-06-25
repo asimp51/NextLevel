@@ -216,7 +216,7 @@ else
                     status: status
                 }).done(function (data) {
                     abp.notify.info(app.localize('SavedSuccessfully'));
-                                    $(".progress-percentage").text(data.progress);
+                                    $(".progress-percentage").text(data.progress + "%");
 
                  abp.event.trigger('app.UpdateTodoVC', { TaskId: parentId, ModuleId: $('#ModuleId').val() });
                     abp.event.trigger('app.updateDatatable' + parentId);

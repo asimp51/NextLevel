@@ -756,6 +756,10 @@ namespace GRC.MRM
 
 
                 }
+                if(todolist.DueDate==null)
+                {
+                    input.Weightage = 2;
+                }
                 ObjectMapper.Map(input, todolist);
                 // await _todoAssigneeRepository.HardDeleteAsync(c => c.TodolistId == input.Id);
                 // await CurrentUnitOfWork.SaveChangesAsync();
