@@ -1196,7 +1196,7 @@ namespace GRC.Web.Areas.App.Controllers
                 WitnessDesignationName3 = getIncidentForViewDto.WitnessDesignationName3,
                 WitnessDesignationName4 = getIncidentForViewDto.WitnessDesignationName4,
                 WitnessDesignationName5 = getIncidentForViewDto.WitnessDesignationName5,
-                TenantId = getIncidentForViewDto.TenantId,
+                TenantId = AbpSession.TenantId,
                 UserId = AbpSession.UserId,
                 IncidentInjury = getIncidentForViewDto.IncidentInjury.Select(injury => new IncidentInjuryDto
                 {
