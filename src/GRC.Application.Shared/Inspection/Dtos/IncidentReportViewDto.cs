@@ -98,7 +98,8 @@ namespace GRC.Inspection.Dtos
         public virtual string DepartmentName6 { get; set; }
         public virtual int? DesignationId6 { get; set; }
         public virtual string DesignationName6 { get; set; }
-        //
+        public virtual string MapURL { get; set; }
+
         public virtual long? DepartmentId7 { get; set; }
         public virtual string DepartmentName7 { get; set; }
         public virtual int? DesignationId7 { get; set; }
