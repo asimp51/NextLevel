@@ -470,6 +470,9 @@
             this.WitnessUser2 = new DevExpress.XtraReports.Parameters.Parameter();
             this.WitnessDes2 = new DevExpress.XtraReports.Parameters.Parameter();
             this.WitnessDep2 = new DevExpress.XtraReports.Parameters.Parameter();
+            this.WitnessUser3 = new DevExpress.XtraReports.Parameters.Parameter();
+            this.WitnessDes3 = new DevExpress.XtraReports.Parameters.Parameter();
+            this.WitnessDep3 = new DevExpress.XtraReports.Parameters.Parameter();
             ((System.ComponentModel.ISupportInitialize)(this.objectDataSource2)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.xrRichText2)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.xrTable5)).BeginInit();
@@ -5601,6 +5604,30 @@
             this.WitnessDep2.ValueInfo = "0";
             this.WitnessDep2.Visible = false;
             // 
+            // WitnessUser3
+            // 
+            this.WitnessUser3.Description = "User3";
+            this.WitnessUser3.Name = "WitnessUser3";
+            this.WitnessUser3.Type = typeof(int);
+            this.WitnessUser3.ValueInfo = "0";
+            this.WitnessUser3.Visible = false;
+            // 
+            // WitnessDes3
+            // 
+            this.WitnessDes3.Description = "Des3";
+            this.WitnessDes3.Name = "WitnessDes3";
+            this.WitnessDes3.Type = typeof(int);
+            this.WitnessDes3.ValueInfo = "0";
+            this.WitnessDes3.Visible = false;
+            // 
+            // WitnessDep3
+            // 
+            this.WitnessDep3.Description = "Dep3";
+            this.WitnessDep3.Name = "WitnessDep3";
+            this.WitnessDep3.Type = typeof(int);
+            this.WitnessDep3.ValueInfo = "0";
+            this.WitnessDep3.Visible = false;
+            // 
             // IncidentReport
             // 
             this.Bands.AddRange(new DevExpress.XtraReports.UI.Band[] {
@@ -5626,14 +5653,20 @@
             new DevExpress.XtraReports.Parameters.ParameterLayoutItem(this.WitnessDep1, DevExpress.XtraReports.Parameters.Orientation.Horizontal),
             new DevExpress.XtraReports.Parameters.ParameterLayoutItem(this.WitnessUser2, DevExpress.XtraReports.Parameters.Orientation.Horizontal),
             new DevExpress.XtraReports.Parameters.ParameterLayoutItem(this.WitnessDes2, DevExpress.XtraReports.Parameters.Orientation.Horizontal),
-            new DevExpress.XtraReports.Parameters.ParameterLayoutItem(this.WitnessDep2, DevExpress.XtraReports.Parameters.Orientation.Horizontal)});
+            new DevExpress.XtraReports.Parameters.ParameterLayoutItem(this.WitnessDep2, DevExpress.XtraReports.Parameters.Orientation.Horizontal),
+            new DevExpress.XtraReports.Parameters.ParameterLayoutItem(this.WitnessUser3, DevExpress.XtraReports.Parameters.Orientation.Horizontal),
+            new DevExpress.XtraReports.Parameters.ParameterLayoutItem(this.WitnessDes3, DevExpress.XtraReports.Parameters.Orientation.Horizontal),
+            new DevExpress.XtraReports.Parameters.ParameterLayoutItem(this.WitnessDep3, DevExpress.XtraReports.Parameters.Orientation.Horizontal)});
             this.Parameters.AddRange(new DevExpress.XtraReports.Parameters.Parameter[] {
             this.WitnessUser1,
             this.WitnessDes1,
             this.WitnessDep1,
             this.WitnessUser2,
             this.WitnessDes2,
-            this.WitnessDep2});
+            this.WitnessDep2,
+            this.WitnessUser3,
+            this.WitnessDes3,
+            this.WitnessDep3});
             this.StyleSheet.AddRange(new DevExpress.XtraReports.UI.XRControlStyle[] {
             this.xrControlStyle1,
             this.xrControlStyle2});
@@ -6116,5 +6149,8 @@
         private DevExpress.XtraReports.Parameters.Parameter WitnessUser2;
         private DevExpress.XtraReports.Parameters.Parameter WitnessDes2;
         private DevExpress.XtraReports.Parameters.Parameter WitnessDep2;
+        private DevExpress.XtraReports.Parameters.Parameter WitnessUser3;
+        private DevExpress.XtraReports.Parameters.Parameter WitnessDes3;
+        private DevExpress.XtraReports.Parameters.Parameter WitnessDep3;
     }
 }
