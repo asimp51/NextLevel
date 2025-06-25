@@ -148,5 +148,7 @@ namespace GRC.Web.Areas.App.DataSources
         public virtual string WitnessDepartment5 { get; set; }
         public virtual int? WitnessDesignationId5 { get; set; }
         public virtual string WitnessDesignationName5 { get; set; }
+        public long? TenantId { get; set; }
+        public long? UserId { get; set; }
     }
 }
