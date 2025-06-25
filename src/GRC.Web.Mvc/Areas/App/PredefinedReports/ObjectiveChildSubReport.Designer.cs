@@ -32,6 +32,8 @@
             System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(ObjectiveChildSubReport));
             DevExpress.DataAccess.Sql.CustomSqlQuery customSqlQuery1 = new DevExpress.DataAccess.Sql.CustomSqlQuery();
             DevExpress.DataAccess.Sql.QueryParameter queryParameter1 = new DevExpress.DataAccess.Sql.QueryParameter();
+            DevExpress.DataAccess.Sql.QueryParameter queryParameter2 = new DevExpress.DataAccess.Sql.QueryParameter();
+            DevExpress.DataAccess.Sql.QueryParameter queryParameter3 = new DevExpress.DataAccess.Sql.QueryParameter();
             this.Detail = new DevExpress.XtraReports.UI.DetailBand();
             this.xrTable2 = new DevExpress.XtraReports.UI.XRTable();
             this.xrTableRow2 = new DevExpress.XtraReports.UI.XRTableRow();
@@ -44,6 +46,8 @@
             this.BottomMargin = new DevExpress.XtraReports.UI.BottomMarginBand();
             this.childObjectiveId = new DevExpress.XtraReports.Parameters.Parameter();
             this.sqlDataSource1 = new DevExpress.DataAccess.Sql.SqlDataSource(this.components);
+            this.objectiveLevelId = new DevExpress.XtraReports.Parameters.Parameter();
+            this.projectId = new DevExpress.XtraReports.Parameters.Parameter();
             ((System.ComponentModel.ISupportInitialize)(this.xrTable2)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this)).BeginInit();
             // 
@@ -126,7 +130,7 @@
             this.xrTableCell9.Name = "xrTableCell9";
             this.xrTableCell9.StylePriority.UseFont = false;
             this.xrTableCell9.StylePriority.UseTextAlignment = false;
-            this.xrTableCell9.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleLeft;
+            this.xrTableCell9.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
             this.xrTableCell9.Weight = 1.4028155800011513D;
             // 
             // TopMargin
@@ -158,12 +162,37 @@
             queryParameter1.Name = "parrentId";
             queryParameter1.Type = typeof(DevExpress.DataAccess.Expression);
             queryParameter1.Value = new DevExpress.DataAccess.Expression("?childObjectiveId", typeof(int));
+            queryParameter2.Name = "objectiveLevelId";
+            queryParameter2.Type = typeof(DevExpress.DataAccess.Expression);
+            queryParameter2.Value = new DevExpress.DataAccess.Expression("?objectiveLevelId", typeof(int));
+            queryParameter3.Name = "projectId";
+            queryParameter3.Type = typeof(DevExpress.DataAccess.Expression);
+            queryParameter3.Value = new DevExpress.DataAccess.Expression("?projectId", typeof(int));
             customSqlQuery1.Parameters.AddRange(new DevExpress.DataAccess.Sql.QueryParameter[] {
-            queryParameter1});
-            customSqlQuery1.Sql = "select * from dbo.Objectives where ParentId =@parrentId;";
+            queryParameter1,
+            queryParameter2,
+            queryParameter3});
+            customSqlQuery1.Sql = "select * from dbo.Objectives where ParentId =@parrentId AND ObjectiveLevelId=@obj" +
+    "ectiveLevelId And ProjectId = @projectId;";
             this.sqlDataSource1.Queries.AddRange(new DevExpress.DataAccess.Sql.SqlQuery[] {
             customSqlQuery1});
             this.sqlDataSource1.ResultSchemaSerializable = resources.GetString("sqlDataSource1.ResultSchemaSerializable");
+            // 
+            // objectiveLevelId
+            // 
+            this.objectiveLevelId.Description = "ObjectiveLevelId";
+            this.objectiveLevelId.Name = "objectiveLevelId";
+            this.objectiveLevelId.Type = typeof(int);
+            this.objectiveLevelId.ValueInfo = "0";
+            this.objectiveLevelId.Visible = false;
+            // 
+            // projectId
+            // 
+            this.projectId.Description = "projectId";
+            this.projectId.Name = "projectId";
+            this.projectId.Type = typeof(int);
+            this.projectId.ValueInfo = "0";
+            this.projectId.Visible = false;
             // 
             // ObjectiveChildSubReport
             // 
@@ -175,10 +204,17 @@
             this.sqlDataSource1});
             this.DataMember = "Query";
             this.DataSource = this.sqlDataSource1;
-            this.FilterString = "[ParentId] = ?childObjectiveId";
+            this.FilterString = "[ParentId] = ?childObjectiveId And [ObjectiveLevelId] = ?objectiveLevelId And [Pr" +
+    "ojectId] = ?projectId";
             this.Margins = new System.Drawing.Printing.Margins(100, 100, 34, 32);
+            this.ParameterPanelLayoutItems.AddRange(new DevExpress.XtraReports.Parameters.ParameterPanelLayoutItem[] {
+            new DevExpress.XtraReports.Parameters.ParameterLayoutItem(this.childObjectiveId, DevExpress.XtraReports.Parameters.Orientation.Horizontal),
+            new DevExpress.XtraReports.Parameters.ParameterLayoutItem(this.objectiveLevelId, DevExpress.XtraReports.Parameters.Orientation.Horizontal),
+            new DevExpress.XtraReports.Parameters.ParameterLayoutItem(this.projectId, DevExpress.XtraReports.Parameters.Orientation.Horizontal)});
             this.Parameters.AddRange(new DevExpress.XtraReports.Parameters.Parameter[] {
-            this.childObjectiveId});
+            this.childObjectiveId,
+            this.objectiveLevelId,
+            this.projectId});
             this.Version = "22.1";
             ((System.ComponentModel.ISupportInitialize)(this.xrTable2)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this)).EndInit();
@@ -199,5 +235,7 @@
         private DevExpress.XtraReports.UI.XRTableCell xrTableCell6;
         private DevExpress.XtraReports.UI.XRTableCell xrTableCell8;
         private DevExpress.XtraReports.UI.XRTableCell xrTableCell9;
+        private DevExpress.XtraReports.Parameters.Parameter objectiveLevelId;
+        private DevExpress.XtraReports.Parameters.Parameter projectId;
     }
 }
