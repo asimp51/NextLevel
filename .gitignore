@@ -146,3 +146,4 @@ src/GRC.Web.Public/node_modules
 /src/GRC.Web.Mvc/wwwroot/view-resources/Areas/App/Views/ChecklistDetails/_GetAuditPlanChecklistModel.min.js
 /src/GRC.Web.Mvc/wwwroot/view-resources/Areas/App/Views/ChecklistDetails/CreateOrEdit.min.js
 /src/GRC.Web.Mvc/wwwroot/view-resources/Areas/App/Views/ChecklistDetails/Index.min.js
+/src/GRC.Web.Mvc/healthchecksdb
