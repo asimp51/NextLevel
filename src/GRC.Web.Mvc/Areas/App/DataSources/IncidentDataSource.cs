@@ -157,5 +157,7 @@ namespace GRC.Web.Areas.App.DataSources
         public long? TenantId { get; set; }
         public long? UserId { get; set; }
         public virtual string MapURL { get; set; }
+        public int? IncidentHarmDataMajorInjury { get; set; }
+        public int? IncidentHarmDataMinorInjury { get; set; }
     }
 }

@@ -2866,9 +2866,11 @@ namespace GRC.Inspection
                                 break;
                             case 2:
                                 incidentHarmDataNames.Add("Major Injury");
+                                output.IncidentHarmDataMajorInjury = 2;
                                 break;
                             case 3:
                                 incidentHarmDataNames.Add("Minor Injury");
+                                output.IncidentHarmDataMinorInjury = 3;
                                 break;
                             case 4:
                                 incidentHarmDataNames.Add("Illness");
@@ -2891,7 +2893,7 @@ namespace GRC.Inspection
                         }
                     }
                 }
-
+                
                 output.IncidentHarmDataName = string.Join(", ", incidentHarmDataNames);
             }
 
