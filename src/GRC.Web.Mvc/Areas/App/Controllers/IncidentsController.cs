@@ -1139,6 +1139,8 @@ namespace GRC.Web.Areas.App.Controllers
                 IncidentSubCategoryName = getIncidentForViewDto.IncidentSubCategoryName,
                 UserName2 = getIncidentForViewDto.UserName2,
                 UserName3 = getIncidentForViewDto.UserName3,
+                Involved = getIncidentForViewDto.Involved,
+                Task = getIncidentForViewDto.Task,
                 IncidentAnalysisName = getIncidentForViewDto.IncidentAnalysisName,
                 IncidentTreatmentName = getIncidentForViewDto.IncidentTreatmentName,
                 UserName4 = getIncidentForViewDto.UserName4,

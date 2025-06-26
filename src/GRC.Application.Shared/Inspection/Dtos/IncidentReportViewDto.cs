@@ -1,4 +1,7 @@
-﻿using System;
+﻿using GRC.Authorization.Users.Dto;
+using GRC.DocumentControl.Dtos;
+using GRC.MRM.Dtos;
+using System;
 using System.Collections.Generic;
 using System.Text;
 
@@ -9,6 +12,9 @@ namespace GRC.Inspection.Dtos
         public IncidentDto Incident { get; set; }
         public List<IncidentInjuryDto> IncidentInjury { get; set; }
         public List<IncidentFileDto> MyFiles { get; set; } = new List<IncidentFileDto>();
+        public List<UserEditDto> Involved { get; set; }
+        public List<DocumentManagementUserLookupTableDto> Approver { get; set; } = new List<DocumentManagementUserLookupTableDto>();
+        public List<TodolistTaskIncidentDto> Task { get; set; }
 
         public string UserName { get; set; }
 
@@ -26,8 +32,9 @@ namespace GRC.Inspection.Dtos
         public string IncidentTreatmentName { get; set; }
 
         public string UserName4 { get; set; }
-        public int TaskCount { get; set; }
-
+      //  public int TaskCount { get; set; }
+        public virtual bool IsTask { get; set; }
+        public virtual bool TaskCount { get; set; }
 
         public string OrganizationUnitDisplayName { get; set; }
         public string ClassificationName { get; set; }
