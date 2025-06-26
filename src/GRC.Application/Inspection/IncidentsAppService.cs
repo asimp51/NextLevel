@@ -2429,24 +2429,19 @@ namespace GRC.Inspection
                 Involved.AddRange(taskUser);
 
             }
+            var userAssigne = await _lookup_userRepository.GetAll().ToListAsync();
             output.Involved = ObjectMapper.Map<List<UserEditDto>>(Involved.Distinct().ToList());
-            var assignedUserIds = taskList
-    .Where(x => x.AssignedTo.HasValue)
-    .Select(x => x.AssignedTo.Value)
-    .Distinct()
-    .ToList();
-            var assignedUsers = await _lookup_userRepository.GetAll().Where(u => assignedUserIds.Contains(u.Id)).ToDictionaryAsync(u => u.Id, u => u.FullName);
             output.Task = taskList.Select(x => new TodolistTaskIncidentDto
             {
+                Id=x.Id,
                 Title = x.Title,
                 Description = x.Description,
                 Startdate = x.Startdate,
                 DueDate = x.DueDate,
                 Status = x.Status,
                 Progress = x.Progress,
-                AssignedTo = x.AssignedTo,
-                AssignedName = x.AssignedTo.HasValue && assignedUsers.TryGetValue(x.AssignedTo.Value, out var name)? name : null,
-                Priority = x.Priority
+                Priority = x.Priority,
+                AssignedName = x.TodoAssignees.Select(a => userAssigne.FirstOrDefault(u => u.Id == a.UserId)?.FullName).FirstOrDefault()
             }).ToList();
             if (output.Incident.Assignee != null)
             {
