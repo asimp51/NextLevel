@@ -2384,6 +2384,10 @@ namespace GRC.Inspection
             var incidentInjuries = await _incidentInjuryRepository.GetAll()
                                       .Where(x => x.IncidentId == id)
                                       .ToListAsync();
+            var taskList = await _todolistRepository.GetAll().Include(c => c.TodoAssignees)
+                .Where(c => c.Type == null && c.MasterRecordId == id && c.ModuleId == (int)GRC.Status.ModuleStatusNames.ChatModuleName.Incident).ToListAsync();
+            List<User> Involved = new List<User>();
+            List<DocumentManagementUserLookupTableDto> approver = await GetSelectedUserForDM(id) ?? new List<DocumentManagementUserLookupTableDto>();
 
             var output = new IncidentReportViewDto
             {
@@ -2407,7 +2411,43 @@ namespace GRC.Inspection
 
             }
             output.MyFiles = await GetFilesInSubfolder("Incident/" + category + "/" + incident.AutoCode);
+            output.IsTask = (taskList.All(c => c.IsCompleted) ? true : false);
+            output.TaskCount = (taskList.Count > 0 ? true : false);
 
+            output.Approver = approver;
+            var _lookupUser = await _lookup_userRepository.FirstOrDefaultAsync((long)output.Incident.CreatorUserId);
+            Involved.Add(_lookupUser);
+            var data = await UserManager.GetUsersInRoleAsync(StaticRoleNames.Tenants.QHSEReviewer);
+            if (data.Count > 0)
+                Involved.AddRange(data);
+            if (taskList.Count > 0)
+            {
+                var assignees = taskList.SelectMany(c => c.TodoAssignees);
+                var taskUser = (from iu in assignees
+                                join u in _lookup_userRepository.GetAll() on iu.UserId equals u.Id
+                                select u).ToList();
+                Involved.AddRange(taskUser);
+
+            }
+            output.Involved = ObjectMapper.Map<List<UserEditDto>>(Involved.Distinct().ToList());
+            var assignedUserIds = taskList
+    .Where(x => x.AssignedTo.HasValue)
+    .Select(x => x.AssignedTo.Value)
+    .Distinct()
+    .ToList();
+            var assignedUsers = await _lookup_userRepository.GetAll().Where(u => assignedUserIds.Contains(u.Id)).ToDictionaryAsync(u => u.Id, u => u.FullName);
+            output.Task = taskList.Select(x => new TodolistTaskIncidentDto
+            {
+                Title = x.Title,
+                Description = x.Description,
+                Startdate = x.Startdate,
+                DueDate = x.DueDate,
+                Status = x.Status,
+                Progress = x.Progress,
+                AssignedTo = x.AssignedTo,
+                AssignedName = x.AssignedTo.HasValue && assignedUsers.TryGetValue(x.AssignedTo.Value, out var name)? name : null,
+                Priority = x.Priority
+            }).ToList();
             if (output.Incident.Assignee != null)
             {
                 var lookupUser = await _lookup_userRepository.FirstOrDefaultAsync((long)output.Incident.Assignee);

@@ -1,13 +1,16 @@
 ﻿using DevExpress.DataAccess.ObjectBinding;
-using GRC.InternalAudit.Dtos;
-using GRC.InternalAudit;
-using Microsoft.AspNetCore.Http;
-using System.Collections.Generic;
-using System;
-using System.ComponentModel;
-using System.Threading.Tasks;
+using GRC.Authorization.Users.Dto;
+using GRC.DocumentControl.Dtos;
 using GRC.Inspection;
 using GRC.Inspection.Dtos;
+using GRC.InternalAudit;
+using GRC.InternalAudit.Dtos;
+using GRC.MRM.Dtos;
+using Microsoft.AspNetCore.Http;
+using System;
+using System.Collections.Generic;
+using System.ComponentModel;
+using System.Threading.Tasks;
 
 namespace GRC.Web.Areas.App.DataSources
 {
@@ -18,7 +21,9 @@ namespace GRC.Web.Areas.App.DataSources
         public IncidentDto Incident { get; set; }
         public List<IncidentInjuryDto> IncidentInjury { get; set; }
         public List<IncidentFileDto> MyFiles { get; set; } = new List<IncidentFileDto>();
-
+        public List<UserEditDto> Involved { get; set; }
+        public List<DocumentManagementUserLookupTableDto> Approver { get; set; } = new List<DocumentManagementUserLookupTableDto>();
+        public List<TodolistTaskIncidentDto> Task { get; set; }
         public string UserName { get; set; }
 
         public bool IsReviewer { get; set; }
@@ -35,8 +40,9 @@ namespace GRC.Web.Areas.App.DataSources
         public string IncidentTreatmentName { get; set; }
 
         public string UserName4 { get; set; }
-        public int TaskCount { get; set; }
-
+        //  public int TaskCount { get; set; }
+        public virtual bool IsTask { get; set; }
+        public virtual bool TaskCount { get; set; }
 
         public string OrganizationUnitDisplayName { get; set; }
         public string ClassificationName { get; set; }
@@ -150,5 +156,6 @@ namespace GRC.Web.Areas.App.DataSources
         public virtual string WitnessDesignationName5 { get; set; }
         public long? TenantId { get; set; }
         public long? UserId { get; set; }
+        public virtual string MapURL { get; set; }
     }
 }
