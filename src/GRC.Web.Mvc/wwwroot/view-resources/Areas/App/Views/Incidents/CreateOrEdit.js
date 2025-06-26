@@ -966,6 +966,7 @@
 
         });
         $('input:checkbox[name="incidentharm"]').on('change', function (e) {
+            debugger
             var testval = $('input[type=checkbox][name=incidentharm]:checked').map(function () {
                 return this.value;
             }).get().join(",");

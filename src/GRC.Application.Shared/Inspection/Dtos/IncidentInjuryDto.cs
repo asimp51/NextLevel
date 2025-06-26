@@ -55,6 +55,8 @@ namespace GRC.Inspection.Dtos
         public string InjuryClassificationName { get; set; }
         public virtual string BodyPartDataName { get; set; }
         public int IncidentInjuryCount { get; set; }
+        public int? IncidentInjuryBook1 { get; set; }
+        public int? IncidentInjuryBook2 { get; set; }
 
     }
 }

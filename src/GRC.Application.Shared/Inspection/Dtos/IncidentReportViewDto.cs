@@ -149,5 +149,8 @@ namespace GRC.Inspection.Dtos
         public virtual string WitnessDesignationName5 { get; set; }
         public long? TenantId { get; set; }
         public long? UserId { get; set; }
+        public int? IncidentHarmDataMajorInjury { get; set; }
+        public int? IncidentHarmDataMinorInjury { get; set; }
+
     }
 }

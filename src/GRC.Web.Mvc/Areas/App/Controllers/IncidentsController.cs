@@ -1141,6 +1141,7 @@ namespace GRC.Web.Areas.App.Controllers
                 UserName3 = getIncidentForViewDto.UserName3,
                 Involved = getIncidentForViewDto.Involved,
                 Task = getIncidentForViewDto.Task,
+                TaskCount = getIncidentForViewDto.TaskCount,
                 IncidentAnalysisName = getIncidentForViewDto.IncidentAnalysisName,
                 IncidentTreatmentName = getIncidentForViewDto.IncidentTreatmentName,
                 UserName4 = getIncidentForViewDto.UserName4,
@@ -1198,9 +1199,11 @@ namespace GRC.Web.Areas.App.Controllers
                 WitnessDesignationName3 = getIncidentForViewDto.WitnessDesignationName3,
                 WitnessDesignationName4 = getIncidentForViewDto.WitnessDesignationName4,
                 WitnessDesignationName5 = getIncidentForViewDto.WitnessDesignationName5,
+                IncidentHarmDataMajorInjury = getIncidentForViewDto.IncidentHarmDataMajorInjury,
+                IncidentHarmDataMinorInjury = getIncidentForViewDto.IncidentHarmDataMinorInjury,
                 TenantId = AbpSession.TenantId,
                 UserId = AbpSession.UserId,
-                MyFiles= getIncidentForViewDto.MyFiles,
+                MyFiles= getIncidentForViewDto.MyFiles.Where(f => !f.FileName.Equals("map", StringComparison.OrdinalIgnoreCase)).ToList(),
                 MapURL = getIncidentForViewDto.MyFiles.FirstOrDefault(c => c.URL.Contains("map", StringComparison.OrdinalIgnoreCase))?.URL, 
                 IncidentInjury = getIncidentForViewDto.IncidentInjury.Select(injury => new IncidentInjuryDto
                 {
@@ -1221,7 +1224,9 @@ namespace GRC.Web.Areas.App.Controllers
                     BodyPartData = injury.BodyPartData,
                     BodyPartDataName = injury.BodyPartDataName,
                     IncidentTreatmentDataName = injury.IncidentTreatmentDataName,
-                    InjuryClassificationName = injury.InjuryClassificationName
+                    InjuryClassificationName = injury.InjuryClassificationName,
+                    IncidentInjuryBook1= getIncidentForViewDto.IncidentHarmDataMajorInjury,
+                    IncidentInjuryBook2= getIncidentForViewDto.IncidentHarmDataMajorInjury,
                 }).ToList()
             };
             var report = new IncidentReport();
