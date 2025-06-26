@@ -8,6 +8,7 @@ namespace GRC.MRM.Dtos
 {
     public class TodolistTaskIncidentDto
     {
+        public int Id { get; set; }
         public int? TenantId { get; set; }
         public int? LocationId { get; set; }
 
