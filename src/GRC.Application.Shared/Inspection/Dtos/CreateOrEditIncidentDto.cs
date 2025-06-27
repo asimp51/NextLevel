@@ -272,7 +272,9 @@ namespace GRC.Inspection.Dtos
         public int? FiveId { get; set; }
 
         public DateTime? ReportedDate { get; set; }
+        public virtual string Conclusion { get; set; }
 
+        public virtual string Comment { get; set; }
         public DateTime? InvestigationDate { get; set; }
         public DateTime DueDate { get; set; }
         public int? IsInternal { get; set; }
