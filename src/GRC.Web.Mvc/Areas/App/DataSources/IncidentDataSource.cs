@@ -159,5 +159,8 @@ namespace GRC.Web.Areas.App.DataSources
         public virtual string MapURL { get; set; }
         public int? IncidentHarmDataMajorInjury { get; set; }
         public int? IncidentHarmDataMinorInjury { get; set; }
+        public List<InvestigationEvidence> Evidence { get; set; }
+        public virtual int? InvestigationRequiredVisible { get; set; }
+
     }
 }

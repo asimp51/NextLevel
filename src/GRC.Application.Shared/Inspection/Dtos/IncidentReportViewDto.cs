@@ -1,4 +1,5 @@
-﻿using GRC.Authorization.Users.Dto;
+﻿using Abp.Application.Services.Dto;
+using GRC.Authorization.Users.Dto;
 using GRC.DocumentControl.Dtos;
 using GRC.MRM.Dtos;
 using System;
@@ -32,7 +33,7 @@ namespace GRC.Inspection.Dtos
         public string IncidentTreatmentName { get; set; }
 
         public string UserName4 { get; set; }
-      //  public int TaskCount { get; set; }
+        //  public int TaskCount { get; set; }
         public virtual bool IsTask { get; set; }
         public virtual bool TaskCount { get; set; }
 
@@ -122,7 +123,7 @@ namespace GRC.Inspection.Dtos
         public virtual long? WitnessUserNameId3 { get; set; }
         public virtual long? WitnessUserNameId4 { get; set; }
         public virtual long? WitnessUserNameId5 { get; set; }
-      
+
         public virtual long? WitnessDepartmentId1 { get; set; }
         public virtual string WitnessDepartment1 { get; set; }
         public virtual int? WitnessDesignationId1 { get; set; }
@@ -151,6 +152,13 @@ namespace GRC.Inspection.Dtos
         public long? UserId { get; set; }
         public int? IncidentHarmDataMajorInjury { get; set; }
         public int? IncidentHarmDataMinorInjury { get; set; }
+        public List<InvestigationEvidence> Evidence { get; set; }
+        public virtual int? InvestigationRequiredVisible { get; set; }
 
+    }
+    public class InvestigationEvidence
+    {
+        public string Name { get; set; }
+        public string Statement { get; set; }
     }
 }

@@ -1,57 +1,59 @@
-﻿using System;
-using System.Threading.Tasks;
+﻿using Abp.Application.Services.Dto;
 using Abp.AspNetCore.Mvc.Authorization;
-using Microsoft.AspNetCore.Mvc;
-using GRC.Web.Areas.App.Models.Incidents;
-using GRC.Web.Controllers;
-using GRC.Authorization;
-using GRC.Inspection;
-using GRC.Inspection.Dtos;
-using Abp.Application.Services.Dto;
-using Abp.Extensions;
-using System.Collections.Generic;
-using GRC.MultiTenancy;
-using GRC.Authorization.Users;
-using Microsoft.Extensions.Hosting;
-using System.IO;
-using Abp.Runtime.Session;
-using System.Linq;
 using Abp.Domain.Repositories;
-using GRC.Web.Areas.App.Models.IncidentFiles;
+using Abp.Extensions;
 using Abp.IO.Extensions;
-using Abp.UI;
-using Abp.Runtime.Security;
-using DocumentFormat.OpenXml.Office2010.Excel;
-using DocumentFormat.OpenXml.Bibliography;
-using GRC.WorkManagement;
-using Azure.AI.OpenAI;
-using Azure;
-using OpenAI.Chat;
-using System.Text.RegularExpressions;
-using Microsoft.Extensions.Configuration;
-using GRC.Configuration;
-using DevExpress.Office.Utils;
-using GRC.Authorization.Users.Dto;
 using Abp.Organizations;
-using GRC.WorkManagement.Dtos;
-using Microsoft.AspNetCore.Http;
-using static Abp.Zero.Configuration.AbpZeroSettingNames;
-using GRC.Web.Areas.App.PredefinedReports;
-using Azure.Maps.Rendering;
-using DocumentFormat.OpenXml.Drawing.Charts;
+using Abp.Runtime.Security;
+using Abp.Runtime.Session;
+using Abp.Timing;
+using Abp.UI;
+using Azure;
+using Azure.AI.OpenAI;
 using Azure.Core.GeoJson;
-using Microsoft.Extensions.Logging;
-using System.Text.Json;
-using System.Net.Http;
+using Azure.Maps.Rendering;
 using DevExpress.DashboardWeb;
 using DevExpress.Map.Native;
-using Microsoft.CodeAnalysis;
-using GRC.FileStorage;
-using Microsoft.WindowsAzure.Storage.Blob;
-using NPOI.HPSF;
-using Abp.Timing;
+using DevExpress.Office.Utils;
+using DocumentFormat.OpenXml.Bibliography;
+using DocumentFormat.OpenXml.Drawing.Charts;
+using DocumentFormat.OpenXml.Office2010.Excel;
 using DocumentFormat.OpenXml.Spreadsheet;
+using GRC.Authorization;
+using GRC.Authorization.Users;
+using GRC.Authorization.Users.Dto;
+using GRC.Configuration;
+using GRC.FileStorage;
+using GRC.Inspection;
+using GRC.Inspection.Dtos;
 using GRC.MRM;
+using GRC.MultiTenancy;
+using GRC.Organizations.Dto;
+using GRC.Web.Areas.App.Models.IncidentFiles;
+using GRC.Web.Areas.App.Models.Incidents;
+using GRC.Web.Areas.App.PredefinedReports;
+using GRC.Web.Controllers;
+using GRC.WorkManagement;
+using GRC.WorkManagement.Dtos;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.CodeAnalysis;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Logging;
+using Microsoft.WindowsAzure.Storage.Blob;
+using Newtonsoft.Json;
+using NPOI.HPSF;
+using OpenAI.Chat;
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Net.Http;
+using System.Text.Json;
+using System.Text.RegularExpressions;
+using System.Threading.Tasks;
+using static Abp.Zero.Configuration.AbpZeroSettingNames;
 namespace GRC.Web.Areas.App.Controllers
 {
     [Area("App")]
@@ -1131,6 +1133,8 @@ namespace GRC.Web.Areas.App.Controllers
         {
             
             var getIncidentForViewDto = await _incidentsAppService.GetIncidentReportView(id);
+            var peopleEvidence = JsonConvert.DeserializeObject<List<InvestigationEvidence>>(getIncidentForViewDto.Incident.PeopleEvidence);
+
             var model = new IncidentReportViewDto()
             {
                 Incident = getIncidentForViewDto.Incident,
@@ -1141,6 +1145,8 @@ namespace GRC.Web.Areas.App.Controllers
                 UserName3 = getIncidentForViewDto.UserName3,
                 Involved = getIncidentForViewDto.Involved,
                 Task = getIncidentForViewDto.Task,
+                Evidence = peopleEvidence,
+                InvestigationRequiredVisible = getIncidentForViewDto.Incident.InvestigationRequired,
                 TaskCount = getIncidentForViewDto.TaskCount,
                 IncidentAnalysisName = getIncidentForViewDto.IncidentAnalysisName,
                 IncidentTreatmentName = getIncidentForViewDto.IncidentTreatmentName,
@@ -1203,7 +1209,7 @@ namespace GRC.Web.Areas.App.Controllers
                 IncidentHarmDataMinorInjury = getIncidentForViewDto.IncidentHarmDataMinorInjury,
                 TenantId = AbpSession.TenantId,
                 UserId = AbpSession.UserId,
-                MyFiles= getIncidentForViewDto.MyFiles.Where(f => !f.FileName.Equals("map", StringComparison.OrdinalIgnoreCase)).ToList(),
+                MyFiles = getIncidentForViewDto.MyFiles.Where(f => !f.FileName.Equals("map", StringComparison.OrdinalIgnoreCase)).ToList(),
                 MapURL = getIncidentForViewDto.MyFiles.FirstOrDefault(c => c.URL.Contains("map", StringComparison.OrdinalIgnoreCase))?.URL, 
                 IncidentInjury = getIncidentForViewDto.IncidentInjury.Select(injury => new IncidentInjuryDto
                 {
