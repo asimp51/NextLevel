@@ -1133,7 +1133,10 @@ namespace GRC.Web.Areas.App.Controllers
         {
             
             var getIncidentForViewDto = await _incidentsAppService.GetIncidentReportView(id);
-            var peopleEvidence = JsonConvert.DeserializeObject<List<InvestigationEvidence>>(getIncidentForViewDto.Incident.PeopleEvidence);
+            var peopleEvidence = new List<InvestigationEvidence>();
+            if (getIncidentForViewDto.Incident.PeopleEvidence != null)
+            {
+               peopleEvidence = JsonConvert.DeserializeObject<List<InvestigationEvidence>>(getIncidentForViewDto.Incident.PeopleEvidence);
 
             var model = new IncidentReportViewDto()
             {
