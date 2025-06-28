@@ -1136,8 +1136,8 @@ namespace GRC.Web.Areas.App.Controllers
             var peopleEvidence = new List<InvestigationEvidence>();
             if (getIncidentForViewDto.Incident.PeopleEvidence != null)
             {
-               peopleEvidence = JsonConvert.DeserializeObject<List<InvestigationEvidence>>(getIncidentForViewDto.Incident.PeopleEvidence);
-
+                peopleEvidence = JsonConvert.DeserializeObject<List<InvestigationEvidence>>(getIncidentForViewDto.Incident.PeopleEvidence);
+            }
             var model = new IncidentReportViewDto()
             {
                 Incident = getIncidentForViewDto.Incident,
@@ -1149,6 +1149,7 @@ namespace GRC.Web.Areas.App.Controllers
                 Involved = getIncidentForViewDto.Involved,
                 Task = getIncidentForViewDto.Task,
                 Evidence = peopleEvidence,
+                Approver = getIncidentForViewDto.Approver,
                 InvestigationRequiredVisible = getIncidentForViewDto.Incident.InvestigationRequired,
                 TaskCount = getIncidentForViewDto.TaskCount,
                 IsTask = getIncidentForViewDto.IsTask,
