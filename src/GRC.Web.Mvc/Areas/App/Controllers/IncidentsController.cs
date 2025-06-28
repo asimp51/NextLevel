@@ -1148,6 +1148,7 @@ namespace GRC.Web.Areas.App.Controllers
                 Evidence = peopleEvidence,
                 InvestigationRequiredVisible = getIncidentForViewDto.Incident.InvestigationRequired,
                 TaskCount = getIncidentForViewDto.TaskCount,
+                IsTask = getIncidentForViewDto.IsTask,
                 IncidentAnalysisName = getIncidentForViewDto.IncidentAnalysisName,
                 IncidentTreatmentName = getIncidentForViewDto.IncidentTreatmentName,
                 UserName4 = getIncidentForViewDto.UserName4,

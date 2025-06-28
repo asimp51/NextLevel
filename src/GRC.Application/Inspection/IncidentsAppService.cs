@@ -2386,6 +2386,7 @@ namespace GRC.Inspection
                                       .ToListAsync();
             var taskList = await _todolistRepository.GetAll().Include(c => c.TodoAssignees)
                 .Where(c => c.Type == null && c.MasterRecordId == id && c.ModuleId == (int)GRC.Status.ModuleStatusNames.ChatModuleName.Incident).ToListAsync();
+            var showHide = (taskList.All(c => c.IsCompleted) ? true : false);
             List<User> Involved = new List<User>();
             List<DocumentManagementUserLookupTableDto> approver = await GetSelectedUserForDM(id) ?? new List<DocumentManagementUserLookupTableDto>();
 
