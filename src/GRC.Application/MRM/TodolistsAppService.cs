@@ -735,18 +735,20 @@ namespace GRC.MRM
                 {
                     input.Status = 4;
                     input.Completiondate = DateTime.Now;
+
                 }
                 if (input.Status == 4)
                 {
                     input.Progress = 100;
                     input.Completiondate = DateTime.Now;
+                    input.IsCompleted = true;
 
                 }
                 if (input.Progress == 100)
                 {
                     input.IsCompleted = true;
                     input.Completiondate = DateTime.Now;
-
+                    input.Status = 4;
                 }
                 var todolist = await _todolistRepository.FirstOrDefaultAsync((int)input.Id);
                 if (todolist.Status == 4)
