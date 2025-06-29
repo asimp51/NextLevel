@@ -103,7 +103,7 @@
 
     </div>
 
-    <div class="card" id="resultsCard">
+    <div class="card1" id="resultsCard">
         <div class="tool-header">
             <h2 id="resultTitle">Risk Simulation Results</h2>
             <p class="subtitle">Monte Carlo analysis for <span id="resultRiskName" style="font-weight:600;"></span></p>
@@ -114,14 +114,14 @@
             <div id="simulationParams"></div>
         </div>
 
-        <div class="tabs">
-            <div class="tab active" onclick="switchTab('summary')">Summary</div>
-            <div class="tab" onclick="switchTab('distribution')">Distribution</div>
-            <div class="tab" onclick="switchTab('percentiles')">Percentiles</div>
-            <div class="tab" onclick="switchTab('data')">Raw Data</div>
+        <div class="tabs1">
+            <div class="tab1 active" id="summary" >Summary</div>
+            <div class="tab1" id="distribution" >Distribution</div>
+            <div class="tab1" id="percentiles" >Percentiles</div>
+            <div class="tab1" id="data" >Raw Data</div>
         </div>
 
-        <div id="summaryTab" class="tab-content active">
+        <div id="summaryTab" class="tab-content1 active">
             <div class="results-summary">
                 <h3>Key Risk Metrics</h3>
                 <div class="stats-grid">
@@ -181,7 +181,7 @@
             </div>
         </div>
 
-        <div id="distributionTab" class="tab-content">
+        <div id="distributionTab" class="tab-content1">
             <h3>Incident Frequency Distribution</h3>
             <p>Histogram showing simulated vs. theoretical Poisson distribution</p>
 
@@ -198,7 +198,7 @@
             </div>
         </div>
 
-        <div id="percentilesTab" class="tab-content">
+        <div id="percentilesTab" class="tab-content1">
             <h3>Percentile Analysis</h3>
             <p>Complete breakdown of simulation results by percentile</p>
 
@@ -209,7 +209,7 @@
             </div>
         </div>
 
-        <div id="dataTab" class="tab-content">
+        <div id="dataTab" class="tab-content1">
             <h3>Simulation Data</h3>
             <p>Export raw data for further analysis in external tools</p>
 
@@ -231,27 +231,28 @@
 </div>
 
 <script>
-    let riskChart = null;
-    let userModifiedSimulations = false;
+  //  let riskChart = null;
+  //  let userModifiedSimulations = false;
     var matricxId = $("#riskMatrixToolId").val()
             debugger
             getMatrixConsequences(matricxId)
     // Initialize the page
-    document.addEventListener('DOMContentLoaded', function() {
-        toggleFrequencyInput();
+    // document.addEventListener('DOMContentLoaded', function() {
+    //     toggleFrequencyInput();
 
-        // Track manual changes to simulations input
-        document.getElementById("simulations").addEventListener("change", function() {
-            userModifiedSimulations = true;
-            const simulations = parseInt(this.value);
-            const incidentsPerYear = getIncidentsPerYear();
-            updateAccuracyIndicator(simulations, incidentsPerYear);
+    //     // Track manual changes to simulations input
+    //     document.getElementById("simulations").addEventListener("change", function() {
+    //         userModifiedSimulations = true;
+    //         var simulations = parseInt(this.value);
+    //         var incidentsPerYear = getIncidentsPerYear();
+    //         updateAccuracyIndicator(simulations, incidentsPerYear);
             
-        });
-    });function getMatrixConsequences(matricxId)
+    //     });
+    // });
+    function getMatrixConsequences(matricxId)
     {
         debugger
-        const matrixIdInt = parseInt(matricxId, 10);
+        var matrixIdInt = parseInt(matricxId, 10);
          $.ajax({
 
                                     url: abp.appPath + 'App/RiskHazards/GetMatrix',
@@ -275,11 +276,11 @@
     }
         function populateConsequenceDropdown(consequenceNames) {
             debugger
-        const dropdown = document.getElementById("consequence-1");
+        var dropdown = document.getElementById("consequence-1");
         dropdown.innerHTML = ''; // Clear existing options
-        const namesArray = Array.isArray(consequenceNames) ? consequenceNames : [];
+        var namesArray = Array.isArray(consequenceNames) ? consequenceNames : [];
         consequenceNames.forEach((name, index) => {
-            const option = document.createElement("option");
+            var option = document.createElement("option");
             option.value = index + 1;
             option.text = `${name}`;
             dropdown.appendChild(option);
@@ -287,7 +288,7 @@
     }
     function toggleFrequencyInput() {
         
-        const type = document.getElementById("frequencyType").value;
+        var type = document.getElementById("frequencyType").value;
 
         document.getElementById("pastIncidentsGroup").style.display = "none";
         document.getElementById("predictedRateGroup").style.display = "none";
@@ -307,11 +308,11 @@
     
     function populateLikelihoodDropdown(likelihoodNames) {
             debugger
-        const dropdown = document.getElementById("likelihood-1");
+        var dropdown = document.getElementById("likelihood-1");
         dropdown.innerHTML = ''; // Clear existing options
-        const namesArray = Array.isArray(likelihoodNames) ? likelihoodNames : [];
+        var namesArray = Array.isArray(likelihoodNames) ? likelihoodNames : [];
         likelihoodNames.forEach((name, index) => {
-            const option = document.createElement("option");
+            var option = document.createElement("option");
             option.value = index + 1;
             // Customize text based on ID
         let displayText = name;
@@ -326,250 +327,250 @@
             dropdown.appendChild(option);
         });
     }
-    $(document).on("click",".reset",function(e) {
-      e.preventDefault();
+    // $(document).on("click",".reset",function(e) {
+    //   e.preventDefault();
 
-      resetToRecommended();
-    })
+    //   resetToRecommended();
+    // })
 
-    function resetToRecommended() {
-        const riskScore = calculateRiskScore();
-        const recommended = getRecommendedSimulations(riskScore);
-        document.getElementById("simulations").value = recommended;
-        userModifiedSimulations = false;
+    // function resetToRecommended() {
+    //     var riskScore = calculateRiskScore();
+    //     var recommended = getRecommendedSimulations(riskScore);
+    //     document.getElementById("simulations").value = recommended;
+    //     userModifiedSimulations = false;
 
-        const incidentsPerYear = getIncidentsPerYear();
-        updateAccuracyIndicator(recommended, incidentsPerYear);
-    }
+    //     var incidentsPerYear = getIncidentsPerYear();
+    //     updateAccuracyIndicator(recommended, incidentsPerYear);
+    // }
 
-    function calculateRiskScore() {
-        debugger
-        const consequence = parseInt(document.getElementById("consequence-1").value);
-        const incidentsPerYear = getIncidentsPerYear();
+    // function calculateRiskScore() {
+    //     debugger
+    //     var consequence = parseInt(document.getElementById("consequence-1").value);
+    //     var incidentsPerYear = getIncidentsPerYear();
 
-        let likelihood;
-        if (incidentsPerYear >= 3.0) likelihood = 5;
-        else if (incidentsPerYear >= 1.0) likelihood = 4;
-        else if (incidentsPerYear >= 0.3) likelihood = 3;
-        else if (incidentsPerYear > 0.05) likelihood = 2;
-        else likelihood = 1;
+    //     let likelihood;
+    //     if (incidentsPerYear >= 3.0) likelihood = 5;
+    //     else if (incidentsPerYear >= 1.0) likelihood = 4;
+    //     else if (incidentsPerYear >= 0.3) likelihood = 3;
+    //     else if (incidentsPerYear > 0.05) likelihood = 2;
+    //     else likelihood = 1;
 
-        return likelihood * consequence;
-    }
+    //     return likelihood * consequence;
+    // }
 
-    function getIncidentsPerYear() {
-        const inputType = document.getElementById("frequencyType").value;
+    // function getIncidentsPerYear() {
+    //     var inputType = document.getElementById("frequencyType").value;
 
-        if (inputType === "past") {
-            const incidents = parseFloat(document.getElementById("pastIncidents").value);
-            const years = parseFloat(document.getElementById("timePeriod").value);
-            return incidents / years;
-        }
-        else if (inputType === "prediction") {
-            return parseFloat(document.getElementById("predictedRate").value);
-        }
-        else {
-            const level = parseInt(document.getElementById("likelihood-1").value);
-            return convertLikelihoodToRate(level);
-        }
-    }
+    //     if (inputType === "past") {
+    //         var incidents = parseFloat(document.getElementById("pastIncidents").value);
+    //         var years = parseFloat(document.getElementById("timePeriod").value);
+    //         return incidents / years;
+    //     }
+    //     else if (inputType === "prediction") {
+    //         return parseFloat(document.getElementById("predictedRate").value);
+    //     }
+    //     else {
+    //         var level = parseInt(document.getElementById("likelihood-1").value);
+    //         return convertLikelihoodToRate(level);
+    //     }
+    // }
 
-    function convertLikelihoodToRate(level) {
-        const rates = [0.05, 0.2, 0.5, 1.5, 4.0];
-        return rates[level - 1];
-    }
+    // function convertLikelihoodToRate(level) {
+    //     var rates = [0.05, 0.2, 0.5, 1.5, 4.0];
+    //     return rates[level - 1];
+    // }
 
-    function getRecommendedSimulations(riskScore) {
-        if (riskScore <= 6) return 5000;
-        if (riskScore <= 12) return 10000;
-        return 50000;
-    }
+    // function getRecommendedSimulations(riskScore) {
+    //     if (riskScore <= 6) return 5000;
+    //     if (riskScore <= 12) return 10000;
+    //     return 50000;
+    // }
 
-    function updateAccuracyIndicator(simulations, incidentsPerYear) {
-        let accuracy, precision;
+    // function updateAccuracyIndicator(simulations, incidentsPerYear) {
+    //     let accuracy, precision;
 
-        if (simulations >= 50000) {
-            accuracy = "Very high";
-            precision = "±1%";
-        } else if (simulations >= 10000) {
-            accuracy = "High";
-            precision = "±2%";
-        } else if (simulations >= 5000) {
-            accuracy = "Moderate";
-            precision = "±5%";
-        } else {
-            accuracy = "Low";
-            precision = "±10%";
-        }
+    //     if (simulations >= 50000) {
+    //         accuracy = "Very high";
+    //         precision = "±1%";
+    //     } else if (simulations >= 10000) {
+    //         accuracy = "High";
+    //         precision = "±2%";
+    //     } else if (simulations >= 5000) {
+    //         accuracy = "Moderate";
+    //         precision = "±5%";
+    //     } else {
+    //         accuracy = "Low";
+    //         precision = "±10%";
+    //     }
 
-        const warningElement = document.getElementById("confidenceWarning");
-        if (incidentsPerYear < 0.5 || simulations < 10000) {
-            warningElement.style.display = "block";
-        } else {
-            warningElement.style.display = "none";
-        }
+    //     var warningElement = document.getElementById("confidenceWarning");
+    //     if (incidentsPerYear < 0.5 || simulations < 10000) {
+    //         warningElement.style.display = "block";
+    //     } else {
+    //         warningElement.style.display = "none";
+    //     }
 
-        document.getElementById("simulationAccuracy").textContent =
-            `${accuracy} confidence (${precision})`;
-    }
+    //     document.getElementById("simulationAccuracy").textContent =
+    //         `${accuracy} confidence (${precision})`;
+    // }
 
-    function poissonRandom(lambda) {
-        const L = Math.exp(-lambda);
-        let k = 0;
-        let p = 1;
+    // function poissonRandom(lambda) {
+    //     var L = Math.exp(-lambda);
+    //     let k = 0;
+    //     let p = 1;
 
-        do {
-            k++;
-            p *= Math.random();
-        } while (p > L);
+    //     do {
+    //         k++;
+    //         p *= Math.random();
+    //     } while (p > L);
 
-        return k - 1;
-    }
+    //     return k - 1;
+    // }
 
-    function getLikelihoodLabel(likelihood) {
-        debugger
-        const labels = ["Rare", "Unlikely", "Possible", "Likely", "Almost Certain"];
-        return labels[likelihood - 1];
-    }
+    // function getLikelihoodLabel(likelihood) {
+    //     debugger
+    //     var labels = ["Rare", "Unlikely", "Possible", "Likely", "Almost Certain"];
+    //     return labels[likelihood - 1];
+    // }
 
-    function getRiskLevel(score) {
-        if (score <= 3) return "low";
-        else if (score <= 6) return "moderate";
-        else if (score <= 12) return "high";
-        else return "extreme";
-    }
+    // function getRiskLevel(score) {
+    //     if (score <= 3) return "low";
+    //     else if (score <= 6) return "moderate";
+    //     else if (score <= 12) return "high";
+    //     else return "extreme";
+    // }
 
-    function calculateConfidenceInterval(p, n) {
-        return 1.96 * Math.sqrt(p * (1 - p) / n);
-    }
+    // function calculateConfidenceInterval(p, n) {
+    //     return 1.96 * Math.sqrt(p * (1 - p) / n);
+    // }
 
-    function updateChart(data, riskName, riskScore) {
-        debugger
-        const ctx = document.getElementById("riskChart").getContext("2d");
-        debugger
-        const maxImpact = Math.max(...data);
-        const binSize = Math.max(1, Math.ceil(maxImpact / 10));
-        const bins = Array.from({length: 11}, (_, i) => i * binSize);
-        const histogram = new Array(bins.length - 1).fill(0);
+    // function updateChart(data, riskName, riskScore) {
+    //     debugger
+    //     var ctx = document.getElementById("riskChart").getContext("2d");
+    //     debugger
+    //     var maxImpact = Math.max(...data);
+    //     var binSize = Math.max(1, Math.ceil(maxImpact / 10));
+    //     var bins = Array.from({length: 11}, (_, i) => i * binSize);
+    //     var histogram = new Array(bins.length - 1).fill(0);
 
-        data.forEach(value => {
-            for (let i = 0; i < bins.length - 1; i++) {
-                if (value >= bins[i] && value < bins[i + 1]) {
-                    histogram[i]++;
-                    break;
-                }
-            }
-        });
+    //     data.forEach(value => {
+    //         for (let i = 0; i < bins.length - 1; i++) {
+    //             if (value >= bins[i] && value < bins[i + 1]) {
+    //                 histogram[i]++;
+    //                 break;
+    //             }
+    //         }
+    //     });
 
-        const total = data.length;
-        const percentages = histogram.map(count => count / total * 100);
-        const confIntervals = histogram.map(count => {
-            const p = count / total;
-            return calculateConfidenceInterval(p, total) * 100;
-        });
+    //     var total = data.length;
+    //     var percentages = histogram.map(count => count / total * 100);
+    //     var confIntervals = histogram.map(count => {
+    //         var p = count / total;
+    //         return calculateConfidenceInterval(p, total) * 100;
+    //     });
 
-        const labels = bins.slice(0, -1).map((bin, i) => {
-            const incidents = Math.round(bin / riskScore);
-            const nextIncidents = Math.round(bins[i+1] / riskScore);
-            if (i === bins.length - 2) {
-                return `${incidents}+ incidents`;
-            }
-            return `${incidents}-${nextIncidents} incidents`;
-        });
+    //     var labels = bins.slice(0, -1).map((bin, i) => {
+    //         var incidents = Math.round(bin / riskScore);
+    //         var nextIncidents = Math.round(bins[i+1] / riskScore);
+    //         if (i === bins.length - 2) {
+    //             return `${incidents}+ incidents`;
+    //         }
+    //         return `${incidents}-${nextIncidents} incidents`;
+    //     });
 
-        if (riskChart) {
-            riskChart.destroy();
-        }
+    //     if (riskChart) {
+    //         riskChart.destroy();
+    //     }
 
-        riskChart = new Chart(ctx, {
-            type: "bar",
-            data: {
-                labels: labels,
-                datasets: [{
-                    label: "Probability (%)",
-                    data: percentages,
-                    backgroundColor: "#341F97",
-                    borderColor: "#5A45B2",
-                    borderWidth: 1,
-                    errorBars: {
-                        "Probability (%)": {
-                            color: "#5A45B2",
-                            absolute: confIntervals
-                        }
-                    }
-                }]
-            },
-            options: {
-                responsive: true,
-                scales: {
-                    y: {
-                        beginAtZero: true,
-                        title: {
-                            display: true,
-                            text: "Probability (%)"
-                        },
-                        max: 100
-                    },
-                    x: {
-                        title: {
-                            display: true,
-                            text: "Number of Incidents per Year"
-                        }
-                    }
-                },
-                plugins: {
-                    tooltip: {
-                        callbacks: {
-                            label: function(context) {
-                                const ci = confIntervals[context.dataIndex].toFixed(1);
-                                return `${context.parsed.y.toFixed(1)}% (±${ci}%)`;
-                            }
-                        }
-                    }
-                }
-            }
-        });
-    }
+    //     riskChart = new Chart(ctx, {
+    //         type: "bar",
+    //         data: {
+    //             labels: labels,
+    //             datasets: [{
+    //                 label: "Probability (%)",
+    //                 data: percentages,
+    //                 backgroundColor: "#341F97",
+    //                 borderColor: "#5A45B2",
+    //                 borderWidth: 1,
+    //                 errorBars: {
+    //                     "Probability (%)": {
+    //                         color: "#5A45B2",
+    //                         absolute: confIntervals
+    //                     }
+    //                 }
+    //             }]
+    //         },
+    //         options: {
+    //             responsive: true,
+    //             scales: {
+    //                 y: {
+    //                     beginAtZero: true,
+    //                     title: {
+    //                         display: true,
+    //                         text: "Probability (%)"
+    //                     },
+    //                     max: 100
+    //                 },
+    //                 x: {
+    //                     title: {
+    //                         display: true,
+    //                         text: "Number of Incidents per Year"
+    //                     }
+    //                 }
+    //             },
+    //             plugins: {
+    //                 tooltip: {
+    //                     callbacks: {
+    //                         label: function(context) {
+    //                             var ci = confIntervals[context.dataIndex].toFixed(1);
+    //                             return `${context.parsed.y.toFixed(1)}% (±${ci}%)`;
+    //                         }
+    //                     }
+    //                 }
+    //             }
+    //         }
+    //     });
+    // }
 
-    function updatePercentilesTable(data, riskScore) {
-        let html = `
-            <table style="width: 100%; border-collapse: collapse; margin-top: 15px;">
-                <thead>
-                    <tr style="background-color: #341F97; color: white;">
-                        <th style="padding: 10px; text-align: left;">Percentile</th>
-                        <th style="padding: 10px; text-align: left;">Annual Risk Points</th>
-                        <th style="padding: 10px; text-align: left;">Equivalent Incidents</th>
-                        <th style="padding: 10px; text-align: left;">Interpretation</th>
-                    </tr>
-                </thead>
-                <tbody>
-        `;
+    // function updatePercentilesTable(data, riskScore) {
+    //     let html = `
+    //         <table style="width: 100%; border-collapse: collapse; margin-top: 15px;">
+    //             <thead>
+    //                 <tr style="background-color: #341F97; color: white;">
+    //                     <th style="padding: 10px; text-align: left;">Percentile</th>
+    //                     <th style="padding: 10px; text-align: left;">Annual Risk Points</th>
+    //                     <th style="padding: 10px; text-align: left;">Equivalent Incidents</th>
+    //                     <th style="padding: 10px; text-align: left;">Interpretation</th>
+    //                 </tr>
+    //             </thead>
+    //             <tbody>
+    //     `;
 
-        const percentiles = [10, 25, 50, 75, 90, 95, 99];
+    //     var percentiles = [10, 25, 50, 75, 90, 95, 99];
 
-        percentiles.forEach(p => {
-            const value = data[Math.floor(data.length * p / 100)];
-            const incidents = Math.round(value / riskScore);
+    //     percentiles.forEach(p => {
+    //         var value = data[Math.floor(data.length * p / 100)];
+    //         var incidents = Math.round(value / riskScore);
 
-            let interpretation = '';
-            if (p <= 25) interpretation = 'Better than average year';
-            else if (p <= 75) interpretation = 'Typical year';
-            else if (p <= 90) interpretation = 'Bad year';
-            else interpretation = 'Worst-case scenario';
+    //         let interpretation = '';
+    //         if (p <= 25) interpretation = 'Better than average year';
+    //         else if (p <= 75) interpretation = 'Typical year';
+    //         else if (p <= 90) interpretation = 'Bad year';
+    //         else interpretation = 'Worst-case scenario';
 
-            html += `
-                <tr style="border-bottom: 1px solid #ddd;">
-                    <td style="padding: 10px;">P${p}</td>
-                    <td style="padding: 10px;">${value.toFixed(1)}</td>
-                    <td style="padding: 10px;">~${incidents}</td>
-                    <td style="padding: 10px;">${interpretation}</td>
-                </tr>
-            `;
-        });
+    //         html += `
+    //             <tr style="border-bottom: 1px solid #ddd;">
+    //                 <td style="padding: 10px;">P${p}</td>
+    //                 <td style="padding: 10px;">${value.toFixed(1)}</td>
+    //                 <td style="padding: 10px;">~${incidents}</td>
+    //                 <td style="padding: 10px;">${interpretation}</td>
+    //             </tr>
+    //         `;
+    //     });
 
-        html += `</tbody></table>`;
-        document.getElementById("percentilesTable").innerHTML = html;
-    }
+    //     html += `</tbody></table>`;
+    //     document.getElementById("percentilesTable").innerHTML = html;
+    // }
 
      $(document).on("click",".run",function(e) {
       e.preventDefault();
@@ -577,102 +578,102 @@
       runAnalysis();
     })
 
-    function runAnalysis() {
-        // Get simulation count - respect user input if modified
-        debugger
-        var simulations;
-        if (userModifiedSimulations) {
-            simulations = parseInt(document.getElementById("simulations").value);
-        } else {
-            const riskScore = calculateRiskScore();
-            simulations = getRecommendedSimulations(riskScore);
-            document.getElementById("simulations").value = simulations;
-        }
+    // function runAnalysis() {
+    //     // Get simulation count - respect user input if modified
+    //     debugger
+    //     var simulations;
+    //     if (userModifiedSimulations) {
+    //         simulations = parseInt(document.getElementById("simulations").value);
+    //     } else {
+    //         var riskScore = calculateRiskScore();
+    //         simulations = getRecommendedSimulations(riskScore);
+    //         document.getElementById("simulations").value = simulations;
+    //     }
 
-        // Get other input values
-        const riskName = document.getElementById("Htitle").textContent;
-        const consequence = parseInt(document.getElementById("consequence-1").value);
-        const incidentsPerYear = getIncidentsPerYear();
+    //     // Get other input values
+    //     var riskName = document.getElementById("Htitle").textContent;
+    //     var consequence = parseInt(document.getElementById("consequence-1").value);
+    //     var incidentsPerYear = getIncidentsPerYear();
 
-        // Convert to likelihood level (1-5) for display
-        let likelihood;
-        if (incidentsPerYear >= 3.0) likelihood = 5;
-        else if (incidentsPerYear >= 1.0) likelihood = 4;
-        else if (incidentsPerYear >= 0.3) likelihood = 3;
-        else if (incidentsPerYear > 0.05) likelihood = 2;
-        else likelihood = 1;
+    //     // Convert to likelihood level (1-5) for display
+    //     let likelihood;
+    //     if (incidentsPerYear >= 3.0) likelihood = 5;
+    //     else if (incidentsPerYear >= 1.0) likelihood = 4;
+    //     else if (incidentsPerYear >= 0.3) likelihood = 3;
+    //     else if (incidentsPerYear > 0.05) likelihood = 2;
+    //     else likelihood = 1;
 
-        // Risk score and level
-        const riskScore = likelihood * consequence;
-        const riskLevel = getRiskLevel(riskScore);
+    //     // Risk score and level
+    //     var riskScore = likelihood * consequence;
+    //     var riskLevel = getRiskLevel(riskScore);
 
-        // Update accuracy indicator
-        updateAccuracyIndicator(simulations, incidentsPerYear);
+    //     // Update accuracy indicator
+    //     updateAccuracyIndicator(simulations, incidentsPerYear);
 
-        // Monte Carlo simulation
-        const lambda = incidentsPerYear;
-        const results = [];
+    //     // Monte Carlo simulation
+    //     var lambda = incidentsPerYear;
+    //     var results = [];
 
-        for (let i = 0; i < simulations; i++) {
-            const occurrences = poissonRandom(lambda);
-            const annualImpact = occurrences * riskScore;
-            results.push(annualImpact);
-        }
+    //     for (let i = 0; i < simulations; i++) {
+    //         var occurrences = poissonRandom(lambda);
+    //         var annualImpact = occurrences * riskScore;
+    //         results.push(annualImpact);
+    //     }
 
-        // Calculate statistics
-        results.sort((a, b) => a - b);
-        const avgImpact = results.reduce((a, b) => a + b, 0) / simulations;
-        const p50 = results[Math.floor(simulations * 0.5)];
-        const p75 = results[Math.floor(simulations * 0.75)];
-        const p90 = results[Math.floor(simulations * 0.9)];
-        const p95 = results[Math.floor(simulations * 0.95)];
+    //     // Calculate statistics
+    //     results.sort((a, b) => a - b);
+    //     var avgImpact = results.reduce((a, b) => a + b, 0) / simulations;
+    //     var p50 = results[Math.floor(simulations * 0.5)];
+    //     var p75 = results[Math.floor(simulations * 0.75)];
+    //     var p90 = results[Math.floor(simulations * 0.9)];
+    //     var p95 = results[Math.floor(simulations * 0.95)];
 
-        // Calculate confidence for average impact
-        const avgProbability = avgImpact / riskScore / simulations;
-        const marginOfError = calculateConfidenceInterval(avgProbability, simulations) * 100;
+    //     // Calculate confidence for average impact
+    //     var avgProbability = avgImpact / riskScore / simulations;
+    //     var marginOfError = calculateConfidenceInterval(avgProbability, simulations) * 100;
 
-        // Update UI
-        document.getElementById("resultsCard").style.display = "block";
-      //  document.getElementById("resultTitle").textContent = `Simulation Results`;
-        document.getElementById("resultRiskName").textContent = riskName;
+    //     // Update UI
+    //     document.getElementById("resultsCard").style.display = "block";
+    //   //  document.getElementById("resultTitle").textContent = `Simulation Results`;
+    //     document.getElementById("resultRiskName").textContent = riskName;
 
-        document.getElementById("avgImpact").textContent =
-            `${avgImpact.toFixed(1)} risk points (${Math.round(avgImpact/riskScore)} expected incidents)`;
-        document.getElementById("p90Impact").textContent =
-            `${p90.toFixed(1)} points in bad years (${Math.round(p90/riskScore)} incidents)`;
-        document.getElementById("p95Impact").textContent =
-            `${p95.toFixed(1)} points in worst years (${Math.round(p95/riskScore)} incidents)`;
+    //     document.getElementById("avgImpact").textContent =
+    //         `${avgImpact.toFixed(1)} risk points (${Math.round(avgImpact/riskScore)} expected incidents)`;
+    //     document.getElementById("p90Impact").textContent =
+    //         `${p90.toFixed(1)} points in bad years (${Math.round(p90/riskScore)} incidents)`;
+    //     document.getElementById("p95Impact").textContent =
+    //         `${p95.toFixed(1)} points in worst years (${Math.round(p95/riskScore)} incidents)`;
 
-        document.getElementById("confidenceValue").textContent =
-            `Average estimate has ±${marginOfError.toFixed(1)}% margin of error (95% confidence)`;
+    //     document.getElementById("confidenceValue").textContent =
+    //         `Average estimate has ±${marginOfError.toFixed(1)}% margin of error (95% confidence)`;
 
-        let actionText = '';
-        if (riskLevel === 'extreme') {
-            actionText = 'Immediate action required - this is an extreme risk level.';
-        } else if (riskLevel === 'high') {
-            actionText = 'Priority risk - needs mitigation planning.';
-        } else {
-            actionText = 'Monitor risk - consider cost-effective controls.';
-        }
-        document.getElementById("actionStatement").textContent = actionText;
+    //     let actionText = '';
+    //     if (riskLevel === 'extreme') {
+    //         actionText = 'Immediate action required - this is an extreme risk level.';
+    //     } else if (riskLevel === 'high') {
+    //         actionText = 'Priority risk - needs mitigation planning.';
+    //     } else {
+    //         actionText = 'Monitor risk - consider cost-effective controls.';
+    //     }
+    //     document.getElementById("actionStatement").textContent = actionText;
 
-        document.getElementById("riskScoreValue").textContent = riskScore;
-        document.getElementById("likelihoodValue").textContent =
-            `${likelihood}/5 (${getLikelihoodLabel(likelihood)})`;
-        document.getElementById("consequenceValue").textContent = `${consequence}/5`;
+    //     document.getElementById("riskScoreValue").textContent = riskScore;
+    //     document.getElementById("likelihoodValue").textContent =
+    //         `${likelihood}/5 (${getLikelihoodLabel(likelihood)})`;
+    //     document.getElementById("consequenceValue").textContent = `${consequence}/5`;
 
-        const riskLevelBadge = document.getElementById("riskLevelBadge");
-        riskLevelBadge.textContent = riskLevel.toUpperCase();
-        riskLevelBadge.className = `risk-level ${riskLevel}`;
-        debugger
-        updateChart(results, riskName, riskScore);
-        updatePercentilesTable(results, riskScore);
-    }
+    //     var riskLevelBadge = document.getElementById("riskLevelBadge");
+    //     riskLevelBadge.textContent = riskLevel.toUpperCase();
+    //     riskLevelBadge.className = `risk-level ${riskLevel}`;
+    //     debugger
+    //     updateChart(results, riskName, riskScore);
+    //     updatePercentilesTable(results, riskScore);
+    // }
 
 
 
       // Configuration
-        const config = {
+        var config = {
             likelihoodRates: [0.05, 0.2, 0.5, 1.5, 4.0],
             likelihoodLabels: ["Rare", "Unlikely", "Possible", "Likely", "Almost Certain"],
             consequenceLabels: [
@@ -725,7 +726,7 @@
         });
 
         // function toggleFrequencyInput() {
-        //     const type = document.getElementById("frequencyType").value;
+        //     var type = document.getElementById("frequencyType").value;
 
         //     document.getElementById("pastIncidentsGroup").style.display = "none";
         //     document.getElementById("predictedRateGroup").style.display = "none";
@@ -735,16 +736,16 @@
         // }
 
         function resetToRecommended() {
-            const riskScore = calculateRiskScore();
-            const recommended = getRecommendedSimulations(riskScore);
+            var riskScore = calculateRiskScore();
+            var recommended = getRecommendedSimulations(riskScore);
             document.getElementById("simulations").value = recommended;
             userModifiedSimulations = false;
             updateAccuracyIndicator();
         }
 
         function calculateRiskScore() {
-            const consequence = parseInt(document.getElementById("consequence").value) || 1;
-            const incidentsPerYear = getIncidentsPerYear();
+              var consequence = parseInt(document.getElementById("consequence-1").value) || 1;
+            var incidentsPerYear = getIncidentsPerYear();
 
             let likelihood;
             if (incidentsPerYear >= 3.0) likelihood = 5;
@@ -757,24 +758,24 @@
         }
 
         function getIncidentsPerYear() {
-            const inputType = document.getElementById("frequencyType").value;
+            var inputType = document.getElementById("frequencyType").value;
 
             if (inputType === "past") {
-                const incidents = parseFloat(document.getElementById("pastIncidents").value) || 0;
-                const years = parseFloat(document.getElementById("timePeriod").value) || 1;
+                var incidents = parseFloat(document.getElementById("pastIncidents").value) || 0;
+                var years = parseFloat(document.getElementById("timePeriod").value) || 1;
                 return incidents / years;
             }
             else if (inputType === "prediction") {
                 return parseFloat(document.getElementById("predictedRate").value) || 0;
             }
             else {
-                const level = parseInt(document.getElementById("likelihood").value) || 1;
+                  var level = parseInt(document.getElementById("likelihood-1").value) || 1;
                 return config.likelihoodRates[level - 1] || 0;
             }
         }
 
         function getRecommendedSimulations(riskScore) {
-            for (const rec of config.simulationRecommendations) {
+            for (var rec of config.simulationRecommendations) {
                 if (riskScore <= rec.maxScore) {
                     return rec.runs;
                 }
@@ -783,18 +784,18 @@
         }
 
         function updateAccuracyIndicator() {
-            const simulations = parseInt(document.getElementById("simulations").value) || 10000;
-            const incidentsPerYear = getIncidentsPerYear();
+            var simulations = parseInt(document.getElementById("simulations").value) || 10000;
+            var incidentsPerYear = getIncidentsPerYear();
 
             let accuracy = "Low (±10%)";
-            for (const rec of config.simulationRecommendations) {
+            for (var rec of config.simulationRecommendations) {
                 if (simulations >= rec.runs) {
                     accuracy = rec.accuracy;
                     break;
                 }
             }
 
-            const warningElement = document.getElementById("confidenceWarning");
+            var warningElement = document.getElementById("confidenceWarning");
             if (incidentsPerYear < 0.5 && simulations < 50000) {
                 warningElement.style.display = "block";
             } else {
@@ -807,7 +808,7 @@
 
         function poissonRandom(lambda) {
             // Knuth's algorithm for Poisson random numbers
-            const L = Math.exp(-lambda);
+            var L = Math.exp(-lambda);
             let k = 0;
             let p = 1;
 
@@ -851,9 +852,9 @@
 
         function performSimulation() {
             // Validate inputs
-            const riskName = document.getElementById("riskName").value || "Unnamed Risk";
-            const consequence = parseInt(document.getElementById("consequence").value) || 1;
-            const incidentsPerYear = getIncidentsPerYear();
+            var riskName = document.getElementById("riskName").value || "Unnamed Risk";
+            var consequence = parseInt(document.getElementById("consequence").value) || 1;
+            var incidentsPerYear = getIncidentsPerYear();
 
             if (incidentsPerYear <= 0) {
                 alert("Please enter a valid positive number for incident frequency");
@@ -865,7 +866,7 @@
             if (userModifiedSimulations) {
                 simulations = parseInt(document.getElementById("simulations").value) || 10000;
             } else {
-                const riskScore = calculateRiskScore();
+                var riskScore = calculateRiskScore();
                 simulations = getRecommendedSimulations(riskScore);
                 document.getElementById("simulations").value = simulations;
             }
@@ -879,8 +880,8 @@
             else likelihood = 1;
 
             // Risk score and level
-            const riskScore = likelihood * consequence;
-            const riskLevel = getRiskLevel(riskScore);
+            var riskScore = likelihood * consequence;
+            var riskLevel = getRiskLevel(riskScore);
 
             // Store simulation parameters
             simulationParams = {
@@ -907,13 +908,13 @@
             `;
 
             // Monte Carlo simulation
-            const lambda = incidentsPerYear;
+            var lambda = incidentsPerYear;
             simulationResults = [];
 
             // Generate random outcomes using Poisson distribution
             for (let i = 0; i < simulations; i++) {
-                const occurrences = poissonRandom(lambda);
-                const annualImpact = occurrences * riskScore;
+                var occurrences = poissonRandom(lambda);
+                var annualImpact = occurrences * riskScore;
                 simulationResults.push({
                     simulation: i+1,
                     occurrences,
@@ -922,13 +923,13 @@
             }
 
             // Process results
-            const occurrences = simulationResults.map(r => r.occurrences);
-            const impacts = simulationResults.map(r => r.annualImpact);
+            var occurrences = simulationResults.map(r => r.occurrences);
+            var impacts = simulationResults.map(r => r.annualImpact);
 
             occurrences.sort((a, b) => a - b);
             impacts.sort((a, b) => a - b);
 
-            const stats = calculateStatistics(occurrences, impacts, riskScore);
+            var stats = calculateStatistics(occurrences, impacts, riskScore);
 
             // Update UI
             updateResultsUI(stats, riskName, riskScore, riskLevel, incidentsPerYear, simulations);
@@ -945,19 +946,19 @@
 
         function calculateStatistics(occurrences, impacts, riskScore) {
             // Basic statistics
-            const sum = occurrences.reduce((a, b) => a + b, 0);
-            const mean = sum / occurrences.length;
+            var sum = occurrences.reduce((a, b) => a + b, 0);
+            var mean = sum / occurrences.length;
 
             // Standard deviation
-            const squaredDiffs = occurrences.map(x => Math.pow(x - mean, 2));
-            const variance = squaredDiffs.reduce((a, b) => a + b, 0) / occurrences.length;
-            const stdDev = Math.sqrt(variance);
+            var squaredDiffs = occurrences.map(x => Math.pow(x - mean, 2));
+            var variance = squaredDiffs.reduce((a, b) => a + b, 0) / occurrences.length;
+            var stdDev = Math.sqrt(variance);
 
             // Confidence interval (95%)
-            const confInterval = 1.96 * stdDev / Math.sqrt(occurrences.length);
+            var confInterval = 1.96 * stdDev / Math.sqrt(occurrences.length);
 
             // Percentiles
-            const percentiles = {};
+            var percentiles = {};
             [5, 10, 25, 50, 75, 90, 95, 99].forEach(p => {
                 percentiles[p] = occurrences[Math.floor(occurrences.length * p / 100)];
             });
@@ -997,18 +998,18 @@
 
             document.getElementById("riskScoreValue").textContent = riskScore;
 
-            const riskLevelBadge = document.getElementById("riskLevelBadge");
+            var riskLevelBadge = document.getElementById("riskLevelBadge");
             riskLevelBadge.textContent = riskLevel.label.toUpperCase();
             riskLevelBadge.className = "risk-level " + riskLevel.label;
             riskLevelBadge.style.backgroundColor = riskLevel.color;
             riskLevelBadge.style.color = riskLevel.textColor;
 
             // Update confidence statement
-            const ciText = `Mean estimate: ${stats.mean.toFixed(2)} ± ${stats.confInterval.toFixed(2)} incidents/year (95% CI)`;
+            var ciText = `Mean estimate: ${stats.mean.toFixed(2)} ± ${stats.confInterval.toFixed(2)} incidents/year (95% CI)`;
             document.getElementById("confidenceValue").textContent = ciText;
 
             // Update key insights
-            const insightsList = document.getElementById("keyInsightsList");
+            var insightsList = document.getElementById("keyInsightsList");
             insightsList.innerHTML = `
                 <li>This risk has a <strong>${riskLevel.label}</strong> rating with a score of ${riskScore}</li>
                 <li>Expected annual incidents: ${stats.mean.toFixed(2)} (range: ${stats.min} to ${stats.max})</li>
@@ -1023,7 +1024,7 @@
             document.getElementById("actionStatement").style.borderLeft = `4px solid ${riskLevel.textColor}`;
 
             // Show/hide warning
-            const warningElement = document.getElementById("confidenceWarning");
+            var warningElement = document.getElementById("confidenceWarning");
             if (lambda < 0.5 && simulations < 50000) {
                 warningElement.style.display = "block";
             } else {
@@ -1033,24 +1034,24 @@
 
         function lightenColor(color, amount) {
             // Lightens a hex color by the specified amount (0-1)
-            const num = parseInt(color.replace("#", ""), 16);
-            const r = Math.min(255, (num >> 16) + 255 * amount);
-            const g = Math.min(255, ((num >> 8) & 0x00FF) + 255 * amount);
-            const b = Math.min(255, (num & 0x0000FF) + 255 * amount);
+            var num = parseInt(color.replace("#", ""), 16);
+            var r = Math.min(255, (num >> 16) + 255 * amount);
+            var g = Math.min(255, ((num >> 8) & 0x00FF) + 255 * amount);
+            var b = Math.min(255, (num & 0x0000FF) + 255 * amount);
             return `#${((r << 16) | (g << 8) | b).toString(16).padStart(6, '0')}`;
         }
 
         function createImpactChart(impacts, riskScore) {
-            const ctx = document.getElementById("impactChart").getContext("2d");
+            var ctx = document.getElementById("impactChart").getContext("2d");
 
             // Calculate histogram bins for impacts
-            const maxImpact = Math.max(...impacts);
-            const binSize = Math.max(1, Math.ceil(maxImpact / 15));
-            const bins = Array.from({length: Math.ceil(maxImpact/binSize) + 1}, (_, i) => i * binSize);
-            const histogram = new Array(bins.length - 1).fill(0);
+            var maxImpact = Math.max(...impacts);
+            var binSize = Math.max(1, Math.ceil(maxImpact / 15));
+            var bins = Array.from({length: Math.ceil(maxImpact/binSize) + 1}, (_, i) => i * binSize);
+            var histogram = new Array(bins.length - 1).fill(0);
 
             impacts.forEach(value => {
-                const binIndex = Math.floor(value / binSize);
+                var binIndex = Math.floor(value / binSize);
                 if (binIndex < histogram.length) {
                     histogram[binIndex]++;
                 } else {
@@ -1059,8 +1060,8 @@
             });
 
             // Convert to percentages
-            const total = impacts.length;
-            const percentages = histogram.map(count => (count / total * 100).toFixed(1));
+            var total = impacts.length;
+            var percentages = histogram.map(count => (count / total * 100).toFixed(1));
 
             if (riskChart) {
                 riskChart.destroy();
@@ -1124,16 +1125,16 @@
         }
 
         function createHistogram(data, lambda) {
-            const ctx = document.getElementById("histogramChart").getContext("2d");
+            var ctx = document.getElementById("histogramChart").getContext("2d");
 
             // Calculate histogram bins
-            const max = Math.max(...data);
-            const binSize = Math.max(1, Math.ceil(max / 15));
-            const bins = Array.from({length: Math.ceil(max/binSize) + 1}, (_, i) => i * binSize);
-            const histogram = new Array(bins.length - 1).fill(0);
+            var max = Math.max(...data);
+            var binSize = Math.max(1, Math.ceil(max / 15));
+            var bins = Array.from({length: Math.ceil(max/binSize) + 1}, (_, i) => i * binSize);
+            var histogram = new Array(bins.length - 1).fill(0);
 
             data.forEach(value => {
-                const binIndex = Math.floor(value / binSize);
+                var binIndex = Math.floor(value / binSize);
                 if (binIndex < histogram.length) {
                     histogram[binIndex]++;
                 } else {
@@ -1142,7 +1143,7 @@
             });
 
             // Theoretical Poisson distribution
-            const poissonValues = bins.map(bin => {
+            var poissonValues = bins.map(bin => {
                 if (bin === 0) return 0;
                 let pmf = 0;
                 for (let k = 0; k < bin; k++) {
@@ -1194,8 +1195,8 @@
                             callbacks: {
                                 label: function(context) {
                                     if (context.datasetIndex === 0) {
-                                        const total = histogram.reduce((a, b) => a + b, 0);
-                                        const percent = (context.raw / total * 100).toFixed(1);
+                                        var total = histogram.reduce((a, b) => a + b, 0);
+                                        var percent = (context.raw / total * 100).toFixed(1);
                                         return `${context.dataset.label}: ${context.raw} (${percent}%)`;
                                     }
                                     return `${context.dataset.label}: ${context.raw.toFixed(1)}`;
@@ -1229,17 +1230,17 @@
         }
 
         function createCDFChart(data, lambda) {
-            const ctx = document.getElementById("cdfChart").getContext("2d");
+            var ctx = document.getElementById("cdfChart").getContext("2d");
 
             // Calculate empirical CDF
-            const max = Math.max(...data);
-            const cdfPoints = Array.from({length: max + 2}, (_, i) => i);
-            const empiricalCDF = cdfPoints.map(x => {
+            var max = Math.max(...data);
+            var cdfPoints = Array.from({length: max + 2}, (_, i) => i);
+            var empiricalCDF = cdfPoints.map(x => {
                 return data.filter(d => d <= x).length / data.length;
             });
 
             // Theoretical Poisson CDF
-            const poissonCDF = cdfPoints.map(x => {
+            var poissonCDF = cdfPoints.map(x => {
                 let cdf = 0;
                 for (let k = 0; k <= x; k++) {
                     cdf += poissonPMF(k, lambda);
@@ -1324,11 +1325,11 @@
         }
 
         function createPercentileChart(data) {
-            const ctx = document.getElementById("percentileChart").getContext("2d");
+            var ctx = document.getElementById("percentileChart").getContext("2d");
 
             // Calculate percentiles
-            const percentiles = [5, 10, 25, 50, 75, 90, 95, 99];
-            const percentileValues = percentiles.map(p => {
+            var percentiles = [5, 10, 25, 50, 75, 90, 95, 99];
+            var percentileValues = percentiles.map(p => {
                 return data[Math.floor(data.length * p / 100)];
             });
 
@@ -1393,7 +1394,7 @@
         }
 
         function updatePercentilesTable(data, riskScore) {
-            const percentiles = [5, 10, 25, 50, 75, 90, 95, 99];
+            var percentiles = [5, 10, 25, 50, 75, 90, 95, 99];
 
             let html = `
                 <table style="width: 100%; border-collapse: collapse; margin-top: 15px;">
@@ -1409,8 +1410,8 @@
             `;
 
             percentiles.forEach(p => {
-                const value = data[Math.floor(data.length * p / 100)];
-                const impact = (value * riskScore).toFixed(1);
+                var value = data[Math.floor(data.length * p / 100)];
+                var impact = (value * riskScore).toFixed(1);
 
                 let interpretation = '';
                 if (p <= 25) interpretation = 'Better than average year';
@@ -1487,9 +1488,9 @@
         function exportSummaryData() {
             if (simulationResults.length === 0) return;
 
-            const occurrences = simulationResults.map(r => r.occurrences);
-            const riskScore = simulationParams.riskScore;
-            const stats = calculateStatistics(occurrences, [], riskScore);
+            var occurrences = simulationResults.map(r => r.occurrences);
+            var riskScore = simulationParams.riskScore;
+            var stats = calculateStatistics(occurrences, [], riskScore);
 
             // Create CSV content
             let csv = "Statistic,Value\n";
@@ -1509,8 +1510,8 @@
             // Add percentiles
             csv += "Percentile,Incidents,Impact\n";
             [5, 10, 25, 50, 75, 90, 95, 99].forEach(p => {
-                const incidents = stats.percentiles[p].toFixed(1);
-                const impact = (stats.percentiles[p] * riskScore).toFixed(1);
+                var incidents = stats.percentiles[p].toFixed(1);
+                var impact = (stats.percentiles[p] * riskScore).toFixed(1);
                 csv += `P${p},${incidents},${impact}\n`;
             });
 
@@ -1518,9 +1519,9 @@
         }
 
         function downloadCSV(csv, filename) {
-            const blob = new Blob([csv], { type: "text/csv" });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement("a");
+            var blob = new Blob([csv], { type: "text/csv" });
+            var url = URL.createObjectURL(blob);
+            var a = document.createElement("a");
             a.setAttribute("hidden", "");
             a.setAttribute("href", url);
             a.setAttribute("download", filename);
@@ -1528,23 +1529,28 @@
             a.click();
             document.body.removeChild(a);
         }
-
+        $(document).on("click",".tab1",function(){
+            debugger
+        switchTab(this.id);
+        
+        })
         function switchTab(tabName) {
             // Hide all tabs
-            document.querySelectorAll(".tab-content").forEach(tab => {
+            document.querySelectorAll(".tab-content1").forEach(tab => {
                 tab.classList.remove("active");
             });
 
             // Deactivate all tab buttons
-            document.querySelectorAll(".tab").forEach(tab => {
+            document.querySelectorAll(".tab1").forEach(tab => {
                 tab.classList.remove("active");
             });
 
             // Activate selected tab
-            document.getElementById(`${tabName}Tab`).classList.add("active");
+            document.getElementById(`${tabName}`).classList.add("active");
+                        document.getElementById(`${tabName}Tab`).classList.add("active");
 
             // Activate tab button
-            document.querySelector(`.tab[onclick="switchTab('${tabName}')"]`).classList.add("active");
+         //   document.querySelector(`.tab1[onclick="switchTab('${tabName}')"]`).classList.add("active");
 
             // Update charts if they're in the tab
             if (tabName === 'distribution' && histogramChart) {
@@ -1556,7 +1562,7 @@
         }
 
         function getRiskLevel(score) {
-            for (const level of config.riskLevels) {
+            for (var level of config.riskLevels) {
                 if (score <= level.maxScore) {
                     return level;
                 }
