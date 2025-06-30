@@ -1,32 +1,34 @@
-﻿using Abp.Domain.Repositories;
+﻿using Abp.Authorization.Users;
+using Abp.Domain.Repositories;
+using Abp.Organizations;
 using ChartJSCore.Helpers;
 using ChartJSCore.Models;
-using GRC.InternalAudit;
-using GRC.QMS.App.InternalAudit;
-using GRC.QMS.InternalAudit.Question;
-using GRC.Web.Areas.App.Models.InternalAuditSchedules;
-using GRC.Web.Views;
-using Microsoft.AspNetCore.Mvc;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
-using Microsoft.EntityFrameworkCore;
-using GRC.LookUps;
-using Abp.Organizations;
-using GRC.InternalAudit.Dtos;
-using GRC.QMS.App.InternalAudit.Dtos;
-using GRC.Dto;
+using GRC.Authorization.Roles;
 using GRC.Authorization.Users;
 using GRC.Authorization.Users.Dto;
-using GRC.Web.Session;
-using System.Dynamic;
-using Microsoft.AspNetCore.Mvc.ViewFeatures;
-using Abp.Authorization.Users;
-using GRC.Authorization.Roles;
+using GRC.Dto;
 using GRC.HSE;
+using GRC.Inspection;
+using GRC.InternalAudit;
+using GRC.InternalAudit.Dtos;
+using GRC.LookUps;
 using GRC.MRM.Dtos;
+using GRC.QMS.App.InternalAudit;
+using GRC.QMS.App.InternalAudit.Dtos;
+using GRC.QMS.InternalAudit.Question;
+using GRC.Web.Areas.App.Models.InternalAuditSchedules;
+using GRC.Web.Session;
+using GRC.Web.Views;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.ViewFeatures;
+using Microsoft.EntityFrameworkCore;
 using Newtonsoft.Json;
+using System;
+using System.Collections.Generic;
+using System.Dynamic;
+using System.Linq;
+using System.Threading.Tasks;
+using static GRC.Web.Areas.App.Views.InternalAuditSchedules.Components.AuditStats.AuditStatsViewComponent;
 
 namespace GRC.Web.Areas.App.Views.Incidents.Components.IncidentStats
 {
@@ -36,13 +38,13 @@ namespace GRC.Web.Areas.App.Views.Incidents.Components.IncidentStats
         private readonly IRepository<HSESub> _hseSubRepository;
         private readonly IRepository<HSEMain> _hseMainRepository;
         private readonly IRepository<HSESite> _hseSiteRepository;
-
+        private readonly IIncidentsAppService _incidentsAppService;
         private readonly IPerRequestSessionCache _sessionCache;
         private readonly IRepository<User, long> _userRepository;
         private readonly IRepository<UserRole, long> _userRoleRepository;
         private readonly IRepository<Role> _roleRepository;
 
-        public IncidentStatsViewComponent(IRepository<HSESite> hseSiteRepository,IRepository<HSEMain> hseMainRepository,IRepository<HSESub> hseSubRepository,IRepository<HSECategory> hseCategoryRepository,IRepository<Role> roleRepository, IRepository<UserRole, long> userRoleRepository, IPerRequestSessionCache sessionCache, IRepository<User, long> userRepository)
+        public IncidentStatsViewComponent(IRepository<HSESite> hseSiteRepository,IRepository<HSEMain> hseMainRepository,IRepository<HSESub> hseSubRepository,IRepository<HSECategory> hseCategoryRepository,IRepository<Role> roleRepository, IRepository<UserRole, long> userRoleRepository, IPerRequestSessionCache sessionCache, IRepository<User, long> userRepository, IIncidentsAppService incidentsAppService)
         {
             
             _userRepository = userRepository;
@@ -53,10 +55,69 @@ namespace GRC.Web.Areas.App.Views.Incidents.Components.IncidentStats
             _hseSubRepository = hseSubRepository;
             _hseMainRepository = hseMainRepository;
             _hseSiteRepository = hseSiteRepository;
+            _incidentsAppService = incidentsAppService;
         }
         public async Task<IViewComponentResult> InvokeAsync(DateTime? startDate,DateTime? endDate, List<int?> sites, List<int?> categories,bool IsFavorite=false)
         {
-           
+            IEnumerable<dynamic> CategoryData = await _incidentsAppService.DMCategoryByDepartmentChart();
+
+            if (CategoryData.Count() != 0)
+            {
+                var series = new List<Serie>();
+
+                foreach (var itm in CategoryData)
+                {
+                    foreach (var ser in itm)
+                    {
+                        if (ser.Key != "Department")
+                        {
+                            var serie = new Serie();
+                            serie.Name = ser.Key;
+                            serie.Data = ApexDataYTD(CategoryData, ser.Key);
+                            // var  dat= AuditData.Where(c=> c.Key== ser.Key).Select(c=>c.Value).ToArray();
+
+                            series.Add(serie);
+
+                        }
+                    }
+                    break;
+                }
+                ViewBag.CategoryData = JsonConvert.SerializeObject(series);
+                ViewBag.CategoryDataField = JsonConvert.SerializeObject(CategoryData.Select(c => c.Department).ToArray());
+
+
+            }
+
+
+
+            IEnumerable<dynamic> TypeData = await _incidentsAppService.DMTypeByDepartmentChart();
+
+            if (TypeData.Count() != 0)
+            {
+                var series = new List<Serie>();
+
+                foreach (var itm in TypeData)
+                {
+                    foreach (var ser in itm)
+                    {
+                        if (ser.Key != "Department")
+                        {
+                            var serie = new Serie();
+                            serie.Name = ser.Key;
+                            serie.Data = ApexDataYTD(TypeData, ser.Key);
+                            // var  dat= AuditData.Where(c=> c.Key== ser.Key).Select(c=>c.Value).ToArray();
+
+                            series.Add(serie);
+
+                        }
+                    }
+                    break;
+                }
+                ViewBag.TypeData = JsonConvert.SerializeObject(series);
+                ViewBag.TypeDataField = JsonConvert.SerializeObject(TypeData.Select(c => c.Department).ToArray());
+
+
+            }
             Chart chart = new Chart();
             Data datalist = new Data();
             Chart chart1 = new Chart();

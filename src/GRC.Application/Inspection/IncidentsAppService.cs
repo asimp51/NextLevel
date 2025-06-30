@@ -2905,6 +2905,28 @@ namespace GRC.Inspection
             return ObjectMapper.Map<List<CreateOrEditIncidentVehicleDto>>(await _incidentVehicleRepository.GetAll().Where(c => c.IncidentId == incidentId).ToListAsync());
 
         }
-       
+        public async Task<dynamic> DMCategoryByDepartmentChart()
+        {
+            var parameters = new SqlParameter[] {
+                new  SqlParameter("@TenantId", AbpSession.TenantId ?? 0)
+            };
+
+            var data = await _storeProcedureRepository.GetStoreProcedureService("DMCategoryByDepartmentChart", parameters);
+
+            return data;
+
+        }
+        public async Task<dynamic> DMTypeByDepartmentChart()
+        {
+            var parameters = new SqlParameter[] {
+                new  SqlParameter("@TenantId", AbpSession.TenantId ?? 0)
+            };
+
+            var data = await _storeProcedureRepository.GetStoreProcedureService("DMTypeByDepartmentChart", parameters);
+
+            return data;
+
+        }
+
     }
 }

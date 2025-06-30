@@ -64,5 +64,8 @@ namespace GRC.Inspection
         Task<IncidentReportViewDto> GetIncidentReportView(int id);
         Task<List<CreateOrEditIncidentVehicleDto>> GetVehicles(int incidentId);
 
+        Task<dynamic> DMCategoryByDepartmentChart();
+        Task<dynamic> DMTypeByDepartmentChart();
+
     }
 }
