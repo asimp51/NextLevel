@@ -696,7 +696,7 @@
     <Compile Include="Areas\App\Views\IncidentEstimators\Components\DamageandReplacementCost\DamageandReplacementCostViewComponent.cs" />
     <Compile Include="Areas\App\Views\IncidentEstimators\Components\IncidentCost\IncidentCostViewComponent.cs" />
     <Compile Include="Areas\App\Views\IncidentEstimators\Components\InvestigationCost\InvestigationCostViewComponent.cs" />
-    <Compile Include="Areas\App\Views\IncidentEstimators\Components\LegalCost\OtherCostViewComponent.cs" />
+    <Compile Include="Areas\App\Views\IncidentEstimators\Components\OtherCost\OtherCostViewComponent.cs" />
     <Compile Include="Areas\App\Views\IncidentEstimators\Components\LostProductivityCost\LostProductivityCostViewComponent.cs" />
     <Compile Include="Areas\App\Views\Incidents\Components\Assault\AssaultViewComponent.cs" />
     <Compile Include="Areas\App\Views\Incidents\Components\IncidentReport\IncidentReportViewComponent.cs" />
@@ -1170,7 +1170,7 @@
     <None Include="Areas\App\Views\IncidentEstimators\Components\DamageandReplacementCost\Default.cshtml" />
     <None Include="Areas\App\Views\IncidentEstimators\Components\IncidentCost\Default.cshtml" />
     <None Include="Areas\App\Views\IncidentEstimators\Components\InvestigationCost\Default.cshtml" />
-    <None Include="Areas\App\Views\IncidentEstimators\Components\LegalCost\Default.cshtml" />
+    <None Include="Areas\App\Views\IncidentEstimators\Components\OtherCost\Default.cshtml" />
     <None Include="Areas\App\Views\IncidentEstimators\Components\LostProductivityCost\Default.cshtml" />
     <None Include="Areas\App\Views\IncidentEstimators\Index.cshtml" />
     <None Include="Areas\App\Views\IncidentEstimators\Setup.cshtml" />

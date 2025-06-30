@@ -740,6 +740,14 @@
             scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/FiveWhies/_CreateOrEditModal.js',
             modalClass: 'CreateOrEditFiveWhyModal'
         });
+
+
+        //var _createOrEditModal10 = new app.ModalManager({
+        //    viewUrl: abp.appPath + 'App/IncidentEstimators/CreateOrEditModal',
+        //    scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/IncidentEstimators/_CreateOrEditModal.js',
+        //    modalClass: 'CreateOrEditIncidentEstimatorModal'
+        //});
+
         //$('input:radio[name="rca"]').on('change', function (e) {
         //    e.stopImmediatePropagation();
         //    debugger;
@@ -1601,6 +1609,18 @@
 
             _createOrEditModal1.open({ Title: $("#autoCode").val(), Description: window.location.href, MasterRecordId: this.id, ModuleId: 7 });
         });
+
+        //$('input:radio[name="incidentCostId"]').on('change', function (e) {
+        //    e.stopImmediatePropagation();
+        //    debugger;
+        //    var id = this.value;
+        //    if (id == 1) {
+        //        _createOrEditModal10.open();
+        //    }
+
+        //});
+
+
 
 
         $(document).on('click', ".addInvestigationTask", function (e) {

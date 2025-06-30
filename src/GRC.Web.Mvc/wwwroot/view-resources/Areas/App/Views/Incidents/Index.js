@@ -146,7 +146,7 @@
 								text: app.localize('Response'),
 								visible: function (data) {
 									debugger
-									return data.record.incident.isSubmit && data.record.isReviewer && _permissions.edit;
+									return data.record.incident.isSubmit && (data.record.incident.status != 4) && data.record.isReviewer && _permissions.edit;
 								},
 								action: function (data) {
 									window.location = "/App/Incidents/CreateOrEdit/" + data.record.incident.id;
@@ -177,7 +177,7 @@
 							{
 								text: app.localize('View'),
 								visible: function (data) {
-									return data.record.incident.isSubmit && !data.record.isReviewer && _permissions.edit;
+									return data.record.incident.isSubmit && (data.record.incident.status == 4) && data.record.isReviewer && _permissions.edit;
 								},
 								action: function (data) {
 									window.location = "/App/Incidents/CreateOrEdit/" + data.record.incident.id;
