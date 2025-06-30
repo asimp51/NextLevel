@@ -54,7 +54,7 @@
             columnDefs: [
                 {
                     width: 120,
-                    targets: 0,
+                    targets: 1,
                     data: null,
                     orderable: false,
                     autoWidth: false,
@@ -90,7 +90,7 @@
                     }
                 },
                 {
-                    targets: 1,
+                    targets: 0,
                     data: "injuryNature.injuryNatureName",
                     name: "injuryNatureName"
                 },
@@ -221,10 +221,13 @@
                     };
                 }
             },
+           
             columnDefs: [
+               
+
                 {
-                    width: 120,
-                    targets: 0,
+                    /*width: 120,*/
+                    targets: 2,
                     data: null,
                     orderable: false,
                     autoWidth: false,
@@ -261,12 +264,13 @@
                     }
                 },
                 {
-                    targets: 1,
+                    targets: 0,
                     data: "eventSubCategory.subCategory",
                     name: "subCategory"
                 },
+               
                 {
-                    targets: 2,
+                    targets: 1,
                     data: "eventSubCategory.eventId",
                     name: "eventId",
                     render: (data, type, row, meta) => {
@@ -297,7 +301,7 @@
 
                     }
 
-                }
+                },
             ]
         });
 
@@ -422,8 +426,8 @@
             },
             columnDefs: [
                 {
-                    width: 120,
-                    targets: 0,
+                    /*width: 120,*/
+                    targets: 1,
                     data: null,
                     orderable: false,
                     autoWidth: false,
@@ -459,7 +463,7 @@
                     }
                 },
                 {
-                    targets: 1,
+                    targets: 0,
                     data: "incidentClassification.name",
                     name: "name"
                 },
@@ -591,8 +595,8 @@
             },
             columnDefs: [
                 {
-                    width: 120,
-                    targets: 0,
+                    /* width: 120,*/
+                    targets: 1,
                     data: null,
                     orderable: false,
                     autoWidth: false,
@@ -628,7 +632,7 @@
                     }
                 },
                 {
-                    targets: 1,
+                    targets: 0,
                     data: "injuryClassification.name",
                     name: "name"
                 },
@@ -763,7 +767,7 @@
             columnDefs: [
                 {
                     width: 120,
-                    targets: 0,
+                    targets: 1,
                     data: null,
                     orderable: false,
                     autoWidth: false,
@@ -799,7 +803,7 @@
                     }
                 },
                 {
-                    targets: 1,
+                    targets: 0,
                     data: "environmentCondition.name",
                     name: "name"
                 },
@@ -1262,7 +1266,7 @@
             columnDefs: [
                 {
                     width: 120,
-                    targets: 0,
+                    targets: 1,
                     data: null,
                     orderable: false,
                     autoWidth: false,
@@ -1298,7 +1302,7 @@
                     }
                 },
                 {
-                    targets: 1,
+                    targets: 0,
                     data: "incidentPrevention.name",
                     name: "name"
                 }
@@ -1424,7 +1428,7 @@
             columnDefs: [
                 {
                     width: 120,
-                    targets: 0,
+                    targets: 1,
                     data: null,
                     orderable: false,
                     autoWidth: false,
@@ -1460,7 +1464,7 @@
                     }
                 },
                 {
-                    targets: 1,
+                    targets: 0,
                     data: "incidentTreatment.name",
                     name: "name"
                 },
@@ -1756,7 +1760,7 @@
             columnDefs: [
                 {
                     width: 120,
-                    targets: 0,
+                    targets: 1,
                     data: null,
                     orderable: false,
                     autoWidth: false,
@@ -1792,7 +1796,7 @@
                     }
                 },
                 {
-                    targets: 1,
+                    targets: 0,
                     data: "incidentUnsafeCondition.name",
                     name: "name"
                 }
