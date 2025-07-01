@@ -2916,6 +2916,7 @@ namespace GRC.Inspection
             return data;
 
         }
+       
         public async Task<dynamic> DMTypeByDepartmentChart()
         {
             var parameters = new SqlParameter[] {
@@ -2926,6 +2927,26 @@ namespace GRC.Inspection
 
             return data;
 
+        }
+        public async Task<dynamic> IncidentByDepartmentChart()
+        {
+            var parameters = new SqlParameter[] {
+                new  SqlParameter("@TenantId", AbpSession.TenantId ?? 0)
+            };
+
+            var data = await _storeProcedureRepository.GetStoreProcedureService("GetIncidentDepartmentStatusCounts", parameters);
+
+            return data;
+        }
+        public async Task<dynamic> IncidentByType()
+        {
+            var parameters = new SqlParameter[] {
+                new  SqlParameter("@TenantId", AbpSession.TenantId ?? 0)
+            };
+
+            var data = await _storeProcedureRepository.GetStoreProcedureService("GetIncidentType", parameters);
+
+            return data;
         }
 
     }

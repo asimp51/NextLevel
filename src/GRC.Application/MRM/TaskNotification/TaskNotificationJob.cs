@@ -1,40 +1,41 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
+﻿using Abp;
 using Abp.Authorization.Users;
 using Abp.BackgroundJobs;
 using Abp.Dependency;
+using Abp.Domain.Repositories;
 using Abp.Domain.Uow;
 using Abp.Extensions;
 using Abp.IdentityFramework;
 using Abp.Localization;
 using Abp.Localization.Sources;
+using Abp.Net.Mail;
+using Abp.Notifications;
 using Abp.ObjectMapping;
+using Abp.Runtime.Session;
 using Abp.Threading;
 using Abp.UI;
-using Microsoft.AspNetCore.Identity;
 using GRC.Authorization.Roles;
 using GRC.Authorization.Users.Dto;
 using GRC.Authorization.Users.Importing.Dto;
+using GRC.MRM.Dtos;
 using GRC.Notifications;
 using GRC.Storage;
-using Abp.Net.Mail;
-using Abp.Notifications;
-using Abp.Runtime.Session;
+using Ical.Net;
 using Ical.Net.CalendarComponents;
 using Ical.Net.DataTypes;
 using Ical.Net.Serialization;
-using Ical.Net;
-using System.IO;
-using System.Net.Mail;
-using System.Text;
-using GRC.MRM.Dtos;
-using Abp;
-using PayPalCheckoutSdk.Orders;
-using System.Net.Sockets;
-using System.Globalization;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.VisualBasic;
+using PayPalCheckoutSdk.Orders;
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
+using System.Linq;
+using System.Net.Mail;
+using System.Net.Sockets;
+using System.Text;
+using System.Threading.Tasks;
 
 namespace GRC.Authorization.Users.Importing
 {
@@ -66,7 +67,8 @@ namespace GRC.Authorization.Users.Importing
             IAppNotifier appNotifier,
             IBinaryObjectManager binaryObjectManager,
             IObjectMapper objectMapper,
-            IUnitOfWorkManager unitOfWorkManager)
+            IUnitOfWorkManager unitOfWorkManager,
+            IRepository<User, long> lookup_userRepository)
         {
             _roleManager = roleManager;
             _userListExcelDataReader = userListExcelDataReader;
