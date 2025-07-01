@@ -496,13 +496,26 @@
     <text name="LinkKPI/KRI">Link KPI / KRI</text>
     <text name="NoKpiSelected">No KPI selected</text>
     <text name="SelectKPIs">Select KPIs</text>
+    <text name="KPIFrequency">When will this KPI be entered?</text>
 
     <text name="Direction">Direction</text>
+	      <text name="Perspective">Perspective</text
+
+	      <text name="KPIFormat">What is the Format?</text>
+
+	      <text name="CreateFormula">Create a formula</text>
+
+	      <text name="KPIDirection">Which direction is best?</text>
+    <text name="MoreOptions">More options</text>
+
     <text name="AdvanceOptions">Advance options</text>
     <text name="HowistheKPIaggregated">How is the KPI aggregated?</text>
     <text name="IsthisacalculatedKPI">Is this a calculated KPI?	</text>
     <text name="Isthetargetcalculated">Is the target calculated?	</text>
     <text name="Target">Target</text>
+	      <text name="KPITarget">Does the KPI have a target?</text>
+
+
     <text name="Whatisyourworkingweek">What is your working week?</text>
 
     <text name="FormEntryFormName">Form entry form name</text>
@@ -559,7 +572,7 @@
      <text name="Growing">Growing</text>
     <text name="Horizontal">Horizontal</text>
     <text name="Visualization">Visualization</text>
-    <text name="Thresholds">Thresholds</text>
+    <text name="KPIThresholds">What are your RAG thresholds?</text>
     <text name="ThresholdsStart">Thresholds start</text>
     <text name="ThresholdsEnd">Thresholds end</text>
     <text name="KPIsHeaderInfo">K p is header info</text>
