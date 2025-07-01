@@ -118,6 +118,65 @@ namespace GRC.Web.Areas.App.Views.Incidents.Components.IncidentStats
 
 
             }
+          IEnumerable<dynamic> DepartmentType = await _incidentsAppService.IncidentByDepartmentChart();
+
+            if (DepartmentType.Count() != 0)
+            {
+                var series = new List<Serie>();
+
+                foreach (var itm in DepartmentType)
+                {
+                    
+                    foreach (var ser in itm)
+                    {
+                        if (ser.Key != "DisplayName")
+                        {
+                            var serie = new Serie();
+                            serie.Name = ser.Key;
+                            serie.Data = ApexDataYTD(DepartmentType, ser.Key);
+                            // var  dat= AuditData.Where(c=> c.Key== ser.Key).Select(c=>c.Value).ToArray();
+
+                            series.Add(serie);
+
+                        }
+                    }
+                    break;
+                }
+                ViewBag.DepartmentType = JsonConvert.SerializeObject(series);
+                ViewBag.DepartmentTypeField = JsonConvert.SerializeObject(DepartmentType.Select(c => c.DisplayName).ToArray());
+
+
+            }
+            IEnumerable<dynamic> IncidentCategory = await _incidentsAppService.IncidentByType();
+
+            if (IncidentCategory.Count() != 0)
+            {
+                var series = new List<Serie>();
+
+                foreach (var itm in IncidentCategory)
+                {
+
+                    foreach (var ser in itm)
+                    {
+                        if (ser.Key != "IncidentType")
+                        {
+                            var serie = new Serie();
+                            serie.Name = ser.Key;
+                            serie.Data = ApexDataYTD(IncidentCategory, ser.Key);
+                            // var  dat= AuditData.Where(c=> c.Key== ser.Key).Select(c=>c.Value).ToArray();
+
+                            series.Add(serie);
+
+                        }
+                    }
+                    break;
+                }
+                ViewBag.IncidentCategory = JsonConvert.SerializeObject(series);
+                ViewBag.IncidentCategoryField = JsonConvert.SerializeObject(IncidentCategory.Select(c => c.IncidentType).ToArray());
+
+
+            }
+
             Chart chart = new Chart();
             Data datalist = new Data();
             Chart chart1 = new Chart();

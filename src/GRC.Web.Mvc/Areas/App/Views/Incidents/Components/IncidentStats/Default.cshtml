@@ -7,6 +7,13 @@
     var CategoryData = ViewBag.CategoryData == null ? null : JsonConvert.DeserializeObject(ViewBag.CategoryData);
     var CategoryDataField = ViewBag.CategoryDataField == null ? null : JsonConvert.DeserializeObject(ViewBag.CategoryDataField);
 
+    var DepartmentType = ViewBag.DepartmentType == null ? null : JsonConvert.DeserializeObject(ViewBag.DepartmentType);
+    var DepartmentTypeField = ViewBag.DepartmentTypeField == null ? null : JsonConvert.DeserializeObject(ViewBag.DepartmentTypeField);
+
+    var IncidentCategory = ViewBag.IncidentCategory == null ? null : JsonConvert.DeserializeObject(ViewBag.IncidentCategory);
+    var IncidentCategoryField = ViewBag.IncidentCategoryField == null ? null : JsonConvert.DeserializeObject(ViewBag.IncidentCategoryField);
+
+
     // var ByDocCategoryCountField = ViewBag.ByDocCategoryCountField == null ? null : JsonConvert.DeserializeObject(ViewBag.ByDocCategoryCountField);
     // var ByDocCategoryCount = ViewBag.ByDocCategoryCount == null ? null : JsonConvert.DeserializeObject(ViewBag.ByDocCategoryCount);
 
@@ -87,6 +94,28 @@
                             <div class="card-body row row-bordered g-0">
                                 <div class="col-md-12">
                                     <div id="chart8">
+                                    </div>
+
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-6 sortable-grid ui-sortable mt-4">
+                        <div class="card">
+                            <div class="card-body row row-bordered g-0">
+                                <div class="col-md-12">
+                                    <div id="chart14">
+                                    </div>
+
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-6 sortable-grid ui-sortable mt-4">
+                        <div class="card">
+                            <div class="card-body row row-bordered g-0">
+                                <div class="col-md-12">
+                                    <div id="chart15">
                                     </div>
 
                                 </div>
@@ -210,8 +239,109 @@
 
                     var chart8 = new ApexCharts(document.querySelector("#chart8"), options8);
                     chart8.render();
-                    });
-                 
+                  
+                    debugger
+                     var options14 = {
+                                  series:@Html.Raw(DepartmentType),
+                          chart: {
+                          type: 'bar',
+                          height: 350,
+                                toolbar: {
+                                    show: true
+                                },
+                                zoom: {
+                                    enabled: true
+                                }
+                        },
+                        plotOptions: {
+                          bar: {
+                            horizontal: false,
+                            columnWidth: '55%',
+                            endingShape: 'rounded'
+
+                          },
+                        },
+                        dataLabels: {
+                          enabled: true
+                        },
+                        stroke: {
+                          show: true,
+                          width: 2,
+                          colors: ['transparent']
+                        },
+                        xaxis: {
+                              categories:@Html.Raw(DepartmentTypeField) ,
+                        },
+                        yaxis: {
+                          title: {
+                            text: 'Count'
+                          }
+                        },
+                        fill: {
+                          opacity: 1
+                        },
+
+                        tooltip: {
+                          y: {
+                            //formatter: function (val) {
+                            //  return "$ " + val + " thousands"
+                            //}
+                          }
+                        }
+                        };
+
+                        var chart14 = new ApexCharts(document.querySelector("#chart14"), options14);
+                            chart14.render();
+
+                                 debugger
+                         var options15 = {
+                                      
+                                  series:@Html.Raw(IncidentCategory),
+                          chart: {
+                          type: 'line',
+                          height: 350,
+                                toolbar: {
+                                    show: true
+                                },
+                                zoom: {
+                                    enabled: true
+                                }
+                        },
+                        markers: {
+                          size: 1
+                        },
+                        dataLabels: {
+                          enabled: true
+                        },
+                        stroke: {
+                         curve: 'smooth'
+                        },
+                        xaxis: {
+                              categories:@Html.Raw(IncidentCategoryField) ,
+                        },
+                        yaxis: {
+                          title: {
+                            text: 'Count'
+                          }
+                        },
+                        fill: {
+                          opacity: 1
+                        },
+
+                        tooltip: {
+                          y: {
+                            //formatter: function (val) {
+                            //  return "$ " + val + " thousands"
+                            //}
+                          }
+                        }
+                        };
+
+
+                            var chart15 = new ApexCharts(document.querySelector("#chart15"), options15);
+                                chart15.render();
+
+                                  });
      @*  Chart.plugins.register(ChartDataLabels); *@
 @* 
     @if (barChart != null)

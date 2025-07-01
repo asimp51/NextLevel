@@ -161,4 +161,9 @@ namespace GRC.Inspection.Dtos
         public string Name { get; set; }
         public string Statement { get; set; }
     }
+    public class DepartmentIncidentCount
+    {
+        public string Department { get; set; }
+        public int Count { get; set; }
+    }
 }
