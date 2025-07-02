@@ -127,8 +127,8 @@
                                     <div class="col-md-3">
                                         <label class="form-label"> @L("Department")* </label>
                                         <div class="form-group">
-                                             @Html.DropDownList("ncOrganizationUnitId", new SelectList(Model.CorrectiveActionOrganizationUnitList, "Value", "Text", @Model.CorrectiveAction.NCOrganizationUnitId, "Group.Name"), @L("SelectPlease"), new { @class = "form-control select2-multiple", @required = "required" })
-
+                                           @*   @Html.DropDownList("ncOrganizationUnitId", new SelectList(Model.CorrectiveActionOrganizationUnitList, "Value", "Text", @Model.CorrectiveAction.NCOrganizationUnitId, "Group.Name"), @L("SelectPlease"), new { @class = "form-control select2-multiple", @required = "required" })
+ *@
                                         </div>
                                     </div>
                                     <div class="col-md-3">
@@ -215,8 +215,8 @@
                                         <label class="form-label"> @L("OrganizationUnit") </label>
                                         <div class="form-group">
                                             @*                                             @Html.DropDownList("productionOrganizationUnitId", new SelectList(Model.CorrectiveActionOrganizationUnitList, "Id", "DisplayName", (Model.IsEditMode ? Model.CorrectiveAction.ProductionOrganizationUnitId.ToString() : "")), @L("SelectAOrganizationUnit"), new { @class = "form-control select2-multiple" })
-                                            *@       @Html.DropDownList("productionOrganizationUnitId", new SelectList(Model.CorrectiveActionOrganizationUnitList, "Value", "Text", @Model.CorrectiveAction.ProductionOrganizationUnitId, "Group.Name"), @L("SelectPlease"), new { @class = "form-control select2-multiple", @required = "required" })
-
+                                            *@      @*  @Html.DropDownList("productionOrganizationUnitId", new SelectList(Model.CorrectiveActionOrganizationUnitList, "Value", "Text", @Model.CorrectiveAction.ProductionOrganizationUnitId, "Group.Name"), @L("SelectPlease"), new { @class = "form-control select2-multiple", @required = "required" })
+ *@
                                         </div>
                                     </div>
                                     <div class="col-md-3 mb-3">
