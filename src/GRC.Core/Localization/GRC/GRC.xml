@@ -499,7 +499,7 @@
     <text name="KPIFrequency">When will this KPI be entered?</text>
 
     <text name="Direction">Direction</text>
-	      <text name="Perspective">Perspective</text
+	  <text name="Perspective">Perspective</text>
 
 	      <text name="KPIFormat">What is the Format?</text>
 
@@ -569,7 +569,7 @@
     <text name="KPIManagement">KPIs Management</text>
     <text name="GRC.KPIManagement.KPI">KPI</text>
     <text name="Metric">Metric</text>
-     <text name="Growing">Growing</text>
+    <text name="Growing">Growing</text>
     <text name="Horizontal">Horizontal</text>
     <text name="Visualization">Visualization</text>
     <text name="KPIThresholds">What are your RAG thresholds?</text>
