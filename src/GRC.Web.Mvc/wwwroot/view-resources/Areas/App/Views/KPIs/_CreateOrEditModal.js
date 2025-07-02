@@ -34,7 +34,9 @@
                 locale: abp.localization.currentLanguage.name,
                 format: 'L'
             });
+            $("#organizationUnitId").select2();
             $(".status-input").select2();
+
             $(".select2-employee").select2({
                 templateResult: formatState,
                 templateSelection: formatState

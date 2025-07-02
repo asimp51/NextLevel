@@ -38,6 +38,7 @@ namespace GRC.KPIManagement.Dtos
         public virtual decimal? RAG03 { get; set; }
 
         public virtual decimal? RAG04 { get; set; }
+        public virtual int? CalculatedBy { get; set; }
 
         public long? OrganizationUnitId { get; set; }
 

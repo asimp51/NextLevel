@@ -580,6 +580,9 @@
     <text name="EditKPI">Edit KPI</text>
     <text name="DeleteKPI">Delete KPI</text>
     <text name="KPIs">KPIs</text>
+	      <text name="CalculatedBy">Calculated by</text>
+	      <text name="CalculatedThisTarget">Calculated this target</text>
+
     <text name="ManagementOfChangeDescription">Management of change description</text>
     <text name="PickManagementOfChange">Pick management of change</text>
     <text name="SelectAManagementOfChange">Select a management of change</text>

@@ -70,6 +70,15 @@ namespace GRC.Web.Areas.App.Models.KPIs
 
     };
 
+        public List<SelectListItem> CalculatedByList { get; private set; } = new List<SelectListItem>
+    {
+        new SelectListItem { Value = "1", Text = "Frequency" },
+        new SelectListItem { Value = "2", Text = "Total" },
+      
+
+
+    };
+
         public List<SelectListItem> PerspectiveList { get; private set; } = new List<SelectListItem>
     {
         new SelectListItem { Value = "1", Text = "Financial" },
