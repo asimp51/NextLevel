@@ -82,8 +82,8 @@
 				<div class="col-md-6">
 					<div class="form-group">
 						<label class="form-label" for="organizationUnitId">@L("OrganizationUnitDisplayName")</label>
-                         @Html.DropDownListFor(c => c.KPI.OrganizationUnitId, (IEnumerable<SelectListItem>)Model.KPIOrganizationUnitList, @L("SelectAOrganizationUnit"), new { @class = "form-control", @id = "organizationUnitId", @required = "required" })
-			
+						@Html.DropDownList("organizationUnitId", new SelectList(Model.KPIOrganizationUnitList, "Value", "Text", @Model.KPI.OrganizationUnitId, "Group.Name"), @L("SelectPlease"), new { @class = "form-control", @required = "required" })
+
 </div>
 				</div>
 			</div>
@@ -118,7 +118,7 @@
 				</div>
 			</div>
 			<div class="row mt-3">
-				<div class="col-md-3">
+				<div class="col-md-4">
 					<div class="form-group">
 						<label class="form-label" for="KPI_Frequency">@L("KPIFrequency") *</label>
 						@if(Model.IsEditMode)
@@ -192,60 +192,11 @@
 										@Html.DropDownList("aggregated", new SelectList(Model.AggregatedList, "Value", "Text", (Model.IsEditMode ? Model.KPI.Aggregated.ToString() : "")), new { @class = "form-control status-input" })
 									</div>
 								</div>
-								<div class="row mb-3">
-
-									<div class="col-md-4">
-										<label for="Project_Color" class="form-label">@L("IsthisacalculatedKPI")</label>
-										@Html.DropDownList("IsFormula", new SelectList(Model.KPIList, "Id", "DisplayName"), @L("NoKpiSelected"), new { @class = "form-control status-input" })
-									</div>
-									<div class="col-md-8">
-										<div class="blue mt-4">
-
-											<a href="#" data-value="+" tabindex="12" class="kpi-formula-button" style="margin-left: 10px;">+</a>
-											<a href="#" data-value="-" tabindex="13" class="kpi-formula-button">-</a>
-											<a href="#" data-value="/" tabindex="14" class="kpi-formula-button">/</a>
-											<a href="#" data-value="*" tabindex="15" class="kpi-formula-button">*</a>
-											<a href="#" data-value="(" tabindex="16" class="kpi-formula-button">(</a>
-											<a href="#" data-value=")" tabindex="17" class="kpi-formula-button">)</a>
-											<i title="Calculated KPIs enable you to automatically create a KPI based on the values of two or more existing KPIs or add your own formulas similar to excel. For example Sales revenue / Number of sales would automatically display the average value per sale" class="ui-tooltip-icon">
-												<svg viewBox="0 0 18 18" class="init">
-													<path d="M14,1c0.6,0,1,0.4,1,1v12c0,0.6-0.4,1-1,1H2c-0.6,0-1-0.4-1-1V2c0-0.6,0.4-1,1-1H14 M14,0H2C0.9,0,0,0.9,0,2v12c0,1.1,0.9,2,2,2h12c1.1,0,2-0.9,2-2V2C16,0.9,15.1,0,14,0L14,0z" xmlns="http://www.w3.org/2000/svg"></path>
-													<g xmlns="http://www.w3.org/2000/svg">
-														<rect x="7.5" y="6.5" width="1" height="6" class="info-svg"></rect>
-
-														<path d="M8,7v5V7 M9,6H7v7h2V6L9,6z"></path>
-
-													</g>
-													<g xmlns="http://www.w3.org/2000/svg">
-														<rect x="7.5" y="3.5" width="1" height="1" class="info-svg"></rect>
-
-														<polygon points="9,3 7,3 7,5 9,5 9,3"></polygon>
-
-													</g>
-												</svg>
-											</i>
-											<br>
-										</div>
-									</div>
-
-								</div>
-								<div class="row mb-3">
-									<div class="col-md-12">
-
-										<div contenteditable="true" id="formulaEditor" name="formula">
-										</div>
-
-									</div>
-
-								</div>
 
 
 								<div class="row mb-3">
 
-									<div class="col-md-4">
-										<label for="Project_Color" class="form-label mb-4">@L("Isthetargetcalculated")</label>
-										@Html.DropDownList("isCalculatedTarget", new SelectList(Model.IsCalculatedTargetList, "Value", "Text", (Model.IsEditMode ? Model.KPI.IsCalculatedTarget.ToString() : "")), new { @class = "form-control status-input" })
-									</div>
+								
 									<div class="col-md-8">
 										<label for="Project_Color" class="form-label">@L("KPIThresholds")</label>
 										<div class="blue">
@@ -310,6 +261,7 @@
 
 									</div>
 								</div>
+								
 							</div>
 
 						</div>
@@ -369,10 +321,10 @@
 				</div>
 			</div>
 *@
-			       <div class="accordion accordion-clean" id="js_demo_accordion-1">
+			       <div class="accordion accordion-clean" id="js_demo_accordion-2">
 						<div class="card">
 							<div class="card-header">
-						<a href="javascript:void(0);" class="card-title collapsed" data-toggle="collapse" data-target="#js_demo_accordion-1a" aria-expanded="false">
+						<a href="javascript:void(0);" class="card-title collapsed" data-toggle="collapse" data-target="#js_demo_accordion-2a" aria-expanded="false">
 									<span class="mr-2">
 										<span class="collapsed-reveal">
 											<i class="fal fa-minus fs-xl"></i>
@@ -384,25 +336,12 @@
 							@L("CreateFormula")
 								</a>
 							</div>
-							<div id="js_demo_accordion-1a" class="collapse" data-parent="#js_demo_accordion-1" style="">
+							<div id="js_demo_accordion-2a" class="collapse" data-parent="#js_demo_accordion-2" style="">
 								<div class="card-body">
 									           <div id="Pname">
 
            
-                     <div class="row">
-            <div class="col-md-4 mb-3">
-										<label for="Project_Startdate" class="form-label">@L("Category")</label>
-                @Html.DropDownList("kPICategoryId", new SelectList(Model.KPICategoryList, "Id", "DisplayName", (Model.IsEditMode ? Model.KPI.KPICategoryId.ToString() : "")), new { @class = "form-control status-input" })
-            </div>
-            <div class="col-md-4 mb-3">
-										<label for="Project_Enddate" class="form-label">@L("Direction")</label>
-                @Html.DropDownList("direction", new SelectList(Model.DirectionList,"Value", "Text", (Model.IsEditMode ? Model.KPI.Direction.ToString() : "")), new { @class = "form-control status-input" })
-            </div>
-            <div class="col-md-4 mb-3">
-										<label for="Project_Color" class="form-label">@L("HowistheKPIaggregated")</label>
-										@Html.DropDownList("aggregated", new SelectList(Model.AggregatedList, "Value", "Text", (Model.IsEditMode ? Model.KPI.Aggregated.ToString() : "")), new { @class = "form-control status-input"})
-            </div>
-        </div>
+                   
                       <div class="row mb-3">
 
             <div class="col-md-4">
@@ -448,80 +387,27 @@
 
 									</div>
 
-								</div> 
-
+								</div>
 
 								<div class="row mb-3">
+									<div class="col-md-3">
 
-									<div class="col-md-4">
-										<label for="Project_Color" class="form-label mb-4">@L("Isthetargetcalculated")</label>
-										@Html.DropDownList("isCalculatedTarget", new SelectList(Model.IsCalculatedTargetList, "Value", "Text", (Model.IsEditMode ? Model.KPI.IsCalculatedTarget.ToString() : "")), new { @class = "form-control status-input" })
+										<div class="form-group">
+											<label class="form-label" id="KPI_TargetValuelbl" required for="KPI_TargetValue">@L("CalculatedBy")</label>
+											@Html.DropDownList("calculatedBy", new SelectList(Model.CalculatedByList, "Value", "Text", (Model.IsEditMode ? Model.KPI.CalculatedBy.ToString() : "")), new { @class = "form-control status-input" })
+										</div>
+
 									</div>
-									<div class="col-md-8">
-										<label for="Project_Color" class="form-label">@L("Thresholds")</label>
-										<div class="blue">
-											<img src="/Images/rag_values.png" style="clear: both; display: block; margin: 0px 0px 3px 34px;">
-											<input data-type="RAG" id="RAG01" name="RAG01" value="@(Model.KPI.RAG01==null ? 0 : Model.KPI.RAG01)" tabindex="20" type="text" style="width: 70px; margin-right: 33px; text-align: right;">
-											<input data-type="RAG" id="RAG02" name="RAG02" value="@(Model.KPI.RAG02==null ? 75 : Model.KPI.RAG02)" tabindex="21" type="text" style="width: 70px; margin-right: 36px; text-align: right;">
-											<input data-type="RAG" id="RAG03" name="RAG03" value="@(Model.KPI.RAG03==null ? 90 : Model.KPI.RAG03)"  tabindex="22" type="text" style="width: 70px; margin-right: 33px; text-align: right;">
-											<input data-type="Rag" id="RAG04" name="RAG04" value="@(Model.KPI.RAG04==null ? 100 : Model.KPI.RAG04)" tabindex="23" type="text" style="width: 70px; text-align: right;">
-											<i title="Enter the Red, Amber and Green thresholds to highlight actual values across the application." class="ui-tooltip-icon">
-												<svg viewBox="0 0 18 18" class="init">
-													<path d="M14,1c0.6,0,1,0.4,1,1v12c0,0.6-0.4,1-1,1H2c-0.6,0-1-0.4-1-1V2c0-0.6,0.4-1,1-1H14 M14,0H2C0.9,0,0,0.9,0,2v12c0,1.1,0.9,2,2,2h12c1.1,0,2-0.9,2-2V2C16,0.9,15.1,0,14,0L14,0z" xmlns="http://www.w3.org/2000/svg"></path>
-													<g xmlns="http://www.w3.org/2000/svg">
-														<rect x="7.5" y="6.5" width="1" height="6" class="info-svg"></rect>
-
-														<path d="M8,7v5V7 M9,6H7v7h2V6L9,6z"></path>
-
-													</g>
-													<g xmlns="http://www.w3.org/2000/svg">
-														<rect x="7.5" y="3.5" width="1" height="1" class="info-svg"></rect>
-
-														<polygon points="9,3 7,3 7,5 9,5 9,3"></polygon>
-
-													</g>
-												</svg>
-											</i>
+									<div class="col-md-3">
+										<div class="form-group">
+											<label class="form-label" id="KPI_TargetValuelbl" required for="KPI_TargetValue">@L("CalculatedThisTarget")</label>
 										</div>
 									</div>
 
 								</div>
-								<div class="row mb-3">
-									<div class="col-md-12">
-										<label class="form-label" id="KPI_StartValuelbl" for="KPI_StartValue">@L("Whatisyourworkingweek")</label>
-										<div class="weekDays-selector">
 
-										@if (!Model.IsEditMode)
-										{
-											@foreach (var itm in Model.Days)
-											{
-													<input type="checkbox" value="@itm.id" class="weekday" id="@itm.name" name="WorkingDays">
-													<label  for="@itm.name">@itm.name.Substring(0, 3)</label>
-										
-											}
-										}
-										else
-										{
-											@foreach (var itm in Model.Days)
-											{
-													if (Model.KPI.WorkingDaysList != null && Model.KPI.WorkingDaysList.Contains(itm.id))
-												{
-														<input type="checkbox" value="@itm.id" checked class="weekday" id="@itm.name" name="WorkingDays">
-														<label  for="@itm.name">@itm.name.Substring(0, 3)</label>
-												}
-												else
-												{
-														<input type="checkbox" value="@itm.id" class="weekday" id="@itm.name" name="WorkingDays">
-														<label  for="@itm.name">@itm.name.Substring(0, 3)</label>
-												}
 
-											}
-										}
-										</div>
-
-									</div>
-								</div>
-        </div>
+							</div>
 
                                 </div>
 							</div>
