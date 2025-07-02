@@ -16,6 +16,7 @@ namespace GRC.Authorization.Users.Dto
         public long? UserId { get; set; }
         public long? SenderId { get; set; }
         public string HostEmail { get; set; }
+        public string Tommorow { get; set; }
 
         public CreateOrEditTodolistDto1 Task { get; set; }
     }

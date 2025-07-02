@@ -98,20 +98,22 @@ namespace GRC.Authorization.Users.Importing
 
                 using (var uow = _unitOfWorkManager.Begin())
                 {
-                   
+                using (CurrentUnitOfWork.DisableFilter(AbpDataFilters.MayHaveTenant))
+                {
 
-                        try
-                        {
-                            await SendNotificationAsync(args);
-                        }
-                        catch (UserFriendlyException exception)
-                        {
-                           
-                        }
-                        catch (Exception exception)
-                        {
-                           
-                        }
+                    try
+                    {
+                        await SendNotificationAsync(args);
+                    }
+                    catch (UserFriendlyException exception)
+                    {
+
+                    }
+                    catch (Exception exception)
+                    {
+
+                    }
+                }
 
                      uow.Complete();
 
@@ -125,51 +127,73 @@ namespace GRC.Authorization.Users.Importing
         private async Task SendNotificationAsync(OverDueTaskNotificationJobArgs args)
         {
             
+                //   await UserManager.InitializeOptionsAsync(tenantId);
+                GRC.Authorization.Users.User usermain = new User();
+                List<Attendee> Attendees = new List<Attendee>();
+                using (var uow = _unitOfWorkManager.Begin())
+                {
+                using (CurrentUnitOfWork.DisableFilter(AbpDataFilters.MayHaveTenant))
+                {
 
-            //   await UserManager.InitializeOptionsAsync(tenantId);
-             GRC.Authorization.Users.User usermain =new User();
-            List<Attendee> Attendees = new List<Attendee>();
-            using (var uow = _unitOfWorkManager.Begin())
-            {
-
-
-                //  usermain = await UserManager.GetUserByIdAsync(args.SenderId.Value);
+                    //  usermain = await UserManager.GetUserByIdAsync(args.SenderId.Value);
 
                     string senderemail = "noreply@mynextlevel.online";
-                //var userInfo = _lookup_userRepository.FirstOrDefault(x=>x.Id== args.UserId.Value);
-                var userInfo = await _lookup_userRepository.FirstOrDefaultAsync(args.UserId.Value);
-                //var userInfo = await UserManager.GetUserByIdAsync(args.UserId.Value);
-                await _appNotifier.SendMessageAsync(userInfo.ToUserIdentifier(), "A New task '" + args.Task.Title + "' has been assigned to you by " + usermain.FullName, NotificationSeverity.Info);
-                       
+
+                    //var userInfo = _lookup_userRepository.FirstOrDefault(x=>x.Id== args.UserId.Value);
+                    var senderUser = await _lookup_userRepository.FirstOrDefaultAsync(args.SenderId.Value);
+                    var userInfo = await _lookup_userRepository.FirstOrDefaultAsync(args.UserId.Value);
+                    //var userInfo = await UserManager.GetUserByIdAsync(args.UserId.Value);
+                    //await _appNotifier.SendMessageAsync(userInfo.ToUserIdentifier(), "A New task '" + args.Task.Title + "' has been assigned to you by " + usermain.FullName, NotificationSeverity.Info);
+                    DateTime dueDate = (DateTime)args.Task.DueDate;
+                    // Get current date
+                    DateTime currentDate = DateTime.Now;
+                    
+                    // Calculate the difference
+                    TimeSpan difference = dueDate - currentDate;
+                    int daysRemaining = Math.Abs(difference.Days);
+                    string taskTitle;
+                    if (args.Tommorow=="No")
+                    {
+                         taskTitle = $"The task titled <b>\"{args.Task.Title}\"</b> that \"{senderUser.FullName}\" assigned to you is now overdue by \"{daysRemaining} day\". Note that this was a \"{(args.Task.Priority == 1 ? "low priority" : args.Task.Priority == 2 ? "medium priority" : args.Task.Priority == 3 ? "high priority" : "urgent priority")}\" task with a due date of \"{args.Task.DueDate.Value.ToString("dd/MM/yyyy")}\". Please report any issue or questions to the task assignor. ";
+                    }
+                    else
+                    {
+                         taskTitle = $"The task titled <b>\"{args.Task.Title}\"</b> that \"{senderUser.FullName}\" assigned to you is now overdue by tomorrow. Note that this was a \"{(args.Task.Priority == 1 ? "low priority" : args.Task.Priority == 2 ? "medium priority" : args.Task.Priority == 3 ? "high priority" : "urgent priority")}\" task with a due date of \"{args.Task.DueDate.Value.ToString("dd/MM/yyyy")}\". Please report any issue or questions to the task assignor.";
+                    }
+
                     var mailMessage = new StringBuilder();
-                  
+
                     mailMessage = await _userEmailer.RepalceNotificationBody(args.NotificationType, args.TenantId);
-                    mailMessage.Replace("{EMAIL_TITLE}", "NEW TASK NOTIFICATION");
+                    mailMessage.Replace("{EMAIL_TITLE}", "OVERDUE TASK NOTIFICATION");
                     mailMessage.Replace("{FullName}", userInfo.FullName);
                     mailMessage.Replace("{Priority}", (args.Task.Priority == 1 ? "low priority" : args.Task.Priority == 2 ? "medium priority" : args.Task.Priority == 3 ? "high priority" : "urgent priority"));
-                    //mailMessage.Replace("{Sender}", usermain.FullName);
+                    mailMessage.Replace("{Sender}", senderUser.FullName);
                     mailMessage.Replace("{Date}", args.Task.DueDate.Value.ToString("dd/MM/yyyy"));
-                    mailMessage.Replace("{Task_Title}", args.Task.Title);
+                    mailMessage.Replace("{Task_Title}", taskTitle);
+                    //mailMessage.Replace("{Remaing_Days}", daysRemaining.ToString());
                     mailMessage.Replace("{THIS_YEAR}", DateTime.Now.Year.ToString());
 
                     MailMessage mail = new MailMessage
-                            {
-                                Subject = "NEW TASK NOTIFICATION",
-                                Body = mailMessage.ToString(),
-                                IsBodyHtml = true,
-                                To = { userInfo.EmailAddress },
-                                From = new MailAddress(senderemail)
-                            };
+                    {
+                        Subject = "OVERDUE TASK NOTIFICATION",
+                        Body = mailMessage.ToString(),
+                        IsBodyHtml = true,
+                        To = { userInfo.EmailAddress },
+                        From = new MailAddress(senderemail)
+                    };
 
 
                     await _emailSender.SendAsync(mail);
 
-
-                uow.Complete();
+                }                    
+                    uow.Complete();
+                }
             }
+
+                
         }
        
     }
 
 
-}
+

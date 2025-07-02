@@ -51,67 +51,14 @@ namespace GRC.BackgroundJob
             using (CurrentUnitOfWork.DisableFilter(AbpDataFilters.MayHaveTenant))
             {
 
-                 var TaskStatus = _todolistRepository.GetAll().Where(u => u.DueDate < DateTime.Now && u.Status !=4).Include(u=>u.TodoAssignees);
-
-                //var query = from task in _todolistRepository.GetAll()
-                //            where task != null && task.DueDate != null && task.DueDate < DateTime.Now && task.Status != 4
-                //            let allAssignees = (from ass in _todoAssigneeRepository.GetAll()
-                //                                where ass.TodolistId == task.Id
-                //                                select new TodoAssigneeDto
-                //                                {
-                //                                    Id = ass.Id,
-                //                                    TodolistId = ass.TodolistId,
-                //                                    UserId = ass.UserId
-                //                                }).ToList()
-                //            select new CreateOrEditTodolistDto1
-                //            {
-                //                TaskId = task.Id,
-                //                Title = task.Title,
-                //                DueDate = task.DueDate,
-                //                Status = task.Status,
-                //                Description = task.Description,
-                //                Priority = task.Priority,
-                //                AssignedTo = task.AssignedTo,
-                //                Type = task.Type,
-                //                Category = task.Category,
-                //                IsCompleted = task.IsCompleted,
-                //                Completiondate = task.Completiondate,
-                //                ModuleId = task.ModuleId,
-                //                MasterRecordId = task.MasterRecordId,
-                //                Weightage = task.Weightage,
-                //                WeightagePercentage = task.WeightagePercentage,
-                //                Favorite = task.Favorite,
-                //                IsArchieve = task.IsArchieve,
-                //                ParentId = task.ParentId,
-
-                //                // Populate UserIds from all related assignees
-                //                UserIds = allAssignees.Select(a => a.UserId ?? 0).ToList(),
-
-                //                // Populate the assignee DTO list
-                //                TodoAssignees = allAssignees
-                //            };
-
-
-                //var TaskStatus = await query.ToListAsync();
-
-
+                var TaskStatus = _todolistRepository.GetAll().Where(u => u.DueDate < DateTime.Now && u.Status !=4).Include(u=>u.TodoAssignees);
+                var tomorrow = DateTime.Now.AddDays(1).Date;
+              //  var tasksDueTomorrow = _todolistRepository.GetAll().Where(u => u.DueDate.HasValue && u.DueDate.Value.Date == tomorrow && u.Status != 4).Include(u => u.TodoAssignees);
                 foreach (var status in TaskStatus)
                 {
-                    status.Status = 5;
-                    //  BackgroundJobManager.Enqueue<TaskNotificationJob, TaskNotificationJobArgs>(new TaskNotificationJobArgs
-                    //{
-                    //    TenantId = null,
-                    //    Task = ObjectMapper.Map<CreateOrEditTodolistDto>(status),
-                    //    HostEmail = "noreply@mynextlevel.online"
-                    //});
-                    var now = DateTime.Now;
-                    var daysSinceDue = (now - status.DueDate.Value).TotalDays;
-
-                    // Check if it's time to notify (every 2 days)
-                    if (daysSinceDue >= 2 && (daysSinceDue % 2 == 0 ))
+                    var isDueTomorrow = status.DueDate.HasValue && status.DueDate.Value.Date == tomorrow;
+                    if (isDueTomorrow)
                     {
-
-
                         foreach (var user in status.TodoAssignees)
                         {
                             BackgroundJobManager.Enqueue<OverDueTaskNotificationJob, OverDueTaskNotificationJobArgs>(
@@ -119,17 +66,56 @@ namespace GRC.BackgroundJob
                                 {
                                     TenantId = null,
                                     Task = ObjectMapper.Map<CreateOrEditTodolistDto1>(status),
-                                    UserId = user.UserId ?? 0
+                                    UserId = user.UserId ?? 0,
+                                    SenderId = status.CreatorUserId,
+                                    NotificationType = 5,
+                                    Tommorow = "Yes",
                                 });
 
-                            Logger.Info($"Sent overdue notification for Task {status.Id} to User {user.UserId}.");
                         }
-
-                        
                     }
-                    Logger.Info(status + " task status is overdue.");
+                    else
+                    {
+                        status.Status = 5;
+                        //  BackgroundJobManager.Enqueue<TaskNotificationJob, TaskNotificationJobArgs>(new TaskNotificationJobArgs
+                        //{
+                        //    TenantId = null,
+                        //    Task = ObjectMapper.Map<CreateOrEditTodolistDto>(status),
+                        //    HostEmail = "noreply@mynextlevel.online"
+                        //});
+                        var now = DateTime.Now;
+                        var daysSinceDue = (int)(now - status.DueDate.Value).TotalDays;
+
+                        // Check if it's time to notify (every 7 days)
+                        if (daysSinceDue >= 7 && (daysSinceDue % 7 == 0))
+                        {
+
+                            foreach (var user in status.TodoAssignees)
+                            {
+                                BackgroundJobManager.Enqueue<OverDueTaskNotificationJob, OverDueTaskNotificationJobArgs>(
+                                    new OverDueTaskNotificationJobArgs
+                                    {
+                                        TenantId = null,
+                                        Task = ObjectMapper.Map<CreateOrEditTodolistDto1>(status),
+                                        UserId = user.UserId ?? 0,
+                                        SenderId = status.CreatorUserId,
+                                        NotificationType = 5,
+                                        Tommorow = "No",
+                                    });
+
+                                Logger.Info($"Sent overdue notification for Task {status.Id} to User {user.UserId}.");
+                            }
+
+
+                        }
+                        Logger.Info(status + " task status is overdue.");
+                    }
 
                 }
+
+              
+
+
                 var DocStatus = _projectFileRepository.GetAllList(u => u.RetentionDate < DateTime.Now);
 
                 foreach (var status in DocStatus)
