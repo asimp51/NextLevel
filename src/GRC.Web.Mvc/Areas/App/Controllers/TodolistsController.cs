@@ -1,71 +1,72 @@
-﻿using System;
-using System.Threading.Tasks;
+﻿using Abp.Application.Services.Dto;
 using Abp.AspNetCore.Mvc.Authorization;
-using Microsoft.AspNetCore.Mvc;
-using GRC.Web.Areas.App.Models.Todolists;
-using GRC.Web.Controllers;
-using GRC.Authorization;
-using GRC.MRM;
-using GRC.MRM.Dtos;
-using Abp.Application.Services.Dto;
-using Abp.Extensions;
-using System.Collections.Generic;
-using Newtonsoft.Json;
-using System.Text;
-using System.Linq;
-using GRC.Authorization.Users;
-using System.Dynamic;
-using Abp.Domain.Repositories;
-using Microsoft.AspNetCore.Mvc.Rendering;
-using Microsoft.VisualBasic;
-using OpenXmlPowerTools;
-using Azure.AI.OpenAI;
-using Azure;
-using Microsoft.AspNetCore.Http;
-using Microsoft.Extensions.Configuration;
-using GRC.Configuration;
-using DevExpress.DashboardWeb;
-using Microsoft.Extensions.Hosting.Internal;
-using Abp.Runtime.Session;
-using Microsoft.AspNetCore.Hosting;
-using Microsoft.Rest.Azure;
-using OpenAI.Chat;
-using System.ClientModel;
-using GRC.TrainingManagement.Dtos;
-using GRC.WorkManagement.Dtos;
-using DocumentFormat.OpenXml.Office2010.Excel;
-using DocumentFormat.OpenXml.Drawing.Diagrams;
-using GRC.Web.Areas.App.PredefinedReports;
-using GRC.Inspection.Dtos;
-using GRC.Web.Areas.App.DataSources;
-using NPOI.SS.Formula.Functions;
-using System.Windows.Forms;
-using GRC.Authorization.Users.Dto;
-using GRC.Sessions.Dto;
-using Abp.Organizations;
-using DocumentFormat.OpenXml.Bibliography;
-using GRC.BCM;
-using Abp.Collections.Extensions;
 using Abp.Authorization.Users;
-using Microsoft.AspNetCore.Identity;
-using DevExpress.Xpo;
-using GRC.Notifications.Dto;
-using Syncfusion.EJ2.Linq;
-using DevExpress.XtraReports.UI;
-using System.Drawing;
-using Formatting = Newtonsoft.Json.Formatting;
-using Abp.Json;
-using DevExpress.XtraRichEdit.Import.Html;
-using GraphQL;
+using Abp.Collections.Extensions;
+using Abp.Domain.Repositories;
+using Abp.Extensions;
 using Abp.IO.Extensions;
-using GRC.Authorization.Users.Profile.Dto;
-using GRC.Dto;
-using GRC.Web.Helpers;
-using System.IO;
+using Abp.Json;
+using Abp.Organizations;
+using Abp.Runtime.Session;
 using Abp.UI;
 using Abp.Web.Models;
-using System.Drawing.Imaging;
+using Azure;
+using Azure.AI.OpenAI;
+using DevExpress.DashboardWeb;
+using DevExpress.Utils;
+using DevExpress.Xpo;
+using DevExpress.XtraReports.UI;
+using DevExpress.XtraRichEdit.Import.Html;
+using DocumentFormat.OpenXml.Bibliography;
+using DocumentFormat.OpenXml.Drawing.Diagrams;
+using DocumentFormat.OpenXml.Office2010.Excel;
+using GraphQL;
+using GRC.Authorization;
+using GRC.Authorization.Users;
+using GRC.Authorization.Users.Dto;
+using GRC.Authorization.Users.Profile.Dto;
+using GRC.BCM;
+using GRC.Configuration;
+using GRC.Dto;
+using GRC.Inspection.Dtos;
+using GRC.MRM;
+using GRC.MRM.Dtos;
+using GRC.Notifications.Dto;
+using GRC.Sessions.Dto;
 using GRC.Storage;
+using GRC.TrainingManagement.Dtos;
+using GRC.Web.Areas.App.DataSources;
+using GRC.Web.Areas.App.Models.Todolists;
+using GRC.Web.Areas.App.PredefinedReports;
+using GRC.Web.Controllers;
+using GRC.Web.Helpers;
+using GRC.WorkManagement.Dtos;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Hosting.Internal;
+using Microsoft.Rest.Azure;
+using Microsoft.VisualBasic;
+using Newtonsoft.Json;
+using NPOI.SS.Formula.Functions;
+using OpenAI.Chat;
+using OpenXmlPowerTools;
+using Syncfusion.EJ2.Linq;
+using System;
+using System.ClientModel;
+using System.Collections.Generic;
+using System.Drawing;
+using System.Drawing.Imaging;
+using System.Dynamic;
+using System.IO;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using System.Windows.Forms;
+using Formatting = Newtonsoft.Json.Formatting;
 
 
 namespace GRC.Web.Areas.App.Controllers
@@ -1081,7 +1082,7 @@ IWebHostEnvironment hostingEnvironment, IAbpSession session, IHttpContextAccesso
             }
             catch (UserFriendlyException ex)
             {
-                return new UploadProfilePictureOutput(new ErrorInfo(ex.Message));
+                return new UploadProfilePictureOutput(new Abp.Web.Models.ErrorInfo(ex.Message));
             }
         }
 
@@ -1224,6 +1225,7 @@ IWebHostEnvironment hostingEnvironment, IAbpSession session, IHttpContextAccesso
             report.Parameters["TenantId"].Value = AbpSession.TenantId ?? 0;
             report.Parameters["UserId"].Value = AbpSession.UserId ?? 0;
             
+         
             // report.DataSource = viewModel;
             return View(report);
         }

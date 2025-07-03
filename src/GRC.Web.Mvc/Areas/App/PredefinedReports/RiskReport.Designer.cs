@@ -997,9 +997,9 @@
             // xrPictureBox2
             // 
             this.xrPictureBox2.ImageSource = new DevExpress.XtraPrinting.Drawing.ImageSource("img", resources.GetString("xrPictureBox2.ImageSource"));
-            this.xrPictureBox2.LocationFloat = new DevExpress.Utils.PointFloat(0F, 15.97222F);
+            this.xrPictureBox2.LocationFloat = new DevExpress.Utils.PointFloat(0.7980029F, 15.97214F);
             this.xrPictureBox2.Name = "xrPictureBox2";
-            this.xrPictureBox2.SizeF = new System.Drawing.SizeF(62.15625F, 50.06467F);
+            this.xrPictureBox2.SizeF = new System.Drawing.SizeF(50.24714F, 39.648F);
             this.xrPictureBox2.Sizing = DevExpress.XtraPrinting.ImageSizeMode.ZoomImage;
             // 
             // label32
@@ -1038,11 +1038,11 @@
             new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Bookmark", "\'Risk: \'+[RiskActivities].[RiskHazards].[Description]\n"),
             new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Text", "[RiskActivities].[RiskHazards].[Description]")});
             this.label4.Font = new System.Drawing.Font("Calibri", 14F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.label4.LocationFloat = new DevExpress.Utils.PointFloat(62.15625F, 15.97222F);
+            this.label4.LocationFloat = new DevExpress.Utils.PointFloat(51.04514F, 15.97214F);
             this.label4.Multiline = true;
             this.label4.Name = "label4";
             this.label4.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.label4.SizeF = new System.Drawing.SizeF(500.8727F, 50.06468F);
+            this.label4.SizeF = new System.Drawing.SizeF(511.9839F, 50.06467F);
             this.label4.StylePriority.UseFont = false;
             this.label4.StylePriority.UseTextAlignment = false;
             this.label4.Text = "label4";
