@@ -86,8 +86,9 @@ namespace GRC.BackgroundJob
                         var now = DateTime.Now;
                         var daysSinceDue = (int)(now - status.DueDate.Value).TotalDays;
 
+                        const int maxNotifications = 4; // Stop after 4 notifications
                         // Check if it's time to notify (every 7 days)
-                        if (daysSinceDue >= 7 && (daysSinceDue % 7 == 0))
+                        if (daysSinceDue >= 7 && (daysSinceDue % 7 == 0) && (daysSinceDue / 7) <= maxNotifications)
                         {
 
                             foreach (var user in status.TodoAssignees)
