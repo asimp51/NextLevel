@@ -123,17 +123,47 @@
   <data name="label2.Text" xml:space="preserve">
     <value>This report contains confidential information about the organization’s operations and controls. Neither this report, nor the information contained herein may be reproduced or disclosed to any unauthorized party without the consent of the management.</value>
   </data>
-  <data name="xrLabel67.ExpressionBindings" xml:space="preserve">
-    <value>Iif([Incident].[IsSafe] = 10, 'Equipment Issue/ Failure',   
-Iif([Incident].[IsSafe] = 11, 'HSE - Health, Safety and Environmental Issue', 
- Iif([Incident].[IsSafe]  = 12, 'HR Related (Workplace Issue)', 
-Iif([Incident].[IsSafe]  = 13, 'Risk',null))))
-</value>
-  </data>
   <data name="xrCheckBox1.ExpressionBindings" xml:space="preserve">
     <value>Iif([CorrectiveAction].[IsAccepted]= 1, 'Accepted For Further Analysis and Action',   
  Iif([Incident].[IsAccepted]  = 2, 'Rejected No Further Action Required', 
 Iif([Incident].[IsAccepted]  = 3, 'Re-Assign',null)))
+</value>
+  </data>
+  <data name="xrTableCell142.ExpressionBindings" xml:space="preserve">
+    <value>Iif([CorrectiveAction].[IsAccepted]==1 And IsNullOrEmpty([CorrectiveAction].[ReviewAndVerificationDate]) And IsNullOrEmpty([UserName8]),'','Review and verification of corrective action(s) effectiveness')
+</value>
+  </data>
+  <data name="xrTableCell54.ExpressionBindings" xml:space="preserve">
+    <value>Iif([CorrectiveAction].[NCCategoryId]==1,'Category:',
+Iif([CorrectiveAction].[NCCategoryId]==2,'Category:',
+Iif([CorrectiveAction].[NCCategoryId]==4,'Category:',
+Iif([CorrectiveAction].[NCCategoryId]==3,'Category:',
+Iif([CorrectiveAction].[NCCategoryId]==5,'Category:',
+Iif([CorrectiveAction].[NCCategoryId]==6,'Category:',
+Iif([CorrectiveAction].[NCCategoryId]==7,'Category:',
+Iif([CorrectiveAction].[NCCategoryId]==8,'Category:',
+Iif([CorrectiveAction].[NCCategoryId]==9,'Category:','')))))))))
+
+</value>
+  </data>
+  <data name="xrTableCell55.ExpressionBindings" xml:space="preserve">
+    <value>Iif([CorrectiveAction].[NCCategoryId]=1,'Audit Finding',
+Iif([CorrectiveAction].[NCCategoryId]=2,'Customer Complaint',
+Iif([CorrectiveAction].[NCCategoryId]=4,'Product quality issue/ failure',
+Iif([CorrectiveAction].[NCCategoryId]=3,'Process issue/ failure',
+Iif([CorrectiveAction].[NCCategoryId]=5,'Design Issue',
+Iif([CorrectiveAction].[NCCategoryId]=6,'Service/ delivery issue/ failure',
+Iif([CorrectiveAction].[NCCategoryId]=7,'Legal/ Compliance Issue',
+Iif([CorrectiveAction].[NCCategoryId]=8,'Supply Chain Issue',
+Iif([CorrectiveAction].[NCCategoryId]=9,'Documentation Issue',
+'')))))))))
+</value>
+  </data>
+  <data name="xrTableCell107.ExpressionBindings" xml:space="preserve">
+    <value>Iif([Incident].[IsSafe] = 10, 'Equipment Issue/ Failure',   
+Iif([Incident].[IsSafe] = 11, 'HSE - Health, Safety and Environmental Issue', 
+ Iif([Incident].[IsSafe]  = 12, 'HR Related (Workplace Issue)', 
+Iif([Incident].[IsSafe]  = 13, 'Risk',''))))
 </value>
   </data>
   <data name="xrTableCell23.ExpressionBindings" xml:space="preserve">
