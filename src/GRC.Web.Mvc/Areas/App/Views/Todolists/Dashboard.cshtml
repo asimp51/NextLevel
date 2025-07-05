@@ -33,6 +33,8 @@
 @section HeaderScripts
 {
     <script src="~/SmartAdmin1/js/vendors.bundle.js" asp-append-version="true"></script>
+    <script abp-src="/view-resources/Areas/App/Views/_Bundles/sample-report.js" asp-append-version="true"></script>
+
     <script src="~/SmartAdmin1/js/jszip.min.js" asp-append-version="true"></script>
 
 
@@ -60,7 +62,6 @@
     <script src="~/SmartAdmin1/Content/DeleteExtension.js" asp-append-version="true"></script>
 
     <script src="~/SmartAdmin1/Content/scripts.js" asp-append-version="true"></script>
-    <script abp-src="/view-resources/Areas/App/Views/_Bundles/sample-report.js" asp-append-version="true"></script>
 
 }
 
@@ -109,6 +110,7 @@
 
                 </div>
 
+
                 @(Html.DevExpress().Dashboard("TaskDashboardControl")
                                 .ControllerName("DefaultDashboard")
                                 .UseNeutralFilterMode(true)
@@ -136,8 +138,8 @@
                                         dataSourceWizard.AllowCreateNewJsonConnection(true);
                                     });
                                 })
-                                .OnBeforeRender("onBeforeRender")
-                                .OnDashboardInitializing("onDashboardChanged")
+                   .OnBeforeRender("onBeforeRender")
+                .OnDashboardInitializing("onDashboardChanged")  
                                 )
 
 
@@ -153,33 +155,33 @@
 <script>
 
       // function onBeforeRender(sender) {
-      //     var clientDashboardControl = sender;
-      //            clientDashboardControl.refresh();
+      //     var TaskDashboardControl = sender;
+      //            TaskDashboardControl.refresh();
 
-      //    //  clientDashboardControl.registerExtension(new SaveAsDashboardExtension(clientDashboardControl));
-      //    //  clientDashboardControl.registerExtension(new DeleteDashboardExtension(clientDashboardControl));
-      //    //  var extension = new DevExpress.Dashboard.DashboardPanelExtension(clientDashboardControl);
+      //    //  TaskDashboardControl.registerExtension(new SaveAsDashboardExtension(TaskDashboardControl));
+      //    //  TaskDashboardControl.registerExtension(new DeleteDashboardExtension(TaskDashboardControl));
+      //    //  var extension = new DevExpress.Dashboard.DashboardPanelExtension(TaskDashboardControl);
       //    // // extension.allowSwitchToDesigner(true);
-      //    //  clientDashboardControl.registerExtension(extension);
+      //    //  TaskDashboardControl.registerExtension(extension);
       // }
 
     function getDashboardControl() {
           return TaskDashboardControl;
       }
-      // function switchMode() {
-      //     var button = document.getElementById("button1");
-      //     if (clientDashboardControl.isDesignMode()) {
-      //         clientDashboardControl.switchToViewer();
-      //         button.value = "Switch to Designer";
-      //         var dashboardPanelExtension = new DevExpress.Dashboard.DashboardPanelExtension(clientDashboardControl);
+      // $(document).on("click","#designer-mode-button-text",function() {
+      //     var button = this;
+      //     if (TaskDashboardControl.isDesignMode()) {
+      //         TaskDashboardControl.switchToViewer();
+      //         button.innerText = "Switch to Designer";
+      //         var dashboardPanelExtension = new DevExpress.Dashboard.DashboardPanelExtension(TaskDashboardControl);
       //         dashboardPanelExtension.showPanelAsync({}).done(function (e) {
-      //             clientDashboardControl.surfaceLeft(e.surfaceLeft);
+      //             TaskDashboardControl.surfaceLeft(e.surfaceLeft);
       //         });
       //     }
       //     else {
-      //         clientDashboardControl.switchToDesigner();
-      //         button.value = "Switch to Viewer";
+      //         TaskDashboardControl.switchToDesigner();
+      //         button.innerText = "Switch to Viewer";
 
-      //     }
-      // }
+      //      }
+      //  })
 </script>
