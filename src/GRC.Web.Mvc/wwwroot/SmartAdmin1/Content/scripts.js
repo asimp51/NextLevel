@@ -38,7 +38,7 @@ dxDemo.Navigation = {
             if(newUrl.length > 2000) {
                 newUrl = this.replaceUrlValue(uri, key, null);
             }
-            history.replaceState({}, "", newUrl);
+            window.history.replaceState({}, "", newUrl);
         }
     },
     navigate: function (baseLink) {
