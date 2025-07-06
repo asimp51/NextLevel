@@ -646,6 +646,7 @@ namespace GRC.MRM
             return output;
         }
 
+        [UnitOfWork]
         public async Task<object> CreateOrEdit(CreateOrEditTodolistDto1 input)
         {
             int Id = 0;
@@ -731,6 +732,8 @@ namespace GRC.MRM
             }
             else
             {
+                var todolist = await _todolistRepository.FirstOrDefaultAsync(c=>c.Id==(int)input.Id);
+
                 if (input.IsCompleted)
                 {
                     input.Status = 4;
@@ -750,7 +753,6 @@ namespace GRC.MRM
                     input.Completiondate = DateTime.Now;
                     input.Status = 4;
                 }
-                var todolist = await _todolistRepository.FirstOrDefaultAsync((int)input.Id);
                 if (todolist.Status == 4)
                 {
                     input.IsCompleted = false;

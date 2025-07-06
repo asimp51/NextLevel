@@ -1385,7 +1385,7 @@ _todolistsService.createList(data).done(function () {
                 abp.event.trigger('app.createOrEditTodoModalSaved');
                 abp.event.trigger('app.createOrEditTodolistModalSaved');
                
-                if ($('#ModuleId').val()=="3")
+                if ($('#ModuleId').val() == "3" && currentUrl.includes("Objectives"))
                 {
                 abp.event.trigger('app.updateDatatable' + $('#keyresultId').val());
                  abp.event.trigger('app.UpdateTodoVC', { TaskId: $('#keyresultId').val(), ModuleId: ModuleId });
