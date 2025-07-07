@@ -45,7 +45,7 @@ namespace GRC.KPIManagement.Dtos
 		public virtual int? KPICategoryId { get; set; }
 		public virtual int? Direction { get; set; }
 		public virtual int? Aggregated { get; set; }
-		public virtual int? IsCalculatedTarget { get; set; }
+		public virtual bool IsCalculatedTarget { get; set; }
 
 		public virtual string Formula { get; set; }
 		public int[] WorkingDaysList { get; set; }

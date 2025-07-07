@@ -513,8 +513,12 @@ namespace GRC.Web.Areas.App.Controllers
 
 
             ResultCollection<StreamingChatCompletionUpdate> completionUpdates = chatClient.CompleteChatStreaming(
-
-              new UserChatMessage("Create an action plan list of 8 (titles only ) for the following task " + Task + ".")
+//                new UserChatMessage(@"Please generate an action plan list for: " + Task + @". 
+//Requirements:
+//- Exactly 8 steps
+//- Titles only (no descriptions)
+//")
+              new UserChatMessage("Create an action plan list of 8 (Titles only no description) for the following task " + Task + ".")
           );
 
             foreach (StreamingChatCompletionUpdate completionUpdate in completionUpdates)

@@ -398,9 +398,13 @@
 										</div>
 
 									</div>
-									<div class="col-md-3">
+									<div class="col-md-3 mt-5">
 										<div class="form-group">
-											<label class="form-label" id="KPI_TargetValuelbl" required for="KPI_TargetValue">@L("CalculatedThisTarget")</label>
+											<div class="custom-control custom-switch">
+												<input id="AgendaMinute_AssignTask" class="custom-control-input" value="false" type="checkbox" name="isCalculatedTarget" @Html.Raw(Model.KPI.IsCalculatedTarget ? "checked=\"checked\"" : "")>
+
+												<label class="custom-control-label" for="AgendaMinute_AssignTask">@L("CalculatedThisTarget")</label>
+											</div>
 										</div>
 									</div>
 

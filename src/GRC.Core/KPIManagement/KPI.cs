@@ -61,8 +61,8 @@ namespace GRC.KPIManagement
         public virtual int? Direction { get; set; }
         public virtual int? Aggregated { get; set; }
         public virtual int? CalculatedBy { get; set; }
+        public virtual bool IsCalculatedTarget { get; set; }
 
-        public virtual int? IsCalculatedTarget { get; set; }
 
         public int? LocationId { get; set; }
 

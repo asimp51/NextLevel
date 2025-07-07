@@ -561,72 +561,64 @@
             modalClass: 'ViewActionPlanModal'
         });
 
-        var newElement;
-                      $(document).on("click", ".AIbutton10", function (e) {
-                          debugger;
-             //   abp.ui.setBusy();
-                                      data=[];
+             var newElement ="";
+
+                              var newElement;
+            $(document).on("click", ".AIbutton10", function (e) {
+                debugger;
+                // abp.ui.setBusy();
+                data = [];
 
                 var id = this.id;
-              var MasterId= $(this).attr("data-id")
+                var MasterId = $(this).attr("data-id");
 
-                _viewActionPlanModal.open({MasterId: MasterId});
+                _viewActionPlanModal.open({ MasterId: MasterId });
 
                 e.stopImmediatePropagation();
-                              var source = new EventSource(abp.appPath + "App/Objectives/GetActionPlan?Task="+MasterId);
-       
-        source.onmessage = function (event) {
-            debugger;
-                                                          var eventList = document.getElementById("actionplan");
+                var source = new EventSource(abp.appPath + "App/Objectives/GetActionPlan?Task=" + encodeURIComponent(MasterId));
 
-                                if (event.data == "stopC" || event.data == 'stopC') {
-                                source.close(); // stop retry
-    }
+                source.onmessage = function (event) {
+                    debugger;
+                    var eventList = document.getElementById("actionplan");
 
-                               else if($.isNumeric(event.data))
-                        {
-                              let   linebreak = document.createElement("br");
-                                                        eventList.appendChild(linebreak);
+                    if (event.data === "stopC" || event.data === 'stopC') {
+                        source.close(); // stop retry
+                        return;
+                    }
 
-                             div = document.createElement('div');
-                           
-                                               div.classList.add('custom-control','custom-checkbox');
-                                           eventList.appendChild(div);
-                             let checkbox = document.createElement('input');
-                                  checkbox.classList.add('custom-control-input','form-check-input');
- 
-            // Assigning the attributes to created checkbox
-            checkbox.type = "checkbox";
-            checkbox.name = "name";
-            checkbox.value = event.data;
-            checkbox.id = "default"+event.data;
-              div.appendChild(checkbox);
+                    if ($.isNumeric(event.data)) {
+                        let linebreak = document.createElement("br");
+                        eventList.appendChild(linebreak);
 
-                                 newElement = document.createElement("label");
-                                                  newElement.setAttribute("for", "default"+event.data);
-                                                                                               newElement.classList.add('custom-control-label');
+                        let div = document.createElement('div');
+                        div.classList.add('custom-control', 'custom-checkbox');
+                        eventList.appendChild(div);
 
-                           if(!$.isNumeric(event.data) && event.data != "." && event.data != ' "' )
-{
-  newElement.textContent = `${event.data}`;
-  div.appendChild(newElement);
-}
+                        let checkbox = document.createElement('input');
+                        checkbox.classList.add('custom-control-input', 'form-check-input');
+                        checkbox.type = "checkbox";
+                        checkbox.name = "name";
+                        checkbox.value = event.data;
+                        checkbox.id = "default" + event.data;
+                        div.appendChild(checkbox);
 
-            // document.getElementById('actionplan').innerHTML += event.data;
+                        newElement = document.createElement("label");
+                        newElement.setAttribute("for", "default" + event.data);
+                        newElement.classList.add('custom-control-label');
+                        div.appendChild(newElement); // Moved this line here
+                    }
+                    else {
+                        if (!$.isNumeric(event.data) && event.data !== "." && event.data !== ' "') {
+                            if (newElement) {
+                                newElement.textContent += event.data;
+                            }
                         }
-                        else{
-               if(!$.isNumeric(event.data) && event.data != "." && event.data != ' "' )
-                newElement.textContent += `${event.data}`;
-                else
-              div.appendChild(newElement);
+                    }
+                };
 
-                        }
-
-                        }
-
-  
-     
-         
+                source.onerror = function() {
+                    source.close();
+                };
             });
 
 
