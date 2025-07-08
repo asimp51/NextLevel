@@ -10916,8 +10916,8 @@ namespace GRC.Migrations
                     b.Property<int?>("Frequency")
                         .HasColumnType("int");
 
-                    b.Property<int?>("IsCalculatedTarget")
-                        .HasColumnType("int");
+                    b.Property<bool>("IsCalculatedTarget")
+                        .HasColumnType("bit");
 
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("bit");

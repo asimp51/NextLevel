@@ -23,7 +23,7 @@ namespace GRC.ObjectiveManagement.Dtos
 
 		public List<long> TblTeamId { get; set; }
 		public List<ObjectiveDto> Objectives { get; set; }
+        public List<CreateOrEditObjectiveDto> KeyResults { get; set; } = new List<CreateOrEditObjectiveDto>();
 
-
-	}
+    }
 }
