@@ -515,7 +515,7 @@ IWebHostEnvironment hostingEnvironment, IAbpSession session, IHttpContextAccesso
 
             ResultCollection<StreamingChatCompletionUpdate> completionUpdates = chatClient.CompleteChatStreaming(
 
-              new UserChatMessage("Create an action plan list of 8 (titles only ) for the following task " + Task + ".Please provide your response in a number list and do not use asterisk")
+              new UserChatMessage("Create an action plan list of 8 (Titles only no description) for the following task " + Task + ".")
           );
 
             foreach (StreamingChatCompletionUpdate completionUpdate in completionUpdates)

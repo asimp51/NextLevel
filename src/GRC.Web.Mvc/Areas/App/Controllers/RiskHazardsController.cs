@@ -607,7 +607,10 @@ namespace GRC.Web.Areas.App.Controllers
 
             ResultCollection<StreamingChatCompletionUpdate> completionUpdates = chatClient.CompleteChatStreaming(
                 new SystemChatMessage("The Assistant is equipped as an expert in enterprise risk management, well-versed in a multitude of risk assessment models and methodologies. When instructed to draft a contingency plan, please present it in a structured list format, with headings. Begin with the title 'Contingency Plan,' formatted in Capital letters. Ensure the contingency plan is concise, ideally not surpassing 400 words."),
-         new UserChatMessage("Please create a contingency plan to be implemented in the case of a " + Hazard + " hazard arising during the " + Activity + " process or activity.")
+      //new UserChatMessage("Please create a contingency plan to be implemented in the case of a " + Hazard + " hazard arising during the " + Activity + " process or activity.")
+      new UserChatMessage(
+    $"Create a detailed contingency plan for handling a '{Hazard}' hazard during the '{Activity}' process. Format the response using plain text with clear headings like 'Objective', 'Emergency Response', and 'Conclusion'. Avoid using special characters or emojis."
+)
      );
 
             foreach (StreamingChatCompletionUpdate completionUpdate in completionUpdates)
