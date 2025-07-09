@@ -865,9 +865,14 @@
                 _$correctiveActionInformationForm.find('input[name=correctionAssignedTo]').val(data.id);
             });
         });
-        $('#js_pill_border_icon-4').on('show.bs.collapse', function (e) {
-            var target = $(e.target).attr("id"); // Get the expanded accordion panel I
-            if (target == "js_pill_border_icon-4" && $("#FiveId").val() != "") {
+
+        //$(document).on("click", '#treemain',function() {
+        //    screenfull.toggle($('#treemain')[0]);
+        //});
+        $('a[data-toggle="pill"]').on('shown.bs.tab', function (e) {
+            var target = $(e.target).attr("href") // activated tab
+            debugger;
+            if (target == "#js_pill_border_icon-4" && $("#FiveId").val() != "") {
                 $.ajax({
                     url: abp.appPath + "App/FiveWhies/ViewFiveWhy",
                     type: 'POST',
@@ -875,36 +880,37 @@
                     async: false,
                     data: { id: $("#FiveId").val(), Type: $("#rcaMethod").val() },
                     success: function (data) {
+
                         $("#WhysTables").html("");
                         $("#WhysTables").html(data);
                     }
+
                 });
+
             }
         });
+        $('.card-header a[data-toggle="collapse"]').on('click', function () {
 
-        //$(document).on("click", '#treemain',function() {
-        //    screenfull.toggle($('#treemain')[0]);
-        //});
-        //$('a[data-toggle="pill"]').on('shown.bs.tab', function (e) {
-        //    var target = $(e.target).attr("href") // activated tab
-        //    debugger;
-        //    if (target == "#js_pill_border_icon-4" && $("#FiveId").val() != "") {
-        //        $.ajax({
-        //            url: abp.appPath + "App/FiveWhies/ViewFiveWhy",
-        //            type: 'POST',
-        //            datatype: 'html',
-        //            async: false,
-        //            data: { id: $("#FiveId").val(), Type: $("#rcaMethod").val() },
-        //            success: function (data) {
+            debugger
+            var target = $(this).data("target"); // activated tab
+            debugger;
+            if (target == "#js_pill_border_icon-4" && $("#FiveId").val() != "") {
+                $.ajax({
+                    url: abp.appPath + "App/FiveWhies/ViewFiveWhy",
+                    type: 'POST',
+                    datatype: 'html',
+                    async: false,
+                    data: { id: $("#FiveId").val(), Type: $("#rcaMethod").val() },
+                    success: function (data) {
 
-        //                $("#WhysTables").html("");
-        //                $("#WhysTables").html(data);
-        //            }
+                        $("#WhysTables").html("");
+                        $("#WhysTables").html(data);
+                    }
 
-        //        });
+                });
 
-        //    }
-        //});
+            }
+        });
 
 
         $('#ClearUserName3Button').click(function () {
@@ -1651,6 +1657,199 @@
         //        $select.select2('close');
         //    }
         //});
+        $(document).on('click', '#ContainmentEmail', function (e) {
+            debugger
+            e.stopPropagation();
+            var containmentcorrectionAssignedTo = $("#correctionAssignedTo").val();
+            var containmentcorrectionDueDate = $("#CorrectiveAction_CorrectionDueDate").val();
+            var caId = $("#id").val();
+            var dropDownTreeInstance = ej.base.getComponent(document.getElementById('correctionAssignedTo'), 'dropdowntree');
+            if (dropDownTreeInstance.value != null) {
+                var selectedItem = dropDownTreeInstance.value[0]; // Access the first element of the array
+                var ss = selectedItem.split('-');
+                var containmentcorrectionAssignedTo = ss;
+            }
+
+            if (containmentcorrectionAssignedTo == "" && containmentcorrectionDueDate == "") {
+                return;
+            }
+            $.ajax({
+                dataType: "json",
+                type: "Post",
+                url: abp.appPath + "App/CorrectiveActions/SendContainmentEmail",
+                data: { containmentcorrectionAssignedTo: containmentcorrectionAssignedTo, containmentcorrectionDueDate: containmentcorrectionDueDate, caId: caId },
+                async: false,
+                success: function (data) {
+                    debugger
+                }
+            });
+
+        });
+
+        //Investigation Email
+        $(document).on('click', '#investigationEmail', function (e) {
+            debugger
+            e.stopPropagation();
+
+            var investigationcorrectionDueDate = $("#CorrectiveAction_InvestigationDueDate").val();
+            var caId = $("#id").val();
+            var dropDownTreeInstance = ej.base.getComponent(document.getElementById('investigationUserId'), 'dropdowntree');
+            if (dropDownTreeInstance.value != null) {
+                var selectedItem = dropDownTreeInstance.value[0]; // Access the first element of the array
+                var investigation = selectedItem.split('-');
+                var investigationCorrectionUserId = investigation;
+            }
+
+            if (investigationCorrectionUserId == "" && investigationcorrectionDueDate == "") {
+                return;
+            }
+            $.ajax({
+                dataType: "json",
+                type: "Post",
+                url: abp.appPath + "App/CorrectiveActions/SendInvestigationEmail",
+                data: { investigationCorrectionUserId: investigationCorrectionUserId, investigationcorrectionDueDate: investigationcorrectionDueDate, caId: caId },
+                async: false,
+                success: function (data) {
+                    debugger
+                }
+            });
+
+        });
+        //Proposed Email
+        $(document).on('click', '#proposedEmail', function (e) {
+            debugger
+            e.stopPropagation();
+
+            var proposedReviewAndApprovedDuration = $("#reviewApprovalDuration").val();
+            var proposedReviewAndApprovedFrequency = $("#reviewApprovalFrequency").val();
+            var proposedReviewAndApprovedDate = $("#CorrectiveAction_ReviewAndApproveDate").val();
+
+
+            var caId = $("#id").val();
+            var dropDownTreeInstance = ej.base.getComponent(document.getElementById('reviewAndApproveUserId'), 'dropdowntree');
+            if (dropDownTreeInstance.value != null) {
+                var selectedItem = dropDownTreeInstance.value[0]; // Access the first element of the array
+                var proposed = selectedItem.split('-');
+                var proposedreviewAndApproveUserId = proposed;
+            }
+
+            if (proposedreviewAndApproveUserId == "" && proposedReviewAndApprovedDate == "") {
+                return;
+            }
+            $.ajax({
+                dataType: "json",
+                type: "Post",
+                url: abp.appPath + "App/CorrectiveActions/SendProposedEmail",
+                data: { proposedreviewAndApproveUserId: proposedreviewAndApproveUserId, proposedReviewAndApprovedDate: proposedReviewAndApprovedDate, caId: caId },
+                async: false,
+                success: function (data) {
+                    debugger
+                }
+            });
+
+        });
+        //implementationEmail
+        $(document).on('click', '#implementationEmail', function (e) {
+            debugger
+            e.stopPropagation();
+
+            var implementationDuration = $("#correctiveDuration").val();
+            var implementationFrequency = $("#correctiveFrequency").val();
+
+
+
+            var caId = $("#id").val();
+            var dropDownTreeInstance = ej.base.getComponent(document.getElementById('correctiveUserId'), 'dropdowntree');
+            if (dropDownTreeInstance.value != null) {
+                var selectedItem = dropDownTreeInstance.value[0]; // Access the first element of the array
+                var proposed = selectedItem.split('-');
+                var implementationcorrectiveUserId = proposed;
+            }
+
+            if (implementationcorrectiveUserId == "" && implementationDuration == "" && implementationFrequency == "") {
+                return;
+            }
+            $.ajax({
+                dataType: "json",
+                type: "Post",
+                url: abp.appPath + "App/CorrectiveActions/SendImplementationEmail",
+                data: { implementationcorrectiveUserId: implementationcorrectiveUserId, implementationDuration: implementationDuration, implementationFrequency: implementationFrequency, caId: caId },
+                async: false,
+                success: function (data) {
+                    debugger
+                }
+            });
+
+        });
+        //EffectivenessEmail
+        $(document).on('click', '#effectivenessEmail', function (e) {
+            debugger
+            e.stopPropagation();
+
+            var effectiveDuration = $("#reviewVerificationDuration").val();
+            var effectiveFrequency = $("#reviewVerificationFrequency").val();
+
+
+
+            var caId = $("#id").val();
+            var dropDownTreeInstance = ej.base.getComponent(document.getElementById('reviewAndVerificationUserId'), 'dropdowntree');
+            if (dropDownTreeInstance.value != null) {
+                var selectedItem = dropDownTreeInstance.value[0]; // Access the first element of the array
+                var effective = selectedItem.split('-');
+                var effectivereviewAndVerificationUserId = effective;
+            }
+
+            if (effectivereviewAndVerificationUserId == "" && effectiveDuration == "" && effectiveFrequency == "") {
+                return;
+            }
+            $.ajax({
+                dataType: "json",
+                type: "Post",
+                url: abp.appPath + "App/CorrectiveActions/SendEffectivenessEmail",
+                data: { effectivereviewAndVerificationUserId: effectivereviewAndVerificationUserId, effectiveDuration: effectiveDuration, effectiveFrequency: effectiveFrequency, caId: caId },
+                async: false,
+                success: function (data) {
+                    debugger
+                }
+            });
+
+        });
+
+        //Containment Verification
+        $(document).on('click', '#containmentVerification', function (e) {
+            debugger
+            e.stopPropagation();
+
+            var containmentVerificationDuration = $("#correctionVerificationDuration").val();
+            var containmentVerificationFrequency = $("#correctionVerificationFrequency").val();
+
+
+
+            var caId = $("#id").val();
+            var dropDownTreeInstance = ej.base.getComponent(document.getElementById('correctionVerificationUserID'), 'dropdowntree');
+            if (dropDownTreeInstance.value != null) {
+                var selectedItem = dropDownTreeInstance.value[0]; // Access the first element of the array
+                var containmentCorrectionVerification = selectedItem.split('-');
+                var containmentcorrectionVerificationUserID = containmentCorrectionVerification;
+            }
+
+            if (containmentcorrectionVerificationUserID == "" && containmentVerificationDuration == "" && containmentVerificationFrequency == "") {
+                return;
+            }
+            $.ajax({
+                dataType: "json",
+                type: "Post",
+                url: abp.appPath + "App/CorrectiveActions/SendContainmentVerficationEmail",
+                data: { containmentcorrectionVerificationUserID: containmentcorrectionVerificationUserID, containmentVerificationDuration: containmentVerificationDuration, containmentVerificationFrequency: containmentVerificationFrequency, caId: caId },
+                async: false,
+                success: function (data) {
+                    debugger
+                }
+            });
+
+        });
+
+
 
     });
 })(jQuery);
