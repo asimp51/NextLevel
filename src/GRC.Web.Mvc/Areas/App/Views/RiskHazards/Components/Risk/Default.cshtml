@@ -2747,6 +2747,7 @@ else
             });
 
             var editor = CKEDITOR.replace("existingControls", { removePlugins: 'toolbar', height: 100 });
+                    var editor10 = CKEDITOR.replace("contigencyPlan", { removePlugins: 'toolbar', height: 100 });
 
             $(document).ready(function () {
 
@@ -3053,89 +3054,99 @@ else
                 // Trigger a click event on the span element inside the anchor
                 $(this).find('.AIbutton10').trigger('click');
             });
-            $(document).on("click", ".AIbutton10", function (e) {
+                      $(document).on("click", ".AIbutton10", function (e) {
                 debugger;
                 abp.ui.setBusy();
+
                 var id = $(this).data("val");
                 var hazard = $("#Hdesc" + id).val();
                 var activity = $("#PId").val();
+                var name = "RiskHazard_ExistingControls" + id;
 
                 e.stopImmediatePropagation();
+
                 var source = new EventSource(abp.appPath + "App/RiskHazards/GetReason?Hazard=" + hazard + "&Activity=" + activity);
 
                 source.onmessage = function (event) {
-                    if (event.data == "lengthC" || event.data == 'lengthC' || event.data == "stopC" || event.data == 'stopC') {
-                        debugger;
+                    debugger;
 
+                    const stopFlags = ["lengthC", "stopC"];
+
+                    if (stopFlags.includes(event.data)) {
                         abp.ui.clearBusy();
                         source.close(); // stop retry
-
+                        return;
                     }
-                    debugger;
-                    var name = "RiskHazard_ExistingControls" + id;
 
-
-                    if ($.isNumeric(event.data) || event.data == " -") {
+                    if ($.isNumeric(event.data) || event.data === " -") {
                         CKEDITOR.instances[name].insertHtml("<br>");
-
-                        CKEDITOR.instances[name].insertHtml(event.data)
-
-
-                    }
-                    if (event.data == "lengthC" || event.data == 'lengthC' || event.data == "stopC" || event.data == 'stopC') {
-
-                        //    document.getElementsByName(name)[0].value =event.data;
-                    }
-                    else {
-                        CKEDITOR.instances[name].insertHtml(event.data)
-
                     }
 
-
-                }
-
+                    CKEDITOR.instances[name].insertHtml(event.data);
+                };
             });
 
             $(document).on("click", ".AIbutton1", function (e) {
                 debugger;
                 abp.ui.setBusy();
+
                 var id = $(this).data("val");
                 var hazard = $("#Hdesc" + id).val();
                 var activity = $("#PId").val();
+                var name = "RiskHazard_ContigencyPlan" + id;
 
                 e.stopImmediatePropagation();
+
                 var source = new EventSource(abp.appPath + "App/RiskHazards/GetPlan?Hazard=" + hazard + "&Activity=" + activity);
 
                 source.onmessage = function (event) {
-                    if (event.data == "lengthC" || event.data == 'lengthC' || event.data == "stopC" || event.data == 'stopC') {
-                        debugger;
+                    debugger;
 
+                    const stopFlags = ["lengthC", "stopC"];
+
+                    if (stopFlags.includes(event.data)) {
                         abp.ui.clearBusy();
                         source.close(); // stop retry
 
-                    }
-                    debugger;
-                    var name = "RiskHazard_ContigencyPlan" + id;
+            // Get the HTML and process it
+                    var editorInstance = CKEDITOR.instances[name];
+                               var html = editorInstance.getData();
 
+                  // Pattern to match all **Text** blocks
+            html = html.replace(/\*\*(.+?)\*\*/g, function (match, p1, offset, fullString) {
+                var prefix = fullString.substring(Math.max(0, offset - 5), offset);
 
-                    if ($.isNumeric(event.data) || event.data == " -") {
-                        document.getElementById(name).value += "\n";
+                // Check if preceded by a number (e.g., "1. ") — if so, skip line break
+                var isNumbered = /\d\.\s*$/.test(prefix);
 
-                        document.getElementById(name).value += event.data;
+                // Check if keyword needs a break regardless of number
+                var forceBreak = ['CONTINGENCY PLAN', 'Objective', 'Conclusion'].includes(p1.trim());
 
-                    }
-                    if (event.data == "lengthC" || event.data == 'lengthC' || event.data == "stopC" || event.data == 'stopC') {
-
-                        //    document.getElementsByName(name)[0].value =event.data;
-                    }
-                    else {
-                        document.getElementById(name).value += event.data;
-
-                    }
-
-
+                if (isNumbered && !forceBreak) {
+                    return '<b>' + p1.trim() + '</b>';
+                } else {
+                    return '<br><b>' + p1.trim() + '</b>';
                 }
+            });
 
+            // Add space after bold text if missing
+            html = html.replace(/<\/b>([^\s])/g, '</b> $1');
+
+
+
+
+            // Update the content
+                            editorInstance.setData(html);
+
+                        return;
+                    }
+
+                            if ($.isNumeric(event.data) || event.data === " -") {
+                                CKEDITOR.instances[name].insertHtml("<br>");
+                            }
+
+                            CKEDITOR.instances[name].insertHtml(event.data);
+                };
             });
 
             var url = abp.appPath + 'App/ApplicationCommentses/UploadFile';

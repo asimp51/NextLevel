@@ -29,9 +29,10 @@
         <li class="nav-item">
             <a class="nav-link" id="comments" data-toggle="tab" href="#js_pill_border_icon-5"><i class="fal fa fa-indent mr-1"></i>@L("Communication")<span class="badge badge-pill badge-danger fw-400 l-h-n ml-2" id="commnetscounts"></span></a>
         </li>
-@*        <li class="nav-item"><a class="nav-link" id="history" data-toggle="tab" href="#js_pill_border_icon-6"><i class="fal fa-history mr-1"></i>@L("History")</a></li>
-*@      
+      
 <li class="nav-item"><a class="nav-link" id="LinkedObj" data-toggle="tab" href="#js_pill_border_icon-17"><i class="fal fa fa-sitemap mr-1"></i>@L("LinkedObjective")</a></li>
+       <li class="nav-item"><a class="nav-link" id="history" data-toggle="tab" href="#js_pill_border_icon-61"><i class="fal fa-history mr-1"></i>@L("MindMap")</a></li>
+        <li class="nav-item"><a class="nav-link" id="history" data-toggle="tab" href="#js_pill_border_icon-71"><i class="fal fa-history mr-1"></i>@L("DocumentVault")</a></li>
 
     </ul>
     <div class="tab-content py-3">
@@ -102,7 +103,10 @@
                 </div>
             </div>
         </div>
-
+        <div class="tab-pane fade" id="js_pill_border_icon-61" role="tabpanel">
+        </div>
+        <div class="tab-pane fade" id="js_pill_border_icon-71" role="tabpanel">
+        </div>
     </div>
     <script>
         var _objectivesService = abp.services.app.objectives;

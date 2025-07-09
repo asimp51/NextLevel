@@ -458,4 +458,122 @@ namespace GRC.MRM.Dtos
 
     }
 
+
+    public class DashboardCorrectiveActionDto
+    {
+        [Display(Name = "Corrective Action ID")]
+        public int Id { get; set; }
+
+        [Display(Name = "AutoCode")]
+        public string AutoCode { get; set; }
+
+        [Display(Name = "Category")]
+        public string Category { get; set; }
+
+        [Display(Name = "Status")]
+        public string Status { get; set; }
+
+        [Display(Name = "Department")]
+        public string Department { get; set; }
+
+        [Display(Name = "Source")]
+        public string Source { get; set; }
+
+        [Display(Name = "Containment/Correction Assigned to")]
+        public string ContainmentCorrectionAssignedTo { get; set; }
+
+        [Display(Name = "Investigation Assigned to")]
+        public string InvestigationAssignedTo { get; set; }
+
+        [Display(Name = "CA Implementation Assigned to")]
+        public string CAImplementationAssignedTo { get; set; }
+
+        [Display(Name = "Review/Verification Assigned to")]
+        public string ReviewVerificationAssignedTo { get; set; }
+
+        [Display(Name = "Created On")]
+        public DateTime CreationTime { get; set; }
+
+        [Display(Name = "Reported By")]
+        public string ReportedBy { get; set; }
+
+        [Display(Name = "Root Cause Method")]
+        public string RootCauseMethod { get; set; }
+
+       
+    }
+
+    public class DashboardIncidentDto
+    {
+        [Display(Name = "Incident ID")]
+        public int Id { get; set; }
+
+        [Display(Name = "AutoCode")]
+        public string AutoCode { get; set; }
+
+        [Display(Name = "Incident Category")]
+        public string IncidentCategory { get; set; }
+
+        [Display(Name = "Incident Sub Category")]
+        public string IncidentSubCategory { get; set; }
+
+        [Display(Name = "Status")]
+        public string Status { get; set; }
+
+        [Display(Name = "Department")]
+        public string Department { get; set; }
+
+        [Display(Name = "Site")]
+        public string Site { get; set; }
+
+        [Display(Name = "Shift")]
+        public string Shift { get; set; }
+
+        [Display(Name = "Classification")]
+        public string Classification { get; set; }
+
+        [Display(Name = "Incident Date")]
+        public DateTime IncidentDate { get; set; }
+
+        [Display(Name = "Reported Date")]
+        public DateTime ReportedDate { get; set; }
+
+        [Display(Name = "Reported By")]
+        public string ReportedBy { get; set; }
+
+        [Display(Name = "Location")]
+        public string Location { get; set; }
+
+        [Display(Name = "Harm(s)")]
+        public string Harms { get; set; }
+
+        [Display(Name = "Weather/Env Conditions")]
+        public string WeatherEnvConditions { get; set; }
+
+        [Display(Name = "Unsafe workplace condition(s)")]
+        public string UnsafeWorkplaceConditions { get; set; }
+
+        [Display(Name = "Unsafe practice(s) by people")]
+        public string UnsafePracticesByPeople { get; set; }
+
+        [Display(Name = "Incident prevention")]
+        public string IncidentPrevention { get; set; }
+
+        [Display(Name = "Total Lost Workdays (LWD)")]
+        public decimal? TotalLostWorkdays { get; set; }
+
+        [Display(Name = "Total Tasks")]
+        public int TotalTasks { get; set; }
+
+        [Display(Name = "Task Assigned to")]
+        public string TaskAssignedTo { get; set; }
+
+        [Display(Name = "Task Priority")]
+        public string TaskPriority { get; set; }
+
+        [Display(Name = "Tasks Status")]
+        public string TasksStatus { get; set; }
+
+     
+    }
 }

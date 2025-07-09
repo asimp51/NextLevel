@@ -76,72 +76,58 @@
 
             });
            
-              var newElement;
-                      $(document).on("click",".AIbutton", function (e) {
-             //   abp.ui.setBusy();
-                                                   data=[];
-
+              var newElement="";
+            $(document).on("click", ".AIbutton", function (e) {
+                // abp.ui.setBusy();
+                let data = [];
                 var id = this.id;
-                var MasterId= $(this).attr("data-id")
+                var masterId = $(this).attr("data-id");
 
-                _viewActionPlanModal.open({MasterId: MasterId});
-
+                _viewActionPlanModal.open({ MasterId: masterId });
 
                 e.stopImmediatePropagation();
-                  var source = new EventSource(abp.appPath + "App/Todolists/GetActionPlan?Task="+id);
-       
-       source.onmessage = function (event) {
-           if (event.data == "lengthC" || event.data == 'lengthC' || event.data == "stopC" || event.data == 'stopC') {
-                    source.close(); // stop retry
-    }
-                                              var eventList = document.getElementById("actionplan");
 
-                                if($.isNumeric(event.data))
-                        {
-                              let   linebreak = document.createElement("br");
-                                                        eventList.appendChild(linebreak);
+                var source = new EventSource(`${abp.appPath}App/Todolists/GetActionPlan?Task=${id}`);
+                var eventList = document.getElementById("actionplan");
 
-                                div = document.createElement('div');
-                           
-                                               div.classList.add('custom-control','custom-checkbox');
-                                           eventList.appendChild(div);
-                             let checkbox = document.createElement('input');
-                                  checkbox.classList.add('custom-control-input','form-check-input');
- 
-            // Assigning the attributes to created checkbox
-            checkbox.type = "checkbox";
-            checkbox.name = "name";
-            checkbox.value = event.data;
-            checkbox.id = "default"+event.data;
-               div.appendChild(checkbox);
+                source.onmessage = function (event) {
+                    var val = event.data;
 
-                                 newElement = document.createElement("label");
-                                                  newElement.setAttribute("for", "default"+event.data);
-                                                                                               newElement.classList.add('custom-control-label');
+                    if (["lengthC", "stopC"].includes(val)) {
+                        source.close();
+                        return;
+                    }
 
-               if(!$.isNumeric(event.data) && event.data != "." && event.data != ' "' )
-{
-  newElement.textContent = `${event.data}`;
-  div.appendChild(newElement);
-}
+                    var isNumeric = $.isNumeric(val);
 
-            // document.getElementById('actionplan').innerHTML += event.data;
-                                }
-           if (event.data == "lengthC" || event.data == 'lengthC' || event.data == "stopC" || event.data == 'stopC') {
-           }
-                        else{
-               if(!$.isNumeric(event.data) && event.data != "." && event.data != ' "' )
-                newElement.textContent += `${event.data}`;
-                else
-                  div.appendChild(newElement);
+                    if (isNumeric) {
+                        var linebreak = document.createElement("br");
+                        eventList.appendChild(linebreak);
+                    }
 
-                        }
+                    var div = document.createElement("div");
+                    div.classList.add("custom-control", "custom-checkbox");
+                    eventList.appendChild(div);
 
-                        }
+                    var checkbox = document.createElement("input");
+                    checkbox.type = "checkbox";
+                    checkbox.name = "name";
+                    checkbox.value = val;
+                    checkbox.id = "default" + val;
+                    checkbox.classList.add("custom-control-input", "form-check-input");
+                    div.appendChild(checkbox);
 
-  
-     
-         
+                    var label = document.createElement("label");
+                    label.setAttribute("for", "default" + val);
+                    label.classList.add("custom-control-label");
+
+                    // Filter out unwanted characters
+                    if (!isNumeric && val !== "." && val !== ' "') {
+                        label.textContent = val;
+                    }
+
+                    div.appendChild(label);
+                };
             });
 
     $(document).on('change', ".form-check-input", function (e) {
