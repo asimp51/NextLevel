@@ -72,11 +72,12 @@ namespace GRC.Web.Areas.App.Controllers
         private readonly IConfigurationRoot _appConfiguration;
         private readonly IRepository<Project> _projectRepository;
         private readonly IRepository<ProjectFile> _projectFileRepository;
-
+        private readonly IHttpContextAccessor _contextAccessor;
+        private readonly IAbpSession _session;
         private readonly IRepository<OrganizationUnit, long> _lookup_organizationUnitRepository;
         private readonly IUserEmailer _userEmailer;
         private readonly IEmailSender _emailSender;
-        public CorrectiveActionsController(IRepository<ProjectFile> projectFileRepository, IRepository<OrganizationUnit, long> lookup_organizationUnitRepository, IRepository<Project> projectRepository, IAppConfigurationAccessor configurationAccessor, IRepository<CorrectiveActionFile> correctiveActionFileRepository, IRepository<AuditFinding> auditFindingRepository, IRepository<InternalAuditPlan> internalAuditPlanRepository, ICorrectiveActionFilesAppService correctiveActionFilesAppService, TenantManager tenantManager, UserManager userManager, IHostEnvironment env, IRCAProposedPersonsAppService rcaProposedPersonsAppService, IProposedActionCommunicatesAppService proposedActionCommunicatesAppService, ICorrectiveActionsAppService correctiveActionsAppService, IUserEmailer userEmailer, IEmailSender emailSender)
+        public CorrectiveActionsController(IAbpSession session, IHttpContextAccessor contextAccessor, IRepository<ProjectFile> projectFileRepository, IRepository<OrganizationUnit, long> lookup_organizationUnitRepository, IRepository<Project> projectRepository, IAppConfigurationAccessor configurationAccessor, IRepository<CorrectiveActionFile> correctiveActionFileRepository, IRepository<AuditFinding> auditFindingRepository, IRepository<InternalAuditPlan> internalAuditPlanRepository, ICorrectiveActionFilesAppService correctiveActionFilesAppService, TenantManager tenantManager, UserManager userManager, IHostEnvironment env, IRCAProposedPersonsAppService rcaProposedPersonsAppService, IProposedActionCommunicatesAppService proposedActionCommunicatesAppService, ICorrectiveActionsAppService correctiveActionsAppService, IUserEmailer userEmailer, IEmailSender emailSender)
         {
             _projectFileRepository = projectFileRepository;
             _lookup_organizationUnitRepository = lookup_organizationUnitRepository;
@@ -94,6 +95,8 @@ namespace GRC.Web.Areas.App.Controllers
             _appConfiguration = configurationAccessor.Configuration;
             _userEmailer = userEmailer;
             _emailSender = emailSender;
+            _contextAccessor = contextAccessor;
+            _session = session;
         }
 
         public ActionResult Index()
@@ -111,8 +114,11 @@ namespace GRC.Web.Areas.App.Controllers
             HttpContext.Session.SetString("PageName", "CorrectiveAction");
             string workingModeString = Request.Query["mode"];
             var workingMode = !string.IsNullOrEmpty(workingModeString) && workingModeString == "designer" ? WorkingMode.Designer : WorkingMode.Viewer;
-
-            return View(workingMode);
+            var dataSourceStorage = new CustomDataSourceStorage(_contextAccessor, _session);
+            // Reinitialize or update your data source here  
+            DashboardConfigurator.Default.SetDataSourceStorage(dataSourceStorage);
+            return View(workingMode); 
+           
         }
         public ActionResult Setup()
         {

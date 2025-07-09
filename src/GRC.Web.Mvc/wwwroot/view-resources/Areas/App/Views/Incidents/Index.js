@@ -168,7 +168,7 @@
 							{
 								text: app.localize('Edit'),
 								visible: function (data) {
-									return !data.record.incident.isSubmit && _permissions.edit;
+									return !data.record.incident.isSubmit && _permissions.edit && data.record.incident.creatorUserId == abp.session.userId;
 								},
 								action: function (data) {
 									window.location = "/App/Incidents/CreateOrEdit/" + data.record.incident.id;
@@ -177,7 +177,7 @@
 							{
 								text: app.localize('View'),
 								visible: function (data) {
-									return data.record.incident.isSubmit && (data.record.incident.status == 4) && data.record.isReviewer && _permissions.edit;
+									return data.record.incident.isSubmit && (data.record.incident.status == 4) && data.record.isReviewer && _permissions.edit || data.record.incident.creatorUserId == abp.session.userId;
 								},
 								action: function (data) {
 									window.location = "/App/Incidents/CreateOrEdit/" + data.record.incident.id;

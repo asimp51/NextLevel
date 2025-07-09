@@ -322,10 +322,9 @@ namespace GRC.Web.Areas.App.Startup
                 .AddItem(new MenuItemDefinition(AppPageNames.Common.SkillSets, L("SkillSetsHub"), url: "App/SkillSets", icon: "fas fa-th", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_SkillSets)))
                 .AddItem(new MenuItemDefinition(AppPageNames.Common.TrainingsSetup, L("TrainingHub"), url: "App/Trainings/Setup", icon: "fa fa-wrench")))
 
-                 .AddItem(new MenuItemDefinition(AppPageNames.Common.CorrectiveActions, L("CorrectiveActionsManagement"), url: "App/CorrectiveActions", icon: "fas fa-project-diagram", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_CorrectiveActions), featureDependency: new SimpleFeatureDependency(AppFeatures.CorrectiveActions)))
-
-                                      // .AddItem(new MenuItemDefinition(AppPageNames.Common.CorrectiveActions, L("Dashboard"), url: "App/CorrectiveActions", icon: "fas fa-project-diagram", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_CorrectiveActions))))
-                                      // .AddItem(new MenuItemDefinition(AppPageNames.Common.CorrectiveActionsSetup, L("Setup"), url: "App/CorrectiveActions/Setup", icon: "fa fa-wrench")))
+                 .AddItem(new MenuItemDefinition(AppPageNames.Common.CorrectiveActions, L("CorrectiveActionsManagement"), icon: "fas fa-project-diagram", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_CorrectiveActions), featureDependency: new SimpleFeatureDependency(AppFeatures.CorrectiveActions))
+                  .AddItem(new MenuItemDefinition(AppPageNames.Common.CorrectiveActions, L("Home"), url: "App/CorrectiveActions", icon: "fas fa-home", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_CorrectiveActions)))
+                  .AddItem(new MenuItemDefinition(AppPageNames.Common.CorrectiveActionsDashboard, L("Dashboard"), url: "App/CorrectiveActions/Dashboard", icon: "fa fa-wrench")))
 
                                       .AddItem(new MenuItemDefinition(AppPageNames.Application.RiskManagement, L("RiskManagement"), icon: "fas fa-bomb", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Risks), featureDependency: new SimpleFeatureDependency(AppFeatures.Risk))
                                                      //    .AddItem(new MenuItemDefinition(AppPageNames.Common.Consequences,L("Consequences"),url: "App/Consequences",icon: "flaticon-more"))

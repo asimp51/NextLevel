@@ -120,7 +120,7 @@ namespace GRC.Web.Areas.App
 
                 //if (userName == "Admin")
                 //{
-                e.Data = ObjectMapper.Map<List<DashboardDocumentDto>>(_storeProcedureRepository.GetStoreProcedureService1("IncidentDashboard", parameters));
+                e.Data = ObjectMapper.Map<List<DashboardIncidentDto>>(_storeProcedureRepository.GetStoreProcedureService1("IncidentDashboard", parameters));
                 //}
                 //else if (userName == "User")
                 //{
@@ -135,7 +135,7 @@ namespace GRC.Web.Areas.App
 
                 //if (userName == "Admin")
                 //{
-                e.Data = ObjectMapper.Map<List<DashboardTodolistDto>>(_storeProcedureRepository.GetStoreProcedureService1("CorrectiveActionDashboard", parameters));
+                e.Data = ObjectMapper.Map<List<DashboardCorrectiveActionDto>>(_storeProcedureRepository.GetStoreProcedureService1("CorrectiveActionsDashboard", parameters));
                 //}
                 //else if (userName == "User")
                 //{
