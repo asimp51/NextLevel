@@ -52,9 +52,11 @@ namespace GRC.MRM
 		public virtual int? Status { get; set; }
 
 		public virtual bool IsCompleted { get; set; }
-		
 
-		public virtual long? AssignedTo { get; set; }
+        public virtual int? Usability { get; set; }
+        public virtual int? Practicality { get; set; }
+        public virtual int? Purpose { get; set; }
+        public virtual long? AssignedTo { get; set; }
 		
         [ForeignKey("AssignedTo")]
 		public User AssignedToFk { get; set; }

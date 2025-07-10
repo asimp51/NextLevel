@@ -1660,6 +1660,8 @@
         $(document).on('click', '#ContainmentEmail', function (e) {
             debugger
             e.stopPropagation();
+            abp.ui.setBusy();
+
             var containmentcorrectionAssignedTo = $("#correctionAssignedTo").val();
             var containmentcorrectionDueDate = $("#CorrectiveAction_CorrectionDueDate").val();
             var caId = $("#id").val();
@@ -1680,7 +1682,9 @@
                 data: { containmentcorrectionAssignedTo: containmentcorrectionAssignedTo, containmentcorrectionDueDate: containmentcorrectionDueDate, caId: caId },
                 async: false,
                 success: function (data) {
-                    debugger
+                    abp.ui.clearBusy();
+
+                    abp.notify.info('Email is sent successfully');
                 }
             });
 
@@ -1690,6 +1694,7 @@
         $(document).on('click', '#investigationEmail', function (e) {
             debugger
             e.stopPropagation();
+            abp.ui.setBusy();
 
             var investigationcorrectionDueDate = $("#CorrectiveAction_InvestigationDueDate").val();
             var caId = $("#id").val();
@@ -1710,7 +1715,9 @@
                 data: { investigationCorrectionUserId: investigationCorrectionUserId, investigationcorrectionDueDate: investigationcorrectionDueDate, caId: caId },
                 async: false,
                 success: function (data) {
-                    debugger
+                    abp.ui.clearBusy();
+
+                    abp.notify.info('Email is sent successfully');
                 }
             });
 
@@ -1719,6 +1726,7 @@
         $(document).on('click', '#proposedEmail', function (e) {
             debugger
             e.stopPropagation();
+            abp.ui.setBusy();
 
             var proposedReviewAndApprovedDuration = $("#reviewApprovalDuration").val();
             var proposedReviewAndApprovedFrequency = $("#reviewApprovalFrequency").val();
@@ -1743,7 +1751,9 @@
                 data: { proposedreviewAndApproveUserId: proposedreviewAndApproveUserId, proposedReviewAndApprovedDate: proposedReviewAndApprovedDate, caId: caId },
                 async: false,
                 success: function (data) {
-                    debugger
+                    abp.ui.clearBusy();
+
+                    abp.notify.info('Email is sent successfully');
                 }
             });
 
@@ -1752,6 +1762,7 @@
         $(document).on('click', '#implementationEmail', function (e) {
             debugger
             e.stopPropagation();
+            abp.ui.setBusy();
 
             var implementationDuration = $("#correctiveDuration").val();
             var implementationFrequency = $("#correctiveFrequency").val();
@@ -1776,7 +1787,9 @@
                 data: { implementationcorrectiveUserId: implementationcorrectiveUserId, implementationDuration: implementationDuration, implementationFrequency: implementationFrequency, caId: caId },
                 async: false,
                 success: function (data) {
-                    debugger
+                    abp.ui.clearBusy();
+
+                    abp.notify.info('Email is sent successfully');
                 }
             });
 
@@ -1789,6 +1802,7 @@
             var effectiveDuration = $("#reviewVerificationDuration").val();
             var effectiveFrequency = $("#reviewVerificationFrequency").val();
 
+            abp.ui.setBusy();
 
 
             var caId = $("#id").val();
@@ -1809,7 +1823,9 @@
                 data: { effectivereviewAndVerificationUserId: effectivereviewAndVerificationUserId, effectiveDuration: effectiveDuration, effectiveFrequency: effectiveFrequency, caId: caId },
                 async: false,
                 success: function (data) {
-                    debugger
+                    abp.ui.clearBusy();
+
+                    abp.notify.info('Email is sent successfully');
                 }
             });
 
@@ -1819,6 +1835,7 @@
         $(document).on('click', '#containmentVerification', function (e) {
             debugger
             e.stopPropagation();
+            abp.ui.setBusy();
 
             var containmentVerificationDuration = $("#correctionVerificationDuration").val();
             var containmentVerificationFrequency = $("#correctionVerificationFrequency").val();
@@ -1843,7 +1860,10 @@
                 data: { containmentcorrectionVerificationUserID: containmentcorrectionVerificationUserID, containmentVerificationDuration: containmentVerificationDuration, containmentVerificationFrequency: containmentVerificationFrequency, caId: caId },
                 async: false,
                 success: function (data) {
-                    debugger
+                    abp.ui.clearBusy();
+
+                    abp.notify.info('Email is sent successfully');
+
                 }
             });
 

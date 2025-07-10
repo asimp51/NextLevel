@@ -632,10 +632,13 @@ namespace GRC.MRM
                                           select pf).FirstOrDefault();
 
 
-                var pfw = await _projectFileWorkflowRepository.FirstOrDefaultAsync(c => c.ProjectFileId == documentManagement.Id && c.UserId == AbpSession.UserId);
-                output.Todolist.Usability = pfw.Usability;
-                output.Todolist.Purpose = pfw.Purpose;
-                output.Todolist.Practicality = pfw.Practicality;
+                //var pfw = await _projectFileWorkflowRepository.FirstOrDefaultAsync(c => c.ProjectFileId == documentManagement.Id && c.UserId == AbpSession.UserId);
+                //if (pfw != null)
+                //{
+                //    output.Todolist.Usability = pfw.Usability;
+                //    output.Todolist.Purpose = pfw.Purpose;
+                //    output.Todolist.Practicality = pfw.Practicality;
+                //}
             }
             //if (output.Todolist.AssignedTo != null)
             //      {
@@ -854,11 +857,11 @@ namespace GRC.MRM
                     documentManagement.Progress = progress;
                     await _projectFileRepository.UpdateAsync(documentManagement);
 
-                    var pfw = await _projectFileWorkflowRepository.FirstOrDefaultAsync(c => c.ProjectFileId == documentManagement.Id && c.UserId == AbpSession.UserId);
-                    pfw.Usability =input.Usability;
-                    pfw.Purpose = input.Purpose;
-                    pfw.Practicality= input.Practicality;
-                    await _projectFileWorkflowRepository.UpdateAsync(pfw);
+                    //var pfw = await _projectFileWorkflowRepository.FirstOrDefaultAsync(c => c.ProjectFileId == documentManagement.Id && c.UserId == AbpSession.UserId);
+                    //pfw.Usability =input.Usability;
+                    //pfw.Purpose = input.Purpose;
+                    //pfw.Practicality= input.Practicality;
+                    //await _projectFileWorkflowRepository.UpdateAsync(pfw);
                 }
 
                 return todolist;
@@ -1148,7 +1151,14 @@ namespace GRC.MRM
 
                         await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), input.Title, NotificationSeverity.Info);
 
-                       
+                        await BackgroundJobManager.EnqueueAsync<TaskNotificationJob, TaskNotificationJobArgs>(new TaskNotificationJobArgs
+                        {
+                            TenantId = (int?)AbpSession.TenantId,
+                            Task = input,
+                            UserId = itm,
+                            NotificationType = 1,
+                            SenderId = AbpSession.UserId
+                        });
 
 
                         //   }
@@ -1156,14 +1166,7 @@ namespace GRC.MRM
 
                     }
 
-                    await BackgroundJobManager.EnqueueAsync<TaskNotificationJob, TaskNotificationJobArgs>(new TaskNotificationJobArgs
-                    {
-                        TenantId = (int?)AbpSession.TenantId,
-                        Task = input,
-                        UserId = itm,
-                        NotificationType = 1,
-                        SenderId = AbpSession.UserId
-                    });
+                  
                 }
 
             }
