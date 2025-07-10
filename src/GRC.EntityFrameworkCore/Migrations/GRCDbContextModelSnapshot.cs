@@ -13085,10 +13085,16 @@ namespace GRC.Migrations
                     b.Property<int?>("ParentId")
                         .HasColumnType("int");
 
+                    b.Property<int?>("Practicality")
+                        .HasColumnType("int");
+
                     b.Property<int?>("Priority")
                         .HasColumnType("int");
 
                     b.Property<int?>("Progress")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("Purpose")
                         .HasColumnType("int");
 
                     b.Property<DateTime?>("Startdate")
@@ -13108,6 +13114,9 @@ namespace GRC.Migrations
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<int?>("Type")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("Usability")
                         .HasColumnType("int");
 
                     b.Property<int?>("Weightage")
