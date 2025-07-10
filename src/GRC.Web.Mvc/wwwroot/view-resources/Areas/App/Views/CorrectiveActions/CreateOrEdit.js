@@ -1566,22 +1566,41 @@
             var Finding = $('#FindingId');
             $('#finding').show();
             var id = $(this).val(); // Use $(this) so you don't traverse the DOM again
-
+            debugger
             $.ajax({
                 dataType: "json",
                 type: "GET",
-                url: abp.appPath + "App/CorrectiveActions/GetAllFindingDropdown",
+                url: abp.appPath + "App/CorrectiveActions/GetAllFindingDropdown1",
                 data: { id: id },
                 async: false,
                 success: function (data) {
                     Finding.html("");
 
                     var s = '<option value="-1">Please Select</option>';
-
-                    $.each(data.result, function (i, value) {
-                        s += '<option value="' + value.id + '">' + value.displayName + '</option>';
-
+                    var disabledFindingIds = [];
+                    if (data.result.finding && data.result.finding.length > 0) {
+                        disabledFindingIds = data.result.finding.map(function (item) {
+                            return item.findingId;
+                        });
+                    }
+                    $.each(data.result.model, function (i, value) {
+                        var isDisabled = disabledFindingIds.includes(value.id);
+                        s += '<option value="' + value.id + '"' +
+                            (isDisabled ? ' disabled style="background-color: #f0f0f0; color: #a0a0a0;"' : '') + '>' +
+                            value.displayName + '</option>';
                     });
+                    //$.each(data.result.model, function (i, value) {
+                    //    var isDisabled = disabledFindingIds.includes(value.id);
+                    //    s += '<option value="' + value.id + '"' +
+                    //        (isDisabled ? ' disabled' : '') + '>' +
+                    //        value.displayName + '</option>';
+                    //});
+                    // ----
+                    //$.each(data.result.model, function (i, value) {
+
+                    //   // s += '<option value="' + value.id + '">' + value.displayName + '</option>';
+
+                    //});
                     Finding.html(s);
                     $("#CorrectiveAction_NCDescription").val(data.result.finding);
                     $("#CorrectiveAction_NCSubject").val(data.result.evidence)

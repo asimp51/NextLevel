@@ -67,7 +67,7 @@ namespace GRC.CAR
         private readonly IRepository<Role> _roleRepository;
         private readonly IStoreProcedureRepository _storeProcedureRepository;
         private readonly IEmailSender _emailSender;
-
+        private readonly IRepository<InternalAuditPlan> _internalAuditPlanRepository;
         private readonly IUserEmailer _userEmailer;
         private readonly IAppNotifier _appNotifier;
         private readonly IRepository<UserOrganizationUnit, long> _userOrganizationUnitRepository;
@@ -82,7 +82,7 @@ namespace GRC.CAR
             set;
         }
 
-        public CorrectiveActionsAppService(IHttpContextAccessor httpContextAccessor,IBlobMethods blobMethods,IRepository<Project> projectRepository,IUnitOfWorkManager unitOfWorkManager, IEmailSender emailSender,IStoreProcedureRepository storeProcedureRepository,IRepository<UserOrganizationUnit, long> userOrganizationUnitRepository,IRepository<AuditFinding> auditFindingRepository,IAppNotifier appNotifier,IUserEmailer userEmailer,IRepository<Role> roleRepository,IRepository<UserRole, long> userRoleRepository,IRepository<CorrectiveAction> correctiveActionRepository, ICorrectiveActionsExcelExporter correctiveActionsExcelExporter , IRepository<NCSource, int> lookup_ncSourceRepository, IRepository<InternalAuditSchedule, int> lookup_internalAuditScheduleRepository, IRepository<OrganizationUnit, long> lookup_organizationUnitRepository, IRepository<GRC.DocumentControl.DocumentManagement, int> lookup_documentManagementRepository, IRepository<User, long> lookup_userRepository, IBackgroundJobManager backgroundJobManager) 
+        public CorrectiveActionsAppService(IHttpContextAccessor httpContextAccessor,IBlobMethods blobMethods,IRepository<Project> projectRepository,IUnitOfWorkManager unitOfWorkManager, IEmailSender emailSender,IStoreProcedureRepository storeProcedureRepository,IRepository<UserOrganizationUnit, long> userOrganizationUnitRepository,IRepository<AuditFinding> auditFindingRepository,IAppNotifier appNotifier,IUserEmailer userEmailer,IRepository<Role> roleRepository,IRepository<UserRole, long> userRoleRepository,IRepository<CorrectiveAction> correctiveActionRepository, ICorrectiveActionsExcelExporter correctiveActionsExcelExporter , IRepository<NCSource, int> lookup_ncSourceRepository, IRepository<InternalAuditSchedule, int> lookup_internalAuditScheduleRepository, IRepository<OrganizationUnit, long> lookup_organizationUnitRepository, IRepository<GRC.DocumentControl.DocumentManagement, int> lookup_documentManagementRepository, IRepository<User, long> lookup_userRepository, IBackgroundJobManager backgroundJobManager, IRepository<InternalAuditPlan> internalAuditPlanRepository) 
 		  {
             _httpContextAccessor = httpContextAccessor;
             _blobMethods = blobMethods;
@@ -104,6 +104,7 @@ namespace GRC.CAR
             _storeProcedureRepository = storeProcedureRepository;
             _unitOfWorkManager = unitOfWorkManager;
             BackgroundJobManager = backgroundJobManager;
+            _internalAuditPlanRepository = internalAuditPlanRepository;
         }
 
         public async Task<PagedResultDto<GetCorrectiveActionForViewDto>> GetAll(GetAllCorrectiveActionsInput input)
@@ -2662,8 +2663,39 @@ namespace GRC.CAR
 						Id = internalAuditSchedule.Id,
 						DisplayName = internalAuditSchedule == null || internalAuditSchedule.AutoCode == null ? "" : internalAuditSchedule.AutoCode.ToString()
 					}).ToListAsync();
-			}
-							
+
+            //var InterauditId = (from a in _internalAuditPlanRepository.GetAll()
+            //                    where a.InternalAuditScheduleId == id
+            //                    select a.Id).FirstOrDefault();
+            //var model = await _correctiveActionsAppService.GetAllFindingDropdown(InterauditId);
+
+            //return Json(model);
+            //return await _auditFindingRepository.GetAll().Where(c => c.InternalAuditPlanId == id)
+            //.Select(user => new CorrectiveActionUserLookupTableDto
+            //{
+            //    Id = user.Id,
+            //    DisplayName = user == null || user.Finding == null ? "" : user.Finding.ToString()
+            //}).ToListAsync();
+
+
+        }
+        [AbpAuthorize(AppPermissions.Pages_CorrectiveActions)]
+        public async Task<List<CorrectiveActionInternalAuditScheduleLookupTableDto>> GetAllInternalAuditScheduleForTableDropdown1()
+        {
+            return await _lookup_internalAuditScheduleRepository.GetAll()
+                .Where(c => c.Status != 4 || c.Status == 6)
+                .Where(schedule =>
+                    _internalAuditPlanRepository.GetAll().Any(a =>
+                        a.InternalAuditScheduleId == schedule.Id &&
+                        _auditFindingRepository.GetAll().Any(f => f.InternalAuditPlanId == a.Id)
+                    )
+                ).Select(internalAuditSchedule => new CorrectiveActionInternalAuditScheduleLookupTableDto
+                {
+                    Id = internalAuditSchedule.Id,
+                    DisplayName = internalAuditSchedule == null || internalAuditSchedule.AutoCode == null ? "" : internalAuditSchedule.AutoCode.ToString()
+                }).ToListAsync();
+        }
+
         public async Task<IEnumerable<SelectListItem>> GetAllOrganizationUnitForTableDropdown()
         {
             var parameters = new SqlParameter[] {
@@ -3663,6 +3695,14 @@ namespace GRC.CAR
         {
             var correctiveAction = await _correctiveActionRepository.FirstOrDefaultAsync(x => x.Id == id);
             return ObjectMapper.Map<CreateOrEditCorrectiveActionDto>(correctiveAction);
+        }
+        public async Task<List<CorrectiveActionFinding>> GetExistingFinding(int id)
+        {
+            return await _correctiveActionRepository.GetAll().Where(c => c.InternalAuditScheduleId == id)
+                .Select(user => new CorrectiveActionFinding
+                {
+                    FindingId = user.FindingId
+                }).ToListAsync();
         }
 
     }
