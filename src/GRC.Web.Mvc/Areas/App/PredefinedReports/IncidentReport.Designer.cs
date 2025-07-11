@@ -3709,7 +3709,7 @@
             this.xrLabel55.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
             this.xrLabel55.SizeF = new System.Drawing.SizeF(228.4409F, 22.99999F);
             this.xrLabel55.StylePriority.UseFont = false;
-            this.xrLabel55.Text = "- Is this a reportable incident?:";
+            this.xrLabel55.Text = "- Is this a reportable incident?";
             // 
             // xrLabel56
             // 
