@@ -57,45 +57,45 @@ namespace GRC.Authorization
             businessImpacts.CreateChildPermission(AppPermissions.Pages_BusinessImpacts_Edit, L("EditBusinessImpact"));
             businessImpacts.CreateChildPermission(AppPermissions.Pages_BusinessImpacts_Delete, L("DeleteBusinessImpact"));
 
-            //var bcMatrixes = pages.CreateChildPermission(AppPermissions.Pages_BCMatrixes, L("BCMatrixes"));
-            //bcMatrixes.CreateChildPermission(AppPermissions.Pages_BCMatrixes_Create, L("CreateNewBCMatrix"));
-            //bcMatrixes.CreateChildPermission(AppPermissions.Pages_BCMatrixes_Edit, L("EditBCMatrix"));
-            //bcMatrixes.CreateChildPermission(AppPermissions.Pages_BCMatrixes_Delete, L("DeleteBCMatrix"));
+            var bcMatrixes = pages.CreateChildPermission(AppPermissions.Pages_BCMatrixes, L("BCMatrixes"));
+            bcMatrixes.CreateChildPermission(AppPermissions.Pages_BCMatrixes_Create, L("CreateNewBCMatrix"));
+            bcMatrixes.CreateChildPermission(AppPermissions.Pages_BCMatrixes_Edit, L("EditBCMatrix"));
+            bcMatrixes.CreateChildPermission(AppPermissions.Pages_BCMatrixes_Delete, L("DeleteBCMatrix"));
 
-            //var bcCriticalities = pages.CreateChildPermission(AppPermissions.Pages_BCCriticalities, L("BCCriticalities"));
-            //bcCriticalities.CreateChildPermission(AppPermissions.Pages_BCCriticalities_Create, L("CreateNewBCCriticality"));
-            //bcCriticalities.CreateChildPermission(AppPermissions.Pages_BCCriticalities_Edit, L("EditBCCriticality"));
-            //bcCriticalities.CreateChildPermission(AppPermissions.Pages_BCCriticalities_Delete, L("DeleteBCCriticality"));
+            var bcCriticalities = pages.CreateChildPermission(AppPermissions.Pages_BCCriticalities, L("BCCriticalities"));
+            bcCriticalities.CreateChildPermission(AppPermissions.Pages_BCCriticalities_Create, L("CreateNewBCCriticality"));
+            bcCriticalities.CreateChildPermission(AppPermissions.Pages_BCCriticalities_Edit, L("EditBCCriticality"));
+            bcCriticalities.CreateChildPermission(AppPermissions.Pages_BCCriticalities_Delete, L("DeleteBCCriticality"));
 
-            //var bcRecoveryPointObjectives = pages.CreateChildPermission(AppPermissions.Pages_BCRecoveryPointObjectives, L("BCRecoveryPointObjectives"));
-            //bcRecoveryPointObjectives.CreateChildPermission(AppPermissions.Pages_BCRecoveryPointObjectives_Create, L("CreateNewBCRecoveryPointObjective"));
-            //bcRecoveryPointObjectives.CreateChildPermission(AppPermissions.Pages_BCRecoveryPointObjectives_Edit, L("EditBCRecoveryPointObjective"));
-            //bcRecoveryPointObjectives.CreateChildPermission(AppPermissions.Pages_BCRecoveryPointObjectives_Delete, L("DeleteBCRecoveryPointObjective"));
+            var bcRecoveryPointObjectives = pages.CreateChildPermission(AppPermissions.Pages_BCRecoveryPointObjectives, L("BCRecoveryPointObjectives"));
+            bcRecoveryPointObjectives.CreateChildPermission(AppPermissions.Pages_BCRecoveryPointObjectives_Create, L("CreateNewBCRecoveryPointObjective"));
+            bcRecoveryPointObjectives.CreateChildPermission(AppPermissions.Pages_BCRecoveryPointObjectives_Edit, L("EditBCRecoveryPointObjective"));
+            bcRecoveryPointObjectives.CreateChildPermission(AppPermissions.Pages_BCRecoveryPointObjectives_Delete, L("DeleteBCRecoveryPointObjective"));
 
-            //var bcResources = pages.CreateChildPermission(AppPermissions.Pages_BCResources, L("BCResources"));
-            //bcResources.CreateChildPermission(AppPermissions.Pages_BCResources_Create, L("CreateNewBCResource"));
-            //bcResources.CreateChildPermission(AppPermissions.Pages_BCResources_Edit, L("EditBCResource"));
-            //bcResources.CreateChildPermission(AppPermissions.Pages_BCResources_Delete, L("DeleteBCResource"));
+            var bcResources = pages.CreateChildPermission(AppPermissions.Pages_BCResources, L("BCResources"));
+            bcResources.CreateChildPermission(AppPermissions.Pages_BCResources_Create, L("CreateNewBCResource"));
+            bcResources.CreateChildPermission(AppPermissions.Pages_BCResources_Edit, L("EditBCResource"));
+            bcResources.CreateChildPermission(AppPermissions.Pages_BCResources_Delete, L("DeleteBCResource"));
 
-            //var bcSoftwares = pages.CreateChildPermission(AppPermissions.Pages_BCSoftwares, L("BCSoftwares"));
-            //bcSoftwares.CreateChildPermission(AppPermissions.Pages_BCSoftwares_Create, L("CreateNewBCSoftware"));
-            //bcSoftwares.CreateChildPermission(AppPermissions.Pages_BCSoftwares_Edit, L("EditBCSoftware"));
-            //bcSoftwares.CreateChildPermission(AppPermissions.Pages_BCSoftwares_Delete, L("DeleteBCSoftware"));
+            var bcSoftwares = pages.CreateChildPermission(AppPermissions.Pages_BCSoftwares, L("BCSoftwares"));
+            bcSoftwares.CreateChildPermission(AppPermissions.Pages_BCSoftwares_Create, L("CreateNewBCSoftware"));
+            bcSoftwares.CreateChildPermission(AppPermissions.Pages_BCSoftwares_Edit, L("EditBCSoftware"));
+            bcSoftwares.CreateChildPermission(AppPermissions.Pages_BCSoftwares_Delete, L("DeleteBCSoftware"));
 
-            //var bcDependencies = pages.CreateChildPermission(AppPermissions.Pages_BCDependencies, L("BCDependencies"));
-            //bcDependencies.CreateChildPermission(AppPermissions.Pages_BCDependencies_Create, L("CreateNewBCDependency"));
-            //bcDependencies.CreateChildPermission(AppPermissions.Pages_BCDependencies_Edit, L("EditBCDependency"));
-            //bcDependencies.CreateChildPermission(AppPermissions.Pages_BCDependencies_Delete, L("DeleteBCDependency"));
+            var bcDependencies = pages.CreateChildPermission(AppPermissions.Pages_BCDependencies, L("BCDependencies"));
+            bcDependencies.CreateChildPermission(AppPermissions.Pages_BCDependencies_Create, L("CreateNewBCDependency"));
+            bcDependencies.CreateChildPermission(AppPermissions.Pages_BCDependencies_Edit, L("EditBCDependency"));
+            bcDependencies.CreateChildPermission(AppPermissions.Pages_BCDependencies_Delete, L("DeleteBCDependency"));
 
-            //var bcmsTerms = pages.CreateChildPermission(AppPermissions.Pages_BCMSTerms, L("BCMSTerms"));
-            //bcmsTerms.CreateChildPermission(AppPermissions.Pages_BCMSTerms_Create, L("CreateNewBCMSTerm"));
-            //bcmsTerms.CreateChildPermission(AppPermissions.Pages_BCMSTerms_Edit, L("EditBCMSTerm"));
-            //bcmsTerms.CreateChildPermission(AppPermissions.Pages_BCMSTerms_Delete, L("DeleteBCMSTerm"));
+            var bcmsTerms = pages.CreateChildPermission(AppPermissions.Pages_BCMSTerms, L("BCMSTerms"));
+            bcmsTerms.CreateChildPermission(AppPermissions.Pages_BCMSTerms_Create, L("CreateNewBCMSTerm"));
+            bcmsTerms.CreateChildPermission(AppPermissions.Pages_BCMSTerms_Edit, L("EditBCMSTerm"));
+            bcmsTerms.CreateChildPermission(AppPermissions.Pages_BCMSTerms_Delete, L("DeleteBCMSTerm"));
 
-            //var vendors = pages.CreateChildPermission(AppPermissions.Pages_Vendors, L("Vendors"));
-            //vendors.CreateChildPermission(AppPermissions.Pages_Vendors_Create, L("CreateNewVendor"));
-            //vendors.CreateChildPermission(AppPermissions.Pages_Vendors_Edit, L("EditVendor"));
-            //vendors.CreateChildPermission(AppPermissions.Pages_Vendors_Delete, L("DeleteVendor"));
+            var vendors = pages.CreateChildPermission(AppPermissions.Pages_Vendors, L("Vendors"));
+            vendors.CreateChildPermission(AppPermissions.Pages_Vendors_Create, L("CreateNewVendor"));
+            vendors.CreateChildPermission(AppPermissions.Pages_Vendors_Edit, L("EditVendor"));
+            vendors.CreateChildPermission(AppPermissions.Pages_Vendors_Delete, L("DeleteVendor"));
 
             //var estimatesLossValues = pages.CreateChildPermission(AppPermissions.Pages_EstimatesLossValues, L("EstimatesLossValues"));
             //estimatesLossValues.CreateChildPermission(AppPermissions.Pages_EstimatesLossValues_Create, L("CreateNewEstimatesLossValue"));
