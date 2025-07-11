@@ -3397,7 +3397,7 @@
 
     <text name="ActionTakenBy">Action taken by</text>
     <text name="CARReviewVerification">Review And Verification of Containment / Correction</text>
-    <text name="CARNote"> Note : Any additional actions needed must be noted in the comments in communication tab</text>
+    <text name="CARNote"> Note : Any additional actions needed must be noted in the comments in communication </text>
 
     <text name="CheckReassign">Check to re-assign the workflow master control of this CA to</text>
 

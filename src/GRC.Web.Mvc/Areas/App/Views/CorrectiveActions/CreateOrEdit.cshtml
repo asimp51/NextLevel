@@ -405,7 +405,7 @@
                                                         <div class="card-header custcard  pr-2 d-flex align-items-center flex-wrap">
                                                             <!-- we wrap header title inside a span tag with utility padding -->
                                                             <div class="card-title py-2 px-3 text-white">
-                                                                <i class="fal fa-file-alt mr-2"></i>
+                                                               @*  <i class="fal fa-file-alt mr-2"></i> *@
                                                                 @L("ProblemIdentification")
                                                             </div>
 
@@ -545,7 +545,7 @@
                                         <div class="card-header custcard   pr-2 d-flex align-items-center flex-wrap">
                                             <!-- we wrap header title inside a span tag with utility padding -->
                                             <div class="card-title px-3 py-2 text-white">
-                                                <i class="fal fa-file-alt mr-2"></i>
+                                                @* <i class="fal fa-file-alt mr-2"></i> *@
                                                 @L("ReviewAndAssignment")
                                             </div>
 
@@ -803,7 +803,7 @@
                                             <div class="card-header custcard   pr-2 d-flex align-items-center flex-wrap">
                                                 <!-- we wrap header title inside a span tag with utility padding -->
                                                 <div class="card-title px-3 py-2 text-white">
-                                                    <i class="fal fa-file-alt"></i>
+                                                   @*  <i class="fal fa-file-alt"></i> *@
                                                     @L("IsAcceptedReason")
                                                 </div>
 
@@ -888,7 +888,7 @@
                                         <div class="card-header  custcard  pr-2 d-flex align-items-center flex-wrap">
                                             <!-- we wrap header title inside a span tag with utility padding -->
                                             <div class="card-title px-3 py-2 text-white">
-                                                <i class="fal fa-file-alt mr-2"></i>
+                                              @*   <i class="fal fa-file-alt mr-2"></i> *@
                                                 @L("CARContainment")
                                             </div>
 
@@ -1002,7 +1002,7 @@
                                         <div class="card-header  py-2 pr-2 d-flex align-items-center flex-wrap">
                                             <!-- we wrap header title inside a span tag with utility padding -->
                                             <div class="card-title">
-                                                <i class="fal fa-file-alt"></i>
+                                               @*  <i class="fal fa-file-alt"></i> *@
                                                 @L("CARReviewVerification")<br />
                                                 @L("CARNote")
                                             </div>
@@ -1175,7 +1175,7 @@
                                         <div class="card-header custcard  pr-2 d-flex align-items-center flex-wrap">
                                             <!-- we wrap header title inside a span tag with utility padding -->
                                             <div class="card-title py-2 px-3 text-white">
-                                                <i class="fal fa-file-alt mr-2"></i>
+                                               @*  <i class="fal fa-file-alt mr-2"></i> *@
                                                 @L("CARInvestigationReason")
                                             </div>
 
@@ -1303,7 +1303,7 @@
                                        <div class="card-header custcard  pr-2 d-flex align-items-center flex-wrap">
                                             <!-- we wrap header title inside a span tag with utility padding -->
                                             <div class="card-title py-2 px-3 text-white">
-                                                <i class="fal fa-file-alt mr-2"></i>
+                                               @*  <i class="fal fa-file-alt mr-2"></i> *@
                                                 @L("CorectiveAction")
                                             </div>
 
@@ -1429,8 +1429,9 @@
                                         <div class="card-header  py-2 pr-2 d-flex align-items-center flex-wrap">
                                             <!-- we wrap header title inside a span tag with utility padding -->
                                             <div class="card-title">
-                                                <i class="fal fa-file-alt"></i>
-                                                @L("ReviewAndApproval")
+                                                @* <i class="fal fa-file-alt"></i> *@
+                                                @L("ReviewAndApproval")<br />
+                                                @L("CARNote")
                                             </div>
 
                                         </div>
@@ -1562,7 +1563,7 @@
                                         <div class="card-header custcard  pr-2 d-flex align-items-center flex-wrap">
                                             <!-- we wrap header title inside a span tag with utility padding -->
                                             <div class="card-title py-2 px-3 text-white">
-                                                <i class="fal fa-file-alt mr-2"></i>
+                                               @*  <i class="fal fa-file-alt mr-2"></i> *@
                                                 @L("CorrectiveActionImplementation")
                                             </div>
 
@@ -1658,14 +1659,15 @@
 
                             </div>
 
-                            <div class="row" @(Model.CorrectiveAction.Status <= 8 ? "style=display:none" : " ")>
+                           @*  <div class="row" @(Model.CorrectiveAction.Status <= 8 ? "style=display:none" : " ")> *@
+                                <div class="row">
                                 <div class="col-md-12 mb-3">
                                     <div class="card border mb-g">
                                         <!-- notice the additions of utility paddings and display properties on .card-header -->
                                         <div class="card-header custcard  pr-2 d-flex align-items-center flex-wrap">
                                             <!-- we wrap header title inside a span tag with utility padding -->
                                             <div class="card-title py-2 px-3 text-white">
-                                                <i class="fal fa-file-alt mr-2"></i>
+                                                @* <i class="fal fa-file-alt mr-2"></i> *@
                                                 @L("ReviewAndVerificationAction")
                                             </div>
 
@@ -1811,7 +1813,7 @@
                                         <div class="card-header custcard   pr-2 d-flex align-items-center flex-wrap">
                                             <!-- we wrap header title inside a span tag with utility padding -->
                                             <div class="card-title px-3 py-2 text-white">
-                                                <i class="fal fa-file-alt mr-2"></i>
+                                               @*  <i class="fal fa-file-alt mr-2"></i> *@
                                                 @L("DocumentVault")
                                             </div>
                                         </div>

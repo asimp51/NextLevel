@@ -67,5 +67,7 @@ namespace GRC.CAR
 		Task<GetCorrectiveActionReportDto> GetCorrectiveActionForReport(EntityDto input);
 		Task<GetCorrectiveActionDropdownName> GetCorrectiveActionDropdownName(EntityDto input);
         Task<CreateOrEditCorrectiveActionDto> GetCorrectiveAction(int id);
+		Task<List<CorrectiveActionInternalAuditScheduleLookupTableDto>> GetAllInternalAuditScheduleForTableDropdown1();
+        Task<List<CorrectiveActionFinding>> GetExistingFinding(int id);
     }
 }

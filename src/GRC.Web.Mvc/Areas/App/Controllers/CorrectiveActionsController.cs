@@ -67,6 +67,7 @@ namespace GRC.Web.Areas.App.Controllers
         private readonly TenantManager _tenantManager;
         private readonly IHostEnvironment _env;
         private readonly IRepository<InternalAuditPlan> _internalAuditPlanRepository;
+        private readonly IRepository<InternalAuditSchedule, int> _lookup_internalAuditScheduleRepository;
         private readonly IRepository<AuditFinding> _auditFindingRepository;
         private readonly IRepository<CorrectiveActionFile> _correctiveActionFileRepository;
         private readonly IConfigurationRoot _appConfiguration;
@@ -77,7 +78,7 @@ namespace GRC.Web.Areas.App.Controllers
         private readonly IRepository<OrganizationUnit, long> _lookup_organizationUnitRepository;
         private readonly IUserEmailer _userEmailer;
         private readonly IEmailSender _emailSender;
-        public CorrectiveActionsController(IAbpSession session, IHttpContextAccessor contextAccessor, IRepository<ProjectFile> projectFileRepository, IRepository<OrganizationUnit, long> lookup_organizationUnitRepository, IRepository<Project> projectRepository, IAppConfigurationAccessor configurationAccessor, IRepository<CorrectiveActionFile> correctiveActionFileRepository, IRepository<AuditFinding> auditFindingRepository, IRepository<InternalAuditPlan> internalAuditPlanRepository, ICorrectiveActionFilesAppService correctiveActionFilesAppService, TenantManager tenantManager, UserManager userManager, IHostEnvironment env, IRCAProposedPersonsAppService rcaProposedPersonsAppService, IProposedActionCommunicatesAppService proposedActionCommunicatesAppService, ICorrectiveActionsAppService correctiveActionsAppService, IUserEmailer userEmailer, IEmailSender emailSender)
+        public CorrectiveActionsController(IAbpSession session, IHttpContextAccessor contextAccessor, IRepository<ProjectFile> projectFileRepository, IRepository<OrganizationUnit, long> lookup_organizationUnitRepository, IRepository<Project> projectRepository, IAppConfigurationAccessor configurationAccessor, IRepository<CorrectiveActionFile> correctiveActionFileRepository, IRepository<AuditFinding> auditFindingRepository, IRepository<InternalAuditPlan> internalAuditPlanRepository, ICorrectiveActionFilesAppService correctiveActionFilesAppService, TenantManager tenantManager, UserManager userManager, IHostEnvironment env, IRCAProposedPersonsAppService rcaProposedPersonsAppService, IProposedActionCommunicatesAppService proposedActionCommunicatesAppService, ICorrectiveActionsAppService correctiveActionsAppService, IUserEmailer userEmailer, IEmailSender emailSender, IRepository<InternalAuditSchedule, int> lookup_internalAuditScheduleRepository)
         {
             _projectFileRepository = projectFileRepository;
             _lookup_organizationUnitRepository = lookup_organizationUnitRepository;
@@ -97,6 +98,7 @@ namespace GRC.Web.Areas.App.Controllers
             _emailSender = emailSender;
             _contextAccessor = contextAccessor;
             _session = session;
+            _lookup_internalAuditScheduleRepository = lookup_internalAuditScheduleRepository;
         }
 
         public ActionResult Index()
@@ -214,7 +216,8 @@ namespace GRC.Web.Areas.App.Controllers
                 UserName14 = getCorrectiveActionForEditOutput.UserName14,
                 OrganizationUnitDisplayName4 = getCorrectiveActionForEditOutput.OrganizationUnitDisplayName4,
                 CorrectiveActionNCSourceList = await _correctiveActionsAppService.GetAllNCSourceForTableDropdown(),
-                CorrectiveActionInternalAuditScheduleList = await _correctiveActionsAppService.GetAllInternalAuditScheduleForTableDropdown(),
+               // CorrectiveActionInternalAuditScheduleList = await _correctiveActionsAppService.GetAllInternalAuditScheduleForTableDropdown(),
+                CorrectiveActionInternalAuditScheduleList = await _correctiveActionsAppService.GetAllInternalAuditScheduleForTableDropdown1(),
                 CorrectiveActionOrganizationUnitList = await _correctiveActionsAppService.GetAllOrganizationUnitForTableDropdown(),
                 CorrectiveActionDocumentManagementList = await _correctiveActionsAppService.GetAllDocumentManagementForTableDropdown(),
                 CorrectiveActionUserWithoutDepartmentList = await _correctiveActionsAppService.GetAllUserWithoutForTableDropdown(),
@@ -375,6 +378,21 @@ namespace GRC.Web.Areas.App.Controllers
             var model = await _correctiveActionsAppService.GetAllFindingDropdown(InterauditId);
 
             return Json(model);
+        }
+        public async Task<JsonResult> GetAllFindingDropdown1(int id)
+        {
+            var InterauditId = (from a in _internalAuditPlanRepository.GetAll()
+                                where a.InternalAuditScheduleId == id
+                                select a.Id).FirstOrDefault();
+           
+            var model = await _correctiveActionsAppService.GetAllFindingDropdown(InterauditId);
+            var finding = await _correctiveActionsAppService.GetExistingFinding(id);
+            return Json(new
+            {
+                Model = model,
+                Finding = finding
+            });
+            //return Json(model);
         }
 
         [HttpPost]
