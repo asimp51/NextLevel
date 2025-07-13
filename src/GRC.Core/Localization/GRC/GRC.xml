@@ -931,7 +931,7 @@
     <text name="CorporateObjectives">Corporate objectives</text>
     <text name="IncidentResponse">Incident response</text>
     <text name="GRC.Inspection.IncidentResponse">IncidentResponse</text>
-    <text name="ReportableIncident">Is this a reportable incident?</text>
+    <text name="ReportableIncident">Is this a externally reportable incident?</text>
 	  <text name="ReportableObservation">Is this a repeated observation?</text>
 
 	  <text name="ExternalOrganization">Which external organization(s) have been notified?</text>

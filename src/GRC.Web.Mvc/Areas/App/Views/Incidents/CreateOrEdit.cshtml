@@ -444,7 +444,7 @@
                                                 @await Component.InvokeAsync("Assault", new { Id = Convert.ToInt32(Model.Incident.Id) })
 
                                             </div> *@
-                                            <div id="Transportationdiv" @(Model.Incident.IncidentSubCategoryId == 3 ? "" : "style=display:none")>
+                                            <div id="Transportationdiv">
                                                 @await Component.InvokeAsync("Transportation", new { Id = Convert.ToInt32(Model.Incident.Id) })
 
                                             </div>

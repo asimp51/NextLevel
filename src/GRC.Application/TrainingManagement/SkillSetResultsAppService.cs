@@ -332,21 +332,21 @@ namespace GRC.TrainingManagement
 			}
 
 			var Id = await _skillSetResultRepository.InsertAndGetIdAsync(skillSetResult);
-			if (input.MyUrls.Count > 0)
-			{
-				foreach (var url in input.MyUrls) {
-					if(!await BlobExists(url))
-				await CopyDeleteDocument("SkillSetResult/"+Id+"/MyEvidence", "SkillSetResult/MyEvidence", url);
-						}
-			}
-			if (input.ManagerUrls.Count > 0)
-			{
-				foreach (var url in input.ManagerUrls)
-				{
-					if (!await BlobExists(url))
-						await CopyDeleteDocument("SkillSetResult/"+Id+"/ManagerEvidence", "SkillSetResult/ManagerEvidence", url);
-				}
-			}
+			//if (input.MyUrls.Count > 0)
+			//{
+			//	foreach (var url in input.MyUrls) {
+			//		if(!await BlobExists(url))
+			//	await CopyDeleteDocument("SkillSetResult/"+Id+"/MyEvidence", "SkillSetResult/MyEvidence", url);
+			//			}
+			//}
+			//if (input.ManagerUrls.Count > 0)
+			//{
+			//	foreach (var url in input.ManagerUrls)
+			//	{
+			//		if (!await BlobExists(url))
+			//			await CopyDeleteDocument("SkillSetResult/"+Id+"/ManagerEvidence", "SkillSetResult/ManagerEvidence", url);
+			//	}
+			//}
 			if (input.TrainingRequired.Count > 0)
 			{
                 foreach (var item in input.TrainingRequired)
@@ -376,22 +376,22 @@ namespace GRC.TrainingManagement
             var skillSetResult = await _skillSetResultRepository.FirstOrDefaultAsync((int)input.Id);
             ObjectMapper.Map(input, skillSetResult);
 
-			if (input.MyUrls.Count > 0)
-			{
-				foreach (var url in input.MyUrls)
-				{
-					if (!await BlobExists(url))
-						await CopyDeleteDocument("SkillSetResult/" + input.Id+"/MyEvidence", "SkillSetResult/MyEvidence", url);
-				}
-			}
-			if (input.ManagerUrls.Count > 0)
-			{
-				foreach (var url in input.ManagerUrls)
-				{
-					if (!await BlobExists(url))
-						await CopyDeleteDocument("SkillSetResult/" + input.Id+"/ManagerEvidence", "SkillSetResult/ManagerEvidence", url);
-				}
-			}
+			//if (input.MyUrls.Count > 0)
+			//{
+			//	foreach (var url in input.MyUrls)
+			//	{
+			//		if (!await BlobExists(url))
+			//			await CopyDeleteDocument("SkillSetResult/" + input.Id+"/MyEvidence", "SkillSetResult/MyEvidence", url);
+			//	}
+			//}
+			//if (input.ManagerUrls.Count > 0)
+			//{
+			//	foreach (var url in input.ManagerUrls)
+			//	{
+			//		if (!await BlobExists(url))
+			//			await CopyDeleteDocument("SkillSetResult/" + input.Id+"/ManagerEvidence", "SkillSetResult/ManagerEvidence", url);
+			//	}
+			//}
             if (input.TrainingRequired.Count > 0)
             {
 			//	await _trainingRequiredRepository.DeleteAsync(c => c.SkillSetId == input.SkillSetId);

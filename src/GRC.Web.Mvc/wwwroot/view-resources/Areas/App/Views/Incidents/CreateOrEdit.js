@@ -47,6 +47,7 @@
             scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/Incidents/_IncidentIncidentPreventionLookupTableModal.js',
             modalClass: 'IncidentPreventionLookupTableModal'
         });
+        SubCategoryShowHide();
 
         $('.date-picker').datetimepicker({
             locale: abp.localization.currentLanguage.name,
@@ -1057,6 +1058,120 @@
 
         });
 
+        function SubCategoryShowHide() {
+            var id = $("#incidentSubCategoryId option:selected").text();
+            if (id == "Assault or workplace violence") {
+                $("#Assaultdiv").show();
+                $("#Transportationdiv").hide();
+                $("#AllAccident").hide();
+                $("#AllAccidentdiv").hide();
+                $("#EquipmentLabel").text("Perpetrator Details");
+                $("#SafetyMeasuresLabel").text("Security Measures in Place");
+
+
+            }
+            else if (id == "Transportation and vehicle-related accident") {
+                $("#Transportationdiv").show();
+                $("#Assaultdiv").hide();
+                $("#AllAccident").hide();
+                $("#AllAccidentdiv").hide();
+                $("#EquipmentLabel").text();
+                $("#SafetyMeasuresLabel").text();
+
+            }
+            else if (id == "Struck by moving machinery") {
+                $("#Assaultdiv").hide();
+                $("#Transportationdiv").hide();
+                $("#AllAccident").show();
+                $("#AllAccidentdiv").show();
+                $("#EquipmentLabel").text("Machine Involved");
+                $("#SafetyMeasuresLabel").text("Safety Measures in Place");
+
+            }
+            else if (id == "Falling object accident") {
+                $("#Assaultdiv").hide();
+                $("#Transportationdiv").hide();
+                $("#AllAccident").show();
+                $("#AllAccidentdiv").show();
+                $("#EquipmentLabel").text("Object Details");
+                $("#SafetyMeasuresLabel").text("Safety Measures in Place");
+
+            }
+            else if (id == "Structural collapse") {
+                $("#Assaultdiv").hide();
+                $("#Transportationdiv").hide();
+                $("#AllAccident").show();
+                $("#AllAccidentdiv").show();
+                $("#EquipmentLabel").text("Structure Details");
+                $("#SafetyMeasuresLabel").text("Safety Measures in Place");
+
+            }
+            else if (id == "Machine entanglement") {
+                $("#Assaultdiv").hide();
+                $("#Transportationdiv").hide();
+                $("#AllAccident").show();
+                $("#AllAccidentdiv").show();
+                $("#EquipmentLabel").text("Machine Involved");
+                $("#SafetyMeasuresLabel").text("Safety Measures in Place");
+            }
+            else if (id == "Electrical accident (shock, burn, electrocution)") {
+                $("#Assaultdiv").hide();
+                $("#Transportationdiv").hide();
+                $("#AllAccident").show();
+                $("#AllAccidentdiv").show();
+                $("#EquipmentLabel").text("Electrical Source");
+                $("#SafetyMeasuresLabel").text("Safety Measures in Place");
+            }
+            else if (id == "Confined space accident (slip, trip, fall, suffocation, fire, explosion)") {
+                $("#Assaultdiv").hide();
+                $("#Transportationdiv").hide();
+                $("#AllAccident").show();
+                $("#AllAccidentdiv").show();
+                $("#EquipmentLabel").text("Confined Space Details");
+                $("#SafetyMeasuresLabel").text("Safety Measures in Place");
+            }
+            else if (id == "Fire incident/ Explosion") {
+                $("#Assaultdiv").hide();
+                $("#Transportationdiv").hide();
+                $("#AllAccident").show();
+                $("#AllAccidentdiv").show();
+                $("#EquipmentLabel").text("Cause of Fire/Explosion");
+                $("#SafetyMeasuresLabel").text("Safety Measures in Place");
+            }
+            else if (id == "Oil/ Gas/ Chemical spill and leakage") {
+                $("#Assaultdiv").hide();
+                $("#Transportationdiv").hide();
+                $("#AllAccident").show();
+                $("#AllAccidentdiv").show();
+                $("#EquipmentLabel").text("Substance Details");
+                $("#SafetyMeasuresLabel").text("Containment Measures in Place");
+            }
+            else if (id == "Major release of hazardous substance") {
+                $("#Assaultdiv").hide();
+                $("#Transportationdiv").hide();
+                $("#AllAccident").show();
+                $("#AllAccidentdiv").show();
+                $("#EquipmentLabel").text("Substance Details");
+                $("#SafetyMeasuresLabel").text("Containment Measures in Place");
+            }
+            else if (id == "Other (not calssified elsewhere)") {
+                $("#Assaultdiv").hide();
+                $("#Transportationdiv").hide();
+                $("#AllAccident").show();
+                $("#AllAccidentdiv").show();
+                $("#EquipmentLabel").text("Immediate Actions Taken");
+                $("#SafetyMeasuresLabel").text("Safety Measures in Place");
+            }
+            else {
+                $("#Assaultdiv").hide();
+                $("#Transportationdiv").hide();
+                $("#AllAccident").show();
+                $("#AllAccidentdiv").show();
+                $("#EquipmentLabel").text();
+                $("#SafetyMeasuresLabel").text();
+            }
+
+        }
 
         $('#incidentSubCategoryId').on('change', function (e) {
             debugger
@@ -1582,19 +1697,19 @@
             'delete': abp.auth.hasPermission('Pages.Todolists.Delete')
         };
 
-        var _createOrEditModal1 = new app.ModalManager({
+        var _createOrEditModal1 = new app.XLModalManager({
             viewUrl: abp.appPath + 'App/Todolists/CreateOrEditModal',
             scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/Todolists/_CreateOrEditModal.js',
             modalClass: 'CreateOrEditTaskModal'
         });
 
-        var _createOrEditModal2 = new app.ModalManager({
+        var _createOrEditModal2 = new app.XLModalManager({
             viewUrl: abp.appPath + 'App/Todolists/CreateInvestigationIncidentModal',
             scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/Todolists/_CreateOrEditModal.js',
             modalClass: 'CreateOrEditTaskModal'
         });
 
-        var _createOrEditModal3 = new app.ModalManager({
+        var _createOrEditModal3 = new app.XLModalManager({
             viewUrl: abp.appPath + 'App/Todolists/CreateRCAIncidentModal',
             scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/Todolists/_CreateOrEditModal.js',
             modalClass: 'CreateOrEditTaskModal'

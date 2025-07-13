@@ -343,7 +343,7 @@ namespace GRC.Web.Areas.App.Controllers
                 // Set up the options for the static image  
                 var options = new GetMapStaticImageOptions(centerCoordinate, 800, 600, imagePushpinStyles, imagePathStyles)
                 {
-                    ZoomLevel = 20,
+                    ZoomLevel = 15,
                     Language = RenderingLanguage.EnglishUsa,
                     LocalizedMapView = Azure.Maps.LocalizedMapView.Unified
                 };
