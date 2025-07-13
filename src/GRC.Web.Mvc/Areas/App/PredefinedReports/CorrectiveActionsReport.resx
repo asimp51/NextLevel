@@ -242,6 +242,13 @@ Iif([Incident].[IsSafe]  = 13, 'Risk',''))))
 )
 </value>
   </data>
+  <data name="xrTableCell168.ExpressionBindings" xml:space="preserve">
+    <value>Iif([CorrectiveAction].[StaffSelection]=1,'Document based Training' ,
+Iif([CorrectiveAction].[StaffSelection]=2,'Instructor led Training' ,
+Iif([CorrectiveAction].[StaffSelection]=3,'Hand on Training' ,
+Iif([CorrectiveAction].[StaffSelection]=4,'Coaching and Mentoring' ,''))))
+</value>
+  </data>
   <data name="xrTableCell169.ExpressionBindings" xml:space="preserve">
     <value>Iif([CorrectiveAction].[Status] &gt;= 4 And [CorrectiveAction].[IsProposedRequired]==1 And Not IsNullOrEmpty([UserName17changesCommunicatedUsers]),'Once implemented changes to be communicated to:', '')
 

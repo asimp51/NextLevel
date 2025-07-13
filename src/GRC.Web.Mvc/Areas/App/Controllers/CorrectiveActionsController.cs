@@ -1237,6 +1237,25 @@ namespace GRC.Web.Areas.App.Controllers
                 return Json(new { success = false, error = ex.Message });
             }
         }
+       
+        public async Task<JsonResult> CheckAllFindingExisting(int id)
+        {
+            var InterauditId = (from a in _internalAuditPlanRepository.GetAll()
+                                where a.InternalAuditScheduleId == id
+                                select a.Id).FirstOrDefault();
+
+            var model = await _correctiveActionsAppService.GetAllFindingDropdown(InterauditId);
+            var finding = await _correctiveActionsAppService.GetExistingFinding(id);
+
+
+            var modelIds = model?.Select(m => m.Id).ToList();
+            var findingIds = finding?.Select(f => f.FindingId).ToList();
+
+            // Check if ALL model IDs exist in findings
+            bool allExistInFindings = modelIds.All(modelId => findingIds.Contains((int?)modelId));
+            return Json(allExistInFindings);
+            
+        }
 
 
     }

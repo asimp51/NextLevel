@@ -3818,6 +3818,8 @@
             | DevExpress.XtraPrinting.BorderSide.Right) 
             | DevExpress.XtraPrinting.BorderSide.Bottom)));
             this.xrTableCell168.CanShrink = true;
+            this.xrTableCell168.ExpressionBindings.AddRange(new DevExpress.XtraReports.UI.ExpressionBinding[] {
+            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Text", resources.GetString("xrTableCell168.ExpressionBindings"))});
             this.xrTableCell168.Font = new System.Drawing.Font("Calibri", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.xrTableCell168.Multiline = true;
             this.xrTableCell168.Name = "xrTableCell168";
@@ -4441,11 +4443,11 @@
             new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "CheckBoxState", "[CorrectiveAction].[IsRequired]= true"),
             new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Text", resources.GetString("xrCheckBox6.ExpressionBindings"))});
             this.xrCheckBox6.Font = new System.Drawing.Font("Calibri", 12F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.xrCheckBox6.GlyphOptions.Style = DevExpress.XtraPrinting.GlyphStyle.YesNoBox;
-            this.xrCheckBox6.LocationFloat = new DevExpress.Utils.PointFloat(1.022381F, 1F);
+            this.xrCheckBox6.GlyphOptions.Style = DevExpress.XtraPrinting.GlyphStyle.StandardBox2;
+            this.xrCheckBox6.LocationFloat = new DevExpress.Utils.PointFloat(1.022381F, 0.9999695F);
             this.xrCheckBox6.Name = "xrCheckBox6";
             this.xrCheckBox6.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.xrCheckBox6.SizeF = new System.Drawing.SizeF(647.9711F, 23F);
+            this.xrCheckBox6.SizeF = new System.Drawing.SizeF(647.9711F, 24.00003F);
             this.xrCheckBox6.StylePriority.UseBorders = false;
             this.xrCheckBox6.StylePriority.UseFont = false;
             // 
@@ -4472,7 +4474,7 @@
             new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "CheckBoxState", "[CorrectiveAction].[IsConcerned]= true"),
             new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Text", resources.GetString("xrCheckBox7.ExpressionBindings"))});
             this.xrCheckBox7.Font = new System.Drawing.Font("Calibri", 12F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.xrCheckBox7.GlyphOptions.Style = DevExpress.XtraPrinting.GlyphStyle.YesNoBox;
+            this.xrCheckBox7.GlyphOptions.Style = DevExpress.XtraPrinting.GlyphStyle.StandardBox2;
             this.xrCheckBox7.LocationFloat = new DevExpress.Utils.PointFloat(1.022381F, 1.999908F);
             this.xrCheckBox7.Name = "xrCheckBox7";
             this.xrCheckBox7.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
@@ -4503,7 +4505,7 @@
             new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "CheckBoxState", "[CorrectiveAction].[IsNotified]= true\n"),
             new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Text", resources.GetString("xrCheckBox8.ExpressionBindings"))});
             this.xrCheckBox8.Font = new System.Drawing.Font("Calibri", 12F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.xrCheckBox8.GlyphOptions.Style = DevExpress.XtraPrinting.GlyphStyle.YesNoBox;
+            this.xrCheckBox8.GlyphOptions.Style = DevExpress.XtraPrinting.GlyphStyle.StandardBox2;
             this.xrCheckBox8.LocationFloat = new DevExpress.Utils.PointFloat(1.022466F, 0F);
             this.xrCheckBox8.Name = "xrCheckBox8";
             this.xrCheckBox8.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
