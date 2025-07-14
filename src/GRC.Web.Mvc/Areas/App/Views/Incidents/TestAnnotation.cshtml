@@ -1,0 +1,236 @@
+@{
+    ViewBag.Title = "Test Image Annotation Tool";
+}
+
+@section Scripts
+{
+    <script src="~/view-resources/Areas/App/Views/Incidents/ImageAnnotationTool.js" asp-append-version="true"></script>
+    <script>
+        $(document).ready(function() {
+            // Show image upload modal on page load for testing
+            $('#imageUploadModal').modal('show');
+        });
+    </script>
+}
+
+@section Styles
+{
+    <style>
+        .test-header {
+            background: linear-gradient(135deg, #341F97, #4834d4);
+            color: white;
+            padding: 20px 0;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+        
+        .test-instructions {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-left: 4px solid #341F97;
+        }
+        
+        .test-instructions h5 {
+            color: #341F97;
+            margin-bottom: 15px;
+        }
+        
+        .test-instructions ol {
+            margin-bottom: 0;
+        }
+        
+        .test-instructions li {
+            margin-bottom: 8px;
+        }
+    </style>
+}
+
+<div class="test-header">
+    <div class="container">
+        <h1><i class="fas fa-vial"></i> Image Annotation Tool - Test Page</h1>
+        <p class="mb-0">Test all annotation features and functionality</p>
+    </div>
+</div>
+
+<div class="container">
+    <div class="row">
+        <div class="col-12">
+            <div class="test-instructions">
+                <h5><i class="fas fa-info-circle"></i> Testing Instructions</h5>
+                <ol>
+                    <li><strong>Upload an Image:</strong> Click "Select Image for Annotation" button to upload a test image</li>
+                    <li><strong>Test Drawing Tools:</strong>
+                        <ul>
+                            <li>Rectangle tool (R key) - Click and drag to draw rectangles</li>
+                            <li>Circle tool (C key) - Click and drag to draw circles</li>
+                            <li>Arrow tool (A key) - Click and drag to draw arrows</li>
+                            <li>Text tool (T key) - Click to add text annotations</li>
+                            <li>Freehand tool (F key) - Click and drag to draw freely</li>
+                        </ul>
+                    </li>
+                    <li><strong>Test Selection:</strong> Use Select tool (V key) to click on annotations and select them</li>
+                    <li><strong>Test Comments:</strong>
+                        <ul>
+                            <li>Add general comments using the Comments tab</li>
+                            <li>Select an annotation and add annotation-specific comments</li>
+                        </ul>
+                    </li>
+                    <li><strong>Test Save/Load:</strong>
+                        <ul>
+                            <li>Save annotations to local storage</li>
+                            <li>Export annotations as JSON file</li>
+                            <li>Load annotations from JSON file</li>
+                        </ul>
+                    </li>
+                    <li><strong>Test Keyboard Shortcuts:</strong>
+                        <ul>
+                            <li>Ctrl+Z for undo</li>
+                            <li>Ctrl+Shift+Z for redo</li>
+                            <li>Ctrl+S for save</li>
+                            <li>Delete key to remove selected annotation</li>
+                        </ul>
+                    </li>
+                    <li><strong>Test Settings:</strong> Modify colors, auto-save interval, and other settings</li>
+                </ol>
+            </div>
+
+            <!-- Quick Test Buttons -->
+            <div class="text-center mb-4">
+                <button type="button" class="btn btn-primary mr-2" data-toggle="modal" data-target="#imageUploadModal">
+                    <i class="fas fa-upload"></i> Select Image for Annotation
+                </button>
+                <button type="button" class="btn btn-info mr-2" onclick="loadSampleAnnotations()">
+                    <i class="fas fa-magic"></i> Load Sample Annotations
+                </button>
+                <button type="button" class="btn btn-success" onclick="runFeatureTest()">
+                    <i class="fas fa-play"></i> Run Feature Test
+                </button>
+            </div>
+
+            <!-- Annotation Tool -->
+            @Html.Partial("_ImageAnnotationTool")
+        </div>
+    </div>
+</div>
+
+<script>
+    function loadSampleAnnotations() {
+        if (window.ImageAnnotationTool) {
+            var sampleData = {
+                annotations: [
+                    {
+                        id: Date.now(),
+                        type: 'rectangle',
+                        startX: 100,
+                        startY: 100,
+                        endX: 200,
+                        endY: 150,
+                        properties: {
+                            strokeColor: '#341F97',
+                            fillColor: '#341F9750',
+                            strokeWidth: 2
+                        },
+                        comments: [],
+                        selected: false,
+                        created: new Date()
+                    },
+                    {
+                        id: Date.now() + 1,
+                        type: 'circle',
+                        startX: 250,
+                        startY: 100,
+                        endX: 350,
+                        endY: 200,
+                        properties: {
+                            strokeColor: '#28a745',
+                            fillColor: '#28a74550',
+                            strokeWidth: 3
+                        },
+                        comments: [],
+                        selected: false,
+                        created: new Date()
+                    }
+                ],
+                comments: [
+                    {
+                        id: Date.now(),
+                        annotationId: null,
+                        text: 'This is a sample general comment for testing',
+                        type: 'general',
+                        author: 'Test User',
+                        created: new Date()
+                    }
+                ],
+                settings: {
+                    strokeColor: '#341F97',
+                    fillColor: '#341F9750',
+                    strokeWidth: 2,
+                    autoSaveInterval: 5,
+                    showAnnotationNumbers: true,
+                    enableSnapToGrid: false
+                }
+            };
+            
+            window.ImageAnnotationTool.setAnnotations(sampleData);
+            abp.notify.success('Sample annotations loaded successfully!');
+        } else {
+            abp.notify.error('Annotation tool not initialized yet. Please wait and try again.');
+        }
+    }
+
+    function runFeatureTest() {
+        var testResults = [];
+        
+        // Test 1: Check if annotation tool is initialized
+        if (window.ImageAnnotationTool) {
+            testResults.push('✅ Annotation tool initialization: PASSED');
+        } else {
+            testResults.push('❌ Annotation tool initialization: FAILED');
+        }
+        
+        // Test 2: Check if canvas exists
+        var canvas = document.getElementById('annotationCanvas');
+        if (canvas && canvas.getContext) {
+            testResults.push('✅ Canvas element: PASSED');
+        } else {
+            testResults.push('❌ Canvas element: FAILED');
+        }
+        
+        // Test 3: Check if tabs are working
+        var tabs = document.querySelectorAll('.tab-link');
+        if (tabs.length >= 4) {
+            testResults.push('✅ Tab navigation (4 tabs found): PASSED');
+        } else {
+            testResults.push('❌ Tab navigation: FAILED');
+        }
+        
+        // Test 4: Check if tools are available
+        var tools = document.querySelectorAll('.tool-btn');
+        if (tools.length >= 6) {
+            testResults.push('✅ Drawing tools (6+ tools found): PASSED');
+        } else {
+            testResults.push('❌ Drawing tools: FAILED');
+        }
+        
+        // Test 5: Check local storage functionality
+        try {
+            localStorage.setItem('annotationTest', 'test');
+            localStorage.removeItem('annotationTest');
+            testResults.push('✅ Local storage access: PASSED');
+        } catch (e) {
+            testResults.push('❌ Local storage access: FAILED');
+        }
+        
+        // Display results
+        var resultsHtml = '<h5>Feature Test Results:</h5><ul>';
+        testResults.forEach(function(result) {
+            resultsHtml += '<li>' + result + '</li>';
+        });
+        resultsHtml += '</ul>';
+        
+        // Show results in a modal or alert
+        abp.message.info(resultsHtml, 'Annotation Tool Test Results');
+    }
+</script>

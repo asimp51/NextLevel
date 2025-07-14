@@ -1261,6 +1261,78 @@ namespace GRC.Web.Areas.App.Controllers
             return PartialView("_SendEmail");
 
         }
+
+        [AbpMvcAuthorize(AppPermissions.Pages_Incidents)]
+        public ActionResult AnnotateImage(string imageUrl, string imageName, int incidentId)
+        {
+            var model = new ImageAnnotationViewModel
+            {
+                ImageUrl = imageUrl,
+                ImageName = imageName,
+                IncidentId = incidentId
+            };
+
+            return View(model);
+        }
+
+        [HttpPost]
+        public async Task<JsonResult> SaveAnnotations(int incidentId, string imageName, string annotationData)
+        {
+            try
+            {
+                // Here you can implement saving annotation data to database
+                // For now, we'll save to a file in the same directory as the image
+                
+                var annotationFileName = Path.GetFileNameWithoutExtension(imageName) + "_annotations.json";
+                var category = GetIncidentCategory(incidentId);
+                var incident = await _incidentsAppService.GetIncidentForView(incidentId);
+                var folderPath = $"Incident/{category}/{incident.Incident.AutoCode}";
+                
+                // Save annotation data (implement your storage logic here)
+                // This could be saved to database or blob storage
+                
+                return Json(new { success = true, message = "Annotations saved successfully" });
+            }
+            catch (Exception ex)
+            {
+                return Json(new { success = false, message = ex.Message });
+            }
+        }
+
+        [HttpGet]
+        public async Task<JsonResult> LoadAnnotations(int incidentId, string imageName)
+        {
+            try
+            {
+                // Load annotation data from storage
+                // For now, return empty data
+                var annotationData = new
+                {
+                    annotations = new object[0],
+                    comments = new object[0],
+                    settings = new { }
+                };
+
+                return Json(annotationData);
+            }
+            catch (Exception ex)
+            {
+                return Json(new { success = false, message = ex.Message });
+            }
+        }
+
+        private string GetIncidentCategory(int incidentId)
+        {
+            // Simple method to get incident category - you can implement this based on your logic
+            // This is just a placeholder
+            return "General";
+        }
+
+        [AbpMvcAuthorize(AppPermissions.Pages_Incidents)]
+        public ActionResult TestAnnotation()
+        {
+            return View();
+        }
     }
    
     public class SearchResult

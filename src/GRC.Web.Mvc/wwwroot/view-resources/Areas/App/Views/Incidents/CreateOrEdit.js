@@ -1915,6 +1915,29 @@
 
             _uploadFiles.open({ id: $("#id").val(), incidentCategoryId: $("#IncidentCategoryId").val(), organizationUnitId: $("#organizationUnitId").val(), autoCode: $("#autoCode").val() })
         });
+
+        // Handle image annotation clicks
+        $(document).on("click", ".annotate-image", function (event) {
+            event.preventDefault();
+            event.stopImmediatePropagation();
+
+            var imageUrl = $(this).data('image-url');
+            var imageName = $(this).data('image-name');
+            var incidentId = $("#id").val();
+
+            if (!incidentId) {
+                abp.notify.error('Please save the incident first before annotating images.');
+                return;
+            }
+
+            // Open annotation tool in new window/tab
+            var annotationUrl = abp.appPath + 'App/Incidents/AnnotateImage?' + 
+                'imageUrl=' + encodeURIComponent(imageUrl) + 
+                '&imageName=' + encodeURIComponent(imageName) + 
+                '&incidentId=' + incidentId;
+            
+            window.open(annotationUrl, '_blank', 'width=1400,height=900,scrollbars=yes,resizable=yes');
+        });
         function deleteTodolist(todolist) {
             abp.message.confirm(
                 '',
