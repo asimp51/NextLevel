@@ -221,18 +221,10 @@ Iif([Incident].[IsSafe]  = 13, 'Risk',''))))
 </value>
   </data>
   <data name="xrTableCell165.ExpressionBindings" xml:space="preserve">
-    <value>IIf([CorrectiveAction].[Status] &gt;= 4, 
-    IIf([CorrectiveAction].[IsProposedRequired] = 1, 
-        'Do the propsed action require new or changed controls within the quality management system:',
-    IIf([CorrectiveAction].[IsProposedRequired] = 2, 
-        'Do the propsed action require new or changed controls within the quality management system:',
-            '')
-    ),''
-)
-</value>
+    <value>IIf([CorrectiveAction].[Status] &gt;= 4 And [CorrectiveAction].[IsConclusion] == 1 And ([CorrectiveAction].[IsProposedRequired] == 1 Or [CorrectiveAction].[IsProposedRequired] == 2), 'Do the proposed action require new or changed controls within the quality management system:', '')</value>
   </data>
   <data name="xrTableCell166.ExpressionBindings" xml:space="preserve">
-    <value>IIf([CorrectiveAction].[Status] &gt;= 4, 
+    <value>IIf([CorrectiveAction].[Status] &gt;= 4 And [CorrectiveAction].[IsConclusion] == 1, 
     IIf([CorrectiveAction].[IsProposedRequired] = 1, 
         'Yes',
     IIf([CorrectiveAction].[IsProposedRequired] = 2, 
@@ -249,13 +241,36 @@ Iif([CorrectiveAction].[StaffSelection]=3,'Hand on Training' ,
 Iif([CorrectiveAction].[StaffSelection]=4,'Coaching and Mentoring' ,''))))
 </value>
   </data>
-  <data name="xrTableCell169.ExpressionBindings" xml:space="preserve">
-    <value>Iif([CorrectiveAction].[Status] &gt;= 4 And [CorrectiveAction].[IsProposedRequired]==1 And Not IsNullOrEmpty([UserName17changesCommunicatedUsers]),'Once implemented changes to be communicated to:', '')
-
-
-
+  <data name="xrTableCell200.ExpressionBindings" xml:space="preserve">
+    <value>IIf([CorrectiveAction].[Status] &lt;= 5, 
+    IIf([CorrectiveAction].[ReviewAndApproveStatus] = 1, 
+        'The Proposed corrective action(s) has been reviewed and',
+    IIf([CorrectiveAction].[ReviewAndApproveStatus] = 2, 
+        'The Proposed corrective action(s) has been reviewed and',
+            '')
+    ),''
+)
 
 </value>
+  </data>
+  <data name="xrTableCell202.ExpressionBindings" xml:space="preserve">
+    <value>IIf([CorrectiveAction].[Status] &lt;= 5, 
+    IIf([CorrectiveAction].[ReviewAndApproveStatus] = 1, 
+        'Approved',
+    IIf([CorrectiveAction].[ReviewAndApproveStatus] = 2, 
+        'Not Approved',
+            '')
+    ),''
+)
+</value>
+  </data>
+  <data name="xrTableCell201.ExpressionBindings" xml:space="preserve">
+    <value>Iif(([CorrectiveAction].[Status] &lt;= 5) And ([CorrectiveAction].[ReviewAndApproveStatus] == 1 Or IsNull([CorrectiveAction].[ReviewAndApproveStatus])) And Not IsNullOrEmpty([CorrectiveAction].[ReviewAndApprovedDescription]), 'Description:', '')
+
+</value>
+  </data>
+  <data name="xrTableCell203.ExpressionBindings" xml:space="preserve">
+    <value>Iif(([CorrectiveAction].[Status] &lt;= 5) And ([CorrectiveAction].[ReviewAndApproveStatus] == 1 Or IsNull([CorrectiveAction].[ReviewAndApproveStatus])) And Not IsNullOrEmpty([CorrectiveAction].[ReviewAndApprovedDescription]), [CorrectiveAction].[ReviewAndApprovedDescription], '')</value>
   </data>
   <data name="xrTableCell26.ExpressionBindings" xml:space="preserve">
     <value>IIf([CorrectiveAction].[Status] &lt;= 7 And Not IsNullOrEmpty([CorrectiveAction].[CorrectiveActionId]), 
