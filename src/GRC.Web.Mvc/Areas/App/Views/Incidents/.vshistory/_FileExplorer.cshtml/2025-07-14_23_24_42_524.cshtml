@@ -1,0 +1,146 @@
+﻿@using GRC.Inspection.Dtos
+@model List<IncidentFileDto>
+
+<div class="container-fluid">
+    <ul class="file-list" id="fileList">
+        @if (Model.Count > 0)
+        {
+            @foreach (var itm in Model)
+            {
+                if (itm.FileExtension == ".pdf")
+                {
+                    <li class="file-item">
+                        <div class="dropdown">
+                            <a href="#" class="dropdown-toggle btn btn-xs btn-icon rounded-circle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                <i class="fal fa-ellipsis-v"></i>
+                            </a>
+                            <div class="dropdown-menu dropdown-menu-right">
+                                <a href="@Url.Action("ViewFile", "Incidents", new { url = @itm.URL, ext = @itm.FileExtension })" target="_blank" title="@itm.FileName" class="dropdown-item btn download"><i class="fas fa-eye mr-2"></i>View</a>
+
+                                @*  <a class="dropdown-item" href="#"><i class="fal fa-edit mr-2"></i>Rename</a>
+                                                                                <a class="dropdown-item" href="#" onclick="return copyURL('/uploads/Quarterly_Report_2024_Very_Long_Filename.pdf')"><i class="fal fa-copy mr-2"></i>Copy URL</a> *@
+                                <a class="dropdown-item" href="@itm.URL" download><i class="fal fa-download mr-2"></i>Download</a>
+                                <div class="dropdown-divider"></div>
+                                <a href="#" id="@itm.URL" class="dropdown-item text-danger delFile"><i class="fas fa-trash-alt mr-2"></i>Delete</a>
+
+                            </div>
+                        </div>
+                        <div class="file-preview">
+                            <i class="fas fa-file-pdf text-danger"></i>
+                        </div>
+                        <span class="file-name" title="@itm.FileName">
+                            @(itm.FileName.Length > 20 ? itm.FileName.Substring(0, 17) + "..." : itm.FileName)
+                        </span>
+                    </li>
+                }
+
+                else if (itm.FileExtension == ".docx")
+                {
+                    <!-- DOCX File -->
+                    <li class="file-item">
+                        <div class="dropdown">
+                            <a href="#" class="dropdown-toggle btn btn-xs btn-icon rounded-circle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                <i class="fal fa-ellipsis-v"></i>
+                            </a>
+                            <div class="dropdown-menu dropdown-menu-right">
+                                <a href="@Url.Action("ViewFile", "Incidents", new { url = @itm.URL, ext = @itm.FileExtension })" target="_blank" title="@itm.FileName" class="dropdown-item btn download"><i class="fas fa-eye mr-2"></i>View</a>
+
+                                @*  <a class="dropdown-item" href="#"><i class="fal fa-edit mr-2"></i>Rename</a>
+                                                                                <a class="dropdown-item" href="#" onclick="return copyURL('/uploads/Quarterly_Report_2024_Very_Long_Filename.pdf')"><i class="fal fa-copy mr-2"></i>Copy URL</a> *@
+                                <a class="dropdown-item" href="@itm.URL" download><i class="fal fa-download mr-2"></i>Download</a>
+                                <div class="dropdown-divider"></div>
+                                <a href="#" id="@itm.URL" class="dropdown-item text-danger delFile"><i class="fas fa-trash-alt mr-2"></i>Delete</a>
+                            </div>
+                        </div>
+                        <div class="file-preview">
+                            <i class="fas fa-file-word text-primary"></i>
+                        </div>
+                        <span class="file-name" title="@itm.FileName">
+                            @(itm.FileName.Length > 20 ? itm.FileName.Substring(0, 17) + "..." : itm.FileName)
+                        </span>
+                    </li>
+                }
+                else if (itm.FileExtension == ".xlsx")
+                {
+                    <!-- XLSX File -->
+                    <li class="file-item">
+                        <div class="dropdown">
+                            <a href="#" class="dropdown-toggle btn btn-xs btn-icon rounded-circle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                <i class="fal fa-ellipsis-v"></i>
+                            </a>
+                            <div class="dropdown-menu dropdown-menu-right">
+                                <a href="@Url.Action("ViewFile", "Incidents", new { url = @itm.URL, ext = @itm.FileExtension })" target="_blank" title="@itm.FileName" class="dropdown-item btn download"><i class="fas fa-eye mr-2"></i>View</a>
+
+                                @*  <a class="dropdown-item" href="#"><i class="fal fa-edit mr-2"></i>Rename</a>
+                                                                                <a class="dropdown-item" href="#" onclick="return copyURL('/uploads/Quarterly_Report_2024_Very_Long_Filename.pdf')"><i class="fal fa-copy mr-2"></i>Copy URL</a> *@
+                                <a class="dropdown-item" href="@itm.URL" download><i class="fal fa-download mr-2"></i>Download</a>
+                                <div class="dropdown-divider"></div>
+                                <a href="#" id="@itm.URL" class="dropdown-item text-danger delFile"><i class="fas fa-trash-alt mr-2"></i>Delete</a>
+                            </div>
+                        </div>
+                        <div class="file-preview">
+                            <i class="fas fa-file-excel text-success"></i>
+                        </div>
+                        <span class="file-name" title="@itm.FileName">
+                            @(itm.FileName.Length > 20 ? itm.FileName.Substring(0, 17) + "..." : itm.FileName)
+                        </span>
+                    </li>
+                }
+                else if (itm.FileExtension == ".pptx")
+                {
+                    <!-- PPTX File -->
+                    <li class="file-item">
+                        <div class="dropdown">
+                            <a href="#" class="dropdown-toggle btn btn-xs btn-icon rounded-circle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                <i class="fal fa-ellipsis-v"></i>
+                            </a>
+                            <div class="dropdown-menu dropdown-menu-right">
+                                <a href="@Url.Action("ViewFile", "Incidents", new { url = @itm.URL, ext = @itm.FileExtension })" target="_blank" title="@itm.FileName" class="dropdown-item btn download"><i class="fas fa-eye mr-2"></i>View</a>
+
+                                @*  <a class="dropdown-item" href="#"><i class="fal fa-edit mr-2"></i>Rename</a>
+                                                                                <a class="dropdown-item" href="#" onclick="return copyURL('/uploads/Quarterly_Report_2024_Very_Long_Filename.pdf')"><i class="fal fa-copy mr-2"></i>Copy URL</a> *@
+                                <a class="dropdown-item" href="@itm.URL" download><i class="fal fa-download mr-2"></i>Download</a>
+                                <div class="dropdown-divider"></div>
+                                <a href="#" id="@itm.URL" class="dropdown-item text-danger delFile"><i class="fas fa-trash-alt mr-2"></i>Delete</a>
+                            </div>
+                        </div>
+                        <div class="file-preview">
+                            <i class="fas fa-file-powerpoint text-success"></i>
+                        </div>
+                        <span class="file-name" title="@itm.FileName">
+                            @(itm.FileName.Length > 20 ? itm.FileName.Substring(0, 17) + "..." : itm.FileName)
+                        </span>
+                    </li>
+                }
+                else
+                {
+                    <!-- Image File -->
+                    <li class="file-item">
+                        <div class="dropdown">
+                            <a href="#" class="dropdown-toggle btn btn-xs btn-icon rounded-circle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                <i class="fal fa-ellipsis-v"></i>
+                            </a>
+                            <div class="dropdown-menu dropdown-menu-right">
+                                <a href="@Url.Action("ViewFile", "Incidents", new { url = @itm.URL, ext = @itm.FileExtension })" target="_blank" title="@itm.FileName" class="dropdown-item btn download"><i class="fas fa-eye mr-2"></i>View</a>
+
+                                @*  <a class="dropdown-item" href="#"><i class="fal fa-edit mr-2"></i>Rename</a>
+                                                                                <a class="dropdown-item" href="#" onclick="return copyURL('/uploads/Quarterly_Report_2024_Very_Long_Filename.pdf')"><i class="fal fa-copy mr-2"></i>Copy URL</a> *@
+                                <a class="dropdown-item" href="@itm.URL" download><i class="fal fa-download mr-2"></i>Download</a>
+                                <div class="dropdown-divider"></div>
+                                <a href="#" id="@itm.URL" class="dropdown-item text-danger delFile"><i class="fas fa-trash-alt mr-2"></i>Delete</a>
+                            </div>
+                        </div>
+                        <div class="file-preview">
+                            <img src="@itm.URL" class="preview-img" alt="@itm.FileName" />
+                        </div>
+                        <span class="file-name" title="@itm.FileName">
+                            @(itm.FileName.Length > 20 ? itm.FileName.Substring(0, 17) + "..." : itm.FileName)
+                        </span>
+                    </li>
+                }
+
+
+            }
+        }
+    </ul>
+</div>

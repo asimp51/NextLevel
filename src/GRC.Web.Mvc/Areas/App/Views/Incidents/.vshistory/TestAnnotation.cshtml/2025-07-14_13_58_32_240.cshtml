@@ -1,0 +1,782 @@
+@{
+    ViewBag.Title = "Test Image Annotation Tool";
+}
+
+@section Scripts
+{
+    <script src="https://cdn.jsdelivr.net/npm/@@recogito/annotorious@2.7.10/dist/annotorious.min.js"></script>
+    <script>
+        var anno;
+        var testImage = 'https://www.thinkprox.com/porto/img/landing/ContactUs.jpg';
+        var annotationCounter = 0;
+        var currentUser = 'Test User'; // For test environment
+        
+        $(document).ready(function() {
+            // Initialize test image
+            $('#testImage').attr('src', testImage);
+            
+            // Initialize Annotorious
+            var imageElement = document.getElementById('testImage');
+            if (imageElement) {
+                anno = Annotorious.init({
+                    image: imageElement,
+                    widgets: ['COMMENT', 'TAG'],
+                    allowEmpty: true,
+                    disableEditor: false,
+                    formatters: [
+                        function(annotation) {
+                            // Add annotation numbering
+                            if (annotation.customId) {
+                                var element = document.createElement('div');
+                                element.className = 'annotation-number';
+                                element.innerHTML = annotation.customId;
+                                element.style.cssText = 'position: absolute; top: -10px; left: -10px; background: #341F97; color: white; border-radius: 50%; width: 20px; height: 20px; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: bold; z-index: 1000; border: 2px solid white;';
+                                return element;
+                            }
+                            return null;
+                        }
+                    ]
+                });
+                
+                setupAnnotationEvents();
+            }
+            
+            // Tab switching
+            $('.nav-tabs a').click(function (e) {
+                e.preventDefault();
+                $(this).tab('show');
+            });
+        });
+        
+        function setupAnnotationEvents() {
+            anno.on('createAnnotation', function(annotation) {
+                annotationCounter++;
+                annotation.customId = annotationCounter;
+                annotation.creator = currentUser;
+                annotation.createdAt = new Date().toISOString();
+                
+                // Add user info to new comments
+                if (annotation.body) {
+                    annotation.body.forEach(function(bodyItem) {
+                        if (bodyItem.purpose === 'commenting') {
+                            bodyItem.creator = currentUser;
+                            bodyItem.created = new Date().toISOString();
+                        }
+                    });
+                }
+                
+                updateTestResults('✅ Create annotation: PASSED (ID: ' + annotationCounter + ')');
+                updateAnnotationsList();
+                renumberAnnotations();
+                customizeEditorAppearance();
+            });
+            
+            anno.on('updateAnnotation', function(annotation) {
+                annotation.updatedBy = currentUser;
+                annotation.updatedAt = new Date().toISOString();
+                
+                // Add user info to updated comments
+                if (annotation.body) {
+                    annotation.body.forEach(function(bodyItem) {
+                        if (bodyItem.purpose === 'commenting' && !bodyItem.creator) {
+                            bodyItem.creator = currentUser;
+                            bodyItem.created = new Date().toISOString();
+                        }
+                    });
+                }
+                
+                updateTestResults('✅ Update annotation: PASSED (ID: ' + annotation.customId + ')');
+                updateAnnotationsList();
+                customizeEditorAppearance();
+            });
+            
+            anno.on('deleteAnnotation', function(annotation) {
+                updateTestResults('✅ Delete annotation: PASSED (ID: ' + annotation.customId + ')');
+                updateAnnotationsList();
+                renumberAnnotations();
+            });
+            
+            anno.on('selectAnnotation', function(annotation) {
+                updateTestResults('✅ Select annotation: PASSED (ID: ' + annotation.customId + ')');
+                customizeEditorAppearance();
+            });
+            
+            anno.on('startSelection', function() {
+                setTimeout(customizeEditorAppearance, 100);
+            });
+        }
+        
+        function customizeEditorAppearance() {
+            setTimeout(function() {
+                var editorInner = document.querySelector('.r6o-editor-inner');
+                if (editorInner && !editorInner.querySelector('.user-info-header')) {
+                    var userInfoHeader = document.createElement('div');
+                    userInfoHeader.className = 'user-info-header';
+                    userInfoHeader.style.cssText = 'display: flex; align-items: center; padding: 8px 12px; border-bottom: 1px solid #dee2e6; background: #f8f9fa; margin-bottom: 8px;';
+                    
+                    var currentTime = new Date();
+                    var formattedTime = currentTime.toLocaleDateString() + ' ' + currentTime.toLocaleTimeString();
+                    
+                    userInfoHeader.innerHTML = 
+                        '<img src="/Common/Images/default-profile-picture.png" alt="User" style="width: 24px; height: 24px; border-radius: 50%; margin-right: 8px; border: 1px solid #dee2e6;">' +
+                        '<div style="flex: 1;">' +
+                        '<div style="font-weight: 500; color: #341F97; font-size: 13px;">' + currentUser + '</div>' +
+                        '<div style="font-size: 11px; color: #6c757d;">' + formattedTime + '</div>' +
+                        '</div>';
+                    
+                    editorInner.insertBefore(userInfoHeader, editorInner.firstChild);
+                }
+            }, 50);
+        }
+        
+        function renumberAnnotations() {
+            var annotations = anno.getAnnotations();
+            annotationCounter = 0;
+            annotations.forEach(function(annotation, index) {
+                annotationCounter++;
+                annotation.customId = annotationCounter;
+            });
+            anno.setAnnotations(annotations);
+        }
+        
+        function updateAnnotationsList() {
+            if (!anno) return;
+            
+            var annotations = anno.getAnnotations();
+            var listHtml = '';
+            
+            annotations.forEach(function(annotation, index) {
+                // Get ALL comments, not just the first one
+                var comments = annotation.body ? annotation.body.filter(b => b.purpose === 'commenting') : [];
+                var tags = annotation.body ? annotation.body.filter(b => b.purpose === 'tagging').map(b => b.value).join(', ') : '';
+                
+                // Get user info and proper timestamp
+                var creator = annotation.creator || currentUser;
+                var createdAt = annotation.createdAt ? new Date(annotation.createdAt) : new Date();
+                var formattedDate = createdAt.toLocaleDateString() + ' ' + createdAt.toLocaleTimeString();
+                
+                listHtml += '<div class="annotation-item">';
+                listHtml += '<div class="annotation-header">';
+                listHtml += '<strong>Test Annotation ' + (annotation.customId || (index + 1)) + '</strong>';
+                listHtml += '<small class="text-muted ml-2">' + formattedDate + '</small>';
+                listHtml += '</div>';
+                listHtml += '<div class="annotation-content">';
+                listHtml += '<div class="annotation-user">';
+                listHtml += '<img src="/Common/Images/default-profile-picture.png" alt="User" class="user-avatar" style="width: 24px; height: 24px; border-radius: 50%; margin-right: 8px;">';
+                listHtml += '<span class="user-name">' + creator + '</span>';
+                listHtml += '</div>';
+                
+                // Show ALL comments for this annotation
+                if (comments.length > 0) {
+                    listHtml += '<div class="annotation-comments">';
+                    listHtml += '<p><strong>Comments (' + comments.length + '):</strong></p>';
+                    comments.forEach(function(commentBody, commentIndex) {
+                        listHtml += '<div class="comment-item">';
+                        listHtml += '<div class="comment-content">' + commentBody.value + '</div>';
+                        if (commentBody.creator) {
+                            listHtml += '<div class="comment-meta">';
+                            listHtml += '<img src="/Common/Images/default-profile-picture.png" alt="User" class="user-avatar-small" style="width: 16px; height: 16px; border-radius: 50%; margin-right: 4px;">';
+                            listHtml += '<small class="text-muted">by ' + commentBody.creator;
+                            if (commentBody.created) {
+                                var commentDate = new Date(commentBody.created);
+                                listHtml += ' on ' + commentDate.toLocaleDateString() + ' ' + commentDate.toLocaleTimeString();
+                            }
+                            listHtml += '</small>';
+                            listHtml += '</div>';
+                        }
+                        listHtml += '</div>';
+                    });
+                    listHtml += '</div>';
+                } else {
+                    listHtml += '<p><strong>Comments:</strong> No comments</p>';
+                }
+                
+                if (tags) {
+                    listHtml += '<p><strong>Tags:</strong> ' + tags + '</p>';
+                }
+                if (annotation.updatedBy && annotation.updatedAt) {
+                    var updatedAt = new Date(annotation.updatedAt);
+                    var formattedUpdateDate = updatedAt.toLocaleDateString() + ' ' + updatedAt.toLocaleTimeString();
+                    listHtml += '<p><small class="text-muted">Updated by ' + annotation.updatedBy + ' on ' + formattedUpdateDate + '</small></p>';
+                }
+                listHtml += '</div>';
+                listHtml += '</div>';
+            });
+            
+            $('#testAnnotationsList').html(listHtml || '<p class="text-muted">No annotations created yet.</p>');
+            $('#testAnnotationsCount').text(annotations.length);
+        }
+        
+        function updateTestResults(message) {
+            var timestamp = new Date().toLocaleTimeString();
+            var resultHtml = '<div class="test-result">';
+            resultHtml += '<span class="timestamp">[' + timestamp + ']</span> ';
+            resultHtml += message;
+            resultHtml += '</div>';
+            
+            $('#testResults').append(resultHtml);
+            $('#testResults').scrollTop($('#testResults')[0].scrollHeight);
+        }
+        
+        function loadSampleAnnotations() {
+            if (!anno) {
+                abp.notify.error('Annotation tool not initialized yet. Please wait and try again.');
+                return;
+            }
+            
+            var sampleAnnotations = [
+                {
+                    type: 'Annotation',
+                    customId: 1,
+                    creator: currentUser,
+                    createdAt: new Date().toISOString(),
+                    body: [
+                        {
+                            type: 'TextualBody',
+                            value: 'This is a sample annotation for testing purposes',
+                            purpose: 'commenting'
+                        },
+                        {
+                            type: 'TextualBody',
+                            value: 'test-sample',
+                            purpose: 'tagging'
+                        }
+                    ],
+                    target: {
+                        selector: {
+                            type: 'FragmentSelector',
+                            conformsTo: 'http://www.w3.org/TR/media-frags/',
+                            value: 'xywh=pixel:100,100,200,150'
+                        }
+                    },
+                    '@@context': 'http://www.w3.org/ns/anno.jsonld',
+                    id: '#annotation-1'
+                },
+                {
+                    type: 'Annotation',
+                    customId: 2,
+                    creator: currentUser,
+                    createdAt: new Date().toISOString(),
+                    body: [
+                        {
+                            type: 'TextualBody',
+                            value: 'Another test annotation with different position',
+                            purpose: 'commenting'
+                        },
+                        {
+                            type: 'TextualBody',
+                            value: 'test-area',
+                            purpose: 'tagging'
+                        }
+                    ],
+                    target: {
+                        selector: {
+                            type: 'FragmentSelector',
+                            conformsTo: 'http://www.w3.org/TR/media-frags/',
+                            value: 'xywh=pixel:300,200,180,120'
+                        }
+                    },
+                    '@@context': 'http://www.w3.org/ns/anno.jsonld',
+                    id: '#annotation-2'
+                }
+            ];
+            
+            anno.setAnnotations(sampleAnnotations);
+            
+            // Update annotation counter
+            annotationCounter = 2;
+            
+            updateAnnotationsList();
+            updateTestResults('✅ Sample annotations loaded successfully');
+            abp.notify.success('Sample annotations loaded successfully!');
+        }
+        
+        function runFeatureTest() {
+            var testResults = [];
+            
+            // Test 1: Check if Annotorious is initialized
+            if (anno) {
+                testResults.push('✅ Annotorious initialization: PASSED');
+            } else {
+                testResults.push('❌ Annotorious initialization: FAILED');
+            }
+            
+            // Test 2: Check if image exists
+            var testImg = document.getElementById('testImage');
+            if (testImg) {
+                testResults.push('✅ Test image element: PASSED');
+            } else {
+                testResults.push('❌ Test image element: FAILED');
+            }
+            
+            // Test 3: Check if tabs are working
+            var tabs = document.querySelectorAll('.nav-tabs .nav-link');
+            if (tabs.length >= 3) {
+                testResults.push('✅ Tab navigation (' + tabs.length + ' tabs found): PASSED');
+            } else {
+                testResults.push('❌ Tab navigation: FAILED');
+            }
+            
+            // Test 4: Check if annotation functions exist
+            if (typeof anno.getAnnotations === 'function') {
+                testResults.push('✅ Annotation functions: PASSED');
+            } else {
+                testResults.push('❌ Annotation functions: FAILED');
+            }
+            
+            // Test 5: Check local storage functionality
+            try {
+                localStorage.setItem('annotationTest', 'test');
+                localStorage.removeItem('annotationTest');
+                testResults.push('✅ Local storage access: PASSED');
+            } catch (e) {
+                testResults.push('❌ Local storage access: FAILED');
+            }
+            
+            // Test 6: Check current annotations count
+            var currentAnnotations = anno ? anno.getAnnotations() : [];
+            testResults.push('ℹ️ Current annotations count: ' + currentAnnotations.length);
+            
+            // Display results
+            var resultsHtml = '<h5>Feature Test Results:</h5><ul>';
+            testResults.forEach(function(result) {
+                resultsHtml += '<li>' + result + '</li>';
+            });
+            resultsHtml += '</ul>';
+            
+            // Show results in a modal
+            abp.message.info(resultsHtml, 'Annotation Tool Test Results');
+            
+            // Update test results panel
+            updateTestResults('🔍 Feature test completed - ' + testResults.length + ' tests run');
+        }
+        
+        function clearAllAnnotations() {
+            if (anno) {
+                anno.clearAnnotations();
+                annotationCounter = 0;
+                updateAnnotationsList();
+                updateTestResults('🗑️ All annotations cleared');
+                abp.notify.success('All annotations cleared!');
+            }
+        }
+        
+        function exportTestAnnotations() {
+            if (!anno) return;
+            
+            var annotations = anno.getAnnotations();
+            var dataStr = JSON.stringify(annotations, null, 2);
+            var dataUri = 'data:application/json;charset=utf-8,'+ encodeURIComponent(dataStr);
+            
+            var exportFileDefaultName = 'test_annotations_' + new Date().toISOString().split('T')[0] + '.json';
+            
+            var linkElement = document.createElement('a');
+            linkElement.setAttribute('href', dataUri);
+            linkElement.setAttribute('download', exportFileDefaultName);
+            linkElement.click();
+            
+            updateTestResults('📥 Annotations exported to: ' + exportFileDefaultName);
+        }
+    </script>
+}
+
+@section Styles
+{
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@@recogito/annotorious@2.7.10/dist/annotorious.min.css">
+    <style>
+        .test-header {
+            background: linear-gradient(135deg, #341F97, #4834d4);
+            color: white;
+            padding: 20px 0;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+        
+        .test-instructions {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-left: 4px solid #341F97;
+        }
+        
+        .test-instructions h5 {
+            color: #341F97;
+            margin-bottom: 15px;
+        }
+        
+        .test-instructions ol {
+            margin-bottom: 0;
+        }
+        
+        .test-instructions li {
+            margin-bottom: 8px;
+        }
+        
+        .test-container {
+            background: #fff;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+        
+        .test-toolbar {
+            background: #341F97;
+            color: white;
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .test-toolbar h5 {
+            margin: 0;
+            color: white;
+        }
+        
+        .test-actions {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .test-actions .btn {
+            padding: 8px 15px;
+            font-size: 14px;
+        }
+        
+        .test-workspace {
+            padding: 20px;
+        }
+        
+        .test-image-area {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        
+        #testImage {
+            max-width: 100%;
+            height: auto;
+            border: 2px solid #dee2e6;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        
+        .nav-tabs {
+            border-bottom: 2px solid #341F97;
+            margin-bottom: 20px;
+        }
+        
+        .nav-tabs .nav-link {
+            color: #6c757d;
+            font-weight: 500;
+            border: none;
+            border-bottom: 2px solid transparent;
+            padding: 12px 20px;
+            margin-right: 5px;
+            transition: all 0.3s ease;
+        }
+        
+        .nav-tabs .nav-link:hover {
+            color: #341F97;
+            background: rgba(52, 31, 151, 0.1);
+            border-color: transparent;
+        }
+        
+        .nav-tabs .nav-link.active {
+            color: #341F97;
+            background: rgba(52, 31, 151, 0.1);
+            border-color: #341F97;
+        }
+        
+        .tab-content {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 20px;
+            border: 1px solid #dee2e6;
+        }
+        
+        .annotation-item {
+            background: white;
+            border: 1px solid #dee2e6;
+            border-radius: 6px;
+            padding: 15px;
+            margin-bottom: 10px;
+            transition: box-shadow 0.3s ease;
+        }
+        
+        .annotation-item:hover {
+            box-shadow: 0 2px 8px rgba(52, 31, 151, 0.1);
+        }
+        
+        .annotation-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+        
+        .annotation-content p {
+            margin: 5px 0;
+            color: #6c757d;
+        }
+        
+        .annotation-content strong {
+            color: #341F97;
+        }
+        
+        .test-result {
+            padding: 8px;
+            margin-bottom: 5px;
+            border-radius: 4px;
+            background: #f8f9fa;
+            border-left: 3px solid #341F97;
+            font-family: monospace;
+            font-size: 12px;
+        }
+        
+        .timestamp {
+            color: #6c757d;
+            font-weight: bold;
+        }
+        
+        #testResults {
+            max-height: 300px;
+            overflow-y: auto;
+            border: 1px solid #dee2e6;
+            border-radius: 6px;
+            padding: 10px;
+            background: #fff;
+        }
+        
+        .btn-primary {
+            background-color: #341F97;
+            border-color: #341F97;
+        }
+        
+        .btn-primary:hover {
+            background-color: #4834d4;
+            border-color: #4834d4;
+        }
+        
+        .r6o-annotation {
+            border-color: #341F97 !important;
+        }
+        
+        .r6o-annotation.selected {
+            border-color: #4834d4 !important;
+        }
+        
+        .r6o-editor .r6o-btn {
+            background: #341F97;
+            color: white;
+        }
+        
+        .r6o-editor .r6o-btn:hover {
+            background: #4834d4;
+        }
+        
+        .annotation-number {
+            position: absolute !important;
+            background: #341F97 !important;
+            color: white !important;
+            border-radius: 50% !important;
+            width: 20px !important;
+            height: 20px !important;
+            display: flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            font-size: 12px !important;
+            font-weight: bold !important;
+            z-index: 1000 !important;
+            border: 2px solid white !important;
+        }
+        
+        .annotation-user {
+            display: flex;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+        
+        .user-avatar {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            margin-right: 8px;
+            border: 1px solid #dee2e6;
+        }
+        
+        .user-name {
+            font-weight: 500;
+            color: #341F97;
+        }
+        
+        .annotation-comments {
+            margin-top: 10px;
+            padding-left: 10px;
+            border-left: 3px solid #341F97;
+        }
+        
+        .comment-item {
+            margin-bottom: 8px;
+            padding: 8px;
+            background: #f8f9fa;
+            border-radius: 4px;
+            border: 1px solid #e9ecef;
+        }
+        
+        .comment-content {
+            margin-bottom: 4px;
+            color: #495057;
+        }
+        
+        .comment-meta {
+            display: flex;
+            align-items: center;
+        }
+        
+        .user-avatar-small {
+            width: 16px !important;
+            height: 16px !important;
+            border-radius: 50% !important;
+            margin-right: 4px !important;
+            border: 1px solid #dee2e6 !important;
+        }
+    </style>
+}
+
+<div class="test-header">
+    <div class="container">
+        <h1><i class="fas fa-vial"></i> Annotorious Image Annotation Tool - Test Page</h1>
+        <p class="mb-0">Test the new Annotorious-based annotation features and functionality</p>
+    </div>
+</div>
+
+<div class="container">
+    <div class="row">
+        <div class="col-12">
+            <div class="test-instructions">
+                <h5><i class="fas fa-info-circle"></i> Testing Instructions</h5>
+                <ol>
+                    <li><strong>Create Annotations:</strong> Click and drag on the test image to create rectangular annotations</li>
+                    <li><strong>Add Comments & Tags:</strong> After creating an annotation, use the popup editor to add comments and tags</li>
+                    <li><strong>Test Selection:</strong> Click on existing annotations to select and edit them</li>
+                    <li><strong>Test Tabs:</strong>
+                        <ul>
+                            <li>View all annotations in the Annotations tab</li>
+                            <li>Check real-time updates in the Test Results tab</li>
+                            <li>Review testing features in the Test Controls tab</li>
+                        </ul>
+                    </li>
+                    <li><strong>Test Functions:</strong>
+                        <ul>
+                            <li>Load sample annotations using the "Load Sample" button</li>
+                            <li>Run feature tests using the "Run Test" button</li>
+                            <li>Export annotations using the "Export" button</li>
+                            <li>Clear all annotations using the "Clear All" button</li>
+                        </ul>
+                    </li>
+                    <li><strong>Test Persistence:</strong> Annotations should persist while navigating between tabs</li>
+                </ol>
+            </div>
+
+            <!-- Test Container -->
+            <div class="test-container">
+                <div class="test-toolbar">
+                    <h5><i class="fas fa-tools"></i> Annotation Test Environment</h5>
+                    <div class="test-actions">
+                        <button type="button" class="btn btn-info" onclick="loadSampleAnnotations()">
+                            <i class="fas fa-magic"></i> Load Sample
+                        </button>
+                        <button type="button" class="btn btn-success" onclick="runFeatureTest()">
+                            <i class="fas fa-play"></i> Run Test
+                        </button>
+                        <button type="button" class="btn btn-warning" onclick="exportTestAnnotations()">
+                            <i class="fas fa-download"></i> Export
+                        </button>
+                        <button type="button" class="btn btn-danger" onclick="clearAllAnnotations()">
+                            <i class="fas fa-trash"></i> Clear All
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="test-workspace">
+                    <!-- Test Image Area -->
+                    <div class="test-image-area">
+                        <img id="testImage" alt="Test Image for Annotation" />
+                    </div>
+                    
+                    <!-- Horizontal Navigation Tabs -->
+                    <ul class="nav nav-tabs" role="tablist">
+                        <li class="nav-item">
+                            <a class="nav-link active" data-toggle="tab" href="#testAnnotationsTab" role="tab">
+                                <i class="fas fa-list"></i> Annotations (<span id="testAnnotationsCount">0</span>)
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" data-toggle="tab" href="#testResultsTab" role="tab">
+                                <i class="fas fa-chart-line"></i> Test Results
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" data-toggle="tab" href="#testControlsTab" role="tab">
+                                <i class="fas fa-sliders-h"></i> Test Controls
+                            </a>
+                        </li>
+                    </ul>
+                    
+                    <!-- Tab Content -->
+                    <div class="tab-content">
+                        <!-- Annotations Tab -->
+                        <div class="tab-pane fade show active" id="testAnnotationsTab" role="tabpanel">
+                            <div class="annotation-stats" style="background: #341F97; color: white; padding: 15px; border-radius: 8px; margin-bottom: 20px;">
+                                <h6 style="margin: 0; color: white;"><i class="fas fa-info-circle"></i> Test Annotation Statistics</h6>
+                                <p class="mb-0">Total Test Annotations: <span id="testAnnotationsCount">0</span></p>
+                            </div>
+                            <div id="testAnnotationsList">
+                                <p class="text-muted">No annotations created yet. Click and drag on the test image to create your first annotation.</p>
+                            </div>
+                        </div>
+                        
+                        <!-- Test Results Tab -->
+                        <div class="tab-pane fade" id="testResultsTab" role="tabpanel">
+                            <h6><i class="fas fa-chart-line"></i> Real-time Test Results</h6>
+                            <div id="testResults">
+                                <div class="test-result">
+                                    <span class="timestamp">[System]</span> Test environment initialized successfully
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Test Controls Tab -->
+                        <div class="tab-pane fade" id="testControlsTab" role="tabpanel">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <h6><i class="fas fa-cog"></i> Test Configuration</h6>
+                                    <div class="form-group">
+                                        <label for="testImageUrl">Test Image URL:</label>
+                                        <input type="url" class="form-control" id="testImageUrl" value="https://www.thinkprox.com/porto/img/landing/ContactUs.jpg" readonly>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="testMode">Test Mode:</label>
+                                        <select class="form-control" id="testMode">
+                                            <option value="automatic">Automatic Testing</option>
+                                            <option value="manual">Manual Testing</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <h6><i class="fas fa-info-circle"></i> Test Information</h6>
+                                    <p><strong>Library:</strong> Annotorious 2.7.10</p>
+                                    <p><strong>Integration:</strong> jQuery-based</p>
+                                    <p><strong>Features:</strong> Comments, Tags, Export/Import</p>
+                                    <p><strong>Color Scheme:</strong> #341F97 (Primary)</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

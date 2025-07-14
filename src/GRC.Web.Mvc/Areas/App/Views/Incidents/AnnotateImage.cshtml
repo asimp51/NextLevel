@@ -7,25 +7,368 @@
 
 @section Scripts
 {
-    <script src="~/view-resources/Areas/App/Views/Incidents/ImageAnnotationTool.js" asp-append-version="true"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@recogito/annotorious@2.7.10/dist/annotorious.min.js"></script>
     <script>
+        var anno;
+        var annotationCounter = 0;
+        var currentUser = '@(AbpSession.GetUserName())'; // Get current logged-in user
+        
         $(document).ready(function() {
-            // Load the image into the annotation tool
-            if (window.ImageAnnotationTool) {
-                // Load the background image
-                window.ImageAnnotationTool.loadImage('@Model.ImageUrl');
+            // Initialize Annotorious on the image
+            var imageElement = document.getElementById('annotationImage');
+            if (imageElement) {
+                initializeAnnotorious(imageElement);
+            }
+            
+            // Set up image upload functionality
+            setupImageUpload();
+            
+            // Tab switching functionality
+            $('.nav-tabs a').click(function (e) {
+                e.preventDefault();
+                $(this).tab('show');
+            });
+            
+            // Toolbar button handlers
+            $('#saveAnnotations').on('click', function(e) {
+                e.preventDefault();
+                saveAnnotationsToServer();
+            });
+            
+            $('#clearAnnotations').on('click', function(e) {
+                e.preventDefault();
+                if (confirm('Are you sure you want to clear all annotations?')) {
+                    anno.clearAnnotations();
+                    annotationCounter = 0;
+                    updateAnnotationsList();
+                }
+            });
+            
+            $('#exportAnnotations').on('click', function(e) {
+                e.preventDefault();
+                exportAnnotations();
+            });
+            
+            $('#importAnnotations').on('click', function(e) {
+                e.preventDefault();
+                $('#importFile').click();
+            });
+            
+            $('#importFile').on('change', function(e) {
+                importAnnotations(e.target.files[0]);
+            });
+            
+            $('#uploadImage').on('click', function(e) {
+                e.preventDefault();
+                $('#imageUploadInput').click();
+            });
+            
+            $('#imageUploadInput').on('change', function(e) {
+                handleImageUpload(e.target.files[0]);
+            });
+            
+            $('#saveAnnotatedImage').on('click', function(e) {
+                e.preventDefault();
+                saveAnnotatedImage();
+            });
+            
+            $('#loadAnnotatedImage').on('click', function(e) {
+                e.preventDefault();
+                $('#loadImageInput').click();
+            });
+            
+            $('#loadImageInput').on('change', function(e) {
+                loadAnnotatedImage(e.target.files[0]);
+            });
+            
+            $('#refreshAnnotations').on('click', function(e) {
+                e.preventDefault();
+                forceUpdateAnnotationsList();
+            });
+            
+            // Upload buttons in drop area
+            $('#uploadImageBtn').on('click', function(e) {
+                e.preventDefault();
+                $('#imageUploadInput').click();
+            });
+            
+            $('#loadAnnotatedImageBtn').on('click', function(e) {
+                e.preventDefault();
+                $('#loadImageInput').click();
+            });
+            
+            // Make drop area clickable
+            $('#imageDropArea').on('click', function(e) {
+                if (e.target === this || e.target.tagName === 'P' || e.target.tagName === 'I') {
+                    $('#imageUploadInput').click();
+                }
+            });
+        });
+        
+        function initializeAnnotorious(imageElement) {
+            anno = Annotorious.init({
+                image: imageElement,
+                widgets: ['COMMENT', 'TAG'],
+                allowEmpty: true,
+                disableEditor: false,
+                formatters: [
+                    function(annotation) {
+                        // Add annotation numbering
+                        if (annotation.customId) {
+                            var element = document.createElement('div');
+                            element.className = 'annotation-number';
+                            element.innerHTML = annotation.customId;
+                            element.style.cssText = 'position: absolute; top: -10px; left: -10px; background: #341F97; color: white; border-radius: 50%; width: 20px; height: 20px; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: bold; z-index: 1000;';
+                            return element;
+                        }
+                        return null;
+                    }
+                ]
+            });
+            
+            // Load existing annotations
+            loadExistingAnnotations();
+            
+            // Set up event listeners
+            setupAnnotationEvents();
+        }
+        
+        function setupAnnotationEvents() {
+            // Update annotations list when annotations change
+            anno.on('createAnnotation', function(annotation) {
+                annotationCounter++;
+                annotation.customId = annotationCounter;
+                annotation.creator = currentUser;
+                annotation.createdAt = new Date().toISOString();
                 
-                // Load existing annotations for this image
-                loadExistingAnnotations();
+                // Add user info to new comments
+                if (annotation.body) {
+                    annotation.body.forEach(function(bodyItem) {
+                        if (bodyItem.purpose === 'commenting') {
+                            bodyItem.creator = currentUser;
+                            bodyItem.created = new Date().toISOString();
+                        }
+                    });
+                }
                 
-                // Override save function to save to server
-                $('#saveAnnotations').off('click').on('click', function(e) {
-                    e.preventDefault();
-                    saveAnnotationsToServer();
+                updateAnnotationsList();
+                renumberAnnotations();
+                customizeEditorAppearance();
+            });
+            
+            anno.on('updateAnnotation', function(annotation) {
+                annotation.updatedBy = currentUser;
+                annotation.updatedAt = new Date().toISOString();
+                
+                // Add user info to updated comments
+                if (annotation.body) {
+                    annotation.body.forEach(function(bodyItem) {
+                        if (bodyItem.purpose === 'commenting' && !bodyItem.creator) {
+                            bodyItem.creator = currentUser;
+                            bodyItem.created = new Date().toISOString();
+                        }
+                    });
+                }
+                
+                updateAnnotationsList();
+                customizeEditorAppearance();
+            });
+            
+            anno.on('deleteAnnotation', function(annotation) {
+                updateAnnotationsList();
+                renumberAnnotations();
+            });
+            
+            anno.on('selectAnnotation', function(annotation) {
+                showAnnotationDetails(annotation);
+                customizeEditorAppearance();
+            });
+            
+            anno.on('startSelection', function() {
+                setTimeout(customizeEditorAppearance, 100);
+            });
+            
+            // Monitor for annotation changes more frequently when editor is open
+            anno.on('changeSelectionTarget', function() {
+                setTimeout(function() {
+                    updateAnnotationsList();
+                }, 200);
+            });
+            
+            // Add mutation observer to watch for DOM changes in the editor
+            if (window.MutationObserver) {
+                var observer = new MutationObserver(function(mutations) {
+                    var shouldUpdate = false;
+                    mutations.forEach(function(mutation) {
+                        if (mutation.type === 'childList' && mutation.target.closest('.r6o-editor')) {
+                            shouldUpdate = true;
+                        }
+                    });
+                    if (shouldUpdate) {
+                        setTimeout(updateAnnotationsList, 300);
+                    }
+                });
+                
+                // Start observing
+                observer.observe(document.body, {
+                    childList: true,
+                    subtree: true
                 });
             }
-        });
-
+        }
+        
+        function customizeEditorAppearance() {
+            setTimeout(function() {
+                var editorInner = document.querySelector('.r6o-editor-inner');
+                if (editorInner && !editorInner.querySelector('.user-info-header')) {
+                    var userInfoHeader = document.createElement('div');
+                    userInfoHeader.className = 'user-info-header';
+                    userInfoHeader.style.cssText = 'display: flex; align-items: center; padding: 8px 12px; border-bottom: 1px solid #dee2e6; background: #f8f9fa; margin-bottom: 8px;';
+                    
+                    var currentTime = new Date();
+                    var formattedTime = currentTime.toLocaleDateString() + ' ' + currentTime.toLocaleTimeString();
+                    
+                    userInfoHeader.innerHTML = 
+                        '<img src="/Common/Images/default-profile-picture.png" alt="User" style="width: 24px; height: 24px; border-radius: 50%; margin-right: 8px; border: 1px solid #dee2e6;">' +
+                        '<div style="flex: 1;">' +
+                        '<div style="font-weight: 500; color: #341F97; font-size: 13px;">' + currentUser + '</div>' +
+                        '<div style="font-size: 11px; color: #6c757d;">' + formattedTime + '</div>' +
+                        '</div>';
+                    
+                    editorInner.insertBefore(userInfoHeader, editorInner.firstChild);
+                }
+                
+                // Monitor for changes in the editor to update the annotations list
+                monitorEditorChanges();
+            }, 50);
+        }
+        
+        function monitorEditorChanges() {
+            // Set up periodic monitoring for annotation changes
+            if (window.annotationMonitorInterval) {
+                clearInterval(window.annotationMonitorInterval);
+            }
+            
+            var lastAnnotationCount = 0;
+            var lastAnnotationData = '';
+            
+            window.annotationMonitorInterval = setInterval(function() {
+                if (!anno) return;
+                
+                var currentAnnotations = anno.getAnnotations();
+                var currentData = JSON.stringify(currentAnnotations);
+                
+                // Check if annotations have changed
+                if (currentData !== lastAnnotationData) {
+                    lastAnnotationData = currentData;
+                    
+                    // Add user info to any new comments that don't have it
+                    var hasChanges = false;
+                    currentAnnotations.forEach(function(annotation) {
+                        if (annotation.body) {
+                            annotation.body.forEach(function(bodyItem) {
+                                if (bodyItem.purpose === 'commenting' && !bodyItem.creator) {
+                                    bodyItem.creator = currentUser;
+                                    bodyItem.created = new Date().toISOString();
+                                    hasChanges = true;
+                                }
+                            });
+                        }
+                    });
+                    
+                    // Update the annotations if we added user info
+                    if (hasChanges) {
+                        anno.setAnnotations(currentAnnotations);
+                    }
+                    
+                    // Update the list display
+                    updateAnnotationsList();
+                }
+                
+                // Stop monitoring if no editor is visible
+                var editor = document.querySelector('.r6o-editor');
+                if (!editor || editor.style.display === 'none') {
+                    clearInterval(window.annotationMonitorInterval);
+                    window.annotationMonitorInterval = null;
+                }
+            }, 500); // Check every 500ms
+        }
+        
+        function renumberAnnotations() {
+            var annotations = anno.getAnnotations();
+            annotationCounter = 0;
+            annotations.forEach(function(annotation, index) {
+                annotationCounter++;
+                annotation.customId = annotationCounter;
+            });
+            anno.setAnnotations(annotations);
+        }
+        
+        function setupImageUpload() {
+            var dropArea = document.getElementById('imageDropArea');
+            
+            // Prevent default drag behaviors
+            ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+                dropArea.addEventListener(eventName, preventDefaults, false);
+                document.body.addEventListener(eventName, preventDefaults, false);
+            });
+            
+            // Highlight drop area when item is dragged over it
+            ['dragenter', 'dragover'].forEach(eventName => {
+                dropArea.addEventListener(eventName, highlight, false);
+            });
+            
+            ['dragleave', 'drop'].forEach(eventName => {
+                dropArea.addEventListener(eventName, unhighlight, false);
+            });
+            
+            // Handle dropped files
+            dropArea.addEventListener('drop', handleDrop, false);
+            
+            function preventDefaults(e) {
+                e.preventDefault();
+                e.stopPropagation();
+            }
+            
+            function highlight(e) {
+                dropArea.classList.add('drag-over');
+            }
+            
+            function unhighlight(e) {
+                dropArea.classList.remove('drag-over');
+            }
+            
+            function handleDrop(e) {
+                var dt = e.dataTransfer;
+                var files = dt.files;
+                
+                if (files.length > 0) {
+                    handleImageUpload(files[0]);
+                }
+            }
+        }
+        
+        function handleImageUpload(file) {
+            if (!file.type.startsWith('image/')) {
+                abp.notify.error('Please upload an image file');
+                return;
+            }
+            
+            var reader = new FileReader();
+            reader.onload = function(e) {
+                var imageElement = document.getElementById('annotationImage');
+                imageElement.src = e.target.result;
+                imageElement.onload = function() {
+                    if (anno) {
+                        anno.destroy();
+                    }
+                    initializeAnnotorious(imageElement);
+                    abp.notify.success('Image uploaded successfully!');
+                };
+            };
+            reader.readAsDataURL(file);
+        }
+        
         function loadExistingAnnotations() {
             $.ajax({
                 url: '@Url.Action("LoadAnnotations", "Incidents")',
@@ -35,8 +378,9 @@
                     imageName: '@Model.ImageName'
                 },
                 success: function(data) {
-                    if (data && window.ImageAnnotationTool) {
-                        window.ImageAnnotationTool.setAnnotations(data);
+                    if (data && data.annotations && anno) {
+                        anno.setAnnotations(data.annotations);
+                        updateAnnotationsList();
                     }
                 },
                 error: function(xhr, status, error) {
@@ -44,12 +388,11 @@
                 }
             });
         }
-
+        
         function saveAnnotationsToServer() {
-            if (!window.ImageAnnotationTool) return;
+            if (!anno) return;
             
-            var annotationData = window.ImageAnnotationTool.getAnnotations();
-            var name = $('#annotationName').val().trim() || '@Model.ImageName';
+            var annotations = anno.getAnnotations();
             
             $.ajax({
                 url: '@Url.Action("SaveAnnotations", "Incidents")',
@@ -57,12 +400,12 @@
                 data: {
                     incidentId: @Model.IncidentId,
                     imageName: '@Model.ImageName',
-                    annotationData: JSON.stringify(annotationData)
+                    annotationData: JSON.stringify(annotations)
                 },
                 success: function(response) {
                     if (response.success) {
                         abp.notify.success('Annotations saved successfully to incident record!');
-                        $('#annotationName').val('');
+                        updateAnnotationsList();
                     } else {
                         abp.notify.error('Failed to save annotations: ' + response.message);
                     }
@@ -72,11 +415,352 @@
                 }
             });
         }
+        
+        function updateAnnotationsList() {
+            if (!anno) return;
+            
+            var annotations = anno.getAnnotations();
+            var listHtml = '';
+            
+            annotations.forEach(function(annotation, index) {
+                // Get ALL comments, not just the first one
+                var comments = annotation.body ? annotation.body.filter(b => b.purpose === 'commenting') : [];
+                var tags = annotation.body ? annotation.body.filter(b => b.purpose === 'tagging').map(b => b.value).join(', ') : '';
+                
+                // Get user info and proper timestamp
+                var creator = annotation.creator || currentUser;
+                var createdAt = annotation.createdAt ? new Date(annotation.createdAt) : new Date();
+                var formattedDate = createdAt.toLocaleDateString() + ' ' + createdAt.toLocaleTimeString();
+                
+                listHtml += '<div class="annotation-item" data-id="' + annotation.id + '">';
+                listHtml += '<div class="annotation-header">';
+                listHtml += '<strong>Annotation ' + (annotation.customId || (index + 1)) + '</strong>';
+                listHtml += '<small class="text-muted ml-2">' + formattedDate + '</small>';
+                listHtml += '</div>';
+                listHtml += '<div class="annotation-content">';
+                listHtml += '<div class="annotation-user">';
+                listHtml += '<img src="/Common/Images/default-profile-picture.png" alt="User" class="user-avatar" style="width: 24px; height: 24px; border-radius: 50%; margin-right: 8px;">';
+                listHtml += '<span class="user-name">' + creator + '</span>';
+                listHtml += '</div>';
+                
+                // Show ALL comments for this annotation
+                if (comments.length > 0) {
+                    listHtml += '<div class="annotation-comments">';
+                    listHtml += '<p><strong>Comments (' + comments.length + '):</strong></p>';
+                    comments.forEach(function(commentBody, commentIndex) {
+                        listHtml += '<div class="comment-item">';
+                        listHtml += '<div class="comment-content">' + commentBody.value + '</div>';
+                        if (commentBody.creator) {
+                            listHtml += '<div class="comment-meta">';
+                            listHtml += '<img src="/Common/Images/default-profile-picture.png" alt="User" class="user-avatar-small" style="width: 16px; height: 16px; border-radius: 50%; margin-right: 4px;">';
+                            listHtml += '<small class="text-muted">by ' + commentBody.creator;
+                            if (commentBody.created) {
+                                var commentDate = new Date(commentBody.created);
+                                listHtml += ' on ' + commentDate.toLocaleDateString() + ' ' + commentDate.toLocaleTimeString();
+                            }
+                            listHtml += '</small>';
+                            listHtml += '</div>';
+                        }
+                        listHtml += '</div>';
+                    });
+                    listHtml += '</div>';
+                } else {
+                    listHtml += '<p><strong>Comments:</strong> No comments</p>';
+                }
+                
+                if (tags) {
+                    listHtml += '<p><strong>Tags:</strong> ' + tags + '</p>';
+                }
+                if (annotation.updatedBy && annotation.updatedAt) {
+                    var updatedAt = new Date(annotation.updatedAt);
+                    var formattedUpdateDate = updatedAt.toLocaleDateString() + ' ' + updatedAt.toLocaleTimeString();
+                    listHtml += '<p><small class="text-muted">Updated by ' + annotation.updatedBy + ' on ' + formattedUpdateDate + '</small></p>';
+                }
+                listHtml += '</div>';
+                listHtml += '</div>';
+            });
+            
+            $('#annotationsList').html(listHtml || '<p class="text-muted">No annotations found.</p>');
+            $('#annotationsCount').text(annotations.length);
+        }
+        
+        function showAnnotationDetails(annotation) {
+            var comment = annotation.body && annotation.body.length > 0 ? annotation.body[0].value : '';
+            var tags = annotation.body ? annotation.body.filter(b => b.purpose === 'tagging').map(b => b.value).join(', ') : '';
+            
+            $('#selectedAnnotationComment').val(comment);
+            $('#selectedAnnotationTags').val(tags);
+            $('#annotationDetailsPanel').show();
+        }
+        
+        function forceUpdateAnnotationsList() {
+            if (!anno) return;
+            
+            // Get current annotations and ensure user info is added to all comments
+            var annotations = anno.getAnnotations();
+            var hasChanges = false;
+            
+            annotations.forEach(function(annotation) {
+                if (annotation.body) {
+                    annotation.body.forEach(function(bodyItem) {
+                        if (bodyItem.purpose === 'commenting' && !bodyItem.creator) {
+                            bodyItem.creator = currentUser;
+                            bodyItem.created = new Date().toISOString();
+                            hasChanges = true;
+                        }
+                    });
+                }
+            });
+            
+            // Update annotations if we added user info
+            if (hasChanges) {
+                anno.setAnnotations(annotations);
+            }
+            
+            // Force update the list
+            updateAnnotationsList();
+            abp.notify.success('Annotations list refreshed!');
+        }
+        
+        function exportAnnotations() {
+            if (!anno) return;
+            
+            var annotations = anno.getAnnotations();
+            var dataStr = JSON.stringify(annotations, null, 2);
+            var dataUri = 'data:application/json;charset=utf-8,'+ encodeURIComponent(dataStr);
+            
+            var exportFileDefaultName = '@Model.ImageName' + '_annotations.json';
+            
+            var linkElement = document.createElement('a');
+            linkElement.setAttribute('href', dataUri);
+            linkElement.setAttribute('download', exportFileDefaultName);
+            linkElement.click();
+        }
+        
+        function importAnnotations(file) {
+            if (!file) return;
+            
+            var reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    var annotations = JSON.parse(e.target.result);
+                    anno.setAnnotations(annotations);
+                    // Restore annotation counter
+                    annotationCounter = 0;
+                    annotations.forEach(function(annotation, index) {
+                        if (annotation.customId && annotation.customId > annotationCounter) {
+                            annotationCounter = annotation.customId;
+                        }
+                    });
+                    renumberAnnotations();
+                    updateAnnotationsList();
+                    abp.notify.success('Annotations imported successfully!');
+                } catch (error) {
+                    abp.notify.error('Failed to import annotations: Invalid file format');
+                }
+            };
+            reader.readAsText(file);
+        }
+        
+        function saveAnnotatedImage() {
+            if (!anno) return;
+            
+            var canvas = document.createElement('canvas');
+            var ctx = canvas.getContext('2d');
+            var imageElement = document.getElementById('annotationImage');
+            
+            // Wait for image to be fully loaded
+            if (!imageElement.complete) {
+                imageElement.onload = function() {
+                    saveAnnotatedImage();
+                };
+                return;
+            }
+            
+            canvas.width = imageElement.naturalWidth || imageElement.width;
+            canvas.height = imageElement.naturalHeight || imageElement.height;
+            
+            // Draw the original image
+            ctx.drawImage(imageElement, 0, 0);
+            
+            // Get current annotations
+            var annotations = anno.getAnnotations();
+            
+            // Calculate scale factor if image is displayed smaller than natural size
+            var scaleX = canvas.width / imageElement.clientWidth;
+            var scaleY = canvas.height / imageElement.clientHeight;
+            
+            // Draw annotations on the canvas
+            annotations.forEach(function(annotation, index) {
+                if (annotation.target && annotation.target.selector) {
+                    var selector = annotation.target.selector.value;
+                    var match = selector.match(/xywh=pixel:(\d+),(\d+),(\d+),(\d+)/);
+                    if (match) {
+                        var x = parseInt(match[1]) * scaleX;
+                        var y = parseInt(match[2]) * scaleY;
+                        var width = parseInt(match[3]) * scaleX;
+                        var height = parseInt(match[4]) * scaleY;
+                        
+                        // Draw annotation rectangle
+                        ctx.strokeStyle = '#341F97';
+                        ctx.lineWidth = 3;
+                        ctx.strokeRect(x, y, width, height);
+                        
+                        // Draw annotation number background
+                        var numberSize = 30;
+                        ctx.fillStyle = '#341F97';
+                        ctx.fillRect(x - 15, y - 15, numberSize, numberSize);
+                        
+                        // Draw white border around number
+                        ctx.strokeStyle = 'white';
+                        ctx.lineWidth = 2;
+                        ctx.strokeRect(x - 15, y - 15, numberSize, numberSize);
+                        
+                        // Draw annotation number text
+                        ctx.fillStyle = 'white';
+                        ctx.font = 'bold 16px Arial';
+                        ctx.textAlign = 'center';
+                        ctx.textBaseline = 'middle';
+                        ctx.fillText(annotation.customId || (index + 1), x, y);
+                    }
+                }
+            });
+            
+            // Prepare enhanced annotation data with all metadata
+            var enhancedAnnotations = annotations.map(function(annotation) {
+                return {
+                    ...annotation,
+                    allComments: annotation.body ? annotation.body.filter(b => b.purpose === 'commenting') : [],
+                    allTags: annotation.body ? annotation.body.filter(b => b.purpose === 'tagging') : [],
+                    totalComments: annotation.body ? annotation.body.filter(b => b.purpose === 'commenting').length : 0
+                };
+            });
+            
+            // Create comprehensive download data
+            var packageData = {
+                formatVersion: '2.0',
+                image: canvas.toDataURL('image/png'),
+                originalImageSrc: imageElement.src,
+                annotations: enhancedAnnotations,
+                annotationCounter: annotationCounter,
+                metadata: {
+                    creator: currentUser,
+                    created: new Date().toISOString(),
+                    totalAnnotations: annotations.length,
+                    imageName: '@Model.ImageName',
+                    incidentId: @Model.IncidentId,
+                    imageWidth: canvas.width,
+                    imageHeight: canvas.height,
+                    scaleFactors: {
+                        x: scaleX,
+                        y: scaleY
+                    }
+                }
+            };
+            
+            var dataStr = JSON.stringify(packageData, null, 2);
+            var dataUri = 'data:application/json;charset=utf-8,'+ encodeURIComponent(dataStr);
+            
+            var timestamp = new Date().toISOString().split('T')[0];
+            var exportFileDefaultName = '@Model.ImageName' + '_annotated_' + timestamp + '.json';
+            
+            var linkElement = document.createElement('a');
+            linkElement.setAttribute('href', dataUri);
+            linkElement.setAttribute('download', exportFileDefaultName);
+            linkElement.click();
+            
+            abp.notify.success('Annotated image with ' + annotations.length + ' annotations saved successfully!');
+        }
+        
+        function loadAnnotatedImage(file) {
+            if (!file) return;
+            
+            var reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    var packageData = JSON.parse(e.target.result);
+                    
+                    if (packageData.image && packageData.annotations) {
+                        var imageElement = document.getElementById('annotationImage');
+                        
+                        // Use the saved image (with annotations drawn) or original
+                        imageElement.src = packageData.image;
+                        
+                        imageElement.onload = function() {
+                            if (anno) {
+                                anno.destroy();
+                            }
+                            initializeAnnotorious(imageElement);
+                            
+                            // Load annotations with enhanced data
+                            var annotationsToLoad = packageData.annotations;
+                            
+                            // Handle both old and new format
+                            if (packageData.formatVersion === '2.0') {
+                                // Enhanced format with all metadata
+                                annotationsToLoad = packageData.annotations.map(function(annotation) {
+                                    // Restore the original annotation structure
+                                    var cleanAnnotation = {...annotation};
+                                    delete cleanAnnotation.allComments;
+                                    delete cleanAnnotation.allTags;
+                                    delete cleanAnnotation.totalComments;
+                                    return cleanAnnotation;
+                                });
+                                
+                                // Restore annotation counter from saved data
+                                annotationCounter = packageData.annotationCounter || 0;
+                            } else {
+                                // Legacy format
+                                annotationCounter = 0;
+                                annotationsToLoad.forEach(function(annotation) {
+                                    if (annotation.customId && annotation.customId > annotationCounter) {
+                                        annotationCounter = annotation.customId;
+                                    }
+                                });
+                            }
+                            
+                            anno.setAnnotations(annotationsToLoad);
+                            updateAnnotationsList();
+                            
+                            var successMessage = 'Annotated image loaded successfully!';
+                            if (packageData.formatVersion === '2.0') {
+                                successMessage += ' (Enhanced format with full metadata)';
+                            }
+                            abp.notify.success(successMessage);
+                            
+                            // Show detailed metadata if available
+                            if (packageData.metadata) {
+                                var metadataInfo = 'Created by ' + packageData.metadata.creator + 
+                                                ' on ' + new Date(packageData.metadata.created).toLocaleString() + 
+                                                ' | ' + packageData.metadata.totalAnnotations + ' annotations';
+                                
+                                if (packageData.metadata.imageName) {
+                                    metadataInfo += ' | Original: ' + packageData.metadata.imageName;
+                                }
+                                
+                                if (packageData.metadata.imageWidth && packageData.metadata.imageHeight) {
+                                    metadataInfo += ' | Size: ' + packageData.metadata.imageWidth + 'x' + packageData.metadata.imageHeight;
+                                }
+                                
+                                abp.notify.info(metadataInfo);
+                            }
+                        };
+                    } else {
+                        abp.notify.error('Invalid annotated image file format - missing image or annotations data');
+                    }
+                } catch (error) {
+                    console.error('Load error:', error);
+                    abp.notify.error('Failed to load annotated image: Invalid JSON format');
+                }
+            };
+            reader.readAsText(file);
+        }
     </script>
 }
 
 @section Styles
 {
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@recogito/annotorious@2.7.10/dist/annotorious.min.css">
     <style>
         .page-header {
             background: linear-gradient(135deg, #341F97, #4834d4);
@@ -131,6 +815,264 @@
             color: #6c757d;
         }
         
+        .annotation-container {
+            background: #fff;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+        
+        .annotation-toolbar {
+            background: #341F97;
+            color: white;
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .annotation-toolbar h5 {
+            margin: 0;
+            color: white;
+        }
+        
+        .toolbar-actions {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .toolbar-actions a {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            padding: 8px 15px;
+            border-radius: 4px;
+            text-decoration: none;
+            font-size: 14px;
+            transition: background 0.3s ease;
+        }
+        
+        .toolbar-actions a:hover {
+            background: rgba(255, 255, 255, 0.3);
+            color: white;
+            text-decoration: none;
+        }
+        
+        .annotation-workspace {
+            padding: 20px;
+        }
+        
+        .image-annotation-area {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        
+        #imageDropArea {
+            border: 2px dashed #dee2e6;
+            border-radius: 8px;
+            padding: 20px;
+            text-align: center;
+            transition: all 0.3s ease;
+            background: #f8f9fa;
+        }
+        
+        #imageDropArea.drag-over {
+            border-color: #341F97;
+            background: rgba(52, 31, 151, 0.1);
+        }
+        
+        #imageDropArea:hover {
+            border-color: #341F97;
+            background: rgba(52, 31, 151, 0.05);
+        }
+        
+        #annotationImage {
+            max-width: 100%;
+            height: auto;
+            border: 2px solid #dee2e6;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        
+        .annotation-number {
+            position: absolute !important;
+            background: #341F97 !important;
+            color: white !important;
+            border-radius: 50% !important;
+            width: 20px !important;
+            height: 20px !important;
+            display: flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            font-size: 12px !important;
+            font-weight: bold !important;
+            z-index: 1000 !important;
+            border: 2px solid white !important;
+        }
+        
+        .annotation-user {
+            display: flex;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+        
+        .user-avatar {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            margin-right: 8px;
+            border: 1px solid #dee2e6;
+        }
+        
+        .user-name {
+            font-weight: 500;
+            color: #341F97;
+        }
+        
+        .annotation-comments {
+            margin-top: 10px;
+            padding-left: 10px;
+            border-left: 3px solid #341F97;
+        }
+        
+        .comment-item {
+            margin-bottom: 8px;
+            padding: 8px;
+            background: #f8f9fa;
+            border-radius: 4px;
+            border: 1px solid #e9ecef;
+        }
+        
+        .comment-content {
+            margin-bottom: 4px;
+            color: #495057;
+        }
+        
+        .comment-meta {
+            display: flex;
+            align-items: center;
+        }
+        
+        .user-avatar-small {
+            width: 16px !important;
+            height: 16px !important;
+            border-radius: 50% !important;
+            margin-right: 4px !important;
+            border: 1px solid #dee2e6 !important;
+        }
+        
+        .upload-section {
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        
+        .upload-buttons {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-top: 10px;
+        }
+        
+        .upload-buttons a {
+            background: #341F97;
+            color: white;
+            padding: 8px 16px;
+            border-radius: 4px;
+            text-decoration: none;
+            font-size: 14px;
+            transition: background 0.3s ease;
+        }
+        
+        .upload-buttons a:hover {
+            background: #4834d4;
+            color: white;
+            text-decoration: none;
+        }
+        
+        #imageUploadInput, #loadImageInput {
+            display: none;
+        }
+        
+        .nav-tabs {
+            border-bottom: 2px solid #341F97;
+            margin-bottom: 20px;
+        }
+        
+        .nav-tabs .nav-link {
+            color: #6c757d;
+            font-weight: 500;
+            border: none;
+            border-bottom: 2px solid transparent;
+            padding: 12px 20px;
+            margin-right: 5px;
+            transition: all 0.3s ease;
+        }
+        
+        .nav-tabs .nav-link:hover {
+            color: #341F97;
+            background: rgba(52, 31, 151, 0.1);
+            border-color: transparent;
+        }
+        
+        .nav-tabs .nav-link.active {
+            color: #341F97;
+            background: rgba(52, 31, 151, 0.1);
+            border-color: #341F97;
+        }
+        
+        .tab-content {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 20px;
+            border: 1px solid #dee2e6;
+        }
+        
+        .annotation-stats {
+            background: #341F97;
+            color: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+        
+        .annotation-stats h6 {
+            margin: 0;
+            color: white;
+        }
+        
+        .annotation-item {
+            background: white;
+            border: 1px solid #dee2e6;
+            border-radius: 6px;
+            padding: 15px;
+            margin-bottom: 10px;
+            transition: box-shadow 0.3s ease;
+        }
+        
+        .annotation-item:hover {
+            box-shadow: 0 2px 8px rgba(52, 31, 151, 0.1);
+        }
+        
+        .annotation-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+        
+        .annotation-content p {
+            margin: 5px 0;
+            color: #6c757d;
+        }
+        
+        .annotation-content strong {
+            color: #341F97;
+        }
+        
         .action-buttons {
             text-align: center;
             margin-top: 30px;
@@ -155,6 +1097,46 @@
         
         .container-fluid {
             max-width: 1400px;
+        }
+        
+        .r6o-editor .r6o-widget {
+            border-color: #341F97;
+        }
+        
+        .r6o-editor .r6o-btn {
+            background: #341F97;
+            color: white;
+        }
+        
+        .r6o-editor .r6o-btn:hover {
+            background: #4834d4;
+        }
+        
+        .r6o-annotation {
+            border-color: #341F97 !important;
+        }
+        
+        .r6o-annotation.selected {
+            border-color: #4834d4 !important;
+        }
+        
+        #importFile {
+            display: none;
+        }
+        
+        .form-control:focus {
+            border-color: #341F97;
+            box-shadow: 0 0 0 0.2rem rgba(52, 31, 151, 0.25);
+        }
+        
+        .btn-primary {
+            background-color: #341F97;
+            border-color: #341F97;
+        }
+        
+        .btn-primary:hover {
+            background-color: #4834d4;
+            border-color: #4834d4;
         }
     </style>
 }
@@ -216,7 +1198,178 @@
             </div>
 
             <!-- Annotation Tool -->
-            @Html.Partial("_ImageAnnotationTool")
+            <div class="annotation-container">
+                <div class="annotation-toolbar">
+                    <h5><i class="fas fa-edit"></i> Annotation Tools</h5>
+                    <div class="toolbar-actions">
+                        <a href="#" id="uploadImage" title="Upload New Image">
+                            <i class="fas fa-image"></i> Upload
+                        </a>
+                        <a href="#" id="saveAnnotations" title="Save Annotations">
+                            <i class="fas fa-save"></i> Save
+                        </a>
+                        <a href="#" id="exportAnnotations" title="Export Annotations">
+                            <i class="fas fa-download"></i> Export
+                        </a>
+                        <a href="#" id="importAnnotations" title="Import Annotations">
+                            <i class="fas fa-upload"></i> Import
+                        </a>
+                        <a href="#" id="saveAnnotatedImage" title="Save Annotated Image">
+                            <i class="fas fa-file-image"></i> Save Image
+                        </a>
+                        <a href="#" id="loadAnnotatedImage" title="Load Annotated Image">
+                            <i class="fas fa-folder-open"></i> Load Image
+                        </a>
+                        <a href="#" id="refreshAnnotations" title="Refresh Annotations List">
+                            <i class="fas fa-sync-alt"></i> Refresh
+                        </a>
+                        <a href="#" id="clearAnnotations" title="Clear All Annotations">
+                            <i class="fas fa-trash"></i> Clear
+                        </a>
+                        <a href="#" data-toggle="modal" data-target="#helpModal" title="Help">
+                            <i class="fas fa-question-circle"></i> Help
+                        </a>
+                    </div>
+                </div>
+                
+                <div class="annotation-workspace">
+                    <!-- Image Upload Section -->
+                    <div class="upload-section">
+                        <div id="imageDropArea">
+                            <i class="fas fa-cloud-upload-alt fa-3x text-muted mb-3"></i>
+                            <p><strong>Drag & Drop an image here or click to browse</strong></p>
+                            <p class="text-muted">Supports: JPG, PNG, GIF, BMP</p>
+                            <div class="upload-buttons">
+                                <a href="#" id="uploadImageBtn">
+                                    <i class="fas fa-upload"></i> Browse Files
+                                </a>
+                                <a href="#" id="loadAnnotatedImageBtn">
+                                    <i class="fas fa-folder-open"></i> Load Annotated Image
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Image Area -->
+                    <div class="image-annotation-area">
+                        <img id="annotationImage" src="@Model.ImageUrl" alt="@Model.ImageName" />
+                    </div>
+                    
+                    <!-- Horizontal Navigation Tabs -->
+                    <ul class="nav nav-tabs" role="tablist">
+                        <li class="nav-item">
+                            <a class="nav-link active" data-toggle="tab" href="#annotationsTab" role="tab">
+                                <i class="fas fa-list"></i> Annotations (<span id="annotationsCount">0</span>)
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" data-toggle="tab" href="#commentsTab" role="tab">
+                                <i class="fas fa-comments"></i> Comments
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" data-toggle="tab" href="#settingsTab" role="tab">
+                                <i class="fas fa-cog"></i> Settings
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" data-toggle="tab" href="#historyTab" role="tab">
+                                <i class="fas fa-history"></i> History
+                            </a>
+                        </li>
+                    </ul>
+                    
+                    <!-- Tab Content -->
+                    <div class="tab-content">
+                        <!-- Annotations Tab -->
+                        <div class="tab-pane fade show active" id="annotationsTab" role="tabpanel">
+                            <div class="annotation-stats">
+                                <h6><i class="fas fa-info-circle"></i> Annotation Statistics</h6>
+                                <p class="mb-0">Total Annotations: <span id="annotationsCount">0</span></p>
+                            </div>
+                            <div id="annotationsList">
+                                <p class="text-muted">No annotations found. Start by clicking on the image to create annotations.</p>
+                            </div>
+                        </div>
+                        
+                        <!-- Comments Tab -->
+                        <div class="tab-pane fade" id="commentsTab" role="tabpanel">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <h6><i class="fas fa-comment"></i> General Comments</h6>
+                                    <div class="form-group">
+                                        <label for="generalComment">Add Comment:</label>
+                                        <textarea class="form-control" id="generalComment" rows="3" placeholder="Enter your comment here..."></textarea>
+                                    </div>
+                                    <button type="button" class="btn btn-primary" onclick="addGeneralComment()">
+                                        <i class="fas fa-plus"></i> Add Comment
+                                    </button>
+                                    <div id="generalCommentsList" class="mt-3">
+                                        <p class="text-muted">No general comments yet.</p>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <h6><i class="fas fa-tag"></i> Annotation Comments</h6>
+                                    <div id="annotationDetailsPanel" style="display:none;">
+                                        <div class="form-group">
+                                            <label for="selectedAnnotationComment">Selected Annotation Comment:</label>
+                                            <textarea class="form-control" id="selectedAnnotationComment" rows="2" readonly></textarea>
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="selectedAnnotationTags">Tags:</label>
+                                            <input type="text" class="form-control" id="selectedAnnotationTags" readonly>
+                                        </div>
+                                    </div>
+                                    <p class="text-muted">Select an annotation to view its comments and tags.</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Settings Tab -->
+                        <div class="tab-pane fade" id="settingsTab" role="tabpanel">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <h6><i class="fas fa-palette"></i> Annotation Appearance</h6>
+                                    <div class="form-group">
+                                        <label for="annotationColor">Default Color:</label>
+                                        <input type="color" class="form-control" id="annotationColor" value="#341F97">
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="annotationOpacity">Opacity:</label>
+                                        <input type="range" class="form-control-range" id="annotationOpacity" min="0" max="1" step="0.1" value="0.8">
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <h6><i class="fas fa-tools"></i> Tool Settings</h6>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" id="allowEmpty" checked>
+                                        <label class="form-check-label" for="allowEmpty">
+                                            Allow empty annotations
+                                        </label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" id="enableEditor" checked>
+                                        <label class="form-check-label" for="enableEditor">
+                                            Enable annotation editor
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- History Tab -->
+                        <div class="tab-pane fade" id="historyTab" role="tabpanel">
+                            <div class="annotation-stats">
+                                <h6><i class="fas fa-clock"></i> Recent Activity</h6>
+                                <p class="mb-0">Last saved: <span id="lastSaved">Never</span></p>
+                            </div>
+                            <div id="historyList">
+                                <p class="text-muted">No history available yet.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
             
             <!-- Action Buttons -->
             <div class="action-buttons">
@@ -224,6 +1377,11 @@
                     <i class="fas fa-arrow-left"></i> Back to File Explorer
                 </a>
             </div>
+            
+            <!-- Hidden file inputs -->
+            <input type="file" id="importFile" accept=".json" style="display:none;" />
+            <input type="file" id="imageUploadInput" accept="image/*" style="display:none;" />
+            <input type="file" id="loadImageInput" accept=".json" style="display:none;" />
         </div>
     </div>
 </div>
@@ -239,29 +1397,37 @@
                 </button>
             </div>
             <div class="modal-body">
-                <h6>Drawing Tools</h6>
+                <h6>How to Annotate</h6>
                 <ul>
-                    <li><strong>Select (V):</strong> Click and drag to select annotations</li>
-                    <li><strong>Rectangle (R):</strong> Click and drag to draw rectangles</li>
-                    <li><strong>Circle (C):</strong> Click and drag to draw circles</li>
-                    <li><strong>Arrow (A):</strong> Click and drag to draw arrows</li>
-                    <li><strong>Text (T):</strong> Click to add text annotations</li>
-                    <li><strong>Freehand (F):</strong> Click and drag to draw freehand</li>
+                    <li><strong>Create Annotation:</strong> Click and drag on the image to create a rectangular annotation</li>
+                    <li><strong>Add Comments:</strong> After creating an annotation, add comments and tags in the popup editor</li>
+                    <li><strong>Select Annotation:</strong> Click on any existing annotation to select and edit it</li>
+                    <li><strong>Delete Annotation:</strong> Select an annotation and press Delete or use the delete button in the editor</li>
                 </ul>
                 
-                <h6>Keyboard Shortcuts</h6>
+                <h6>Tabs Overview</h6>
                 <ul>
-                    <li><strong>Ctrl+Z:</strong> Undo last action</li>
-                    <li><strong>Ctrl+Shift+Z:</strong> Redo last action</li>
-                    <li><strong>Ctrl+S:</strong> Save annotations</li>
-                    <li><strong>Delete:</strong> Delete selected annotation</li>
+                    <li><strong>Annotations:</strong> View all annotations and their details</li>
+                    <li><strong>Comments:</strong> Add general comments and view annotation-specific comments</li>
+                    <li><strong>Settings:</strong> Customize annotation appearance and tool settings</li>
+                    <li><strong>History:</strong> Track recent changes and activity</li>
                 </ul>
                 
-                <h6>Comments</h6>
-                <p>You can add both general comments and annotation-specific comments. Select an annotation and switch to the Comments tab to add comments for that specific annotation.</p>
+                <h6>Toolbar Actions</h6>
+                <ul>
+                    <li><strong>Save:</strong> Save all annotations to the incident record</li>
+                    <li><strong>Export:</strong> Download annotations as JSON file</li>
+                    <li><strong>Import:</strong> Load annotations from JSON file</li>
+                    <li><strong>Clear:</strong> Remove all annotations (with confirmation)</li>
+                </ul>
                 
-                <h6>Save/Load</h6>
-                <p>Annotations are automatically saved to the incident record. You can also export them as JSON files for backup or sharing.</p>
+                <h6>Tips</h6>
+                <ul>
+                    <li>Annotations are automatically saved when you create or modify them</li>
+                    <li>Use tags to categorize annotations (e.g., "hazard", "damage", "person")</li>
+                    <li>Export annotations before making major changes as a backup</li>
+                    <li>Use the Settings tab to customize colors and opacity</li>
+                </ul>
             </div>
             <div class="modal-footer">
                 <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
@@ -270,16 +1436,41 @@
     </div>
 </div>
 
-<!-- Add Help Button to Toolbar -->
+<!-- Additional jQuery Functions -->
 <script>
-    $(document).ready(function() {
-        // Add help button to toolbar
-        $('.toolbar .tool-group:last').after(`
-            <div class="tool-group">
-                <a href="#" class="action-btn" data-toggle="modal" data-target="#helpModal" title="Help">
-                    <i class="fas fa-question-circle"></i>
-                </a>
-            </div>
-        `);
-    });
+    function addGeneralComment() {
+        var commentText = $('#generalComment').val().trim();
+        if (commentText) {
+            var commentHtml = '<div class="annotation-item">';
+            commentHtml += '<div class="annotation-header">';
+            commentHtml += '<strong>General Comment</strong>';
+            commentHtml += '<small class="text-muted ml-2">' + new Date().toLocaleDateString() + '</small>';
+            commentHtml += '</div>';
+            commentHtml += '<div class="annotation-content">';
+            commentHtml += '<p>' + commentText + '</p>';
+            commentHtml += '</div>';
+            commentHtml += '</div>';
+            
+            if ($('#generalCommentsList .text-muted').length) {
+                $('#generalCommentsList').html(commentHtml);
+            } else {
+                $('#generalCommentsList').append(commentHtml);
+            }
+            
+            $('#generalComment').val('');
+            abp.notify.success('General comment added successfully!');
+        }
+    }
+    
+    // Update last saved timestamp
+    function updateLastSaved() {
+        $('#lastSaved').text(new Date().toLocaleString());
+    }
+    
+    // Enhanced save function with timestamp update
+    var originalSave = saveAnnotationsToServer;
+    saveAnnotationsToServer = function() {
+        originalSave();
+        updateLastSaved();
+    };
 </script>
