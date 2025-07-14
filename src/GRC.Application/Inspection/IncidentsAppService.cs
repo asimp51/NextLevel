@@ -2756,6 +2756,24 @@ namespace GRC.Inspection
                         var _lookupInjurycalssification = await _lookup_injuryClassificationRepository.FirstOrDefaultAsync((int)injury.InjuryClassificationId);
                         injury.InjuryClassificationName = _lookupInjurycalssification?.Name?.ToString();
                     }
+                    if (injury.BodyPartData != null)
+                    {
+                        var bodyPartDataArray = injury.BodyPartData.Split(',').Select(item => item.Trim()).ToArray();
+                        var bodyPartDataNames = new List<string>();
+
+                        foreach (var bodypartId in bodyPartDataArray)
+                        {
+                            if (int.TryParse(bodypartId, out int injuryBodyPartId))
+                            {
+                                var injuryBodyPart = await _lookup_bodyPartRepository.FirstOrDefaultAsync(injuryBodyPartId);
+                                if (injuryBodyPart != null)
+                                {
+                                    bodyPartDataNames.Add(injuryBodyPart.BodyName.ToString());
+                                }
+                            }
+                        }
+                        injury.BodyPartDataName = string.Join(", ", bodyPartDataNames);
+                    }
                     if (injury.InjuryNatureData != null)
                     {
                         var injuryNatureDataArray = injury.InjuryNatureData.Split(',').Select(item => item.Trim()).ToArray();
@@ -2791,24 +2809,7 @@ namespace GRC.Inspection
                         }
                         injury.IncidentTreatmentDataName = string.Join(", ", incidentTreatementDataNames);
                     }
-                    if (injury.BodyPartData != null)
-                    {
-                        var bodyPartDataArray = injury.BodyPartData.Split(',').Select(item => item.Trim()).ToArray();
-                        var bodyPartDataNames = new List<string>();
-
-                        foreach (var bodypartId in bodyPartDataArray)
-                        {
-                            if (int.TryParse(bodypartId, out int injuryBodyPartId))
-                            {
-                                var injuryBodyPart = await _lookup_bodyPartRepository.FirstOrDefaultAsync(injuryBodyPartId);
-                                if (injuryBodyPart != null)
-                                {
-                                    bodyPartDataNames.Add(injuryBodyPart.BodyName.ToString());
-                                }
-                            }
-                        }
-                        injury.BodyPartDataName = string.Join(", ", bodyPartDataNames);
-                    }
+                   
                 }
 
 
