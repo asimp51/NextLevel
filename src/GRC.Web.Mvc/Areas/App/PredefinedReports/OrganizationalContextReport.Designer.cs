@@ -183,6 +183,8 @@
             this.xrLabel89 = new DevExpress.XtraReports.UI.XRLabel();
             this.xrLabel88 = new DevExpress.XtraReports.UI.XRLabel();
             this.xrPictureBox21 = new DevExpress.XtraReports.UI.XRPictureBox();
+            this.xrPageBreak1 = new DevExpress.XtraReports.UI.XRPageBreak();
+            this.xrPageBreak2 = new DevExpress.XtraReports.UI.XRPageBreak();
             ((System.ComponentModel.ISupportInitialize)(this.xrRichText2)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.xrRichText1)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.objectDataSource1)).BeginInit();
@@ -959,7 +961,7 @@
             // xrPictureBox11
             // 
             this.xrPictureBox11.ImageSource = new DevExpress.XtraPrinting.Drawing.ImageSource("img", resources.GetString("xrPictureBox11.ImageSource"));
-            this.xrPictureBox11.LocationFloat = new DevExpress.Utils.PointFloat(7.968691F, 697.3112F);
+            this.xrPictureBox11.LocationFloat = new DevExpress.Utils.PointFloat(7.968691F, 118.1109F);
             this.xrPictureBox11.Name = "xrPictureBox11";
             this.xrPictureBox11.SizeF = new System.Drawing.SizeF(62.49998F, 49.83624F);
             this.xrPictureBox11.Sizing = DevExpress.XtraPrinting.ImageSizeMode.ZoomImage;
@@ -975,7 +977,7 @@
             // xrPictureBox10
             // 
             this.xrPictureBox10.ImageSource = new DevExpress.XtraPrinting.Drawing.ImageSource("img", resources.GetString("xrPictureBox10.ImageSource"));
-            this.xrPictureBox10.LocationFloat = new DevExpress.Utils.PointFloat(334.0797F, 697.3112F);
+            this.xrPictureBox10.LocationFloat = new DevExpress.Utils.PointFloat(334.0797F, 118.1109F);
             this.xrPictureBox10.Name = "xrPictureBox10";
             this.xrPictureBox10.SizeF = new System.Drawing.SizeF(62.50003F, 49.83624F);
             this.xrPictureBox10.Sizing = DevExpress.XtraPrinting.ImageSizeMode.ZoomImage;
@@ -1049,7 +1051,7 @@
             this.xrLabel50.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(229)))), ((int)(((byte)(57)))), ((int)(((byte)(53)))));
             this.xrLabel50.Borders = DevExpress.XtraPrinting.BorderSide.Top;
             this.xrLabel50.BorderWidth = 5F;
-            this.xrLabel50.LocationFloat = new DevExpress.Utils.PointFloat(334.0797F, 669.6896F);
+            this.xrLabel50.LocationFloat = new DevExpress.Utils.PointFloat(334.0797F, 90.48926F);
             this.xrLabel50.Multiline = true;
             this.xrLabel50.Name = "xrLabel50";
             this.xrLabel50.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
@@ -1060,7 +1062,7 @@
             // 
             // xrLabel51
             // 
-            this.xrLabel51.LocationFloat = new DevExpress.Utils.PointFloat(334.0797F, 759.8112F);
+            this.xrLabel51.LocationFloat = new DevExpress.Utils.PointFloat(334.0797F, 180.6109F);
             this.xrLabel51.Multiline = true;
             this.xrLabel51.Name = "xrLabel51";
             this.xrLabel51.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
@@ -1069,7 +1071,7 @@
             // 
             // xrLabel53
             // 
-            this.xrLabel53.LocationFloat = new DevExpress.Utils.PointFloat(408.108F, 709.1167F);
+            this.xrLabel53.LocationFloat = new DevExpress.Utils.PointFloat(408.108F, 129.9164F);
             this.xrLabel53.Multiline = true;
             this.xrLabel53.Name = "xrLabel53";
             this.xrLabel53.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
@@ -1078,7 +1080,7 @@
             // 
             // xrLabel49
             // 
-            this.xrLabel49.LocationFloat = new DevExpress.Utils.PointFloat(81.99679F, 709.1167F);
+            this.xrLabel49.LocationFloat = new DevExpress.Utils.PointFloat(81.99679F, 129.9164F);
             this.xrLabel49.Multiline = true;
             this.xrLabel49.Name = "xrLabel49";
             this.xrLabel49.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
@@ -1087,7 +1089,7 @@
             // 
             // xrLabel54
             // 
-            this.xrLabel54.LocationFloat = new DevExpress.Utils.PointFloat(7.968691F, 759.8112F);
+            this.xrLabel54.LocationFloat = new DevExpress.Utils.PointFloat(7.968691F, 180.6109F);
             this.xrLabel54.Multiline = true;
             this.xrLabel54.Name = "xrLabel54";
             this.xrLabel54.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
@@ -1099,7 +1101,7 @@
             this.xrLabel47.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(67)))), ((int)(((byte)(160)))), ((int)(((byte)(71)))));
             this.xrLabel47.Borders = DevExpress.XtraPrinting.BorderSide.Top;
             this.xrLabel47.BorderWidth = 5F;
-            this.xrLabel47.LocationFloat = new DevExpress.Utils.PointFloat(7.968691F, 669.6896F);
+            this.xrLabel47.LocationFloat = new DevExpress.Utils.PointFloat(7.968691F, 90.48926F);
             this.xrLabel47.Multiline = true;
             this.xrLabel47.Name = "xrLabel47";
             this.xrLabel47.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
@@ -1111,7 +1113,7 @@
             // xrPictureBox9
             // 
             this.xrPictureBox9.ImageSource = new DevExpress.XtraPrinting.Drawing.ImageSource("img", resources.GetString("xrPictureBox9.ImageSource"));
-            this.xrPictureBox9.LocationFloat = new DevExpress.Utils.PointFloat(0F, 594.2003F);
+            this.xrPictureBox9.LocationFloat = new DevExpress.Utils.PointFloat(0F, 15F);
             this.xrPictureBox9.Name = "xrPictureBox9";
             this.xrPictureBox9.SizeF = new System.Drawing.SizeF(62.5F, 49.83624F);
             this.xrPictureBox9.Sizing = DevExpress.XtraPrinting.ImageSizeMode.ZoomImage;
@@ -1120,7 +1122,7 @@
             // 
             this.xrLabel43.Bookmark = "Swot Analysis";
             this.xrLabel43.Font = new System.Drawing.Font("Calibri", 18F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.xrLabel43.LocationFloat = new DevExpress.Utils.PointFloat(62.49979F, 594.2003F);
+            this.xrLabel43.LocationFloat = new DevExpress.Utils.PointFloat(62.49979F, 15F);
             this.xrLabel43.Multiline = true;
             this.xrLabel43.Name = "xrLabel43";
             this.xrLabel43.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
@@ -1231,6 +1233,7 @@
             // GroupHeader7
             // 
             this.GroupHeader7.Controls.AddRange(new DevExpress.XtraReports.UI.XRControl[] {
+            this.xrPageBreak2,
             this.xrPictureBox18,
             this.xrLabel56,
             this.xrLabel57,
@@ -1241,20 +1244,20 @@
             this.xrLabel65,
             this.xrPictureBox15,
             this.xrLabel63});
-            this.GroupHeader7.HeightF = 454.3975F;
+            this.GroupHeader7.HeightF = 200.4389F;
             this.GroupHeader7.Name = "GroupHeader7";
             // 
             // xrPictureBox18
             // 
             this.xrPictureBox18.ImageSource = new DevExpress.XtraPrinting.Drawing.ImageSource("img", resources.GetString("xrPictureBox18.ImageSource"));
-            this.xrPictureBox18.LocationFloat = new DevExpress.Utils.PointFloat(7.968648F, 357.3784F);
+            this.xrPictureBox18.LocationFloat = new DevExpress.Utils.PointFloat(7.968648F, 113.4198F);
             this.xrPictureBox18.Name = "xrPictureBox18";
             this.xrPictureBox18.SizeF = new System.Drawing.SizeF(62.49997F, 49.83623F);
             this.xrPictureBox18.Sizing = DevExpress.XtraPrinting.ImageSizeMode.ZoomImage;
             // 
             // xrLabel56
             // 
-            this.xrLabel56.LocationFloat = new DevExpress.Utils.PointFloat(7.968648F, 419.8784F);
+            this.xrLabel56.LocationFloat = new DevExpress.Utils.PointFloat(7.968648F, 175.9198F);
             this.xrLabel56.Multiline = true;
             this.xrLabel56.Name = "xrLabel56";
             this.xrLabel56.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
@@ -1266,7 +1269,7 @@
             this.xrLabel57.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(94)))), ((int)(((byte)(53)))), ((int)(((byte)(177)))));
             this.xrLabel57.Borders = DevExpress.XtraPrinting.BorderSide.Top;
             this.xrLabel57.BorderWidth = 5F;
-            this.xrLabel57.LocationFloat = new DevExpress.Utils.PointFloat(7.968648F, 329.7568F);
+            this.xrLabel57.LocationFloat = new DevExpress.Utils.PointFloat(7.968648F, 85.7982F);
             this.xrLabel57.Multiline = true;
             this.xrLabel57.Name = "xrLabel57";
             this.xrLabel57.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
@@ -1277,7 +1280,7 @@
             // 
             // xrLabel58
             // 
-            this.xrLabel58.LocationFloat = new DevExpress.Utils.PointFloat(408.108F, 369.1835F);
+            this.xrLabel58.LocationFloat = new DevExpress.Utils.PointFloat(408.108F, 125.2249F);
             this.xrLabel58.Multiline = true;
             this.xrLabel58.Name = "xrLabel58";
             this.xrLabel58.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
@@ -1286,7 +1289,7 @@
             // 
             // xrLabel59
             // 
-            this.xrLabel59.LocationFloat = new DevExpress.Utils.PointFloat(334.0798F, 419.8784F);
+            this.xrLabel59.LocationFloat = new DevExpress.Utils.PointFloat(334.0798F, 175.9198F);
             this.xrLabel59.Multiline = true;
             this.xrLabel59.Name = "xrLabel59";
             this.xrLabel59.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
@@ -1298,7 +1301,7 @@
             this.xrLabel60.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(137)))), ((int)(((byte)(123)))));
             this.xrLabel60.Borders = DevExpress.XtraPrinting.BorderSide.Top;
             this.xrLabel60.BorderWidth = 5F;
-            this.xrLabel60.LocationFloat = new DevExpress.Utils.PointFloat(334.0798F, 329.7568F);
+            this.xrLabel60.LocationFloat = new DevExpress.Utils.PointFloat(334.0798F, 85.7982F);
             this.xrLabel60.Multiline = true;
             this.xrLabel60.Name = "xrLabel60";
             this.xrLabel60.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
@@ -1310,14 +1313,14 @@
             // xrPictureBox13
             // 
             this.xrPictureBox13.ImageSource = new DevExpress.XtraPrinting.Drawing.ImageSource("img", resources.GetString("xrPictureBox13.ImageSource"));
-            this.xrPictureBox13.LocationFloat = new DevExpress.Utils.PointFloat(334.0798F, 357.3784F);
+            this.xrPictureBox13.LocationFloat = new DevExpress.Utils.PointFloat(334.0798F, 113.4198F);
             this.xrPictureBox13.Name = "xrPictureBox13";
             this.xrPictureBox13.SizeF = new System.Drawing.SizeF(62.50003F, 49.83624F);
             this.xrPictureBox13.Sizing = DevExpress.XtraPrinting.ImageSizeMode.ZoomImage;
             // 
             // xrLabel65
             // 
-            this.xrLabel65.LocationFloat = new DevExpress.Utils.PointFloat(81.99675F, 369.1835F);
+            this.xrLabel65.LocationFloat = new DevExpress.Utils.PointFloat(81.99675F, 125.2249F);
             this.xrLabel65.Multiline = true;
             this.xrLabel65.Name = "xrLabel65";
             this.xrLabel65.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
@@ -1327,7 +1330,7 @@
             // xrPictureBox15
             // 
             this.xrPictureBox15.ImageSource = new DevExpress.XtraPrinting.Drawing.ImageSource("img", resources.GetString("xrPictureBox15.ImageSource"));
-            this.xrPictureBox15.LocationFloat = new DevExpress.Utils.PointFloat(0F, 253.9586F);
+            this.xrPictureBox15.LocationFloat = new DevExpress.Utils.PointFloat(0F, 10F);
             this.xrPictureBox15.Name = "xrPictureBox15";
             this.xrPictureBox15.SizeF = new System.Drawing.SizeF(62.5F, 49.83624F);
             this.xrPictureBox15.Sizing = DevExpress.XtraPrinting.ImageSizeMode.ZoomImage;
@@ -1336,7 +1339,7 @@
             // 
             this.xrLabel63.Bookmark = "Pestel Analysis";
             this.xrLabel63.Font = new System.Drawing.Font("Calibri", 18F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.xrLabel63.LocationFloat = new DevExpress.Utils.PointFloat(62.5F, 253.9586F);
+            this.xrLabel63.LocationFloat = new DevExpress.Utils.PointFloat(62.5F, 10F);
             this.xrLabel63.Multiline = true;
             this.xrLabel63.Name = "xrLabel63";
             this.xrLabel63.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
@@ -1415,6 +1418,7 @@
             // GroupHeader3
             // 
             this.GroupHeader3.Controls.AddRange(new DevExpress.XtraReports.UI.XRControl[] {
+            this.xrPageBreak1,
             this.xrLabel50,
             this.xrLabel51,
             this.xrLabel54,
@@ -1425,7 +1429,7 @@
             this.xrLabel47,
             this.xrPictureBox9,
             this.xrLabel43});
-            this.GroupHeader3.HeightF = 794.3303F;
+            this.GroupHeader3.HeightF = 205.13F;
             this.GroupHeader3.Name = "GroupHeader3";
             // 
             // DetailReport2
@@ -1697,7 +1701,7 @@
             this.xrLabel89,
             this.xrLabel88,
             this.xrPictureBox21});
-            this.GroupHeader5.HeightF = 136.9503F;
+            this.GroupHeader5.HeightF = 123.1889F;
             this.GroupHeader5.Name = "GroupHeader5";
             // 
             // xrPictureBox17
@@ -1779,6 +1783,16 @@
             this.xrPictureBox21.Name = "xrPictureBox21";
             this.xrPictureBox21.SizeF = new System.Drawing.SizeF(62.49999F, 49.83624F);
             this.xrPictureBox21.Sizing = DevExpress.XtraPrinting.ImageSizeMode.ZoomImage;
+            // 
+            // xrPageBreak1
+            // 
+            this.xrPageBreak1.LocationFloat = new DevExpress.Utils.PointFloat(0F, 0F);
+            this.xrPageBreak1.Name = "xrPageBreak1";
+            // 
+            // xrPageBreak2
+            // 
+            this.xrPageBreak2.LocationFloat = new DevExpress.Utils.PointFloat(0F, 0F);
+            this.xrPageBreak2.Name = "xrPageBreak2";
             // 
             // OrganizationalContextReport
             // 
@@ -1973,5 +1987,7 @@
         private DevExpress.XtraReports.UI.XRTableRow xrTableRow5;
         private DevExpress.XtraReports.UI.XRTableCell xrTableCell11;
         private DevExpress.XtraReports.UI.XRTableCell xrTableCell12;
+        private DevExpress.XtraReports.UI.XRPageBreak xrPageBreak1;
+        private DevExpress.XtraReports.UI.XRPageBreak xrPageBreak2;
     }
 }

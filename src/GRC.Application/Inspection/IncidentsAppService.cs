@@ -2760,17 +2760,163 @@ namespace GRC.Inspection
                     {
                         var bodyPartDataArray = injury.BodyPartData.Split(',').Select(item => item.Trim()).ToArray();
                         var bodyPartDataNames = new List<string>();
+                        var i = 0;
 
                         foreach (var bodypartId in bodyPartDataArray)
                         {
-                            if (int.TryParse(bodypartId, out int injuryBodyPartId))
+                            if(i==0)
                             {
-                                var injuryBodyPart = await _lookup_bodyPartRepository.FirstOrDefaultAsync(injuryBodyPartId);
-                                if (injuryBodyPart != null)
+                                if (int.TryParse(bodypartId, out int injuryBodyPartId))
                                 {
-                                    bodyPartDataNames.Add(injuryBodyPart.BodyName.ToString());
+
+                                    switch (injuryBodyPartId)
+                                    {
+                                        case 1:
+                                            bodyPartDataNames.Add("Head");
+                                            break;
+                                        case 2:
+                                            bodyPartDataNames.Add("Neck");
+                                            break;
+                                        case 3:
+                                            bodyPartDataNames.Add("Face");
+                                            break;
+                                        case 4:
+                                            bodyPartDataNames.Add("Left Shoulder");
+                                            break;
+                                        case 5:
+                                            bodyPartDataNames.Add("Chest");
+                                            break;
+                                        case 6:
+                                            bodyPartDataNames.Add("Right Shoulder");
+                                            break;
+                                        case 7:
+                                            bodyPartDataNames.Add("Left Arm");
+                                            break;
+                                        case 8:
+                                            bodyPartDataNames.Add("Back");
+                                            break;
+                                        case 9:
+                                            bodyPartDataNames.Add("Right Arm");
+                                            break;
+                                        case 10:
+                                            bodyPartDataNames.Add("Left Hand");
+                                            break;
+                                        case 11:
+                                            bodyPartDataNames.Add("Right Hand");
+                                            break;
+                                        case 12:
+                                            bodyPartDataNames.Add("Left Thigh");
+                                            break;
+                                        case 13:
+                                            bodyPartDataNames.Add("Right Thigh");
+                                            break;
+                                        case 14:
+                                            bodyPartDataNames.Add("Left Knee");
+                                            break;
+                                        case 15:
+                                            bodyPartDataNames.Add("Right Knee");
+                                            break;
+                                        case 16:
+                                            bodyPartDataNames.Add("Left Leg");
+                                            break;
+                                        case 17:
+                                            bodyPartDataNames.Add("Right Leg");
+                                            break;
+                                        case 18:
+                                            bodyPartDataNames.Add("Left Foot");
+                                            break;
+                                        case 19:
+                                            bodyPartDataNames.Add("Right Foot");
+                                            break;
+                                        default:
+                                            // Handle unknown harmDataId if necessary
+                                            break;
+                                    }
+
+                                    //var injuryBodyPart = await _lookup_bodyPartRepository.FirstOrDefaultAsync(injuryBodyPartId);
+                                    //if (injuryBodyPart != null)
+                                    //{
+                                    //    bodyPartDataNames.Add(injuryBodyPart.BodyName.ToString());
+                                    //}
                                 }
                             }
+                            else
+                            {
+                                if (int.TryParse(bodypartId, out int injuryBodyPartId))
+                                {
+
+                                    switch (injuryBodyPartId)
+                                    {
+                                        case 1:
+                                            bodyPartDataNames.Add("Head");
+                                            break;
+                                        case 2:
+                                            bodyPartDataNames.Add("Neck");
+                                            break;
+                                        case 3:
+                                            bodyPartDataNames.Add("Face");
+                                            break;
+                                        case 4:
+                                            bodyPartDataNames.Add("Left Shoulder");
+                                            break;
+                                        case 5:
+                                            bodyPartDataNames.Add("Chest");
+                                            break;
+                                        case 6:
+                                            bodyPartDataNames.Add("Right Shoulder");
+                                            break;
+                                        case 7:
+                                            bodyPartDataNames.Add("Left Arm");
+                                            break;
+                                        case 8:
+                                            bodyPartDataNames.Add("Back");
+                                            break;
+                                        case 9:
+                                            bodyPartDataNames.Add("Right Arm");
+                                            break;
+                                        case 10:
+                                            bodyPartDataNames.Add("Left Hand");
+                                            break;
+                                        case 11:
+                                            bodyPartDataNames.Add("Right Hand");
+                                            break;
+                                        case 12:
+                                            bodyPartDataNames.Add("Left Thigh");
+                                            break;
+                                        case 13:
+                                            bodyPartDataNames.Add("Right Thigh");
+                                            break;
+                                        case 14:
+                                            bodyPartDataNames.Add("Left Knee");
+                                            break;
+                                        case 15:
+                                            bodyPartDataNames.Add("Right Knee");
+                                            break;
+                                        case 16:
+                                            bodyPartDataNames.Add("Left Leg");
+                                            break;
+                                        case 17:
+                                            bodyPartDataNames.Add("Right Leg");
+                                            break;
+                                        case 18:
+                                            bodyPartDataNames.Add("Left Foot");
+                                            break;
+                                        case 19:
+                                            bodyPartDataNames.Add("Right Foot");
+                                            break;
+                                        default:
+                                            // Handle unknown harmDataId if necessary
+                                            break;
+                                    }
+
+                                    //var injuryBodyPart = await _lookup_bodyPartRepository.FirstOrDefaultAsync(injuryBodyPartId);
+                                    //if (injuryBodyPart != null)
+                                    //{
+                                    //    bodyPartDataNames.Add(injuryBodyPart.BodyName.ToString());
+                                    //}
+                                }
+                            }
+                            i = i + 1;
                         }
                         injury.BodyPartDataName = string.Join(", ", bodyPartDataNames);
                     }
