@@ -1,8 +1,13 @@
 ﻿@using DevExpress.AspNetCore
 @using GRC.Web.Areas.App.DataSources
 @model GRC.Web.Areas.App.PredefinedReports.IncidentReport;
+@using GRC.Web.Areas.App.Startup
+
 @using DevExpress.AspNetCore.Reporting
 
+@{
+    ViewBag.CurrentPageName = AppPageNames.Common.IncidentReport;
+}
 @section Styles
 {
     <link href="~/SmartAdmin1/css/dx-reporting-skeleton-screen.css" rel="stylesheet" />

@@ -1,0 +1,2536 @@
+﻿
+@using System.Globalization
+@using GRC.Authorization
+@using GRC.Web.Areas.App.Models.Incidents
+@using GRC.Web.Areas.App.Startup
+@using GRC.Web.Areas.App.Views.Incidents.Components.Injury
+@using GRC.Features;
+@model CreateOrEditIncidentViewModel
+@using GRC.Features;
+@{
+    ViewBag.CurrentPageName = AppPageNames.Common.Incidents;
+    var harmList = Model.IncidentHarm;
+
+    // HarmList is an array of strings
+    var harmListString = Model.HarmList as string[]; // Ensure HarmList is an array of strings
+    var showInjuryDetail = false;
+    if (harmListString != null)
+    {
+        long[] longArray = Array.ConvertAll(harmListString, long.Parse);
+        // HarmList of IncidentUserLookupTableDto
+
+        // Define the target IDs to check for
+        var targetIds = new List<long> { 3, 2 };
+
+        // Check if harmListString contains the required IDs
+        var harmListStringContainsTargetIds = harmListString != null && targetIds.Any(id => longArray.Contains(id));
+
+        // Check if harmList contains items with the target IDs
+        var harmListContainsTargetIds = harmList != null && harmList.Count > 0 && targetIds.All(id => harmList.Any(h => h.Id == id));
+
+        // Both conditions must be true
+         showInjuryDetail = harmListStringContainsTargetIds && harmListContainsTargetIds;
+    }
+    // Debugging output
+    // <text>
+    //     harmListString: @string.Join(",", harmListString ?? new string[0])<br />
+    //     harmListStringContainsTargetIds: @harmListStringContainsTargetIds<br />
+    //     harmListContainsTargetIds: @harmListContainsTargetIds<br />
+    //     showInjuryDetail: @showInjuryDetail<br />
+    // </text>
+}
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+@section Scripts
+{
+    <script src="~/lib/digaev-jquery-time-duration-picker-2578b86/src/jquery-time-duration-picker.js" asp-append-version="true"></script>
+
+    <script src="~/lib/jsPlumbTree-master/jsPlumbTree-master/demo/jsplumb-1.7.10.js" asp-append-version="true"></script>
+    <script src="~/lib/jsPlumbTree-master/jsPlumbTree-master/jsplumb-tree.js" asp-append-version="true"></script>
+    <script src="https://atlas.microsoft.com/sdk/javascript/mapcontrol/3/atlas.min.js"></script>
+    <script abp-src="/view-resources/Areas/App/Views/Incidents/CreateOrEdit.js" asp-append-version="true"></script>
+    	<script src="https://unpkg.com/json-form-data@('@')^1.7.0/dist/jsonToFormData.min.js"></script>
+    <script src="/lib/ion.rangeSlider/js/ion.rangeSlider.js" asp-append-version="true"></script>
+
+}
+@section Styles
+{
+    <link rel="stylesheet" href="https://code.jquery.com/ui/1.12.0/themes/smoothness/jquery-ui.css">
+
+    <link rel="stylesheet" href="/lib/ion.rangeSlider/css/ion.rangeSlider.css" asp-append-version="true" />
+
+    <link href="https://atlas.microsoft.com/sdk/javascript/mapcontrol/3/atlas.min.css" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdn.syncfusion.com/ej2/19.4.38/bootstrap.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@@syncfusion/ej2-icons@@19.4.38/styles/bootstrap4.css" />
+    
+    <style>
+    .control-fluid, .container-fluid {
+        padding-right: 15px;
+        padding-left: 15px;
+    }
+
+    .control-content .control-section {
+        border-width: 0px !important;
+    }
+
+    .control-section .control-wrapper {
+        width: 80%;
+        margin: 0 auto;
+        min-width: 185px;
+    }
+
+    .e-bigger .control-section .control-wrapper {
+        width: 100%;
+    }
+
+    .property-section .right-side {
+        padding-left: 10px;
+    }
+
+    .property-section .left-side {
+        padding: 5px;
+        width: 25%
+    }
+
+    .control-styles {
+        padding-top: 30px
+    }
+
+        .file-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 15px;
+            list-style: none;
+            padding: 0;
+        }
+
+        .file-item {
+            position: relative;
+            background: #fff;
+            border-radius: 6px;
+            padding: 15px;
+            text-align: center;
+            box-shadow: 0 1px 15px 1px rgba(69,65,78,.08);
+            transition: all 0.3s ease;
+        }
+
+            .file-item:hover {
+                transform: translateY(-3px);
+                box-shadow: 0 10px 20px rgba(0,0,0,.1);
+            }
+
+        .file-preview {
+            height: 120px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #f8f9fa;
+            border-radius: 4px;
+            margin-bottom: 10px;
+        }
+
+            .file-preview i {
+                font-size: 40px;
+                color: #5d78ff;
+            }
+
+        .preview-img {
+            max-width: 100%;
+            max-height: 120px;
+            border-radius: 4px;
+        }
+
+        .file-name {
+            font-size: 14px;
+            font-weight: 600;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            color: #575962;
+        }
+
+        /* Dropdown positioning */
+        .file-item .dropdown {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            z-index: 10;
+        }
+
+        .dropdown-toggle.btn-icon {
+            width: 26px;
+            height: 26px;
+            padding: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .file-item:hover .dropdown-toggle.btn-icon {
+            opacity: 1;
+        }
+
+        .dropdown-menu {
+            min-width: 150px;
+        }
+
+</style>
+}
+
+
+<div class="subheader">
+    <h1 class="subheader-title">
+        <i class="subheader-icon fas fa-exclamation-circle"></i>  @(Model.Incident.IncidentCategoryId == 1 ? L("Accident") : Model.Incident.IncidentCategoryId == 2 ? @L("NearMiss") : @L("Observation") )
+        <small>
+            <span>
+                @((Model.IsEditMode && (Model.Incident.IncidentCategoryId == 1 || Model.Incident.IncidentCategoryId == 2)) ? (L("EditIncident")) : (Model.IsEditMode && Model.Incident.IncidentCategoryId == 3) ? L("EditObservation") : (Model.Incident.IncidentCategoryId == 1 || Model.Incident.IncidentCategoryId == 2) ? @L("ReportIncident") : @L("ReportObservation")) </span>
+        </small>
+    </h1>
+        <a href="\App\Incidents\Index" class="btn btn-danger btn-sm mt-3 waves-effect waves-themed"><i class="fal fa-arrow-left"></i> @L("Home")</a>
+
+</div>
+<input type="hidden" id="Rtitle"/>
+<div class="row  border">
+    <div class="col-lg-12">
+
+           
+            <div class="panel-container show  mt-3">
+                <form id="IncidentInformationsForm" name="IncidentInformationsForm" role="form" novalidate class="form-validation" enctype="multipart/form-data" action="~/App/Incidents/AddFile">
+
+                    <div class="panel-content">
+
+                        <div id="IncidentInformationsTab">
+                            @if (Model.IsEditMode)
+                            {
+                                <input type="hidden" id="id" name="id" value="@Model.Incident.Id" />
+                            <input type="hidden" id="autoCode" name="CARCode" value="@Model.Incident.AutoCode" />
+
+                            }
+                        
+                        <input type="hidden" id="InvestigationRequired" value="@Model.Incident.InvestigationRequired" />
+
+                        <input type="hidden" name="incidentCategoryId" id="IncidentCategoryId" value="@Model.Incident.IncidentCategoryId" />
+
+                        <input type="hidden" id="Incident_Status" value="@Model.Incident.Status"  name="status" />
+
+                        <div class="accordion accordion-outline" id="js_demo_accordion-3">
+                            <div class="card">
+                                <div class="card-header">
+                                    <a href="javascript:void(0);" class="card-title" data-toggle="collapse" data-target="#js_demo_accordion-3a" aria-expanded="true">
+                                        <i class="fal fa-info-circle width-2 fs-xl"></i>
+                                        @L("GeneralInformation")
+                                        <span class="ml-auto">
+                                            <span class="collapsed-reveal">
+                                                <i class="fal fa-minus fs-xl"></i>
+                                            </span>
+                                            <span class="collapsed-hidden">
+                                                <i class="fal fa-plus fs-xl"></i>
+                                            </span>
+                                        </span>
+                                    </a>
+                                </div>
+
+                                <div id="js_demo_accordion-3a" class="collapse show">
+                                    <div class="card-body">
+                                        @if (Model.Incident.IncidentCategoryId == 1)
+                                        {
+                                            <div class="row">
+                                                <div class="col-md-8">
+                                             <div class="row">
+                                                        <div class="col-md-4">  
+                                                      <div class="form-group">
+                                                        <label class="form-label" for="InternalAuditSchedule_AuditCode">@L("IncidentCode")*</label>
+                                                                <input class="form-control form-control-sm" id="Incident_IncidentCode" placeholder="Auto Generated Id" readonly value="@Model.Incident.AutoCode" type="text" name="incidentCode" />
+                                                    </div>
+                                                    </div>
+                                                        <div class="col-md-4">
+                                                             <div class="form-group">
+                                                        <label class="form-label" for="incidentSubCategoryId">@L("IncidentSubCategory")</label>
+                                                        @Html.DropDownList("incidentSubCategoryId", new SelectList(Model.IncidentIncidentSubCategoryList, "Id", "DisplayName", (Model.IsEditMode ? Model.Incident.IncidentSubCategoryId.ToString() : "")), @L("SelectPlease"), new { @class = "form-control" })
+                                                    </div>
+                                                        @*<label class="form-label" class="form-label" for="incidentCategoryId"></label>*@
+                                                        </div>
+                                                        <div class="col-md-4">
+                                                            <div class="form-group position-relative">
+                                                                <label class="form-label" for="Incident_IncidentDate">
+                                                                    @((Model.Incident.IncidentCategoryId == 1 || Model.Incident.IncidentCategoryId == 2) ? @L("IncidentDate") : @L("ObservationDate"))
+                                                                </label>
+                                                        <input class="form-control m-input date-picker" id="Incident_IncidentDate" type="text" name="incidentDate" value="@Model.Incident.IncidentDate" />
+                                                    </div>
+                                                        </div>
+                                                    </div>    
+                                                    
+                                                     <div class="row">
+                                                        <div class="col-md-4">  
+
+                                                     <div class="form-group">
+                                                                <label class="form-label" for="Incident_Shift">@L("ConcernedDepartment")</label>
+                                                              @Html.DropDownList("organizationUnitId", new SelectList(Model.IncidentOrganizationUnitList, "Value", "Text", @Model.Incident.OrganizationUnitId,"Group.Name"), @L("SelectPlease"), new { @class = "form-control", @required = "required" })
+
+                                                               
+
+                                                    </div>
+                                                    </div>
+                                                        <div class="col-md-4">
+                                                          <div class="form-group">
+                                                        <label class="form-label" for="Incident_Site">@L("Site")</label>
+                                                        <input class="form-control" id="Incident_Site" value="@Model.Incident.Site" type="text" name="site" />
+                                                    </div>  
+                                                    </div>
+                                                    
+                                                        <div class="col-md-4">
+                                                            <div class="form-group">
+
+                                                            <label class="form-label" for="Incident_Shift">@L("Shift")</label>
+                                                            <div id="dropdownTree"></div>
+                                                         
+                                                            <input class="form-control"  id="Incident_Shift" value="@Model.Incident.Shift" type="text" name="shift" />
+
+                                                      
+                                                    </div>
+                                                        </div>
+                                                    </div>
+                                                    <div class="row mt-3">
+                                                        
+                                                        <div class="col-md-4">
+                                                            <div class="form-group position-relative">
+                                                                <label class="form-label" for="Incident_IncidentDate">@L("ReportedDate")</label>
+                                                                <input class="form-control m-input date-picker" id="Incident_ReportedDate" type="text" name="reportedDate" value="@Model.Incident.ReportedDate" />
+                                                            </div>
+                                                        </div>
+                                                       @*  <div class="col-md-4">
+                                                            <div class="form-group position-relative">
+                                                                <label class="form-label" for="Incident_IncidentDate">@L("InvestigationDate")</label>
+                                                                <input class="form-control m-input date-picker" id="Incident_InvestigationDate" type="text" name="ivestigationDate" value="@Model.Incident.InvestigationDate" />
+                                                            </div>
+                                                        </div> *@
+
+                                                        <div class="col-md-4">
+                                                            <div class="form-group">
+                                                                <label class="form-label" for="Incident_Classification">@L("Classification")</label>
+                                                                @Html.DropDownList("classification", new SelectList(Model.IncidentIncidentCategoryList, "Id", "DisplayName", (Model.IsEditMode ? Model.Incident.Classification.ToString() : "")), @L("SelectACategory"), new { @class = "form-control select2-multiple" })
+
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-md-4">
+                                                            <div class="form-group">
+                                                                <label class="form-label" for="Incident_Location">@L("Location")</label>
+                                                                <div class="input-group">
+                                                                    <input class="form-control" id="Incident_Location" value="@Model.Incident.Location" type="text" name="location" />
+                                                                    <div class="input-group-append">
+                                                                        <button class="btn btn-primary waves-effect waves-themed" type="button" id="searchForm"><i class="fal fa-search"></i></button>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-md-4 mt-2">
+                                                            <div class="form-group">
+                                                                <label class="form-label" for="Incident_Location">@L("Latitude")</label>
+                                                                <input class="form-control" id="Incident_Latitude" value="@Model.Incident.Latitude" type="text"  name="latitude" />
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-md-4 mt-2">
+                                                            <div class="form-group">
+                                                                <label class="form-label" for="Incident_Location">@L("Longitude")</label>
+                                                                <input class="form-control" id="Incident_Longitude" value="@Model.Incident.Longitude" type="text"  name="longitude" />
+                                                            </div>
+                                                        </div>
+                                                      
+                                                    </div>
+                                                     <div class="row mt-3">
+                                                    <div class="col-md-12">
+                                                        
+                                                                <div id="map" class="map-container" style="width: 100%;"></div>
+
+                                                        
+                                                        </div>
+                                                    </div>
+                                              </div>
+
+
+                                                <div class="col-md-4">
+                                                    <label class="form-label">@L("Harmresultingfromtheevent")</label>
+                                                    @foreach (var itm in Model.IncidentHarm)
+                                                    {
+                                                        <div class="demo">
+                                                            <div class="custom-control custom-checkbox">
+                                                                <input type="checkbox" name="incidentharm" class="custom-control-input" id="@itm.Id" value="@itm.Id" @Html.Raw((Model.HarmList != null && Model.HarmList.Contains(itm.Id.ToString())) ? "checked=\"checked\"" : "")>
+                                                                <label class="custom-control-label" for="@itm.Id">@itm.DisplayName</label>
+                                                            </div>
+
+                                                        </div>
+                                                    }
+                                                </div>
+
+                                            </div>
+                                           
+
+                                        }
+                                        else 
+                                        {
+                                            <div class="row">
+                                                <div class="col-md-12">
+                                                    <div class="row">
+                                                        <div class="col-md-4">
+                                                            <div class="form-group">
+                                                                <label class="form-label" for="InternalAuditSchedule_AuditCode">
+                                                                    @(Model.Incident.IncidentCategoryId == 2 ? L("IncidentCode") : L("ObservationCode")) *</label>
+                                                                <input class="form-control form-control-sm" id="Incident_IncidentCode" placeholder="Auto Generated Id" readonly value="@Model.Incident.AutoCode" type="text" name="incidentCode" />
+                                                            </div>
+                                                        </div>
+                                                      
+                                                        <div class="col-md-4">
+                                                            <div class="form-group position-relative">
+                                                                <label class="form-label" for="Incident_IncidentDate">@(Model.Incident.IncidentCategoryId == 2 ? L("IncidentDate") : L("ObservationDate"))</label>
+                                                                <input class="form-control m-input date-picker" id="Incident_IncidentDate" type="text" name="incidentDate" value="@Model.Incident.IncidentDate" />
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-md-4">
+
+                                                            <div class="form-group">
+                                                                <label class="form-label" for="Incident_Shift">@L("ConcernedDepartment")</label>
+                                                                @Html.DropDownList("organizationUnitId", new SelectList(Model.IncidentOrganizationUnitList, "Value", "Text", @Model.Incident.OrganizationUnitId, "Group.Name"), @L("SelectPlease"), new { @class = "form-control", @required = "required" })
+
+
+
+                                                            </div>
+                                                        </div>
+                                                    </div>
+
+                                                    <div class="row mt-2">
+                                                      
+                                                        <div class="col-md-4">
+                                                            <div class="form-group">
+                                                                <label class="form-label" for="Incident_Site">@L("Site")</label>
+                                                                <input class="form-control" id="Incident_Site" value="@Model.Incident.Site" type="text" name="site" />
+                                                            </div>
+                                                        </div>
+
+                                                        <div class="col-md-4">
+                                                            <div class="form-group">
+
+                                                                <label class="form-label" for="Incident_Shift">@L("Shift")</label>
+                                                                <div id="dropdownTree"></div>
+
+                                                                <input class="form-control" id="Incident_Shift" value="@Model.Incident.Shift" type="text" name="shift" />
+
+
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-md-4">
+                                                            <div class="form-group position-relative">
+                                                                <label class="form-label" for="Incident_IncidentDate">@L("ReportedDate")</label>
+                                                                <input class="form-control m-input date-picker" id="Incident_ReportedDate" type="text" name="reportedDate" value="@Model.Incident.ReportedDate" />
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <div class="row mt-2">
+
+                                                        <div class="col-md-4">
+                                                            <div class="form-group">
+                                                                <label class="form-label" for="Incident_Location">@L("Location")</label>
+                                                                <div class="input-group">
+                                                                    <input class="form-control" id="Incident_Location" value="@Model.Incident.Location" type="text" name="location" />
+                                                                    <div class="input-group-append">
+                                                                        <button class="btn btn-primary waves-effect waves-themed" type="button" id="searchForm"><i class="fal fa-search"></i></button>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-md-4">
+                                                            <div class="form-group">
+                                                                <label class="form-label" for="Incident_Location">@L("Latitude")</label>
+                                                                <input class="form-control" id="Incident_Latitude" value="@Model.Incident.Latitude" type="text"  name="latitude" />
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-md-4">
+                                                            <div class="form-group">
+                                                                <label class="form-label" for="Incident_Location">@L("Longitude")</label>
+                                                                <input class="form-control" id="Incident_Longitude" value="@Model.Incident.Longitude" type="text"  name="longitude" />
+                                                            </div>
+                                                        </div>
+                                                      
+                                                    </div>
+                                                    <div class="row mt-3">
+                                                        <div class="col-md-12">
+
+                                                            <div id="map" class="map-container" style="width: 100%;"></div>
+
+
+                                                        </div>
+                                                    </div>
+                                                </div>
+
+
+                                                
+                                            </div>
+                                        }
+
+                                       
+                                    </div>
+                                </div>
+                            </div>
+                            @if (Model.Incident.IncidentCategoryId != 3)
+                            {
+                                <div class="card">
+                                    <div class="card-header">
+                                        <a href="javascript:void(0);" class="card-title collapsed" data-toggle="collapse" data-target="#js_demo_accordion-3b" aria-expanded="false">
+                                            <i class="fal fa-audio-description width-2 fs-xl"></i>
+                                            @(Model.Incident.IncidentCategoryId == 1 ? @L("IncidentDescription") : @L("Description"))
+                                            <span class="ml-auto">
+                                                <span class="collapsed-reveal">
+                                                    <i class="fal fa-minus fs-xl"></i>
+                                                </span>
+                                                <span class="collapsed-hidden">
+                                                    <i class="fal fa-plus fs-xl"></i>
+                                                </span>
+                                            </span>
+                                        </a>
+                                    </div>
+                                    <div id="js_demo_accordion-3b" class="collapse">
+                                        <div class="card-body">
+                                            <div id="AllAccident" @((Model.Incident.IncidentSubCategoryId == 3 || Model.Incident.IncidentSubCategoryId == 10) ? "style=display:none" : "")>
+                                                <div class="row">
+                                                    <div class="col-md-4">
+                                                        <div class="form-group">
+                                                            <label class="form-label" for="Incident_Activities">
+                                                                @(Model.Incident.IncidentCategoryId == 1 ? L("IncidentActivities") : L("IncidentActivities1")) </label>
+                                                            <textarea class="form-control" id="Incident_Activities" value="@Model.Incident.Activities" type="text" name="activities">@Model.Incident.Activities</textarea>
+                                                        </div>
+
+
+                                                    </div>
+                                                    <div class="col-md-4">
+                                                        <div class="form-group">
+                                                            <label class="form-label" id="EquipmentLabel" for="Incident_Equipment">@L("IncidentEquipment")</label>
+                                                            <textarea class="form-control" id="Incident_Equipment" value="@Model.Incident.Equipment" type="text" name="equipment">@Model.Incident.Equipment</textarea>
+                                                        </div>
+
+
+                                                    </div>
+                                                    <div class="col-md-4">
+                                                        <div class="form-group">
+                                                            <label class="form-label" id="SafetyMeasuresLabel" for="Incident_SafetyMeasures">@L("SafetyMeasures")</label>
+                                                            <textarea class="form-control" id="Incident_SafetyMeasures" value="@Model.Incident.SafetyMeasures" type="text" name="safetyMeasures">@Model.Incident.SafetyMeasures</textarea>
+                                                        </div>
+
+
+                                                    </div>
+                                                </div>
+                                                
+                                            </div>
+                                           @*  <div id="Assaultdiv" @(Model.Incident.IncidentSubCategoryId == 10 ? "" : "style=display:none")>
+                                                @await Component.InvokeAsync("Assault", new { Id = Convert.ToInt32(Model.Incident.Id) })
+
+                                            </div> *@
+                                            <div id="Transportationdiv">
+                                                @await Component.InvokeAsync("Transportation", new { Id = Convert.ToInt32(Model.Incident.Id) })
+
+                                            </div>
+                                            <div class="row mt-3 mb-4">
+                                                <div class="col-md-12">
+                                                    
+                                                    <div class="form-group">
+                                                        <label class="form-label" for="Incident_WhatHappend">@L("WhatHappend")</label>
+                                                        @if (IsFeatureEnabled(AppFeatures.AIFeature))
+                                                        {
+                                                            <button type="button" class="btn btn-xs btn-outline-secondary  AIbutton waves-effect waves-themed ml-6" style="">
+                                                                Fix Grammar
+                                                            </button>
+                                                        }
+                                                        
+                                                        <textarea rows="12" class="form-control" id="Incident_WhatHappend" value="@Model.Incident.WhatHappend" type="text" name="whatHappend">@Model.Incident.WhatHappend</textarea>
+                                                    </div>
+
+
+                                                </div>
+                                            </div>
+                                            <div class="row mt-3 mb-4">
+                                              <div class="col-md-4">
+                                        <div class="form-group">
+                                        <label class="form-label" for="Incident_WeatherCondition">
+                                                            @(Model.Incident.IncidentCategoryId == 1 ? L("WeatherCondition") : L("WeatherCondition1"))
+                                                        </label>
+                                                       
+                                        @Html.DropDownList("weatherCondition", new SelectList(Model.IncidentWeatherConditionList, "Id", "DisplayName", (Model.IsEditMode ? Model.Incident.WeatherCondition.ToString() : "")), @L("SelectPlease"), new { @class = "form-control select2-multiple" })
+
+                                        </div>
+                                        </div> 
+                                            </div>
+                                            <div class="row">
+                                                <div class="col-md-6" id="AllAccidentdiv" @(Model.Incident.IncidentSubCategoryId == 3 ? "style=display:none" : "")>
+                                                    <label class="form-label" for="Incident_PossibleCause">@L("ProEquip")</label>
+
+                                                    <div class="form-group">
+                                                        <div class="frame-wrap">
+                                                            <label class="form-label pl-2 pr-3" for="Incident_EquipSpecified">@L("EquipSpecified")</label>
+
+                                                            <div class="custom-control custom-radio custom-control-inline">
+                                                                <input type="radio" class="custom-control-input" id="Incident_EquipSpecified1" name="equipSpecified" value="1" @Html.Raw(Model.Incident.EquipSpecified == 1 ? "checked=\"checked\"" : "")>
+                                                                <label class="custom-control-label" for="Incident_EquipSpecified1">@L("Yes")</label>
+                                                            </div>
+                                                            <div class="custom-control custom-radio custom-control-inline">
+                                                                <input type="radio" class="custom-control-input" id="Incident_EquipSpecified2" name="equipSpecified" value="2" @Html.Raw(Model.Incident.EquipSpecified == 2 ? "checked=\"checked\"" : "")>
+                                                                <label class="custom-control-label" for="Incident_EquipSpecified2">@L("No")</label>
+                                                            </div>
+                                                            <div class="custom-control custom-radio custom-control-inline">
+                                                                <input type="radio" class="custom-control-input" id="Incident_EquipSpecified4" name="equipSpecified" value="4" @Html.Raw(Model.Incident.EquipSpecified == 4 ? "checked=\"checked\"" : "")>
+                                                                <label class="custom-control-label" for="Incident_EquipSpecified4">@L("Unverified")</label>
+                                                            </div>
+                                                            <div class="custom-control custom-radio custom-control-inline">
+                                                                <input type="radio" class="custom-control-input" id="Incident_EquipSpecified3" name="equipSpecified" value="3" @Html.Raw(Model.Incident.EquipSpecified == 3 ? "checked=\"checked\"" : "")>
+                                                                <label class="custom-control-label" for="Incident_EquipSpecified3">@L("NA")</label>
+                                                            </div>
+                                                        </div>
+                                                        @*<input class="form-control m-input" id="Incident_EquipSpecified" value="@Model.Incident.EquipSpecified?.ToString(CultureInfo.InvariantCulture)" type="number" name="equipSpecified" />*@
+                                                    </div>
+
+                                                    <div class="form-group">
+                                                        <div class="frame-wrap">
+                                                            <label class="form-label pl-2 pr-3" for="Incident_EquipAvailable">@L("EquipAvailable")</label>
+
+                                                            <div class="custom-control custom-radio custom-control-inline">
+                                                                <input type="radio" class="custom-control-input" id="Incident_EquipAvailable" name="equipAvailable" value="1" @Html.Raw(Model.Incident.EquipAvailable == 1 ? "checked=\"checked\"" : "")>
+                                                                <label class="custom-control-label" for="Incident_EquipAvailable">@L("Yes")</label>
+                                                            </div>
+                                                            <div class="custom-control custom-radio custom-control-inline">
+                                                                <input type="radio" class="custom-control-input" id="Incident_EquipAvailable1" name="equipAvailable" value="2" @Html.Raw(Model.Incident.EquipAvailable == 2 ? "checked=\"checked\"" : "")>
+                                                                <label class="custom-control-label" for="Incident_EquipAvailable1">@L("No")</label>
+                                                            </div>
+                                                            <div class="custom-control custom-radio custom-control-inline">
+                                                                <input type="radio" class="custom-control-input" id="Incident_EquipAvailable3" name="equipAvailable" value="4" @Html.Raw(Model.Incident.EquipAvailable == 4 ? "checked=\"checked\"" : "")>
+                                                                <label class="custom-control-label" for="Incident_EquipAvailable3">@L("Unverified")</label>
+                                                            </div>
+                                                            <div class="custom-control custom-radio custom-control-inline">
+                                                                <input type="radio" class="custom-control-input" id="Incident_EquipAvailable2" name="equipAvailable" value="3" @Html.Raw(Model.Incident.EquipAvailable == 3 ? "checked=\"checked\"" : "")>
+                                                                <label class="custom-control-label" for="Incident_EquipAvailable2">@L("NA")</label>
+                                                            </div>
+                                                        </div>
+                                                        @*<input class="form-control m-input" id="Incident_EquipAvailable" value="@Model.Incident.EquipAvailable?.ToString(CultureInfo.InvariantCulture)" type="number" name="equipAvailable" />*@
+                                                    </div>
+
+                                                    <div class="form-group">
+                                                        <div class="frame-wrap">
+                                                            <label class="form-label pl-2 pr-3" for="Incident_EquipUsed">@L("EquipUsed")</label>
+
+                                                            <div class="custom-control custom-radio custom-control-inline">
+                                                                <input type="radio" class="custom-control-input" id="Incident_EquipUsed" name="equipUsed" value="1" @Html.Raw(Model.Incident.EquipUsed == 1 ? "checked=\"checked\"" : "")>
+                                                                <label class="custom-control-label" for="Incident_EquipUsed">@L("Yes")</label>
+                                                            </div>
+                                                            <div class="custom-control custom-radio custom-control-inline">
+                                                                <input type="radio" class="custom-control-input" id="Incident_EquipUsed1" name="equipUsed" value="2" @Html.Raw(Model.Incident.EquipUsed == 2 ? "checked=\"checked\"" : "")>
+                                                                <label class="custom-control-label" for="Incident_EquipUsed1">@L("No")</label>
+                                                            </div>
+                                                            <div class="custom-control custom-radio custom-control-inline">
+                                                                <input type="radio" class="custom-control-input" id="Incident_EquipUsed3" name="equipUsed" value="4" @Html.Raw(Model.Incident.EquipUsed == 4 ? "checked=\"checked\"" : "")>
+                                                                <label class="custom-control-label" for="Incident_EquipUsed3">@L("Unverified")</label>
+                                                            </div>
+                                                            <div class="custom-control custom-radio custom-control-inline">
+                                                                <input type="radio" class="custom-control-input" id="Incident_EquipUsed2" name="equipUsed" value="3" @Html.Raw(Model.Incident.EquipUsed == 3 ? "checked=\"checked\"" : "")>
+                                                                <label class="custom-control-label" for="Incident_EquipUsed2">@L("NA")</label>
+                                                            </div>
+                                                        </div>
+                                                        @*<input class="form-control m-input" id="Incident_EquipUsed" value="@Model.Incident.EquipUsed?.ToString(CultureInfo.InvariantCulture)" type="number" name="equipUsed" />*@
+                                                    </div>
+
+                                                </div>
+                                                <div class="col-md-6">
+                                                    <div class="dropzone needsclick" id="myDropzone3">
+                                                        <div class="dz-message needsclick">
+                                                            <i class="fal fa-cloud-upload text-muted mb-3"></i> <br>
+                                                            <span class="text-uppercase">Drop files here or click to upload.</span>
+                                                            <br>
+                                                        </div>
+                                                    </div>
+                                                    <p class="mt-2">Note: Uploaded documents can be viewed in the Documents Vault</p>
+
+                                                </div>
+                                            </div>
+
+                                            <div class="row mt-3" >
+                                                
+                                                <div class="col-md-6">
+                                                    <div class="form-group">
+                                                        <label class="form-label" for="Incident_ObservationNotification">@L("IncidentNotified")</label>
+                                                        <div class="custom-control custom-radio custom-control-inline">
+                                                            <input type="radio" class="custom-control-input" value="1" id="Incident_ObservationNotification" name="incidentNotified" @Html.Raw(Model.Incident.IncidentNotified == 1 ? "checked=\"checked\"" : "") >
+                                                            <label class="custom-control-label" for="Incident_ObservationNotification">@L("Yes")</label>
+                                                        </div>
+                                                        <div class="custom-control custom-radio custom-control-inline">
+                                                            <input type="radio" class="custom-control-input" value="2" id="Incident_ObservationNotification1" name="incidentNotified" @Html.Raw(Model.Incident.IncidentNotified == 2 ? "checked=\"checked\"" : "")>
+                                                            <label class="custom-control-label" for="Incident_ObservationNotification1">@L("No")</label>
+                                                        </div>
+                                                         <div class="custom-control custom-radio custom-control-inline">
+                                                            <input type="radio" class="custom-control-input" value="3" id="Incident_ObservationNotification2" name="incidentNotified" @Html.Raw(Model.Incident.IncidentNotified == 3 ? "checked=\"checked\"" : "")>
+                                                            <label class="custom-control-label" for="Incident_ObservationNotification2">@L("NA")</label>
+                                                        </div>
+                                                        @*<input class="form-control m-input" id="Incident_ObservationNotification" value="@Model.Incident.ObservationNotification?.ToString(CultureInfo.InvariantCulture)" type="number" name="observationNotification" />*@
+                                                    </div>
+                                                    <div class="form-group"  @Html.Raw(Model.Incident.IncidentNotified == 1 ? "" : "style=display:none") id="IncidentNotifiedName">
+                                                        <label class="form-label" for="Incident_IncidentNotifiedName">@L("IncidentNotifiedName")</label>
+                                                        @Html.DropDownList("IncidentNotifiedNameList[]", new MultiSelectList(Model.IncidentUserReportList, "Id", "Text", null), new { @class = "form-control", @multiple = "multiple", id = "Incident_IncidentNotifiedName" })
+
+@*                                                         <input class="form-control" id="Incident_IncidentNotifiedName" value="@Model.Incident.IncidentNotifiedName" type="text" name="incidentNotifiedName" />
+ *@                                                    </div>
+
+                                                    <div class="form-group">
+                                                        <label class="form-label" for="Incident_IncidentAnyWitness">@L("IncidentAnyWitness")</label>
+                                                        <div class="custom-control custom-radio custom-control-inline">
+                                                            <input type="radio" class="custom-control-input" value="1" id="Incident_IncidentAnyWitness" name="incidentAnyWitness" @Html.Raw(Model.Incident.IncidentAnyWitness == 1 ? "checked=\"checked\"" : "")>
+                                                            <label class="custom-control-label" for="Incident_IncidentAnyWitness">@L("Yes")</label>
+                                                        </div>
+                                                        <div class="custom-control custom-radio custom-control-inline">
+                                                            <input type="radio" class="custom-control-input" value="2" id="Incident_IncidentAnyWitness1" name="incidentAnyWitness" @Html.Raw(Model.Incident.IncidentAnyWitness == 2 ? "checked=\"checked\"" : "")>
+                                                            <label class="custom-control-label" for="Incident_IncidentAnyWitness1">@L("No")</label>
+                                                        </div>
+                                                         <div class="custom-control custom-radio custom-control-inline">
+                                                            <input type="radio" class="custom-control-input" value="3" id="Incident_IncidentAnyWitness2" name="incidentAnyWitness" @Html.Raw(Model.Incident.IncidentAnyWitness == 3 ? "checked=\"checked\"" : "")>
+                                                            <label class="custom-control-label" for="Incident_IncidentAnyWitness2">@L("NA")</label>
+                                                        </div>
+                                                        @*<input class="form-control m-input" id="Incident_IncidentAnyWitness" value="@Model.Incident.IncidentAnyWitness?.ToString(CultureInfo.InvariantCulture)" type="number" name="incidentAnyWitness" />*@
+                                                    </div>
+                                                    <div class="form-group" @Html.Raw(Model.Incident.IncidentAnyWitness == 1 ? "" : "style=display:none")  id="IncidentWitnessName">
+                                                        <label class="form-label" for="Incident_IncidentWitnessName">@L("IncidentWitnessName")</label>
+                                                        @Html.DropDownList("IncidentWitnessNameList[]", new MultiSelectList(Model.IncidentUserReportList, "Id", "Text", null), new { @class = "form-control", @multiple = "multiple", id = "Incident_IncidentWitnessName" })
+
+@*                                                         <input class="form-control" id="Incident_IncidentWitnessName" value="@Model.Incident.IncidentWitnessName" type="text" name="incidentWitnessName" />
+ *@                                                    </div>
+
+
+                                                    <div class="form-group" @Html.Raw(Model.Incident.IncidentCategoryId == 1 ? "" : "style=display:none")>
+                                                        <label class="form-label" for="Incident_IncidentAnyWitness">@L("PoliceCalled")</label>
+                                                        <div class="custom-control custom-radio custom-control-inline">
+                                                            <input type="radio" class="custom-control-input" value="1" id="Incident_PoliceCalled" name="policeCalled" @Html.Raw(Model.Incident.PoliceCalled == 1 ? "checked=\"checked\"" : "")>
+                                                            <label class="custom-control-label" for="Incident_PoliceCalled">@L("Yes")</label>
+                                                        </div>
+                                                        <div class="custom-control custom-radio custom-control-inline">
+                                                            <input type="radio" class="custom-control-input" value="2" id="Incident_PoliceCalled1" name="policeCalled" @Html.Raw(Model.Incident.PoliceCalled == 2 ? "checked=\"checked\"" : "")>
+                                                            <label class="custom-control-label" for="Incident_PoliceCalled1">@L("No")</label>
+                                                        </div>
+                                                         <div class="custom-control custom-radio custom-control-inline">
+                                                            <input type="radio" class="custom-control-input" value="3" id="Incident_PoliceCalled2" name="policeCalled" @Html.Raw(Model.Incident.PoliceCalled == 3 ? "checked=\"checked\"" : "")>
+                                                            <label class="custom-control-label" for="Incident_PoliceCalled2">@L("NA")</label>
+                                                        </div>
+                                                    </div>
+                                                    <div class="form-group" @Html.Raw((Model.Incident.PoliceCalled == 1 || Model.Incident.IncidentCategoryId == 1) ? "" : "style=display:none") id="PoliceDescription">
+                                                        <label class="form-label" for="Incident_IncidentWitnessName">@L("AnyOtherDetails")</label>
+                                                        <input class="form-control" id="Incident_PoliceDescription" value="@Model.Incident.PoliceDescription" type="text" name="policeDescription" />
+                                                    </div>
+
+                                                </div>
+                                               @*  @if (Model.IsEditMode)
+                                                {
+
+
+
+                                                    <div class="col-md-5">
+                                                        <table id="FileHistoryVersion" class="table m-0 table-sm table-striped table-light table-bordered table-hover w-100 dt-responsive nowrap">
+                                                            <thead>
+                                                                <tr>
+                                                                    <th>@L("FileName")</th>
+
+                                                                    <th>@L("Actions")</th>
+
+                                                                </tr>
+                                                            </thead>
+                                                            <tbody class="fw-bold text-gray-600">
+                                                                @if (Model.MyFiles.Count > 0)
+                                                                {
+                                                                    @foreach (var itm in Model.MyFiles)
+                                                                    {
+                                                                        <tr>
+                                                                            <td>
+
+                                                                                @if (itm.FileExtension == ".docx")
+                                                                                {
+
+                                                                                    <span><img width="20px" src="/images/docx.png" />@itm.FileName</span>
+
+                                                                                }
+                                                                                else if (itm.FileExtension == ".xlsx")
+                                                                                {
+                                                                                    <span><img width="20px" src="/images/xlsx.png" />@itm.FileName</span>
+
+                                                                                }
+                                                                                else if (itm.FileExtension == ".pptx")
+                                                                                {
+
+                                                                                    <span><img width="20px" src="/images/pptx.png" />@itm.FileName</span>
+
+                                                                                }
+                                                                                else if (itm.FileExtension == ".pdf")
+                                                                                {
+
+                                                                                    <span><img width="20px" src="/images/pdf.png" />@itm.FileName</span>
+
+                                                                                }
+                                                                                else
+                                                                                {
+
+                                                                                    <span><img width="20px" src="@itm.URL" />@itm.FileName</span>
+
+                                                                                }
+
+                                                                            </td>
+
+
+                                                                            <td>
+                                                                                <a href="@Url.Action("ViewFile", "Incidents", new { url =@itm.URL  ,ext =@itm.FileExtension })" target="_blank" title="@itm.FileName" class="download mr-2"><i class="fas fa-eye"></i></a>
+
+                                                                                <a href="#" id="@itm.URL" class="delFile"><i class="fas fa-trash-alt"></i></a>
+
+                                                                            </td>
+                                                                            <!--end::Actions-->
+                                                                        </tr>
+
+                                                                    }
+
+                                                                }
+                                                                else
+                                                                {
+                                                                    <tr><td colspan="4" style="text-align:center">No record found</td></tr>
+                                                                }
+                                                            </tbody>
+
+                                                        </table>
+
+                                                    </div>
+                                                } *@
+                                            </div>
+                                           
+                                           
+                                        </div>
+                                        </div>
+                                </div>
+                            }
+                            else
+                            {
+                                <div class="card">
+                                    <div class="card-header">
+                                        <a href="javascript:void(0);" class="card-title collapsed" data-toggle="collapse" data-target="#js_demo_accordion-3b" aria-expanded="false">
+                                            <i class="fal fa-audio-description width-2 fs-xl"></i>
+                                            @(Model.Incident.IncidentCategoryId == 1 ? @L("IncidentDescription") : @L("Description"))
+                                            <span class="ml-auto">
+                                                <span class="collapsed-reveal">
+                                                    <i class="fal fa-minus fs-xl"></i>
+                                                </span>
+                                                <span class="collapsed-hidden">
+                                                    <i class="fal fa-plus fs-xl"></i>
+                                                </span>
+                                            </span>
+                                        </a>
+                                    </div>
+                                    <div id="js_demo_accordion-3b" class="collapse">
+                                        <div class="card-body">
+                                            <div class="frame-wrap">
+                                                <div class="custom-control custom-radio custom-control-inline">
+                                                    <input type="radio" class="custom-control-input" value="2" id="Incident_IsSafe1" name="isSafe" @Html.Raw(Model.Incident.IsSafe == 2 ? "checked=\"checked\"" : "")>
+                                                    <label class="custom-control-label" for="Incident_IsSafe1">@L("UnsafeCondition")</label>
+                                                </div>
+                                                <div class="custom-control custom-radio custom-control-inline">
+                                                    <input type="radio" class="custom-control-input" value="1" id="Incident_IsSafe" name="isSafe" @Html.Raw(Model.Incident.IsSafe == 1 ? "checked=\"checked\"" : "")>
+                                                    <label class="custom-control-label" for="Incident_IsSafe">@L("UnsafeAct")</label>
+                                                </div>
+                                               
+                                                <div class="custom-control custom-radio custom-control-inline">
+                                                    <input type="radio" class="custom-control-input" value="3" id="Incident_IsSafe2" name="isSafe" @Html.Raw((Model.Incident.IsSafe == 3 || Model.Incident.IsSafe == null) ? "checked=\"checked\"" : "")>
+                                                    <label class="custom-control-label" for="Incident_IsSafe2">@L("Both")</label>
+                                                </div>
+                                            </div>
+                                            <div class="row mb-2">
+                                                <div class="col-md-12" id="UnsafeConditionId">
+                                                    <div class="form-group">
+                                                        <label class="form-label" for="incidentUnsafeConditionId">@L("IncidentUnsafeCondition")</label>
+                                                        @Html.DropDownList("UnsafeWorkplaces[]", new MultiSelectList(Model.IncidentIncidentUnsafeConditionList, "Id", "DisplayName", (Model.IsEditMode ? Model.UnsafeConditionList : null)), new { @class = "form-control", @multiple = "multiple", id = "UnsafeWorkplaces" })
+                                                        @*@Html.DropDownList("UnsafeWorkplaces", new SelectList(Model.IncidentIncidentUnsafeConditionList, "Id", "DisplayName", (Model.IsEditMode ? Model.Incident.IncidentUnsafeConditionId.ToString() : "")), @L("SelectAIncidentUnsafeCondition"), new { @class = "form-control", @multiple = "multiple" })*@
+                                                    </div>
+
+
+                                                </div>
+                                            </div>
+                                                <div class="row mb-2">
+                                                <div class="col-md-12" id="UnsafePeopleId">
+                                                   
+
+                                                    <div class="form-group">
+                                                        <label class="form-label" for="incidentUnsafePeopleId">@L("IncidentUnsafePeople")</label>
+                                                        @Html.DropDownList("UnsafePractices[]", new MultiSelectList(Model.IncidentIncidentUnsafePeopleList, "Id", "DisplayName", (Model.IsEditMode ? Model.UnsafePeopleList : null)), new { @class = "form-control", @multiple = "multiple", id = "UnsafePractices" })
+
+
+
+                                                        @*@Html.DropDownList("UnsafePractices", new SelectList(Model.IncidentIncidentUnsafePeopleList, "Id", "DisplayName", (Model.IsEditMode ? Model.Incident.IncidentUnsafePeopleId.ToString() : "")), @L("SelectAIncidentUnsafePeople"), new { @class = "form-control", @multiple = "multiple" })*@
+                                                    </div>
+                                                </div>
+                                             
+                                            </div>
+
+                                            <div class="row">
+                                                <div class="col-md-12">
+                                                    <div class="form-group">
+                                                        <label class="form-label" for="Incident_ObservationSituation">@L("ObservationSituation")</label>
+                                                        <textarea class="form-control" id="Incident_ObservationSituation" value="@Model.Incident.ObservationSituation" name="observationSituation">@Model.Incident.ObservationSituation</textarea>
+                                                    </div>
+                                                </div>
+
+                                            </div>
+
+                                            <div class="row">
+                                                <div class="col-md-12">
+                                                    <div class="form-group">
+                                                        <label class="form-label" for="Incident_ObservationInvolved">@L("ObservationInvolved")</label>
+                                                        @*                                                         <input class="form-control" id="Incident_ObservationInvolved" value="@Model.Incident.ObservationInvolved" type="text" name="observationInvolved" />
+                                                    *@                                                @Html.DropDownList("ObservationInvolvedList[]", new MultiSelectList(Model.IncidentUserReportList, "Id", "Text", null), new { @class = "form-control", @multiple = "multiple", id = "Incident_ObservationInvolved" })
+
+                                                    </div>
+                                                </div>
+
+                                            </div>
+                                            @*   <div class="row">
+                                                <div class="col-md-12">
+                                                    <div class="form-group">
+                                                        <label class="form-label" for="Incident_ObservationLocation">@L("ObservationLocation")</label>
+                                                        <input class="form-control" id="Incident_ObservationLocation" value="@Model.Incident.ObservationLocation" type="text" name="observationLocation" />
+                                                    </div>
+                                                </div>
+
+                                            </div>
+                                            <div class="row">
+                                                <div class="col-md-12">
+                                                    <div class="form-group">
+                                                        <label class="form-label" for="Incident_ObservationShift">@L("ObservationShift")</label>
+                                                        <input class="form-control" id="Incident_ObservationShift" value="@Model.Incident.ObservationShift" type="text" name="observationShift" />
+                                                    </div>
+                                                </div>
+
+                                            </div> *@
+                                            <div class="row">
+                                                <div class="col-md-12">
+                                                    <div class="form-group">
+                                                        <label class="form-label" for="Incident_ObservationWitness">@L("ObservationWitness")</label>
+                                                        <div class="frame-wrap">
+                                                            <div class="custom-control custom-radio custom-control-inline">
+                                                                <input type="radio" class="custom-control-input" value="1" id="Incident_ObservationWitness" name="observationWitness" @Html.Raw(Model.Incident.ObservationWitness == 1 ? "checked=\"checked\"" : "")>
+                                                                <label class="custom-control-label" for="Incident_ObservationWitness">@L("Yes")</label>
+                                                            </div>
+                                                            <div class="custom-control custom-radio custom-control-inline">
+                                                                <input type="radio" class="custom-control-input" value="2" id="Incident_ObservationWitness1" name="observationWitness" @Html.Raw(Model.Incident.ObservationWitness == 2 ? "checked=\"checked\"" : "")>
+                                                                <label class="custom-control-label" for="Incident_ObservationWitness1">@L("No")</label>
+                                                            </div>
+
+                                                        </div>
+                                                        @*<input class="form-control m-input" id="Incident_ObservationWitness" value="@Model.Incident.ObservationWitness?.ToString(CultureInfo.InvariantCulture)" type="number" name="observationWitness" />*@
+                                                    </div>
+                                                </div>
+
+                                            </div>
+                                            <div class="row" @(Model.Incident.ObservationWitness == 1 ? "" : "style=display:none") id="obsWitness">
+                                                <div class="col-md-12">
+                                                    <div class="form-group">
+                                                        <label class="form-label" for="Incident_ObservationWintnessName">@L("ObservationWintnessName")</label>
+                                                        @*                                                         <input class="form-control" id="Incident_ObservationWintnessName" value="@Model.Incident.ObservationWintnessName" type="text" name="observationWintnessName" />
+                                                    *@    @Html.DropDownList("ObservationWintnessList[]", new MultiSelectList(Model.IncidentUserReportList, "Id", "Text", null), new { @class = "form-control", @multiple = "multiple", id = "Incident_ObservationWintnessName" })
+                                                    </div>
+                                                </div>
+
+                                            </div>
+                                            <div class="row mt-3 mb-4">
+                                                <div class="col-md-12">
+
+                                                    <div class="form-group">
+                                                        <label class="form-label" for="Incident_WhatHappend">@L("WhatHappend")</label>
+                                                        @if (IsFeatureEnabled(AppFeatures.AIFeature))
+                                                        {
+
+
+                                                            <button type="button" class="btn btn-xs btn-outline-secondary  AIbutton waves-effect waves-themed ml-6" style="">
+                                                                Fix Grammar
+                                                            </button>
+                                                        }
+                                                        <textarea rows="12" class="form-control" id="Incident_WhatHappend" value="@Model.Incident.WhatHappend" type="text" name="whatHappend">@Model.Incident.WhatHappend</textarea>
+                                                    </div>
+
+
+                                                </div>
+                                              
+                                            </div>
+
+                                            <div class="row">
+                                                <div class="col-md-6">
+                                                    <div class="form-group">
+                                                        <label class="form-label" for="Incident_ObservationWitness">@L("ObservationCommunicated")</label>
+                                                        <div class="frame-wrap">
+                                                            <div class="custom-control custom-radio custom-control-inline">
+                                                                <input type="radio" class="custom-control-input" value="1" id="Incident_ObservationCommunicated" name="observationCommunicated" @Html.Raw(Model.Incident.ObservationCommunicated == 1 ? "checked=\"checked\"" : "")>
+                                                                <label class="custom-control-label" for="Incident_ObservationCommunicated">@L("Yes")</label>
+                                                            </div>
+                                                            <div class="custom-control custom-radio custom-control-inline">
+                                                                <input type="radio" class="custom-control-input" value="2" id="Incident_ObservationCommunicated1" name="observationCommunicated" @Html.Raw(Model.Incident.ObservationCommunicated == 2 ? "checked=\"checked\"" : "")>
+                                                                <label class="custom-control-label" for="Incident_ObservationCommunicated1">@L("No")</label>
+                                                            </div>
+
+                                                        </div>
+                                                        @*<input class="form-control m-input" id="Incident_ObservationWitness" value="@Model.Incident.ObservationWitness?.ToString(CultureInfo.InvariantCulture)" type="number" name="observationWitness" />*@
+                                                    </div>
+                                                </div>
+                                                <div class="col-md-6 mt-4">
+                                                    <div class="dropzone needsclick" id="myDropzone2">
+                                                        <div class="dz-message needsclick">
+                                                            <i class="fal fa-cloud-upload text-muted mb-3"></i> <br>
+                                                            <span class="text-uppercase">Drop files here or click to upload.</span>
+                                                            <br>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="row" @(Model.Incident.ObservationCommunicated == 1 ? "" : "style=display:none") id="obsCom">
+                                                <div class="col-md-12">
+                                                    <div class="form-group">
+                                                        <label class="form-label" for="Incident_ObservationCommunicatedName">@L("ObservationCommunicatedTo")</label>
+                                                        @*                                                         <input class="form-control" id="Incident_ObservationWintnessName" value="@Model.Incident.ObservationWintnessName" type="text" name="observationWintnessName" />
+                                                    *@    @Html.DropDownList("ObservationCommunicatedToList[]", new MultiSelectList(Model.IncidentUserReportList, "Id", "Text", null), new { @class = "form-control", @multiple = "multiple", id = "Incident_ObservationCommunicatedTo" })
+                                                    </div>
+                                                </div>
+
+                                            </div>
+                                           
+                              
+                                            <div class="row">
+                                                <div class="col-md-12">
+                                                    <div class="form-group">
+                                                        <label class="form-label" for="Incident_ObservationNotification">@L("ObservationNotification")</label>
+                                                        <div class="frame-wrap">
+                                                            <div class="custom-control custom-radio custom-control-inline">
+                                                                <input type="radio" class="custom-control-input" id="defaultInline11Radio" value="1" name="observationNotification" @Html.Raw(Model.Incident.ObservationNotification == 1 ? "checked=\"checked\"" : "")>
+                                                                <label class="custom-control-label" for="defaultInline11Radio">@L("Yes")</label>
+                                                            </div>
+                                                            <div class="custom-control custom-radio custom-control-inline">
+                                                                <input type="radio" class="custom-control-input" id="defaultInline12Radio" value="2" name="observationNotification" @Html.Raw(Model.Incident.ObservationNotification == 2 ? "checked=\"checked\"" : "")>
+                                                                <label class="custom-control-label" for="defaultInline12Radio">@L("StayAnonymous")</label>
+                                                            </div>
+
+                                                        </div>
+                                                        @*<input class="form-control m-input" id="Incident_ObservationNotification" value="@Model.Incident.ObservationNotification?.ToString(CultureInfo.InvariantCulture)" type="number" name="observationNotification" />*@
+                                                    </div>
+                                                </div>
+
+                                            </div>
+
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+
+
+                         @*    @if (Model.Incident.IncidentCategoryId == 1 || Model.Incident.IncidentCategoryId == 2)
+                            { *@
+
+                                <div class="card" id="injuryDetail" @(showInjuryDetail ? "" : "style = display:none")>
+                                    <div class="card-header">
+                                        <a href="javascript:void(0);" class="card-title collapsed" data-toggle="collapse" data-target="#js_demo_accordion-3d" aria-expanded="false">
+                                            <i class="fal fa-user-injured width-2 fs-xl"></i>
+                                            @L("InjuryDetail")
+                                            <span class="ml-auto">
+                                                <span class="collapsed-reveal">
+                                                    <i class="fal fa-minus fs-xl"></i>
+                                                </span>
+                                                <span class="collapsed-hidden">
+                                                    <i class="fal fa-plus fs-xl"></i>
+                                                </span>
+                                            </span>
+                                        </a>
+                                    </div>
+                                    <div id="js_demo_accordion-3d" class="collapse">
+                                        <div class="card-body">
+                                            @await Component.InvokeAsync(typeof(InjuryViewComponent), new { Id = Model.Incident.Id == null ? 0 : Model.Incident.Id })
+                                        </div>
+                                    </div>
+                                </div>
+                                @if(Model.Incident.IncidentCategoryId == 1 || Model.Incident.IncidentCategoryId == 2)
+                             {
+                                 <div class="card">
+                                    <div class="card-header">
+                                        <a href="javascript:void(0);" class="card-title collapsed" data-toggle="collapse" data-target="#js_demo_accordion-3e" aria-expanded="false">
+                                            <i class="fal fa-list-ol width-2 fs-xl"></i>
+                                            @L("PossibleDirectCause")
+                                            <span class="ml-auto">
+                                                <span class="collapsed-reveal">
+                                                    <i class="fal fa-minus fs-xl"></i>
+                                                </span>
+                                                <span class="collapsed-hidden">
+                                                    <i class="fal fa-plus fs-xl"></i>
+                                                </span>
+                                            </span>
+                                        </a>
+                                    </div>
+                                    <div id="js_demo_accordion-3e" class="collapse">
+                                        <div class="card-body">
+                                            <div class="form-group">
+                                                <label class="form-label" for="incidentUnsafeConditionId">@L("IncidentUnsafeCondition")</label>
+                                                @Html.DropDownList("UnsafeWorkplaces[]", new MultiSelectList(Model.IncidentIncidentUnsafeConditionList, "Id", "DisplayName", (Model.IsEditMode ? Model.UnsafeConditionList : null)), new { @class = "form-control", @multiple = "multiple", id = "UnsafeWorkplaces" })
+                                                  @*@Html.DropDownList("UnsafeWorkplaces", new SelectList(Model.IncidentIncidentUnsafeConditionList, "Id", "DisplayName", (Model.IsEditMode ? Model.Incident.IncidentUnsafeConditionId.ToString() : "")), @L("SelectAIncidentUnsafeCondition"), new { @class = "form-control", @multiple = "multiple" })*@
+                                            </div>
+
+                                            <div class="form-group">
+                                                <label class="form-label" for="incidentUnsafePeopleId">@L("IncidentUnsafePeople")</label>
+                                                @Html.DropDownList("UnsafePractices[]", new MultiSelectList(Model.IncidentIncidentUnsafePeopleList, "Id", "DisplayName", (Model.IsEditMode ? Model.UnsafePeopleList : null)), new { @class = "form-control", @multiple = "multiple", id = "UnsafePractices" })
+
+                                               
+                                                
+                                                @*@Html.DropDownList("UnsafePractices", new SelectList(Model.IncidentIncidentUnsafePeopleList, "Id", "DisplayName", (Model.IsEditMode ? Model.Incident.IncidentUnsafePeopleId.ToString() : "")), @L("SelectAIncidentUnsafePeople"), new { @class = "form-control", @multiple = "multiple" })*@
+                                            </div>
+                                            <div class="form-group">
+                                                <label class="form-label" for="Incident_PossibleCause">@L("PossibleCause")</label>
+                                                <textarea class="form-control" id="Incident_PossibleCause" value="@Model.Incident.PossibleCause" type="text" name="possibleCause">@Model.Incident.PossibleCause</textarea>
+@*                                                  @Html.DropDownList("PossibleCauseList[]", new MultiSelectList(Model.IncidentPossibleCauseList, "Id", "DisplayName", (Model.IsEditMode ? Model.PossibleCauseList : null)), new { @class = "form-control", @multiple = "multiple", id = "PossibleCauseList" })
+ *@
+</div>
+                                            <div class="form-group">
+                                                <label class="form-label" for="incidentPreventionId">@L("IncidentPrevention")</label>
+                                                @Html.DropDownList("Prevention[]", new MultiSelectList(Model.IncidentIncidentPreventionList, "Id", "DisplayName", (Model.IsEditMode ? Model.PreventionList : null)), new { @class = "form-control", @multiple = "multiple", id = "Prevention" })
+
+                                              
+                                                @*@Html.DropDownList("incidentPreventionId", new SelectList(Model.IncidentIncidentPreventionList, "Id", "DisplayName", (Model.IsEditMode ? Model.Incident.IncidentPreventionId.ToString() : "")), @L("SelectAIncidentPrevention"), new { @class = "form-control", @multiple = "multiple" })*@
+                                            </div>
+                                            <div class="form-group">
+                                                <label class="form-label" for="Incident_PossibleAction">@L("PossibleAction")</label>
+                                                <textarea class="form-control" id="Incident_PossibleAction" value="@Model.Incident.PossibleAction" type="text" name="possibleAction">@Model.Incident.PossibleAction</textarea>
+                                            </div>
+                                        </div>
+                                    </div>
+                             </div>
+                             }
+                                <div class="card afterEdit" @(!Model.Incident.IsSubmit ? "style=display:none" : "")>
+                                    <div class="card-header">
+                                        <a href="javascript:void(0);" class="card-title collapsed" data-toggle="collapse" data-target="#js_demo_accordion-3f" aria-expanded="false">
+                                            <i class="fas fa-search width-2 fs-xl"></i>
+                                            @L("QHSEReview")
+                                            <span class="ml-auto">
+                                                <span class="collapsed-reveal">
+                                                    <i class="fal fa-minus fs-xl"></i>
+                                                </span>
+                                                <span class="collapsed-hidden">
+                                                    <i class="fal fa-plus fs-xl"></i>
+                                                </span>
+                                            </span>
+                                        </a>
+                                    </div>
+                                    <div id="js_demo_accordion-3f" class="collapse">
+                                        <div class="card-body">
+
+                                            <input id="FiveId" value="@Model.Incident.FiveId" type="hidden" name="fiveId" />
+
+                @*<div class="form-group">
+            <label for="assignedToId">@L("User")</label>
+            @Html.DropDownList("assignedToId", new SelectList(Model.IncidentResponceUserList,"Id","DisplayName", (Model.IncidentResponce == null ? "" : Model.IncidentResponce.AssignedToId.ToString())),@L("SelectAUser"), new { @class = "form-control"   })
+        </div>*@
+
+                <div class="row">
+                    <div class="col-md-12">
+                        <div class="form-group">
+                                                    <label class="form-label" for="IncidentResponce_Reportable"> @((Model.Incident.IncidentCategoryId == 1 || Model.Incident.IncidentCategoryId == 2) ? @L("ReportableIncident") : @L("ReportableObservation"))</label>
+                            <div class="frame-wrap">
+                                <div class="custom-control custom-radio custom-control-inline">
+                                                                <input type="radio" class="custom-control-input" id="IncidentResponce_Reportable1" name="reportable" value="1" @Html.Raw(Model.Incident.Reportable == 1 ? "checked=\"checked\"" : "")>
+                                    <label class="custom-control-label" for="IncidentResponce_Reportable1">@L("Yes")</label>
+                                </div>
+                                <div class="custom-control custom-radio custom-control-inline">
+                                                                <input type="radio" class="custom-control-input" id="IncidentResponce_Reportable2" name="reportable" value="2" @Html.Raw(Model.Incident.Reportable == 2 ? "checked=\"checked\"" : "")>
+                                    <label class="custom-control-label" for="IncidentResponce_Reportable2">@L("No")</label>
+                                </div>
+                                                            <div class="custom-control custom-radio custom-control-inline">
+                                                                <input type="radio" class="custom-control-input" id="IncidentResponce_Reportable3" name="reportable" value="3" @Html.Raw(Model.Incident.Reportable == 3 ? "checked=\"checked\"" : "")>
+                                                                <label class="custom-control-label" for="IncidentResponce_Reportable3">@L("NA")</label>
+                                                            </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+                @*<div class="form-group">
+            <label for="IncidentResponce_Reportable">@L("Reportable")</label>
+            <input class="form-control m-input" id="IncidentResponce_Reportable" value="@Model.IncidentResponce.Reportable?.ToString(CultureInfo.InvariantCulture)" type="number" name="reportable"  />
+        </div>*@
+                                            <div class="row mt-2" id="QHSEDetails" @(Model.Incident.Reportable!=1 ? "style=display:none" : "")>
+                    <div class="col-md-4">
+                        <label class="form-label" for="IncidentResponce_ExternalOrganization">@L("ExternalOrganization")</label>
+                                                    <input class="form-control" id="IncidentResponce_ExternalOrganization" value="@Model.Incident.ExternalOrganization" type="text" name="externalOrganization" />
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label" for="IncidentResponce_WhoNoified">@L("Whowasnotified")</label>
+                                                    @Html.DropDownList("WhoNoifiedList[]", new MultiSelectList(Model.IncidentUserReportList, "Id", "Text", null), new { @class = "form-control", @multiple = "multiple", id = "IncidentResponce_WhoNoified" })
+
+@*                                                     <input class="form-control m-input" id="IncidentResponce_WhoNoified" value="@Model.Incident.WhoNoified?.ToString(CultureInfo.InvariantCulture)" type="text" name="whoNoified" />
+ *@                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label" for="IncidentResponce_NotifiedDate">@L("NotificationDate")</label>
+                                                    <input class="form-control m-input date-picker" id="IncidentResponce_NotifiedDate" type="text" name="notifiedDate" value="@Model.Incident.NotifiedDate" />
+                    </div>
+
+
+                </div>
+                <div class="row mt-2" id="AllAccidentdiv">
+                    <div class="col-md-12">
+
+                        <div class="form-group">
+                                                    <label class="form-label" for="IncidentResponce_PriorIncident">@((Model.Incident.IncidentCategoryId == 1 || Model.Incident.IncidentCategoryId == 2) ? @L("PriorIncident") : @L("PriorObservation"))</label>
+                            <div class="frame-wrap">
+                                <div class="custom-control custom-radio custom-control-inline">
+                                                                <input type="radio" class="custom-control-input" id="IncidentResponce_PriorIncident1" name="priorIncident" value="1" @Html.Raw(Model.Incident.PriorIncident == 1 ? "checked=\"checked\"" : "")>
+                                    <label class="custom-control-label" for="IncidentResponce_PriorIncident1">@L("Yes")</label>
+                                </div>
+                                <div class="custom-control custom-radio custom-control-inline">
+                                                                <input type="radio" class="custom-control-input" id="IncidentResponce_PriorIncident2" name="priorIncident" value="2" @Html.Raw(Model.Incident.PriorIncident == 2 ? "checked=\"checked\"" : "")>
+                                    <label class="custom-control-label" for="IncidentResponce_PriorIncident2">@L("No")</label>
+                                </div>
+                                                            <div class="custom-control custom-radio custom-control-inline">
+                                                                <input type="radio" class="custom-control-input" id="IncidentResponce_PriorIncident3" name="priorIncident" value="3" @Html.Raw(Model.Incident.PriorIncident == 3 ? "checked=\"checked\"" : "")>
+                                                                <label class="custom-control-label" for="IncidentResponce_PriorIncident3">@L("Unverified")</label>
+                                                            </div>
+                            </div>
+
+                        </div>
+
+                                                    <div class="form-group" @Html.Raw(Model.Incident.PriorIncident == 1 ? "" : "style=display:none") id="priorIncidentName">
+                                                    <label class="form-label" for="Incident_IncidentNotifiedName">@L("ProvideMoreDetail")</label>
+                                                        <textarea class="form-control" id="Incident_priorIncidentDescription" value="@Model.Incident.PriorIncidentDescription" type="text" name="priorIncidentDescription">@Model.Incident.PriorIncidentDescription</textarea>
+                                                    </div>
+
+                        <div class="form-group mt-2">
+                                                    <label class="form-label" for="IncidentResponce_IncidentCondition">@((Model.Incident.IncidentCategoryId == 1 || Model.Incident.IncidentCategoryId == 2) ? @L("IncidentCondition") : @L("ObservationCondition"))</label>
+                            <div class="frame-wrap">
+                                <div class="custom-control custom-radio custom-control-inline">
+                                                                <input type="radio" class="custom-control-input" id="IncidentResponce_IncidentCondition1" name="incidentCondition" value="1" @Html.Raw(Model.Incident.IncidentCondition == 1 ? "checked=\"checked\"" : "")>
+                                    <label class="custom-control-label" for="IncidentResponce_IncidentCondition1">@L("Yes")</label>
+                                </div>
+                                <div class="custom-control custom-radio custom-control-inline">
+                                                                <input type="radio" class="custom-control-input" id="IncidentResponce_IncidentCondition2" name="incidentCondition" value="2" @Html.Raw(Model.Incident.IncidentCondition == 2 ? "checked=\"checked\"" : "")>
+                                    <label class="custom-control-label" for="IncidentResponce_IncidentCondition2">@L("No")</label>
+                                </div>
+                                <div class="custom-control custom-radio custom-control-inline">
+                                                                <input type="radio" class="custom-control-input" id="IncidentResponce_IncidentCondition3" name="incidentCondition" value="3" @Html.Raw(Model.Incident.IncidentCondition == 3 ? "checked=\"checked\"" : "")>
+                                    <label class="custom-control-label" for="IncidentResponce_IncidentCondition3">@L("Unverified")</label>
+                                </div>
+                            </div>
+
+                        </div>
+
+                                                    <div class="form-group" @Html.Raw(Model.Incident.IncidentCondition == 1 ? "" : "style=display:none") id="incidentConditionName">
+                                                        <label class="form-label" for="Incident_IncidentNotifiedName">@L("ProvideMoreDetail")</label>
+                                                        <textarea class="form-control" id="Incident_IncidentDescription" value="@Model.Incident.ResponseDescription" type="text" name="responseDescription">@Model.Incident.ResponseDescription</textarea>
+                                                    </div>
+
+                        <div class="form-group mt-2">
+                            <label class="form-label" for="IncidentResponce_IncidentRisk">@L("IncidentRisk")</label>
+                            <div class="frame-wrap">
+                                <div class="custom-control custom-radio custom-control-inline">
+                                                                <input type="radio" class="custom-control-input" id="IncidentResponce_IncidentRisk1" name="incidentRisk" value="1" @Html.Raw(Model.Incident.IncidentRisk == 1 ? "checked=\"checked\"" : "")>
+                                    <label class="custom-control-label" for="IncidentResponce_IncidentRisk1">@L("Yes")</label>
+                                </div>
+                                <div class="custom-control custom-radio custom-control-inline">
+                                                                <input type="radio" class="custom-control-input" id="IncidentResponce_IncidentRisk2" name="incidentRisk" value="2" @Html.Raw(Model.Incident.IncidentRisk == 2 ? "checked=\"checked\"" : "")>
+                                    <label class="custom-control-label" for="IncidentResponce_IncidentRisk2">@L("No")</label>
+                                </div>
+
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+                @*<div class="panel-tag">
+            Add an optional header and/or footer within a card.
+        </div>*@
+
+                                        <div class="row mt-2" @Html.Raw((Model.Incident.IncidentCategoryId == 1 || Model.Incident.IncidentCategoryId == 2) ? "" : "style=display:none")>
+                    <div class="col-md-12">
+                        <div class="form-group">
+                            <label class="form-label" for="IncidentResponce_DirectCause">@L("DirectCause")</label>
+                            <div class="frame-wrap">
+                                <div class="custom-control custom-radio custom-control-inline">
+                                                                <input type="radio" class="custom-control-input" id="IncidentResponce_DirectCause1" name="directCause" value="1" @Html.Raw(Model.Incident.DirectCause == 1 ? "checked=\"checked\"" : "")>
+                                    <label class="custom-control-label" for="IncidentResponce_DirectCause1">@L("Yes")</label>
+                                </div>
+                                <div class="custom-control custom-radio custom-control-inline">
+                                                                <input type="radio" class="custom-control-input" id="IncidentResponce_DirectCause2" name="directCause" value="2" @Html.Raw(Model.Incident.DirectCause == 2 ? "checked=\"checked\"" : "")>
+                                    <label class="custom-control-label" for="IncidentResponce_DirectCause2">@L("No")</label>
+                                </div>
+
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+       
+
+                                            <div class="form-group mt-2" @Html.Raw(Model.Incident.IncidentCategoryId == 1 ? "" : "style=display:none")>
+                    <label class="form-label" for="IncidentResponce_LWD">@L("LWD")</label>
+                                                <input class="form-control m-input" id="IncidentResponce_LWD" value="@Model.Incident.LWD?.ToString(CultureInfo.InvariantCulture)" type="number" name="lwd" />
+                </div>
+
+                                            <div class="row mt-2" @Html.Raw(Model.Incident.IncidentCategoryId == 1 ? "" : "style=display:none")>
+                    <div class="col-md-12">
+                        <div class="form-group">
+                            <label class="form-label" for="IncidentResponce_IncidentCostId">@L("IncidentCostId")</label>
+                            <div class="frame-wrap">
+                                <div class="custom-control custom-radio custom-control-inline">
+                                                                <input type="radio" class="custom-control-input" id="IncidentResponce_IncidentCostId1" name="incidentCostId" value="1" @Html.Raw(Model.Incident.IncidentCostId == 1 ? "checked=\"checked\"" : "")>
+                                    <label class="custom-control-label" for="IncidentResponce_IncidentCostId1">@L("Yes")</label>
+                                </div>
+                                <div class="custom-control custom-radio custom-control-inline">
+                                                                <input type="radio" class="custom-control-input" id="IncidentResponce_IncidentCostId2" name="incidentCostId" value="2" @Html.Raw(Model.Incident.IncidentCostId == 2 ? "checked=\"checked\"" : "")>
+                                    <label class="custom-control-label" for="IncidentResponce_IncidentCostId2">@L("No")</label>
+                                </div>
+
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+
+                <div class="row mt-2" @* @Html.Raw((Model.Incident.IncidentCategoryId == 1 || Model.Incident.IncidentCategoryId == 2) ? "" : "style=display:none") *@>
+                    <div class="col-md-12">
+                        <div class="form-group">
+                            <label class="form-label" for="IncidentResponce_InvestigationRequired">@L("InvestigationRequired")</label>
+                            <div class="frame-wrap">
+                                <div class="custom-control custom-radio custom-control-inline">
+                                                                <input type="radio" class="custom-control-input" id="IncidentResponce_InvestigationRequired1" name="investigationRequired" value="1" @Html.Raw(Model.Incident.InvestigationRequired == 1 ? "checked=\"checked\"" : "")>
+                                    <label class="custom-control-label" for="IncidentResponce_InvestigationRequired1">@L("Yes")</label>
+                                </div>
+                                <div class="custom-control custom-radio custom-control-inline">
+                                                                <input type="radio" class="custom-control-input" id="IncidentResponce_InvestigationRequired2" name="investigationRequired" value="2" @Html.Raw(Model.Incident.InvestigationRequired == 2 ? "checked=\"checked\"" : "")>
+                                    <label class="custom-control-label" for="IncidentResponce_InvestigationRequired2">@L("No")</label>
+                                </div>
+
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+                                        <div class="row" id="rca" @Html.Raw(Model.Incident.InvestigationRequired == 2 ? "" : "style=display:none")>
+                    <div class="col-md-12">
+                        <div class="form-group">
+                            <label class="form-label" for="IncidentResponce_RCA">@L("RCA")</label>
+                            <div class="frame-wrap">
+                                <div class="custom-control custom-radio custom-control-inline">
+                                    <input type="radio" class="custom-control-input" id="IncidentResponce_RCA1" name="rca" value="1">
+                                    <label class="custom-control-label" for="IncidentResponce_RCA1">@L("Yes")</label>
+                                </div>
+                                <div class="custom-control custom-radio custom-control-inline">
+                                    <input type="radio" class="custom-control-input" id="IncidentResponce_RCA2" name="rca" value="2">
+                                    <label class="custom-control-label" for="IncidentResponce_RCA2">@L("No")</label>
+                                </div>
+
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+
+
+
+                                        @*         <div class="form-group" id="RCAd" style="display:none">
+                    <label for="IncidentResponce_RCADescription">@L("RCADescription")</label>
+                    <input class="form-control" id="IncidentResponce_RCADescription" value="@Model.IncidentResponce.RCADescription" type="text" name="rcaDescription" />
+                </div> *@
+
+
+
+                <div class="row mt-3">
+                                            @if (IsGranted(AppPermissions.Pages_Todolists_Create))
+                                            {
+                                                <a href="#" style="float:left;" id="@Model.Incident.Id" class="btn btn-primary btn-sm mr-3 addTask"><i class="fa fa-plus"></i>Assign Task</a>
+
+                                            }
+                   
+                    @* <div class="col-md-6">
+                        <label for="IncidentResponce_WhoNoified">@L("WhoNoified")</label>
+                        <input class="form-control m-input" id="IncidentResponce_WhoNoified" value="@Model.IncidentResponce.WhoNoified?.ToString(CultureInfo.InvariantCulture)" type="number" name="whoNoified" />
+                    </div>
+                    <div class="col-md-6">
+                        <label for="IncidentResponce_TargetDate">@L("TargetDate")</label>
+                        <input class="form-control m-input date-picker" id="IncidentResponce_TargetDate" type="text" name="targetDate" value="@Model.IncidentResponce.TargetDate" />
+                    </div> *@
+
+
+                </div>
+                                            <p class="mt-2">Note: Assigned tasks can be viewed in the Task hub</p>
+                @*<div class="form-group">
+
+        </div>*@
+
+                @*<div class="form-group">
+            <label for="IncidentResponce_IncidentCalculatorId">@L("IncidentCalculatorId")</label>
+            <input class="form-control m-input" id="IncidentResponce_IncidentCalculatorId" value="@Model.IncidentResponce.IncidentCalculatorId?.ToString(CultureInfo.InvariantCulture)" type="number" name="incidentCalculatorId" />
+        </div>*@
+
+
+            
+                                        </div>
+                                    </div>
+                                </div>
+                            <div class="card afterEdit" @((Model.Incident.IsSubmit || Model.IsEditMode) ? "" : "style=display:none")>
+                                <div class="card-header">
+                                    <a href="javascript:void(0);" class="card-title collapsed" data-toggle="collapse" data-target="#js_demo_accordion-3g" aria-expanded="false">
+                                        <i class="fas fa-cabinet-filing width-2 fs-xl"></i>
+                                        @L("DocumentVault")
+                                        <span class="ml-auto">
+                                            <span class="collapsed-reveal">
+                                                <i class="fal fa-minus fs-xl"></i>
+                                            </span>
+                                            <span class="collapsed-hidden">
+                                                <i class="fal fa-plus fs-xl"></i>
+                                            </span>
+                                        </span>
+                                    </a>
+                                </div>
+                                <div id="js_demo_accordion-3g" class="collapse">
+                                    <div class="card-body">
+                                        <a id="file-upload" href="#" class="btn btn-xs btn-primary mb-3">
+                                            <em class="icon mi ni-upload-cloud"></em>
+                                            <span>Upload</span>
+                                        </a>
+                                        @if (Model.IsEditMode)
+                                        {
+                                            <div class="col-md-12">
+                                                <div class="container-fluid">
+                                                    <ul class="file-list" id="fileList">
+                                                        @if (Model.MyFiles.Count > 0)
+                                                        {
+                                                            @foreach (var itm in Model.MyFiles)
+                                                            {
+                                                                if (itm.FileExtension == ".pdf")
+                                                                {
+                                                                    <li class="file-item">
+                                                                        <div class="dropdown">
+                                                                            <a href="#" class="dropdown-toggle btn btn-xs btn-icon rounded-circle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                                                                <i class="fal fa-ellipsis-v"></i>
+                                                                            </a>
+                                                                            <div class="dropdown-menu dropdown-menu-right">
+                                                                                <a href="@Url.Action("ViewFile", "Incidents", new { url = @itm.URL, ext = @itm.FileExtension })" target="_blank" title="@itm.FileName" class="dropdown-item download mr-2"><i class="fas fa-eye"></i>View</a>
+
+                                                                               @*  <a class="dropdown-item" href="#"><i class="fal fa-edit mr-2"></i>Rename</a>
+                                                                                <a class="dropdown-item" href="#" onclick="return copyURL('/uploads/Quarterly_Report_2024_Very_Long_Filename.pdf')"><i class="fal fa-copy mr-2"></i>Copy URL</a> *@
+                                                                                <a class="dropdown-item" href="@itm.URL" download><i class="fal fa-download mr-2"></i>Download</a>
+                                                                                <div class="dropdown-divider"></div>
+                                                                                <a href="#" id="@itm.URL" class="dropdown-item text-danger delFile"><i class="fas fa-trash-alt"></i>Delete</a>
+
+                                                                            </div>
+                                                                        </div>
+                                                                        <div class="file-preview">
+                                                                            <i class="fas fa-file-pdf text-danger"></i>
+                                                                        </div>
+                                                                        <span class="file-name" title="@itm.FileName">
+                                                                            @(itm.FileName.Length > 20 ? itm.FileName.Substring(0, 17) + "..." : itm.FileName)
+                                                                        </span>
+                                                                    </li>
+                                                                }
+
+                                                                else if (itm.FileExtension == ".docx")
+                                                                {
+                                                                    <!-- DOCX File -->
+                                                                    <li class="file-item">
+                                                                        <div class="dropdown">
+                                                                            <a href="#" class="dropdown-toggle btn btn-xs btn-icon rounded-circle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                                                                <i class="fal fa-ellipsis-v"></i>
+                                                                            </a>
+                                                                            <div class="dropdown-menu dropdown-menu-right">
+                                                                                <a href="@Url.Action("ViewFile", "Incidents", new { url = @itm.URL, ext = @itm.FileExtension })" target="_blank" title="@itm.FileName" class="dropdown-item download mr-2"><i class="fas fa-eye"></i>View</a>
+
+                                                                                @*  <a class="dropdown-item" href="#"><i class="fal fa-edit mr-2"></i>Rename</a>
+                                                                                <a class="dropdown-item" href="#" onclick="return copyURL('/uploads/Quarterly_Report_2024_Very_Long_Filename.pdf')"><i class="fal fa-copy mr-2"></i>Copy URL</a> *@
+                                                                                <a class="dropdown-item" href="@itm.URL" download><i class="fal fa-download mr-2"></i>Download</a>
+                                                                                <div class="dropdown-divider"></div>
+                                                                                <a href="#" id="@itm.URL" class="dropdown-item text-danger delFile"><i class="fas fa-trash-alt"></i>Delete</a>
+                                                                            </div>
+                                                                        </div>
+                                                                        <div class="file-preview">
+                                                                            <i class="fas fa-file-word text-primary"></i>
+                                                                        </div>
+                                                                        <span class="file-name" title="@itm.FileName">
+                                                                            @(itm.FileName.Length > 20 ? itm.FileName.Substring(0, 17) + "..." : itm.FileName)
+                                                                        </span>
+                                                                    </li>
+                                                                }
+                                                                else if (itm.FileExtension == ".xlsx")
+                                                                {
+                                                                    <!-- XLSX File -->
+                                                                    <li class="file-item">
+                                                                        <div class="dropdown">
+                                                                            <a href="#" class="dropdown-toggle btn btn-xs btn-icon rounded-circle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                                                                <i class="fal fa-ellipsis-v"></i>
+                                                                            </a>
+                                                                            <div class="dropdown-menu dropdown-menu-right">
+                                                                                <a href="@Url.Action("ViewFile", "Incidents", new { url = @itm.URL, ext = @itm.FileExtension })" target="_blank" title="@itm.FileName" class="dropdown-item download mr-2"><i class="fas fa-eye"></i>View</a>
+
+                                                                                @*  <a class="dropdown-item" href="#"><i class="fal fa-edit mr-2"></i>Rename</a>
+                                                                                <a class="dropdown-item" href="#" onclick="return copyURL('/uploads/Quarterly_Report_2024_Very_Long_Filename.pdf')"><i class="fal fa-copy mr-2"></i>Copy URL</a> *@
+                                                                                <a class="dropdown-item" href="@itm.URL" download><i class="fal fa-download mr-2"></i>Download</a>
+                                                                                <div class="dropdown-divider"></div>
+                                                                                <a href="#" id="@itm.URL" class="dropdown-item text-danger delFile"><i class="fas fa-trash-alt"></i>Delete</a>
+                                                                            </div>
+                                                                        </div>
+                                                                        <div class="file-preview">
+                                                                            <i class="fas fa-file-excel text-success"></i>
+                                                                        </div>
+                                                                        <span class="file-name" title="@itm.FileName">
+                                                                            @(itm.FileName.Length > 20 ? itm.FileName.Substring(0, 17) + "..." : itm.FileName)
+                                                                        </span>
+                                                                    </li>
+                                                                }
+                                                                else if (itm.FileExtension == ".pptx")
+                                                                {
+                                                                    <!-- PPTX File -->
+                                                                    <li class="file-item">
+                                                                        <div class="dropdown">
+                                                                            <a href="#" class="dropdown-toggle btn btn-xs btn-icon rounded-circle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                                                                <i class="fal fa-ellipsis-v"></i>
+                                                                            </a>
+                                                                            <div class="dropdown-menu dropdown-menu-right">
+                                                                                <a href="@Url.Action("ViewFile", "Incidents", new { url = @itm.URL, ext = @itm.FileExtension })" target="_blank" title="@itm.FileName" class="dropdown-item download mr-2"><i class="fas fa-eye"></i>View</a>
+
+                                                                                @*  <a class="dropdown-item" href="#"><i class="fal fa-edit mr-2"></i>Rename</a>
+                                                                                <a class="dropdown-item" href="#" onclick="return copyURL('/uploads/Quarterly_Report_2024_Very_Long_Filename.pdf')"><i class="fal fa-copy mr-2"></i>Copy URL</a> *@
+                                                                                <a class="dropdown-item" href="@itm.URL" download><i class="fal fa-download mr-2"></i>Download</a>
+                                                                                <div class="dropdown-divider"></div>
+                                                                                <a href="#" id="@itm.URL" class="dropdown-item text-danger delFile"><i class="fas fa-trash-alt"></i>Delete</a>
+                                                                            </div>
+                                                                        </div>
+                                                                        <div class="file-preview">
+                                                                            <i class="fas fa-file-powerpoint text-success"></i>
+                                                                        </div>
+                                                                        <span class="file-name" title="@itm.FileName">
+                                                                            @(itm.FileName.Length > 20 ? itm.FileName.Substring(0, 17) + "..." : itm.FileName)
+                                                                        </span>
+                                                                    </li>
+                                                                }
+                                                                else
+                                                                {
+                                                                    <!-- Image File -->
+                                                                    <li class="file-item">
+                                                                        <div class="dropdown">
+                                                                            <a href="#" class="dropdown-toggle btn btn-xs btn-icon rounded-circle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                                                                <i class="fal fa-ellipsis-v"></i>
+                                                                            </a>
+                                                                            <div class="dropdown-menu dropdown-menu-right">
+                                                                                <a href="@Url.Action("ViewFile", "Incidents", new { url = @itm.URL, ext = @itm.FileExtension })" target="_blank" title="@itm.FileName" class="dropdown-item download"><i class="fas fa-eye mr-2"></i>View</a>
+
+                                                                                @*  <a class="dropdown-item" href="#"><i class="fal fa-edit mr-2"></i>Rename</a>
+                                                                                <a class="dropdown-item" href="#" onclick="return copyURL('/uploads/Quarterly_Report_2024_Very_Long_Filename.pdf')"><i class="fal fa-copy mr-2"></i>Copy URL</a> *@
+                                                                                <a class="dropdown-item" href="@itm.URL" download><i class="fal fa-download mr-2"></i>Download</a>
+                                                                                <div class="dropdown-divider"></div>
+                                                                                <a href="#" id="@itm.URL" class="dropdown-item text-danger delFile"><i class="fas fa-trash-alt"></i>Delete</a>
+                                                                            </div>
+                                                                        </div>
+                                                                        <div class="file-preview">
+                                                                            <img src="@itm.URL" class="preview-img" alt="@itm.FileName" />
+                                                                        </div>
+                                                                        <span class="file-name" title="@itm.FileName">
+                                                                            @(itm.FileName.Length > 20 ? itm.FileName.Substring(0, 17) + "..." : itm.FileName)
+                                                                        </span>
+                                                                    </li>
+                                                                }
+
+
+                                                            }
+                                                        }
+                                                    </ul>
+                                                </div>
+                                            </div>
+                                        }
+                                    </div>
+                                </div>
+                            </div>
+
+
+                            <div class="card InvestigationEdit" @((Model.Incident.InvestigationRequired == 1 && Model.Incident.IsSubmit) ? "" : "style=display:none")>
+                                    <div class="card-header">
+                                        <a href="javascript:void(0);" class="card-title collapsed" data-toggle="collapse" data-target="#js_demo_accordion-3i" aria-expanded="false">
+                                            <i class="fas fa-book-open width-2 fs-xl"></i>
+                                        @L("InvestigationEvidences")
+                                            <span class="ml-auto">
+                                                <span class="collapsed-reveal">
+                                                    <i class="fal fa-minus fs-xl"></i>
+                                                </span>
+                                                <span class="collapsed-hidden">
+                                                    <i class="fal fa-plus fs-xl"></i>
+                                                </span>
+                                            </span>
+                                        </a>
+                                    </div>
+                                    <div id="js_demo_accordion-3i" class="collapse">
+                                        <div class="card-body">
+                                            <div class="panel-container show">
+                                                <div class="panel-content">
+
+                                                    <ul class="nav nav-tabs" role="tablist">
+                                                        <li class="nav-item"><a class="nav-link active" data-toggle="tab" href="#js_change_pill_justified-1">@L("PositionEvidence")</a></li>
+                                                        <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#js_change_pill_justified-2">@L("PeopleEvidence")</a></li>
+                                                        <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#js_change_pill_justified-3">@L("PartEvidence")</a></li>
+                                                        <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#js_change_pill_justified-4">@L("PaperEvidence")</a></li>
+@*                                                         <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#js_change_pill_justified-5">@L("IncidentCosting")</a></li>
+                                                             <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#js_change_pill_justified-6">@L("IncidentCosting")</a></li>
+                                                             *@
+                                                    </ul>
+                                                    <div class="tab-content py-3">
+                                                        <div class="tab-pane fade show active" id="js_change_pill_justified-1" role="tabpanel">
+                                                            <div class="row">
+
+
+                                                                <div class="col-md-12">
+                                                                    <div class="card border mb-g">
+
+                                                                        <div class="card-body">
+
+
+
+
+                                                                            <div class="row">
+                                                                                <div class="col-md-8">
+                                                                                    <textarea class="form-control" id="Incident_PositionEvidence" value="@Model.Incident.PositionEvidence" name="positionEvidence">@Model.Incident.PositionEvidence</textarea>
+                                                                                </div>
+
+                                                                                <div class="col-md-4">
+                                                    <div class="dropzone needsclick" id="myDropzone1">
+                                                        <div class="dz-message needsclick">
+                                                            <i class="fal fa-cloud-upload text-muted mb-3"></i> <br>
+                                                            <span class="text-uppercase">Drop files here or click to upload.</span>
+                                                            <br>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                                            </div>
+
+
+
+
+                                                                        </div>
+
+
+                                                                    </div>
+                                                                </div>
+
+                    
+
+                                                            </div>
+
+                                                        </div>
+                                                        <div class="tab-pane fade" id="js_change_pill_justified-2" role="tabpanel">
+                                                          
+                                                                    <div class="card border mb-g">
+
+                                                                        <div class="card-body">
+
+
+                                                                                    <div id="kt_repeater_1">
+                                                                                        
+                                                                                            <div data-repeater-list="Repeated4" class="repeat">
+                                                                            @if (Model.PeopleEvidence!=null)
+                                                                            {
+                                                                            @foreach (var itm in Model.PeopleEvidence)
+                                                                            {
+
+                                                                                                <div data-repeater-item="">
+                                                                                                    <div class="row mb-4">
+                                                                                                     
+                                                                                                        <div class="col-md-8">
+
+
+                                                                                                            <div class="form-group">
+                                                                                                                <input class="form-control" id="EmployeeName" value="@itm.Name" type="text" name="name" />
+                                                                                                            </div>
+
+                                                                                                            <div class="form-group">
+                                                                                                                <input class="form-control" id="Statement" value="@itm.Statement" type="text" name="statement" />
+
+                                                                                                            </div>
+
+                                                                                                        </div>
+                                                                                                        <div class="col-lg-4 ">
+                                                                                                            
+                                                    <div class="dropzone needsclick" id="myDropzone10">
+                                                        <div class="dz-message needsclick">
+                                                            <i class="fal fa-cloud-upload text-muted mb-3"></i> <br>
+                                                            <span class="text-uppercase">Drop files here or click to upload.</span>
+                                                            <br>
+                                                        </div>
+                                                  
+                                                </div>
+
+
+
+                                                                                                        </div>
+                                                                                                    </div>
+
+
+                                                                                                </div>
+                                                                                         }
+                                                                                         }
+                                                                                            </div>
+                                                                                        
+                                                                                        <div class="form-row">
+                                                                                            <div class="col-md-4 mb-3">
+                                                                                                <div data-repeater-create="" class="deletebutton btn btn-primary">
+                                                                                                    <i class="la la-plus"></i>Add Another
+                                                                                                </div>
+                                                                                            </div>
+                                                                                        </div>
+                                                                                    </div>
+
+
+
+                                                                        </div>
+
+                                                                
+                                                          
+
+
+
+                                                            </div>
+                                                        </div>
+
+
+                                                        <div class="tab-pane fade" id="js_change_pill_justified-3" role="tabpanel">
+                                                            <div class="row">
+
+
+                                                                <div class="col-md-12">
+                                                                    <div class="card border mb-g">
+
+                                                                        <div class="card-body">
+
+
+
+                                                                            @*<label class="form-label"> Upload evidence </label>*@
+
+                                                                            <div class="row">
+                                                                                <div class="col-md-8">
+                                                                                    <textarea class="form-control" id="Incident_PartEvidence" value="@Model.Incident.PartEvidence" name="partEvidence">@Model.Incident.PartEvidence</textarea>
+                                                                                </div>
+                                                                                <div class="col-md-4">
+                                                    <div class="dropzone needsclick" id="myDropzone4">
+                                                        <div class="dz-message needsclick">
+                                                            <i class="fal fa-cloud-upload text-muted mb-3"></i> <br>
+                                                            <span class="text-uppercase">Drop files here or click to upload.</span>
+                                                            <br>
+                                                        </div>
+                                                    </div>
+                                                </div>
+
+                                                                            </div>
+
+
+
+
+                                                                        </div>
+
+
+                                                                    </div>
+                                                                </div>
+
+
+
+                                                             
+
+                                                            </div>
+
+                                                        </div>
+                                                        <div class="tab-pane fade" id="js_change_pill_justified-4" role="tabpanel">
+                                                            <div class="row">
+
+
+                                                                <div class="col-md-12">
+                                                                    <div class="card border mb-g">
+
+                                                                        <div class="card-body">
+
+
+
+                                                                            @*<label class="form-label"> Upload evidence </label>*@
+
+                                                                            <div class="row">
+                                                                                <div class="col-md-8">
+                                                                                    <textarea class="form-control" id="Incident_PaperEvidence" value="@Model.Incident.PaperEvidence" name="@Model.Incident.PaperEvidence"></textarea>
+                                                                                </div>
+                                                                                   <div class="col-md-4">
+                                                    <div class="dropzone needsclick" id="myDropzone5">
+                                                        <div class="dz-message needsclick">
+                                                            <i class="fal fa-cloud-upload text-muted mb-3"></i> <br>
+                                                            <span class="text-uppercase">Drop files here or click to upload.</span>
+                                                            <br>
+                                                        </div>
+                                                    </div>
+                                                </div>
+
+                                                                            </div>
+
+
+
+
+                                                                        </div>
+
+
+                                                                    </div>
+                                                                </div>
+
+
+
+                                                           
+
+
+
+                                                            </div>
+
+                                                        </div>
+
+                                                    @*     <div class="tab-pane fade" id="js_change_pill_justified-5" role="tabpanel">
+                                                        </div> *@
+
+                                                     @*    <div class="tab-pane fade" id="js_change_pill_justified-6" role="tabpanel">
+                                                          
+
+                                                        </div> *@
+
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        <div class="row mt-3">
+                                            @if (IsGranted(AppPermissions.Pages_Todolists_Create))
+                                            {
+                                                <a href="#" style="float:left;" id="@Model.Incident.Id" class="btn btn-primary btn-sm mr-3 addInvestigationTask"><i class="fa fa-plus"></i>Assign Task</a>
+
+                                            }
+
+
+
+
+                                        </div>
+                                        <p class="mt-2">Note: Assigned tasks can be viewed in the Task hub</p>
+
+                                        </div>
+                                   
+                                </div>
+                                </div>
+
+                            @if (Model.Incident.IncidentCategoryId == 1 || Model.Incident.IncidentCategoryId == 2)
+                         {
+                            <div id="RCADiv" class="card afterEdit" @(Model.Incident.IsSubmit ? "" : "style=display:none")>
+                                <div class="card-header">
+                                    <a href="javascript:void(0);" class="card-title collapsed" data-toggle="collapse" data-target="#js_demo_accordion-3h" aria-expanded="false">
+                                        <i class="fas fa-check-circle width-2 fs-xl"></i>
+                                        @L("RootCauseAnalysisAndRecommendations")
+                                        <span class="ml-auto">
+                                            <span class="collapsed-reveal">
+                                                <i class="fal fa-minus fs-xl"></i>
+                                            </span>
+                                            <span class="collapsed-hidden">
+                                                <i class="fal fa-plus fs-xl"></i>
+                                            </span>
+                                        </span>
+                                    </a>
+                                </div>
+                                <div id="js_demo_accordion-3h" class="collapse">
+                                    <div class="card-body">
+                                        <div class="form-row">
+                                            <div class="col-md-3 viewDiv" @(Model.Incident.FiveId == null ? ("") : ("style=display:none"))>
+                                                <div class="form-group">
+                                                    <button type="button" id="@Model.Incident.FiveId" class="btn btn-sm btn-outline-primary waves-effect waves-themed rcaMethod">
+                                                        <i class="fal fa-eye mr-1"></i>Create 5 Why Analysis
+                                                    </button>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-1  viewDiv" @(Model.Incident.FiveId != null ? ("") : ("style=display:none"))>
+                                                <div class="form-group">
+                                                    <button type="button" id="@Model.Incident.FiveId" class="btn btn-sm btn-outline-primary waves-effect waves-themed viewRCA">
+                                                        <i class="fal fa-eye mr-1"></i>Open
+                                                    </button>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-2 viewDiv" @(Model.Incident.FiveId != null ? ("") : ("style=display:none"))>
+                                                <div class="form-group">
+                                                    <button type="button" class="btn btn-sm btn-outline-primary waves-effect waves-themed mb-3 downloadRCA">
+                                                        <i class="fal fa-download mr-1"></i>Download
+                                                    </button>
+
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div class="form-row">
+                                            <div class="col-md-12">
+
+                                                <div id="WhysTables">
+                                                </div>
+
+
+                                            </div>
+
+                                        </div>
+
+                                        <div class="row">
+                                            <div class="col-md-12">
+                                                <div class="form-group" @* @Html.Raw(Model.Incident.PriorIncident == 1 ? "" : "style=display:none") id="priorIncidentName" *@>
+                                                    <label class="form-label" for="Incident_IncidentNotifiedName">@Html.Raw((Model.Incident.IncidentCategoryId == 1 || Model.Incident.IncidentCategoryId == 2) ? L("ConclusionAndRecommendations") : L("DetailRootCause"))</label>
+                                                    <textarea class="form-control" id="Incident_priorIncidentDescription" value="@Model.Incident.Conclusion" type="text" name="conclusion">@Model.Incident.Conclusion</textarea>
+                                                    </div>
+                                            </div>
+                                        </div>
+                                        <div class="row" @Html.Raw((Model.Incident.IncidentCategoryId == 1 || Model.Incident.IncidentCategoryId == 2) ? "" : "style=display:none")>
+                                            <div class="col-md-12">
+                                                <div class="form-group" @* @Html.Raw(Model.Incident.PriorIncident == 1 ? "" : "style=display:none") id="priorIncidentName" *@>
+                                                    <label class="form-label" for="Incident_IncidentNotifiedName">@L("Comments")</label>
+                                                    <textarea class="form-control" id="Incident_priorIncidentDescription" value="@Model.Incident.Comment" type="text" name="comment">@Model.Incident.Comment</textarea>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div class="row mt-3">
+                                            @if (IsGranted(AppPermissions.Pages_Todolists_Create))
+                                            {
+                                                <a href="#" style="float:left;" id="@Model.Incident.Id" class="btn btn-primary btn-sm mr-3 addInvestigationTask"><i class="fa fa-plus"></i>Assign Task</a>
+
+                                            }
+
+
+
+
+                                        </div>
+                                        <p class="mt-2">Note: Assigned tasks can be viewed in the Task hub</p>
+
+                                    </div>
+
+                                </div>
+                            </div>
+
+                            }
+
+                    else
+                    {
+                                <div id="RCADiv" class="card afterEdit" @((Model.Incident.IsSubmit && Model.Incident.InvestigationRequired == 2) ? "" : "style=display:none")>
+                                    <div class="card-header">
+                                        <a href="javascript:void(0);" class="card-title collapsed" data-toggle="collapse" data-target="#js_demo_accordion-3h" aria-expanded="false">
+                                            <i class="fas fa-check-circle width-2 fs-xl"></i>
+                                            @L("BasicCauseAnalysisAndConclusion")
+                                            <span class="ml-auto">
+                                                <span class="collapsed-reveal">
+                                                    <i class="fal fa-minus fs-xl"></i>
+                                                </span>
+                                                <span class="collapsed-hidden">
+                                                    <i class="fal fa-plus fs-xl"></i>
+                                                </span>
+                                            </span>
+                                        </a>
+                                    </div>
+                                    <div id="js_demo_accordion-3h" class="collapse">
+                                        <div class="card-body">
+                                            
+                                            <div class="row">
+                                                <div class="col-md-12">
+                                                    <div class="form-group" @* @Html.Raw(Model.Incident.PriorIncident == 1 ? "" : "style=display:none") id="priorIncidentName" *@>
+                                                        <label class="form-label" for="Incident_IncidentNotifiedName"> @L("BasicRootCause")</label>
+                                                        <textarea class="form-control" id="Incident_priorIncidentDescription" value="@Model.Incident.Conclusion" type="text" name="conclusion">@Model.Incident.Conclusion</textarea>
+                                                    </div>
+                                                </div>
+                                            </div>
+
+                                            <div class="row mt-3">
+                                                @if (IsGranted(AppPermissions.Pages_Todolists_Create))
+                                                {
+                                                    <a href="#" style="float:left;" id="@Model.Incident.Id" class="btn btn-primary btn-sm mr-3 addInvestigationTask"><i class="fa fa-plus"></i>Assign Task</a>
+
+                                                }
+
+
+
+
+                                            </div>
+                                            <p class="mt-2">Note: Assigned tasks can be viewed in the Task hub</p>
+
+                                        </div>
+
+                                    </div>
+                                </div>
+
+                    }
+
+                            <div class="card afterEdit" @(Model.Incident.IsSubmit ? "" : "style=display:none")>
+                                    <div class="card-header">
+                                        <a href="javascript:void(0);" class="card-title collapsed" data-toggle="collapse" data-target="#js_demo_accordion-3j" aria-expanded="false">
+                                            <i class="fas fa-users width-2 fs-xl"></i>
+                                            @L("InvolvedPersons")
+                                            <span class="ml-auto">
+                                                <span class="collapsed-reveal">
+                                                    <i class="fal fa-minus fs-xl"></i>
+                                                </span>
+                                                <span class="collapsed-hidden">
+                                                    <i class="fal fa-plus fs-xl"></i>
+                                                </span>
+                                            </span>
+                                        </a>
+                                    </div>
+                                    <div id="js_demo_accordion-3j" class="collapse">
+                                        <div class="card-body">
+                                           <div class="mb-g">
+                        <div class="row row-grid no-gutters" id="InvolvedUser">
+                                                    @foreach (var itm in Model.Involved)
+                            {
+                                var profilePicture = "/Profile/GetProfilePictureByUser?userId=" + @itm.Id + "&profilePictureId=" + @itm.ProfilePictureId;
+
+                                <div class="col-2">
+                                    <a href="javascript:void(0);" class="text-center p-3 d-flex flex-column hover-highlight">
+                                        <span class="profile-image rounded-circle d-block m-auto" style="background-image: url('@profilePicture'); background-size: cover;"></span>
+                                        <span class="d-block text-truncate text-muted fs-xs mt-1">@itm.FullName</span>
+                                    </a>
+                                </div>
+                            }
+
+
+
+                        </div>
+                    </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div id="TaskH" class="card afterEdit" @((Model.Incident.IsSubmit  && Model.Incident.TaskCount) ? "" : "style=display:none")>
+                                    <div class="card-header">
+                                        <a href="javascript:void(0);" class="card-title collapsed" data-toggle="collapse" data-target="#js_demo_accordion-3k" aria-expanded="false">
+                                            <i class="fas fa-tasks width-2 fs-xl"></i>
+                                            @L("TaskManagement")
+                                            <span class="ml-auto">
+                                                <span class="collapsed-reveal">
+                                                    <i class="fal fa-minus fs-xl"></i>
+                                                </span>
+                                                <span class="collapsed-hidden">
+                                                    <i class="fal fa-plus fs-xl"></i>
+                                                </span>
+                                            </span>
+                                        </a>
+                                    </div>
+                                    <div id="js_demo_accordion-3k" class="collapse">
+                                        <div class="card-body">
+                                            @if (IsGranted(AppPermissions.Pages_Todolists_Create))
+                                            {
+                                                <a href="#" style="float:left;" id="@Model.Incident.Id" class="btn btn-primary btn-sm mr-3 addTask"><i class="fa fa-plus"></i> @L("CreateNewTask")</a>
+
+                                            }
+                                            <table id="TodolistsTable" class="table m-0 table-sm table-striped table-light table-bordered table-hover w-100">
+                                                <thead>
+                                                    <tr>
+                                                        <th>@L("TaskTitle")</th>
+                                                        <th>@L("TaskDescription")</th>
+
+                                                        <th>@L("DueDate")</th>
+
+                                                        <th>@L("TaskStatus")</th>
+                                                        <th>@L("TaskPriority")</th>
+
+                                                        <th>@L("AssignedTo")</th>
+                                                        <th>@L("Actions")</th>
+                                                    </tr>
+                                                </thead>
+                                            </table>
+
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="card afterEdit" @(Model.Incident.IncidentCostId == 1 ? "" : "style=display:none")>
+                                    <div class="card-header">
+                                        <a href="javascript:void(0);" class="card-title collapsed" data-toggle="collapse" data-target="#js_demo_accordion-3l" aria-expanded="false">
+                                            <i class="fas fa-sack-dollar width-2 fs-xl"></i>
+                                            @L("CostEstimation")
+                                            <span class="ml-auto">
+                                                <span class="collapsed-reveal">
+                                                    <i class="fal fa-minus fs-xl"></i>
+                                                </span>
+                                                <span class="collapsed-hidden">
+                                                    <i class="fal fa-plus fs-xl"></i>
+                                                </span>
+                                            </span>
+                                        </a>
+                                    </div>
+                                    <div id="js_demo_accordion-3l" class="collapse">
+                                        <div class="card-body">
+                                          
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="card showHideClosure" @((Model.Incident.IsSubmit  && Model.Incident.IsTask) ? "" : "style=display:none")>
+                                    <div class="card-header">
+                                        <a href="javascript:void(0);" class="card-title collapsed" data-toggle="collapse" data-target="#js_demo_accordion-3m" aria-expanded="false">
+                                            <i class="fas fa-file-signature width-2 fs-xl"></i>
+                                            @L("ReviewAndClosure")
+                                            <span class="ml-auto">
+                                                <span class="collapsed-reveal">
+                                                    <i class="fal fa-minus fs-xl"></i>
+                                                </span>
+                                                <span class="collapsed-hidden">
+                                                    <i class="fal fa-plus fs-xl"></i>
+                                                </span>
+                                            </span>
+                                        </a>
+                                    </div>
+                                    <div id="js_demo_accordion-3m" class="collapse">
+                                        <div class="card-body">
+                                            <div class="col-md-3  viewDiv" style="display:block">
+                                                <div class="form-group">
+                                                    <button type="button" id="@Model.Incident.Id" class="btn btn-sm btn-outline-primary waves-effect waves-themed communicate">
+                                                       Send for final review and approval
+                                                    </button>
+                                                </div>
+                                            </div>
+
+                                            <div class="row row-grid no-gutters">
+                                                @if (Model.Approver.Count != 0)
+                                                {
+                                                <div class="col-12">
+                                                    <div class="p-3">
+                                                        <h2 class="mb-0 fs-xl">
+                                                            @L("ThisIncidnenthasalreadybeensentto")
+                                                        </h2>
+                                                    </div>
+                                                </div>
+                                                }
+                                                @if (Model.Approver.Count != 0)
+                                                {
+                                                    @foreach (var itm in Model.Approver)
+                                                    {
+                                                        var profilePicture = "/Profile/GetProfilePictureByUser?userId=" + @itm.Id;
+
+                                                        if (itm.Status == 4)
+                                                        {
+                                                            <div class="col-2 ribbon ribbon-top ribbon-ver">
+                                                                <div class="ribbon-target bg-success">
+                                                                    <i class="fa fa-check text-white"></i>
+                                                                </div>
+                                                                <a href="javascript:void(0);" class="text-center p-3 d-flex flex-column hover-highlight">
+                                                                    <span class="profile-image rounded-circle d-block m-auto" style="background-image:url('@profilePicture'); background-size: cover;"></span>
+                                                                    <span class="d-block text-truncate text-muted fs-xs mt-1">@itm.DisplayName</span>
+                                                                    <span class="d-block text-truncate text-muted fs-xs mt-1">@itm.Date.Value.ToString("dd/MM/yyyy")</span>
+
+                                                                </a>
+                                                            </div>
+                                                        }
+                                                        else
+                                                        {
+                                                            <div class="col-2">
+                                                                <a href="javascript:void(0);" class="text-center p-3 d-flex flex-column hover-highlight">
+                                                                    <span class="profile-image rounded-circle d-block m-auto" style="background-image:url('@profilePicture'); background-size: cover;"></span>
+                                                                    <span class="d-block text-truncate text-muted fs-xs mt-1">@itm.DisplayName</span>
+                                                                    <span class="d-block text-truncate text-muted fs-xs mt-1">@itm.Date.Value.ToString("dd/MM/yyyy")</span>
+
+                                                                </a>
+                                                            </div>
+                                                        }
+                                                    }
+                                                }
+
+
+
+                                            </div>
+
+
+                                            <div class="frame-wrap">
+
+                                                <div class="custom-control custom-checkbox custom-control-inline float-right mb-3">
+                                                    <input type="checkbox" class="custom-control-input" value="true" id="isCompleted" name="isCompleted" @Html.Raw(Model.Incident.Status == 4 ? "checked=\"checked\"" : "") @Html.Raw(Model.Incident.Status == 4 ? "disabled=\"disabled\"" : "")>
+                                                    <label class="custom-control-label" for="isCompleted">Mark as Completed</label>
+
+                                                </div>
+
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+
+                          @*   } *@
+
+                            </div>
+                           
+
+
+
+
+
+                        <!--<div class="kt-portlet__foot">
+    <div class="row align-items-center">
+        <div class="col-lg-12">-->
+                        @*<button type="button" id="saveBtn" class="btn btn-success float-right"><i class="fa fa-save"></i> @L("Save")</button>*@
+                        <!--@if (!Model.IsEditMode)
+                {
+                    <button type="button" id="saveAndNewBtn" class="btn btn-success float-right"><i class="fa fa-save"></i> @L("SaveAndNew")</button>
+                }
+            </div>
+        </div>
+    </div>-->
+                      
+                        </div>
+                    </div>
+                    <div>
+                    <button class="btn btn-success float-right ml-auto waves-effect waves-themed mb-3 mt-3" id="Save-incident" type="submit" @Html.Raw( /* && Model.Incident.CreatorUserId == AbpSession.UserId */(Model.Incident.Status==4) ?  "style=display:none" : "")>@L("Save")</button>
+
+                    <div class="frame-wrap">
+                       
+                        <div class="custom-control custom-checkbox custom-control-inline float-right mt-4 mr-3">
+                            <input type="checkbox" class="custom-control-input" value="true" id="isSubmit" name="isSubmit" @Html.Raw(Model.Incident.IsSubmit ? "checked=\"checked\"" : "") @Html.Raw(Model.Incident.IsSubmit ? "disabled=\"disabled\"" : "")>
+                            <label class="custom-control-label" for="isSubmit">Report to QHSE Reviewer</label>
+
+                        </div>
+
+                    </div>
+                    </div>
+               
+                </form>
+           
+            </div>
+        <div class="border-faded border-left-0 border-right-0 border-bottom-0">
+        </div>
+    </div>
+</div>
+
+<script>
+    debugger
+        var isSubmitMap =  "@Model.Incident.IsSubmit" ; // This could be "True" or "False" from the server
+
+    // Convert "True"/"False" to true/false
+    isSubmitMap = (isSubmitMap === "True");
+
+    // Pre-selected tags from the model
+
+  
+    var preselectedNTags = @Html.Raw(Json.Serialize(Model.IncidentNotifiedNameList));
+
+    
+    var preselectedWTags = @Html.Raw(Json.Serialize(Model.IncidentWitnessNameList));
+
+    var preselectedWNTags = @Html.Raw(Json.Serialize(Model.WhoNoifiedList));
+
+    var preselectedOITags = @Html.Raw(Json.Serialize(Model.ObservationInvolvedList));
+
+    var preselectedOWTags = @Html.Raw(Json.Serialize(Model.ObservationWintnessList));
+
+
+    // Add pre-selected tags to Select2
+   
+
+    
+</script>
+
+ @*<div class="kt-content  kt-grid__item kt-grid__item--fluid kt-grid kt-grid--hor">
+
+
+    <div class="kt-subheader kt-grid__item">
+        <div class="@(await GetContainerClass())">
+            <div class="kt-subheader__main">
+                <h3 class="kt-subheader__title">
+                    <span>@(Model.IsEditMode ? (L("EditIncident")) : L("CreateNewIncident"))</span>
+                </h3>
+                <span class="kt-subheader__separator kt-subheader__separator--v"></span>
+                <div class="kt-subheader__breadcrumbs">
+                    <a href="/App/Incidents" class="kt-subheader__breadcrumbs-home"><i class="flaticon2-shelter"></i>&thinsp;@L("Incidents")</a>
+                    <span class="kt-subheader__breadcrumbs-separator"></span>
+                    <a href="javascript:;" class="kt-subheader__breadcrumbs-link kt-subheader__breadcrumbs-link--active">
+                        @(Model.IsEditMode ? (L("Edit")) : L("Create"))
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <div class="@(await GetContainerClass()) kt-grid__item kt-grid__item--fluid">
+        <div class="kt-portlet kt-portlet--mobile">
+            <form name="IncidentInformationsForm" role="form" novalidate class="form-validation">
+                <div class="kt-portlet__body">
+                    <div class="kt-form">
+                        <div id="IncidentInformationsTab">
+                            @if (Model.IsEditMode)
+                            {
+                                <input type="hidden" name="id" value="@Model.Incident.Id" />
+                            }
+
+
+                            <div class="form-group">
+                                <label class="form-label" for="assignee">@L("User")</label>
+                                @Html.DropDownList("assignee", new SelectList(Model.IncidentUserList, "Id", "DisplayName", (Model.IsEditMode ? Model.Incident.Assignee.ToString() : "")), @L("SelectAUser"), new { @class = "form-control", @required = "required" })
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label" for="incidentCategoryId">@L("IncidentCategory")</label>
+                                @Html.DropDownList("incidentCategoryId", new SelectList(Model.IncidentIncidentCategoryList, "Id", "DisplayName", (Model.IsEditMode ? Model.Incident.IncidentCategoryId.ToString() : "")), @L("SelectAIncidentCategory"), new { @class = "form-control", @required = "required" })
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label" for="incidentSubCategoryId">@L("IncidentSubCategory")</label>
+                                @Html.DropDownList("incidentSubCategoryId", new SelectList(Model.IncidentIncidentSubCategoryList, "Id", "DisplayName", (Model.IsEditMode ? Model.Incident.IncidentSubCategoryId.ToString() : "")), @L("SelectAIncidentSubCategory"), new { @class = "form-control" })
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label" for="reportedById">@L("User")</label>
+                                @Html.DropDownList("reportedById", new SelectList(Model.IncidentUserList, "Id", "DisplayName", (Model.IsEditMode ? Model.Incident.ReportedById.ToString() : "")), @L("SelectAUser"), new { @class = "form-control" })
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label" for="employeeId">@L("User")</label>
+                                @Html.DropDownList("employeeId", new SelectList(Model.IncidentUserList, "Id", "DisplayName", (Model.IsEditMode ? Model.Incident.EmployeeId.ToString() : "")), @L("SelectAUser"), new { @class = "form-control" })
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label" for="incidentAnalysisId">@L("IncidentAnalysis")</label>
+                                @Html.DropDownList("incidentAnalysisId", new SelectList(Model.IncidentIncidentAnalysisList, "Id", "DisplayName", (Model.IsEditMode ? Model.Incident.IncidentAnalysisId.ToString() : "")), @L("SelectAIncidentAnalysis"), new { @class = "form-control" })
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label" for="incidentTreatmentId">@L("IncidentTreatment")</label>
+                                @Html.DropDownList("incidentTreatmentId", new SelectList(Model.IncidentIncidentTreatmentList, "Id", "DisplayName", (Model.IsEditMode ? Model.Incident.IncidentTreatmentId.ToString() : "")), @L("SelectAIncidentTreatment"), new { @class = "form-control" })
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label" for="assaultUserId">@L("User")</label>
+                                @Html.DropDownList("assaultUserId", new SelectList(Model.IncidentUserList, "Id", "DisplayName", (Model.IsEditMode ? Model.Incident.AssaultUserId.ToString() : "")), @L("SelectAUser"), new { @class = "form-control" })
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label" for="assaultDepartmentId">@L("OrganizationUnit")</label>
+                                @Html.DropDownList("assaultDepartmentId", new SelectList(Model.IncidentOrganizationUnitList, "Id", "DisplayName", (Model.IsEditMode ? Model.Incident.AssaultDepartmentId.ToString() : "")), @L("SelectAOrganizationUnit"), new { @class = "form-control" })
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label" for="incidentUnsafeConditionId">@L("IncidentUnsafeCondition")</label>
+                                @Html.DropDownList("incidentUnsafeConditionId", new SelectList(Model.IncidentIncidentUnsafeConditionList, "Id", "DisplayName", (Model.IsEditMode ? Model.Incident.IncidentUnsafeConditionId.ToString() : "")), @L("SelectAIncidentUnsafeCondition"), new { @class = "form-control" })
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label" for="incidentUnsafePeopleId">@L("IncidentUnsafePeople")</label>
+                                @Html.DropDownList("incidentUnsafePeopleId", new SelectList(Model.IncidentIncidentUnsafePeopleList, "Id", "DisplayName", (Model.IsEditMode ? Model.Incident.IncidentUnsafePeopleId.ToString() : "")), @L("SelectAIncidentUnsafePeople"), new { @class = "form-control" })
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label" for="incidentPreventionId">@L("IncidentPrevention")</label>
+                                @Html.DropDownList("incidentPreventionId", new SelectList(Model.IncidentIncidentPreventionList, "Id", "DisplayName", (Model.IsEditMode ? Model.Incident.IncidentPreventionId.ToString() : "")), @L("SelectAIncidentPrevention"), new { @class = "form-control" })
+                            </div>
+
+
+
+                            <div class="form-group">
+                                <label class="form-label" for="Incident_Priority">@L("Priority")</label>
+                                <input class="form-control m-input" id="Incident_Priority" value="@Model.Incident.Priority.ToString(CultureInfo.InvariantCulture)" type="number" name="priority" />
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label" for="Incident_Status">@L("Status")</label>
+                                <input class="form-control m-input" id="Incident_Status" value="@Model.Incident.Status.ToString(CultureInfo.InvariantCulture)" type="number" name="status" />
+                            </div>
+
+                            <div class="form-group position-relative">
+                                <label class="form-label" for="Incident_DueDate">@L("DueDate")</label>
+                                <input class="form-control m-input date-picker" id="Incident_DueDate" type="text" name="dueDate" value="@Model.Incident.DueDate" />
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label" for="Incident_IncidentName">@L("IncidentName")</label>
+                                <input class="form-control" id="Incident_IncidentName" value="@Model.Incident.IncidentName" type="text" name="incidentName" required />
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label" for="Incident_IncidentDescription">@L("IncidentDescription")</label>
+                                <input class="form-control" id="Incident_IncidentDescription" value="@Model.Incident.IncidentDescription" type="text" name="incidentDescription" />
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label" for="Incident_NameReportedby">@L("NameReportedby")</label>
+                                <input class="form-control" id="Incident_NameReportedby" value="@Model.Incident.NameReportedby" type="text" name="nameReportedby" />
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label" for="Incident_Location">@L("Location")</label>
+                                <input class="form-control" id="Incident_Location" value="@Model.Incident.Location" type="text" name="location" />
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label" for="Incident_Latitude">@L("Latitude")</label>
+                                <input class="form-control" id="Incident_Latitude" value="@Model.Incident.Latitude" type="text" name="latitude" />
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label" for="Incident_Longitude">@L("Longitude")</label>
+                                <input class="form-control" id="Incident_Longitude" value="@Model.Incident.Longitude" type="text" name="longitude" />
+                            </div>
+
+                            <div class="form-group position-relative">
+                                <label class="form-label" for="Incident_IncidentDate">@L("IncidentDate")</label>
+                                <input class="form-control m-input date-picker" id="Incident_IncidentDate" type="text" name="incidentDate" value="@Model.Incident.IncidentDate" />
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label" for="Incident_Shift">@L("Shift")</label>
+                                <input class="form-control" id="Incident_Shift" value="@Model.Incident.Shift" type="text" name="shift" />
+                            </div>
+
+                            <div class="kt-checkbox-list">
+                                <label class="form-label" for="Incident_IsEmployee" class="kt-checkbox">
+                                    <input id="Incident_IsEmployee" type="checkbox" name="isEmployee" value="true" @Html.Raw(Model.Incident.IsEmployee ? "checked=\"checked\"" : "") />
+                                    @L("IsEmployee")
+                                    <span></span>
+                                </label>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label" for="Incident_EmployeeName">@L("EmployeeName")</label>
+                                <input class="form-control" id="Incident_EmployeeName" value="@Model.Incident.EmployeeName" type="text" name="employeeName" />
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label" for="Incident_DetailInformation">@L("DetailInformation")</label>
+                                <input class="form-control" id="Incident_DetailInformation" value="@Model.Incident.DetailInformation" type="text" name="detailInformation" />
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label" for="Incident_Site">@L("Site")</label>
+                                <input class="form-control" id="Incident_Site" value="@Model.Incident.Site" type="text" name="site" />
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label" for="Incident_Classification">@L("Classification")</label>
+                                <input class="form-control m-input" id="Incident_Classification" value="@Model.Incident.Classification?.ToString(CultureInfo.InvariantCulture)" type="number" name="classification" />
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label" for="Incident_IsSafe">@L("IsSafe")</label>
+                                <input class="form-control m-input" id="Incident_IsSafe" value="@Model.Incident.IsSafe?.ToString(CultureInfo.InvariantCulture)" type="number" name="isSafe" />
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label" for="Incident_ObservationSituation">@L("ObservationSituation")</label>
+                                <input class="form-control" id="Incident_ObservationSituation" value="@Model.Incident.ObservationSituation" type="text" name="observationSituation" />
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label" for="Incident_ObservationInvolved">@L("ObservationInvolved")</label>
+                                <input class="form-control" id="Incident_ObservationInvolved" value="@Model.Incident.ObservationInvolved" type="text" name="observationInvolved" />
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label" for="Incident_ObservationLocation">@L("ObservationLocation")</label>
+                                <input class="form-control" id="Incident_ObservationLocation" value="@Model.Incident.ObservationLocation" type="text" name="observationLocation" />
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label" for="Incident_ObservationShift">@L("ObservationShift")</label>
+                                <input class="form-control" id="Incident_ObservationShift" value="@Model.Incident.ObservationShift" type="text" name="observationShift" />
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label" for="Incident_ObservationWitness">@L("ObservationWitness")</label>
+                                <input class="form-control m-input" id="Incident_ObservationWitness" value="@Model.Incident.ObservationWitness?.ToString(CultureInfo.InvariantCulture)" type="number" name="observationWitness" />
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label" for="Incident_ObservationWintnessName">@L("ObservationWintnessName")</label>
+                                <input class="form-control" id="Incident_ObservationWintnessName" value="@Model.Incident.ObservationWintnessName" type="text" name="observationWintnessName" />
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label" for="Incident_ObservationNotification">@L("ObservationNotification")</label>
+                                <input class="form-control m-input" id="Incident_ObservationNotification" value="@Model.Incident.ObservationNotification?.ToString(CultureInfo.InvariantCulture)" type="number" name="observationNotification" />
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label" for="Incident_Activities">@L("Activities")</label>
+                                <input class="form-control" id="Incident_Activities" value="@Model.Incident.Activities" type="text" name="activities" />
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label" for="Incident_Equipment">@L("Equipment")</label>
+                                <input class="form-control" id="Incident_Equipment" value="@Model.Incident.Equipment" type="text" name="equipment" />
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label" for="Incident_WhatHappend">@L("WhatHappend")</label>
+                                <input class="form-control" id="Incident_WhatHappend" value="@Model.Incident.WhatHappend" type="text" name="whatHappend" />
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label" for="Incident_EquipSpecified">@L("EquipSpecified")</label>
+                                <input class="form-control m-input" id="Incident_EquipSpecified" value="@Model.Incident.EquipSpecified?.ToString(CultureInfo.InvariantCulture)" type="number" name="equipSpecified" />
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label" for="Incident_EquipAvailable">@L("EquipAvailable")</label>
+                                <input class="form-control m-input" id="Incident_EquipAvailable" value="@Model.Incident.EquipAvailable?.ToString(CultureInfo.InvariantCulture)" type="number" name="equipAvailable" />
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label" for="Incident_EquipUsed">@L("EquipUsed")</label>
+                                <input class="form-control m-input" id="Incident_EquipUsed" value="@Model.Incident.EquipUsed?.ToString(CultureInfo.InvariantCulture)" type="number" name="equipUsed" />
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label" for="Incident_IncidentNotified">@L("IncidentNotified")</label>
+                                <input class="form-control m-input" id="Incident_IncidentNotified" value="@Model.Incident.IncidentNotified?.ToString(CultureInfo.InvariantCulture)" type="number" name="incidentNotified" />
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label" for="Incident_IncidentNotifiedName">@L("IncidentNotifiedName")</label>
+                                <input class="form-control" id="Incident_IncidentNotifiedName" value="@Model.Incident.IncidentNotifiedName" type="text" name="incidentNotifiedName" />
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label" for="Incident_IncidentAnyWitness">@L("IncidentAnyWitness")</label>
+                                <input class="form-control m-input" id="Incident_IncidentAnyWitness" value="@Model.Incident.IncidentAnyWitness?.ToString(CultureInfo.InvariantCulture)" type="number" name="incidentAnyWitness" />
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label" for="Incident_IncidentWitnessName">@L("IncidentWitnessName")</label>
+                                <input class="form-control" id="Incident_IncidentWitnessName" value="@Model.Incident.IncidentWitnessName" type="text" name="incidentWitnessName" />
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label" for="Incident_WeatherCondition">@L("WeatherCondition")</label>
+                                <input class="form-control m-input" id="Incident_WeatherCondition" value="@Model.Incident.WeatherCondition?.ToString(CultureInfo.InvariantCulture)" type="number" name="weatherCondition" />
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label" for="Incident_PoliceCalled">@L("PoliceCalled")</label>
+                                <input class="form-control m-input" id="Incident_PoliceCalled" value="@Model.Incident.PoliceCalled?.ToString(CultureInfo.InvariantCulture)" type="number" name="policeCalled" />
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label" for="Incident_PoliceDescription">@L("PoliceDescription")</label>
+                                <input class="form-control" id="Incident_PoliceDescription" value="@Model.Incident.PoliceDescription" type="text" name="policeDescription" />
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label" for="Incident_PossibleCause">@L("PossibleCause")</label>
+                                <input class="form-control" id="Incident_PossibleCauseIncident_PossibleCause" value="@Model.Incident.PossibleCause" type="text" name="possibleCause" />
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label" for="Incident_PossibleAction">@L("PossibleAction")</label>
+                                <input class="form-control" id="Incident_PossibleAction" value="@Model.Incident.PossibleAction" type="text" name="possibleAction" />
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+                <div class="kt-portlet__foot">
+                    <div class="row align-items-center">
+                        <div class="col-lg-12">
+                            <button type="button" id="saveBtn" class="btn btn-success float-right"><i class="fa fa-save"></i> @L("Save")</button>
+                            @if (!Model.IsEditMode)
+                            {
+                                <button type="button" id="saveAndNewBtn" class="btn btn-success float-right"><i class="fa fa-save"></i> @L("SaveAndNew")</button>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>*@
