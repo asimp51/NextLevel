@@ -1,14 +1,19 @@
 ﻿@using DevExpress.AspNetCore
 @using GRC.Web.Areas.App.DataSources
-@model GRC.Web.Areas.App.PredefinedReports.StrategyReport;
+@model GRC.Web.Areas.App.PredefinedReports.ObjectiveReport;
+@using GRC.Web.Areas.App.Startup
+
 @using DevExpress.AspNetCore.Reporting
 
+@* @{
+    ViewBag.CurrentPageName = AppPageNames.Common.IncidentReport;
+} *@
 @section Styles
 {
     <link href="~/SmartAdmin1/css/dx-reporting-skeleton-screen.css" rel="stylesheet" />
     <link rel="stylesheet" abp-href="/view-resources/Areas/App/Views/_Bundles/sample-report.css" asp-append-version="true" />
     <style>
-    .custom-image-item {
+        .custom-image-item {
             background-image: url(data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0idXRmLTgiPz48c3ZnIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIgeG1sbnM6eGxpbms9Imh0dHA6Ly93d3cudzMub3JnLzE5OTkveGxpbmsiIHg9IjBweCIgeT0iMHB4IiB2aWV3Qm94PSIwIDAgMjYgMjYiIHN0eWxlPSJlbmFibGUtYmFja2dyb3VuZDpuZXcgMCAwIDI2IDI2OyIgeG1sOnNwYWNlPSJwcmVzZXJ2ZSI+PHN0eWxlIHR5cGU9InRleHQvY3NzIj4uc3Qwe2ZpbGw6IzNEM0QzRDt9PC9zdHlsZT48Zz48cGF0aCBjbGFzcz0ic3QwIiBkPSJNMjUsN2MwLTAuMi0wLjEtMC42LTAuMy0wLjdDMjQuNiw2LjEsMjQuNCw2LDI0LjIsNkgxNnY1LjdsMS45LDEuN0wyNSw3eiIvPjxwYXRoIGNsYXNzPSJzdDAiIGQ9Ik0xLDIybDE0LDNWMUwxLDRWMjJ6IE04LDEwYzEuNywwLDMsMS44LDMsNGMwLDIuMi0xLjMsNC0zLDRzLTMtMS44LTMtNEM1LDExLjgsNi4zLDEwLDgsMTB6Ii8+PHBhdGggY2xhc3M9InN0MCIgZD0iTTE4LDE1bC0yLTJsMCw4bDguMiwwYzAuMiwwLDAuNC0wLjEsMC42LTAuM2MwLjItMC4yLDAuMi0wLjQsMC4yLTAuNkwyNSw5TDE4LDE1TDE4LDE1eiIvPjxlbGxpcHNlIGNsYXNzPSJzdDAiIGN4PSI4IiBjeT0iMTQiIHJ4PSIyIiByeT0iMyIvPjwvZz48L3N2Zz4NCg==);
             background-repeat: no-repeat;
         }
@@ -19,7 +24,7 @@
 {
     <script src="~/SmartAdmin1/js/vendors.bundle.js" asp-append-version="true"></script>
     <script abp-src="/view-resources/Areas/App/Views/_Bundles/sample-report.js" asp-append-version="true"></script>
-    <script abp-src="/view-resources/Areas/App/Views/Objectives/Index.js" asp-append-version="true"></script>
+    <script abp-src="/view-resources/Areas/App/Views/Incidents/Index.js" asp-append-version="true"></script>
     <script>
 
         function CustomizeMenuActions(s, e) {
@@ -44,7 +49,11 @@
                     disabled: itemDisabled,
                     clickAction: function () {
                         abp.event.trigger('app.SendEmail');
-                     }
+
+                        // debugger
+                        // s.PerformCustomDocumentOperation('someone@test.com')
+                        //     .done((arg) => alert('Document ' + arg.documentId + " : " + arg.message));
+                    }
                 };
                 e.Actions.push(sendViaEmailItem);
             }
@@ -53,6 +62,9 @@
     </script>
 
 }
+
+
+
 
 <br />
 <br />
@@ -97,12 +109,20 @@
         var id = segments.pop();
         var Customdata = {
             UserIds: transformedValues,
-            Type: "StrategyReport",
+            Type: "ObjectiveReport",
             Body: CKEDITOR.instances.description.getData(),
             //Id: id
         }
         DocumentViewer.PerformCustomDocumentOperation(JSON.stringify(Customdata));
 
     })
+
+
+
+    // $(document).on('click', '#sendEmail', function () {
+
+    //     _sendEmailModal.open();
+    // });
+
 
 </script>
