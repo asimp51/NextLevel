@@ -381,8 +381,13 @@ namespace GRC.CAR.Dtos
         public int? ReviewVerificationDuration { get; set; }
 
         public virtual int? ReviewVerificationFrequency { get; set; }
+        
+        public virtual string ContainmentVerificationHistory { get; set; }
+        
+        public virtual string ProposedActionApprovalHistory { get; set; }
+        
 
-
+                    public virtual string ReassignmentHistory { get; set; }
 
     }
 

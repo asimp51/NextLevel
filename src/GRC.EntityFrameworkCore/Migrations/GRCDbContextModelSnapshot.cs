@@ -2900,6 +2900,9 @@ namespace GRC.Migrations
                     b.Property<string>("ConclusionReason")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("ContainmentVerificationHistory")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("CorrectionActionTakekBy")
                         .HasColumnType("nvarchar(max)");
 
@@ -3203,6 +3206,9 @@ namespace GRC.Migrations
                     b.Property<long?>("ProductionOrganizationUnitId")
                         .HasColumnType("bigint");
 
+                    b.Property<string>("ProposedActionApprovalHistory")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("ProposedCorrectionActionValid")
                         .HasColumnType("nvarchar(max)");
 
@@ -3226,6 +3232,9 @@ namespace GRC.Migrations
 
                     b.Property<long?>("ReassignUserId")
                         .HasColumnType("bigint");
+
+                    b.Property<string>("ReassignmentHistory")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("ReferenceCode")
                         .HasColumnType("nvarchar(max)");

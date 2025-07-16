@@ -1946,6 +1946,36 @@ namespace GRC.CAR
                     }
                     input.Status = (int?)Status.ModuleStatusNames.CAR.Reassigned;
 
+                    // Track reassignment history in JSON format
+                    var reassignmentEntry = new
+                    {
+                        UserId = input.ReassignUserId.Value,
+                        DateTime = DateTime.Now,
+                        Reason = !string.IsNullOrEmpty(input.IsAcceptedReason) ? input.IsAcceptedReason : "Reassigned for further action",
+                        ReassignedBy = AbpSession.UserId.Value
+                    };
+
+                    // Parse existing history or create new list
+                    List<object> reassignmentHistory = new List<object>();
+                    if (!string.IsNullOrEmpty(input.ReassignmentHistory))
+                    {
+                        try
+                        {
+                            reassignmentHistory = JsonConvert.DeserializeObject<List<object>>(input.ReassignmentHistory) ?? new List<object>();
+                        }
+                        catch (JsonException)
+                        {
+                            // If JSON is invalid, start fresh
+                            reassignmentHistory = new List<object>();
+                        }
+                    }
+
+                    // Add new entry to history
+                    reassignmentHistory.Add(reassignmentEntry);
+
+                    // Save updated history back to entity
+                    input.ReassignmentHistory = JsonConvert.SerializeObject(reassignmentHistory, Formatting.Indented);
+
                     var user = await UserManager.GetUserByIdAsync(input.ReassignUserId.Value);
                  await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), "You have been assigned the role of administrator for a corrective action", NotificationSeverity.Info);
                 await BackgroundJobManager.EnqueueAsync<CANotificationJob, CANotificationJobArgs>(new CANotificationJobArgs
@@ -2007,9 +2037,55 @@ namespace GRC.CAR
                     Status = (int?)Status.ModuleStatusNames.CAR.Containment,
                     SenderId = AbpSession.UserId
                 });
+
+                // Notification to Management Representative (MR)
+                if (!string.IsNullOrEmpty(input.MRSignature))
+                {
+                    var mrUserId = long.Parse(input.MRSignature);
+                    await BackgroundJobManager.EnqueueAsync<CANotificationJob, CANotificationJobArgs>(new CANotificationJobArgs
+                    {
+                        TenantId = (int?)AbpSession.TenantId,
+                        Corrective = input,
+                        UserId = mrUserId,
+                        NotificationType = 4,
+                        Status = (int?)Status.ModuleStatusNames.CAR.Containment,
+                        SenderId = AbpSession.UserId
+                    });
+                }
+
+                // Notification to Review and Verification user
+                if (input.CorrectionVerificationUserID.HasValue)
+                {
+                    await BackgroundJobManager.EnqueueAsync<CANotificationJob, CANotificationJobArgs>(new CANotificationJobArgs
+                    {
+                        TenantId = (int?)AbpSession.TenantId,
+                        Corrective = input,
+                        UserId = input.CorrectionVerificationUserID.Value,
+                        NotificationType = 4,
+                        Status = (int?)Status.ModuleStatusNames.CAR.Containment,
+                        SenderId = AbpSession.UserId
+                    });
+                }
             }
                 else if (input.Status == (int?)Status.ModuleStatusNames.CAR.Containment && input.ReviewAndVerficationUsers != null)
                 {
+                    // Add containment verification decision to JSON history
+                    var verificationEntry = new {
+                        UserId = AbpSession.UserId,
+                        DateTime = DateTime.Now,
+                        Decision = input.ReviewAndVerificationStatus == 1 ? "Yes" : "No",
+                        DecisionValue = input.ReviewAndVerificationStatus,
+                        VerifiedBy = AbpSession.UserId
+                    };
+                    
+                    List<object> verificationHistory = new List<object>();
+                    if (!string.IsNullOrEmpty(input.ContainmentVerificationHistory))
+                    {
+                        verificationHistory = JsonConvert.DeserializeObject<List<object>>(input.ContainmentVerificationHistory);
+                    }
+                    verificationHistory.Add(verificationEntry);
+                    input.ContainmentVerificationHistory = JsonConvert.SerializeObject(verificationHistory);
+                    
                     if (input.ReviewAndVerificationStatus == 2)
                     {
                         input.Status = (int?)Status.ModuleStatusNames.CAR.ReviewedAndAssigned;
@@ -2023,6 +2099,20 @@ namespace GRC.CAR
                     //   input.ReviewAndVerficationUsers = string.Join(",", input.ReviewAndVerficationUsersList);
                     input.ReviewAndVerficationLastModifiedDate = DateTime.Now;
                     input.ReviewAndVerficationUserId = AbpSession.UserId;
+                    
+                    // Send notification to containment user about the decision
+                    if (input.CorrectionAssignedTo.HasValue)
+                    {
+                        await BackgroundJobManager.EnqueueAsync<CANotificationJob, CANotificationJobArgs>(new CANotificationJobArgs
+                        {
+                            TenantId = (int?)AbpSession.TenantId,
+                            Corrective = input,
+                            UserId = input.CorrectionAssignedTo.Value,
+                            NotificationType = 4,
+                            Status = input.ReviewAndVerificationStatus == 1 ? (int?)Status.ModuleStatusNames.CAR.ContainmentVerification : (int?)Status.ModuleStatusNames.CAR.ReviewedAndAssigned,
+                            SenderId = AbpSession.UserId
+                        });
+                    }
                   
                 //MailMessage mail = new MailMessage
                 //{
@@ -2083,15 +2173,19 @@ namespace GRC.CAR
                 //    From = new MailAddress(usermain.EmailAddress)
                 //};
                 //await _emailSender.SendAsync(mail);
-                await BackgroundJobManager.EnqueueAsync<CANotificationJob, CANotificationJobArgs>(new CANotificationJobArgs
+                // Send notification to Review and Approval user when investigation requires corrective action
+                if (input.IsProposedRequired == 1)
                 {
-                    TenantId = (int?)AbpSession.TenantId,
-                    Corrective = input,
-                    UserId = user.Id,
-                    NotificationType = 4,
-                    Status = (int?)Status.ModuleStatusNames.CAR.ApprovalOfProposedAction,
-                    SenderId = AbpSession.UserId
-                });
+                    await BackgroundJobManager.EnqueueAsync<CANotificationJob, CANotificationJobArgs>(new CANotificationJobArgs
+                    {
+                        TenantId = (int?)AbpSession.TenantId,
+                        Corrective = input,
+                        UserId = user.Id,
+                        NotificationType = 4,
+                        Status = (int?)Status.ModuleStatusNames.CAR.ApprovalOfProposedAction,
+                        SenderId = AbpSession.UserId
+                    });
+                }
             }
             else if (input.Status == (int?)Status.ModuleStatusNames.CAR.ProposedCorrectiveAction && input.StaffSelection != null)
             {
@@ -2125,6 +2219,47 @@ namespace GRC.CAR
                 });
             }
 
+            else if (input.Status == (int?)Status.ModuleStatusNames.CAR.ApprovalOfProposedAction && input.ReviewAndApproveStatus != null)
+            {
+                // Add approval decision to JSON history
+                var approvalEntry = new {
+                    UserId = AbpSession.UserId,
+                    DateTime = DateTime.Now,
+                    Decision = input.ReviewAndApproveStatus == 1 ? "Yes" : "No",
+                    DecisionValue = input.ReviewAndApproveStatus,
+                    ApprovedBy = AbpSession.UserId
+                };
+                
+                List<object> approvalHistory = new List<object>();
+                if (!string.IsNullOrEmpty(input.ProposedActionApprovalHistory))
+                {
+                    approvalHistory = JsonConvert.DeserializeObject<List<object>>(input.ProposedActionApprovalHistory);
+                }
+                approvalHistory.Add(approvalEntry);
+                input.ProposedActionApprovalHistory = JsonConvert.SerializeObject(approvalHistory);
+                
+                // If approved, proceed to implementation
+                if (input.ReviewAndApproveStatus == 1 && input.CorrectiveUserId != null)
+                {
+                    input.Status = (int?)Status.ModuleStatusNames.CAR.CorrectiveActionImplementation;
+                    input.ImplementationModifiedDate = DateTime.Now;
+                    input.CorrectiveActionImplementedBy = AbpSession.UserId;
+                    var user = await UserManager.GetUserByIdAsync(input.CorrectiveUserId.Value);
+                    input.ReviewAndVerificationDate = (input.ReviewVerificationFrequency == 1 ? input.ImplementationModifiedDate.Value.AddDays(input.ReviewVerificationDuration.Value) : input.ReviewVerificationFrequency == 2 ? input.ImplementationModifiedDate.Value.AddDays(7 * input.ReviewVerificationDuration.Value) : input.ImplementationModifiedDate.Value.AddMonths(input.ReviewVerificationDuration.Value));
+
+                    // Send notification to implementor
+                    await BackgroundJobManager.EnqueueAsync<CANotificationJob, CANotificationJobArgs>(new CANotificationJobArgs
+                    {
+                        TenantId = (int?)AbpSession.TenantId,
+                        Corrective = input,
+                        UserId = user.Id,
+                        NotificationType = 4,
+                        Status = (int?)Status.ModuleStatusNames.CAR.CorrectiveActionImplementation,
+                        SenderId = AbpSession.UserId
+                    });
+                }
+                // If not approved, handle rejection logic here if needed
+            }
             else if (input.Status == (int?)Status.ModuleStatusNames.CAR.ApprovalOfProposedAction && input.CorrectiveUserId != null)
                 {
                     input.Status = (int?)Status.ModuleStatusNames.CAR.CorrectiveActionImplementation;
@@ -2156,7 +2291,25 @@ namespace GRC.CAR
             }
                 else if (input.Status == (int?)Status.ModuleStatusNames.CAR.CorrectiveActionImplementation && input.ReviewAndVerificationUserId != null)
                 {
-                    if (input.IsEffective == 1)
+                    // Check if this is the implementation submission (when IsEffective is null/not set yet)
+                    if (input.IsEffective == null && input.ReviewAndVerificationUserId != null)
+                    {
+                        // Send notification to Review and Verification user when implementation is submitted
+                        var reviewUser = await UserManager.GetUserByIdAsync(input.ReviewAndVerificationUserId.Value);
+                        await BackgroundJobManager.EnqueueAsync<CANotificationJob, CANotificationJobArgs>(new CANotificationJobArgs
+                        {
+                            TenantId = (int?)AbpSession.TenantId,
+                            Corrective = input,
+                            UserId = reviewUser.Id,
+                            NotificationType = 4,
+                            Status = (int?)Status.ModuleStatusNames.CAR.Verification,
+                            SenderId = AbpSession.UserId
+                        });
+                        
+                        // Change status to Verification
+                        input.Status = (int?)Status.ModuleStatusNames.CAR.Verification;
+                    }
+                    else if (input.IsEffective == 1)
                     {
                         var user = await UserManager.GetUserByIdAsync(input.CreatorUserId.Value);
                         var usermain = await UserManager.GetUserByIdAsync(AbpSession.UserId.Value);

@@ -250,6 +250,21 @@ namespace GRC.CAR
         [ForeignKey("ReassignUserId")]
 		public User ReassignUserFk { get; set; }
 		
+		/// <summary>
+		/// JSON string containing reassignment history with userId, datetime, and reason for each reassignment
+		/// </summary>
+		public virtual string ReassignmentHistory { get; set; }
+		
+		/// <summary>
+		/// JSON string containing containment verification history with userId, datetime, and decision for each verification
+		/// </summary>
+		public virtual string ContainmentVerificationHistory { get; set; }
+		
+		/// <summary>
+		/// JSON string containing proposed action approval history with userId, datetime, and decision for each approval
+		/// </summary>
+		public virtual string ProposedActionApprovalHistory { get; set; }
+		
 		public virtual long? CorrectionAssignedTo { get; set; }
 		
         [ForeignKey("CorrectionAssignedTo")]

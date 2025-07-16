@@ -10,8 +10,7 @@
 ////}
 
 (function ($) {
-    Dropzone.autoDiscover = false;
-    Dropzone.options.myDropzone = false;
+    // Dropzone removed - using new file upload system
     $(function () {
         var _correctiveActionsService = abp.services.app.correctiveActions;
         var _$applicationCommentsesTable = $('#Attachement');
@@ -51,163 +50,12 @@
             return $state;
         }
 
-        const dropzones = []
-        $('.cardrop').each(function (i, el) {
-            debugger;
-            const name = 'g_' + $(el).data('field')
-            var myDropzone = new Dropzone(el, {
-                url: "/App/CorrectiveActions/AddFile",
-                autoProcessQueue: false,
-                uploadMultiple: true,
-                parallelUploads: 10,
-                maxFiles: 10,
-                paramName: name,
-                addRemoveLinks: true,
-                init: function () {
-                    debugger;
-                    var thisDropzone = this;
-
-                    //Call the action method to load the images from the server
-                    if ($("#id").val() != "") {
-                        $.getJSON(abp.appPath + "App/CorrectiveActions/GetAttachments/?id=" + $("#id").val()).done(function (data) {
-                            if (data.result != '') {
-                                debugger;
-                                $.each(data.result, function (index, item) {
-                                    //// Create the mock file:
-                                    var mockFile = {
-                                        name: item.fileName,
-                                        size: item.fileSize,
-                                    };
-                                    if (el.id == "myDropzone" && item.status == 1) {
-                                        // Call the default addedfile event handler
-                                        thisDropzone.emit("addedfile", mockFile);
-
-                                        // And optionally show the thumbnail of the file:
-                                        thisDropzone.emit("thumbnail", mockFile, item.filePath);
-                                        // the following line already exists
-                                        if (thisDropzone.options.addRemoveLinks) {
-
-                                            /* NEW PART */
-                                            mockFile._openLink = el.createElement("<a class=\"dz-open\" href=\"javascript:undefined;\">Open File</a>");
-                                            mockFile._openLink.addEventListener("click", function (e) {
-                                                e.preventDefault();
-                                                e.stopPropagation();
-                                                window.open(abp.appPath + item.filePath);
-                                            });
-                                        }
-                                    }
-                                    /* END OF NEW PART */
-
-                                    // the following lines already exist
-                                    //        file._removeLink = Dropzone.createElement("<a class=\"dz-remove\" href=\"javascript:undefined;\">" + this.options.dictRemoveFile + "</a>");
-                                    //       file._removeLink.addEventListener("click", function (e) {
-                                    // If you use the maxFiles option, make sure you adjust it to the
-                                    // correct amount:
-                                    //var existingFileCount = 1; // The number of files already uploaded
-                                    //myDropzone.options.maxFiles = myDropzone.options.maxFiles - existingFileCount;
-                                });
-                            }
-                        });
-                    }
-                }
-
-
-
-            })
-            dropzones.push(myDropzone)
-        })
+        // Dropzone code removed - using new file upload system
 
 
 
 
-        //var myDropzone = $("#myDropzone").dropzone({
-        //    url: "/App/CorrectiveActions/AddFile",
-        //    autoProcessQueue: false,
-        //    autoDiscover: false,
-        //    uploadMultiple: false,
-        //    parallelUploads: 5,
-        //    maxFiles: 10,
-        //    paramName: name,
-        //    addRemoveLinks: true,
-        //    chunking: true,
-        //    retryChunks: true,
-        //    parallelChunkUploads: true,
-        //    //   acceptedFiles: ".png,.jpg,.gif,.bmp,.jpeg,.pdf",// use this to restrict file type
-
-        //    //headers: {
-        //    //    "X-XSRF-TOKEN": abp.security.antiForgery.getToken()
-        //    //},
-        //    // The setting up of the dropzone
-        //    //    init: function () {
-        //    //        myDropzone = this;
-        //    //        this.on("sending", function (file, xhr, formData) {
-        //    //            if (!_$documentManagementInformationForm.valid()) {
-        //    //                return;
-        //    //            }
-
-        //    //            var MemberedEditor = [];// $('#MemberedAuditCriteria').find('option').map(function () { return this.value }).get().join(", ");
-
-        //    //            $("#ViewAndChangeRights :selected").each(function () {
-        //    //                MemberedEditor.push(this.value);
-        //    //            });
-        //    //            var MemberedViewer = [];// $('#MemberedAuditCriteria').find('option').map(function () { return this.value }).get().join(", ");
-
-        //    //            $("#ViewRights :selected").each(function () {
-        //    //                MemberedViewer.push(this.value);
-        //    //            });
-        //    //            var MemberedReviewer = [];// $('#MemberedAuditCriteria').find('option').map(function () { return this.value }).get().join(", ");
-
-        //    //            $("#ReviewRights :selected").each(function () {
-        //    //                MemberedReviewer.push(this.value);
-        //    //            });
-        //    //            var documentManagement = _$documentManagementInformationForm.serializeFormToObject();
-
-        //    //            $.each(documentManagement, function (key, el) {
-        //    //                formData.append(key, el);
-        //    //            });
-        //    //            //var data = _$documentManagementInformationForm.serializeArray();
-        //    //            //$.each(data, function (key, el) {
-        //    //            //    formData.append(el.name, el.value);
-        //    //            //});
-        //    //            //formData.append("MemberedEditor", MemberedEditor);
-        //    //            //formData.append("MemberedViewer", MemberedViewer);
-        //    //            //formData.append("MemberedReviewer", MemberedReviewer);
-
-        //    //            //formData.MemberedEditor = MemberedEditor;
-        //    //            //formData.MemberedViewer = MemberedViewer;
-        //    //            //formData.MemberedReviewer = MemberedReviewer;
-        //    //            //var formData = new FormData($('#DocumentManagementInformationsForm')[0]);
-
-
-        //    //        });
-        //    //        // First change the button to actually tell Dropzone to process the queue.
-        //    //        $("#DocumentManagementInformationsForm").submit(function (e) {
-        //    //            // Make sure that the form isn't actually being sent.
-        //    //            e.preventDefault();
-        //    //            e.stopPropagation();
-        //    //            if (!_$documentManagementInformationForm.valid()) {
-        //    //                return;
-        //    //            }
-
-
-        //    //            myDropzone.processQueue();
-        //    //        });
-        //    //        // Listen to the sendingmultiple event. In this case, it's the sendingmultiple event instead
-        //    //        // of the sending event because uploadMultiple is set to true.
-        //    //        this.on("sendingmultiple", function () {
-        //    //            // Gets triggered when the form is actually being sent.
-        //    //            // Hide the success button or the complete form.
-        //    //        });
-        //    //        this.on("successmultiple", function (files, response) {
-        //    //            // Gets triggered when the files have successfully been sent.
-        //    //            // Redirect user or notify of success.
-        //    //        });
-        //    //        this.on("errormultiple", function (files, response) {
-        //    //            // Gets triggered when there was an error sending the files.
-        //    //            // Maybe show form again, and notify user of error
-        //    //        });
-        //    //    }
-        //});
+        // Commented dropzone code removed - using new file upload system
 
 
 
@@ -1165,16 +1013,43 @@
             debugger;
             abp.ui.setBusy();
 
+            // Handle new file upload system
+            // Update input files with current selections BEFORE creating FormData
+            if (window.evidenceAllFiles && window.evidenceAllFiles.length > 0) {
+                updateInputFiles('#EvidenceFiles', window.evidenceAllFiles);
+            }
+            if (window.containmentAllFiles && window.containmentAllFiles.length > 0) {
+                updateInputFiles('#ContainmentFiles', window.containmentAllFiles);
+            }
+            if (window.implementationAllFiles && window.implementationAllFiles.length > 0) {
+                updateInputFiles('#ImplementationFiles', window.implementationAllFiles);
+            }
+
+            // Create FormData AFTER updating the file inputs
             let Form = new FormData($('form[name=CorrectiveActionInformationsForm]')[0]);
-
-            dropzones.forEach(dropzone => {
-                let { paramName } = dropzone.options
-                dropzone.files.forEach((file, i) => {
-                    debugger;
-
-                    Form.append(paramName + '[' + i + ']', file)
-                })
-            })
+            
+            // Manually append files to FormData to ensure they're included
+            if (window.evidenceAllFiles && window.evidenceAllFiles.length > 0) {
+                window.evidenceAllFiles.forEach(function(file) {
+                    Form.append('EvidenceFiles', file);
+                });
+            }
+            if (window.containmentAllFiles && window.containmentAllFiles.length > 0) {
+                window.containmentAllFiles.forEach(function(file) {
+                    Form.append('ContainmentFiles', file);
+                });
+            }
+            if (window.implementationAllFiles && window.implementationAllFiles.length > 0) {
+                window.implementationAllFiles.forEach(function(file) {
+                    Form.append('ImplementationFiles', file);
+                });
+            }
+            
+            // Debug: Log the FormData contents
+            console.log('FormData contents:');
+            for (let pair of Form.entries()) {
+                console.log(pair[0] + ': ' + pair[1]);
+            }
             debugger;
             //var dropDownTreeInstance = ej.base.getComponent(document.getElementById('correctionAssignedTo'), 'dropdowntree');
             //if (dropDownTreeInstance.value != null) {
@@ -1267,81 +1142,102 @@
             //}
             ////  Form.append('reassignUserId', $('#reassignUserId').val() == undefined ? "" : $('#reviewAndVerificationUserId').val()),
             debugger;
-            var dropDownTreeInstance = ej.base.getComponent(document.getElementById('correctionActionTakenByIds'), 'dropdowntree');
-            if (dropDownTreeInstance.value != null) {
-                var selectedIds = dropDownTreeInstance.value;
-                var correctionActionTakenByIds = selectedIds.map(function (val) {
-                    var parts = val.split('-');
-                    return parts.length > 1 ? parts[1] : val;
-                });
-                Form.set('correctionActionTakenByIds', correctionActionTakenByIds)
+            var el = document.getElementById('correctionActionTakenByIds');
+            if (el) {
+
+                var dropDownTreeInstance = ej.base.getComponent(el, 'dropdowntree');
+                if (dropDownTreeInstance.value != null) {
+                    var selectedIds = dropDownTreeInstance.value;
+                    var correctionActionTakenByIds = selectedIds.map(function (val) {
+                        var parts = val.split('-');
+                        return parts.length > 1 ? parts[1] : val;
+                    });
+                    Form.set('correctionActionTakenByIds', correctionActionTakenByIds)
+                }
             }
             //   Form.append('correctionActionTakenByIds', $('#correctionActionTakenByIds').val() == undefined ? "" : $('#correctionActionTakenByIds').val()),
-            var dropDownTreeInstance = ej.base.getComponent(document.getElementById('correctionActionTakekBy'), 'dropdowntree');
-            if (dropDownTreeInstance.value != null) {
-                var selectedIds = dropDownTreeInstance.value;
-                var correctionActionTakekBy = selectedIds.map(function (val) {
-                    var parts = val.split('-');
-                    return parts.length > 1 ? parts[1] : val;
-                });
-                Form.set('correctionActionTakekBy', correctionActionTakekBy)
-            }
 
+            debugger;
+            var el1 = document.getElementById('correctionActionTakekBy');
+            if (el1) {
+                var dropDownTreeInstance = ej.base.getComponent(el1, 'dropdowntree');
+                if (dropDownTreeInstance.value != null) {
+                    var selectedIds = dropDownTreeInstance.value;
+                    var correctionActionTakekBy = selectedIds.map(function (val) {
+                        var parts = val.split('-');
+                        return parts.length > 1 ? parts[1] : val;
+                    });
+                    Form.set('correctionActionTakekBy', correctionActionTakekBy)
+                }
+            }
             //  Form.append('CorrectionActionTakekBy', $('#CorrectionActionTakekBy').val() == undefined ? "" : $('#CorrectionActionTakekBy').val()),
-            var dropDownTreeInstance = ej.base.getComponent(document.getElementById('reviewAndVerficationUsers'), 'dropdowntree');
-            if (dropDownTreeInstance.value != null) {
-                var selectedIds = dropDownTreeInstance.value;
-                var reviewAndVerficationUsers = selectedIds.map(function (val) {
-                    var parts = val.split('-');
-                    return parts.length > 1 ? parts[1] : val;
-                });
-                Form.set('reviewAndVerficationUsers', reviewAndVerficationUsers)
+
+            var el2 = document.getElementById('reviewAndVerficationUsers');
+            if (el2) {
+                var dropDownTreeInstance = ej.base.getComponent(el2, 'dropdowntree');
+                if (dropDownTreeInstance.value != null) {
+                    var selectedIds = dropDownTreeInstance.value;
+                    var reviewAndVerficationUsers = selectedIds.map(function (val) {
+                        var parts = val.split('-');
+                        return parts.length > 1 ? parts[1] : val;
+                    });
+                    Form.set('reviewAndVerficationUsers', reviewAndVerficationUsers)
+                }
             }
-
             // Form.append('ReviewAndVerficationUsers', $('#ReviewAndVerficationUsers').val() == undefined ? "" : $('#ReviewAndVerficationUsers').val()),
-
-            var dropDownTreeInstance = ej.base.getComponent(document.getElementById('changesCommunicated'), 'dropdowntree');
-            if (dropDownTreeInstance.value != null) {
-                var selectedIds = dropDownTreeInstance.value;
-                var ChangesCommunicated = selectedIds.map(function (val) {
-                    var parts = val.split('-');
-                    return parts.length > 1 ? parts[1] : val;
-                });
-                Form.set('changesCommunicated', ChangesCommunicated)
+            var el3 = document.getElementById('changesCommunicated');
+            if (el3) {
+                var dropDownTreeInstance = ej.base.getComponent(el3, 'dropdowntree');
+                if (dropDownTreeInstance.value != null) {
+                    var selectedIds = dropDownTreeInstance.value;
+                    var ChangesCommunicated = selectedIds.map(function (val) {
+                        var parts = val.split('-');
+                        return parts.length > 1 ? parts[1] : val;
+                    });
+                    Form.set('changesCommunicated', ChangesCommunicated)
+                }
             }
             //            Form.append('ChangesCommunicated', $('#changesCommunicated').val() == undefined ? "" : $('#changesCommunicated').val()),
-            var dropDownTreeInstance = ej.base.getComponent(document.getElementById('RCAUsers'), 'dropdowntree');
-            if (dropDownTreeInstance.value != null) {
-                var selectedIds = dropDownTreeInstance.value;
-                var RCAUsers = selectedIds.map(function (val) {
-                    var parts = val.split('-');
-                    return parts.length > 1 ? parts[1] : val;
-                });
-                Form.set('RCAUsers', RCAUsers)
+            var el4 = document.getElementById('RCAUsers');
+            if (el4) {
+                var dropDownTreeInstance = ej.base.getComponent(el4, 'dropdowntree');
+                if (dropDownTreeInstance.value != null) {
+                    var selectedIds = dropDownTreeInstance.value;
+                    var RCAUsers = selectedIds.map(function (val) {
+                        var parts = val.split('-');
+                        return parts.length > 1 ? parts[1] : val;
+                    });
+                    Form.set('RCAUsers', RCAUsers)
+                }
             }
 
             //            Form.append('RCAUsers', $('#RCAUsers').val() == undefined ? "" : $('#RCAUsers').val()),
-            var dropDownTreeInstance = ej.base.getComponent(document.getElementById('correctiveActionImplementedUsers'), 'dropdowntree');
-            if (dropDownTreeInstance.value != null) {
-                var selectedIds = dropDownTreeInstance.value;
-                var CorrectiveActionImplementedUsers = selectedIds.map(function (val) {
-                    var parts = val.split('-');
-                    return parts.length > 1 ? parts[1] : val;
-                });
-                Form.set('correctiveActionImplementedUsers', CorrectiveActionImplementedUsers)
+            var el5 = document.getElementById('correctiveActionImplementedUsers');
+            if (el5) {
+                var dropDownTreeInstance = ej.base.getComponent(el5, 'dropdowntree');
+                if (dropDownTreeInstance.value != null) {
+                    var selectedIds = dropDownTreeInstance.value;
+                    var CorrectiveActionImplementedUsers = selectedIds.map(function (val) {
+                        var parts = val.split('-');
+                        return parts.length > 1 ? parts[1] : val;
+                    });
+                    Form.set('correctiveActionImplementedUsers', CorrectiveActionImplementedUsers)
+                }
             }
 
             //            Form.append('CorrectiveActionImplementedUsers', $('#correctiveActionImplementedUsers').val() == undefined ? "" : $('#correctiveActionImplementedUsers').val()),
-            var dropDownTreeInstance = ej.base.getComponent(document.getElementById('ActionVerfiedUsers'), 'dropdowntree');
-            if (dropDownTreeInstance.value != null) {
-                var selectedIds = dropDownTreeInstance.value;
-                var ActionVerfiedUsers = selectedIds.map(function (val) {
-                    var parts = val.split('-');
-                    return parts.length > 1 ? parts[1] : val;
-                });
-                Form.set('ActionVerfiedUsers', ActionVerfiedUsers)
+            var el6 = document.getElementById('ActionVerfiedUsers');
+            if (el6) {
+                var dropDownTreeInstance = ej.base.getComponent(el6, 'dropdowntree');
+                if (dropDownTreeInstance.value != null) {
+                    var selectedIds = dropDownTreeInstance.value;
+                    var ActionVerfiedUsers = selectedIds.map(function (val) {
+                        var parts = val.split('-');
+                        return parts.length > 1 ? parts[1] : val;
+                    });
+                    Form.set('ActionVerfiedUsers', ActionVerfiedUsers)
+                }
             }
-
             //            Form.append('ActionVerfiedUsers', $('#ActionVerfiedUsers').val() == undefined ? "" : $('#ActionVerfiedUsers').val()),
 
 
@@ -2249,3 +2145,418 @@ $(document).ready(function () {
 ////    scrollDuration: 250,
 ////    draggable: true
 ////});
+
+// File Upload Functionality - Global arrays
+window.evidenceAllFiles = [];
+window.containmentAllFiles = [];
+window.implementationAllFiles = [];
+
+// Setup Evidence Upload Panel
+setupAttachmentPanel(
+    '#evidenceUploadArea',
+    '#EvidenceFiles',
+    '#EvidencePreview',
+    window.evidenceAllFiles,
+    'Evidence'
+);
+
+// Setup Containment Upload Panel
+setupAttachmentPanel(
+    '#containmentUploadArea',
+    '#ContainmentFiles',
+    '#ContainmentPreview',
+    window.containmentAllFiles,
+    'Containment'
+);
+
+// Setup Implementation Upload Panel
+setupAttachmentPanel(
+    '#implementationUploadArea',
+    '#ImplementationFiles',
+    '#ImplementationPreview',
+    window.implementationAllFiles,
+    'Implementation'
+);
+
+function setupAttachmentPanel(areaSelector, inputSelector, previewSelector, filesArray, sectionName) {
+    var $area = $(areaSelector);
+    var $input = $(inputSelector);
+    var $preview = $(previewSelector);
+
+    // Ensure input exists, if not create it
+    if ($input.length === 0) {
+        $area.append('<input type="file" name="' + sectionName + 'Files" id="' + inputSelector.replace('#', '') + '" multiple style="display:none" accept="application/msword, application/vnd.ms-excel, application/vnd.ms-powerpoint, application/pdf, image/*" />');
+        $input = $(inputSelector);
+    }
+
+    // Prevent recursion: stop click bubbling from input to area
+    $input.on('click', function (e) {
+        e.stopPropagation();
+    });
+
+    // Attach file selection handlers - fix click functionality
+    $area.off('click').on('click', function (e) {
+        e.preventDefault();
+        $input.trigger('click');
+    });
+
+    // Drag and drop handlers
+    $area.on('dragover', function (e) {
+        e.preventDefault();
+        $area.addClass('highlight');
+    });
+
+    $area.on('dragleave', function () {
+        $area.removeClass('highlight');
+    });
+
+    $area.on('drop', function (e) {
+        e.preventDefault();
+        $area.removeClass('highlight');
+        var newFiles = Array.from(e.originalEvent.dataTransfer.files);
+        addFiles(newFiles);
+    });
+
+    $input.on('change', function () {
+        var newFiles = Array.from(this.files);
+        addFiles(newFiles);
+        // Clear the input so the same file can be selected again if needed
+        $input.val('');
+    });
+
+    function addFiles(newFiles) {
+        var MAX_SIZE = 20 * 1024 * 1024; // 20MB
+        newFiles.forEach(function (file) {
+            if (!isValidFileType(file)) {
+                abp.notify.warn("File type not allowed: " + file.name);
+                return;
+            }
+            if (file.size > MAX_SIZE) {
+                abp.notify.warn("File too large (max 20MB): " + file.name);
+                return;
+            }
+            // Avoid duplicates by name+size
+            var alreadyExists = filesArray.some(f => f.name === file.name && f.size === file.size);
+            if (!alreadyExists) {
+                // Add section name to file for identification
+                var modifiedFile = new File([file], sectionName + '_' + file.name, {
+                    type: file.type,
+                    lastModified: file.lastModified
+                });
+                modifiedFile.originalName = file.name;
+                modifiedFile.sectionName = sectionName;
+                filesArray.push(modifiedFile);
+            }
+        });
+        renderPreviews(filesArray, $preview);
+        updateInputFiles();
+    }
+
+    function updateInputFiles() {
+        var dt = new DataTransfer();
+        filesArray.forEach(function (file) {
+            dt.items.add(file);
+        });
+        $input[0].files = dt.files;
+    }
+
+    // Update event delegation for new file delete
+    $preview.on('click', '.delete-cross[data-file-idx]', function () {
+        var fileIdx = parseInt($(this).attr('data-file-idx'));
+        filesArray.splice(fileIdx, 1);
+        renderPreviews(filesArray, $preview);
+        updateInputFiles();
+    });
+}
+
+function renderPreviews(files, $preview) {
+    $preview.empty();
+    Array.from(files).forEach(function (file, idx) {
+        var displayName = file.originalName || file.name;
+        var ext = displayName.split('.').pop().toLowerCase();
+        var isImage = ['jpg', 'jpeg', 'png', 'gif', 'bmp', 'webp'].indexOf(ext) !== -1;
+        var iconClass = getFileIconClass(ext);
+
+        var $item = $('<div class="file-item"></div>');
+        $item.append('<button type="button" class="delete-cross" data-file-idx="' + idx + '">&times;</button>');
+        var $previewDiv = $('<div class="file-preview"></div>');
+        if (isImage) {
+            var reader = new FileReader();
+            reader.onload = function (e) {
+                $previewDiv.append('<img src="' + e.target.result + '" alt="' + displayName + '"/>');
+            };
+            reader.readAsDataURL(file);
+        } else {
+            $previewDiv.append('<i class="' + iconClass + '"></i>');
+        }
+        $item.append($previewDiv);
+        // Add section badge
+        var sectionBadge = file.sectionName ? '<small class="text-muted d-block">' + file.sectionName + '</small>' : '';
+        $item.append('<span class="file-name" data-fullname="' + displayName + '">' +
+            (displayName.length > 20 ? displayName.substring(0, 17) + "..." : displayName) +
+            '</span>' + sectionBadge);
+        $preview.append($item);
+    });
+}
+
+function getFileIconClass(ext) {
+    switch (ext) {
+        case 'pdf': return 'fas fa-file-pdf text-danger';
+        case 'doc':
+        case 'docx': return 'fas fa-file-word text-primary';
+        case 'xls':
+        case 'xlsx': return 'fas fa-file-excel text-success';
+        case 'ppt':
+        case 'pptx': return 'fas fa-file-powerpoint text-warning';
+        case 'zip':
+        case 'rar': return 'fas fa-file-archive text-secondary';
+        case 'txt': return 'fas fa-file-alt text-muted';
+        case 'csv': return 'fas fa-file-csv text-success';
+        case 'mp3':
+        case 'wav': return 'fas fa-file-audio text-info';
+        case 'mp4':
+        case 'avi':
+        case 'mov': return 'fas fa-file-video text-info';
+        case 'jpg':
+        case 'jpeg':
+        case 'png':
+        case 'gif':
+        case 'bmp':
+        case 'webp': return 'fas fa-file-image text-info';
+        default: return 'fas fa-file text-secondary';
+    }
+}
+
+function isValidFileType(file) {
+    const allowedTypes = {
+        'image/jpeg': true,
+        'image/png': true,
+        'image/gif': true,
+        'application/pdf': true,
+        'application/msword': true,
+        'application/vnd.openxmlformats-officedocument.wordprocessingml.document': true,
+        'application/vnd.ms-excel': true,
+        'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': true,
+        'application/vnd.ms-powerpoint': true,
+        'application/vnd.openxmlformats-officedocument.presentationml.presentation': true
+    };
+
+    const extension = file.name.toLowerCase().split('.').pop();
+    const allowedExtensions = {
+        'jpg': true, 'jpeg': true, 'png': true, 'gif': true,
+        'pdf': true,
+        'doc': true, 'docx': true,
+        'xls': true, 'xlsx': true,
+        'ppt': true, 'pptx': true
+    };
+
+    if (!allowedTypes[file.type] && !allowedExtensions[extension]) {
+        abp.notify.warn('File type not allowed: ' + file.name + '\nOnly images, PDF, Word, Excel, and PowerPoint files are allowed.');
+        return false;
+    }
+
+    const maxSize = 20 * 1024 * 1024; // 20MB in bytes
+    if (file.size > maxSize) {
+        abp.notify.warn('File too large (max 20MB): ' + file.name);
+        return false;
+    }
+
+    return true;
+}
+
+function copyURL(url) {
+    const fullURL = location.origin + url;
+    navigator.clipboard.writeText(fullURL)
+        .then(() => abp.notify.success('URL copied to clipboard!'))
+        .catch(() => abp.notify.error('Failed to copy URL.'));
+}
+
+// Toggle dropdown menu
+$(document).on("click", ".toggleMenu", function (event) {
+    document.querySelectorAll('.dropdown-container.show').forEach(container => {
+        if (container !== this.closest('.dropdown-container')) {
+            container.classList.remove('show');
+        }
+    });
+
+    var container = this.closest('.dropdown-container');
+    container.classList.toggle('show');
+    event.stopPropagation();
+});
+
+// Delete existing file function
+function deleteFile(link) {
+    var $item = $(link).closest('.file-item');
+    var url = $item.data('url');
+    abp.message.confirm(
+        app.localize('AreYouSure'),
+        function (isConfirmed) {
+            if (isConfirmed) {
+                abp.ui.setBusy();
+                $.ajax({
+                    url: abp.appPath + 'App/CorrectiveActions/DeleteFile',
+                    type: 'POST',
+                    data: { url: url },
+                    success: function (result) {
+                        if (result) {
+                            $item.remove();
+                        }
+                    },
+                    complete: function () {
+                        abp.ui.clearBusy();
+                    }
+                });
+            }
+        }
+    );
+}
+
+// Make functions globally available
+window.deleteFile = deleteFile;
+window.copyURL = copyURL;
+
+// Global function to update file inputs
+window.updateInputFiles = function (inputSelector, filesArray) {
+    var input = document.querySelector(inputSelector);
+    if (!input || !filesArray) return;
+    var dt = new DataTransfer();
+    filesArray.forEach(function (file) {
+        dt.items.add(file);
+    });
+    input.files = dt.files;
+};
+
+// Hide dropdowns when clicking outside
+document.addEventListener('click', function (e) {
+    if (!e.target.closest('.dropdown-container')) {
+        document.querySelectorAll('.dropdown-container.show').forEach(container => {
+            container.classList.remove('show');
+        });
+    }
+});
+
+// Task Management functionality
+var _createOrEditModal1 = new app.ModalManager({
+    viewUrl: abp.appPath + 'App/Todolists/CreateOrEditModal',
+    scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/Todolists/_CreateOrEditModal.js',
+    modalClass: 'CreateOrEditTaskModal'
+});
+
+// Task assignment click handler
+$(document).on('click', ".addTask", function (e) {
+    e.stopImmediatePropagation();
+    var correctiveActionId = this.id;
+
+    // Check if we have a valid ID before opening the modal
+    if (!correctiveActionId || correctiveActionId === '' || correctiveActionId === 'undefined') {
+        abp.notify.warn(app.localize('SaveRecordFirstToAssignTasks'));
+        return;
+    }
+
+    var autoCode = $("#autoCode").val() || "CA-" + correctiveActionId;
+
+    _createOrEditModal1.open({
+        Title: autoCode,
+        Description: window.location.href,
+        MasterRecordId: correctiveActionId,
+        ModuleId: 12  // CorrectiveAction module ID from Status.cs
+    });
+});
+
+// Initialize tasks datatable if it exists and we're in edit mode
+var $todolistsTable = $('#TodolistsTable');
+var correctiveActionId = $('#id').val();
+var _dataTable = null;
+
+if ($todolistsTable.length > 0 && correctiveActionId && correctiveActionId !== '') {
+    _dataTable = $todolistsTable.DataTable({
+        paging: true,
+        serverSide: true,
+        processing: true,
+        listAction: {
+            ajaxFunction: abp.services.app.todolists.getAll,
+            inputFilter: function () {
+                return {
+                    filter: $('#TodolistsTableFilter').val(),
+                    masterRecordIdFilter: correctiveActionId,
+                    moduleIdFilter: 12  // CorrectiveAction module ID
+                };
+            }
+        },
+        columnDefs: [
+            {
+                targets: 0,
+                data: "title",
+                name: "title"
+            },
+            {
+                targets: 1,
+                data: "description",
+                name: "description"
+            },
+            {
+                targets: 2,
+                data: "dueDate",
+                name: "dueDate",
+                render: function (data) {
+                    if (data) {
+                        return moment(data).format('L');
+                    }
+                    return "";
+                }
+            },
+            {
+                targets: 3,
+                data: "status",
+                name: "status",
+                render: function (data) {
+                    return app.localize('TaskStatus_' + data);
+                }
+            },
+            {
+                targets: 4,
+                data: "priority",
+                name: "priority",
+                render: function (data) {
+                    return app.localize('TaskPriority_' + data);
+                }
+            },
+            {
+                targets: 5,
+                data: "assignedToUserName",
+                name: "assignedToUserName"
+            },
+            {
+                targets: 6,
+                data: null,
+                orderable: false,
+                autoWidth: false,
+                defaultContent: "",
+                render: function (data, type, row, meta) {
+                    return [
+                        '    <div class="dropdown">',
+                        '        <button type="button" class="btn btn-sm btn-secondary dropdown-toggle" data-toggle="dropdown">',
+                        '            <i class="fa fa-cog"></i>',
+                        '        </button>',
+                        '        <div class="dropdown-menu">',
+                        '            <a class="dropdown-item" href="/App/Todolists/Edit/' + row.id + '">',
+                        '                <i class="fa fa-edit"></i> ' + app.localize('Edit'),
+                        '            </a>',
+                        '            <a class="dropdown-item delete-task" data-task-id="' + row.id + '">',
+                        '                <i class="fa fa-trash"></i> ' + app.localize('Delete'),
+                        '            </a>',
+                        '        </div>',
+                        '    </div>'
+                    ].join('');
+                }
+            }
+        ]
+    });
+}
+
+// Task creation success callback
+_createOrEditModal1.onClose(function () {
+    if (_dataTable && $.fn.DataTable.isDataTable($todolistsTable)) {
+        _dataTable.ajax.reload();
+    }
+});
