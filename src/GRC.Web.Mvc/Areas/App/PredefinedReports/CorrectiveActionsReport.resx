@@ -284,9 +284,9 @@ Iif([CorrectiveAction].[StaffSelection]=4,'Coaching and Mentoring' ,''))))
   <data name="xrCheckBox3.ExpressionBindings" xml:space="preserve">
     <value>IIf([CorrectiveAction].[Status] &lt;= 8, 
     IIf([CorrectiveAction].[IsEffective] = 1, 
-        'Effective And this CA is Closed',
+        'Effective and this CA is Closed',
     IIf([CorrectiveAction].[IsEffective] = 2, 
-        'Not Effective,Comments Added and Sent Back to',
+        'Not effective,comments added and sent back to',
             '')
     ),''
 )

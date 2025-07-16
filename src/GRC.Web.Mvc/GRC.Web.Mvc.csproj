@@ -960,6 +960,7 @@
     <None Include="Areas\App\Views\CorrectiveActions\CreateOrEdit.cshtml" />
     <None Include="Areas\App\Views\CorrectiveActions\Dashboard.cshtml" />
     <None Include="Areas\App\Views\CorrectiveActions\Index.cshtml" />
+    <None Include="Areas\App\Views\CorrectiveActions\Report.cshtml" />
     <None Include="Areas\App\Views\CorrectiveActions\Setup.cshtml" />
     <None Include="Areas\App\Views\CorrectiveActions\ViewCorrectiveAction.cshtml" />
     <None Include="Areas\App\Views\CorrectiveActions\_ByCARCategoryChart.cshtml" />

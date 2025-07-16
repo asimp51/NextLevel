@@ -968,6 +968,17 @@ namespace GRC.Web.Areas.App.Controllers
 
             return View(report);
         }
+        public async Task<ActionResult> Report(int id)
+        {
+            GetCorrectiveActionReportDto getCorrectiveActionReportOutput;
+            getCorrectiveActionReportOutput = await _correctiveActionsAppService.GetCorrectiveActionForReport(new EntityDto { Id = (int)id });
+
+
+            var report = new PredefinedReports.CorrectiveActionsReport();
+            report.DataSource = new List<GetCorrectiveActionReportDto> { getCorrectiveActionReportOutput };
+
+            return View(report);
+        }
         //public async Task<List<TodolistUserLookupTableDto>> SendContainmentEmail(string containmentcorrectionAssignedTo, string containmentcorrectionDueDate)
         //{
         //    var sd = new CreateOrEditCorrectiveActionDto();
