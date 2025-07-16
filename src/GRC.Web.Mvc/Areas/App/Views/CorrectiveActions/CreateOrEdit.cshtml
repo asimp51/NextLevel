@@ -43,6 +43,217 @@
         background-color: #1DD1A1 !important;
         color: #fff !important;
     }
+    
+    /* File Upload Styles */
+    .dropdown-container {
+        position: absolute;
+        top: 4px;
+        right: 4px;
+        z-index: 5;
+        opacity: 0;
+        transition: opacity 0.2s;
+    }
+
+    .file-item:hover .dropdown-container {
+        opacity: 1;
+    }
+
+    .dropdown-toggle {
+        background: #ffffff;
+        color: #666;
+        border: 1px solid #e2e8f0;
+        border-radius: 50%;
+        width: 24px;
+        height: 24px;
+        font-size: 18px;
+        cursor: pointer;
+        padding: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        transition: all 0.2s ease;
+    }
+
+    .dropdown-toggle:hover {
+        background: #f8fafc;
+        color: #333;
+    }
+
+    .dropdown-menu {
+        display: none;
+        position: absolute;
+        top: 100%;
+        right: 0;
+        margin-top: 4px;
+        background: #ffffff;
+        min-width: 150px;
+        border-radius: 6px;
+        box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1), 0 2px 4px -1px rgba(0,0,0,0.06);
+        border: 1px solid #e2e8f0;
+        z-index: 1000;
+    }
+
+    .dropdown-menu a {
+        display: block;
+        padding: 8px 16px;
+        color: #4b5563;
+        text-decoration: none;
+        font-size: 13px;
+        transition: all 0.2s;
+        border-bottom: 1px solid #f1f5f9;
+    }
+
+    .dropdown-menu a:hover {
+        background: #f8fafc;
+        color: #1e40af;
+    }
+
+    .dropdown-menu a:last-child {
+        border-bottom: none;
+        color: #ef4444;
+    }
+
+    .dropdown-menu a:last-child:hover {
+        background: #fef2f2;
+    }
+
+    .dropdown-container.show .dropdown-menu {
+        display: block;
+    }
+    
+    .upload-area {
+        border: 2px dashed #d1d5db;
+        border-radius: 6px;
+        padding: 15px;
+        text-align: center;
+        margin-bottom: 15px;
+        background-color: #f8fafc;
+        cursor: pointer;
+        transition: all 0.2s;
+    }
+    
+    .upload-area.highlight { 
+        border-color: #3b82f6; 
+        background-color: #f0f7ff; 
+    }
+    
+    .upload-area i { 
+        font-size: 24px; 
+        color: #3b82f6; 
+        margin-bottom: 8px; 
+    }
+    
+    .file-list { 
+        display: flex; 
+        flex-wrap: wrap; 
+        gap: 12px; 
+        padding: 0; 
+        list-style: none; 
+        margin: 0; 
+    }
+    
+    .file-item {
+        position: relative; 
+        background: white; 
+        padding: 10px; 
+        border-radius: 6px;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.08); 
+        text-align: center; 
+        width: 120px; 
+        height: 130px;
+        display: flex; 
+        flex-direction: column; 
+        overflow: hidden;
+    }
+    
+    .file-preview { 
+        width: 100%; 
+        height: 60px; 
+        object-fit: contain; 
+        border-radius: 4px;
+        background-color: #f1f5f9; 
+        display: flex; 
+        align-items: center; 
+        justify-content: center;
+        font-size: 24px; 
+        color: #64748b; 
+        margin-bottom: 8px; 
+        flex-shrink: 0;
+    }
+    
+    .file-preview img { 
+        max-width: 100%; 
+        max-height: 100%; 
+        object-fit: contain; 
+    }
+    
+    .file-name { 
+        font-size: 12px; 
+        font-weight: 500; 
+        color: #334155; 
+        white-space: nowrap;
+        overflow: hidden; 
+        text-overflow: ellipsis; 
+        margin-top: auto;
+    }
+    
+    .delete-cross {
+        position: absolute; 
+        top: 4px; 
+        right: 4px; 
+        background: #ef4444; 
+        color: white;
+        border: none; 
+        border-radius: 50%; 
+        width: 20px; 
+        height: 20px; 
+        font-size: 12px;
+        cursor: pointer; 
+        line-height: 20px; 
+        opacity: 0; 
+        transition: opacity 0.2s; 
+        z-index: 2;
+    }
+    
+    .file-item:hover .delete-cross { 
+        opacity: 1; 
+    }
+    
+    /* Panel overlay styles for restricted access */
+    .panel-overlay {
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background-color: rgba(0, 0, 0, 0.5);
+        z-index: 999;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 6px;
+    }
+    
+    .panel-overlay-message {
+        background: white;
+        padding: 20px;
+        border-radius: 8px;
+        text-align: center;
+        max-width: 300px;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    }
+    
+    .panel-overlay-message i {
+        font-size: 2em;
+        color: #ffc107;
+        margin-bottom: 10px;
+    }
+    
+    .panel-restricted {
+        position: relative;
+        pointer-events: none;
+    }
    
 </style>
 
@@ -61,6 +272,22 @@
     <a href="\App\CorrectiveActions\Index" class="btn btn-danger btn-sm mt-3 ml-3 waves-effect waves-themed"><i class="fal fa-arrow-left"></i> @L("Home")</a>
 
 </div>
+
+@if (Model.IsEditMode && Model.CorrectiveAction.CreatorUserId == AbpSession.UserId && 
+    (Model.CorrectiveAction.Status == (int?)GRC.Status.ModuleStatusNames.CAR.WaitingForApproval ||
+     Model.CorrectiveAction.Status == (int?)GRC.Status.ModuleStatusNames.CAR.ReviewedAndAssigned ||
+     Model.CorrectiveAction.Status == (int?)GRC.Status.ModuleStatusNames.CAR.Reassigned ||
+     Model.CorrectiveAction.Status == (int?)GRC.Status.ModuleStatusNames.CAR.Rejected))
+{
+    <div class="alert alert-info alert-dismissible fade show" role="alert">
+        <i class="fas fa-info-circle"></i>
+        <strong>Note:</strong> As the initiator, you can only view the Problem Details and Document Vault sections. 
+        Other workflow sections will be available to assigned personnel as the CAR progresses through the workflow.
+        <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+            <span aria-hidden="true">&times;</span>
+        </button>
+    </div>
+}
 
 <input type="hidden" id="CId"  />
 
@@ -461,19 +688,79 @@
 
 
                                                 <label class="form-label"> @L("UploadEvidence") </label>
-
-                                                <div class="row">
-                                                    <div class="col-md-12">
-                                                        <div class="dropzone needsclick cardrop" id="myDropzone">
-                                                            <div class="dz-message needsclick">
-                                                                <i class="fal fa-cloud-upload text-muted mb-3"></i> <br>
-                                                                <span class="text-uppercase">Drop files here or click to upload.</span>
-                                                                <br>
-                                                            </div>
-                                                        </div>
-                                                    </div>
-
-
+                                                <div class="upload-area" id="evidenceUploadArea">
+                                                    <i class="fas fa-paperclip"></i>
+                                                    <p>Drag & drop files here or click to browse</p>
+                                                    <input type="file" name="EvidenceFiles" id="EvidenceFiles" multiple style="display:none"
+                                                        accept="application/msword, application/vnd.ms-excel, application/vnd.ms-powerpoint, application/pdf, image/*" />
+                                                </div>
+                                                <div class="file-list" id="EvidencePreview"></div>
+                                                @* Existing files in edit mode *@
+                                                <div class="file-list mt-3 md-3" id="EvidenceExisting">
+                                                    @if (Model.IsEditMode && Model.MyFiles != null)
+                                                    {
+                                                        @foreach(var file in Model.MyFiles)
+                                                        {
+                                                            
+                                                                var ext = file.FileExtension.ToLowerInvariant();
+                                                                var isImage = ext == ".jpg" || ext == ".jpeg" || ext == ".png" || ext == ".gif" || ext == ".bmp" || ext == ".webp";
+                                                                string iconClass;
+                                                                switch (ext)
+                                                                {
+                                                                    case ".pdf":
+                                                                        iconClass = "fas fa-file-pdf text-danger";
+                                                                        break;
+                                                                    case ".doc":
+                                                                    case ".docx":
+                                                                        iconClass = "fas fa-file-word text-primary";
+                                                                        break;
+                                                                    case ".xls":
+                                                                    case ".xlsx":
+                                                                        iconClass = "fas fa-file-excel text-success";
+                                                                        break;
+                                                                    case ".ppt":
+                                                                    case ".pptx":
+                                                                        iconClass = "fas fa-file-powerpoint text-warning";
+                                                                        break;
+                                                                    case ".gif":
+                                                                    case ".bmp":
+                                                                    case ".webp":
+                                                                    case ".jpg":
+                                                                    case ".jpeg":
+                                                                    case ".png":
+                                                                        iconClass = "fas fa-file-image text-info";
+                                                                        break;
+                                                                    default:
+                                                                        iconClass = "fas fa-file text-secondary";
+                                                                        break;
+                                                                
+                                                            }
+<div class="file-item" data-url="@file.URL">
+    <div class="dropdown-container">
+        <a href="#" class="dropdown-toggle toggleMenu">⋮</a>
+        <div class="dropdown-menu" style="display: none;">
+            <a href="#" onclick="copyURL('@file.URL'); return false;">Copy URL</a>
+            <a href="@file.URL" download>Download</a>
+            <a href="#" class="delete-cross" data-url="@file.URL" onclick="deleteFile(this); return false;">Delete</a>
+        </div>
+    </div>
+    <div class="file-preview">
+        @if (isImage)
+        {
+            <img src="@file.URL" alt="@file.FileName" />
+        }
+        else
+        {
+            <i class="@iconClass"></i>
+        }
+    </div>
+    <span class="file-name" data-fullname="@file.FileName" title="@file.FileName">
+        @(file.FileName.Length > 20 ? file.FileName.Substring(0, 17) + "..." : file.FileName)
+    </span>
+    <input type="hidden" name="EvidenceUrls" value="@file.URL" />
+</div>
+                                                        }
+                                                    }
                                                 </div>
 
 
@@ -491,7 +778,25 @@
                         </div>
                     </div>
                 </div>
-                <div class="card">
+                @if (Model.IsEditMode && 
+                    !(Model.CorrectiveAction.CreatorUserId == AbpSession.UserId && 
+                      (Model.CorrectiveAction.Status == (int?)GRC.Status.ModuleStatusNames.CAR.WaitingForApproval ||
+                       Model.CorrectiveAction.Status == (int?)GRC.Status.ModuleStatusNames.CAR.ReviewedAndAssigned ||
+                       Model.CorrectiveAction.Status == (int?)GRC.Status.ModuleStatusNames.CAR.Reassigned ||
+                       Model.CorrectiveAction.Status == (int?)GRC.Status.ModuleStatusNames.CAR.Rejected)) ||
+                    (Model.CorrectiveAction.IsMR && Model.IsEditMode))
+                {
+                <div class="card @(Model.CorrectiveAction.CorrectionAssignedTo == AbpSession.UserId || Model.CorrectiveAction.InvestigationUserId == AbpSession.UserId ? "panel-restricted" : "")">
+                    @if (Model.CorrectiveAction.CorrectionAssignedTo == AbpSession.UserId || Model.CorrectiveAction.InvestigationUserId == AbpSession.UserId)
+                    {
+                        <div class="panel-overlay">
+                            <div class="panel-overlay-message">
+                                <i class="fas fa-lock"></i>
+                                <h6>Access Restricted</h6>
+                                <p>You can only access your assigned panel.</p>
+                            </div>
+                        </div>
+                    }
                     <div class="card-header">
                         <a href="javascript:void(0);" class="card-title collapsed" data-toggle="collapse" data-target="#js_pill_border_icon-2" aria-expanded="false">
                             <img class="width-2 fs-xl mr-2" width="35px" src="/Images/workflow.png" /> @L("WorkflowAndAssignement")
@@ -865,7 +1170,26 @@
                         </div>
                     </div>
                 </div>
-                <div class="card">
+                }
+                @if (Model.IsEditMode && 
+                    !(Model.CorrectiveAction.CreatorUserId == AbpSession.UserId && 
+                      (Model.CorrectiveAction.Status == (int?)GRC.Status.ModuleStatusNames.CAR.WaitingForApproval ||
+                       Model.CorrectiveAction.Status == (int?)GRC.Status.ModuleStatusNames.CAR.ReviewedAndAssigned ||
+                       Model.CorrectiveAction.Status == (int?)GRC.Status.ModuleStatusNames.CAR.Reassigned ||
+                       Model.CorrectiveAction.Status == (int?)GRC.Status.ModuleStatusNames.CAR.Rejected)) &&
+                    !Model.CorrectiveAction.IsMR)
+                {
+                <div class="card @(Model.CorrectiveAction.InvestigationUserId == AbpSession.UserId && Model.CorrectiveAction.CorrectionAssignedTo != AbpSession.UserId ? "panel-restricted" : "")">
+                    @if (Model.CorrectiveAction.InvestigationUserId == AbpSession.UserId && Model.CorrectiveAction.CorrectionAssignedTo != AbpSession.UserId)
+                    {
+                        <div class="panel-overlay">
+                            <div class="panel-overlay-message">
+                                <i class="fas fa-lock"></i>
+                                <h6>Access Restricted</h6>
+                                <p>This panel is assigned to the Containment/Correction team.</p>
+                            </div>
+                        </div>
+                    }
 
                     <div class="card-header">
                         <a href="javascript:void(0);" class="card-title collapsed" data-toggle="collapse" data-target="#js_pill_border_icon-3" aria-expanded="false">
@@ -934,24 +1258,85 @@
                                                     </div>
                                                 </div>
                                             </div>
-                                            @if (Model.CorrectiveAction.Status >= 3 && Model.IsEditMode)
+                                            @if (Model.CorrectiveAction.Status == (int?)GRC.Status.ModuleStatusNames.CAR.Containment && Model.IsEditMode)
                                             {
                                                 <div class="row mt-2 mb-2">
                                                     <div class="col-md-12">
                                                         <label class="form-label"> @L("UploadEvidence") </label>
-
-                                                        <div class="row">
-                                                            <div class="col-md-12">
-                                                                <div class="dropzone needsclick cardrop" id="myDropzone3">
-                                                                    <div class="dz-message needsclick">
-                                                                        <i class="fal fa-cloud-upload text-muted mb-3"></i> <br>
-                                                                        <span class="text-uppercase">Drop files here or click to upload.</span>
-                                                                        <br>
-                                                                    </div>
-                                                                </div>
-                                                            </div>
-
-
+                                                        <div class="upload-area" id="containmentUploadArea">
+                                                            <i class="fas fa-paperclip"></i>
+                                                            <p>Drag & drop files here or click to browse</p>
+                                                            <input type="file" name="ContainmentFiles" id="ContainmentFiles" multiple style="display:none"
+                                                                accept="application/msword, application/vnd.ms-excel, application/vnd.ms-powerpoint, application/pdf, image/*" />
+                                                        </div>
+                                                        <div class="file-list" id="ContainmentPreview"></div>
+                                                        @* Existing files in edit mode *@
+                                                        <div class="file-list mt-3 md-3" id="ContainmentExisting">
+                                                            @if (Model.IsEditMode && Model.MyFiles != null)
+                                                            {
+                                                                @foreach(var file in Model.MyFiles)
+                                                                {
+                                                                    
+                                                                        var ext = file.FileExtension.ToLowerInvariant();
+                                                                        var isImage = ext == ".jpg" || ext == ".jpeg" || ext == ".png" || ext == ".gif" || ext == ".bmp" || ext == ".webp";
+                                                                        string iconClass;
+                                                                        switch (ext)
+                                                                        {
+                                                                            case ".pdf":
+                                                                                iconClass = "fas fa-file-pdf text-danger";
+                                                                                break;
+                                                                            case ".doc":
+                                                                            case ".docx":
+                                                                                iconClass = "fas fa-file-word text-primary";
+                                                                                break;
+                                                                            case ".xls":
+                                                                            case ".xlsx":
+                                                                                iconClass = "fas fa-file-excel text-success";
+                                                                                break;
+                                                                            case ".ppt":
+                                                                            case ".pptx":
+                                                                                iconClass = "fas fa-file-powerpoint text-warning";
+                                                                                break;
+                                                                            case ".gif":
+                                                                            case ".bmp":
+                                                                            case ".webp":
+                                                                            case ".jpg":
+                                                                            case ".jpeg":
+                                                                            case ".png":
+                                                                                iconClass = "fas fa-file-image text-info";
+                                                                                break;
+                                                                            default:
+                                                                                iconClass = "fas fa-file text-secondary";
+                                                                                break;
+                                                                        }
+                                                                    
+<div class="file-item" data-url="@file.URL">
+    <div class="dropdown-container">
+        <a href="#" class="dropdown-toggle toggleMenu">⋮</a>
+        <div class="dropdown-menu" style="display: none;">
+            <a href="#" onclick="copyURL('@file.URL'); return false;">Copy URL</a>
+            <a href="@file.URL" download>Download</a>
+            <a href="#" class="delete-cross" data-url="@file.URL" onclick="deleteFile(this); return false;">Delete</a>
+        </div>
+    </div>
+    <div class="file-preview">
+        @if (isImage)
+        {
+            <img src="@file.URL" alt="@file.FileName" />
+        }
+        else
+        {
+            <i class="@iconClass"></i>
+        }
+    </div>
+    <span class="file-name" data-fullname="@file.FileName" title="@file.FileName">
+        @(file.FileName.Length > 20 ? file.FileName.Substring(0, 17) + "..." : file.FileName)
+    </span>
+    <small class="text-muted d-block">Containment</small>
+    <input type="hidden" name="ContainmentUrls" value="@file.URL" />
+</div>
+                                                                }
+                                                            }
                                                         </div>
                                                     </div>
                                                 </div>
@@ -996,7 +1381,7 @@
 
 
 
-                            <div class="form-row mb-3" @(Model.CorrectiveAction.Status >= 4 ? " " : "style=display:none")>
+                            <div class="form-row mb-3" @(Model.CorrectiveAction.Status >= (int?)GRC.Status.ModuleStatusNames.CAR.Containment ? " " : "style=display:none")>
                                 <div class="col-md-12 mb-3">
                                     <div class="card border mb-g">
                                         <!-- notice the additions of utility paddings and display properties on .card-header -->
@@ -1016,13 +1401,13 @@
                                                     <div class="form-check-inline ml-auto">
                                                         <div class="custom-control custom-radio">
                                                             <input type="radio" id="customRadio113" value="1" name="reviewAndVerificationStatus" @Html.Raw(Model.CorrectiveAction.ReviewAndVerificationStatus == 1 ? "checked=\"checked\"" : "") class="custom-control-input">
-                                                            <label class="custom-control-label" for="customRadio113">Effective </label>
+                                                            <label class="custom-control-label" for="customRadio113">Yes </label>
                                                         </div>
                                                     </div>
                                                     <div class="form-check-inline">
                                                         <div class="custom-control custom-radio">
                                                             <input type="radio" id="customRadio114" value="2" name="reviewAndVerificationStatus" @Html.Raw(Model.CorrectiveAction.ReviewAndVerificationStatus == 2 ? "checked=\"checked\"" : "") class="custom-control-input">
-                                                            <label class="custom-control-label" for="customRadio114">Ineffective</label>
+                                                            <label class="custom-control-label" for="customRadio114">No</label>
                                                         </div>
                                                     </div>
 
@@ -1109,7 +1494,26 @@
                         </div>
                     </div>
                 </div>
-                <div class="card">
+                }
+                @if (Model.IsEditMode && 
+                    !(Model.CorrectiveAction.CreatorUserId == AbpSession.UserId && 
+                      (Model.CorrectiveAction.Status == (int?)GRC.Status.ModuleStatusNames.CAR.WaitingForApproval ||
+                       Model.CorrectiveAction.Status == (int?)GRC.Status.ModuleStatusNames.CAR.ReviewedAndAssigned ||
+                       Model.CorrectiveAction.Status == (int?)GRC.Status.ModuleStatusNames.CAR.Reassigned ||
+                       Model.CorrectiveAction.Status == (int?)GRC.Status.ModuleStatusNames.CAR.Rejected)) &&
+                    !Model.CorrectiveAction.IsMR)
+                {
+                <div class="card @(Model.CorrectiveAction.CorrectionAssignedTo == AbpSession.UserId && Model.CorrectiveAction.InvestigationUserId != AbpSession.UserId ? "panel-restricted" : "")">
+                    @if (Model.CorrectiveAction.CorrectionAssignedTo == AbpSession.UserId && Model.CorrectiveAction.InvestigationUserId != AbpSession.UserId)
+                    {
+                        <div class="panel-overlay">
+                            <div class="panel-overlay-message">
+                                <i class="fas fa-lock"></i>
+                                <h6>Access Restricted</h6>
+                                <p>This panel is assigned to the Investigation/Cause Analysis team.</p>
+                            </div>
+                        </div>
+                    }
 
                     <div class="card-header">
                         <a href="javascript:void(0);" class="card-title" data-toggle="collapse" data-target="#js_pill_border_icon-4" aria-expanded="false">
@@ -1425,7 +1829,17 @@
 
                             <div class="row" @(Model.CorrectiveAction.Status <= 5 ? "style=display:none" : " ")>
                                 <div class="col-md-12 mb-3">
-                                    <div class="card border mb-g">
+                                    <div class="card border mb-g @(Model.CorrectiveAction.ReviewAndApproveUserId != AbpSession.UserId ? "panel-restricted" : "")">
+                                        @if (Model.CorrectiveAction.ReviewAndApproveUserId != AbpSession.UserId)
+                                        {
+                                            <div class="panel-overlay">
+                                                <div class="panel-overlay-message">
+                                                    <i class="fas fa-lock"></i>
+                                                    <h6>Access Restricted</h6>
+                                                    <p>Only the assigned approval user can access this section.</p>
+                                                </div>
+                                            </div>
+                                        }
                                         <!-- notice the additions of utility paddings and display properties on .card-header -->
                                         <div class="card-header  py-2 pr-2 d-flex align-items-center flex-wrap">
                                             <!-- we wrap header title inside a span tag with utility padding -->
@@ -1445,13 +1859,13 @@
                                                     <div class="form-check-inline ml-auto">
                                                         <div class="custom-control custom-radio">
                                                             <input type="radio" id="customRadio13" value="1" name="reviewAndApproveStatus" class="custom-control-input" @Html.Raw(Model.CorrectiveAction.ReviewAndApproveStatus == 1 ? "checked=\"checked\"" : "")>
-                                                            <label class="custom-control-label" for="customRadio13">@L("Approved")</label>
+                                                            <label class="custom-control-label" for="customRadio13">@L("Yes")</label>
                                                         </div>
                                                     </div>
                                                     <div class="form-check-inline">
                                                         <div class="custom-control custom-radio">
                                                             <input type="radio" id="customRadio14" value="2" name="reviewAndApproveStatus" class="custom-control-input" @Html.Raw(Model.CorrectiveAction.ReviewAndApproveStatus == 2 ? "checked=\"checked\"" : "")>
-                                                            <label class="custom-control-label" for="customRadio14">@L("NotApproved")</label>
+                                                            <label class="custom-control-label" for="customRadio14">@L("No")</label>
                                                         </div>
                                                     </div>
 
@@ -1540,7 +1954,26 @@
                         </div>
                     </div>
                 </div>
-                <div class="card">
+                }
+                @if (Model.IsEditMode && 
+                    !(Model.CorrectiveAction.CreatorUserId == AbpSession.UserId && 
+                      (Model.CorrectiveAction.Status == (int?)GRC.Status.ModuleStatusNames.CAR.WaitingForApproval ||
+                       Model.CorrectiveAction.Status == (int?)GRC.Status.ModuleStatusNames.CAR.ReviewedAndAssigned ||
+                       Model.CorrectiveAction.Status == (int?)GRC.Status.ModuleStatusNames.CAR.Reassigned ||
+                       Model.CorrectiveAction.Status == (int?)GRC.Status.ModuleStatusNames.CAR.Rejected)) &&
+                    !Model.CorrectiveAction.IsMR)
+                {
+                <div class="card @(Model.CorrectiveAction.CorrectionAssignedTo == AbpSession.UserId || Model.CorrectiveAction.InvestigationUserId == AbpSession.UserId ? "panel-restricted" : "")">
+                    @if (Model.CorrectiveAction.CorrectionAssignedTo == AbpSession.UserId || Model.CorrectiveAction.InvestigationUserId == AbpSession.UserId)
+                    {
+                        <div class="panel-overlay">
+                            <div class="panel-overlay-message">
+                                <i class="fas fa-lock"></i>
+                                <h6>Access Restricted</h6>
+                                <p>This panel is for Implementation and Verification team.</p>
+                            </div>
+                        </div>
+                    }
                     <div class="card-header">
                         <a href="javascript:void(0);" class="card-title collapsed" data-toggle="collapse" data-target="#js_pill_border_icon-6" aria-expanded="false">
                             <img class="width-2 fs-xl mr-2" width="35px" src="/Images/control-system.png" /> @L("ImplementationandVerfication")
@@ -1605,21 +2038,90 @@
                                                 </div>
 
                                             </div>
+                                            
+                                            <div class="form-row mb-3">
+                                                <div class="col-md-12">
+                                                    <a href="#" id="@Model.CorrectiveAction.Id" class="btn btn-primary btn-sm mr-3 addTask">
+                                                        <i class="fa fa-plus"></i> @L("AssignTask")
+                                                    </a>
+                                                </div>
+                                            </div>
 
                                             <label class="form-label"> @L("UploadEvidence") </label>
-
-                                            <div class="row">
-                                                <div class="col-md-12">
-                                                    <div class="dropzone needsclick cardrop" id="myDropzone">
-                                                        <div class="dz-message needsclick">
-                                                            <i class="fal fa-cloud-upload text-muted mb-3"></i> <br>
-                                                            <span class="text-uppercase">Drop files here or click to upload.</span>
-                                                            <br>
-                                                        </div>
-                                                    </div>
-                                                </div>
-
-
+                                            <div class="upload-area" id="implementationUploadArea">
+                                                <i class="fas fa-paperclip"></i>
+                                                <p>Drag & drop files here or click to browse</p>
+                                                <input type="file" name="ImplementationFiles" id="ImplementationFiles" multiple style="display:none"
+                                                    accept="application/msword, application/vnd.ms-excel, application/vnd.ms-powerpoint, application/pdf, image/*" />
+                                            </div>
+                                            <div class="file-list" id="ImplementationPreview"></div>
+                                            @* Existing files in edit mode *@
+                                            <div class="file-list mt-3 md-3" id="ImplementationExisting">
+                                                @if (Model.IsEditMode && Model.MyFiles != null)
+                                                {
+                                                    @foreach(var file in Model.MyFiles)
+                                                    {
+                                                        
+                                                            var ext = file.FileExtension.ToLowerInvariant();
+                                                            var isImage = ext == ".jpg" || ext == ".jpeg" || ext == ".png" || ext == ".gif" || ext == ".bmp" || ext == ".webp";
+                                                            string iconClass;
+                                                            switch (ext)
+                                                            {
+                                                                case ".pdf":
+                                                                    iconClass = "fas fa-file-pdf text-danger";
+                                                                    break;
+                                                                case ".doc":
+                                                                case ".docx":
+                                                                    iconClass = "fas fa-file-word text-primary";
+                                                                    break;
+                                                                case ".xls":
+                                                                case ".xlsx":
+                                                                    iconClass = "fas fa-file-excel text-success";
+                                                                    break;
+                                                                case ".ppt":
+                                                                case ".pptx":
+                                                                    iconClass = "fas fa-file-powerpoint text-warning";
+                                                                    break;
+                                                                case ".gif":
+                                                                case ".bmp":
+                                                                case ".webp":
+                                                                case ".jpg":
+                                                                case ".jpeg":
+                                                                case ".png":
+                                                                    iconClass = "fas fa-file-image text-info";
+                                                                    break;
+                                                                default:
+                                                                    iconClass = "fas fa-file text-secondary";
+                                                                    break;
+                                                            
+                                                        }
+<div class="file-item" data-url="@file.URL">
+    <div class="dropdown-container">
+        <a href="#" class="dropdown-toggle toggleMenu">⋮</a>
+        <div class="dropdown-menu" style="display: none;">
+            <a href="#" onclick="copyURL('@file.URL'); return false;">Copy URL</a>
+            <a href="@file.URL" download>Download</a>
+            <a href="#" class="delete-cross" data-url="@file.URL" onclick="deleteFile(this); return false;">Delete</a>
+        </div>
+    </div>
+    <div class="file-preview">
+        @if (isImage)
+        {
+            <img src="@file.URL" alt="@file.FileName" />
+        }
+        else
+        {
+            <i class="@iconClass"></i>
+        }
+    </div>
+    <span class="file-name" data-fullname="@file.FileName" title="@file.FileName">
+        @(file.FileName.Length > 20 ? file.FileName.Substring(0, 17) + "..." : file.FileName)
+    </span>
+    <small class="text-muted d-block">Implementation</small>
+    <input type="hidden" name="ImplementationUrls" value="@file.URL" />
+</div>
+                                                    }
+                                                }
                                             </div>
 
 
@@ -1661,9 +2163,30 @@
                             </div>
 
                            @*  <div class="row" @(Model.CorrectiveAction.Status <= 8 ? "style=display:none" : " ")> *@
-                                <div class="row">
+                                <div class="row" @(Model.CorrectiveAction.Status <= 8 ? "style=display:none" : " ")>
                                 <div class="col-md-12 mb-3">
-                                    <div class="card border mb-g">
+                                    <div class="card border mb-g @(Model.CorrectiveAction.ReviewAndVerificationUserId != AbpSession.UserId ? "panel-restricted" : "")">
+                                        @if (Model.CorrectiveAction.ReviewAndVerificationUserId != AbpSession.UserId)
+                                        {
+                                            <div class="panel-overlay">
+                                                <div class="panel-overlay-message">
+                                                    <i class="fas fa-lock"></i>
+                                                    <h6>Access Restricted</h6>
+                                                    <p>Only the assigned Review and Verification user can access this section.</p>
+                                                </div>
+                                            </div>
+                                        }
+                                        @* Add overlay after implementation submission *@
+                                        @if (Model.CorrectiveAction.Status > (int)GRC.Status.ModuleStatusNames.CAR.CorrectiveActionImplementation && Model.CorrectiveAction.CorrectiveActionImplementedBy == AbpSession.UserId)
+                                        {
+                                            <div class="panel-overlay">
+                                                <div class="panel-overlay-message">
+                                                    <i class="fas fa-check-circle"></i>
+                                                    <h6>Implementation Submitted</h6>
+                                                    <p>Your implementation has been submitted for review and verification.</p>
+                                                </div>
+                                            </div>
+                                        }
                                         <!-- notice the additions of utility paddings and display properties on .card-header -->
                                         <div class="card-header custcard  pr-2 d-flex align-items-center flex-wrap">
                                             <!-- we wrap header title inside a span tag with utility padding -->
@@ -1686,28 +2209,14 @@
                                                     <div class="demo">
                                                         <div class="custom-control custom-radio">
                                                             <input type="radio" class="custom-control-input" value="1" id="defaultUncheckedRadio" name="isEffective" @Html.Raw(Model.CorrectiveAction.IsEffective == 1 ? "checked=\"checked\"" : "")>
-                                                            <label class="custom-control-label" for="defaultUncheckedRadio">@L("Effective")</label>
+                                                            <label class="custom-control-label" for="defaultUncheckedRadio">@L("Yes")</label>
                                                         </div>
                                                         <div class="custom-control custom-radio">
                                                             <input type="radio" class="custom-control-input" value="2" id="defaultCheckedRadio" name="isEffective" @Html.Raw(Model.CorrectiveAction.IsEffective == 2 ? "checked=\"checked\"" : "")>
-                                                            <label class="custom-control-label" for="defaultCheckedRadio">@L("NotEffective")</label>
+                                                            <label class="custom-control-label" for="defaultCheckedRadio">@L("No")</label>
                                                         </div>
-
-
                                                     </div>
                                                 </div>
-                                                <div class="col-md-4 sentback">
-                                                    <div class="form-group">
-                                                        <label for="sentbackUserId"></label>
-                                                        <ejs-dropdowntree id="sentbackUserId" name="sentbackUserId" width="100%" popupHeight="350px" AllowFiltering="true" cssClass="ddt-template" placeholder="Select an employee" headerTemplate="@Html.Raw("<div class=\"head\">Employee List</div>")"
-                                                                          itemTemplate="${conditionalTemplate(data)}"
-                                                                          valueTemplate="${valueTemplate(data)}">
-                                                            <e-dropdowntree-fields imageURL="/Profile/GetProfilePictureByUser?userId=${UserId}" dataSource="@Model.CorrectiveActionUserList" value="Id" parentValue="ParentId" text="Fullname" hasChildren="HasTeam" expanded="Expanded" selectable="selectable"></e-dropdowntree-fields>
-                                                        </ejs-dropdowntree>
-                                                    </div>
-                                                </div>
-
-
                                             </div>
 
 
@@ -1790,6 +2299,9 @@
                         </div>
                     </div>
                 </div>
+                }
+                @if (Model.IsEditMode)
+                {
                 <div class="card">
 
                     <div class="card-header">
@@ -1825,79 +2337,117 @@
                                                     @if (Model.IsEditMode)
                                                     {
                                                         <div class="col-md-12">
-                                                            <table id="FileHistoryVersion" class="table m-0 table-sm table-striped table-light table-bordered table-hover w-100 dt-responsive nowrap">
-                                                                <thead>
-                                                                    <tr>
-                                                                        <th>@L("FileName")</th>
-
-                                                                        <th>@L("Actions")</th>
-
-                                                                    </tr>
-                                                                </thead>
-                                                                <tbody class="fw-bold text-gray-600" id="fileExplorer">
-                                                                    @if (Model.MyFiles.Count > 0)
+                                                            <!-- File Upload Section -->
+                                                            <div class="mb-4">
+                                                                <div class="dropzone dropzone-default" id="kt_modal_upload_dropzone">
+                                                                    <div class="dropzone-msg dz-message needsclick">
+                                                                        <h3 class="dropzone-msg-title">@L("DropFilesHere")</h3>
+                                                                        <span class="dropzone-msg-desc">@L("DropFilesHereDesc")</span>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                            
+                                                            <!-- File Explorer Grid -->
+                                                            @if (Model.MyFiles.Count > 0)
+                                                            {
+                                                                <div class="row" id="fileExplorer">
+                                                                    @foreach (var file in Model.MyFiles)
                                                                     {
-                                                                        @foreach (var itm in Model.MyFiles)
+                                                                        var ext = file.FileExtension.ToLowerInvariant();
+                                                                        var isImage = ext == ".jpg" || ext == ".jpeg" || ext == ".png" || ext == ".gif" || ext == ".bmp" || ext == ".webp";
+                                                                        string iconClass;
+                                                                        switch (ext)
                                                                         {
-                                                                            <tr>
-                                                                                <td>
-
-                                                                                    @if (itm.FileExtension == ".docx")
-                                                                                    {
-
-                                                                                        <span><img width="20px" src="/images/docx.png" />@itm.FileName</span>
-
-                                                                                    }
-                                                                                    else if (itm.FileExtension == ".xlsx")
-                                                                                    {
-                                                                                        <span><img width="20px" src="/images/xlsx.png" />@itm.FileName</span>
-
-                                                                                    }
-                                                                                    else if (itm.FileExtension == ".pptx")
-                                                                                    {
-
-                                                                                        <span><img width="20px" src="/images/pptx.png" />@itm.FileName</span>
-
-                                                                                    }
-                                                                                    else if (itm.FileExtension == ".pdf")
-                                                                                    {
-
-                                                                                        <span><img width="20px" src="/images/pdf.png" />@itm.FileName</span>
-
-                                                                                    }
-                                                                                    else
-                                                                                    {
-
-                                                                                        <span><img width="20px" src="@itm.URL" />@itm.FileName</span>
-
-                                                                                    }
-
-                                                                                </td>
-
-
-                                                                                <td>
-                                                                                    <a href="@Url.Action("ViewFile", "Incidents", new { url =@itm.URL  ,ext =@itm.FileExtension })" target="_blank" title="@itm.FileName" class="download mr-2"><i class="fas fa-eye"></i></a>
-
-                                                                                    <a href="#" id="@itm.URL" class="delFile"><i class="fas fa-trash-alt"></i></a>
-
-                                                                                </td>
-                                                                                <!--end::Actions-->
-                                                                            </tr>
-
+                                                                            case ".pdf":
+                                                                                iconClass = "fas fa-file-pdf text-danger";
+                                                                                break;
+                                                                            case ".doc":
+                                                                            case ".docx":
+                                                                                iconClass = "fas fa-file-word text-primary";
+                                                                                break;
+                                                                            case ".xls":
+                                                                            case ".xlsx":
+                                                                                iconClass = "fas fa-file-excel text-success";
+                                                                                break;
+                                                                            case ".ppt":
+                                                                            case ".pptx":
+                                                                                iconClass = "fas fa-file-powerpoint text-warning";
+                                                                                break;
+                                                                            case ".gif":
+                                                                            case ".bmp":
+                                                                            case ".webp":
+                                                                            case ".jpg":
+                                                                            case ".jpeg":
+                                                                            case ".png":
+                                                                                iconClass = "fas fa-file-image text-info";
+                                                                                break;
+                                                                            default:
+                                                                                iconClass = "fas fa-file text-secondary";
+                                                                                break;
                                                                         }
-
+                                                                        
+                                                                        <div class="col-xl-3 col-lg-4 col-md-6 col-sm-12 mb-4">
+                                                                            <div class="card card-custom gutter-b">
+                                                                                <div class="card-body text-center">
+                                                                                    <div class="dropdown-container">
+                                                                                        <button class="dropdown-toggle toggleMenu" type="button">
+                                                                                            <i class="fas fa-ellipsis-v"></i>
+                                                                                        </button>
+                                                                                        <div class="dropdown-menu">
+                                                                                            <a class="dropdown-item" href="@Url.Action("ViewFile", "CorrectiveActions", new { url = file.URL, ext = file.FileExtension })" target="_blank">
+                                                                                                <i class="fas fa-eye"></i> @L("View")
+                                                                                            </a>
+                                                                                            <a class="dropdown-item" href="@file.URL" download>
+                                                                                                <i class="fas fa-download"></i> @L("Download")
+                                                                                            </a>
+                                                                                            <a class="dropdown-item" href="javascript:void(0);" onclick="copyURL('@file.URL')">
+                                                                                                <i class="fas fa-copy"></i> @L("CopyLink")
+                                                                                            </a>
+                                                                                            <a class="dropdown-item text-danger" href="javascript:void(0);" onclick="deleteFile(this)" data-url="@file.URL">
+                                                                                                <i class="fas fa-trash"></i> @L("Delete")
+                                                                                            </a>
+                                                                                        </div>
+                                                                                    </div>
+                                                                                    
+                                                                                    <div class="file-preview mb-3" style="height: 80px; display: flex; align-items: center; justify-content: center;">
+                                                                                        @if (isImage)
+                                                                                        {
+                                                                                            <img src="@file.URL" alt="@file.FileName" style="max-width: 100%; max-height: 100%; object-fit: contain;" />
+                                                                                        }
+                                                                                        else
+                                                                                        {
+                                                                                            <i class="@iconClass" style="font-size: 48px;"></i>
+                                                                                        }
+                                                                                    </div>
+                                                                                    
+                                                                                    <h6 class="card-title mb-0" title="@file.FileName">
+                                                                                        @(file.FileName.Length > 30 ? file.FileName.Substring(0, 27) + "..." : file.FileName)
+                                                                                    </h6>
+                                                                                    <small class="text-muted">@file.FileExtension.ToUpper()</small>
+                                                                                </div>
+                                                                            </div>
+                                                                        </div>
                                                                     }
-                                                                    else
-                                                                    {
-                                                                        <tr><td colspan="4" style="text-align:center">No record found</td></tr>
-                                                                    }
-                                                                </tbody>
-
-                                                            </table>
-
+                                                                </div>
+                                                            }
+                                                            else
+                                                            {
+                                                                <div class="alert alert-secondary text-center">
+                                                                    <i class="fas fa-folder-open fa-2x mb-2"></i>
+                                                                    <p>@L("NoFilesFound")</p>
+                                                                </div>
+                                                            }
                                                         </div>
                                                     }
-
+                                                    else
+                                                    {
+                                                        <div class="col-md-12">
+                                                            <div class="alert alert-info text-center">
+                                                                <i class="fas fa-info-circle"></i>
+                                                                @L("SaveRecordFirstToUploadFiles")
+                                                            </div>
+                                                        </div>
+                                                    }
                                                 </div>
                                             </div>
                                         </div>
@@ -1908,6 +2458,7 @@
                         </div>
                     </div>
                 </div>
+                }
 @*                 <div class="card">
 
                     <div class="card-header">
@@ -1949,6 +2500,57 @@
             }
         </form>
 
+    </div>
+</div>
+
+<!-- Task Management Panel -->
+<div id="TaskH" class="card" @(Model.IsEditMode && Model.CorrectiveAction.Id.HasValue ? "" : "style=display:none")>
+    <div class="card-header">
+        <a href="javascript:void(0);" class="card-title collapsed" data-toggle="collapse" data-target="#js_demo_accordion-task" aria-expanded="false">
+            <i class="fas fa-tasks width-2 fs-xl"></i>
+            @L("TaskManagement")
+            <span class="ml-auto">
+                <span class="collapsed-reveal">
+                    <i class="fal fa-minus fs-xl"></i>
+                </span>
+                <span class="collapsed-hidden">
+                    <i class="fal fa-plus fs-xl"></i>
+                </span>
+            </span>
+        </a>
+    </div>
+    <div id="js_demo_accordion-task" class="collapse">
+        <div class="card-body">
+            <div class="row mb-3">
+                <div class="col-md-12">
+                    <a href="#" id="@Model.CorrectiveAction.Id" class="btn btn-primary btn-sm mr-3 addTask">
+                        <i class="fa fa-plus"></i> @L("CreateNewTask")
+                    </a>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-12">
+                    <table id="TodolistsTable" class="table table-striped table-bordered table-hover w-100 dt-responsive nowrap">
+                        <thead>
+                            <tr>
+                                <th>@L("TaskTitle")</th>
+                                <th>@L("TaskDescription")</th>
+                                <th>@L("DueDate")</th>
+                                <th>@L("TaskStatus")</th>
+                                <th>@L("TaskPriority")</th>
+                                <th>@L("AssignedTo")</th>
+                                <th>@L("Actions")</th>
+                            </tr>
+                        </thead>
+                    </table>
+                </div>
+            </div>
+            <div class="row mt-3">
+                <div class="col-md-12">
+                    <small class="text-muted">@L("TaskHubNote")</small>
+                </div>
+            </div>
+        </div>
     </div>
 </div>
 
