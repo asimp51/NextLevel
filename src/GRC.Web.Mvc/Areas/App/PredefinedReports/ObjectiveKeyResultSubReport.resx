@@ -118,16 +118,34 @@
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
   <data name="customSqlQuery1.Sql" xml:space="preserve">
-    <value>Select o.Id,o.Description,o.progress,o.ParentId,
-   (
-            SELECT STRING_AGG(CAST(u.Name+' '+u.Surname AS NVARCHAR(MAX)), ',')
-            FROM AbpUsers u
-            WHERE u.Id = o.UserId
-            FOR XML PATH('')
-    ) AS UserName
-from dbo.Objectives as o where o.IsDeleted &lt;&gt; 1  and o.ParentId=@objectiveId;</value>
+    <value>SELECT 
+    o.Id,
+    o.Description,
+    o.Progress,
+    o.ParentId,
+    ISNULL((
+        SELECT STRING_AGG(CAST(u.Name + ' ' + u.Surname AS NVARCHAR(MAX)), ', ')
+        FROM AbpUsers u
+        WHERE u.Id = o.UserId
+        FOR XML PATH('')
+    ), '') AS UserName
+FROM 
+    dbo.Objectives AS o 
+WHERE 
+    o.IsDeleted &lt;&gt; 1  
+    AND o.ParentId = @ObjectiveId
+
+UNION ALL
+
+SELECT 
+    NULL, NULL, NULL, NULL, NULL
+WHERE NOT EXISTS (
+    SELECT 1 
+    FROM dbo.Objectives 
+    WHERE IsDeleted &lt;&gt; 1  AND ParentId = @ObjectiveId
+);</value>
   </data>
   <data name="sqlDataSource1.ResultSchemaSerializable" xml:space="preserve">
-    <value>PERhdGFTZXQgTmFtZT0ic3FsRGF0YVNvdXJjZTEiPjxWaWV3IE5hbWU9IlF1ZXJ5Ij48RmllbGQgTmFtZT0iSWQiIFR5cGU9IkludDMyIiAvPjxGaWVsZCBOYW1lPSJEZXNjcmlwdGlvbiIgVHlwZT0iU3RyaW5nIiAvPjxGaWVsZCBOYW1lPSJwcm9ncmVzcyIgVHlwZT0iSW50MzIiIC8+PEZpZWxkIE5hbWU9IlBhcmVudElkIiBUeXBlPSJJbnQzMiIgLz48RmllbGQgTmFtZT0iVXNlck5hbWUiIFR5cGU9IlN0cmluZyIgLz48L1ZpZXc+PC9EYXRhU2V0Pg==</value>
+    <value>PERhdGFTZXQgTmFtZT0ic3FsRGF0YVNvdXJjZTEiPjxWaWV3IE5hbWU9IlF1ZXJ5Ij48RmllbGQgTmFtZT0iSWQiIFR5cGU9IkludDMyIiAvPjxGaWVsZCBOYW1lPSJEZXNjcmlwdGlvbiIgVHlwZT0iU3RyaW5nIiAvPjxGaWVsZCBOYW1lPSJQcm9ncmVzcyIgVHlwZT0iSW50MzIiIC8+PEZpZWxkIE5hbWU9IlBhcmVudElkIiBUeXBlPSJJbnQzMiIgLz48RmllbGQgTmFtZT0iVXNlck5hbWUiIFR5cGU9IlN0cmluZyIgLz48L1ZpZXc+PC9EYXRhU2V0Pg==</value>
   </data>
 </root>
