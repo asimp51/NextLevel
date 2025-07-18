@@ -2250,7 +2250,6 @@
     <text name="ObjectiveDraft">Objective Draft</text>
 
     <text name="GRC.LookUps.TblTeam">Team</text>
-    <text name="TeamName">Team name</text>
     <text name="TblTeamsHeaderInfo">Tbl teams header info</text>
     <text name="CreateNewTblTeam">Create New Team</text>
     <text name="EditTblTeam">Edit Team</text>
@@ -5431,6 +5430,184 @@
 	<text name="InjuredPartyType">Injured Party Type</text>
 	<text name="AssignedBy">Assigned By</text>
 	<text name="OrganizationUnit">Departments</text>
+	
+	<!-- SALES VISIT MANAGER -->
+	<text name="SalesVisitManager">Sales Visit Manager</text>
+	<text name="SalesVisitManagerHeaderInfo">Manage your sales visits, teams, and performance</text>
+	<text name="SalesDashboard">Sales Dashboard</text>
+	<text name="ManagerDashboard">Manager Dashboard</text>
+	<text name="SalesVisitManagerSetup">Sales Visit Manager Setup</text>
+	
+	<text name="SalesVisits">Sales Visits</text>
+	<text name="SalesVisit">Sales Visit</text>
+	<text name="CreateNewSalesVisit">Create New Sales Visit</text>
+	<text name="EditSalesVisit">Edit Sales Visit</text>
+	<text name="DeleteSalesVisit">Delete Sales Visit</text>
+	<text name="SalesVisitDetails">Sales Visit Details</text>
+	<text name="SalesVisitDeleteWarningMessage">Are you sure you want to delete this sales visit?</text>
+	<text name="ExportSalesVisits">Export Sales Visits</text>
+	<text name="ManageSalesVisits">Manage Sales Visits</text>
+	
+	<text name="SalesTeams">Sales Teams</text>
+	<text name="SalesTeam">Sales Team</text>
+	<text name="CreateNewSalesTeam">Create New Sales Team</text>
+	<text name="EditSalesTeam">Edit Sales Team</text>
+	<text name="DeleteSalesTeam">Delete Sales Team</text>
+	<text name="SalesTeamDeleteWarningMessage">Are you sure you want to delete this sales team?</text>
+	<text name="ManageSalesTeams">Manage Sales Teams</text>
+	<text name="TeamName">Team Name</text>
+	<text name="TeamMembers">Team Members</text>
+	<text name="ManageTeamMembers">Manage Team Members</text>
+	<text name="SelectTeamMembers">Select Team Members</text>
+	<text name="ConfigureTeamsAndMembers">Configure teams and assign members</text>
+	<text name="NoManagerAssigned">No manager assigned</text>
+	<text name="TeamMember">Team Member</text>
+	<text name="TeamMemberPerformance">Team Member Performance</text>
+	<text name="IndividualPerformance">Individual Performance</text>
+	<text name="TeamPerformanceOverview">Team Performance Overview</text>
+	<text name="TeamPerformanceSummary">Team Performance Summary</text>
+	<text name="TeamPerformanceComparison">Team Performance Comparison</text>
+	<text name="TopPerformer">Top Performer</text>
+	<text name="BestUser">Best User</text>
+	<text name="AllTeams">All Teams</text>
+	<text name="ActiveTeams">Active Teams</text>
+	<text name="TotalTeams">Total Teams</text>
+	<text name="WeeklyTrends">Weekly Trends</text>
+	
+	<text name="SalesCompanies">Sales Companies</text>
+	<text name="SalesCompany">Sales Company</text>
+	<text name="CreateNewSalesCompany">Create New Sales Company</text>
+	<text name="EditSalesCompany">Edit Sales Company</text>
+	<text name="DeleteSalesCompany">Delete Sales Company</text>
+	<text name="SalesCompanyDeleteWarningMessage">Are you sure you want to delete this sales company?</text>
+	<text name="ExportSalesCompanies">Export Sales Companies</text>
+	<text name="ManageSalesCompanies">Manage Sales Companies</text>
+	<text name="CompanyName">Company Name</text>
+	<text name="ContactPerson">Contact Person</text>
+	<text name="InterestLevel">Interest Level</text>
+	<text name="ConfigureCompanies">Configure companies and prospects</text>
+	<text name="AllCompanies">All Companies</text>
+	<text name="UniqueCompanies">Unique Companies</text>
+	<text name="HighInterestCompanies">High Interest Companies</text>
+	<text name="Companies">Companies</text>
+	<text name="EmployeeCount">Employee Count</text>
+	<text name="AllLevels">All Levels</text>
+	<text name="LastVisitDate">Last Visit Date</text>
+	<text name="Never">Never</text>
+	
+	<text name="SalesWeeklyPlans">Sales Weekly Plans</text>
+	<text name="SalesWeeklyPlan">Sales Weekly Plan</text>
+	<text name="CreateNewSalesWeeklyPlan">Create New Sales Weekly Plan</text>
+	<text name="EditSalesWeeklyPlan">Edit Sales Weekly Plan</text>
+	<text name="DeleteSalesWeeklyPlan">Delete Sales Weekly Plan</text>
+	<text name="SalesWeeklyPlanDeleteWarningMessage">Are you sure you want to delete this weekly plan?</text>
+	<text name="GenerateSalesWeeklyPlan">Generate Sales Weekly Plan</text>
+	<text name="ManageWeeklyPlans">Manage Weekly Plans</text>
+	<text name="WeeklyPlans">Weekly Plans</text>
+	<text name="WeekStartDate">Week Start Date</text>
+	<text name="WeekEndDate">Week End Date</text>
+	<text name="WeekDateRange">Week Date Range</text>
+	<text name="DailyVisitTarget">Daily Visit Target</text>
+	<text name="DailyTarget">Daily Target</text>
+	<text name="NewVisitRatio">New Visit Ratio</text>
+	<text name="OptimizeRoute">Optimize Route</text>
+	<text name="TotalPlannedVisits">Total Planned Visits</text>
+	<text name="CurrentWeek">Current Week</text>
+	<text name="GeneratePlan">Generate Plan</text>
+	<text name="CreateNewPlan">Create New Plan</text>
+	<text name="NoCurrentWeekPlan">No current week plan found</text>
+	<text name="AllStatus">All Status</text>
+	<text name="Draft">Draft</text>
+	
+	<text name="SalesAreas">Sales Areas</text>
+	<text name="SalesArea">Sales Area</text>
+	<text name="CreateNewSalesArea">Create New Sales Area</text>
+	<text name="EditSalesArea">Edit Sales Area</text>
+	<text name="DeleteSalesArea">Delete Sales Area</text>
+	<text name="ManageSalesAreas">Manage Sales Areas</text>
+	<text name="AreaName">Area Name</text>
+	<text name="ConfigureSalesAreas">Configure sales areas and territories</text>
+	<text name="AllAreas">All Areas</text>
+	<text name="ManageAreas">Manage Areas</text>
+	<text name="Area">Area</text>
+	
+	<text name="SalesServices">Sales Services</text>
+	<text name="SalesService">Sales Service</text>
+	<text name="CreateNewSalesService">Create New Sales Service</text>
+	<text name="EditSalesService">Edit Sales Service</text>
+	<text name="DeleteSalesService">Delete Sales Service</text>
+	<text name="ManageSalesServices">Manage Sales Services</text>
+	<text name="ServiceName">Service Name</text>
+	<text name="SelectServices">Select Services</text>
+	<text name="NoServicesSelected">No services selected</text>
+	<text name="NoServices">No services</text>
+	
+	<text name="SalesCompanyTypes">Sales Company Types</text>
+	<text name="SalesCompanyType">Sales Company Type</text>
+	<text name="CreateNewSalesCompanyType">Create New Sales Company Type</text>
+	<text name="EditSalesCompanyType">Edit Sales Company Type</text>
+	<text name="DeleteSalesCompanyType">Delete Sales Company Type</text>
+	<text name="ManageSalesCompanyTypes">Manage Sales Company Types</text>
+	<text name="TypeName">Type Name</text>
+	<text name="CompanyType">Company Type</text>
+	<text name="AllTypes">All Types</text>
+	
+	<text name="SalesUser">Sales User</text>
+	<text name="SalesUsers">Sales Users</text>
+	<text name="SelectSalesUser">Select Sales User</text>
+	<text name="AllUsers">All Users</text>
+	<text name="ActiveUsers">Active Users</text>
+	<text name="TotalUsers">Total Users</text>
+	<text name="LastVisit">Last Visit</text>
+	<text name="SelectUser">Select User</text>
+	
+	<text name="VisitDate">Visit Date</text>
+	<text name="VisitDateRange">Visit Date Range</text>
+	<text name="VisitType">Visit Type</text>
+	<text name="NewVisit">New Visit</text>
+	<text name="Presentation">Presentation</text>
+	<text name="Closing">Closing</text>
+	<text name="SelectVisitType">Select Visit Type</text>
+	<text name="AllVisitTypes">All Visit Types</text>
+	<text name="TotalVisits">Total Visits</text>
+	<text name="AllVisits">All Visits</text>
+	<text name="RecentVisits">Recent Visits</text>
+	<text name="VisitsOverTime">Visits Over Time</text>
+	<text name="VisitsByOutcome">Visits by Outcome</text>
+	
+	<text name="Outcome">Outcome</text>
+	<text name="OutcomeDistribution">Outcome Distribution</text>
+	<text name="SelectOutcome">Select Outcome</text>
+	<text name="AllOutcomes">All Outcomes</text>
+	<text name="AverageOutcome">Average Outcome</text>
+	<text name="AvgOutcome">Avg Outcome</text>
+	<text name="TeamAverage">Team Average</text>
+	<text name="NoInterest">No Interest</text>
+	<text name="LowInterest">Low Interest</text>
+	<text name="ModerateInterest">Moderate Interest</text>
+	<text name="HighInterest">High Interest</text>
+	<text name="VeryHighInterest">Very High Interest</text>
+	<text name="VeryHigh">Very High</text>
+	<text name="High">High</text>
+	<text name="Medium">Medium</text>
+	<text name="Low">Low</text>
+	<text name="VeryLow">Very Low</text>
+	<text name="Excellent">Excellent</text>
+	<text name="Good">Good</text>
+	<text name="Average">Average</text>
+	<text name="Poor">Poor</text>
+	<text name="NeedsImprovement">Needs Improvement</text>
+	
+	<text name="SelectManager">Select Manager</text>
+	<text name="AllManagers">All Managers</text>
+	<text name="SelectCompany">Select Company</text>
+	<text name="Phone">Phone</text>
+	<text name="CreatedDate">Created Date</text>
+	<text name="LastModifiedDate">Last Modified Date</text>
+	<text name="Performance">Performance</text>
+	<text name="PerformanceByArea">Performance by Area</text>
+	<text name="SalesPerformanceOverview">Sales Performance Overview</text>
+	<text name="Export">Export</text>
 	  
 
   </texts>

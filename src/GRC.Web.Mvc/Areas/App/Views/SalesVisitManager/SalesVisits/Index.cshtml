@@ -1,0 +1,157 @@
+@{
+    ViewBag.CurrentPageName = "SalesVisits";
+}
+@section Scripts
+{
+    <script abp-src="/view-resources/Areas/App/Views/SalesVisitManager/SalesVisits/Index.js" asp-append-version="true"></script>
+}
+
+<div class="kt-content kt-grid__item kt-grid__item--fluid kt-grid kt-grid--hor">
+    <div class="kt-subheader kt-grid__item">
+        <div class="@(await GetContainerClass())">
+            <div class="kt-subheader__main">
+                <h3 class="kt-subheader__title">
+                    <span>@L("SalesVisits")</span>
+                </h3>
+                <span class="kt-subheader__separator kt-subheader__separator--v"></span>
+                <span class="kt-subheader__desc">
+                    @L("ManageSalesVisits")
+                </span>
+            </div>
+            <div class="kt-subheader__toolbar">
+                <div class="kt-subheader__wrapper">
+                    <button id="ExportToExcelButton" class="btn btn-outline-success">
+                        <i class="fa fa-file-excel"></i> @L("ExportToExcel")
+                    </button>
+                    <button id="CreateNewSalesVisitButton" class="btn btn-primary">
+                        <i class="fa fa-plus"></i> @L("CreateNewSalesVisit")
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="@(await GetContainerClass()) kt-grid__item kt-grid__item--fluid">
+        <div class="kt-portlet kt-portlet--mobile">
+            <div class="kt-portlet__body">
+                <div class="kt-form">
+                    <div class="row align-items-center mb-4">
+                        <div class="col-xl-8">
+                            <div class="form-group align-items-center">
+                                <div class="input-group">
+                                    <input type="text" id="SalesVisitsTableFilter" class="form-control m-input" placeholder="@L("SearchWithThreeDot")" />
+                                    <span class="input-group-btn">
+                                        <button id="GetSalesVisitsButton" class="btn btn-primary" type="submit">
+                                            <i class="flaticon-search-1"></i>
+                                        </button>
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-xl-4">
+                            <div class="form-group">
+                                <select id="SalesUserFilter" class="form-control">
+                                    <option value="">@L("AllUsers")</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div id="AdvancedFiltersArea" style="display: none" class="row mb-4">
+                    <div class="col-md-12">
+                        <div class="kt-separator kt-separator--border-dashed"></div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            <label for="VisitDateRange">@L("VisitDateRange")</label>
+                            <div class="input-group">
+                                <input class="form-control m-input date-picker" type="text" placeholder="@L("FromDate")" id="MinVisitDateFilter">
+                                <span style="line-height: 40px;padding: 0 15px 0 15px;"> &mdash; </span>
+                                <input class="form-control m-input date-picker" type="text" placeholder="@L("ToDate")" id="MaxVisitDateFilter">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            <label for="CompanyFilter">@L("Company")</label>
+                            <select id="CompanyFilter" class="form-control">
+                                <option value="">@L("AllCompanies")</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            <label for="OutcomeFilter">@L("Outcome")</label>
+                            <select id="OutcomeFilter" class="form-control">
+                                <option value="">@L("AllOutcomes")</option>
+                                <option value="0">@L("NoInterest") (0%)</option>
+                                <option value="20">@L("LowInterest") (20%)</option>
+                                <option value="40">@L("ModerateInterest") (40%)</option>
+                                <option value="60">@L("HighInterest") (60%)</option>
+                                <option value="80">@L("VeryHighInterest") (80%)</option>
+                                <option value="100">@L("Closed") (100%)</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            <label for="VisitTypeFilter">@L("VisitType")</label>
+                            <select id="VisitTypeFilter" class="form-control">
+                                <option value="">@L("AllVisitTypes")</option>
+                                <option value="New">@L("NewVisit")</option>
+                                <option value="Follow-up">@L("FollowUp")</option>
+                                <option value="Presentation">@L("Presentation")</option>
+                                <option value="Closing">@L("Closing")</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="row mb-4">
+                    <div class="col-xl-12">
+                        <span id="ShowAdvancedFiltersSpan" class="text-muted clickable-item">
+                            <i class="fa fa-angle-down"></i> @L("ShowAdvancedFilters")
+                        </span>
+                        <span id="HideAdvancedFiltersSpan" class="text-muted clickable-item" style="display: none">
+                            <i class="fa fa-angle-up"></i> @L("HideAdvancedFilters")
+                        </span>
+                    </div>
+                </div>
+                
+                <div class="row align-items-center">
+                    <table id="SalesVisitsTable" class="display table table-striped table-bordered table-hover dt-responsive nowrap">
+                        <thead>
+                            <tr>
+                                <th>@L("Actions")</th>
+                                <th>@L("VisitDate")</th>
+                                <th>@L("SalesUser")</th>
+                                <th>@L("Company")</th>
+                                <th>@L("VisitType")</th>
+                                <th>@L("Outcome")</th>
+                                <th>@L("Services")</th>
+                                <th>@L("Notes")</th>
+                            </tr>
+                        </thead>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Create/Edit Modal -->
+<div class="modal fade" id="SalesVisitCreateOrEditModal" tabindex="-1" role="dialog" aria-labelledby="SalesVisitCreateOrEditModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content">
+        </div>
+    </div>
+</div>
+
+<!-- View Modal -->
+<div class="modal fade" id="SalesVisitViewModal" tabindex="-1" role="dialog" aria-labelledby="SalesVisitViewModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content">
+        </div>
+    </div>
+</div>

@@ -1,0 +1,85 @@
+@using GRC.Web.Areas.App.Models.SalesVisitManager.SalesWeeklyPlans
+@model CreateOrEditSalesWeeklyPlanModalViewModel
+
+@{
+    ViewBag.CurrentPageName = AppPageNames.Common.SalesVisitManagerSalesWeeklyPlans;
+}
+
+<div class="modal-header">
+    <h4 class="modal-title">
+        @if (Model.SalesWeeklyPlan.Id == null)
+        {
+            <span>@L("CreateNewSalesWeeklyPlan")</span>
+        }
+        else
+        {
+            <span>@L("EditSalesWeeklyPlan")</span>
+        }
+    </h4>
+    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+        <span aria-hidden="true">&times;</span>
+    </button>
+</div>
+
+<div class="modal-body">
+    <form name="salesWeeklyPlanInformationForm" role="form" novalidate class="form-validation" autocomplete="off">
+        
+        @if (Model.SalesWeeklyPlan.Id != null)
+        {
+            <input type="hidden" name="id" value="@Model.SalesWeeklyPlan.Id" />
+        }
+
+        <div class="form-group">
+            <label for="SalesWeeklyPlan_WeekStartDate" class="form-label">@L("WeekStartDate") *</label>
+            <input class="form-control date-picker" id="SalesWeeklyPlan_WeekStartDate" value="@Model.SalesWeeklyPlan.WeekStartDate?.ToString("yyyy-MM-dd")" type="date" name="weekStartDate" required />
+        </div>
+
+        <div class="form-group">
+            <label for="SalesWeeklyPlan_WeekEndDate" class="form-label">@L("WeekEndDate") *</label>
+            <input class="form-control date-picker" id="SalesWeeklyPlan_WeekEndDate" value="@Model.SalesWeeklyPlan.WeekEndDate?.ToString("yyyy-MM-dd")" type="date" name="weekEndDate" required />
+        </div>
+
+        <div class="form-group">
+            <label for="SalesWeeklyPlan_SalesUserId" class="form-label">@L("SalesUser") *</label>
+            <select class="form-control select2" id="SalesWeeklyPlan_SalesUserId" name="salesUserId" required>
+                <option value="">@L("PleaseSelect")</option>
+                @foreach (var user in Model.SalesUsers)
+                {
+                    <option value="@user.Id" @(Model.SalesWeeklyPlan.SalesUserId == user.Id ? "selected" : "")>@user.Name</option>
+                }
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="SalesWeeklyPlan_PlannedVisits" class="form-label">@L("PlannedVisits")</label>
+            <input class="form-control" id="SalesWeeklyPlan_PlannedVisits" value="@Model.SalesWeeklyPlan.PlannedVisits" type="number" name="plannedVisits" min="0" />
+        </div>
+
+        <div class="form-group">
+            <label for="SalesWeeklyPlan_ActualVisits" class="form-label">@L("ActualVisits")</label>
+            <input class="form-control" id="SalesWeeklyPlan_ActualVisits" value="@Model.SalesWeeklyPlan.ActualVisits" type="number" name="actualVisits" min="0" />
+        </div>
+
+        <div class="form-group">
+            <label for="SalesWeeklyPlan_Notes" class="form-label">@L("Notes")</label>
+            <textarea class="form-control" id="SalesWeeklyPlan_Notes" name="notes" rows="3" maxlength="@GRC.SalesVisitManager.SalesWeeklyPlan.MaxNotesLength">@Model.SalesWeeklyPlan.Notes</textarea>
+        </div>
+
+        <div class="form-group">
+            <label for="SalesWeeklyPlan_IsCompleted" class="form-label">@L("IsCompleted")</label>
+            <div class="checkbox-list">
+                <label class="kt-checkbox kt-checkbox--bold kt-checkbox--brand">
+                    <input id="SalesWeeklyPlan_IsCompleted" type="checkbox" name="isCompleted" value="true" @(Model.SalesWeeklyPlan.IsCompleted ? "checked" : "") />
+                    @L("IsCompleted")
+                    <span></span>
+                </label>
+            </div>
+        </div>
+
+    </form>
+</div>
+
+<div class="modal-footer">
+    <button type="button" class="btn btn-secondary" data-dismiss="modal">@L("Cancel")</button>
+    <button type="button" class="btn btn-primary" id="btnSave"><i class="fa fa-save"></i> @L("Save")</button>
+</div>

@@ -12,6 +12,7 @@ using GRC.RiskManagement;
 using GRC.Improvement;
 using GRC.Common;
 using GRC.Lookups;
+using GRC.SalesVisitManager;
 using GRC.QMS.InternalAudit.Question;
 using GRC.Inspection;
 using GRC.QMS.App.InternalAudit;
@@ -851,6 +852,19 @@ namespace GRC.EntityFrameworkCore
         public virtual DbSet<SubscriptionPaymentExtensionData> SubscriptionPaymentExtensionDatas { get; set; }
 
         public virtual DbSet<UserDelegation> UserDelegations { get; set; }
+
+        // Sales Visit Manager entities
+        public virtual DbSet<SalesTeam> SalesTeams { get; set; }
+        public virtual DbSet<SalesUser> SalesUsers { get; set; }
+        public virtual DbSet<SalesArea> SalesAreas { get; set; }
+        public virtual DbSet<SalesCompanyType> SalesCompanyTypes { get; set; }
+        public virtual DbSet<SalesService> SalesServices { get; set; }
+        public virtual DbSet<SalesCompany> SalesCompanies { get; set; }
+        public virtual DbSet<SalesVisit> SalesVisits { get; set; }
+        public virtual DbSet<SalesVisitService> SalesVisitServices { get; set; }
+        public virtual DbSet<SalesWeeklyPlan> SalesWeeklyPlans { get; set; }
+        public virtual DbSet<SalesWeeklyPlanItem> SalesWeeklyPlanItems { get; set; }
+        public virtual DbSet<SalesTarget> SalesTargets { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -2055,6 +2069,52 @@ namespace GRC.EntityFrameworkCore
             {
                 b.HasIndex(e => new { e.TenantId, e.SourceUserId });
                 b.HasIndex(e => new { e.TenantId, e.TargetUserId });
+            });
+
+            // Sales Visit Manager entities configuration
+            modelBuilder.Entity<SalesTeam>(b =>
+            {
+                b.HasIndex(e => new { e.TenantId });
+            });
+            modelBuilder.Entity<SalesUser>(b =>
+            {
+                b.HasIndex(e => new { e.TenantId });
+            });
+            modelBuilder.Entity<SalesArea>(b =>
+            {
+                b.HasIndex(e => new { e.TenantId });
+            });
+            modelBuilder.Entity<SalesCompanyType>(b =>
+            {
+                b.HasIndex(e => new { e.TenantId });
+            });
+            modelBuilder.Entity<SalesService>(b =>
+            {
+                b.HasIndex(e => new { e.TenantId });
+            });
+            modelBuilder.Entity<SalesCompany>(b =>
+            {
+                b.HasIndex(e => new { e.TenantId });
+            });
+            modelBuilder.Entity<SalesVisit>(b =>
+            {
+                b.HasIndex(e => new { e.TenantId });
+            });
+            modelBuilder.Entity<SalesVisitService>(b =>
+            {
+                b.HasIndex(e => new { e.TenantId });
+            });
+            modelBuilder.Entity<SalesWeeklyPlan>(b =>
+            {
+                b.HasIndex(e => new { e.TenantId });
+            });
+            modelBuilder.Entity<SalesWeeklyPlanItem>(b =>
+            {
+                b.HasIndex(e => new { e.TenantId });
+            });
+            modelBuilder.Entity<SalesTarget>(b =>
+            {
+                b.HasIndex(e => new { e.TenantId });
             });
 
             modelBuilder.ConfigurePersistedGrantEntity();

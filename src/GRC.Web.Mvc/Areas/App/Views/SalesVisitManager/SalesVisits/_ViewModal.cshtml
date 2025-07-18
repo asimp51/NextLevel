@@ -1,0 +1,154 @@
+@using GRC.SalesVisitManager.Dto
+@model SalesVisitDto
+
+<div class="modal-header">
+    <h4 class="modal-title">
+        <span>@L("SalesVisitDetails")</span>
+    </h4>
+    <button type="button" class="close" data-dismiss="modal" aria-hidden="true">&times;</button>
+</div>
+
+<div class="modal-body">
+    <div class="kt-portlet__body">
+        <div class="kt-form">
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label class="font-weight-bold">@L("VisitDate"):</label>
+                        <p class="form-control-plaintext">@Model.VisitDate.ToString("yyyy-MM-dd")</p>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label class="font-weight-bold">@L("SalesUser"):</label>
+                        <p class="form-control-plaintext">@Model.SalesUserName</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label class="font-weight-bold">@L("Company"):</label>
+                        <p class="form-control-plaintext">@Model.SalesCompanyName</p>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label class="font-weight-bold">@L("VisitType"):</label>
+                        <p class="form-control-plaintext">
+                            <span class="badge badge-info">@L(Model.VisitType)</span>
+                        </p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label class="font-weight-bold">@L("Outcome"):</label>
+                        <p class="form-control-plaintext">
+                            @{
+                                var badgeClass = "";
+                                switch (Model.Outcome)
+                                {
+                                    case 0:
+                                        badgeClass = "badge-danger";
+                                        break;
+                                    case 20:
+                                        badgeClass = "badge-warning";
+                                        break;
+                                    case 40:
+                                        badgeClass = "badge-primary";
+                                        break;
+                                    case 60:
+                                        badgeClass = "badge-info";
+                                        break;
+                                    case 80:
+                                        badgeClass = "badge-success";
+                                        break;
+                                    case 100:
+                                        badgeClass = "badge-success";
+                                        break;
+                                }
+                            }
+                            <span class="badge @badgeClass">@Model.OutcomeText (@Model.Outcome%)</span>
+                        </p>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label class="font-weight-bold">@L("Services"):</label>
+                        <p class="form-control-plaintext">
+                            @if (Model.Services != null && Model.Services.Any())
+                            {
+                                @foreach (var service in Model.Services)
+                                {
+                                    <span class="badge badge-secondary mr-1">@service.Name</span>
+                                }
+                            }
+                            else
+                            {
+                                <span class="text-muted">@L("NoServicesSelected")</span>
+                            }
+                        </p>
+                    </div>
+                </div>
+            </div>
+            
+            @if (!string.IsNullOrEmpty(Model.Notes))
+            {
+                <div class="row">
+                    <div class="col-md-12">
+                        <div class="form-group">
+                            <label class="font-weight-bold">@L("Notes"):</label>
+                            <div class="form-control-plaintext bg-light p-3 rounded">
+                                @Model.Notes
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+            
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label class="font-weight-bold">@L("CreatedBy"):</label>
+                        <p class="form-control-plaintext">@Model.CreatorUserName</p>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label class="font-weight-bold">@L("CreatedDate"):</label>
+                        <p class="form-control-plaintext">@Model.CreationTime.ToString("yyyy-MM-dd HH:mm")</p>
+                    </div>
+                </div>
+            </div>
+            
+            @if (Model.LastModificationTime.HasValue)
+            {
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label class="font-weight-bold">@L("LastModifiedBy"):</label>
+                            <p class="form-control-plaintext">@Model.LastModifierUserName</p>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label class="font-weight-bold">@L("LastModifiedDate"):</label>
+                            <p class="form-control-plaintext">@Model.LastModificationTime.Value.ToString("yyyy-MM-dd HH:mm")</p>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+<div class="modal-footer">
+    <button type="button" class="btn btn-secondary" data-dismiss="modal">@L("Close")</button>
+    <button type="button" class="btn btn-primary" onclick="editSalesVisit(@Model.Id)">
+        <i class="fa fa-edit"></i> @L("Edit")
+    </button>
+</div>

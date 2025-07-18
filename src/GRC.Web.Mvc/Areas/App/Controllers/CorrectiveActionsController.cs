@@ -489,7 +489,7 @@ namespace GRC.Web.Areas.App.Controllers
             int projectId;
 
 
-            var ou = _lookup_organizationUnitRepository.FirstOrDefault(c => c.Id == obj.NCOrganizationUnitId);
+          //  var ou = _lookup_organizationUnitRepository.FirstOrDefault(c => c.Id == obj.NCOrganizationUnitId);
             var projectOU = (from pf in _projectRepository.GetAll()
                              where pf.OrganizationUnitId == obj.NCOrganizationUnitId
                              select pf).FirstOrDefault();
@@ -514,7 +514,7 @@ namespace GRC.Web.Areas.App.Controllers
                         throw new UserFriendlyException(L("File_SizeLimit_Error"));
                     }
 
-                    var URL = await _correctiveActionsAppService.UploadDocument(file, ou.DisplayName + "/CorrectiveAction/" + id);
+                    var URL = await _correctiveActionsAppService.UploadDocument(file, "CorrectiveAction/" + id);
 
                     Pf.FileExtension = Path.GetExtension(file.FileName);
                     Pf.FilePath = SimpleStringCipher.Instance.Encrypt(URL); ;

@@ -1,0 +1,204 @@
+@{
+    ViewBag.CurrentPageName = "ManagerDashboard";
+}
+@section Scripts
+{
+    <script abp-src="/view-resources/Areas/App/Views/SalesVisitManager/SalesDashboard/ManagerView.js" asp-append-version="true"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+}
+
+<div class="kt-content kt-grid__item kt-grid__item--fluid kt-grid kt-grid--hor">
+    <div class="kt-subheader kt-grid__item">
+        <div class="@(await GetContainerClass())">
+            <div class="kt-subheader__main">
+                <h3 class="kt-subheader__title">
+                    <span>@L("ManagerDashboard")</span>
+                </h3>
+                <span class="kt-subheader__separator kt-subheader__separator--v"></span>
+                <span class="kt-subheader__desc">
+                    @L("TeamPerformanceOverview")
+                </span>
+            </div>
+            <div class="kt-subheader__toolbar">
+                <div class="kt-subheader__wrapper">
+                    <select id="teamFilter" class="form-control mr-2">
+                        <option value="">@L("AllTeams")</option>
+                    </select>
+                    <div class="form-group mb-0">
+                        <div class="input-daterange input-group">
+                            <input type="text" class="form-control" id="fromDate" placeholder="@L("FromDate")" />
+                            <div class="input-group-append"><span class="input-group-text">@L("To")</span></div>
+                            <input type="text" class="form-control" id="toDate" placeholder="@L("ToDate")" />
+                        </div>
+                    </div>
+                    <button id="refreshDashboard" class="btn btn-primary ml-2">
+                        <i class="fa fa-refresh"></i> @L("Refresh")
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="@(await GetContainerClass()) kt-grid__item kt-grid__item--fluid">
+        <!-- Team Performance Summary -->
+        <div class="row">
+            <div class="col-lg-12">
+                <div class="kt-portlet">
+                    <div class="kt-portlet__head">
+                        <div class="kt-portlet__head-label">
+                            <h3 class="kt-portlet__head-title">@L("TeamPerformanceSummary")</h3>
+                        </div>
+                    </div>
+                    <div class="kt-portlet__body">
+                        <div class="row">
+                            <div class="col-lg-2 col-md-4">
+                                <div class="kt-widget24">
+                                    <div class="kt-widget24__details">
+                                        <div class="kt-widget24__info">
+                                            <h4 class="kt-widget24__title">@L("TotalTeams")</h4>
+                                            <span class="kt-widget24__desc">@L("ActiveTeams")</span>
+                                        </div>
+                                        <span class="kt-widget24__stats kt-font-brand" id="totalTeams">0</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-lg-2 col-md-4">
+                                <div class="kt-widget24">
+                                    <div class="kt-widget24__details">
+                                        <div class="kt-widget24__info">
+                                            <h4 class="kt-widget24__title">@L("TotalUsers")</h4>
+                                            <span class="kt-widget24__desc">@L("ActiveUsers")</span>
+                                        </div>
+                                        <span class="kt-widget24__stats kt-font-success" id="totalUsers">0</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-lg-2 col-md-4">
+                                <div class="kt-widget24">
+                                    <div class="kt-widget24__details">
+                                        <div class="kt-widget24__info">
+                                            <h4 class="kt-widget24__title">@L("TotalVisits")</h4>
+                                            <span class="kt-widget24__desc">@L("AllVisits")</span>
+                                        </div>
+                                        <span class="kt-widget24__stats kt-font-primary" id="totalVisits">0</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-lg-2 col-md-4">
+                                <div class="kt-widget24">
+                                    <div class="kt-widget24__details">
+                                        <div class="kt-widget24__info">
+                                            <h4 class="kt-widget24__title">@L("AvgOutcome")</h4>
+                                            <span class="kt-widget24__desc">@L("TeamAverage")</span>
+                                        </div>
+                                        <span class="kt-widget24__stats kt-font-warning" id="averageOutcome">0%</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-lg-2 col-md-4">
+                                <div class="kt-widget24">
+                                    <div class="kt-widget24__details">
+                                        <div class="kt-widget24__info">
+                                            <h4 class="kt-widget24__title">@L("TopPerformer")</h4>
+                                            <span class="kt-widget24__desc">@L("BestUser")</span>
+                                        </div>
+                                        <span class="kt-widget24__stats kt-font-danger" id="topPerformer">-</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-lg-2 col-md-4">
+                                <div class="kt-widget24">
+                                    <div class="kt-widget24__details">
+                                        <div class="kt-widget24__info">
+                                            <h4 class="kt-widget24__title">@L("HighInterest")</h4>
+                                            <span class="kt-widget24__desc">@L("Companies")</span>
+                                        </div>
+                                        <span class="kt-widget24__stats kt-font-info" id="highInterestCompanies">0</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Team Performance Charts -->
+        <div class="row">
+            <div class="col-lg-8">
+                <div class="kt-portlet kt-portlet--height-fluid">
+                    <div class="kt-portlet__head">
+                        <div class="kt-portlet__head-label">
+                            <h3 class="kt-portlet__head-title">@L("TeamPerformanceComparison")</h3>
+                        </div>
+                    </div>
+                    <div class="kt-portlet__body">
+                        <canvas id="teamComparisonChart" width="400" height="200"></canvas>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-lg-4">
+                <div class="kt-portlet kt-portlet--height-fluid">
+                    <div class="kt-portlet__head">
+                        <div class="kt-portlet__head-label">
+                            <h3 class="kt-portlet__head-title">@L("VisitsByOutcome")</h3>
+                        </div>
+                    </div>
+                    <div class="kt-portlet__body">
+                        <canvas id="outcomeDistributionChart" width="400" height="200"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Individual Team Member Performance -->
+        <div class="row">
+            <div class="col-lg-12">
+                <div class="kt-portlet">
+                    <div class="kt-portlet__head">
+                        <div class="kt-portlet__head-label">
+                            <h3 class="kt-portlet__head-title">@L("IndividualPerformance")</h3>
+                        </div>
+                    </div>
+                    <div class="kt-portlet__body">
+                        <div class="table-responsive">
+                            <table id="teamMemberPerformanceTable" class="table table-striped table-bordered">
+                                <thead>
+                                    <tr>
+                                        <th>@L("TeamMember")</th>
+                                        <th>@L("Team")</th>
+                                        <th>@L("TotalVisits")</th>
+                                        <th>@L("AverageOutcome")</th>
+                                        <th>@L("UniqueCompanies")</th>
+                                        <th>@L("HighInterestCompanies")</th>
+                                        <th>@L("LastVisit")</th>
+                                        <th>@L("Performance")</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Weekly Performance Trends -->
+        <div class="row">
+            <div class="col-lg-12">
+                <div class="kt-portlet">
+                    <div class="kt-portlet__head">
+                        <div class="kt-portlet__head-label">
+                            <h3 class="kt-portlet__head-title">@L("WeeklyTrends")</h3>
+                        </div>
+                    </div>
+                    <div class="kt-portlet__body">
+                        <canvas id="weeklyTrendsChart" width="400" height="200"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

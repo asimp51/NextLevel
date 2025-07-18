@@ -1,0 +1,78 @@
+@{
+    ViewBag.CurrentPageName = "SalesCompanyTypes";
+}
+@section Scripts
+{
+    <script abp-src="/view-resources/Areas/App/Views/SalesVisitManager/SalesCompanyTypes/Index.js" asp-append-version="true"></script>
+}
+
+<div class="kt-content kt-grid__item kt-grid__item--fluid kt-grid kt-grid--hor">
+    <div class="kt-subheader kt-grid__item">
+        <div class="@(await GetContainerClass())">
+            <div class="kt-subheader__main">
+                <h3 class="kt-subheader__title">
+                    <span>@L("SalesCompanyTypes")</span>
+                </h3>
+                <span class="kt-subheader__separator kt-subheader__separator--v"></span>
+                <span class="kt-subheader__desc">
+                    @L("ManageSalesCompanyTypes")
+                </span>
+            </div>
+            <div class="kt-subheader__toolbar">
+                <div class="kt-subheader__wrapper">
+                    <button id="ExportToExcelButton" class="btn btn-outline-success">
+                        <i class="fa fa-file-excel"></i> @L("ExportToExcel")
+                    </button>
+                    <button id="CreateNewSalesCompanyTypeButton" class="btn btn-primary">
+                        <i class="fa fa-plus"></i> @L("CreateNewSalesCompanyType")
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="@(await GetContainerClass()) kt-grid__item kt-grid__item--fluid">
+        <div class="kt-portlet kt-portlet--mobile">
+            <div class="kt-portlet__body">
+                <div class="kt-form">
+                    <div class="row align-items-center mb-4">
+                        <div class="col-xl-12">
+                            <div class="form-group align-items-center">
+                                <div class="input-group">
+                                    <input type="text" id="SalesCompanyTypesTableFilter" class="form-control m-input" placeholder="@L("SearchWithThreeDot")" />
+                                    <span class="input-group-btn">
+                                        <button id="GetSalesCompanyTypesButton" class="btn btn-primary" type="submit">
+                                            <i class="flaticon-search-1"></i>
+                                        </button>
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="row align-items-center">
+                    <table id="SalesCompanyTypesTable" class="display table table-striped table-bordered table-hover dt-responsive nowrap">
+                        <thead>
+                            <tr>
+                                <th>@L("Actions")</th>
+                                <th>@L("TypeName")</th>
+                                <th>@L("Description")</th>
+                                <th>@L("IsActive")</th>
+                                <th>@L("CreatedDate")</th>
+                            </tr>
+                        </thead>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Create/Edit Modal -->
+<div class="modal fade" id="SalesCompanyTypeCreateOrEditModal" tabindex="-1" role="dialog" aria-labelledby="SalesCompanyTypeCreateOrEditModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content">
+        </div>
+    </div>
+</div>

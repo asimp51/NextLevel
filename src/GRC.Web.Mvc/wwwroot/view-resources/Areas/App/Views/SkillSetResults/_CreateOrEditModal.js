@@ -576,21 +576,7 @@
 
        
 
-        $(document).on("click", ".toggleMenu", function (event) {
-            document.querySelectorAll('.dropdown-container.show').forEach(container => {
-                if (container !== this.closest('.dropdown-container')) {
-                    container.classList.remove('show');
-                }
-            });
-
-            // Toggle current menu
-            var container = this.closest('.dropdown-container');
-            container.classList.toggle('show');
-
-            // Stop event propagation
-            event.stopPropagation();
-
-        })
+        // Dropdown functionality now handled by Bootstrap - no custom toggle needed
 
         function deleteFile(link) {
             var $item = $(link).closest('.file-item');
@@ -618,14 +604,7 @@
             );
         }
 
-        // Hide dropdowns when clicking outside
-        document.addEventListener('click', function (e) {
-            if (!e.target.closest('.dropdown-container')) {
-                document.querySelectorAll('.dropdown-container.show').forEach(container => {
-                    container.classList.remove('show');
-                });
-            }
-        });
+        // Bootstrap handles dropdown functionality automatically
 
         this.save = function () {
             if (!_$skillSetResultInformationForm.valid()) {
