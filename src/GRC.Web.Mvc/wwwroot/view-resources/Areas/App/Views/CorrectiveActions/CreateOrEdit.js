@@ -1028,23 +1028,6 @@
             // Create FormData AFTER updating the file inputs
             let Form = new FormData($('form[name=CorrectiveActionInformationsForm]')[0]);
             
-            // Manually append files to FormData to ensure they're included
-            if (window.evidenceAllFiles && window.evidenceAllFiles.length > 0) {
-                window.evidenceAllFiles.forEach(function(file) {
-                    Form.append('EvidenceFiles', file);
-                });
-            }
-            if (window.containmentAllFiles && window.containmentAllFiles.length > 0) {
-                window.containmentAllFiles.forEach(function(file) {
-                    Form.append('ContainmentFiles', file);
-                });
-            }
-            if (window.implementationAllFiles && window.implementationAllFiles.length > 0) {
-                window.implementationAllFiles.forEach(function(file) {
-                    Form.append('ImplementationFiles', file);
-                });
-            }
-            
             // Debug: Log the FormData contents
             console.log('FormData contents:');
             for (let pair of Form.entries()) {
@@ -2371,23 +2354,12 @@ function copyURL(url) {
         .catch(() => abp.notify.error('Failed to copy URL.'));
 }
 
-// Toggle dropdown menu
-$(document).on("click", ".toggleMenu", function (event) {
-    document.querySelectorAll('.dropdown-container.show').forEach(container => {
-        if (container !== this.closest('.dropdown-container')) {
-            container.classList.remove('show');
-        }
-    });
+// Bootstrap handles dropdown functionality automatically
 
-    var container = this.closest('.dropdown-container');
-    container.classList.toggle('show');
-    event.stopPropagation();
-});
-
-// Delete existing file function
+// Delete existing file function - works with both file-item and file-item1 classes
 function deleteFile(link) {
-    var $item = $(link).closest('.file-item');
-    var url = $item.data('url');
+    var $item = $(link).closest('.file-item, .file-item1');
+    var url = $(link).attr('id') || $item.data('url');
     abp.message.confirm(
         app.localize('AreYouSure'),
         function (isConfirmed) {
@@ -2426,137 +2398,231 @@ window.updateInputFiles = function (inputSelector, filesArray) {
     input.files = dt.files;
 };
 
-// Hide dropdowns when clicking outside
-document.addEventListener('click', function (e) {
-    if (!e.target.closest('.dropdown-container')) {
-        document.querySelectorAll('.dropdown-container.show').forEach(container => {
-            container.classList.remove('show');
+// Bootstrap handles dropdown hiding automatically
+
+        // Task Management functionality - Based on Incident module implementation
+        var _todolistsService = abp.services.app.todolists;
+        var _$todolistsTable = $('#TodolistsTable');
+        var _permissions = {
+            create: abp.auth.hasPermission('Pages.Todolists.Create'),
+            edit: abp.auth.hasPermission('Pages.Todolists.Edit'),
+            'delete': abp.auth.hasPermission('Pages.Todolists.Delete')
+        };
+
+        var _createOrEditModal1 = new app.XLModalManager({
+            viewUrl: abp.appPath + 'App/Todolists/CreateOrEditModal',
+            scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/Todolists/_CreateOrEditModal.js',
+            modalClass: 'CreateOrEditTaskModal'
         });
-    }
-});
 
-// Task Management functionality
-var _createOrEditModal1 = new app.ModalManager({
-    viewUrl: abp.appPath + 'App/Todolists/CreateOrEditModal',
-    scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/Todolists/_CreateOrEditModal.js',
-    modalClass: 'CreateOrEditTaskModal'
-});
+        $(document).on('click', ".addTask", function (e) {
+            debugger;
+            e.stopImmediatePropagation();
+            
+            _createOrEditModal1.open({ Title: $("#autoCode").val(), Description: window.location.href, MasterRecordId: this.id, ModuleId: 12 });
+        });
 
-// Task assignment click handler
-$(document).on('click', ".addTask", function (e) {
-    e.stopImmediatePropagation();
-    var correctiveActionId = this.id;
+        abp.event.on('app.createOrEditTodolist', function () {
+            debugger;
+            getTodolists();
+        });
 
-    // Check if we have a valid ID before opening the modal
-    if (!correctiveActionId || correctiveActionId === '' || correctiveActionId === 'undefined') {
-        abp.notify.warn(app.localize('SaveRecordFirstToAssignTasks'));
-        return;
-    }
-
-    var autoCode = $("#autoCode").val() || "CA-" + correctiveActionId;
-
-    _createOrEditModal1.open({
-        Title: autoCode,
-        Description: window.location.href,
-        MasterRecordId: correctiveActionId,
-        ModuleId: 12  // CorrectiveAction module ID from Status.cs
-    });
-});
-
-// Initialize tasks datatable if it exists and we're in edit mode
-var $todolistsTable = $('#TodolistsTable');
-var correctiveActionId = $('#id').val();
-var _dataTable = null;
-
-if ($todolistsTable.length > 0 && correctiveActionId && correctiveActionId !== '') {
-    _dataTable = $todolistsTable.DataTable({
-        paging: true,
-        serverSide: true,
-        processing: true,
-        listAction: {
-            ajaxFunction: abp.services.app.todolists.getAll,
-            inputFilter: function () {
-                return {
-                    filter: $('#TodolistsTableFilter').val(),
-                    masterRecordIdFilter: correctiveActionId,
-                    moduleIdFilter: 12  // CorrectiveAction module ID
-                };
+        function getTodolists() {
+            debugger;
+            if (dataTable) {
+                dataTable.ajax.reload();
             }
-        },
-        columnDefs: [
-            {
-                targets: 0,
-                data: "title",
-                name: "title"
-            },
-            {
-                targets: 1,
-                data: "description",
-                name: "description"
-            },
-            {
-                targets: 2,
-                data: "dueDate",
-                name: "dueDate",
-                render: function (data) {
-                    if (data) {
-                        return moment(data).format('L');
+        }
+
+        function deleteTodolist(todolist) {
+            abp.message.confirm(
+                '',
+                app.localize('AreYouSure'),
+                function (isConfirmed) {
+                    if (isConfirmed) {
+                        _todolistsService.delete({
+                            id: todolist
+                        }).done(function () {
+                            getTodolists();
+                          //  abp.event.trigger('app.ShowHideClosure');
+
+                            abp.notify.success(app.localize('SuccessfullyDeleted'));
+                        });
                     }
-                    return "";
                 }
-            },
-            {
-                targets: 3,
-                data: "status",
-                name: "status",
-                render: function (data) {
-                    return app.localize('TaskStatus_' + data);
-                }
-            },
-            {
-                targets: 4,
-                data: "priority",
-                name: "priority",
-                render: function (data) {
-                    return app.localize('TaskPriority_' + data);
-                }
-            },
-            {
-                targets: 5,
-                data: "assignedToUserName",
-                name: "assignedToUserName"
-            },
-            {
-                targets: 6,
-                data: null,
-                orderable: false,
-                autoWidth: false,
-                defaultContent: "",
-                render: function (data, type, row, meta) {
-                    return [
-                        '    <div class="dropdown">',
-                        '        <button type="button" class="btn btn-sm btn-secondary dropdown-toggle" data-toggle="dropdown">',
-                        '            <i class="fa fa-cog"></i>',
-                        '        </button>',
-                        '        <div class="dropdown-menu">',
-                        '            <a class="dropdown-item" href="/App/Todolists/Edit/' + row.id + '">',
-                        '                <i class="fa fa-edit"></i> ' + app.localize('Edit'),
-                        '            </a>',
-                        '            <a class="dropdown-item delete-task" data-task-id="' + row.id + '">',
-                        '                <i class="fa fa-trash"></i> ' + app.localize('Delete'),
-                        '            </a>',
-                        '        </div>',
-                        '    </div>'
-                    ].join('');
-                }
-            }
-        ]
-    });
-}
+            );
+        }
 
-// Task creation success callback
-_createOrEditModal1.onClose(function () {
-    if (_dataTable && $.fn.DataTable.isDataTable($todolistsTable)) {
-        _dataTable.ajax.reload();
-    }
-});
+        var dataTable = _$todolistsTable.DataTable({
+            paging: true,
+            serverSide: true,
+            processing: true,
+            bFilter: false,
+
+            listAction: {
+                ajaxFunction: _todolistsService.getAllModule,
+                inputFilter: function () {
+                    return {
+                        filter: $('#TodolistsTableFilter').val(),
+                        titleFilter: $('#TitleFilterId').val(),
+                        descriptionFilter: $('#DescriptionFilterId').val(),
+                        maxMasterRecordIdFilter: $('#id').val(),
+                        maxModuleIdFilter: 12
+                    };
+                }
+            },
+            columnDefs: [
+
+                {
+                    targets: 6,
+                    data: null,
+                    orderable: false,
+                    autoWidth: false,
+                    defaultContent: '',
+                    rowAction: {
+                        cssClass: '',
+                        text: '<i class="fal fa-ellipsis-v btnfont"></i> <span class="caret"></span>',
+                        items: [
+
+                            {
+                                text: app.localize('Edit'),
+                                visible: function () {
+                                    return _permissions.edit;
+                                },
+                                action: function (data) {
+                                    $("#hazardId").val(data.record.todolist.masterRecordId)
+
+                                    _createOrEditModal1.open({ id: data.record.todolist.id, MasterRecordId: data.record.todolist.masterRecordId, ModuleId: 12 });
+                                }
+                            },
+                            {
+                                text: app.localize('Delete'),
+                                visible: function () {
+                                    return _permissions.delete;
+                                },
+                                action: function (data) {
+                                    debugger;
+                                    deleteTodolist(data.record.todolist.id);
+                                }
+                            }
+                        ]
+                    }
+                },
+                {
+                    targets: 0,
+                    data: "todolist.title",
+                    name: "title"
+                },
+                {
+                    targets: 1,
+                    data: "todolist.description",
+                    name: "description"
+                },
+                {
+                    targets: 2,
+                    data: "todolist.dueDate",
+                    name: "dueDate",
+                    render: function (dueDate) {
+                        if (dueDate) {
+                            return moment(dueDate).format('L');
+                        }
+                        return "";
+                    }
+
+                },
+                {
+                    targets: 3,
+                    data: "todolist.status",
+                    name: "Status",
+                    render: function (Status) {
+                        if (Status == 1) {
+                            return '<span>🆕 New</span>';
+                        }
+                        if (Status == 2) {
+                            return '<span>🏃‍ In Progress</span>';
+                        }
+                        if (Status == 3) {
+                            return '<span>🚩 On Hold</span>';
+                        }
+                        if (Status == 4) {
+                            return '<span>✅  Completed</span>';
+                        }
+                        else {
+                            return '<span>⏰  Overdue</span>';
+                        }
+                    }
+                },
+                {
+                    targets: 4,
+                    data: "todolist.priority",
+                    name: "Priority",
+                    render: function (Priority) {
+                        if (Priority == 1) {
+                            return '<span><i style="color: rgb(216, 216, 216)" class="fas fa-flag mr-1"></i> Low</span>';
+                        }
+                        if (Priority == 2) {
+                            return '<span> <i style="color: rgb(111, 221, 255)" class="fas fa-flag mr-1"></i> Medium</span>';
+                        }
+                        if (Priority == 3) {
+                            return '<span> <i style="color: rgb(255, 204, 0)" class="fas fa-flag mr-1"></i>High</span>';
+                        }
+
+                        if (Priority == 4) {
+                            return '<span> <i style="color: rgb(245, 0, 0)" class="fas fa-flag mr-1"></i>Urgent</span>';
+                        }
+                        else {
+                            return "";
+                        }
+                    }
+                },
+
+                {
+                    targets: 5,
+                    data: "assignees",
+                    name: "assignees",
+                    render: function (assignees, type, row, meta) {
+                        var html = "<div class='dropdown fs-sm d-flex align-items-center'>";
+                        var html1 = '<div class="dropdown-menu dropdown-md">' +
+                            '<ul class="link-list-opt no-bdr">';
+                        var html3 = "";
+                        if (assignees.length > 0) {
+                            for (i = 0; i < assignees.length; i++) {
+                                var profilePicture1 = "/Profile/GetProfilePictureByUser?userId=" + assignees[i].id;
+
+                                if (i < 4) {
+
+                                    html += '<a href="#" class="btn-m-s" title="' + assignees[i].fullName + '"><img src = "' + profilePicture1 + '" class="profile-image-sm rounded-circle">  </a >';
+                                }
+                                else if (i == 4) {
+                                    html += '<a href="#" class="btn-m-s fs-xs dropdown-toggle" data-toggle="dropdown" title="' + assignees[i].fullName + '">' +
+                                        '<span data-hasmore="+' + (i + 1) + '" class="rounded-circle profile-image-sm">' +
+                                        '<img src="' + profilePicture1 + '" title="' + assignees[i].fullName + '" class="profile-image-sm rounded-circle" alt="aa">' +
+                                        '</span>' +
+                                        '</a>';
+                                }
+                                else {
+
+
+                                    var profilePicture1 = "/Profile/GetProfilePictureByUser?userId=" + assignees[i].id;
+
+                                    html1 += '<li><a href="#" class="link-item"><span class="user-avatar sm mr-2"><img src="' + profilePicture1 + '" alt="user" class="thumb"></span><span class="user-name">'
+                                        + assignees[i].fullName + '</span></a></li>';
+                                }
+                            }
+                            html1 += '</ul>' +
+                                '</div></div>';
+                            if (assignees.length > 4) {
+                                html += html1;
+                            }
+                            else {
+                                html += '</div>';
+                            }
+                        }
+                        else {
+                            html += '</div>';
+                        }
+                        return html;
+                    }
+                }
+            ]
+        });

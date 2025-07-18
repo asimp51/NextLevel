@@ -371,6 +371,19 @@
             public const string DynamicParameters = "Administration.DynamicParameters";
             public const string EntityDynamicParameters = "Administration.EntityDynamicParameters";
 
+            // SALES VISIT MANAGER
+            public const string SalesVisitManager = "Sales Visit Manager";
+            public const string SalesVisitManagerDashboard = "SalesVisitManager.Dashboard";
+            public const string SalesVisitManagerManagerDashboard = "SalesVisitManager.ManagerDashboard";
+            public const string SalesVisits = "SalesVisitManager.SalesVisits";
+            public const string SalesTeams = "SalesVisitManager.SalesTeams";
+            public const string SalesCompanies = "SalesVisitManager.SalesCompanies";
+            public const string SalesWeeklyPlans = "SalesVisitManager.SalesWeeklyPlans";
+            public const string SalesAreas = "SalesVisitManager.SalesAreas";
+            public const string SalesServices = "SalesVisitManager.SalesServices";
+            public const string SalesCompanyTypes = "SalesVisitManager.SalesCompanyTypes";
+            public const string SalesVisitManagerSetup = "SalesVisitManagerSetup";
+
         }
 
         public static class Application

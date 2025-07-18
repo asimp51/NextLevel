@@ -1,0 +1,59 @@
+@using GRC.Web.Areas.App.Models.SalesVisitManager.SalesCompanyTypes
+@model CreateOrEditSalesCompanyTypeModalViewModel
+
+@{
+    ViewBag.CurrentPageName = AppPageNames.Common.SalesVisitManagerSalesCompanyTypes;
+}
+
+<div class="modal-header">
+    <h4 class="modal-title">
+        @if (Model.SalesCompanyType.Id == null)
+        {
+            <span>@L("CreateNewSalesCompanyType")</span>
+        }
+        else
+        {
+            <span>@L("EditSalesCompanyType")</span>
+        }
+    </h4>
+    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+        <span aria-hidden="true">&times;</span>
+    </button>
+</div>
+
+<div class="modal-body">
+    <form name="salesCompanyTypeInformationForm" role="form" novalidate class="form-validation" autocomplete="off">
+        
+        @if (Model.SalesCompanyType.Id != null)
+        {
+            <input type="hidden" name="id" value="@Model.SalesCompanyType.Id" />
+        }
+
+        <div class="form-group">
+            <label for="SalesCompanyType_Name" class="form-label">@L("SalesCompanyTypeName") *</label>
+            <input class="form-control" id="SalesCompanyType_Name" value="@Model.SalesCompanyType.Name" type="text" name="name" required maxlength="@GRC.SalesVisitManager.SalesCompanyType.MaxNameLength" />
+        </div>
+
+        <div class="form-group">
+            <label for="SalesCompanyType_Description" class="form-label">@L("Description")</label>
+            <textarea class="form-control" id="SalesCompanyType_Description" name="description" rows="3" maxlength="@GRC.SalesVisitManager.SalesCompanyType.MaxDescriptionLength">@Model.SalesCompanyType.Description</textarea>
+        </div>
+
+        <div class="form-group">
+            <label for="SalesCompanyType_IsActive" class="form-label">@L("IsActive")</label>
+            <div class="checkbox-list">
+                <label class="kt-checkbox kt-checkbox--bold kt-checkbox--brand">
+                    <input id="SalesCompanyType_IsActive" type="checkbox" name="isActive" value="true" @(Model.SalesCompanyType.IsActive ? "checked" : "") />
+                    @L("IsActive")
+                    <span></span>
+                </label>
+            </div>
+        </div>
+
+    </form>
+</div>
+
+<div class="modal-footer">
+    <button type="button" class="btn btn-secondary" data-dismiss="modal">@L("Cancel")</button>
+    <button type="button" class="btn btn-primary" id="btnSave"><i class="fa fa-save"></i> @L("Save")</button>
+</div>

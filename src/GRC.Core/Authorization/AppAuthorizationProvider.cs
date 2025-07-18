@@ -289,6 +289,51 @@ namespace GRC.Authorization
             projects.CreateChildPermission(AppPermissions.Pages_Projects_Edit, L("EditProject"));
             projects.CreateChildPermission(AppPermissions.Pages_Projects_Delete, L("DeleteProject"));
 
+            // SALES VISIT MANAGER PERMISSIONS
+            var salesVisitManager = pages.CreateChildPermission(AppPermissions.Pages_SalesVisitManager, L("SalesVisitManager"));
+            
+            var salesVisits = salesVisitManager.CreateChildPermission(AppPermissions.Pages_SalesVisitManager_SalesVisits, L("SalesVisits"));
+            salesVisits.CreateChildPermission(AppPermissions.Pages_SalesVisitManager_SalesVisits_Create, L("CreateNewSalesVisit"));
+            salesVisits.CreateChildPermission(AppPermissions.Pages_SalesVisitManager_SalesVisits_Edit, L("EditSalesVisit"));
+            salesVisits.CreateChildPermission(AppPermissions.Pages_SalesVisitManager_SalesVisits_Delete, L("DeleteSalesVisit"));
+            salesVisits.CreateChildPermission(AppPermissions.Pages_SalesVisitManager_SalesVisits_Export, L("ExportSalesVisits"));
+            
+            var salesTeams = salesVisitManager.CreateChildPermission(AppPermissions.Pages_SalesVisitManager_SalesTeams, L("SalesTeams"));
+            salesTeams.CreateChildPermission(AppPermissions.Pages_SalesVisitManager_SalesTeams_Create, L("CreateNewSalesTeam"));
+            salesTeams.CreateChildPermission(AppPermissions.Pages_SalesVisitManager_SalesTeams_Edit, L("EditSalesTeam"));
+            salesTeams.CreateChildPermission(AppPermissions.Pages_SalesVisitManager_SalesTeams_Delete, L("DeleteSalesTeam"));
+            salesTeams.CreateChildPermission(AppPermissions.Pages_SalesVisitManager_SalesTeams_ManageMembers, L("ManageTeamMembers"));
+            
+            var salesCompanies = salesVisitManager.CreateChildPermission(AppPermissions.Pages_SalesVisitManager_SalesCompanies, L("SalesCompanies"));
+            salesCompanies.CreateChildPermission(AppPermissions.Pages_SalesVisitManager_SalesCompanies_Create, L("CreateNewSalesCompany"));
+            salesCompanies.CreateChildPermission(AppPermissions.Pages_SalesVisitManager_SalesCompanies_Edit, L("EditSalesCompany"));
+            salesCompanies.CreateChildPermission(AppPermissions.Pages_SalesVisitManager_SalesCompanies_Delete, L("DeleteSalesCompany"));
+            salesCompanies.CreateChildPermission(AppPermissions.Pages_SalesVisitManager_SalesCompanies_Export, L("ExportSalesCompanies"));
+            
+            var salesWeeklyPlans = salesVisitManager.CreateChildPermission(AppPermissions.Pages_SalesVisitManager_SalesWeeklyPlans, L("SalesWeeklyPlans"));
+            salesWeeklyPlans.CreateChildPermission(AppPermissions.Pages_SalesVisitManager_SalesWeeklyPlans_Create, L("CreateNewSalesWeeklyPlan"));
+            salesWeeklyPlans.CreateChildPermission(AppPermissions.Pages_SalesVisitManager_SalesWeeklyPlans_Edit, L("EditSalesWeeklyPlan"));
+            salesWeeklyPlans.CreateChildPermission(AppPermissions.Pages_SalesVisitManager_SalesWeeklyPlans_Delete, L("DeleteSalesWeeklyPlan"));
+            salesWeeklyPlans.CreateChildPermission(AppPermissions.Pages_SalesVisitManager_SalesWeeklyPlans_Generate, L("GenerateSalesWeeklyPlan"));
+            
+            var salesAreas = salesVisitManager.CreateChildPermission(AppPermissions.Pages_SalesVisitManager_SalesAreas, L("SalesAreas"));
+            salesAreas.CreateChildPermission(AppPermissions.Pages_SalesVisitManager_SalesAreas_Create, L("CreateNewSalesArea"));
+            salesAreas.CreateChildPermission(AppPermissions.Pages_SalesVisitManager_SalesAreas_Edit, L("EditSalesArea"));
+            salesAreas.CreateChildPermission(AppPermissions.Pages_SalesVisitManager_SalesAreas_Delete, L("DeleteSalesArea"));
+            
+            var salesServices = salesVisitManager.CreateChildPermission(AppPermissions.Pages_SalesVisitManager_SalesServices, L("SalesServices"));
+            salesServices.CreateChildPermission(AppPermissions.Pages_SalesVisitManager_SalesServices_Create, L("CreateNewSalesService"));
+            salesServices.CreateChildPermission(AppPermissions.Pages_SalesVisitManager_SalesServices_Edit, L("EditSalesService"));
+            salesServices.CreateChildPermission(AppPermissions.Pages_SalesVisitManager_SalesServices_Delete, L("DeleteSalesService"));
+            
+            var salesCompanyTypes = salesVisitManager.CreateChildPermission(AppPermissions.Pages_SalesVisitManager_SalesCompanyTypes, L("SalesCompanyTypes"));
+            salesCompanyTypes.CreateChildPermission(AppPermissions.Pages_SalesVisitManager_SalesCompanyTypes_Create, L("CreateNewSalesCompanyType"));
+            salesCompanyTypes.CreateChildPermission(AppPermissions.Pages_SalesVisitManager_SalesCompanyTypes_Edit, L("EditSalesCompanyType"));
+            salesCompanyTypes.CreateChildPermission(AppPermissions.Pages_SalesVisitManager_SalesCompanyTypes_Delete, L("DeleteSalesCompanyType"));
+            
+            salesVisitManager.CreateChildPermission(AppPermissions.Pages_SalesVisitManager_Dashboard, L("SalesDashboard"));
+            salesVisitManager.CreateChildPermission(AppPermissions.Pages_SalesVisitManager_ManagerDashboard, L("ManagerDashboard"));
+
             //var incidentResponces = pages.CreateChildPermission(AppPermissions.Pages_IncidentResponces, L("IncidentResponces"));
             //incidentResponces.CreateChildPermission(AppPermissions.Pages_IncidentResponces_Create, L("CreateNewIncidentResponce"));
             //incidentResponces.CreateChildPermission(AppPermissions.Pages_IncidentResponces_Edit, L("EditIncidentResponce"));
