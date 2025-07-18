@@ -8,5 +8,6 @@ namespace GRC.RiskManagement.Dtos
 
 		public string DisplayName { get; set; }
         public int ProcessCount { get; set; }
+        public string TBIProcessTitle { get; set; }
     }
 }

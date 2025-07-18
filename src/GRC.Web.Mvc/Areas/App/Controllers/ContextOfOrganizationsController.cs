@@ -315,7 +315,8 @@ namespace GRC.Web.Areas.App.Controllers
 
             var report = new OrganizationalContextReport();
             GetOrganizationUnitForEditOutput getOrganizationUnitForEditOutput;
-            getOrganizationUnitForEditOutput = await _contextIssuesAppService.GetContextOfOrganizationReport(Id);            
+            getOrganizationUnitForEditOutput = await _contextIssuesAppService.GetContextOfOrganizationReport(Id);
+          //  var departmentwithKeyProcess = await _contextIssuesAppService.GetAllOrganizationUnitDepartmentsForTableDropdown1(Id);
             if (getOrganizationUnitForEditOutput != null)
             {
                 var analyses = JsonConvert.DeserializeObject<List<AnalysisModel>>(getOrganizationUnitForEditOutput.ContextOfOrganization.SWOTData);
@@ -323,7 +324,7 @@ namespace GRC.Web.Areas.App.Controllers
                 string Stakeholdershtml = getOrganizationUnitForEditOutput.ContextOfOrganization.Stakeholders;
                 Stakeholdershtml = System.Text.RegularExpressions.Regex.Replace(Stakeholdershtml, @"<th>Action</th>\s*</tr>","</tr>",System.Text.RegularExpressions.RegexOptions.IgnoreCase);
                 Stakeholdershtml = System.Text.RegularExpressions.Regex.Replace(Stakeholdershtml, @"<td[^>]*>\s*<a[^>]*>.*?</a>\s*</td>\s*</tr>", "</tr>",System.Text.RegularExpressions.RegexOptions.IgnoreCase);
-
+           //     Stakeholdershtml = System.Text.RegularExpressions.Regex.Replace(Stakeholdershtml,@"<th[^>]*>.*?<img[^>]*>.*?</th>","",System.Text.RegularExpressions.RegexOptions.IgnoreCase);
                 var strengths = analyses.SelectMany(a => a.Factors.Strengths).ToList();
                 var weaknesses = analyses.SelectMany(a => a.Factors.Weaknesses).ToList();
 
@@ -335,7 +336,8 @@ namespace GRC.Web.Areas.App.Controllers
                     swotPairs.Add(new SwotPairSWDto
                     {
                         Strength = i < strengths.Count ? strengths[i].Text : string.Empty,
-                        Weakness = i < weaknesses.Count ? weaknesses[i].Text : string.Empty
+                        Weakness = i < weaknesses.Count ? weaknesses[i].Text : string.Empty,
+                       // SwotLastUpdated  = i == 0 ? DateTime.Parse(strengths[i].Text) : DateTime.MinValue
                     });
                 }
                 var opportunities = analyses.SelectMany(a => a.Factors.Opportunities).ToList();
@@ -364,7 +366,9 @@ namespace GRC.Web.Areas.App.Controllers
                     pestelPairPE.Add(new PestelPairPEDto
                     {
                         Political = i < political.Count ? political[i].Text : string.Empty,
-                        Economic = i < economic.Count ? economic[i].Text : string.Empty
+                        Economic = i < economic.Count ? economic[i].Text : string.Empty,
+                       // PestelLastUpdated = i == 0 ? DateTime.Parse(political[i].Text) : DateTime.MinValue
+
                     });
                 }
                 // PestelST
@@ -397,6 +401,7 @@ namespace GRC.Web.Areas.App.Controllers
                         Legel = i < legel.Count ? legel[i].Text : string.Empty
                     });
                 }
+                
                 var viewModel = new GetContextOrganizationReportDto()
                 {
                     ContextOfOrganization = getOrganizationUnitForEditOutput.ContextOfOrganization,
@@ -408,6 +413,7 @@ namespace GRC.Web.Areas.App.Controllers
                     PestelAnalyses = pestelAnalyses,
                     SectorName = await _sectorRepository.GetAll().Where(x=>x.Id == (int)getOrganizationUnitForEditOutput.ContextOfOrganization.Sector).Select(x=>x.Title).FirstOrDefaultAsync(),
                     
+
                 };
                 viewModel.SwotSWPairs = swotPairs;
                 viewModel.SwotOTPairs = swotOTPairs;
@@ -415,6 +421,7 @@ namespace GRC.Web.Areas.App.Controllers
                 viewModel.PestelPairST = pestelPairST;
                 viewModel.PestelPairEL = pestelPairEL;
                 viewModel.Stakeholders = Stakeholdershtml;
+              //  viewModel.DepartmentWithKeyProcess =  departmentwithKeyProcess;
                 report.Parameters["TenantId"].Value = AbpSession.TenantId ?? 0;
                 report.Parameters["UserId"].Value = AbpSession.UserId ?? 0;
                 report.DataSource = new List<GetContextOrganizationReportDto> { viewModel };

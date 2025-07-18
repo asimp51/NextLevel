@@ -38,5 +38,6 @@ namespace GRC.Web.Areas.App.DataSources
         public List<PestelPairSTDto> PestelPairST { get; set; }
         public List<PestelPairELDto> PestelPairEL { get; set; }
         public virtual string Stakeholders { get; set; }
+        public List<RiskOrganizationUnitLookupTableDto> DepartmentWithKeyProcess { get; set; }
     }
 }
