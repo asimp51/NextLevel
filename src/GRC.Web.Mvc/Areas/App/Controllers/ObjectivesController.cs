@@ -920,15 +920,26 @@ namespace GRC.Web.Areas.App.Controllers
 
         //	return PartialView("_GetKR", agendaComments);
         //}
+        //Excutation Plan
+        //public async Task<IActionResult> Report()
+        //{
+
+        //    var report = new StrategyReport();
+        //    report.Parameters["TenantId"].Value = AbpSession.TenantId ?? 0;
+        //    report.Parameters["UserId"].Value = AbpSession.UserId ?? 0;
+
+        //    return View(report);
+        //}
+        //  Standalone Objective
         public async Task<IActionResult> Report()
         {
-            
-            var report = new StrategyReport();
+
+            var report = new ObjectiveReport();
             report.Parameters["TenantId"].Value = AbpSession.TenantId ?? 0;
             report.Parameters["UserId"].Value = AbpSession.UserId ?? 0;
 
             return View(report);
         }
-       
+
     }
 }
