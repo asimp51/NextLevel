@@ -359,7 +359,7 @@ namespace GRC.ObjectiveManagement
 
 
         }
-
+        
         public async Task<PagedResultDto<GetObjectiveForViewDto>> GetAll(GetAllObjectivesInput input)
         {
 

@@ -413,8 +413,12 @@ select new OrganizationUnitDto
                 }
                 else
                 {
-                    output.LocationsList = JsonConvert.DeserializeObject<List<Locations>>(output.ContextOfOrganization.Locations);
-
+                    var locationsList = JsonConvert.DeserializeObject<List<Locations>>(output.ContextOfOrganization.Locations);
+                    for (int i = 0; i < locationsList.Count; i++)
+                    {
+                        locationsList[i].Id = i + 1; // Starts from 1
+                    }
+                    output.LocationsList = locationsList;
                 }
                 if (output.ContextOfOrganization.Standards == null)
                 {
@@ -423,8 +427,13 @@ select new OrganizationUnitDto
                 }
                 else
                 {
-                    output.StandardsList = JsonConvert.DeserializeObject<List<Standards>>(output.ContextOfOrganization.Standards);
+                    var standardsList = JsonConvert.DeserializeObject<List<Standards>>(output.ContextOfOrganization.Standards);
+                    for (int i = 0; i < standardsList.Count; i++)
+                    {
+                        standardsList[i].Id = i + 1; // Starts from 1
+                    }
 
+                    output.StandardsList = standardsList;
                 }
                 if (output.ContextOfOrganization.Stakeholders != null)
                 {
@@ -709,6 +718,64 @@ select new OrganizationUnitDto
 
 
         }
+        public async Task<List<RiskOrganizationUnitLookupTableDto>> GetAllOrganizationUnitDepartmentsForTableDropdown1(long? Id)
+        {
+            var departmentIds = (await GetAllChildAndInnerChildDepartment(Id))
+     .Select(d => d.Id)
+     .ToList();
 
+            var processCountQuery =
+                from process in _biProcessRepository.GetAll()
+                join bg in _biGeneralRepository.GetAll() on process.Id equals bg.BIProcessId into bgGroup
+                from bg in bgGroup.DefaultIfEmpty() // Left join
+                where departmentIds.Contains((long)process.OrganizationUnitId)
+                group new { process, bg } by process.OrganizationUnitId into g
+                select new
+                {
+                    OrganizationUnitId = g.Key,
+                    Count = g.Count(),
+                    Title = g.FirstOrDefault().process.Title
+                };
+
+            var organizationUnitProcessCounts = await processCountQuery
+                .ToDictionaryAsync(x => x.OrganizationUnitId, y => y);
+
+            var Departments = await GetAllChildAndInnerChildDepartment(Id);
+
+            return Departments
+                .Select(organizationUnit => new RiskOrganizationUnitLookupTableDto
+                {
+                    Id = organizationUnit.Id,
+                    DisplayName = organizationUnit?.DisplayName?.ToString() ?? "",
+                    ProcessCount = organizationUnitProcessCounts.TryGetValue(organizationUnit.Id, out var processInfo)
+                        ? processInfo.Count : 0,
+                    TBIProcessTitle = organizationUnitProcessCounts.TryGetValue(organizationUnit.Id, out var processInfo1)
+                        ? processInfo.Title : "",
+                }).ToList();
+        }
+        public async Task<List<OrganizationUnit>> GetAllChildAndInnerChildDepartment(long? parentId)
+        {
+            var allChildEntities = new List<OrganizationUnit>();
+
+            // Recursive function to get all child and inner child entities  
+            async Task GetChildEntities1(long? parentId)
+            {
+                var childEntities = await _lookup_organizationUnitRepository.GetAll()
+                    .Where(c => c.ParentId == parentId)
+                    .ToListAsync();
+
+                if (childEntities.Any())
+                {
+                    allChildEntities.AddRange(childEntities);
+                    foreach (var childEntity in childEntities)
+                    {
+                        await GetChildEntities1(childEntity.Id); // Recursively get child entities of the current child entities  
+                    }
+                }
+            }
+
+            await GetChildEntities1(parentId);
+            return allChildEntities;
+        }
     }
 }

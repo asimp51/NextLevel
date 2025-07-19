@@ -27,6 +27,7 @@ namespace GRC.Organizations.Dto
         public List<PestelPairSTDto> PestelPairST { get; set; }
         public List<PestelPairELDto> PestelPairEL { get; set; }
         public virtual string Stakeholders { get; set; }
+        public List<RiskOrganizationUnitLookupTableDto> DepartmentWithKeyProcess { get; set; }
 
     }
    
@@ -127,6 +128,7 @@ namespace GRC.Organizations.Dto
     {
         public string Strength { get; set; }
         public string Weakness { get; set; }
+        public DateTime SwotLastUpdated { get; set; }
     }
     public class SwotPairOTDto
     {
@@ -137,6 +139,8 @@ namespace GRC.Organizations.Dto
     {
         public string Political { get; set; }
         public string Economic { get; set; }
+        public DateTime PestelLastUpdated { get; set; }
+
     }
     public class PestelPairSTDto
     {
