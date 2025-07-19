@@ -1,4 +1,64 @@
-﻿(function () {
+﻿(function (factory) {
+  typeof define === 'function' && define.amd ? define(factory) :
+  factory();
+})((function () { 'use strict';
+
+// Global kanban instance management
+var globalKanbanInstance = null;
+var globalIsDraggingHandler = null;
+
+// Cleanup function for kanban instances
+function cleanupKanbanInstance() {
+    if (globalKanbanInstance && globalKanbanInstance.drake) {
+        // Remove existing event listeners
+        if (globalIsDraggingHandler) {
+            document.removeEventListener('mousemove', globalIsDraggingHandler);
+        }
+        
+        // Destroy the existing instance
+        if (typeof globalKanbanInstance.destroy === 'function') {
+            globalKanbanInstance.destroy();
+        }
+        
+        globalKanbanInstance = null;
+        globalIsDraggingHandler = null;
+    }
+}
+
+// Create a reusable isDragging function
+function createIsDraggingHandler(kanbanEl) {
+    return function(e) {
+        const allBoards = kanbanEl.querySelectorAll('.kanban-drag');
+        allBoards.forEach(board => {
+            const dragItem = board.querySelector('.gu-transit');
+            if (!dragItem) {
+                return;
+            }
+            
+            const containerRect = board.getBoundingClientRect();
+            const itemSize = dragItem.offsetHeight;
+            const dragMirror = document.querySelector('.gu-mirror');
+            
+            if (!dragMirror) return;
+            
+            const mirrorRect = dragMirror.getBoundingClientRect();
+            const topDiff = mirrorRect.top - containerRect.top;
+            const bottomDiff = containerRect.bottom - mirrorRect.bottom;
+            
+            if (topDiff <= itemSize) {
+                board.scroll({
+                    top: board.scrollTop - 3,
+                });
+            } else if (bottomDiff <= itemSize) {
+                board.scroll({
+                    top: board.scrollTop + 3,
+                });
+            }
+        });
+    };
+}
+
+(function () {
     $(function () {
 
         var _$todolistsTable = $('#TodolistsTable');
@@ -340,7 +400,7 @@
                             '<ul class="link-list-opt no-bdr">';
                         var html3 = "";
                         if (assignees.length > 0) {
-                            for (i = 0; i < assignees.length; i++) {
+                            for (var i = 0; i < assignees.length; i++) {
                                 var profilePicture1 = "/Profile/GetProfilePictureByUser?userId=" + assignees[i].id;
 
                                 if (i < 4) {
@@ -695,7 +755,7 @@
                         debugger;
                         abp.ui.clearBusy();
                         // var array = JSON.parse(@Newtonsoft.Json.JsonConvert.SerializeObject('+data+')'.replace(/&quot;/g, "\""));
-                        $("#kt_kanban_4").html("")
+                        $("[data-kanban-container]").html("")
                         //  Kdata = JSON.parse(data.result);
                         Kdata = JSON.parse(data.result);
                         //   Kdata = JSON.parse(Kdata);
@@ -725,8 +785,8 @@
                 });
 
                 var kanban = new jKanban({
-                    element: '#kt_kanban_4',
-                    gutter: '0',
+                    element: '[data-kanban-container]',
+                    gutter: '1rem',
                     dragItems: true,                                         // if false, all items are not draggable
                     dragBoards: false,
                     addItemButton: false,
@@ -775,7 +835,7 @@
 
                     dragEl: function (el, source) {
                         //  when an item is dragging
-                        document.addEventListener('mousemove', isDragging);
+                        document.addEventListener('mousemove', globalIsDraggingHandler);
                         var sourceId = $(source).closest("div.kanban-board").attr("data-id");
                         var subtaskcount = parseInt(el.getAttribute('data-subtaskcount'))
                         var str = el.getAttribute('data-userid').split(',');
@@ -793,7 +853,7 @@
                         // when an item stops dragging
                         //  var data = parseInt(el.getAttribute('data-userid'))
                         //  if (data == abp.session.userId)
-                        document.removeEventListener('mousemove', isDragging);
+                        document.removeEventListener('mousemove', globalIsDraggingHandler);
 
                     },
 
@@ -820,7 +880,10 @@
                                 abp.notify.success(app.localize('SavedSuccessfully'));
                                 debugger;
                                 abp.event.trigger('app.UpdateTodoVC', { TaskId: id, ModuleId: 10 });
-                                abp.event.trigger('app.UpdateKanbanBoard');
+                                // Trigger kanban board update after successful drop
+                                setTimeout(function() {
+                                    abp.event.trigger('app.UpdateKanbanBoard');
+                                }, 100);
 
 
                             }).always(function () {
@@ -930,7 +993,7 @@
                         debugger;
                         abp.ui.clearBusy();
                         // var array = JSON.parse(@Newtonsoft.Json.JsonConvert.SerializeObject('+data+')'.replace(/&quot;/g, "\""));
-                        $("#kt_kanban_4").html("")
+                        $("[data-kanban-container]").html("")
                         //  Kdata = JSON.parse(data.result);
                         Kdata = JSON.parse(data.result);
                         //   Kdata = JSON.parse(Kdata);
@@ -960,8 +1023,8 @@
                 });
 
                 var kanban = new jKanban({
-                    element: '#kt_kanban_4',
-                    gutter: '0',
+                    element: '[data-kanban-container]',
+                    gutter: '1rem',
                     dragItems: true,                                         // if false, all items are not draggable
                     dragBoards: false,
                     addItemButton: false,
@@ -1010,7 +1073,7 @@
 
                     dragEl: function (el, source) {
                         //  when an item is dragging
-                        document.addEventListener('mousemove', isDragging);
+                        document.addEventListener('mousemove', globalIsDraggingHandler);
                         var sourceId = $(source).closest("div.kanban-board").attr("data-id");
 
                         var str = el.getAttribute('data-userid').split(',');
@@ -1028,7 +1091,7 @@
                         // when an item stops dragging
                         //  var data = parseInt(el.getAttribute('data-userid'))
                         //  if (data == abp.session.userId)
-                        document.removeEventListener('mousemove', isDragging);
+                        document.removeEventListener('mousemove', globalIsDraggingHandler);
 
                     },
 
@@ -1054,7 +1117,10 @@
                                 abp.notify.success(app.localize('SavedSuccessfully'));
                                 debugger;
                                 abp.event.trigger('app.UpdateTodoVC', { TaskId: id, ModuleId: 10 });
-                                abp.event.trigger('app.UpdateKanbanBoard');
+                                // Trigger kanban board update after successful drop
+                                setTimeout(function() {
+                                    abp.event.trigger('app.UpdateKanbanBoard');
+                                }, 100);
 
 
                             }).always(function () {
@@ -1165,7 +1231,7 @@
                         debugger;
                         abp.ui.clearBusy();
                         // var array = JSON.parse(@Newtonsoft.Json.JsonConvert.SerializeObject('+data+')'.replace(/&quot;/g, "\""));
-                        $("#kt_kanban_4").html("")
+                        $("[data-kanban-container]").html("")
                         //  Kdata = JSON.parse(data.result);
                         Kdata = JSON.parse(data.result);
                         //   Kdata = JSON.parse(Kdata);
@@ -1195,8 +1261,8 @@
                 });
 
                 var kanban = new jKanban({
-                    element: '#kt_kanban_4',
-                    gutter: '0',
+                    element: '[data-kanban-container]',
+                    gutter: '1rem',
                     dragItems: true,                                         // if false, all items are not draggable
                     dragBoards: false,
                     addItemButton: false,
@@ -1253,7 +1319,7 @@
                     },
                     dragEl: function (el, source) {
                         //  when an item is dragging
-                        document.addEventListener('mousemove', isDragging);
+                        document.addEventListener('mousemove', globalIsDraggingHandler);
                         var sourceId = $(source).closest("div.kanban-board").attr("data-id");
 
                         var str = el.getAttribute('data-userid').split(',');
@@ -1271,7 +1337,7 @@
                         // when an item stops dragging
                         //  var data = parseInt(el.getAttribute('data-userid'))
                         //  if (data == abp.session.userId)
-                        document.removeEventListener('mousemove', isDragging);
+                        document.removeEventListener('mousemove', globalIsDraggingHandler);
 
                     },
 
@@ -1297,7 +1363,10 @@
                                 abp.notify.success(app.localize('SavedSuccessfully'));
                                 debugger;
                                 abp.event.trigger('app.UpdateTodoVC', { TaskId: id, ModuleId: 10 });
-                                abp.event.trigger('app.UpdateKanbanBoard');
+                                // Trigger kanban board update after successful drop
+                                setTimeout(function() {
+                                    abp.event.trigger('app.UpdateKanbanBoard');
+                                }, 100);
 
 
                             }).always(function () {
@@ -1418,7 +1487,7 @@
                         debugger;
                         abp.ui.clearBusy();
                         // var array = JSON.parse(@Newtonsoft.Json.JsonConvert.SerializeObject('+data+')'.replace(/&quot;/g, "\""));
-                        $("#kt_kanban_4").html("")
+                        $("[data-kanban-container]").html("")
                         //  Kdata = JSON.parse(data.result);
                         Kdata = JSON.parse(data.result);
                         //   Kdata = JSON.parse(Kdata);
@@ -1448,8 +1517,8 @@
                 });
 
                 var kanban = new jKanban({
-                    element: '#kt_kanban_4',
-                    gutter: '0',
+                    element: '[data-kanban-container]',
+                    gutter: '1rem',
                     dragItems: true,                                         // if false, all items are not draggable
                     dragBoards: false,
                     addItemButton: false,
@@ -1498,7 +1567,7 @@
 
                     dragEl: function (el, source) {
                         //  when an item is dragging
-                        document.addEventListener('mousemove', isDragging);
+                        document.addEventListener('mousemove', globalIsDraggingHandler);
                         var sourceId = $(source).closest("div.kanban-board").attr("data-id");
 
                         var str = el.getAttribute('data-userid').split(',');
@@ -1516,7 +1585,7 @@
                         // when an item stops dragging
                         //  var data = parseInt(el.getAttribute('data-userid'))
                         //  if (data == abp.session.userId)
-                        document.removeEventListener('mousemove', isDragging);
+                        document.removeEventListener('mousemove', globalIsDraggingHandler);
 
                     },
 
@@ -1542,7 +1611,10 @@
                                 abp.notify.success(app.localize('SavedSuccessfully'));
                                 debugger;
                                 abp.event.trigger('app.UpdateTodoVC', { TaskId: id, ModuleId: 10 });
-                                abp.event.trigger('app.UpdateKanbanBoard');
+                                // Trigger kanban board update after successful drop
+                                setTimeout(function() {
+                                    abp.event.trigger('app.UpdateKanbanBoard');
+                                }, 100);
 
 
                             }).always(function () {
@@ -1651,7 +1723,7 @@
                         debugger;
                         abp.ui.clearBusy();
                         // var array = JSON.parse(@Newtonsoft.Json.JsonConvert.SerializeObject('+data+')'.replace(/&quot;/g, "\""));
-                        $("#kt_kanban_4").html("")
+                        $("[data-kanban-container]").html("")
                         //  Kdata = JSON.parse(data.result);
                         Kdata = JSON.parse(data.result);
                         //   Kdata = JSON.parse(Kdata);
@@ -1681,8 +1753,8 @@
                 });
 
                 var kanban = new jKanban({
-                    element: '#kt_kanban_4',
-                    gutter: '0',
+                    element: '[data-kanban-container]',
+                    gutter: '1rem',
                     dragItems: true,                                         // if false, all items are not draggable
                     dragBoards: false,
                     addItemButton: false,
@@ -1731,7 +1803,7 @@
 
                     dragEl: function (el, source) {
                         //  when an item is dragging
-                        document.addEventListener('mousemove', isDragging);
+                        document.addEventListener('mousemove', globalIsDraggingHandler);
                         var sourceId = $(source).closest("div.kanban-board").attr("data-id");
 
                         var str = el.getAttribute('data-userid').split(',');
@@ -1749,7 +1821,7 @@
                         // when an item stops dragging
                         //  var data = parseInt(el.getAttribute('data-userid'))
                         //  if (data == abp.session.userId)
-                        document.removeEventListener('mousemove', isDragging);
+                        document.removeEventListener('mousemove', globalIsDraggingHandler);
 
                     },
 
@@ -1775,7 +1847,10 @@
                                 abp.notify.success(app.localize('SavedSuccessfully'));
                                 debugger;
                                 abp.event.trigger('app.UpdateTodoVC', { TaskId: id, ModuleId: 10 });
-                                abp.event.trigger('app.UpdateKanbanBoard');
+                                // Trigger kanban board update after successful drop
+                                setTimeout(function() {
+                                    abp.event.trigger('app.UpdateKanbanBoard');
+                                }, 100);
 
 
                             }).always(function () {
@@ -1885,7 +1960,7 @@
                         debugger;
                         abp.ui.clearBusy();
                         // var array = JSON.parse(@Newtonsoft.Json.JsonConvert.SerializeObject('+data+')'.replace(/&quot;/g, "\""));
-                        $("#kt_kanban_4").html("")
+                        $("[data-kanban-container]").html("")
                         //  Kdata = JSON.parse(data.result);
                         Kdata = JSON.parse(data.result);
                         //   Kdata = JSON.parse(Kdata);
@@ -1915,8 +1990,8 @@
                 });
 
                 var kanban = new jKanban({
-                    element: '#kt_kanban_4',
-                    gutter: '0',
+                    element: '[data-kanban-container]',
+                    gutter: '1rem',
                     dragItems: true,                                         // if false, all items are not draggable
                     dragBoards: false,
                     addItemButton: false,
@@ -1965,7 +2040,7 @@
 
                     dragEl: function (el, source) {
                         //  when an item is dragging
-                        document.addEventListener('mousemove', isDragging);
+                        document.addEventListener('mousemove', globalIsDraggingHandler);
                         var sourceId = $(source).closest("div.kanban-board").attr("data-id");
 
                         var str = el.getAttribute('data-userid').split(',');
@@ -1983,7 +2058,7 @@
                         // when an item stops dragging
                         //  var data = parseInt(el.getAttribute('data-userid'))
                         //  if (data == abp.session.userId)
-                        document.removeEventListener('mousemove', isDragging);
+                        document.removeEventListener('mousemove', globalIsDraggingHandler);
 
                     },
 
@@ -2009,7 +2084,10 @@
                                 abp.notify.success(app.localize('SavedSuccessfully'));
                                 debugger;
                                 abp.event.trigger('app.UpdateTodoVC', { TaskId: id, ModuleId: 10 });
-                                abp.event.trigger('app.UpdateKanbanBoard');
+                                // Trigger kanban board update after successful drop
+                                setTimeout(function() {
+                                    abp.event.trigger('app.UpdateKanbanBoard');
+                                }, 100);
 
 
                             }).always(function () {
@@ -2104,6 +2182,9 @@
             }
         });
         abp.event.on('app.UpdateKanbanBoard', function () {
+            // Clean up current instance before reinitializing
+            cleanupKanbanInstance();
+            
             var Kdata;
             debugger;
             var DueFrom;
@@ -2164,7 +2245,7 @@
                     //  abp.event.trigger('app.createOrEditTodoModalSaved');
                     abp.event.trigger('app.createOrEditTodolistModalSaved');
                     // var array = JSON.parse(@Newtonsoft.Json.JsonConvert.SerializeObject('+data+')'.replace(/&quot;/g, "\""));
-                    $("#kt_kanban_4").html("")
+                    $("[data-kanban-container]").html("")
                     //  Kdata = JSON.parse(data.result);
                     Kdata = JSON.parse(data.result);
                     //   Kdata = JSON.parse(Kdata);
@@ -2193,9 +2274,13 @@
                 },
             });
 
-            var kanban = new jKanban({
-                element: '#kt_kanban_4',
-                gutter: '0',
+            // Create the isDragging handler for this instance
+            const kanbanEl = document.querySelector('[data-kanban-container]');
+            globalIsDraggingHandler = createIsDraggingHandler(kanbanEl);
+            
+            globalKanbanInstance = new jKanban({
+                element: '[data-kanban-container]',
+                gutter: '1rem',
                 dragItems: true,                                         // if false, all items are not draggable
                 dragBoards: false,
                 addItemButton: false,
@@ -2585,6 +2670,8 @@
 var KTKanbanBoardDemo = function () {
     // Private functions
     var _todolistsService = abp.services.app.todolists;
+    var element;
+    var kanbanEl;
 
     var _createOrEditModal = new app.ModalManager({
         viewUrl: abp.appPath + 'App/Todolists/CreateOrEditModal',
@@ -2594,7 +2681,7 @@ var KTKanbanBoardDemo = function () {
     var _demo4 = function () {
         var Kdata;
         debugger;
-        kanbanEl = document.querySelector('#kt_kanban_4');
+        kanbanEl = document.querySelector('[data-kanban-container]');
         abp.ui.setBusy();
 
         $.ajax({
@@ -2642,8 +2729,8 @@ var KTKanbanBoardDemo = function () {
         });
 
         var kanban = new jKanban({
-            element: '#kt_kanban_4',
-            gutter: '0',
+            element: '[data-kanban-container]',
+            gutter: '1rem',
             dragItems: true,                                         // if false, all items are not draggable
             dragBoards: false,
             addItemButton: false,
@@ -2847,7 +2934,7 @@ var KTKanbanBoardDemo = function () {
     // Public functions
     return {
         init: function () {
-            element = '#kt_docs_jkanban_fixed_height';
+            element = '[data-kanban-container]';
             kanbanEl = document.querySelector(element);
             _demo4();
 
@@ -2861,7 +2948,142 @@ var KTKanbanBoardDemo = function () {
     };
 }();
 
+// Initialize collapse functionality for kanban boards
+let collapseListenersInitialized = false;
+
+const initCollapseListeners = () => {
+    if (collapseListenersInitialized) {
+        return;
+    }
+    
+    console.log('Initializing collapse listeners...');
+    collapseListenersInitialized = true;
+    
+    // Use event delegation on the document level to catch dynamically created elements
+    document.addEventListener("click", (event) => {
+        const collapseButton = event.target.closest("[data-kanban-collapse]");
+        if (collapseButton) {
+            console.log('Collapse button clicked:', collapseButton);
+            event.preventDefault();
+            event.stopPropagation();
+            
+            // Find the kanban board (jKanban creates .kanban-board elements)
+            const kanbanBoard = collapseButton.closest(".kanban-board");
+            if (kanbanBoard) {
+                console.log('Found kanban board:', kanbanBoard);
+                kanbanBoard.classList.toggle("collapsed");
+                
+                // Update icon
+                const icon = collapseButton.querySelector('i');
+                if (icon) {
+                    if (kanbanBoard.classList.contains("collapsed")) {
+                        icon.classList.remove('uil-left-arrow-to-left');
+                        icon.classList.add('uil-arrow-from-right');
+                    } else {
+                        icon.classList.remove('uil-arrow-from-right');
+                        icon.classList.add('uil-left-arrow-to-left');
+                    }
+                }
+            }
+        }
+    });
+};
+
+const kanbanInit = () => {
+    const kanbanContainer = document.querySelector("[data-kanban-container]");
+    if (kanbanContainer) {
+        console.log('Kanban container found, initializing...');
+        
+        // Initialize collapse functionality
+        initCollapseListeners();
+        
+        // Initialize sortable if available
+        if (window.Sortable) {
+            kanbanContainer.querySelectorAll("[data-sortable]").forEach((sortableElement) => {
+                const sortableInstance = window.Sortable.get(sortableElement);
+                if (sortableInstance) {
+                    sortableInstance.option("onStart", (event) => {
+                        document.body.classList.add("sortable-dragging");
+                        // Hide any open dropdowns
+                        const dropdownMenu = window.Sortable.ghost?.querySelector(".dropdown-menu");
+                        if (dropdownMenu) {
+                            dropdownMenu.classList.remove("show");
+                        }
+                        // Hide bootstrap dropdowns
+                        const dropdownToggle = event.item.querySelector("[data-bs-toggle='dropdown']");
+                        if (dropdownToggle && window.bootstrap?.Dropdown) {
+                            const dropdownInstance = window.bootstrap.Dropdown.getInstance(dropdownToggle);
+                            if (dropdownInstance) {
+                                dropdownInstance.hide();
+                            }
+                        }
+                    });
+                    
+                    sortableInstance.option("onEnd", (event) => {
+                        document.body.classList.remove("sortable-dragging");
+                    });
+                }
+            });
+        }
+    }
+};
+
+const createBoardInit = () => {
+    // Check if phoenix utils exist before using
+    if (!window.phoenix || !window.phoenix.utils) {
+        console.warn('Phoenix utils not available, skipping createBoardInit');
+        return;
+    }
+    
+    const { getData: e } = window.phoenix.utils,
+        t = "[data-create-board]",
+        r = "[data-wizard-step]",
+        a = "[data-wizard-form]",
+        o = "[data-kanban-step]",
+        n = "[data-board-prev-btn]",
+        c = "[data-custom-color-radio]",
+        d = "submit",
+        l = "show.bs.tab",
+        s = "click",
+        u = "change",
+        i = document.querySelector(t);
+    if (i) {
+        const m = i.querySelectorAll(r),
+            w = Array.from(m).map((e => window.bootstrap?.Tab?.getOrCreateInstance(e)));
+        document.querySelector(n)?.addEventListener('click', function() {
+            // Handle board creation prev button
+            console.log('Board creation prev button clicked');
+        });
+        // Note: This function appears incomplete in the provided code
+    }
+};
+
 jQuery(document).ready(function () {
     KTKanbanBoardDemo.init();
-
+    
+    // Initialize kanban functionality
+    try {
+        const { docReady } = window.phoenix?.utils || {};
+        if (docReady && typeof docReady === 'function') {
+            docReady(kanbanInit);
+            docReady(createBoardInit);
+        } else {
+            // Fallback if phoenix utils not available
+            console.log('Phoenix docReady not available, using fallback initialization');
+            kanbanInit();
+            createBoardInit();
+        }
+    } catch (error) {
+        console.error('Error initializing kanban:', error);
+        // Fallback initialization
+        kanbanInit();
+        createBoardInit();
+    }
+    
+    // Add cleanup on page unload
+    $(window).on('beforeunload', function() {
+        cleanupKanbanInstance();
+    });
 });
+
+}));

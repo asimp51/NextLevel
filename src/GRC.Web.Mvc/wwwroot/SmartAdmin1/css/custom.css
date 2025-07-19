@@ -43897,3 +43897,32 @@ a.button {
     }
 }
 
+:root {
+    --phoenix-scroll-margin-top: 2.5rem;
+    --phoenix-navbar-top-height: 4rem;
+    --phoenix-navbar-top-menu-margin: 1.5rem;
+}
+
+@media (min-width: 992px) {
+    .navbar.navbar-expand-lg ~ .kanban-content .kanban-container, .navbar.navbar-expand-lg ~ .kanban-deals-content .kanban-container {
+        padding-left: 2.5rem;
+        padding-right: 2.5rem;
+    }
+}
+
+@media (min-width: 768px) {
+    .kanban-container {
+        height: calc(100vh - var(--phoenix-navbar-top-height) - 4rem - 63px);
+    }
+}
+
+.kanban-container {
+    white-space: nowrap;
+    /*  padding: 0 1.5rem;
+    background-color: var(--phoenix-kanban-bg);
+*/ height: calc(100vh - var(--phoenix-navbar-top-height) - 4rem - 106px);
+}
+
+.scrollbar, .offcanvas.faq-sidebar, .tox .tox-toolbar--scrolling, .picmo__picker.picmo__picker .picmo__emojiArea, html:not(.navbar-vertical-collapsed) .navbar-vertical .navbar-vertical-content, .scrollbar-overlay {
+    overflow: auto;
+}

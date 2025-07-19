@@ -649,7 +649,11 @@ IWebHostEnvironment hostingEnvironment, IAbpSession session, IHttpContextAccesso
 
                 kanban.id = itm.Id.ToString();
                 kanban.title1 = itm.StatusName;
-                kanban.title = (itm.StatusName == "New" ? "🆕 " + itm.StatusName + "<span class='badge1 bg-primary-500 ml-2'>" + viewModel.Where(c => c.StatusName == "New").Count() + "</span>" : itm.StatusName == "In Progress" ? "🏃‍ " + itm.StatusName + "<span class='badge1 bg-primary-500 ml-2'>" + viewModel.Where(c => c.StatusName == "In Progress").Count() + "</span>" : itm.StatusName == "On Hold" ? "🚩 " + itm.StatusName + "<span class='badge1 bg-primary-500 ml-2'>" + viewModel.Where(c => c.StatusName == "On Hold").Count() + "</span>" : itm.StatusName == "Overdue" ? "⏰ " + itm.StatusName + "<span class='badge1 bg-primary-500 ml-2'>" + viewModel.Where(c => c.StatusName == "Overdue").Count() + "</span>" : "✅ " + itm.StatusName + "<span class='badge1 bg-primary-500 ml-2'>" + viewModel.Where(c => c.StatusName == "Completed").Count() + "</span>");
+                kanban.title = (itm.StatusName == "New" ? "🆕 " + itm.StatusName + "<span class='badge1 bg-primary-500 ml-2'>" + viewModel.Where(c => c.StatusName == "New").Count() + "</span>" + "<button class='btn kanban-collapse-btn' data-kanban-collapse='true'><i class='uil uil-left-arrow-to-left'></i></button>" : 
+                               itm.StatusName == "In Progress" ? "🏃‍ " + itm.StatusName + "<span class='badge1 bg-primary-500 ml-2'>" + viewModel.Where(c => c.StatusName == "In Progress").Count() + "</span>" + "<button class='btn kanban-collapse-btn' data-kanban-collapse='true'><i class='uil uil-left-arrow-to-left'></i></button>" : 
+                               itm.StatusName == "On Hold" ? "🚩 " + itm.StatusName + "<span class='badge1 bg-primary-500 ml-2'>" + viewModel.Where(c => c.StatusName == "On Hold").Count() + "</span>" + "<button class='btn kanban-collapse-btn' data-kanban-collapse='true'><i class='uil uil-left-arrow-to-left'></i></button>" : 
+                               itm.StatusName == "Overdue" ? "⏰ " + itm.StatusName + "<span class='badge1 bg-primary-500 ml-2'>" + viewModel.Where(c => c.StatusName == "Overdue").Count() + "</span>" + "<button class='btn kanban-collapse-btn' data-kanban-collapse='true'><i class='uil uil-left-arrow-to-left'></i></button>" : 
+                               "✅ " + itm.StatusName + "<span class='badge1 bg-primary-500 ml-2'>" + viewModel.Where(c => c.StatusName == "Completed").Count() + "</span>" + "<button class='btn kanban-collapse-btn' data-kanban-collapse='true'><i class='uil uil-left-arrow-to-left'></i></button>");
                 kanban.@class = (itm.StatusName == "New" ? "light-primary" : itm.StatusName == "In Progress" ? "light-warning" : itm.StatusName == "On Hold" ? "light-dark" : itm.StatusName == "Overdue" ? "light-danger" : "light-success");
                 Datakanban.Add(kanban);
 
@@ -882,10 +886,6 @@ IWebHostEnvironment hostingEnvironment, IAbpSession session, IHttpContextAccesso
                       "  </div>" +
                      "       </div>" +
                      html6+
-                            //   "      <div class='kanban-item-text'>" +
-                            ////   "<img class='img-fluid rounded mb-50' src='' height='32'>"+
-                            //    "         <p>" + sta.Description + "</p>" +
-                            //     "    </div>" +
                             "   <ul class='kanban-item-tags'>" +
                            " <li>" + (sta.DueDate == null ? " " : "<span class='label label-inline label-light-primary font-weight-bold mb-1'>" + sta.DueDate.Value.ToString("dd/MM/yyyy") + "</span>") + "</li> " +
                                  "<li>" + (sta.Priority == null ? " " : sta.Priority == 1 ? "<span class='badge1 ml-2' style='background: rgb(216, 216, 216); color: rgb(35, 109, 56)'>Low</span>" : sta.Priority == 2 ? "<span class='badge1 ml-2' style='background: rgb(111, 221, 255); color: rgb(32, 68, 141)'>Medium</span>" : sta.Priority == 3 ? "<span class='badge1 ml-2' style='background: rgb(255, 204, 0); color: rgb(130, 96, 18)'>High</span>" : "<span class='badge1 ml-2' style='background: rgb(245, 0, 0); color: #fff'>Urgent</span>") + " </li>" +
@@ -901,8 +901,6 @@ IWebHostEnvironment hostingEnvironment, IAbpSession session, IHttpContextAccesso
                           "  <div class='kanban-item-meta'>" +
                            "     <ul class='kanban-item-meta-list'>" +
                            html2 +
-                    //"        <li class='text-danger'><em class='icon mi ni-calendar'></em><span>2d Due</span></li>" +
-                    //  "       <li><em class=''></em><span>Design</span></li>" +
                     "  </ul>" +
                                " <ul class='kanban-item-meta-list'>" +
                                "<li>" + (sta.Favorite == false ? "<a href='javascript:void(0);' id = '" + kanban1.id + "'class='d-inline-flex align-items-center text-dark ml-auto align-self-start fav'> <i class='fal fa-star ml-1 text-muted'></i> </a>" : "<a href='javascript:void(0);' id = '" + kanban1.id + "'class='d-inline-flex align-items-center text-dark ml-auto align-self-start notfav'> <i class='fas fa-star ml-1 text-danger'></i> </a>") + "</li>"+
@@ -911,26 +909,18 @@ IWebHostEnvironment hostingEnvironment, IAbpSession session, IHttpContextAccesso
                    "             </ul>" +
                     "        </div>" +
                      "<div class='panel-content rounded-bottom border-faded border-left-0 border-right-0  text-muted d-flex'>" +
-                                            //<span class="badge badge-info fw-400 mr-2">
-                                            //    Footer badge
-                                            //</span>
-                                            //<span class="badge badge-pill badge-success fw-400">
-                                            //    Pill badge
-                                            //</span>
                                             "<a href='javascript: void(0); ' class='btn btn-sm  btn-icon btn-inline-block deletedata' title='Delete Record' data-creator=" + kanban1.creatorid + " id=" + kanban1.id + ">" +
                                            "<i class='fal fa-trash'></i></a>" +
                                             "<a href='javascript: void(0); ' class='btn btn-sm  btn-icon btn-inline-block editdata' title='Edit Record'" + (sta.Assignees.Count() == 0 ? "" : "data-userid=" + kanban1.userid + " data-creator=" + kanban1.creatorid + " id=" + kanban1.id + ">" +
                                            "<i class='fal fa-pencil'></i></a>" +
                                            "<div class='progress mt-2 ml-1' style='width: -webkit-fill-available;'><div class='progress-bar' role='progressbar' style='width:" + sta.Progress + "%;' aria-valuenow='" + sta.Progress + "' aria-valuemin='0' aria-valuemax='100'>" + sta.Progress + "%</div></div>" +
-                                        //"<small class='mb-1 d-block'>Completion with:" + sta.Progress + "%</small>"<input class='js-range-slider' id=''  name='progress' />" +
-                                          
                                         "</div>" +
                                           "<div>" + html4 + html5 + "</div>");
                     }
                     else
                     {
                         kanban1.title = "<div class='kanban-item-title'>" +
-                   " <span class='text-dark-50 font-weight-bold text-blur'> " + Encoding.UTF8.GetBytes(sta.Title) + "</span>" +
+                   " <span class='text-dark-50 font-weight-bold text-blur'> " + sta.Title + "</span>" +
                    " <div class='dropdown'> " +
                      "   <a href='#' class='dropdown-toggle' data-toggle='dropdown'>" +
                       "      <div class='user-avatar-group'>" +
@@ -943,30 +933,11 @@ IWebHostEnvironment hostingEnvironment, IAbpSession session, IHttpContextAccesso
                  "           </ul>" +
                   "      </div>" +
                    " </div>" +
-          //        "<div class='drodown'>" +
-          //" <a href='#' class='btn rounded-circle btn-icon waves-effect waves-themed mb-3' data-toggle='dropdown' aria-expanded='false'><em class='icon mi ni-more-h'></em></a>" +
-          // "<div class='dropdown-menu dropdown-sm'>" +
-          //     "<a class='dropdown-item tblData' id='" + sta.Id + "' href='javascript:void(0)'><i class='fas fa-edit mr-1'></i>Edit this task </ a>" +
-          //     "<a class='dropdown-item markComplete' id='" + sta.Id + "' href='javascript:void(0)'><i class='fas fa-check-square mr-1'></i>Mark Complete </a>" +
-          //                                           //    "<a class='dropdown-item viewDetail' id='" + sta.Project.Id + "' href='javascript:void(0)'><i class='fas fa-eye mr-1'></i>View Details </ a>" +
-          //                                           //      "<a class='dropdown-item openTab' id='" + sta.Project.Id + "' href='javascript:void(0)'><i class='fas fa-expand-arrows-alt mr-1'></i>Open in New Tab</a>" +
-          //                                           //   "<a class='dropdown-item duplicate' id='" + sta.Project.Id + "' href='javascript:void(0)'><i class='fas fa-copy mr-1'></i>Duplicate task</a>" +
-          //                                           //        "<a class='dropdown-item copy' id='" + sta.Project.Id + "' href='javascript:void(0)'><i class='fas fa-link mr-1'></i>Copy task link</a>" +
-          //                                           "<a  id='\" + sta.Id + \"' class='dropdown-item delete' href='javascript:void(0)'><i class='fas fa-trash mr-1'></i>Delete</a>" +
-
-          //             "</div>" +
-
           "  </div>" +
          "       </div>" +
-               //   "      <div class='kanban-item-text'>" +
-               ////   "<img class='img-fluid rounded mb-50' src='' height='32'>"+
-               //    "         <p>" + sta.Description + "</p>" +
-               //     "    </div>" +
                "   <ul class='kanban-item-tags'>" +
                            " <li>" + (sta.DueDate == null ? " " : "<span class='label label-inline label-light-primary font-weight-bold mb-1'>" + sta.DueDate.Value.ToString("dd/MM/yyyy") + "</span>") + "</li> " +
                                                                              "<li>" + (sta.Priority == null ? " " : sta.Priority == 1 ? "<span class='badge1 ml-2' style='background: rgb(216, 216, 216); color: rgb(35, 109, 56)'>Low</span>" : sta.Priority == 2 ? "<span class='badge1 ml-2' style='background: rgb(111, 221, 255); color: rgb(32, 68, 141)'>Medium</span>" : sta.Priority == 3 ? "<span class='badge1 ml-2' style='background: rgb(255, 204, 0); color: rgb(130, 96, 18)'>High</span>" : "<span class='badge1 ml-2' style='background: rgb(245, 0, 0); color: #fff'>Urgent</span>") + " </li>" +
-                              //"<li><span class='badge1 border ml-2'>" + sta.SubTaskCount + "</span><i class='fas fa-link ml-1'></i></li>" +
-
                            "</ul>" +
               "   <ul class='kanban-item-tags'>" +
                " <li><span style='white-space: nowrap;font-size: 12px;'>Assigned By:" + user.FullName + "</span></li> "     +
@@ -977,11 +948,8 @@ IWebHostEnvironment hostingEnvironment, IAbpSession session, IHttpContextAccesso
               "  <div class='kanban-item-meta'>" +
                "     <ul class='kanban-item-meta-list'>" +
                html2 +
-        //"        <li class='text-danger'><em class='icon mi ni-calendar'></em><span>2d Due</span></li>" +
-        //  "       <li><em class=''></em><span>Design</span></li>" +
         "  </ul>" +
                    " <ul class='kanban-item-meta-list'>" +
-
                     "    <li><em class='icon mi ni-clip'></em><span>" + sta.FileAttachedCount + "</span></li>" +
                      "   <li><em class='icon mi ni-comments'></em><span>" + sta.CommentCount + "</span></li>" +
        "             </ul>" +

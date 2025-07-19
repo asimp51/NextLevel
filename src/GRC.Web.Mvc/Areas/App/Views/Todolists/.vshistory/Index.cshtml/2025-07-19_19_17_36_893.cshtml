@@ -1,0 +1,698 @@
+﻿@using GRC.Authorization
+@using GRC.Web.Areas.App.Models.Todolists
+@using GRC.Web.Areas.App.Startup
+@using GRC.Web.Areas.App.Views.Shared.Components.TodoStats
+@model TodolistsViewModel
+
+@{
+    ViewBag.CurrentPageName = AppPageNames.Common.Todolists;
+}
+
+@section Scripts
+{
+    <script src="/lib/kanban/kanban.js" asp-append-version="true"></script>
+    <script src="/lib/apexchart/apextree.js" asp-append-version="true"></script>
+
+    <script abp-src="/view-resources/Areas/App/Views/Todolists/Index.js" asp-append-version="true"></script>
+        <script src="/lib/ion.rangeSlider/js/ion.rangeSlider.js" asp-append-version="true"></script>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/3.1.2/rollups/aes.js"></script>
+
+
+}
+@section Styles
+{
+
+    <link rel="stylesheet" href="/lib/kanban/kanban.css" asp-append-version="true" />
+    <link rel="stylesheet" href="/lib/kanban/kanban-dashlite.css" asp-append-version="true" />
+
+       <link rel="stylesheet" href="/lib/ion.rangeSlider/css/ion.rangeSlider.css" asp-append-version="true" />
+    <link rel="stylesheet" href="https://cdn.syncfusion.com/ej2/19.4.38/bootstrap.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@@syncfusion/ej2-icons@@19.4.38/styles/bootstrap4.css" />
+    <link rel="stylesheet" href="https://unicons.iconscout.com/release/v4.0.0/css/line.css">
+    <link rel="stylesheet" href="https://unicons.iconscout.com/release/v4.0.0/css/line.css">
+
+@*     <link rel="stylesheet" href="/lib/stopwatch-countdown-app/css/style.css" asp-append-version="true" />
+ *@
+    <link rel="stylesheet" href="https://code.jquery.com/ui/1.13.1/themes/base/jquery-ui.css">
+    <link rel="stylesheet" href="/lib/stopwatch-countdown-app/css/style.css" asp-append-version="true" />
+
+
+    <style>
+        	.weekDays-selector input {
+		display: none !important;
+	}
+    
+    /* Phoenix Kanban Styles */
+    .kanban-container {
+      /*   padding: 1rem;
+        background: #f8f9fa; */
+        border-radius: 0.5rem;
+        min-height: 500px;
+        overflow-x: auto;
+        overflow-y: hidden;
+    }
+    
+    .kanban-column-wrapper {
+        gap: 1rem;
+        padding: 0.5rem;
+        min-width: max-content;
+    }
+    
+    /* Enable horizontal scrolling for jKanban container */
+    [data-kanban-container] {
+        overflow-x: auto;
+        overflow-y: hidden;
+        white-space: nowrap;
+        padding-bottom: 1rem;
+    }
+    
+    /* Make kanban boards display inline */
+    .kanban-board {
+        display: inline-block;
+        vertical-align: top;
+        white-space: normal;
+        margin-right: 1rem;
+    }
+    
+    .kanban-column {
+        background: #ffffff;
+        border-radius: 0.5rem;
+        min-width: 280px;
+        max-width: 320px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        border: 1px solid #e9ecef;
+        position: relative;
+    }
+    
+    .kanban-column.collapsed {
+        min-width: 60px;
+        max-width: 60px;
+    }
+    
+    /* Handle collapsed state for jKanban boards */
+    .kanban-board.collapsed {
+        min-width: 60px;
+        max-width: 60px;
+        transition: all 0.3s ease;
+    }
+    
+    .kanban-board.collapsed .kanban-item {
+        display: none;
+    }
+    
+    .kanban-board.collapsed .kanban-column-header {
+        writing-mode: vertical-lr;
+        text-orientation: mixed;
+        white-space: nowrap;
+        transform: rotate(180deg);
+        height: calc(100% - 90px);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-top: 90px;
+        position: relative;
+    }
+    
+    .kanban-board.collapsed .kanban-column-header h5 {
+        writing-mode: inherit;
+        text-orientation: inherit;
+        white-space: inherit;
+        transform: none;
+        margin: 0;
+    }
+    
+    .kanban-board.collapsed .kanban-title-board {
+        writing-mode: vertical-lr;
+        text-orientation: upright;
+        white-space: nowrap;
+        transform: none;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: flex-start;
+        height: calc(100% - 90px);
+/*         margin-top: 90px;
+ */        font-size: 0.875rem;
+        font-weight: 600;
+        color: #495057;
+        letter-spacing: 0.5px;
+    }
+    
+    .kanban-board.collapsed .kanban-title-board .emoji {
+        order: 2;
+        margin-top: 0.5rem;
+        writing-mode: horizontal-tb;
+        text-orientation: mixed;
+        transform: none;
+    }
+    
+    .kanban-board.collapsed .kanban-collapse-btn {
+        position: absolute;
+        top: 0.75rem;
+        left: 50%;
+        transform: translateX(-50%);
+        writing-mode: horizontal-tb;
+        text-orientation: mixed;
+        background: rgba(255, 255, 255, 0.95);
+        border: 1px solid #dee2e6;
+        border-radius: 50%;
+        width: 36px;
+        height: 36px;
+        z-index: 30;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+        cursor: pointer;
+    }
+    
+    .kanban-board.collapsed .kanban-collapse-btn i {
+        font-size: 1rem;
+        color: #495057;
+        line-height: 1;
+    }
+    
+    .kanban-board.collapsed .badge1 {
+        position: absolute;
+        top: 60px;
+        left: 50%;
+        transform: translateX(-80%);
+        writing-mode: horizontal-tb;
+        text-orientation: mixed;
+        margin: 0;
+        z-index: 25;
+        font-size: 0.75rem;
+        min-width: 20px;
+        height: 20px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 10px;
+    }
+    
+    
+    
+    
+    
+    
+
+    .kanban-column-header {
+        padding: 1rem;
+        border-bottom: 1px solid #e9ecef;
+        background: #f8f9fa;
+        border-radius: 0.5rem 0.5rem 0 0;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+    
+    .kanban-column-title {
+        font-weight: 600;
+        color: #495057;
+        margin: 0;
+    }
+    
+    .kanban-column-actions {
+        display: flex;
+        gap: 0.5rem;
+    }
+    
+    .kanban-column-body {
+        padding: 1rem;
+        min-height: 400px;
+        max-height: 500px;
+        overflow-y: auto;
+        overflow-x: hidden;
+    }
+    
+    /* Ensure jKanban boards have proper scrolling and Phoenix styling */
+    .kanban-board {
+        background: #ffffff;
+        border-radius: 0.5rem;
+        width: 300px;
+        min-height: 400px;
+        max-height: 500px;
+        overflow-y: auto;
+        overflow-x: hidden;
+        padding: 0.5rem !important;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        border: 1px solid #e9ecef;
+        position: relative;
+        transition: all 0.3s ease;
+    }
+    
+    .kanban-item {
+        background: #ffffff;
+        border: 1px solid #e9ecef;
+        border-radius: 0.375rem;
+        padding: 0.5rem;
+        margin-bottom: 0.5rem;
+        cursor: move;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        transition: all 0.2s ease;
+    }
+    
+    .kanban-item:hover {
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        transform: translateY(-1px);
+    }
+    
+    .kanban-item-title {
+        font-weight: 600;
+        color: #212529;
+        margin-bottom: 0.5rem;
+    }
+    
+    .kanban-item-content {
+        color: #6c757d;
+        font-size: 0.875rem;
+        line-height: 1.4;
+    }
+    
+    .kanban-item-footer {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-top: 0.75rem;
+        padding-top: 0.5rem;
+        border-top: 1px solid #e9ecef;
+    }
+    
+    .kanban-item-priority {
+        font-size: 0.75rem;
+        font-weight: 500;
+        padding: 0.25rem 0.5rem;
+        border-radius: 0.25rem;
+        text-transform: uppercase;
+    }
+    
+    .kanban-item-priority.high {
+        background: #dc3545;
+        color: #ffffff;
+    }
+    
+    .kanban-item-priority.medium {
+        background: #ffc107;
+        color: #212529;
+    }
+    
+    .kanban-item-priority.low {
+        background: #28a745;
+        color: #ffffff;
+    }
+    
+    .kanban-item-avatar {
+        width: 24px;
+        height: 24px;
+        border-radius: 50%;
+        border: 2px solid #ffffff;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+    }
+    
+    /* Collapse functionality */
+    [data-kanban-collapse] {
+        cursor: pointer;
+        background: none;
+        border: none;
+        color: #6c757d;
+        font-size: 0.875rem;
+        padding: 0.25rem;
+        border-radius: 0.25rem;
+        transition: all 0.2s ease;
+    }
+    
+    [data-kanban-collapse]:hover {
+        background: #e9ecef;
+        color: #495057;
+    }
+    
+    /* Sortable styles */
+    .sortable-ghost {
+        opacity: 0.5;
+        background: #f8f9fa;
+        border: 2px dashed #dee2e6;
+    }
+    
+    .sortable-chosen {
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+    }
+    
+    .sortable-dragging {
+        cursor: grabbing !important;
+    }
+    
+    /* Original column color styles */
+    .kanban-board.light-primary {
+        border-left: 4px solid #007bff;
+    }
+    
+    .kanban-board.light-warning {
+        border-left: 4px solid #ffc107;
+    }
+    
+    .kanban-board.light-dark {
+        border-left: 4px solid #6c757d;
+    }
+    
+    .kanban-board.light-danger {
+        border-left: 4px solid #dc3545;
+    }
+    
+    .kanban-board.light-success {
+        border-left: 4px solid #28a745;
+    }
+    
+    /* Phoenix-style collapse button */
+    .kanban-collapse-btn {
+        position: absolute;
+        top: 1rem;
+        right: 0.5rem;
+        background: transparent;
+        border: none;
+        color: #6c757d;
+        font-size: 1rem;
+        padding: 0.25rem;
+        border-radius: 0.25rem;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        width: 24px;
+        height: 24px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 10;
+    }
+    
+    .kanban-collapse-btn:hover {
+        background-color: rgba(108, 117, 125, 0.1);
+        color: #495057;
+    }
+    
+    .kanban-collapse-btn i {
+        font-size: 1rem;
+        line-height: 1;
+    }
+    
+    .user-avatar-group {
+        display: flex;
+        align-items: center;
+        gap: 0.25rem;
+    }
+    
+    .user-avatar {
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.75rem;
+        font-weight: 600;
+        color: #ffffff;
+        border: 2px solid #ffffff;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    }
+    
+    .user-avatar img {
+        width: 100%;
+        height: 100%;
+        border-radius: 50%;
+        object-fit: cover;
+    }
+    
+    /* Legacy styles for compatibility */
+    .kanban-board{
+        padding: 0px !important;
+        transition: all 0.3s ease;
+    }
+    
+    /* Ensure kanban boards have proper structure */
+    .kanban-board .kanban-board-header {
+        position: sticky;
+        top: 0;
+        z-index: 10;
+        background: #ffffff;
+    }
+    
+    /* Scrollbar styling for vertical scroll */
+    .kanban-board::-webkit-scrollbar {
+        width: 6px;
+    }
+    
+    .kanban-board::-webkit-scrollbar-track {
+        background: #f1f1f1;
+        border-radius: 3px;
+    }
+    
+    .kanban-board::-webkit-scrollbar-thumb {
+        background: #c1c1c1;
+        border-radius: 3px;
+    }
+    
+    .kanban-board::-webkit-scrollbar-thumb:hover {
+        background: #a1a1a1;
+    }
+    
+    /* Horizontal scrollbar styling for kanban container */
+    [data-kanban-container]::-webkit-scrollbar {
+        height: 8px;
+    }
+    
+    [data-kanban-container]::-webkit-scrollbar-track {
+        background: #f1f1f1;
+        border-radius: 4px;
+    }
+    
+    [data-kanban-container]::-webkit-scrollbar-thumb {
+        background: #c1c1c1;
+        border-radius: 4px;
+    }
+    
+    [data-kanban-container]::-webkit-scrollbar-thumb:hover {
+        background: #a1a1a1;
+    }
+
+    .kanban-board-header {
+        border:none;
+        border-top:none
+    }
+    
+		.weekDays-selector input[type=radio] + label {
+			display: inline-block;
+			border-radius: 6px;
+			background: #dddddd;
+			padding-right: 10px;
+    padding-left: 10px;
+			margin-right: 3px;
+			line-height: 40px;
+			text-align: center;
+			cursor: pointer;
+		}
+
+		.weekDays-selector input[type=radio]:checked + label {
+                background: #341F97;
+			color: #ffffff;
+		}
+        .full-height {
+            min-height: 100%;
+            height: 100%;
+            max-height: 100%;
+        }
+
+        .board-full-height {
+            min-height: 100%;
+            max-height: 100%;
+            overflow-y: hidden;
+        }
+
+        .drag-full-height {
+            min-height: 100%;
+            height: 100%;
+            max-height: 100%;
+            overflow-y: auto;
+        }
+    </style>
+}
+
+<input type="hidden" id="CId"  />
+<input type="hidden" id="SubTaskId" />
+<input type="hidden" id="ImgTaskId" />
+
+<div class="subheader">
+    <h1 class="subheader-title">
+        <i class="subheader-icon fas fa-tasks"></i>@L("TaskManagement")
+    </h1>
+    @*<div class="btn btn-sm  btn-pills waves-effect waves-themed AIbutton1">
+        <span><img height="50px" src="~/Images/robot2.gif" /></span> <b><u>@L("PrioritizeMyTask") @L("AskZaki") </u></b>
+    </div>*@
+    @if (IsGranted(AppPermissions.Pages_Todolists_Create))
+                            {
+    <a href="#" id="addTask" class="btn btn-danger btn-sm mt-3 waves-effect waves-themed"><i class="fal fa-pen"></i>  @L("CreateNewTask")</a>
+                            }
+</div>
+
+
+
+<div id="AdvacedAuditFiltersArea" style="display: none" class="mb-4">
+    <div class="row ">
+        <div class="col-md-3 mb-3">
+            <label class="form-label" for="ManagementReview_StartTime">@L("AssignedTo")</label>
+            @Html.DropDownList("assignedTo1", new SelectList(Model.TodolistUserList, "Id", "DisplayName", ""), @L("SelectAUser"), new { @class = "form-control select2-employee1" })
+        </div>
+        <div class="col-md-3 mb-3">
+            <label class="form-label" for="ManagementReview_StartTime">@L("TaskStatus")</label>
+            @Html.DropDownList("status", new SelectList(Model.TaskStatus, "Value", "Text", ""), @L("SelectPlease"), new { @class = "form-control status-input", @required = "required" })
+
+
+
+        </div>
+        <div class="col-md-3 mb-3">
+            <label class="form-label" for="ManagementReview_MeetingLocation">@L("TaskPriority")</label>
+            @Html.DropDownList("priority", new SelectList(Model.TaskPriority, "Value", "Text", ""), @L("SelectPlease"), new { @class = "form-control priority-input", @required = "required" })
+
+
+        </div>
+    </div>
+    <div class="row ">
+        <div class="col-md-3 mb-3">
+            <label class="form-label" for="ManagementReview_StartTime">@L("From")</label>
+            <input type="text" class="form-control date-picker" name="from" id="From">
+        </div>
+        <div class="col-md-3 mb-3">
+            <label class="form-label" for="ManagementReview_StartTime">@L("To")</label>
+            <input type="text" class="form-control date-picker" name="to" id="To">
+
+        </div>
+        <div class="col-md-3 mb-3">
+             <label class="form-label" for="ManagementReview_StartTime">@L("Title")</label>
+            <input type="text" class="form-control" name="Title" id="Title">
+
+
+            </div>
+    </div>
+    <div class="form-group align-items-center mt-4">
+        <div class="input-group">
+            <button id="Search" type="button" class="btn btn-sm btn-primary waves-effect waves-themed">
+                <span class="fal fa-search mr-1"></span>
+                Search
+            </button>
+
+        </div>
+    </div>
+
+
+</div>
+<div class="row mb-4">
+    <div class="col-xl-12">
+        <span id="ShowAdvancedFiltersSpan" class="text-muted clickable-item"><i class="fa fa-angle-down"></i> @L("ShowAdvancedFilters")</span>
+        <span id="HideAdvancedFiltersSpan" class="text-muted clickable-item" style="display: none"><i class="fa fa-angle-up"></i> @L("HideAdvancedFilters")</span>
+  <div class="frame-wrap mt-4" style=" float: right;">
+                                               <div class="weekDays-selector">
+
+                <input type="radio" id="MyTask" value="1" checked class="weekday" name="WorkingDays">
+													<label for="MyTask">My Tasks</label>
+                                                   
+													<input type="radio" id="Today" value="2" class="weekday"  name="WorkingDays">
+													<label for="Today">Due Today</label>
+													<input type="radio" id="Tomorrow" value="3" class="weekday"  name="WorkingDays">
+													<label for="Tomorrow">Due Tomorrow</label>
+													<input type="radio" id="Week" value="4" class="weekday"  name="WorkingDays">
+													<label for="Week">Due This Week</label>
+                <input type="radio" id="AssignedTask" value="6" class="weekday" name="WorkingDays">
+                <label for="AssignedTask">Assigned By me</label>
+                                                    <input type="radio" id="All" value="5"  class="weekday" name="WorkingDays">
+                <label for="All">Show All</label>
+												
+										</div>
+                                            </div>
+    </div>
+@*     <div class="col-xl-2">
+        <div class="frame-wrap mt-5">
+
+            <div class="custom-control custom-checkbox custom-control-inline">
+                <input type="checkbox" name="myTask" value="true" class="custom-control-input" id="MyTask">
+                <label class="custom-control-label" for="MyTask">@L("MyTasks")</label>
+            </div>
+
+        </div>
+    </div>
+ *@
+</div>
+
+@* <p>
+    <button class="btn btn-primary" type="button" data-toggle="collapse" data-target="#collapseWidthExample" aria-expanded="false" aria-controls="collapseWidthExample">
+        Toggle width collapse
+    </button>
+</p>
+<div style="min-height: 120px;">
+    <div class="collapse width" id="collapseWidthExample">
+        <div class="card card-body" style="width: 320px;">
+            This is some placeholder content for a horizontal collapse. It's hidden by default and shown when triggered.
+        </div>
+    </div>
+</div> *@
+
+<div class="row border">
+    <div class="col-lg-12">
+        <div class="panel-content mt-3">
+            <ul class="nav nav-pills" role="tablist">
+                <li class="nav-item"><a class="nav-link active" data-toggle="tab" href="#js_pill_border_icon-1"><i class="fas fa-grip-vertical mr-1"></i>@L("BoardView")</a></li>
+                                                            <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#js_pill_border_icon-3"><i class="fal fa-th-list mr-1"></i>@L("ListView")</a></li>
+                                                            <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#js_pill_border_icon-4"><i class="fas fa-calendar-alt mr-1"></i>@L("CalenderView")</a></li>
+
+               <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#js_pill_border_icon-2"><i class="fal fa-chart-area mr-1"></i>@L("Analytics")</a></li>
+
+            </ul>
+            <div class="tab-content py-3">
+                <div class="tab-pane fade active show ml-4" id="js_pill_border_icon-1" role="tabpanel">
+
+                    <div class="kanban-container h-100" data-kanban-container>
+                        <div class="kanban-column-wrapper d-flex align-items-start h-100" data-sortable="true">
+                            <!-- Kanban columns will be populated by JavaScript -->
+                        </div>
+                    </div>
+
+                </div>
+                <div class="tab-pane fade" id="js_pill_border_icon-2" role="tabpanel">
+
+                </div>
+                                <div class="tab-pane fade" id="js_pill_border_icon-4" role="tabpanel">
+                                     <div id="CalenderView" >
+
+                                         <b>Coming Soon</b>
+                    </div>
+
+                </div>
+                  <div class="tab-pane fade" id="js_pill_border_icon-3" role="tabpanel">
+
+                        <table id="TodolistsTable" class="table m-0 table-sm table-striped table-light table-bordered table-hover w-100">
+                                                                <thead>
+                                                                    <tr>
+                                                                    <th>@L("TaskTitle")</th>
+                                                                     @*<th>@L("TaskDescription")</th>*@
+
+                                                                        <th>@L("DueDate")</th>
+
+                                                                        <th>@L("Status")</th>
+                                                                        <th>@L("Priority")</th>
+
+                                                                        <th>@L("AssignedTo")</th>
+                                                                        <th>@L("Progress")</th>
+@*                                                                         <th>@L("Completed")</th>
+ *@
+                                                                        <th>@L("Actions")</th>
+                                                                    </tr>
+                                                                </thead>
+                                                            </table>
+
+                </div>
+
+            </div>
+        </div>
+
+
+
+    </div>
+
+</div>
