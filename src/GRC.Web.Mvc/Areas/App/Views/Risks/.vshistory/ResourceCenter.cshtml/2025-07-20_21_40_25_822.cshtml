@@ -1,0 +1,319 @@
+@using System.Globalization
+@using GRC.Authorization
+@using GRC.Web.Areas.App.Startup
+@using GRC.Features;
+@{
+    ViewBag.CurrentPageName = AppPageNames.Common.ResourceCenter;
+}
+
+<div class="content d-flex flex-column flex-column-fluid" id="kt_content">
+    <div class="subheader py-2 py-lg-4 subheader-solid" id="kt_subheader">
+        <div class="container-fluid d-flex align-items-center justify-content-between flex-wrap flex-sm-nowrap">
+            <div class="d-flex align-items-center flex-wrap mr-2">
+                <h5 class="text-dark font-weight-bold mt-2 mb-2 mr-5">@L("ResourceCenter")</h5>
+            </div>
+        </div>
+    </div>
+
+    <div class="d-flex flex-column-fluid">
+        <div class="container-fluid">
+            <!-- Bookshelf Container -->
+            <div class="row">
+                <div class="col-12">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title">
+                                <i class="fas fa-books mr-2"></i>Digital Library
+                            </h3>
+                        </div>
+                        <div class="card-body">
+                            <!-- Bookshelf -->
+                            <div class="bookshelf-container">
+                                <div class="shelf">
+                                    <div class="books-row">
+                                        <div class="book" data-book="risk-management-guide">
+                                            <div class="book-spine">
+                                                <span class="book-title">Risk Management Guide</span>
+                                                <span class="book-author">GRC Team</span>
+                                            </div>
+                                        </div>
+                                        <div class="book" data-book="compliance-handbook">
+                                            <div class="book-spine">
+                                                <span class="book-title">Compliance Handbook</span>
+                                                <span class="book-author">Legal Dept.</span>
+                                            </div>
+                                        </div>
+                                        <div class="book" data-book="audit-procedures">
+                                            <div class="book-spine">
+                                                <span class="book-title">Audit Procedures</span>
+                                                <span class="book-author">Audit Team</span>
+                                            </div>
+                                        </div>
+                                        <div class="book" data-book="incident-response">
+                                            <div class="book-spine">
+                                                <span class="book-title">Incident Response</span>
+                                                <span class="book-author">Safety Team</span>
+                                            </div>
+                                        </div>
+                                        <div class="book" data-book="training-manual">
+                                            <div class="book-spine">
+                                                <span class="book-title">Training Manual</span>
+                                                <span class="book-author">HR Dept.</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="shelf-wood"></div>
+                                </div>
+
+                                <div class="shelf">
+                                    <div class="books-row">
+                                        <div class="book" data-book="policy-manual">
+                                            <div class="book-spine">
+                                                <span class="book-title">Policy Manual</span>
+                                                <span class="book-author">Management</span>
+                                            </div>
+                                        </div>
+                                        <div class="book" data-book="best-practices">
+                                            <div class="book-spine">
+                                                <span class="book-title">Best Practices</span>
+                                                <span class="book-author">Industry</span>
+                                            </div>
+                                        </div>
+                                        <div class="book" data-book="case-studies">
+                                            <div class="book-spine">
+                                                <span class="book-title">Case Studies</span>
+                                                <span class="book-author">Research</span>
+                                            </div>
+                                        </div>
+                                        <div class="book" data-book="regulations">
+                                            <div class="book-spine">
+                                                <span class="book-title">Regulations Guide</span>
+                                                <span class="book-author">Legal</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="shelf-wood"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Modal for Book Reader -->
+            <div class="modal fade" id="bookModal" tabindex="-1" role="dialog">
+                <div class="modal-dialog modal-xl" role="document">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h5 class="modal-title" id="bookModalTitle">Book Reader</h5>
+                            <button type="button" class="close" data-dismiss="modal">
+                                <span>&times;</span>
+                            </button>
+                        </div>
+                        <div class="modal-body p-0">
+                            <div class="book-reader-container">
+                                <div id="flipbook">
+                                    <!-- Pages will be loaded dynamically -->
+                                </div>
+                                <div class="book-controls">
+                                    <button class="btn btn-primary btn-sm" id="prevPage">
+                                        <i class="fas fa-chevron-left"></i> Previous
+                                    </button>
+                                    <span id="pageInfo">Page 1 of 10</span>
+                                    <button class="btn btn-primary btn-sm" id="nextPage">
+                                        Next <i class="fas fa-chevron-right"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Include Turn.js Library -->
+@section Scripts
+{
+<script src="https://cdnjs.cloudflare.com/ajax/libs/turn.js/3/turn.min.js"></script>
+}
+<style>
+    /* Bookshelf Styles */
+    .bookshelf-container {
+        background: linear-gradient(135deg, #f5f5f5 0%, #e8e8e8 100%);
+        padding: 40px 20px;
+        border-radius: 10px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+    }
+
+    .shelf {
+        margin-bottom: 40px;
+        position: relative;
+    }
+
+    .books-row {
+        display: flex;
+        justify-content: flex-start;
+        align-items: flex-end;
+        gap: 5px;
+        padding: 0 20px;
+        margin-bottom: 10px;
+    }
+
+    .book {
+        width: 45px;
+        height: 200px;
+        cursor: pointer;
+        position: relative;
+        transition: all 0.3s ease;
+        border-radius: 3px 3px 0 0;
+        box-shadow: 2px 0 10px rgba(0,0,0,0.3);
+        background: linear-gradient(90deg, #2c3e50 0%, #34495e 50%, #2c3e50 100%);
+    }
+
+        .book:nth-child(1) {
+            background: linear-gradient(90deg, #e74c3c 0%, #c0392b 50%, #e74c3c 100%);
+        }
+
+        .book:nth-child(2) {
+            background: linear-gradient(90deg, #3498db 0%, #2980b9 50%, #3498db 100%);
+        }
+
+        .book:nth-child(3) {
+            background: linear-gradient(90deg, #27ae60 0%, #229954 50%, #27ae60 100%);
+        }
+
+        .book:nth-child(4) {
+            background: linear-gradient(90deg, #f39c12 0%, #e67e22 50%, #f39c12 100%);
+        }
+
+        .book:nth-child(5) {
+            background: linear-gradient(90deg, #9b59b6 0%, #8e44ad 50%, #9b59b6 100%);
+        }
+
+        .book:nth-child(6) {
+            background: linear-gradient(90deg, #1abc9c 0%, #16a085 50%, #1abc9c 100%);
+        }
+
+        .book:nth-child(7) {
+            background: linear-gradient(90deg, #e67e22 0%, #d35400 50%, #e67e22 100%);
+        }
+
+        .book:nth-child(8) {
+            background: linear-gradient(90deg, #34495e 0%, #2c3e50 50%, #34495e 100%);
+        }
+
+        .book:hover {
+            transform: translateY(-10px) rotate(2deg);
+            z-index: 10;
+        }
+
+    .book-spine {
+        writing-mode: vertical-rl;
+        text-orientation: mixed;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        padding: 10px 5px;
+        color: white;
+        font-weight: bold;
+    }
+
+    .book-title {
+        font-size: 12px;
+        margin-bottom: 10px;
+        text-align: center;
+    }
+
+    .book-author {
+        font-size: 8px;
+        opacity: 0.8;
+        text-align: center;
+    }
+
+    .shelf-wood {
+        height: 20px;
+        background: linear-gradient(90deg, #8B4513 0%, #A0522D 50%, #8B4513 100%);
+        border-radius: 0 0 10px 10px;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        position: relative;
+    }
+
+        .shelf-wood::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, #CD853F 0%, #DEB887 50%, #CD853F 100%);
+        }
+
+    /* Book Reader Styles */
+    .book-reader-container {
+        height: 70vh;
+        position: relative;
+        background: #f8f9fa;
+        border-radius: 10px;
+    }
+
+    #flipbook {
+        width: 100%;
+        height: calc(100% - 60px);
+        margin: 0 auto;
+    }
+
+    .flipbook-page {
+        background: white;
+        border: 1px solid #ddd;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 18px;
+        padding: 40px;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    }
+
+    .book-controls {
+        position: absolute;
+        bottom: 20px;
+        left: 50%;
+        transform: translateX(-50%);
+        display: flex;
+        align-items: center;
+        gap: 20px;
+        background: rgba(255,255,255,0.9);
+        padding: 10px 20px;
+        border-radius: 25px;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    }
+
+    #pageInfo {
+        font-weight: bold;
+        color: #495057;
+    }
+
+    /* Responsive Design */
+    @@media (max-width: 768px) {
+        .book {
+            width: 35px;
+            height: 150px;
+        }
+
+        .book-title {
+            font-size: 10px;
+        }
+
+        .book-author {
+            font-size: 7px;
+        }
+
+        .books-row {
+            gap: 3px;
+        }
+    }
+</style>
+

@@ -618,8 +618,11 @@
 													<label for="Week">Due This Week</label>
                 <input type="radio" id="AssignedTask" value="6" class="weekday" name="WorkingDays">
                 <label for="AssignedTask">Assigned By me</label>
-                                                    <input type="radio" id="All" value="5"  class="weekday" name="WorkingDays">
-                <label for="All">Show All</label>
+                @if (Model.IsUserManager)
+                {
+                    <input type="radio" id="All" value="5"  class="weekday" name="WorkingDays">
+                    <label for="All">Show All</label>
+                }
 												
 										</div>
                                             </div>

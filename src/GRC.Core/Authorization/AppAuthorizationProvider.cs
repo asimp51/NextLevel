@@ -52,47 +52,47 @@ namespace GRC.Authorization
             //biDepartments.CreateChildPermission(AppPermissions.Pages_BIDepartments_Edit, L("EditBIDepartment"));
             //biDepartments.CreateChildPermission(AppPermissions.Pages_BIDepartments_Delete, L("DeleteBIDepartment"));
 
-            var businessImpacts = pages.CreateChildPermission(AppPermissions.Pages_BusinessImpacts, L("BusinessImpacts"));
+            var businessImpacts = pages.CreateChildPermission(AppPermissions.Pages_BusinessImpacts, L("BusinessImpacts"),featureDependency: new SimpleFeatureDependency(AppFeatures.BCM));
             businessImpacts.CreateChildPermission(AppPermissions.Pages_BusinessImpacts_Create, L("CreateNewBusinessImpact"));
             businessImpacts.CreateChildPermission(AppPermissions.Pages_BusinessImpacts_Edit, L("EditBusinessImpact"));
             businessImpacts.CreateChildPermission(AppPermissions.Pages_BusinessImpacts_Delete, L("DeleteBusinessImpact"));
 
-            var bcMatrixes = pages.CreateChildPermission(AppPermissions.Pages_BCMatrixes, L("BCMatrixes"));
+            var bcMatrixes = pages.CreateChildPermission(AppPermissions.Pages_BCMatrixes, L("BCMatrixes"), featureDependency: new SimpleFeatureDependency(AppFeatures.BCM));
             bcMatrixes.CreateChildPermission(AppPermissions.Pages_BCMatrixes_Create, L("CreateNewBCMatrix"));
             bcMatrixes.CreateChildPermission(AppPermissions.Pages_BCMatrixes_Edit, L("EditBCMatrix"));
             bcMatrixes.CreateChildPermission(AppPermissions.Pages_BCMatrixes_Delete, L("DeleteBCMatrix"));
 
-            var bcCriticalities = pages.CreateChildPermission(AppPermissions.Pages_BCCriticalities, L("BCCriticalities"));
+            var bcCriticalities = pages.CreateChildPermission(AppPermissions.Pages_BCCriticalities, L("BCCriticalities"), featureDependency: new SimpleFeatureDependency(AppFeatures.BCM));
             bcCriticalities.CreateChildPermission(AppPermissions.Pages_BCCriticalities_Create, L("CreateNewBCCriticality"));
             bcCriticalities.CreateChildPermission(AppPermissions.Pages_BCCriticalities_Edit, L("EditBCCriticality"));
             bcCriticalities.CreateChildPermission(AppPermissions.Pages_BCCriticalities_Delete, L("DeleteBCCriticality"));
 
-            var bcRecoveryPointObjectives = pages.CreateChildPermission(AppPermissions.Pages_BCRecoveryPointObjectives, L("BCRecoveryPointObjectives"));
+            var bcRecoveryPointObjectives = pages.CreateChildPermission(AppPermissions.Pages_BCRecoveryPointObjectives, L("BCRecoveryPointObjectives"), featureDependency: new SimpleFeatureDependency(AppFeatures.BCM));
             bcRecoveryPointObjectives.CreateChildPermission(AppPermissions.Pages_BCRecoveryPointObjectives_Create, L("CreateNewBCRecoveryPointObjective"));
             bcRecoveryPointObjectives.CreateChildPermission(AppPermissions.Pages_BCRecoveryPointObjectives_Edit, L("EditBCRecoveryPointObjective"));
             bcRecoveryPointObjectives.CreateChildPermission(AppPermissions.Pages_BCRecoveryPointObjectives_Delete, L("DeleteBCRecoveryPointObjective"));
 
-            var bcResources = pages.CreateChildPermission(AppPermissions.Pages_BCResources, L("BCResources"));
+            var bcResources = pages.CreateChildPermission(AppPermissions.Pages_BCResources, L("BCResources"), featureDependency: new SimpleFeatureDependency(AppFeatures.BCM));
             bcResources.CreateChildPermission(AppPermissions.Pages_BCResources_Create, L("CreateNewBCResource"));
             bcResources.CreateChildPermission(AppPermissions.Pages_BCResources_Edit, L("EditBCResource"));
             bcResources.CreateChildPermission(AppPermissions.Pages_BCResources_Delete, L("DeleteBCResource"));
 
-            var bcSoftwares = pages.CreateChildPermission(AppPermissions.Pages_BCSoftwares, L("BCSoftwares"));
+            var bcSoftwares = pages.CreateChildPermission(AppPermissions.Pages_BCSoftwares, L("BCSoftwares"), featureDependency: new SimpleFeatureDependency(AppFeatures.BCM));
             bcSoftwares.CreateChildPermission(AppPermissions.Pages_BCSoftwares_Create, L("CreateNewBCSoftware"));
             bcSoftwares.CreateChildPermission(AppPermissions.Pages_BCSoftwares_Edit, L("EditBCSoftware"));
             bcSoftwares.CreateChildPermission(AppPermissions.Pages_BCSoftwares_Delete, L("DeleteBCSoftware"));
 
-            var bcDependencies = pages.CreateChildPermission(AppPermissions.Pages_BCDependencies, L("BCDependencies"));
+            var bcDependencies = pages.CreateChildPermission(AppPermissions.Pages_BCDependencies, L("BCDependencies"), featureDependency: new SimpleFeatureDependency(AppFeatures.BCM));
             bcDependencies.CreateChildPermission(AppPermissions.Pages_BCDependencies_Create, L("CreateNewBCDependency"));
             bcDependencies.CreateChildPermission(AppPermissions.Pages_BCDependencies_Edit, L("EditBCDependency"));
             bcDependencies.CreateChildPermission(AppPermissions.Pages_BCDependencies_Delete, L("DeleteBCDependency"));
 
-            var bcmsTerms = pages.CreateChildPermission(AppPermissions.Pages_BCMSTerms, L("BCMSTerms"));
+            var bcmsTerms = pages.CreateChildPermission(AppPermissions.Pages_BCMSTerms, L("BCMSTerms"), featureDependency: new SimpleFeatureDependency(AppFeatures.BCM));
             bcmsTerms.CreateChildPermission(AppPermissions.Pages_BCMSTerms_Create, L("CreateNewBCMSTerm"));
             bcmsTerms.CreateChildPermission(AppPermissions.Pages_BCMSTerms_Edit, L("EditBCMSTerm"));
             bcmsTerms.CreateChildPermission(AppPermissions.Pages_BCMSTerms_Delete, L("DeleteBCMSTerm"));
 
-            var vendors = pages.CreateChildPermission(AppPermissions.Pages_Vendors, L("Vendors"));
+            var vendors = pages.CreateChildPermission(AppPermissions.Pages_Vendors, L("Vendors"), featureDependency: new SimpleFeatureDependency(AppFeatures.BCM));
             vendors.CreateChildPermission(AppPermissions.Pages_Vendors_Create, L("CreateNewVendor"));
             vendors.CreateChildPermission(AppPermissions.Pages_Vendors_Edit, L("EditVendor"));
             vendors.CreateChildPermission(AppPermissions.Pages_Vendors_Delete, L("DeleteVendor"));
@@ -102,7 +102,7 @@ namespace GRC.Authorization
             //estimatesLossValues.CreateChildPermission(AppPermissions.Pages_EstimatesLossValues_Edit, L("EditEstimatesLossValue"));
             //estimatesLossValues.CreateChildPermission(AppPermissions.Pages_EstimatesLossValues_Delete, L("DeleteEstimatesLossValue"));
 
-            var estimatedLossValues = pages.CreateChildPermission(AppPermissions.Pages_EstimatedLossValues, L("EstimatedLossValues"));
+            var estimatedLossValues = pages.CreateChildPermission(AppPermissions.Pages_EstimatedLossValues, L("EstimatedLossValues"), featureDependency: new SimpleFeatureDependency(AppFeatures.Risk));
             estimatedLossValues.CreateChildPermission(AppPermissions.Pages_EstimatedLossValues_Create, L("CreateNewEstimatedLossValue"));
             estimatedLossValues.CreateChildPermission(AppPermissions.Pages_EstimatedLossValues_Edit, L("EditEstimatedLossValue"));
             estimatedLossValues.CreateChildPermission(AppPermissions.Pages_EstimatedLossValues_Delete, L("DeleteEstimatedLossValue"));
@@ -290,49 +290,49 @@ namespace GRC.Authorization
             projects.CreateChildPermission(AppPermissions.Pages_Projects_Delete, L("DeleteProject"));
 
             // SALES VISIT MANAGER PERMISSIONS
-            var salesVisitManager = pages.CreateChildPermission(AppPermissions.Pages_SalesVisitManager, L("SalesVisitManager"));
+            var salesVisitManager = pages.CreateChildPermission(AppPermissions.Pages_SalesVisitManager, L("SalesVisitManager"), featureDependency: new SimpleFeatureDependency(AppFeatures.SalesVisitManager));
             
-            var salesVisits = salesVisitManager.CreateChildPermission(AppPermissions.Pages_SalesVisitManager_SalesVisits, L("SalesVisits"));
+            var salesVisits = salesVisitManager.CreateChildPermission(AppPermissions.Pages_SalesVisitManager_SalesVisits, L("SalesVisits"), featureDependency: new SimpleFeatureDependency(AppFeatures.SalesVisitManager));
             salesVisits.CreateChildPermission(AppPermissions.Pages_SalesVisitManager_SalesVisits_Create, L("CreateNewSalesVisit"));
             salesVisits.CreateChildPermission(AppPermissions.Pages_SalesVisitManager_SalesVisits_Edit, L("EditSalesVisit"));
             salesVisits.CreateChildPermission(AppPermissions.Pages_SalesVisitManager_SalesVisits_Delete, L("DeleteSalesVisit"));
             salesVisits.CreateChildPermission(AppPermissions.Pages_SalesVisitManager_SalesVisits_Export, L("ExportSalesVisits"));
             
-            var salesTeams = salesVisitManager.CreateChildPermission(AppPermissions.Pages_SalesVisitManager_SalesTeams, L("SalesTeams"));
+            var salesTeams = salesVisitManager.CreateChildPermission(AppPermissions.Pages_SalesVisitManager_SalesTeams, L("SalesTeams"), featureDependency: new SimpleFeatureDependency(AppFeatures.SalesVisitManager));
             salesTeams.CreateChildPermission(AppPermissions.Pages_SalesVisitManager_SalesTeams_Create, L("CreateNewSalesTeam"));
             salesTeams.CreateChildPermission(AppPermissions.Pages_SalesVisitManager_SalesTeams_Edit, L("EditSalesTeam"));
             salesTeams.CreateChildPermission(AppPermissions.Pages_SalesVisitManager_SalesTeams_Delete, L("DeleteSalesTeam"));
             salesTeams.CreateChildPermission(AppPermissions.Pages_SalesVisitManager_SalesTeams_ManageMembers, L("ManageTeamMembers"));
             
-            var salesCompanies = salesVisitManager.CreateChildPermission(AppPermissions.Pages_SalesVisitManager_SalesCompanies, L("SalesCompanies"));
+            var salesCompanies = salesVisitManager.CreateChildPermission(AppPermissions.Pages_SalesVisitManager_SalesCompanies, L("SalesCompanies"), featureDependency: new SimpleFeatureDependency(AppFeatures.SalesVisitManager));
             salesCompanies.CreateChildPermission(AppPermissions.Pages_SalesVisitManager_SalesCompanies_Create, L("CreateNewSalesCompany"));
             salesCompanies.CreateChildPermission(AppPermissions.Pages_SalesVisitManager_SalesCompanies_Edit, L("EditSalesCompany"));
             salesCompanies.CreateChildPermission(AppPermissions.Pages_SalesVisitManager_SalesCompanies_Delete, L("DeleteSalesCompany"));
             salesCompanies.CreateChildPermission(AppPermissions.Pages_SalesVisitManager_SalesCompanies_Export, L("ExportSalesCompanies"));
             
-            var salesWeeklyPlans = salesVisitManager.CreateChildPermission(AppPermissions.Pages_SalesVisitManager_SalesWeeklyPlans, L("SalesWeeklyPlans"));
+            var salesWeeklyPlans = salesVisitManager.CreateChildPermission(AppPermissions.Pages_SalesVisitManager_SalesWeeklyPlans, L("SalesWeeklyPlans"), featureDependency: new SimpleFeatureDependency(AppFeatures.SalesVisitManager));
             salesWeeklyPlans.CreateChildPermission(AppPermissions.Pages_SalesVisitManager_SalesWeeklyPlans_Create, L("CreateNewSalesWeeklyPlan"));
             salesWeeklyPlans.CreateChildPermission(AppPermissions.Pages_SalesVisitManager_SalesWeeklyPlans_Edit, L("EditSalesWeeklyPlan"));
             salesWeeklyPlans.CreateChildPermission(AppPermissions.Pages_SalesVisitManager_SalesWeeklyPlans_Delete, L("DeleteSalesWeeklyPlan"));
             salesWeeklyPlans.CreateChildPermission(AppPermissions.Pages_SalesVisitManager_SalesWeeklyPlans_Generate, L("GenerateSalesWeeklyPlan"));
             
-            var salesAreas = salesVisitManager.CreateChildPermission(AppPermissions.Pages_SalesVisitManager_SalesAreas, L("SalesAreas"));
+            var salesAreas = salesVisitManager.CreateChildPermission(AppPermissions.Pages_SalesVisitManager_SalesAreas, L("SalesAreas"), featureDependency: new SimpleFeatureDependency(AppFeatures.SalesVisitManager));
             salesAreas.CreateChildPermission(AppPermissions.Pages_SalesVisitManager_SalesAreas_Create, L("CreateNewSalesArea"));
             salesAreas.CreateChildPermission(AppPermissions.Pages_SalesVisitManager_SalesAreas_Edit, L("EditSalesArea"));
             salesAreas.CreateChildPermission(AppPermissions.Pages_SalesVisitManager_SalesAreas_Delete, L("DeleteSalesArea"));
             
-            var salesServices = salesVisitManager.CreateChildPermission(AppPermissions.Pages_SalesVisitManager_SalesServices, L("SalesServices"));
+            var salesServices = salesVisitManager.CreateChildPermission(AppPermissions.Pages_SalesVisitManager_SalesServices, L("SalesServices"), featureDependency: new SimpleFeatureDependency(AppFeatures.SalesVisitManager));
             salesServices.CreateChildPermission(AppPermissions.Pages_SalesVisitManager_SalesServices_Create, L("CreateNewSalesService"));
             salesServices.CreateChildPermission(AppPermissions.Pages_SalesVisitManager_SalesServices_Edit, L("EditSalesService"));
             salesServices.CreateChildPermission(AppPermissions.Pages_SalesVisitManager_SalesServices_Delete, L("DeleteSalesService"));
             
-            var salesCompanyTypes = salesVisitManager.CreateChildPermission(AppPermissions.Pages_SalesVisitManager_SalesCompanyTypes, L("SalesCompanyTypes"));
+            var salesCompanyTypes = salesVisitManager.CreateChildPermission(AppPermissions.Pages_SalesVisitManager_SalesCompanyTypes, L("SalesCompanyTypes"), featureDependency: new SimpleFeatureDependency(AppFeatures.SalesVisitManager));
             salesCompanyTypes.CreateChildPermission(AppPermissions.Pages_SalesVisitManager_SalesCompanyTypes_Create, L("CreateNewSalesCompanyType"));
             salesCompanyTypes.CreateChildPermission(AppPermissions.Pages_SalesVisitManager_SalesCompanyTypes_Edit, L("EditSalesCompanyType"));
             salesCompanyTypes.CreateChildPermission(AppPermissions.Pages_SalesVisitManager_SalesCompanyTypes_Delete, L("DeleteSalesCompanyType"));
             
-            salesVisitManager.CreateChildPermission(AppPermissions.Pages_SalesVisitManager_Dashboard, L("SalesDashboard"));
-            salesVisitManager.CreateChildPermission(AppPermissions.Pages_SalesVisitManager_ManagerDashboard, L("ManagerDashboard"));
+            salesVisitManager.CreateChildPermission(AppPermissions.Pages_SalesVisitManager_Dashboard, L("SalesDashboard"), featureDependency: new SimpleFeatureDependency(AppFeatures.SalesVisitManager));
+            salesVisitManager.CreateChildPermission(AppPermissions.Pages_SalesVisitManager_ManagerDashboard, L("ManagerDashboard"), featureDependency: new SimpleFeatureDependency(AppFeatures.SalesVisitManager));
 
             //var incidentResponces = pages.CreateChildPermission(AppPermissions.Pages_IncidentResponces, L("IncidentResponces"));
             //incidentResponces.CreateChildPermission(AppPermissions.Pages_IncidentResponces_Create, L("CreateNewIncidentResponce"));
@@ -501,7 +501,7 @@ namespace GRC.Authorization
             //suggestedChanges.CreateChildPermission(AppPermissions.Pages_SuggestedChanges_Edit, L("EditSuggestedChange"));
             //suggestedChanges.CreateChildPermission(AppPermissions.Pages_SuggestedChanges_Delete, L("DeleteSuggestedChange"));
 
-            var possibleCauses = pages.CreateChildPermission(AppPermissions.Pages_PossibleCauses, L("PossibleCauses"));
+            var possibleCauses = pages.CreateChildPermission(AppPermissions.Pages_PossibleCauses, L("PossibleCauses"), featureDependency: new SimpleFeatureDependency(AppFeatures.IncidentsManagement));
             possibleCauses.CreateChildPermission(AppPermissions.Pages_PossibleCauses_Create, L("CreateNewPossibleCause"));
             possibleCauses.CreateChildPermission(AppPermissions.Pages_PossibleCauses_Edit, L("EditPossibleCause"));
             possibleCauses.CreateChildPermission(AppPermissions.Pages_PossibleCauses_Delete, L("DeletePossibleCause"));
@@ -616,7 +616,7 @@ namespace GRC.Authorization
             managementOfChanges.CreateChildPermission(AppPermissions.Pages_ManagementOfChanges_Edit, L("EditManagementOfChange"));
             managementOfChanges.CreateChildPermission(AppPermissions.Pages_ManagementOfChanges_Delete, L("DeleteManagementOfChange"));
 
-            var typeOfChanges = managementOfChanges.CreateChildPermission(AppPermissions.Pages_TypeOfChanges, L("TypeOfChanges"));
+            var typeOfChanges = managementOfChanges.CreateChildPermission(AppPermissions.Pages_TypeOfChanges, L("TypeOfChanges"), featureDependency: new SimpleFeatureDependency(AppFeatures.MOC));
             typeOfChanges.CreateChildPermission(AppPermissions.Pages_TypeOfChanges_Create, L("CreateNewTypeOfChange"));
             typeOfChanges.CreateChildPermission(AppPermissions.Pages_TypeOfChanges_Edit, L("EditTypeOfChange"));
             typeOfChanges.CreateChildPermission(AppPermissions.Pages_TypeOfChanges_Delete, L("DeleteTypeOfChange"));

@@ -171,6 +171,7 @@
             public const string Risks = "Risk Management";
             public const string RisksSetup = "RisksSetup";
             public const string RiskDashboard = "RiskDashboard";
+            public const string ResourceCenter = "Resource Center";
 
             public const string LegendKeys = "Risk.LegendKeys";
             public const string Consequences = "Risk.Consequences";

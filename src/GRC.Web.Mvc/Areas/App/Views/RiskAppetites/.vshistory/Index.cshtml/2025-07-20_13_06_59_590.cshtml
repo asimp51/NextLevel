@@ -1,0 +1,317 @@
+﻿@using GRC.Authorization
+@using GRC.Web.Areas.App.Models.RiskAppetites
+@using GRC.Web.Areas.App.Startup
+@{
+    ViewBag.CurrentPageName = AppPageNames.Common.RiskAppetites;
+    
+}
+@section Scripts
+{
+        <script src="/lib/ion.rangeSlider/js/ion.rangeSlider.js" asp-append-version="true"></script>
+@*                 <script src="/lib/Gauge/gauge.js" asp-append-version="true"></script>
+                 https://unpkg.com/gauge-chart@('@')next/dist/bundle.mjs
+ *@
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.0.0"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.3.1/jspdf.umd.min.js"></script>
+    <script abp-src="/view-resources/Areas/App/Views/RiskAppetites/Index.js" asp-append-version="true"></script>
+}
+
+@section Styles
+{
+    <link rel="stylesheet" href="/lib/ion.rangeSlider/css/ion.rangeSlider.css" asp-append-version="true" />
+        <link rel="stylesheet" href="/SmartAdmin1/css/page-invoice.css" asp-append-version="true" />
+
+}
+
+  <input type="hidden" id="riskTypeId" value="" />
+    <input type="hidden" id="appetiteId" value="" />
+
+<div class="subheader">
+    <h1 class="subheader-title">
+        <i class="subheader-icon fas fa-table"></i> @L("StrategyHub")
+
+
+    </h1>
+    <a href="\App\Risks\Index" class="btn btn-danger btn-sm mt-3 waves-effect waves-themed"><i class="fal fa-arrow-left"></i> @L("Dashboard")</a>
+
+</div>
+
+  <div class="row">
+                        <div class="col-lg-12">
+                          
+
+                                           @*  <div class="col-md-3 mb-3">
+                                                <label class="form-label" for="ManagementReview_StartTime">@L("Department")</label>
+                                                @Html.DropDownList("departmentId", new SelectList(Model.DocumentManagementOrganizationUnitList, "Id", "DisplayName"), @L("SelectPlease"), new { @class = "form-control" })
+                                            </div> *@
+                                            <div class="col-md-3 mb-3">
+                                                <label class="form-label" for="ManagementReview_StartTime">@L("Company")</label>
+                                                @Html.DropDownList("organizationUnitId", new SelectList(Model.OrganizationUnitList, "Id", "DisplayName"), new { @class = "form-control" })
+
+                                            </div>
+                                                                                  
+
+
+                                        </div>
+                                 
+
+                    </div>
+<div class="row border">
+    <div class="col-lg-12 mt-4 mb-4">
+         <ul  class="nav nav-tabs mt-3" role="tablist">
+            <li class="nav-item"><a class="nav-link active" data-toggle="tab" href="#tab_direction-1" role="tab" aria-selected="true">@L("RiskAppetite")</a></li>
+            <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#tab_direction-6" role="tab" aria-selected="false">@L("RiskMitigationStrategy")</a></li>
+            <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#tab_direction-3" role="tab" aria-selected="false">@L("StrategyHub")</a></li>
+                                            <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#tab_direction-5" role="tab" aria-selected="false">@L("RiskAppetiteStatement")</a></li>
+                                                                  <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#tab_direction-4" role="tab" aria-selected="false">@L("RiskFramework")</a></li>
+            <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#tab_direction-7" role="tab" aria-selected="false">@L("ERMCapabilityAssessment")</a></li>
+
+        </ul>
+        <div class="tab-content p-3">
+            <div class="tab-pane fade active show" id="tab_direction-1" role="tabpanel">
+                <div id="panel-1" class="" data-panel-collapsed data-panel-fullscreen data-panel-close>
+
+                    <div class="panel-container show">
+                        <div class="panel-content"  id="Appetite">
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-pane fade" id="tab_direction-2" role="tabpanel">
+                <div id="panel-2" class="" data-panel-collapsed data-panel-fullscreen data-panel-close>
+
+                    <div class="panel-container show">
+
+                        <div class="panel-content mt-6" id="Summary">
+
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+                       <div class="tab-pane fade" id="tab_direction-3" role="tabpanel">
+                <div id="panel-2" class="" data-panel-collapsed data-panel-fullscreen data-panel-close>
+
+                    <div class="panel-container show">
+                        <div class="panel-content" id="Hub">
+                           
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="tab-pane fade" id="tab_direction-6" role="tabpanel">
+                <div class="panel-container show">
+                    <div class="panel-content">
+
+                        @if (IsGranted(AppPermissions.Pages_RiskMatrixes_Create))
+                        {
+                            <button style="float:left" href="\App\RiskMatrixes\CreateOrEdit" id="CreateNewRiskAppetiteButton" class="btn btn-primary btn-sm  waves-effect waves-themed"><i class="fa fa-plus"></i> @L("CreateNewRiskAppetiteChart")</button>
+                        }
+                        <table id="RiskAppetiteTable" class="table m-0 table-sm table-striped table-light table-bordered table-hover w-100 dt-responsive nowrap">
+                            <thead>
+                                <tr>
+                                    <th>@L("Name")</th>
+                                    <th>@L("CreatedBy")</th>
+                                    <th>@L("CreationTime")</th>
+                                    <th>@L("Actions")</th>
+                                    @*<th>@L("IsDefault")</th>*@
+                                </tr>
+                            </thead>
+                        </table>
+
+
+                        <!-- datatable end -->
+                    </div>
+                </div>
+            </div>
+
+            <div class="tab-pane fade" id="tab_direction-4" role="tabpanel">
+                <div id="panel-2" class="" data-panel-collapsed data-panel-fullscreen data-panel-close>
+
+                    <div class="panel-container show">
+                        <div class="panel-content" >
+                            <div id="Framework">
+                                <div class="container">
+                                     <div  data-size="A4">
+
+                                    
+                               
+                                <h3 class="fw-300 display-4 fw-500 color-primary-600 keep-print-font pt-6 l-h-n m-0">
+                        Risk Framework
+
+                    </h3>
+                                  <p>
+    <h3>
+        Navigating Risk  with Precision: The Robust Risk Management Framework of
+        our SaaS-based Risk  Software (NEXT LEVEL TM) in line with ISO 31000
+        (Risk Management Guidelines)
+    </h3>
+</p>
+<p>
+    In today's fast-paced business  landscape, managing risks effectively is
+    paramount for the success and  sustainability of any organization. This
+    holds especially true for companies  offering Software as a Service (SaaS)
+    solutions, where data security,  compliance, and reliability are at the
+    forefront of client concerns. To address  these critical factors, our
+    company has established a comprehensive risk  management framework for our
+    SaaS-based Risk Software, aligning with ISO 31000  standards. Furthermore,
+    our commitment to ensuring the highest standards of  risk management is
+    underscored by the successful verification of our risk  framework through an
+    independent audit company.
+</p>
+<p>
+    <h4>Understanding the  ISO 31000 Framework</h4>
+</p>
+<p>
+    ISO 31000 is an internationally  recognized standard for risk management
+    that provides principles, framework,  and a process for effective risk
+    management. It offers a structured approach to  identifying, assessing, and
+    mitigating risks, helping organizations make  informed decisions and enhance
+    their resilience.
+</p>
+<p>
+    Our SaaS-based Risk Software's  risk management framework is firmly rooted
+    in ISO 31000, demonstrating our  dedication to industry best practices and
+    ensuring the highest level of  security, reliability, and compliance for our
+    clients.
+</p>
+<p>
+    <h4>The Core  Components of Our Risk Management Framework</h4>
+</p>
+<p>
+    - <strong>Risk Types Identification:</strong> Start by identifying and
+    categorizing the various types of risks that your  organization may face.
+    This lays the foundation for a comprehensive risk  assessment.
+</p>
+<p>
+    - <strong>Risk Appetite:</strong> Determine  the organization's overall risk
+    appetite, which sets the tone for how much risk  the organization is willing
+    to accept or avoid in pursuit of its strategic  objectives.
+</p>
+<p>
+    - <strong>Determining Risk Tolerance Levels:</strong>Define specific risk
+    tolerance levels for each identified risk  type. These levels indicate the
+    degree of risk that is acceptable or tolerable  for the organization within
+    each category.
+</p>
+<p>
+    - <strong>Risk Identification:</strong> Proceed to identify specific risks
+    within each risk type based on the  established risk appetite and tolerance
+    levels. This step involves identifying  potential events or situations that
+    could impact the organization's objectives.
+</p>
+<p>
+    - <strong>Risk Assessment:</strong> Evaluate the likelihood and potential
+    impact of each identified risk. Assess  these risks against the established
+    risk tolerance levels to determine which  risks require further attention
+    and management.
+</p>
+<p>
+    - <strong>Risk Mitigation and Management:</strong> Develop and implement
+    risk mitigation strategies and action plans for  high-priority risks. These
+    strategies should align with the organization's risk  appetite and aim to
+    reduce or control the identified risks.
+</p>
+<p>
+    - <strong>Monitoring and Reporting:</strong> Continuously monitor the
+    effectiveness of risk mitigation measures and assess  the evolving risk
+    landscape. Regularly report on the status of risks,  mitigation efforts, and
+    any emerging risks to relevant stakeholders.
+</p>
+<p>
+    - <strong>Periodic Review:</strong> Periodically  review and update the
+    organization's risk appetite and tolerance levels, as  well as the
+    identified risks and mitigation strategies. This ensures that risk
+    management efforts remain aligned with the organization's changing
+    objectives  and external factors.
+</p>
+<p>
+    <h4>Independent Audit  for ISO 31000 Compliance</h4>
+</p>
+<p>
+    To further validate the  effectiveness of the risk management framework
+    developed in NEXT LEVEL <sup>TM</sup>,  our software product, we engaged an
+    independent audit firm with expertise in risk  management and ISO 31000
+    guidelines. This assessment was conducted to verify  our compliance with ISO
+    31000's principles and requirements, ensuring that the  established risk
+    management practices met the highest industry standards.
+</p>
+<p>
+    The audit process included a  thorough examination of our risk management
+    software, test cases, AI outcomes  and the overall risk approach. It also
+    involved interviews with key personnel  involved in the risk management
+    framework to assess the practical  implementation. We are pleased to
+    announce that our risk management framework  passed this rigorous audit with
+    flying colors, underscoring our commitment to  excellence.
+</p>
+<p>
+    <h4>Conclusion</h4>
+</p>
+<p>
+    In an era where data breaches and  security lapses can have far-reaching
+    consequences, our SaaS-based Risk  Software stands as a testament to our
+    unwavering commitment to risk management.  By aligning our framework with
+    ISO 31000 guideline and successfully undergoing  an independent audit, we
+    have fortified our position as a trusted partner for  organizations seeking
+    reliable and secure risk management solutions.
+</p>
+<p>
+    Our dedication to the principles  of ISO 31000 ensures that we remain at the
+    forefront of risk management  practices, providing our clients with the
+    peace of mind they deserve. As the  business landscape continues to evolve,
+    you can trust us to navigate risk with  precision, safeguarding your data
+    and your organization's future.
+</p><br/>
+<p>
+   <h4> Management Team </h4>
+   <h4> Think Prox LLC, USA </h4><br/>
+    <br/>
+    <br/>
+</p>
+<h4> <br clear="all"/>
+</h4>
+<p>
+    <h4></h4>
+</p>
+ </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="tab-pane fade" id="tab_direction-5" role="tabpanel">
+                <div id="panel-2" class="" data-panel-collapsed data-panel-fullscreen data-panel-close>
+
+                    <div class="panel-container show">
+
+                        <div class="panel-content" id="Statement">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+                        <div class="tab-pane fade" id="tab_direction-7" role="tabpanel">
+                <div id="panel-2" class="" data-panel-collapsed data-panel-fullscreen data-panel-close>
+
+                    <div class="panel-container show">
+
+                        <div class="panel-content">
+                            @await Html.PartialAsync("_ERMCapabilityAssessment")
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            
+        </div>
+    </div>
+
+</div>
+

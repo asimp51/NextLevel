@@ -255,6 +255,16 @@ namespace GRC.Features
                 IsVisibleOnPricingTable = true,
                 TextHtmlColor = value => value == "true" ? "#5cb85c" : "#d9534f"
             };
+            moduleFeature.CreateChildFeature(
+               AppFeatures.SalesVisitManager,
+               defaultValue: "false",
+               displayName: L("SalesVisitManager"),
+               inputType: new CheckboxInputType()
+           )[FeatureMetadata.CustomFeatureKey] = new FeatureMetadata
+           {
+               IsVisibleOnPricingTable = true,
+               TextHtmlColor = value => value == "true" ? "#5cb85c" : "#d9534f"
+           };
 
             moduleFeature.CreateChildFeature(
                 AppFeatures.Risk,

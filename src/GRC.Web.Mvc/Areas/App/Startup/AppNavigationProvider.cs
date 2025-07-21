@@ -232,20 +232,7 @@ namespace GRC.Web.Areas.App.Startup
                           //)
                           .AddItem(new MenuItemDefinition(AppPageNames.Host.Sectors, L("Sectors"), url: "App/Sectors", icon: "fas fa-sliders-h", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Administration_Sectors)))
                           
-                          // SALES VISIT MANAGER
-                          .AddItem(new MenuItemDefinition(AppPageNames.Common.SalesVisitManager, L("SalesVisitManager"), icon: "fas fa-handshake", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_SalesVisitManager))
-                              .AddItem(new MenuItemDefinition(AppPageNames.Common.SalesVisitManagerDashboard, L("SalesDashboard"), url: "App/SalesVisitManager/SalesDashboard", icon: "fas fa-chart-line", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_SalesVisitManager_Dashboard)))
-                              .AddItem(new MenuItemDefinition(AppPageNames.Common.SalesVisitManagerManagerDashboard, L("ManagerDashboard"), url: "App/SalesVisitManager/SalesDashboard/ManagerView", icon: "fas fa-users-cog", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_SalesVisitManager_ManagerDashboard)))
-                              .AddItem(new MenuItemDefinition(AppPageNames.Common.SalesVisits, L("SalesVisits"), url: "App/SalesVisitManager/SalesVisits", icon: "fas fa-calendar-check", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_SalesVisitManager_SalesVisits)))
-                              .AddItem(new MenuItemDefinition(AppPageNames.Common.SalesWeeklyPlans, L("SalesWeeklyPlans"), url: "App/SalesVisitManager/SalesWeeklyPlans", icon: "fas fa-calendar-week", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_SalesVisitManager_SalesWeeklyPlans)))
-                              .AddItem(new MenuItemDefinition(AppPageNames.Common.SalesTeams, L("SalesTeams"), url: "App/SalesVisitManager/SalesTeams", icon: "fas fa-users", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_SalesVisitManager_SalesTeams)))
-                              .AddItem(new MenuItemDefinition(AppPageNames.Common.SalesCompanies, L("SalesCompanies"), url: "App/SalesVisitManager/SalesCompanies", icon: "fas fa-building", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_SalesVisitManager_SalesCompanies)))
-                              .AddItem(new MenuItemDefinition(AppPageNames.Common.SalesVisitManagerSetup, L("SalesVisitManagerSetup"), icon: "fas fa-cogs")
-                                  .AddItem(new MenuItemDefinition(AppPageNames.Common.SalesAreas, L("SalesAreas"), url: "App/SalesVisitManager/SalesAreas", icon: "fas fa-map-marker-alt", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_SalesVisitManager_SalesAreas)))
-                                  .AddItem(new MenuItemDefinition(AppPageNames.Common.SalesServices, L("SalesServices"), url: "App/SalesVisitManager/SalesServices", icon: "fas fa-concierge-bell", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_SalesVisitManager_SalesServices)))
-                                  .AddItem(new MenuItemDefinition(AppPageNames.Common.SalesCompanyTypes, L("SalesCompanyTypes"), url: "App/SalesVisitManager/SalesCompanyTypes", icon: "fas fa-tags", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_SalesVisitManager_SalesCompanyTypes)))
-                              )
-                          )
+                        
                          //.AddItem(new MenuItemDefinition(
                          //        AppPageNames.Common.RecordPermissions,
                          //        L("RecordPermissions"),
@@ -290,6 +277,21 @@ namespace GRC.Web.Areas.App.Startup
 
                           .AddItem(new MenuItemDefinition(AppPageNames.Common.BusinessImpactSetup, L("Setup"), url: "App/BusinessImpacts/Setup", icon: "fa fa-wrench")))
 
+
+                          // SALES VISIT MANAGER
+                          .AddItem(new MenuItemDefinition(AppPageNames.Common.SalesVisitManager, L("SalesVisitManager"), icon: "fas fa-handshake", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_SalesVisitManager), featureDependency: new SimpleFeatureDependency(AppFeatures.SalesVisitManager))
+                              .AddItem(new MenuItemDefinition(AppPageNames.Common.SalesVisitManagerDashboard, L("SalesDashboard"), url: "App/SalesDashboard", icon: "fas fa-chart-line", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_SalesVisitManager_Dashboard)))
+                              .AddItem(new MenuItemDefinition(AppPageNames.Common.SalesVisitManagerManagerDashboard, L("ManagerDashboard"), url: "App/SalesDashboard/ManagerView", icon: "fas fa-users-cog", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_SalesVisitManager_ManagerDashboard)))
+                              .AddItem(new MenuItemDefinition(AppPageNames.Common.SalesVisits, L("SalesVisits"), url: "App/SalesVisits", icon: "fas fa-calendar-check", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_SalesVisitManager_SalesVisits)))
+                              .AddItem(new MenuItemDefinition(AppPageNames.Common.SalesWeeklyPlans, L("SalesWeeklyPlans"), url: "App/SalesWeeklyPlans", icon: "fas fa-calendar-week", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_SalesVisitManager_SalesWeeklyPlans)))
+                              .AddItem(new MenuItemDefinition(AppPageNames.Common.SalesTeams, L("SalesTeams"), url: "App/SalesTeams", icon: "fas fa-users", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_SalesVisitManager_SalesTeams)))
+                              .AddItem(new MenuItemDefinition(AppPageNames.Common.SalesCompanies, L("SalesCompanies"), url: "App/SalesCompanies", icon: "fas fa-building", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_SalesVisitManager_SalesCompanies)))
+                              .AddItem(new MenuItemDefinition(AppPageNames.Common.SalesVisitManagerSetup, L("SalesVisitManagerSetup"), icon: "fas fa-cogs")
+                                  .AddItem(new MenuItemDefinition(AppPageNames.Common.SalesAreas, L("SalesAreas"), url: "App/SalesAreas", icon: "fas fa-map-marker-alt", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_SalesVisitManager_SalesAreas)))
+                                  .AddItem(new MenuItemDefinition(AppPageNames.Common.SalesServices, L("SalesServices"), url: "App/SalesServices", icon: "fas fa-concierge-bell", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_SalesVisitManager_SalesServices)))
+                                  .AddItem(new MenuItemDefinition(AppPageNames.Common.SalesCompanyTypes, L("SalesCompanyTypes"), url: "App/SalesCompanyTypes", icon: "fas fa-tags", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_SalesVisitManager_SalesCompanyTypes)))
+                              )
+                          )
                                        //    .AddItem(new MenuItemDefinition(AppPageNames.Common.AnalyticsTwelves, L("Dashboard"), url: "App/AnalyticsTwelves", icon: "fas fa-analytics", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_AnalyticsTwelves))))
                                        //      .AddItem(new MenuItemDefinition(AppPageNames.Common.AnayticsSetup, L("Setup"), url: "App/AnalyticsTwelves/Setup", icon: "fa fa-wrench")))
 
@@ -355,6 +357,8 @@ namespace GRC.Web.Areas.App.Startup
 
                           .AddItem(new MenuItemDefinition(AppPageNames.Common.RiskAppetites, L("StrategyHub"), url: "App/RiskAppetites", icon: "fas fa-table", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Risks)))
                     //    .AddItem(new MenuItemDefinition(AppPageNames.Common.RiskAppetites, L("StrategyHub"), url: "App/RiskAppetites", icon: "fas fa-table", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Risks)))
+
+                          .AddItem(new MenuItemDefinition(AppPageNames.Common.ResourceCenter, L("ResourceCenter"), url: "App/Risks/ResourceCenter", icon: "fas fa-books", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Risks)))
 
                           .AddItem(new MenuItemDefinition(AppPageNames.Common.RisksSetup, L("Setup"), url: "App/Risks/Setup", icon: "fa fa-wrench")))
 

@@ -23,6 +23,8 @@ namespace GRC.Web.Areas.App.Models.Todolists
 		public List<TodolistUserLookupTableDto> TodolistUserList { get; set; }
 
 		public long? AssignedTo { get; set; }
+		
+		public bool IsUserManager { get; set; }
 		public List<SelectListItem> TaskStatus { get; private set; } = new List<SelectListItem>
 	{
 		new SelectListItem { Value = "1", Text = "New" },

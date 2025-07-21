@@ -83,14 +83,16 @@ namespace GRC.MRM
         private const int MaxProfilePictureBytes = 5242880; //5MB
         private readonly ITempFileCacheManager _tempFileCacheManager;
         private readonly IBlobMethods _blobMethods;
+        private readonly UserManager _userManager;
 
         public IAsyncQueryableExecuter AsyncQueryableExecuter
         {
             get;
             set;
         }
-        public TodolistsAppService(IBlobMethods blobMethods,ITempFileCacheManager tempFileCacheManager,IRepository<ProjectFileWorkflow> projectFileWorkflowRepository,IRepository<IncidentCollaboration> incidentCollaborationRepository, IRepository<ApplicationComments> applicationCommentsRepository, IRepository<TodoAssignee> todoAssigneeRepository, IBackgroundJobManager backgroundJobManager, IRepository<ManagementOfChange> managementOfChangeRepository, IRepository<ProjectFile> projectFileRepository, IRepository<RiskHazard> riskHazardRepository, IRepository<RiskMitigation> riskMitigationRepository, IRepository<GRC.DocumentControl.DocumentManagement> documentManagementRepository, IAppNotifier appNotifier, IUserEmailer userEmailer, IEmailSender emailSender, IStoreProcedureRepository storeProcedureRepository, IUnitOfWorkManager unitOfWorkManager, IHostEnvironment env, IRepository<Todolist> todolistRepository, ITodolistsExcelExporter todolistsExcelExporter, IRepository<User, long> lookup_userRepository, IRepository<OrganizationUnit, long> lookup_organizationUnitRepository)
+        public TodolistsAppService(UserManager userManager, IBlobMethods blobMethods,ITempFileCacheManager tempFileCacheManager,IRepository<ProjectFileWorkflow> projectFileWorkflowRepository,IRepository<IncidentCollaboration> incidentCollaborationRepository, IRepository<ApplicationComments> applicationCommentsRepository, IRepository<TodoAssignee> todoAssigneeRepository, IBackgroundJobManager backgroundJobManager, IRepository<ManagementOfChange> managementOfChangeRepository, IRepository<ProjectFile> projectFileRepository, IRepository<RiskHazard> riskHazardRepository, IRepository<RiskMitigation> riskMitigationRepository, IRepository<GRC.DocumentControl.DocumentManagement> documentManagementRepository, IAppNotifier appNotifier, IUserEmailer userEmailer, IEmailSender emailSender, IStoreProcedureRepository storeProcedureRepository, IUnitOfWorkManager unitOfWorkManager, IHostEnvironment env, IRepository<Todolist> todolistRepository, ITodolistsExcelExporter todolistsExcelExporter, IRepository<User, long> lookup_userRepository, IRepository<OrganizationUnit, long> lookup_organizationUnitRepository)
         {
+            _userManager = userManager;
             _tempFileCacheManager = tempFileCacheManager;
             _projectFileWorkflowRepository = projectFileWorkflowRepository;
             _incidentCollaborationRepository = incidentCollaborationRepository;
@@ -160,7 +162,7 @@ namespace GRC.MRM
                                     Description = o.Description,
                                     Title = o.Title,
                                     ModuleId = o.ModuleId,
-                                    Progress = o.Progress.Value,
+                                    Progress = o.Progress ?? 0,
                                     MasterRecordId = o.MasterRecordId,
                                     Id = o.Id,
                                     CreationTime = o.CreationTime,
@@ -227,7 +229,7 @@ namespace GRC.MRM
                                     Description = o.Description,
                                     Title = o.Title,
                                     ModuleId = o.ModuleId,
-                                    Progress = o.Progress.Value,
+                                    Progress = o.Progress ?? 0,
                                     MasterRecordId = o.MasterRecordId,
                                     Id = o.Id,
                                     CreationTime = o.CreationTime,
@@ -304,7 +306,7 @@ namespace GRC.MRM
                                     Description = o.Description,
                                     Title = o.Title,
                                     ModuleId = o.ModuleId,
-                                    Progress = o.Progress.Value,
+                                    Progress = o.Progress ?? 0,
                                     MasterRecordId = o.MasterRecordId,
                                     Id = o.Id,
                                     CreationTime = o.CreationTime,
@@ -367,7 +369,7 @@ namespace GRC.MRM
                                     Description = o.Description,
                                     Title = o.Title,
                                     ModuleId = o.ModuleId,
-                                    Progress = o.Progress.Value,
+                                    Progress = o.Progress ?? 0,
                                     MasterRecordId = o.MasterRecordId,
                                     Id = o.Id,
                                     CreationTime = o.CreationTime,
@@ -393,95 +395,388 @@ namespace GRC.MRM
 
         public async Task<List<GetTodolistForViewDto>> GetTasks()
         {
-
-
-            // 1. Pre-fetch subTaskCounts with NoTracking
-            var subTaskCounts = await _todolistRepository.GetAll()
-                .AsNoTracking()
-                .Where(c => c.ParentId != null && c.TodoAssignees.Any(d => d.UserId != c.CreatorUserId))
+            // Filter for current user's tasks only
+            var currentUserId = AbpSession.UserId;
+            
+            // 1. Pre-fetch subTaskCounts for current user's tasks - simplified for EF Core 3.1 compatibility
+            var subTasksWithAssignees = await (from todo in _todolistRepository.GetAll().AsNoTracking()
+                                              join assignee in _todoAssigneeRepository.GetAll().AsNoTracking()
+                                                  on todo.Id equals assignee.TodolistId
+                                              join parentAssignee in _todoAssigneeRepository.GetAll().AsNoTracking()
+                                                  on todo.ParentId equals parentAssignee.TodolistId
+                                              where todo.ParentId != null && assignee.UserId != todo.CreatorUserId &&
+                                                    parentAssignee.UserId == currentUserId
+                                              select new { todo.ParentId, todo.Id })
+                                              .ToListAsync();
+            
+            var subTaskCounts = subTasksWithAssignees
                 .GroupBy(x => x.ParentId)
-                .Select(group => new
-                {
-                    ParentId = group.Key,
-                    Count = group.Count()
-                })
-                .ToDictionaryAsync(x => x.ParentId, y => y.Count);
+                .ToDictionary(g => g.Key, g => g.Select(x => x.Id).Distinct().Count());
 
-            // 2. Create base query with filtering and NoTracking
-            var baseQuery = _todolistRepository.GetAll()//.Include(c=>c.Children).ThenInclude(c => c.TodoAssignees).ThenInclude(c => c.UserFk)
+            // 2. Pre-fetch assignees data for current user's tasks only
+            var assigneesData = await (from ta in _todoAssigneeRepository.GetAll().AsNoTracking()
+                                      join u in _lookup_userRepository.GetAll().AsNoTracking() on ta.UserId equals u.Id
+                                      join userTask in _todoAssigneeRepository.GetAll().AsNoTracking()
+                                          on ta.TodolistId equals userTask.TodolistId
+                                      where userTask.UserId == currentUserId
+                                      select new { ta.TodolistId, User = u })
+                                      .ToListAsync();
+
+            // 3. Pre-fetch comment counts - split into separate queries for EF Core 3.1 compatibility
+            var allComments = await _applicationCommentsRepository.GetAll()
                 .AsNoTracking()
-                .Where(o =>
-                    (o.ParentId == null && o.DueDate == null && o.ModuleId == 6 && o.TodoAssignees.All(c => c.UserId != null))
-                    || o.DueDate != null
-                );
+                .Select(c => new { c.MasterRecordId, c.ModuleId, c.Comment })
+                .ToListAsync();
 
-            // 3. Main query construction with all joins and NoTracking
-            var query = from o in baseQuery
-                        join s1 in _lookup_userRepository.GetAll().AsNoTracking()
-                            on o.CreatorUserId equals s1.Id into userJoin
-                        from user in userJoin.DefaultIfEmpty()
+            // Group and count in memory (after fetching minimal data)
+            var commentData = allComments
+                .GroupBy(c => new { c.MasterRecordId, c.ModuleId })
+                .Select(g => new
+                {
+                    g.Key.MasterRecordId,
+                    g.Key.ModuleId,
+                    CommentCount = g.Count(),
+                    FileAttachedCount = g.Count(c => c.Comment != null && (c.Comment.Contains("[file]") || c.Comment.Contains("[image]")))
+                })
+                .ToList();
 
-                            // Pre-compute values used in the DTO
-                        let todoId = o.Id
-                        let masterRecordId = o.MasterRecordId
-                        let moduleId = o.ModuleId
+            // Group assignees by TodolistId for efficient lookup
+            var assigneesLookup = assigneesData.GroupBy(x => x.TodolistId)
+                .ToDictionary(g => g.Key, g => g.Select(x => x.User).ToList());
 
-                        // Get assignees with NoTracking
-                        let assignees = _todoAssigneeRepository.GetAll().AsNoTracking()
-                            .Where(a => a.TodolistId == todoId)
-                            .Join(
-                                _lookup_userRepository.GetAll().AsNoTracking(),
-                                a => a.UserId,
-                                u => u.Id,
-                                (a, u) => u
-                            )
-                            .ToList()
+            // Group comment data by MasterRecordId and ModuleId for efficient lookup
+            var commentLookup = commentData.ToDictionary(
+                x => $"{x.MasterRecordId}_{x.ModuleId}",
+                x => new { x.CommentCount, x.FileAttachedCount });
 
-                        // Comment-related queries with NoTracking
-                        let commentQuery = _applicationCommentsRepository.GetAll().AsNoTracking()
-                            .Where(c =>
-                                (c.MasterRecordId == todoId || c.MasterRecordId == masterRecordId)
-                                && c.ModuleId == moduleId
-                            )
+            // Get current user's task IDs from assignees
+            var userTodoIds = assigneesData.Select(a => a.TodolistId).Distinct().ToList();
 
-                        let fileAttachedCount = commentQuery
-                            .Count(c => c.Comment.Contains("[file]") || c.Comment.Contains("[image]"))
+            // 4. Main query - filter for current user's tasks only
+            var todos = await (from o in _todolistRepository.GetAll().AsNoTracking()
+                              join u in _lookup_userRepository.GetAll().AsNoTracking()
+                                  on o.CreatorUserId equals u.Id into userJoin
+                              from user in userJoin.DefaultIfEmpty()
+                              where userTodoIds.Contains(o.Id) &&
+                                    ((o.ParentId == null && o.DueDate == null && o.ModuleId == 6) || o.DueDate != null)
+                              select new { Todo = o, User = user })
+                              .ToListAsync();
 
-                        let commentCount = commentQuery.Count()
+            // Get all todo IDs to fetch children
+            var todoIds = todos.Select(t => t.Todo.Id).ToList();
+            
+            // Fetch children separately for EF Core 3.1 compatibility - use join instead of Any()
+            var children = await (from child in _todolistRepository.GetAll().AsNoTracking()
+                                 join assignee in _todoAssigneeRepository.GetAll().AsNoTracking()
+                                     on child.Id equals assignee.TodolistId
+                                 where child.ParentId != null && 
+                                       todoIds.Contains(child.ParentId.Value) && 
+                                       assignee.UserId != child.CreatorUserId
+                                 select child)
+                                 .Distinct()
+                                 .ToListAsync();
 
-                        select new GetTodolistForViewDto()
-                        {
-                            Todolist = new TodolistDto
-                            {
-                                Status = o.Status,
-                                Priority = o.Priority,
-                                Description = o.Description,
-                                Title = o.Title,
-                                Favorite = o.Favorite,
-                                ModuleId = moduleId,
-                                Progress = o.Progress.Value,
-                                MasterRecordId = masterRecordId,
-                                Id = todoId,
-                                CreationTime = o.CreationTime,
-                                CreatorUserId = o.CreatorUserId,
-                                AssignedTo = o.AssignedTo,
-                                DueDate = o.DueDate,
-                                AutoCode = o.AutoCode,
-                                TenantId = o.TenantId,
-                                ParentId = o.ParentId,
-                                FilePath=o.FilePath,
-                                Children = ObjectMapper.Map<List<TodolistDto>>(o.Children.Where(c=>c.TodoAssignees.Any(d => d.UserId != c.CreatorUserId)))
+            // Group children by ParentId for efficient lookup
+            var childrenLookup = children.GroupBy(c => c.ParentId.Value)
+                .ToDictionary(g => g.Key, g => g.ToList());
 
-                            },
-                            UserName = user == null || user.FullName == null ? "" : user.FullName.ToString(),
-                            Assignees = ObjectMapper.Map<List<UserListDto>>(assignees),
-                            FileAttachedCount = fileAttachedCount,
-                            CommentCount = commentCount,
-                            SubTaskCount = o == null ? 0 : subTaskCounts.ContainsKey(o.Id) ? subTaskCounts[o.Id] : 0
-                        };
+            // 5. Map to DTOs using pre-fetched data
+            var result = todos.Select(item =>
+            {
+                var o = item.Todo;
+                var user = item.User;
+                var todoId = o.Id;
+                var masterRecordId = o.MasterRecordId;
+                var moduleId = o.ModuleId;
 
-            // 4. Execute the final optimized query
-            return await query.ToListAsync();
+                // Get assignees from pre-fetched lookup
+                var assignees = assigneesLookup.ContainsKey(todoId) ? assigneesLookup[todoId] : new List<User>();
+
+                // Get comment data from pre-fetched lookup
+                var commentKey = $"{todoId}_{moduleId}";
+                var masterRecordKey = $"{masterRecordId}_{moduleId}";
+                
+                var commentInfo = commentLookup.ContainsKey(commentKey) ? commentLookup[commentKey] :
+                                 commentLookup.ContainsKey(masterRecordKey) ? commentLookup[masterRecordKey] :
+                                 new { CommentCount = 0, FileAttachedCount = 0 };
+
+                return new GetTodolistForViewDto()
+                {
+                    Todolist = new TodolistDto
+                    {
+                        Status = o.Status,
+                        Priority = o.Priority,
+                        Description = o.Description,
+                        Title = o.Title,
+                        Favorite = o.Favorite,
+                        ModuleId = moduleId,
+                        Progress = o.Progress ?? 0,
+                        MasterRecordId = masterRecordId,
+                        Id = todoId,
+                        CreationTime = o.CreationTime,
+                        CreatorUserId = o.CreatorUserId,
+                        AssignedTo = o.AssignedTo,
+                        DueDate = o.DueDate,
+                        AutoCode = o.AutoCode,
+                        TenantId = o.TenantId,
+                        ParentId = o.ParentId,
+                        FilePath = o.FilePath,
+                        Children = ObjectMapper.Map<List<TodolistDto>>(childrenLookup.ContainsKey(todoId) ? childrenLookup[todoId] : new List<Todolist>())
+                    },
+                    UserName = user?.FullName ?? "",
+                    Assignees = ObjectMapper.Map<List<UserListDto>>(assignees),
+                    FileAttachedCount = commentInfo.FileAttachedCount,
+                    CommentCount = commentInfo.CommentCount,
+                    SubTaskCount = subTaskCounts.ContainsKey(todoId) ? subTaskCounts[todoId] : 0
+                };
+            }).ToList();
+
+            return result;
+        }
+
+        public async Task<List<GetTodolistForViewDto>> GetFilteredTasks(int? assignedBy, int? assignedTo, int? status, int? priority, DateTime? from, DateTime? to, DateTime? dueFrom, DateTime? dueTo, string title, bool showAllForManager = false)
+        {
+            var currentUserId = AbpSession.UserId;
+            
+            // Determine which users' tasks to include (both primary and shared assignments)
+            List<long> targetUserIds = new List<long>();
+            
+            if (assignedTo.HasValue)
+            {
+                // If specific user is selected, show only their tasks
+                targetUserIds.Add(assignedTo.Value);
+            }
+            else if (showAllForManager)
+            {
+                // Show All: Include tasks where current user is assignor, assignee, or manager with shared users
+                var currentUserIdString = currentUserId.ToString();
+                
+                // Check if current user is admin
+                var currentUser = await _lookup_userRepository.GetAsync(currentUserId.Value);
+                var isAdmin = await _userManager.IsInRoleAsync(currentUser, Authorization.Roles.StaticRoleNames.Tenants.Admin);
+                
+                // Get subordinate user IDs with proper comma-separated string checking
+                List<long> subordinateIds;
+                
+                if (isAdmin)
+                {
+                    // Admin can see all users' tasks
+                    subordinateIds = await _lookup_userRepository.GetAll()
+                        .AsNoTracking()
+                        .Select(u => u.Id)
+                        .ToListAsync();
+                }
+                else
+                {
+                    // Non-admin: Get subordinate user IDs with proper comma-separated string checking
+                    subordinateIds = await _lookup_userRepository.GetAll()
+                        .AsNoTracking()
+                        .Where(u => u.ManagerId == currentUserId || 
+                                   (!string.IsNullOrEmpty(u.ManagerIds) && 
+                                    (u.ManagerIds == currentUserIdString || 
+                                     u.ManagerIds.StartsWith(currentUserIdString + ",") ||
+                                     u.ManagerIds.EndsWith("," + currentUserIdString) ||
+                                     u.ManagerIds.Contains("," + currentUserIdString + ","))))
+                        .Select(u => u.Id)
+                        .ToListAsync();
+                }
+                
+                // Include all relevant users: current user + subordinates
+                targetUserIds.AddRange(subordinateIds);
+                targetUserIds.Add(currentUserId.Value);
+                
+                // Also need to get tasks where current user is the creator (assignor) but not necessarily assigned
+                // This will be handled in the main query below
+            }
+            else
+            {
+                // Default: Show only current user's tasks (both primary and shared)
+                targetUserIds.Add(currentUserId.Value);
+            }
+            
+            // 1. Pre-fetch subTaskCounts for filtered user's tasks - simplified for EF Core 3.1 compatibility
+            var subTasksWithAssignees = await (from todo in _todolistRepository.GetAll().AsNoTracking()
+                                              join assignee in _todoAssigneeRepository.GetAll().AsNoTracking()
+                                                  on todo.Id equals assignee.TodolistId
+                                              join parentAssignee in _todoAssigneeRepository.GetAll().AsNoTracking()
+                                                  on todo.ParentId equals parentAssignee.TodolistId
+                                              where todo.ParentId != null && assignee.UserId != todo.CreatorUserId &&
+                                                    targetUserIds.Contains((long)assignee.UserId)
+                                              select new { todo.ParentId, todo.Id })
+                                              .ToListAsync();
+            
+            var subTaskCounts = subTasksWithAssignees
+                .GroupBy(x => x.ParentId)
+                .ToDictionary(g => g.Key, g => g.Select(x => x.Id).Distinct().Count());
+
+            // 2. Get task IDs where target users are assigned (tasks they are part of)
+            var assignedTaskIds = await _todoAssigneeRepository.GetAll()
+                .AsNoTracking()
+                .Where(ta => targetUserIds.Contains((long)ta.UserId))
+                .Select(ta => ta.TodolistId)
+                .Distinct()
+                .ToListAsync();
+            
+            // For Show All mode, also include tasks where current user is the creator (assignor)
+            var createdTaskIds = new List<int?>();
+            if (showAllForManager)
+            {
+                createdTaskIds = await _todolistRepository.GetAll()
+                    .AsNoTracking()
+                    .Where(t => t.CreatorUserId == currentUserId)
+                    .Select(t => (int?)t.Id)
+                    .ToListAsync();
+            }
+            
+            // Combine both lists to get all relevant task IDs
+            var targetTaskIds = assignedTaskIds.Union(createdTaskIds).Distinct().ToList();
+            
+            // 3. Get ALL assignees for those tasks (including external users not in targetUserIds)
+            var assigneesData = await (from ta in _todoAssigneeRepository.GetAll().AsNoTracking()
+                                      join u in _lookup_userRepository.GetAll().AsNoTracking() on ta.UserId equals u.Id
+                                      where targetTaskIds.Contains(ta.TodolistId)
+                                      select new { ta.TodolistId, User = u })
+                                      .ToListAsync();
+
+            // 4. Pre-fetch comment counts - split into separate queries for EF Core 3.1 compatibility
+            var allComments = await _applicationCommentsRepository.GetAll()
+                .AsNoTracking()
+                .Select(c => new { c.MasterRecordId, c.ModuleId, c.Comment })
+                .ToListAsync();
+
+            // Group and count in memory (after fetching minimal data)
+            var commentData = allComments
+                .GroupBy(c => new { c.MasterRecordId, c.ModuleId })
+                .Select(g => new
+                {
+                    g.Key.MasterRecordId,
+                    g.Key.ModuleId,
+                    CommentCount = g.Count(),
+                    FileAttachedCount = g.Count(c => c.Comment != null && (c.Comment.Contains("[file]") || c.Comment.Contains("[image]")))
+                })
+                .ToList();
+
+            // Group assignees by TodolistId for efficient lookup
+            var assigneesLookup = assigneesData.GroupBy(x => x.TodolistId)
+                .ToDictionary(g => g.Key, g => g.Select(x => x.User).ToList());
+
+            // Group comment data by MasterRecordId and ModuleId for efficient lookup
+            var commentLookup = commentData.ToDictionary(
+                x => $"{x.MasterRecordId}_{x.ModuleId}",
+                x => new { x.CommentCount, x.FileAttachedCount });
+
+            // 5. Build filtered query at database level - filter for specified user's tasks
+            var baseQuery = _todolistRepository.GetAll()
+                .AsNoTracking()
+                .Where(o => targetTaskIds.Contains(o.Id) &&
+                           ((o.ParentId == null && o.DueDate == null && o.ModuleId == 6) || o.DueDate != null));
+
+            // Apply simple filters at database level
+            if (assignedBy.HasValue)
+                baseQuery = baseQuery.Where(o => o.CreatorUserId == assignedBy.Value);
+
+
+            if (status.HasValue)
+                baseQuery = baseQuery.Where(o => o.Status == status.Value);
+
+            if (priority.HasValue)
+                baseQuery = baseQuery.Where(o => o.Priority == priority.Value);
+
+            if (from.HasValue)
+                baseQuery = baseQuery.Where(o => o.CreationTime >= from.Value);
+
+            if (to.HasValue)
+                baseQuery = baseQuery.Where(o => o.CreationTime <= to.Value);
+
+            if (dueFrom.HasValue && dueTo.HasValue)
+                baseQuery = baseQuery.Where(o => o.DueDate >= dueFrom.Value && o.DueDate <= dueTo.Value);
+
+            if (!string.IsNullOrEmpty(title))
+                baseQuery = baseQuery.Where(o => 
+                    o.Title.Contains(title) || o.Description.Contains(title));
+
+            // Note: assignedTo filtering is already applied at the beginning by setting filterUserId
+
+            // Execute main query
+            var todos = await (from o in baseQuery
+                              join u in _lookup_userRepository.GetAll().AsNoTracking()
+                                  on o.CreatorUserId equals u.Id into userJoin
+                              from user in userJoin.DefaultIfEmpty()
+                              select new { Todo = o, User = user })
+                              .ToListAsync();
+
+            // User filtering already applied in the main query above
+
+            // Get all todo IDs to fetch children
+            var todoIds = todos.Select(t => t.Todo.Id).ToList();
+            
+            // Fetch children separately for EF Core 3.1 compatibility - use join instead of Any()
+            var children = await (from child in _todolistRepository.GetAll().AsNoTracking()
+                                 join assignee in _todoAssigneeRepository.GetAll().AsNoTracking()
+                                     on child.Id equals assignee.TodolistId
+                                 where child.ParentId != null && 
+                                       todoIds.Contains(child.ParentId.Value) && 
+                                       assignee.UserId != child.CreatorUserId
+                                 select child)
+                                 .Distinct()
+                                 .ToListAsync();
+
+            // Group children by ParentId for efficient lookup
+            var childrenLookup = children.GroupBy(c => c.ParentId.Value)
+                .ToDictionary(g => g.Key, g => g.ToList());
+
+            // 5. Map to DTOs using pre-fetched data
+            var result = todos.Select(item =>
+            {
+                var o = item.Todo;
+                var user = item.User;
+                var todoId = o.Id;
+                var masterRecordId = o.MasterRecordId;
+                var moduleId = o.ModuleId;
+
+                // Get assignees from pre-fetched lookup
+                var assignees = assigneesLookup.ContainsKey(todoId) ? assigneesLookup[todoId] : new List<User>();
+
+                // Get comment data from pre-fetched lookup
+                var commentKey = $"{todoId}_{moduleId}";
+                var masterRecordKey = $"{masterRecordId}_{moduleId}";
+                
+                var commentInfo = commentLookup.ContainsKey(commentKey) ? commentLookup[commentKey] :
+                                 commentLookup.ContainsKey(masterRecordKey) ? commentLookup[masterRecordKey] :
+                                 new { CommentCount = 0, FileAttachedCount = 0 };
+
+                return new GetTodolistForViewDto()
+                {
+                    Todolist = new TodolistDto
+                    {
+                        Status = o.Status,
+                        Priority = o.Priority,
+                        Description = o.Description,
+                        Title = o.Title,
+                        Favorite = o.Favorite,
+                        ModuleId = moduleId,
+                        Progress = o.Progress ?? 0,
+                        MasterRecordId = masterRecordId,
+                        Id = todoId,
+                        CreationTime = o.CreationTime,
+                        CreatorUserId = o.CreatorUserId,
+                        AssignedTo = o.AssignedTo,
+                        DueDate = o.DueDate,
+                        AutoCode = o.AutoCode,
+                        TenantId = o.TenantId,
+                        ParentId = o.ParentId,
+                        FilePath = o.FilePath,
+                        Children = ObjectMapper.Map<List<TodolistDto>>(childrenLookup.ContainsKey(todoId) ? childrenLookup[todoId] : new List<Todolist>())
+                    },
+                    UserName = user?.FullName ?? "",
+                    Assignees = ObjectMapper.Map<List<UserListDto>>(assignees),
+                    FileAttachedCount = commentInfo.FileAttachedCount,
+                    CommentCount = commentInfo.CommentCount,
+                    SubTaskCount = subTaskCounts.ContainsKey(todoId) ? subTaskCounts[todoId] : 0
+                };
+            }).ToList();
+
+            return result;
 
             //Dictionary<int?, int> subTaskCounts = new Dictionary<int?, int>();
 
@@ -519,7 +814,7 @@ namespace GRC.MRM
             //                        Title = o.Title,
             //                        Favorite = o.Favorite,
             //                        ModuleId = o.ModuleId,
-            //                        Progress = o.Progress.Value,
+            //                        Progress = o.Progress ?? 0,
             //                        MasterRecordId = o.MasterRecordId,
             //                        Id = o.Id,
             //                        CreationTime = o.CreationTime,
@@ -1434,7 +1729,33 @@ namespace GRC.MRM
         [AbpAuthorize(AppPermissions.Pages_Todolists)]
         public async Task<List<TodolistUserLookupTableDto>> GetAllUserForTableDropdown()
         {
-            return await _lookup_userRepository.GetAll()
+            var currentUserId = AbpSession.UserId.Value;
+            var currentUserIdString = currentUserId.ToString();
+            
+            // Check if current user is admin
+            var currentUser = await _lookup_userRepository.GetAsync(currentUserId);
+            var isAdmin = await _userManager.IsInRoleAsync(currentUser, Authorization.Roles.StaticRoleNames.Tenants.Admin);
+            
+            IQueryable<User> usersQuery;
+            
+            if (isAdmin)
+            {
+                // Admin can see all users
+                usersQuery = _lookup_userRepository.GetAll();
+            }
+            else
+            {
+                // Non-admin users can only see their subordinates (with proper comma-separated string checking)
+                usersQuery = _lookup_userRepository.GetAll()
+                    .Where(u => u.ManagerId == currentUserId || 
+                               (!string.IsNullOrEmpty(u.ManagerIds) && 
+                                (u.ManagerIds == currentUserIdString || 
+                                 u.ManagerIds.StartsWith(currentUserIdString + ",") ||
+                                 u.ManagerIds.EndsWith("," + currentUserIdString) ||
+                                 u.ManagerIds.Contains("," + currentUserIdString + ","))));
+            }
+            
+            return await usersQuery
                 .Select(user => new TodolistUserLookupTableDto
                 {
                     Id = user.Id,
@@ -1858,10 +2179,36 @@ namespace GRC.MRM
         }
         public async Task<List<TodolistUserLookupTableDto>> GetAllUserForTableDropdownAssignedBy()
         {
-            return await _lookup_userRepository.GetAll()
+            var currentUserId = AbpSession.UserId.Value;
+            var currentUserIdString = currentUserId.ToString();
+            
+            // Check if current user is admin
+            var currentUser = await _lookup_userRepository.GetAsync(currentUserId);
+            var isAdmin = await _userManager.IsInRoleAsync(currentUser, Authorization.Roles.StaticRoleNames.Tenants.Admin);
+            
+            IQueryable<User> usersQuery;
+            
+            if (isAdmin)
+            {
+                // Admin can see all users
+                usersQuery = _lookup_userRepository.GetAll();
+            }
+            else
+            {
+                // Non-admin users can only see their subordinates (with proper comma-separated string checking)
+                usersQuery = _lookup_userRepository.GetAll()
+                    .Where(u => u.ManagerId == currentUserId || 
+                               (!string.IsNullOrEmpty(u.ManagerIds) && 
+                                (u.ManagerIds == currentUserIdString || 
+                                 u.ManagerIds.StartsWith(currentUserIdString + ",") ||
+                                 u.ManagerIds.EndsWith("," + currentUserIdString) ||
+                                 u.ManagerIds.Contains("," + currentUserIdString + ","))));
+            }
+            
+            return await usersQuery
                 .Select(user => new TodolistUserLookupTableDto
                 {
-                    Id = (long)user.CreatorUserId,
+                    Id = (long)user.Id,
                     DisplayName = user == null || user.FullName == null ? "" : user.FullName.ToString()
                 }).ToListAsync();
         }

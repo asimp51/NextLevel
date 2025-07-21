@@ -1073,7 +1073,7 @@
             else if (id == "Transportation and vehicle-related accident") {
                 $("#Transportationdiv").show();
                 $("#Assaultdiv").hide();
-                $("#AllAccident").hide();
+                $("#AllAccident").show();
                 $("#AllAccidentdiv").hide();
                 $("#EquipmentLabel").text();
                 $("#SafetyMeasuresLabel").text();

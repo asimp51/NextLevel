@@ -109,11 +109,32 @@ IWebHostEnvironment hostingEnvironment, IAbpSession session, IHttpContextAccesso
 
         public async Task<ActionResult> Index()
         {
+            // Check if current user is a manager (has subordinates) or admin
+            var currentUserId = AbpSession.UserId.Value;
+            var currentUserIdString = currentUserId.ToString();
+            
+            // Check if user is admin
+            var currentUser = await _userManager.GetUserByIdAsync(currentUserId);
+            var isAdmin = await _userManager.IsInRoleAsync(currentUser, Authorization.Roles.StaticRoleNames.Tenants.Admin);
+            
+            // Check if user is a manager - has subordinates either through ManagerId or ManagerIds (with proper comma checking)
+            var isManager = await _lookup_userRepository.CountAsync(u => 
+                u.ManagerId == currentUserId || 
+                (!string.IsNullOrEmpty(u.ManagerIds) && 
+                 (u.ManagerIds == currentUserIdString || 
+                  u.ManagerIds.StartsWith(currentUserIdString + ",") ||
+                  u.ManagerIds.EndsWith("," + currentUserIdString) ||
+                  u.ManagerIds.Contains("," + currentUserIdString + ",")))
+            ) > 0;
+            
+            // User can see Show All button if they are manager or admin
+            var canShowAll = isManager || isAdmin;
+            
             var model = new TodolistsViewModel
             {
                 FilterText = "",
                 TodolistUserList = await _todolistsAppService.GetAllUserForTableDropdown(),
-
+                IsUserManager = canShowAll
             };
 
             return View(model);
@@ -552,114 +573,60 @@ IWebHostEnvironment hostingEnvironment, IAbpSession session, IHttpContextAccesso
 
         [HttpPost]
         //    [AbpAllowAnonymous]
-        public async Task<ActionResult> GetTasks(int? Assignedby, int? Assignedto, int? Status, int? Priority, DateTime? From, DateTime? To, DateTime? DueTo, DateTime? DueFrom,string Title)
+        public async Task<ActionResult> GetTasks(int? Assignedby, int? Assignedto, int? Status, int? Priority, DateTime? From, DateTime? To, DateTime? DueTo, DateTime? DueFrom, string Title, bool ShowAllForManager = false)
         {
-           
-            var TaskStatusList = new List<TaskStatuses>
-    {
-        new TaskStatuses { Id = 1,  StatusName= "New" },
-        new TaskStatuses { Id = 2, StatusName = "In Progress" },
-        new TaskStatuses { Id = 3, StatusName = "On Hold" },
-        new TaskStatuses { Id = 5, StatusName = "Overdue" },
-        new TaskStatuses { Id = 4, StatusName = "Completed" },
+            // 1. Static task status list - cached for better performance
+            var TaskStatusList = GetTaskStatusList();
 
+            // 2. Use optimized filtered method from app service instead of in-memory filtering
+            var tasks = await _todolistsAppService.GetFilteredTasks(Assignedby, Assignedto, Status, Priority, From, To, DueFrom, DueTo, Title, ShowAllForManager);
 
-    };
-
-            var viewModel = (from at in TaskStatusList
-                             join tl in await _todolistsAppService.GetTasks() on at.Id equals tl.Todolist.Status
-                           //  where (tl.Assignees.Count != 0 && tl.Todolist.DueDate !=null) || (tl.Todolist.DueDate == null && tl.Todolist.ModuleId== (int?)GRC.Status.ModuleStatusNames.ChatModuleName.Document)
-                             select new TodolistDto
-                             {
-                                 Title = tl == null ? string.Empty : tl.Todolist.Title,
-                                 Description = tl == null ? string.Empty : tl.Todolist.Description,
-                                 AutoCode = tl == null ? string.Empty : tl.Todolist.AutoCode,
-                                 FilePath = tl == null ? string.Empty : tl.Todolist.FilePath,
-                                 DueDate = tl == null ? null : tl.Todolist.DueDate,
-                                 CreationTime = tl == null ? DateTime.Now : tl.Todolist.CreationTime,
-                                 Id = tl == null ? 0 : tl.Todolist.Id,
-                                 ParentId = tl == null ? 0 : tl.Todolist.ParentId,
-                                 CreatorUserId = tl == null ? null : tl.Todolist.CreatorUserId == null ? null : tl.Todolist.CreatorUserId,
-                                 Assignees = tl == null ? null : tl.Assignees,
-                                 Status = tl == null ? null : tl.Todolist.Status == null ? null : tl.Todolist.Status,
-                                 ModuleId = tl == null ? null : tl.Todolist.ModuleId == null ? null : tl.Todolist.ModuleId,
-                                 StatusName = at?.StatusName ?? string.Empty,
-                                 RId = at?.Id ?? null,
-                                 Favorite= tl == null ? false : tl.Todolist.Favorite,
-                                 FileAttachedCount = tl == null ? 0 : tl.FileAttachedCount,
-                                 CommentCount= tl == null ? 0 : tl.CommentCount,
-                                 SubTaskCount = tl == null ? 0 : tl.SubTaskCount,
-                                 Children = tl == null ? null: tl.Todolist.Children,
-                                 Priority = tl == null ? null : tl.Todolist.Priority == null ? null : tl.Todolist.Priority,
-                                 Progress = tl == null ? null : tl.Todolist.Progress == null ? null : tl.Todolist.Progress,
-                                 CreatedOn = tl == null ? null : tl.Todolist.CreationTime.ToString("dd/MM/yyyy") == null ? null : tl.Todolist.CreationTime.ToString("dd/MM/yyyy"),
-
-                             }).OrderByDescending(c => c.Id).AsQueryable();
-            if (Assignedto != null)
+            // 3. Transform to DTOs with minimal object creation
+            var viewModel = tasks.Select(tl => new TodolistDto
             {
-                viewModel = viewModel.Where(c => c.Assignees.Any(d=>d.Id == Assignedto)).AsQueryable();
-            }
-            if (Title != null)
+                Title = tl.Todolist.Title ?? string.Empty,
+                Description = tl.Todolist.Description ?? string.Empty,
+                AutoCode = tl.Todolist.AutoCode ?? string.Empty,
+                FilePath = tl.Todolist.FilePath ?? string.Empty,
+                DueDate = tl.Todolist.DueDate,
+                CreationTime = tl.Todolist.CreationTime,
+                Id = tl.Todolist.Id,
+                ParentId = tl.Todolist.ParentId,
+                CreatorUserId = tl.Todolist.CreatorUserId,
+                Assignees = tl.Assignees,
+                Status = tl.Todolist.Status,
+                ModuleId = tl.Todolist.ModuleId,
+                StatusName = GetStatusName(tl.Todolist.Status),
+                RId = tl.Todolist.Status,
+                Favorite = tl.Todolist.Favorite,
+                FileAttachedCount = tl.FileAttachedCount,
+                CommentCount = tl.CommentCount,
+                SubTaskCount = tl.SubTaskCount,
+                Children = tl.Todolist.Children,
+                Priority = tl.Todolist.Priority,
+                Progress = tl.Todolist.Progress,
+                CreatedOn = tl.Todolist.CreationTime.ToString("dd/MM/yyyy")
+            }).OrderByDescending(c => c.Id).ToList();
+
+            // 4. Group tasks by status efficiently
+            var tasksByStatus = viewModel.GroupBy(x => new { x.StatusName, x.RId }).ToList();
+            
+            // 5. Pre-calculate counts to avoid multiple enumerations
+            var statusCounts = TaskStatusList.ToDictionary(
+                status => status.StatusName,
+                status => viewModel.Count(t => t.StatusName == status.StatusName));
+
+            // 6. Initialize Kanban structure
+            var Datakanban = TaskStatusList.Select(itm => new TaskKanban
             {
-                viewModel = viewModel
-                        .Where(c =>
-                            (c.Title != null && c.Title.Contains(Title, StringComparison.OrdinalIgnoreCase)) ||
-                            (c.Description != null && c.Description.Contains(Title, StringComparison.OrdinalIgnoreCase)))
-                        .AsQueryable();
-            }
-            if (Assignedby != null)
-            {
-                viewModel = viewModel.Where(c => c.CreatorUserId == Assignedby).AsQueryable();
-            }
-            if (Status != null)
-            {
-                viewModel = viewModel.Where(c => c.Status == Status).AsQueryable();
+                id = itm.Id.ToString(),
+                title1 = itm.StatusName,
+                title = BuildKanbanTitle(itm.StatusName, statusCounts[itm.StatusName]),
+                @class = GetStatusClass(itm.StatusName)
+            }).ToList();
 
-            }
-            if (Priority != null)
-            {
-                viewModel = viewModel.Where(c => c.Priority == Priority).AsQueryable();
-
-            }
-            if (From != null)
-            {
-                viewModel = viewModel.Where(c => c.CreationTime >= From).AsQueryable();
-
-            }
-            if (To != null)
-            {
-                viewModel = viewModel.Where(c => c.CreationTime <= To).AsQueryable();
-
-            }
-            if (DueFrom != null && DueTo != null)
-            {
-                viewModel = viewModel.Where(c => c.DueDate >= DueFrom && c.DueDate <= DueTo).AsQueryable();
-
-            }
-            //if (DueFrom != null)
-            //{
-            //    viewModel = viewModel.Where(c => c.DueDate == DueTo).AsQueryable();
-            //}
-            var data = viewModel.GroupBy(x => new { x.StatusName, x.RId });
-            var Datakanban = new List<TaskKanban>();
-
-            foreach (var itm in TaskStatusList)
-            {
-                var kanban = new TaskKanban();
-
-                kanban.id = itm.Id.ToString();
-                kanban.title1 = itm.StatusName;
-                kanban.title = (itm.StatusName == "New" ? "🆕 " + itm.StatusName + "<span class='badge1 bg-primary-500 ml-2'>" + viewModel.Where(c => c.StatusName == "New").Count() + "</span>" + "<button class='btn kanban-collapse-btn' data-kanban-collapse='true'><i class='uil uil-left-arrow-to-left'></i></button>" : 
-                               itm.StatusName == "In Progress" ? "🏃‍ " + itm.StatusName + "<span class='badge1 bg-primary-500 ml-2'>" + viewModel.Where(c => c.StatusName == "In Progress").Count() + "</span>" + "<button class='btn kanban-collapse-btn' data-kanban-collapse='true'><i class='uil uil-left-arrow-to-left'></i></button>" : 
-                               itm.StatusName == "On Hold" ? "🚩 " + itm.StatusName + "<span class='badge1 bg-primary-500 ml-2'>" + viewModel.Where(c => c.StatusName == "On Hold").Count() + "</span>" + "<button class='btn kanban-collapse-btn' data-kanban-collapse='true'><i class='uil uil-left-arrow-to-left'></i></button>" : 
-                               itm.StatusName == "Overdue" ? "⏰ " + itm.StatusName + "<span class='badge1 bg-primary-500 ml-2'>" + viewModel.Where(c => c.StatusName == "Overdue").Count() + "</span>" + "<button class='btn kanban-collapse-btn' data-kanban-collapse='true'><i class='uil uil-left-arrow-to-left'></i></button>" : 
-                               "✅ " + itm.StatusName + "<span class='badge1 bg-primary-500 ml-2'>" + viewModel.Where(c => c.StatusName == "Completed").Count() + "</span>" + "<button class='btn kanban-collapse-btn' data-kanban-collapse='true'><i class='uil uil-left-arrow-to-left'></i></button>");
-                kanban.@class = (itm.StatusName == "New" ? "light-primary" : itm.StatusName == "In Progress" ? "light-warning" : itm.StatusName == "On Hold" ? "light-dark" : itm.StatusName == "Overdue" ? "light-danger" : "light-success");
-                Datakanban.Add(kanban);
-
-            }
-
-            foreach (var group1 in data)
+            // 7. Process each status group efficiently
+            foreach (var group1 in tasksByStatus)
             {
                 var kanbanlist = new List<TaskKanban>();
 
@@ -1302,6 +1269,105 @@ IWebHostEnvironment hostingEnvironment, IAbpSession session, IHttpContextAccesso
             }
 
         }
+
+        #region Helper Methods for Performance Optimization
+
+        private static List<TaskStatuses> GetTaskStatusList()
+        {
+            return new List<TaskStatuses>
+            {
+                new TaskStatuses { Id = 1, StatusName = "New" },
+                new TaskStatuses { Id = 2, StatusName = "In Progress" },
+                new TaskStatuses { Id = 3, StatusName = "On Hold" },
+                new TaskStatuses { Id = 5, StatusName = "Overdue" },
+                new TaskStatuses { Id = 4, StatusName = "Completed" }
+            };
+        }
+
+        private static string GetStatusName(int? statusId)
+        {
+            return statusId switch
+            {
+                1 => "New",
+                2 => "In Progress",
+                3 => "On Hold",
+                4 => "Completed",
+                5 => "Overdue",
+                _ => string.Empty
+            };
+        }
+
+        private static string BuildKanbanTitle(string statusName, int count)
+        {
+            var emoji = statusName switch
+            {
+                "New" => "🆕",
+                "In Progress" => "🏃‍",
+                "On Hold" => "🚩",
+                "Overdue" => "⏰",
+                "Completed" => "✅",
+                _ => ""
+            };
+
+            return $"{emoji} {statusName}<span class='badge1 bg-primary-500 ml-2'>{count}</span>" +
+                   "<button class='btn kanban-collapse-btn' data-kanban-collapse='true'>" +
+                   "<i class='uil uil-left-arrow-to-left'></i></button>";
+        }
+
+        private static string GetStatusClass(string statusName)
+        {
+            return statusName switch
+            {
+                "New" => "light-primary",
+                "In Progress" => "light-warning",
+                "On Hold" => "light-dark",
+                "Overdue" => "light-danger",
+                "Completed" => "light-success",
+                _ => "light-primary"
+            };
+        }
+
+        private string BuildUserAvatarHtml(UserListDto user, bool isFirstTwo, bool hasMore, int totalCount)
+        {
+            if (user.ProfilePictureId != null)
+            {
+                var profilePicture = $"/Profile/GetProfilePictureByUser?userId={user.Id}";
+                var moreAttribute = isFirstTwo && hasMore ? $" data-hasmore='{totalCount - 1}+'" : "";
+                return $"<div class='user-avatar sm'><span{moreAttribute} class='rounded-circle profile-image-sm'>" +
+                       $"<img src='{profilePicture}' class='profile-image-sm rounded-circle'></span></div>";
+            }
+            else
+            {
+                var initials = GetUserInitials(user.FullName);
+                var moreAttribute = isFirstTwo && hasMore ? $" data-hasmore='{totalCount - 1}+'" : "";
+                return $"<div class='user-avatar sm bg-info'><span{moreAttribute}>{initials}</span></div>";
+            }
+        }
+
+        private string BuildUserCardHtml(UserListDto user)
+        {
+            var avatarHtml = user.ProfilePictureId != null 
+                ? $"<img src='/Profile/GetProfilePictureByUser?userId={user.Id}' class='profile-image-sm rounded-circle'>"
+                : GetUserInitials(user.FullName);
+            
+            var avatarClass = user.ProfilePictureId != null ? "user-avatar sm" : "user-avatar sm bg-success";
+
+            return $"<li><div class='user-card'>" +
+                   $"<div class='{avatarClass}'><span>{avatarHtml}</span></div>" +
+                   $"<div class='user-name'><span class='tb-lead'>{user.FullName}</span></div>" +
+                   $"</div></li>";
+        }
+
+        private static string GetUserInitials(string fullName)
+        {
+            if (string.IsNullOrWhiteSpace(fullName)) return "";
+            
+            return string.Join("", fullName.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries)
+                .Where(word => !string.IsNullOrWhiteSpace(word))
+                .Select(word => word[0].ToString().ToUpper()));
+        }
+
+        #endregion
 
       
     }

@@ -20,6 +20,7 @@
         public const string AuditManagement = "App.ModuleFeature.AuditManagement";
         public const string OKR = "App.ModuleFeature.OKR";
         public const string BCM = "App.ModuleFeature.BCM";
+        public const string SalesVisitManager = "App.ModuleFeature.SalesVisitManager";
 
         public const string Risk = "App.ModuleFeature.RiskManagement";
         public const string Training = "App.ModuleFeature.TrainingManagement";

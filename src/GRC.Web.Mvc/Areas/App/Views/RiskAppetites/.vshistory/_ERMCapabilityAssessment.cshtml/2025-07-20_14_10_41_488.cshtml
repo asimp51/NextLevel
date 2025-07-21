@@ -1,0 +1,943 @@
+﻿<style>
+    /* Scoped styles for ERM Capability Assessment - only targeting this component */
+    .erm-assessment-wrapper * {
+        box-sizing: border-box;
+    }
+
+    .erm-assessment-wrapper header {
+        background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+        color: white;
+        padding: 25px 0;
+        margin-bottom: 30px;
+        box-shadow: var(--shadow-md);
+        position: relative;
+        overflow: hidden;
+        border-radius: var(--rounded-lg);
+    }
+
+    .erm-assessment-wrapper header::before {
+        content: '';
+        position: absolute;
+        top: -50px;
+        right: -50px;
+        width: 200px;
+        height: 200px;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.1);
+    }
+
+    .erm-assessment-wrapper header::after {
+        content: '';
+        position: absolute;
+        bottom: -80px;
+        left: -80px;
+        width: 300px;
+        height: 300px;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.05);
+    }
+
+    .erm-assessment-wrapper header .container {
+        position: relative;
+        z-index: 1;
+        text-align: center;
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 0 20px;
+    }
+
+    .erm-assessment-wrapper header h1 {
+        margin: 0;
+        font-weight: 700;
+        font-size: 2.25rem;
+        letter-spacing: -0.025em;
+    }
+
+    .erm-assessment-wrapper header p {
+        margin: 10px auto 0;
+        max-width: 700px;
+        opacity: 0.9;
+        font-weight: 400;
+        font-size: 1.1rem;
+    }
+
+    .erm-assessment-wrapper .container {
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 0 20px;
+    }
+
+    .erm-assessment-wrapper .dashboard {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 20px;
+        margin-bottom: 30px;
+    }
+
+    .erm-assessment-wrapper .dashboard-card {
+        background: white;
+        border-radius: var(--rounded-lg);
+        padding: 20px;
+        box-shadow: var(--shadow-sm);
+        border: 1px solid var(--light-gray);
+    }
+
+    .erm-assessment-wrapper .dashboard-card h3 {
+        font-size: 1.25rem;
+        font-weight: 600;
+        margin-bottom: 15px;
+        color: var(--dark);
+    }
+
+    .erm-assessment-wrapper .progress-chart {
+        padding: 10px 0;
+    }
+
+    .erm-assessment-wrapper .overall-score {
+        text-align: center;
+        margin-bottom: 15px;
+    }
+
+    .erm-assessment-wrapper .overall-score #current-score {
+        font-size: 2.5rem;
+        font-weight: 700;
+        color: var(--primary);
+    }
+
+    .erm-assessment-wrapper .overall-score #current-level {
+        font-size: 1.1rem;
+        color: var(--dark-gray);
+        margin-top: 5px;
+    }
+
+    .erm-assessment-wrapper .progress-bar {
+        background-color: var(--light-gray);
+        border-radius: var(--rounded-full);
+        height: 8px;
+        overflow: hidden;
+        margin: 10px 0;
+    }
+
+    .erm-assessment-wrapper .progress-fill {
+        height: 100%;
+        background-color: var(--primary);
+        border-radius: var(--rounded-full);
+        transition: width 0.5s ease;
+    }
+
+    .erm-assessment-wrapper .assessment-list {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+    }
+
+    .erm-assessment-wrapper .assessment-item {
+        padding: 15px;
+        border: 1px solid var(--light-gray);
+        border-radius: var(--rounded);
+        margin-bottom: 10px;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+
+    .erm-assessment-wrapper .assessment-item:hover {
+        background-color: var(--light);
+        border-color: var(--primary);
+    }
+
+    .erm-assessment-wrapper .assessment-item h4 {
+        margin: 0 0 5px 0;
+        font-size: 1.1rem;
+        color: var(--dark);
+    }
+
+    .erm-assessment-wrapper .assessment-meta {
+        font-size: 0.9rem;
+        color: var(--dark-gray);
+    }
+
+    .erm-assessment-wrapper .assessment-form {
+        background: white;
+        border-radius: var(--rounded-lg);
+        padding: 25px;
+        box-shadow: var(--shadow-sm);
+        border: 1px solid var(--light-gray);
+    }
+
+    .erm-assessment-wrapper .form-group {
+        margin-bottom: 20px;
+    }
+
+    .erm-assessment-wrapper .form-group label {
+        display: block;
+        font-weight: 600;
+        margin-bottom: 8px;
+        color: var(--dark);
+    }
+
+    .erm-assessment-wrapper .form-control {
+        width: 100%;
+        padding: 12px 16px;
+        border: 1px solid var(--medium-gray);
+        border-radius: var(--rounded);
+        font-size: 0.95rem;
+        transition: border-color 0.2s ease;
+    }
+
+    .erm-assessment-wrapper .form-control:focus {
+        outline: none;
+        border-color: var(--primary);
+        box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+    }
+
+    .erm-assessment-wrapper .maturity-matrix {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 20px 0;
+        background: white;
+        border-radius: var(--rounded-lg);
+        overflow: hidden;
+        box-shadow: var(--shadow-sm);
+    }
+
+    .erm-assessment-wrapper .maturity-matrix th,
+    .erm-assessment-wrapper .maturity-matrix td {
+        padding: 12px 16px;
+        text-align: left;
+        border-bottom: 1px solid var(--light-gray);
+        font-size: 0.9rem;
+    }
+
+    .erm-assessment-wrapper .maturity-matrix th {
+        background-color: var(--primary);
+        color: white;
+        font-weight: 600;
+        text-align: center;
+    }
+
+    .erm-assessment-wrapper .characteristic-header {
+        background-color: var(--light) !important;
+        font-weight: 600;
+        color: var(--dark) !important;
+    }
+
+    .erm-assessment-wrapper .maturity-cell {
+        cursor: pointer;
+        transition: all 0.2s ease;
+        position: relative;
+    }
+
+    .erm-assessment-wrapper .maturity-cell:hover {
+        background-color: var(--light);
+    }
+
+    .erm-assessment-wrapper .maturity-cell.selected {
+        background-color: var(--primary) !important;
+        color: white !important;
+        font-weight: 600;
+    }
+
+    .erm-assessment-wrapper .immature-cell {
+        background-color: rgba(238, 82, 83, 0.1);
+        color: #8B0000;
+    }
+
+    .erm-assessment-wrapper .aware-cell {
+        background-color: rgba(255, 159, 67, 0.1);
+        color: #FF6B35;
+    }
+
+    .erm-assessment-wrapper .performed-cell {
+        background-color: rgba(255, 206, 84, 0.1);
+        color: #E67E22;
+    }
+
+    .erm-assessment-wrapper .managed-cell {
+        background-color: rgba(29, 209, 161, 0.1);
+        color: #16A085;
+    }
+
+    .erm-assessment-wrapper .optimized-cell {
+        background-color: rgba(16, 172, 132, 0.1);
+        color: #27AE60;
+    }
+
+    .erm-assessment-wrapper .btn {
+        background-color: var(--primary);
+        color: white;
+        border: none;
+        padding: 12px 24px;
+        border-radius: var(--rounded);
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 0.95rem;
+    }
+
+    .erm-assessment-wrapper .btn:hover {
+        background-color: var(--primary-dark);
+        transform: translateY(-1px);
+        box-shadow: var(--shadow-md);
+    }
+
+    .erm-assessment-wrapper .btn.btn-secondary {
+        background-color: var(--medium-gray);
+        color: var(--dark);
+    }
+
+    .erm-assessment-wrapper .btn.btn-secondary:hover {
+        background-color: var(--dark-gray);
+        color: white;
+    }
+
+    .erm-assessment-wrapper .results-summary {
+        background: white;
+        border-radius: var(--rounded-lg);
+        padding: 25px;
+        box-shadow: var(--shadow-sm);
+        border: 1px solid var(--light-gray);
+        margin-top: 20px;
+    }
+
+    .erm-assessment-wrapper .results-summary h3,
+    .erm-assessment-wrapper .results-summary h4 {
+        color: var(--dark);
+        margin-bottom: 15px;
+    }
+
+    .erm-assessment-wrapper .results-summary .overall-score {
+        text-align: center;
+        margin-bottom: 20px;
+        padding: 20px;
+        background-color: var(--light);
+        border-radius: var(--rounded);
+    }
+
+    .erm-assessment-wrapper #overall-score-text {
+        font-size: 1.5rem;
+        font-weight: 600;
+        color: var(--primary);
+    }
+
+    .erm-assessment-wrapper #maturity-level {
+        font-size: 1.1rem;
+        color: var(--dark-gray);
+        margin-top: 10px;
+    }
+
+    .erm-assessment-wrapper .characteristic-score {
+        margin-bottom: 15px;
+    }
+
+    .erm-assessment-wrapper .characteristic-name {
+        font-weight: 600;
+        margin-bottom: 5px;
+        color: var(--dark);
+    }
+
+    .erm-assessment-wrapper .score-bar {
+        background-color: var(--light-gray);
+        border-radius: var(--rounded-full);
+        height: 8px;
+        overflow: hidden;
+    }
+
+    .erm-assessment-wrapper .score-fill {
+        height: 100%;
+        background-color: var(--primary);
+        border-radius: var(--rounded-full);
+        transition: width 0.5s ease;
+    }
+
+    .erm-assessment-wrapper .recommendations {
+        margin-top: 20px;
+        padding: 20px;
+        background-color: var(--light);
+        border-radius: var(--rounded);
+    }
+
+    .erm-assessment-wrapper .recommendation {
+        margin-bottom: 10px;
+        padding: 10px;
+        background: white;
+        border-radius: var(--rounded);
+        border-left: 4px solid var(--primary);
+    }
+
+    .erm-assessment-wrapper .filters {
+        margin-bottom: 20px;
+        padding: 20px;
+        background: white;
+        border-radius: var(--rounded-lg);
+        box-shadow: var(--shadow-sm);
+        border: 1px solid var(--light-gray);
+    }
+
+    .erm-assessment-wrapper h2 {
+        font-size: 1.75rem;
+        font-weight: 600;
+        margin-bottom: 20px;
+        color: var(--dark);
+    }
+
+    .erm-assessment-wrapper h3 {
+        font-size: 1.25rem;
+        font-weight: 600;
+        margin-bottom: 15px;
+        color: var(--dark);
+    }
+
+    .erm-assessment-wrapper p {
+        color: var(--dark-gray);
+        margin-bottom: 15px;
+        line-height: 1.6;
+    }
+</style>
+
+<div class="erm-assessment-wrapper">
+<header>
+    <div class="container">
+        <h1>Enterprise Risk Management Capability Assessment</h1>
+        <p>Evaluate and improve your organization's ERM maturity</p>
+    </div>
+</header>
+<div class="container">
+    <ul class="nav nav-tabs" role="tablist">
+        <li class="nav-item"><a class="nav-link active" onclick="openTab('dashboard')" data-toggle="tab" href="#dashboard" role="tab">Dashboard</a></li>
+        <li class="nav-item"><a class="nav-link" onclick="openTab('new-assessment')" data-toggle="tab" href="#new-assessment" role="tab">New Assessment</a></li>
+        <li class="nav-item"><a class="nav-link" onclick="openTab('history')" data-toggle="tab" href="#history" role="tab">Assessment History</a></li>
+    </ul>
+    <div class="tab-content p-3">
+        <div class="tab-pane fade show active" id="dashboard" role="tabpanel">
+            <h2>ERM Maturity Dashboard</h2>
+
+            <div class="dashboard">
+                <div class="dashboard-card">
+                    <h3>Current Maturity Level</h3>
+                    <div class="progress-chart">
+                        <div class="overall-score">
+                            <div id="current-score">--</div>
+                            <div id="current-level">Not assessed</div>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="progress-fill"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="dashboard-card">
+                    <h3>Recent Assessments</h3>
+                    <ul class="assessment-list" id="recent-assessments">
+                        <li class="assessment-item" onclick="loadAssessment('1')">
+                            <h4>Q3 2023 Assessment</h4>
+                            <div class="assessment-meta">Completed on Oct 15, 2023 by ERM Team</div>
+                        </li>
+                        <li class="assessment-item" onclick="loadAssessment('2')">
+                            <h4>Q2 2023 Assessment</h4>
+                            <div class="assessment-meta">Completed on Jul 10, 2023 by ERM Team</div>
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="dashboard-card">
+                    <h3>Maturity Progress</h3>
+                    <div class="progress-chart">
+                        <canvas id="maturity-trend-chart"></canvas>
+                    </div>
+                </div>
+
+                <div class="dashboard-card">
+                    <h3>Characteristic Scores</h3>
+                    <div class="progress-chart">
+                        <canvas id="characteristic-chart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="tab-pane fade" id="new-assessment" role="tabpanel">
+            <h2>New ERM Capability Assessment</h2>
+
+            <form id="assessment-form" class="assessment-form">
+                <div class="form-group">
+                    <label for="assessment-name">Assessment Name</label>
+                    <input type="text" id="assessment-name" class="form-control" required placeholder="e.g., Q4 2023 ERM Assessment">
+                </div>
+
+                <div class="form-group">
+                    <label for="assessment-team">Conducted By (Team)</label>
+                    <input type="text" id="assessment-team" class="form-control" required placeholder="e.g., ERM Team">
+                </div>
+
+                <h3>Maturity Assessment</h3>
+                <p>Click on the statement that best describes your organization's current state for each characteristic:</p>
+
+                <table class="maturity-matrix">
+                    <thead>
+                        <tr>
+                            <th>Key Characteristics</th>
+                            <th>Immature<br>(1)</th>
+                            <th>Aware<br>(2)</th>
+                            <th>Performed<br>(3)</th>
+                            <th>Managed<br>(4)</th>
+                            <th>Optimized<br>(5)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td class="characteristic-header">Risk Culture</td>
+                            <td class="maturity-cell immature-cell" data-char="risk-culture" data-level="1" onclick="selectCell(this)">Reactive approach, no risk awareness</td>
+                            <td class="maturity-cell aware-cell" data-char="risk-culture" data-level="2" onclick="selectCell(this)">Basic awareness among leadership</td>
+                            <td class="maturity-cell performed-cell" data-char="risk-culture" data-level="3" onclick="selectCell(this)">Risk discussions in some departments</td>
+                            <td class="maturity-cell managed-cell" data-char="risk-culture" data-level="4" onclick="selectCell(this)">Organization-wide risk awareness</td>
+                            <td class="maturity-cell optimized-cell" data-char="risk-culture" data-level="5" onclick="selectCell(this)">Risk-aware decision-making at all levels</td>
+                        </tr>
+                        <tr>
+                            <td class="characteristic-header">Process Maturity</td>
+                            <td class="maturity-cell immature-cell" data-char="process-maturity" data-level="1" onclick="selectCell(this)">No formal processes</td>
+                            <td class="maturity-cell aware-cell" data-char="process-maturity" data-level="2" onclick="selectCell(this)">Ad hoc risk assessments</td>
+                            <td class="maturity-cell performed-cell" data-char="process-maturity" data-level="3" onclick="selectCell(this)">Standardized but siloed processes</td>
+                            <td class="maturity-cell managed-cell" data-char="process-maturity" data-level="4" onclick="selectCell(this)">Enterprise-wide integrated processes</td>
+                            <td class="maturity-cell optimized-cell" data-char="process-maturity" data-level="5" onclick="selectCell(this)">Continuous process optimization</td>
+                        </tr>
+                        <tr>
+                            <td class="characteristic-header">Technology Use</td>
+                            <td class="maturity-cell immature-cell" data-char="technology-use" data-level="1" onclick="selectCell(this)">Manual spreadsheets or no tools</td>
+                            <td class="maturity-cell aware-cell" data-char="technology-use" data-level="2" onclick="selectCell(this)">Basic risk registers</td>
+                            <td class="maturity-cell performed-cell" data-char="technology-use" data-level="3" onclick="selectCell(this)">Departmental risk tools</td>
+                            <td class="maturity-cell managed-cell" data-char="technology-use" data-level="4" onclick="selectCell(this)">Integrated ERM platform</td>
+                            <td class="maturity-cell optimized-cell" data-char="technology-use" data-level="5" onclick="selectCell(this)">Advanced analytics and automation</td>
+                        </tr>
+                        <tr>
+                            <td class="characteristic-header">Strategic Alignment</td>
+                            <td class="maturity-cell immature-cell" data-char="strategic-alignment" data-level="1" onclick="selectCell(this)">No connection to strategy</td>
+                            <td class="maturity-cell aware-cell" data-char="strategic-alignment" data-level="2" onclick="selectCell(this)">Recognized as important but not linked</td>
+                            <td class="maturity-cell performed-cell" data-char="strategic-alignment" data-level="3" onclick="selectCell(this)">Some strategic risk identification</td>
+                            <td class="maturity-cell managed-cell" data-char="strategic-alignment" data-level="4" onclick="selectCell(this)">Risk-informed strategic planning</td>
+                            <td class="maturity-cell optimized-cell" data-char="strategic-alignment" data-level="5" onclick="selectCell(this)">Risk drives competitive advantage</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <div class="form-group">
+                    <label for="assessment-notes">Additional Notes</label>
+                    <textarea id="assessment-notes" class="form-control" placeholder="Add any additional comments or observations about your ERM capability..."></textarea>
+                </div>
+
+                <button type="button" class="btn" onclick="calculateScore()">Calculate Score</button>
+                <button type="button" class="btn btn-secondary" onclick="resetForm()">Reset</button>
+
+                <div id="results-section" class="results-summary" style="display: none;">
+                    <h3>Assessment Results</h3>
+
+                    <div class="overall-score">
+                        <div id="overall-score-text">Your overall ERM maturity score is: <span id="score-value">0</span>/20</div>
+                        <div id="maturity-level">Maturity Level: <span id="level-text">Not assessed</span></div>
+                    </div>
+
+                    <h4>Characteristic Scores:</h4>
+                    <div class="characteristic-score">
+                        <div class="characteristic-name">Risk Culture: <span id="risk-culture-score">0</span>/5</div>
+                        <div class="score-bar">
+                            <div class="score-fill" id="risk-culture-bar" style="width: 0%"></div>
+                        </div>
+                    </div>
+                    <div class="characteristic-score">
+                        <div class="characteristic-name">Process Maturity: <span id="process-maturity-score">0</span>/5</div>
+                        <div class="score-bar">
+                            <div class="score-fill" id="process-maturity-bar" style="width: 0%"></div>
+                        </div>
+                    </div>
+                    <div class="characteristic-score">
+                        <div class="characteristic-name">Technology Use: <span id="technology-use-score">0</span>/5</div>
+                        <div class="score-bar">
+                            <div class="score-fill" id="technology-use-bar" style="width: 0%"></div>
+                        </div>
+                    </div>
+                    <div class="characteristic-score">
+                        <div class="characteristic-name">Strategic Alignment: <span id="strategic-alignment-score">0</span>/5</div>
+                        <div class="score-bar">
+                            <div class="score-fill" id="strategic-alignment-bar" style="width: 0%"></div>
+                        </div>
+                    </div>
+
+                    <div class="recommendations">
+                        <h4>Recommendations for Improvement:</h4>
+                        <div class="recommendation" id="recommendation-1"></div>
+                        <div class="recommendation" id="recommendation-2"></div>
+                        <div class="recommendation" id="recommendation-3"></div>
+                    </div>
+
+                    <button type="button" class="btn" onclick="saveAssessment()">Save Assessment</button>
+                </div>
+            </form>
+        </div>
+        <div class="tab-pane fade" id="history" role="tabpanel">
+            <h2>Assessment History</h2>
+
+            <div class="filters">
+                <div class="form-group">
+                    <label for="date-filter">Filter by Date:</label>
+                    <select id="date-filter" class="form-control">
+                        <option value="all">All Assessments</option>
+                        <option value="last-year">Last 12 Months</option>
+                        <option value="last-quarter">Last Quarter</option>
+                        <option value="last-month">Last Month</option>
+                    </select>
+                </div>
+            </div>
+
+            <table class="maturity-matrix">
+                <thead>
+                    <tr>
+                        <th>Assessment Name</th>
+                        <th>Date</th>
+                        <th>Conducted By</th>
+                        <th>Score</th>
+                        <th>Level</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="assessment-history">
+                    <tr>
+                        <td>Q3 2023 Assessment</td>
+                        <td>Oct 15, 2023</td>
+                        <td>ERM Team</td>
+                        <td>14/20</td>
+                        <td>Managed</td>
+                        <td>
+                            <button class="btn" onclick="viewAssessment('1')">View</button>
+                            <button class="btn btn-secondary" onclick="editAssessment('1')">Edit</button>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>Q2 2023 Assessment</td>
+                        <td>Jul 10, 2023</td>
+                        <td>ERM Team</td>
+                        <td>11/20</td>
+                        <td>Performed</td>
+                        <td>
+                            <button class="btn" onclick="viewAssessment('2')">View</button>
+                            <button class="btn btn-secondary" onclick="editAssessment('2')">Edit</button>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+
+
+
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    // Sample data for the dashboard charts
+    const maturityTrendData = {
+        labels: ['Q1 2022', 'Q2 2022', 'Q3 2022', 'Q4 2022', 'Q1 2023', 'Q2 2023', 'Q3 2023'],
+        datasets: [{
+            label: 'ERM Maturity Score',
+            data: [8, 9, 10, 11, 12, 11, 14],
+            borderColor: '#1a5276',
+            backgroundColor: '#2980b9',
+            tension: 0.3,
+            fill: true
+        }]
+    };
+
+    const characteristicData = {
+        labels: ['Risk Culture', 'Process Maturity', 'Technology Use', 'Strategic Alignment'],
+        datasets: [{
+            label: 'Current Scores',
+            data: [4, 3, 4, 3],
+            backgroundColor: [
+                '#1a5276',
+                '#2980b9',
+                '#3498db',
+                '#5dade2'
+            ],
+            borderWidth: 1
+        }]
+    };
+
+    // Initialize charts when the page loads
+    document.addEventListener('DOMContentLoaded', function() {
+        // Maturity Trend Chart
+        const trendCtx = document.getElementById('maturity-trend-chart').getContext('2d');
+        new Chart(trendCtx, {
+            type: 'line',
+            data: maturityTrendData,
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: {
+                        position: 'top',
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                return `${context.dataset.label}: ${context.raw}/20`;
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        max: 20,
+                        ticks: {
+                            callback: function(value) {
+                                return value + '/20';
+                            }
+                        }
+                    }
+                }
+            }
+        });
+
+        // Characteristic Chart
+        const charCtx = document.getElementById('characteristic-chart').getContext('2d');
+        new Chart(charCtx, {
+            type: 'bar',
+            data: characteristicData,
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: {
+                        display: false
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                return `${context.raw}/5`;
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        max: 5,
+                        ticks: {
+                            callback: function(value) {
+                                return value + '/5';
+                            }
+                        }
+                    }
+                }
+            }
+        });
+
+        // Set current score for dashboard
+        document.getElementById('current-score').textContent = '14/20';
+        document.getElementById('current-level').textContent = 'Managed';
+        document.getElementById('progress-fill').style.width = '70%';
+    });
+
+    // Tab navigation
+    function openTab(tabId) {
+        const tabs = document.querySelectorAll('.tab');
+        const tabContents = document.querySelectorAll('.tab-content');
+
+        tabs.forEach(tab => tab.classList.remove('active'));
+        tabContents.forEach(content => content.classList.remove('active'));
+
+        document.querySelector(`.tab[onclick="openTab('${tabId}')"]`).classList.add('active');
+        document.getElementById(tabId).classList.add('active');
+    }
+
+    // Assessment matrix selection
+    function selectCell(cell) {
+        const characteristic = cell.getAttribute('data-char');
+        const level = cell.getAttribute('data-level');
+
+        // Remove selected class from all cells in this characteristic row
+        const rowCells = document.querySelectorAll(`[data-char="${characteristic}"]`);
+        rowCells.forEach(c => c.classList.remove('selected'));
+
+        // Add selected class to clicked cell
+        cell.classList.add('selected');
+
+        // Update the score display for this characteristic
+        document.getElementById(`${characteristic}-score`).textContent = level;
+        document.getElementById(`${characteristic}-bar`).style.width = `${(level / 5) * 100}%`;
+    }
+
+    // Calculate overall score
+    function calculateScore() {
+        const characteristics = ['risk-culture', 'process-maturity', 'technology-use', 'strategic-alignment'];
+        let totalScore = 0;
+        let allSelected = true;
+
+        characteristics.forEach(char => {
+            const selectedCell = document.querySelector(`[data-char="${char}"].selected`);
+            if (selectedCell) {
+                totalScore += parseInt(selectedCell.getAttribute('data-level'));
+            } else {
+                allSelected = false;
+            }
+        });
+
+        if (!allSelected) {
+            alert('Please select a maturity level for all characteristics before calculating the score.');
+            return;
+        }
+
+        // Display results
+        document.getElementById('score-value').textContent = totalScore;
+        document.getElementById('results-section').style.display = 'block';
+
+        // Determine maturity level
+        let maturityLevel = '';
+        let levelText = '';
+
+        if (totalScore <= 5) {
+            maturityLevel = 'Immature';
+            levelText = 'Immature (Ad Hoc)';
+        } else if (totalScore <= 10) {
+            maturityLevel = 'Aware';
+            levelText = 'Aware (Initial)';
+        } else if (totalScore <= 15) {
+            maturityLevel = 'Performed';
+            levelText = 'Performed (Repeatable)';
+        } else if (totalScore <= 19) {
+            maturityLevel = 'Managed';
+            levelText = 'Managed (Defined)';
+        } else {
+            maturityLevel = 'Optimized';
+            levelText = 'Optimized (Advanced)';
+        }
+
+        document.getElementById('level-text').textContent = levelText;
+
+        // Generate recommendations based on lowest scores
+        generateRecommendations();
+
+        // Scroll to results
+        document.getElementById('results-section').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    // Generate improvement recommendations
+    function generateRecommendations() {
+        const characteristics = [
+            { id: 'risk-culture', name: 'Risk Culture' },
+            { id: 'process-maturity', name: 'Process Maturity' },
+            { id: 'technology-use', name: 'Technology Use' },
+            { id: 'strategic-alignment', name: 'Strategic Alignment' }
+        ];
+
+        // Get scores for each characteristic
+        const scores = characteristics.map(char => {
+            const selectedCell = document.querySelector(`[data-char="${char.id}"].selected`);
+            return {
+                id: char.id,
+                name: char.name,
+                score: selectedCell ? parseInt(selectedCell.getAttribute('data-level')) : 0
+            };
+        });
+
+        // Sort by lowest scores
+        scores.sort((a, b) => a.score - b.score);
+
+        // Generate recommendations for the 3 lowest scores
+        for (let i = 0; i < 3; i++) {
+            const char = scores[i];
+            const recElement = document.getElementById(`recommendation-${i+1}`);
+
+            if (char && recElement) {
+                let recommendation = '';
+
+                switch(char.id) {
+                    case 'risk-culture':
+                        if (char.score <= 2) {
+                            recommendation = 'Develop and implement a risk awareness program for all employees, starting with leadership training.';
+                        } else if (char.score <= 3) {
+                            recommendation = 'Expand risk culture initiatives to all departments with targeted communication and training.';
+                        } else {
+                            recommendation = 'Embed risk awareness into performance metrics and decision-making processes at all levels.';
+                        }
+                        break;
+                    case 'process-maturity':
+                        if (char.score <= 2) {
+                            recommendation = 'Document basic risk management processes and establish clear roles and responsibilities.';
+                        } else if (char.score <= 3) {
+                            recommendation = 'Standardize risk processes across the organization and ensure consistent application.';
+                        } else {
+                            recommendation = 'Implement continuous improvement processes for risk management with regular reviews.';
+                        }
+                        break;
+                    case 'technology-use':
+                        if (char.score <= 2) {
+                            recommendation = 'Implement a centralized risk register tool to replace manual spreadsheets.';
+                        } else if (char.score <= 3) {
+                            recommendation = 'Evaluate and implement an integrated ERM platform to replace departmental tools.';
+                        } else {
+                            recommendation = 'Explore advanced analytics and automation features to enhance risk monitoring.';
+                        }
+                        break;
+                    case 'strategic-alignment':
+                        if (char.score <= 2) {
+                            recommendation = 'Begin including risk considerations in strategic planning sessions.';
+                        } else if (char.score <= 3) {
+                            recommendation = 'Develop a process for identifying and assessing strategic risks regularly.';
+                        } else {
+                            recommendation = 'Integrate risk-adjusted performance metrics into strategic decision-making.';
+                        }
+                        break;
+                }
+
+                recElement.innerHTML = `<strong>${char.name}:</strong> ${recommendation}`;
+            }
+        }
+    }
+
+    // Reset form
+    function resetForm() {
+        document.querySelectorAll('.maturity-cell').forEach(cell => {
+            cell.classList.remove('selected');
+        });
+
+        document.getElementById('results-section').style.display = 'none';
+        document.getElementById('assessment-form').reset();
+    }
+
+    // Save assessment (in a real app, this would save to a database)
+    function saveAssessment() {
+        const assessmentName = document.getElementById('assessment-name').value;
+        const team = document.getElementById('assessment-team').value;
+        const notes = document.getElementById('assessment-notes').value;
+        const score = document.getElementById('score-value').textContent;
+        const level = document.getElementById('level-text').textContent;
+
+        // In a real application, you would save this to a database
+        // For this demo, we'll just show an alert
+        alert(`Assessment "${assessmentName}" saved successfully!\n\nScore: ${score}\nLevel: ${level}\n\nThank you, ${team}!`);
+
+        // Reset the form
+        resetForm();
+
+        // Return to dashboard
+        openTab('dashboard');
+    }
+
+    // View assessment (demo function)
+    function viewAssessment(id) {
+        alert(`Viewing assessment ${id}. In a real application, this would show detailed results.`);
+    }
+
+    // Edit assessment (demo function)
+    function editAssessment(id) {
+        alert(`Editing assessment ${id}. In a real application, this would load the assessment for editing.`);
+        openTab('new-assessment');
+    }
+
+    // Load assessment (demo function)
+    function loadAssessment(id) {
+        alert(`Loading assessment ${id}. In a real application, this would display the assessment details.`);
+    }
+</script>
+</div>

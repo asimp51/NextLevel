@@ -499,6 +499,11 @@ namespace GRC.Web.Areas.App.Controllers
 
             return View(report);
         }
+
+        public ActionResult ResourceCenter()
+        {
+            return View();
+        }
     }
      
 

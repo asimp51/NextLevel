@@ -22,6 +22,7 @@ namespace GRC.MRM
         Task<GetTodolistForViewDto> GetTodolistForView(int id);
         Task<List<TodolistDto>> GetTodoTree(int Id);
         Task<List<GetTodolistForViewDto>> GetTasks();
+        Task<List<GetTodolistForViewDto>> GetFilteredTasks(int? assignedBy, int? assignedTo, int? status, int? priority, DateTime? from, DateTime? to, DateTime? dueFrom, DateTime? dueTo, string title, bool showAllForManager = false);
         Task CreateList(List<CreateOrEditTodolistDto1> input);
         Task<List<long?>> GetAllUserForTableDropdown(int taskId);
         Task updateTaskHistory(UpdateHistory input);

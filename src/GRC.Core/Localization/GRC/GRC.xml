@@ -1819,7 +1819,8 @@
     <text name="CreateActionPlan">Create Action Plan</text>
     <text name="CostEstimation">Cost Estimation</text>
     <text name="TaskManagement">Task Hub</text>
-    <text name="ObjectiveAndKeyResults">Objective And Key Results</text>
+
+	  <text name="ObjectiveAndKeyResults">Objective And Key Results</text>
     <text name="MeetingTypes">Meeting Types</text>
     <text name="MyMeetings">My Meetings</text>
     <text name="RiskMatrix">Risk Matrix</text>
@@ -4220,7 +4221,7 @@
     <text name="EditionProperties">Edition properties</text>
     <text name="EditionName">Edition name</text>
     <text name="Features">Features</text>
-	  <text name="AIFeatures">AI Features</text>
+	  <text name="AIFeature">AI Feature</text>
 
 	  <text name="EditionDeleteWarningMessage">Are you sure to delete the edition {0}?</text>
     <text name="CreatingNewEdition">Creating new edition</text>
@@ -5430,8 +5431,9 @@
 	<text name="InjuredPartyType">Injured Party Type</text>
 	<text name="AssignedBy">Assigned By</text>
 	<text name="OrganizationUnit">Departments</text>
-	
-	<!-- SALES VISIT MANAGER -->
+	  <text name="ResourceCenter">Resource Center</text>
+
+	  <!-- SALES VISIT MANAGER -->
 	<text name="SalesVisitManager">Sales Visit Manager</text>
 	<text name="SalesVisitManagerHeaderInfo">Manage your sales visits, teams, and performance</text>
 	<text name="SalesDashboard">Sales Dashboard</text>
