@@ -718,27 +718,72 @@ select new OrganizationUnitDto
 
 
         }
+        public async Task<List<RiskOrganizationUnitLookupTableDto>> GetAllOrganizationUnitDepartmentsForTableDropdown2(long? Id)
+        {
+            var departments = await GetAllChildAndInnerChildDepartment(Id);
+            var result = new List<RiskOrganizationUnitLookupTableDto>();
+
+            foreach (var department in departments)
+            {
+                var processCountQuery =
+                    from process in _biProcessRepository.GetAll()
+                    join bg in _biGeneralRepository.GetAll() on process.Id equals bg.BIProcessId into bgGroup
+                    from bg in bgGroup.DefaultIfEmpty()
+                    where process.OrganizationUnitId == department.Id
+                    select new processsDto
+                    {
+                       
+                       OrganizationalUnitId = process.OrganizationUnitId,
+                        ProcessId = process.Id,
+                        TBIProcessTitle = process.Title
+                    };
+
+                var processes = await processCountQuery.ToListAsync();
+              //  var titles = processes.Select(p => p.TBIProcessTitle).ToList();
+                // Process the results for this department
+                result.Add(new RiskOrganizationUnitLookupTableDto
+                {
+                    Id = department.Id,
+                    DisplayName = department.DisplayName,
+                    TBIProcessTitles = processes
+                });
+            }
+
+            return result;
+        }
         public async Task<List<RiskOrganizationUnitLookupTableDto>> GetAllOrganizationUnitDepartmentsForTableDropdown1(long? Id)
         {
             var departmentIds = (await GetAllChildAndInnerChildDepartment(Id))
-     .Select(d => d.Id)
-     .ToList();
+                .Select(d => d.Id)
+                .ToList();
 
+            // First get the process counts
             var processCountQuery =
                 from process in _biProcessRepository.GetAll()
-                join bg in _biGeneralRepository.GetAll() on process.Id equals bg.BIProcessId into bgGroup
-                from bg in bgGroup.DefaultIfEmpty() // Left join
                 where departmentIds.Contains((long)process.OrganizationUnitId)
-                group new { process, bg } by process.OrganizationUnitId into g
+                group process by process.OrganizationUnitId into g
                 select new
                 {
                     OrganizationUnitId = g.Key,
                     Count = g.Count(),
-                    Title = g.FirstOrDefault().process.Title
                 };
 
-            var organizationUnitProcessCounts = await processCountQuery
-                .ToDictionaryAsync(x => x.OrganizationUnitId, y => y);
+            var processCounts = await processCountQuery
+                .ToDictionaryAsync(x => x.OrganizationUnitId, y => y.Count);
+
+            // Then get the first title for each organization unit
+            var processTitleQuery =
+                from process in _biProcessRepository.GetAll()
+                where departmentIds.Contains((long)process.OrganizationUnitId)
+                group process by process.OrganizationUnitId into g
+                select new
+                {
+                    OrganizationUnitId = g.Key,
+                    Title = g.OrderBy(p => p.Id).First().Title // Order and take first
+                };
+
+            var processTitles = await processTitleQuery
+                .ToDictionaryAsync(x => x.OrganizationUnitId, y => y.Title);
 
             var Departments = await GetAllChildAndInnerChildDepartment(Id);
 
@@ -747,10 +792,8 @@ select new OrganizationUnitDto
                 {
                     Id = organizationUnit.Id,
                     DisplayName = organizationUnit?.DisplayName?.ToString() ?? "",
-                    ProcessCount = organizationUnitProcessCounts.TryGetValue(organizationUnit.Id, out var processInfo)
-                        ? processInfo.Count : 0,
-                    TBIProcessTitle = organizationUnitProcessCounts.TryGetValue(organizationUnit.Id, out var processInfo1)
-                        ? processInfo.Title : "",
+                    ProcessCount = processCounts.TryGetValue(organizationUnit.Id, out var count) ? count : 0,
+                   // TBIProcessTitle = processTitles.TryGetValue(organizationUnit.Id, out var title) ? title : "",
                 }).ToList();
         }
         public async Task<List<OrganizationUnit>> GetAllChildAndInnerChildDepartment(long? parentId)

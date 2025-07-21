@@ -28,7 +28,8 @@ namespace GRC.Organizations.Dto
         public List<PestelPairELDto> PestelPairEL { get; set; }
         public virtual string Stakeholders { get; set; }
         public List<RiskOrganizationUnitLookupTableDto> DepartmentWithKeyProcess { get; set; }
-
+        public DateTime? swotUpdateDate { get; set; }
+        public DateTime? PestelUpdateDate { get; set; }
     }
    
     public class Context
