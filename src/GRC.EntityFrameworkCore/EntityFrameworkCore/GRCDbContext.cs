@@ -855,7 +855,7 @@ namespace GRC.EntityFrameworkCore
 
         // Sales Visit Manager entities
         public virtual DbSet<SalesTeam> SalesTeams { get; set; }
-        public virtual DbSet<SalesUser> SalesUsers { get; set; }
+        public virtual DbSet<SalesTeamMember> SalesTeamMembers { get; set; }
         public virtual DbSet<SalesArea> SalesAreas { get; set; }
         public virtual DbSet<SalesCompanyType> SalesCompanyTypes { get; set; }
         public virtual DbSet<SalesService> SalesServices { get; set; }
@@ -2076,9 +2076,10 @@ namespace GRC.EntityFrameworkCore
             {
                 b.HasIndex(e => new { e.TenantId });
             });
-            modelBuilder.Entity<SalesUser>(b =>
+            modelBuilder.Entity<SalesTeamMember>(b =>
             {
                 b.HasIndex(e => new { e.TenantId });
+                b.HasIndex(e => new { e.UserId, e.SalesTeamId }).IsUnique();
             });
             modelBuilder.Entity<SalesArea>(b =>
             {

@@ -30,42 +30,50 @@ namespace GRC.Web.Areas.App.Controllers
             
             if (id.HasValue)
             {
-                model.SalesArea = await _salesAreasAppService.GetSalesArea(id.Value);
+                var area = await _salesAreasAppService.GetSalesAreaForEdit(new EntityDto(id.Value));
+                model.SalesArea = new CreateOrEditSalesAreaDto
+                {
+                    Id = area.Id,
+                    Name = area.Name,
+                    Description = area.Description,
+                    IsActive = area.IsActive
+                };
             }
             else
             {
-                model.SalesArea = new SalesAreaDto();
+                model.SalesArea = new CreateOrEditSalesAreaDto
+                {
+                    IsActive = true
+                };
             }
 
             return PartialView("_CreateOrEditModal", model);
         }
 
-        [HttpPost]
-        public async Task<IActionResult> CreateOrEdit(SalesAreaDto input)
+        public async Task<IActionResult> ViewModal(int id)
         {
-            if (input.Id == 0)
-            {
-                await _salesAreasAppService.CreateSalesArea(input);
-            }
-            else
-            {
-                await _salesAreasAppService.UpdateSalesArea(input);
-            }
+            var area = await _salesAreasAppService.GetSalesAreaForView(id);
+            return PartialView("_ViewModal", area);
+        }
 
+        [HttpPost]
+        public async Task<IActionResult> CreateOrEdit(CreateOrEditSalesAreaDto input)
+        {
+            await _salesAreasAppService.CreateOrEdit(input);
             return Json(new { success = true });
         }
 
         [HttpPost]
         public async Task<IActionResult> Delete(int id)
         {
-            await _salesAreasAppService.DeleteSalesArea(id);
+            await _salesAreasAppService.Delete(new EntityDto(id));
             return Json(new { success = true });
         }
 
         [HttpPost]
-        public async Task<IActionResult> GetSalesAreas(PagedAndSortedResultRequestDto input)
+        public async Task<IActionResult> GetSalesAreas(GetAllSalesAreasInput input)
         {
-            var result = await _salesAreasAppService.GetSalesAreas(input);
+            var result = await _salesAreasAppService.GetAll(input);
             return Json(result);
         }
 
@@ -79,6 +87,6 @@ namespace GRC.Web.Areas.App.Controllers
 
     public class CreateOrEditSalesAreaModalViewModel
     {
-        public SalesAreaDto SalesArea { get; set; }
+        public CreateOrEditSalesAreaDto SalesArea { get; set; }
     }
 }

@@ -76,6 +76,8 @@ using GRC.InternalAudit.Dtos;
 using GRC.InternalAudit;
 using GRC.MRM.Dtos;
 using GRC.MRM;
+using GRC.SalesVisitManager.Dto;
+using GRC.SalesVisitManager;
 using GRC.LookUps.Dtos;
 using GRC.LookUps;
 using Abp.Application.Editions;
@@ -833,6 +835,50 @@ namespace GRC
             configuration.CreateMap<CreateUserDelegationDto, UserDelegation>();
 
             /* ADD YOUR OWN CUSTOM AUTOMAPPER MAPPINGS HERE */
+
+            // SalesVisitManager AutoMapper Mappings
+            // Sales Areas
+            configuration.CreateMap<CreateOrEditSalesAreaDto, SalesArea>().ReverseMap();
+            configuration.CreateMap<SalesAreaDto, SalesArea>().ReverseMap();
+            
+            // Sales Company Types
+            configuration.CreateMap<CreateOrEditSalesCompanyTypeDto, SalesCompanyType>().ReverseMap();
+            configuration.CreateMap<SalesCompanyTypeDto, SalesCompanyType>().ReverseMap();
+            
+            // Sales Services
+            configuration.CreateMap<CreateOrEditSalesServiceDto, SalesService>().ReverseMap();
+            configuration.CreateMap<SalesServiceDto, SalesService>().ReverseMap();
+            
+            // Sales Companies
+            configuration.CreateMap<SalesCompanyDto, SalesCompany>().ReverseMap();
+            
+            // Sales Teams
+            configuration.CreateMap<SalesTeamDto, SalesTeam>().ReverseMap();
+            
+            // Sales Users
+            //configuration.CreateMap<SalesUserDto, User>()
+            //    .ForMember(dest => dest.Id, opt => opt.MapFrom(src => src.Id))
+            //    .ForMember(dest => dest.UserName, opt => opt.MapFrom(src => src.UserName))
+            //    .ForMember(dest => dest.Name, opt => opt.MapFrom(src => src.Name))
+            //    .ForMember(dest => dest.Surname, opt => opt.MapFrom(src => src.Surname))
+            //    .ForMember(dest => dest.EmailAddress, opt => opt.MapFrom(src => src.EmailAddress))
+            //    .ForMember(dest => dest.PhoneNumber, opt => opt.MapFrom(src => src.PhoneNumber))
+            //    .ForMember(dest => dest.IsActive, opt => opt.MapFrom(src => src.IsActive))
+            //    .ForMember(dest => dest.LastLoginTime, opt => opt.MapFrom(src => src.LastLoginTime))
+            //    .ReverseMap()
+            //    .ForMember(dest => dest.SalesTeamId, opt => opt.Ignore())
+            //    .ForMember(dest => dest.SalesTeamName, opt => opt.Ignore())
+            //    .ForMember(dest => dest.Role, opt => opt.Ignore());
+            
+            // Sales Visits
+            configuration.CreateMap<SalesVisitDto, SalesVisit>().ReverseMap();
+            
+            // Sales Weekly Plans
+            configuration.CreateMap<SalesWeeklyPlanDto, SalesWeeklyPlan>().ReverseMap();
+            configuration.CreateMap<SalesWeeklyPlanItemDto, SalesWeeklyPlanItem>().ReverseMap();
+            
+            // Sales Targets
+            configuration.CreateMap<SalesTargetDto, SalesTarget>().ReverseMap();
         }
     }
 }

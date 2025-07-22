@@ -3,6 +3,7 @@ using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 using Abp.Domain.Entities;
 using Abp.Domain.Entities.Auditing;
+using GRC.Authorization.Users;
 
 namespace GRC.SalesVisitManager
 {
@@ -11,36 +12,47 @@ namespace GRC.SalesVisitManager
     {
         public int? TenantId { get; set; }
 
-        public int? SalesUserId { get; set; }
+        public long? UserId { get; set; }
 
-        [ForeignKey("SalesUserId")]
-        public virtual SalesUser SalesUser { get; set; }
+        [ForeignKey("UserId")]
+        public virtual User User { get; set; }
 
         public int? SalesTeamId { get; set; }
 
         [ForeignKey("SalesTeamId")]
         public virtual SalesTeam SalesTeam { get; set; }
 
-        public int WeeklyVisitTarget { get; set; }
+        public DateTime Period { get; set; }
 
-        public int DailyVisitTarget { get; set; }
+        public string TargetType { get; set; } // Monthly, Quarterly, Yearly
 
-        public int NewVisitRatio { get; set; } // 0-100
+        public int VisitTarget { get; set; }
 
-        public int SuccessRateTarget { get; set; } // 0-100
+        public int LeadTarget { get; set; }
 
-        public DateTime EffectiveDate { get; set; }
+        public decimal RevenueTarget { get; set; }
 
-        public bool IsActive { get; set; }
+        public int VisitAchieved { get; set; }
+
+        public int LeadAchieved { get; set; }
+
+        public decimal RevenueAchieved { get; set; }
+
+        public string Status { get; set; } // Active, Completed, Cancelled
+
+        public string Notes { get; set; }
 
         public SalesTarget()
         {
-            IsActive = true;
-            WeeklyVisitTarget = 15;
-            DailyVisitTarget = 3;
-            NewVisitRatio = 60;
-            SuccessRateTarget = 70;
-            EffectiveDate = DateTime.Now;
+            Status = "Active";
+            TargetType = "Monthly";
+            VisitTarget = 20;
+            LeadTarget = 5;
+            RevenueTarget = 50000;
+            VisitAchieved = 0;
+            LeadAchieved = 0;
+            RevenueAchieved = 0;
+            Period = DateTime.Now;
         }
     }
 }

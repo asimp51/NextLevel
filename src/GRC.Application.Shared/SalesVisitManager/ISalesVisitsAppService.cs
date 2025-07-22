@@ -13,5 +13,6 @@ namespace GRC.SalesVisitManager
         Task<SalesVisitDto> UpdateSalesVisit(SalesVisitDto input);
         Task DeleteSalesVisit(int id);
         Task<ListResultDto<SalesVisitDto>> GetRecentSalesVisits(int count = 10);
+        Task<ListResultDto<NameValueDto<long>>> GetUsersLookup();
     }
 }

@@ -280,17 +280,19 @@ namespace GRC.Web.Areas.App.Startup
 
                           // SALES VISIT MANAGER
                           .AddItem(new MenuItemDefinition(AppPageNames.Common.SalesVisitManager, L("SalesVisitManager"), icon: "fas fa-handshake", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_SalesVisitManager), featureDependency: new SimpleFeatureDependency(AppFeatures.SalesVisitManager))
-                              .AddItem(new MenuItemDefinition(AppPageNames.Common.SalesVisitManagerDashboard, L("SalesDashboard"), url: "App/SalesDashboard", icon: "fas fa-chart-line", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_SalesVisitManager_Dashboard)))
+                              .AddItem(new MenuItemDefinition(AppPageNames.Common.SalesVisits, L("Home"), url: "App/SalesVisits", icon: "fas fa-home", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_SalesVisitManager_SalesVisits)))
+                              
+                              .AddItem(new MenuItemDefinition(AppPageNames.Common.SalesVisitManagerDashboard, L("Dashboard"), url: "App/SalesDashboard", icon: "fas fa-tachometer-alt", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_SalesVisitManager_Dashboard)))
+                              
                               .AddItem(new MenuItemDefinition(AppPageNames.Common.SalesVisitManagerManagerDashboard, L("ManagerDashboard"), url: "App/SalesDashboard/ManagerView", icon: "fas fa-users-cog", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_SalesVisitManager_ManagerDashboard)))
-                              .AddItem(new MenuItemDefinition(AppPageNames.Common.SalesVisits, L("SalesVisits"), url: "App/SalesVisits", icon: "fas fa-calendar-check", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_SalesVisitManager_SalesVisits)))
-                              .AddItem(new MenuItemDefinition(AppPageNames.Common.SalesWeeklyPlans, L("SalesWeeklyPlans"), url: "App/SalesWeeklyPlans", icon: "fas fa-calendar-week", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_SalesVisitManager_SalesWeeklyPlans)))
-                              .AddItem(new MenuItemDefinition(AppPageNames.Common.SalesTeams, L("SalesTeams"), url: "App/SalesTeams", icon: "fas fa-users", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_SalesVisitManager_SalesTeams)))
-                              .AddItem(new MenuItemDefinition(AppPageNames.Common.SalesCompanies, L("SalesCompanies"), url: "App/SalesCompanies", icon: "fas fa-building", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_SalesVisitManager_SalesCompanies)))
-                              .AddItem(new MenuItemDefinition(AppPageNames.Common.SalesVisitManagerSetup, L("SalesVisitManagerSetup"), icon: "fas fa-cogs")
-                                  .AddItem(new MenuItemDefinition(AppPageNames.Common.SalesAreas, L("SalesAreas"), url: "App/SalesAreas", icon: "fas fa-map-marker-alt", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_SalesVisitManager_SalesAreas)))
-                                  .AddItem(new MenuItemDefinition(AppPageNames.Common.SalesServices, L("SalesServices"), url: "App/SalesServices", icon: "fas fa-concierge-bell", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_SalesVisitManager_SalesServices)))
-                                  .AddItem(new MenuItemDefinition(AppPageNames.Common.SalesCompanyTypes, L("SalesCompanyTypes"), url: "App/SalesCompanyTypes", icon: "fas fa-tags", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_SalesVisitManager_SalesCompanyTypes)))
-                              )
+                              
+                              .AddItem(new MenuItemDefinition(AppPageNames.Common.SalesWeeklyPlans, L("PlanningHub"), url: "App/SalesWeeklyPlans", icon: "fas fa-calendar-week", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_SalesVisitManager_SalesWeeklyPlans)))
+                              
+                              .AddItem(new MenuItemDefinition(AppPageNames.Common.SalesTeams, L("TeamHub"), url: "App/SalesTeams", icon: "fas fa-users", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_SalesVisitManager_SalesTeams)))
+                              
+                              .AddItem(new MenuItemDefinition(AppPageNames.Common.SalesCompanies, L("CompanyHub"), url: "App/SalesCompanies", icon: "fas fa-building", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_SalesVisitManager_SalesCompanies)))
+                              
+                              .AddItem(new MenuItemDefinition(AppPageNames.Common.SalesVisitManagerSetup, L("Setup"), url: "App/SalesVisits/Setup", icon: "fa fa-wrench"))
                           )
                                        //    .AddItem(new MenuItemDefinition(AppPageNames.Common.AnalyticsTwelves, L("Dashboard"), url: "App/AnalyticsTwelves", icon: "fas fa-analytics", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_AnalyticsTwelves))))
                                        //      .AddItem(new MenuItemDefinition(AppPageNames.Common.AnayticsSetup, L("Setup"), url: "App/AnalyticsTwelves/Setup", icon: "fa fa-wrench")))

@@ -1506,5 +1506,48 @@
         public const string Pages_SalesVisitManager_Dashboard = "Pages.SalesVisitManager.Dashboard";
         public const string Pages_SalesVisitManager_ManagerDashboard = "Pages.SalesVisitManager.ManagerDashboard";
 
+        // Sales aliases for backward compatibility
+        public const string Pages_SalesVisits = Pages_SalesVisitManager_SalesVisits;
+        public const string Pages_SalesVisits_Create = Pages_SalesVisitManager_SalesVisits_Create;
+        public const string Pages_SalesVisits_Edit = Pages_SalesVisitManager_SalesVisits_Edit;
+        public const string Pages_SalesVisits_Delete = Pages_SalesVisitManager_SalesVisits_Delete;
+        public const string Pages_SalesVisits_Export = Pages_SalesVisitManager_SalesVisits_Export;
+
+        public const string Pages_SalesTeams = Pages_SalesVisitManager_SalesTeams;
+        public const string Pages_SalesTeams_Create = Pages_SalesVisitManager_SalesTeams_Create;
+        public const string Pages_SalesTeams_Edit = Pages_SalesVisitManager_SalesTeams_Edit;
+        public const string Pages_SalesTeams_Delete = Pages_SalesVisitManager_SalesTeams_Delete;
+        public const string Pages_SalesTeams_ManageMembers = Pages_SalesVisitManager_SalesTeams_ManageMembers;
+
+        public const string Pages_SalesCompanies = Pages_SalesVisitManager_SalesCompanies;
+        public const string Pages_SalesCompanies_Create = Pages_SalesVisitManager_SalesCompanies_Create;
+        public const string Pages_SalesCompanies_Edit = Pages_SalesVisitManager_SalesCompanies_Edit;
+        public const string Pages_SalesCompanies_Delete = Pages_SalesVisitManager_SalesCompanies_Delete;
+        public const string Pages_SalesCompanies_Export = Pages_SalesVisitManager_SalesCompanies_Export;
+
+        public const string Pages_SalesWeeklyPlans = Pages_SalesVisitManager_SalesWeeklyPlans;
+        public const string Pages_SalesWeeklyPlans_Create = Pages_SalesVisitManager_SalesWeeklyPlans_Create;
+        public const string Pages_SalesWeeklyPlans_Edit = Pages_SalesVisitManager_SalesWeeklyPlans_Edit;
+        public const string Pages_SalesWeeklyPlans_Delete = Pages_SalesVisitManager_SalesWeeklyPlans_Delete;
+        public const string Pages_SalesWeeklyPlans_Generate = Pages_SalesVisitManager_SalesWeeklyPlans_Generate;
+
+        public const string Pages_SalesAreas = Pages_SalesVisitManager_SalesAreas;
+        public const string Pages_SalesAreas_Create = Pages_SalesVisitManager_SalesAreas_Create;
+        public const string Pages_SalesAreas_Edit = Pages_SalesVisitManager_SalesAreas_Edit;
+        public const string Pages_SalesAreas_Delete = Pages_SalesVisitManager_SalesAreas_Delete;
+
+        public const string Pages_SalesServices = Pages_SalesVisitManager_SalesServices;
+        public const string Pages_SalesServices_Create = Pages_SalesVisitManager_SalesServices_Create;
+        public const string Pages_SalesServices_Edit = Pages_SalesVisitManager_SalesServices_Edit;
+        public const string Pages_SalesServices_Delete = Pages_SalesVisitManager_SalesServices_Delete;
+
+        public const string Pages_SalesCompanyTypes = Pages_SalesVisitManager_SalesCompanyTypes;
+        public const string Pages_SalesCompanyTypes_Create = Pages_SalesVisitManager_SalesCompanyTypes_Create;
+        public const string Pages_SalesCompanyTypes_Edit = Pages_SalesVisitManager_SalesCompanyTypes_Edit;
+        public const string Pages_SalesCompanyTypes_Delete = Pages_SalesVisitManager_SalesCompanyTypes_Delete;
+
+        public const string Pages_SalesDashboard = Pages_SalesVisitManager_Dashboard;
+        public const string Pages_SalesManagerDashboard = Pages_SalesVisitManager_ManagerDashboard;
+
     }
 }

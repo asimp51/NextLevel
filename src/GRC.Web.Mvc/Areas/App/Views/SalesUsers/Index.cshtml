@@ -1,0 +1,76 @@
+@using GRC.Authorization
+@using GRC.Web.Areas.App.Startup
+@{
+    ViewBag.CurrentPageName = AppPageNames.Common.SalesUsers;
+}
+@section Scripts
+{
+    <script abp-src="/view-resources/Areas/App/Views/SalesUsers/UserManagement.js" asp-append-version="true"></script>
+}
+
+<div class="subheader">
+    <h1 class="subheader-title">
+        <i class="subheader-icon fas fa-user-tie"></i>@L("SalesUsers")
+    </h1>
+    @if (IsGranted(AppPermissions.Pages_SalesVisitManager_SalesUsers_ManageTeams))
+    {
+        <button id="ManageTeamAssignmentsButton" class="btn btn-outline-info btn-sm mt-3 waves-effect waves-themed">
+            <i class="fal fa-users-cog"></i> @L("ManageTeams")
+        </button>
+    }
+    @if (IsGranted(AppPermissions.Pages_SalesVisitManager_SalesUsers_Export))
+    {
+        <button id="ExportToExcelButton" class="btn btn-outline-default btn-sm mt-3 waves-effect waves-themed">
+            <i class="fal fa-file-excel"></i> @L("ExportToExcel")
+        </button>
+    }
+</div>
+
+<div class="row">
+    <div class="col-xl-12">
+        <div id="panel-1" class="panel">
+            <div class="panel-hdr">
+                <h2>@L("SalesUsersList")</h2>
+            </div>
+            <div class="panel-container show">
+                <div class="panel-content">
+                    <div class="frame-wrap">
+                        <div class="form-group">
+                            <div class="input-group">
+                                <input type="text" id="SalesUsersTableFilter" class="form-control" placeholder="@L("SearchWithThreeDot")" />
+                                <div class="input-group-append">
+                                    <button id="GetSalesUsersButton" class="btn btn-primary waves-effect waves-themed" type="button">
+                                        <i class="fal fa-search"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <table id="SalesUsersTable" class="table table-bordered table-hover table-striped w-100">
+                        <thead>
+                            <tr>
+                                <th>@L("Actions")</th>
+                                <th>@L("UserName")</th>
+                                <th>@L("FullName")</th>
+                                <th>@L("EmailAddress")</th>
+                                <th>@L("SalesTeam")</th>
+                                <th>@L("Role")</th>
+                                <th>@L("IsActive")</th>
+                                <th>@L("LastLoginTime")</th>
+                            </tr>
+                        </thead>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Team Assignment Modal -->
+<div class="modal fade" id="UserTeamAssignmentModal" tabindex="-1" role="dialog" aria-labelledby="UserTeamAssignmentModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content">
+        </div>
+    </div>
+</div>

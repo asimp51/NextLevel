@@ -8,6 +8,7 @@ using Abp.Linq.Extensions;
 using Microsoft.EntityFrameworkCore;
 using GRC.SalesVisitManager.Dto;
 using System.Collections.Generic;
+using GRC.Authorization.Users;
 
 namespace GRC.SalesVisitManager
 {
@@ -16,28 +17,27 @@ namespace GRC.SalesVisitManager
         private readonly IRepository<SalesVisit> _salesVisitRepository;
         private readonly IRepository<SalesVisitService> _salesVisitServiceRepository;
         private readonly IRepository<SalesCompany> _salesCompanyRepository;
-        private readonly IRepository<SalesUser> _salesUserRepository;
         private readonly IRepository<SalesService> _salesServiceRepository;
+        private readonly IRepository<User, long> _userRepository;
 
         public SalesVisitsAppService(
             IRepository<SalesVisit> salesVisitRepository,
             IRepository<SalesVisitService> salesVisitServiceRepository,
             IRepository<SalesCompany> salesCompanyRepository,
-            IRepository<SalesUser> salesUserRepository,
-            IRepository<SalesService> salesServiceRepository)
+            IRepository<SalesService> salesServiceRepository,
+            IRepository<User, long> userRepository)
         {
             _salesVisitRepository = salesVisitRepository;
             _salesVisitServiceRepository = salesVisitServiceRepository;
             _salesCompanyRepository = salesCompanyRepository;
-            _salesUserRepository = salesUserRepository;
             _salesServiceRepository = salesServiceRepository;
+            _userRepository = userRepository;
         }
 
         public async Task<PagedResultDto<SalesVisitDto>> GetSalesVisits(PagedAndSortedResultRequestDto input)
         {
             var query = _salesVisitRepository.GetAll()
-                .Include(v => v.SalesUser)
-                .ThenInclude(u => u.User)
+                .Include(v => v.User)
                 .Include(v => v.SalesCompany)
                 .ThenInclude(c => c.SalesArea)
                 .Include(v => v.SalesVisitServices)
@@ -54,8 +54,8 @@ namespace GRC.SalesVisitManager
             {
                 Id = visit.Id,
                 VisitDate = visit.VisitDate,
-                SalesUserId = visit.SalesUserId,
-                SalesUserName = visit.SalesUser?.User?.FullName,
+                SalesUserId = (int)visit.UserId,
+                SalesUserName = visit.User?.FullName,
                 SalesCompanyId = visit.SalesCompanyId,
                 SalesCompanyName = visit.SalesCompany?.Name,
                 SalesAreaName = visit.SalesCompany?.SalesArea?.Name,
@@ -82,8 +82,7 @@ namespace GRC.SalesVisitManager
         public async Task<SalesVisitDto> GetSalesVisit(int id)
         {
             var visit = await _salesVisitRepository.GetAll()
-                .Include(v => v.SalesUser)
-                .ThenInclude(u => u.User)
+                .Include(v => v.User)
                 .Include(v => v.SalesCompany)
                 .ThenInclude(c => c.SalesArea)
                 .Include(v => v.SalesVisitServices)
@@ -99,8 +98,8 @@ namespace GRC.SalesVisitManager
             {
                 Id = visit.Id,
                 VisitDate = visit.VisitDate,
-                SalesUserId = visit.SalesUserId,
-                SalesUserName = visit.SalesUser?.User?.FullName,
+                SalesUserId = (int)visit.UserId,
+                SalesUserName = visit?.User?.FullName,
                 SalesCompanyId = visit.SalesCompanyId,
                 SalesCompanyName = visit.SalesCompany?.Name,
                 SalesAreaName = visit.SalesCompany?.SalesArea?.Name,
@@ -128,7 +127,7 @@ namespace GRC.SalesVisitManager
             var visit = new SalesVisit
             {
                 VisitDate = input.VisitDate,
-                SalesUserId = input.SalesUserId,
+                UserId = input.SalesUserId,
                 SalesCompanyId = input.SalesCompanyId,
                 VisitType = input.VisitType,
                 Outcome = input.Outcome,
@@ -171,7 +170,7 @@ namespace GRC.SalesVisitManager
             var visit = await _salesVisitRepository.GetAsync(input.Id);
             
             visit.VisitDate = input.VisitDate;
-            visit.SalesUserId = input.SalesUserId;
+            visit.UserId = input.SalesUserId;
             visit.SalesCompanyId = input.SalesCompanyId;
             visit.VisitType = input.VisitType;
             visit.Outcome = input.Outcome;
@@ -228,8 +227,7 @@ namespace GRC.SalesVisitManager
         public async Task<ListResultDto<SalesVisitDto>> GetRecentSalesVisits(int count = 10)
         {
             var visits = await _salesVisitRepository.GetAll()
-                .Include(v => v.SalesUser)
-                .ThenInclude(u => u.User)
+                .Include(v => v.User)
                 .Include(v => v.SalesCompany)
                 .ThenInclude(c => c.SalesArea)
                 .OrderByDescending(v => v.VisitDate)
@@ -238,7 +236,7 @@ namespace GRC.SalesVisitManager
                 {
                     Id = visit.Id,
                     VisitDate = visit.VisitDate,
-                    SalesUserName = visit.SalesUser.User.FullName,
+                    SalesUserName = visit.User.FullName,
                     SalesCompanyName = visit.SalesCompany.Name,
                     SalesAreaName = visit.SalesCompany.SalesArea.Name,
                     VisitType = visit.VisitType,
@@ -248,6 +246,21 @@ namespace GRC.SalesVisitManager
                 .ToListAsync();
 
             return new ListResultDto<SalesVisitDto>(visits);
+        }
+
+        public async Task<ListResultDto<NameValueDto<long>>> GetUsersLookup()
+        {
+            var users = await _userRepository.GetAll()
+                .Where(u => u.IsActive)
+                .OrderBy(u => u.Name)
+                .Select(u => new NameValueDto<long>
+                {
+                    Value = u.Id,
+                    Name = u.FullName
+                })
+                .ToListAsync();
+
+            return new ListResultDto<NameValueDto<long>>(users);
         }
 
         private string GetOutcomeText(int outcome)

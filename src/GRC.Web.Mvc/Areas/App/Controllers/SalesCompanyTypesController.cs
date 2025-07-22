@@ -30,11 +30,18 @@ namespace GRC.Web.Areas.App.Controllers
             
             if (id.HasValue)
             {
-                model.SalesCompanyType = await _salesCompanyTypesAppService.GetSalesCompanyType(id.Value);
+                var companyType = await _salesCompanyTypesAppService.GetSalesCompanyTypeForEdit(new EntityDto(id.Value));
+                model.SalesCompanyType = new CreateOrEditSalesCompanyTypeDto
+                {
+                    Id = companyType.Id,
+                    Name = companyType.Name,
+                    Description = companyType.Description,
+                    IsActive = companyType.IsActive
+                };
             }
             else
             {
-                model.SalesCompanyType = new SalesCompanyTypeDto
+                model.SalesCompanyType = new CreateOrEditSalesCompanyTypeDto
                 {
                     IsActive = true
                 };
@@ -43,32 +50,30 @@ namespace GRC.Web.Areas.App.Controllers
             return PartialView("_CreateOrEditModal", model);
         }
 
-        [HttpPost]
-        public async Task<IActionResult> CreateOrEdit(SalesCompanyTypeDto input)
+        public async Task<IActionResult> ViewModal(int id)
         {
-            if (input.Id == 0)
-            {
-                await _salesCompanyTypesAppService.CreateSalesCompanyType(input);
-            }
-            else
-            {
-                await _salesCompanyTypesAppService.UpdateSalesCompanyType(input);
-            }
+            var companyType = await _salesCompanyTypesAppService.GetSalesCompanyTypeForView(id);
+            return PartialView("_ViewModal", companyType);
+        }
 
+        [HttpPost]
+        public async Task<IActionResult> CreateOrEdit(CreateOrEditSalesCompanyTypeDto input)
+        {
+            await _salesCompanyTypesAppService.CreateOrEdit(input);
             return Json(new { success = true });
         }
 
         [HttpPost]
         public async Task<IActionResult> Delete(int id)
         {
-            await _salesCompanyTypesAppService.DeleteSalesCompanyType(id);
+            await _salesCompanyTypesAppService.Delete(new EntityDto(id));
             return Json(new { success = true });
         }
 
         [HttpPost]
-        public async Task<IActionResult> GetSalesCompanyTypes(PagedAndSortedResultRequestDto input)
+        public async Task<IActionResult> GetSalesCompanyTypes(GetAllSalesCompanyTypesInput input)
         {
-            var result = await _salesCompanyTypesAppService.GetSalesCompanyTypes(input);
+            var result = await _salesCompanyTypesAppService.GetAll(input);
             return Json(result);
         }
 
@@ -82,6 +87,6 @@ namespace GRC.Web.Areas.App.Controllers
 
     public class CreateOrEditSalesCompanyTypeModalViewModel
     {
-        public SalesCompanyTypeDto SalesCompanyType { get; set; }
+        public CreateOrEditSalesCompanyTypeDto SalesCompanyType { get; set; }
     }
 }

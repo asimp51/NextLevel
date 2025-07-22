@@ -1,40 +1,40 @@
+@using GRC.Authorization
+@using GRC.Web.Areas.App.Startup
 @{
-    ViewBag.CurrentPageName = "SalesCompanyTypes";
+    ViewBag.CurrentPageName = AppPageNames.Common.SalesCompanyTypes;
 }
 @section Scripts
 {
-    <script abp-src="/view-resources/Areas/App/Views/SalesVisitManager/SalesCompanyTypes/Index.js" asp-append-version="true"></script>
+    <script abp-src="/view-resources/Areas/App/Views/SalesCompanyTypes/Index.js" asp-append-version="true"></script>
 }
 
-<div class="kt-content kt-grid__item kt-grid__item--fluid kt-grid kt-grid--hor">
-    <div class="kt-subheader kt-grid__item">
-        <div class="@(await GetContainerClass())">
-            <div class="kt-subheader__main">
-                <h3 class="kt-subheader__title">
-                    <span>@L("SalesCompanyTypes")</span>
-                </h3>
-                <span class="kt-subheader__separator kt-subheader__separator--v"></span>
-                <span class="kt-subheader__desc">
-                    @L("ManageSalesCompanyTypes")
-                </span>
-            </div>
-            <div class="kt-subheader__toolbar">
-                <div class="kt-subheader__wrapper">
-                    <button id="ExportToExcelButton" class="btn btn-outline-success">
-                        <i class="fa fa-file-excel"></i> @L("ExportToExcel")
-                    </button>
-                    <button id="CreateNewSalesCompanyTypeButton" class="btn btn-primary">
-                        <i class="fa fa-plus"></i> @L("CreateNewSalesCompanyType")
-                    </button>
-                </div>
-            </div>
-        </div>
-    </div>
+<div class="subheader">
+    <h1 class="subheader-title">
+        <i class="subheader-icon fas fa-tags"></i>@L("SalesCompanyTypes")
+    </h1>
+    @if (IsGranted(AppPermissions.Pages_SalesCompanyTypes_Export))
+    {
+        <button id="ExportToExcelButton" class="btn btn-outline-default btn-sm mt-3 waves-effect waves-themed">
+            <i class="fal fa-file-excel"></i> @L("ExportToExcel")
+        </button>
+    }
+    @if (IsGranted(AppPermissions.Pages_SalesCompanyTypes_Create))
+    {
+        <button id="CreateNewSalesCompanyTypeButton" class="btn btn-danger btn-sm mt-3 waves-effect waves-themed">
+            <i class="fal fa-plus"></i> @L("CreateNewSalesCompanyType")
+        </button>
+    }
+</div>
 
-    <div class="@(await GetContainerClass()) kt-grid__item kt-grid__item--fluid">
-        <div class="kt-portlet kt-portlet--mobile">
-            <div class="kt-portlet__body">
-                <div class="kt-form">
+<div class="row">
+    <div class="col-xl-12">
+        <div id="panel-1" class="panel">
+            <div class="panel-hdr">
+                <h2>@L("SalesCompanyTypesList")</h2>
+            </div>
+            <div class="panel-container show">
+                <div class="panel-content">
+                    <div class="frame-wrap">
                     <div class="row align-items-center mb-4">
                         <div class="col-xl-12">
                             <div class="form-group align-items-center">

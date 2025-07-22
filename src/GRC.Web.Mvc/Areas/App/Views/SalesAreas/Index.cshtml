@@ -1,58 +1,55 @@
+﻿@using GRC.Authorization
+@using GRC.Web.Areas.App.Startup
 @{
-    ViewBag.CurrentPageName = "SalesAreas";
+    ViewBag.CurrentPageName = AppPageNames.Common.SalesAreas;
 }
 @section Scripts
 {
-    <script abp-src="/view-resources/Areas/App/Views/SalesVisitManager/SalesAreas/Index.js" asp-append-version="true"></script>
+    <script abp-src="/view-resources/Areas/App/Views/SalesAreas/Index.js" asp-append-version="true"></script>
 }
 
-<div class="kt-content kt-grid__item kt-grid__item--fluid kt-grid kt-grid--hor">
-    <div class="kt-subheader kt-grid__item">
-        <div class="@(await GetContainerClass())">
-            <div class="kt-subheader__main">
-                <h3 class="kt-subheader__title">
-                    <span>@L("SalesAreas")</span>
-                </h3>
-                <span class="kt-subheader__separator kt-subheader__separator--v"></span>
-                <span class="kt-subheader__desc">
-                    @L("ManageSalesAreas")
-                </span>
-            </div>
-            <div class="kt-subheader__toolbar">
-                <div class="kt-subheader__wrapper">
-                    <button id="ExportToExcelButton" class="btn btn-outline-success">
-                        <i class="fa fa-file-excel"></i> @L("ExportToExcel")
-                    </button>
-                    <button id="CreateNewSalesAreaButton" class="btn btn-primary">
-                        <i class="fa fa-plus"></i> @L("CreateNewSalesArea")
-                    </button>
+<div class="subheader">
+    <h1 class="subheader-title">
+        <i class="subheader-icon fas fa-map-marker-alt"></i>@L("SalesAreas")
+    </h1>
+    @if (IsGranted(AppPermissions.Pages_SalesVisitManager_SalesAreas_Create))
+    {
+        <button id="CreateNewSalesAreaButton" class="btn btn-danger btn-sm mt-3 waves-effect waves-themed">
+            <i class="fal fa-plus"></i> @L("CreateNewSalesArea")
+        </button>
+    }
+</div>
+
+<div class="row">
+    <div class="col-xl-12">
+        <div id="panel-1" class="panel">
+            <div class="panel-hdr">
+                <h2>@L("SalesAreasList")</h2>
+                <div class="panel-toolbar">
+                    @if (IsGranted(AppPermissions.Pages_SalesVisitManager_SalesAreas_Export))
+                    {
+                        <button id="ExportToExcelButton" class="btn btn-outline-default btn-sm waves-effect waves-themed">
+                            <i class="fal fa-file-excel"></i> @L("ExportToExcel")
+                        </button>
+                    }
                 </div>
             </div>
-        </div>
-    </div>
-
-    <div class="@(await GetContainerClass()) kt-grid__item kt-grid__item--fluid">
-        <div class="kt-portlet kt-portlet--mobile">
-            <div class="kt-portlet__body">
-                <div class="kt-form">
-                    <div class="row align-items-center mb-4">
-                        <div class="col-xl-12">
-                            <div class="form-group align-items-center">
-                                <div class="input-group">
-                                    <input type="text" id="SalesAreasTableFilter" class="form-control m-input" placeholder="@L("SearchWithThreeDot")" />
-                                    <span class="input-group-btn">
-                                        <button id="GetSalesAreasButton" class="btn btn-primary" type="submit">
-                                            <i class="flaticon-search-1"></i>
-                                        </button>
-                                    </span>
+            <div class="panel-container show">
+                <div class="panel-content">
+                    <div class="frame-wrap">
+                        <div class="form-group">
+                            <div class="input-group">
+                                <input type="text" id="SalesAreasTableFilter" class="form-control" placeholder="@L("SearchWithThreeDot")" />
+                                <div class="input-group-append">
+                                    <button id="GetSalesAreasButton" class="btn btn-primary waves-effect waves-themed" type="button">
+                                        <i class="fal fa-search"></i>
+                                    </button>
                                 </div>
                             </div>
                         </div>
                     </div>
-                </div>
-                
-                <div class="row align-items-center">
-                    <table id="SalesAreasTable" class="display table table-striped table-bordered table-hover dt-responsive nowrap">
+                    
+                    <table id="SalesAreasTable" class="table table-bordered table-hover table-striped w-100">
                         <thead>
                             <tr>
                                 <th>@L("Actions")</th>

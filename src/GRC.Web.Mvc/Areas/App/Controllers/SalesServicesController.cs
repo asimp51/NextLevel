@@ -30,11 +30,19 @@ namespace GRC.Web.Areas.App.Controllers
             
             if (id.HasValue)
             {
-                model.SalesService = await _salesServicesAppService.GetSalesService(id.Value);
+                var service = await _salesServicesAppService.GetSalesServiceForEdit(new EntityDto(id.Value));
+                model.SalesService = new CreateOrEditSalesServiceDto
+                {
+                    Id = service.Id,
+                    Name = service.Name,
+                    Description = service.Description,
+                    Category = service.Category,
+                    IsActive = service.IsActive
+                };
             }
             else
             {
-                model.SalesService = new SalesServiceDto
+                model.SalesService = new CreateOrEditSalesServiceDto
                 {
                     IsActive = true
                 };
@@ -43,32 +51,30 @@ namespace GRC.Web.Areas.App.Controllers
             return PartialView("_CreateOrEditModal", model);
         }
 
-        [HttpPost]
-        public async Task<IActionResult> CreateOrEdit(SalesServiceDto input)
+        public async Task<IActionResult> ViewModal(int id)
         {
-            if (input.Id == 0)
-            {
-                await _salesServicesAppService.CreateSalesService(input);
-            }
-            else
-            {
-                await _salesServicesAppService.UpdateSalesService(input);
-            }
+            var service = await _salesServicesAppService.GetSalesServiceForView(id);
+            return PartialView("_ViewModal", service);
+        }
 
+        [HttpPost]
+        public async Task<IActionResult> CreateOrEdit(CreateOrEditSalesServiceDto input)
+        {
+            await _salesServicesAppService.CreateOrEdit(input);
             return Json(new { success = true });
         }
 
         [HttpPost]
         public async Task<IActionResult> Delete(int id)
         {
-            await _salesServicesAppService.DeleteSalesService(id);
+            await _salesServicesAppService.Delete(new EntityDto(id));
             return Json(new { success = true });
         }
 
         [HttpPost]
-        public async Task<IActionResult> GetSalesServices(PagedAndSortedResultRequestDto input)
+        public async Task<IActionResult> GetSalesServices(GetAllSalesServicesInput input)
         {
-            var result = await _salesServicesAppService.GetSalesServices(input);
+            var result = await _salesServicesAppService.GetAll(input);
             return Json(result);
         }
 
@@ -82,6 +88,6 @@ namespace GRC.Web.Areas.App.Controllers
 
     public class CreateOrEditSalesServiceModalViewModel
     {
-        public SalesServiceDto SalesService { get; set; }
+        public CreateOrEditSalesServiceDto SalesService { get; set; }
     }
 }

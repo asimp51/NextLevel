@@ -1,53 +1,53 @@
+@using GRC.Authorization
+@using GRC.Web.Areas.App.Startup
 @{
-    ViewBag.CurrentPageName = "SalesWeeklyPlans";
+    ViewBag.CurrentPageName = AppPageNames.Common.SalesWeeklyPlans;
 }
 @section Scripts
 {
-    <script abp-src="/view-resources/Areas/App/Views/SalesVisitManager/SalesWeeklyPlans/Index.js" asp-append-version="true"></script>
+    <script abp-src="/view-resources/Areas/App/Views/SalesWeeklyPlans/Index.js" asp-append-version="true"></script>
 }
 
-<div class="kt-content kt-grid__item kt-grid__item--fluid kt-grid kt-grid--hor">
-    <div class="kt-subheader kt-grid__item">
-        <div class="@(await GetContainerClass())">
-            <div class="kt-subheader__main">
-                <h3 class="kt-subheader__title">
-                    <span>@L("SalesWeeklyPlans")</span>
-                </h3>
-                <span class="kt-subheader__separator kt-subheader__separator--v"></span>
-                <span class="kt-subheader__desc">
-                    @L("ManageWeeklyPlans")
-                </span>
-            </div>
-            <div class="kt-subheader__toolbar">
-                <div class="kt-subheader__wrapper">
-                    <button id="GetCurrentWeekPlanButton" class="btn btn-outline-info">
-                        <i class="fa fa-calendar-week"></i> @L("CurrentWeek")
-                    </button>
-                    <button id="GenerateWeeklyPlanButton" class="btn btn-outline-success">
-                        <i class="fa fa-magic"></i> @L("GeneratePlan")
-                    </button>
-                    <button id="CreateNewWeeklyPlanButton" class="btn btn-primary">
-                        <i class="fa fa-plus"></i> @L("CreateNewPlan")
-                    </button>
-                </div>
-            </div>
-        </div>
-    </div>
+<div class="subheader">
+    <h1 class="subheader-title">
+        <i class="subheader-icon fas fa-calendar-week"></i>@L("SalesWeeklyPlans")
+    </h1>
+    <button id="GetCurrentWeekPlanButton" class="btn btn-outline-info btn-sm mt-3 waves-effect waves-themed">
+        <i class="fal fa-calendar-week"></i> @L("CurrentWeek")
+    </button>
+    @if (IsGranted(AppPermissions.Pages_SalesWeeklyPlans_Generate))
+    {
+        <button id="GenerateWeeklyPlanButton" class="btn btn-outline-success btn-sm mt-3 waves-effect waves-themed">
+            <i class="fal fa-magic"></i> @L("GeneratePlan")
+        </button>
+    }
+    @if (IsGranted(AppPermissions.Pages_SalesWeeklyPlans_Create))
+    {
+        <button id="CreateNewWeeklyPlanButton" class="btn btn-danger btn-sm mt-3 waves-effect waves-themed">
+            <i class="fal fa-plus"></i> @L("CreateNewPlan")
+        </button>
+    }
+</div>
 
-    <div class="@(await GetContainerClass()) kt-grid__item kt-grid__item--fluid">
-        <div class="kt-portlet kt-portlet--mobile">
-            <div class="kt-portlet__body">
-                <div class="kt-form">
+<div class="row">
+    <div class="col-xl-12">
+        <div id="panel-1" class="panel">
+            <div class="panel-hdr">
+                <h2>@L("SalesWeeklyPlansList")</h2>
+            </div>
+            <div class="panel-container show">
+                <div class="panel-content">
+                    <div class="frame-wrap">
                     <div class="row align-items-center mb-4">
                         <div class="col-xl-8">
                             <div class="form-group align-items-center">
                                 <div class="input-group">
-                                    <input type="text" id="WeeklyPlansTableFilter" class="form-control m-input" placeholder="@L("SearchWithThreeDot")" />
-                                    <span class="input-group-btn">
-                                        <button id="GetWeeklyPlansButton" class="btn btn-primary" type="submit">
-                                            <i class="flaticon-search-1"></i>
+                                    <input type="text" id="WeeklyPlansTableFilter" class="form-control" placeholder="@L("SearchWithThreeDot")" />
+                                    <div class="input-group-append">
+                                        <button id="GetWeeklyPlansButton" class="btn btn-primary waves-effect waves-themed" type="button">
+                                            <i class="fal fa-search"></i>
                                         </button>
-                                    </span>
+                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -117,8 +117,7 @@
                     </div>
                 </div>
                 
-                <div class="row align-items-center">
-                    <table id="WeeklyPlansTable" class="display table table-striped table-bordered table-hover dt-responsive nowrap">
+                    <table id="WeeklyPlansTable" class="table table-bordered table-hover table-striped w-100">
                         <thead>
                             <tr>
                                 <th>@L("Actions")</th>

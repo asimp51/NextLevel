@@ -29,7 +29,7 @@ namespace GRC.SalesVisitManager
         [ForeignKey("ManagerId")]
         public virtual User Manager { get; set; }
 
-        public virtual ICollection<SalesUser> SalesUsers { get; set; }
+        public virtual ICollection<SalesTeamMember> SalesTeamMembers { get; set; }
 
         public SalesTeam()
         {

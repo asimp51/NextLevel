@@ -132,8 +132,12 @@
                             <h3 class="kt-portlet__head-title">@L("TeamPerformanceComparison")</h3>
                         </div>
                     </div>
-                    <div class="kt-portlet__body">
+                    <div class="kt-portlet__body" style="min-height: 300px; position: relative;">
                         <canvas id="teamComparisonChart" width="400" height="200"></canvas>
+                        <div id="teamChartFallback" style="display: none; text-align: center; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);">
+                            <i class="fa fa-users fa-3x text-muted mb-3"></i>
+                            <p class="text-muted">@L("ChartDataLoading")</p>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -145,8 +149,12 @@
                             <h3 class="kt-portlet__head-title">@L("VisitsByOutcome")</h3>
                         </div>
                     </div>
-                    <div class="kt-portlet__body">
+                    <div class="kt-portlet__body" style="min-height: 300px; position: relative;">
                         <canvas id="outcomeDistributionChart" width="400" height="200"></canvas>
+                        <div id="outcomeChartFallback" style="display: none; text-align: center; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);">
+                            <i class="fa fa-pie-chart fa-3x text-muted mb-3"></i>
+                            <p class="text-muted">@L("ChartDataLoading")</p>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -194,8 +202,12 @@
                             <h3 class="kt-portlet__head-title">@L("WeeklyTrends")</h3>
                         </div>
                     </div>
-                    <div class="kt-portlet__body">
+                    <div class="kt-portlet__body" style="min-height: 300px; position: relative;">
                         <canvas id="weeklyTrendsChart" width="400" height="200"></canvas>
+                        <div id="weeklyChartFallback" style="display: none; text-align: center; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);">
+                            <i class="fa fa-line-chart fa-3x text-muted mb-3"></i>
+                            <p class="text-muted">@L("ChartDataLoading")</p>
+                        </div>
                     </div>
                 </div>
             </div>

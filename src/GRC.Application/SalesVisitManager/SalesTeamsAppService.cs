@@ -13,16 +13,16 @@ namespace GRC.SalesVisitManager
     public class SalesTeamsAppService : GRCAppServiceBase, ISalesTeamsAppService
     {
         private readonly IRepository<SalesTeam> _salesTeamRepository;
-        private readonly IRepository<SalesUser> _salesUserRepository;
+        private readonly IRepository<SalesTeamMember> _salesTeamMemberRepository;
         private readonly IRepository<User, long> _userRepository;
 
         public SalesTeamsAppService(
             IRepository<SalesTeam> salesTeamRepository,
-            IRepository<SalesUser> salesUserRepository,
+            IRepository<SalesTeamMember> salesTeamMemberRepository,
             IRepository<User, long> userRepository)
         {
             _salesTeamRepository = salesTeamRepository;
-            _salesUserRepository = salesUserRepository;
+            _salesTeamMemberRepository = salesTeamMemberRepository;
             _userRepository = userRepository;
         }
 
@@ -30,7 +30,7 @@ namespace GRC.SalesVisitManager
         {
             var query = _salesTeamRepository.GetAll()
                 .Include(t => t.Manager)
-                .Include(t => t.SalesUsers)
+                .Include(t => t.SalesTeamMembers)
                 .Where(t => t.IsActive);
 
             var totalCount = await query.CountAsync();
@@ -48,7 +48,7 @@ namespace GRC.SalesVisitManager
                 IsActive = team.IsActive,
                 ManagerId = team.ManagerId,
                 ManagerName = team.Manager?.FullName,
-                MemberCount = team.SalesUsers?.Count ?? 0,
+                MemberCount = team.SalesTeamMembers?.Count ?? 0,
                 // CreationTime = team.CreationTime,
                 // CreatorUserId = team.CreatorUserId,
                 // LastModificationTime = team.LastModificationTime,
@@ -62,7 +62,7 @@ namespace GRC.SalesVisitManager
         {
             var team = await _salesTeamRepository.GetAll()
                 .Include(t => t.Manager)
-                .Include(t => t.SalesUsers)
+                .Include(t => t.SalesTeamMembers)
                 .FirstOrDefaultAsync(t => t.Id == id);
 
             if (team == null)
@@ -78,7 +78,7 @@ namespace GRC.SalesVisitManager
                 IsActive = team.IsActive,
                 ManagerId = team.ManagerId,
                 ManagerName = team.Manager?.FullName,
-                MemberCount = team.SalesUsers?.Count ?? 0,
+                MemberCount = team.SalesTeamMembers?.Count ?? 0,
                 // CreationTime = team.CreationTime,
                 // CreatorUserId = team.CreatorUserId,
                 // LastModificationTime = team.LastModificationTime,
@@ -122,7 +122,7 @@ namespace GRC.SalesVisitManager
             var team = await _salesTeamRepository.GetAsync(id);
             
             // Check if team has members
-            var hasMember = await _salesUserRepository.CountAsync(u => u.SalesTeamId == id) > 0;
+            var hasMember = await _salesTeamMemberRepository.CountAsync(tm => tm.SalesTeamId == id) > 0;
             if (hasMember)
             {
                 throw new Abp.UI.UserFriendlyException("Cannot delete team with active members");

@@ -5,28 +5,25 @@ namespace GRC.SalesVisitManager.Dto
 {
     public class SalesDashboardDto
     {
-        public int PlannedVisits { get; set; }
-        public int CompletedVisits { get; set; }
-        public int CompletionPercentage { get; set; }
-        public int NewLeads { get; set; }
-        public int FollowUps { get; set; }
-        public int TotalVisitsThisWeek { get; set; }
-        public int TotalVisitsThisMonth { get; set; }
-        public double AverageOutcome { get; set; }
-        public List<SalesVisitDto> RecentVisits { get; set; }
-        public List<SalesCompanyDto> HighInterestCompanies { get; set; }
-        public List<OutcomeStatDto> OutcomeStats { get; set; }
-        public List<ServiceInterestDto> ServiceInterests { get; set; }
+        public int TotalVisits { get; set; }
+        public int AverageOutcome { get; set; }
+        public int UniqueCompanies { get; set; }
+        public int HighInterestCompanies { get; set; }
+        public List<VisitOverTimeDto> VisitsOverTime { get; set; }
+        public List<OutcomeDistributionDto> OutcomeDistribution { get; set; }
+        public List<AreaPerformanceDto> PerformanceByArea { get; set; }
+        public List<RecentVisitDto> RecentVisits { get; set; }
 
         public SalesDashboardDto()
         {
-            RecentVisits = new List<SalesVisitDto>();
-            HighInterestCompanies = new List<SalesCompanyDto>();
-            OutcomeStats = new List<OutcomeStatDto>();
-            ServiceInterests = new List<ServiceInterestDto>();
+            VisitsOverTime = new List<VisitOverTimeDto>();
+            OutcomeDistribution = new List<OutcomeDistributionDto>();
+            PerformanceByArea = new List<AreaPerformanceDto>();
+            RecentVisits = new List<RecentVisitDto>();
         }
     }
 
+    // Legacy DTOs - keeping for backward compatibility
     public class OutcomeStatDto
     {
         public int Outcome { get; set; }

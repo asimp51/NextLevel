@@ -4,6 +4,7 @@ using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 using Abp.Domain.Entities;
 using Abp.Domain.Entities.Auditing;
+using GRC.Authorization.Users;
 
 namespace GRC.SalesVisitManager
 {
@@ -17,10 +18,10 @@ namespace GRC.SalesVisitManager
         [Required]
         public DateTime VisitDate { get; set; }
 
-        public int SalesUserId { get; set; }
+        public long UserId { get; set; }
 
-        [ForeignKey("SalesUserId")]
-        public virtual SalesUser SalesUser { get; set; }
+        [ForeignKey("UserId")]
+        public virtual User User { get; set; }
 
         public int SalesCompanyId { get; set; }
 

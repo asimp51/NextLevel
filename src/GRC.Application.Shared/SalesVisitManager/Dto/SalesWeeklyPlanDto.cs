@@ -13,9 +13,9 @@ namespace GRC.SalesVisitManager.Dto
 
         public DateTime WeekEndDate { get; set; }
 
-        public int SalesUserId { get; set; }
+        public long UserId { get; set; }
 
-        public string SalesUserName { get; set; }
+        public string UserName { get; set; }
 
         public int DailyVisitTarget { get; set; }
 
@@ -34,6 +34,8 @@ namespace GRC.SalesVisitManager.Dto
         public int CompletedVisits { get; set; }
 
         public int CompletionPercentage { get; set; }
+
+        public DateTime CreationTime { get; set; }
 
         public SalesWeeklyPlanDto()
         {

@@ -5,6 +5,10 @@ using Abp.AspNetCore.Mvc.Authorization;
 using GRC.Web.Controllers;
 using GRC.SalesVisitManager;
 using GRC.SalesVisitManager.Dto;
+using GRC.Authorization.Users;
+using Abp.Domain.Repositories;
+using System.Linq;
+using Microsoft.EntityFrameworkCore;
 
 namespace GRC.Web.Areas.App.Controllers
 {
@@ -15,18 +19,15 @@ namespace GRC.Web.Areas.App.Controllers
         private readonly ISalesVisitsAppService _salesVisitsAppService;
         private readonly ISalesCompaniesAppService _salesCompaniesAppService;
         private readonly ISalesServicesAppService _salesServicesAppService;
-        private readonly ISalesUsersAppService _salesUsersAppService;
 
         public SalesVisitsController(
             ISalesVisitsAppService salesVisitsAppService,
             ISalesCompaniesAppService salesCompaniesAppService,
-            ISalesServicesAppService salesServicesAppService,
-            ISalesUsersAppService salesUsersAppService)
+            ISalesServicesAppService salesServicesAppService)
         {
             _salesVisitsAppService = salesVisitsAppService;
             _salesCompaniesAppService = salesCompaniesAppService;
             _salesServicesAppService = salesServicesAppService;
-            _salesUsersAppService = salesUsersAppService;
         }
 
         public IActionResult Index()
@@ -52,7 +53,7 @@ namespace GRC.Web.Areas.App.Controllers
 
             model.SalesCompanies = await _salesCompaniesAppService.GetSalesCompaniesLookup();
             model.SalesServices = await _salesServicesAppService.GetSalesServicesLookup();
-            model.SalesUsers = await _salesUsersAppService.GetSalesUsersLookup();
+            model.SalesUsers = await _salesVisitsAppService.GetUsersLookup();
 
             return PartialView("_CreateOrEditModal", model);
         }
@@ -98,6 +99,11 @@ namespace GRC.Web.Areas.App.Controllers
             var model = await _salesVisitsAppService.GetSalesVisit(id);
             return PartialView("_ViewModal", model);
         }
+
+        public IActionResult Setup()
+        {
+            return View();
+        }
     }
 
     public class CreateOrEditSalesVisitModalViewModel
@@ -105,6 +111,6 @@ namespace GRC.Web.Areas.App.Controllers
         public SalesVisitDto SalesVisit { get; set; }
         public ListResultDto<SalesCompanyDto> SalesCompanies { get; set; }
         public ListResultDto<SalesServiceDto> SalesServices { get; set; }
-        public ListResultDto<SalesUserDto> SalesUsers { get; set; }
+        public ListResultDto<NameValueDto<long>> SalesUsers { get; set; }
     }
 }
