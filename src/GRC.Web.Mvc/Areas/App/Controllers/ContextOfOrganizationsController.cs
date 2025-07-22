@@ -1,41 +1,44 @@
-﻿using System;
-using System.Threading.Tasks;
+﻿using Abp.Application.Services.Dto;
 using Abp.AspNetCore.Mvc.Authorization;
-using Microsoft.AspNetCore.Mvc;
-using GRC.Web.Areas.App.Models.ContextOfOrganizations;
-using GRC.Web.Controllers;
+using Abp.Domain.Repositories;
+using Abp.Extensions;
+using Abp.Organizations;
+using Antlr4.Runtime.Misc;
+using Azure;
+using Azure.AI.OpenAI;
+using DevExpress.Web.Internal.Dialogs;
+using DevExpress.XtraReports.UI;
+using DocumentFormat.OpenXml.Office2010.Excel;
+using DocumentFormat.OpenXml.Wordprocessing;
 using GRC.Authorization;
+using GRC.BCM.Dtos;
+using GRC.Common;
+using GRC.Configuration;
+using GRC.Inspection.Dtos;
 using GRC.OrganizationContext;
 using GRC.OrganizationContext.Dtos;
-using Abp.Application.Services.Dto;
-using Abp.Extensions;
-using System.Collections.Generic;
-using Abp.Domain.Repositories;
-using Abp.Organizations;
-using System.Linq;
-using GRC.Web.Areas.App.Models.RiskAppetites;
-using DocumentFormat.OpenXml.Office2010.Excel;
-using GRC.BCM.Dtos;
-using GRC.Web.Areas.App.Models.BIProcesses;
-using GRC.Web.Areas.App.Models.OrganizationUnits;
 using GRC.Organizations.Dto;
-using GRC.Common;
-using Azure.AI.OpenAI;
-using Azure;
-using Microsoft.AspNetCore.Http;
-using OpenAI.Chat;
-using System.ClientModel;
-using Microsoft.Extensions.Configuration;
-using GRC.Configuration;
-using Microsoft.Rest.Azure;
-using GRC.Web.Areas.App.PredefinedReports;
 using GRC.RiskManagement;
+using GRC.Web.Areas.App.Models.BIProcesses;
+using GRC.Web.Areas.App.Models.ContextOfOrganizations;
+using GRC.Web.Areas.App.Models.OrganizationUnits;
+using GRC.Web.Areas.App.Models.RiskAppetites;
+using GRC.Web.Areas.App.PredefinedReports;
+using GRC.Web.Controllers;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Rest.Azure;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
-using Microsoft.EntityFrameworkCore;
-using GRC.Inspection.Dtos;
-using DevExpress.XtraReports.UI;
-using DevExpress.Web.Internal.Dialogs;
+using OpenAI.Chat;
+using System;
+using System.ClientModel;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text.RegularExpressions;
+using System.Threading.Tasks;
 
 namespace GRC.Web.Areas.App.Controllers
 {
@@ -316,15 +319,22 @@ namespace GRC.Web.Areas.App.Controllers
             var report = new OrganizationalContextReport();
             GetOrganizationUnitForEditOutput getOrganizationUnitForEditOutput;
             getOrganizationUnitForEditOutput = await _contextIssuesAppService.GetContextOfOrganizationReport(Id);
-          //  var departmentwithKeyProcess = await _contextIssuesAppService.GetAllOrganizationUnitDepartmentsForTableDropdown1(Id);
+            var departmentwithKeyProcess = await _contextIssuesAppService.GetAllOrganizationUnitDepartmentsForTableDropdown2(Id);
             if (getOrganizationUnitForEditOutput != null)
             {
                 var analyses = JsonConvert.DeserializeObject<List<AnalysisModel>>(getOrganizationUnitForEditOutput.ContextOfOrganization.SWOTData);
+                var mostRecentUpdatedate = analyses.OrderByDescending(a => a.UpdatedAt).Select(a => a.UpdatedAt).FirstOrDefault();
+                DateTime swotparsedDate = DateTime.Parse(mostRecentUpdatedate);
+               // string swotupdatedate = parsedDate.ToString("yyyy-MM-dd");
                 var pestelAnalyses = JsonConvert.DeserializeObject<List<PestelAnalysisModel>>(getOrganizationUnitForEditOutput.ContextOfOrganization.PESTELData);
+                var mostRecentUpdatedatePestel = pestelAnalyses.OrderByDescending(a => a.UpdatedAt).Select(a => a.UpdatedAt).FirstOrDefault();
+                DateTime pestelparsedDate = DateTime.Parse(mostRecentUpdatedatePestel);
+              //  string pestelupdatedate = pestelparsedDate.ToString("yyyy-MM-dd");
                 string Stakeholdershtml = getOrganizationUnitForEditOutput.ContextOfOrganization.Stakeholders;
                 Stakeholdershtml = System.Text.RegularExpressions.Regex.Replace(Stakeholdershtml, @"<th>Action</th>\s*</tr>","</tr>",System.Text.RegularExpressions.RegexOptions.IgnoreCase);
                 Stakeholdershtml = System.Text.RegularExpressions.Regex.Replace(Stakeholdershtml, @"<td[^>]*>\s*<a[^>]*>.*?</a>\s*</td>\s*</tr>", "</tr>",System.Text.RegularExpressions.RegexOptions.IgnoreCase);
-           //     Stakeholdershtml = System.Text.RegularExpressions.Regex.Replace(Stakeholdershtml,@"<th[^>]*>.*?<img[^>]*>.*?</th>","",System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+                Stakeholdershtml = System.Text.RegularExpressions.Regex.Replace(Stakeholdershtml, @"<th[^>]*>(\s*<img[^>]*>\s*)*(.*?)\s*</th>",@"<th>$2</th>", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+             //   Stakeholdershtml = System.Text.RegularExpressions.Regex.Replace(Stakeholdershtml, @"(<th[^>]*?)\s+src\s*=\s*[""'][^""']*[""']", "$1", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
                 var strengths = analyses.SelectMany(a => a.Factors.Strengths).ToList();
                 var weaknesses = analyses.SelectMany(a => a.Factors.Weaknesses).ToList();
 
@@ -401,7 +411,7 @@ namespace GRC.Web.Areas.App.Controllers
                         Legel = i < legel.Count ? legel[i].Text : string.Empty
                     });
                 }
-                
+
                 var viewModel = new GetContextOrganizationReportDto()
                 {
                     ContextOfOrganization = getOrganizationUnitForEditOutput.ContextOfOrganization,
@@ -411,17 +421,20 @@ namespace GRC.Web.Areas.App.Controllers
                     ContextUserList = await _contextIssuesAppService.UserListWithDepartment(),
                     Analyses = analyses,
                     PestelAnalyses = pestelAnalyses,
-                    SectorName = await _sectorRepository.GetAll().Where(x=>x.Id == (int)getOrganizationUnitForEditOutput.ContextOfOrganization.Sector).Select(x=>x.Title).FirstOrDefaultAsync(),
-                    
+                    SectorName = await _sectorRepository.GetAll().Where(x => x.Id == (int)getOrganizationUnitForEditOutput.ContextOfOrganization.Sector).Select(x => x.Title).FirstOrDefaultAsync(),
+                    swotUpdateDate = swotparsedDate,
+                    PestelUpdateDate = pestelparsedDate
 
                 };
+
                 viewModel.SwotSWPairs = swotPairs;
                 viewModel.SwotOTPairs = swotOTPairs;
                 viewModel.PestelPairPE = pestelPairPE;
                 viewModel.PestelPairST = pestelPairST;
                 viewModel.PestelPairEL = pestelPairEL;
                 viewModel.Stakeholders = Stakeholdershtml;
-              //  viewModel.DepartmentWithKeyProcess =  departmentwithKeyProcess;
+                viewModel.DepartmentWithKeyProcess =  departmentwithKeyProcess;
+                
                 report.Parameters["TenantId"].Value = AbpSession.TenantId ?? 0;
                 report.Parameters["UserId"].Value = AbpSession.UserId ?? 0;
                 report.DataSource = new List<GetContextOrganizationReportDto> { viewModel };

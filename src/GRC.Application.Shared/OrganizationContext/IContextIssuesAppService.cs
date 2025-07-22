@@ -42,5 +42,6 @@ namespace GRC.OrganizationContext
         Task<IEnumerable<Employee>> UserListWithDepartment();
         Task<GetOrganizationUnitForEditOutput> GetContextOfOrganizationReport(long? id);
         Task<List<RiskOrganizationUnitLookupTableDto>> GetAllOrganizationUnitDepartmentsForTableDropdown1(long? Id);
+        Task<List<RiskOrganizationUnitLookupTableDto>> GetAllOrganizationUnitDepartmentsForTableDropdown2(long? Id);
     }
 }
