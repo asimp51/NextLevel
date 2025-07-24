@@ -44,6 +44,7 @@ using DevExpress.XtraReports.Native.CodeCompletion;
 using DocumentFormat.OpenXml.Packaging;
 using GRC.Inspection.Dtos;
 using GRC.Web.Areas.App.PredefinedReports;
+using DevExpress.XtraReports.Parameters;
 
 namespace GRC.Web.Areas.App.Controllers
 {
@@ -937,6 +938,39 @@ namespace GRC.Web.Areas.App.Controllers
             var report = new ObjectiveReport();
             report.Parameters["TenantId"].Value = AbpSession.TenantId ?? 0;
             report.Parameters["UserId"].Value = AbpSession.UserId ?? 0;
+
+            return View(report);
+        }
+        public async Task<IActionResult> Report1(int? objDescriptionId)
+        {
+            var report = new Objective1Report();
+            report.Parameters["TenantId"].Value = AbpSession.TenantId ?? 0;
+            report.Parameters["UserId"].Value = AbpSession.UserId ?? 0;
+
+            // Declare and initialize objDescriptionId
+            
+
+            report.Parameters["objDescriptionId"].Value = objDescriptionId;
+
+            // 1. Get all objectives for the dropdown
+            var allObjectives = await _objectivesAppService.GetAllObjective(); // Pass 0 or null as needed
+
+            // 2. Set lookup values for the parameter
+            var param = report.Parameters["objDescriptionId"];
+            param.LookUpSettings = new DynamicListLookUpSettings
+            {
+                DataSource = allObjectives,
+                DataMember = "", // Not needed for a simple list
+                ValueMember = "Id",      // The value to use for filtering
+                DisplayMember = "Description" // The text shown in the dropdown
+            };
+
+            // 3. Get filtered data for the report
+            var objectiveTree = objDescriptionId != null
+                ? await _objectivesAppService.GetObjectiveTree(objDescriptionId.Value)
+                : new List<ObjectiveDto>();
+
+            report.DataSource = objectiveTree;
 
             return View(report);
         }

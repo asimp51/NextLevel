@@ -1699,5 +1699,141 @@ namespace GRC.ObjectiveManagement
         {
             return _objectiveRepository.Get(id).Code;
         }
+        public async Task<List<ObjectiveDto>> GetObjectiveTree(int? Id)
+        {
+            var allNodes = new List<ObjectiveDto>();
+            // Get the main objective with assigned user details
+            var mainObjective = await (from o in _objectiveRepository.GetAll()
+                                       join u in _lookup_userRepository.GetAll() on o.UserId equals u.Id into userJoin
+                                       from user in userJoin.DefaultIfEmpty()
+                                       where o.Id == Id
+                                       select new ObjectiveDto
+                                       {
+                                           Id = o.Id,
+                                           Description = o.Description,
+                                           Title = o.Title,
+                                           ParentId = o.ParentId,
+                                           CreationTime = o.CreationTime,
+                                           CreatorUserId = o.CreatorUserId,
+                                           UserId = o.UserId,
+                                           AssignedTo = o.UserId,
+                                          // AssignedToName = user != null ? user.FullName : "",
+                                           StartValue = o.StartValue,
+                                           TargetValue = o.TargetValue,
+                                           Progress = o.Progress,
+                                           Status = o.Status,
+                                           DueDate = o.DueDate,
+                                           StartDate = o.StartDate,
+                                           EndDate = o.EndDate,
+                                           Duration = o.Duration
+                                       }).FirstOrDefaultAsync();
+
+            if (mainObjective == null) return new List<ObjectiveDto>();
+            allNodes.Add(mainObjective);
+
+            // Get KeyResults for this objective from Objective table with Type = KeyResult
+            var keyResultsQuery = await (from kr in _objectiveRepository.GetAll()
+                                         join u in _lookup_userRepository.GetAll() on kr.UserId equals u.Id into userJoin
+                                         from user in userJoin.DefaultIfEmpty()
+                                         where kr.ParentId == Id
+                                         select new { kr, user }).ToListAsync();
+
+            var keyResults = new List<ObjectiveDto>();
+            foreach (var krData in keyResultsQuery)
+            {
+                var kr = krData.kr;
+                var user = krData.user;
+                // Add KeyResult as ObjectiveDto with ParentId = ObjectiveId
+                var keyResultDto = new ObjectiveDto
+                {
+                    Id = kr.Id,
+                    Title = kr.Title,
+                    Description = kr.Description,
+                    ParentId = Id, // Set ParentId to the main objective ID
+                    CreationTime = kr.CreationTime,
+                    CreatorUserId = kr.CreatorUserId,
+                    UserId = kr.UserId,
+                    AssignedTo = kr.UserId,
+                  //  AssignedToName = user != null ? user.FullName : "",
+                    StartValue = kr.StartValue,
+                    TargetValue = kr.TargetValue,
+                    Progress = kr.Progress,
+                    ResultType = kr.ResultType,
+                    Status = kr.Status,
+                    DueDate = kr.DueDate,
+                    StartDate = kr.StartDate,
+                    EndDate = kr.EndDate,
+                    Duration = kr.Duration
+                };
+                allNodes.Add(keyResultDto);
+                // Get all tasks and sub-tasks recursively for this KeyResult
+                await GetAllTasksRecursively(kr.Id, allNodes);
+            }
+
+            return allNodes;
+        }
+        private async Task GetAllTasksRecursively(int parentId, List<ObjectiveDto> allNodes)
+        {
+            // Get all child tasks for the parent
+            var tasks = await (from t in _objectiveRepository.GetAll()
+                               join u in _lookup_userRepository.GetAll() on t.UserId equals u.Id into userJoin
+                               from user in userJoin.DefaultIfEmpty()
+                               where t.ParentId == parentId
+                               select new ObjectiveDto
+                               {
+                                   Id = t.Id,
+                                   Title = t.Title,
+                                   Description = t.Description,
+                                   ParentId = parentId,
+                                   CreationTime = t.CreationTime,
+                                   CreatorUserId = t.CreatorUserId,
+                                   UserId = t.UserId,
+                                   AssignedTo = t.UserId,
+                               //    AssignedToName = user != null ? user.FullName : "",
+                                   StartValue = t.StartValue,
+                                   TargetValue = t.TargetValue,
+                                   Progress = t.Progress,
+                                   ResultType = t.ResultType,
+                                   Status = t.Status,
+                                   DueDate = t.DueDate,
+                                   StartDate = t.StartDate,
+                                   EndDate = t.EndDate,
+                                   Duration = t.Duration
+                               }).ToListAsync();
+
+            // Add tasks to the main collection
+            allNodes.AddRange(tasks);
+
+            // Recursively process subtasks for each task
+            foreach (var task in tasks)
+            {
+                await GetAllTasksRecursively(task.Id, allNodes);
+            }
+        }
+        public async Task<List<ObjectiveDto>> GetAllObjective()
+        {
+            return await (from o in _objectiveRepository.GetAll().Where(x=>x.Type==4)
+                           select new ObjectiveDto
+                                       {
+                                           Id = o.Id,
+                                           Description = o.Description,
+                                           Title = o.Title,
+                                           ParentId = o.ParentId,
+                                           CreationTime = o.CreationTime,
+                                           CreatorUserId = o.CreatorUserId,
+                                           UserId = o.UserId,
+                                           AssignedTo = o.UserId,
+                                        //   AssignedToName = user != null ? user.FullName : "",
+                                           StartValue = o.StartValue,
+                                           TargetValue = o.TargetValue,
+                                           Progress = o.Progress,
+                                           ResultType = o.ResultType,
+                                           Status = o.Status,
+                                           DueDate = o.DueDate,
+                                           StartDate = o.StartDate,
+                                           EndDate = o.EndDate,
+                                           Duration = o.Duration
+                                       }).ToListAsync();
+        }
     }
 }
