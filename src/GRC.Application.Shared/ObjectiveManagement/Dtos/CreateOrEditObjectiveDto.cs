@@ -119,8 +119,8 @@ namespace GRC.ObjectiveManagement.Dtos
         public List<CreateOrEditStrategicObjectiveDto> StrategicObjective { get; set; }
 
         public List<CreateOrEditKeyResultDto> agendaTask { get; set; }
- 
 
+      //  public List<TodolistDto> Task { get; set; }
         public GetCurrentLoginInformationsOutput LoginInformations { get; set; }
 
 		public string GetLogoUrl(string appPath, string logoSkin)

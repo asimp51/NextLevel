@@ -966,14 +966,21 @@ namespace GRC.Web.Areas.App.Controllers
             };
 
             // 3. Get filtered data for the report
-            var objectiveTree = objDescriptionId != null
-                ? await _objectivesAppService.GetObjectiveTree(objDescriptionId.Value)
-                : new List<ObjectiveDto>();
+           GetObjectiveReportDto objectiveTree = objDescriptionId != null ? await _objectivesAppService.GetObjectiveTree(objDescriptionId.Value) : new GetObjectiveReportDto(); // Return empty object instead of list
 
-            report.DataSource = objectiveTree;
+            report.DataSource = new List<GetObjectiveReportDto> { objectiveTree };
+
 
             return View(report);
         }
+        [HttpGet]
+        public async Task<IActionResult> GetObjectiveTreeData1(int? objDescriptionId)
+        {
+            var objectiveTree = objDescriptionId != null
+                ? await _objectivesAppService.GetObjectiveTree(objDescriptionId.Value)
+                : new GetObjectiveReportDto();
 
+            return Json(new { data = objectiveTree });
+        }
     }
 }
